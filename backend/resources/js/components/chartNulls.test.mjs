@@ -111,9 +111,10 @@ test('no chart component coerces an unavailable figure to zero', () => {
     const offenders = [];
     const DRAWN_VALUE = /\b(value|data)\s*:\s*[^,\n]*\?\?\s*0\b|\b(value|data)\s*:\s*[^,\n]*\|\|\s*0\b/;
 
-    for (const name of readdirSync(COMPONENTS)) {
-        if (!name.endsWith('.vue')) continue;
-        if (!/Chart|Spark|Bar|Waterfall|Heatmap|Ranking|Progress|Gauge/i.test(name)) continue;
+    const kit = readdirSync(join(COMPONENTS, 'charts')).filter((name) => /\.(vue|js)$/.test(name)).map((name) => join('charts', name));
+    assert.ok(kit.length > 20, 'the drawings are not being read');
+
+    for (const name of [...readdirSync(COMPONENTS).filter((one) => one.endsWith('.vue') && /Chart|Spark|Bar|Waterfall|Heatmap|Ranking|Progress|Gauge/i.test(one)), ...kit]) {
 
         readFileSync(join(COMPONENTS, name), 'utf8').split('\n').forEach((line, i) => {
             const trimmed = line.trimStart();

@@ -17,10 +17,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const JS_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const CSS = join(JS_ROOT, '..', 'css', 'app.css');
+const CSS = ['tokens.css', 'app.css'].map((name) => join(JS_ROOT, '..', 'css', name));
 
 /**
- * Tokens defined outside app.css, with the reason each is safe.
+ * Tokens defined outside the two stylesheets, with the reason each is safe.
  *
  * Empty, and meant to stay that way: a component that defines its own custom property in a
  * scoped block is defining it for itself, which this scan sees as a definition rather than a
@@ -40,11 +40,11 @@ function sources(dir, out = []) {
 }
 
 test('every design token a component uses is defined in the stylesheet', () => {
-    const css = readFileSync(CSS, 'utf8');
+    const css = CSS.map((file) => readFileSync(file, 'utf8')).join('\n');
     const defined = new Set([...css.matchAll(/^\s*(--[a-z0-9-]+)\s*:/gm)].map(([, name]) => name));
     defined.add(...DEFINED_ELSEWHERE);
 
-    assert.ok(defined.size > 30, `only ${defined.size} tokens were read from app.css — the scan is not reaching it`);
+    assert.ok(defined.size > 30, `only ${defined.size} tokens were read from the stylesheets — the scan is not reaching it`);
 
     const used = new Map();
 

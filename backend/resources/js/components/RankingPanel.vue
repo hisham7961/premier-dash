@@ -18,7 +18,9 @@
  * filters, so a drilled ranking is the same validated question as an undrilled one.
  */
 import { computed, onMounted, ref, watch } from 'vue';
+import Bars from './charts/Bars.vue';
 import UiCard from './UiCard.vue';
+import UiIcon from './UiIcon.vue';
 import UiSelect from './UiSelect.vue';
 import ChangeBadge from './ChangeBadge.vue';
 import EstimateMark from './EstimateMark.vue';
@@ -32,7 +34,7 @@ import { useAuthStore } from '../stores/auth.js';
 import { useUiStore } from '../stores/ui.js';
 import { saveResponse, tokenOf } from '../lib/download.js';
 import { metricLabel, metricKind, decimalsFor, rowLabel } from '../lib/analysis.js';
-import { changeChannel, isAvailable, unavailableText } from '../lib/metric.js';
+import { changeChannel, isAvailable, isEstimate, unavailableText } from '../lib/metric.js';
 import { formatNumber } from '../lib/format.js';
 import { formatPercent } from '../lib/money.js';
 import { useOpenable } from '../composables/useOpenable.js';
@@ -153,16 +155,6 @@ const rows = computed(() => result.value?.rows ?? []);
 const total = computed(() => result.value?.total_groups ?? 0);
 const currency = computed(() => meta.value?.currency ?? null);
 
-/** The bar behind each row is a share of the largest, so one giant does not flatten the rest. */
-const largest = computed(() => {
-    let max = 0;
-    rows.value.forEach((row) => {
-        const value = Math.abs(Number(figure(row)?.value ?? 0));
-        if (Number.isFinite(value) && value > max) max = value;
-    });
-    return max;
-});
-
 function figure(row) {
     return row?.metrics?.[metric.value]?.current ?? null;
 }
@@ -204,12 +196,8 @@ function noteDetail(row) {
     return percent && !isAvailable(percent) ? unavailableText(percent, t, locale.value) : '';
 }
 
-function share(row) {
-    if (largest.value <= 0) return 0;
-    const value = Math.abs(Number(figure(row)?.value ?? 0));
-    if (!Number.isFinite(value) || value <= 0) return 0;
-    return Math.max(2, Math.round((value / largest.value) * 100));
-}
+/** The rows as the drawing takes them, a figure that is not there as one that is not there. */
+const bars = computed(() => rows.value.map((row, index) => ({ key: row.keys?.[dimension.value] ?? index, name: label(row), value: isAvailable(figure(row)) ? figure(row).value : null, isUnsure: isEstimate(figure(row)), row })));
 
 /*
  * The row's name. A few dimensions group by codes rather than names — what Odoo recorded
@@ -454,7 +442,7 @@ onMounted(() => {
         <nav v-if="trail.length" class="trail" :aria-label="t('ranking.trail')">
             <button type="button" class="trail__step" @click="backTo(0)">{{ t('ranking.everything') }}</button>
             <template v-for="(step, index) in trail" :key="`${step.dimension}-${step.key}`">
-                <span class="trail__divider" aria-hidden="true">›</span>
+                <UiIcon class="trail__divider mirror" name="chevron" :size="14" />
                 <button
                     type="button"
                     class="trail__step"
@@ -482,25 +470,13 @@ onMounted(() => {
                 Re-running the same level — a moved date range — leaves the key alone and the
                 figures change in place.
             -->
-            <ol :key="`${dimension}:${trail.length}`" class="rank reveal">
-                <li v-for="(row, index) in rows" :key="row.keys?.[dimension] ?? index" class="rank__row">
-                    <span class="rank__index num" aria-hidden="true">{{ index + 1 }}</span>
-
-                    <!--
-                        The bar is a cell of the grid, not a wash across the row, so it can
-                        never stop halfway through a digit: it measures the name track and
-                        the figures always sit on clean ground.
-                    -->
-                    <span class="rank__fill" :style="{ width: `${share(row)}%` }" aria-hidden="true" />
-
-                    <router-link v-if="recordLink(row)" :to="recordLink(row)" class="rank__name">
-                        <bdi>{{ label(row) }}</bdi>
-                    </router-link>
-                    <button v-else-if="canDrill" type="button" class="rank__name" @click="drill(row)">
-                        <bdi>{{ label(row) }}</bdi>
-                    </button>
+            <Bars :key="`${dimension}:${trail.length}`" class="rank reveal" :items="bars" ranked bare>
+                <template #name="{ item: { row } }">
+                    <router-link v-if="recordLink(row)" :to="recordLink(row)" class="rank__name"><bdi>{{ label(row) }}</bdi></router-link>
+                    <button v-else-if="canDrill" type="button" class="rank__name" @click="drill(row)"><bdi>{{ label(row) }}</bdi></button>
                     <span v-else class="rank__name"><bdi>{{ label(row) }}</bdi></span>
-
+                </template>
+                <template #figure="{ item: { row } }">
                     <span class="rank__value">
                         <MoneyText
                             v-if="kind === 'money' && isAvailable(figure(row))"
@@ -515,7 +491,6 @@ onMounted(() => {
                         </template>
                         <template v-else>{{ t('metric.unavailable') }}</template>
                     </span>
-
                     <span class="rank__move">
                         <ChangeBadge
                             v-if="moved(row)"
@@ -529,8 +504,8 @@ onMounted(() => {
                             {{ note(row) }}
                         </span>
                     </span>
-                </li>
-            </ol>
+                </template>
+            </Bars>
 
             <RowNotes class="rank__notes" :figures="doubtful" :rows="rows" :name-of="label" missing />
 
@@ -609,160 +584,11 @@ onMounted(() => {
 .trail__divider {
     color: var(--text-subtle);
 }
-.rank {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-.rank__row {
-    /*
-     * One grid for every row, so the figures and the movement stand in columns of the same
-     * width down the list. Laid out as a flex row they shifted by a few pixels wherever a
-     * badge was present, which reads as a misprint on a page of numbers.
-     */
-    display: grid;
-    grid-template-columns: 20px minmax(0, 1fr) auto auto;
-    align-items: center;
-    column-gap: 10px;
-    padding: 9px 10px;
-    border-radius: var(--radius-sm);
-    min-height: 40px;
-}
-.rank__row > * {
-    grid-row: 1;
-}
-/*
- * The fill grows from the reader's start, so it mirrors in Arabic — and that is a decision,
- * not an oversight.
- *
- * `DESIGN_SYSTEM.md` §6 says "progress direction does not mirror", and `ProgressBar` holds
- * to it with `direction: ltr`: a meter is a gauge, read the same way in both languages. A
- * ranking row is not a meter. It is a row of text — rank, name, figure — and the tint behind
- * it is the row's own length, so it begins where the row begins. Growing it from the
- * physical left in an Arabic layout would put the block at the far end of the row from the
- * label it belongs to.
- *
- * `BarList` does the same. The three were inconsistent because the rule was stated for one
- * of the two shapes and applied to both; the document is being corrected to distinguish an
- * inline bar-in-a-row from a progress meter rather than the code being changed to match a
- * rule that was written about something else.
- */
-.rank__fill {
-    grid-column: 1 / 3;
-    align-self: stretch;
-    justify-self: start;
-    margin-block: -9px;
-    margin-inline: -10px -5px;
-    background: var(--brand-50);
-    border-radius: var(--radius-sm);
-    transition: width var(--motion-reveal) var(--enter);
-}
-.rank__index {
-    position: relative;
-    grid-column: 1;
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--text-subtle);
-}
-.rank__name {
-    /*
-     * The same bidirectional recipe as the other ranked lists: <bdi> so a Latin name keeps
-     * its full stop and an Arabic one its order, and align-self so neither is stranded at
-     * the far edge of the row by a stretched box taking its own direction's alignment.
-     */
-    position: relative;
-    grid-column: 2;
-    min-width: 0;
-    align-self: center;
-    text-align: start;
-    border: 0;
-    background: none;
-    padding: 0;
-    font: inherit;
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--text);
-    text-decoration: none;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-.rank__name:is(a, button) {
-    cursor: pointer;
-}
-.rank__name:is(a, button):hover,
-.rank__name:is(a, button):focus-visible {
-    text-decoration: underline;
-}
-.rank__value {
-    position: relative;
-    grid-column: 3;
-    justify-self: end;
-    font-weight: 700;
-    font-size: 14px;
-    color: var(--text);
-}
-.rank__move {
-    position: relative;
-    grid-column: 4;
-    justify-self: start;
-    min-width: 64px;
-}
-.rank__note {
-    font-size: 11.5px;
-    font-weight: 600;
-    color: var(--text-subtle);
-}
-/*
- * On a phone the four columns leave the name perhaps a third of the row, and a Latin name
- * in a right-to-left layout is then clipped at its front — "…ra Trading Co." — which is the
- * half a reader needs. Below the breakpoint the name takes the whole line and the figures
- * move underneath it, where they are still both visible without opening anything.
- */
-@media (max-width: 560px) {
-    .rank__row {
-        grid-template-columns: 20px minmax(0, 1fr) auto;
-        row-gap: 1px;
-        padding-block: 7px;
-    }
-    /*
-     * The share becomes a rule under the row rather than a wash behind it. A pale block
-     * sitting behind one of two lines reads as a selected row, not as a measurement.
-     */
-    .rank__fill {
-        grid-row: 3;
-        grid-column: 1 / 4;
-        height: 3px;
-        align-self: end;
-        margin-block: 5px -7px;
-        margin-inline: -10px -5px;
-        border-radius: 2px;
-        background: var(--brand-300);
-    }
-    .rank__index {
-        grid-row: 1 / 3;
-        grid-column: 1;
-        align-self: center;
-    }
-    .rank__name {
-        grid-row: 1;
-        grid-column: 2 / 4;
-    }
-    .rank__value {
-        grid-row: 2;
-        grid-column: 2;
-        justify-self: start;
-    }
-    .rank__move {
-        grid-row: 2;
-        grid-column: 3;
-        justify-self: end;
-        min-width: 0;
-    }
-}
+.rank__name { font-weight: 500; }
+button.rank__name { display: block; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-weight: 500; text-align: start; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; overflow-wrap: anywhere; cursor: pointer; }
+button.rank__name:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; border-radius: 4px; }
+.rank__move { display: flex; justify-content: flex-end; min-block-size: 18px; font-size: 12px; font-weight: 400; }
+.rank__note { color: var(--text-3); }
 .rank__take {
     display: flex;
     flex-wrap: wrap;

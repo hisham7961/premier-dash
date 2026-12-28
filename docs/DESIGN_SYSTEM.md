@@ -125,27 +125,26 @@ belongs is how `#F59E0B` ended up as a warning sentence on white at 2.1:1.
 
 Two layers, and they are not the same thing.
 
-**The series ramp** — ordinal, used in this order, checked against the common forms of colour
-blindness. It lives in `backend/resources/js/lib/chartPalette.js` (`SERIES`) rather than in CSS,
-because a canvas cannot read a custom property. Red and green sit late in the ramp deliberately:
-early in a financial chart they read as loss and gain rather than as "the second category".
+**The series ramp** — ordinal, used in this order. The first four are the tokens `--in`, `--out`,
+`--third` and `--fourth` (`design/tokens.json`), the four after them the same ones laid thinner over
+a tile. The drawings take them by name (`components/charts/looks.js`); the values stand once more in
+`backend/resources/js/lib/chartPalette.js` (`SERIES`) for a key a page paints itself, and a test
+holds the two together.
 
 | # | Light | Dark | |
 |---|---|---|---|
-| 1 | `#4F46E5` | `#818CF8` | indigo |
-| 2 | `#0891B2` | `#22D3EE` | cyan |
-| 3 | `#B45309` | `#FBBF24` | amber |
-| 4 | `#7C3AED` | `#C4B5FD` | violet |
-| 5 | `#047857` | `#34D399` | emerald |
-| 6 | `#BE185D` | `#F472B6` | pink |
-| 7 | `#1D4ED8` | `#93C5FD` | blue |
-| 8 | `#65A30D` | `#BEF264` | lime |
+| 1 | `#146592` | `#6CB0E0` | blue |
+| 2 | `#A8421A` | `#EC8A60` | clay |
+| 3 | `#6A4AA3` | `#A68FE8` | violet |
+| 4 | `#7D5F00` | `#D1B14C` | ochre |
+| 5 | `#608EAD` | `#54809F` | blue, thinner |
+| 6 | `#C3785C` | `#A8674B` | clay, thinner |
+| 7 | `#907CBA` | `#796AA4` | violet, thinner |
+| 8 | `#A08955` | `#95803F` | ochre, thinner |
 
-The summed tail of a long ranking is `--` grey (`#94A3B8` light, `#64748B` dark): it is a
+The summed tail of a long ranking is `--text-3` (`#605D53` light, `#9A988D` dark): it is a
 residue, not a ninth category. Series are **also** distinguished by dash pattern and marker, so
-a printed export stays readable; an area fill is derived from the series' own colour at alpha
-(`seriesArea`), never written out, which is how two charts once drew a light-theme wash under a
-dark-theme line.
+a printed export stays readable. Which drawing answers which question: `docs/design/CHARTS.md`.
 
 **The chart chrome** — the furniture a chart is drawn on. Declared as `--chart-*` in `app.css`
 for the parts drawn in the DOM, and mirrored in `chartPalette.js` (`CHROME`) for the parts drawn
