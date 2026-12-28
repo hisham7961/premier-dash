@@ -2,7 +2,7 @@
 /*
  * One matter that leads, or that opens. At most six in the first screen.
  *
- *     <Tile :title="t('dash.cash')" period="Dec 2026" :wide="4" to="/treasury"> … </Tile>
+ *     <Tile :title="…" period="Dec 2026" :wide="4" to="/treasury"> … </Tile>
  *
  * With `to` its corner is cut out for the round button that leads there, and the tile grows into that page. An address the
  * reader may not open leaves the tile whole. `rank`: `lead` keeps graphite in the light theme, `signal` is the one thing of

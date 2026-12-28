@@ -2,7 +2,7 @@
 /*
  * What waits for the reader: the first by itself on the signal, where it can be decided, and the others under it as lines.
  *
- *     <NeedsYou :title="t('tower.waiting')" :items="[{ key, kind, title, note, when, to, isLate }]">
+ *     <NeedsYou :title="…" :items="[{ key, kind, title, note, when, to, isLate }]">
  *         <template #acts="{ item }"><UiButton …>…</UiButton></template>
  *     </NeedsYou>
  *

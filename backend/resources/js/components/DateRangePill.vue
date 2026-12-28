@@ -67,7 +67,7 @@ const connection = computed(() => activeConnectionName(auth.companies, filters.c
     background: var(--up);
 }
 .pill__caret { color: var(--text-3); }
-@media (max-width: 899px) { .pill { min-height: 44px; padding-inline: var(--space-3); } .pill > :first-child { display: none; } }
+@media (max-width: 899px) { .pill { min-height: 44px; gap: var(--space-1); padding-inline: var(--space-3); } .pill > :first-child { display: none; } }
 /* A hairline, not a middle dot: the account is a second fact about the scope rather than a
    continuation of the period. */
 .pill__rule {

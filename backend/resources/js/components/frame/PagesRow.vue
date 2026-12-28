@@ -157,7 +157,7 @@ watch(() => props.pages, async () => { await nextTick(); fit(); }, { deep: true 
 .pages__mark { position: absolute; z-index: 0; border-radius: var(--corner-pill); background: var(--bone); transform-origin: 0 0; }
 .pages__more { flex: none; }
 .pages--one .pages__row { position: absolute; inset-inline: 0; visibility: hidden; }
-.pages--one .pages__more { flex: 0 1 auto; min-width: 0; }
+.pages--one .pages__more { max-width: 60%; }
 .pages--one .pages__more :deep(.drop) { max-width: 100%; }
 .pages__apart { padding: var(--space-3) var(--space-3) var(--space-1); font-size: var(--type-0); color: var(--text-3); }
 .pages__rests { font-size: var(--type-0); color: var(--text-3); }

@@ -115,7 +115,7 @@ watch(lines, () => {
 .bars__name a:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; border-radius: 4px; }
 .bars__row small { display: block; color: var(--text-3); font-size: var(--type-0); }
 /* To the right in both languages, so that the points stand under each other. */
-.bars__figure { grid-column: figure; text-align: right; font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bars__figure { grid-column: figure; text-align: var(--side-of-figures); font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .bars__track { grid-column: track; grid-row: 1; position: relative; block-size: 22px; }
 .bars__bar { position: absolute; inset-block: 0; border-radius: 4px 11px 11px 4px; background: var(--of, var(--body)); border-inline-end: 2px solid var(--of, var(--text-3)); }
 :dir(rtl) > .bars__bar { border-radius: 11px 4px 4px 11px; }

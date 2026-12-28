@@ -368,7 +368,7 @@ watch(() => route.params.id, () => load());
 }
 .aging li:last-child { border-bottom: 0; padding-bottom: 0; }
 .aging__label { font-size: var(--type-1); color: var(--text-muted); }
-.aging__value { text-align: right; font-variant-numeric: tabular-nums; }
+.aging__value { text-align: var(--side-of-figures); font-variant-numeric: tabular-nums; }
 .aging__unavailable { font-size: var(--type-0); color: var(--text-muted); }
 .aging__total {
     margin: var(--space-3) 0 0;

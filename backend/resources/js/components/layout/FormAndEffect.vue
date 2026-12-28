@@ -2,7 +2,7 @@
 /*
  * A form, and beside it what it does: the total that follows the lines, the paper that is being written, who will be asked.
  *
- *     <FormAndEffect :label="t('orders.new')" :effect-label="t('orders.whatItDoes')" @send="save">
+ *     <FormAndEffect :label="…" :effect-label="…" @send="save">
  *         <SheetPart beside :title="…"><UiField …>…</UiField></SheetPart>       the parts of the form
  *         <template #summary>…</template>       the effect in one line, for a phone
  *         <template #effect>…</template>

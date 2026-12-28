@@ -11,7 +11,7 @@ Measured on 28 December 2026 on the invented world of `tools/screens`, in Arabic
 | WEB-05 | decimal points on one line, both languages | tables, rankings, statements, ages of a balance and stock rows, by `figure-column` | holds; a figure outside a table needs `figure-column` |
 | WEB-06 | label and value share an edge | sales, customer, stock, tiles and strips, both languages | holds |
 | WEB-07 | two lines of explanation at most, nothing lost | the note under the name is one line of 21 to 24px, the rest behind "more" | by page: finance (a paragraph on unknown expenses), cash flow, permissions |
-| WEB-08 | one company control, whole name, none without effect | one `ScopePill` or company field per page, always in the scope row, name uncut | holds; a legal company chosen inside a company account is a second question and stays |
+| WEB-08 | one company control, whole name, none without effect | one `ScopePill` or company field per page, always in the scope row, name uncut at 1440; at 375 a name wider than the window ends at its mark | holds; a legal company chosen inside a company account is a second question and stays |
 | WEB-09 | no font character as an icon, by test | `uiIcon.test.mjs` | holds |
 | WEB-10 | five movements, absent under reduced motion | page, tile to page, tabs, rows and panels, figures, all on `lib/motion.js`; none under reduced motion, by test | holds; frames a second were not measured |
 | WEB-11 | at most a fifth of the rows coloured | orders 0 of 25, customers 0 of 25, duties 0 of 9, tower of legal affairs 1 of 19 | by page: enterprise tower 11 of 23 |

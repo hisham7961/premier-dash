@@ -2,7 +2,7 @@
 /*
  * The first screen of a page: what it is about, large, and beside it what needs somebody.
  *
- *     <LeadArea :finding="…" :label="t('finance.net')" period="Dec 2026" :metric="net" :facts="[{ key, label, metric, kind }]" to="/pnl">
+ *     <LeadArea :finding="…" :label="…" period="Dec 2026" :metric="net" :facts="[{ key, label, metric, kind }]" to="/pnl">
  *         <Columns … />                         the drawing the figure stands on
  *         <template #beside><NeedsYou … /></template>
  *     </LeadArea>

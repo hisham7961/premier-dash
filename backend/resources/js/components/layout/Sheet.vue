@@ -2,7 +2,7 @@
 /*
  * One large tile ruled inside: a register, a statement, a record or a paper. No box in the box.
  *
- *     <Sheet :title="t('orders.lines')" :period="…" :notes="[…]">
+ *     <Sheet :title="…" :period="…" :notes="[…]">
  *         <template #acts>…</template>
  *         <SheetPart :title="…"> … </SheetPart>
  *         <SheetPart :title="…" flush><DataTable … /></SheetPart>
