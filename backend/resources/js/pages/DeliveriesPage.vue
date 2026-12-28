@@ -143,7 +143,7 @@ const basisOptions = computed(() => [
  */
 const standingOf = (row) => {
     if (row.is_late) return [tn('deliveries.daysLate', row.days_late ?? 0)];
-    if (['cancel', 'draft'].includes(row.state)) return [t(`deliveries.states.${row.state}`, {}, row.state)];
+    if (['cancel', 'draft'].includes(row.state)) return [{ word: t(`deliveries.states.${row.state}`, {}, row.state), rests: true }];
     return [];
 };
 

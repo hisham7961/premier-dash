@@ -46,7 +46,7 @@ const withheld = computed(() => (props.told !== null && props.told.state !== und
       <li v-for="item in items" :key="item.key">
         <component :is="openable(item.to) ? RouterLink : 'div'" :to="openable(item.to)" class="rel__row">
           <i class="rel__mark" :class="`hue-${hue}`" aria-hidden="true"><UiIcon :name="icon" :size="18" /></i>
-          <RowLine class="rel__line" :name="item.name" :mark="item.mark" :when="item.when" :standing="item.standing ?? []">
+          <RowLine class="rel__line" :name="item.name" :mark="item.mark" :when="item.when" :standing="(item.standing ?? []).filter(Boolean).map((word) => ({ word, rests: true }))">
             <slot name="figure" :item="item" />
           </RowLine>
         </component>

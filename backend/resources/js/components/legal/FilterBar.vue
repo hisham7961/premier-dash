@@ -82,7 +82,7 @@ onBeforeUnmount(() => document.removeEventListener?.('pointerdown', beside));
 .filters > :deep(.field) > :focus-visible { outline: none; }
 .filters > :deep(.field) > :is(.field__error, .field__hint) { flex-basis: 100%; padding-block-end: var(--space-2); }
 /* What is typed comes first and takes the room that is left. Its mark says what it is. */
-.filters > :deep(.field:has(> [type='search'])) { flex: 1 1 180px; }
+.filters > :deep(.field:has(> [type='search'])) { flex: 1 1 180px; flex-wrap: nowrap; }
 .filters > :deep(.field:has(> [type='search'])) > .field__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .filters > :deep(.field:has(> [type='search']))::before {
     content: '';

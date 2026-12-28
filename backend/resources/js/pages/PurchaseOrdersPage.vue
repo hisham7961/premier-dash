@@ -138,7 +138,7 @@ const notes = computed(() => [
  * the one that differs, so the ordinary case says nothing.
  */
 const standingOf = (row) => {
-    if (!['purchase', 'done'].includes(row.state)) return [t(`purchases.states.${row.state}`, {}, row.state)];
+    if (!['purchase', 'done'].includes(row.state)) return [{ word: t(`purchases.states.${row.state}`, {}, row.state), rests: true }];
     if (row.receipt_status === 'pending') return [t('purchases.receiptStates.pending')];
     if (row.invoice_status === 'to invoice') return [t('purchases.invoiceStates.to invoice')];
     return [];

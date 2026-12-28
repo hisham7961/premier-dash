@@ -160,8 +160,8 @@ const stateOptions = computed(() => [
  * had already filled the line and pushed the word onto a third.
  */
 const standingOf = (row) => [
-    t(row.payment_type === 'inbound' ? 'payments.inbound' : 'payments.outbound'),
-    row.is_internal_transfer ? t('payments.transfer') : null,
+    { word: t(row.payment_type === 'inbound' ? 'payments.inbound' : 'payments.outbound'), rests: true },
+    row.is_internal_transfer ? { word: t('payments.transfer'), rests: true } : null,
     row.is_internal_transfer === null ? t('payments.transferUnknown') : null,
 ].filter(Boolean);
 

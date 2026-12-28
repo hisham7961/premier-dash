@@ -31,6 +31,7 @@ const props = defineProps({
     /** The day it bears. */
     when: { type: String, default: null },
     /** What is not ordinary about it, in the server's own words. Empty on an ordinary row. */
+    /** Words, or `{ word, rests: true }` for one that only says what the row is and asks for nothing: it has no lime. */
     standing: { type: Array, default: () => [] },
     /** The day it bears as the server sent it: it then stands before the row as a leaf of the calendar, and `when` is only read aloud. */
     day: { type: String, default: null },
@@ -70,7 +71,7 @@ const leaf = computed(() => {
       <slot name="under" />
     </span>
     <span v-if="standing.filter(Boolean).length > 0" class="line__standing">
-      <span v-for="word in standing.filter(Boolean)" :key="word">{{ word }}</span>
+      <span v-for="one in standing.filter(Boolean)" :key="one.word ?? one" :class="{ 'is-resting': one.rests }">{{ one.word ?? one }}</span>
     </span>
   </span>
 </template>
@@ -98,4 +99,5 @@ const leaf = computed(() => {
 .line__standing { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--space-1) var(--space-2); font-size: var(--type-0); font-weight: var(--weight-word); color: var(--text-2); text-align: end; }
 .line__standing > span { display: inline-flex; align-items: center; gap: var(--space-2); }
 .line__standing > span::before { content: ''; flex: none; inline-size: 8px; block-size: 8px; border-radius: var(--corner-pill); background: var(--signal); box-shadow: inset 0 0 0 1.5px var(--signal-ink); }
+.line__standing > .is-resting::before { background: none; box-shadow: inset 0 0 0 1.5px var(--text-3); }
 </style>

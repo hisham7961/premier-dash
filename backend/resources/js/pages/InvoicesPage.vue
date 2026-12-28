@@ -140,7 +140,7 @@ const notes = computed(() => [
  * applied, so the word for what kind of document it is stands there instead.
  */
 const standingOf = (row) => [
-    row.is_credit_note ? t('invoices.creditNote') : (row.days_overdue ? tn('invoices.daysOverdue', row.days_overdue) : null),
+    row.is_credit_note ? { word: t('invoices.creditNote'), rests: true } : (row.days_overdue ? tn('invoices.daysOverdue', row.days_overdue) : null),
 ].filter(Boolean);
 
 /** How far it is settled, as one short bar. The word is Odoo's own and is read aloud. */

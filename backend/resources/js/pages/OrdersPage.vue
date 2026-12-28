@@ -190,7 +190,7 @@ const notes = computed(() => [
  */
 const standingOf = (row) => [
     !['sale', 'done'].includes(row.state)
-        ? t(`orders.states.${row.state}`, {}, row.state)
+        ? { word: t(`orders.states.${row.state}`, {}, row.state), rests: true }
         : (row.invoice_status && !['invoiced', 'no'].includes(row.invoice_status) ? t(`orders.invoiceStates.${row.invoice_status}`, {}, row.invoice_status) : null),
 ].filter(Boolean);
 
