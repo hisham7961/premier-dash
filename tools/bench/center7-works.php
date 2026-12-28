@@ -52,7 +52,7 @@ use Illuminate\Support\Facades\Date;
 
 require __DIR__.'/pages-asked.php';
 
-$asked = new PagesAsked(['database' => 'pd_speed', 'runs' => 1, 'page' => '', 'json' => '', 'user' => 0, 'show' => '', 'work' => 'reading', 'rows' => 100000, 'break' => 'none', 'page_rows' => 1000], ['hooks']);
+$asked = new PagesAsked(['database' => 'pd_speed', 'runs' => 1, 'page' => '', 'json' => '', 'user' => 0, 'show' => '', 'work' => 'reading', 'rows' => 100000, 'break' => 'none', 'perpage' => 1000], ['hooks']);
 $options = $asked->options;
 ini_set('memory_limit', '512M');
 
@@ -90,7 +90,7 @@ $takeAway = static function (string $what) use ($shell, &$away): string {
 $rowsOf = static fn (int $stream): int => (int) DB::selectOne('select count(*) as n from fabric_records where connect_stream_id = ?', [$stream])->n;
 
 /**
- * A reading of so many rows, in pages of `page_rows`, slice after slice as the job would take them.
+ * A reading of so many rows, in pages of `perpage`, slice after slice as the job would take them.
  *
  * @return array<string, mixed>
  */
@@ -102,7 +102,7 @@ $reading = static function (int $rows, string $break, bool $again = false) use (
         ['legal_entity_id' => $company, 'connect_source_id' => $source->id, 'dataset' => 'bench_'.$dataset],
         ['is_on' => true, 'every_minutes' => 60, 'on_since' => now(), 'mark_at' => now()->subHour(), 'next_at' => now()->addHour()],
     );
-    $perPage = max(1, (int) $options['page_rows']);
+    $perPage = max(1, (int) $options['perpage']);
     $pages = (int) ceil($rows / $perPage);
     $breakAt = max(1, (int) floor($pages / 3));
     $given = 0;

@@ -74,7 +74,8 @@ foreach (Route::getRoutes()->getRoutes() as $route) {
 
 $routes = array_values(array_unique($routes));
 usort($routes, static fn (string $a, string $b): int => [substr_count($a, '{'), strlen($a)] <=> [substr_count($b, '{'), strlen($b)]);
-$routes = array_values(array_filter($routes, static fn (string $uri): bool => $options['page'] === '' || str_contains($uri, (string) $options['page'])));
+// What was asked for is read over the addresses once the views have their own names, below, and not here: a view is
+// only known by its name once the server has told it.
 
 /** What stands in for a name in an address. `entity` is known; the rest is asked for. */
 $records = ['entity' => $entity];
@@ -121,16 +122,26 @@ $firstOf = static function (string $where) use ($asked): int|string|null {
     return is_array($first) ? ($first['id'] ?? $first['key'] ?? $first['view'] ?? null) : null;
 };
 
+/** What an address asks for beside its companies, where a form request wants it. */
+const BESIDES = [
+    'api/v1/enterprise/views/facts' => 'figure={figure}',
+    'api/v1/enterprise/views/what-if/scenarios/compare' => 'scenarios[]={scenario}',
+];
+
 /** The address with what is known put into it, and the name of the first thing there is none of. */
 $filled = static function (string $uri) use (&$records, $entity): array {
     $missing = null;
-    $where = '/'.preg_replace_callback('/\{(\w+)\??\}/', static function (array $m) use (&$records, &$missing): string {
-        isset($records[$m[1]]) || $missing = $m[1];
+    $put = static function (string $text) use (&$records, &$missing): string {
+        return (string) preg_replace_callback('/\{(\w+)\??\}/', static function (array $m) use (&$records, &$missing): string {
+            isset($records[$m[1]]) || $missing = $m[1];
 
-        return (string) ($records[$m[1]] ?? 0);
-    }, $uri);
+            return (string) ($records[$m[1]] ?? 0);
+        }, $text);
+    };
+    $where = '/'.$put($uri);
+    $question = array_filter([str_contains($where, '/views') ? 'companies[]='.$entity : '', isset(BESIDES[$uri]) ? $put(BESIDES[$uri]) : '']);
 
-    return [$where.(str_contains($where, '/views') ? '?companies[]='.$entity : ''), $missing];
+    return [$where.($question === [] ? '' : '?'.implode('&', $question)), $missing];
 };
 
 /**
@@ -177,8 +188,10 @@ $at = static function (array $of, float $part): float {
 
 $kind = static function (string $uri): string {
     $short = str_replace(['api/v1/enterprise/', 'companies/{entity}/'], '', $uri);
+    // A view of the center is a page that asks every register it names at once.
+    $isView = str_starts_with($short, 'views/') && ! str_contains($short, '{') && str_contains($short, '.');
 
-    return in_array($short, WIDE, true) ? 'wide' : (str_ends_with($uri, '}') || str_ends_with($uri, '}/look') || str_ends_with($uri, '}/trace') ? 'one' : 'list');
+    return in_array($short, WIDE, true) || $isView ? 'wide' : (str_ends_with($uri, '}') || str_ends_with($uri, '}/look') || str_ends_with($uri, '}/trace') ? 'one' : 'list');
 };
 $budget = static fn (string $uri): int => match ($kind($uri)) { 'wide' => BUDGET_WIDE, 'one' => BUDGET_ONE, default => BUDGET_LIST };
 $short = static fn (string $uri): string => str_replace(['api/v1/enterprise/', 'companies/{entity}/'], ['', ''], $uri);
@@ -186,6 +199,28 @@ $short = static fn (string $uri): string => str_replace(['api/v1/enterprise/', '
 $runs = max(2, (int) $options['runs']);
 $told = $broken = $without = [];
 printf("center over %s, company %d, %d runs an address, load of the machine %.2f\n", $options['database'], $entity, $runs, sys_getloadavg()[0]);
+
+// Every view of the center is a page of its own, so `views/{view}` stands once for each the server lists.
+$views = [];
+$list = $asked->ask('/api/v1/enterprise/views?companies[]='.$entity);
+
+if (in_array($list['status'], [200, 201, 202], true)) {
+    $said = json_decode($list['said'], true) ?? [];
+
+    foreach ($said['data']['views'] ?? [] as $one) {
+        is_array($one) && is_string($one['key'] ?? null) && $views[$one['key']] = true;
+    }
+    $views === [] || printf("%d views are told by the server\n", count($views));
+}
+
+if ($views !== [] && in_array('api/v1/enterprise/views/{view}', $routes, true)) {
+    $routes = array_merge(
+        array_values(array_diff($routes, ['api/v1/enterprise/views/{view}'])),
+        array_map(static fn (string $view): string => 'api/v1/enterprise/views/'.$view, array_keys($views)),
+    );
+}
+
+$routes = array_values(array_filter($routes, static fn (string $uri): bool => $options['page'] === '' || str_contains($uri, (string) $options['page'])));
 
 foreach ($routes as $uri) {
     $resolve($uri);

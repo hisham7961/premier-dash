@@ -12,7 +12,76 @@ Every command for Docker and for a host stands in [../UPGRADE.md](../UPGRADE.md)
 
 ## 1. Speed
 
-<!-- Written by the piece that measures it. -->
+How it was taken is in [`tools/bench/README.md`](../../tools/bench/README.md); what is new for this release are
+[`tools/bench/center7-pages.php`](../../tools/bench/center7-pages.php), which asks every address of the center, and
+[`tools/bench/center7-works.php`](../../tools/bench/center7-works.php), which runs its long works and takes things away
+in the middle of one. Everything V5 and V6 used is used again, so a row here reads beside a row of
+[`../v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md`](../v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md).
+
+| | |
+|---|---|
+| Measured on | 28 December 2026, over commit `161aac7da` of `claude/v7-enterprise-connectivity` |
+| The machine | One of 4 processors and 16 GB, PostgreSQL 16 (`shared_buffers` 128 MB, `work_mem` 4 MB, `effective_cache_size` 4 GB, `jit` off on the server), PHP 8.3, Redis for what is kept and for the line. **Nothing else ran while a figure was taken**: the load of the machine stands above or beside each table, and anything of ours that builds, tests or draws was stopped first |
+| The business of the center | `php tools/v7/world/Make.php large` over the world of the demonstration: 5 companies of their own in 4 currencies, 2 years, **1,049,865 orders**, 723,480 charges, 212,737 events of cases, 203,859 parcels, 48,738 refunds, 989,111 records of the fabric in all — 5.8 GB. The first company has every other source besides, so no page is without anything to read, and the eleven registers of the center hold rows |
+| The business of V1 to V6 | What `dataset.php --scale=1` lays down, the size V4 to V6 were measured at: **300,000 invoices**, 240,000 orders, 3,935,208 rows in all over two Odoo accounts with overlapping native ids, and a legal centre over both — 3.3 GB |
+| p50 and p95 | The nearest-rank middle and 95th of the runs of one address. Below 20 runs the 95th is the slowest run of the set, as `api.php` has said since V2: p50 is the figure to compare between two passes, p95 the one to hold against an aim |
+| The first reader and the next | "first" is asked with nothing kept (everything of the cache let go before each run), "next" is the same question again at once. A page of the center keeps its answer, so the second figure is what all but the first reader of those minutes waits for |
+
+### What the center costs to open
+
+Every GET address of the center is taken from the router itself, so none is forgotten when one is added, and every one of
+the **102 views the server tells** is asked by its own name. 170 addresses answered; what there is no record of yet (an
+improvement, a paper, an alert of a company that has none) is named at the foot of
+[`backend/storage/bench/center7-pages.txt`](../../backend/storage/bench/center7-pages.txt) and not counted.
+
+<!-- measured: the center, 28 December 2026, 7 runs an address, load 0.22 at the start and 0.98 at the end -->
+| | Addresses | First reader, p95: middle of them | First reader, p95: the worst | The next reader, p95: middle | The next: worst |
+|---|---:|---:|---:|---:|---:|
+| What asks every register at once (a view) | 100 | 192 ms | 91,802 ms | 63 ms | 1,443 ms |
+| One record | 14 | 60 ms | 1,541 ms | 61 ms | 1,348 ms |
+| A list | 56 | 66 ms | 582 ms | 53 ms | 639 ms |
+<!-- end -->
+
+**The next reader is inside the aim everywhere but three addresses**, and well inside it: the middle view answers a kept
+answer in 63 ms against 700. **The first reader is not.** Sixteen addresses are over their aim, and the ten worst are
+all of commerce, marketing and supply over a million orders:
+
+<!-- measured: over the aim, 28 December 2026, 7 runs an address -->
+| Address | Aim | First reader p50 | p95 | The next, p95 | Questions | One of them asked | Rows the database read | KB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `views/commerce.products` | 2,000 | 78,648 | 91,802 | 69 | 79 | 12 × | 69,467,153 | 409 |
+| `views/commerce.audit` | 2,000 | 67,896 | 81,888 | 74 | 127 | 24 × | 56,305,692 | 46 |
+| `views/commerce.catalogue` | 2,000 | 39,359 | 43,329 | 65 | 59 | 12 × | 36,889,463 | 17 |
+| `views/marketing.customers` | 2,000 | 28,589 | 36,252 | 70 | 122 | 30 × | 28,024,275 | 56 |
+| `views/marketing.overview` | 2,000 | 29,696 | 33,223 | 64 | 156 | 30 × | 28,054,761 | 278 |
+| `views/commerce.prices` | 2,000 | 26,180 | 28,864 | 65 | 87 | 12 × | 24,953,363 | 113 |
+| `views/commerce.channels` | 2,000 | 15,402 | 17,452 | 64 | 87 | 18 × | 14,117,184 | 87 |
+| `views/commerce.orders` | 2,000 | 9,636 | 11,102 | 80 | 82 | 12 × | 1,032,210 | 108 |
+| `views/commerce.returns` | 2,000 | 9,607 | 10,689 | 71 | 99 | 24 × | 1,087,952 | 182 |
+| `views/commerce.selling` | 2,000 | 7,640 | 9,366 | 92 | 92 | 18 × | 652,021 | 123 |
+| `views/supply.overview` | 2,000 | 3,699 | 3,792 | 59 | 142 | 42 × | 17,588,398 | 39 |
+| `views/supply.lots` | 2,000 | 3,589 | 3,626 | 152 | 93 | 18 × | 17,557,608 | 55 |
+| `views/excellence.ahead` | 2,000 | 773 | 1,743 | 762 | 135 | 54 × | 5,239,623 | 21 |
+| `views/excellence.today` | 2,000 | 783 | 1,684 | 1,443 | 192 | 54 × | 5,241,609 | 35 |
+| `views/figures/{figure}` | 1,000 | 1,292 | 1,541 | 1,348 | 184 | 72 × | 1,128,788 | 9 |
+| `views/excellence.improvements` | 2,000 | 255 | 1,298 | 958 | 166 | 24 × | 13,095 | 25 |
+<!-- end -->
+
+**Forty-two addresses ask the database more than 90 times** for one answer. The worst are
+`improvements/choices` (377), `views/treasury.ahead` (345), `views/treasury.plan` (340), `views/tower.today` (231) and
+`views/tower.report` (231). One statement of `views/figures/{figure}` is asked 72 times over, which is a question asked
+once for every row it names, and `improvements/choices` asks one 224 times over.
+
+### What was mended here, and what is left for the owner to weigh
+
+**Five views answered nothing at all** over this business: `treasury.plan`, `treasury.outlook`, `treasury.committed`,
+`treasury.due` and `excellence.plans` all answered 500. `Commitments` handed the tax liabilities themselves where the
+cost that repeats asks for the numbers of the entries they are, so the database was given an object where a string
+belongs. Mended in `161aac7da`, with a test that was red before it (`OnePaymentCountsOnceTest::a_tax_the_books_hold_as_an_entry_leaves_the_plan_standing`).
+Measured again afterwards, on the same quiet machine: `treasury.plan` 887 ms first and 874 ms next, `treasury.outlook`
+863 and 902, `treasury.committed` 638 and 650, `treasury.due` and `excellence.plans` answer. They are inside the aim of
+a view that asks every register (2,000 ms) and `plan` and `outlook` are over the aim of the next reader (700 ms),
+because they keep nothing: each of them still asks the database more than 330 times.
 
 ## 2. What the way does to a database in use
 
