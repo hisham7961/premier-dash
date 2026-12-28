@@ -909,6 +909,7 @@ Recomputed as `service_errors` ÷ `service_calls` × 100.
 | `store_article_margin` — Gross margin of the articles | هامش مجمل ربح الأصناف | percent | `ratio` | order_date | `none` | `enterprise.view_commerce`, `enterprise.view`, `finance.view_profit` |
 | `store_article_pieces` — Pieces sold of articles | القطع المباعة من الأصناف | decimal | `additive` | order_date | `none` | `enterprise.view_commerce`, `enterprise.view` |
 | `store_article_pieces_back` — Pieces of these orders that came back | القطع العائدة من هذه الطلبات | decimal | `additive` | order_date | `none` | `enterprise.view_commerce`, `enterprise.view` |
+| `store_article_pieces_given_back` — Pieces of these orders whose money was given back | القطع التي أُعيد ثمنها من هذه الطلبات | decimal | `additive` | order_date | `none` | `enterprise.view_commerce`, `enterprise.view` |
 | `store_article_back_rate` — Pieces that came back out of a hundred | القطع العائدة من كل مئة | percent | `ratio` | order_date | `none` | `enterprise.view_commerce`, `enterprise.view` |
 
 **`store_sales`** · What customers owe for the orders placed in the connected stores: after reductions, with shipping and with tax. Cancelled and failed orders are out of it. Ordered, and neither invoiced nor paid by that.
@@ -990,6 +991,8 @@ Recomputed as `store_article_profit` ÷ `store_article_sales_with_cost` × 100.
 **`store_article_pieces`** · Pieces in the orders of these days, before anything came back.
 
 **`store_article_pieces_back`** · Of the pieces sold in these days, those that came back until today.
+
+**`store_article_pieces_given_back`** · Of the pieces sold in these days, those that came back and whose money was given back until today. One that was exchanged, or whose money is still waited for, is not among them.
 
 **`store_article_back_rate`** · Of a hundred pieces sold in these days, how many came back until today.
 
@@ -1166,4 +1169,4 @@ filter that silently returns nothing.
 
 ---
 
-218 metrics across 18 groups, 66 dimensions, 36 record sets, 4 aggregation classes.
+219 metrics across 18 groups, 66 dimensions, 36 record sets, 4 aggregation classes.
