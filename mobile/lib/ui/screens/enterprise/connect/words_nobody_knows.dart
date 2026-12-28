@@ -9,6 +9,8 @@ import '../../../../data/enterprise/connect_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
+import '../../../kit/act.dart';
+import '../../../kit/rows.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -34,18 +36,28 @@ class WordsNobodyKnows extends StatelessWidget {
       load: () => of.words(id),
       builder: (context, words) => words.isEmpty
           ? const SizedBox.shrink()
-          : RowsCard(
+          : RowSheet(
               title: t('title'),
-              note: t(account['origin'] == 'written' ? 'subtitle' : 'shipped'),
-              rows: [
+              about: t(account['origin'] == 'written' ? 'subtitle' : 'shipped'),
+              children: [
                 for (final one in words)
-                  RowTile(
-                    title: told(strings, one['says']),
-                    lines: [
-                      told(strings, one['dataset_title']),
-                      t('since', {'day': isolated(formatsOf(context).date('${one['since']}'))}),
-                    ],
-                    acts: [if (one['can_be_taken'] == true) _means(strings, id, one)],
+                  EntryRow(
+                    name: told(strings, one['says']),
+                    about: Strings.bound(
+                      '${told(strings, one['dataset_title'])}\n${t('since', {'day': isolated(formatsOf(context).date('${one['since']}'))})}',
+                    ),
+                    // The one thing to do about a word stands with it, and is not behind a mark.
+                    beneath: one['can_be_taken'] == true
+                        ? Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Builder(
+                              builder: (context) {
+                                final means = _means(strings, id, one);
+                                return WordLink(means.label, onPressed: () => means.form!(context));
+                              },
+                            ),
+                          )
+                        : null,
                   ),
               ],
             ),

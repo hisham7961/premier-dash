@@ -421,7 +421,8 @@ void main() {
       answers: answers,
     );
     expect(screen.says('What nobody has described'), isTrue);
-    await _actOf(screen, 'Say what it means');
+    // The one thing to do about a word stands with it.
+    await screen.tap('Say what it means');
     // What is nearly the same word is offered and not taken: a person looks at it.
     expect(screen.says('Look whether it is meant'), isTrue);
     await screen.send('Take it into the next version');
