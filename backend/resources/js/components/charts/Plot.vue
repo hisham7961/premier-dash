@@ -84,6 +84,8 @@ const rise = computed(() => {
 
     return Math.min(...Array.from({ length: last - first + 1 }, (_, index) => props.top(first + index)));
 });
+/** Where a neighbour lifts it off its own mark a stem leads down to that one. */
+const isApart = computed(() => Boolean(props.top) && reading.value !== null && props.head > 0 && (props.top(shown.value) - rise.value) * (props.height - over.value - 28) > 8);
 const middle = (index) => (index + 0.5) / Math.max(1, props.count);
 const each = computed(() => width.value / Math.max(1, props.count));
 /** A few names may take two lines in the width of their mark; many are thinned out. */
@@ -111,6 +113,7 @@ defineExpose({ found, width });
         <i v-if="band && shown !== null" class="plot__band" :style="{ '--at': shown }" />
         <slot :at="shown" :found="found" :width="width" :asked="asked" />
       </div>
+      <i v-if="isApart" class="plot__stem" :style="{ insetInlineStart: percent(middle(shown)), insetBlockStart: percent(rise), blockSize: percent(top(shown) - rise) }" aria-hidden="true" />
       <!-- One figure stands over its mark. Several float beside the finger, on the side that has the room. -->
       <div v-if="reading" class="plot__reading" :class="head > 0 ? 'plot__reading--mark' : ['plot__reading--beside', { 'plot__reading--back': middle(shown) > 0.5 }]" :style="{ '--x': middle(shown), '--y': rise }" aria-hidden="true">
         <p v-if="head > 0" class="plot__pill" :class="{ 'is-brief': isBrief }" :dir="direction"><span v-if="reading.name && !isBrief">{{ isolateFigures(reading.name) }}</span><strong>{{ isBrief ? reading.brief : reading.lines[0]?.text }}</strong><strong v-if="reading.lines[1] && !isBrief" class="plot__second"><i :style="toneOf(reading.lines[1].colour)" />{{ reading.lines[1].text }}</strong><em v-if="reading.note && (!isBrief || reading.stays)">{{ isolateFigures(reading.note) }}</em></p>
@@ -142,7 +145,8 @@ defineExpose({ found, width });
 .plot__rule { position: absolute; inset-inline: 0; block-size: 1px; background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--edge) 42%, transparent) 0 2px, transparent 2px 7px); }
 .plot__rule--nought { background: var(--edge); opacity: 0.6; }
 .plot__level { position: absolute; inset-inline: 0; border-block-start: 1.5px dashed var(--now); opacity: 0.55; }
-.plot__band { position: absolute; inset-block: calc(-0.5 * var(--head)) 0; inset-inline-start: 0; inline-size: calc(100% / var(--count)); border-radius: 10px; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--now) 13%, transparent)); transform: translateX(calc(var(--at) * 100%)); }
+.plot__stem { position: absolute; z-index: 1; inline-size: 2px; margin-inline-start: -1px; margin-block-start: -8px; border-radius: 1px; background: var(--now); pointer-events: none; }
+.plot__band { position: absolute; inset-block: calc(-0.5 * var(--head)) 0; inset-inline-start: 0; inline-size: calc(100% / var(--count)); border-radius: var(--corner-small); background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--now) 13%, transparent)); transform: translateX(calc(var(--at) * 100%)); }
 .plot__hold { position: absolute; inset-block: calc(-1 * var(--head)) -28px; inset-inline: 0; cursor: crosshair; touch-action: pan-y; border-radius: var(--corner-inner); outline: 0; }
 .plot__hold:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
 /* Its place is a share of the width: at the edges it stays inside, and only `transform` runs. */
@@ -151,11 +155,11 @@ defineExpose({ found, width });
 }
 .plot__reading--mark { inset-block-start: 0; transform: translate(calc(var(--way) * clamp(min(0px, 100cqw - 100%), var(--x) * 100cqw - 50%, 100cqw - 100%)), calc(var(--y) * 100cqh - 100% - 8px)); }
 .plot__reading--mark { inline-size: max-content; max-inline-size: calc(100cqw + var(--spare)); }
-.plot__pill { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin: 0; padding: 2px 13px; border-radius: 14px; background: var(--now); color: var(--on-now); font-size: var(--type-1); line-height: var(--leading-body); white-space: nowrap; box-shadow: 0 8px 18px -6px var(--shade); }
+.plot__pill { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); margin: 0; padding: 2px 13px; border-radius: var(--corner-small); background: var(--now); color: var(--on-now); font-size: var(--type-1); line-height: var(--leading-body); white-space: nowrap; box-shadow: 0 8px 18px -6px var(--shade); }
 .plot__pill strong { font-weight: var(--weight-name); }
-.plot__pill.is-brief { padding: 1px 12px; }
+.plot__pill.is-brief { padding: 1px var(--space-3); }
 .plot__pill :is(span, em) { font-style: normal; font-size: var(--type-0); opacity: 0.8; }
-.plot__second i { display: inline-block; inline-size: 8px; block-size: 8px; margin-inline-end: 5px; border-radius: 3px; background: linear-gradient(180deg, var(--a), var(--b)); }
+.plot__second i { display: inline-block; inline-size: 8px; block-size: 8px; margin-inline-end: var(--space-1); border-radius: 3px; background: linear-gradient(180deg, var(--a), var(--b)); }
 .plot__reading--beside { inset-block-start: 0; transform: translateX(calc(var(--way) * (var(--x) * 100cqw + 14px))); }
 .plot__reading--back { transform: translateX(calc(var(--way) * (var(--x) * 100cqw - 100% - 14px))); }
 .plot__panel { position: static; inline-size: max-content; max-inline-size: min(300px, 78cqw); }
@@ -164,6 +168,6 @@ defineExpose({ found, width });
 .plot__names span { position: absolute; inset-block-start: 9px; inset-inline-start: 0; white-space: nowrap; transform: translateX(clamp(0px, calc(var(--x) * 100cqw - 50%), calc(100cqw - 100%))); }
 .plot__names b { font-weight: inherit; }
 .plot__names .is-at { color: var(--text); font-weight: var(--weight-name); }
-.plot--roomy .plot__names { display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); block-size: auto; min-block-size: 28px; padding-block-start: 8px; }
+.plot--roomy .plot__names { display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); block-size: auto; min-block-size: 28px; padding-block-start: var(--space-2); }
 .plot--roomy .plot__names span { position: static; transform: none; padding-inline: 3px; text-align: center; white-space: normal; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow-wrap: anywhere; }
 </style>

@@ -287,7 +287,7 @@ watch(() => filters.query, () => { load(); if (mayOwe.value) crowd.load(); }, { 
         <TileGrid v-if="bodies.length > 0">
             <Tile class="field" :title="t('current.field')" :period="(crowd.data.value?.meta?.total ?? 0) > 100 ? t('current.biggest', { shown: count(100), n: count(crowd.data.value.meta.total) }) : null" :wide="9" :tall="2" tint="teal">
                 <template #acts>
-                    <span v-for="one in ways" :key="one.key" class="way" :class="{ 'is-quiet': nearWay !== null && nearWay !== one.key }" @pointerenter="nearWay = one.key" @pointerleave="nearWay = null"><i :class="{ 'is-none': !one.hue }" :style="one.hue ? { '--a': `var(--${one.hue}-a)`, '--b': `var(--${one.hue}-b)` } : null" />{{ one.name }} <b class="num">{{ count(one.held) }}</b></span>
+                    <span v-for="one in ways" :key="one.key" class="way" :class="{ 'is-quiet': nearWay !== null && nearWay !== one.key }" @pointerenter="nearWay = one.key" @pointerleave="nearWay = null"><i v-if="one.hue" :style="{ '--a': `var(--${one.hue}-a)`, '--b': `var(--${one.hue}-b)` }" /><svg v-else width="13" height="13" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5.75" fill="url(#hatch-plain)" class="way__none" /></svg>{{ one.name }} <b class="num">{{ count(one.held) }}</b></span>
                 </template>
                 <p v-if="tells" class="field__tells">{{ isolateFigures(tells) }}</p>
                 <Shoal :label="t('current.fieldNote')" :bodies="bodies" :say="short" :say-along="(n) => t('current.days', { n: count(n) })" :height="432" :off="nearWay === null ? [] : ways.map(({ key }) => key).filter((key) => key !== nearWay)">
@@ -421,7 +421,7 @@ watch(() => filters.query, () => { load(); if (mayOwe.value) crowd.load(); }, { 
 .field__axis--along { inset-block-end: 24px; inset-inline-end: 4px; }
 .way { display: inline-flex; align-items: center; gap: var(--space-2); padding-inline: var(--space-2); font-size: var(--type-0); color: var(--text-2); transition: opacity var(--time-base); }
 .way i { inline-size: 11px; block-size: 11px; border-radius: var(--corner-pill); background: var(--a); box-shadow: inset 0 0 0 2px var(--b); }
-.way .is-none { background: none; box-shadow: inset 0 0 0 2px var(--sky-b); }
+.way__none { stroke: var(--rest-lit); stroke-width: 1.5; }
 .way b { color: var(--text); }
 .is-quiet { opacity: 0.35; }
 .owe :deep(.tile__body) { display: flex; flex-direction: column; gap: var(--space-3); }

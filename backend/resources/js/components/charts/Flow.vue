@@ -116,18 +116,20 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.from'), t('cha
 .flow path { cursor: pointer; transition: opacity var(--time-base) var(--spring); }
 .is-chosen path:not(.is-on) { opacity: 0.16; }
 .flow__node { position: absolute; inset-inline-start: calc(var(--column) * var(--step)); display: flex; align-items: center; max-inline-size: calc(var(--step) * 0.72); padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: var(--type-1); line-height: var(--leading-head); text-align: start; cursor: pointer; transition: opacity var(--time-quick); }
-.flow__node i { flex: none; align-self: flex-start; inline-size: 14px; block-size: max(4px, var(--size)); border-radius: 7px; background: linear-gradient(180deg, var(--a), var(--b) 42%, var(--c)); }
-.flow__node span { min-inline-size: 0; padding-inline-start: 10px; }
+.flow__node i { flex: none; align-self: flex-start; inline-size: 14px; block-size: max(4px, var(--size)); border-radius: var(--corner-mark); background: linear-gradient(180deg, var(--a), var(--b) 42%, var(--c)); }
+.flow__node span { min-inline-size: 0; margin-inline-start: 5px; padding: 2px var(--space-2); border-radius: var(--corner-mark); }
+/* Between two columns a name lies over the bands and their seams: it has a plate of its own there. */
+.flow:not(.is-narrow) .flow__node:not(.is-last) span { background: color-mix(in srgb, var(--behind) 84%, transparent); }
 .flow__node b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-weight: var(--weight-name); overflow-wrap: anywhere; }
 .flow__node small { font-size: var(--type-0); color: var(--text); opacity: 0.85; }
 /* Behind the last column there is room of its own for the names. */
 .flow__node.is-last { max-inline-size: calc(var(--room) + 14px); }
 .is-narrow .flow__node.is-last { inset-inline: auto 0; max-inline-size: none; }
 .is-chosen .flow__node:not(.is-on) { opacity: 0.34; }
-.flow__node:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 3px; border-radius: 6px; }
+.flow__node:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 3px; border-radius: var(--corner-mark); }
 .is-narrow .flow__node { display: block; inline-size: 14px; }
 .is-narrow .flow__node i { position: absolute; inset-block-start: 0; inset-inline-start: 0; }
-.is-narrow .flow__node span { position: absolute; inset-block-end: calc(100% + 1px); inset-inline-start: var(--from); inline-size: var(--wide); padding: 0; text-align: center; }
+.is-narrow .flow__node span { position: absolute; inset-block-end: calc(100% + 1px); inset-inline-start: var(--from); inline-size: var(--wide); margin: 0; padding: 0; text-align: center; }
 .is-narrow .flow__node.is-first span { text-align: start; }
 .is-narrow .flow__node.is-last span { text-align: end; }
 /* What a finger finds is wider than what is drawn. */

@@ -75,11 +75,11 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), t('cha
 .gauge__goal { stroke: var(--text); stroke-width: 4; }
 .gauge__bite { stroke: var(--behind); stroke-width: 10; }
 .is-unknown .gauge__way { stroke-dasharray: 2 6; }
-@media (prefers-reduced-motion: no-preference) { .gauge__reach { transform-origin: 120px 116px; animation: gauge-run 0.75s var(--spring) backwards; } }
+@media (prefers-reduced-motion: no-preference) { .gauge__reach { transform-origin: 120px 116px; animation: gauge-run var(--time-slow) var(--spring) backwards; } }
 @keyframes gauge-run { from { opacity: 0; transform: rotate(-50deg); } }
 .gauge p { margin: 0; }
 .gauge__figure { position: absolute; inset-inline: 24%; inset-block-end: calc(100% - 100cqw * 0.503); }
-.gauge__figure strong { font-size: clamp(var(--type-2), min(15cqw, 74cqw / var(--long)), var(--type-6)); font-weight: var(--weight-figure); letter-spacing: -0.02em; line-height: var(--leading-tight); white-space: nowrap; }
+.gauge__figure strong { font-size: clamp(var(--type-2), min(15cqw, 74cqw / var(--long)), var(--type-6)); font-weight: var(--weight-figure); line-height: var(--leading-tight); white-space: nowrap; }
 .is-unknown .gauge__figure strong { font-size: var(--type-2); color: var(--text-2); }
 .gauge__ends { display: flex; justify-content: space-between; padding: 6px 7cqw 0; color: var(--text-3); font-size: var(--type-0); }
 .gauge__say { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--space-2); color: var(--text-2); font-size: var(--type-1); }

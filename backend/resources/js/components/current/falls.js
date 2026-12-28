@@ -18,7 +18,7 @@ export function fallsOf({ sources, drops, total }, { width, height, start = 150,
     const bend = 24;
     const xNet = xEnd - bend - amountLeft(drops, whole, k, amount);
     // As much room between any two of them, whatever each carries: a wide fall does not run over the next.
-    const wides = drops.map((one) => Math.max(amount(one) * k, 2.5));
+    const wides = drops.map((one) => (amount(one) > 0 ? Math.max(amount(one) * k, 2.5) : 0));
     const first = x0 + (xNet - x0) * 0.16;
     const between = Math.max(4, (xNet - first - wides.reduce((sum, one) => sum + one, 0)) / Math.max(1, drops.length));
     let next = first;

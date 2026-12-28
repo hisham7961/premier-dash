@@ -13,7 +13,12 @@ import { intelligence } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useI18n } from '../i18n/index.js';
+import Lanes from './records/Lanes.vue';
 import { isAdditive } from '../lib/series.js';
+import { formatBucket, formatNumber } from '../lib/format.js';
+import { formatDecimal, formatPercent } from '../lib/money.js';
+import { metricKind } from '../lib/analysis.js';
+import { isAvailable } from '../lib/metric.js';
 
 const props = defineProps({
     panel: { type: Object, required: true },
@@ -89,6 +94,28 @@ const donutIsHonest = computed(() => {
     return definitions.length === 1 && isAdditive(definitions[0]);
 });
 
+/*
+ * The great answer is read twice: as it went, and under it the same periods from the highest down. A period that is not over is left out of
+ * that order, because it is not comparable with the others.
+ */
+const MOST = 6;
+const ranked = computed(() => {
+    // The measure the picture above it draws: the first that was asked for.
+    const only = meta.value?.definitions?.[0];
+    const rows = result.value?.rows ?? [];
+    if (!props.leads || !only || (meta.value?.dimensions ?? []).length > 0 || rows.length < 4 || !rows.every((row) => row.bucket)) return [];
+    const part = new Set((meta.value?.partial_buckets ?? []).map((key) => String(key).slice(0, 10)));
+
+    return rows.filter((row) => isAvailable(row.metrics?.[only.id]) && Number(row.metrics[only.id].value) >= 0 && !part.has(String(row.bucket).slice(0, 10)))
+        .map((row) => ({ key: row.bucket, name: formatBucket(row.bucket, meta.value?.grain ?? props.panel.grain, locale.value), value: row.metrics[only.id].value }))
+        .sort((a, b) => Number(b.value) - Number(a.value)).slice(0, MOST);
+});
+const sayRank = (value) => {
+    const kind = metricKind(meta.value?.definitions?.[0]);
+
+    return kind === 'percent' ? formatPercent(String(value), { locale: locale.value }) : kind === 'money' ? formatDecimal(String(value), { decimals: 0, compact: true, locale: locale.value }) : formatNumber(value, { locale: locale.value });
+};
+
 function onSort(event) {
     sort.value = event.sort;
     direction.value = event.direction;
@@ -109,10 +136,11 @@ watch(views, (options) => {
             <button v-for="option in views" :key="option.value" type="button" class="views__item" :aria-pressed="option.value === view ? 'true' : 'false'" @click="view = option.value">{{ option.label }}</button>
         </div>
         <AnalysisView
-            :result="result" :meta="meta" :view="view" :sort="sort" :direction="direction" :chart-height="leads ? 560 : 240"
+            :result="result" :meta="meta" :view="view" :sort="sort" :direction="direction" :chart-height="leads ? 380 : 240"
             :loading="state === 'loading'" :state="state" figures
             @sort="onSort" @retry="load"
         />
+        <section v-if="ranked.length" class="ranked"><h3>{{ t('statistics.ranked') }}</h3><Lanes :label="t('statistics.ranked')" :items="ranked" :say="sayRank" hue="violet" thin /></section>
     </Tile>
 </template>
 
@@ -123,4 +151,6 @@ watch(views, (options) => {
 .views__item { min-block-size: 38px; padding-inline: var(--space-4); border: 0; border-radius: var(--corner-pill); background: none; color: var(--text-2); font: inherit; font-size: var(--type-0); cursor: pointer; }
 .views__item[aria-pressed='true'] { background: var(--bone); color: var(--on-bone); font-weight: var(--weight-name); }
 :deep(.analysis) { flex: 1 1 auto; }
+.ranked { margin-block-start: var(--space-5); }
+.ranked h3 { margin: 0 0 var(--space-3); font-size: var(--type-1); font-weight: var(--weight-name); }
 </style>

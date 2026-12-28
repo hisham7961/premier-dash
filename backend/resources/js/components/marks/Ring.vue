@@ -46,10 +46,10 @@ const said = computed(() => `${props.label}: ${drawn.value.map((one) => `${one.n
 <style scoped>
 .whole { position: relative; flex: none; }
 svg { display: block; }
-.ring__part { transform-origin: 50% 50%; animation: turn 700ms var(--spring) both; animation-delay: calc(var(--i) * 45ms); transition: opacity var(--time-quick); }
+.ring__part { transform-origin: 50% 50%; animation: turn var(--time-slow) var(--spring) both; animation-delay: calc(var(--i) * 45ms); transition: opacity var(--time-quick); }
 .ring__part--quiet { opacity: 0.35; }
 @keyframes turn { from { opacity: 0; transform: rotate(-50deg) scale(0.92); } }
 .ring__middle { position: absolute; inset: 24%; display: grid; place-content: center; justify-items: center; text-align: center; pointer-events: none; }
-.ring__middle :deep(b) { font-size: 28px; line-height: 1.1; font-weight: var(--weight-figure); direction: ltr; }
-.ring__middle :deep(span) { font-size: var(--type-0); line-height: 1.3; color: var(--text-3); }
+.ring__middle :deep(b) { font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-figure); direction: ltr; }
+.ring__middle :deep(span) { font-size: var(--type-0); line-height: var(--leading-head); color: var(--text-3); }
 </style>

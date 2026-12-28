@@ -20,8 +20,8 @@ const all = computed(() => Array.from({ length: count.value }, (_, i) => Math.mi
 </template>
 
 <style scoped>
-.units { display: flex; gap: 6px; block-size: var(--units, 72px); }
-.unit { flex: 1; min-width: 0; border-radius: 15px; overflow: hidden; animation: up 420ms var(--spring) both; animation-delay: calc(var(--i) * 70ms); }
+.units { display: flex; gap: var(--space-2); block-size: var(--units, 72px); }
+.unit { flex: 1; min-width: 0; border-radius: 15px; overflow: hidden; animation: up var(--time-slow) var(--spring) both; animation-delay: calc(var(--i) * 70ms); }
 @keyframes up { from { opacity: 0; transform: translateY(12px); } }
 .unit__rest { opacity: 0.5; }
 .unit__full { fill: var(--hue); }

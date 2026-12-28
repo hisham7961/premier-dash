@@ -3,6 +3,8 @@
  * The hues of every drawing, once in the document: from the light step at the top to the dark one at the foot (`hue-teal`), the same
  * from the start of the row to its end (`run-teal`), and hatching for what did not happen or is not known (`hatch-teal`).
  */
+import { groundOf } from './looks.js';
+
 const HUES = ['violet', 'azure', 'coral', 'orchid', 'teal', 'aqua', 'amber', 'sky', 'petrol', 'graphite', 'lime', 'gold', 'sand', 'ember', 'mute'];
 </script>
 
@@ -14,7 +16,7 @@ const HUES = ['violet', 'azure', 'coral', 'orchid', 'teal', 'aqua', 'amber', 'sk
           <stop offset="0" :style="{ stopColor: `var(--${hue}-lit)` }" /><stop offset="0.42" :style="{ stopColor: `var(--${hue}-hue)` }" /><stop offset="1" :style="{ stopColor: `var(--${hue}-deep)` }" />
         </linearGradient>
         <linearGradient :id="`run-${hue}`" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" :style="{ stopColor: `var(--${hue}-deep)` }" /><stop offset="0.5" :style="{ stopColor: `var(--${hue}-hue)` }" /><stop offset="1" :style="{ stopColor: `var(--${hue}-lit)` }" />
+          <stop offset="0" :style="{ stopColor: `var(--${hue}-deep)` }" /><stop offset="0.5" :style="{ stopColor: groundOf(hue) }" /><stop offset="1" :style="{ stopColor: `var(--${hue}-lit)` }" />
         </linearGradient>
         <linearGradient :id="`fade-${hue}`" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" :style="{ stopColor: `var(--${hue}-hue)`, stopOpacity: 0.62 }" /><stop offset="1" :style="{ stopColor: `var(--${hue}-hue)`, stopOpacity: 0.04 }" />

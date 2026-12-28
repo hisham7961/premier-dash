@@ -47,7 +47,7 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), t('cha
         <li v-for="line in lines" :key="line.row.key" :class="{ 'is-at': line.isAt }" @pointerenter="at = line.row.key" @pointerleave="at = null">
           <p><component :is="opens(line.row.to) ? 'router-link' : 'span'" class="cases__name" :to="opens(line.row.to) ?? undefined">{{ isolateFigures(line.row.name) }}</component><strong>{{ say.full(line.row.middle) }}</strong></p>
           <div aria-hidden="true">
-            <i v-if="line.long !== null" class="cases__pill" :style="{ insetInlineStart: percent(line.from), inlineSize: `max(10px, ${percent(line.long)})` }" />
+            <i v-if="line.long !== null" class="cases__pill" :style="{ insetInlineStart: percent(line.from), inlineSize: line.long > 0 ? `max(10px, ${percent(line.long)})` : '10px' }" />
             <i v-if="line.middle !== null" class="cases__middle" :style="{ insetInlineStart: percent(line.middle) }" />
             <i v-if="line.actual !== null" class="cases__actual" :style="{ insetInlineStart: percent(line.actual) }" />
             <i v-if="line.long === null && line.middle === null" class="cases__none" />
@@ -65,8 +65,8 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), t('cha
 <style scoped>
 .cases ul { position: relative; display: grid; gap: var(--space-4); margin: 0; padding: 0 0 var(--space-3); list-style: none; }
 .cases li { position: relative; z-index: 1; }
-.cases li p { display: flex; justify-content: space-between; gap: var(--space-3); margin: 0 0 6px; }
-.cases li :is(.cases__name, strong) { padding-inline: 4px; margin-inline: -4px; background: var(--behind); border-radius: 4px; }
+.cases li p { display: flex; justify-content: space-between; gap: var(--space-3); margin: 0 0 var(--space-2); }
+.cases li :is(.cases__name, strong) { padding-inline: var(--space-1); margin-inline: -4px; background: var(--behind); border-radius: var(--corner-mark); }
 .cases__name { min-inline-size: 0; color: var(--text-2); }
 a.cases__name { text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; }
 .cases li strong { font-weight: var(--weight-name); }

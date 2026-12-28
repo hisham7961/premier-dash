@@ -173,7 +173,7 @@ watch(() => [stands.value, props.links], () => nextTick(measure), { deep: true }
 .is-wide:has(.net__title) .net__column { align-self: start; }
 .net__lines { position: absolute; inset-block-start: 0; inset-inline: 0; pointer-events: none; overflow: visible; }
 .net__line { fill: none; stroke: color-mix(in oklab, var(--b) 62%, var(--behind)); stroke-linecap: round; }
-.net__count { position: absolute; z-index: 1; left: 0; padding: 0 5px; border-radius: 6px; background: var(--behind); color: var(--text-2); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); pointer-events: none; transform: translate(calc(var(--x) - 50%), -50%); }
+.net__count { position: absolute; z-index: 1; left: 0; padding: 0 5px; border-radius: var(--corner-mark); background: var(--behind); color: var(--text-2); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); pointer-events: none; transform: translate(calc(var(--x) - 50%), -50%); }
 .net__count.is-on { color: var(--text); font-weight: var(--weight-name); }
 .net.is-near .net__count:not(.is-on) { opacity: 0.35; }
 .net__head { fill: color-mix(in oklab, var(--b) 62%, var(--behind)); }
@@ -181,7 +181,7 @@ watch(() => [stands.value, props.links], () => nextTick(measure), { deep: true }
 .net.is-near g:not(.is-on) { opacity: 0.25; }
 .is-on > .net__line { stroke: var(--b); }
 .is-on > .net__head { fill: var(--b); }
-.net__one { display: grid; gap: 2px; padding: 13px 18px; border-radius: 20px; background: var(--up); transition: background-color var(--time-quick), color var(--time-quick); }
+.net__one { display: grid; gap: 2px; padding: 13px 18px; border-radius: var(--corner-inner); background: var(--up); transition: background-color var(--time-quick), color var(--time-quick); }
 .net__one :is(a, b) { font-weight: var(--weight-name); color: inherit; }
 .net__one a { text-underline-offset: 4px; }
 .net__one small { font-size: var(--type-0); color: var(--text-2); }

@@ -89,8 +89,8 @@ const waiting = computed(() => wanted.value.map((row) => ({
 const pressed = ref(null);
 const chosen = computed(() => pressed.value ?? wanted.value[0]?.id ?? segments.value.find((row) => row.customers > 0)?.id ?? null);
 const over = ref(null);
-/** The bar a finger is over, and where none is, the one that was chosen. */
-const at = computed({ get: () => over.value ?? chosen.value, set: (key) => { over.value = key; } });
+/** The bar a finger is over. The one that was chosen is told by its word, and takes no colour from the others. */
+const at = computed({ get: () => over.value, set: (key) => { over.value = key; } });
 
 const bars = computed(() => segments.value.map((row) => ({ key: row.id, name: name(row), value: String(row.customers), row })));
 const scored = computed(() => (coverage.value ? { state: 'ok', value: String(coverage.value.customers_scored) } : null));
@@ -270,7 +270,7 @@ function bandFor(cuts, score, descending) {
 /* What wants somebody ends on the line of the drawing beside it, and its figure is as large as that room. */
 .segments :deep(.gripping__beside > .needs) { flex: 1 1 auto; }
 .segments :deep(.needs__rest) { flex: 0.7 1 auto; }
-/* One of them is always chosen, so the others keep their words and only their bars step back. */
+/* Under a finger the others keep their words and only their bars step back. */
 .segments :deep(.bars__row.is-away) { opacity: 1; }
 .segments :deep(.bars__row.is-away .bars__bar) { opacity: 0.5; }
 .segments :deep(.needs__figure) { font-size: var(--figure-great); line-height: var(--leading-tight); }

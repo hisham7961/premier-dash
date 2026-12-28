@@ -307,8 +307,8 @@ watch(() => filters.query, () => {
                   </div>
                   <div class="needs__more">
                     <div v-if="waiting[0].sides" class="needs__sides">
-                      <span class="needs__side"><b class="num">{{ formatDecimal(waiting[0].sides.now, { decimals: 0, compact: true, locale }) }}</b><i :style="{ inlineSize: wideOf(waiting[0].sides, 'now') }"><span>{{ waiting[0].sides.nowAt }}</span></i></span>
-                      <span class="needs__side needs__side--was"><b class="num">{{ formatDecimal(waiting[0].sides.before, { decimals: 0, compact: true, locale }) }}</b><i :style="{ inlineSize: wideOf(waiting[0].sides, 'before') }"><span>{{ waiting[0].sides.beforeAt }}</span></i></span>
+                      <span class="needs__side"><b class="num">{{ formatDecimal(waiting[0].sides.now, { decimals: 0, compact: true, locale }) }}<small>{{ waiting[0].sides.nowAt }}</small></b><i :style="{ inlineSize: wideOf(waiting[0].sides, 'now') }" /></span>
+                      <span class="needs__side needs__side--was"><b class="num">{{ formatDecimal(waiting[0].sides.before, { decimals: 0, compact: true, locale }) }}<small>{{ waiting[0].sides.beforeAt }}</small></b><i :style="{ inlineSize: wideOf(waiting[0].sides, 'before') }" /></span>
                     </div>
                     <p v-else class="needs__note">{{ waiting[0].note }}</p>
                     <router-link v-if="opens('/insights')" :to="opens('/insights')" class="round" :aria-label="t('insights.title')"><UiIcon name="opens" class="mirror" :size="20" /></router-link>
@@ -451,11 +451,13 @@ watch(() => filters.query, () => {
 .needs__title a { color: inherit; text-decoration: none; }
 .needs__more { display: flex; flex: 1; align-items: end; gap: var(--space-4); padding: 0 var(--space-5) var(--space-4); }
 .needs__sides { display: grid; flex: 1; gap: var(--space-2); }
-.needs__side { display: grid; grid-template-columns: 74px 1fr; align-items: center; gap: var(--space-2); }
-.needs__side b { font-size: var(--type-3); font-weight: var(--weight-name); }
-.needs__side i { container-type: inline-size; display: flex; align-items: center; padding-inline: var(--space-4); overflow: hidden; font-style: normal; font-size: var(--type-0); white-space: nowrap; color: var(--off); block-size: 32px; border-radius: var(--corner-inner); background: var(--on); }
+.needs__side { display: grid; grid-template-columns: 6.4em minmax(0, 1fr); align-items: center; gap: var(--space-2); }
+.needs__side b { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-tight); }
+/* Whose figure it is stands under it and not in its bar, which may be short. */
+.needs__side small { display: block; font-size: var(--type-0); font-weight: 400; }
+.needs__side i { block-size: 32px; border-radius: var(--corner-inner); background: var(--on); }
 .needs__side--was b { font-weight: 400; }
-.needs__side--was i { color: var(--text); background: var(--rest); }
+.needs__side--was i { background: var(--rest); }
 .needs__note { flex: 1; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .needs__quiet { display: flex; align-items: center; gap: var(--space-2); margin: auto; font-weight: 500; }
 .round { display: grid; place-items: center; flex: none; inline-size: 52px; block-size: 52px; border-radius: var(--corner-pill); background: var(--on); color: var(--off); transition: scale var(--time-quick) var(--spring); }
@@ -472,7 +474,6 @@ watch(() => filters.query, () => {
 
 .parts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-5); margin-block: auto; }
 .parts__names { flex: 1 1 210px; }
-@container (max-width: 90px) { .needs__side i > span { display: none; } }
 .found { display: grid; flex: 1 !important; align-content: space-evenly; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .found :is(a, li > span) { display: flex; gap: var(--space-3); align-items: center; min-height: 56px; color: var(--text); text-decoration: none; font-size: var(--type-1); line-height: var(--leading-head); }
 .found i { display: grid; place-items: center; flex: none; inline-size: 38px; block-size: 38px; border-radius: var(--corner-inner); background: color-mix(in srgb, var(--hue) 20%, transparent); color: var(--hue); }

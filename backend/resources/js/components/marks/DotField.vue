@@ -57,12 +57,12 @@ defineExpose({ each });
 </template>
 
 <style scoped>
-.field__each { margin: 6px 0 0; font-size: var(--type-0); color: var(--text-3); }
+.field__each { margin: var(--space-2) 0 0; font-size: var(--type-0); color: var(--text-3); }
 .field { min-width: 0; }
 svg { display: block; direction: ltr; overflow: visible; font-family: var(--face); font-variant-numeric: tabular-nums; }
-.dot { fill: var(--hue); animation: drop 380ms var(--spring) both; animation-delay: calc(var(--row) * 12ms + var(--i) * 14ms); }
+.dot { fill: var(--hue); animation: drop var(--time-slow) var(--spring) both; animation-delay: calc(var(--row) * 12ms + var(--i) * 14ms); }
 .dot--now { fill: var(--now); }
 @keyframes drop { from { opacity: 0; transform: translateY(-14px); } }
-.head text { text-anchor: middle; font-size: 12px; fill: var(--text-3); }
+.head text { text-anchor: middle; font-size: var(--type-0); fill: var(--text-3); }
 .head--now text { fill: var(--text); font-weight: var(--weight-name); }
 </style>

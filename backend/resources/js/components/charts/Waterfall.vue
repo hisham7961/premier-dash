@@ -134,20 +134,20 @@ const across = (step, scale) => ({ insetInlineStart: percent(1 - down(Math.max(s
 .fall__step { display: grid; grid-template-rows: minmax(0, 1fr) 44px; inline-size: 100%; block-size: 100%; padding: 28px 0 0; border: 0; background: none; color: inherit; font: inherit; text-align: center; cursor: default; }
 button.fall__step { cursor: pointer; }
 .fall__shaft { position: relative; }
-.fall__bar { position: absolute; border-radius: 14px; --round: 14px; transition: filter var(--time-quick); }
+.fall__bar { position: absolute; border-radius: var(--corner-small); --round: 14px; transition: filter var(--time-quick); }
 .fall__wide .fall__bar, .fall__wide .fall__none { inset-inline: max(5px, calc(50% - 44px)); }
-.is-total .fall__bar { border-radius: 18px 18px 7px 7px; }
+.is-total .fall__bar { border-radius: 18px 18px var(--corner-mark) var(--corner-mark); }
 .is-fall { --a: var(--amber-lit); --b: var(--amber-hue); --c: var(--amber-deep); }
 .is-up { --a: var(--teal-lit); --b: var(--teal-hue); --c: var(--teal-deep); }
 .is-loss { --a: var(--coral-lit); --b: var(--coral-hue); --c: var(--coral-deep); }
-.is-loss .fall__bar { border-radius: 7px 7px 18px 18px; }
+.is-loss .fall__bar { border-radius: var(--corner-mark) var(--corner-mark) 18px 18px; }
 .fall__run:has(button:is(:hover, :focus-visible)) li:not(:has(button:is(:hover, :focus-visible))) .fall__bar { opacity: 0.45; }
-.fall__none { position: absolute; inset-block: 0; border-radius: 14px; }
+.fall__none { position: absolute; inset-block: 0; border-radius: var(--corner-small); }
 .fall__wire { position: absolute; inset-inline: calc(100% - max(5px, 50% - 44px)) calc(-1 * max(5px, 50% - 44px)); border-block-start: 1.5px dashed var(--rest-lit); }
 .fall__shaft em { position: absolute; inset-inline: -8px; font-style: normal; font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-tight); color: var(--text); white-space: nowrap; transform: translateY(calc(-100% - 8px)); }
 .is-unknown .fall__shaft em { color: var(--text-2); white-space: normal; line-height: var(--leading-head); transform: translateY(-50%); }
 li.is-at .fall__shaft em { font-size: var(--type-2); }
-.fall__step b { padding: 8px 3px 0; font-size: var(--type-0); font-weight: 400; line-height: var(--leading-head); color: var(--text-3); display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.fall__step b { padding: var(--space-2) 3px 0; font-size: var(--type-0); font-weight: 400; line-height: var(--leading-head); color: var(--text-3); display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
 .is-at .fall__step b { color: var(--text); font-weight: var(--weight-name); }
 .fall__step:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: -2px; border-radius: var(--corner-inner); }
 @media (hover: hover) { button.fall__step:hover b { color: var(--text); } }
