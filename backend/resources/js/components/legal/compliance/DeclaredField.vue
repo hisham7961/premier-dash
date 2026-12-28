@@ -102,8 +102,8 @@ const tick = (value, on) => change(on ? [...props.modelValue, value] : props.mod
 </template>
 
 <style scoped>
-.ticks { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0 16px; }
-.ticks__one { display: flex; align-items: center; gap: 10px; min-height: 36px; font-size: 14px; color: var(--text); }
-.amount { display: grid; grid-template-columns: minmax(0, 1fr) 5.5rem; gap: 8px; }
-.file { max-width: 100%; font: inherit; font-size: 13.5px; color: var(--text); }
+.ticks { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0 var(--space-4); }
+.ticks__one { display: flex; align-items: center; gap: var(--space-2); min-height: 36px; font-size: var(--type-1); color: var(--text); }
+.amount { display: grid; grid-template-columns: minmax(0, 1fr) 5.5rem; gap: var(--space-2); }
+.file { max-width: 100%; font: inherit; font-size: var(--type-1); color: var(--text); }
 </style>

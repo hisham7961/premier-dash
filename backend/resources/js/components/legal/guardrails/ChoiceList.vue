@@ -29,13 +29,13 @@ const name = useId();
 
 <style scoped>
 .choices { min-width: 0; margin: 0; padding: 0; border: 0; }
-.choices legend { margin-block-end: 6px; padding: 0; font-size: 13.5px; font-weight: 600; color: var(--text-muted); }
+.choices legend { margin-block-end: var(--space-2); padding: 0; font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
 .choice {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
-    gap: 10px;
-    padding: 10px 12px;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-3);
     border: 1px solid var(--border);
     cursor: pointer;
 }
@@ -45,8 +45,8 @@ const name = useId();
 .choice--on { background: var(--brand-50); }
 .choice--off { cursor: not-allowed; }
 .choice:focus-within { outline: 2px solid var(--brand-600); outline-offset: -2px; }
-.choice input { margin-block-start: 5px; accent-color: var(--brand-600); }
-.choice__name { display: block; font-size: 14px; font-weight: 600; line-height: 1.6; color: var(--text); }
+.choice input { margin-block-start: var(--space-1); accent-color: var(--brand-600); }
+.choice__name { display: block; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
 .choice--off .choice__name { color: var(--text-muted); }
-.choice__does { display: block; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.choice__does { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

@@ -68,18 +68,18 @@ const place = (event, what) => { if (event.detail) return; if (typeof what === '
 </template>
 
 <style scoped>
-.cat { display: grid; gap: 12px; }
+.cat { display: grid; gap: var(--space-3); }
 .cat__groups { flex-wrap: wrap; border-radius: var(--radius-md); }
-.cat__how { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
-h3 { margin: 4px 0 0; font-size: 13px; font-weight: 650; color: var(--text); }
+.cat__how { margin: 0; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+h3 { margin: var(--space-1) 0 0; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 ul { margin: 0; padding: 0; list-style: none; }
-.cat__tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
-.tile { display: grid; justify-items: center; align-content: start; gap: 4px; width: 100%; height: 100%; padding: 6px 4px 8px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--hq-card); color: var(--text); font: inherit; font-size: 12px; line-height: 1.4; cursor: grab; touch-action: none; user-select: none; }
+.cat__tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: var(--space-2); }
+.tile { display: grid; justify-items: center; align-content: start; gap: var(--space-1); width: 100%; height: 100%; padding: var(--space-2) var(--space-1) var(--space-2); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--hq-card); color: var(--text); font: inherit; font-size: var(--type-0); line-height: var(--leading-head); cursor: grab; touch-action: none; user-select: none; }
 .tile img { width: 100%; max-width: 96px; height: auto; pointer-events: none; }
-.tile:hover:not(:disabled), .room:hover:not(:disabled) { border-color: var(--hq-teal); }
+.tile:hover:not(:disabled), .room:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--hq-teal); }
 .tile:focus-visible, .room:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
 .tile:disabled, .room:disabled { cursor: default; opacity: 0.6; }
-.cat__rooms { display: grid; gap: 6px; }
-.room { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 10px; width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; font-size: 13.5px; text-align: start; cursor: grab; touch-action: none; user-select: none; }
-.room small { font-size: 12px; color: var(--text-muted); }
+.cat__rooms { display: grid; gap: var(--space-2); }
+.room { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-1) var(--space-2); width: 100%; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; font-size: var(--type-1); text-align: start; cursor: grab; touch-action: none; user-select: none; }
+.room small { font-size: var(--type-0); color: var(--text-muted); }
 </style>

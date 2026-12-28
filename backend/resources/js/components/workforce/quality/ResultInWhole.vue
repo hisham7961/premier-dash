@@ -19,5 +19,5 @@ defineProps({
 </template>
 
 <style scoped>
-.whole { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.whole { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 </style>

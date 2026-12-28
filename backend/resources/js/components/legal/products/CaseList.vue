@@ -59,9 +59,9 @@ const shown = computed(() => [{ value: 'open', label: t('legal.products.onlyOpen
 </template>
 
 <style scoped>
-.cases { display: grid; gap: 12px; justify-items: start; }
+.cases { display: grid; gap: var(--space-3); justify-items: start; }
 .cases > :not(:first-child) { width: 100%; }
 @media (min-width: 641px) {
-    .framed { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+    .framed { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
 }
 </style>

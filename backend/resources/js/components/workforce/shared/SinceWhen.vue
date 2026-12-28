@@ -30,6 +30,6 @@ const lines = computed(() => {
 </template>
 
 <style scoped>
-.when { display: inline-flex; flex-wrap: wrap; gap: 0 12px; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
+.when { display: inline-flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
 .when--old { color: var(--warning-text); }
 </style>

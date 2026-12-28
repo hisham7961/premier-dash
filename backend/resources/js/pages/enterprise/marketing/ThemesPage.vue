@@ -60,5 +60,5 @@ const say = (one) => dialog.ask({
 
 <style scoped>
 .name { overflow-wrap: anywhere; }
-.none { font-size: 13px; color: var(--text-muted); }
+.none { font-size: var(--type-1); color: var(--text-muted); }
 </style>

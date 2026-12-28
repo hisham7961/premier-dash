@@ -38,12 +38,12 @@ const where = computed(() => [
 </template>
 
 <style scoped>
-.rule { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 12px 0; border-block-end: 1px solid var(--border); }
+.rule { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) 0; border-block-end: 1px solid var(--border); }
 .rule:last-child { border-block-end: 0; }
 .rule > button { flex: none; }
-.rule__words { min-width: 0; font-size: 14px; line-height: 1.7; }
+.rule__words { min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .rule p { margin: 0; overflow-wrap: anywhere; }
-.rule__name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-.rule__where { display: flex; flex-wrap: wrap; gap: 0 16px; }
-.rule__where, .rule__who { font-size: 13px; color: var(--text-muted); }
+.rule__name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.rule__where { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
+.rule__where, .rule__who { font-size: var(--type-1); color: var(--text-muted); }
 </style>

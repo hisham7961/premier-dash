@@ -24,7 +24,7 @@ const place = computed(() => inLine([props.passage.section, props.passage.page ?
 
 <style scoped>
 .passage { margin: 0; }
-blockquote { margin: 0; padding-inline-start: 14px; border-inline-start: 3px solid var(--border-strong); font-size: 16px; line-height: 1.8; white-space: pre-line; overflow-wrap: anywhere; }
-figcaption { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-block-start: 10px; font-size: 13px; color: var(--text-muted); }
+blockquote { margin: 0; padding-inline-start: var(--space-4); border-inline-start: 3px solid var(--border-strong); font-size: var(--type-2); line-height: var(--leading-read); white-space: pre-line; overflow-wrap: anywhere; }
+figcaption { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin-block-start: var(--space-2); font-size: var(--type-1); color: var(--text-muted); }
 .passage__gone { margin: 0; color: var(--text-muted); }
 </style>

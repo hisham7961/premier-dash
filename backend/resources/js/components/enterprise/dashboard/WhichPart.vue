@@ -50,6 +50,6 @@ const blocks = computed(() => (parts.data.value?.data?.blocks ?? []).filter(({ k
 </template>
 
 <style scoped>
-.which { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
-.which__note { margin: 0; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+.which { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-3); }
+.which__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

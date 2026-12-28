@@ -47,9 +47,9 @@ const many = computed(() => {
 </template>
 
 <style scoped>
-.meeting { display: grid; gap: 4px; padding: 14px 0; border-block-end: 1px solid var(--border); }
+.meeting { display: grid; gap: var(--space-1); padding: var(--space-4) 0; border-block-end: 1px solid var(--border); }
 .meeting:last-child { border-block-end: 0; }
 .meeting p { margin: 0; }
-.meeting__name { font-size: 15.5px; font-weight: 600; line-height: 1.6; color: var(--text); overflow-wrap: anywhere; }
-.meeting__about { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.meeting__name { font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
+.meeting__about { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

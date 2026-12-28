@@ -74,16 +74,16 @@ const counts = computed(() => [['right', trial.value.counts.right], ['wrong', tr
 </template>
 
 <style scoped>
-.trial { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
-.trial p { margin: 0; line-height: 1.7; }
-.trial__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; }
-.trial__top > a { display: inline-flex; align-items: center; min-height: 40px; font-weight: 600; color: var(--brand-ink); }
-.trial__runs, .trial__said { padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.trial__runs { display: grid; justify-items: start; gap: 8px; font-size: 14.5px; }
-.trial__said { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 32px; align-items: start; }
-.trial__said dl { display: flex; gap: 24px; margin: 0; }
-.trial__said dt { font-size: 13px; color: var(--text-muted); }
-.trial__said dd { margin: 0; font-size: 22px; line-height: 1.4; font-weight: 600; font-variant-numeric: tabular-nums; }
-.trial__note { font-size: 13.5px; color: var(--text-muted); }
+.trial { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.trial p { margin: 0; line-height: var(--leading-body); }
+.trial__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-4); }
+.trial__top > a { display: inline-flex; align-items: center; min-height: 40px; font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.trial__runs, .trial__said { padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.trial__runs { display: grid; justify-items: start; gap: var(--space-2); font-size: var(--type-2); }
+.trial__said { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-4) var(--space-6); align-items: start; }
+.trial__said dl { display: flex; gap: var(--space-5); margin: 0; }
+.trial__said dt { font-size: var(--type-1); color: var(--text-muted); }
+.trial__said dd { margin: 0; font-size: var(--type-4); line-height: var(--leading-head); font-weight: 500; font-variant-numeric: tabular-nums; }
+.trial__note { font-size: var(--type-1); color: var(--text-muted); }
 @media (max-width: 760px) { .trial__said { grid-template-columns: minmax(0, 1fr); } }
 </style>

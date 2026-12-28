@@ -108,16 +108,16 @@ const periodLabel = computed(() => {
 .targets {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: var(--space-4);
 }
 .target + .target {
-    padding-top: 20px;
+    padding-top: var(--space-5);
     border-top: 1px solid var(--border);
 }
 .target__figure {
     margin: 0;
     color: var(--text);
-    font-weight: 600;
+    font-weight: 500;
 }
 .target__others {
     margin: 0;
@@ -126,17 +126,17 @@ const periodLabel = computed(() => {
 .target {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--space-3);
 }
 .target__row {
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
-    gap: 16px;
+    gap: var(--space-4);
     flex-wrap: wrap;
 }
 .target__caption {
-    margin: 0 0 2px;
+    margin: 0 0 var(--space-1);
     color: var(--text-subtle);
 }
 .target__value {
@@ -156,7 +156,7 @@ const periodLabel = computed(() => {
 .target__footer {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--space-3);
     flex-wrap: wrap;
 }
 .target__pace {
@@ -171,9 +171,9 @@ const periodLabel = computed(() => {
     background: transparent;
     color: var(--brand-ink);
     font: inherit;
-    font-size: 13.5px;
-    font-weight: 600;
+    font-size: var(--type-1);
+    font-weight: 500;
     cursor: pointer;
-    padding: 4px;
+    padding: var(--space-1);
 }
 </style>

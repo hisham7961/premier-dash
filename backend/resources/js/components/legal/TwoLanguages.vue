@@ -52,7 +52,7 @@ const fields = computed(() => {
 .two {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-    gap: 14px;
+    gap: var(--space-3);
 }
-.two__below { grid-column: 1 / -1; margin: -8px 0 0; color: var(--text-subtle); }
+.two__below { grid-column: 1 / -1; margin: calc(-1 * var(--space-2)) 0 0; color: var(--text-subtle); }
 </style>

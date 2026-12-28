@@ -54,21 +54,21 @@ const each = (row) => [row.says ?? { standing: 'unknown' }].flat();
 </template>
 
 <style scoped>
-.statements { container-type: inline-size; margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.statements li { display: grid; gap: 8px 20px; padding: 14px 16px; }
+.statements { container-type: inline-size; margin: 0; padding: 0; list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
+.statements li { display: grid; gap: var(--space-2) var(--space-4); padding: var(--space-4) var(--space-4); }
 .statements li + li { border-block-start: 1px solid var(--border); }
-.statements__head { display: flex; flex-wrap: wrap; align-content: start; align-items: center; gap: 4px 10px; min-width: 0; }
-.statements__head h3 { margin: 0; font-size: 14px; line-height: 1.6; font-weight: 600; color: var(--text-muted); overflow-wrap: anywhere; }
-.statements__head p { flex-basis: 100%; margin: 0; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
-.statements__says { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 12px 20px; min-width: 0; }
-.statements__one { display: grid; align-content: start; justify-items: start; gap: 4px; min-width: 0; }
-.statements__one + .statements__one { padding-block-start: 12px; border-block-start: 1px dashed var(--border-strong); }
-.statements__one > :deep(.btn) { margin-inline-start: -10px; color: var(--brand-ink); }
-.statements__place { font-size: 13px; color: var(--text-muted); }
-.statements__acts { display: flex; flex-wrap: wrap; align-content: start; gap: 6px; }
+.statements__head { display: flex; flex-wrap: wrap; align-content: start; align-items: center; gap: var(--space-1) var(--space-2); min-width: 0; }
+.statements__head h3 { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text-muted); overflow-wrap: anywhere; }
+.statements__head p { flex-basis: 100%; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.statements__says { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: var(--space-3) var(--space-4); min-width: 0; }
+.statements__one { display: grid; align-content: start; justify-items: start; gap: var(--space-1); min-width: 0; }
+.statements__one + .statements__one { padding-block-start: var(--space-3); border-block-start: 1px dashed var(--border-strong); }
+.statements__one > :deep(.btn) { margin-inline-start: calc(-1 * var(--space-3)); color: var(--brand-ink); }
+.statements__place { font-size: var(--type-1); color: var(--text-muted); }
+.statements__acts { display: flex; flex-wrap: wrap; align-content: start; gap: var(--space-2); }
 .statements__acts:empty { display: none; }
 @container (min-width: 40rem) {
     .statements li { grid-template-columns: minmax(0, 13rem) minmax(0, 1fr) auto; }
-    .statements__one + .statements__one { padding-block-start: 0; padding-inline-start: 20px; border-block-start: 0; border-inline-start: 1px dashed var(--border-strong); }
+    .statements__one + .statements__one { padding-block-start: 0; padding-inline-start: var(--space-5); border-block-start: 0; border-inline-start: 1px dashed var(--border-strong); }
 }
 </style>

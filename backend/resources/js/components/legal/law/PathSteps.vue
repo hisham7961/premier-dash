@@ -49,5 +49,5 @@ const rows = computed(() => stepRows(props.path, { t, locale: locale.value }).ma
 </template>
 
 <style scoped>
-.go { display: inline-flex; align-items: center; min-height: 36px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.go { display: inline-flex; align-items: center; min-height: 36px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 </style>

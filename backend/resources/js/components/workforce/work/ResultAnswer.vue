@@ -47,12 +47,12 @@ const groups = computed(() => [
 </template>
 
 <style scoped>
-.says { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.says h3 { margin: 0 0 6px; font-size: 13.5px; font-weight: 600; color: var(--text-muted); }
+.says { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.says h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
 .says p, .says ul { margin: 0; padding: 0; }
-.says ul { list-style: none; display: grid; gap: 8px; }
-.says li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 14.5px; line-height: 1.7; color: var(--text); overflow-wrap: anywhere; }
-.says__line { max-width: 72ch; font-size: 16.5px; line-height: 1.8; color: var(--text); overflow-wrap: anywhere; }
-.says__note { margin-block-end: 6px !important; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.says--dispute { padding: 12px 14px; background: var(--warning-tint); border-radius: var(--radius-md); }
+.says ul { list-style: none; display: grid; gap: var(--space-2); }
+.says li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); font-size: var(--type-2); line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
+.says__line { max-width: 72ch; font-size: var(--type-3); line-height: var(--leading-read); color: var(--text); overflow-wrap: anywhere; }
+.says__note { margin-block-end: var(--space-2) !important; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.says--dispute { padding: var(--space-3) var(--space-4); background: var(--warning-tint); border-radius: var(--radius-md); }
 </style>

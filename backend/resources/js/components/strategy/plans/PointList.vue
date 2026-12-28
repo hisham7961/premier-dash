@@ -87,5 +87,5 @@ const decide = (one, decision, { reason } = {}) => center.post(`${items.value}/$
 
 <style scoped>
 .points { min-width: 0; }
-.points__rests { margin-block-start: 4px; }
+.points__rests { margin-block-start: var(--space-1); }
 </style>

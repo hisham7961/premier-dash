@@ -16,15 +16,16 @@ const auth = useAuthStore();
 
 <style scoped>
 .nf {
-    padding: 48px 20px;
+    padding: var(--space-7) var(--space-5);
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2);
 }
 .nf__link {
     color: var(--brand-ink);
-    font-weight: 600;
-    font-size: 14px;
+    text-decoration-line: underline;
+    font-weight: 500;
+    font-size: var(--type-1);
 }
 </style>

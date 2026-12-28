@@ -27,6 +27,6 @@ const says = computed(() => {
 </template>
 
 <style scoped>
-.steps { display: grid; gap: 4px; min-width: 96px; max-width: 220px; }
-.steps__says { font-size: 13px; line-height: 1.5; color: var(--text-muted); }
+.steps { display: grid; gap: var(--space-1); min-width: 96px; max-width: 220px; }
+.steps__says { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

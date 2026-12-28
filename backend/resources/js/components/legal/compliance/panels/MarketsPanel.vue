@@ -62,8 +62,8 @@ const rows = computed(() => props.module.coverage.map((line, index) => ({
 </template>
 
 <style scoped>
-.market { font-weight: 600; color: var(--text); }
-.asks { display: flex; flex-wrap: wrap; gap: 0 14px; margin: 0; font-size: 13.5px; line-height: 1.8; }
-.asks__who { flex: 0 0 auto; font-weight: 600; }
+.market { font-weight: 500; color: var(--text); }
+.asks { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: 0; font-size: var(--type-1); line-height: var(--leading-read); }
+.asks__who { flex: 0 0 auto; font-weight: 500; }
 .asks__count, .asks--unknown { color: var(--text-muted); }
 </style>

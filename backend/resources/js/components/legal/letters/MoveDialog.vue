@@ -89,5 +89,5 @@ async function save() {
 </template>
 
 <style scoped>
-.only { margin: 0; font-size: 15px; font-weight: 600; color: var(--text); }
+.only { margin: 0; font-size: var(--type-2); font-weight: 500; color: var(--text); }
 </style>

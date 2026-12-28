@@ -131,9 +131,9 @@ const form = computed(() => {
 
 <style scoped>
 .cell { display: inline-block; }
-.under { display: block; margin-block-start: 4px; font-size: 12.5px; font-weight: 450; line-height: 1.6; color: var(--text-muted); }
+.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
 .quiet { color: var(--text-muted); }
-.acts { display: inline-flex; justify-content: flex-end; gap: 4px 8px; white-space: nowrap; }
+.acts { display: inline-flex; justify-content: flex-end; gap: var(--space-1) var(--space-2); white-space: nowrap; }
 @media (max-width: 640px) {
     .cell { text-align: end; }
 }

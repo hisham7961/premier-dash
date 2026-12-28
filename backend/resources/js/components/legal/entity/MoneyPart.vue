@@ -59,5 +59,5 @@ const there = computed(() => (calendar.data.value?.meta.years_of_places ?? []).m
 </template>
 
 <style scoped>
-.year { margin: 8px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.year { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

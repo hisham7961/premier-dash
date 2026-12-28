@@ -25,8 +25,8 @@ const more = (turn) => [
 </template>
 
 <style scoped>
-.turns { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.turns li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 14px; line-height: 1.6; }
-.turns__who { font-weight: 600; color: var(--text); }
+.turns { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.turns li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); }
+.turns__who { font-weight: 500; color: var(--text); }
 .turns__more { color: var(--text-muted); }
 </style>

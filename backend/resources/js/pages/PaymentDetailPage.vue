@@ -112,7 +112,6 @@ onMounted(load);
             <AlertBanner
                 v-if="payment.is_internal_transfer"
                 tone="warning"
-                icon="!"
                 :title="t('payments.transfer')"
                 :body="t('payments.transferNote')"
             />
@@ -122,7 +121,6 @@ onMounted(load);
             <AlertBanner
                 v-else-if="payment.is_internal_transfer === null"
                 tone="info"
-                icon="?"
                 :title="t('payments.transferUnknown')"
                 :body="t('payments.transferUnknownNote')"
             />
@@ -191,17 +189,17 @@ onMounted(load);
 <style scoped>
 .facts {
     display: grid;
-    gap: 14px;
+    gap: var(--space-3);
     grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
     margin: 0;
 }
 .facts dt {
-    font-size: 12.5px;
-    font-weight: 600;
+    font-size: var(--type-0);
+    font-weight: 500;
     color: var(--text-muted);
-    margin-bottom: 3px;
+    margin-bottom: var(--space-1);
 }
-.facts dd { margin: 0; font-size: 15px; }
-.facts__strong { font-weight: 700; }
-.chip-after { margin-inline-start: 6px; }
+.facts dd { margin: 0; font-size: var(--type-2); }
+.facts__strong { font-weight: 500; }
+.chip-after { margin-inline-start: var(--space-2); }
 </style>

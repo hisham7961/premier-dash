@@ -55,10 +55,10 @@ const rows = computed(() => props.module.required_and_held.map((row, index) => (
 </template>
 
 <style scoped>
-.what { font-weight: 600; color: var(--text); text-decoration: none; }
+.what { font-weight: 500; color: var(--text); text-decoration: none; }
 a.what:hover, .record__name:hover { text-decoration: underline; }
-.where { display: block; max-width: 28rem; font-size: 13px; font-weight: 450; line-height: 1.7; color: var(--text-muted); }
-.record { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
-.record__not { font-size: 13px; color: var(--text-muted); }
+.where { display: block; max-width: 28rem; font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
+.record { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); }
+.record__not { font-size: var(--type-1); color: var(--text-muted); }
 .record__name { color: var(--text); text-decoration: none; }
 </style>

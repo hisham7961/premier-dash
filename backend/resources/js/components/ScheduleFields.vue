@@ -41,6 +41,6 @@ const dayOptions = Array.from({ length: 28 }, (_, index) => ({ value: index + 1,
 </template>
 
 <style scoped>
-.when { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-block-start: 14px; }
-.when__note { margin: 14px 0 0; color: var(--text-muted); }
+.when { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-3); margin-block-start: var(--space-3); }
+.when__note { margin: var(--space-3) 0 0; color: var(--text-muted); }
 </style>

@@ -120,7 +120,7 @@ const tasks = computed(() => one.value.tasks.map((task) => ({
 </template>
 
 <style scoped>
-.disputed { margin: 0; max-width: 46rem; font-size: 14px; line-height: 1.7; color: var(--text); }
-.acts { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
+.disputed { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.acts { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2); }
 @media (pointer: coarse) { .acts__first { min-height: 44px; } }
 </style>

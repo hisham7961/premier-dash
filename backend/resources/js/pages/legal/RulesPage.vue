@@ -124,11 +124,11 @@ const bringing = ref(false);
 
 <style scoped>
 .scope { margin: 0; }
-.name { font-weight: 600; color: var(--text); text-decoration: none; }
+.name { font-weight: 500; color: var(--text); text-decoration: none; }
 .name:hover { color: var(--brand-ink); text-decoration: underline; }
-.under { display: block; margin-block-start: 2px; font-size: 12.5px; font-weight: 450; line-height: 1.6; color: var(--text-muted); }
+.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
 .line { display: block; }
-.line + .line { margin-block-start: 4px; }
-.onward { margin: 0; font-size: 14px; }
-.onward a { font-weight: 600; color: var(--brand-ink); }
+.line + .line { margin-block-start: var(--space-1); }
+.onward { margin: 0; font-size: var(--type-1); }
+.onward a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 </style>

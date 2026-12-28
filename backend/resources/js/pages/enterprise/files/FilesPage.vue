@@ -153,9 +153,9 @@ const inFile = ({ fresh, refused }) => [fresh > 0 ? tn('enterprise.files.history
 </template>
 
 <style scoped>
-.name { font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.name { font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
 .said { display: block; font-variant-numeric: tabular-nums; }
-.more { margin-block-start: 12px; }
-.template { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.more { margin-block-start: var(--space-3); }
+.template { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); }
 .template > :first-child { flex: 1 1 240px; max-inline-size: 420px; }
 </style>

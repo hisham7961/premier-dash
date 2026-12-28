@@ -53,28 +53,28 @@ const otherwise = computed(() => props.release.otherwise ?? []);
 
 <style scoped>
 .says { margin: 0; color: var(--text-muted); max-inline-size: 72ch; }
-.heading { margin: 16px 0 0; font-size: 0.875rem; font-weight: 600; }
-.rows { margin: 4px 0 0; }
+.heading { margin: var(--space-4) 0 0; font-size: var(--type-1); font-weight: 500; }
+.rows { margin: var(--space-1) 0 0; }
 .rows > div {
     display: grid;
-    gap: 2px 24px;
-    padding-block: 8px;
+    gap: var(--space-1) var(--space-5);
+    padding-block: var(--space-2);
     border-block-end: 1px solid var(--border);
-    font-size: 0.875rem;
+    font-size: var(--type-1);
 }
 @media (min-width: 900px) {
     .rows > div { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
 }
-.rows dt { font-weight: 600; }
+.rows dt { font-weight: 500; }
 .rows dd { margin: 0; color: var(--text-muted); max-inline-size: 72ch; }
-.names { margin-block-start: 16px; }
-.names summary { cursor: pointer; font-size: 0.875rem; font-weight: 600; }
+.names { margin-block-start: var(--space-4); }
+.names summary { cursor: pointer; font-size: var(--type-1); font-weight: 500; }
 .name {
     display: inline-block;
-    margin-inline-end: 10px;
+    margin-inline-end: var(--space-2);
     font-family: var(--font-mono, ui-monospace, monospace);
-    font-size: 0.8125rem;
+    font-size: var(--type-1);
     overflow-wrap: anywhere;
 }
-.note { display: block; margin-block-start: 2px; }
+.note { display: block; margin-block-start: var(--space-1); }
 </style>

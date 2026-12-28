@@ -47,6 +47,6 @@ const act = (decision, { reason, into }) => center.post(`/rivals/${props.rival.i
 </template>
 
 <style scoped>
-.stands { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
-.stands p { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); overflow-wrap: anywhere; }
+.stands { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.stands p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
 </style>

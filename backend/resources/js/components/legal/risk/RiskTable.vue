@@ -66,15 +66,15 @@ function placeAndDay(risk) {
 
 <style scoped>
 .cell { display: inline-block; }
-.title { font-weight: 600; color: var(--text); text-decoration: none; }
+.title { font-weight: 500; color: var(--text); text-decoration: none; }
 .title:hover { color: var(--brand-ink); text-decoration: underline; }
-.under { display: block; margin-block-start: 2px; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
-.late { display: block; font-size: 12.5px; font-weight: 600; color: var(--danger-text); }
+.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.late { display: block; font-size: var(--type-0); font-weight: 500; color: var(--danger-text); }
 .quiet { color: var(--text-muted); }
 @media (max-width: 640px) {
     .cell { text-align: end; }
 }
 @media (min-width: 641px) {
-    .framed { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+    .framed { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
 }
 </style>

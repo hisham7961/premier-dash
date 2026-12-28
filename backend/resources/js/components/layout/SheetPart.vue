@@ -1,0 +1,51 @@
+<script setup>
+/*
+ * A part of a sheet, under a hairline: its name and a word about it, and what it holds.
+ *
+ * `beside` puts the name into a column of its own, for a form or a record whose parts are few lines each. `flush` lets a
+ * table or a list run to the edges; its text keeps the line of the heading by itself.
+ */
+import { useId } from 'vue';
+import NoteLine from '../ui/NoteLine.vue';
+
+defineProps({
+    title: { type: String, default: null },
+    note: { type: String, default: null },
+    flush: { type: Boolean, default: false },
+    beside: { type: Boolean, default: false },
+    level: { type: Number, default: 3 },
+});
+
+const heading = useId();
+</script>
+
+<template>
+  <section class="part" :class="{ 'part--flush': flush, 'part--beside': beside }" :aria-labelledby="title ? heading : null">
+    <header v-if="title || $slots.acts" class="part__head">
+      <div class="part__names">
+        <component :is="`h${level}`" v-if="title" :id="heading" class="part__title">{{ title }}</component>
+        <NoteLine v-if="note" :notes="[note]" />
+      </div>
+      <slot name="acts" />
+    </header>
+    <div class="part__body"><slot /></div>
+  </section>
+</template>
+
+<style scoped>
+.part { min-width: 0; padding: var(--space-5) var(--table-inset); }
+.part + .part { border-block-start: 1px solid var(--line); }
+.part__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2) var(--space-4); margin-block-end: var(--space-3); }
+.part__names { flex: 1 1 12rem; min-width: 0; }
+.part__title { margin: 0; font-size: var(--type-2); line-height: var(--leading-head); font-weight: 500; }
+.part__body { min-width: 0; }
+.part:not(.part--flush) .part__body { --table-inset: 0px; }
+.part--beside .part__body { display: grid; gap: var(--space-4); }
+.part--flush { padding-inline: 0; padding-block-end: 0; }
+.part--flush .part__head { padding-inline: var(--table-inset); }
+@media (min-width: 900px) {
+    .part--beside { display: grid; grid-template-columns: minmax(12rem, 1fr) minmax(0, 2.4fr); gap: var(--space-6); }
+    .part--beside .part__head { display: block; margin: 0; }
+    .part--beside .part__body:only-child { grid-column: 1 / -1; }
+}
+</style>

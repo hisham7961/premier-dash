@@ -88,7 +88,7 @@ const putIntoWords = () => run(async () => {
 </template>
 
 <style scoped>
-.frame { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
-.frame__law { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); align-items: start; gap: 14px; }
-.frame__none { font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.frame { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.frame__law { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); align-items: start; gap: var(--space-3); }
+.frame__none { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

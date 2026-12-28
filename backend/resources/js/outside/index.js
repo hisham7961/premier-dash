@@ -26,7 +26,8 @@ function applyTheme() {
         // No storage in this window.
     }
 
-    document.documentElement.setAttribute('data-theme', ['light', 'dark'].includes(kept) ? kept : dark.matches ? 'dark' : 'light');
+    // Dark greets whoever never chose, as in the application. Only who asked for the theme of the device follows it.
+    document.documentElement.setAttribute('data-theme', kept === 'light' || (kept === 'system' && !dark.matches) ? 'light' : 'dark');
 }
 
 applyLanguage();

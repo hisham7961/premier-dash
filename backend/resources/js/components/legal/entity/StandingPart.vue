@@ -154,9 +154,9 @@ const dutyFacts = computed(() => [
 </template>
 
 <style scoped>
-.twin__lacks { margin: 8px 0 0; font-size: 14.5px; line-height: 1.7; color: var(--text); }
-.twin__also { margin: 6px 0 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.twin__go { display: inline-block; margin-block-start: 8px; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
-.twin__card { padding: 8px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.twin__none { margin: 0; padding: 12px 16px; border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.twin__lacks { margin: var(--space-2) 0 0; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text); }
+.twin__also { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.twin__go { display: inline-block; margin-block-start: var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.twin__card { padding: var(--space-2) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.twin__none { margin: 0; padding: var(--space-3) var(--space-4); border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

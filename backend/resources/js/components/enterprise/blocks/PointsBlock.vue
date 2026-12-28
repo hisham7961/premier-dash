@@ -40,5 +40,5 @@ const figures = computed(() => props.block.points.flatMap((point) => [point.acro
 </template>
 
 <style scoped>
-.points { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.points { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
 </style>

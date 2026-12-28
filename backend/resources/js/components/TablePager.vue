@@ -68,9 +68,9 @@ const options = computed(() => {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: var(--space-3);
     flex-wrap: wrap;
-    padding: 12px 4px 0;
+    padding: var(--space-3) var(--space-1) 0;
 }
 .pager__count,
 .pager__page {
@@ -80,13 +80,13 @@ const options = computed(() => {
 .pager__controls {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-2);
     flex-wrap: wrap;
 }
 .pager__perpage {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2);
     color: var(--text-muted);
 }
 .pager__perpage :deep(.select) {

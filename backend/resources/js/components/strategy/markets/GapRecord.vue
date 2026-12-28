@@ -69,13 +69,13 @@ const facts = computed(() => [
 </template>
 
 <style scoped>
-.gap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
-.gap header { display: grid; gap: 6px; }
-.gap header p, .gap__sides p { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.gap h2 { margin: 0; font-size: 20px; font-weight: 650; overflow-wrap: anywhere; }
-.gap__stands { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.gap { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.gap header { display: grid; gap: var(--space-2); }
+.gap header p, .gap__sides p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.gap h2 { margin: 0; font-size: var(--type-4); font-weight: 500; overflow-wrap: anywhere; }
+.gap__stands { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .gap__sides { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
-.gap__sides section { display: grid; align-content: start; gap: 6px; padding: 14px 16px; background: var(--surface); }
-.gap__sides h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.gap__sides section { display: grid; align-content: start; gap: var(--space-2); padding: var(--space-4) var(--space-4); background: var(--surface); }
+.gap__sides h3 { margin: 0; font-size: var(--type-2); font-weight: 500; }
 @media (min-width: 720px) { .gap__sides { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>

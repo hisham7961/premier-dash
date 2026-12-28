@@ -53,10 +53,10 @@ const present = computed(() => props.meeting.attendance.map((one, at) => ({
 </template>
 
 <style scoped>
-.meeting { padding: 8px 16px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.meeting__title { margin: 12px 0 2px; font-size: 13.5px; font-weight: 600; color: var(--text-muted); }
-.meeting__who { margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.7; }
-.meeting__who li { display: flex; justify-content: space-between; gap: 16px; padding-block: 6px; }
+.meeting { padding: var(--space-2) var(--space-4) var(--space-3); background: var(--surface); border-radius: var(--radius-lg); }
+.meeting__title { margin: var(--space-3) 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
+.meeting__who { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
+.meeting__who li { display: flex; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-2); }
 .meeting__who li + li { border-block-start: 1px solid var(--border); }
-.meeting__by { display: block; margin: 0; font-size: 13px; color: var(--text-muted); }
+.meeting__by { display: block; margin: 0; font-size: var(--type-1); color: var(--text-muted); }
 </style>

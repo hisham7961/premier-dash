@@ -88,16 +88,16 @@ const stop = () => props.actions.ask({
 </template>
 
 <style scoped>
-.steps { display: grid; gap: 0; margin: 0; padding-inline-start: 1.5rem; }
-.step { padding-block: 10px; padding-inline-start: 4px; }
+.steps { display: grid; gap: 0; margin: 0; padding-inline-start: var(--space-5); }
+.step { padding-block: var(--space-3); padding-inline-start: var(--space-1); }
 .step + .step { border-block-start: 1px solid var(--border); }
-.step::marker { font-weight: 600; color: var(--text-muted); }
-.step__head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 13.5px; }
-.step__name { font-size: 14.5px; font-weight: 600; color: var(--text); }
+.step::marker { font-weight: 500; color: var(--text-muted); }
+.step__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); font-size: var(--type-1); }
+.step__name { font-size: var(--type-2); font-weight: 500; color: var(--text); }
 .step--waiting .step__name { font-weight: 500; color: var(--text-muted); }
 .step__who { color: var(--text-muted); }
 .step__note { display: block; }
-.quiet { margin: 2px 0 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 8px 0 0; }
-.link { font-size: 13.5px; color: var(--brand-ink); }
+.quiet { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.do { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: var(--space-2) 0 0; }
+.link { font-size: var(--type-1); color: var(--brand-ink); text-decoration-line: underline; }
 </style>

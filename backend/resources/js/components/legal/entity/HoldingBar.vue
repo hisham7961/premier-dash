@@ -34,13 +34,13 @@ const says = computed(() => t(`legal.owners.${props.holding.state}`, { known: pe
 </template>
 
 <style scoped>
-.holding + .holding { margin-block-start: 16px; }
-.holding__class { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--text-muted); }
-.holding__says { margin: 0 0 8px; font-size: 14px; line-height: 1.7; color: var(--text); }
+.holding + .holding { margin-block-start: var(--space-4); }
+.holding__class { margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
+.holding__says { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .holding__says--wrong { color: var(--danger-text); }
-.holding__bar { display: flex; gap: 2px; block-size: 12px; }
+.holding__bar { display: flex; gap: var(--space-1); block-size: 12px; }
 .holding__part { min-inline-size: 2px; background: var(--brand-fill); }
-.holding__part:first-child { border-start-start-radius: 4px; border-end-start-radius: 4px; }
-.holding__part:last-child, .holding__rest { border-start-end-radius: 4px; border-end-end-radius: 4px; }
+.holding__part:first-child { border-start-start-radius: var(--corner-mark); border-end-start-radius: var(--corner-mark); }
+.holding__part:last-child, .holding__rest { border-start-end-radius: var(--corner-mark); border-end-end-radius: var(--corner-mark); }
 .holding__rest { flex: 1; border: 1px dashed var(--border-control); }
 </style>

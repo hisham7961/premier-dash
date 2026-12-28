@@ -182,33 +182,33 @@ async function decide(how) {
 </template>
 
 <style scoped>
-.ask { display: grid; gap: 14px; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.ask { display: grid; gap: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .ask p { margin: 0; }
-.ask h3 { margin: 0; font-size: 13.5px; font-weight: 600; }
-.ask__head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.ask h3 { margin: 0; font-size: var(--type-1); font-weight: 500; }
+.ask__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
 .ask__note { color: var(--text); overflow-wrap: anywhere; }
-.ask__quiet { font-size: 13.5px; }
+.ask__quiet { font-size: var(--type-1); }
 /* A broken edge: there is something here, and it is not shown. */
-.ask__held { padding: 12px 14px; border: 1px dashed var(--border-strong); border-radius: var(--radius-md); }
+.ask__held { padding: var(--space-3) var(--space-4); border: 1px dashed var(--border-strong); border-radius: var(--radius-md); }
 .ask pre {
-    margin: 8px 0 0;
-    padding: 12px 14px;
+    margin: var(--space-2) 0 0;
+    padding: var(--space-3) var(--space-4);
     max-height: 22rem;
     overflow: auto;
     font-family: var(--font-mono, ui-monospace, monospace);
-    font-size: 12.5px;
-    line-height: 1.6;
+    font-size: var(--type-0);
+    line-height: var(--leading-body);
     color: var(--text);
     background: var(--surface-sunken);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
 }
-.ask summary { font-weight: 600; cursor: pointer; }
+.ask summary { font-weight: 500; cursor: pointer; }
 .ask summary:hover { color: var(--text); }
-.ask details { display: grid; gap: 8px; font-size: 13.5px; overflow-wrap: anywhere; }
-.ask details p, .ask details h3 { margin-block-start: 8px; }
-.ask ul { display: grid; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
-.ask li { display: flex; flex-wrap: wrap; gap: 0 12px; }
-.ask__event { font-weight: 600; color: var(--text); }
+.ask details { display: grid; gap: var(--space-2); font-size: var(--type-1); overflow-wrap: anywhere; }
+.ask details p, .ask details h3 { margin-block-start: var(--space-2); }
+.ask ul { display: grid; gap: var(--space-2); margin: var(--space-2) 0 0; padding: 0; list-style: none; }
+.ask li { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); }
+.ask__event { font-weight: 500; color: var(--text); }
 .ask__said { flex-basis: 100%; }
 </style>

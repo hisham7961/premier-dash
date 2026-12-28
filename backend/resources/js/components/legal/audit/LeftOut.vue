@@ -32,10 +32,10 @@ const counted = computed(() => props.notes.some(({ count }) => count !== null));
 </template>
 
 <style scoped>
-.left__title { margin: 0; font-size: 13.5px; font-weight: 600; line-height: 1.7; color: var(--text); }
-.left__notes { display: grid; gap: 4px; margin: 2px 0 0; padding: 0; list-style: none; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.left__notes--counted { grid-template-columns: max-content minmax(0, 1fr); column-gap: 12px; }
+.left__title { margin: 0; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
+.left__notes { display: grid; gap: var(--space-1); margin: var(--space-1) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.left__notes--counted { grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--space-3); }
 .left__notes--counted li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
 .left__notes span { max-width: 76ch; }
-.left__count { font-weight: 600; text-align: end; color: var(--text); }
+.left__count { font-weight: 500; text-align: end; color: var(--text); }
 </style>

@@ -89,7 +89,7 @@ const table = computed(() => (props.bare ? null : props.table ?? { head: [t('cha
 .cloud__up { grid-area: 1 / 1 / 2 / 3; padding-block-end: 18px; color: var(--text-2); }
 .cloud__axis { grid-area: 2 / 1; position: relative; padding-inline-end: 22px; }
 .cloud__axis span { display: block; block-size: 0; }
-.cloud__axis b { position: absolute; inset-inline-start: 0; font-weight: 400; line-height: 1; transform: translateY(-50%); white-space: nowrap; }
+.cloud__axis b { position: absolute; inset-inline-start: 0; font-weight: 400; line-height: var(--leading-tight); transform: translateY(-50%); white-space: nowrap; }
 .cloud__axis i { display: block; block-size: 0; overflow: hidden; white-space: nowrap; visibility: hidden; font-style: normal; }
 .cloud__field { grid-area: 2 / 2; position: relative; container-type: size; margin-inline-end: 14px; }
 .cloud__rule { position: absolute; inset-inline: -14px; block-size: 1px; background: color-mix(in srgb, var(--line) 70%, transparent); }
@@ -105,7 +105,7 @@ const table = computed(() => (props.bare ? null : props.table ?? { head: [t('cha
 .cloud__mark.is-square { border-radius: 6px; }
 .cloud__mark.is-corner { border-radius: 6px; rotate: 45deg; }
 .cloud__mark.is-corner b { rotate: -45deg; }
-.cloud__mark b { font-weight: 600; line-height: 1; }
+.cloud__mark b { font-weight: 500; line-height: var(--leading-tight); }
 .cloud__mark.is-at { z-index: 1; background: var(--bone); color: var(--on-bone); box-shadow: 0 0 0 3px var(--behind); }
 .cloud__reading { --side: 18px; position: absolute; z-index: 2; inset-block-start: 0; inset-inline-start: 0; inline-size: max-content; max-inline-size: min(280px, 80cqw); padding: 10px 14px; pointer-events: none; transform: translate(clamp(0px, calc(var(--x) * 100cqw + var(--side)), calc(100cqw - 100%)), calc(var(--y) * 100cqh + 8px)); }
 .cloud__reading.is-back { transform: translate(clamp(0px, calc(var(--x) * 100cqw - 100% - var(--side)), calc(100cqw - 100%)), calc(var(--y) * 100cqh + 8px)); }
@@ -120,6 +120,6 @@ const table = computed(() => (props.bare ? null : props.table ?? { head: [t('cha
 .cloud__hold:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; border-radius: 12px; }
 .cloud__ticks { grid-area: 3 / 2; position: relative; block-size: 30px; margin-inline-end: 14px; container-type: inline-size; }
 .cloud .cloud__ticks { margin-inline-end: 14px; }
-.cloud__ticks span { position: absolute; inset-block-start: 16px; inset-inline-start: 0; white-space: nowrap; line-height: 1; transform: translateX(clamp(0px, calc(var(--x) * 100cqw - 50%), calc(100cqw - 100%))); }
+.cloud__ticks span { position: absolute; inset-block-start: 16px; inset-inline-start: 0; white-space: nowrap; line-height: var(--leading-tight); transform: translateX(clamp(0px, calc(var(--x) * 100cqw - 50%), calc(100cqw - 100%))); }
 .cloud__across { grid-area: 4 / 2; padding-block-start: 6px; text-align: center; color: var(--text-2); }
 </style>

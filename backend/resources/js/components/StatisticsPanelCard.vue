@@ -136,22 +136,22 @@ watch(views, (options) => {
 .tools {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-2);
     flex-wrap: wrap;
 }
 .views {
     display: inline-flex;
     border: 1px solid var(--border);
-    border-radius: var(--radius-sm, 6px);
+    border-radius: var(--radius-sm);
     overflow: hidden;
 }
 .views__item {
     border: 0;
     background: transparent;
-    padding: 4px 10px;
+    padding: var(--space-1) var(--space-3);
     font: inherit;
-    font-size: 12px;
-    font-weight: 600;
+    font-size: var(--type-0);
+    font-weight: 500;
     color: var(--text-muted);
     cursor: pointer;
 }
@@ -165,10 +165,10 @@ watch(views, (options) => {
 .open {
     border: 0;
     background: transparent;
-    padding: 4px 0;
+    padding: var(--space-1) 0;
     font: inherit;
-    font-size: 12.5px;
-    font-weight: 600;
+    font-size: var(--type-0);
+    font-weight: 500;
     color: var(--brand-ink);
     cursor: pointer;
 }

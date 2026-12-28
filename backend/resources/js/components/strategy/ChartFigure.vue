@@ -38,9 +38,9 @@ const about = computed(() => [daysOf(props.days, locale.value), props.unit].filt
 </template>
 
 <style scoped>
-.chart { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0; padding: 18px 18px 8px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.chart h3 { margin: 0; font-size: 15px; line-height: 1.6; font-weight: 600; color: var(--text); }
-.chart__about { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.chart__says { margin: 4px 0 0; max-width: 70ch; font-size: 14px; line-height: 1.7; color: var(--text); }
+.chart { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); margin: 0; padding: var(--space-4) var(--space-4) var(--space-2); background: var(--surface); border-radius: var(--radius-lg); }
+.chart h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.chart__about { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.chart__says { margin: var(--space-1) 0 0; max-width: 70ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .chart__method { border-block-end: 0; }
 </style>

@@ -11,7 +11,9 @@
 import { computed, onMounted } from 'vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
+import FilterBar from '../components/legal/FilterBar.vue';
 import UiCard from '../components/UiCard.vue';
+import UiField from '../components/UiField.vue';
 import UiInput from '../components/UiInput.vue';
 import UiSelect from '../components/UiSelect.vue';
 import UiSwitch from '../components/UiSwitch.vue';
@@ -116,30 +118,31 @@ onMounted(load);
     <PageBody>
         <PageHeader :title="t('invoices.title')" />
 
-        <UiCard padded>
-            <div class="filters">
+        <FilterBar>
+            <UiField :label="t('app.search')">
                 <UiInput
                     :model-value="query.search ?? ''"
                     :placeholder="t('app.search')"
                     @update:model-value="setFilter('search', $event)"
+                    type="search"
                 />
-                <UiSelect
-                    :model-value="query.direction_type ?? ''"
-                    :options="directionOptions"
-                    @update:model-value="setFilter('direction_type', $event)"
-                />
-                <UiSelect
-                    :model-value="query.payment_state ?? ''"
-                    :options="paymentOptions"
-                    @update:model-value="setFilter('payment_state', $event)"
-                />
-                <UiSwitch
-                    :model-value="query.overdue === '1' || query.overdue === 1 || query.overdue === true"
-                    :label="t('invoices.overdueOnly')"
-                    @update:model-value="setFilter('overdue', $event ? 1 : null)"
-                />
-            </div>
-        </UiCard>
+            </UiField>
+            <UiSelect
+                :model-value="query.direction_type ?? ''"
+                :options="directionOptions"
+                @update:model-value="setFilter('direction_type', $event)"
+            />
+            <UiSelect
+                :model-value="query.payment_state ?? ''"
+                :options="paymentOptions"
+                @update:model-value="setFilter('payment_state', $event)"
+            />
+            <UiSwitch
+                :model-value="query.overdue === '1' || query.overdue === 1 || query.overdue === true"
+                :label="t('invoices.overdueOnly')"
+                @update:model-value="setFilter('overdue', $event ? 1 : null)"
+            />
+        </FilterBar>
 
         <UiCard :padded="false">
             <DataTable
@@ -201,14 +204,5 @@ onMounted(load);
 </template>
 
 <style scoped>
-.filters {
-    display: grid;
-    gap: 10px;
-    grid-template-columns: 1fr;
-    align-items: center;
-}
-@media (min-width: 900px) {
-    .filters { grid-template-columns: 2fr 1fr 1fr auto; }
-}
-.overdue { margin-inline-start: 6px; }
+.overdue { margin-inline-start: var(--space-2); }
 </style>

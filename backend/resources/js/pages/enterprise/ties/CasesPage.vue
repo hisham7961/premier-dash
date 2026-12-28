@@ -79,10 +79,10 @@ async function look() {
 </template>
 
 <style scoped>
-.open { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 0 0 16px; }
-.open dt { font-size: 13px; color: var(--text-muted); }
-.open dd { margin: 0; font-size: 20px; font-weight: 700; }
-.note { margin: 12px 0 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.ways { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 12px 0 0; }
-.ways a { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 600; }
+.open { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: 0 0 var(--space-4); }
+.open dt { font-size: var(--type-1); color: var(--text-muted); }
+.open dd { margin: 0; font-size: var(--type-4); font-weight: 500; }
+.note { margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.ways { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin: var(--space-3) 0 0; }
+.ways a { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); text-decoration-line: underline; font-weight: 500; }
 </style>

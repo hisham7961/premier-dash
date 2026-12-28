@@ -238,13 +238,13 @@ function remarksOn(shape) {
 </template>
 
 <style scoped>
-.typed { margin: 8px 0 0; max-width: 44rem; font-size: 14px; line-height: 1.75; color: var(--text); }
-.typed--ways { display: flex; flex-wrap: wrap; gap: 4px 20px; font-weight: 600; }
-.typed--ways a { color: var(--brand-ink); }
+.typed { margin: var(--space-2) 0 0; max-width: 44rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); }
+.typed--ways { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-weight: 500; }
+.typed--ways a { color: var(--brand-ink); text-decoration-line: underline; }
 .scope__period {
-    margin: 0 0 4px;
-    font-size: 15px;
-    font-weight: 600;
+    margin: 0 0 var(--space-1);
+    font-size: var(--type-2);
+    font-weight: 500;
     color: var(--text);
 }
 .scope__lines {
@@ -255,23 +255,23 @@ function remarksOn(shape) {
 .kind {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    gap: 2px 12px;
+    gap: var(--space-1) var(--space-3);
     margin: 0;
 }
 .kind dt { color: var(--text-muted); font-weight: 500; }
 .kind dd { margin: 0; }
 .kind__remark {
-    margin: 4px 0 0;
-    font-size: 13px;
-    line-height: 1.6;
-    font-weight: 450;
+    margin: var(--space-1) 0 0;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
+    font-weight: 400;
     color: var(--text-muted);
 }
 .settled {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2);
 }
-.settled__rate { font-weight: 600; }
+.settled__rate { font-weight: 500; }
 </style>

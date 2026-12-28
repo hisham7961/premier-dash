@@ -44,6 +44,6 @@ const open = (one) => props.dialog.ask({
 </template>
 
 <style scoped>
-.say { margin: 0 0 10px; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.acts { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 10px; }
+.say { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-2); }
 </style>

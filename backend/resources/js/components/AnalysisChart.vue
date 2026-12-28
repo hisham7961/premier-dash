@@ -314,7 +314,7 @@ const latestBucket = computed(() => shaped.value.categories.at(-1)?.full ?? '');
 
 <style scoped>
 .chart { inline-size: 100%; }
-.chart__empty { margin: 0; padding: 28px 0; text-align: center; color: var(--text-2); }
-.chart__note { margin: 6px 0 0; color: var(--text-3); font-size: 12px; }
-.chart__each { margin-block-start: 20px; }
+.chart__empty { margin: 0; padding: var(--space-6) 0; text-align: center; color: var(--text-2); }
+.chart__note { margin: var(--space-2) 0 0; color: var(--text-3); font-size: var(--type-0); }
+.chart__each { margin-block-start: var(--space-4); }
 </style>

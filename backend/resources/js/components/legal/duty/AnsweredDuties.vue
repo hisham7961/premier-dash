@@ -89,19 +89,18 @@ const nameOf = (piece) => pieceName(piece, { t, locale: locale.value });
     padding: 0;
     list-style: none;
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
-.duty { display: grid; gap: 10px 24px; padding: 14px 16px; }
+.duty { display: grid; gap: var(--space-2) var(--space-5); padding: var(--space-4) var(--space-4); }
 .duty + .duty { border-block-start: 1px solid var(--border); }
 .duty > div { min-width: 0; }
-.duty__title { font-size: 14.5px; line-height: 1.6; font-weight: 600; color: var(--text); text-decoration: none; }
+.duty__title { font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); text-decoration: none; }
 .duty__title:hover { color: var(--brand-ink); text-decoration: underline; }
-.quiet { margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); overflow-wrap: anywhere; }
-.reason { margin: 4px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--text); }
-.facts { display: grid; gap: 4px; margin: 6px 0 0; padding: 0; list-style: none; }
-.fact { display: block; font-size: 13.5px; line-height: 1.7; font-weight: 600; color: var(--text); }
-.way { font-weight: 600; color: var(--brand-ink); }
+.quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
+.reason { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.facts { display: grid; gap: var(--space-1); margin: var(--space-2) 0 0; padding: 0; list-style: none; }
+.fact { display: block; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.way { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 @media (min-width: 900px) {
     .duty { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 4fr); }
 }

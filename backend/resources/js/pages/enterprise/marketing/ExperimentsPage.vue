@@ -60,7 +60,7 @@ const daysOf = ({ starts_on: from, ends_on: to }) => (from === null ? word('noDa
 </template>
 
 <style scoped>
-.name { display: inline-flex; align-items: center; min-height: 32px; color: var(--brand-ink); font-weight: 600; overflow-wrap: anywhere; }
-.none, .note { font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.note { margin: 12px 0 0; }
+.name { display: inline-flex; align-items: center; min-height: 32px; color: var(--brand-ink); font-weight: 500; overflow-wrap: anywhere; }
+.none, .note { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.note { margin: var(--space-3) 0 0; }
 </style>

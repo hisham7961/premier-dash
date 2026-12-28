@@ -41,10 +41,10 @@ const rows = computed(() => props.areas.filter(({ key }) => key !== 'tower').map
 </template>
 
 <style scoped>
-.areas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 0 32px; }
-.areas__one { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: start; padding: 12px 0; border-block-start: 1px solid var(--border); }
-.areas__name { margin: 0; font-size: 14.5px; font-weight: 600; color: var(--text); }
-.areas__name a { display: inline-flex; align-items: center; min-height: 40px; margin-block: -8px; color: var(--brand-ink); }
-.areas__about { grid-column: 1; margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--text-muted); }
+.areas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 0 var(--space-6); }
+.areas__one { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-3); align-items: start; padding: var(--space-3) 0; border-block-start: 1px solid var(--border); }
+.areas__name { margin: 0; font-size: var(--type-2); font-weight: 500; color: var(--text); }
+.areas__name a { display: inline-flex; align-items: center; min-height: 40px; margin-block: calc(-1 * var(--space-2)); color: var(--brand-ink); text-decoration-line: underline; }
+.areas__about { grid-column: 1; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .areas__one :deep(.chip) { grid-column: 2; grid-row: 1; }
 </style>

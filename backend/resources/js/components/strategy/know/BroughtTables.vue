@@ -51,5 +51,5 @@ const columns = computed(() => [{ key: 'file_name', label: word('file'), primary
 </template>
 
 <style scoped>
-.name { font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.name { font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
 </style>

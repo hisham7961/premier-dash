@@ -179,7 +179,7 @@ const busyWith = (paper, act) => under.value?.id === paper.id && under.value.act
                 </div>
             </dl>
 
-            <AlertBanner tone="info" icon="i" :title="say('room.before')" :body="either(meta.limits?.text, meta.limits?.text_ar)">
+            <AlertBanner tone="info" :title="say('room.before')" :body="either(meta.limits?.text, meta.limits?.text_ar)">
                 <p class="t-body-sm room__recorded">{{ either(meta.recorded?.text, meta.recorded?.text_ar) }}</p>
             </AlertBanner>
 
@@ -229,18 +229,18 @@ const busyWith = (paper, act) => under.value?.id === paper.id && under.value.act
 .room__facts {
     margin: 0;
     display: grid;
-    gap: 8px 24px;
+    gap: var(--space-2) var(--space-5);
 }
 .room__fact dt {
     color: var(--text-muted);
 }
 .room__fact dd {
-    margin: 2px 0 0;
+    margin: var(--space-1) 0 0;
     max-width: 66ch;
     overflow-wrap: anywhere;
 }
 .room__recorded {
-    margin: 6px 0 0;
+    margin: var(--space-2) 0 0;
     color: var(--text-muted);
 }
 .room__heading,
@@ -253,7 +253,7 @@ const busyWith = (paper, act) => under.value?.id === paper.id && under.value.act
 }
 .room__title,
 .reader__title {
-    font-weight: 600;
+    font-weight: 500;
     overflow-wrap: anywhere;
 }
 .room__about,
@@ -264,7 +264,7 @@ const busyWith = (paper, act) => under.value?.id === paper.id && under.value.act
     color: var(--danger-text);
 }
 .room__list {
-    margin: 8px 0 0;
+    margin: var(--space-2) 0 0;
     padding: 0;
     list-style: none;
 }
@@ -273,8 +273,8 @@ const busyWith = (paper, act) => under.value?.id === paper.id && under.value.act
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px 16px;
-    padding-block: 14px;
+    gap: var(--space-2) var(--space-4);
+    padding-block: var(--space-4);
     border-block-start: 1px solid var(--border);
 }
 .room__name {
@@ -282,37 +282,38 @@ const busyWith = (paper, act) => under.value?.id === paper.id && under.value.act
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--space-1);
 }
 .room__acts,
 .reader__acts {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2);
 }
 .reader {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--space-3);
 }
 .reader__bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--space-2);
 }
 /* Its words begin where the title above it does, and not where its padding ends. */
-#back { margin-inline-start: -15px; }
+#back { margin-inline-start: calc(-1 * var(--space-4)); }
 .reader__apart {
     display: inline-flex;
     align-items: center;
     min-height: 36px;
-    padding-inline: 10px;
+    padding-inline: var(--space-3);
     color: var(--brand-ink);
-    font-size: 14px;
-    font-weight: 600;
+    text-decoration-line: underline;
+    font-size: var(--type-1);
+    font-weight: 500;
 }
 .reader__frame {
     width: 100%;

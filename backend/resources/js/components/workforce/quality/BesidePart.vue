@@ -33,7 +33,7 @@ const columns = computed(() => [{ key: 'name', label: t('workforce.quality.measu
 </template>
 
 <style scoped>
-.beside p { margin: 0 0 8px; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.beside p { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .beside__cell { display: inline-grid; justify-items: end; }
-.beside__cell small { font-size: 12.5px; color: var(--text-muted); }
+.beside__cell small { font-size: var(--type-0); color: var(--text-muted); }
 </style>

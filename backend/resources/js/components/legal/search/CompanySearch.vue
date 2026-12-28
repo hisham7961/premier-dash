@@ -121,7 +121,7 @@ const form = computed(() => doing.value && {
 </template>
 
 <style scoped>
-.whose { max-width: 26rem; margin-block-end: 14px; }
-.boxed { padding: 4px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.title { margin: 16px 0 6px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+.whose { max-width: 26rem; margin-block-end: var(--space-3); }
+.boxed { padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.title { margin: var(--space-4) 0 var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
 </style>

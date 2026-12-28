@@ -34,5 +34,5 @@ const unsettled = computed(() => (found.data.value?.data.unsettled ?? []).map((r
 </template>
 
 <style scoped>
-.open { margin: 0; padding: 12px 16px; font-size: 13.5px; line-height: 1.7; color: var(--text); }
+.open { margin: 0; padding: var(--space-3) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 </style>

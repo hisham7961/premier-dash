@@ -64,6 +64,6 @@ async function give() {
 </template>
 
 <style scoped>
-.what { margin: 0; font-size: 14.5px; font-weight: 600; line-height: 1.6; color: var(--text); overflow-wrap: anywhere; }
-.nobody { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text); }
+.what { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
+.nobody { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 </style>

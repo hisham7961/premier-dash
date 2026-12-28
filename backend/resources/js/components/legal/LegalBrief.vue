@@ -53,14 +53,14 @@ const known = computed(() => isAvailable(answer.value.met));
 </template>
 
 <style scoped>
-.brief { display: grid; gap: 6px; width: 100%; min-width: 0; font-size: 13px; line-height: 1.7; }
+.brief { display: grid; gap: var(--space-2); width: 100%; min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .brief p { margin: 0; overflow-wrap: anywhere; }
-.brief__wrong { font-weight: 600; }
+.brief__wrong { font-weight: 500; }
 .brief__wrong a { color: var(--danger-text); }
-.brief__rows { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.brief__rows { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .brief__rows a { color: inherit; }
-.brief__late { font-weight: 600; }
-.brief__quiet { color: var(--text-muted); font-size: 12.5px; }
-.brief__met { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding-block-start: 6px; border-block-start: 1px solid var(--border); }
+.brief__late { font-weight: 500; }
+.brief__quiet { color: var(--text-muted); font-size: var(--type-0); }
+.brief__met { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); padding-block-start: var(--space-2); border-block-start: 1px solid var(--border); }
 .brief__met > span:first-child { color: var(--text-muted); }
 </style>

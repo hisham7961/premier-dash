@@ -93,10 +93,10 @@ const reactions = computed(() => one.value.reactions.map((row) => ({ ...row, id:
 </template>
 
 <style scoped>
-.head { display: grid; gap: 8px; min-width: 0; }
-.head__title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
-.head h2 { margin: 0; font-size: 20px; line-height: 1.5; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-.head__about { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 14px; color: var(--text-muted); }
-.part { display: grid; gap: 14px; min-width: 0; }
-.more { display: block; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+.head { display: grid; gap: var(--space-2); min-width: 0; }
+.head__title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.head h2 { margin: 0; font-size: var(--type-4); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.head__about { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); font-size: var(--type-1); color: var(--text-muted); }
+.part { display: grid; gap: var(--space-3); min-width: 0; }
+.more { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

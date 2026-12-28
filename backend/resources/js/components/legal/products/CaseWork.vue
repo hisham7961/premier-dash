@@ -51,5 +51,5 @@ const TONES = { done: 'positive', blocked: 'warning', cancelled: 'neutral' };
 </template>
 
 <style scoped>
-.under { display: block; margin: 2px 0 0; font-size: 12.5px; color: var(--text-muted); }
+.under { display: block; margin: var(--space-1) 0 0; font-size: var(--type-0); color: var(--text-muted); }
 </style>

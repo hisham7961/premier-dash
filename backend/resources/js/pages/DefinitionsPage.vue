@@ -67,7 +67,6 @@ onMounted(load);
         <AlertBanner
             v-if="meta"
             tone="info"
-            icon="i"
             :body="locale === 'ar' ? meta.note_ar : meta.note"
         />
 
@@ -99,33 +98,33 @@ onMounted(load);
 
 <style scoped>
 .find { max-width: 32rem; }
-.key { margin: 0 0 4px; color: var(--text-muted); }
+.key { margin: 0 0 var(--space-1); color: var(--text-muted); }
 .def {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 2px 16px;
+    gap: var(--space-1) var(--space-4);
     margin: 0;
 }
 @media (min-width: 720px) {
     .def { grid-template-columns: 160px 1fr; }
 }
 .def dt {
-    font-size: 12.5px;
-    font-weight: 600;
+    font-size: var(--type-0);
+    font-weight: 500;
     color: var(--text-muted);
-    padding-block: 6px;
+    padding-block: var(--space-2);
 }
 .def dd {
     margin: 0;
-    font-size: 14px;
-    padding-block: 6px;
+    font-size: var(--type-1);
+    padding-block: var(--space-2);
 }
 .caution {
-    margin: 12px 0 0;
-    padding: 10px 12px;
+    margin: var(--space-3) 0 0;
+    padding: var(--space-3) var(--space-3);
     background: var(--warning-tint);
     border-radius: var(--radius-sm);
-    font-size: 13.5px;
-    line-height: 20px;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
 }
 </style>

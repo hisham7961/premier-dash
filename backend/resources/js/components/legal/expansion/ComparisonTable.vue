@@ -94,18 +94,17 @@ function apart(row) {
 .matrix {
     overflow-x: auto;
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
 .matrix__table { width: 100%; min-width: calc(13rem + var(--places) * 16rem); border-collapse: collapse; table-layout: fixed; }
-th, td { padding: 12px 14px; text-align: start; vertical-align: top; }
-thead th { font-size: 14px; font-weight: 650; color: var(--text); border-block-end: 1px solid var(--border); }
-thead .matrix__subject { width: 13rem; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+th, td { padding: var(--space-3) var(--space-4); text-align: start; vertical-align: top; }
+thead th { font-size: var(--type-1); font-weight: 500; color: var(--text); border-block-end: 1px solid var(--border); }
+thead .matrix__subject { width: 13rem; font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
 tbody tr + tr > * { border-block-start: 1px solid var(--border); }
 .matrix__group th {
-    padding-block: 8px;
-    font-size: 13px;
-    font-weight: 600;
+    padding-block: var(--space-2);
+    font-size: var(--type-1);
+    font-weight: 500;
     color: var(--text-muted);
     background: var(--surface-sunken);
 }
@@ -114,10 +113,10 @@ tbody .matrix__group th { padding: 0; }
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 2px 12px;
+    gap: var(--space-1) var(--space-3);
     width: 100%;
     min-height: 44px;
-    padding: 10px 14px;
+    padding: var(--space-3) var(--space-4);
     border: 0;
     background: none;
     font: inherit;
@@ -137,8 +136,8 @@ tbody .matrix__group th { padding: 0; }
 .matrix__turn:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: -2px; }
 .matrix__holds { font-weight: 400; color: var(--text-muted); }
 tbody + tbody .matrix__group th { border-block-start: 1px solid var(--border); }
-tbody .matrix__subject { font-size: 14px; line-height: 1.6; font-weight: 600; color: var(--text); }
-.matrix__apart { display: block; margin-block-start: 6px; font-size: 13px; line-height: 1.7; font-weight: 400; color: var(--text-muted); }
+tbody .matrix__subject { font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.matrix__apart { display: block; margin-block-start: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 400; color: var(--text-muted); }
 .matrix__place { display: none; }
 
 /* A place beside a place does not fit a phone, so each subject stands as a block and names the place
@@ -150,16 +149,15 @@ tbody .matrix__subject { font-size: 14px; line-height: 1.6; font-weight: 600; co
     thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     tbody tr + tr > * { border-block-start: 0; }
     tbody tr:not(.matrix__group) {
-        margin-block-end: 10px;
+        margin-block-end: var(--space-2);
         background: var(--surface);
-        border: 1px solid var(--border);
         border-radius: var(--radius-lg);
     }
-    .matrix__group th, tbody + tbody .matrix__group th { padding: 4px 0; background: none; border: 0; }
-    .matrix__turn { padding-inline: 2px; }
-    tbody .matrix__subject { padding: 12px 14px 4px; font-size: 15px; }
-    td { padding: 10px 14px 12px; }
+    .matrix__group th, tbody + tbody .matrix__group th { padding: var(--space-1) 0; background: none; border: 0; }
+    .matrix__turn { padding-inline: var(--space-1); }
+    tbody .matrix__subject { padding: var(--space-3) var(--space-4) var(--space-1); font-size: var(--type-2); }
+    td { padding: var(--space-3) var(--space-4) var(--space-3); }
     .matrix__table td + td { border-block-start: 1px solid var(--border); }
-    .matrix__place { display: block; margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+    .matrix__place { display: block; margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
 }
 </style>

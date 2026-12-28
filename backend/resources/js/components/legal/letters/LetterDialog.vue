@@ -113,8 +113,8 @@ async function save() {
 </template>
 
 <style scoped>
-.more { font-size: 14px; }
-.more summary { padding-block: 4px; font-weight: 600; color: var(--text-muted); cursor: pointer; }
+.more { font-size: var(--type-1); }
+.more summary { padding-block: var(--space-1); font-weight: 500; color: var(--text-muted); cursor: pointer; }
 .more summary:hover { color: var(--text); }
-.more__fields { padding-block-start: 10px; }
+.more__fields { padding-block-start: var(--space-3); }
 </style>

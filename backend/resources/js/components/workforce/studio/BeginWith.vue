@@ -71,14 +71,14 @@ function role(one) {
 </template>
 
 <style scoped>
-.with { display: grid; gap: 14px; justify-items: start; grid-template-columns: minmax(0, 1fr); }
+.with { display: grid; gap: var(--space-3); justify-items: start; grid-template-columns: minmax(0, 1fr); }
 .with > * { max-width: 100%; }
-.with__count { margin: 0 0 -10px; font-size: 13px; color: var(--text-muted); }
-.with h2 { margin: 0; font-weight: 600; font-size: 22px; line-height: 1.4; }
-.with__why { margin: 0; max-width: 70ch; line-height: 1.7; color: var(--text-muted); }
+.with__count { margin: 0 0 calc(-1 * var(--space-3)); font-size: var(--type-1); color: var(--text-muted); }
+.with h2 { margin: 0; font-weight: 500; font-size: var(--type-4); line-height: var(--leading-head); }
+.with__why { margin: 0; max-width: 70ch; line-height: var(--leading-body); color: var(--text-muted); }
 .with > section { width: 100%; }
-.with__all { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 4px 20px; list-style: none; margin: 0; padding: 0; }
-.with__all button { display: grid; gap: 2px; width: 100%; padding: 12px 10px; border: 0; border-radius: var(--radius-md); background: none; color: var(--text); font: inherit; line-height: 1.6; text-align: start; cursor: pointer; }
+.with__all { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: var(--space-1) var(--space-4); list-style: none; margin: 0; padding: 0; }
+.with__all button { display: grid; gap: var(--space-1); width: 100%; padding: var(--space-3) var(--space-3); border: 0; border-radius: var(--radius-md); background: none; color: var(--text); font: inherit; line-height: var(--leading-body); text-align: start; cursor: pointer; }
 .with__all button:hover { background: var(--surface-sunken); }
-.with__all button > span:not(.who) { font-size: 13px; color: var(--text-muted); }
+.with__all button > span:not(.who) { font-size: var(--type-1); color: var(--text-muted); }
 </style>

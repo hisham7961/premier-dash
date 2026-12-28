@@ -56,16 +56,16 @@ const turn = async () => { if (await run(() => center.put('/sources/pause', { pa
     <ReadSites v-if="now?.may_manage" @changed="sources.load()" />
 
     <PageSection :title="t('strategy.fetch.never.title')">
-      <AlertBanner tone="info" icon="i" :body="t('strategy.fetch.never.body')" />
+      <AlertBanner tone="info" :body="t('strategy.fetch.never.body')" />
     </PageSection>
   </StrategyPage>
 </template>
 
 <style scoped>
-.standing { display: grid; gap: 14px; }
-.standing__row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
-.standing__row p { flex: 1 1 260px; margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.counts { display: flex; flex-wrap: wrap; gap: 12px 32px; margin: 0; padding-block: 12px; border-block: 1px solid var(--border); }
-.counts dt { font-size: 13px; color: var(--text-muted); }
-.counts dd { margin: 0; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.standing { display: grid; gap: var(--space-3); }
+.standing__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.standing__row p { flex: 1 1 260px; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.counts { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin: 0; padding-block: var(--space-3); border-block: 1px solid var(--border); }
+.counts dt { font-size: var(--type-1); color: var(--text-muted); }
+.counts dd { margin: 0; font-size: var(--type-3); font-weight: 500; font-variant-numeric: tabular-nums; }
 </style>

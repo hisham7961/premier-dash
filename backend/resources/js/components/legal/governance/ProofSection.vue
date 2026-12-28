@@ -89,10 +89,10 @@ const canTakeBack = ({ isOver, proof }) => canAttest.value && canAsk.value && !i
 </template>
 
 <style scoped>
-.proof__back { margin-block-start: 8px; }
-.proof__none, .proof__asked { margin: 0; padding: 12px 16px; border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.proof__asked { margin-block-start: 12px; border-style: solid; border-color: var(--border); }
-.proof__asked p { margin: 6px 0; }
-.proof__what { font-weight: 600; color: var(--text); }
-.proof__go { font-weight: 600; color: var(--brand-ink); }
+.proof__back { margin-block-start: var(--space-2); }
+.proof__none, .proof__asked { margin: 0; padding: var(--space-3) var(--space-4); border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.proof__asked { margin-block-start: var(--space-3); border-style: solid; border-color: var(--border); }
+.proof__asked p { margin: var(--space-2) 0; }
+.proof__what { font-weight: 500; color: var(--text); }
+.proof__go { font-weight: 500; color: var(--brand-ink); }
 </style>

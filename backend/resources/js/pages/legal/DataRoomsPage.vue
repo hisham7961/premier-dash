@@ -73,7 +73,7 @@ const make = () => ({
       <UiButton variant="primary" @click="dialog.ask(make)">{{ t('legal.room.make.title') }}</UiButton>
     </template>
 
-    <AlertBanner v-if="filters.document" tone="info" icon="i" :title="t('legal.room.withPaper')">
+    <AlertBanner v-if="filters.document" tone="info" :title="t('legal.room.withPaper')">
       <template #actions><UiButton size="sm" variant="secondary" @click="clear">{{ t('legal.room.everyRoom') }}</UiButton></template>
     </AlertBanner>
 
@@ -106,15 +106,15 @@ const make = () => ({
 </template>
 
 <style scoped>
-.name { font-weight: 600; color: var(--text); text-decoration: none; }
+.name { font-weight: 500; color: var(--text); text-decoration: none; }
 .name:hover { text-decoration: underline; }
-.under { display: block; margin-block-start: 2px; font-size: 12.5px; font-weight: 400; line-height: 1.6; color: var(--text-muted); }
+.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
 .under :deep(.away) { font-size: inherit; }
 .cell { display: inline-block; }
 @media (max-width: 640px) {
     .cell { text-align: end; }
 }
 @media (min-width: 641px) {
-    .framed { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+    .framed { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
 }
 </style>

@@ -38,25 +38,26 @@ const key = computed(() => props.enrolment.secret.match(/.{1,4}/g).join(' '));
 </template>
 
 <style scoped>
-.setup { display: flex; flex-direction: column; gap: 16px; }
-.setup__part { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.setup { display: flex; flex-direction: column; gap: var(--space-4); }
+.setup__part { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
 .setup :is(h2, h3, p) { margin: 0; }
 .setup :is(h2, h3):focus { outline: none; }
 .setup__key {
     align-self: stretch;
-    padding: 10px 12px;
+    padding: var(--space-3) var(--space-3);
     border-radius: var(--radius-md);
     background: var(--surface-sunken);
-    font-size: 15px;
-    line-height: 1.7;
+    font-size: var(--type-2);
+    line-height: var(--leading-body);
     overflow-wrap: anywhere;
 }
 .setup__quiet { color: var(--text-muted); }
-.setup__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.setup__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
 .setup__app {
-    padding-block: 6px;
-    font-size: 13.5px;
-    font-weight: 600;
+    padding-block: var(--space-2);
+    font-size: var(--type-1);
+    font-weight: 500;
     color: var(--brand-ink);
+    text-decoration-line: underline;
 }
 </style>

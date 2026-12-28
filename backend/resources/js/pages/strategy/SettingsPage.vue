@@ -62,10 +62,10 @@ const links = computed(() => Object.entries(LINKS).filter(([, to]) => opens(to) 
 </template>
 
 <style scoped>
-.rights { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 0 32px; }
-.rights__one { padding: 12px 0; border-block-start: 1px solid var(--border); }
-.rights dt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--text); font-size: 14.5px; font-weight: 600; }
-.rights dd { margin: 4px 0 0; color: var(--text-muted); font-size: 13.5px; line-height: 1.6; }
-.links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 24px; }
-.links a { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 600; }
+.rights { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 0 var(--space-6); }
+.rights__one { padding: var(--space-3) 0; border-block-start: 1px solid var(--border); }
+.rights dt { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); color: var(--text); font-size: var(--type-2); font-weight: 500; }
+.rights dd { margin: var(--space-1) 0 0; color: var(--text-muted); font-size: var(--type-1); line-height: var(--leading-body); }
+.links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); }
+.links a { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); text-decoration-line: underline; font-weight: 500; }
 </style>

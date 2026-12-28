@@ -92,7 +92,6 @@ async function submit() {
         <div class="form">
             <AlertBanner
                 tone="info"
-                icon="i"
                 :title="t('admin.odoo.addAccount')"
                 :body="t('admin.odoo.addAccountBody')"
             />
@@ -131,6 +130,6 @@ async function submit() {
 </template>
 
 <style scoped>
-.form { display: flex; flex-direction: column; gap: 14px; }
+.form { display: flex; flex-direction: column; gap: var(--space-3); }
 .error { color: var(--danger-text); margin: 0; }
 </style>

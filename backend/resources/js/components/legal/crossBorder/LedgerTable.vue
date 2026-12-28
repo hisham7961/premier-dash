@@ -50,6 +50,6 @@ const several = (side) => new Set(props.flows.flatMap((flow) => flow[side] ?? []
 </template>
 
 <style scoped>
-.differences { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-weight: 600; }
-.under { font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
+.differences { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-weight: 500; }
+.under { font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

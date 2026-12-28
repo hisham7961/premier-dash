@@ -60,15 +60,15 @@ const asks = computed(() => props.lists.prepares.filter((one) => one.asks_first)
 </template>
 
 <style scoped>
-.lists { display: grid; grid-template-columns: minmax(0, 1fr); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.list { display: grid; align-content: start; gap: 14px; min-width: 0; padding: 18px 20px; }
+.lists { display: grid; grid-template-columns: minmax(0, 1fr); background: var(--surface); border-radius: var(--radius-lg); }
+.list { display: grid; align-content: start; gap: var(--space-3); min-width: 0; padding: var(--space-4) var(--space-5); }
 .list + .list { border-block-start: 1px solid var(--border); }
-.list__name { margin: 0; font-size: 16px; line-height: 1.5; font-weight: 600; }
-.list__why, .list__says { margin: 2px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.list__told { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.65; }
-.list__told li { display: grid; justify-items: start; gap: 2px; }
-.list__told strong { font-weight: 600; }
-.list__names { display: grid; gap: 4px; margin: 6px 0 0; padding-inline-start: 1.15rem; list-style: disc; font-size: 14px; line-height: 1.65; }
+.list__name { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; }
+.list__why, .list__says { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.list__told { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
+.list__told li { display: grid; justify-items: start; gap: var(--space-1); }
+.list__told strong { font-weight: 500; }
+.list__names { display: grid; gap: var(--space-1); margin: var(--space-2) 0 0; padding-inline-start: var(--space-4); list-style: disc; font-size: var(--type-1); line-height: var(--leading-body); }
 @media (min-width: 1100px) {
     .lists { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .list + .list { border-block-start: 0; border-inline-start: 1px solid var(--border); }

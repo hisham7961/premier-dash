@@ -235,102 +235,102 @@ watch([risk, only, () => filters.currency], () => {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.25rem 0.75rem;
+    gap: var(--space-1) var(--space-3);
     margin: 0;
-    font-size: 0.875rem;
+    font-size: var(--type-1);
     color: var(--text-muted);
 }
 
 .ledger {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 1.25rem;
-    margin: 0.75rem 0 1rem;
-    font-size: 0.875rem;
+    gap: var(--space-1) var(--space-4);
+    margin: var(--space-3) 0 var(--space-4);
+    font-size: var(--type-1);
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
 }
 
 .cards {
     list-style: none;
-    margin: 0 0 1.25rem;
+    margin: 0 0 var(--space-4);
     padding: 0;
     display: grid;
-    gap: 0.75rem;
+    gap: var(--space-3);
 }
 
 .card__top {
     display: flex;
     align-items: center;
-    gap: 0.625rem;
+    gap: var(--space-2);
     flex-wrap: wrap;
 }
 
 .card__name {
     margin: 0;
-    font-size: 1rem;
-    font-weight: 600;
+    font-size: var(--type-2);
+    font-weight: 500;
 }
 
 .card__quantity {
     display: flex;
     align-items: baseline;
-    gap: 0.375rem;
-    margin: 0.625rem 0 0;
-    font-size: 2rem;
-    font-weight: 650;
-    line-height: 1.1;
+    gap: var(--space-2);
+    margin: var(--space-2) 0 0;
+    font-size: var(--type-5);
+    font-weight: 500;
+    line-height: var(--leading-tight);
     font-variant-numeric: tabular-nums;
     color: var(--text);
 }
 
 .card__unit {
-    font-size: 0.875rem;
+    font-size: var(--type-1);
     font-weight: 500;
     color: var(--text-muted);
 }
 
 .card__reason {
-    margin: 0.375rem 0 0;
-    font-size: 0.875rem;
-    line-height: 1.7;
+    margin: var(--space-2) 0 0;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--text-muted);
 }
 
 .card__figures {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
-    gap: 0.625rem 1.25rem;
-    margin: 0.875rem 0 0;
+    gap: var(--space-2) var(--space-4);
+    margin: var(--space-3) 0 0;
 }
 
 .card__pair dt {
-    font-size: 0.75rem;
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 
 .card__pair dd {
-    margin: 0.125rem 0 0;
-    font-size: 0.9375rem;
-    font-weight: 600;
+    margin: var(--space-1) 0 0;
+    font-size: var(--type-2);
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
 }
 
 .card__warnings {
     list-style: none;
-    margin: 0.75rem 0 0;
+    margin: var(--space-3) 0 0;
     padding: 0;
     display: grid;
-    gap: 0.25rem;
-    font-size: 0.8125rem;
-    line-height: 1.7;
+    gap: var(--space-1);
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--warning-text);
 }
 
 .definition {
-    margin: 0.5rem 0 0;
-    font-size: 0.8125rem;
-    line-height: 1.7;
+    margin: var(--space-2) 0 0;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--text-muted);
 }
 </style>

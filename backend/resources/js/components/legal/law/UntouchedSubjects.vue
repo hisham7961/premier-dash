@@ -50,15 +50,15 @@ const begin = (subject) => run(async () => {
 </template>
 
 <style scoped>
-.subjects { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.subjects { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .subjects li > * {
     display: inline-flex;
     align-items: center;
     min-height: 36px;
-    padding: 4px 12px;
+    padding: var(--space-1) var(--space-3);
     font: inherit;
-    font-size: 13.5px;
-    line-height: 1.6;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--text-muted);
     text-align: start;
     text-decoration: none;
@@ -68,5 +68,5 @@ const begin = (subject) => run(async () => {
 }
 .subjects a, .subjects button { color: var(--brand-ink); cursor: pointer; }
 .subjects a:hover, .subjects button:hover { background: var(--surface-sunken); border-style: solid; }
-.hint { margin: 8px 0 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.hint { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

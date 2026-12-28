@@ -39,13 +39,13 @@ const howFar = ({ person, told_at: at, read_at: read }) => word(read ? 'read' : 
 </template>
 
 <style scoped>
-.whole { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 18px 0; border-block-end: 1px solid var(--border); }
+.whole { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-4) 0; border-block-end: 1px solid var(--border); }
 .whole:last-child { border-block-end: 0; }
 .whole p { margin: 0; }
-.whole h3 { margin: 6px 0 0; font-size: 14px; font-weight: 600; }
-.whole__words { max-width: 68ch; font-size: 15.5px; line-height: 1.8; color: var(--text); white-space: pre-line; overflow-wrap: anywhere; }
+.whole h3 { margin: var(--space-2) 0 0; font-size: var(--type-1); font-weight: 500; }
+.whole__words { max-width: 68ch; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); white-space: pre-line; overflow-wrap: anywhere; }
 .whole__words--gone { color: var(--text-muted); }
-.whole__asked { display: grid; gap: 6px; padding: 12px 14px; background: var(--surface-sunken); border-radius: var(--radius-md); }
-.whole__line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; font-size: 14px; line-height: 1.7; color: var(--text-muted); overflow-wrap: anywhere; }
-.whole__told { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.whole__asked { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4); background: var(--surface-sunken); border-radius: var(--radius-md); }
+.whole__line { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
+.whole__told { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

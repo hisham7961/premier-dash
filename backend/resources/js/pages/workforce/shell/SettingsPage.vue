@@ -114,7 +114,7 @@ const links = computed(() => Object.entries(LINKS).filter(([, to]) => opens(to) 
 </template>
 
 <style scoped>
-.whole { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
-.links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 24px; }
-.links a { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 600; }
+.whole { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); }
+.links a { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); text-decoration-line: underline; font-weight: 500; }
 </style>

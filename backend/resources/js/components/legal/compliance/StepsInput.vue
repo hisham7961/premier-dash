@@ -53,15 +53,15 @@ function lift(index) {
 </template>
 
 <style scoped>
-.steps { display: grid; gap: 12px; margin: 0 0 12px; padding-inline-start: 1.5rem; list-style: decimal; }
-.step { padding-inline-start: 4px; }
-.step::marker { font-weight: 600; color: var(--text-muted); }
-.step__names { display: grid; gap: 8px; }
-.step__who, .step__evidence { margin-block-start: 8px; }
-.step__terms { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-block-start: 8px; font-size: 13.5px; color: var(--text-muted); }
-.step__days { display: inline-flex; align-items: center; gap: 8px; }
+.steps { display: grid; gap: var(--space-3); margin: 0 0 var(--space-3); padding-inline-start: var(--space-5); list-style: decimal; }
+.step { padding-inline-start: var(--space-1); }
+.step::marker { font-weight: 500; color: var(--text-muted); }
+.step__names { display: grid; gap: var(--space-2); }
+.step__who, .step__evidence { margin-block-start: var(--space-2); }
+.step__terms { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-block-start: var(--space-2); font-size: var(--type-1); color: var(--text-muted); }
+.step__days { display: inline-flex; align-items: center; gap: var(--space-2); }
 .step__days :deep(.input) { width: 4.5rem; }
-.step__tick { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; }
+.step__tick { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 32px; }
 .step__order { display: inline-flex; margin-inline-start: auto; }
 @media (min-width: 640px) { .step__names { grid-template-columns: 1fr 1fr; } }
 </style>

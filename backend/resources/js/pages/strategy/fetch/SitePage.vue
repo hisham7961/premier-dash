@@ -137,8 +137,8 @@ const TONES = { open: 'positive', paused: 'warning', excluded: 'neutral' };
 </template>
 
 <style scoped>
-.standing { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
-.standing p { flex: 1 1 220px; margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.terms { display: inline-block; padding-block: 8px; font-size: 13.5px; }
-.limits { margin: 8px 0 0; padding-inline-start: 18px; font-size: 13.5px; line-height: 1.8; color: var(--text-muted); }
+.standing { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.standing p { flex: 1 1 220px; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.terms { display: inline-block; padding-block: var(--space-2); font-size: var(--type-1); }
+.limits { margin: var(--space-2) 0 0; padding-inline-start: var(--space-4); font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
 </style>

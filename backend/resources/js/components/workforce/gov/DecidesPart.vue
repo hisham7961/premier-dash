@@ -28,8 +28,8 @@ const told = computed(() => props.request.decides);
 </template>
 
 <style scoped>
-.who { display: grid; gap: 8px; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.who { display: grid; gap: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .who p, .who ul { margin: 0; }
-.who ul { padding: 0; list-style: none; font-weight: 600; color: var(--text); }
+.who ul { padding: 0; list-style: none; font-weight: 500; color: var(--text); }
 .who .who__none { color: var(--warning-text); }
 </style>

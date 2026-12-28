@@ -68,9 +68,9 @@ const leave = (row) => dialog.ask({
 </template>
 
 <style scoped>
-.refused { display: grid; gap: 14px; }
-.says { margin: 0; max-width: 72ch; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.name { font-weight: 600; overflow-wrap: anywhere; }
-.line { display: block; font-size: 14px; line-height: 1.6; }
+.refused { display: grid; gap: var(--space-3); }
+.says { margin: 0; max-width: 72ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.name { font-weight: 500; overflow-wrap: anywhere; }
+.line { display: block; font-size: var(--type-1); line-height: var(--leading-body); }
 .quiet { color: var(--text-muted); }
 </style>

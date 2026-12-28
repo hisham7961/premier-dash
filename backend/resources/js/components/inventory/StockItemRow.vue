@@ -113,10 +113,10 @@ const value = computed(() => props.item?.value ?? null);
 
 .item__summary {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 6px 16px;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-2) var(--space-3);
     align-items: center;
-    padding: 12px 20px;
+    padding: var(--space-3) var(--space-5);
     cursor: pointer;
     min-height: 44px;
 }
@@ -124,19 +124,20 @@ const value = computed(() => props.item?.value ?? null);
    that opens is the same affordance. */
 .item__summary:hover { background: var(--surface-sunken); }
 
+@media (max-width: 899px) { .item__summary > :not(.item__identity) { grid-column: 2; } .item__where { justify-content: flex-start; } }
 @media (min-width: 900px) {
-    .item__summary { grid-template-columns: minmax(0, 2fr) auto auto; }
+    .item__summary { grid-template-columns: auto minmax(0, 1fr) auto 6rem; }
 }
 
 .item__identity {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: var(--space-1);
     min-width: 0;
 }
 .item__name {
-    font-size: 14px;
-    font-weight: 600;
+    font-size: var(--type-1);
+    font-weight: 500;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -144,52 +145,57 @@ const value = computed(() => props.item?.value ?? null);
 .item__sub {
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-size: 11.5px;
+    gap: var(--space-2);
+    font-size: var(--type-0);
     color: var(--text-subtle);
 }
 .item__figures {
     display: flex;
     align-items: baseline;
-    gap: 4px 14px;
+    gap: var(--space-1) var(--space-3);
     flex-wrap: wrap;
 }
 .item__pair {
     display: flex;
     flex-direction: column;
-    gap: 1px;
+    gap: 0;
 }
 .item__label {
-    font-size: 11px;
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 .item__qty {
-    font-size: 15px;
-    font-weight: 650;
+    font-size: var(--type-2);
+    font-weight: 500;
 }
 .item__free {
-    font-size: 14px;
-    font-weight: 600;
+    font-size: var(--type-1);
+    font-weight: 500;
     color: var(--text-muted);
 }
 .item__unit {
-    font-size: 11.5px;
+    font-size: var(--type-0);
     color: var(--text-subtle);
 }
 .item__value {
-    font-size: 12.5px;
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 .item__novalue { color: var(--text-subtle); }
 .item__where {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2);
     justify-content: flex-end;
 }
 .item__places {
-    font-size: 11.5px;
+    font-size: var(--type-0);
     color: var(--text-subtle);
     white-space: nowrap;
+}
+/* What is counted stands under what is counted. */
+@media (min-width: 900px) {
+    .item__figures { display: grid; grid-template-columns: 7rem 8rem 5rem 9rem; }
+    .item__value { text-align: end; }
 }
 </style>

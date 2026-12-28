@@ -142,9 +142,9 @@ const kind = computed(() => back.value ?? (['suspended', 'retired', 'draft', PLA
 </template>
 
 <style scoped>
-.moving { display: grid; gap: 18px; }
-.moving__or { margin: 0; max-width: 70ch; line-height: 1.7; color: var(--text); }
-.moving__or a { color: var(--brand-ink); font-weight: 600; }
-.moving__told { display: grid; gap: 8px; }
-.moving__told h3 { margin: 0; font-size: 14px; font-weight: 600; color: var(--text); }
+.moving { display: grid; gap: var(--space-4); }
+.moving__or { margin: 0; max-width: 70ch; line-height: var(--leading-body); color: var(--text); }
+.moving__or a { color: var(--brand-ink); text-decoration-line: underline; font-weight: 500; }
+.moving__told { display: grid; gap: var(--space-2); }
+.moving__told h3 { margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 </style>

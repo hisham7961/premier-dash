@@ -180,14 +180,14 @@ const mayRevise = computed(() => mayFile.value && letter.value.may_be_written !=
 </template>
 
 <style scoped>
-.columns { display: grid; gap: 28px; }
-.column { display: grid; align-content: start; gap: 28px; min-width: 0; }
+.columns { display: grid; gap: var(--space-5); }
+.column { display: grid; align-content: start; gap: var(--space-5); min-width: 0; }
 /* A narrow column: the button stays at the end of its heading, level with it, and its words end
    where the column does. */
 .column :deep(.section__names) { flex-basis: 9rem; }
 .column :deep(.section__head) { align-items: center; }
-.column :deep(.section__head > .btn) { margin-block: -4px; margin-inline-end: -11px; }
+.column :deep(.section__head > .btn) { margin-block: calc(-1 * var(--space-1)); margin-inline-end: calc(-1 * var(--space-3)); }
 @media (min-width: 1100px) {
-    .columns { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 32px; }
+    .columns { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: var(--space-6); }
 }
 </style>

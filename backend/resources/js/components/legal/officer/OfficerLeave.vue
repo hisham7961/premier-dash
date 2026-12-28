@@ -149,10 +149,10 @@ async function tell(act, words) {
 </template>
 
 <style scoped>
-.acts { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 16px; }
-.last__name { margin: 0 0 4px; font-size: 13.5px; font-weight: 600; line-height: 20px; color: var(--text-muted); }
-.last__when { margin: 0 0 6px; font-size: 15px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
-.last__none, .last__why { margin: 6px 0 0; line-height: 1.7; color: var(--text-muted); }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-4); }
+.last__name { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text-muted); }
+.last__when { margin: 0 0 var(--space-2); font-size: var(--type-2); font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
+.last__none, .last__why { margin: var(--space-2) 0 0; line-height: var(--leading-body); color: var(--text-muted); }
 p { margin: 0; }
-p a { display: inline-block; margin-block-start: 8px; font-weight: 600; color: var(--brand-ink); }
+p a { display: inline-block; margin-block-start: var(--space-2); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 </style>

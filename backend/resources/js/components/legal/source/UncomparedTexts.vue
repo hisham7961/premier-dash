@@ -53,6 +53,6 @@ const rows = computed(() => (found.data.value?.data ?? []).map((text) => ({
 </template>
 
 <style scoped>
-.rest { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 4px 0 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.7; }
-.rest a { color: var(--brand-ink); }
+.rest { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-1) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
+.rest a { color: var(--brand-ink); text-decoration-line: underline; }
 </style>

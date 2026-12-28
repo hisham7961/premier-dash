@@ -44,8 +44,8 @@ const pageOf = (run) => ({ name: 'consolidation.report', params: { group: id.val
 </template>
 
 <style scoped>
-.open { font-weight: 600; color: var(--brand-ink); text-decoration: none; }
+.open { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 .open:hover { text-decoration: underline; }
-.standing { display: inline-flex; flex-wrap: wrap; gap: 4px; }
-.aside { display: block; font-size: 12.5px; color: var(--text-muted); }
+.standing { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); }
+.aside { display: block; font-size: var(--type-0); color: var(--text-muted); }
 </style>

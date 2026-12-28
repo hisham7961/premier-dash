@@ -62,5 +62,5 @@ const takeOff = computed(() => [{ key: 'off', label: word('takeOff'), body: word
 </template>
 
 <style scoped>
-.links { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.links { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
 </style>

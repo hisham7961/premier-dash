@@ -22,6 +22,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { palette, ratio } from '../testing/palette.js';
 
 // `stores/filters.js` reads the address bar and the session store when a store is created.
 // Nothing here creates one, but the globals are set before the import all the same: the module
@@ -347,62 +348,19 @@ test('a selection spanning a named and a same-named account names neither', () =
 });
 
 /*
- * The select-all's own ink.
- *
- * `lib/contrast.test.mjs` holds the palette — that `--brand-800` is readable on the brand
- * tints — but nothing held which token this control actually reads, and it shipped on
- * `--brand-600`: 3.88:1 on the dark `--surface` the sheet is drawn on and 3.58:1 on the
- * `--brand-50` behind it on hover, against the 4.5:1 that file's header sets. The measurement
- * is here rather than there because the assertion is about this component, and extending that
- * file would mean asserting things about the twenty others that share the chip pattern.
+ * The select-all's own ink, on the ground of the sheet and on the one behind it under the pointer. `lib/contrast.test.mjs`
+ * holds the palette; which of its names this control reads is held here.
  */
-const CSS = readFileSync(join(COMPONENTS, '..', '..', 'css', 'app.css'), 'utf8');
-
-/** The custom properties declared in one block of `app.css`, by selector. */
-function palette(selector) {
-    const start = CSS.indexOf(selector);
-    assert.notEqual(start, -1, `${selector} is not in app.css`);
-    const open = CSS.indexOf('{', start);
-    const body = CSS.slice(open, CSS.indexOf('\n}', open));
-    const out = {};
-    for (const [, name, value] of body.matchAll(/(--[a-z0-9-]+):\s*([^;]+);/g)) out[name] = value.trim();
-    return out;
-}
-
-/** WCAG 2.1 relative luminance, and the ratio between two colours — as `contrast.test.mjs`. */
-function luminance(hex) {
-    const clean = hex.replace('#', '');
-    assert.equal(clean.length, 6, `${hex} is not a six-digit hex colour`);
-    const channels = [0, 2, 4]
-        .map((i) => parseInt(clean.slice(i, i + 2), 16) / 255)
-        .map((u) => (u <= 0.03928 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4));
-    return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
-}
-
-function ratio(foreground, background) {
-    const a = luminance(foreground);
-    const b = luminance(background);
-    const [hi, lo] = a > b ? [a, b] : [b, a];
-    return (hi + 0.05) / (lo + 0.05);
-}
-
 test('the select-all is readable on the surfaces it is drawn on, in both themes', () => {
     // The token the component actually reads, not one this test chose.
     const declared = /\.group__all \{[^}]*?color:\s*var\((--[a-z0-9-]+)\)/s.exec(SHEET);
     assert.ok(declared, 'the select-all no longer declares a colour; this test is reading the wrong thing');
 
-    const ink = declared[1];
-    const light = palette(':root {');
-    const dark = palette(":root[data-theme='dark'] {");
-
-    for (const [theme, tokens] of [['light', light], ['dark', dark]]) {
-        // At rest it sits on the sheet's own surface; on hover and while active, on --brand-50.
+    for (const theme of ['light', 'dark']) {
+        const seen = palette(theme);
         for (const surface of ['--surface', '--brand-50']) {
-            const measured = ratio(tokens[ink], tokens[surface] ?? light[surface]);
-            assert.ok(
-                measured >= 4.5,
-                `${theme} ${ink} on ${surface} is ${measured.toFixed(2)}:1, below 4.5:1`,
-            );
+            const measured = ratio(seen[declared[1]], seen[surface]);
+            assert.ok(measured >= 4.5, `${theme} ${declared[1]} on ${surface} is ${measured.toFixed(2)}:1, below 4.5:1`);
         }
     }
 });

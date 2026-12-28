@@ -1,8 +1,5 @@
 import { strict as assert } from 'node:assert';
 import test from 'node:test';
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import {
     CHROME_TOKENS,
     DASHES,
@@ -16,8 +13,9 @@ import {
     seriesMarker,
     seriesWash,
 } from './chartPalette.js';
+import { COLOUR } from './designTokens.js';
 import { MAX_SERIES } from './series.js';
-import { REST, hueOf } from '../components/charts/looks.js';
+import { palette, ratio } from '../testing/palette.js';
 
 test('the ramp covers every series a chart will draw', () => {
     assert.ok(SERIES.length >= MAX_SERIES, 'no series falls back to a repeated colour');
@@ -35,9 +33,16 @@ test('no two series share a colour in either theme', () => {
 
 test('a theme never reuses the other theme value', () => {
     for (const tone of [...SERIES, REMAINDER]) {
-        assert.notEqual(tone.light, tone.dark, 'a mid tone that works on white disappears on a dark tile');
+        assert.notEqual(tone.light, tone.dark, 'a tone that works on paper disappears on graphite');
         assert.match(tone.light, /^#[0-9a-f]{6}$/);
         assert.match(tone.dark, /^#[0-9a-f]{6}$/);
+    }
+});
+
+test('the first four are the hues of the system, and each of the eight is seen on a tile', () => {
+    assert.deepEqual(SERIES.slice(0, 4), [COLOUR.in, COLOUR.out, COLOUR.third, COLOUR.fourth]);
+    for (const theme of ['light', 'dark']) {
+        for (const tone of [...SERIES, REMAINDER]) assert.ok(ratio(tone[theme], COLOUR.tile[theme]) >= 3, `${tone[theme]} on the tile in ${theme}`);
     }
 });
 
@@ -59,37 +64,12 @@ test('the first dash is solid, so a single series is not drawn dotted', () => {
 });
 
 /*
- * ---------------------------------------------------------------------------------------
- * Chrome, against the stylesheet
- * ---------------------------------------------------------------------------------------
- *
- * Every chrome colour exists twice: once as a `--chart-*` custom property, for the parts of a
- * chart drawn in the DOM, and once in `CHROME`, because a canvas cannot read a custom
- * property. Two copies of a value drift. These tests are the thing that stops them, so a
- * failure here means the stylesheet and the chart furniture now disagree — fix the copy that
- * is wrong, do not relax the test.
+ * Chrome, against the stylesheet. Each colour of the furniture is named twice: as a `--chart-*` alias for what is drawn
+ * in the document, and in `CHROME` for a canvas. Both name a token, and here they have to name the same one.
  */
 
-const CSS = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'css', 'app.css');
-
-/** The custom properties declared for one theme, as `{ '--name': 'value' }`. */
-function tokensOf(theme) {
-    const css = readFileSync(CSS, 'utf8');
-    // `:root {` for light, `:root[data-theme='dark'] {` for dark. Each block runs to its
-    // closing brace at the start of a line, which is how this file is written throughout.
-    const head = theme === 'dark' ? ":root\\[data-theme='dark'\\]" : ':root';
-    const blocks = [...css.matchAll(new RegExp(`^${head}\\s*\\{([^}]*)\\}`, 'gm'))];
-    assert.ok(blocks.length, `no ${theme} block found in app.css`);
-
-    const out = {};
-    for (const [, body] of blocks) {
-        for (const [, name, value] of body.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/g)) {
-            out[name] = value.trim();
-        }
-    }
-
-    return out;
-}
+/** What a name of the stylesheet comes to in one theme. */
+const tokensOf = palette;
 
 test('every chrome colour matches its --chart-* token in both themes', () => {
     for (const theme of ['light', 'dark']) {
@@ -119,13 +99,13 @@ test('chrome covers every key the stylesheet declares, and no more', () => {
     assert.deepEqual(Object.keys(chrome(false)).sort(), Object.keys(CHROME_TOKENS).sort());
 });
 
-test('gain and loss are the product tones, not a brighter pair for this chart alone', () => {
+test('gain and loss are what comes in and what goes out, not a pair for this chart alone', () => {
     for (const theme of ['light', 'dark']) {
         const tokens = tokensOf(theme);
         const { gain, loss } = chrome(theme === 'dark');
 
-        assert.equal(gain, tokens['--positive-text'], `${theme}: a chart's green differs from the product's`);
-        assert.equal(loss, tokens['--danger-text'], `${theme}: a chart's red differs from the product's`);
+        assert.equal(gain, tokens['--in'], `${theme}: a chart's gain differs from the product's`);
+        assert.equal(loss, tokens['--out'], `${theme}: a chart's loss differs from the product's`);
     }
 });
 
@@ -163,8 +143,6 @@ test('an area fill is built from its own series colour, in both themes', () => {
 });
 
 test('the dark fill is not the light fill', () => {
-    // The defect this helper was written for: two charts hard-coded the light indigo with no
-    // dark branch, so a dark dashboard drew a pale lilac wash under an indigo line.
     assert.notEqual(seriesArea(0, false).colorStops[0].color, seriesArea(0, true).colorStops[0].color);
     assert.notEqual(seriesWash(0, false, 0.16), seriesWash(0, true, 0.16));
 });
@@ -172,15 +150,4 @@ test('the dark fill is not the light fill', () => {
 test('a wash is the series colour at the alpha asked for', () => {
     assert.equal(seriesWash(0, false, 0.16), 'rgba(20,101,146,0.16)');
     assert.equal(seriesWash(0, true, 0.16), 'rgba(108,176,224,0.16)');
-});
-
-test('the hues are the ones of the design, and the drawings take them in the same order', () => {
-    const { colour } = JSON.parse(readFileSync(new URL('../../../../design/tokens.json', import.meta.url), 'utf8'));
-    ['in', 'out', 'third', 'fourth'].forEach((name, position) => {
-        assert.deepEqual(SERIES[position], { light: colour[name].light, dark: colour[name].dark }, `--${name}`);
-        assert.equal(hueOf(position), `var(--${name})`);
-        assert.match(hueOf(position + 4), new RegExp(`^color-mix\\(in oklab, var\\(--${name}\\)`), 'the four after them are the same ones, thinner');
-    });
-    assert.deepEqual(REMAINDER, { light: colour['text-3'].light, dark: colour['text-3'].dark });
-    assert.equal(REST, 'var(--text-3)');
 });

@@ -112,7 +112,7 @@ test('the plate of a room leaves those who sit behind it free, and stays where i
 test('the signs have the colours the model gives them, and the words of the page are read on every ground of it', () => {
     const css = readFileSync(new URL('../../../css/app.css', import.meta.url), 'utf8');
     const read = (from) => Object.fromEntries([...css.slice(css.indexOf(from), css.indexOf('\n}', css.indexOf(from))).matchAll(/--hq-([a-z-]+):\s*(#[0-9a-f]{6})/g)].map(([, name, value]) => [name, value]));
-    const [day, evening] = [read(':root {'), read(":root[data-theme='dark'] {")];
+    const [day, evening] = [read(':root {\n    /*\n     * The Virtual Headquarters'), read(":root[data-theme='dark'] {\n    /* The Virtual Headquarters")];
     const light = (hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255).map((u) => (u <= 0.03928 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4)).reduce((sum, one, index) => sum + one * [0.2126, 0.7152, 0.0722][index], 0);
     const ratio = (a, b) => { const [low, high] = [light(a), light(b)].sort((x, y) => x - y); return (high + 0.05) / (low + 0.05); };
     for (const tones of [day, { ...day, ...evening }]) {

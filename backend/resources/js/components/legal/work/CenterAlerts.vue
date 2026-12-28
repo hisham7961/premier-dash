@@ -37,7 +37,7 @@ const { open, takeOn, busyWith, refusedOn } = useNotices(() => emit('changed'));
 </template>
 
 <style scoped>
-.alerts { margin: 0; padding: 0; overflow: hidden; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.all { font-size: 13.5px; font-weight: 600; line-height: 1.7; color: var(--brand-ink); text-decoration: none; }
+.alerts { margin: 0; padding: 0; overflow: hidden; list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
+.all { font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--brand-ink); text-decoration-line: underline; }
 .all:hover { text-decoration: underline; }
 </style>

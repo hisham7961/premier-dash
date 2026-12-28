@@ -203,13 +203,13 @@ async function openForm() {
 </template>
 
 <style scoped>
-.period { font-weight: 600; color: var(--text); text-decoration: none; }
+.period { font-weight: 500; color: var(--text); text-decoration: none; }
 .period:hover { color: var(--brand-ink); text-decoration: underline; }
-.under { display: block; margin-block-start: 2px; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
+.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
 .cell { display: inline-block; }
 .quiet { color: var(--text-muted); }
-.rest { padding: 8px 12px; border-block-start: 1px solid var(--border); }
-.note { margin: 0; max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.rest { padding: var(--space-2) var(--space-3); border-block-start: 1px solid var(--border); }
+.note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 @media (max-width: 640px) {
     .cell { text-align: end; }
 }

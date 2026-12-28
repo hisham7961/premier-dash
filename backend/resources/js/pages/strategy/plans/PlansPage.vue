@@ -74,5 +74,5 @@ const alone = () => router.replace({ path: route.path, query: { ...route.query, 
 </template>
 
 <style scoped>
-.filters { margin-block-end: 12px; }
+.filters { margin-block-end: var(--space-3); }
 </style>

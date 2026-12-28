@@ -47,11 +47,11 @@ const count = (value) => formatNumber(value, { locale: locale.value });
 </template>
 
 <style scoped>
-.limit { display: grid; gap: 4px; }
+.limit { display: grid; gap: var(--space-1); }
 .limit p { margin: 0; }
-.limit__label { display: flex; flex-wrap: wrap; gap: 0 10px; font-size: 13px; color: var(--text-muted); }
-.limit__over { font-weight: 600; color: var(--danger-text); }
-.limit__says { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-size: 13px; color: var(--text-muted); }
-.limit__note { font-size: 13px; line-height: 1.6; color: var(--text-muted); }
-.limit__used { font-size: 15px; font-weight: 600; color: var(--text); }
+.limit__label { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); font-size: var(--type-1); color: var(--text-muted); }
+.limit__over { font-weight: 500; color: var(--danger-text); }
+.limit__says { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); font-size: var(--type-1); color: var(--text-muted); }
+.limit__note { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.limit__used { font-size: var(--type-2); font-weight: 500; color: var(--text); }
 </style>

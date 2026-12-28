@@ -108,10 +108,10 @@ const REGISTERS = { offers: '/strategy/brands?tab=offers&state=proposed', assets
 </template>
 
 <style scoped>
-.head { display: grid; justify-items: start; gap: 10px; }
-.head h2 { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.5; color: var(--text); overflow-wrap: anywhere; }
-.map { display: grid; gap: 14px; padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.note { margin: 0; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
-.why { display: block; margin-block-start: 4px; }
-.way { font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.head { display: grid; justify-items: start; gap: var(--space-2); }
+.head h2 { margin: 0; font-size: var(--type-4); font-weight: 500; line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
+.map { display: grid; gap: var(--space-3); padding: var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.why { display: block; margin-block-start: var(--space-1); }
+.way { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 </style>

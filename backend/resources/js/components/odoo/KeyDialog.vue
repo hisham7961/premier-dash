@@ -110,7 +110,7 @@ function save() {
 </template>
 
 <style scoped>
-.stack { display: flex; flex-direction: column; gap: 14px; }
+.stack { display: flex; flex-direction: column; gap: var(--space-3); }
 .stack p { margin: 0; }
 .muted { color: var(--text-muted); }
 .error { color: var(--danger-text); }

@@ -50,12 +50,12 @@ const off = computed(() => switches.value.filter(({ on }) => !on).map(({ name })
 </template>
 
 <style scoped>
-.rests { display: grid; margin: 0; font-size: 14px; line-height: 1.8; }
-.rests > div { display: grid; gap: 0 20px; padding: 8px 0; border-block-end: 1px solid var(--border); }
+.rests { display: grid; margin: 0; font-size: var(--type-1); line-height: var(--leading-read); }
+.rests > div { display: grid; gap: 0 var(--space-4); padding: var(--space-2) 0; border-block-end: 1px solid var(--border); }
 .rests > div:last-child { border-block-end: 0; }
-.rests dt { font-weight: 600; color: var(--text); }
-.rests dd { display: flex; flex-wrap: wrap; gap: 0 14px; margin: 0; color: var(--text-muted); overflow-wrap: anywhere; }
+.rests dt { font-weight: 500; color: var(--text); }
+.rests dd { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: 0; color: var(--text-muted); overflow-wrap: anywhere; }
 .rests .bad { color: var(--warning-text); }
-.health { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.health { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 @media (min-width: 640px) { .rests > div { grid-template-columns: 190px minmax(0, 1fr); } }
 </style>

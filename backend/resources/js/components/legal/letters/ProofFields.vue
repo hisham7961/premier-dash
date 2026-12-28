@@ -57,11 +57,11 @@ function pick(file) {
 </template>
 
 <style scoped>
-.proof { display: grid; justify-items: stretch; gap: 12px; }
+.proof { display: grid; justify-items: stretch; gap: var(--space-3); }
 .proof__ways { justify-self: start; }
 .proof__receipt {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
-    gap: 14px;
+    gap: var(--space-3);
 }
 </style>

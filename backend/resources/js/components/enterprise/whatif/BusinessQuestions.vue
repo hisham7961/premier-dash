@@ -76,7 +76,7 @@ defineExpose({ isAsking: computed(() => model.value !== null || scenario.value !
 </template>
 
 <style scoped>
-.questions { display: grid; gap: 20px; }
-.questions__which { display: flex; flex-wrap: wrap; gap: 12px 16px; }
+.questions { display: grid; gap: var(--space-4); }
+.questions__which { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-4); }
 .questions__which > * { flex: 1 1 260px; max-inline-size: 420px; }
 </style>

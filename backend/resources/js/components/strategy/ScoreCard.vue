@@ -63,11 +63,11 @@ const rows = computed(() => (props.score.parts ?? []).map((part) => ({ ...part, 
 </template>
 
 <style scoped>
-.score { display: grid; align-content: start; gap: 14px; min-width: 0; padding: 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.score__answer { display: grid; gap: 6px; justify-items: start; }
-.score h3 { margin: 0; font-size: 13.5px; line-height: 20px; font-weight: 600; color: var(--text-muted); }
-.score__value { margin: 0; font-size: 26px; line-height: 1.3; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
-.score__none { margin: 0; max-width: 60ch; font-size: 15px; line-height: 1.6; font-weight: 600; color: var(--text); }
+.score { display: grid; align-content: start; gap: var(--space-3); min-width: 0; padding: var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.score__answer { display: grid; gap: var(--space-2); justify-items: start; }
+.score h3 { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text-muted); }
+.score__value { margin: 0; font-size: var(--type-5); line-height: var(--leading-head); font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
+.score__none { margin: 0; max-width: 60ch; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
 .score__parts { border-block-end: 0; }
 .score__parts :deep(.explain__body) { max-width: none; padding-inline: 0; padding-block-end: 0; }
 </style>

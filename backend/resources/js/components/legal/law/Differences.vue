@@ -26,12 +26,12 @@ const { t, locale } = useI18n();
 </template>
 
 <style scoped>
-.differs { display: grid; gap: 8px; margin: 6px 0 0; font-size: 13.5px; line-height: 1.7; }
-.differs__row { display: grid; gap: 0 14px; }
+.differs { display: grid; gap: var(--space-2); margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.differs__row { display: grid; gap: 0 var(--space-3); }
 .differs dt { color: var(--text-muted); }
 .differs dd { display: grid; margin: 0; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
 .differs__was { color: var(--text-muted); text-decoration: line-through; text-decoration-color: var(--border-strong); }
-.differs__now { font-weight: 600; }
+.differs__now { font-weight: 500; }
 @media (min-width: 480px) {
     .differs__row { grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); }
 }

@@ -56,7 +56,7 @@ const only = computed(() => {
 </template>
 
 <style scoped>
-.narrow { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 12px 16px; max-width: 60rem; }
-.only { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0; font-size: 14px; line-height: 1.7; }
+.narrow { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: var(--space-3) var(--space-4); max-width: 60rem; }
+.only { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 @media (max-width: 520px) { .narrow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>

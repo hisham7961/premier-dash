@@ -183,16 +183,16 @@ const opened = ({ id }) => router.push({ name: 'legal.filing', params: { filing:
 </template>
 
 <style scoped>
-.next { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 6px 0 0; font-size: 14px; line-height: 1.7; }
-.next a { font-weight: 600; color: var(--brand-ink); }
+.next { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.next a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 .stage { flex: 0 1 15rem; }
-.what { font-weight: 600; color: var(--text); text-decoration: none; }
+.what { font-weight: 500; color: var(--text); text-decoration: none; }
 .what:hover { color: var(--brand-ink); text-decoration: underline; }
-.under { display: block; margin-block-start: 2px; font-size: 12.5px; line-height: 1.6; font-weight: 400; color: var(--text-muted); }
-.away { display: block; margin-block-start: 2px; font-size: 12.5px; line-height: 1.6; }
+.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); line-height: var(--leading-body); font-weight: 400; color: var(--text-muted); }
+.away { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); line-height: var(--leading-body); }
 .cell { display: inline-block; }
 .quiet { color: var(--text-muted); }
-.note { margin: 0; max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 @media (max-width: 640px) {
     .cell { text-align: end; }
     .stage { flex-basis: 100%; }

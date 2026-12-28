@@ -174,12 +174,12 @@ function enter() {
 </template>
 
 <style scoped>
-.none, .local { max-width: 78ch; margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.local { margin-block-start: 12px; font-size: 13px; }
-.whose { margin-block: 4px; }
-.asked { margin-block-start: 6px; }
-.said { max-width: 46rem; margin: 6px 0 0; padding-inline-start: 12px; font-size: 13.5px; line-height: 1.7; color: var(--text); border-inline-start: 2px solid var(--border-strong); }
-.amount { font-size: 15px; font-weight: 600; color: var(--text); }
-.over { margin-block-start: 8px; }
-.over > summary { width: fit-content; padding-block: 6px; font-size: 13.5px; color: var(--text-muted); cursor: pointer; }
+.none, .local { max-width: 78ch; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.local { margin-block-start: var(--space-3); font-size: var(--type-1); }
+.whose { margin-block: var(--space-1); }
+.asked { margin-block-start: var(--space-2); }
+.said { max-width: 46rem; margin: var(--space-2) 0 0; padding-inline-start: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); border-inline-start: 2px solid var(--border-strong); }
+.amount { font-size: var(--type-2); font-weight: 500; color: var(--text); }
+.over { margin-block-start: var(--space-2); }
+.over > summary { width: fit-content; padding-block: var(--space-2); font-size: var(--type-1); color: var(--text-muted); cursor: pointer; }
 </style>

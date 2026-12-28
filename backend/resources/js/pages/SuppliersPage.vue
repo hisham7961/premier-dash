@@ -15,7 +15,10 @@ import { computed, onMounted, ref, watch } from 'vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
+import FilterBar from '../components/legal/FilterBar.vue';
+import NoteLine from '../components/ui/NoteLine.vue';
 import UiCard from '../components/UiCard.vue';
+import UiField from '../components/UiField.vue';
 import UiInput from '../components/UiInput.vue';
 import DataTable from '../components/DataTable.vue';
 import TablePager from '../components/TablePager.vue';
@@ -106,15 +109,17 @@ watch(() => filters.query, () => load(), { deep: true });
     <PageBody>
         <PageHeader :title="t('suppliers.title')" show-range @open-filters="filterOpen = true" />
 
-        <UiCard padded>
-            <UiInput
-                :model-value="query.search ?? ''"
-                :placeholder="t('suppliers.searchPlaceholder')"
-                @update:model-value="setFilter('search', $event)"
-            />
-            <p class="note">{{ t('suppliers.scopeNote') }}</p>
-            <p class="note note--basis">{{ t('suppliers.committedNote') }}</p>
-        </UiCard>
+        <FilterBar>
+            <UiField :label="t('app.search')">
+                <UiInput
+                    :model-value="query.search ?? ''"
+                    :placeholder="t('suppliers.searchPlaceholder')"
+                    @update:model-value="setFilter('search', $event)"
+                    type="search"
+                />
+            </UiField>
+        </FilterBar>
+        <NoteLine marked :notes="[t('suppliers.scopeNote'), t('suppliers.committedNote')]" />
 
         <UiCard :padded="false">
             <DataTable
@@ -186,20 +191,12 @@ watch(() => filters.query, () => load(), { deep: true });
 .companies {
     display: inline-flex;
     flex-wrap: wrap;
-    gap: 4px;
+    gap: var(--space-1);
 }
-.note {
-    margin: 10px 0 0;
-    font-size: 12.5px;
-    color: var(--text-muted);
-}
-.note--basis {
-    margin-top: 4px;
-}
-.name { font-weight: 600; }
+.name { font-weight: 500; }
 .name__kind {
-    margin-inline-start: 8px;
-    font-size: 11.5px;
+    margin-inline-start: var(--space-2);
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 .unavailable {

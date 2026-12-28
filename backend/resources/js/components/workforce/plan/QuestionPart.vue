@@ -36,6 +36,6 @@ function answer(body) {
 </template>
 
 <style scoped>
-.ask { padding: 16px 18px; background: var(--warning-tint); border-radius: var(--radius-lg); }
-.ask p { margin: 0; font-size: 15px; line-height: 1.7; font-weight: 600; color: var(--text); }
+.ask { padding: var(--space-4) var(--space-4); background: var(--warning-tint); border-radius: var(--radius-lg); }
+.ask p { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
 </style>

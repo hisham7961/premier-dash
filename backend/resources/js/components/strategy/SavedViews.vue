@@ -104,7 +104,7 @@ function go(view) {
 
 <style scoped>
 .saved { list-style: none; margin: 0; padding: 0; }
-.saved__row { display: flex; align-items: center; gap: 8px; border-block-end: 1px solid var(--border); }
+.saved__row { display: flex; align-items: center; gap: var(--space-2); border-block-end: 1px solid var(--border); }
 .saved__open {
     flex: 1;
     min-width: 0;
@@ -112,20 +112,20 @@ function go(view) {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 2px 10px;
-    padding: 10px 4px;
+    gap: var(--space-1) var(--space-2);
+    padding: var(--space-3) var(--space-1);
     border: 0;
     background: none;
     color: var(--text);
     font: inherit;
-    font-weight: 600;
+    font-weight: 500;
     text-align: start;
     overflow-wrap: anywhere;
 }
 button.saved__open { cursor: pointer; }
 button.saved__open:hover { background: var(--surface-sunken); }
 .saved__open--gone { color: var(--text-muted); }
-.saved__page { color: var(--text-muted); font-size: 13px; font-weight: 400; }
+.saved__page { color: var(--text-muted); font-size: var(--type-1); font-weight: 400; }
 .saved__drop {
     flex: none;
     display: inline-flex;
@@ -140,7 +140,7 @@ button.saved__open:hover { background: var(--surface-sunken); }
     cursor: pointer;
 }
 .saved__drop:hover { background: var(--surface-sunken); color: var(--text); }
-.saved__keep { display: grid; gap: 12px; justify-items: start; margin-block-start: 20px; }
+.saved__keep { display: grid; gap: var(--space-3); justify-items: start; margin-block-start: var(--space-4); }
 .saved__keep > :first-child { width: 100%; }
-.saved__note { margin: 14px 0 0; color: var(--text-muted); font-size: 13.5px; }
+.saved__note { margin: var(--space-3) 0 0; color: var(--text-muted); font-size: var(--type-1); }
 </style>

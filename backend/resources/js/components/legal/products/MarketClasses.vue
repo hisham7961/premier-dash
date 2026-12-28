@@ -68,8 +68,8 @@ function since(row) {
 </template>
 
 <style scoped>
-.source { color: var(--brand-ink); text-decoration: none; }
+.source { color: var(--brand-ink); text-decoration-line: underline; }
 .source:hover { text-decoration: underline; }
-.quiet { font-size: 13px; color: var(--text-muted); }
-.acts { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+.quiet { font-size: var(--type-1); color: var(--text-muted); }
+.acts { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-1); }
 </style>

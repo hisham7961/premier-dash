@@ -86,18 +86,18 @@ const evidence = useStrategyResource((ask) => ask(`/facts/${looked.value.id}`), 
 </template>
 
 <style scoped>
-.matters { display: grid; gap: 14px; container-type: inline-size; }
-.matter { padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.matter h3 { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--text-muted); }
-.sides { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
-.sides li { display: grid; align-content: start; justify-items: start; gap: 6px; min-width: 0; }
-.sides li + li { padding-block-start: 16px; border-block-start: 1px solid var(--border); }
-.side__says { margin: 0; font-size: 16px; line-height: 1.6; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-.side__note { margin: 0; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
-.side__chips, .side__acts { display: flex; flex-wrap: wrap; gap: 8px; }
-.side__acts { margin-block-start: 4px; }
+.matters { display: grid; gap: var(--space-3); container-type: inline-size; }
+.matter { padding: var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.matter h3 { margin: 0 0 var(--space-3); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
+.sides { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.sides li { display: grid; align-content: start; justify-items: start; gap: var(--space-2); min-width: 0; }
+.sides li + li { padding-block-start: var(--space-4); border-block-start: 1px solid var(--border); }
+.side__says { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.side__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.side__chips, .side__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.side__acts { margin-block-start: var(--space-1); }
 @container (min-width: 40rem) {
-    .sides { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 24px; }
-    .sides li + li { padding-block-start: 0; padding-inline-start: 24px; border-block-start: 0; border-inline-start: 1px solid var(--border); }
+    .sides { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: var(--space-5); }
+    .sides li + li { padding-block-start: 0; padding-inline-start: var(--space-5); border-block-start: 0; border-inline-start: 1px solid var(--border); }
 }
 </style>

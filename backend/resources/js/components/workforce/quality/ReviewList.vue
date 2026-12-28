@@ -14,5 +14,5 @@ const isMine = (review) => review.state.code === 'waiting' && review.reviewer?.i
 </template>
 
 <style scoped>
-.list { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.list { list-style: none; margin: 0; padding: 0; background: var(--surface); border-radius: var(--radius-lg); }
 </style>

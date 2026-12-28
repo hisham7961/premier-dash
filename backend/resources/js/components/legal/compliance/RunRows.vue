@@ -53,12 +53,12 @@ const count = (n) => formatNumber(n, { locale: locale.value });
 
 <style scoped>
 .runs { margin: 0; padding: 0; list-style: none; }
-.runs > li { padding-block: 8px; border-block-start: 1px solid var(--border); }
-.what { margin: 0; font-size: 14px; font-weight: 600; color: var(--text); }
+.runs > li { padding-block: var(--space-2); border-block-start: 1px solid var(--border); }
+.what { margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 .what__link { color: inherit; text-decoration: none; }
 .what__link:hover { text-decoration: underline; }
-.run, .now { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 0; font-size: 14px; color: var(--text); }
-.now { align-items: baseline; font-size: 13.5px; }
-.quiet { font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.bad { font-weight: 600; color: var(--danger-text); }
+.run, .now { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-1); color: var(--text); }
+.now { align-items: baseline; font-size: var(--type-1); }
+.quiet { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.bad { font-weight: 500; color: var(--danger-text); }
 </style>

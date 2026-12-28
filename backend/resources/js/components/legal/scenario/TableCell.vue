@@ -30,6 +30,6 @@ defineProps({
 
 <style scoped>
 .open { color: var(--brand-ink); text-underline-offset: 3px; }
-.under { display: block; margin-block-start: 2px; font-size: 12.5px; line-height: 1.6; font-weight: 400; color: var(--text-muted); }
-.none { font-size: 13px; color: var(--text-muted); }
+.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); line-height: var(--leading-body); font-weight: 400; color: var(--text-muted); }
+.none { font-size: var(--type-1); color: var(--text-muted); }
 </style>

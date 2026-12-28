@@ -90,7 +90,7 @@ async function stop() {
 .stop {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: var(--space-4);
 }
 .stop p {
     margin: 0;
@@ -109,8 +109,8 @@ async function stop() {
     background: transparent;
     color: var(--brand-ink);
     font: inherit;
-    font-size: 13.5px;
-    font-weight: 600;
+    font-size: var(--type-1);
+    font-weight: 500;
     cursor: pointer;
 }
 .stop__go {
@@ -118,11 +118,11 @@ async function stop() {
     align-items: center;
     justify-content: center;
     min-height: 40px;
-    padding-inline: 16px;
+    padding-inline: var(--space-4);
     border-radius: var(--radius-md);
     background: var(--brand-fill);
     color: var(--text-on-brand);
-    font-weight: 600;
+    font-weight: 500;
     text-decoration: none;
 }
 </style>

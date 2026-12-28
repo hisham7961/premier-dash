@@ -43,13 +43,13 @@ const hours = ({ stays }) => stays.map(({ from, to }) => [from, to].map((at) => 
 </template>
 
 <style scoped>
-.there { display: grid; gap: 8px; }
-.there h3 { margin: 0; font-size: 14px; font-weight: 600; color: var(--text); }
-.there ul { margin: 0 0 8px; padding: 2px 16px; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.there { display: grid; gap: var(--space-2); }
+.there h3 { margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.there ul { margin: 0 0 var(--space-2); padding: var(--space-1) var(--space-4); list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
 .there ul:last-child { margin-block-end: 0; }
-.there li { display: grid; gap: 4px; padding: 12px 0; border-block-end: 1px solid var(--border); }
+.there li { display: grid; gap: var(--space-1); padding: var(--space-3) 0; border-block-end: 1px solid var(--border); }
 .there li:last-child { border-block-end: 0; }
-.there p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); overflow-wrap: anywhere; }
-.there .there__asked { color: var(--text); font-size: 13.5px; }
-.there a { font-weight: 600; color: var(--brand-ink); }
+.there p { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
+.there .there__asked { color: var(--text); font-size: var(--type-1); }
+.there a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 </style>

@@ -41,15 +41,15 @@ const about = computed(() => [props.answer.skill?.name[locale.value], props.answ
 </template>
 
 <style scoped>
-.ans { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 16px; border-block-end: 1px solid var(--border); }
+.ans { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-4); border-block-end: 1px solid var(--border); }
 .ans:last-child { border-block-end: 0; }
-.ans p, .ans h3 { margin: 0; line-height: 1.7; }
-.ans h3 { font-size: 15.5px; font-weight: 600; }
-.ans header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 4px 20px; }
-.ans header p { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: 13px; color: var(--text-muted); }
-.ans__why { font-size: 14px; }
-.ans__how { max-width: 76ch; font-size: 13.5px; color: var(--text-muted); }
-.ans__how strong { color: var(--text); font-weight: 600; }
-.ans .is-wrong { font-weight: 700; }
+.ans p, .ans h3 { margin: 0; line-height: var(--leading-body); }
+.ans h3 { font-size: var(--type-2); font-weight: 500; }
+.ans header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-1) var(--space-4); }
+.ans header p { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--type-1); color: var(--text-muted); }
+.ans__why { font-size: var(--type-1); }
+.ans__how { max-width: 76ch; font-size: var(--type-1); color: var(--text-muted); }
+.ans__how strong { color: var(--text); font-weight: 500; }
+.ans .is-wrong { font-weight: 500; }
 @media (max-width: 640px) { .ans { padding-inline: 0; } }
 </style>

@@ -130,8 +130,8 @@ const accountColumns = computed(() => [
 
 <style scoped>
 .measures :deep(td) { vertical-align: top; }
-.remark { max-width: 40rem; margin: 2px 0 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.remark { max-width: 40rem; margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .remark--why { color: var(--text); }
 .quiet { color: var(--text-muted); }
-.go { color: var(--brand-ink); font-size: 14px; font-weight: 600; }
+.go { color: var(--brand-ink); font-size: var(--type-1); font-weight: 500; }
 </style>

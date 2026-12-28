@@ -56,31 +56,31 @@ const { t } = useI18n();
 </template>
 
 <style scoped>
-.compare { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.compare:focus-visible { outline: 2px solid var(--brand-500); outline-offset: 2px; }
+.compare { overflow-x: auto; background: var(--surface); border-radius: var(--radius-lg); }
+.compare:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
 table { width: 100%; min-width: calc(11rem + var(--things) * 11rem); border-collapse: separate; border-spacing: 0; table-layout: fixed; }
-th, td { padding: 12px 14px; text-align: start; vertical-align: top; }
-thead th { font-size: 14px; line-height: 1.6; font-weight: 650; color: var(--text); border-block-end: 1px solid var(--border); overflow-wrap: anywhere; }
+th, td { padding: var(--space-3) var(--space-4); text-align: start; vertical-align: top; }
+thead th { font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); border-block-end: 1px solid var(--border); overflow-wrap: anywhere; }
 tbody tr + tr > * { border-block-start: 1px solid var(--border); }
 /* What a line is about stays in view while the columns are moved. */
-.compare__line { position: sticky; inset-inline-start: 0; z-index: 1; width: 11rem; font-size: 14px; line-height: 1.6; font-weight: 600; color: var(--text); background: var(--surface); }
-.compare__note { display: block; white-space: pre-line; margin-block-start: 2px; font-size: 13px; line-height: 1.6; font-weight: 400; color: var(--text-muted); }
+.compare__line { position: sticky; inset-inline-start: 0; z-index: 1; width: 11rem; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); background: var(--surface); }
+.compare__note { display: block; white-space: pre-line; margin-block-start: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 400; color: var(--text-muted); }
 .compare__whose, .compare__rest { display: none; }
 @media (max-width: 640px) {
     .compare { overflow: visible; background: none; border: 0; border-radius: 0; }
     table { min-width: 0; }
     table, tbody, tr, th, td { display: block; }
     thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    tbody tr { margin-block-end: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+    tbody tr { margin-block-end: var(--space-2); background: var(--surface); border-radius: var(--radius-lg); }
     tbody tr + tr > * { border-block-start: 0; }
-    .compare__line { position: static; width: auto; padding: 12px 14px 2px; font-size: 15px; background: none; }
+    .compare__line { position: static; width: auto; padding: var(--space-3) var(--space-4) var(--space-1); font-size: var(--type-2); background: none; }
     /* A short answer stands beside the name of whose it is, all of them under one another. A longer one goes under it. */
-    td { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 5%; padding: 10px 14px; }
+    td { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 5%; padding: var(--space-3) var(--space-4); }
     td > * { flex: 999 1 auto; max-width: 100%; min-width: 0; }
     tbody tr > td + td { border-block-start: 1px solid var(--border); }
-    .compare__whose { display: block; flex: 1 0 42%; margin: 0; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+    .compare__whose { display: block; flex: 1 0 42%; margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
     /* Those of whom nothing is known on this line are named in one sentence, and not in a cell each. */
     .compare__cell--none { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); border: 0; }
-    tbody tr > .compare__rest { display: block; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+    tbody tr > .compare__rest { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 }
 </style>

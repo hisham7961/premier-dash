@@ -195,36 +195,35 @@ const textTone = { draft: 'neutral', approved: 'positive', withdrawn: 'neutral' 
 </template>
 
 <style scoped>
-.from { margin: 12px 0 0; font-size: 14px; color: var(--text-muted); }
-.from a { font-weight: 600; color: var(--brand-ink); }
-.under { display: block; margin: 2px 0 0; font-size: 12.5px; color: var(--text-muted); }
+.from { margin: var(--space-3) 0 0; font-size: var(--type-1); color: var(--text-muted); }
+.from a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.under { display: block; margin: var(--space-1) 0 0; font-size: var(--type-0); color: var(--text-muted); }
 .texts {
     margin: 0;
     padding: 0;
     list-style: none;
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
-.texts > li { display: grid; gap: 8px; padding: 14px 16px; }
+.texts > li { display: grid; gap: var(--space-2); padding: var(--space-4) var(--space-4); }
 .texts > li + li { border-block-start: 1px solid var(--border); }
-.texts__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; }
-.texts h3 { margin: 0; font-size: 14px; font-weight: 600; color: var(--text); }
+.texts__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.texts h3 { margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 .texts blockquote {
     margin: 0;
-    padding-inline-start: 12px;
+    padding-inline-start: var(--space-3);
     border-inline-start: 2px solid var(--border-strong);
-    font-size: 14px;
-    line-height: 1.75;
+    font-size: var(--type-1);
+    line-height: var(--leading-read);
     color: var(--text);
     white-space: pre-line;
 }
-.texts__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.texts__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .trail { margin: 0; padding: 0; list-style: none; }
-.trail li { padding-block: 10px; border-block-end: 1px solid var(--border); }
+.trail li { padding-block: var(--space-3); border-block-end: 1px solid var(--border); }
 .trail li:last-child { border-block-end: 0; }
 .trail p { max-width: 46rem; }
-.trail__who { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 0; font-size: 12.5px; line-height: 1.7; color: var(--text-muted); }
-.trail__what { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.7; color: var(--text); }
-.trail__note { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text); }
+.trail__who { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: 0; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.trail__what { margin: 0; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
+.trail__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 </style>

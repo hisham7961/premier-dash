@@ -35,7 +35,7 @@ const openable = useOpenable();
 </template>
 
 <style scoped>
-.waited { padding: 10px 16px; font-size: 13.5px; border-block-end: 1px solid var(--border); background: var(--info-tint); }
+.waited { padding: var(--space-3) var(--space-4); font-size: var(--type-1); border-block-end: 1px solid var(--border); background: var(--info-tint); }
 .waited--failed { background: var(--danger-tint); }
 .waited p { margin: 0; }
 .waited__stay { color: var(--text-muted); }

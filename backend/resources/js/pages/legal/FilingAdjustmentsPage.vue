@@ -229,10 +229,10 @@ const takeOut = (row) => dialog.ask({
 </template>
 
 <style scoped>
-.others { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 12px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.others__one { min-height: 32px; padding: 0; border: 0; background: none; color: var(--brand-ink); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.others { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.others__one { min-height: 32px; padding: 0; border: 0; background: none; color: var(--brand-ink); font: inherit; font-weight: 500; text-decoration: underline; cursor: pointer; }
 .others__one--plain { display: inline-flex; align-items: center; color: var(--text); text-decoration: none; cursor: auto; }
-.amount { font-size: 14px; font-weight: 600; color: var(--text); }
-.note { margin: 0; max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.note a { color: var(--brand-ink); font-weight: 600; }
+.amount { font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.note a { color: var(--brand-ink); text-decoration-line: underline; font-weight: 500; }
 </style>

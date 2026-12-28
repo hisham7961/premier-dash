@@ -21,6 +21,6 @@ const isKnown = computed(() => [1, 2, 3, 4].includes(props.level));
 </template>
 
 <style scoped>
-.level { display: inline-grid; gap: 2px; font-size: 13.5px; line-height: 1.6; color: var(--text-muted); }
-.level strong { font-weight: 600; color: var(--text); }
+.level { display: inline-grid; gap: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.level strong { font-weight: 500; color: var(--text); }
 </style>

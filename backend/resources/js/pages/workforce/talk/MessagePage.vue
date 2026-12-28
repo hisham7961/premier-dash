@@ -53,10 +53,10 @@ const answer = () => dialog.ask(write({ about: { ...about.value, name: name.valu
 </template>
 
 <style scoped>
-.subject { display: grid; gap: 2px; margin: 0; font-size: 17px; line-height: 1.6; overflow-wrap: anywhere; }
-.subject span { font-size: 13.5px; color: var(--text-muted); }
-.subject strong { font-weight: 600; }
-.thread { margin: 0; padding: 2px 20px; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.subject { display: grid; gap: var(--space-1); margin: 0; font-size: var(--type-3); line-height: var(--leading-body); overflow-wrap: anywhere; }
+.subject span { font-size: var(--type-1); color: var(--text-muted); }
+.subject strong { font-weight: 500; }
+.thread { margin: 0; padding: var(--space-1) var(--space-5); list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
 .acts { margin: 0; }
-@media (max-width: 640px) { .thread { padding-inline: 14px; } }
+@media (max-width: 640px) { .thread { padding-inline: var(--space-4); } }
 </style>

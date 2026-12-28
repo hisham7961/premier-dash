@@ -85,9 +85,9 @@ const named = computed(() => tabs.value.find(({ value }) => value === which.valu
 </template>
 
 <style scoped>
-.choices { display: grid; justify-items: start; gap: 12px; margin-block-end: 12px; }
-.none { margin: 0; padding: 12px 16px; border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.standing { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin: 0 0 10px; font-size: 13.5px; line-height: 1.7; color: var(--text); }
-.take { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 10px; }
-.sheet { overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+.choices { display: grid; justify-items: start; gap: var(--space-3); margin-block-end: var(--space-3); }
+.none { margin: 0; padding: var(--space-3) var(--space-4); border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.standing { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.take { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-2); }
+.sheet { overflow: hidden; border-radius: var(--radius-lg); background: var(--surface); }
 </style>

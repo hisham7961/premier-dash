@@ -71,19 +71,19 @@ const TONES = { on_its_way: 'info', refused: 'danger', keeps_failing: 'danger' }
 
 <style scoped>
 .bar { inline-size: 100%; }
-.rows { list-style: none; margin: 10px 0 0; padding: 0; }
+.rows { list-style: none; margin: var(--space-2) 0 0; padding: 0; }
 .rows li {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 12px;
-    padding-block: 7px;
+    gap: var(--space-1) var(--space-3);
+    padding-block: var(--space-2);
     border-block-end: 1px solid var(--border);
 }
-.rows__name { font-weight: 600; }
-.rows p { flex-basis: 100%; margin: 0; font-size: 0.875rem; color: var(--text-muted); max-inline-size: 72ch; }
-.line { margin: 10px 0 0; font-size: 0.875rem; max-inline-size: 90ch; }
-.line--head { font-weight: 600; }
-.line + .line { margin-block-start: 2px; }
+.rows__name { font-weight: 500; }
+.rows p { flex-basis: 100%; margin: 0; font-size: var(--type-1); color: var(--text-muted); max-inline-size: 72ch; }
+.line { margin: var(--space-2) 0 0; font-size: var(--type-1); max-inline-size: 90ch; }
+.line--head { font-weight: 500; }
+.line + .line { margin-block-start: var(--space-1); }
 .line--muted { color: var(--text-muted); }
 </style>

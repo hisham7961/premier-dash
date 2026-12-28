@@ -70,5 +70,5 @@ const more = computed(() => (found.data.value?.meta?.last_page ?? 1) > 1);
 </template>
 
 <style scoped>
-.choice { display: grid; gap: 12px; }
+.choice { display: grid; gap: var(--space-3); }
 </style>

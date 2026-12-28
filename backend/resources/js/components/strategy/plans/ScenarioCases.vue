@@ -57,8 +57,8 @@ const notes = computed(() => [...new Set([
 </template>
 
 <style scoped>
-.cases { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-.cases p { margin: 0; max-width: 75ch; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.cases__cell { display: grid; justify-items: start; font-weight: 600; }
+.cases { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.cases p { margin: 0; max-width: 75ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.cases__cell { display: grid; justify-items: start; font-weight: 500; }
 .cases__cell small { font-weight: 400; color: var(--text-muted); }
 </style>

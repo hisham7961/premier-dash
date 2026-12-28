@@ -7,6 +7,7 @@
  * of it was covered.
  */
 import { computed } from 'vue';
+import NoteLine from './ui/NoteLine.vue';
 import FigureValue from './FigureValue.vue';
 import { isolateFigures } from './figureText.js';
 import { figureNotes } from '../lib/figureNotes.js';
@@ -41,7 +42,7 @@ const notes = computed(() => (props.statement !== null ? [] : figureNotes(
         <template v-if="statement !== null">{{ statement }}</template>
         <FigureValue v-else :metric="metric" :kind="kind" />
       </p>
-      <p v-for="note in notes" :key="note.text" class="lead__note">{{ isolateFigures(note.text) }}</p>
+      <NoteLine v-if="notes.length > 0" class="lead__note" :notes="notes.map(({ text }) => text)" />
       <slot name="answer" />
     </div>
     <div v-if="$slots.default" class="lead__scope"><slot /></div>
@@ -50,52 +51,46 @@ const notes = computed(() => (props.statement !== null ? [] : figureNotes(
 
 <style scoped>
 .lead {
+    container-type: inline-size;
     display: grid;
-    gap: 16px;
-    padding: 20px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
+    gap: var(--space-4) var(--space-6);
+    padding: var(--space-5);
+    background: var(--tile);
+    border-radius: var(--corner-tile);
 }
+.lead__answer { min-width: 0; }
 .lead__label {
     margin: 0;
-    font-size: 13.5px;
-    line-height: 20px;
-    font-weight: 600;
-    color: var(--text-muted);
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
+    font-weight: 400;
+    color: var(--text-2);
 }
 .lead__value {
-    margin: 4px 0 0;
-    font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.5rem);
-    font-weight: 700;
-    line-height: 1.2;
+    margin: var(--space-1) 0 0;
+    font-size: clamp(var(--type-5), 9cqi, var(--type-6));
+    font-weight: 300;
+    line-height: var(--leading-tight);
     color: var(--text);
-    font-variant-numeric: tabular-nums;
 }
 /* Words are not set in the type of the figure they stand in for. */
-.lead__value--none { font-size: 1.375rem; font-weight: 600; }
-.lead__note {
-    margin: 8px 0 0;
-    max-width: 34rem;
-    font-size: 13px;
-    line-height: 1.7;
-    color: var(--text-muted);
-}
+.lead__value--none { font-size: var(--type-4); font-weight: 500; line-height: var(--leading-head); }
+.lead__note { margin-block-start: var(--space-2); }
 .lead__scope {
     min-width: 0;
-    padding-block-start: 16px;
-    border-block-start: 1px solid var(--border);
-    font-size: 13.5px;
-    line-height: 1.8;
-    color: var(--text-muted);
+    padding-block-start: var(--space-4);
+    border-block-start: 1px solid var(--line);
+    font-size: var(--type-1);
+    line-height: var(--leading-read);
+    color: var(--text-2);
 }
 @media (min-width: 820px) {
-    .lead { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+    .lead:has(.lead__scope) { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
     .lead__scope {
         padding-block-start: 0;
-        padding-inline-start: 20px;
+        padding-inline-start: var(--space-6);
         border-block-start: 0;
-        border-inline-start: 1px solid var(--border);
+        border-inline-start: 1px solid var(--line);
     }
 }
 </style>

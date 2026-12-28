@@ -85,7 +85,7 @@ const accountColumns = computed(() => [
 </template>
 
 <style scoped>
-.why { margin-block-start: 6px; }
-.accounts { margin-block-start: 8px; font-size: 13.5px; }
-.accounts summary { width: fit-content; padding-block: 4px; font-weight: 600; color: var(--brand-ink); cursor: pointer; }
+.why { margin-block-start: var(--space-2); }
+.accounts { margin-block-start: var(--space-2); font-size: var(--type-1); }
+.accounts summary { width: fit-content; padding-block: var(--space-1); font-weight: 500; color: var(--brand-ink); cursor: pointer; }
 </style>

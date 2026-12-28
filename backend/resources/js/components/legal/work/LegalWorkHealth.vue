@@ -67,7 +67,7 @@ const gaveUp = computed(() => (watched.data.value?.gave_up ?? []).map((one) => (
 </template>
 
 <style scoped>
-.what { display: block; font-weight: 600; color: var(--text); }
-.quiet { display: block; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
-.over { margin-inline-start: 8px; }
+.what { display: block; font-weight: 500; color: var(--text); }
+.quiet { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.over { margin-inline-start: var(--space-2); }
 </style>

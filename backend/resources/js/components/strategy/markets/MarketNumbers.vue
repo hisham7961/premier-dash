@@ -69,13 +69,13 @@ const whose = (fact) => fact.source_name ?? fact.entered_by;
 </template>
 
 <style scoped>
-.what { display: grid; justify-items: start; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
-.what b { font-weight: 600; }
-.what small { font-size: 13px; line-height: 1.6; color: var(--text-muted); }
-.what .what__apart { font-weight: 600; color: var(--warning-text); }
-.what a { color: var(--brand-ink); }
-.value { display: grid; gap: 2px; max-width: 11rem; margin-inline-start: auto; white-space: normal; }
-.value > bdi { font-weight: 600; white-space: normal; }
-.value small { font-size: 13px; color: var(--text-muted); }
-.acts { display: grid; justify-items: start; gap: 2px; white-space: nowrap; }
+.what { display: grid; justify-items: start; gap: var(--space-1); min-width: 0; overflow-wrap: anywhere; }
+.what b { font-weight: 500; }
+.what small { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.what .what__apart { font-weight: 500; color: var(--warning-text); }
+.what a { color: var(--brand-ink); text-decoration-line: underline; }
+.value { display: grid; gap: var(--space-1); max-width: 11rem; margin-inline-start: auto; white-space: normal; }
+.value > bdi { font-weight: 500; white-space: normal; }
+.value small { font-size: var(--type-1); color: var(--text-muted); }
+.acts { display: grid; justify-items: start; gap: var(--space-1); white-space: nowrap; }
 </style>

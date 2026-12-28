@@ -121,7 +121,7 @@ const table = computed(() => props.table ?? { head: [t('chart.table.period'), t(
 .cal__months { grid-column: 2; display: flex; gap: var(--gap); block-size: var(--names); margin: 0; }
 .cal__months span { flex: none; inline-size: var(--cell); white-space: nowrap; }
 .cal__months b { font-weight: 400; }
-.cal__days { display: grid; grid-auto-rows: var(--cell); gap: var(--gap); margin: 0; align-items: center; line-height: 1; white-space: nowrap; }
+.cal__days { display: grid; grid-auto-rows: var(--cell); gap: var(--gap); margin: 0; align-items: center; line-height: var(--leading-tight); white-space: nowrap; }
 .cal__grid { display: flex; gap: var(--gap); }
 .cal__grid > span { display: grid; grid-auto-rows: var(--cell); gap: var(--gap); }
 .cal__grid i { inline-size: var(--cell); block-size: var(--cell); border-radius: calc(var(--cell) * 0.24); }

@@ -124,21 +124,21 @@ function replaced(document) {
     <RecordState :resource="record" :title="t('legal.document.notFoundTitle')" :body="t('legal.document.notFoundBody')">
       <RefusalNote :reasons="fetching.refusals.value" />
 
-      <AlertBanner v-if="paper.drafted_as" tone="info" icon="i" :title="t('legal.contractText.onItsPaper')">
+      <AlertBanner v-if="paper.drafted_as" tone="info" :title="t('legal.contractText.onItsPaper')">
         <template #actions>
           <OpenableLink class="newest" :to="{ name: 'legal.contractText', params: { text: paper.drafted_as.id }, query: { entity: paper.legal_entity_id } }">{{ t('legal.contractText.openDraft') }}</OpenableLink>
         </template>
       </AlertBanner>
-      <AlertBanner v-if="paper.state === 'superseded'" tone="info" icon="i" :title="t('legal.document.supersededNote')">
+      <AlertBanner v-if="paper.state === 'superseded'" tone="info" :title="t('legal.document.supersededNote')">
         <template #actions>
           <OpenableLink class="newest" :to="{ name: 'legal.document', params: { document: newest.id }, query: { entity: paper.legal_entity_id } }">
             {{ isolateFigures(t('legal.document.openVersion', { n: formatNumber(newest.version, { locale }) })) }}
           </OpenableLink>
         </template>
       </AlertBanner>
-      <AlertBanner v-else-if="paper.state === 'retired'" tone="info" icon="i" :title="t('legal.document.retiredNote')" :body="retired" />
+      <AlertBanner v-else-if="paper.state === 'retired'" tone="info" :title="t('legal.document.retiredNote')" :body="retired" />
 
-      <AlertBanner v-if="paper.privilege" tone="info" icon="i" :title="t('legal.document.privileged.title')" :body="hidden">
+      <AlertBanner v-if="paper.privilege" tone="info" :title="t('legal.document.privileged.title')" :body="hidden">
         <template v-if="paper.privilege.legal_case_id" #actions>
           <OpenableLink class="newest" :to="{ name: 'legal.case', params: { case: paper.privilege.legal_case_id }, query: { entity: paper.legal_entity_id } }">{{ t('legal.document.privileged.openCase') }}</OpenableLink>
         </template>
@@ -174,16 +174,16 @@ function replaced(document) {
 </template>
 
 <style scoped>
-.newest { font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
-.columns { display: grid; gap: 28px; }
-.column { display: grid; align-content: start; gap: 28px; min-width: 0; }
+.newest { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.columns { display: grid; gap: var(--space-5); }
+.column { display: grid; align-content: start; gap: var(--space-5); min-width: 0; }
 /* A narrow column: the button stays at the end of its heading, level with it, and its words end
    where the column does. */
 .column :deep(.section__names) { flex-basis: 7rem; }
 .column :deep(.section__head) { align-items: center; }
-.column :deep(.section__head > .btn) { margin-block: -4px; margin-inline-end: -11px; }
+.column :deep(.section__head > .btn) { margin-block: calc(-1 * var(--space-1)); margin-inline-end: calc(-1 * var(--space-3)); }
 @media (min-width: 1100px) {
-    .columns { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 32px; }
+    .columns { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: var(--space-6); }
     .column:only-child { grid-column: 1 / -1; }
 }
 </style>

@@ -46,6 +46,6 @@ const rows = computed(() => props.plans.map((one) => {
 </template>
 
 <style scoped>
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-block-start: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-2); }
 .chips:empty { display: none; }
 </style>

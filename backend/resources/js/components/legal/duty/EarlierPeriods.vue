@@ -45,8 +45,8 @@ const looked = computed(() => ({
 </template>
 
 <style scoped>
-.earlier { display: grid; gap: 8px; max-width: 50rem; font-size: 14px; line-height: 1.8; }
+.earlier { display: grid; gap: var(--space-2); max-width: 50rem; font-size: var(--type-1); line-height: var(--leading-read); }
 .earlier p { margin: 0; }
-.earlier a { font-weight: 600; color: var(--brand-ink); }
-.earlier__list { display: grid; gap: 4px; margin: 0; padding-inline-start: 1.2rem; }
+.earlier a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.earlier__list { display: grid; gap: var(--space-1); margin: 0; padding-inline-start: var(--space-4); }
 </style>

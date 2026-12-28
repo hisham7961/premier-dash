@@ -89,18 +89,18 @@ async function send(verdict) {
 </template>
 
 <style scoped>
-.say { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.say { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
 .say--compact { padding: 0; background: none; border: 0; }
-.say h3 { margin: 0; font-size: 15px; line-height: 1.6; }
-.say p { margin: 0; max-width: 72ch; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.say__words, .say__acts { display: flex; flex-wrap: wrap; gap: 8px; }
-.say__word { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 14px; font: inherit; font-size: 14px; font-weight: 600; color: var(--text); background: var(--surface); border: 1px solid var(--border-control); border-radius: var(--radius-md); cursor: pointer; }
+.say h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); }
+.say p { margin: 0; max-width: 72ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.say__words, .say__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.say__word { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; padding: var(--space-2) var(--space-4); font: inherit; font-size: var(--type-1); font-weight: 500; color: var(--text); background: var(--surface); border: 1px solid var(--border-control); border-radius: var(--radius-md); cursor: pointer; }
 .say__word:hover { background: var(--surface-sunken); }
 .say__word[aria-pressed='true'] { color: var(--brand-ink); border-color: currentcolor; background: var(--surface-sunken); }
 .say__word:disabled { opacity: .6; cursor: default; }
 .say__word:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
-.say__form { display: grid; gap: 12px; max-width: 40rem; }
-.say__was { display: grid; justify-items: start; gap: 6px; }
+.say__form { display: grid; gap: var(--space-3); max-width: 40rem; }
+.say__was { display: grid; justify-items: start; gap: var(--space-2); }
 .say__was p { color: var(--text); }
 .say__was p > span:first-child { color: var(--text-muted); }
 </style>

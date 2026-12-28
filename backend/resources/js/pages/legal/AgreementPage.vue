@@ -202,17 +202,16 @@ const notes = computed(() => [
 </template>
 
 <style scoped>
-.parts { display: grid; gap: 12px; }
-.under { display: block; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
-.shares { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.shares li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; }
-.file { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.file a { font-weight: 600; color: var(--brand-ink); }
+.parts { display: grid; gap: var(--space-3); }
+.under { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.shares { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.shares li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-3); }
+.file { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.file a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 @media (min-width: 641px) {
     .framed {
         overflow: hidden;
         background: var(--surface);
-        border: 1px solid var(--border);
         border-radius: var(--radius-lg);
     }
 }

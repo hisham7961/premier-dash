@@ -170,19 +170,18 @@ const dashboardOnly = computed(() => scope.value.dashboard.only_on_the_dashboard
 </template>
 
 <style scoped>
-.scope { margin: 0 0 6px; }
-.beneath { margin-block-start: 12px; }
-.groups { display: grid; gap: 20px; }
-h3 { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--text); }
+.scope { margin: 0 0 var(--space-2); }
+.beneath { margin-block-start: var(--space-3); }
+.groups { display: grid; gap: var(--space-4); }
+h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text); }
 .way { display: block; }
-.records { margin-block-start: 16px; }
-.all { color: var(--brand-ink); font-weight: 600; font-size: 13.5px; text-decoration: none; }
+.records { margin-block-start: var(--space-4); }
+.all { color: var(--brand-ink); font-weight: 500; font-size: var(--type-1); text-decoration-line: underline; }
 .all:hover { text-decoration: underline; }
 @media (min-width: 641px) {
     .framed {
         overflow: hidden;
         background: var(--surface);
-        border: 1px solid var(--border);
         border-radius: var(--radius-lg);
     }
 }

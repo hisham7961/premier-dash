@@ -162,7 +162,7 @@ const notes = computed(() => [
 </template>
 
 <style scoped>
-.scope { margin: 0 0 6px; }
-.agree > summary { padding-block: 6px; font-size: 13px; font-weight: 600; color: var(--text-muted); cursor: pointer; }
+.scope { margin: 0 0 var(--space-2); }
+.agree > summary { padding-block: var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); cursor: pointer; }
 .agree > summary:hover { color: var(--text); }
 </style>

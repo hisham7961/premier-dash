@@ -41,10 +41,10 @@ const offices = computed(() => new Set(found.value.map(({ office }) => office.id
 </template>
 
 <style scoped>
-.works { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
-.works h2 { margin: 0; font-size: 13px; font-weight: 600; color: var(--text-muted); }
-.works ul { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0; padding: 0; list-style: none; }
-.works li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 40px; }
-.works li a { font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
-.works small { font-size: 12.5px; color: var(--text-muted); }
+.works { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
+.works h2 { margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
+.works ul { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0; padding: 0; list-style: none; }
+.works li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-height: 40px; }
+.works li a { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.works small { font-size: var(--type-0); color: var(--text-muted); }
 </style>

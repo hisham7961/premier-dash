@@ -80,8 +80,8 @@ async function remove() {
 </template>
 
 <style scoped>
-.plan { display: grid; justify-items: start; gap: 10px; font-size: 14px; line-height: 1.7; color: var(--text); }
+.plan { display: grid; justify-items: start; gap: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .plan p { margin: 0; max-width: 46rem; }
-.plan__link a { font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
-.plan__acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.plan__link a { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.plan__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 </style>

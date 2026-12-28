@@ -35,10 +35,10 @@ const { t, locale } = useI18n();
 </template>
 
 <style scoped>
-.listed { display: grid; gap: 4px; margin-block: 10px; max-width: 46rem; font-size: 13.5px; line-height: 1.7; }
+.listed { display: grid; gap: var(--space-1); margin-block: var(--space-2); max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); }
 .listed p { margin: 0; }
-.listed__head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-.listed__name { font-weight: 600; color: var(--text); }
+.listed__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.listed__name { font-weight: 500; color: var(--text); }
 .listed__as { color: var(--text-muted); }
-.listed__go { width: fit-content; font-weight: 600; color: var(--brand-ink); }
+.listed__go { width: fit-content; font-weight: 500; color: var(--brand-ink); }
 </style>

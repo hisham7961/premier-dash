@@ -56,9 +56,9 @@ async function compare() {
 
 <style scoped>
 .rows { margin: 0; padding: 0; list-style: none; }
-.rows li { display: flex; gap: 12px; align-items: baseline; padding: 10px 0; border-block-start: 1px solid var(--border); }
+.rows li { display: flex; gap: var(--space-3); align-items: baseline; padding: var(--space-3) 0; border-block-start: 1px solid var(--border); }
 .rows li:first-child { border-block-start: 0; }
-.rows p { margin: 2px 0 0; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
-.rows__name { padding: 4px 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--text); text-align: start; cursor: pointer; }
+.rows p { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.rows__name { padding: var(--space-1) 0; border: 0; background: none; font: inherit; font-weight: 500; color: var(--text); text-align: start; cursor: pointer; }
 .rows__name:hover { text-decoration: underline; }
 </style>

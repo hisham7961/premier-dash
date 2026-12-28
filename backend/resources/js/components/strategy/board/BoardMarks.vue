@@ -37,5 +37,5 @@ const act = (key, body) => (key === 'mark' ? center.put(`/board-sessions/${props
 </template>
 
 <style scoped>
-.acts { margin-block-start: 12px; }
+.acts { margin-block-start: var(--space-3); }
 </style>

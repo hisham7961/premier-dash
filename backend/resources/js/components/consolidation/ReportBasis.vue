@@ -65,8 +65,8 @@ const rates = computed(() => props.report.rates.map((rate, at) => ({ ...rate, id
 </template>
 
 <style scoped>
-.lost { font-weight: 600; color: var(--danger-text); }
-.aside { display: block; font-size: 12.5px; color: var(--text-muted); }
-.digest { margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); overflow-wrap: anywhere; }
-.digest code { font-family: var(--font-mono); font-size: 12px; }
+.lost { font-weight: 500; color: var(--danger-text); }
+.aside { display: block; font-size: var(--type-0); color: var(--text-muted); }
+.digest { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
+.digest code { font-family: var(--font-mono); font-size: var(--type-0); }
 </style>

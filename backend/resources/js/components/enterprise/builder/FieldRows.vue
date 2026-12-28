@@ -58,7 +58,7 @@ watch(rows, changed);
 </template>
 
 <style scoped>
-.must { display: block; font-size: 12px; color: var(--text-muted); }
-.as { display: grid; gap: 6px; min-inline-size: 180px; }
-.code { font-family: var(--font-mono, ui-monospace, monospace); font-size: 13px; min-inline-size: 180px; }
+.must { display: block; font-size: var(--type-0); color: var(--text-muted); }
+.as { display: grid; gap: var(--space-2); min-inline-size: 180px; }
+.code { font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--type-1); min-inline-size: 180px; }
 </style>

@@ -235,12 +235,12 @@ function done(answer) {
 </template>
 
 <style scoped>
-.off { margin-block-end: 20px; }
-.off__line { margin: 2px 0 0; font-size: 14px; line-height: 1.7; color: var(--text); }
+.off { margin-block-end: var(--space-4); }
+.off__line { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .lines { margin: 0; padding: 0; list-style: none; }
-.support { margin: 6px 0 0; }
-.means { margin: 6px 0 0; max-width: 34rem; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.boxed { padding: 4px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.parts, .onward { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; font-size: 14px; line-height: 1.9; }
-.parts a, .onward a { font-weight: 600; color: var(--brand-ink); }
+.support { margin: var(--space-2) 0 0; }
+.means { margin: var(--space-2) 0 0; max-width: 34rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.boxed { padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.parts, .onward { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; font-size: var(--type-1); line-height: var(--leading-read); }
+.parts a, .onward a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 </style>

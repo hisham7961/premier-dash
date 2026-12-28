@@ -48,7 +48,7 @@ const tabs = computed(() => {
       <template #actions><slot name="actions" /></template>
     </PageHeader>
     <ModuleTabs v-if="props.title === null" :tabs="tabs" :label="name" />
-    <AlertBanner v-if="group.archived_at" tone="info" icon="i" :title="t('consolidation.putAway')" :body="t('consolidation.putAwayBody')" />
+    <AlertBanner v-if="group.archived_at" tone="info" :title="t('consolidation.putAway')" :body="t('consolidation.putAwayBody')" />
     <slot />
   </PageBody>
 </template>

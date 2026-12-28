@@ -41,6 +41,6 @@ function choose() {
 </template>
 
 <style scoped>
-.record { color: var(--brand-ink); }
-.mono { font-size: 13px; }
+.record { color: var(--brand-ink); text-decoration-line: underline; }
+.mono { font-size: var(--type-1); }
 </style>

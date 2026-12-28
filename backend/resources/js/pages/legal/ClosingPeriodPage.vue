@@ -58,5 +58,5 @@ const show = (chosen) => router.replace({ query: { ...route.query, view: chosen 
 
 <style scoped>
 .views { min-width: 0; overflow-x: auto; }
-.note { margin: 0; max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

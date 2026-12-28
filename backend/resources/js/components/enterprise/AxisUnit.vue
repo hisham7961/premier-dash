@@ -17,5 +17,5 @@ const unit = computed(() => nameOfUnit(props.of, t));
 </template>
 
 <style scoped>
-.unit { margin: 0 0 -10px; font-size: 0.75rem; line-height: 1.5; color: var(--text-muted); text-align: start; }
+.unit { margin: 0 0 calc(-1 * var(--space-3)); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); text-align: start; }
 </style>

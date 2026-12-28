@@ -92,8 +92,8 @@ const columns = computed(() => [
 </template>
 
 <style scoped>
-.note { margin: 0 0 10px; max-width: 46rem; font-size: 14px; line-height: 1.7; }
-.tasks { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.7; }
-.tasks li { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.note { margin: 0 0 var(--space-2); max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); }
+.tasks { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
+.tasks li { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); }
 .tasks span { color: var(--text-muted); }
 </style>

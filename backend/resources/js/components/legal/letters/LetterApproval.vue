@@ -67,8 +67,8 @@ const notes = computed(() => (props.letter.masked ? [] : [
 </template>
 
 <style scoped>
-.stack { display: grid; gap: 4px; }
-.head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
-.line { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); overflow-wrap: anywhere; }
+.stack { display: grid; gap: var(--space-1); }
+.head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
+.line { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
 .line--open { color: var(--warning-text); }
 </style>

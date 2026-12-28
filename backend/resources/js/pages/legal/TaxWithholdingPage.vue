@@ -172,8 +172,8 @@ const acts = useStandingActs(dialog, entityId);
 
 <style scoped>
 .documents :deep(td) { vertical-align: top; }
-.number { margin-inline-end: 8px; font-weight: 600; }
-.remark { max-width: 40rem; margin: 2px 0 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.acts { margin: 8px 0 0; }
-.go { color: var(--brand-ink); font-size: 14px; font-weight: 600; }
+.number { margin-inline-end: var(--space-2); font-weight: 500; }
+.remark { max-width: 40rem; margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.acts { margin: var(--space-2) 0 0; }
+.go { color: var(--brand-ink); font-size: var(--type-1); font-weight: 500; }
 </style>

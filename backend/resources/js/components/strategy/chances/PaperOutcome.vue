@@ -48,8 +48,8 @@ const met = (one) => (one.is_met === null ? ['neutral', word('metUnknown')] : on
 </template>
 
 <style scoped>
-.outcome { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-.outcome__chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.outcome__summary { margin: 0; max-width: 46rem; font-size: 15px; line-height: 1.7; white-space: pre-line; }
-.outcome__note { margin: 0; max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.outcome { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.outcome__chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.outcome__summary { margin: 0; max-width: 46rem; font-size: var(--type-2); line-height: var(--leading-body); white-space: pre-line; }
+.outcome__note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

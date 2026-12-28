@@ -40,7 +40,7 @@ const facts = computed(() => {
 </template>
 
 <style scoped>
-.came { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 10px; }
+.came { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--space-2); }
 .came > :not(:first-child) { justify-self: stretch; }
-.came__note { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.came__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

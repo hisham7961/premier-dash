@@ -17,7 +17,7 @@ const { locale } = useI18n();
 </template>
 
 <style scoped>
-.said { display: grid; gap: 8px; margin: 0; padding: 14px 16px; list-style: none; font-size: 0.875rem; line-height: 1.7; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.said li { display: flex; align-items: flex-start; gap: 10px; }
+.said { display: grid; gap: var(--space-2); margin: 0; padding: var(--space-4) var(--space-4); list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); background: var(--surface); border-radius: var(--radius-lg); }
+.said li { display: flex; align-items: flex-start; gap: var(--space-2); }
 .said__words { min-width: 0; max-width: 68ch; overflow-wrap: anywhere; }
 </style>

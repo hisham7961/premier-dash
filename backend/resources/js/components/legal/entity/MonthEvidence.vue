@@ -142,9 +142,9 @@ const writes = computed(() => props.rights.prepare || props.rights.review);
 </template>
 
 <style scoped>
-.month__why { display: grid; gap: 4px; margin: 0 0 12px; padding-inline-start: 18px; font-size: 14px; line-height: 1.7; color: var(--text); }
-.month__over { margin: 0 0 12px; font-size: 14px; line-height: 1.7; color: var(--text); }
-.month__name { margin: 14px 0 6px; font-size: 13.5px; font-weight: 600; color: var(--text-muted); }
-.month__amount { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
-.month__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 12px; }
+.month__why { display: grid; gap: var(--space-1); margin: 0 0 var(--space-3); padding-inline-start: var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.month__over { margin: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.month__name { margin: var(--space-3) 0 var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
+.month__amount { font-size: var(--type-1); font-weight: 500; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
+.month__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
 </style>

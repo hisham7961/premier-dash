@@ -196,8 +196,8 @@ const amend = () => ({
 </template>
 
 <style scoped>
-.refused { max-width: 46rem; margin-block-start: 8px; }
-.sending { padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.sending__say { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text); }
-.sending__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 12px; }
+.refused { max-width: 46rem; margin-block-start: var(--space-2); }
+.sending { padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.sending__say { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.sending__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
 </style>

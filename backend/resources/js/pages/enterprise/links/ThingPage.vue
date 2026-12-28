@@ -75,16 +75,16 @@ const questions = computed(() => thing.value.questions.map((one) => ({
 </template>
 
 <style scoped>
-.parts { list-style: none; margin: 0; padding: 0 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); font-size: 14px; line-height: 1.6; }
-.parts li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 12px 0; border-top: 1px solid var(--border); }
+.parts { list-style: none; margin: 0; padding: 0 var(--space-4); background: var(--surface); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); }
+.parts li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); padding: var(--space-3) 0; border-top: 1px solid var(--border); }
 .parts li:first-child { border-top: 0; }
 .parts__tick { display: grid; place-items: center; width: 40px; min-height: 40px; cursor: pointer; }
 .parts__tick input { width: 18px; height: 18px; accent-color: var(--brand-600); }
-.parts__who { flex: 2 1 240px; display: flex; flex-wrap: wrap; gap: 0 12px; min-width: 0; }
+.parts__who { flex: 2 1 240px; display: flex; flex-wrap: wrap; gap: 0 var(--space-3); min-width: 0; }
 .parts__who strong { flex-basis: 100%; overflow-wrap: anywhere; }
-.parts__who span, .parts__why { color: var(--text-muted); font-size: 13px; }
+.parts__who span, .parts__why { color: var(--text-muted); font-size: var(--type-1); }
 .parts__why { flex: 2 1 220px; display: grid; margin: 0; overflow-wrap: anywhere; }
-.parts__who a, .quiet a { color: var(--brand-ink); font-weight: 600; }
-.parts__split { margin-top: 12px; }
-.quiet { margin: 12px 0; color: var(--text-muted); line-height: 1.7; }
+.parts__who a, .quiet a { color: var(--brand-ink); text-decoration-line: underline; font-weight: 500; }
+.parts__split { margin-top: var(--space-3); }
+.quiet { margin: var(--space-3) 0; color: var(--text-muted); line-height: var(--leading-body); }
 </style>

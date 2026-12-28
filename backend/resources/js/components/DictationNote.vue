@@ -44,14 +44,14 @@ const { t } = useI18n();
 .listening {
     display: flex;
     align-items: center;
-    gap: 0.625rem;
+    gap: var(--space-2);
     margin: 0;
-    padding: 0.4375rem 0.75rem;
+    padding: var(--space-2) var(--space-3);
     border: 1px solid var(--danger);
-    border-radius: 0.625rem;
+    border-radius: var(--corner-inner);
     background: var(--danger-tint);
     color: var(--danger-text);
-    font-size: 0.8125rem;
+    font-size: var(--type-1);
 }
 
 .listening--heard {
@@ -63,13 +63,13 @@ const { t } = useI18n();
 .listening__dot {
     width: 0.5rem;
     height: 0.5rem;
-    border-radius: 50%;
+    border-radius: var(--corner-pill);
     background: var(--danger);
     animation: listening-pulse 1.1s ease-in-out infinite;
 }
 
 .listening__label {
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .listening__clock {
@@ -84,7 +84,7 @@ const { t } = useI18n();
     flex: 1;
     min-width: 2.5rem;
     height: 0.25rem;
-    border-radius: 0.125rem;
+    border-radius: var(--corner-mark);
     background: color-mix(in srgb, var(--danger) 22%, transparent);
     overflow: hidden;
 }
@@ -99,10 +99,10 @@ const { t } = useI18n();
     display: block;
     width: 100%;
     height: 100%;
-    border-radius: 0.125rem;
+    border-radius: var(--corner-mark);
     background: var(--danger);
     transform-origin: left center;
-    transition: transform 90ms linear;
+    transition: transform var(--time-quick) linear;
 }
 
 [dir='rtl'] .listening__fill {

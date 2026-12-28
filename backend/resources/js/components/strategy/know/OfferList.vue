@@ -70,8 +70,8 @@ defineExpose({ reload: () => list.resource.load() });
 </template>
 
 <style scoped>
-.list { display: grid; gap: 14px; min-width: 0; }
+.list { display: grid; gap: var(--space-3); min-width: 0; }
 .tick { width: 18px; height: 18px; accent-color: var(--brand-600); }
-.name { font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-.more { display: block; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+.name { font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.more { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

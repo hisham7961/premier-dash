@@ -32,7 +32,7 @@ const { locale } = useI18n();
 </template>
 
 <style scoped>
-.node__text { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; font-size: 14px; line-height: 1.7; color: var(--text); }
-.node__because { margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.node__under { display: grid; gap: 8px; margin: 8px 0 0; padding: 0; padding-inline-start: 14px; list-style: none; border-inline-start: 2px solid var(--border); }
+.node__text { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.node__because { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.node__under { display: grid; gap: var(--space-2); margin: var(--space-2) 0 0; padding: 0; padding-inline-start: var(--space-4); list-style: none; border-inline-start: 2px solid var(--border); }
 </style>

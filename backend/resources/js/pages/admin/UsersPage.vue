@@ -369,7 +369,6 @@ onMounted(load);
             <div v-if="created" class="created">
                 <AlertBanner
                     tone="info"
-                    icon="✓"
                     :title="t('admin.users.created')"
                     :body="`${t('admin.users.createdHint')} ${t('admin.users.notSecondYet')}`"
                 />
@@ -468,7 +467,6 @@ onMounted(load);
             <div class="form">
                 <AlertBanner
                     tone="warning"
-                    icon="!"
                     :title="t('admin.users.setPassword')"
                     :body="passwordFor?.id === auth.user?.id ? t('admin.users.setPasswordHint') : `${t('admin.users.setPasswordHint')} ${t('admin.users.notSecondYet')}`"
                 />
@@ -521,12 +519,12 @@ onMounted(load);
 </template>
 
 <style scoped>
-.form { display: flex; flex-direction: column; gap: 14px; }
-.companies { display: flex; flex-direction: column; gap: 4px; }
-.once { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.form { display: flex; flex-direction: column; gap: var(--space-3); }
+.companies { display: flex; flex-direction: column; gap: var(--space-1); }
+.once { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
 .once__password {
-    padding: 8px 12px;
-    font-size: 16px;
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--type-2);
     color: var(--text);
     background: var(--surface-sunken);
     border: 1px solid var(--border);
@@ -534,18 +532,18 @@ onMounted(load);
     user-select: all;
     overflow-wrap: anywhere;
 }
-.created { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
-.actions { display: inline-flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
+.created { display: flex; flex-direction: column; gap: var(--space-3); align-items: flex-start; }
+.actions { display: inline-flex; gap: var(--space-2); flex-wrap: wrap; justify-content: flex-end; align-items: center; }
 .link {
     border: 0;
     background: transparent;
     color: var(--brand-ink);
     font: inherit;
-    font-size: 13.5px;
-    font-weight: 600;
+    font-size: var(--type-1);
+    font-weight: 500;
     cursor: pointer;
-    padding: 4px;
-    text-decoration: none;
+    padding: var(--space-1);
+    text-decoration-line: underline;
 }
 .link--danger { color: var(--danger-text); }
 .muted { color: var(--text-subtle); }
@@ -555,5 +553,5 @@ onMounted(load);
     .address { overflow-wrap: anywhere; }
 }
 .error { color: var(--danger-text); margin: 0; }
-.chip-gap { margin-inline-start: 6px; }
+.chip-gap { margin-inline-start: var(--space-2); }
 </style>

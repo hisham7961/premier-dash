@@ -113,8 +113,8 @@ const suppose = [
 </template>
 
 <style scoped>
-.head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
-.way { display: inline-flex; align-items: center; min-height: 32px; font-size: 14px; font-weight: 600; color: var(--brand-ink); overflow-wrap: anywhere; }
-.note { margin: 6px 0; max-width: 46rem; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.chart, .suppose { margin-block-start: 16px; }
+.head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.way { display: inline-flex; align-items: center; min-height: 32px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); overflow-wrap: anywhere; }
+.note { margin: var(--space-2) 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.chart, .suppose { margin-block-start: var(--space-4); }
 </style>

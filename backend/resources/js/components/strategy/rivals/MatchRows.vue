@@ -52,5 +52,5 @@ const act = (one) => (verdict, { reason }) => center.put('/rival-matches', { off
 </template>
 
 <style scoped>
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-block: 6px 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block: var(--space-2) var(--space-1); }
 </style>

@@ -49,5 +49,5 @@ const totals = computed(() => ({ debit: props.paper.total, credit: props.paper.t
 </template>
 
 <style scoped>
-.aside { display: block; font-size: 12.5px; font-weight: 400; color: var(--text-muted); }
+.aside { display: block; font-size: var(--type-0); font-weight: 400; color: var(--text-muted); }
 </style>

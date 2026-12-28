@@ -19,9 +19,9 @@ const { t } = useI18n();
 </template>
 
 <style scoped>
-.advised { display: grid; gap: 6px; padding: 12px 16px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); font-size: 14px; line-height: 1.7; }
+.advised { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--surface); font-size: var(--type-1); line-height: var(--leading-body); }
 .advised p, .advised ul { margin: 0; }
-.advised ul { padding-inline-start: 18px; color: var(--text); overflow-wrap: anywhere; }
-.advised__head { font-weight: 600; color: var(--text); }
-.advised__note { font-size: 13px; color: var(--text-muted); }
+.advised ul { padding-inline-start: var(--space-4); color: var(--text); overflow-wrap: anywhere; }
+.advised__head { font-weight: 500; color: var(--text); }
+.advised__note { font-size: var(--type-1); color: var(--text-muted); }
 </style>

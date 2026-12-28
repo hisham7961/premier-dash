@@ -182,10 +182,10 @@ async function readAgain() {
 </template>
 
 <style scoped>
-.under { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-block-start: 10px; }
+.under { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-block-start: var(--space-2); }
 .under:empty { display: none; }
-.under__link { font-size: 14px; font-weight: 600; color: var(--brand-ink); }
-.answer { display: grid; gap: 16px; padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.answer__note { margin: 0; max-width: 46rem; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.answer__acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.under__link { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.answer { display: grid; gap: var(--space-4); padding: var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.answer__note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.answer__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 </style>

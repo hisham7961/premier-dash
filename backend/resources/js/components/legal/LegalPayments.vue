@@ -62,6 +62,6 @@ const totals = computed(() => [{ key: 'counted', label: word('total'), metric: p
 </template>
 
 <style scoped>
-.said { max-width: 78ch; margin: 10px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.payments { margin-block-start: 12px; }
+.said { max-width: 78ch; margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.payments { margin-block-start: var(--space-3); }
 </style>

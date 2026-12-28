@@ -71,22 +71,22 @@ const rows = computed(() => {
 </template>
 
 <style scoped>
-.words { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.7; }
-.words th, .words td { padding: 9px 12px; text-align: start; vertical-align: top; border-block-end: 1px solid var(--border); }
+.words { width: 100%; border-collapse: collapse; font-size: var(--type-1); line-height: var(--leading-body); }
+.words th, .words td { padding: var(--space-2) var(--space-3); text-align: start; vertical-align: top; border-block-end: 1px solid var(--border); }
 .words tbody tr:last-child > * { border-block-end: 0; }
 .words th { font-weight: 400; color: var(--text-muted); }
-.words thead th { font-size: 13px; font-weight: 600; }
+.words thead th { font-size: var(--type-1); font-weight: 500; }
 .words tbody th { width: 34%; }
 .words td { color: var(--text); overflow-wrap: anywhere; }
 .words--both tbody th { width: 28%; }
 .words__row--changes { background: var(--info-tint); }
-.words__mark { display: block; font-size: 12.5px; font-weight: 600; color: var(--info-text); }
+.words__mark { display: block; font-size: var(--type-0); font-weight: 500; color: var(--info-text); }
 @media (max-width: 640px) {
     .words thead { display: none; }
     .words, .words tbody, .words tr, .words th, .words td { display: block; }
     .words tbody th, .words--both tbody th { width: auto; padding-block-end: 0; border-block-end: 0; }
-    .words td { padding-block-start: 2px; }
+    .words td { padding-block-start: var(--space-1); }
     .words--both td:not(:last-child) { padding-block-end: 0; border-block-end: 0; }
-    .words td[data-label]::before { content: attr(data-label); display: block; font-size: 12.5px; color: var(--text-muted); }
+    .words td[data-label]::before { content: attr(data-label); display: block; font-size: var(--type-0); color: var(--text-muted); }
 }
 </style>

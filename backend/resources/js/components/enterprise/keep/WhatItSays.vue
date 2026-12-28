@@ -24,9 +24,9 @@ const word = (key, values) => t(`enterprise.keep.${key}`, values);
 </template>
 
 <style scoped>
-.says { display: grid; gap: 12px; }
+.says { display: grid; gap: var(--space-3); }
 .says p { margin: 0; }
-.summary { font-size: 15px; font-weight: 600; line-height: 1.6; }
-.text { max-width: 72ch; font-size: 15px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
-.quiet { font-size: 13px; color: var(--text-muted); }
+.summary { font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); }
+.text { max-width: 72ch; font-size: var(--type-2); line-height: var(--leading-read); white-space: pre-wrap; overflow-wrap: anywhere; }
+.quiet { font-size: var(--type-1); color: var(--text-muted); }
 </style>

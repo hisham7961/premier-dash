@@ -19,5 +19,5 @@ const word = (key) => t(`workforce.talk.heard.${key}`);
 </template>
 
 <style scoped>
-.heard { max-width: 72ch; margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.heard { max-width: 72ch; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

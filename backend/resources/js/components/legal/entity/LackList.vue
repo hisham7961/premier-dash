@@ -21,9 +21,9 @@ const lines = computed(() => lacking(props.findings.filter(({ state }) => state 
 </template>
 
 <style scoped>
-.lacks { display: grid; margin: 0; padding: 0; list-style: none; font-size: 13.5px; line-height: 1.7; }
-.lacks__line { padding-block: 6px; border-block-end: 1px solid var(--border); }
+.lacks { display: grid; margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
+.lacks__line { padding-block: var(--space-2); border-block-end: 1px solid var(--border); }
 .lacks__line:last-child { border-block-end: 0; }
-.lacks__names { display: block; font-weight: 600; color: var(--text); }
+.lacks__names { display: block; font-weight: 500; color: var(--text); }
 .lacks__why { color: var(--text-muted); }
 </style>

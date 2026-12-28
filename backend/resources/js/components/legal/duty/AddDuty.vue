@@ -113,5 +113,5 @@ const start = () => ask(async () => {
 </template>
 
 <style scoped>
-.list { align-self: center; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
+.list { align-self: center; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 </style>

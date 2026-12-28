@@ -27,6 +27,6 @@ const isClosed = computed(() => props.last.order != null && props.last.order.tit
 </template>
 
 <style scoped>
-.last { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; overflow-wrap: anywhere; }
+.last { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); overflow-wrap: anywhere; }
 .last__closed { color: var(--text-muted); }
 </style>

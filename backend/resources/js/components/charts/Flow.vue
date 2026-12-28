@@ -107,7 +107,7 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.from'), t('cha
 .is-chosen path:not(.is-on) { opacity: 0.2; }
 .flow path.is-on:not(.is-in, .is-out, .is-end) { fill: var(--body); }
 .flow path.is-on:is(.is-in, .is-out) { fill: color-mix(in oklab, var(--of) 72%, var(--behind)); }
-.flow__node { position: absolute; inset-inline-start: calc(var(--column) * var(--step)); display: flex; align-items: center; max-inline-size: calc(var(--step) * 0.72); padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: var(--type-1); line-height: 1.3; text-align: start; cursor: pointer; transition: opacity var(--time-quick); }
+.flow__node { position: absolute; inset-inline-start: calc(var(--column) * var(--step)); display: flex; align-items: center; max-inline-size: calc(var(--step) * 0.72); padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: var(--type-1); line-height: var(--leading-head); text-align: start; cursor: pointer; transition: opacity var(--time-quick); }
 .flow__node i { flex: none; align-self: flex-start; inline-size: 14px; block-size: max(3px, var(--size)); border-radius: 5px; background: var(--of, var(--text-3)); }
 .flow__node span { min-inline-size: 0; padding-inline-start: 10px; }
 .flow__node b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-weight: 500; overflow-wrap: anywhere; }

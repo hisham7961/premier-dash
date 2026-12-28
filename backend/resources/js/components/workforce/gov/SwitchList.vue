@@ -33,10 +33,10 @@ const word = (key, values) => t(`workforce.gov.emergency.${key}`, values);
 
 <style scoped>
 .switches { margin: 0; padding: 0; list-style: none; }
-.switches > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; align-items: center; padding: 10px 0; border-block-end: 1px solid var(--border); }
+.switches > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2) var(--space-4); align-items: center; padding: var(--space-3) 0; border-block-end: 1px solid var(--border); }
 .switches > li:last-child { border-block-end: 0; }
 .switches > li > div { grid-column: 1 / -1; min-width: 0; }
-.switches p { margin: 0; font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
-.switches p.switches__quiet { font-size: 13px; color: var(--text-muted); }
+.switches p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
+.switches p.switches__quiet { font-size: var(--type-1); color: var(--text-muted); }
 @media (min-width: 760px) { .switches > li { grid-template-columns: minmax(0, 1fr) 140px 120px; } .switches > li > div { grid-column: auto; } }
 </style>

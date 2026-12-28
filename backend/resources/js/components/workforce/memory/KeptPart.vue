@@ -59,8 +59,8 @@ const clear = () => set({ layer: null, kind: null, department_id: null, deployme
 </template>
 
 <style scoped>
-.part { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 .stands { max-width: 100%; overflow-x: auto; }
 .items { list-style: none; margin: 0; padding: 0; }
-.whole { margin: 0; padding: 10px 16px; font-size: 13px; line-height: 1.6; color: var(--warning-text); background: var(--warning-tint); }
+.whole { margin: 0; padding: var(--space-3) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--warning-text); background: var(--warning-tint); }
 </style>

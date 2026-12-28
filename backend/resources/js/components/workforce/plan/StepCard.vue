@@ -50,13 +50,13 @@ const notes = computed(() => [
 </template>
 
 <style scoped>
-.step { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; align-content: start; gap: 6px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
-.step--out { background: transparent; border-style: dashed; border-color: var(--border-strong); }
-.step h3 { margin: 0; font-size: 14.5px; line-height: 1.55; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-.step p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--text-muted); overflow-wrap: anywhere; }
+.step { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; align-content: start; gap: var(--space-2); padding: var(--space-3) var(--space-4); background: var(--surface); border-radius: var(--radius-md); }
+.step--out { background: transparent; border-style: dashed; box-shadow: inset 0 0 0 1px var(--edge); }
+.step h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.step p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
 .step .step__nobody { color: var(--warning-text); }
 .step__nobody span { display: block; color: var(--text-muted); }
-.step .step__risk { font-weight: 600; color: var(--text); }
-.step__result { display: inline-flex; align-items: center; min-height: 32px; font-size: 13px; font-weight: 600; color: var(--brand-ink); }
+.step .step__risk { font-weight: 500; color: var(--text); }
+.step__result { display: inline-flex; align-items: center; min-height: 32px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 @media (pointer: coarse) { .step__result { min-height: 44px; } }
 </style>

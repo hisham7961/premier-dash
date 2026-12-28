@@ -120,17 +120,16 @@ const rules = computed(() => (answer.value.rules ?? []).map((rule) => said(rule,
 <style scoped>
 .forecast {
     display: grid;
-    gap: 12px;
-    padding: 16px;
+    gap: var(--space-3);
+    padding: var(--space-4);
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
 .forecast__ahead { justify-self: start; }
 .forecast__caption, .forecast__why, .forecast__remarks {
     margin: 0;
-    font-size: 13.5px;
-    line-height: 1.7;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--text-muted);
 }
 .forecast__why { max-width: 46rem; color: var(--text); }

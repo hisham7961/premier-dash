@@ -179,10 +179,10 @@ async function send() {
 </template>
 
 <style scoped>
-.give { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.give__who { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
-.give__note { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.give__kind { display: grid; gap: 12px; padding: 14px 16px; background: var(--surface-sunken); border-radius: var(--radius-md); }
-.give__kind > p { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text); }
-.later { margin: 10px 0 0; }
+.give { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.give__who { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.give__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.give__kind { display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-4); background: var(--surface-sunken); border-radius: var(--radius-md); }
+.give__kind > p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.later { margin: var(--space-2) 0 0; }
 </style>

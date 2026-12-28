@@ -104,30 +104,29 @@ const under = (scenario) => [
 </template>
 
 <style scoped>
-.side { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.side { overflow-x: auto; background: var(--surface); border-radius: var(--radius-lg); }
 .side__table { width: 100%; min-width: calc(13rem + var(--columns) * 12rem); border-collapse: collapse; table-layout: fixed; }
-th, td { padding: 11px 14px; text-align: start; vertical-align: top; }
+th, td { padding: var(--space-3) var(--space-4); text-align: start; vertical-align: top; }
 thead th { border-block-end: 1px solid var(--border); font-weight: 400; }
-thead .side__line { width: 13rem; vertical-align: bottom; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+thead .side__line { width: 13rem; vertical-align: bottom; font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
 tbody tr + tr > *, tbody + tbody tr:first-child > * { border-block-start: 1px solid var(--border); }
-.side__group th { padding-block: 14px 6px; font-size: 13px; line-height: 1.6; font-weight: 600; color: var(--text-muted); }
+.side__group th { padding-block: var(--space-4) var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text-muted); }
 .side__group + tr > * { border-block-start: 0; }
-tbody .side__line { font-size: 14px; line-height: 1.6; font-weight: 600; color: var(--text); }
-.side__name { font-size: 14px; line-height: 1.6; font-weight: 650; color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
+tbody .side__line { font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.side__name { font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
 .side__name:hover { color: var(--brand-ink); text-decoration: underline; }
-.side__under { display: block; margin-block-start: 2px; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
+.side__under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
 .side__of { display: none; }
-.side__figure { font-size: 14.5px; line-height: 1.6; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.side__figure { font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
 .side__figure--nought { font-weight: 400; color: var(--text-muted); }
 .notice {
     margin: 0;
-    padding: 12px 14px;
+    padding: var(--space-3) var(--space-4);
     max-width: 60rem;
-    font-size: 13.5px;
-    line-height: 1.8;
+    font-size: var(--type-1);
+    line-height: var(--leading-read);
     color: var(--text);
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-md);
 }
 
@@ -137,13 +136,13 @@ tbody .side__line { font-size: 14px; line-height: 1.6; font-weight: 600; color: 
     .side__table { min-width: 0; }
     .side__table, tbody, tr, th, td { display: block; }
     thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    tbody tr { margin-block-end: 10px; padding-block: 4px 8px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+    tbody tr { margin-block-end: var(--space-2); padding-block: var(--space-1) var(--space-2); background: var(--surface); border-radius: var(--radius-lg); }
     tbody tr + tr > *, tbody + tbody tr:first-child > * { border-block-start: 0; }
-    .side__group { margin-block: 14px 4px; padding: 0; background: none; border: 0; }
-    .side__group th { padding: 0 4px; font-size: 14px; }
-    tbody .side__line { padding: 10px 14px 4px; font-size: 14.5px; }
-    td { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 6px 14px; }
-    .side__of { display: block; min-width: 0; font-size: 13px; line-height: 1.6; color: var(--text-muted); overflow-wrap: anywhere; }
+    .side__group { margin-block: var(--space-3) var(--space-1); padding: 0; background: none; border: 0; }
+    .side__group th { padding: 0 var(--space-1); font-size: var(--type-1); }
+    tbody .side__line { padding: var(--space-3) var(--space-4) var(--space-1); font-size: var(--type-2); }
+    td { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) var(--space-4); }
+    .side__of { display: block; min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
     .side__figure { flex: none; max-width: 55%; text-align: end; }
 }
 </style>

@@ -77,13 +77,13 @@ const monthColumns = (currency) => [{ key: 'month', label: word('month'), primar
 </template>
 
 <style scoped>
-.then { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-.then__cash, .then__none { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.then__cash strong { margin-inline-end: 12px; color: var(--text); }
-.then__value { font-weight: 600; }
-.then__all h3 { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.7; color: var(--text); }
-.then__all dl { margin: 4px 0; font-size: 14px; }
-.then__all dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; padding-block: 7px; border-block-end: 1px solid var(--border); }
+.then { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.then__cash, .then__none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.then__cash strong { margin-inline-end: var(--space-3); color: var(--text); }
+.then__value { font-weight: 500; }
+.then__all h3 { margin: 0; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
+.then__all dl { margin: var(--space-1) 0; font-size: var(--type-1); }
+.then__all dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-4); padding-block: var(--space-2); border-block-end: 1px solid var(--border); }
 .then__all dt { color: var(--text-muted); }
-.then__all dd { margin: 0; font-weight: 600; color: var(--text); }
+.then__all dd { margin: 0; font-weight: 500; color: var(--text); }
 </style>

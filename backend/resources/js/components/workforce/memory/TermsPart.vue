@@ -54,6 +54,6 @@ const change = (row) => dialog.ask({
 </template>
 
 <style scoped>
-.part { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.lead { margin: 0; max-width: 78ch; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.lead { margin: 0; max-width: 78ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

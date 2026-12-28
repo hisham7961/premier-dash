@@ -49,7 +49,7 @@ const dealings = computed(() => content.value.dealings.map((one, index) => ({
 </template>
 
 <style scoped>
-.law { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 14px; align-items: start; }
-.says { font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
-.none { margin: 0; font-size: 14px; color: var(--text-muted); }
+.law { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--space-3); align-items: start; }
+.says { font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
+.none { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
 </style>

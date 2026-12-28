@@ -125,19 +125,17 @@ const notes = computed(() => ['howCounted', 'howSeveral', 'howUnknown', 'howOfte
 </template>
 
 <style scoped>
-.head { display: grid; gap: 12px; }
+.head { display: grid; gap: var(--space-3); }
 .covers { margin: 0; padding: 0; list-style: none; }
-.menus { max-width: 26rem; margin-block-end: 12px; }
-.menus :deep(.filters__row > :first-child) { grid-column: auto; }
-.clear { font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
+.menus { margin-block-end: var(--space-3); }
+.clear { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 .stopped {
     margin: 0;
     padding: 0;
     list-style: none;
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
-.stopped li { padding: 10px 16px; font-size: 14px; line-height: 1.7; color: var(--text); }
+.stopped li { padding: var(--space-3) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .stopped li + li { border-block-start: 1px solid var(--border); }
 </style>

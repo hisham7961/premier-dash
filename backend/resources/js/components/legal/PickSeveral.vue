@@ -8,6 +8,7 @@
 import { computed, ref, useId } from 'vue';
 import { nameIn } from '../../lib/legalRisk.js';
 import { useI18n } from '../../i18n/index.js';
+import UiIcon from '../UiIcon.vue';
 
 const props = defineProps({
     id: { type: String, required: true },
@@ -55,7 +56,7 @@ const drop = (value) => { chosen.value = chosen.value.filter((one) => one !== va
       <li v-for="value in chosen" :key="value" class="pick__one">
         <bdi>{{ named(value) }}</bdi>
         <button type="button" class="pick__drop" :aria-label="t('legal.form.remove', { name: nameIn(String(named(value))) })" @click="drop(value)">
-          <span aria-hidden="true">×</span>
+          <UiIcon name="close" :size="14" />
         </button>
       </li>
     </ul>
@@ -74,17 +75,17 @@ const drop = (value) => { chosen.value = chosen.value.filter((one) => one !== va
 </template>
 
 <style scoped>
-.pick { display: grid; gap: 8px; min-width: 0; }
-.pick__chosen { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pick { display: grid; gap: var(--space-2); min-width: 0; }
+.pick__chosen { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .pick__one {
     display: inline-flex;
     align-items: center;
     max-width: 100%;
-    padding-inline-start: 10px;
+    padding-inline-start: var(--space-3);
     border: 1px solid var(--border-control);
     border-radius: var(--radius-md);
-    font-size: 13.5px;
-    line-height: 1.5;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--text);
 }
 .pick__one bdi { overflow-wrap: anywhere; }
@@ -98,14 +99,14 @@ const drop = (value) => { chosen.value = chosen.value.filter((one) => one !== va
     background: none;
     color: var(--text-muted);
     font: inherit;
-    font-size: 17px;
+    font-size: var(--type-3);
     cursor: pointer;
 }
 .pick__drop:hover { color: var(--text); }
 .pick__box {
     width: 100%;
     min-height: 38px;
-    padding: 0 12px;
+    padding: 0 var(--space-3);
     border: 1px solid var(--border-control);
     border-radius: var(--radius-md);
     background: var(--surface);

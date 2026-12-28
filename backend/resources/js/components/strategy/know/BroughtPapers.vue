@@ -58,5 +58,5 @@ const columns = computed(() => [{ key: 'title', label: word('name'), primary: tr
 </template>
 
 <style scoped>
-.name { font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.name { font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
 </style>

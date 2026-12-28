@@ -54,6 +54,6 @@ const columns = computed(() => [
 
 <style scoped>
 .line { margin: 0; }
-.link { color: var(--brand-ink); }
-.quiet { display: block; font-size: 13px; font-weight: 450; color: var(--text-muted); }
+.link { color: var(--brand-ink); text-decoration-line: underline; }
+.quiet { display: block; font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
 </style>

@@ -162,11 +162,11 @@ const columns = computed(() => [
 </template>
 
 <style scoped>
-.placings { display: grid; gap: 12px; }
-.aside { font-size: 13px; color: var(--text-muted); }
-.open { font-weight: 600; color: var(--warning-text); }
+.placings { display: grid; gap: var(--space-3); }
+.aside { font-size: var(--type-1); color: var(--text-muted); }
+.open { font-weight: 500; color: var(--warning-text); }
 .changed { border-color: var(--brand-500); }
-.more { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0; font-size: 13px; color: var(--text-muted); }
+.more { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin: 0; font-size: var(--type-1); color: var(--text-muted); }
 /* What is not saved stays in sight while the list is worked through. */
 .unsaved {
     position: sticky;
@@ -175,14 +175,14 @@ const columns = computed(() => [
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
-    padding: 10px 14px;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
     background: var(--surface);
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-md);
 }
-.unsaved p { flex: 1 1 12rem; margin: 0; font-size: 14px; font-weight: 600; color: var(--text); }
+.unsaved p { flex: 1 1 12rem; margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 @media (min-width: 641px) {
-    .framed { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+    .framed { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
 }
 </style>

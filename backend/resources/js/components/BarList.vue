@@ -48,5 +48,5 @@ function count(row) {
 </template>
 
 <style scoped>
-.bars__empty { margin: 0; padding: 12px 0; color: var(--text-3); }
+.bars__empty { margin: 0; padding: var(--space-3) 0; color: var(--text-3); }
 </style>

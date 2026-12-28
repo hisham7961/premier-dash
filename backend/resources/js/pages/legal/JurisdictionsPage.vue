@@ -142,16 +142,16 @@ const addFirst = () => run(async () => {
 
 <style scoped>
 .scope { margin: 0; }
-.search { max-width: 24rem; margin-block-end: 12px; }
+.search { max-width: 24rem; margin-block-end: var(--space-3); }
 .place { display: block; }
-.place__name { font-weight: 600; color: var(--text); text-decoration: none; }
+.place__name { font-weight: 500; color: var(--text); text-decoration: none; }
 .place__name:hover { color: var(--brand-ink); text-decoration: underline; }
-.under { display: block; margin-block-start: 2px; font-size: 12.5px; font-weight: 450; line-height: 1.6; color: var(--text-muted); }
+.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
 .quiet { color: var(--text-muted); }
 /* On a wide screen the step inwards says what a place lies in. A card stands alone, so it says it in words. */
 @media (min-width: 641px) {
-    .framed { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-    .place { padding-inline-start: calc(var(--deep) * 22px); }
+    .framed { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
+    .place { padding-inline-start: calc(var(--deep) * var(--space-5)); }
     .place__within { display: none; }
 }
 </style>

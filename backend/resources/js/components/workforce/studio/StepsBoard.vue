@@ -114,30 +114,30 @@ defineExpose({ open });
 <style scoped>
 /* The list of the steps stands beside the question where there is room for both, wherever the board is put. */
 .fits { container-type: inline-size; }
-.board { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 32px; align-items: start; }
-.board__steps ol, .all { list-style: none; margin: 0 0 8px; padding: 0; }
+.board { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+.board__steps ol, .all { list-style: none; margin: 0 0 var(--space-2); padding: 0; }
 .board__jump { display: none; }
 .board__one { min-width: 0; max-width: 720px; }
-.board__one h2 { font-weight: 600; margin: 2px 0 10px; font-size: 22px; line-height: 1.4; }
-.board__count { margin: 0; font-size: 13px; color: var(--text-muted); }
-.rail { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; align-items: start; width: 100%; min-height: 40px; padding: 8px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-muted); font: inherit; font-size: 14px; line-height: 1.5; text-align: start; cursor: pointer; }
+.board__one h2 { font-weight: 500; margin: var(--space-1) 0 var(--space-2); font-size: var(--type-4); line-height: var(--leading-head); }
+.board__count { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
+.rail { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: var(--space-2); align-items: start; width: 100%; min-height: 40px; padding: var(--space-2); border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-muted); font: inherit; font-size: var(--type-1); line-height: var(--leading-body); text-align: start; cursor: pointer; }
 .rail:hover { background: var(--surface-sunken); color: var(--text); }
-.rail--on { background: var(--brand-50); color: var(--text); font-weight: 600; }
-.rail__n { display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--border-strong); border-radius: 999px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.rail--on { background: var(--brand-50); color: var(--text); font-weight: 500; }
+.rail__n { display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--border-strong); border-radius: var(--corner-pill); font-size: var(--type-0); font-variant-numeric: tabular-nums; }
 .rail--on .rail__n { border-color: var(--brand-ink); }
-.rail__words small { display: block; font-weight: 400; font-size: 12px; color: var(--warning-text); }
-.all__one { padding: 14px 0; border-block-end: 1px solid var(--border); }
+.rail__words small { display: block; font-weight: 400; font-size: var(--type-0); color: var(--warning-text); }
+.all__one { padding: var(--space-4) 0; border-block-end: 1px solid var(--border); }
 .all__one:last-child { border-block-end: 0; }
-.all__head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-block-end: 4px; }
-.all__head h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.all__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin-block-end: var(--space-1); }
+.all__head h3 { margin: 0; font-size: var(--type-2); font-weight: 500; }
 .all__head > button { margin-inline-start: auto; }
-.all__stands { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text-muted); }
-.all__stands--lacks { color: var(--warning-text); font-weight: 600; }
-.all__line, .all__none, .all__lacks { margin: 0; max-width: 78ch; line-height: 1.75; }
-.all__none { font-size: 13px; color: var(--text-muted); }
+.all__stands { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--type-0); color: var(--text-muted); }
+.all__stands--lacks { color: var(--warning-text); font-weight: 500; }
+.all__line, .all__none, .all__lacks { margin: 0; max-width: 78ch; line-height: var(--leading-read); }
+.all__none { font-size: var(--type-1); color: var(--text-muted); }
 .all__lacks { color: var(--warning-text); }
 @container (max-width: 760px) {
-    .board { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .board { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
     .board__steps { display: none; }
     .board__jump { display: block; }
 }

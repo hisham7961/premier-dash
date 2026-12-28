@@ -125,17 +125,17 @@ const findingPage = (row) => ({ name: 'legal.audit.finding', params: { finding: 
 
 <style scoped>
 .about { max-width: 76ch; }
-.about p { margin: 0; line-height: 1.75; }
-.about .about__whose { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-block-end: 16px; font-weight: 600; color: var(--text); }
-.about h2 { margin: 0; font-size: 13px; font-weight: 600; color: var(--text-muted); }
-.standing { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.narrowed { margin: 0; padding: 10px 14px; font-size: 13.5px; color: var(--text-muted); background: var(--surface-sunken); }
-.narrowed__later { display: block; margin-block-start: 4px; }
-.link { padding: 0; font: inherit; font-weight: 600; color: var(--brand-ink); background: none; border: 0; cursor: pointer; }
-.one { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-.one__name { font-weight: 600; color: var(--text); }
-.one__name.mono { font-size: 13px; }
+.about p { margin: 0; line-height: var(--leading-read); }
+.about .about__whose { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-2); margin-block-end: var(--space-4); font-weight: 500; color: var(--text); }
+.about h2 { margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
+.standing { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.narrowed { margin: 0; padding: var(--space-3) var(--space-4); font-size: var(--type-1); color: var(--text-muted); background: var(--surface-sunken); }
+.narrowed__later { display: block; margin-block-start: var(--space-1); }
+.link { padding: 0; font: inherit; font-weight: 500; color: var(--brand-ink); background: none; border: 0; cursor: pointer; }
+.one { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.one__name { font-weight: 500; color: var(--text); }
+.one__name.mono { font-size: var(--type-1); }
 .one__name:hover { color: var(--brand-ink); }
-.one__said { display: block; font-size: 13px; font-weight: 400; color: var(--text-muted); }
-.pager { padding-inline: 14px; padding-block-end: 12px; }
+.one__said { display: block; font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
+.pager { padding-inline: var(--space-4); padding-block-end: var(--space-3); }
 </style>

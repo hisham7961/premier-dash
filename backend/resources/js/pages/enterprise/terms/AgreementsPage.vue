@@ -92,10 +92,10 @@ const write = (sentence) => dialog.ask({
 </template>
 
 <style scoped>
-.which { max-width: 28rem; margin-block-end: 16px; }
+.which { max-width: 28rem; margin-block-end: var(--space-4); }
 .sentences { margin: 0; padding: 0; list-style: none; }
-.sentences li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px; padding-block: 10px; border-block-end: 1px solid var(--border); }
-.sentences p { margin: 0; font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
-.ways { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.sentences li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--space-3); padding-block: var(--space-3); border-block-end: 1px solid var(--border); }
+.sentences p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
+.ways { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
 @media (max-width: 560px) { .sentences li { grid-template-columns: 1fr; } }
 </style>

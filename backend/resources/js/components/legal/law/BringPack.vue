@@ -110,7 +110,7 @@ const rows = computed(() => {
 </template>
 
 <style scoped>
-.read { display: grid; gap: 12px; justify-items: start; }
+.read { display: grid; gap: var(--space-3); justify-items: start; }
 .read > :deep(*) { width: 100%; }
-.read__note { margin: 0; font-size: 14px; line-height: 1.7; color: var(--warning-text); }
+.read__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--warning-text); }
 </style>

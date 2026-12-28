@@ -250,8 +250,8 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.form { display: flex; flex-direction: column; gap: 14px; }
-.rowacts { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+.form { display: flex; flex-direction: column; gap: var(--space-3); }
+.rowacts { display: flex; align-items: center; gap: var(--space-2); justify-content: flex-end; }
 .muted { color: var(--text-subtle); }
 .error { color: var(--danger-text); margin: 0; }
 .link {
@@ -259,10 +259,10 @@ onMounted(() => {
     background: transparent;
     color: var(--brand-ink);
     font: inherit;
-    font-size: 13.5px;
-    font-weight: 600;
+    font-size: var(--type-1);
+    font-weight: 500;
     cursor: pointer;
-    padding: 4px;
+    padding: var(--space-1);
 }
 .link--danger { color: var(--danger-text); }
 </style>

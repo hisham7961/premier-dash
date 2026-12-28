@@ -89,8 +89,8 @@ const count = computed(() => isolateFigures([tn('workforce.arrange.people', rows
 </template>
 
 <style scoped>
-.find { margin-block-end: 12px; }
-.where { display: grid; font-size: 13.5px; line-height: 1.6; }
-.where small { font-size: 12px; color: var(--text-muted); }
-.acts { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.find { margin-block-end: var(--space-3); }
+.where { display: grid; font-size: var(--type-1); line-height: var(--leading-body); }
+.where small { font-size: var(--type-0); color: var(--text-muted); }
+.acts { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
 </style>

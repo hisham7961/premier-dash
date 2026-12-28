@@ -93,10 +93,10 @@ const letOff = (one) => [
 </template>
 
 <style scoped>
-.parts { display: grid; gap: 14px 32px; }
+.parts { display: grid; gap: var(--space-3) var(--space-6); }
 @media (min-width: 1000px) { .parts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-h4 { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
-.rules { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.rules__name { font-size: 13.5px; font-weight: 500; line-height: 1.6; color: var(--text); }
-.rules__line { display: block; font-size: 13px; line-height: 1.65; color: var(--text-muted); }
+h4 { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
+.rules { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.rules__name { font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
+.rules__line { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

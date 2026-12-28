@@ -1,13 +1,13 @@
 /*
  * How something stands, as a block says it: `good`, `watch`, `act`, `unknown`, or nothing.
  *
- * A tone is always a shape and a word beside its colour.
+ * A tone is always a mark of its own and a word beside its colour.
  */
 export const TONES = {
-    good: { glyph: '✓', chip: 'positive' },
-    watch: { glyph: '▲', chip: 'warning' },
-    act: { glyph: '■', chip: 'danger' },
-    unknown: { glyph: '?', chip: 'neutral' },
+    good: { mark: 'check', chip: 'positive' },
+    watch: { mark: 'alert', chip: 'warning' },
+    act: { mark: 'grave', chip: 'danger' },
+    unknown: { mark: 'definitions', chip: 'neutral' },
 };
 
 export const chipOf = (tone) => TONES[tone]?.chip ?? 'neutral';

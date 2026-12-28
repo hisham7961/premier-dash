@@ -169,26 +169,26 @@ const wordsOf = ({ words }) => words.map((one) => ({ value: one.key, label: name
 </template>
 
 <style scoped>
-.file { display: grid; gap: 24px; min-inline-size: 0; }
+.file { display: grid; gap: var(--space-5); min-inline-size: 0; }
 .file > * { min-inline-size: 0; }
 .line { margin: 0; }
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px 24px; margin: 0; }
-.facts dt, .counts dt { font-size: 13px; color: var(--text-muted); }
-.facts dd { margin: 2px 0 0; font-size: 14px; overflow-wrap: anywhere; }
-.counts { display: flex; flex-wrap: wrap; gap: 12px 32px; margin: 0; padding-block: 14px; border-block: 1px solid var(--border); }
-.counts dd { margin: 2px 0 0; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.findings { list-style: none; margin: 0; padding: 0; font-size: 14px; line-height: 1.6; }
-.findings li { padding: 8px 0 8px; border-block-end: 1px solid var(--border); }
-.is-stops li { border-inline-start: 3px solid var(--danger); padding-inline-start: 12px; }
-.is-asks li { border-inline-start: 3px solid var(--warning); padding-inline-start: 12px; }
-.ask { display: flex; gap: 10px; align-items: start; cursor: pointer; min-block-size: 28px; }
-.ask input { inline-size: 18px; block-size: 18px; margin-block-start: 2px; flex: none; accent-color: var(--brand-ink); }
-.acts { display: flex; flex-wrap: wrap; gap: 10px; }
-.given { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--space-3) var(--space-5); margin: 0; }
+.facts dt, .counts dt { font-size: var(--type-1); color: var(--text-muted); }
+.facts dd { margin: var(--space-1) 0 0; font-size: var(--type-1); overflow-wrap: anywhere; }
+.counts { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin: 0; padding-block: var(--space-4); border-block: 1px solid var(--border); }
+.counts dd { margin: var(--space-1) 0 0; font-size: var(--type-4); font-weight: 500; font-variant-numeric: tabular-nums; }
+.findings { list-style: none; margin: 0; padding: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.findings li { padding: var(--space-2) 0 var(--space-2); border-block-end: 1px solid var(--border); }
+.is-stops li { border-inline-start: 3px solid var(--danger); padding-inline-start: var(--space-3); }
+.is-asks li { border-inline-start: 3px solid var(--warning); padding-inline-start: var(--space-3); }
+.ask { display: flex; gap: var(--space-2); align-items: start; cursor: pointer; min-block-size: 28px; }
+.ask input { inline-size: 18px; block-size: 18px; margin-block-start: var(--space-1); flex: none; accent-color: var(--brand-ink); }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.given { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); }
 .given > :not(button) { flex: 1 1 200px; max-inline-size: 320px; }
-.under { display: block; font-size: 13px; color: var(--text-muted); }
+.under { display: block; font-size: var(--type-1); color: var(--text-muted); }
 .value { font-variant-numeric: tabular-nums; }
-.decide { display: grid; gap: 14px; padding-block-start: 16px; border-block-start: 1px solid var(--border); }
+.decide { display: grid; gap: var(--space-3); padding-block-start: var(--space-4); border-block-start: 1px solid var(--border); }
 .decide > :first-child:not(.acts) { max-inline-size: 640px; }
 .quiet { margin: 0; color: var(--text-muted); }
 </style>

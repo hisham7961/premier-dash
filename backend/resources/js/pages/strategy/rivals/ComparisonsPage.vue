@@ -94,10 +94,10 @@ const showOne = (key) => ({ path: route.path, query: { ...route.query, offer: ke
 </template>
 
 <style scoped>
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 .tabs { max-width: 100%; overflow-x: auto; }
 .back { justify-self: start; width: fit-content; }
-.chosen { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 16px; }
+.chosen { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3) var(--space-4); }
 .chosen > :deep(.field) { flex: 1 1 15rem; max-width: 26rem; }
-.notes { margin-block: 12px 6px; }
+.notes { margin-block: var(--space-3) var(--space-2); }
 </style>

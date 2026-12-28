@@ -86,12 +86,12 @@ const ways = computed(() => [['memory', paper.value.knowledge_id, '/workforce/me
 </template>
 
 <style scoped>
-.ways { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 0; }
-.ways a { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
-.one { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); gap: 28px 32px; align-items: start; }
-.one__main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; min-width: 0; }
-.one p { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.one__state { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
-.one__words { max-height: 60vh; overflow-y: auto; padding: 16px 18px; font-size: 15px; line-height: 1.9; white-space: pre-line; overflow-wrap: anywhere; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.ways { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: 0; }
+.ways a { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.one { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); gap: var(--space-5) var(--space-6); align-items: start; }
+.one__main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); min-width: 0; }
+.one p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.one__state { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.one__words { max-height: 60vh; overflow-y: auto; padding: var(--space-4) var(--space-4); font-size: var(--type-2); line-height: var(--leading-read); white-space: pre-line; overflow-wrap: anywhere; background: var(--surface); border-radius: var(--radius-lg); }
 @media (max-width: 1000px) { .one { grid-template-columns: minmax(0, 1fr); } }
 </style>

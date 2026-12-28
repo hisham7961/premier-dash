@@ -1,5 +1,7 @@
 <script setup>
-/* A panel. Borders do the structural work; the shadow only signals layering. */
+/* A tile, or with a table in it that runs to its edges a sheet. What parts its foot from it is a line and no ground. */
+import NoteLine from './ui/NoteLine.vue';
+
 defineProps({
     title: { type: String, default: null },
     subtitle: { type: String, default: null },
@@ -13,7 +15,7 @@ defineProps({
         <header v-if="title || $slots.header || $slots.actions" class="card__head">
             <div class="card__lead">
                 <h2 v-if="title" class="t-h3 card__title">{{ title }}</h2>
-                <p v-if="subtitle" class="t-body-sm card__subtitle">{{ subtitle }}</p>
+                <NoteLine v-if="subtitle" class="card__subtitle" :notes="[subtitle]" />
                 <slot name="header" />
             </div>
             <div class="card__actions"><slot name="actions" /></div>
@@ -25,23 +27,21 @@ defineProps({
 
 <style scoped>
 .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--e1);
+    --table-inset: var(--space-5);
+    --control-ground: var(--up);
+    background: var(--tile);
+    border-radius: var(--corner-tile);
     overflow: hidden;
 }
-.card--raised {
-    background: var(--surface-raised);
-    box-shadow: var(--e2);
-}
+.card--raised { background: var(--up); }
+@media (max-width: 640px) { .card { --table-inset: var(--space-4); } }
 .card__head {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 12px;
-    padding: 16px 20px 0;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5) 0;
 }
 /* The title column takes the width the actions leave, so a filter row dropped into the
    header spreads across the card instead of stacking in a narrow left-hand strip — but it
@@ -56,14 +56,13 @@ defineProps({
     color: var(--text);
 }
 .card__subtitle {
-    margin: 4px 0 0;
-    color: var(--text-muted);
+    margin-block-start: var(--space-1);
 }
 .card__actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2);
     /*
      * Shrinkable, so that once the header has wrapped and the actions have the card's full
      * width to themselves, six buttons wrap onto a second row instead of running off the
@@ -72,40 +71,18 @@ defineProps({
     min-width: 0;
 }
 .card__body {
-    padding: 16px 20px 20px;
+    --table-inset: 0px;
+    padding: var(--space-4) var(--space-5) var(--space-5);
 }
 /* A table that runs to the card's edges, with its text on the line the heading and the footer keep. */
 .card__head + .card__flush {
-    margin-top: 14px;
+    margin-top: var(--space-3);
 }
 .card__flush :deep(.state--loading) {
-    padding-inline: 20px;
-}
-@media (min-width: 641px) {
-    .card__flush :deep(.table tr > :first-child) {
-        padding-inline-start: 20px;
-    }
-    .card__flush :deep(.table tr > :last-child) {
-        padding-inline-end: 20px;
-    }
-    /* A cell of figures runs left to right in Arabic too, so its own start is the wrong edge there.
-       The 12px is what the table gives a cell on either side. */
-    html[dir='rtl'] .card__flush :deep(.table tr > .num:first-child) {
-        padding-inline: 12px 20px;
-    }
-    html[dir='rtl'] .card__flush :deep(.table tr > .num:last-child) {
-        padding-inline: 20px 12px;
-    }
-}
-@media (max-width: 640px) {
-    /* Each row is a card of its own there, and needs room between its edge and this one. */
-    .card__flush :deep(.table-wrap) {
-        padding: 12px;
-    }
+    padding-inline: var(--space-5);
 }
 .card__footer {
-    padding: 12px 20px;
-    border-top: 1px solid var(--border);
-    background: var(--surface-sunken);
+    padding: var(--space-3) var(--space-5);
+    border-top: 1px solid var(--line);
 }
 </style>

@@ -75,10 +75,10 @@ const isOne = computed(() => (read.data.value?.meta.last_page ?? 1) === 1);
 </template>
 
 <style scoped>
-.group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
-.group__question h3 { margin: 0 0 10px; font-size: 15px; line-height: 1.6; font-weight: 600; color: var(--text); }
-.group__cell { display: grid; justify-items: start; gap: 6px; font-size: 13.5px; line-height: 1.6; color: var(--text); }
-.group__stands { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
-.group__cell a { font-weight: 600; color: var(--brand-ink); }
-.group__none { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.group { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.group__question h3 { margin: 0 0 var(--space-2); font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.group__cell { display: grid; justify-items: start; gap: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.group__stands { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); }
+.group__cell a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.group__none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

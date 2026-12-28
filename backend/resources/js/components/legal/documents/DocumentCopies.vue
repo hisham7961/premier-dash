@@ -65,11 +65,11 @@ const kinds = computed(() => formatList(source.value.kinds.map((kind) => inLocal
 </template>
 
 <style scoped>
-p { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text); }
-a { font-weight: 600; color: var(--brand-ink); text-decoration: none; }
+p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 a:hover { text-decoration: underline; }
-.quiet { font-size: 13px; color: var(--text-muted); }
-.copies { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
-.copies li { display: grid; line-height: 1.7; }
-.rooms { margin-block-start: 10px; }
+.quiet { font-size: var(--type-1); color: var(--text-muted); }
+.copies { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); }
+.copies li { display: grid; line-height: var(--leading-body); }
+.rooms { margin-block-start: var(--space-2); }
 </style>

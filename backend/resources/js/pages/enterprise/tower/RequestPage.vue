@@ -36,5 +36,5 @@ const desk = {
 </template>
 
 <style scoped>
-.way { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 600; }
+.way { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 500; }
 </style>

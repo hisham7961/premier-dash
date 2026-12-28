@@ -36,5 +36,5 @@ const label = computed(() => (some.value === 0
 </template>
 
 <style scoped>
-.ways__more { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.ways__more { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 </style>

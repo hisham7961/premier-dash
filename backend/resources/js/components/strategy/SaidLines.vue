@@ -31,11 +31,11 @@ const isShort = computed(() => lines.value.length > 5 && lines.value.every((line
 </template>
 
 <style scoped>
-.said { max-width: 70ch; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.said__title { margin: 0 0 2px; font-weight: 600; color: var(--text); }
+.said { max-width: 70ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.said__title { margin: 0 0 var(--space-1); font-weight: 500; color: var(--text); }
 .said__line { margin: 0; overflow-wrap: anywhere; }
-.said ul { margin: 0; padding-inline-start: 18px; list-style: disc; }
-.said__short { columns: 8.5rem 2; column-gap: 20px; }
+.said ul { margin: 0; padding-inline-start: var(--space-4); list-style: disc; }
+.said__short { columns: 8.5rem 2; column-gap: var(--space-4); }
 .said__short li { break-inside: avoid; }
-.said--danger { padding-inline-start: 12px; border-inline-start: 3px solid var(--danger); color: var(--text); }
+.said--danger { padding-inline-start: var(--space-3); border-inline-start: 3px solid var(--danger); color: var(--text); }
 </style>

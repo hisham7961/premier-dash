@@ -57,5 +57,5 @@ const see = (one) => dialog.ask({ title: word('seenTitle'), action: word('seenAc
 </template>
 
 <style scoped>
-.stands { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 8px; color: var(--text-muted); }
+.stands { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin: 0 0 var(--space-2); color: var(--text-muted); }
 </style>

@@ -96,7 +96,7 @@ const notes = computed(() => [
 </template>
 
 <style scoped>
-.late { display: grid; gap: 16px; }
-.late__name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--text); }
-.late__figure { font-size: 14px; font-weight: 600; color: var(--text); }
+.late { display: grid; gap: var(--space-4); }
+.late__name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.late__figure { font-size: var(--type-1); font-weight: 500; color: var(--text); }
 </style>

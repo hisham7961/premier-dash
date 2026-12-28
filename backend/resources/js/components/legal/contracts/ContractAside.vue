@@ -90,16 +90,16 @@ const earlier = computed(() => props.text.versions.slice(1));
 </template>
 
 <style scoped>
-.quiet { display: block; margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); overflow-wrap: anywhere; }
+.quiet { display: block; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
 .filled { display: grid; margin: 0; }
-.filled > div { padding-block: 7px; border-block-end: 1px solid var(--border); }
+.filled > div { padding-block: var(--space-2); border-block-end: 1px solid var(--border); }
 .filled > div:last-child { border-block-end: 0; }
-.filled dt { font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+.filled dt { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .filled dd { margin: 0; overflow-wrap: anywhere; }
-.filled__value { font-size: 14.5px; line-height: 1.7; color: var(--text); }
-.filled a { color: var(--brand-ink); }
-.version { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text); overflow-wrap: anywhere; }
+.filled__value { font-size: var(--type-2); line-height: var(--leading-body); color: var(--text); }
+.filled a { color: var(--brand-ink); text-decoration-line: underline; }
+.version { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
 .older { margin: 0; padding: 0; list-style: none; }
-.older li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-block: 6px; border-block-end: 1px solid var(--border); }
+.older li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding-block: var(--space-2); border-block-end: 1px solid var(--border); }
 .older li:last-child { border-block-end: 0; }
 </style>

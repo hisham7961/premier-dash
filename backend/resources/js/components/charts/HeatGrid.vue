@@ -93,6 +93,6 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), ...pro
 .board__names span { display: grid; justify-content: center; min-inline-size: 0; white-space: nowrap; }
 .board__names b { font-weight: 400; }
 .board__names.is-roomy span { white-space: normal; text-align: center; }
-.board__names.is-roomy b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.4; overflow-wrap: anywhere; }
+.board__names.is-roomy b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: var(--leading-head); overflow-wrap: anywhere; }
 .board__foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px var(--space-4); min-block-size: 20px; margin: var(--space-3) 0 0; color: var(--text-2); font-size: var(--type-0); }
 </style>

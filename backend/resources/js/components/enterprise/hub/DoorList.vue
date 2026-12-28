@@ -73,14 +73,14 @@ const refused = (one) => [`${say(one, locale.value)}: ${formatNumber(one.times, 
 </template>
 
 <style scoped>
-.doors { margin: 0; padding: 0 16px; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.doors > li { padding: 14px 0; }
+.doors { margin: 0; padding: 0 var(--space-4); list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
+.doors > li { padding: var(--space-4) 0; }
 .doors > li + li { border-block-start: 1px solid var(--border); }
-.doors__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 4px; }
-.doors__head h3 { margin: 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
-.doors__acts { display: flex; flex-wrap: wrap; gap: 4px; margin-inline-start: auto; }
-.quiet { margin: 0; color: var(--text-muted); font-size: 14px; line-height: 1.7; }
-.warn { margin: 4px 0; color: var(--warning-text); font-size: 14px; line-height: 1.7; }
-.mono { font-family: var(--font-mono, monospace); font-size: 13px; }
-.refused { margin: 0; padding-inline-start: 18px; }
+.doors__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-bottom: var(--space-1); }
+.doors__head h3 { margin: 0; font-size: var(--type-2); font-weight: 500; overflow-wrap: anywhere; }
+.doors__acts { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-inline-start: auto; }
+.quiet { margin: 0; color: var(--text-muted); font-size: var(--type-1); line-height: var(--leading-body); }
+.warn { margin: var(--space-1) 0; color: var(--warning-text); font-size: var(--type-1); line-height: var(--leading-body); }
+.mono { font-family: var(--font-mono, monospace); font-size: var(--type-1); }
+.refused { margin: 0; padding-inline-start: var(--space-4); }
 </style>

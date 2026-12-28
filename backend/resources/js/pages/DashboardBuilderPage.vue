@@ -694,7 +694,6 @@ async function destroy() {
             <AlertBanner
                 v-if="editing"
                 tone="info"
-                icon="i"
                 :title="t('builder.editingTitle')"
                 :body="t('builder.editingBody')"
             />
@@ -703,7 +702,6 @@ async function destroy() {
             <AlertBanner
                 v-else-if="refusedCount > 0"
                 tone="info"
-                icon="i"
                 :title="tn('builder.refusedTitle', refusedCount, { n: refusedCount })"
                 :body="t('builder.refusedBody')"
             />
@@ -1048,7 +1046,7 @@ async function destroy() {
 </template>
 
 <style scoped>
-.head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.head { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
 .head__pick { min-width: 180px; }
 .head__tool {
     display: inline-flex;
@@ -1056,13 +1054,12 @@ async function destroy() {
     justify-content: center;
     width: 34px;
     height: 34px;
-    border: 1px solid var(--border);
     border-radius: var(--radius-md);
     background: var(--surface);
     color: var(--text-muted);
     cursor: pointer;
 }
-.head__tool:hover { color: var(--text); border-color: var(--border-strong); }
+.head__tool:hover { color: var(--text); background: var(--up); }
 
 /*
  * Four columns, and a widget spans as many as it asked for. A span wider than the grid is
@@ -1072,7 +1069,7 @@ async function destroy() {
 .grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
+    gap: var(--space-3);
     /* Each tile keeps its own height: a signpost beside a chart should not be stretched into
        a tall empty box to match it. */
     align-items: start;
@@ -1105,93 +1102,89 @@ async function destroy() {
  * the whole point of a figure. Anything wider than a figure takes the full width.
  */
 @media (max-width: 560px) {
-    .grid { gap: 8px; }
+    .grid { gap: var(--space-2); }
     .grid__cell--w3,
     .grid__cell--w4 { grid-column: span 2; }
     .grid__cell--h2,
     .grid__cell--h3 { min-height: 0; }
 }
 
-.templates { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.templates { display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .template {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    padding: 12px 14px;
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-4);
     text-align: start;
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
-    background: var(--surface);
+    background: var(--up);
     cursor: pointer;
 }
-.template:hover { border-color: var(--brand-500); }
-.template__name { font-weight: 600; font-size: 14px; color: var(--text); }
-.template__body { font-size: 12.5px; color: var(--text-muted); }
-.template__count { font-size: 12px; color: var(--text-subtle); }
+.template:hover { background: var(--body); }
+.template__name { font-weight: 500; font-size: var(--type-1); color: var(--text); }
+.template__body { font-size: var(--type-0); color: var(--text-muted); }
+.template__count { font-size: var(--type-0); color: var(--text-subtle); }
 
-.kinds { display: flex; flex-direction: column; gap: 16px; }
-.kinds__heading { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
-.kinds__row { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
-.kinds__full { margin: 0; font-size: 12.5px; color: var(--warning-text); }
+.kinds { display: flex; flex-direction: column; gap: var(--space-4); }
+.kinds__heading { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
+.kinds__row { display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.kinds__full { margin: 0; font-size: var(--type-0); color: var(--warning-text); }
 .kind {
     display: flex;
     flex-direction: column;
     align-items: start;
-    gap: 3px;
-    padding: 10px 12px;
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-3);
     text-align: start;
-    border: 1px solid var(--border);
     border-radius: var(--radius-md);
-    background: var(--surface);
+    background: var(--up);
     cursor: pointer;
 }
-.kind:hover:not(:disabled) { border-color: var(--brand-500); }
+.kind:hover:not(:disabled) { background: var(--body); }
 .kind:disabled { cursor: default; opacity: 0.75; }
-.kind__name { font-weight: 600; font-size: 13.5px; color: var(--text); }
-.kind__body { font-size: 12px; color: var(--text-muted); }
+.kind__name { font-weight: 500; font-size: var(--type-1); color: var(--text); }
+.kind__body { font-size: var(--type-0); color: var(--text-muted); }
 
-.config { display: flex; flex-direction: column; gap: 14px; }
-.config__row { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
-.config__group { display: flex; flex-direction: column; gap: 8px; }
+.config { display: flex; flex-direction: column; gap: var(--space-3); }
+.config__row { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.config__group { display: flex; flex-direction: column; gap: var(--space-2); }
 .config__heading {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--space-2);
     margin: 0;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--type-1);
+    font-weight: 500;
     color: var(--text-muted);
 }
-.config__count { font-size: 12px; color: var(--text-subtle); font-variant-numeric: tabular-nums; }
-.config__hint { margin: 0; font-size: 12.5px; color: var(--text-muted); }
+.config__count { font-size: var(--type-0); color: var(--text-subtle); font-variant-numeric: tabular-nums; }
+.config__hint { margin: 0; font-size: var(--type-0); color: var(--text-muted); }
 .config__scroll {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--space-2);
     max-height: 250px;
     overflow-y: auto;
-    padding-inline-end: 4px;
+    padding-inline-end: var(--space-1);
 }
-.config__acts { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; border-top: 1px solid var(--border); }
+.config__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-top: var(--space-1); border-top: 1px solid var(--border); }
 
-.chips { display: flex; flex-direction: column; gap: 4px; }
-.chips__label { margin: 0; font-size: 12px; color: var(--text-subtle); }
-.chips__row { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips { display: flex; flex-direction: column; gap: var(--space-1); }
+.chips__label { margin: 0; font-size: var(--type-0); color: var(--text-subtle); }
+.chips__row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .chip {
-    padding: 5px 10px;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    background: var(--surface);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--corner-pill);
+    background: var(--up);
     color: var(--text-muted);
-    font-size: 12.5px;
+    font-size: var(--type-0);
     cursor: pointer;
 }
 .chip--on {
-    background: var(--brand-50);
-    border-color: var(--brand-500);
-    color: var(--brand-800);
-    font-weight: 600;
+    background: var(--bone);
+    color: var(--on-bone);
+    font-weight: 500;
 }
 .chip--off { opacity: 0.45; cursor: default; }
 </style>

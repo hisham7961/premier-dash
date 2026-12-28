@@ -256,24 +256,24 @@ const addUnder = (child) => actions.ask({
 </template>
 
 <style scoped>
-.stands { display: grid; gap: 10px; padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.stands__line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 0; font-size: 14px; color: var(--text-muted); }
-.wrong { margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.8; color: var(--warning-text); }
-.do { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 0; }
-.link { font-size: 13.5px; color: var(--brand-ink); }
-.quiet { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.warn { margin: 0; font-size: 13px; font-weight: 450; line-height: 1.7; color: var(--warning-text); }
-.decided { display: grid; justify-items: start; gap: 6px; }
-.fields { display: grid; gap: 0 32px; margin: 0; border-block-end: 1px solid var(--border); }
-.fields > div { padding: 10px 0; border-block-start: 1px solid var(--border); }
-.fields dt { font-size: 13px; color: var(--text-muted); }
+.stands { display: grid; gap: var(--space-2); padding: var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.stands__line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-1); color: var(--text-muted); }
+.wrong { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-read); color: var(--warning-text); }
+.do { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-1) 0 0; }
+.link { font-size: var(--type-1); color: var(--brand-ink); text-decoration-line: underline; }
+.quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.warn { margin: 0; font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--warning-text); }
+.decided { display: grid; justify-items: start; gap: var(--space-2); }
+.fields { display: grid; gap: 0 var(--space-6); margin: 0; border-block-end: 1px solid var(--border); }
+.fields > div { padding: var(--space-3) 0; border-block-start: 1px solid var(--border); }
+.fields dt { font-size: var(--type-1); color: var(--text-muted); }
 .fields__wide { grid-column: 1 / -1; }
-.fields dd { margin: 2px 0 0; font-size: 14.5px; line-height: 1.7; color: var(--text); overflow-wrap: anywhere; }
+.fields dd { margin: var(--space-1) 0 0; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
 .under { margin: 0; padding: 0; list-style: none; border-block: 1px solid var(--border); }
-.under li { display: grid; gap: 4px 20px; align-items: baseline; padding: 12px 2px; }
+.under li { display: grid; gap: var(--space-1) var(--space-4); align-items: baseline; padding: var(--space-3) var(--space-1); }
 .under li + li { border-block-start: 1px solid var(--border); }
-.under__what { display: grid; gap: 4px; min-width: 0; }
-.under__name { font-size: 14.5px; font-weight: 600; color: var(--text); text-decoration: none; }
+.under__what { display: grid; gap: var(--space-1); min-width: 0; }
+.under__name { font-size: var(--type-2); font-weight: 500; color: var(--text); text-decoration: none; }
 .under__name:hover { text-decoration: underline; }
 @media (min-width: 760px) { .fields { grid-template-columns: 1fr 1fr; } .under li { grid-template-columns: minmax(0, 1fr) 9rem 16rem; } }
 </style>

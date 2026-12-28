@@ -6,7 +6,8 @@
 import { computed, ref, useId, watch } from 'vue';
 import SeveralCompanies from './SeveralCompanies.vue';
 import UiButton from '../UiButton.vue';
-import UiField from '../UiField.vue';
+import BarField from '../frame/BarField.vue';
+import InBar from '../frame/InBar.vue';
 import UiSelect from '../UiSelect.vue';
 import ViewSheet from './ViewSheet.vue';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
@@ -16,6 +17,7 @@ import { useAuthStore } from '../../stores/auth.js';
 import { useFilterStore } from '../../stores/filters.js';
 import { useResource } from '../../composables/useResource.js';
 import { useI18n } from '../../i18n/index.js';
+import UiIcon from '../UiIcon.vue';
 
 const props = defineProps({
     /** The page being read, as its piece lists it. */
@@ -106,20 +108,20 @@ const words = computed(() => {
 </script>
 
 <template>
-  <section class="view" :class="{ 'view--named': options.length > 0 }":aria-label="t('strategy.web.view.label')">
-    <UiField v-if="options.length > 0" class="view__company" :label="t('strategy.web.view.company')" :hint="hint" :for-id="companyId">
+  <section class="view" :aria-label="t('strategy.web.view.label')">
+    <BarField v-if="options.length > 0" :label="t('strategy.web.view.company')" :hint="hint" :for-id="companyId">
       <UiSelect :id="companyId" :model-value="isSeveral ? SEVERAL : store.company?.id ?? ''" :options="options" @update:model-value="choose" />
-    </UiField>
-    <UiField v-if="takes.length > 0" class="view__shown" :label="t('strategy.web.view.shownFor')" :for-id="viewId">
-      <button :id="viewId" type="button" class="view__open" aria-haspopup="dialog" :title="t('strategy.web.view.change')" @click="narrowing = true">
+    </BarField>
+    <BarField v-if="takes.length > 0" :label="t('strategy.web.view.shownFor')" :for-id="viewId">
+      <button :id="viewId" type="button" class="view__open" aria-haspopup="dialog" @click="narrowing = true">
         <span class="view__words"><template v-for="(word, index) in words" :key="index">{{ index > 0 ? (locale === 'ar' ? '، ' : ', ') : '' }}<bdi>{{ word }}</bdi></template></span>
-        <span aria-hidden="true" class="view__caret">&#9662;</span>
+        <UiIcon class="view__caret" name="down" :size="14" />
       </button>
-    </UiField>
-    <div class="view__acts">
-      <UiButton v-if="mayCompare" @click="naming = true">{{ t('strategy.web.several.choose') }}</UiButton>
+    </BarField>
+    <InBar place="scope">
+      <UiButton v-if="mayCompare" variant="ghost" @click="naming = true">{{ t('strategy.web.several.choose') }}</UiButton>
       <slot name="saved" :several="isSeveral" />
-    </div>
+    </InBar>
 
     <SeveralCompanies v-if="naming" :store="store" @close="naming = false" />
     <ViewSheet v-if="narrowing" :store="store" :takes="takes" :choices="choices" @close="narrowing = false" />
@@ -127,54 +129,10 @@ const words = computed(() => {
 </template>
 
 <style scoped>
-.view {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 10px 16px;
-    max-width: 1320px;
-    margin: 0 auto;
-    padding: 16px 16px 0;
-}
-.view__company { flex: 1 1 190px; max-width: 420px; }
-.view__shown { flex: 1 1 190px; max-width: 420px; }
-/* Beside the two lists and not beside their labels. */
-.view__acts { display: flex; flex-wrap: wrap; gap: 10px; margin-block-start: 23px; }
-/* The same boundary, height and ink as `UiSelect`, which it stands beside. */
-.view__open {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    width: 100%;
-    min-height: 38px;
-    padding: 6px 12px;
-    font: inherit;
-    text-align: start;
-    color: var(--text);
-    background: var(--surface);
-    border: 1px solid var(--border-control);
-    border-radius: var(--radius-md);
-    cursor: pointer;
-}
-.view__words { min-width: 0; overflow-wrap: anywhere; }
-.view__caret { flex: none; color: var(--text-muted); }
-@media (max-width: 599px) {
-    .view__company, .view__shown { flex-basis: 100%; max-width: none; }
-}
-/* Too narrow for all of it in one line, so the acts stand in a line of their own. */
-@media (max-width: 1259px) {
-    .view__acts { flex-basis: 100%; margin-block-start: 0; }
-}
-/* On a phone the acts stand at the end of the line that names the company, and the page begins sooner. */
-@media (max-width: 599px) {
-    .view--named { position: relative; padding-block-start: 8px; }
-    .view--named .view__company :deep(.field__label) { display: flex; align-items: center; min-height: 34px; }
-    .view--named .view__company { gap: 2px; }
-    .view--named .view__acts { position: absolute; inset-block-start: 8px; inset-inline-end: 16px; flex-basis: auto; gap: 0 4px; }
-    .view--named .view__acts :deep(.btn) { min-height: 34px; padding-inline: 8px; font-size: 13px; color: var(--brand-ink); background: none; border-color: transparent; }
-}
-@media (min-width: 900px) {
-    .view { padding: 20px 32px 0; }
-}
+/* All of it stands in the command bar. In a small window it is a row over the page. */
+.view { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding-inline: var(--space-4); }
+.view__open { display: inline-flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-4); cursor: pointer; }
+.view__words { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.view__caret { flex: none; color: var(--text-3); }
+@media (min-width: 900px) { .view { padding-inline: 0; } }
 </style>

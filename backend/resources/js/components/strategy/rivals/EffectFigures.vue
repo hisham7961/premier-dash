@@ -75,13 +75,13 @@ const blocks = computed(() => [
 </template>
 
 <style scoped>
-.effect { display: grid; gap: 20px; }
-.effect__block { display: grid; gap: 10px; min-width: 0; }
-.effect__block h3, .effect__block h4 { margin: 0; font-size: 15px; line-height: 1.6; font-weight: 650; }
-.effect__block h4 { margin-block-start: 6px; font-size: 14px; }
-.effect__days { margin: -8px 0 0; font-size: 13px; color: var(--text-muted); }
-.way { width: fit-content; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
-.effect__now { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 0; }
-.effect__now dt { font-size: 13px; line-height: 1.6; color: var(--text-muted); }
-.effect__now dd { margin: 0; font-size: 15px; font-weight: 600; }
+.effect { display: grid; gap: var(--space-4); }
+.effect__block { display: grid; gap: var(--space-2); min-width: 0; }
+.effect__block h3, .effect__block h4 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; }
+.effect__block h4 { margin-block-start: var(--space-2); font-size: var(--type-1); }
+.effect__days { margin: calc(-1 * var(--space-2)) 0 0; font-size: var(--type-1); color: var(--text-muted); }
+.way { width: fit-content; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.effect__now { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0; }
+.effect__now dt { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.effect__now dd { margin: 0; font-size: var(--type-2); font-weight: 500; }
 </style>

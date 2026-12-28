@@ -112,12 +112,12 @@ defineExpose({ isChanged });
 </template>
 
 <style scoped>
-.step { display: grid; gap: 18px; min-width: 0; }
-.step__why { margin: 0; max-width: 62ch; line-height: 1.7; color: var(--text-muted); }
-.step__missing, .step__thoughts, .step__theirs ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; line-height: 1.7; }
-.step__missing { padding: 10px 14px; border-radius: var(--radius-sm); background: var(--warning-tint); color: var(--warning-text); font-weight: 600; }
-.step__thoughts { font-size: 13px; color: var(--text-muted); }
-.step__theirs { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); }
-.step__theirs p { margin: 0; font-weight: 600; }
-.step__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.step { display: grid; gap: var(--space-4); min-width: 0; }
+.step__why { margin: 0; max-width: 62ch; line-height: var(--leading-body); color: var(--text-muted); }
+.step__missing, .step__thoughts, .step__theirs ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-1); line-height: var(--leading-body); }
+.step__missing { padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); background: var(--warning-tint); color: var(--warning-text); font-weight: 500; }
+.step__thoughts { font-size: var(--type-1); color: var(--text-muted); }
+.step__theirs { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); }
+.step__theirs p { margin: 0; font-weight: 500; }
+.step__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 </style>

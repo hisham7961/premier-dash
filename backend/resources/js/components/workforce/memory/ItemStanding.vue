@@ -42,10 +42,10 @@ const notes = computed(() => {
 </template>
 
 <style scoped>
-.stand { padding: 18px 20px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
-.stand__words { margin: 12px 0 0; padding: 0; max-width: 72ch; font-size: 17px; line-height: 1.8; color: var(--text); white-space: pre-line; overflow-wrap: anywhere; }
-.stand__none { margin: 12px 0 0; font-size: 15px; line-height: 1.7; color: var(--text-muted); }
-.stand__notes { list-style: none; margin: 14px 0 0; padding: 12px 0 0; border-block-start: 1px solid var(--border); display: grid; gap: 6px; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.stand__notes .warns { color: var(--warning-text); font-weight: 600; }
-.stand__notes a { color: var(--brand-ink); font-weight: 600; }
+.stand { padding: var(--space-4) var(--space-5); background: var(--surface); border-radius: var(--radius-md); }
+.stand__words { margin: var(--space-3) 0 0; padding: 0; max-width: 72ch; font-size: var(--type-3); line-height: var(--leading-read); color: var(--text); white-space: pre-line; overflow-wrap: anywhere; }
+.stand__none { margin: var(--space-3) 0 0; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text-muted); }
+.stand__notes { list-style: none; margin: var(--space-3) 0 0; padding: var(--space-3) 0 0; border-block-start: 1px solid var(--border); display: grid; gap: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.stand__notes .warns { color: var(--warning-text); font-weight: 500; }
+.stand__notes a { color: var(--brand-ink); text-decoration-line: underline; font-weight: 500; }
 </style>

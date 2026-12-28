@@ -47,8 +47,8 @@ const sides = computed(() => [told.value.with, told.value.version].filter(Boolea
 </template>
 
 <style scoped>
-.parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
-.sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px 28px; align-items: start; padding-block-end: 18px; border-block-end: 1px solid var(--border); }
-.sides p { margin: 4px 0 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.way { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 600; }
+.parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+.sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: var(--space-4) var(--space-5); align-items: start; padding-block-end: var(--space-4); border-block-end: 1px solid var(--border); }
+.sides p { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.way { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 500; }
 </style>

@@ -72,21 +72,21 @@ const fallsOn = computed(() => (props.entry.moved_from
 </template>
 
 <style scoped>
-.dated { display: grid; gap: 6px 20px; min-width: 0; }
+.dated { display: grid; gap: var(--space-2) var(--space-4); min-width: 0; }
 .dated__what, .dated__when { min-width: 0; }
-.dated__title { margin: 0; font-size: 14.5px; font-weight: 600; line-height: 1.6; color: var(--text); overflow-wrap: anywhere; }
+.dated__title { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
 .dated__title a { color: inherit; text-decoration: none; }
 .dated__title a:hover { color: var(--brand-ink); text-decoration: underline; }
 .dated__title--withheld { font-weight: 500; font-style: normal; color: var(--text-muted); }
-.dated__line { margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); overflow-wrap: anywhere; }
-.dated__day { display: flex; flex-wrap: wrap; gap: 0 12px; }
-.dated__look { font-weight: 600; color: var(--warning-text); }
-.dated__far { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.6; color: var(--text); }
+.dated__line { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
+.dated__day { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); }
+.dated__look { font-weight: 500; color: var(--warning-text); }
+.dated__far { margin: 0; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
 .dated__far--passed { color: var(--danger-text); }
 @media (min-width: 720px) {
     .dated { grid-template-columns: minmax(0, 1fr) 11rem; }
 }
 @media (max-width: 719px) {
-    .dated__when { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
+    .dated__when { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); }
 }
 </style>

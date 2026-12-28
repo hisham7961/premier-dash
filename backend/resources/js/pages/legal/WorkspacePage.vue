@@ -108,26 +108,25 @@ function another() {
 </template>
 
 <style scoped>
-.columns { display: grid; gap: 24px 32px; align-items: start; }
+.columns { display: grid; gap: var(--space-5) var(--space-6); align-items: start; }
 .talk {
     display: grid;
-    gap: 14px;
+    gap: var(--space-3);
     min-width: 0;
-    padding: 20px;
+    padding: var(--space-5);
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
-.talk__title { margin: 0; font-size: 18px; line-height: 1.5; font-weight: 600; }
-.talk__body { margin: 6px 0 0; max-width: 44rem; font-size: 14px; line-height: 1.75; color: var(--text-muted); }
-.talk__foot { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0; }
-.talk__link { padding: 0; border: 0; background: none; font: inherit; font-size: 13.5px; line-height: 32px; color: var(--brand-ink); text-decoration: none; cursor: pointer; }
+.talk__title { margin: 0; font-size: var(--type-3); line-height: var(--leading-body); font-weight: 500; }
+.talk__body { margin: var(--space-2) 0 0; max-width: 44rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
+.talk__foot { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: 0; }
+.talk__link { padding: 0; border: 0; background: none; font: inherit; font-size: var(--type-1); line-height: var(--leading-read); color: var(--brand-ink); text-decoration-line: underline; cursor: pointer; }
 .talk__link:hover, .talk__link:focus-visible { text-decoration: underline; }
-.quiet { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 @media (min-width: 1100px) {
     .columns { grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem); }
 }
 @media (max-width: 640px) {
-    .talk { padding: 16px; }
+    .talk { padding: var(--space-4); }
 }
 </style>

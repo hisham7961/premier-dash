@@ -205,7 +205,7 @@ function done(answer) {
 
 <style scoped>
 .scope { margin: 0; }
-.means { margin: 6px 0 0; max-width: 34rem; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.summary, .withdrawn { margin: 0 0 10px; max-width: 46rem; font-size: 14px; line-height: 1.8; color: var(--text); }
+.means { margin: var(--space-2) 0 0; max-width: 34rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.summary, .withdrawn { margin: 0 0 var(--space-2); max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); }
 .withdrawn { color: var(--danger-text); }
 </style>

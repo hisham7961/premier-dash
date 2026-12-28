@@ -68,5 +68,5 @@ function hang(_key, { place, because }) {
 </template>
 
 <style scoped>
-.hang { margin-top: 16px; }
+.hang { margin-top: var(--space-4); }
 </style>

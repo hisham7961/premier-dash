@@ -45,7 +45,7 @@ const gives = computed(() => answer.value.gives.map(({ field, label, value }) =>
 </template>
 
 <style scoped>
-.answer { display: grid; gap: 10px; max-width: 46rem; margin-block-start: 16px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.answer { display: grid; gap: var(--space-2); max-width: 46rem; margin-block-start: var(--space-4); padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
 .answer p { margin: 0; }
-.answer__lacks { font-size: 14px; line-height: 1.7; color: var(--warning-text); }
+.answer__lacks { font-size: var(--type-1); line-height: var(--leading-body); color: var(--warning-text); }
 </style>

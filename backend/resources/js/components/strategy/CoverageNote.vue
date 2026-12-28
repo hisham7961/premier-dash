@@ -26,6 +26,6 @@ const says = computed(() => (share.value === null ? t('strategy.parts.coverage.u
 </template>
 
 <style scoped>
-.cover { display: grid; gap: 4px; max-width: 24rem; }
-.cover p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+.cover { display: grid; gap: var(--space-1); max-width: 24rem; }
+.cover p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

@@ -43,11 +43,11 @@ const isYours = ({ next }) => Boolean(next?.you_may) && next.in_the_way.length =
 
 <style scoped>
 .stage { list-style: none; margin: 0; padding: 0; }
-.stage li { display: grid; grid-template-columns: minmax(220px, 5fr) minmax(0, 7fr) auto; gap: 8px 24px; align-items: center; padding: 12px 0; border-block-end: 1px solid var(--border); }
+.stage li { display: grid; grid-template-columns: minmax(220px, 5fr) minmax(0, 7fr) auto; gap: var(--space-2) var(--space-5); align-items: center; padding: var(--space-3) 0; border-block-end: 1px solid var(--border); }
 .stage li:last-child { border-block-end: 0; }
-.stage__says { margin: 0; display: grid; line-height: 1.6; }
-.stage__says--yours > span { font-weight: 600; }
-.stage__says small { font-size: 12px; color: var(--text-muted); }
-.stage__open { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 600; }
-@media (max-width: 760px) { .stage li { grid-template-columns: minmax(0, 1fr); gap: 4px; } .stage__says { padding-inline-start: 52px; } .stage__open { padding-inline-start: 52px; } }
+.stage__says { margin: 0; display: grid; line-height: var(--leading-body); }
+.stage__says--yours > span { font-weight: 500; }
+.stage__says small { font-size: var(--type-0); color: var(--text-muted); }
+.stage__open { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 500; }
+@media (max-width: 760px) { .stage li { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); } .stage__says { padding-inline-start: var(--space-7); } .stage__open { padding-inline-start: var(--space-7); } }
 </style>

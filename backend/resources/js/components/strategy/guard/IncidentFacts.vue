@@ -75,10 +75,10 @@ const act = (key, body) => center.post(`/guard/incidents/${props.incident.id}/${
 </template>
 
 <style scoped>
-.stands { display: grid; gap: 16px; }
-.stands__said { margin: 0; max-width: 46rem; font-size: 16px; line-height: 1.75; }
-.stands__three { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 12px 24px; margin: 0; }
-.stands__three dt { font-size: 13px; color: var(--text-muted); }
-.stands__three dd { margin: 4px 0 0; font-size: 14.5px; line-height: 1.6; font-weight: 600; }
-.stands__note { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.stands { display: grid; gap: var(--space-4); }
+.stands__said { margin: 0; max-width: 46rem; font-size: var(--type-2); line-height: var(--leading-read); }
+.stands__three { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: var(--space-3) var(--space-5); margin: 0; }
+.stands__three dt { font-size: var(--type-1); color: var(--text-muted); }
+.stands__three dd { margin: var(--space-1) 0 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; }
+.stands__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

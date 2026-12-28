@@ -70,7 +70,7 @@ const makeWorkpaper = () => download(
 </template>
 
 <style scoped>
-.again { margin: 8px 0 0; font-size: 14px; font-weight: 600; color: var(--positive-text); }
+.again { margin: var(--space-2) 0 0; font-size: var(--type-1); font-weight: 500; color: var(--positive-text); }
 .again--moved { color: var(--danger-text); }
-.note { margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

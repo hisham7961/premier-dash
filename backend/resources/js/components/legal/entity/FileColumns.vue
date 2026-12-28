@@ -56,6 +56,6 @@ const fields = computed(() => props.columns.map(({ letter, heading }) => ({
 </template>
 
 <style scoped>
-.columns { display: grid; gap: 16px; justify-items: start; max-width: 46rem; }
+.columns { display: grid; gap: var(--space-4); justify-items: start; max-width: 46rem; }
 .columns > :first-child { inline-size: 100%; }
 </style>

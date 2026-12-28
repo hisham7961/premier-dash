@@ -114,10 +114,10 @@ const columns = computed(() => [
 </template>
 
 <style scoped>
-.governs { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.governs a, .open { font-weight: 600; color: var(--brand-ink); }
+.governs { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.governs a, .open { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 .open { text-decoration: none; }
 .open:hover { text-decoration: underline; }
-.aside { display: block; font-size: 12.5px; color: var(--text-muted); }
-.pager { padding-inline: 16px; }
+.aside { display: block; font-size: var(--type-0); color: var(--text-muted); }
+.pager { padding-inline: var(--space-4); }
 </style>

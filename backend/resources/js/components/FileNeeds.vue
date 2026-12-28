@@ -17,5 +17,5 @@ const { t, locale } = useI18n();
 </template>
 
 <style scoped>
-.needs { margin: 0; max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.needs { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

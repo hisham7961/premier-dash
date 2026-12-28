@@ -138,7 +138,7 @@ function tell({ detection, must_be_tested_again: again }) {
 
 <template>
     <UiCard :title="t('admin.odoo.protocol.title')" :subtitle="t('admin.odoo.protocol.hint')">
-        <AlertBanner v-if="problems.length" tone="warning" icon="!" :title="t('admin.odoo.protocol.warning')">
+        <AlertBanner v-if="problems.length" tone="warning" :title="t('admin.odoo.protocol.warning')">
             <ul class="problems">
                 <li v-for="problem in problems" :key="problem">{{ problem }}</li>
             </ul>
@@ -206,45 +206,45 @@ function tell({ detection, must_be_tested_again: again }) {
 </template>
 
 <style scoped>
-.problems { margin: 0; padding-inline-start: 18px; }
+.problems { margin: 0; padding-inline-start: var(--space-4); }
 /* Side by side, because a version entered under another one the server says is what has to be seen. */
 .facts {
     display: grid;
-    gap: 12px 24px;
+    gap: var(--space-3) var(--space-5);
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     margin: 0;
 }
-.banner + .facts { margin-block-start: 16px; }
-.facts dt { margin: 0 0 2px; font-size: 0.8125rem; color: var(--text-muted); }
-.facts dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
-.says { margin: 10px 0 0; max-inline-size: 80ch; font-size: 0.875rem; color: var(--text-muted); }
+.banner + .facts { margin-block-start: var(--space-4); }
+.facts dt { margin: 0 0 var(--space-1); font-size: var(--type-1); color: var(--text-muted); }
+.facts dd { margin: 0; font-weight: 500; font-variant-numeric: tabular-nums; }
+.says { margin: var(--space-2) 0 0; max-inline-size: 80ch; font-size: var(--type-1); color: var(--text-muted); }
 .form {
     display: grid;
-    gap: 14px;
+    gap: var(--space-3);
     grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
     align-items: start;
-    margin-block-start: 16px;
+    margin-block-start: var(--space-4);
 }
 .login, .submit { grid-column: 1 / -1; }
 .login { max-inline-size: 640px; }
-.submit { display: flex; flex-wrap: wrap; gap: 10px; }
-.error { margin: 10px 0 0; color: var(--danger-text); font-size: 0.875rem; }
-.muted { margin: 12px 0 0; color: var(--text-muted); font-size: 0.875rem; max-inline-size: 80ch; }
-.answers { margin-block-start: 16px; border-block-start: 1px solid var(--border); padding-block-start: 14px; }
-.answers h3 { margin: 0; font-size: 0.875rem; font-weight: 600; }
-.answers dl { margin: 4px 0 0; }
+.submit { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.error { margin: var(--space-2) 0 0; color: var(--danger-text); font-size: var(--type-1); }
+.muted { margin: var(--space-3) 0 0; color: var(--text-muted); font-size: var(--type-1); max-inline-size: 80ch; }
+.answers { margin-block-start: var(--space-4); border-block-start: 1px solid var(--border); padding-block-start: var(--space-4); }
+.answers h3 { margin: 0; font-size: var(--type-1); font-weight: 500; }
+.answers dl { margin: var(--space-1) 0 0; }
 .answers dl > div {
     display: grid;
-    gap: 4px 24px;
-    padding-block: 10px;
+    gap: var(--space-1) var(--space-5);
+    padding-block: var(--space-3);
     border-block-end: 1px solid var(--border);
-    font-size: 0.875rem;
+    font-size: var(--type-1);
 }
 .answers dl > div:last-child { border-block-end: 0; padding-block-end: 0; }
 @media (min-width: 900px) {
     .answers dl > div { grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); }
 }
-.answers dt { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.answers dt { display: flex; align-items: center; gap: var(--space-2); font-weight: 500; }
 .answers dd { margin: 0; color: var(--text-muted); max-inline-size: 80ch; }
-.fix { display: block; margin-block-start: 2px; }
+.fix { display: block; margin-block-start: var(--space-1); }
 </style>

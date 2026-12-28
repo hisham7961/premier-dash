@@ -27,17 +27,17 @@ defineProps({
 <style scoped>
 .read {
     display: grid;
-    gap: 10px 20px;
-    padding: 13px 16px;
+    gap: var(--space-2) var(--space-4);
+    padding: var(--space-3) var(--space-4);
     border-block-end: 1px solid var(--border);
 }
 .read:last-child { border-block-end: 0; }
 .read__body { min-width: 0; }
-.read__head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-block-end: 4px; }
-.read__name { margin: 0; font-size: 14.5px; line-height: 1.6; font-weight: 600; color: var(--text); }
-.read__name--quiet { font-size: 13px; font-weight: 500; color: var(--text-muted); }
-.read__value { margin: 0 0 6px; font-size: 15px; line-height: 1.6; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-.read__acts { display: flex; flex-wrap: wrap; align-content: start; gap: 6px; }
+.read__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin-block-end: var(--space-1); }
+.read__name { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.read__name--quiet { font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
+.read__value { margin: 0 0 var(--space-2); font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.read__acts { display: flex; flex-wrap: wrap; align-content: start; gap: var(--space-2); }
 .read__acts:empty { display: none; }
 @container (min-width: 33rem) {
     .read { grid-template-columns: minmax(0, 1fr) auto; }

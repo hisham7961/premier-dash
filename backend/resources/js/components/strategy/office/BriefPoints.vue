@@ -67,10 +67,10 @@ const rows = computed(() => props.facts.map((fact) => {
 </template>
 
 <style scoped>
-.beside { display: flex; align-items: center; gap: 4px 8px; margin-block: -4px; }
+.beside { display: flex; align-items: center; gap: var(--space-1) var(--space-2); margin-block: calc(-1 * var(--space-1)); }
 @media (max-width: 640px) {
     /* Beneath the point, and in line with its words where the button stands alone. */
-    .beside { flex-basis: 100%; margin-block: -4px -6px; }
-    .beside > button:first-child { margin-inline-start: -11px; }
+    .beside { flex-basis: 100%; margin-block: calc(-1 * var(--space-1)) calc(-1 * var(--space-2)); }
+    .beside > button:first-child { margin-inline-start: calc(-1 * var(--space-3)); }
 }
 </style>

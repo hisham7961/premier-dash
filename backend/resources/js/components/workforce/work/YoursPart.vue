@@ -35,11 +35,11 @@ const act = (what) => t(`workforce.work.yours.act.${what}`);
 </template>
 
 <style scoped>
-.nothing { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.yours { padding: 4px 16px; background: var(--surface); border: 1px solid var(--warning); border-radius: var(--radius-lg); }
+.nothing { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.yours { padding: var(--space-1) var(--space-4); background: var(--surface); border: 1px solid var(--warning); border-radius: var(--radius-lg); }
 .yours__group + .yours__group { border-block-start: 1px solid var(--border); }
-.yours__group h3 { margin: 0; padding-block-start: 12px; font-size: 13.5px; font-weight: 600; color: var(--text); }
+.yours__group h3 { margin: 0; padding-block-start: var(--space-3); font-size: var(--type-1); font-weight: 500; color: var(--text); }
 .yours__many { color: var(--text-muted); font-weight: 500; }
 .yours__group ul { list-style: none; margin: 0; padding: 0; }
-.yours__act { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-size: 14px; font-weight: 600; }
+.yours__act { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-size: var(--type-1); font-weight: 500; }
 </style>

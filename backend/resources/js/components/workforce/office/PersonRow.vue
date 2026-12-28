@@ -35,23 +35,23 @@ const about = computed(() => props.one.doing?.title ?? saidIn(props.one.why, loc
 .person {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    gap: 10px;
+    gap: var(--space-2);
     width: 100%;
-    padding: 9px 10px;
+    padding: var(--space-2) var(--space-3);
     font: inherit;
     text-align: start;
     color: var(--hq-ink);
     background: none;
     border: 0;
-    border-radius: 12px;
+    border-radius: var(--corner-inner);
     cursor: pointer;
 }
 .person:hover { background: var(--hq-tint); }
 .person:focus-visible { outline: 2px solid var(--hq-teal-ink); outline-offset: -2px; }
 .person--chosen { background: var(--hq-tint); }
-.person__words { display: grid; gap: 1px; min-width: 0; }
-.person__name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-size: 14px; line-height: 1.5; font-weight: 650; overflow-wrap: anywhere; }
-.person__name small { font-size: 12px; font-weight: 500; color: var(--hq-muted); }
-.person__state { display: flex; align-items: center; gap: 6px; font-size: 12.5px; line-height: 1.5; color: var(--hq-muted); }
-.person__about { font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.person__words { display: grid; gap: 0; min-width: 0; }
+.person__name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; overflow-wrap: anywhere; }
+.person__name small { font-size: var(--type-0); font-weight: 500; color: var(--hq-muted); }
+.person__state { display: flex; align-items: center; gap: var(--space-2); font-size: var(--type-0); line-height: var(--leading-body); color: var(--hq-muted); }
+.person__about { font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
 </style>

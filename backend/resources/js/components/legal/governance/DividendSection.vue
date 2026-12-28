@@ -73,7 +73,7 @@ const canAdd = computed(() => canWrite.value && dividend.value.state === 'due' &
 </template>
 
 <style scoped>
-.says { max-width: 46rem; margin: 0 0 10px; font-size: 14px; line-height: 1.7; color: var(--text); }
-.rules { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0 0; font-size: 13.5px; font-weight: 600; }
-.rules a { color: var(--brand-ink); }
+.says { max-width: 46rem; margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.rules { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-2) 0 0; font-size: var(--type-1); font-weight: 500; }
+.rules a { color: var(--brand-ink); text-decoration-line: underline; }
 </style>

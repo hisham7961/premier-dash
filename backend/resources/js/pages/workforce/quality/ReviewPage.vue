@@ -91,18 +91,18 @@ const setAside = () => dialog.ask(read.asked({
 </template>
 
 <style scoped>
-.parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
-.about { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px 36px; }
-.about > div { display: grid; gap: 4px; min-width: 0; }
-.about p { margin: 0; max-width: 30rem; font-size: 14px; line-height: 1.7; }
-.about__label { font-size: 12.5px; line-height: 1.5; color: var(--text-muted); }
-.about .about__ways { display: flex; flex-wrap: wrap; gap: 0 20px; }
-.about__ways a { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
-.read { display: grid; grid-template-columns: minmax(0, 5fr) minmax(18rem, 3fr); align-items: start; gap: 24px; }
-.within { padding: 16px; }
-.when { font-size: 13px; color: var(--text-muted); }
-.aside { margin-block-start: 12px; }
+.parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.about { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-3) var(--space-6); }
+.about > div { display: grid; gap: var(--space-1); min-width: 0; }
+.about p { margin: 0; max-width: 30rem; font-size: var(--type-1); line-height: var(--leading-body); }
+.about__label { font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.about .about__ways { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
+.about__ways a { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.read { display: grid; grid-template-columns: minmax(0, 5fr) minmax(18rem, 3fr); align-items: start; gap: var(--space-5); }
+.within { padding: var(--space-4); }
+.when { font-size: var(--type-1); color: var(--text-muted); }
+.aside { margin-block-start: var(--space-3); }
 .give { max-width: 52rem; }
 @media (max-width: 1080px) { .read { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 640px) { .within { padding: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); } }
+@media (max-width: 640px) { .within { padding: var(--space-4); background: var(--surface); border-radius: var(--radius-lg); } }
 </style>

@@ -23,7 +23,9 @@
 import { computed, onMounted, ref } from 'vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
+import FilterBar from '../components/legal/FilterBar.vue';
 import UiCard from '../components/UiCard.vue';
+import UiField from '../components/UiField.vue';
 import UiInput from '../components/UiInput.vue';
 import UiSelect from '../components/UiSelect.vue';
 import UiSwitch from '../components/UiSwitch.vue';
@@ -258,49 +260,44 @@ onMounted(() => {
             </template>
         </PageHeader>
 
-        <UiCard padded>
-            <div
-                class="filters"
-                :class="{
-                    'filters--wide': tab !== 'lots' && warehouseOptions.length > 1,
-                    'filters--items': tab === 'items',
-                }"
-            >
+        <FilterBar>
+            <UiField :label="t('app.search')">
                 <UiInput
                     :model-value="query.search ?? ''"
                     :placeholder="t('app.search')"
                     @update:model-value="setFilter('search', $event)"
+                    type="search"
                 />
-                <UiSelect
-                    v-if="tab !== 'lots' && warehouseOptions.length > 1"
-                    :model-value="query.warehouse_id ?? ''"
-                    :options="warehouseOptions"
-                    :aria-label="t('stock.warehouse')"
-                    @update:model-value="setFilter('warehouse_id', $event || null)"
-                />
-                <!-- The item view sorts on three figures and `DataTable`'s sortable headers are
-                     not there to click, so the choice is a control of its own. -->
-                <UiSelect
-                    v-if="tab === 'items'"
-                    :model-value="query.sort ?? 'quantity'"
-                    :options="itemSorts"
-                    :aria-label="t('stock.sortBy')"
-                    @update:model-value="setSort({ sort: $event, direction: 'desc' })"
-                />
-                <UiSwitch
-                    v-if="tab !== 'lots'"
-                    :model-value="query.in_stock_only === '1' || query.in_stock_only === 1"
-                    :label="t('inventory.quantity_on_hand')"
-                    @update:model-value="setFilter('in_stock_only', $event ? 1 : null)"
-                />
-                <UiSwitch
-                    v-else
-                    :model-value="query.expired_only === '1' || query.expired_only === 1"
-                    :label="t('inventory.expired')"
-                    @update:model-value="setFilter('expired_only', $event ? 1 : null)"
-                />
-            </div>
-        </UiCard>
+            </UiField>
+            <UiSelect
+                v-if="tab !== 'lots' && warehouseOptions.length > 1"
+                :model-value="query.warehouse_id ?? ''"
+                :options="warehouseOptions"
+                :aria-label="t('stock.warehouse')"
+                @update:model-value="setFilter('warehouse_id', $event || null)"
+            />
+            <!-- The item view sorts on three figures and `DataTable`'s sortable headers are
+                 not there to click, so the choice is a control of its own. -->
+            <UiSelect
+                v-if="tab === 'items'"
+                :model-value="query.sort ?? 'quantity'"
+                :options="itemSorts"
+                :aria-label="t('stock.sortBy')"
+                @update:model-value="setSort({ sort: $event, direction: 'desc' })"
+            />
+            <UiSwitch
+                v-if="tab !== 'lots'"
+                :model-value="query.in_stock_only === '1' || query.in_stock_only === 1"
+                :label="t('inventory.quantity_on_hand')"
+                @update:model-value="setFilter('in_stock_only', $event ? 1 : null)"
+            />
+            <UiSwitch
+                v-else
+                :model-value="query.expired_only === '1' || query.expired_only === 1"
+                :label="t('inventory.expired')"
+                @update:model-value="setFilter('expired_only', $event ? 1 : null)"
+            />
+        </FilterBar>
 
         <!--
             The item view. Not a `DataTable`: a row here opens into a panel of warehouses and
@@ -402,21 +399,6 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.filters {
-    display: grid;
-    gap: 10px;
-    grid-template-columns: 1fr;
-    align-items: center;
-}
-@media (min-width: 900px) {
-    .filters { grid-template-columns: 2fr auto; }
-    .filters--wide,
-    .filters--items { grid-template-columns: 2fr 1fr auto; }
-    /* The item view carries a sort control as well as the warehouse picker, so with both on
-       screen the row is four wide rather than three. Written after the single modifiers so it
-       wins on order rather than on a specificity trick. */
-    .filters--items.filters--wide { grid-template-columns: 2fr 1fr 1fr auto; }
-}
 .cell { display: flex; flex-direction: column; }
-.cell__sub { color: var(--text-subtle); font-size: 11.5px; }
+.cell__sub { color: var(--text-subtle); font-size: var(--type-0); }
 </style>

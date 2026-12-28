@@ -65,13 +65,13 @@ function take(paper) {
 </template>
 
 <style scoped>
-.none { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.papers { margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.7; }
-.papers li { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding-block: 9px; border-block-end: 1px solid var(--border); }
+.none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.papers { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
+.papers li { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-2); padding-block: var(--space-2); border-block-end: 1px solid var(--border); }
 .papers li:last-child { border-block-end: 0; }
-.papers li > .btn { margin-block: -3px; margin-inline-end: -11px; }
+.papers li > .btn { margin-block: calc(-1 * var(--space-1)); margin-inline-end: calc(-1 * var(--space-3)); }
 .papers__what { min-width: 0; }
-.papers a { font-weight: 600; color: var(--brand-ink); overflow-wrap: anywhere; }
-.papers p { margin: 0; font-size: 13px; color: var(--text-muted); }
+.papers a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; overflow-wrap: anywhere; }
+.papers p { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
 .papers .papers__unread { color: var(--warning-text); }
 </style>

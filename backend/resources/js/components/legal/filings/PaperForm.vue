@@ -103,9 +103,9 @@ async function send() {
 </template>
 
 <style scoped>
-.paper { display: grid; gap: 8px; }
-.paper__label { margin: 0; font-size: 13px; font-weight: 500; color: var(--text-muted); }
-.paper__note { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.paper__without { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; font-size: 14px; line-height: 1.7; color: var(--text); cursor: pointer; }
-.paper__without input { width: 16px; height: 16px; margin-block-start: 4px; accent-color: var(--brand-600); }
+.paper { display: grid; gap: var(--space-2); }
+.paper__label { margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
+.paper__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.paper__without { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); cursor: pointer; }
+.paper__without input { width: 16px; height: 16px; margin-block-start: var(--space-1); accent-color: var(--brand-600); }
 </style>

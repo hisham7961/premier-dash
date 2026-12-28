@@ -36,7 +36,7 @@ const rows = computed(() => [creditRows, limitRows].flatMap((of) => of(props.hel
 </template>
 
 <style scoped>
-.each { margin-block-start: 12px; }
-.each__amount { font-size: 14px; font-weight: 600; color: var(--text); }
-.open { display: inline-block; margin-block-start: 10px; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
+.each { margin-block-start: var(--space-3); }
+.each__amount { font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.open { display: inline-block; margin-block-start: var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 </style>

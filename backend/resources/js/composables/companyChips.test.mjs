@@ -24,6 +24,8 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { COLOUR } from '../lib/designTokens.js';
+import { palette } from '../testing/palette.js';
 
 /*
  * `stores/filters.js`, reached through this module, reads the address bar and the session
@@ -39,7 +41,6 @@ globalThis.sessionStorage = {
 
 const {
     CHIP_SURFACES,
-    CHIP_TINT,
     FALLBACK_ACCENTS,
     companyAccent,
     companyChipColours,
@@ -50,7 +51,6 @@ const {
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const JS = join(HERE, '..');
-const CSS = readFileSync(join(JS, '..', 'css', 'app.css'), 'utf8');
 const CHIP = readFileSync(join(JS, 'components', 'CompanyChip.vue'), 'utf8');
 const SCOPE_PILL = readFileSync(join(JS, 'components', 'ScopePill.vue'), 'utf8');
 const PAGE_HEADER = readFileSync(join(JS, 'components', 'PageHeader.vue'), 'utf8');
@@ -83,29 +83,6 @@ function ratio(foreground, background) {
     return (hi + 0.05) / (lo + 0.05);
 }
 
-/** `color-mix(in srgb, <ink> <share>, <surface>)`, which is what the stylesheet asks for. */
-function mixed(surface, ink, share) {
-    const a = channels(surface);
-    const b = channels(ink);
-
-    return `#${a
-        .map((value, index) => Math.round(value + (b[index] - value) * share))
-        .map((value) => value.toString(16).padStart(2, '0'))
-        .join('')}`;
-}
-
-/** The custom properties declared in one block of `app.css`, by selector. */
-function palette(selector) {
-    const start = CSS.indexOf(selector);
-    assert.notEqual(start, -1, `${selector} is not in app.css`);
-    const open = CSS.indexOf('{', start);
-    const body = CSS.slice(open, CSS.indexOf('\n}', open));
-    const out = {};
-    for (const [, name, value] of body.matchAll(/(--[a-z0-9-]+):\s*([^;]+);/g)) out[name] = value.trim();
-
-    return out;
-}
-
 /*
  * The accents the derivation has to survive. Three owner-plausible brand colours, the two
  * extremes, the two theme surfaces themselves — an owner who picks the exact colour of the card
@@ -115,43 +92,29 @@ function palette(selector) {
 const ACCENTS = [
     '#1d4ed8', '#16a34a', '#ef4444',
     '#ffffff', '#000000',
-    '#f1f5f9', '#111a2e',
+    COLOUR.tile.light, COLOUR.tile.dark,
     '#fde047', '#0f172a',
     ...FALLBACK_ACCENTS,
 ];
 
 test('the surfaces the ink is measured against are the stylesheet\'s own', () => {
-    /*
-     * The module cannot read the stylesheet — it runs before any CSS is parsed in the browser,
-     * and there is no document in this runner — so the values are copied, and a copy drifts.
-     * A drift here is silent: the chips keep rendering, in colours measured against a card
-     * colour the app no longer has.
-     */
-    const tokens = { light: palette(':root {'), dark: palette(":root[data-theme='dark'] {") };
-
-    for (const [theme, declared] of Object.entries(tokens)) {
-        const surfaces = ['--surface', '--surface-raised', '--surface-sunken']
-            .map((token) => declared[token])
-            .filter(Boolean);
-
-        assert.equal(surfaces.length, 3, `${theme} does not declare all three card surfaces`);
+    // The stylesheet reaches the tokens over its own names, and a chip lies on what those come to.
+    for (const theme of ['light', 'dark']) {
+        const seen = palette(theme);
         assert.deepEqual(
-            [...new Set(surfaces)].sort(),
             [...CHIP_SURFACES[theme]].sort(),
+            [...new Set(['--bg', '--surface', '--surface-raised', '--surface-sunken'].map((name) => seen[name]))].sort(),
             `the ${theme} chip surfaces no longer match app.css`,
         );
     }
 });
 
-test('the tint the ink was measured against is the tint the chip draws', () => {
-    // The derivation measures each candidate against the background that candidate produces at
-    // `CHIP_TINT`. If the stylesheet mixes a different share, every ratio proved below is a
-    // ratio of a pair that never renders.
-    const shares = [...CHIP.matchAll(/color-mix\(in srgb, var\(--company-ink-[a-z]+\) (\d+)%, var\(--surface\)\)/g)]
-        .map(([, percent]) => Number(percent));
-
-    assert.equal(shares.length, 2, 'the chip no longer mixes one background per theme');
-    assert.deepEqual([...new Set(shares)], [Math.round(CHIP_TINT * 100)]);
+test('a label lies on the ground its ink was measured against, and has none of its own', () => {
+    const style = CHIP.slice(CHIP.indexOf('<style'));
+    const label = /\n\.company \{([^}]*)\}/.exec(style)[1];
+    assert.doesNotMatch(label, /background|border/);
+    assert.match(label, /color: var\(--company-ink-light\)/);
+    assert.match(style, /:root\[data-theme='dark'\] \.company,\n\.ink \.company \{\s*color: var\(--company-ink-dark\)/);
 });
 
 test('every accent an owner can pick is readable in both themes, on every card surface', () => {
@@ -162,11 +125,10 @@ test('every accent an owner can pick is readable in both themes, on every card s
 
         for (const [theme, ink] of [['light', inkLight], ['dark', inkDark]]) {
             for (const surface of CHIP_SURFACES[theme]) {
-                const background = mixed(surface, ink, CHIP_TINT);
-                const measured = ratio(ink, background);
+                const measured = ratio(ink, surface);
 
                 if (measured < 4.5) {
-                    failures.push(`${accent} → ${ink} on ${background} (${theme}) is ${measured.toFixed(2)}:1`);
+                    failures.push(`${accent} → ${ink} on ${surface} (${theme}) is ${measured.toFixed(2)}:1`);
                 }
             }
         }
@@ -185,15 +147,15 @@ test('an accent that is already readable is used exactly as the owner chose it',
 });
 
 test('an accent that is not readable is moved, and keeps its hue while it is', () => {
-    // #fde047 is 1.26:1 on a white card. Darkened towards black the channels keep their
+    // #fde047 is about 1.2:1 on a light tile. Darkened towards black the channels keep their
     // ratios, so it is still recognisably the same yellow rather than a generic grey.
     const { inkLight } = companyChipColours('#fde047');
 
-    assert.notEqual(inkLight, '#fde047', 'a 1.26:1 label would have shipped');
+    assert.notEqual(inkLight, '#fde047', 'a label nobody can read');
 
     const [r, g, b] = channels(inkLight);
     assert.ok(r > b && g > b, `${inkLight} is no longer a yellow`);
-    assert.ok(ratio(inkLight, mixed('#ffffff', inkLight, CHIP_TINT)) >= 4.5);
+    assert.ok(ratio(inkLight, COLOUR.tile.light) >= 4.5);
 });
 
 test('the derivation is deterministic', () => {
@@ -344,7 +306,8 @@ test('the scope pill draws nothing where it would say something untrue', () => {
     // One company is no choice; an administration screen has no figures for the pill to
     // describe, and "All companies" beside "Users" reads as a filter on the list below it.
     assert.match(SCOPE_PILL, /auth\.companies\.length > 1/);
-    assert.match(SCOPE_PILL, /startsWith\('\/admin'\)/);
+    assert.match(SCOPE_PILL, /HAS_NONE = \/\^\\\/\(admin\|/);
+    assert.match(SCOPE_PILL, /!HAS_NONE\.test\(route\?\.path \?\? ''\)/);
     assert.match(SCOPE_PILL, /v-if="shown"/);
 });
 
@@ -355,8 +318,8 @@ test('the page header carries the scope pill on every page, not only the ranged 
      * exactly the ones whose company the owner could not tell — so a scope control gated on
      * `showRange` would be absent from the screens that needed it most.
      *
-     * It is there unless a page says that the companies chosen do not decide what it shows, and
-     * only the pages of a group say so: a group is made of the companies named in it.
+     * It is there unless a page says that the companies chosen do not decide what it shows: a page of a group is made of
+     * the companies named in it, and the page of one entity follows the company it belongs to.
      */
     assert.match(PAGE_HEADER, /<ScopePill v-if="showScope" \/>/);
     assert.match(PAGE_HEADER, /showScope: \{ type: Boolean, default: true \}/);
@@ -365,7 +328,7 @@ test('the page header carries the scope pill on every page, not only the ranged 
     const without = ['components', 'pages'].flatMap((folder) => readdirSync(join(JS, folder), { recursive: true })
         .filter((name) => name.endsWith('.vue') && /show-scope=|:showScope=/.test(readFileSync(join(JS, folder, name), 'utf8')))
         .map((name) => `${folder}/${name}`));
-    assert.deepEqual(without.filter((name) => !/^(components|pages)\/consolidation\//.test(name)), []);
+    assert.deepEqual(without.filter((name) => !/^(components|pages)\/consolidation\//.test(name)), ['components/legal/LegalPage.vue']);
     assert.ok(without.length > 0);
     assert.match(PAGE_HEADER, /<DateRangePill v-if="showRange"/, 'the date pill keeps its contract');
 });

@@ -49,16 +49,16 @@ const onlyAsked = computed(() => props.acts.filter((one) => one.by_itself_from =
 
 <style scoped>
 .levels { margin: 0; padding: 0; list-style: none; }
-.levels > li { display: grid; gap: 10px 32px; padding: 14px 0; border-block-end: 1px solid var(--border); }
-.levels h3, .never h3 { margin: 0; font-size: 15px; line-height: 1.6; }
-.levels p, .never p { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.levels dl { display: grid; gap: 8px; margin: 0; font-size: 14px; line-height: 1.7; }
-.levels dt { font-size: 13px; color: var(--text-muted); }
+.levels > li { display: grid; gap: var(--space-2) var(--space-6); padding: var(--space-4) 0; border-block-end: 1px solid var(--border); }
+.levels h3, .never h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); }
+.levels p, .never p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.levels dl { display: grid; gap: var(--space-2); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.levels dt { font-size: var(--type-1); color: var(--text-muted); }
 .levels dd { margin: 0; overflow-wrap: anywhere; }
-.levels ul, .never ul { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 0; padding: 0; list-style: none; }
+.levels ul, .never ul { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; list-style: none; }
 .levels__none { color: var(--text-muted); }
-.levels__asked { margin: 12px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.never { margin-block-start: 20px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius-md); }
-.never ul { gap: 4px 18px; margin-block-start: 8px; font-size: 14px; line-height: 1.7; }
+.levels__asked { margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.never { margin-block-start: var(--space-4); padding: var(--space-4) var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-md); }
+.never ul { gap: var(--space-1) var(--space-4); margin-block-start: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); }
 @media (min-width: 900px) { .levels > li { grid-template-columns: minmax(220px, 1fr) minmax(0, 2.2fr); } }
 </style>

@@ -158,16 +158,16 @@ const missing = computed(() => onboarding.error.value?.status === 404);
 </template>
 
 <style scoped>
-.entering { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
-.entering__part { display: grid; gap: 20px; min-width: 0; }
-.entering__count { margin: 0; font-size: 13px; color: var(--text-muted); }
-.entering__title { margin: 2px 0 0; font-size: 1.25rem; font-weight: 700; line-height: 1.5; color: var(--text); }
-.entering__later { margin: 4px 0 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.entering__lacks { padding: 4px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.entering__foot { display: flex; flex-wrap: wrap; gap: 8px; padding-block-start: 16px; border-block-start: 1px solid var(--border); }
+.entering { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+.entering__part { display: grid; gap: var(--space-4); min-width: 0; }
+.entering__count { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
+.entering__title { margin: var(--space-1) 0 0; font-size: var(--type-4); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
+.entering__later { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.entering__lacks { padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.entering__foot { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-block-start: var(--space-4); border-block-start: 1px solid var(--border); }
 .rail { display: none; }
-.rail ol { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.rail__one { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px; color: var(--text-muted); text-decoration: none; border-radius: var(--radius-md); }
+.rail ol { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.rail__one { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: var(--space-2) var(--space-3); color: var(--text-muted); text-decoration: none; border-radius: var(--radius-md); }
 .rail__one:hover { color: var(--text); background: var(--surface-sunken); }
 .rail__one--on { color: var(--text); background: var(--brand-50); }
 .rail__mark {
@@ -176,18 +176,18 @@ const missing = computed(() => onboarding.error.value?.status === 404);
     place-items: center;
     width: 26px;
     height: 26px;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--type-1);
+    font-weight: 500;
     border: 1.5px solid var(--border-control);
-    border-radius: 50%;
+    border-radius: var(--corner-pill);
 }
 .rail__mark--done { color: var(--text-on-brand); background: var(--brand-fill); border-color: var(--brand-fill); }
 .rail__mark--later { border-style: dashed; }
 .rail__one--on .rail__mark { border-color: var(--brand-ink); }
-.rail__name { font-size: 14px; font-weight: 600; line-height: 1.5; }
-.rail__state { display: block; font-size: 12.5px; font-weight: 400; color: var(--text-muted); }
+.rail__name { font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); }
+.rail__state { display: block; font-size: var(--type-0); font-weight: 400; color: var(--text-muted); }
 @media (min-width: 900px) {
-    .entering { grid-template-columns: 17rem minmax(0, 1fr); gap: 32px; }
+    .entering { grid-template-columns: 17rem minmax(0, 1fr); gap: var(--space-6); }
     .rail { display: block; position: sticky; inset-block-start: 16px; }
     .entering__pick { display: none; }
 }

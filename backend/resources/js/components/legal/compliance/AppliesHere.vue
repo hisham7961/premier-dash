@@ -95,14 +95,14 @@ function attention({ standing }) {
 </template>
 
 <style scoped>
-.name { font-weight: 600; color: var(--text); text-decoration: none; }
+.name { font-weight: 500; color: var(--text); text-decoration: none; }
 a.name:hover { text-decoration: underline; }
 .name--closed { color: var(--text-muted); }
-.why { display: block; max-width: 30rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.closed { font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.flags { display: flex; flex-wrap: wrap; gap: 4px 6px; }
-.shared { margin: 0; padding: 10px 12px; list-style: none; font-size: 13px; line-height: 1.7; color: var(--text-muted); border-block-start: 1px solid var(--border); }
-.shared strong { font-weight: 600; color: var(--text); }
+.why { display: block; max-width: 30rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.closed { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.flags { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
+.shared { margin: 0; padding: var(--space-3) var(--space-3); list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); border-block-start: 1px solid var(--border); }
+.shared strong { font-weight: 500; color: var(--text); }
 .shared strong::after { content: ':'; }
 /* The reason is the first thing on the duty's own page. Twelve of them make ten screens of a phone. */
 @media (max-width: 640px) { .why { display: none; } .shared { padding-inline: 0; border: 0; } .flags { justify-content: flex-end; } }

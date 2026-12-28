@@ -64,15 +64,15 @@ const why = computed(() => {
 </template>
 
 <style scoped>
-.stand { display: grid; grid-template-columns: minmax(13rem, 1.1fr) minmax(0, 2fr) minmax(12rem, 1fr); gap: 10px 24px; padding: 14px 16px; border-block-end: 1px solid var(--border); }
+.stand { display: grid; grid-template-columns: minmax(13rem, 1.1fr) minmax(0, 2fr) minmax(12rem, 1fr); gap: var(--space-2) var(--space-5); padding: var(--space-4) var(--space-4); border-block-end: 1px solid var(--border); }
 .stand:last-child { border-block-end: 0; }
-.stand p { margin: 0; font-size: 14px; line-height: 1.7; }
-.stand__who p, .stand__how p, .stand .stand__less { font-size: 13px; color: var(--text-muted); }
-.stand__who, .stand__may, .stand__how { display: grid; align-content: start; justify-items: start; gap: 4px; min-width: 0; }
+.stand p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.stand__who p, .stand__how p, .stand .stand__less { font-size: var(--type-1); color: var(--text-muted); }
+.stand__who, .stand__may, .stand__how { display: grid; align-content: start; justify-items: start; gap: var(--space-1); min-width: 0; }
 .stand__label { color: var(--text-muted); }
-.stand__may strong { font-weight: 600; }
-.stand .stand__due { color: var(--text); font-weight: 600; }
-.stand__way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.stand__may strong { font-weight: 500; }
+.stand .stand__due { color: var(--text); font-weight: 500; }
+.stand__way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 @media (max-width: 960px) { .stand { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .stand__who { grid-column: 1 / -1; } }
 @media (max-width: 560px) { .stand { grid-template-columns: minmax(0, 1fr); } }
 </style>

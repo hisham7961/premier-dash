@@ -133,9 +133,9 @@ const searches = computed(() => (one.value.searches ?? []).map((search) => ({
 </template>
 
 <style scoped>
-.stands { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
-.stands p { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
-.note { margin: 0; max-width: 46rem; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.note--trouble { padding: 8px 12px; color: var(--warning-text); background: var(--warning-tint); border-radius: var(--radius-sm); }
+.stands { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.stands p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.note--trouble { padding: var(--space-2) var(--space-3); color: var(--warning-text); background: var(--warning-tint); border-radius: var(--radius-sm); }
 </style>

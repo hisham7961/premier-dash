@@ -83,25 +83,25 @@ const ruleLine = (rule) => [
 </template>
 
 <style scoped>
-.answer { padding: 14px 16px; background: var(--surface); }
-.answer__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
-.answer__question { margin: 0; font-size: 13.5px; font-weight: 500; color: var(--text-muted); }
-.answer__outcome { margin: 4px 0 0; font-size: 1.125rem; font-weight: 600; line-height: 1.5; color: var(--text); }
+.answer { padding: var(--space-4) var(--space-4); background: var(--surface); }
+.answer__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-3); }
+.answer__question { margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
+.answer__outcome { margin: var(--space-1) 0 0; font-size: var(--type-3); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
 .answer__outcome--open { color: var(--text-muted); }
-.answer__none { margin: 4px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.answer__reasons { display: grid; gap: 4px; margin: 6px 0 0; padding: 0; list-style: none; max-width: 44rem; font-size: 13.5px; line-height: 1.7; color: var(--text); }
+.answer__none { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.answer__reasons { display: grid; gap: var(--space-1); margin: var(--space-2) 0 0; padding: 0; list-style: none; max-width: 44rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .answer__why { display: block; color: var(--text-muted); }
-.answer__whom { margin: 6px 0 0; font-size: 13px; color: var(--text-muted); }
-.answer__trace { margin-block-start: 10px; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.answer__trace > summary { font-weight: 600; cursor: pointer; }
+.answer__whom { margin: var(--space-2) 0 0; font-size: var(--type-1); color: var(--text-muted); }
+.answer__trace { margin-block-start: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.answer__trace > summary { font-weight: 500; cursor: pointer; }
 .answer__trace > summary:hover { color: var(--text); }
-.answer__trace p { margin: 6px 0 0; }
-.trace { display: grid; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
+.answer__trace p { margin: var(--space-2) 0 0; }
+.trace { display: grid; gap: var(--space-2); margin: var(--space-2) 0 0; padding: 0; list-style: none; }
 .trace__name { font-weight: 500; color: var(--text); }
 .trace__line { display: block; }
-h4 { margin: 12px 0 2px; font-size: 13px; font-weight: 600; }
-.read { display: grid; gap: 0 32px; margin: 0; }
-.read div { display: flex; justify-content: space-between; gap: 14px; padding-block: 3px; }
+h4 { margin: var(--space-3) 0 var(--space-1); font-size: var(--type-1); font-weight: 500; }
+.read { display: grid; gap: 0 var(--space-6); margin: 0; }
+.read div { display: flex; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-1); }
 .read dd { margin: 0; color: var(--text); text-align: end; }
 @media (min-width: 900px) { .read { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>

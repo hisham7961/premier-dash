@@ -123,5 +123,5 @@ const rows = computed(() => (kept.data.value?.data ?? []).map((one) => ({
 </template>
 
 <style scoped>
-.keep { margin-block-start: 12px; }
+.keep { margin-block-start: var(--space-3); }
 </style>

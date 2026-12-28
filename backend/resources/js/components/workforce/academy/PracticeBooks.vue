@@ -34,7 +34,7 @@ const goods = computed(() => [{ key: 'name', label: word('sold') }, { key: 'pric
 </template>
 
 <style scoped>
-.books, .books section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-.books p { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.books h4 { margin: 0; font-size: 14.5px; }
+.books, .books section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.books p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.books h4 { margin: 0; font-size: var(--type-2); }
 </style>

@@ -141,11 +141,11 @@ const more = computed(() => [
 </template>
 
 <style scoped>
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
-.regions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
-.regions h3 { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
-.regions h3 span { font-size: 13.5px; font-weight: 400; color: var(--text-muted); }
-.market { display: grid; justify-items: start; gap: 2px; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
-.market small { font-size: 13px; font-weight: 400; line-height: 1.6; color: var(--text-muted); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.regions { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.regions h3 { margin: 0 0 var(--space-2); font-size: var(--type-2); font-weight: 500; }
+.regions h3 span { font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
+.market { display: grid; justify-items: start; gap: var(--space-1); min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
+.market small { font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
 .none { color: var(--text-muted); }
 </style>

@@ -45,6 +45,6 @@ async function done() {
 </template>
 
 <style scoped>
-.plain { display: grid; gap: 16px; max-width: 46rem; }
-.plain__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.plain { display: grid; gap: var(--space-4); max-width: 46rem; }
+.plain__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 </style>

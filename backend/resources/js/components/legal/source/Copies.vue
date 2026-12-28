@@ -66,7 +66,7 @@ const open = (row) => { reading.value = { title: inOneLine([inLocale(props.sourc
 </template>
 
 <style scoped>
-.under { display: block; font-size: 12.5px; font-weight: 450; line-height: 1.6; color: var(--text-muted); overflow-wrap: anywhere; }
-.flag { display: block; margin-block-start: 4px; }
-.none { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.under { display: block; font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
+.flag { display: block; margin-block-start: var(--space-1); }
+.none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

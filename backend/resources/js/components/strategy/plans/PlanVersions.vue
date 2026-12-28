@@ -53,9 +53,9 @@ const rows = computed(() => props.plan.versions.map((one) => ({ ...one, id: one.
 </template>
 
 <style scoped>
-.versions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
-.versions__way { font-weight: 600; color: var(--brand-ink); }
+.versions { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.versions__way { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 .versions__way[aria-current] { color: var(--text); }
 .versions__who { display: grid; }
-.versions__who small { font-size: 12.5px; color: var(--text-muted); }
+.versions__who small { font-size: var(--type-0); color: var(--text-muted); }
 </style>

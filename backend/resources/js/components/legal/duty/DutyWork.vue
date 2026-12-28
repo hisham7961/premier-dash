@@ -137,17 +137,16 @@ const form = computed(() => {
 
 <style scoped>
 .boxed {
-    padding: 8px 16px;
+    padding: var(--space-2) var(--space-4);
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
 .calls { margin: 0; padding: 0; list-style: none; border-block-start: 1px solid var(--border); }
-.call { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 24px; padding-block: 10px; }
+.call { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2) var(--space-5); padding-block: var(--space-3); }
 .call + .call { border-block-start: 1px solid var(--border); }
 .call__what { flex: 1 1 20rem; min-width: 0; }
 .call__what p { margin: 0; }
-.call__who { font-size: 14px; line-height: 1.7; color: var(--text); }
-.call__quiet { max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); overflow-wrap: anywhere; }
-.acts { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 10px 6px; border-block-start: 1px solid var(--border); }
+.call__who { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.call__quiet { max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-block: var(--space-3) var(--space-2); border-block-start: 1px solid var(--border); }
 </style>

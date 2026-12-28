@@ -83,18 +83,18 @@ const times = computed(() => one.value.before.map((turn) => ({ ...turn, last: { 
 </template>
 
 <style scoped>
-.parts { display: grid; gap: 28px; }
+.parts { display: grid; gap: var(--space-5); }
 .parts > * { min-width: 0; }
-.parts p { margin: 0; line-height: 1.7; }
-.lead { display: grid; gap: 10px; }
-.lead__says { max-width: 60ch; font-size: 20px; line-height: 1.7 !important; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-.lead__times, .facts { display: grid; gap: 8px; margin: 0; font-size: 14px; line-height: 1.7; }
-.lead__times > div, .facts > div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 4px 16px; }
+.parts p { margin: 0; line-height: var(--leading-body); }
+.lead { display: grid; gap: var(--space-2); }
+.lead__says { max-width: 60ch; font-size: var(--type-4); line-height: 1.7 !important; font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.lead__times, .facts { display: grid; gap: var(--space-2); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.lead__times > div, .facts > div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: var(--space-1) var(--space-4); }
 .lead__times dt, .facts dt { color: var(--text-muted); }
 .lead__times dd, .facts dd { margin: 0; color: var(--text); overflow-wrap: anywhere; }
-.facts { margin-block: 16px; }
-.people { display: grid; gap: 16px 40px; }
-.people > div { display: grid; gap: 6px; align-content: start; }
-.note { font-size: 13.5px; color: var(--text-muted); }
+.facts { margin-block: var(--space-4); }
+.people { display: grid; gap: var(--space-4) var(--space-6); }
+.people > div { display: grid; gap: var(--space-2); align-content: start; }
+.note { font-size: var(--type-1); color: var(--text-muted); }
 @media (min-width: 760px) { .who { grid-template-columns: repeat(2, minmax(0, 340px)); } }
 </style>

@@ -46,13 +46,13 @@ const facts = computed(() => [
 </template>
 
 <style scoped>
-.known { padding: 14px 16px; }
+.known { padding: var(--space-4) var(--space-4); }
 .known + .known { border-block-start: 1px solid var(--border); }
-.known__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 4px 12px; }
-.known__name { margin: 0; flex: 1 1 200px; min-width: 0; font-size: 15px; line-height: 1.6; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-.known__text { margin: 2px 0 0; max-width: 78ch; font-size: 14px; line-height: 1.75; color: var(--text); overflow-wrap: anywhere; white-space: pre-line; }
-.known__late { margin: 4px 0 0; font-size: 13px; line-height: 1.6; color: var(--warning-text); }
-.known__facts { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
+.known__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-1) var(--space-3); }
+.known__name { margin: 0; flex: 1 1 200px; min-width: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.known__text { margin: var(--space-1) 0 0; max-width: 78ch; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); overflow-wrap: anywhere; white-space: pre-line; }
+.known__late { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--warning-text); }
+.known__facts { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
 .known__facts li { min-width: 0; overflow-wrap: anywhere; }
-.known__to { display: inline-flex; align-items: center; min-height: 40px; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
+.known__to { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 </style>

@@ -68,22 +68,21 @@ const history = computed(() => (state.value?.history ?? []).map((one, at) => ({
 
 <style scoped>
 .rest {
-    padding: 14px 16px;
-    font-size: 13.5px;
-    line-height: 1.7;
+    padding: var(--space-4) var(--space-4);
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--text-muted);
     background: var(--surface);
-    border: 1px solid var(--border);
     border-inline-start: 3px solid var(--warning);
     border-radius: var(--radius-md);
 }
-.rest > * { max-width: 62ch; margin: 0 0 8px; }
+.rest > * { max-width: 62ch; margin: 0 0 var(--space-2); }
 .rest > :last-child { margin-block-end: 0; }
-.rest__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--text); }
-.rest blockquote { padding-inline-start: 10px; color: var(--text); overflow-wrap: anywhere; border-inline-start: 2px solid var(--border-strong); }
-.rest summary { padding-block: 4px; font-weight: 600; cursor: pointer; }
+.rest__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-2); color: var(--text); }
+.rest blockquote { padding-inline-start: var(--space-3); color: var(--text); overflow-wrap: anywhere; border-inline-start: 2px solid var(--border-strong); }
+.rest summary { padding-block: var(--space-1); font-weight: 500; cursor: pointer; }
 .rest summary:hover { color: var(--text); }
-.rest ol { display: grid; gap: 8px; margin: 6px 0 0; padding-inline-start: 18px; }
-.rest__when { display: block; font-size: 12.5px; }
+.rest ol { display: grid; gap: var(--space-2); margin: var(--space-2) 0 0; padding-inline-start: var(--space-4); }
+.rest__when { display: block; font-size: var(--type-0); }
 .rest__reason { display: block; color: var(--text); overflow-wrap: anywhere; }
 </style>

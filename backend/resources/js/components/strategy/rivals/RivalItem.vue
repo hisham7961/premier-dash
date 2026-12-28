@@ -109,5 +109,5 @@ const matchByHand = () => dialog.ask(async () => {
 
 <style scoped>
 .rests { padding-inline: 0; white-space: nowrap; }
-.readings { margin-block-start: 16px; }
+.readings { margin-block-start: var(--space-4); }
 </style>

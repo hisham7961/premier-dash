@@ -74,14 +74,14 @@ const totals = computed(() => (rows.value.length < 2 ? null : {
 </template>
 
 <style scoped>
-.name { font-weight: 600; color: var(--text); text-decoration: none; }
+.name { font-weight: 500; color: var(--text); text-decoration: none; }
 .name:hover, .count:hover { text-decoration: underline; }
-.under { display: block; font-size: 13px; color: var(--text-muted); }
-.count { font-weight: 600; color: var(--brand-ink); text-decoration: none; }
+.under { display: block; font-size: var(--type-1); color: var(--text-muted); }
+.count { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 .count--danger { color: var(--danger-text); }
 .count--warning { color: var(--warning-text); }
 .quiet { color: var(--text-muted); }
 @media (min-width: 641px) {
-    .framed { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+    .framed { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
 }
 </style>

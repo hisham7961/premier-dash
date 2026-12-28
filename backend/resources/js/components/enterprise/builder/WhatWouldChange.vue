@@ -34,8 +34,8 @@ const rows = computed(() => props.told.money.map((one) => ({ id: `${one.field}-$
 </template>
 
 <style scoped>
-.told { display: grid; gap: 10px; }
-.told p { margin: 0; font-size: 14px; }
-.told .sum { font-weight: 600; }
-.told .quiet { color: var(--text-muted); font-size: 13px; }
+.told { display: grid; gap: var(--space-2); }
+.told p { margin: 0; font-size: var(--type-1); }
+.told .sum { font-weight: 500; }
+.told .quiet { color: var(--text-muted); font-size: var(--type-1); }
 </style>

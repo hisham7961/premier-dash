@@ -50,5 +50,5 @@ const facts = computed(() => (isKnown.value ? [
 </template>
 
 <style scoped>
-.said { display: grid; gap: 4px; max-width: 46rem; margin: 10px 0 0; padding: 0; list-style: none; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.said { display: grid; gap: var(--space-1); max-width: 46rem; margin: var(--space-2) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

@@ -62,5 +62,5 @@ const closed = computed(() => {
 <style scoped>
 /* It is there to say something, and takes no part in how the page is laid out. */
 .answer { display: contents; }
-.answer[aria-busy='true'] > :slotted(*) { opacity: 0.62; transition: opacity var(--motion-base) var(--exit); }
+.answer[aria-busy='true'] > :slotted(*) { opacity: 0.62; transition: opacity var(--time-quick) var(--exit); }
 </style>

@@ -452,58 +452,55 @@ async function save() {
     padding: 0;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px 20px;
+    gap: var(--space-3) var(--space-4);
 }
 @media (min-width: 720px) {
     .tally { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
-.tally li { display: flex; flex-direction: column; gap: 2px; }
-.tally__figure { font-size: 26px; font-weight: 650; line-height: 1.1; color: var(--text); }
-.tally__of { font-size: 15px; font-weight: 500; color: var(--text-subtle); }
-.tally__label { font-size: 12.5px; color: var(--text-muted); }
+.tally li { display: flex; flex-direction: column; gap: var(--space-1); }
+.tally__figure { font-size: var(--type-5); font-weight: 500; line-height: var(--leading-tight); color: var(--text); }
+.tally__of { font-size: var(--type-2); font-weight: 500; color: var(--text-subtle); }
+.tally__label { font-size: var(--type-0); color: var(--text-muted); }
 
-.reach__title { margin: 0 0 8px; }
+.reach__title { margin: 0 0 var(--space-2); }
 .reach__none { margin: 0; color: var(--text-muted); }
-.reach { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.reach li { display: grid; gap: 1px; }
-.reach__connection { margin: 0; font-size: 13px; font-weight: 600; color: var(--text); }
+.reach { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.reach li { display: grid; gap: 0; }
+.reach__connection { margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 .reach__companies {
     list-style: none;
     margin: 0;
     padding: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 6px;
+    gap: var(--space-1) var(--space-2);
 }
 .reach__companies li {
-    font-size: 12.5px;
+    font-size: var(--type-0);
     color: var(--text-muted);
     background: var(--surface-sunken);
     border-radius: var(--radius-sm);
-    padding: 2px 8px;
+    padding: var(--space-1) var(--space-2);
 }
-.reach__note { margin: 10px 0 0; color: var(--text-subtle); }
+.reach__note { margin: var(--space-2) 0 0; color: var(--text-subtle); }
 
-.block summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; min-height: 44px; padding-block: 9px; border-block-end: 1px solid var(--border); cursor: pointer; }
-.block summary::before { content: ''; flex: none; inline-size: 7px; block-size: 7px; border-inline-end: 1.5px solid var(--text-muted); border-block-end: 1.5px solid var(--text-muted); transform: rotate(45deg) translate(-2px, -2px); }
+.block summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); min-height: 44px; padding-block: var(--space-2); border-block-end: 1px solid var(--border); }
 .block[open] summary { border-block-end-color: transparent; }
-.block[open] summary::before { transform: translateY(1px) rotate(225deg); }
 .block__title { margin: 0; }
-.block__held { color: var(--text-muted); font-size: 13.5px; }
+.block__held { color: var(--text-muted); font-size: var(--type-1); }
 
 .perms {
     list-style: none;
     margin: 0;
     padding: 0;
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     background: var(--surface);
     overflow: hidden;
 }
 .perm {
     display: grid;
-    gap: 6px 16px;
-    padding: 10px 14px;
+    gap: var(--space-2) var(--space-4);
+    padding: var(--space-3) var(--space-4);
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
         'what what'
@@ -532,23 +529,23 @@ html[dir='rtl'] .perm--changed { box-shadow: inset -3px 0 0 var(--warning); }
 .perm__what { min-width: 0; }
 .perm__label {
     margin: 0;
-    font-size: 14px;
-    font-weight: 600;
+    font-size: var(--type-1);
+    font-weight: 500;
     color: var(--text);
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2);
     flex-wrap: wrap;
 }
-.perm__why { margin: 1px 0 0; font-size: 12.5px; color: var(--text-muted); }
-.perm__why--strong { font-weight: 600; color: var(--text); }
+.perm__why { margin: var(--space-1) 0 0; font-size: var(--type-0); color: var(--text-muted); }
+.perm__why--strong { font-weight: 500; color: var(--text); }
 
 /* The label stays at every width: without it the column is a word with nothing to attach it to. */
-.perm__role { margin: 0; font-size: 12.5px; color: var(--text-muted); display: flex; gap: 6px; }
+.perm__role { margin: 0; font-size: var(--type-0); color: var(--text-muted); display: flex; gap: var(--space-2); }
 .perm__roleLabel { color: var(--text-subtle); }
 
-.perm__now { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.perm__differs { font-size: 12px; color: var(--warning-text); }
+.perm__now { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.perm__differs { font-size: var(--type-0); color: var(--warning-text); }
 
-.closing { margin: 4px 0 0; color: var(--text-subtle); }
+.closing { margin: var(--space-1) 0 0; color: var(--text-subtle); }
 </style>

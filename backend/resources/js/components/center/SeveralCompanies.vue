@@ -43,5 +43,5 @@ function show() {
 </template>
 
 <style scoped>
-.several__note { margin: 0 0 12px; color: var(--text-muted); }
+.several__note { margin: 0 0 var(--space-3); color: var(--text-muted); }
 </style>

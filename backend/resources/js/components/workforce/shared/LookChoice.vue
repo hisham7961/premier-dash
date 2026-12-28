@@ -49,11 +49,11 @@ const choose = ({ key, usual: [cloth, accent] }) => { look.value = { cast: key, 
 
 <style scoped>
 .look { margin: 0; padding: 0; border: 0; min-width: 0; }
-legend { padding: 0; margin-block-end: 10px; font-weight: 600; }
-.look__faces { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 10px; }
-.look__one { display: grid; place-items: center; padding: 8px; border: 1px solid transparent; border-radius: var(--radius-md); cursor: pointer; }
+legend { padding: 0; margin-block-end: var(--space-2); font-weight: 500; }
+.look__faces { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: var(--space-2); }
+.look__one { display: grid; place-items: center; padding: var(--space-2); border: 1px solid transparent; border-radius: var(--radius-md); cursor: pointer; }
 .look__one:hover { background: var(--surface-sunken); }
 .look__one:has(input:checked) { border-color: var(--brand-ink); background: var(--brand-50); }
 .look__one:has(input:focus-visible) { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
-.look__wear { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-block-start: 14px; }
+.look__wear { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--space-3); margin-block-start: var(--space-3); }
 </style>

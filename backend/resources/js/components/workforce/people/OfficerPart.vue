@@ -53,13 +53,13 @@ const called = (run) => inLocale(run, 'name', locale.value) ?? known('ran', run.
 
 <style scoped>
 .officers { display: grid; }
-.officers section { padding: 14px 16px; }
+.officers section { padding: var(--space-4) var(--space-4); }
 .officers section + section { border-block-start: 1px solid var(--border); }
-.officers h3 { margin: 0 0 6px; font-size: 14.5px; font-weight: 650; color: var(--text); }
-.officers h4 { margin: 12px 0 4px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
-.officers ul { margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.9; }
-.officers a { font-weight: 600; color: var(--brand-ink); }
-.quiet { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: 13.5px; }
+.officers h3 { margin: 0 0 var(--space-2); font-size: var(--type-2); font-weight: 500; color: var(--text); }
+.officers h4 { margin: var(--space-3) 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
+.officers ul { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-read); }
+.officers a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); }
 @media (max-width: 640px) { .officers section { padding-inline: 0; } }
 </style>

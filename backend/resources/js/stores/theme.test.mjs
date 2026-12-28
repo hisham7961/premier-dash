@@ -1,5 +1,6 @@
 /*
- * Somebody who chose no theme has that of their device, also when the device changes in the evening.
+ * Dark greets whoever never chose. Whoever chose keeps the choice: a theme, or that of their device, also when the
+ * device changes in the evening.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -35,8 +36,19 @@ function opened(chosen = null) {
     return ui;
 }
 
-test('a page that follows the device is drawn again when the device goes dark, and back', () => {
+test('dark greets whoever never chose, whatever their device says, and nothing is written down for them', () => {
     const ui = opened();
+    assert.equal(ui.resolvedTheme, 'dark');
+    assert.equal(drawn['data-theme'], 'dark');
+    assert.equal(kept.size, 0);
+
+    deviceTurns(true);
+    deviceTurns(false);
+    assert.equal(drawn['data-theme'], 'dark');
+});
+
+test('a page that follows the device is drawn again when the device goes dark, and back', () => {
+    const ui = opened('system');
     assert.equal(ui.resolvedTheme, 'light');
 
     deviceTurns(true);

@@ -27,11 +27,11 @@ const word = (kind) => t(`workforce.work.said.${kind}`, {}, '') || t('workforce.
 </template>
 
 <style scoped>
-.said { list-style: none; margin: 0; padding: 4px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.said li { display: grid; gap: 6px; padding: 12px 0; border-block-end: 1px solid var(--border); }
+.said { list-style: none; margin: 0; padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.said li { display: grid; gap: var(--space-2); padding: var(--space-3) 0; border-block-end: 1px solid var(--border); }
 .said li:last-child { border-block-end: 0; }
 .said p { margin: 0; }
-.said__kind { font-size: 13.5px; font-weight: 600; color: var(--text); }
+.said__kind { font-size: var(--type-1); font-weight: 500; color: var(--text); }
 .said__kind span { font-weight: 400; color: var(--text-muted); }
-.said__words { font-size: 14px; line-height: 1.7; color: var(--text); white-space: pre-line; overflow-wrap: anywhere; }
+.said__words { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); white-space: pre-line; overflow-wrap: anywhere; }
 </style>

@@ -149,7 +149,7 @@ async function takeOver(row) {
         <StateBlock v-if="blocked" :state="state" @retry="load" />
 
         <template v-else>
-            <AlertBanner tone="info" icon="i" :title="t('admin.odoo.hosts.title')" :body="t('admin.odoo.hosts.note_body')" />
+            <AlertBanner tone="info" :title="t('admin.odoo.hosts.title')" :body="t('admin.odoo.hosts.note_body')" />
 
             <form class="add" @submit.prevent="authorize">
                 <UiField :label="t('admin.odoo.hosts.host')" :hint="t('admin.odoo.hosts.hostHint')" for-id="odoo-host-name">
@@ -264,9 +264,9 @@ async function takeOver(row) {
 .add {
     display: grid;
     grid-template-columns: minmax(200px, 2fr) minmax(130px, 1fr) minmax(160px, 1.5fr);
-    gap: 10px;
+    gap: var(--space-2);
     align-items: start;
-    margin-bottom: 14px;
+    margin-bottom: var(--space-3);
 }
 .add__go {
     grid-column: 1 / -1;
@@ -278,7 +278,7 @@ async function takeOver(row) {
 .port {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 8px;
+    gap: 0 var(--space-2);
     align-items: center;
 }
 .port--shut {
@@ -290,33 +290,33 @@ async function takeOver(row) {
 }
 .when {
     display: block;
-    font-size: 11.5px;
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 .state {
     display: flex;
-    gap: 8px;
+    gap: var(--space-2);
     align-items: center;
 }
 .env {
-    margin-top: 14px;
-    padding-top: 12px;
+    margin-top: var(--space-3);
+    padding-top: var(--space-3);
     border-block-start: 1px solid var(--border);
 }
 .env__label {
-    margin: 0 0 4px;
-    font-size: 12.5px;
-    font-weight: 600;
+    margin: 0 0 var(--space-1);
+    font-size: var(--type-0);
+    font-weight: 500;
     color: var(--text-muted);
 }
 .env__hosts {
-    margin: 0 0 4px;
+    margin: 0 0 var(--space-1);
     font-family: var(--font-mono);
-    font-size: 12.5px;
+    font-size: var(--type-0);
 }
 .env__note {
     margin: 0;
-    font-size: 12px;
+    font-size: var(--type-0);
     color: var(--text-subtle);
 }
 </style>

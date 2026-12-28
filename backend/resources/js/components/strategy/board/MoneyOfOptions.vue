@@ -40,5 +40,5 @@ const projects = computed(() => (props.whole ? worked.value.filter(({ more }) =>
 </template>
 
 <style scoped>
-.money { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.money { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 </style>

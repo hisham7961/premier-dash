@@ -90,11 +90,11 @@ const standing = computed(() => [
 </template>
 
 <style scoped>
-.parts { display: grid; gap: 28px; min-width: 0; }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
-.name { font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-.more { display: block; font-size: 13px; line-height: 1.6; color: var(--text-muted); overflow-wrap: anywhere; }
-.worst { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-.open { max-width: 46rem; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.open p { margin: 0 0 6px; }
+.parts { display: grid; gap: var(--space-5); min-width: 0; }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.name { font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.more { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
+.worst { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.open { max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.open p { margin: 0 0 var(--space-2); }
 </style>

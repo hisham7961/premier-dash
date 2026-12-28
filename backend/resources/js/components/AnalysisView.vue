@@ -337,14 +337,14 @@ function onSort(event) {
 
 <style scoped>
 .plotted {
-    margin: 0 0 6px;
-    padding-inline-start: 2px;
+    margin: 0 0 var(--space-2);
+    padding-inline-start: var(--space-1);
     color: var(--text-muted);
 }
 .analysis {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--space-2);
 }
 /* The figure keeps its own direction; the mark beside it is a word of the page and follows the page's. */
 .cell {
@@ -352,7 +352,7 @@ function onSort(event) {
     flex-wrap: wrap;
     justify-content: flex-end;
     align-items: baseline;
-    gap: 5px;
+    gap: var(--space-1);
 }
 .figure {
     font-variant-numeric: tabular-nums;
@@ -361,7 +361,7 @@ function onSort(event) {
 }
 .figure--missing {
     color: var(--text-muted);
-    font-size: 12.5px;
+    font-size: var(--type-0);
     /* Why there is no figure is a sentence, and the cell it stands in never breaks a figure. */
     white-space: normal;
     font-variant-numeric: normal;
@@ -369,9 +369,9 @@ function onSort(event) {
 }
 .analysis__note {
     margin: 0;
-    font-size: 12.5px;
+    font-size: var(--type-0);
     color: var(--text-muted);
-    line-height: 1.7;
+    line-height: var(--leading-body);
 }
 /*
  * The conditions a figure was computed under. Set small and quiet, but never hidden behind
@@ -381,23 +381,23 @@ function onSort(event) {
 .conditions {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 20px;
-    margin: 2px 0 0;
-    padding-top: 10px;
+    gap: var(--space-1) var(--space-4);
+    margin: var(--space-1) 0 0;
+    padding-top: var(--space-3);
     border-top: 1px solid var(--border);
-    font-size: 12px;
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 .conditions > div {
     display: flex;
-    gap: 6px;
+    gap: var(--space-2);
     align-items: baseline;
     /* On a phone the longest pair is a whole sentence; it takes its own line rather than
        squeezing the three short ones into columns. */
     max-width: 100%;
 }
 .conditions dt {
-    font-weight: 600;
+    font-weight: 500;
     /* "Calculated on" is two words in Arabic, and at 390px the flex row squeezed the label
        until it broke between them — a lone "على" under "محسوب", reading as a stray word in
        the sentence beside it. The label never wraps; the value does. */

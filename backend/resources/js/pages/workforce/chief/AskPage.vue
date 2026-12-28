@@ -139,15 +139,15 @@ const correct = () => dialog.ask(() => {
 </template>
 
 <style scoped>
-.ask { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; max-width: 58rem; }
-.ask__words { font-size: 16.5px; line-height: 1.7; }
-.ask__foot, .ask__examples { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.ask__foot p { margin: 0; font-size: 13.5px; color: var(--text-muted); }
-.ask__examples span { font-size: 13.5px; color: var(--text-muted); }
-.ask__closed { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.answer { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
-.answer__correct { margin-block-start: 12px; }
+.ask { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); max-width: 58rem; }
+.ask__words { font-size: var(--type-3); line-height: var(--leading-body); }
+.ask__foot, .ask__examples { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.ask__foot p { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
+.ask__examples span { font-size: var(--type-1); color: var(--text-muted); }
+.ask__closed { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.answer { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.answer__correct { margin-block-start: var(--space-3); }
 .answer--old > :deep(.plan) { opacity: 0.55; }
-.model { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 16px; background: var(--surface-sunken); border-radius: var(--radius-md); }
-.model p { flex: 1 1 280px; margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.model { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-4); background: var(--surface-sunken); border-radius: var(--radius-md); }
+.model p { flex: 1 1 280px; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

@@ -47,5 +47,5 @@ const quota = (row) => (row.quota_quantity ? `${formatNumber(plainDecimal(row.qu
 </template>
 
 <style scoped>
-.under { display: block; margin-block-start: 2px; font-size: 12.5px; color: var(--text-muted); }
+.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); color: var(--text-muted); }
 </style>

@@ -65,17 +65,17 @@ const acts = computed(() => (props.point.may ?? []).flatMap((act) => ACTS[act] ?
 </template>
 
 <style scoped>
-.point { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 14px 0; border-block-end: 1px solid var(--border); }
+.point { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-4) 0; border-block-end: 1px solid var(--border); }
 .point:last-child { border-block-end: 0; }
 .point p { margin: 0; }
-.point__words { max-width: 68ch; font-size: 15px; line-height: 1.75; color: var(--text); white-space: pre-line; overflow-wrap: anywhere; }
+.point__words { max-width: 68ch; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); white-space: pre-line; overflow-wrap: anywhere; }
 .point__words--gone, .point--gone > .point__words { color: var(--text-muted); }
 .point--gone > .point__words { text-decoration: line-through; }
-.point__about { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.point__about a { font-weight: 600; color: var(--brand-ink); }
-.point__who { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; font-size: 14px; color: var(--text); }
-.point__note { padding-inline-start: 12px; border-inline-start: 2px solid var(--border-strong); font-size: 14px; line-height: 1.7; color: var(--text); overflow-wrap: anywhere; }
-.point__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 4px; }
-.point__answers { margin: 4px 0 0; padding-inline-start: 16px; border-inline-start: 2px solid var(--border); list-style: none; }
-.point--beneath { padding: 8px 0; }
+.point__about { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.point__about a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.point__who { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); font-size: var(--type-1); color: var(--text); }
+.point__note { padding-inline-start: var(--space-3); border-inline-start: 2px solid var(--border-strong); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
+.point__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-1); }
+.point__answers { margin: var(--space-1) 0 0; padding-inline-start: var(--space-4); border-inline-start: 2px solid var(--border); list-style: none; }
+.point--beneath { padding: var(--space-2) 0; }
 </style>

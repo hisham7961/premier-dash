@@ -19,6 +19,6 @@ const parts = (line) => { const at = line.indexOf(': '); return at > 0 && at < 7
 </template>
 
 <style scoped>
-.says { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; line-height: 1.75; }
-strong { display: block; font-weight: 600; }
+.says { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); line-height: var(--leading-read); }
+strong { display: block; font-weight: 500; }
 </style>

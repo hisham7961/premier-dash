@@ -96,11 +96,11 @@ const subtitle = computed(() => (listed.data.value ? formatFacts([said(meta.valu
 </template>
 
 <style scoped>
-.moved { margin: 8px 0 0; max-width: 34rem; font-size: 13.5px; line-height: 1.7; color: var(--warning-text); }
-.open { font-weight: 600; color: var(--brand-ink); text-decoration: none; }
+.moved { margin: var(--space-2) 0 0; max-width: 34rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--warning-text); }
+.open { font-weight: 500; color: var(--brand-ink); text-decoration: none; }
 .open:hover { text-decoration: underline; }
-.aside { display: block; font-size: 12.5px; font-weight: 400; color: var(--text-muted); }
+.aside { display: block; font-size: var(--type-0); font-weight: 400; color: var(--text-muted); }
 @media (min-width: 641px) {
-    .framed { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+    .framed { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
 }
 </style>

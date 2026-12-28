@@ -1,0 +1,45 @@
+<script setup>
+/*
+ * A choice of the page that stands in the command bar: a pill that shows what is chosen. Its name is read out and not
+ * written, because beside the other pills the choice says it. What there is to say about the choice stays in the page.
+ *
+ *     <BarField :label="t('legal.frame.period')" :for-id="id"><UiSelect :id="id" … /></BarField>
+ */
+import InBar from './InBar.vue';
+import { sayFieldLabel } from '../../composables/useFieldLabel.js';
+
+const props = defineProps({
+    label: { type: String, required: true },
+    hint: { type: String, default: null },
+    forId: { type: String, default: null },
+});
+defineOptions({ inheritAttrs: false });
+
+const labelId = sayFieldLabel(props.forId !== null);
+</script>
+
+<template>
+  <InBar place="scope">
+    <span class="choice" :title="label"><label :id="labelId" class="sr-only" :for="forId">{{ label }}</label><slot /></span>
+  </InBar>
+  <p v-if="hint" class="choice__hint">{{ hint }}</p>
+</template>
+
+<style scoped>
+.choice { display: inline-flex; min-width: 0; max-width: 100%; }
+.choice :slotted(:is(select, button)) {
+    width: auto;
+    min-width: 0;
+    max-width: min(380px, 100%);
+    min-height: 48px;
+    border: 0;
+    border-radius: var(--corner-pill);
+    background-color: var(--tile);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--type-1);
+}
+.choice :slotted(:is(select, button):hover) { background-color: var(--up); }
+.choice__hint { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+@media (max-width: 899px) { .choice :slotted(:is(select, button)) { min-height: 44px; } }
+</style>

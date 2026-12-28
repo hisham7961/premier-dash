@@ -263,8 +263,8 @@ const decide = (row) => dialog.ask({
 </template>
 
 <style scoped>
-.declared { padding: 6px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.note { margin: 0; padding-block: 8px; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.quiet { font-size: 13px; color: var(--text-muted); }
+.declared { padding: var(--space-2) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.note { margin: 0; padding-block: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.quiet { font-size: var(--type-1); color: var(--text-muted); }
 bdi + .quiet { display: block; }
 </style>

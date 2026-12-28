@@ -69,22 +69,22 @@ function leave() {
 </template>
 
 <style scoped>
-.once { display: grid; gap: 12px; }
-.once p { margin: 0; font-size: 14px; line-height: 1.7; }
+.once { display: grid; gap: var(--space-3); }
+.once p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .once__body { color: var(--text); }
 .once__link {
     width: 100%;
-    padding: 10px 12px;
+    padding: var(--space-3) var(--space-3);
     resize: none;
     border: 1px solid var(--border-control);
     border-radius: var(--radius-md);
     background: var(--surface-sunken);
     color: var(--text);
     font-family: var(--font-mono, monospace);
-    font-size: 13px;
-    line-height: 1.6;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     overflow-wrap: anywhere;
 }
 .once .once__note { color: var(--text-muted); }
-.once .once__warning { font-weight: 600; color: var(--danger-text); }
+.once .once__warning { font-weight: 500; color: var(--danger-text); }
 </style>

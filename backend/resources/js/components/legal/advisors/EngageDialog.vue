@@ -132,7 +132,7 @@ async function send() {
 </template>
 
 <style scoped>
-.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 14px; }
-.note { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.invite { font-weight: 600; color: var(--brand-ink); }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--space-3); }
+.note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.invite { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 </style>

@@ -232,19 +232,18 @@ const said = (field, value) => ({
 </template>
 
 <style scoped>
-.about { display: grid; gap: 8px; }
+.about { display: grid; gap: var(--space-2); }
 .about p { margin: 0; }
-.about__where { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.about__where { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .about__where strong { color: var(--text); }
-.about__what { max-width: 46rem; font-size: 15px; line-height: 1.8; color: var(--text); overflow-wrap: anywhere; }
-.about__quiet { margin: 8px 0 0; max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.late { margin: 4px 0 0; font-size: 14px; font-weight: 650; color: var(--danger-text); }
-.contest { margin-block-start: 14px; }
-.fines { display: grid; gap: 12px; }
+.about__what { max-width: 46rem; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); overflow-wrap: anywhere; }
+.about__quiet { margin: var(--space-2) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.late { margin: var(--space-1) 0 0; font-size: var(--type-1); font-weight: 500; color: var(--danger-text); }
+.contest { margin-block-start: var(--space-3); }
+.fines { display: grid; gap: var(--space-3); }
 .boxed {
-    padding: 8px 16px;
+    padding: var(--space-2) var(--space-4);
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
 </style>

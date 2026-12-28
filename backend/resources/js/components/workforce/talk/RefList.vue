@@ -20,7 +20,7 @@ const withheld = computed(() => props.refs.length - named.value.length);
 </template>
 
 <style scoped>
-.refs { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; font-size: 13.5px; line-height: 1.7; overflow-wrap: anywhere; }
+.refs { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
 .refs__kind { color: var(--text-muted); }
 .refs__kind::after { content: ':'; }
 .refs__withheld { color: var(--text-muted); }

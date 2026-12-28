@@ -52,6 +52,6 @@ const act = (key, body) => center.post(`/opportunities/${props.one.id}/moves/${a
 </template>
 
 <style scoped>
-.waits { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 16px 20px; }
-@media (max-width: 640px) { .waits { padding: 12px 0; } }
+.waits { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-4) var(--space-5); }
+@media (max-width: 640px) { .waits { padding: var(--space-3) 0; } }
 </style>

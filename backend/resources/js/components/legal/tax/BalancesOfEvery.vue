@@ -114,10 +114,10 @@ const notes = computed(() => [
 </template>
 
 <style scoped>
-.read-on { max-width: 62ch; margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.tax { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-.tax__name { font-weight: 600; color: var(--text); text-decoration: none; }
+.read-on { max-width: 62ch; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.tax { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.tax__name { font-weight: 500; color: var(--text); text-decoration: none; }
 .tax__name:hover { color: var(--brand-ink); text-decoration: underline; }
-.under, .away { display: block; font-size: 13px; line-height: 1.6; }
+.under, .away { display: block; font-size: var(--type-1); line-height: var(--leading-body); }
 .under, .quiet { color: var(--text-muted); }
 </style>

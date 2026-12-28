@@ -31,12 +31,12 @@ const said = (sentence) => isolateFigures(inLanguage(locale.value, sentence.en, 
 
 <style scoped>
 .conditions { margin: 0; padding: 0; list-style: none; }
-.conditions .conditions { margin-block-start: 6px; padding-inline-start: 14px; border-inline-start: 1px solid var(--border); }
-.condition { padding-block: 8px; }
-.condition__line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 24px; font-size: 14px; line-height: 1.7; }
+.conditions .conditions { margin-block-start: var(--space-2); padding-inline-start: var(--space-4); border-inline-start: 1px solid var(--border); }
+.condition { padding-block: var(--space-2); }
+.condition__line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-5); font-size: var(--type-1); line-height: var(--leading-body); }
 .condition__asks { flex: 1 1 18rem; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
-.condition__state { font-weight: 600; color: var(--text-muted); }
+.condition__state { font-weight: 500; color: var(--text-muted); }
 .condition__state--matched { color: var(--text); }
 .condition__state--unknown { color: var(--warning-text); }
-.condition__because { margin: 0; max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.condition__because { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

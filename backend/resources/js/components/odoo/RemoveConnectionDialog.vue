@@ -110,14 +110,12 @@ async function submit() {
             <AlertBanner
                 v-if="holdsData"
                 tone="warning"
-                icon="!"
                 :title="t('admin.odoo.removeHoldsTitle')"
                 :body="guidance?.keeping_the_data ?? t('admin.odoo.removeHoldsBody')"
             />
             <AlertBanner
                 v-else
                 tone="info"
-                icon="i"
                 :title="t('admin.odoo.removeEmptyTitle')"
                 :body="t('admin.odoo.removeEmptyBody')"
             />
@@ -196,15 +194,15 @@ async function submit() {
 </template>
 
 <style scoped>
-.remove { display: flex; flex-direction: column; gap: 14px; }
+.remove { display: flex; flex-direction: column; gap: var(--space-3); }
 .held {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-    gap: 12px;
+    gap: var(--space-3);
     margin: 0;
 }
 .held dt { color: var(--text-muted); }
-.held dd { margin: 2px 0 0; font-variant-numeric: tabular-nums; }
+.held dd { margin: var(--space-1) 0 0; font-variant-numeric: tabular-nums; }
 .warn { margin: 0; color: var(--warning-text, var(--text)); }
 .error { color: var(--danger-text); margin: 0; }
 </style>

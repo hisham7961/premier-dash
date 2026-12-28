@@ -13,6 +13,7 @@
 import { useI18n } from '../i18n/index.js';
 import { useWindowName } from '../composables/useWindowName.js';
 import UiButton from './UiButton.vue';
+import UiIcon from './UiIcon.vue';
 
 const props = defineProps({
     state: { type: String, required: true }, // loading | empty | missing | error | forbidden | off | offline | unknown
@@ -20,11 +21,14 @@ const props = defineProps({
     body: { type: String, default: null },
     retryable: { type: Boolean, default: true },
     rows: { type: Number, default: 3 },
-    /** Where this is all there is on the page, its title is the title of the page and of its window. */
+    /** `line` for a region that says in one sentence what would fill it, `panel` for a list or a tile. */
+    depth: { type: String, default: 'panel' },
+    /** The third depth: this is all there is on the page, and its title is the title of the page and of its window. */
     page: { type: Boolean, default: false },
 });
 defineEmits(['retry']);
 
+const MARKS = { empty: 'nothing', missing: 'search', error: 'alert', forbidden: 'locked', off: 'power', offline: 'offline', unknown: 'definitions' };
 const { t } = useI18n();
 
 const titled = () => {
@@ -44,18 +48,20 @@ if (props.page) useWindowName(() => [titled()]);
         <div v-for="n in rows" :key="n" class="skeleton state__row" :style="{ width: `${100 - n * 7}%` }" />
     </div>
 
-    <div v-else class="state" role="status">
+    <div v-else-if="depth === 'line'" class="state state--line">
+        <UiIcon :name="MARKS[state] ?? 'info'" :size="16" class="state__sign" />
+        <p class="state__body">{{ told() }}</p>
+        <slot />
+    </div>
+
+    <div v-else class="state" :class="{ 'state--page': page }" role="status">
         <div class="state__icon" :class="`state__icon--${state}`" aria-hidden="true">
-            <span v-if="state === 'forbidden'">&#128274;</span>
-            <span v-else-if="state === 'error'">&#9888;</span>
-            <span v-else-if="state === 'offline'">&#9888;</span>
-            <span v-else-if="state === 'unknown'">?</span>
-            <span v-else>&#9675;</span>
+            <UiIcon :name="MARKS[state] ?? 'info'" :size="page ? 28 : 20" />
         </div>
         <component :is="page ? 'h1' : 'p'" class="t-h3 state__title">
             {{ titled() }}
         </component>
-        <p class="t-body-sm state__body">
+        <p v-if="told()" class="t-body-sm state__body">
             {{ told() }}
         </p>
         <UiButton v-if="retryable && (state === 'error' || state === 'offline')" variant="secondary" size="sm" @click="$emit('retry')">
@@ -66,43 +72,61 @@ if (props.page) useWindowName(() => [titled()]);
 </template>
 
 <style scoped>
+/* What stands here instead of what was asked for. In the text of the page, not in its middle: it is read where the answer would be. */
 .state {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
-    justify-content: center;
-    text-align: center;
-    gap: 8px;
-    padding: 32px 20px;
+    justify-items: start;
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-5);
 }
+.state > * { grid-column: 2; }
 .state--loading {
-    align-items: stretch;
-    gap: 10px;
-    padding: 16px 0;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+    gap: var(--space-3);
 }
-.state__row {
-    height: 14px;
-}
-.state__icon {
-    width: 44px;
-    height: 44px;
-    border-radius: 999px;
+.state.state--loading > * { grid-column: 1; }
+.state__row { height: 16px; }
+.state > .state__icon {
+    grid-column: 1;
+    grid-row: 1;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--corner-pill);
     display: grid;
     place-items: center;
-    font-size: 20px;
-    background: var(--neutral-tint);
-    color: var(--neutral);
+    background: var(--up);
+    color: var(--text-2);
 }
-.state__icon--forbidden { background: var(--warning-tint); color: var(--warning-text); }
-.state__icon--error { background: var(--danger-tint); color: var(--danger-text); }
-.state__icon--offline { background: var(--warning-tint); color: var(--warning-text); }
+.state > .state__icon--forbidden,
+.state > .state__icon--offline { color: var(--watch); }
+.state > .state__icon--error { color: var(--critical); }
 .state__title {
     margin: 0;
     color: var(--text);
 }
 .state__body {
     margin: 0;
-    color: var(--text-muted);
-    max-width: 46ch;
+    color: var(--text-2);
+    max-width: 62ch;
 }
+/* In a line: on the tile the content would have had, and on none of its own within one. */
+.state--line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-4) var(--space-5);
+    background: var(--tile);
+    border-radius: var(--corner-tile);
+}
+.state--line .state__body { flex: 1 1 16rem; font-size: var(--type-1); line-height: var(--leading-body); }
+.state__sign { flex: none; color: var(--text-3); }
+/* All there is on the page: larger, and where a page begins. */
+.state--page { gap: var(--space-2) var(--space-4); max-width: 720px; padding: var(--space-7) var(--space-5); }
+.state--page > .state__icon { width: 64px; height: 64px; grid-row: 1 / span 2; background: var(--tile); }
+.state--page .state__title { font-size: var(--type-4); font-weight: 400; }
+.state:not(.state--line) > :deep(.btn),
+.state:not(.state--line) > .btn { margin-block-start: var(--space-3); }
 </style>

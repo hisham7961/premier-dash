@@ -76,7 +76,7 @@ const notes = computed(() => props.overview.companies.flatMap((one) => [
 </template>
 
 <style scoped>
-.beside { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.beside__title { margin: 14px 0 0; font-size: 15px; line-height: 1.6; font-weight: 600; color: var(--text); }
-.beside__says { font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
+.beside { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.beside__title { margin: var(--space-3) 0 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.beside__says { font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
 </style>

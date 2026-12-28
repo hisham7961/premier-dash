@@ -66,9 +66,9 @@ const notes = computed(() => {
 </template>
 
 <style scoped>
-.name { font-weight: 600; color: var(--text); text-decoration: none; }
+.name { font-weight: 500; color: var(--text); text-decoration: none; }
 .name:hover { color: var(--brand-ink); text-decoration: underline; }
-.count { font-weight: 600; color: var(--text); }
+.count { font-weight: 500; color: var(--text); }
 a.count { text-decoration-color: var(--border-control); text-underline-offset: 4px; }
 .count--danger { color: var(--danger-text); }
 .count--warning { color: var(--warning-text); }

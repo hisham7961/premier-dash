@@ -87,11 +87,11 @@ const mayWrite = computed(() => auth.can('legal.manage_jurisdictions'));
 </template>
 
 <style scoped>
-.what { font-weight: 600; color: var(--text); text-decoration: none; }
+.what { font-weight: 500; color: var(--text); text-decoration: none; }
 .what:hover { color: var(--brand-ink); text-decoration: underline; }
-.proof { margin: 0 0 12px; max-width: 44rem; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.under { display: block; margin-block-start: 2px; font-size: 12.5px; line-height: 1.6; font-weight: 400; color: var(--text-muted); }
+.proof { margin: 0 0 var(--space-3); max-width: 44rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); line-height: var(--leading-body); font-weight: 400; color: var(--text-muted); }
 @media (min-width: 641px) {
-    .framed { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+    .framed { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
 }
 </style>

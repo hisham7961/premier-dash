@@ -90,11 +90,11 @@ const belongs = computed(() => {
 </template>
 
 <style scoped>
-.wrote { margin: 10px 0 0; padding-inline-start: 12px; max-width: 44rem; font-size: 14px; line-height: 1.75; color: var(--text); border-inline-start: 2px solid var(--border-strong); overflow-wrap: anywhere; }
-.belongs { display: grid; margin: 0; line-height: 1.7; }
-.belongs > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 2px 14px; padding-block: 6px; border-block-end: 1px solid var(--border); }
+.wrote { margin: var(--space-2) 0 0; padding-inline-start: var(--space-3); max-width: 44rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); border-inline-start: 2px solid var(--border-strong); overflow-wrap: anywhere; }
+.belongs { display: grid; margin: 0; line-height: var(--leading-body); }
+.belongs > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-1) var(--space-3); padding-block: var(--space-2); border-block-end: 1px solid var(--border); }
 .belongs > div:last-child { border-block-end: 0; }
 .belongs dt { color: var(--text-muted); }
 .belongs dd { margin: 0; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
-.belongs a { font-weight: 600; color: var(--brand-ink); }
+.belongs a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 </style>

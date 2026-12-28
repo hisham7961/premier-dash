@@ -215,7 +215,7 @@ const notes = computed(() => [
 </template>
 
 <style scoped>
-.as-at { margin: 0; font-size: 14px; color: var(--text); }
-.amount { font-size: 14px; font-weight: 600; color: var(--text); }
+.as-at { margin: 0; font-size: var(--type-1); color: var(--text); }
+.amount { font-size: var(--type-1); font-weight: 500; color: var(--text); }
 .amount--gone { font-weight: 400; color: var(--text-muted); }
 </style>

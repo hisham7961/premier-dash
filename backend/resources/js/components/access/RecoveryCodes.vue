@@ -29,8 +29,8 @@ defineProps({
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 8px;
-    padding: 14px;
+    gap: var(--space-2);
+    padding: var(--space-4);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
 }
@@ -40,11 +40,11 @@ defineProps({
     align-self: stretch;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
-    gap: 6px 16px;
-    margin: 4px 0;
+    gap: var(--space-2) var(--space-4);
+    margin: var(--space-1) 0;
     padding: 0;
     list-style: none;
-    font-size: 15px;
+    font-size: var(--type-2);
 }
-.codes__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.codes__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 </style>

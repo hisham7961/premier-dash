@@ -146,14 +146,14 @@ const notes = computed(() => ['dry_run_changes_nothing', 'dry_run_reads_today', 
 </template>
 
 <style scoped>
-.try { display: grid; gap: 14px; min-width: 0; }
-.try__ask { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.try { display: grid; gap: var(--space-3); min-width: 0; }
+.try__ask { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .try__name { display: block; }
-.try__under { display: block; font-size: 12.5px; line-height: 1.6; font-weight: 400; color: var(--text-muted); }
-.try__sum { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text); }
-.try summary { padding-block: 4px; font-size: 13.5px; font-weight: 600; color: var(--text-muted); cursor: pointer; }
+.try__under { display: block; font-size: var(--type-0); line-height: var(--leading-body); font-weight: 400; color: var(--text-muted); }
+.try__sum { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.try summary { padding-block: var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); cursor: pointer; }
 .try summary:hover { color: var(--text); }
 @media (min-width: 641px) {
-    .try__framed { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+    .try__framed { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
 }
 </style>

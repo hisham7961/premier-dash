@@ -52,6 +52,6 @@ const word = (key) => t(`workforce.parts.region.${key}`);
 </template>
 
 <style scoped>
-.note { margin: 8px 0 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.note--old { margin: 0 0 10px; padding: 8px 12px; color: var(--warning-text); background: var(--warning-tint); border-radius: var(--radius-sm); }
+.note { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.note--old { margin: 0 0 var(--space-2); padding: var(--space-2) var(--space-3); color: var(--warning-text); background: var(--warning-tint); border-radius: var(--radius-sm); }
 </style>

@@ -41,8 +41,8 @@ const work = useBriefWork(() => today.value.brief);
 </template>
 
 <style scoped>
-.today { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
-.today__name { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
-.today__name h2 { margin: 0; font-size: 18px; line-height: 1.6; font-weight: 700; color: var(--text); }
-.today__name a { font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.today { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.today__name { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-4); }
+.today__name h2 { margin: 0; font-size: var(--type-3); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.today__name a { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 </style>

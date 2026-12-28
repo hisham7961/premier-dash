@@ -25,8 +25,8 @@ const days = ({ from_on: from, until_on: until }) => (from ? word('formerDays', 
 
 <style scoped>
 .former { margin: 0; padding: 0; list-style: none; }
-.former li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; padding: 10px 0; }
+.former li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-4); padding: var(--space-3) 0; }
 .former li + li { border-block-start: 1px solid var(--border); }
-.former span:last-child, .former__more { font-size: 13px; color: var(--text-muted); }
-.former__more { margin: 8px 0 0; }
+.former span:last-child, .former__more { font-size: var(--type-1); color: var(--text-muted); }
+.former__more { margin: var(--space-2) 0 0; }
 </style>

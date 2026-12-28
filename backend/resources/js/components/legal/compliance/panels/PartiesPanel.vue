@@ -59,6 +59,6 @@ const documentColumns = computed(() => [
 </template>
 
 <style scoped>
-.none { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.who { display: inline-flex; gap: 0 8px; margin-inline-start: 8px; font-size: 13px; color: var(--text-muted); }
+.none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.who { display: inline-flex; gap: 0 var(--space-2); margin-inline-start: var(--space-2); font-size: var(--type-1); color: var(--text-muted); }
 </style>

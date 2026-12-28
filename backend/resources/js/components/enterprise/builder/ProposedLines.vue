@@ -65,19 +65,19 @@ const settled = computed(() => props.lines.filter(({ state }) => !['waiting', 's
 </template>
 
 <style scoped>
-.lines { display: grid; gap: 14px; }
+.lines { display: grid; gap: var(--space-3); }
 .waiting { list-style: none; margin: 0; padding: 0; border-block-start: 1px solid var(--border); }
-.waiting li { display: flex; gap: 12px; padding-block: 12px; border-block-end: 1px solid var(--border); }
-.waiting li > div { display: grid; gap: 4px; min-inline-size: 0; }
-.waiting p { margin: 0; font-size: 14px; }
-.waiting input, .all input { inline-size: 18px; block-size: 18px; margin-block-start: 2px; flex: none; accent-color: var(--brand-ink); }
-.all { display: flex; gap: 10px; align-items: center; min-block-size: 32px; font-size: 14px; }
-.where { font-weight: 600; font-size: 14px; }
-code { overflow-wrap: anywhere; font-size: 13px; text-align: start; }
-blockquote { white-space: pre-line; margin: 0; padding-inline-start: 10px; border-inline-start: 2px solid var(--border); font-size: 13px; color: var(--text-muted); overflow-wrap: anywhere; }
-.quiet { color: var(--text-muted); font-size: 13px; overflow-wrap: anywhere; }
-.stood { display: grid; gap: 8px; }
-.stood h3 { margin: 0; font-size: 15px; }
+.waiting li { display: flex; gap: var(--space-3); padding-block: var(--space-3); border-block-end: 1px solid var(--border); }
+.waiting li > div { display: grid; gap: var(--space-1); min-inline-size: 0; }
+.waiting p { margin: 0; font-size: var(--type-1); }
+.waiting input, .all input { inline-size: 18px; block-size: 18px; margin-block-start: var(--space-1); flex: none; accent-color: var(--brand-ink); }
+.all { display: flex; gap: var(--space-2); align-items: center; min-block-size: 32px; font-size: var(--type-1); }
+.where { font-weight: 500; font-size: var(--type-1); }
+code { overflow-wrap: anywhere; font-size: var(--type-1); text-align: start; }
+blockquote { white-space: pre-line; margin: 0; padding-inline-start: var(--space-3); border-inline-start: 2px solid var(--border); font-size: var(--type-1); color: var(--text-muted); overflow-wrap: anywhere; }
+.quiet { color: var(--text-muted); font-size: var(--type-1); overflow-wrap: anywhere; }
+.stood { display: grid; gap: var(--space-2); }
+.stood h3 { margin: 0; font-size: var(--type-2); }
 .stood > .quiet { margin: 0; }
-.acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 </style>

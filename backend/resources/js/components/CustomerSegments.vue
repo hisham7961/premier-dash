@@ -312,22 +312,22 @@ function bandFor(cuts, score, descending) {
 </template>
 
 <style scoped>
-.segments { display: grid; gap: 16px; }
+.segments { display: grid; gap: var(--space-4); }
 .window {
-    margin: 0 0 14px;
-    font-size: 12.5px;
+    margin: 0 0 var(--space-3);
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 .bars__head, .bar {
     display: grid;
     grid-template-columns: minmax(8rem, 1.3fr) minmax(4rem, 1fr) 4.5rem minmax(7rem, auto);
     align-items: center;
-    column-gap: 14px;
+    column-gap: var(--space-3);
 }
 .bars__head {
-    padding: 0 10px 6px;
+    padding: 0 var(--space-3) var(--space-2);
     border-bottom: 1px solid var(--border);
-    font-size: 11px;
+    font-size: var(--type-0);
     color: var(--text-subtle);
 }
 .bars__head span:nth-child(3), .bars__head span:nth-child(4) { text-align: end; }
@@ -339,7 +339,7 @@ function bandFor(cuts, score, descending) {
 .bars li + li { border-top: 1px solid var(--border); }
 .bar {
     width: 100%;
-    padding: 8px 10px;
+    padding: var(--space-2) var(--space-3);
     border: 0;
     background: transparent;
     font: inherit;
@@ -351,15 +351,15 @@ function bandFor(cuts, score, descending) {
 .bar--chosen { background: var(--surface-sunken); }
 .bar--empty { cursor: default; color: var(--text-muted); }
 .bar__name {
-    font-weight: 600;
-    font-size: 13.5px;
+    font-weight: 500;
+    font-size: var(--type-1);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 .bar__count, .bar__money {
     text-align: end;
-    font-size: 13px;
+    font-size: var(--type-1);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
@@ -367,7 +367,7 @@ function bandFor(cuts, score, descending) {
 .bar__track {
     display: block;
     height: 6px;
-    border-radius: 999px;
+    border-radius: var(--corner-pill);
     background: var(--surface-sunken);
     overflow: hidden;
 }
@@ -380,71 +380,71 @@ function bandFor(cuts, score, descending) {
 .bar__fill {
     display: block;
     height: 100%;
-    border-radius: 999px;
+    border-radius: var(--corner-pill);
     background: var(--brand-600);
 }
 .coverage {
-    margin: 12px 0 0;
-    font-size: 12.5px;
+    margin: var(--space-3) 0 0;
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 .coverage span { display: block; }
 .caveat {
-    margin: 10px 0 0;
-    padding-inline-start: 10px;
+    margin: var(--space-2) 0 0;
+    padding-inline-start: var(--space-3);
     border-inline-start: 2px solid var(--border-strong);
-    font-size: 12.5px;
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
-.how { margin-top: 14px; }
+.how { margin-top: var(--space-3); }
 .how summary {
     cursor: pointer;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--type-1);
+    font-weight: 500;
     color: var(--text-muted);
 }
 .how__intro, .how__state {
-    margin: 10px 0 0;
-    font-size: 12.5px;
+    margin: var(--space-2) 0 0;
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 .how__table {
     width: 100%;
-    margin-top: 12px;
+    margin-top: var(--space-3);
     border-collapse: collapse;
-    font-size: 12.5px;
+    font-size: var(--type-0);
     font-variant-numeric: tabular-nums;
 }
 .how__table th, .how__table td {
-    padding: 6px 8px;
+    padding: var(--space-2) var(--space-2);
     text-align: start;
     border-bottom: 1px solid var(--border);
 }
-.how__table thead th { color: var(--text-muted); font-weight: 600; }
+.how__table thead th { color: var(--text-muted); font-weight: 500; }
 .how__table thead small {
     display: block;
     font-weight: 400;
-    font-size: 11px;
+    font-size: var(--type-0);
     color: var(--text-subtle);
 }
-.how__table tbody th { font-weight: 600; }
+.how__table tbody th { font-weight: 500; }
 .how__table--rules code {
-    font-size: 11.5px;
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
-.member { font-weight: 600; }
+.member { font-weight: 500; }
 .scores {
     display: inline-flex;
-    gap: 4px;
+    gap: var(--space-1);
     font-variant-numeric: tabular-nums;
 }
 .scores span {
     min-width: 20px;
-    padding: 1px 0;
+    padding: var(--space-1) 0;
     text-align: center;
-    border-radius: 4px;
+    border-radius: var(--corner-mark);
     background: var(--surface-sunken);
-    font-size: 11.5px;
-    font-weight: 600;
+    font-size: var(--type-0);
+    font-weight: 500;
 }
 </style>

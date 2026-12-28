@@ -52,17 +52,17 @@ const facts = computed(() => [
 </template>
 
 <style scoped>
-.kept { padding: 14px 16px; }
+.kept { padding: var(--space-4) var(--space-4); }
 .kept + .kept { border-block-start: 1px solid var(--border); }
-.kept__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 4px 12px; }
-.kept__name { margin: 0; flex: 1 1 200px; min-width: 0; font-size: 15px; line-height: 1.6; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-.kept__name a { color: var(--brand-ink); }
+.kept__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-1) var(--space-3); }
+.kept__name { margin: 0; flex: 1 1 200px; min-width: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.kept__name a { color: var(--brand-ink); text-decoration-line: underline; }
 .kept__name--none { font-weight: 500; }
-.kept__now { font-size: 12.5px; font-weight: 500; color: var(--text-muted); }
-.kept__text { margin: 2px 0 0; max-width: 78ch; font-size: 14px; line-height: 1.75; color: var(--text); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.kept__now { font-size: var(--type-0); font-weight: 500; color: var(--text-muted); }
+.kept__text { margin: var(--space-1) 0 0; max-width: 78ch; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 .kept__text--none { color: var(--text-muted); }
-.kept__late { margin: 4px 0 0; font-size: 13px; line-height: 1.6; color: var(--warning-text); }
-.kept__facts { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
+.kept__late { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--warning-text); }
+.kept__facts { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
 .kept__facts li { min-width: 0; overflow-wrap: anywhere; }
-.kept__hold { font-weight: 600; color: var(--text); }
+.kept__hold { font-weight: 500; color: var(--text); }
 </style>

@@ -65,10 +65,10 @@ const answered = ({ adviser, answered_at: at }) => t(props.own ? 'legal.portal.r
 </template>
 
 <style scoped>
-.reply { margin-block-start: 8px; }
-.reply p, p.reply { max-width: 46rem; margin-block-end: 0; font-size: 13.5px; line-height: 1.7; }
+.reply { margin-block-start: var(--space-2); }
+.reply p, p.reply { max-width: 46rem; margin-block-end: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .reply p { margin-block-start: 0; }
 .reply__who, p.reply__who { color: var(--text-muted); }
-.reply__text { padding-inline-start: 12px; color: var(--text); white-space: pre-line; border-inline-start: 2px solid var(--border-strong); }
-.reply .reply__moved, p.reply__moved { font-weight: 600; color: var(--warning-text); }
+.reply__text { padding-inline-start: var(--space-3); color: var(--text); white-space: pre-line; border-inline-start: 2px solid var(--border-strong); }
+.reply .reply__moved, p.reply__moved { font-weight: 500; color: var(--warning-text); }
 </style>

@@ -1,11 +1,12 @@
 <script setup>
 /*
- * The pages of one module, under its title. The center's navigation holds one entry for them all.
+ * The pages of one module, over its page, in one row. The center's navigation holds one entry for them all.
  *
  * The first is the module's own address, so it is current only on that address and on a record
  * opened from it that no other tab claims.
  */
-import { computed, nextTick, onBeforeUnmount, ref, watch, watchEffect } from 'vue';
+import { computed, onBeforeUnmount, watchEffect } from 'vue';
+import PagesRow from '../frame/PagesRow.vue';
 import { useRoute } from 'vue-router';
 import { tabShown } from '../../composables/useWindowName.js';
 import { useOpenable } from '../../composables/useOpenable.js';
@@ -28,51 +29,9 @@ const current = computed(() => shown.value
 watchEffect(() => { tabShown.value = shown.value.length > 1 ? shown.value.find(({ to }) => to === current.value)?.label ?? null : null; });
 onBeforeUnmount(() => { tabShown.value = null; });
 
-/* On a phone the strip is wider than the screen, and the page one is on has to be the one in sight. */
-const strip = ref(null);
-watch(current, async () => {
-    await nextTick();
-    strip.value?.querySelector?.('[aria-current]')?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
-}, { immediate: true });
+const pages = computed(() => shown.value.map((tab) => ({ ...tab, current: tab.to === current.value })));
 </script>
 
 <template>
-  <nav v-if="shown.length > 1" ref="strip" class="tabs" :aria-label="label">
-    <router-link
-      v-for="tab in shown"
-      :key="tab.to"
-      :to="tab.to"
-      class="tabs__tab"
-      :class="{ 'tabs__tab--current': tab.to === current }"
-      :aria-current="tab.to === current ? 'page' : undefined"
-    >{{ tab.label }}</router-link>
-  </nav>
+  <PagesRow v-if="shown.length > 1" look="tabs" :pages="pages" :label="label" />
 </template>
-
-<style scoped>
-.tabs {
-    display: flex;
-    gap: 4px 20px;
-    overflow-x: auto;
-    scrollbar-width: none;
-    border-block-end: 1px solid var(--border);
-}
-.tabs::-webkit-scrollbar { display: none; }
-.tabs__tab {
-    display: inline-flex;
-    align-items: center;
-    min-height: 40px;
-    border-block-end: 2px solid transparent;
-    color: var(--text-muted);
-    font-size: 14px;
-    font-weight: 500;
-    text-decoration: none;
-    white-space: nowrap;
-}
-.tabs__tab:hover { color: var(--text); }
-.tabs__tab--current {
-    border-block-end-color: var(--brand-ink);
-    color: var(--text);
-    font-weight: 600;
-}
-</style>

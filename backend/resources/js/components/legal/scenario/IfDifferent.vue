@@ -27,6 +27,6 @@ const parts = computed(() => ifDifferent(props.answer, props.reader));
 </template>
 
 <style scoped>
-.under:not(:first-child) { margin-block-start: 18px; }
-.under { margin: 4px 4px 6px; font-size: 14px; line-height: 1.6; font-weight: 600; color: var(--text); }
+.under:not(:first-child) { margin-block-start: var(--space-4); }
+.under { margin: var(--space-1) var(--space-1) var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
 </style>

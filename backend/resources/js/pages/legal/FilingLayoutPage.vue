@@ -59,5 +59,5 @@ const facts = computed(() => [
 </template>
 
 <style scoped>
-.go { color: var(--brand-ink); font-size: 14px; font-weight: 600; }
+.go { color: var(--brand-ink); font-size: var(--type-1); font-weight: 500; }
 </style>

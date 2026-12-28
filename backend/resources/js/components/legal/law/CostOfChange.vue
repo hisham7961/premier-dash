@@ -108,11 +108,11 @@ const without = computed(() => (props.figure.without_an_amount ?? []).map((row) 
 </template>
 
 <style scoped>
-.cost { display: grid; gap: 12px; min-width: 0; }
-.cost__head { margin: 0 0 6px; font-size: 14px; line-height: 1.7; font-weight: 600; color: var(--text); }
-.cost__note { margin: 0; max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.cost__move { display: block; font-size: 12.5px; line-height: 1.7; color: var(--text-muted); }
+.cost { display: grid; gap: var(--space-3); min-width: 0; }
+.cost__head { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.cost__note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.cost__move { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
 @media (min-width: 641px) {
-    .cost__table { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+    .cost__table { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
 }
 </style>

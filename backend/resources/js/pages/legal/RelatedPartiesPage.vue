@@ -199,20 +199,19 @@ const notes = computed(() => [
 </template>
 
 <style scoped>
-.scope { margin: 0 0 6px; }
-.declare { margin-block-start: 12px; }
-.filters { margin-block-end: 12px; }
-.record { color: var(--text); font-weight: 600; text-decoration: none; }
+.scope { margin: 0 0 var(--space-2); }
+.declare { margin-block-start: var(--space-3); }
+.filters { margin-block-end: var(--space-3); }
+.record { color: var(--text); font-weight: 500; text-decoration: none; }
 a.record:hover { color: var(--brand-ink); text-decoration: underline; }
-.under { display: block; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
-.go { color: var(--brand-ink); font-size: 14px; font-weight: 600; }
-.dealings { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.dealings li { display: grid; grid-template-columns: 5rem auto; justify-content: start; align-items: baseline; gap: 10px; }
+.under { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.go { color: var(--brand-ink); text-decoration-line: underline; font-size: var(--type-1); font-weight: 500; }
+.dealings { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.dealings li { display: grid; grid-template-columns: 5rem auto; justify-content: start; align-items: baseline; gap: var(--space-2); }
 @media (min-width: 641px) {
     .framed {
         overflow: hidden;
         background: var(--surface);
-        border: 1px solid var(--border);
         border-radius: var(--radius-lg);
     }
 }

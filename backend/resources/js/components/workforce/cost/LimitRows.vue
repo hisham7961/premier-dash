@@ -45,5 +45,5 @@ function says(one) {
 </template>
 
 <style scoped>
-.limits { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 18px 28px; margin: 0; padding: 0; list-style: none; }
+.limits { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--space-4) var(--space-5); margin: 0; padding: 0; list-style: none; }
 </style>

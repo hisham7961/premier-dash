@@ -170,10 +170,10 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.go { font-weight: 600; font-size: 14px; color: var(--brand-ink); }
-.name { font-weight: 600; color: var(--text); text-decoration: none; }
+.go { font-weight: 500; font-size: var(--type-1); color: var(--brand-ink); text-decoration-line: underline; }
+.name { font-weight: 500; color: var(--text); text-decoration: none; }
 .name:hover { color: var(--brand-ink); text-decoration: underline; }
-.under { display: block; font-size: 12.5px; color: var(--text-muted); overflow-wrap: anywhere; }
-.terms { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
-.terms p { flex: 1 1 20rem; margin: 0; max-width: 46rem; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.under { display: block; font-size: var(--type-0); color: var(--text-muted); overflow-wrap: anywhere; }
+.terms { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.terms p { flex: 1 1 20rem; margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

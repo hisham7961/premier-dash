@@ -43,15 +43,15 @@ const holds = computed(() => Boolean(props.card.figure) || Boolean(props.card.co
 </template>
 
 <style scoped>
-.tower { position: relative; display: grid; align-content: start; gap: 8px; min-width: 0; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.tower header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 6px 12px; }
-.tower h3 { flex: 1 1 8rem; margin: 0; font-size: 14.5px; line-height: 1.6; font-weight: 600; color: var(--text); }
+.tower { position: relative; display: grid; align-content: start; gap: var(--space-2); min-width: 0; padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.tower header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2) var(--space-3); }
+.tower h3 { flex: 1 1 8rem; margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
 .tower h3 a { color: inherit; }
 /* The whole card is the way in, and its name is what a keyboard and a screen reader find. */
 .tower h3 a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
 .tower h3 a:focus-visible { outline: none; }
-.tower:has(h3 a:focus-visible) { outline: 2px solid var(--brand-500); outline-offset: 2px; }
-.tower:has(h3 a:hover) { border-color: var(--border-strong); }
-.tower__figure :deep(.fact__value) { font-size: 22px; line-height: 1.4; font-weight: 700; }
-.tower footer { display: grid; gap: 4px; }
+.tower:has(h3 a:focus-visible) { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
+.tower:has(h3 a:hover) { background: var(--up); }
+.tower__figure :deep(.fact__value) { font-size: var(--type-4); line-height: var(--leading-head); font-weight: 500; }
+.tower footer { display: grid; gap: var(--space-1); }
 </style>

@@ -87,28 +87,28 @@ useWhileUnderWay(() => now.value !== null, () => list.resource.again(), 60000);
 </template>
 
 <style scoped>
-.towers { display: grid; gap: 14px; }
+.towers { display: grid; gap: var(--space-3); }
 .towers > * { min-width: 0; }
-.towers__stands { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: 15px; line-height: 1.7; font-weight: 600; color: var(--danger-text); }
-.towers__counted { margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.office { display: grid; gap: 2px; }
-.office__name { display: inline-flex; align-items: center; min-height: 40px; font-size: 15px; font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
-.office__held { font-size: 13.5px; line-height: 1.7; font-weight: 600; color: var(--warning-text); }
-.office__small { font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.quiet, .unknown { font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.unknown { font-weight: 600; color: var(--text); }
-.well { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; color: var(--positive-text); }
-.beside { display: flex; flex-wrap: wrap; gap: 0 16px; font-size: 14px; }
-.beside a { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; color: var(--text-muted); text-decoration: none; }
+.towers__stands { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--danger-text); }
+.towers__counted { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.office { display: grid; gap: var(--space-1); }
+.office__name { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-2); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.office__held { font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--warning-text); }
+.office__small { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.quiet, .unknown { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.unknown { font-weight: 500; color: var(--text); }
+.well { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--type-2); font-weight: 500; color: var(--positive-text); }
+.beside { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); font-size: var(--type-1); }
+.beside a { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 36px; color: var(--text-muted); text-decoration: none; }
 .beside a:hover, .beside a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
-.beside strong { font-size: 15px; color: var(--text); }
+.beside strong { font-size: var(--type-2); color: var(--text); }
 .beside .beside--nought strong { font-weight: 400; color: var(--text-muted); }
-.cost { display: grid; gap: 2px; font-size: 14px; }
+.cost { display: grid; gap: var(--space-1); font-size: var(--type-1); }
 /* The questions are read across, so what answers them begins at one height. */
 .towers :deep(.table td) { vertical-align: top; }
 /* On a card the numbers stand under their question from one edge, however many there are. */
 @media (max-width: 640px) {
-  .towers :deep(.table td:not(.td--primary)) { display: block; padding-block: 6px; text-align: start; }
+  .towers :deep(.table td:not(.td--primary)) { display: block; padding-block: var(--space-2); text-align: start; }
   .towers :deep(.table td:not(.td--primary)::before) { display: block; max-width: none; }
   .towers :deep(.table td:not(.td--primary) > div) { justify-items: start; text-align: start; }
 }

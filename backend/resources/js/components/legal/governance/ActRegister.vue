@@ -75,23 +75,23 @@ const narrowed = computed(() => kind.value !== '' || state.value !== '');
 </template>
 
 <style scoped>
-.register { margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.register { margin: 0; padding: 0; list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
 .register > li + li { border-block-start: 1px solid var(--border); }
 .register__one {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px 16px;
-    padding: 12px 16px;
+    gap: var(--space-2) var(--space-4);
+    padding: var(--space-3) var(--space-4);
     color: inherit;
     text-decoration: none;
 }
 .register__one:hover .register__title { color: var(--brand-ink); text-decoration: underline; }
 .register__one:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: -2px; border-radius: var(--radius-lg); }
 .register__what { min-width: 0; }
-.register__title { display: block; font-size: 14px; font-weight: 600; line-height: 1.6; color: var(--text); overflow-wrap: anywhere; }
-.register__about { font-size: 13px; line-height: 1.65; color: var(--text-muted); }
-.register__none { margin: 0; padding: 12px 16px; border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.register__filters { margin-block-end: 12px; }
+.register__title { display: block; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
+.register__about { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.register__none { margin: 0; padding: var(--space-3) var(--space-4); border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.register__filters { margin-block-end: var(--space-3); }
 @media (max-width: 480px) { .register__one { flex-direction: column; align-items: flex-start; } }
 </style>

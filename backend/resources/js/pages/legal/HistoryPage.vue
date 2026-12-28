@@ -109,10 +109,10 @@ const notes = computed(() => [
 </template>
 
 <style scoped>
-.frame { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
-.open { color: var(--brand-ink); text-decoration: none; }
+.frame { background: var(--surface); border-radius: var(--radius-lg); overflow: hidden; }
+.open { color: var(--brand-ink); text-decoration-line: underline; }
 .open:hover, .open:focus-visible { text-decoration: underline; }
-.quiet { display: block; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+.quiet { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 @media (max-width: 640px) {
     .frame { background: none; border: 0; border-radius: 0; overflow: visible; }
 }

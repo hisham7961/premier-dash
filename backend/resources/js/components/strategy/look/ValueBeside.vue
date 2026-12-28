@@ -90,11 +90,11 @@ const law = computed(() => [
 </template>
 
 <style scoped>
-small { display: block; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
-.inside { padding: 8px 20px 14px; }
-.note { margin: 8px 0 0; padding: 0 20px 12px; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+small { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.inside { padding: var(--space-2) var(--space-5) var(--space-4); }
+.note { margin: var(--space-2) 0 0; padding: 0 var(--space-5) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 @media (max-width: 640px) { .inside, .note { padding: 0; } }
-.pages { margin: 8px 0 0; padding: 0; list-style: none; font-size: 13.5px; line-height: 1.9; }
+.pages { margin: var(--space-2) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-read); }
 .pages li { overflow-wrap: anywhere; }
-.pages a { color: var(--brand-ink); }
+.pages a { color: var(--brand-ink); text-decoration-line: underline; }
 </style>

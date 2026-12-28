@@ -41,8 +41,8 @@ const parts = computed(() => [
 </template>
 
 <style scoped>
-.follows { display: grid; gap: 18px; }
-.follows__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; min-height: 32px; margin-block-end: 4px; }
-.follows h3 { margin: 0; font-size: 14.5px; font-weight: 600; line-height: 1.6; color: var(--text); }
-.follows__none { margin: 0; max-width: 46rem; font-size: 13.5px; line-height: 1.8; color: var(--text-muted); }
+.follows { display: grid; gap: var(--space-4); }
+.follows__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-4); min-height: 32px; margin-block-end: var(--space-1); }
+.follows h3 { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
+.follows__none { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
 </style>

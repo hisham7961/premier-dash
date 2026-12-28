@@ -48,10 +48,10 @@ const lines = computed(() => props.fields.filter(({ key }) => props.term.body[ke
 </template>
 
 <style scoped>
-.numbers { display: grid; gap: 10px; margin: 0; }
-.numbers > div { display: grid; grid-template-columns: minmax(8rem, 2fr) 3fr; gap: 2px 16px; padding-block-end: 10px; border-block-end: 1px solid var(--border); }
+.numbers { display: grid; gap: var(--space-2); margin: 0; }
+.numbers > div { display: grid; grid-template-columns: minmax(8rem, 2fr) 3fr; gap: var(--space-1) var(--space-4); padding-block-end: var(--space-3); border-block-end: 1px solid var(--border); }
 .numbers > div:last-child { border: 0; padding: 0; }
-dt { font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-dd { grid-column: 2; margin: 0; font-size: 14px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+dt { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+dd { grid-column: 2; margin: 0; font-size: var(--type-1); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 @media (max-width: 480px) { .numbers > div { grid-template-columns: 1fr; } dd { grid-column: 1; } }
 </style>

@@ -110,14 +110,14 @@ const found = computed(() => [...one.value.open.map(({ code, says }) => ({ key: 
 </template>
 
 <style scoped>
-.writing { display: grid; gap: 24px; min-inline-size: 0; }
+.writing { display: grid; gap: var(--space-5); min-inline-size: 0; }
 .writing > * { min-inline-size: 0; }
 .line { margin: 0; }
-.steps { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; align-items: start; }
+.steps { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--space-5); align-items: start; }
 nav { display: grid; border-inline-end: 1px solid var(--border); }
-nav button { display: grid; gap: 2px; padding: 10px 12px; min-block-size: 44px; align-content: center; text-align: start; font: inherit; font-size: 14px; color: var(--text); background: none; border: 0; border-inline-start: 3px solid transparent; cursor: pointer; }
-nav button[aria-current] { border-inline-start-color: var(--brand-500); font-weight: 600; background: var(--surface-sunken); }
-nav small { color: var(--text-muted); font-size: 12px; font-weight: 400; }
+nav button { display: grid; gap: var(--space-1); padding: var(--space-3) var(--space-3); min-block-size: 44px; align-content: center; text-align: start; font: inherit; font-size: var(--type-1); color: var(--text); background: none; border: 0; border-inline-start: 3px solid transparent; cursor: pointer; }
+nav button[aria-current] { border-inline-start-color: var(--brand-500); font-weight: 500; background: var(--surface-sunken); }
+nav small { color: var(--text-muted); font-size: var(--type-0); font-weight: 400; }
 @media (max-width: 860px) {
   .steps { grid-template-columns: minmax(0, 1fr); }
   nav { grid-template-columns: repeat(2, minmax(0, 1fr)); border-inline-end: 0; border-block-end: 1px solid var(--border); }

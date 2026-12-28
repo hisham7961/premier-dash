@@ -77,10 +77,9 @@ const asRisk = (step) => ({ exposure_withheld: step.exposure_withheld, penalty: 
 <style scoped>
 .chain {
     margin: 0;
-    padding: 4px 16px;
+    padding: var(--space-1) var(--space-4);
     list-style: none;
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
 /* A line down the start edge, with a ring for each step: filled for the one that is open. */
@@ -88,9 +87,9 @@ const asRisk = (step) => ({ exposure_withheld: step.exposure_withheld, penalty: 
     position: relative;
     display: grid;
     grid-template-columns: minmax(6.5rem, auto) minmax(0, 1fr) auto;
-    gap: 2px 20px;
-    padding-block: 14px;
-    padding-inline-start: 26px;
+    gap: var(--space-1) var(--space-4);
+    padding-block: var(--space-4);
+    padding-inline-start: var(--space-5);
 }
 .step::before {
     content: '';
@@ -110,22 +109,22 @@ const asRisk = (step) => ({ exposure_withheld: step.exposure_withheld, penalty: 
     height: 12px;
     background: var(--surface);
     border: 2px solid var(--border-control);
-    border-radius: 50%;
+    border-radius: var(--corner-pill);
 }
 .step--here::after { background: var(--brand-500); border-color: var(--brand-500); }
 .step p { margin: 0; }
-.step__kind { font-size: 13.5px; line-height: 1.7; font-weight: 600; color: var(--text-muted); }
-.step__title { font-size: 14px; line-height: 1.7; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.step__kind { font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text-muted); }
+.step__title { font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
 .step__title--link { text-decoration-color: var(--border-control); text-underline-offset: 4px; }
 .step__title--link:hover { color: var(--brand-ink); }
-.step__here { margin-inline-start: 6px; font-size: 12.5px; font-weight: 600; color: var(--brand-ink); }
-.step__quiet { font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.step__quiet--late { font-weight: 600; color: var(--danger-text); }
-.step__stands { text-align: end; font-size: 14px; }
+.step__here { margin-inline-start: var(--space-2); font-size: var(--type-0); font-weight: 500; color: var(--brand-ink); }
+.step__quiet { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.step__quiet--late { font-weight: 500; color: var(--danger-text); }
+.step__stands { text-align: end; font-size: var(--type-1); }
 .step__stands :deep(.amount) { justify-items: end; }
 @media (max-width: 640px) {
     .step { grid-template-columns: minmax(0, 1fr); }
-    .step__stands { text-align: start; padding-block-start: 4px; }
+    .step__stands { text-align: start; padding-block-start: var(--space-1); }
     .step__stands :deep(.amount) { justify-items: start; }
 }
 </style>

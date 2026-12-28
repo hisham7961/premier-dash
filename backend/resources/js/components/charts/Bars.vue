@@ -86,7 +86,7 @@ watch(lines, () => {
             <slot name="name" :item="one.item" :index="one.index"><component :is="opens(one.item.to) ? 'router-link' : 'span'" :to="opens(one.item.to) ?? undefined" @focus="at = one.item.key" @blur="at = null"><bdi>{{ one.item.name }}</bdi></component></slot>
             <small v-if="one.item.note || $slots.note"><slot name="note" :item="one.item" :index="one.index"><bdi>{{ one.item.note }}</bdi></slot></small>
           </span>
-          <span class="bars__figure"><slot name="figure" :item="one.item" :index="one.index">{{ say.full(one.item.value) }}</slot><small v-if="shares && one.share !== null">{{ say.share(one.share) }}</small></span>
+          <span class="bars__figure figure-column"><slot name="figure" :item="one.item" :index="one.index">{{ say.full(one.item.value) }}</slot><small v-if="shares && one.share !== null">{{ say.share(one.share) }}</small></span>
           <span class="bars__track" aria-hidden="true">
             <i v-if="one.value !== null && one.value !== 0" :data-bar="one.item.key" class="bars__bar" :class="{ 'is-below': one.value < 0, 'is-unsure': one.item.isUnsure }" :style="{ insetInlineStart: percent(one.begins), inlineSize: `max(4px, ${percent(one.length)})`, ...(one.colour ? { '--of': one.colour } : {}) }" />
             <i v-else-if="one.value === null" class="bars__none" />
@@ -109,12 +109,13 @@ watch(lines, () => {
 .bars__row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; min-block-size: 44px; padding-block: var(--space-1); }
 .bars__mark { grid-column: mark; min-inline-size: 1.4em; color: var(--text-3); font-size: var(--type-0); font-variant-numeric: tabular-nums; }
 .bars__mark i { display: block; inline-size: 12px; block-size: 12px; border-radius: 3px; background: var(--of); }
-.bars__name { grid-column: name; min-inline-size: 0; line-height: 1.45; }
+.bars__name { grid-column: name; min-inline-size: 0; line-height: var(--leading-head); }
 .bars__name :is(a, span) { color: var(--text); overflow-wrap: anywhere; }
 .bars__name a { text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; }
 .bars__name a:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; border-radius: 4px; }
 .bars__row small { display: block; color: var(--text-3); font-size: var(--type-0); }
-.bars__figure { grid-column: figure; text-align: end; font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* To the right in both languages, so that the points stand under each other. */
+.bars__figure { grid-column: figure; text-align: var(--side-of-figures); font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .bars__track { grid-column: track; grid-row: 1; position: relative; block-size: 22px; }
 .bars__bar { position: absolute; inset-block: 0; border-radius: 4px 11px 11px 4px; background: var(--of, var(--body)); border-inline-end: 2px solid var(--of, var(--text-3)); }
 :dir(rtl) > .bars__bar { border-radius: 11px 4px 4px 11px; }

@@ -61,5 +61,5 @@ async function take({ id }) {
 </template>
 
 <style scoped>
-.looked { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.looked { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

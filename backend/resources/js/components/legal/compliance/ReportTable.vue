@@ -58,7 +58,7 @@ function words(column, cell) {
 </template>
 
 <style scoped>
-.left { margin: 0; padding: 10px 12px; border-block-start: 1px solid var(--border); }
+.left { margin: 0; padding: var(--space-3) var(--space-3); border-block-start: 1px solid var(--border); }
 /* On a phone a row is a card, and a column with nothing in it is not a line of that card. */
 @media (max-width: 640px) { :deep(td:has(> bdi:empty)) { display: none; } }
 </style>

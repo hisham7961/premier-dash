@@ -86,14 +86,14 @@ const reaches = computed(() => (props.coverage === null ? [] : REACHES.filter((r
 </template>
 
 <style scoped>
-.scope { display: grid; gap: 12px; }
-.name { font-weight: 600; color: var(--brand-ink); text-decoration: none; }
+.scope { display: grid; gap: var(--space-3); }
+.name { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 .name:hover { text-decoration: underline; }
-.under { display: block; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+.under { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .quiet { color: var(--text-muted); }
-.note { margin: 0; max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.boxed { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.boxed { background: var(--surface); border-radius: var(--radius-lg); }
 @media (min-width: 641px) {
-    .framed { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+    .framed { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
 }
 </style>

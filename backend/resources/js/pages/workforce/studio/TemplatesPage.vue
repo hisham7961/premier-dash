@@ -69,10 +69,10 @@ const make = () => dialog.ask(async () => {
 
 <style scoped>
 .templates { list-style: none; margin: 0; padding: 0; }
-.templates li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 24px; padding: 12px 0; border-block-end: 1px solid var(--border); }
+.templates li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-5); padding: var(--space-3) 0; border-block-end: 1px solid var(--border); }
 .templates li:last-child { border-block-end: 0; }
-.templates__words { display: grid; gap: 2px; flex: 1 1 320px; min-width: 0; line-height: 1.6; }
-.templates__words span, .templates__words small { font-size: 13px; color: var(--text-muted); }
+.templates__words { display: grid; gap: var(--space-1); flex: 1 1 320px; min-width: 0; line-height: var(--leading-body); }
+.templates__words span, .templates__words small { font-size: var(--type-1); color: var(--text-muted); }
 .templates__words a { color: var(--text); }
-.way { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 600; }
+.way { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 500; }
 </style>

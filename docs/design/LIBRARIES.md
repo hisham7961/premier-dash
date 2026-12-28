@@ -1,7 +1,11 @@
 # Libraries: a small set for web and phone
 
-Studied on 27 December 2026 for `OWNER_DIRECTIVE.md`; the study of the references is in `REFERENCES.md`. **Nothing has been
-installed.** This is a recommendation.
+Studied on 27 December 2026 for `OWNER_DIRECTIVE.md`; the study of the references is in `REFERENCES.md`.
+
+**What stands since 28 December 2026.** Every drawing of the web is our own, in HTML and SVG and coloured by the tokens
+(`CHARTS.md`), so `echarts` with its `zrender` is out of the product, and nothing draws a chart on a canvas. `@lucide/vue` is in.
+`@floating-ui/dom` was not needed. Movement is `lib/motion.js` and `lib/pageMotion.js`. The web has one library of drawing left:
+`three`, for the Virtual Office. Where the study below names ECharts it gives the reasons of the day it was written.
 
 How the numbers were made:
 
@@ -19,17 +23,16 @@ How the numbers were made:
 
 | | Package | Version | Licence | Cost | State |
 |---|---|---|---|---|---|
-| Web | `echarts` | 6.1.0 | Apache-2.0 | 0 to 27 KB for each new kind of chart, loaded with its page | here already |
+| Web | Drawings: our own, in HTML and SVG | – | ours | 0 for a library | `components/charts` |
 | Web | `three` | 0.188.0 | MIT | 0 | here already, Virtual Office only |
-| Web | **`@lucide/vue`** | 1.96.0 | ISC, part MIT | **7.0 KB** for 60 icons | new |
-| Web | **`@floating-ui/dom`** | 1.8.1 | MIT | **5.5 KB** | new |
-| Web | Motion: our own, on CSS, WAAPI, View Transitions and Vue | – | ours | about 3 KB, *estimated* | extends `lib/motion.js` |
+| Web | **`@lucide/vue`** | 1.96.0 | ISC, part MIT | **7.0 KB** for 60 icons | in |
+| Web | Motion: our own, on CSS, WAAPI, View Transitions and Vue | – | ours | about 3 KB, *estimated* | `lib/motion.js`, `lib/pageMotion.js` |
 | Phone | `fl_chart` | 1.3.2 | MIT | 0 | here already, and current |
 | Phone | **`animations`** | 3.0.0 | BSD-3-Clause | Dart code only | new |
 | Phone | **`lucide_icons_flutter`** | 4.0.5 | MIT, icons ISC | fonts of about 3.6 MB *before* trimming, see 3.2 | new |
 | Phone | Haptics, springs, Hero, painters | Flutter itself | BSD-3-Clause | 0 | built in |
 
-Four new packages: two for the web, two for the phone. No library for motion, no second library for charts, no player for
+Three new packages: one for the web, two for the phone. No library for motion, none for charts on the web, no player for
 animation files.
 
 ## 2. Web
@@ -42,14 +45,13 @@ In production `script-src` is `'self'` alone: no inline script, no `unsafe-eval`
 - **Rive and dotLottie cannot run.** Both compile WebAssembly, which this policy blocks, and by default both fetch it from
   a public CDN, which `connect-src` blocks. They would need a security change, and that needs separate approval.
 - The full `lottie-web` contains `eval`. Its light build does not.
-- ECharts has one `Function(…)`, in the reading of map files, reached only where the browser has no `JSON.parse`. It never runs.
 - Libraries that write inline styles or add a `<style>` element are allowed.
 
 ### 2.2 The candidates
 
 | Candidate | Version, date | Licence | KB gzip | RTL | Reduced motion | Policy | Verdict |
 |---|---|---|---|---|---|---|---|
-| **`echarts`** | 6.1.0, May 2026 | Apache-2.0 | 199.9 for the parts in use, 374.6 whole | none; axes stay, we place the rest | none; `chartMotion()` does it | passes | **Keep** |
+| **`echarts`** | 6.1.0, May 2026 | Apache-2.0 | 199.9 for the parts in use, 374.6 whole | none; axes stay, we place the rest | none; `chartMotion()` does it | passes | Kept in the study, **out** since our own drawings stand |
 | `vue-echarts` | 8.4.0, Dec 2026 | MIT | not measured | – | – | – | No. Our components already do this |
 | `d3-hierarchy`, `d3-sankey` | 3.1.3, 0.12.3 | ISC, BSD-3 | 2.0, 2.7 | neutral | none | passes | No. ECharts draws both. `d3-sankey` dates from 2019 |
 | Recharts, Nivo, Tremor | 3.11.3, 0.99.0, 3.18.7 | MIT, MIT, Apache-2.0 | – | – | – | – | No. React only |
@@ -92,7 +94,7 @@ What we need, the browser and Vue already do:
 | Rows that change place | Vue `TransitionGroup`, already used in the dashboard builder | all |
 | Card into page, moving tab mark | View Transitions within a page, with `view-transition-name` | Chrome 111, Firefox 144, Safari 18. Elsewhere the change is immediate and nothing is lost |
 | Interruptible motion started by code | `element.animate()` | all |
-| Movement in charts | ECharts | – |
+| Movement in charts | `goesFrom()` and `fades()` of `lib/motion.js`, on `element.animate()` | all |
 
 `motion-v` would add 56 KB for springs that can be interrupted and for shared identity. The one real gap is dragging with a
 throw at the end, which the web version hardly needs. If it does, start with `motion/mini` at 3.2 KB.
@@ -202,10 +204,10 @@ see the map before it is used.
 | 1 | Animated numbers | Digit turn, 240 ms, WAAPI | `AnimatedSwitcher` for each digit | Partly: cross-fade |
 | 2 | Smooth data transitions | Rows by `TransitionGroup`; charts change at once or cross-fade | Implicit animations for place, not for amounts | Partly |
 | 3 | Animated navigation | One mark that slides; page fade of 180 ms | Tab bar with a sliding mark, shared axis | Partly: page fade |
-| 4 | Interactive tooltips | ECharts tooltip; `@floating-ui/dom` elsewhere | Touch in `fl_chart`, click at each new point | Partly |
+| 4 | Interactive tooltips | The panel of the drawing, over the chosen place | Touch in `fl_chart`, click at each new point | Partly |
 | 5 | Springs | `linear()` | `SpringSimulation` | No |
 | 6 | Shared element | View Transitions | `Hero`, `OpenContainer` | No |
-| 7 | Animated charts | `chartMotion()`, once, 320 ms | `ChartReveal`, `ChartSweep` | Yes |
+| 7 | Animated charts | `goesFrom()`, from what stood there, 240 ms | `ChartReveal`, `ChartSweep` | Yes |
 | 8 | Stagger | `.reveal--n`, 40 ms a step | `Interval` | Web yes, phone no |
 | 9 | Notifications | `ToastHost` with `TransitionGroup` | `AnimatedList` | Web yes, phone no |
 | 10 | Skeletons | the CSS `skeleton` | `Skeleton`, `PanelSkeleton` | Yes |
@@ -222,15 +224,15 @@ see the map before it is used.
 
 ### 5.1 Weight
 
-Measured from the build in this tree: the main script of the application, `app-DL66KTtS.js`, is **940 KB gzip** (3.3 MB). ECharts as
-now used is a file of 154 KB, and three.js one of 145 KB. The first number matters more to speed than anything proposed here,
+Measured from the build in this tree: the main script of the application, `app-DL66KTtS.js`, is **940 KB gzip** (3.3 MB). ECharts was
+a file of 154 KB and is gone; three.js is one of 145 KB. The first number matters more to speed than anything proposed here,
 and dividing it (the texts of both languages are a likely part; this was not examined) should be a task of its own.
 
 | What | At most, gzip |
 |---|---|
 | Every page, new packages and motion together | **20 KB** (icons 7, floating 5.5, motion and digit turn 3, room 4.5) |
-| New ECharts parts, loaded only by pages that draw them | **70 KB** for all but the map (measured: 69.4 KB together; treemap, Sankey, radar, zoom, patterns and transition alone 43.0), 30 KB for one page |
-| Map and its shapes, only on its page | 60 KB |
+| Our drawings, loaded only by pages that draw them | 30 KB for one page |
+| A map | **0**: there is none |
 | Animation players, WebAssembly, stock animations | **0** |
 | 3D outside Virtual Office | **0** |
 | Phone, growth of the release package | **300 KB**, to be measured before and after |
@@ -269,9 +271,7 @@ Further rules:
 
 - A frame has 16.7 ms; keep our own work under 8 ms. On screens of 120 Hz a frame has 8.3 ms.
 - Move only `transform` and `opacity`. Never `width`, `height`, `top`, `box-shadow` or `filter: blur`. Set `will-change` only during the motion.
-- One large movement at a time, and at most twelve small ones. Set ECharts' `animationThreshold` to 1000
-  (its default is 2000), and reduce the number of points before drawing.
-- Charts start when they come into view, and are disposed of when they leave the page.
+- One large movement at a time, and at most twelve small ones. Reduce the number of points before drawing.
 - Phone: a `RepaintBoundary` around each chart, no `Opacity` over large trees, no `saveLayer` in painters, and painters that say truthfully in
   `shouldRepaint` when they changed.
 - Measure on a middle-class Android phone in profile mode, and on the web with the processor slowed four times. Accept when 95% of

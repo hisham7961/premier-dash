@@ -155,25 +155,25 @@ const made = computed(() => props.step.made.map((one) => ({
 </template>
 
 <style scoped>
-.step { padding: 18px 16px; }
-.step__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; }
-.step__name { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.6; color: var(--text); }
-.step__under { display: flex; flex-wrap: wrap; gap: 2px 20px; margin: 2px 0 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.step__why { margin: 8px 0 0; font-size: 14px; line-height: 1.7; }
-.step__part { margin-block-start: 14px; }
-.step__heading { margin: 0 0 4px; font-size: 13.5px; font-weight: 600; line-height: 1.6; color: var(--text-muted); }
+.step { padding: var(--space-4) var(--space-4); }
+.step__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.step__name { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
+.step__under { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.step__why { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.step__part { margin-block-start: var(--space-3); }
+.step__heading { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text-muted); }
 .step__table { border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
 .step__figure { display: block; overflow-wrap: anywhere; }
-.step__of { display: block; font-size: 13px; line-height: 1.6; }
-.step__notes { display: grid; gap: 4px; margin: 8px 4px 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.step__more { margin: 6px 0 0; font-size: 13px; }
-.step__rules { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.7; }
-.step__rules a, .found a, .step__words a { color: var(--brand-ink); }
-.step__words { margin: 12px 0 0; font-size: 13.5px; line-height: 1.7; }
-.found { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.7; }
-.found__one { display: flex; align-items: baseline; gap: 10px; }
+.step__of { display: block; font-size: var(--type-1); line-height: var(--leading-body); }
+.step__notes { display: grid; gap: var(--space-1); margin: var(--space-2) var(--space-1) 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.step__more { margin: var(--space-2) 0 0; font-size: var(--type-1); }
+.step__rules { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
+.step__rules a, .found a, .step__words a { color: var(--brand-ink); text-decoration-line: underline; }
+.step__words { margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.found { display: grid; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
+.found__one { display: flex; align-items: baseline; gap: var(--space-2); }
 .found__text { min-width: 0; overflow-wrap: anywhere; }
-.found__whose { margin-inline-start: 10px; font-size: 13px; }
+.found__whose { margin-inline-start: var(--space-2); font-size: var(--type-1); }
 .quiet { color: var(--text-muted); }
 @media (max-width: 640px) {
     /* The table is a list of cards there, with frames of their own. */

@@ -29,7 +29,7 @@ const bounds = computed(() => {
 </template>
 
 <style scoped>
-.terms { display: grid; gap: 12px; }
-.terms p { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.terms strong { display: block; font-weight: 600; color: var(--text); }
+.terms { display: grid; gap: var(--space-3); }
+.terms p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.terms strong { display: block; font-weight: 500; color: var(--text); }
 </style>

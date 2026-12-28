@@ -43,8 +43,8 @@ function picked(event) {
     position: relative;
     display: grid;
     justify-items: start;
-    gap: 8px;
-    padding: 16px;
+    gap: var(--space-2);
+    padding: var(--space-4);
     background: var(--surface-sunken);
     border: 1px dashed var(--border-control);
     border-radius: var(--radius-md);
@@ -54,9 +54,9 @@ function picked(event) {
     display: inline-flex;
     align-items: center;
     min-height: 36px;
-    padding: 0 14px;
-    font-size: 14px;
-    font-weight: 600;
+    padding: 0 var(--space-4);
+    font-size: var(--type-1);
+    font-weight: 500;
     color: var(--text);
     background: var(--surface);
     border: 1px solid var(--border-strong);
@@ -64,7 +64,7 @@ function picked(event) {
     cursor: pointer;
 }
 .choice__button:hover { background: var(--surface-raised); }
-.choice__input:focus-visible + .choice__button { outline: 2px solid var(--brand-500); outline-offset: 2px; }
-.choice__name { margin: 0; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
-.choice__quiet { margin: 0; font-size: 13px; line-height: 1.6; font-weight: 450; color: var(--text-muted); }
+.choice__input:focus-visible + .choice__button { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
+.choice__name { margin: 0; font-size: var(--type-1); font-weight: 500; overflow-wrap: anywhere; }
+.choice__quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 400; color: var(--text-muted); }
 </style>
