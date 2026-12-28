@@ -18,7 +18,7 @@ const _most = {
   'frame': 20,
   'card': 1428,
   'row': 1656,
-  'state': 622,
+  'state': 611,
   'figure': 216,
   'button': 154,
   'sheet': 27,

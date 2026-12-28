@@ -30,6 +30,7 @@ import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'filter_sheet.dart';
 import 'legal/legal_links.dart';
+import '../kit/mark.dart';
 
 class BudgetsScreen extends StatefulWidget {
   const BudgetsScreen({super.key, required this.auth, required this.filters});
@@ -235,16 +236,13 @@ class _Period extends StatelessWidget {
   final VoidCallback? Function(String link) opens;
 
   /// Not a `const` map: a budget status tone answers to the theme.
-  static Map<String, Color> _tonesOf(BuildContext context) {
-    final colors = PremierColors.of(context);
-
-    return {
-      'met': colors.positive,
-      'on_track': colors.positive,
-      'at_risk': colors.warning,
-      'over': colors.negative,
-    };
-  }
+  /// Met and on track are what a budget is supposed to do, so they are words and no more. The two that are
+  /// not are the reason anybody opens this screen.
+  static News _newsOf(String status) => switch (status) {
+    'at_risk' => News.watch,
+    'over' => News.critical,
+    _ => News.calm,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -273,9 +271,9 @@ class _Period extends StatelessWidget {
                 style: small,
               ),
             ),
-            StatusChip(
+            NewsMark(
               strings.or('budgets.status.${period.status}', period.status),
-              tone: _tonesOf(context)[period.status] ?? colors.muted,
+              news: _newsOf(period.status),
             ),
           ],
         ),
@@ -304,7 +302,11 @@ class _Period extends StatelessWidget {
         if (share != null) ...[
           ProgressBar(
             percent: double.tryParse(share) ?? 0,
-            tone: _tonesOf(context)[period.status] ?? PremierColors.of(context).brand,
+            // The bar may carry the colour even where the words do not: a bar is read by its length and
+            // its colour alone, and there is no plain way for it to say "over".
+            tone: period.status == 'met' || period.status == 'on_track'
+                ? PremierColors.of(context).brand
+                : _newsOf(period.status).of(context.shades),
           ),
           const SizedBox(height: 6),
           FigureFade(
