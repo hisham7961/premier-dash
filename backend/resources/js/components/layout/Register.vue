@@ -143,7 +143,7 @@ const BUTTON = [64, 64];
 .reg__lead { flex: 1 1 24rem; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-6); min-block-size: 124px; padding: var(--space-4) var(--space-5); }
 .reg__held { flex: 1 1 14rem; min-width: 0; }
 .reg__noun { margin: 0; font-size: var(--type-2); font-weight: var(--weight-word); color: var(--text-2); }
-.reg__count { margin: 0; font-size: var(--figure-lead); font-weight: var(--weight-lead); letter-spacing: -0.045em; line-height: var(--leading-tight); }
+.reg__count { margin: 0; font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .reg__notes { margin-block-start: var(--space-1); }
 .reg__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-inline-start: auto; }
 /* The place a figure will take, while it is on its way: the line keeps its height so nothing under it jumps. */

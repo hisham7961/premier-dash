@@ -49,14 +49,14 @@ const more = (one) => (one.way ? { to: one.way } : props.picks ? { type: 'button
 .hor__way { position: relative; display: flex; flex-direction: column; justify-content: flex-end; inline-size: 100%; block-size: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: center; text-decoration: none; }
 button.hor__way, a.hor__way { cursor: pointer; }
 .hor__way:focus-visible { outline-offset: 3px; border-radius: var(--corner-small); }
-.hor__say { padding-block-end: 6px; font-size: var(--type-0); line-height: var(--leading-head); white-space: nowrap; color: var(--text-2); }
+.hor__say { padding-block-end: var(--space-2); font-size: var(--type-0); line-height: var(--leading-head); white-space: nowrap; color: var(--text-2); }
 .hor__say strong { font-weight: var(--weight-name); }
 /* As thick as a finger, with a bead in the cap, and the light falling from above. */
-.hor__mark { position: relative; display: block; flex: none; overflow: hidden; block-size: calc((100% - 50px) * var(--tall)); min-block-size: 6px; border-radius: 16px 16px 7px 7px; background: linear-gradient(180deg, var(--hue-lit), var(--hue) 42%, var(--hue-deep)); transform-origin: bottom; }
+.hor__mark { position: relative; display: block; flex: none; overflow: hidden; block-size: calc((100% - 50px) * var(--tall)); min-block-size: 6px; border-radius: var(--corner-inner) var(--corner-inner) var(--corner-inner) var(--corner-inner); background: linear-gradient(180deg, var(--hue-lit), var(--hue) 42%, var(--hue-deep)); transform-origin: bottom; }
 .hor__mark::after { content: ''; position: absolute; inset-block-start: 7px; inset-inline-start: calc(50% - 8px); inline-size: 16px; block-size: 16px; border: 4px solid var(--tile); border-radius: var(--corner-pill); background: var(--hue-lit); }
 .is-low .hor__mark::after, .hor--many .is-low .hor__mark::after { content: none; }
-.is-low .hor__mark { border-radius: 10px 10px 5px 5px; }
-.hor__name { flex: none; block-size: 26px; padding-block-start: 6px; font-size: var(--type-0); line-height: 20px; color: var(--text-3); white-space: nowrap; }
+.is-low .hor__mark { border-radius: var(--corner-inner) var(--corner-inner) var(--corner-mark) var(--corner-mark); }
+.hor__name { flex: none; block-size: 26px; padding-block-start: var(--space-2); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-3); white-space: nowrap; }
 .is-now .hor__mark { background: var(--now); }
 .hor__mark svg { position: absolute; inset: 0; }
 .hor__wave { fill: var(--now-fill); }
@@ -74,12 +74,12 @@ button.hor__way, a.hor__way { cursor: pointer; }
 /* In a small window every second column says its figure and its name. */
 @media (max-width: 640px) {
     .hor { gap: var(--space-1); }
-    .hor__mark { border-radius: 10px 10px 5px 5px; }
+    .hor__mark { border-radius: var(--corner-inner) var(--corner-inner) var(--corner-mark) var(--corner-mark); }
     .hor__name { display: flex; justify-content: center; }
     .hor__one:last-child .hor__name { justify-content: flex-end; }
     .hor--many .hor__mark::after { content: none; }
     .hor--many .hor__one:nth-last-child(even) :is(.hor__say, .hor__name) { visibility: hidden; }
     .hor--many .hor__say { font-size: var(--type-0); }
 }
-@media (prefers-reduced-motion: no-preference) { .hor__mark { animation: mark-rise var(--time-slow) var(--spring) calc(var(--n) * 28ms) both; } }
+@media (prefers-reduced-motion: no-preference) { .hor__mark { animation: mark-rise var(--time-slow) var(--spring) calc(var(--n) * 40ms) both; } }
 </style>

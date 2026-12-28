@@ -555,8 +555,8 @@ watch(() => route.params.id, () => load());
 <style scoped>
 .left { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 0 var(--space-6); }
 .left__name { grid-column: 1 / -1; margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
-.left__figure { margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); letter-spacing: -0.035em; line-height: var(--leading-tight); white-space: nowrap; }
-.left__unit { color: var(--text-2); font-size: var(--type-1); font-weight: var(--weight-word); letter-spacing: 0; }
+.left__figure { margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); white-space: nowrap; }
+.left__unit { color: var(--text-2); font-size: var(--type-1); font-weight: var(--weight-word); }
 .left__free { max-inline-size: none; }
 .left__says { margin: 0; font-size: var(--type-1); }
 .left__places { inline-size: 100%; margin-block-start: var(--space-4); border-collapse: collapse; font-size: var(--type-1); }

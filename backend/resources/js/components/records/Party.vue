@@ -29,7 +29,7 @@ const letter = computed(() => [...props.name.trim()][0] ?? '');
 
 <style scoped>
 .party { display: flex; align-items: center; gap: var(--space-3); min-inline-size: 0; }
-.party__mark { display: grid; flex: none; place-items: center; inline-size: 38px; block-size: 38px; border-radius: 13px; background: color-mix(in srgb, var(--hue) 20%, var(--tile)); color: var(--hue-ink); font-style: normal; font-size: var(--type-2); font-weight: var(--weight-lead); }
+.party__mark { display: grid; flex: none; place-items: center; inline-size: 38px; block-size: 38px; border-radius: var(--corner-small); background: color-mix(in srgb, var(--hue) 20%, var(--tile)); color: var(--hue-ink); font-style: normal; font-size: var(--type-2); font-weight: var(--weight-lead); }
 .party__mark--round { border-radius: var(--corner-pill); }
 .party__said { min-inline-size: 0; }
 .party__name { display: block; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }

@@ -23,6 +23,8 @@
  * owe money, and the row of narrowings that used to be a dropdown nobody opened.
  */
 import { computed, onMounted, ref, watch } from 'vue';
+import Lanes from '../components/records/Lanes.vue';
+import UiButton from '../components/UiButton.vue';
 import OpenableName from '../components/OpenableName.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
@@ -169,9 +171,9 @@ const tells = computed(() => {
 const absent = computed(() => (crowd.data.value?.data ?? []).length - bodies.value.length);
 const ways = computed(() => PAYS.map(([key, hue, word]) => ({ key, hue, name: t(`current.${word}`), held: bodies.value.filter(({ kind }) => kind === key).length })).filter(({ held }) => held > 0));
 const nearWay = ref(null);
-const top = computed(() => { const rows = (crowd.data.value?.data ?? []).filter((row) => isAvailable(row.revenue) && Number(row.revenue.value) > 0).slice(0, 8); const most = Number(rows[0]?.revenue.value ?? 1); return rows.map((row) => ({ key: row.id, name: row.name, value: row.revenue.value, share: Number(row.revenue.value) / most })); });
+const top = computed(() => (crowd.data.value?.data ?? []).filter((row) => isAvailable(row.revenue) && Number(row.revenue.value) > 0).slice(0, 8).map((row) => ({ key: `${row.id}`, name: row.name, value: row.revenue.value, to: `/customers/${row.id}` })));
 
-const debtors = computed(() => { const owed = [...bodies.value].filter(({ up }) => Number(up) > 0).sort((a, b) => Number(b.up) - Number(a.up)).slice(0, 12); return owed.map((one) => ({ key: one.key, name: one.name, value: one.up, share: Number(one.up) / Number(owed[0].up) })); });
+const debtors = computed(() => [...bodies.value].filter(({ up }) => Number(up) > 0).sort((a, b) => Number(b.up) - Number(a.up)).slice(0, 9).map((one) => ({ key: `${one.key}`, name: one.name, value: one.up, to: `/customers/${one.key}` })));
 
 /*
  * The crowd in the head: who bought within a year, as the segmentation answers it, each as large as what they brought. The best are filled,
@@ -187,7 +189,8 @@ const marks = computed(() => [['best', 'crowdBest'], ['rest', 'crowdRest'], ['op
 const quiet = computed(() => gone.data.value?.meta?.total ?? null);
 
 const lands = useQuestion(() => ({ metrics: ['invoiced_total', 'settled_amount', 'outstanding_balance'], dimensions: ['country'], limit: 6 }));
-const countries = computed(() => { const rows = lands.rows.value.filter((row) => Number(row.metrics.invoiced_total?.value) > 0); const most = Math.max(1, ...rows.map((row) => Number(row.metrics.invoiced_total.value))); return rows.map((row) => ({ key: row.keys.country ?? 'none', name: row.keys.country ? countryName(row.keys.country, locale.value) : t('current.noCountry'), paid: row.metrics.settled_amount?.value ?? null, left: row.metrics.outstanding_balance?.value ?? null, paidShare: Number(row.metrics.settled_amount?.value ?? 0) / most, leftShare: Number(row.metrics.outstanding_balance?.value ?? 0) / most })); });
+/** What was invoiced to each country, in two parts: what came in, and, hatched, what has not. */
+const countries = computed(() => lands.rows.value.filter((row) => Number(row.metrics.invoiced_total?.value) > 0).map((row) => ({ key: row.keys.country ?? 'none', name: row.keys.country ? countryName(row.keys.country, locale.value) : t('current.noCountry'), value: row.metrics.invoiced_total.value, paid: row.metrics.settled_amount?.value ?? null, second: row.metrics.outstanding_balance?.value ?? null })));
 const amountOf = (key) => (row) => (isAvailable(row[key]) ? row[key].value : null);
 const revenue = computed(() => inView(rows.value, amountOf('revenue')));
 const owedBy = computed(() => inView(rows.value, amountOf('open_balance')));
@@ -288,20 +291,19 @@ watch(() => filters.query, () => { load(); if (mayOwe.value) crowd.load(); }, { 
                 </Shoal>
                 <p class="field__note">{{ t('current.fieldNote') }}<template v-if="absent > 0">{{ ' ' }}{{ isolateFigures(t('current.outside', { n: count(absent) })) }}</template></p>
             </Tile>
-            <article v-if="debtors.length" class="owe on-signal">
-                <span class="owe__name">{{ t('current.mostOwed') }}</span>
+            <Tile v-if="debtors.length" class="owe" :title="t('current.mostOwed')" :wide="3" :tall="2" tint="coral">
                 <OpenableName class="owe__first" :to="`/customers/${debtors[0].key}`"><strong class="num">{{ short(debtors[0].value) }}</strong><span dir="auto">{{ debtors[0].name }}</span></OpenableName>
-                <ul><li v-for="one in debtors" :key="one.key" :title="one.name"><i :style="{ blockSize: `${one.share * 100}%` }" /></li></ul>
-                <button type="button" class="owe__all" @click="view = 'list'; setFilter('view', 'outstanding')">{{ t('current.openLens') }}<span aria-hidden="true">{{ locale === 'ar' ? '‹' : '›' }}</span></button>
-            </article>
+                <Lanes class="owe__lanes" :label="t('current.mostOwed')" :items="debtors" :say="short" hue="coral" thin />
+                <UiButton class="owe__all" variant="secondary" @click="view = 'list'; setFilter('view', 'outstanding')">{{ t('current.openLens') }}</UiButton>
+            </Tile>
         </TileGrid>
 
         <TileGrid v-if="bodies.length > 0">
-            <Tile v-if="top.length" :title="t('current.top')" :period="t('customers.revenue')" :wide="5" tint="sky">
-                <ol class="tops"><li v-for="one in top" :key="one.key"><OpenableName :to="`/customers/${one.key}`" dir="auto">{{ one.name }}</OpenableName><i aria-hidden="true"><i :style="{ inlineSize: `${one.share * 100}%` }" /></i><b class="num">{{ short(one.value) }}</b></li></ol>
+            <Tile v-if="top.length" :title="t('current.top')" :period="t('customers.revenue')" :wide="7" tint="violet">
+                <Lanes :label="t('current.top')" :items="top" :say="short" hue="violet" />
             </Tile>
-            <Tile v-if="countries.length" :title="t('current.byCountry')" :wide="4" tint="gold">
-                <ul class="lands"><li v-for="one in countries" :key="one.key"><span>{{ one.name }}</span><small><b class="num">{{ short(one.paid) }}</b> / <b class="num">{{ short(one.left) }}</b></small><i aria-hidden="true"><i class="lands__paid" :style="{ inlineSize: `${one.paidShare * 100}%` }" /><i class="lands__left" :style="{ inlineSize: `${one.leftShare * 100}%` }" /></i></li></ul>
+            <Tile v-if="countries.length" :title="t('current.byCountry')" :wide="5" tint="azure">
+                <Lanes :label="t('current.byCountry')" :items="countries" :say="short" hue="azure"><template #say="{ item }">{{ item.paid === null ? '—' : short(item.paid) }}<small class="lands__left"> / {{ item.second === null ? '—' : short(item.second) }}</small></template></Lanes>
             </Tile>
         </TileGrid>
         </template>
@@ -398,48 +400,31 @@ watch(() => filters.query, () => { load(); if (mayOwe.value) crowd.load(); }, { 
 </template>
 
 <style scoped>
-.who { display: flex; flex-wrap: wrap; gap: 2px var(--space-4); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); }
-.who li { display: flex; align-items: center; gap: 6px; }
+.who { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); }
+.who li { display: flex; align-items: center; gap: var(--space-2); }
 .who i { inline-size: 12px; block-size: 12px; border-radius: var(--corner-pill); background: var(--text); }
 .who .who--rest { background: var(--violet-on); }
 .who .who--open { background: none; box-shadow: inset 0 0 0 2.5px var(--text); }
 .quiet { display: block; inline-size: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .quiet:hover { text-decoration: underline; text-underline-offset: 5px; }
 .field :deep(.tile__body) { display: flex; flex-direction: column; }
-.field__tells { margin: -8px 0 12px; font-size: 23px; line-height: 1.25; font-weight: 700; letter-spacing: -0.015em; }
-.field__note { margin: 8px 0 0; font-size: var(--type-0); color: var(--text-3); }
-.field__axis { position: absolute; font-size: var(--type-0); font-weight: 600; color: var(--text-2); }
+.field__tells { margin: 0 0 var(--space-3); font-size: var(--figure-small); line-height: var(--leading-head); font-weight: var(--weight-lead); }
+.field__note { margin: var(--space-2) 0 0; font-size: var(--type-0); color: var(--text-3); }
+.field__axis { position: absolute; font-size: var(--type-0); font-weight: 500; color: var(--text-2); }
 .field__axis--up { inset-block-start: 0; inset-inline-start: 0; }
 .field__axis--along { inset-block-end: 24px; inset-inline-end: 4px; }
-.way { display: inline-flex; align-items: center; gap: 6px; padding-inline: 6px; font-size: var(--type-0); color: var(--text-2); transition: opacity var(--time-base); }
-.way i, .way .is-none { background: repeating-linear-gradient(135deg, var(--sky-b) 0 1.5px, transparent 1.5px 4px); box-shadow: inset 0 0 0 1px var(--sky-b); }
+.way { display: inline-flex; align-items: center; gap: var(--space-2); padding-inline: var(--space-2); font-size: var(--type-0); color: var(--text-2); transition: opacity var(--time-base); }
+.way i { inline-size: 11px; block-size: 11px; border-radius: var(--corner-pill); background: var(--a); box-shadow: inset 0 0 0 2px var(--b); }
+.way .is-none { background: none; box-shadow: inset 0 0 0 2px var(--sky-b); }
 .way b { color: var(--text); }
 .is-quiet { opacity: 0.35; }
-.owe { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 16px 20px 12px; border-radius: 26px; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 18px 34px rgb(200 70 30 / 0.24); }
-.owe__name { align-self: start; padding: 2px 11px; border-radius: 99px; background: #260a02; color: #ffd9c9; font-size: var(--type-0); font-weight: 600; }
-.owe strong { display: block; font-size: 58px; line-height: 1.05; font-weight: 750; letter-spacing: -0.05em; }
-.owe__first { color: inherit; font-size: var(--type-2); font-weight: 600; text-decoration: none; }
-.owe__first:hover span { text-decoration: underline; }
-.owe ul { flex: 1 1 60px; display: flex; align-items: flex-end; gap: 5px; min-block-size: 54px; margin: 8px 0 10px; padding: 0; list-style: none; }
-.owe li { flex: 1; display: flex; align-items: flex-end; block-size: 100%; }
-.owe li i { inline-size: 100%; border-radius: 6px 6px 3px 3px; background: linear-gradient(180deg, #5c1c0c, #260a02); transform-origin: 50% 100%; }
-.owe__all { display: flex; justify-content: space-between; padding: 8px 0 0; border: 0; border-block-start: 1px solid rgb(38 10 2 / 0.3); background: none; color: inherit; font: inherit; font-size: var(--type-1); font-weight: 600; cursor: pointer; }
-.owe__all:hover { text-decoration: underline; }
-.tops, .lands { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: var(--type-1); }
-.tops li { display: grid; grid-template-columns: minmax(0, 32%) 1fr auto; align-items: center; gap: 12px; }
-.tops a { overflow: hidden; color: var(--text); text-decoration: none; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
-.tops a:hover { text-decoration: underline; }
-.tops i { block-size: 20px; border-radius: 7px; }
-.tops i i { display: block; background: linear-gradient(180deg, var(--sky-a), var(--sky-b)); box-shadow: inset 0 2px 0 -0.5px var(--shine); }
-.tops li:first-child i i { background: linear-gradient(180deg, var(--lime-a), var(--lime-b)); }
-.lands li { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; font-size: var(--type-0); color: var(--text-2); }
-.lands li > i { grid-column: 1 / -1; display: flex; gap: 2px; block-size: 14px; }
-.lands i i { min-inline-size: 3px; border-radius: 4px; box-shadow: inset 0 2px 0 -0.5px var(--shine); }
-.lands__paid { background: linear-gradient(180deg, var(--teal-a), var(--teal-b)); }
-.lands__left { background: linear-gradient(180deg, var(--gold-a), var(--gold-b)); }
-.lands small { font-size: var(--type-0); }
-.lands b { color: var(--text); }
-@media (min-width: 1100px) { .owe { grid-column: span 3; } }
+.owe :deep(.tile__body) { display: flex; flex-direction: column; gap: var(--space-3); }
+.owe__first { display: grid; color: inherit; font-size: var(--type-2); font-weight: var(--weight-name); text-decoration: none; }
+.owe__first strong { font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.owe__first:hover span { text-decoration: underline; text-underline-offset: 4px; }
+.owe__lanes { flex: 1 1 auto; }
+.owe__all { align-self: start; }
+.lands__left { font-size: var(--type-0); font-weight: var(--weight-text); color: var(--text-3); }
 .unavailable {
     color: var(--text-muted);
     cursor: help;

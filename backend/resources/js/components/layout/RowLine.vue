@@ -76,11 +76,11 @@ const leaf = computed(() => {
 </template>
 
 <style scoped>
-.line { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 3px var(--space-4); min-width: 0; }
+.line { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-1) var(--space-4); min-width: 0; }
 .line--day { grid-template-columns: 46px minmax(0, 1fr) auto; column-gap: var(--space-3); }
 /* A leaf of the calendar. On the row that is read it takes the hue of what is chosen. */
-.line__leaf { grid-row: 1 / span 2; align-self: center; display: grid; align-content: center; justify-items: center; block-size: 46px; border-radius: 15px; background: var(--up); font-size: var(--type-0); line-height: 1.15; color: var(--text-2); white-space: nowrap; }
-.line__leaf b { font-size: var(--type-3); font-weight: var(--weight-lead); line-height: 1.15; letter-spacing: -0.03em; color: var(--text); }
+.line__leaf { grid-row: 1 / span 2; align-self: center; display: grid; align-content: center; justify-items: center; block-size: 46px; border-radius: var(--corner-inner); background: var(--up); font-size: var(--type-0); line-height: var(--leading-tight); color: var(--text-2); white-space: nowrap; }
+.line__leaf b { font-size: var(--type-3); font-weight: var(--weight-lead); line-height: var(--leading-tight); color: var(--text); }
 [aria-current='true'] .line__leaf, [aria-current='true'] .line__leaf b { background-color: var(--accent); color: var(--on-accent); }
 .line__name { font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
 .line__figure { font-size: var(--type-2); font-weight: var(--weight-figure); text-align: end; white-space: nowrap; }
@@ -89,12 +89,12 @@ const leaf = computed(() => {
 .line__mark { font-variant-numeric: tabular-nums; }
 .line__when { white-space: nowrap; }
 /* The way of the document in short: one bar for each of its stations. */
-.line__gone { display: inline-flex; gap: 3px; }
+.line__gone { display: inline-flex; gap: var(--space-1); }
 .line__gone i { inline-size: 20px; block-size: 7px; border-radius: var(--corner-pill); background: var(--ring-rest); }
 .line__gone .is-done { background: linear-gradient(180deg, var(--hue-lit), var(--hue)); }
 .line__gone .is-part { background: repeating-linear-gradient(135deg, var(--hue) 0 2px, transparent 2px 4px); box-shadow: inset 0 0 0 1px var(--hue); }
 .line__gone .is-off { opacity: 0.4; }
 .line__standing { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--space-1) var(--space-2); font-size: var(--type-0); font-weight: var(--weight-word); color: var(--text-2); text-align: end; }
-.line__standing > span { display: inline-flex; align-items: center; gap: 6px; }
+.line__standing > span { display: inline-flex; align-items: center; gap: var(--space-2); }
 .line__standing > span::before { content: ''; flex: none; inline-size: 8px; block-size: 8px; border-radius: var(--corner-pill); background: var(--signal); box-shadow: inset 0 0 0 1.5px var(--signal-ink); }
 </style>

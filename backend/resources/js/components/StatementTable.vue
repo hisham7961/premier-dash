@@ -192,7 +192,7 @@ const beneath = (line) => [
 /* A paper: the lines close under each other, a heading large over them, and a total on a band of its own. The last total is the answer. */
 .statement { width: 100%; border-collapse: separate; border-spacing: 0; padding: 0 var(--space-3) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .statement th { font-weight: var(--weight-text); text-align: start; }
-.statement th, .statement td { padding: 7px var(--space-3); vertical-align: middle; color: var(--text); }
+.statement th, .statement td { padding: var(--space-2) var(--space-3); vertical-align: middle; color: var(--text); }
 .statement thead :is(th, td) { padding-block: var(--space-4) var(--space-3); font-size: var(--type-1); color: var(--text-3); border-block-end: 1px solid var(--line); }
 .statement .figure { text-align: var(--side-of-figures); white-space: nowrap; font-size: var(--type-2); font-variant-numeric: tabular-nums; }
 .statement thead .figure { white-space: normal; font-size: var(--type-1); }
@@ -216,9 +216,9 @@ const beneath = (line) => [
 
 /* How much of the largest line: its bar, and a stroke where it stood before. */
 .statement .bar { inline-size: 26%; }
-.bar__bed { --hue-now: var(--hue, var(--violet-hue)); position: relative; display: block; block-size: 12px; border-radius: var(--corner-pill); background: var(--ring-rest); }
-.bar__now { display: block; min-inline-size: 3px; block-size: 100%; border-radius: var(--corner-pill); background: linear-gradient(90deg, var(--hue-lit, var(--violet-lit)), var(--hue-now)); }
-.bar__before { position: absolute; inset-block: -3px; inline-size: 3px; margin-inline-start: -1.5px; border-radius: var(--corner-pill); background: var(--text); box-shadow: 0 0 0 2px var(--tile); }
+.bar__bed { position: relative; display: block; block-size: 12px; border-radius: var(--corner-pill); background: var(--ring-rest); }
+.bar__now { display: block; min-inline-size: 3px; block-size: 100%; border-radius: var(--corner-pill); background: linear-gradient(90deg, var(--hue-lit, var(--violet-lit)), var(--hue, var(--violet-hue))); }
+.bar__before { position: absolute; inset-block: -3px; inline-size: 3px; margin-inline-start: calc(-1 * var(--space-1)); border-radius: var(--corner-pill); background: var(--text); box-shadow: 0 0 0 2px var(--tile); }
 
 .fold { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 32px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .fold > :first-child { transition: rotate var(--time-quick) var(--spring); }
@@ -272,7 +272,7 @@ html:not([dir='rtl']) .fold[aria-expanded='false'] > :first-child { rotate: -90d
     .argued__point { grid-template-columns: minmax(0, 1fr); }
     .statement .is-total { margin-inline: var(--space-2); padding: var(--space-3); border-radius: var(--corner-inner); background: var(--up); font-weight: var(--weight-name); }
     .statement .is-total > :is(*, :first-child, :last-child) { padding: 0; border: 0; background: none; }
-    .statement .is-total + .is-total { margin-block-start: 6px; }
+    .statement .is-total + .is-total { margin-block-start: var(--space-2); }
     .statement tbody:last-child .is-total:last-child { background: var(--bone); }
 }
 </style>

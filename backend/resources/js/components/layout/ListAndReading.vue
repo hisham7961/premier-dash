@@ -109,7 +109,7 @@ function onKeydown(event) {
 .both__bar { padding: 0 0 var(--space-3); }
 .both__list { min-width: 0; }
 .both__rows { margin: 0; padding: 0; list-style: none; }
-.both__row { position: relative; display: block; inline-size: 100%; min-height: 64px; padding: 9px var(--table-inset); border: 0; border-radius: var(--corner-inner); background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; transition: background-color var(--time-quick) var(--spring); }
+.both__row { position: relative; display: block; inline-size: 100%; min-height: 64px; padding: var(--space-2) var(--table-inset); border: 0; border-radius: var(--corner-inner); background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; transition: background-color var(--time-quick) var(--spring); }
 .both__row:hover { background: var(--up); }
 .both__row:focus-visible { outline-offset: -2px; border-radius: var(--corner-inner); }
 .both__foot { padding: var(--space-3) var(--table-inset) var(--space-1); }

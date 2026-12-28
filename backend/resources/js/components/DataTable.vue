@@ -358,13 +358,13 @@ function ariaSort(column) {
      * greater than the room between its own lines, which is what a rule used to do and now nothing has to.
      */
     height: 60px;
-    padding: 9px var(--space-3);
+    padding: var(--space-2) var(--space-3);
     border-block: 0;
     color: var(--text);
     vertical-align: middle;
 }
 .table td.td--primary { font-size: var(--type-2); font-weight: var(--weight-name); }
-.table-wrap--close .table td { height: 40px; padding-block: 4px; }
+.table-wrap--close .table td { height: 40px; padding-block: var(--space-1); }
 .table tfoot td,
 .table .tr--total td {
     border-block-start: 1px solid var(--edge);
@@ -448,7 +448,7 @@ function ariaSort(column) {
  */
 @media (max-width: 640px) {
     .table-wrap { overflow-x: visible; background: none; }
-    .table { line-height: var(--leading-text, 1.5); }
+    .table { line-height: var(--leading-body); }
     .table-wrap--close .table td { height: auto; }
     .table,
     .table tbody,

@@ -3,7 +3,7 @@
  * What a document comes to: its amounts one under another, the one that decides last and large, and over them one bar that is the whole
  * of it in its parts.
  *
- *     <Sums :lines="[{ key, label, value, leads }]" :parts="[{ key, value, hue, isOpen }]" :whole="invoice.amount_total" :currency="…" :decimals="3" />
+ *     <Sums :lines="[{ key, label, value, leads }]" :parts="[{ key, value, hue, isOpen }]" :whole="invoice.amount_total" :currency="…" :decimals="precision" />
  *
  * Every figure is the server's own; nothing is added up here. `parts` are drawn against `whole`, and what none of them covers is drawn in
  * `restHue`: of an invoice the part that is still owed is hatched, and what is left of the bar has been paid. `isOther` is a line in another
@@ -45,8 +45,8 @@ const drawn = computed(() => {
 
 <style scoped>
 .sums { display: grid; gap: var(--space-4); }
-.sums__bar { display: flex; gap: 4px; block-size: 44px; }
-.sums__bar i { flex: 1 1 0; min-inline-size: 6px; border-radius: 12px; background: linear-gradient(180deg, var(--hue), var(--hue-deep)); }
+.sums__bar { display: flex; gap: var(--space-1); block-size: 44px; }
+.sums__bar i { flex: 1 1 0; min-inline-size: 6px; border-radius: var(--corner-inner); background: linear-gradient(180deg, var(--hue), var(--hue-deep)); }
 .sums__bar .is-open, .sums__key.is-open { background: repeating-linear-gradient(135deg, var(--hue) 0 2px, transparent 2px 7px); box-shadow: inset 0 0 0 1.5px var(--hue); }
 .sums__key { flex: none; inline-size: 12px; block-size: 12px; border-radius: var(--corner-mark); background: var(--hue); }
 .sums__lines { display: grid; gap: var(--space-2); margin: 0; }

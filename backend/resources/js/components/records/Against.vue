@@ -45,17 +45,17 @@ const isUnder = (value) => (known(value) ?? 0) < 0;
 
 <style scoped>
 .against { min-inline-size: 0; }
-.against__lanes { display: grid; grid-template-columns: minmax(96px, auto) minmax(0, 1fr) auto; gap: 7px var(--space-3); margin: 0; padding: 0; list-style: none; }
+.against__lanes { display: grid; grid-template-columns: minmax(96px, auto) minmax(0, 1fr) auto; gap: var(--space-2) var(--space-3); margin: 0; padding: 0; list-style: none; }
 .against__lanes li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
-.against__name { max-inline-size: 22ch; font-size: var(--type-1); font-weight: var(--weight-word); line-height: 1.25; color: var(--text-2); }
-.against__bed { display: grid; gap: 3px; min-inline-size: 0; }
-.against__now { display: block; block-size: 18px; border-radius: 9px; background: linear-gradient(90deg, var(--hue-deep), var(--hue) 54%, var(--hue-lit)); }
+.against__name { max-inline-size: 22ch; font-size: var(--type-1); font-weight: var(--weight-word); line-height: var(--leading-head); color: var(--text-2); }
+.against__bed { display: grid; gap: var(--space-1); min-inline-size: 0; }
+.against__now { display: block; block-size: 18px; border-radius: var(--corner-inner); background: linear-gradient(90deg, var(--hue-deep), var(--hue) 54%, var(--hue-lit)); }
 html:not([dir='rtl']) .against__now { background: linear-gradient(270deg, var(--hue-deep), var(--hue) 54%, var(--hue-lit)); }
 .against__before { display: block; block-size: 6px; border-radius: var(--corner-pill); background: var(--rest); }
-.against__say { display: grid; justify-items: end; line-height: 1.15; }
-.against__say strong { font-size: var(--type-3); font-weight: var(--weight-lead); letter-spacing: -0.02em; }
+.against__say { display: grid; justify-items: end; line-height: var(--leading-tight); }
+.against__say strong { font-size: var(--type-3); font-weight: var(--weight-lead); }
 .against__say small { font-size: var(--type-0); color: var(--text-3); }
-.against__key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: var(--space-3) 0 0; font-size: var(--type-0); color: var(--text-3); }
+.against__key { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-3) 0 0; font-size: var(--type-0); color: var(--text-3); }
 .against__key i { inline-size: 18px; block-size: 10px; border-radius: var(--corner-pill); background: var(--hue); }
 .against__key .is-before { block-size: 6px; margin-inline-start: var(--space-3); background: var(--rest); }
 @media (max-width: 640px) { .against__lanes { grid-template-columns: minmax(0, 1fr) auto; } .against__bed { grid-column: 1 / -1; grid-row: 2; } .against__say { display: flex; align-items: baseline; gap: var(--space-2); } }

@@ -76,7 +76,7 @@ const options = computed(() => {
 .pager__close[aria-pressed='true'] { background: var(--bone); color: var(--on-bone); }
 .pager__perpage { padding-inline-end: var(--space-1); }
 .pager__perpage :deep(.select) { inline-size: auto; min-inline-size: 72px; border: 0; background-color: transparent; }
-.pager__turns { display: flex; align-items: center; gap: var(--space-1); padding: 3px; border-radius: var(--corner-pill); background: var(--control-ground, var(--tile)); }
+.pager__turns { display: flex; align-items: center; gap: var(--space-1); padding: var(--space-1); border-radius: var(--corner-pill); background: var(--control-ground, var(--tile)); }
 .pager__page { padding-inline: var(--space-2); }
 .pager__turns button { display: grid; place-items: center; inline-size: 40px; block-size: 40px; padding: 0; border: 0; border-radius: var(--corner-pill); background: var(--bone); color: var(--on-bone); cursor: pointer; }
 .pager__turns button:disabled { background: none; color: var(--text-3); cursor: default; }

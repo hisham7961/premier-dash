@@ -120,10 +120,10 @@ html:not([dir='rtl']) .rec__mark { transform: scaleX(-1); }
 .rec__top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3) var(--space-4); }
 .rec__is { flex: 1 1 auto; min-width: 0; }
 .rec__kind { margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-2); }
-.rec__name { margin: 0; font-size: var(--figure-middle); font-weight: var(--weight-lead); letter-spacing: -0.02em; line-height: var(--leading-head); overflow-wrap: anywhere; }
-.rec__under { margin: 2px 0 0; font-size: var(--type-2); font-weight: var(--weight-word); color: var(--text); overflow-wrap: anywhere; }
+.rec__name { margin: 0; font-size: var(--figure-middle); font-weight: var(--weight-lead); line-height: var(--leading-head); overflow-wrap: anywhere; }
+.rec__under { margin: var(--space-1) 0 0; font-size: var(--type-2); font-weight: var(--weight-word); color: var(--text); overflow-wrap: anywhere; }
 .rec__acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); }
-.rec__acts--cut { margin-inline-end: 52px; }
+.rec__acts--cut { margin-inline-end: var(--space-7); }
 .rec__turns { display: flex; align-items: center; gap: var(--space-1); }
 .rec__at { padding-inline: var(--space-1); font-size: var(--type-0); color: var(--text-2); }
 .rec__turn { display: grid; place-items: center; inline-size: 40px; block-size: 40px; padding: 0; border: 0; border-radius: var(--corner-pill); background: var(--up); color: var(--text); cursor: pointer; transition: background-color var(--time-quick) var(--spring); }
@@ -131,8 +131,8 @@ html:not([dir='rtl']) .rec__mark { transform: scaleX(-1); }
 .rec__turn:disabled { opacity: 0.45; cursor: default; }
 .rec__foot { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3) var(--space-6); margin-block-start: auto; }
 .rec__label { margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-2); }
-.rec__value { margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); letter-spacing: -0.035em; line-height: var(--leading-tight); white-space: nowrap; }
-.rec__value :deep(.fig__after), .rec__value :deep(.fig__code) { font-size: 0.5em; letter-spacing: 0; }
+.rec__value { margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); white-space: nowrap; }
+.rec__value :deep(.fig__after), .rec__value :deep(.fig__code) { font-size: 0.5em; }
 .rec__says { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); max-inline-size: 60ch; margin: var(--space-2) 0 0; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text); }
 .rec__moved { font-size: var(--type-0); }
 .rec__told { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0; }

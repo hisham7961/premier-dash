@@ -23,7 +23,7 @@ defineProps({
 </template>
 
 <style scoped>
-.share { display: inline-grid; gap: 6px; inline-size: 100%; min-inline-size: 104px; max-inline-size: 168px; font-size: var(--type-2); font-weight: var(--weight-name); }
+.share { display: inline-grid; gap: var(--space-2); inline-size: 100%; min-inline-size: 104px; max-inline-size: 168px; font-size: var(--type-2); font-weight: var(--weight-name); }
 /* A cell of figures keeps to the right in both languages, and so does its bar. */
 .share__bed { display: block; direction: rtl; block-size: 7px; border-radius: var(--corner-pill); background: var(--ring-rest); }
 .share__bar { display: block; block-size: 100%; border-radius: var(--corner-pill); background: linear-gradient(90deg, var(--hue), var(--hue-lit)); }

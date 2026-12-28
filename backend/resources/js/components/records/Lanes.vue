@@ -43,13 +43,15 @@ const more = (one) => (one.way ? { to: one.way } : props.picks ? { type: 'button
 </template>
 
 <style scoped>
-.lanes { display: grid; align-content: space-between; gap: 6px; min-inline-size: 0; margin: 0; padding: 0 0 var(--space-2); list-style: none; }
-.lanes__way { display: grid; grid-template-columns: minmax(84px, 24%) minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); inline-size: 100%; min-block-size: 32px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; text-decoration: none; }
+.lanes { display: grid; grid-template-columns: minmax(84px, 24%) minmax(0, 1fr) auto; align-content: space-between; gap: var(--space-2) var(--space-3); min-inline-size: 0; margin: 0; padding: 0 0 var(--space-2); list-style: none; }
+/* The figures end under each other, and so do the lanes. */
+.lanes li, .lanes__way { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
+.lanes__way { align-items: center; min-inline-size: 0; min-block-size: 32px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; text-decoration: none; }
 button.lanes__way, a.lanes__way { cursor: pointer; }
 .lanes__way:focus-visible { outline-offset: 3px; border-radius: var(--corner-small); }
-.lanes__name { font-size: var(--type-1); font-weight: var(--weight-word); line-height: 1.25; color: var(--text-2); overflow-wrap: anywhere; }
-.lanes__bed { display: flex; block-size: 28px; border-radius: 11px; background: color-mix(in srgb, var(--text) 6%, transparent); }
-.lanes__mark { position: relative; display: flex; justify-content: flex-end; overflow: hidden; border-radius: 11px; background: linear-gradient(270deg, var(--hue-lit), var(--hue) 46%, var(--hue-deep)); transition: inline-size var(--time-slow) var(--spring); }
+.lanes__name { font-size: var(--type-1); font-weight: var(--weight-word); line-height: var(--leading-head); color: var(--text-2); overflow-wrap: anywhere; }
+.lanes__bed { display: flex; block-size: 28px; border-radius: var(--corner-inner); background: color-mix(in srgb, var(--text) 6%, transparent); }
+.lanes__mark { position: relative; display: flex; justify-content: flex-end; overflow: hidden; border-radius: var(--corner-inner); background: linear-gradient(270deg, var(--hue-lit), var(--hue) 46%, var(--hue-deep)); transition: inline-size var(--time-slow) var(--spring); }
 html:not([dir='rtl']) .lanes__mark { background: linear-gradient(90deg, var(--hue-lit), var(--hue) 46%, var(--hue-deep)); }
 html[dir='rtl'] .lanes__mark { background: linear-gradient(270deg, var(--hue-lit), var(--hue) 46%, var(--hue-deep)); }
 /* The bead stands in the end of the lane, as it stands in the cap of a column. */
@@ -60,15 +62,13 @@ html[dir='rtl'] .lanes__mark { background: linear-gradient(270deg, var(--hue-lit
 .is-lit .lanes__name { color: var(--text); font-weight: var(--weight-name); }
 .lanes__say { min-inline-size: 5.4ch; font-size: var(--type-2); font-weight: var(--weight-figure); text-align: end; }
 .lanes--chosen .lanes__way:not(.is-lit, :hover) .lanes__bed { opacity: 0.5; }
-/* The three figures end under each other, and so do their lanes. */
-.lanes--thin { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--space-3); padding: 0; }
-.lanes--thin li, .lanes--thin .lanes__way { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
+.lanes--thin { grid-template-columns: auto minmax(0, 1fr) auto; padding: 0; }
 .lanes--thin .lanes__way { min-block-size: 28px; }
 .lanes--thin .lanes__name { color: var(--text); }
 .lanes--thin .lanes__bed { block-size: 18px; border-radius: var(--corner-pill); }
 .lanes--thin .lanes__mark { border-radius: var(--corner-pill); }
 .lanes--thin .lanes__mark::after { display: none; }
 @media (hover: hover) { :is(a, button).lanes__way:hover .lanes__name { color: var(--text); text-decoration: underline; text-underline-offset: 4px; } }
-@media (max-width: 640px) { .lanes__way, .lanes--thin .lanes__way { grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--space-3); min-block-size: 0; } .lanes__bed { grid-column: 1 / -1; grid-row: 2; block-size: 18px; } .lanes__mark::after { display: none; } }
+@media (max-width: 640px) { .lanes, .lanes--thin { grid-template-columns: minmax(0, 1fr) auto; } .lanes__way { gap: var(--space-1) var(--space-3); min-block-size: 0; } .lanes__bed { grid-column: 1 / -1; grid-row: 2; block-size: 18px; } .lanes__mark::after { display: none; } }
 @media (prefers-reduced-motion: no-preference) { .lanes li { animation: mark-appear var(--time-slow) var(--spring) calc(var(--n) * 40ms) both; } }
 </style>

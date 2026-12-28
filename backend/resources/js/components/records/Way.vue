@@ -46,7 +46,7 @@ const stations = computed(() => props.steps.map((step, n) => ({ ...step, next: p
 .way__mark { position: relative; z-index: 1; display: grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: var(--corner-pill); background: var(--ring-rest); color: var(--text-2); }
 .is-done .way__mark { background: linear-gradient(180deg, var(--hue), var(--hue-deep)); color: var(--violet-on); }
 .is-part .way__mark { background: repeating-linear-gradient(135deg, var(--hue) 0 2px, var(--tile) 2px 6px); box-shadow: inset 0 0 0 2px var(--hue); }
-.is-part .way__mark > .icon { box-sizing: content-box; padding: 4px; border-radius: var(--corner-pill); background: var(--tile); color: var(--text); }
+.is-part .way__mark > .icon { box-sizing: content-box; padding: var(--space-1); border-radius: var(--corner-pill); background: var(--tile); color: var(--text); }
 .way__told { position: absolute; inset-block-start: -3px; inset-inline-end: -3px; display: grid; place-items: center; inline-size: 18px; block-size: 18px; border-radius: var(--corner-pill); background: var(--bone); color: var(--on-bone); }
 .way__step.to-done::after { background: linear-gradient(180deg, var(--hue), var(--hue-deep)); }
 .way__step.to-part::after { background: repeating-linear-gradient(135deg, var(--hue) 0 2px, var(--ring-rest) 2px 6px); }

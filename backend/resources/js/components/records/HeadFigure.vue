@@ -27,7 +27,7 @@ defineProps({
 
 <style scoped>
 .hf__label { margin: 0; font-size: var(--type-2); font-weight: var(--weight-word); color: var(--text-2); }
-.hf__figure { margin: 2px 0 6px; font-size: var(--type-6); font-weight: var(--weight-lead); letter-spacing: -0.035em; line-height: var(--leading-tight); }
-.hf__figure :deep(.fig__code) { font-size: var(--type-1); letter-spacing: 0; }
+.hf__figure { margin: var(--space-1) 0 var(--space-2); font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.hf__figure :deep(.fig__code) { font-size: var(--type-1); }
 @media (max-width: 1239px) { .hf__figure { font-size: var(--type-5); } }
 </style>

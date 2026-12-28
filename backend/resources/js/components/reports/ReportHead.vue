@@ -35,7 +35,7 @@ defineProps({
 <style scoped>
 .rh { --control-ground: var(--up); display: grid; gap: var(--space-4) var(--space-6); padding: var(--space-5); }
 .rh__is { display: flex; flex-direction: column; min-inline-size: 0; }
-.rh__name { margin: 0; font-size: var(--figure-large); font-weight: var(--weight-lead); letter-spacing: -0.02em; line-height: var(--leading-head); text-wrap: balance; }
+.rh__name { margin: 0; font-size: var(--figure-large); font-weight: var(--weight-lead); line-height: var(--leading-head); text-wrap: balance; }
 .rh__says { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .rh__more { margin-block-start: auto; padding-block-start: var(--space-3); }
 .rh__drawing { min-inline-size: 0; }

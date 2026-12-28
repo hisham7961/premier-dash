@@ -1052,8 +1052,8 @@ watch(() => filters.analyticsQuery, () => {
  */
 .rail {
     border-radius: var(--corner-tile);
-    background: linear-gradient(165deg, var(--fill-a), var(--fill-b));
-    box-shadow: inset 0 0 0 1px var(--lit-b), var(--sheet-shade);
+    background: var(--tile);
+    box-shadow: var(--sheet-shade);
     position: relative;
     padding: var(--space-3);
     max-height: calc(100vh - 32px);

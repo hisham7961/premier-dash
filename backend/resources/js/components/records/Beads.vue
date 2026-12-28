@@ -3,7 +3,7 @@
  * How many there are of each kind, one bead for one record: countable things are drawn as things. A group is pressed to turn the register
  * into its rows.
  *
- *     <Beads v-model="state" :label="…" :groups="[{ key, name, held, hue, isOpen, mark: { held, hue, name } }]" picks />
+ *     <Beads v-model="state" :label="…" :groups="[{ key, name, held, hue, isOpen, part: { held, hue, name } }]" picks />
  *
  * `held` is the server's own count. Where there are more than fit one bead stands for several, and `each` says so in the caller's words.
  * `isOpen` leaves the beads hollow: what is still to come. `part` colours some of the group's beads, the late ones among those that wait.
@@ -59,9 +59,9 @@ const pick = (one) => { chosen.value = chosen.value === one.key ? null : one.key
 button.beads__way { cursor: pointer; }
 .beads__way:focus-visible { outline-offset: 5px; }
 .beads__say { display: grid; gap: 0; font-size: var(--type-1); color: var(--text-2); white-space: nowrap; }
-.beads__say strong { font-size: var(--figure-middle); line-height: 1.15; font-weight: var(--weight-lead); color: var(--text); }
+.beads__say strong { font-size: var(--figure-middle); line-height: var(--leading-tight); font-weight: var(--weight-lead); color: var(--text); }
 .beads__say em { font-size: var(--type-0); font-style: normal; font-weight: var(--weight-name); color: var(--d); }
-.beads__field { display: grid; grid-template-rows: repeat(var(--deep), var(--bead)); grid-auto-flow: column; grid-auto-columns: var(--bead); gap: 4px; justify-content: start; }
+.beads__field { display: grid; grid-template-rows: repeat(var(--deep), var(--bead)); grid-auto-flow: column; grid-auto-columns: var(--bead); gap: var(--space-1); justify-content: start; }
 .beads__field i { border-radius: var(--corner-pill); background: var(--hue); }
 .beads__field .is-open { background: none; box-shadow: inset 0 0 0 2.5px var(--hue); }
 .beads__field .is-marked { background: var(--c); box-shadow: none; }
@@ -69,6 +69,6 @@ button.beads__way { cursor: pointer; }
 .is-lit .beads__say span { font-weight: var(--weight-name); color: var(--text); }
 @media (hover: hover) { button.beads__way:hover .beads__say > span { text-decoration: underline; text-underline-offset: 4px; } }
 .beads__each { margin: var(--space-2) 0 0; font-size: var(--type-0); color: var(--text-3); }
-@media (max-width: 640px) { .beads__field { grid-template-rows: none; grid-auto-flow: row; grid-template-columns: repeat(auto-fill, 11px); grid-auto-rows: 11px; gap: 3px; } .beads__group { flex: 1 1 100%; } .beads--few .beads__group { flex: 1 1 30%; } .beads--few .beads__field { grid-template-columns: repeat(auto-fill, 22px); grid-auto-rows: 22px; } .beads__way { inline-size: 100%; } }
+@media (max-width: 640px) { .beads__field { grid-template-rows: none; grid-auto-flow: row; grid-template-columns: repeat(auto-fill, 11px); grid-auto-rows: 11px; gap: var(--space-1); } .beads__group { flex: 1 1 100%; } .beads--few .beads__group { flex: 1 1 30%; } .beads--few .beads__field { grid-template-columns: repeat(auto-fill, 22px); grid-auto-rows: 22px; } .beads__way { inline-size: 100%; } }
 @media (prefers-reduced-motion: no-preference) { .beads__field { animation: mark-appear var(--time-slow) var(--spring) both; } }
 </style>
