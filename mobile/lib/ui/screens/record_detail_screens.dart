@@ -293,7 +293,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
       // for, in the first view. A credit note says so here, because it changes what the figure under it means.
       SubjectHead(
         '${customer['name'] ?? '—'}',
-        kind: '${strings('invoices.title')} · ${widget.title}',
+        kind: strings('invoices.title'),
         about: strings('invoices.due', {'date': formats.date(data['due_date'] as String?)}),
         states: [
           if (data['is_credit_note'] == true)
@@ -589,10 +589,9 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
       // warehouse panel above already carries it, broken down and totalled.
       SectionCard(
         title: strings('products.catalogue'),
-        trailing: StatusChip(
-          strings(active ? 'products.active' : 'products.inactive'),
-          tone: active ? PremierColors.of(context).positive : null,
-        ),
+        // A product that is still sold is the usual case and says nothing; one that has been
+        // withdrawn from the catalogue is what a reader needs to see.
+        trailing: active ? null : NewsMark(strings('products.inactive'), news: News.watch),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -687,7 +686,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
       // the system keeps for money in and money out, with the word beside it.
       SubjectHead(
         '${partner['name'] ?? '—'}',
-        kind: '${strings('payments.title')} · ${widget.title}',
+        kind: strings('payments.title'),
         about: formats.facts([
           strings(inbound ? 'payments.inbound' : 'payments.outbound'),
           formats.date(data['date'] as String?),
@@ -783,7 +782,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
       // so what leads it is the day: the one thing a reader opens it to check.
       SubjectHead(
         '${partner['name'] ?? '—'}',
-        kind: '${strings.or('deliveries.kinds.$kind', kind)} · ${widget.title}',
+        kind: strings.or('deliveries.kinds.$kind', kind),
         about: data['completed_at'] == null
             ? strings('deliveries.scheduledFor', {
                 'date': formats.dateTime(data['scheduled_at'] as String?),

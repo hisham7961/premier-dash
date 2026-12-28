@@ -1255,11 +1255,16 @@ void main() {
         StockScreen(auth: auth),
         locale: theme.locale,
         brightness: theme.brightness,
-        // The batch list is the second view of the stock screen, so it has to be switched
-        // to. An untouched picture would be the balances again under a different name.
+        // The batch list is the third view of the stock screen, so it has to be switched to. An untouched
+        // picture would be the item breakdown again under a different name. Which view the screen is showing is
+        // one pick on the register's own line, and its choices are in the sheet that pick opens.
         after: (tester) async {
           final labels = Strings(Locale(theme.locale));
-          await tester.tap(find.text(labels('nav.lots')));
+          await tester.tap(find.text(labels('stock.byItem')));
+          for (var i = 0; i < 6; i++) {
+            await tester.pump(const Duration(milliseconds: 120));
+          }
+          await tester.tap(find.text(labels('nav.lots')).last);
           for (var i = 0; i < 6; i++) {
             await tester.pump(const Duration(milliseconds: 120));
           }
