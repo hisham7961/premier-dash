@@ -15,6 +15,7 @@ import { useOwnRights } from './composables/useOwnRights.js';
 import { useAuthStore } from './stores/auth.js';
 import { useUiStore } from './stores/ui.js';
 import { useI18n, applyDocumentLocale } from './i18n/index.js';
+import { centerOf } from './lib/centerOf.js';
 import { isEnding, minutesLeft } from './lib/session.js';
 
 const auth = useAuthStore();
@@ -28,6 +29,9 @@ const bare = computed(() => route.meta.layout === 'bare' || !auth.isAuthenticate
 /** The pages that belong with this one. A center has a row of its own, inside its frame. */
 const { here } = useAreas();
 const beside = computed(() => (here.value?.pages.length > 1 ? here.value : null));
+
+/** The two hues and the pattern of light of the center it is of, for every part that reads them (`tokens.css`). */
+watch(() => centerOf(route.path), (center) => { document.documentElement.dataset.center = center; }, { immediate: true });
 
 const sessionEnding = computed(() => auth.isAuthenticated && isEnding(auth.sessionRemainingMs));
 const minutes = computed(() => minutesLeft(auth.sessionRemainingMs));
@@ -67,15 +71,16 @@ onBeforeUnmount(() => stopSessionWatch?.());
 </script>
 
 <template>
-    <div class="shell" :class="{ 'shell--bare': bare }">
+    <div class="shell" :class="{ 'shell--bare': bare, 'shell--named': ui.railOpen }">
         <HueDefs />
         <a v-if="!bare" class="shell__skip" href="#page">{{ t('nav.toPage') }}</a>
         <SideNav v-if="!bare" />
 
         <div class="shell__main">
-            <TopBar v-if="!bare" />
-            <PagesRow v-if="!bare && beside" :key="beside.key" class="shell__pages" :pages="beside.pages" :label="beside.name" />
-            <div v-if="!bare" id="row-pages" />
+            <TopBar v-if="!bare">
+                <PagesRow v-if="beside" :key="beside.key" class="shell__pages" :pages="beside.pages" :label="beside.name" />
+                <div id="row-pages" />
+            </TopBar>
             <!-- In a small window: whose figures and over which days. One row, in the same place on every page. -->
             <div v-if="!bare" class="shell__scope"><div id="row-scope" /></div>
 
@@ -130,7 +135,7 @@ onBeforeUnmount(() => stopSessionWatch?.());
 .shell { min-height: 100vh; }
 .shell__main { display: flex; flex-direction: column; min-width: 0; min-height: 100vh; }
 .shell__content { flex: 1; min-width: 0; outline: none; }
-.shell__pages { margin-block-end: var(--space-2); padding-inline: var(--space-3); }
+.shell__pages { min-width: 0; }
 .shell__scope { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: 0 var(--space-3) var(--space-2); }
 .shell__scope:not(:has(> * > *)) { display: none; }
 .shell__scope > * { display: contents; }
@@ -146,21 +151,21 @@ onBeforeUnmount(() => stopSessionWatch?.());
     transform: translateY(-200%);
 }
 .shell__skip:focus { transform: none; }
-/* The dock stands beside the page, and the page takes the rest. */
+/* The rail stands beside the page, and the page takes the rest. */
 @media (min-width: 900px) {
     .shell:not(.shell--bare) {
-        --beside-the-dock: 92px;
+        --beside-the-dock: calc(var(--frame-rail) + 2 * var(--space-3) + var(--space-1));
         max-width: 1800px;
         margin-inline: auto;
         padding-inline: var(--beside-the-dock) var(--space-4);
+        transition: padding var(--time-slow) var(--spring);
     }
-    .shell__pages { padding-inline: 0; }
 }
-/* Beside the full rail the pages of the area stand in it, and need no row of their own. */
+/* Beside the rail with its names the pages of the place hang in it, and need no row of their own. */
 @media (min-width: 1240px) {
-    .shell:not(.shell--bare) { --beside-the-dock: 246px; }
-    .shell__pages { display: none; }
+    .shell--named:not(.shell--bare) { --beside-the-dock: calc(var(--frame-open) + 2 * var(--space-3) + var(--space-1)); }
+    .shell--named .shell__pages { display: none; }
 }
 .shell--bare .shell__content { display: grid; }
-@media print { .shell.shell { max-width: none; padding: 0; } .shell__pages { display: none; } }
+@media print { .shell.shell { max-width: none; padding: 0; } }
 </style>
