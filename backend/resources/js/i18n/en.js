@@ -12592,6 +12592,17 @@ export default {
         // payers table. Written as "finance.invoices" on the page and missing from both
         // dictionaries, so the heading printed the dotted key itself.
         invoices: 'Invoices settled',
+        // One sheet with the whole way from what was invoiced to what was left.
+        statement: 'The statement',
+        theWay: 'From net invoiced sales to net profit',
+        // The finding the headline says where the margin can be worked out from the answer.
+        leftOfHundred: 'Of every 100 invoiced, {share} was left',
+        ageingFinding: '{share} of what is owed is over 90 days old',
+        needsYou: 'Needs you',
+        nothingWaits: 'Nothing on this page waits for anybody.',
+        oldestOwed: 'Owed for more than 90 days',
+        oldOwedWaits: '{amount} has been owed for more than 90 days',
+        kindsWait: '{amount} of expenses has no kind yet, so some figures here are estimates',
     },
     inventory: {
         excludedWithoutCost: {

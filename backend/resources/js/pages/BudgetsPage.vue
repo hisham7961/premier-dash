@@ -33,14 +33,18 @@ import PageHeader from '../components/PageHeader.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
 import MoneyText from '../components/MoneyText.vue';
 import VarianceText from '../components/VarianceText.vue';
-import ProgressBar from '../components/ProgressBar.vue';
 import StateBlock from '../components/StateBlock.vue';
 import StatusChip from '../components/StatusChip.vue';
-import UiCard from '../components/UiCard.vue';
+import Sheet from '../components/layout/Sheet.vue';
+import SheetPart from '../components/layout/SheetPart.vue';
+import Bullet from '../components/charts/Bullet.vue';
+import NoteLine from '../components/ui/NoteLine.vue';
+import OpenableLink from '../components/legal/OpenableLink.vue';
 import { budgets as api } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useOpenable } from '../composables/useOpenable.js';
+import { isolateFigures } from '../components/figureText.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate, formatDateTime } from '../lib/format.js';
 import { isAvailable } from '../lib/metric.js';
@@ -107,9 +111,50 @@ function basis(metric) {
 }
 
 /** The share of the plan reached: earned of a plan for revenue, spent of a plan for costs. */
-const shareOf = (period) => [period.achievement_percent, period.consumption_percent].find(isAvailable)?.value ?? null;
 
 /** The run-rate sentence, from the first subject that has one: they are all the same text. */
+/**
+ * The periods of one plan as rows of one drawing: what was spent or made against what was planned for it, each row on
+ * its own plan so that a small period and a large one are read beside each other.
+ *
+ * Nothing is worked out here. `value`, `plan` and `expected` are the server's own figures, and a period it could not
+ * measure brings none and is drawn as a row with no bar.
+ */
+const periodsOf = (entry) => entry.periods.map((period) => ({
+    key: period.id,
+    name: `${formatDate(period.period?.start, locale.value)} \u2013 ${formatDate(period.period?.end, locale.value)}`,
+    value: period.actual?.state === 'ok' || period.actual?.state === 'estimated' ? period.actual.value : null,
+    plan: period.budget?.value ?? null,
+    expected: period.expected_to_date?.value ?? null,
+    isShort: period.status === 'over' || period.status === 'at_risk',
+    status: t(`budgets.status.${period.status}`, {}, period.status),
+    // What is over and what is under a plan is the server's judgement, never the sign of the figure.
+    variance: period.variance,
+    favourable: period.favourable,
+}));
+
+/** What stands under the drawing of one plan: what the server said of a period, each sentence once. */
+const saidOf = (entry) => {
+    const lines = entry.periods.flatMap((period) => [
+        basis(period.actual),
+        basis(period.expected_to_date),
+        period.note,
+        period.version ? saidIn(period.version) : null,
+    ]);
+
+    return [...new Set(lines.filter(Boolean))];
+};
+
+/*
+ * Which of those sentences names a version, and where that version is kept.
+ *
+ * The sentence is its own key: two periods approved in the same version say the same sentence and lead to the same
+ * place, so they are one line that still leads where it led when it was a line of its own.
+ */
+const versionsIn = (entry) => new Map(entry.periods
+    .filter((period) => period.version && versionsOf(period.version))
+    .map((period) => [saidIn(period.version), versionsOf(period.version)]));
+
 const anyYear = computed(() => {
     for (const entry of subjects.value) {
         const sentence = basis(entry.year?.forecast);
@@ -134,10 +179,11 @@ watch(() => filters.analyticsQuery, () => list.load(), { deep: true });
         <StateBlock v-if="list.state.value !== 'ready'" :state="list.state.value" :rows="4" @retry="list.load()" />
 
         <template v-else>
-            <!-- The plan-versus-record warning, before any figure. -->
-            <p v-for="warning in meta?.warnings ?? []" :key="warning.code" class="warning">
-                {{ bilingual(warning) }}
-            </p>
+            <!--
+                What a budget figure is, before any of them is read: this platform's own management plan and never a
+                posting. It changes the meaning of every figure below, so it stands in sight, in one line.
+            -->
+            <NoteLine :notes="(meta?.warnings ?? []).map(bilingual)" marked />
 
             <StateBlock
                 v-if="!subjects.length"
@@ -149,127 +195,88 @@ watch(() => filters.analyticsQuery, () => list.load(), { deep: true });
             </StateBlock>
 
             <div v-else class="subjects">
-                <section v-for="(entry, index) in subjects" :key="index" class="subject">
-                    <header class="subject__head">
-                        <h2 class="subject__name">{{ subjectLabel(entry.subject) }}</h2>
-                        <p class="subject__where">
-                            <span>{{ entry.subject.company }}</span>
-                            <span v-if="memberLabel(entry.subject)">{{ memberLabel(entry.subject) }}</span>
-                            <span>{{ t(`budgets.periodType.${entry.subject.period_type}`, {}, entry.subject.period_type) }}</span>
-                            <span dir="ltr">{{ entry.subject.currency }}</span>
-                            <router-link v-if="isLegalCosts(entry.subject) && mayOpenLegalCosts" :to="LEGAL_COSTS">{{ t('budgets.legalCosts') }}</router-link>
-                        </p>
-                    </header>
+                <!--
+                    One sheet for each plan. Its periods were a card each, with four figures and a bar that clamps a
+                    reading past the plan to a full track; they are rows of one drawing now, each against its own plan,
+                    with the plan as a mark so that going past it is seen as going past it.
+                -->
+                <Sheet v-for="(entry, index) in subjects" :key="index" :title="subjectLabel(entry.subject)">
+                    <template #acts>
+                        <OpenableLink v-if="isLegalCosts(entry.subject) && mayOpenLegalCosts" :to="LEGAL_COSTS">{{ t('budgets.legalCosts') }}</OpenableLink>
+                    </template>
 
-                    <ol class="periods">
-                        <li v-for="period in entry.periods" :key="period.id">
-                            <UiCard padded>
-                                <div class="card__top">
-                                    <StatusChip
-                                        :tone="STATUS_TONE[period.status] ?? 'neutral'"
-                                        :label="t(`budgets.status.${period.status}`, {}, period.status)"
-                                    />
-                                    <span class="card__period">
-                                        <bdi>{{ formatDate(period.period?.start, locale) }}</bdi>
-                                        –
-                                        <bdi>{{ formatDate(period.period?.end, locale) }}</bdi>
-                                    </span>
-                                    <span v-if="period.period?.is_complete" class="card__elapsed">
-                                        {{ t('budgets.periodComplete') }}
-                                    </span>
-                                    <span v-else-if="!period.period?.is_future" class="card__elapsed">
-                                        {{ t('budgets.daysElapsed', {
-                                            elapsed: period.period?.days_elapsed,
-                                            total: period.period?.days_total,
-                                        }) }}
-                                    </span>
-                                </div>
-
-                                <dl class="card__figures">
-                                    <div class="card__pair">
-                                        <dt>{{ t('budgets.planned') }}</dt>
-                                        <dd><MoneyText :metric="period.budget" /></dd>
-                                    </div>
-                                    <div class="card__pair">
-                                        <dt>{{ t('budgets.actual') }}</dt>
-                                        <dd><MoneyText :metric="period.actual" /></dd>
-                                    </div>
-                                    <div class="card__pair">
-                                        <dt>{{ t('budgets.variance') }}</dt>
-                                        <dd><VarianceText :metric="period.variance" :favourable="period.favourable" /></dd>
-                                    </div>
-                                    <div v-if="period.expected_to_date" class="card__pair">
-                                        <dt>{{ t('budgets.expectedToDate') }}</dt>
-                                        <dd><MoneyText :metric="period.expected_to_date" /></dd>
-                                    </div>
-                                </dl>
-
-                                <ProgressBar
-                                    v-if="shareOf(period) !== null"
-                                    :percent="shareOf(period)"
-                                    :tone="STATUS_TONE[period.status] ?? 'brand'"
-                                    :label="t('budgets.ofPlan', { percent: shareOf(period) })"
-                                />
-
-                                <p v-if="basis(period.expected_to_date)" class="definition">
-                                    {{ basis(period.expected_to_date) }}
-                                </p>
-                                <p v-if="basis(period.actual)" class="definition">{{ basis(period.actual) }}</p>
-                                <p v-if="period.version" class="definition">
-                                    <router-link v-if="versionsOf(period.version)" :to="versionsOf(period.version)">{{ saidIn(period.version) }}</router-link>
-                                    <template v-else>{{ saidIn(period.version) }}</template>
-                                </p>
-                                <!-- The owner's own words, in whatever language they typed
-                                     them: `dir="auto"` so an English note inside an Arabic page
-                                     does not arrive with its full stop at the front. -->
-                                <p v-if="period.note" class="note" dir="auto">{{ period.note }}</p>
-                            </UiCard>
-                        </li>
-                    </ol>
+                    <SheetPart flush>
+                        <Bullet
+                            :items="periodsOf(entry)"
+                            :currency="entry.subject.currency"
+                            :decimals="meta?.currency_decimals ?? 3"
+                            :label="subjectLabel(entry.subject)"
+                            :plan-name="t('budgets.planned')"
+                            :height="Math.max(140, entry.periods.length * 84)"
+                        >
+                            <!-- Under a plan to spend and over a plan to earn are welcome, and the word says which. -->
+                            <template #note="{ item }">
+                                <span class="against">{{ item.status }}</span>
+                                <VarianceText :metric="item.variance" :favourable="item.favourable" />
+                            </template>
+                        </Bullet>
+                        <NoteLine :notes="saidOf(entry)" marked>
+                            <template #default="{ note }">
+                                <OpenableLink v-if="versionsIn(entry).has(note)" :to="versionsIn(entry).get(note)">{{ note }}</OpenableLink>
+                                <template v-else>{{ isolateFigures(String(note)) }}</template>
+                            </template>
+                        </NoteLine>
+                    </SheetPart>
 
                     <!-- The fiscal year the periods sit in: plan to date, and where a run rate ends it. -->
-                    <UiCard
+                    <SheetPart
                         v-if="entry.year"
                         :title="t('budgets.yearTitle', { year: entry.year.fiscal_year })"
-                        :subtitle="t('budgets.yearSubtitle', {
+                        :note="t('budgets.yearSubtitle', {
                             periods: entry.year.periods_budgeted,
                             elapsed: entry.year.days_elapsed,
                             total: entry.year.days_total,
                         })"
-                        padded
                     >
-                        <dl class="card__figures">
-                            <div class="card__pair">
+                        <dl class="year">
+                            <div>
                                 <dt>{{ t('budgets.yearPlanned') }}</dt>
-                                <dd><MoneyText :metric="entry.year.budget" /></dd>
+                                <dd class="figure-column"><MoneyText :metric="entry.year.budget" /></dd>
                             </div>
-                            <div class="card__pair">
+                            <div>
                                 <dt>{{ t('budgets.yearActual') }}</dt>
-                                <dd><MoneyText :metric="entry.year.actual_to_date" /></dd>
+                                <dd class="figure-column"><MoneyText :metric="entry.year.actual_to_date" /></dd>
                             </div>
-                            <div class="card__pair">
+                            <div>
                                 <dt>
                                     {{ t('budgets.yearForecast') }}
                                     <StatusChip tone="warning" :label="t('budgets.runRate')" />
                                 </dt>
-                                <dd><MoneyText :metric="entry.year.forecast" /></dd>
+                                <dd class="figure-column"><MoneyText :metric="entry.year.forecast" /></dd>
                             </div>
-                            <div class="card__pair">
+                            <div>
                                 <dt>{{ t('budgets.yearForecastVariance') }}</dt>
-                                <dd><VarianceText :metric="entry.year.forecast_variance" :favourable="entry.year.forecast_favourable" /></dd>
+                                <dd class="figure-column"><VarianceText :metric="entry.year.forecast_variance" :favourable="entry.year.forecast_favourable" /></dd>
                             </div>
                         </dl>
+                    </SheetPart>
 
-                    </UiCard>
-                </section>
+                    <template #foot>
+                        <NoteLine
+                            :notes="[
+                                entry.subject.company,
+                                memberLabel(entry.subject),
+                                t(`budgets.periodType.${entry.subject.period_type}`, {}, entry.subject.period_type),
+                                entry.subject.currency,
+                            ]"
+                        />
+                    </template>
+                </Sheet>
             </div>
 
             <!-- The two sentences every year card would otherwise carry, printed once. A
                  caveat repeated under four cards stops being read after the first. -->
-            <div v-if="anyYear" class="footnotes">
-                <p class="definition">{{ anyYear }}</p>
-                <p class="definition">{{ t('budgets.yearPartial') }}</p>
-            </div>
+            <NoteLine v-if="anyYear" :notes="[anyYear, t('budgets.yearPartial')]" marked />
 
             <p v-if="meta?.synced_at" class="synced">
                 {{ t('budgets.synced', { at: formatDateTime(meta.synced_at, locale) }) }}
@@ -281,6 +288,17 @@ watch(() => filters.analyticsQuery, () => list.load(), { deep: true });
 </template>
 
 <style scoped>
+.against { margin-inline-end: var(--space-3); }
+.year {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--space-5) var(--space-6);
+    margin: 0;
+}
+.year div { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.year dt { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: var(--type-1); color: var(--text-2); }
+.year dd { margin: 0; font-size: var(--type-4); font-weight: 400; }
+
 .warning {
     margin: 0 0 var(--space-3);
     padding: var(--space-3) var(--space-4);

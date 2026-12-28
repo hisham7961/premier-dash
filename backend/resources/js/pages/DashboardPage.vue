@@ -1,48 +1,51 @@
 <script setup>
 /*
- * The executive overview.
+ * The main dashboard: what needs the owner now, and then how the business stands.
  *
- * Composition: dark gradient hero carrying the single figure that matters, with the date
- * pill in the opposite corner, bleeding into a light sheet that holds everything else. The
- * honesty banners sit at the top of the sheet, where they cannot be scrolled past
- * accidentally.
+ * Template T1. The first screen holds the figure of the day on the course it took, and beside it the matters the
+ * engine itself found — the ones that were a page away on `/insights` and are the reason anybody opens a dashboard.
+ * Under them the state: what was reached against what was planned, the headline figures as one dense list rather than
+ * eight equal boxes, where the money stands, and who bought. `docs/design/pages/finance.md` says where each went.
+ *
+ * Nothing here works a figure out. Every amount, word and reason is the server's own.
  */
-import { computed, onMounted, watch, ref, defineAsyncComponent } from 'vue';
+import { computed, onMounted, watch, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import HeroPanel from '../components/HeroPanel.vue';
-import SheetSurface from '../components/SheetSurface.vue';
-import DateRangePill from '../components/DateRangePill.vue';
-import InBar from '../components/frame/InBar.vue';
-import ScopePill from '../components/ScopePill.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
+import PageBody from '../components/PageBody.vue';
+import PageHeader from '../components/PageHeader.vue';
 import FreshnessLine from '../components/FreshnessLine.vue';
 import FreshnessBanners from '../components/FreshnessBanners.vue';
-import MetricGrid from '../components/MetricGrid.vue';
-import MetricTile from '../components/MetricTile.vue';
-import MoneyText from '../components/MoneyText.vue';
-import AskButton from '../components/AskButton.vue';
+import LeadArea from '../components/layout/LeadArea.vue';
+import NeedsYou from '../components/layout/NeedsYou.vue';
+import Sheet from '../components/layout/Sheet.vue';
+import SheetPart from '../components/layout/SheetPart.vue';
+import TileGrid from '../components/layout/TileGrid.vue';
+import Tile from '../components/layout/Tile.vue';
+import Columns from '../components/charts/Columns.vue';
+import Bullet from '../components/charts/Bullet.vue';
+import FigureText from '../components/ui/FigureText.vue';
+import NoteLine from '../components/ui/NoteLine.vue';
 import ChangeBadge from '../components/ChangeBadge.vue';
-import TargetCard from '../components/TargetCard.vue';
+import AskButton from '../components/AskButton.vue';
 import MetricNotes from '../components/MetricNotes.vue';
-import UiCard from '../components/UiCard.vue';
+import OpenableLink from '../components/legal/OpenableLink.vue';
 import StateBlock from '../components/StateBlock.vue';
 import StatusChip from '../components/StatusChip.vue';
-import { analytics } from '../api/endpoints.js';
+import { analytics, insights as insightsApi } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
+import { useOpenable } from '../composables/useOpenable.js';
 import { scopeNaming } from '../lib/scope.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useI18n } from '../i18n/index.js';
-import { formatNumber } from '../lib/format.js';
-import { emptyText } from '../lib/metric.js';
-
-// ECharts is a third of the bundle. Loading it as its own chunk keeps the first paint of
-// the dashboard — the figures, which is what the hero is for — ahead of the chart.
-const TrendChart = defineAsyncComponent(() => import('../components/TrendChart.vue'));
+import { formatDate, formatNumber } from '../lib/format.js';
+import { isAvailable } from '../lib/metric.js';
 
 const filters = useFilterStore();
 const auth = useAuthStore();
 const router = useRouter();
+const opens = useOpenable();
 const { t, tn, locale } = useI18n();
 
 const filterOpen = ref(false);
@@ -54,6 +57,16 @@ const position = computed(() => payload.value?.position ?? {});
 const meta = computed(() => payload.value?.meta ?? null);
 const freshness = computed(() => meta.value?.freshness ?? null);
 const hero = computed(() => headline.value.confirmed_orders ?? null);
+const money = computed(() => ({ currency: meta.value?.reporting_currency ?? null, decimals: meta.value?.reporting_currency_decimals ?? 2 }));
+
+/** The days the answer covers, in the words the period control uses, so the two never disagree. */
+const period = computed(() => {
+    const range = meta.value?.range ?? null;
+    if (range === null) return null;
+    if (range.preset && range.preset !== 'custom') return t(`range.${range.preset}`);
+
+    return range.start && range.end ? `${formatDate(range.start, locale.value)} \u2013 ${formatDate(range.end, locale.value)}` : null;
+});
 
 /*
  * The scope of the answer, named.
@@ -70,7 +83,7 @@ const noCompanySelected = computed(() => payload.value !== null && naming.value.
 
 const companyLabel = computed(() => {
     // Whom it covers is for the answer to say, and until then its line stays empty.
-    if (payload.value === null) return '\u00a0';
+    if (payload.value === null) return null;
 
     const { kind, count, id } = naming.value;
     if (kind === 'none') return t('filters.noCompanySelected');
@@ -82,340 +95,306 @@ const companyLabel = computed(() => {
     return tn('filters.nCompanies', count);
 });
 
-const headlineTiles = computed(() => [
-    { key: 'order_count', kind: 'count', icon: 'orders', accent: 'brand', to: '/orders' },
-    { key: 'average_order_value', kind: 'money', icon: 'average', accent: 'info' },
-    { key: 'net_invoiced_sales', kind: 'money', icon: 'invoices', accent: 'brand', to: '/invoices' },
-    { key: 'gross_profit', kind: 'money', icon: 'sales', accent: 'positive' },
-    { key: 'net_profit', kind: 'money', icon: 'profit', accent: 'positive' },
-    { key: 'collections', kind: 'money', icon: 'collections', accent: 'info' },
-    { key: 'active_customers', kind: 'count', icon: 'customers', accent: 'warning' },
-]);
+/*
+ * What the engine found in these same figures. It is the one thing on a dashboard that asks for a decision, and it
+ * stood a page away on `/insights`. The same address answers both, with the same words, the same method and the same
+ * way to the records: this page shows the first few and leads to the rest.
+ */
+const seesInsights = computed(() => auth.pageOf('insights') !== null);
+const found = useResource((signal) => insightsApi.list(filters.query, signal));
+const foundRows = computed(() => found.data.value?.data ?? []);
+
+const waiting = computed(() => foundRows.value.slice(0, 5).map((one, index) => ({
+    key: `${one.kind}:${one.subject ?? index}`,
+    kind: t(`insights.severity.${one.severity}`, {}, one.severity),
+    title: one.title,
+    note: index === 0 ? one.body : null,
+    isLate: one.severity === 'urgent',
+    to: one.where?.route ? { path: one.where.route, query: { ...filters.query, ...(one.where.query ?? {}) } } : null,
+})));
 
 /*
- * `metric` names the dictionary entry where it is spelled differently from the payload key. The
- * payload is this screen's own shape and the dictionary is the product's; mapping one to the
- * other here is presentation, and no explanation is restated — §29's rule is that a formula
- * shown must be the formula computed, and every word of both still comes from the server.
+ * The course of the figure that leads. `TrendChart` drew one thin line through daily sums, which joins days that have
+ * nothing to do with each other; a day is a sum and a sum is a column.
  */
-const positionTiles = computed(() => [
-    { key: 'receivables', icon: 'receivables', accent: 'warning' },
-    { key: 'payables', icon: 'payables', accent: 'danger' },
-    { key: 'cash', metric: 'cash_position', icon: 'cash', accent: 'positive' },
-    { key: 'stock_value', icon: 'inventory', accent: 'brand' },
+const course = computed(() => (payload.value?.trend?.points ?? []).map((point) => ({
+    key: point.bucket,
+    name: formatDate(point.bucket.slice(0, 10), locale.value),
+    value: point.state === 'ok' ? point.value : null,
+})));
+
+/**
+ * The headline figures as one list: name, figure, how it moved. Eight tiles of equal weight said that none of them
+ * mattered more than another; a list says the same figures and takes a third of the room.
+ */
+const HEADLINE = [
+    { key: 'order_count', kind: 'count', to: '/orders' },
+    { key: 'average_order_value', kind: 'money' },
+    { key: 'net_invoiced_sales', kind: 'money', to: '/invoices' },
+    { key: 'gross_profit', kind: 'money' },
+    { key: 'net_profit', kind: 'money' },
+    { key: 'collections', kind: 'money' },
+    { key: 'active_customers', kind: 'count', to: '/customers' },
+];
+
+const figures = computed(() => [
+    ...HEADLINE.map((one) => ({ ...one, label: t(`dashboard.${one.key}`), change: headline.value[one.key] ?? null, metric: headline.value[one.key]?.current ?? null })),
+    { key: 'gross_margin_percent', kind: 'percent', label: t('dashboard.gross_margin_percent'), change: null, metric: payload.value?.margin?.gross_margin_percent ?? null },
 ]);
 
-onMounted(load);
-watch(() => filters.query, () => load(), { deep: true });
+const POSITION = [
+    { key: 'receivables', metric: 'receivables', to: '/invoices' },
+    { key: 'payables', metric: 'payables' },
+    { key: 'cash', metric: 'cash_position' },
+    { key: 'stock_value', metric: 'stock_value', to: '/stock' },
+];
+
+const standing = computed(() => POSITION.map((one) => ({ ...one, label: t(`dashboard.${one.key}`), value: position.value[one.key] ?? null })));
+
+/*
+ * What was reached against what was planned, drawn so that the plan has a mark of its own: a target reached four
+ * times over used to be a full bar and no more, which says the same as one reached exactly.
+ */
+const targets = computed(() => {
+    const each = payload.value?.target?.by_metric?.length ? payload.value.target.by_metric : [payload.value?.target];
+
+    return each
+        .filter((one) => one && (one.metric_key || isAvailable(one.target)))
+        .map((one) => ({
+            key: one.metric_key ?? 'target',
+            name: (locale.value === 'ar' ? one.metric_label_ar : one.metric_label) || t('targets.target'),
+            value: one.achieved?.value ?? null,
+            plan: one.target?.value ?? null,
+            note: one.period?.days_total
+                ? tn('targets.daysElapsed', one.period.days_total, { elapsed: formatNumber(one.period.days_elapsed, { locale: locale.value, decimals: 0 }), total: formatNumber(one.period.days_total, { locale: locale.value, decimals: 0 }) })
+                : null,
+        }));
+});
+
+const maySetTargets = computed(() => auth.can('targets.manage') && auth.pageOf('targets') !== null);
+
+const customers = computed(() => ['new', 'returning', 'total'].map((key) => ({
+    key,
+    label: t(`dashboard.${key === 'new' ? 'newCustomers' : key === 'returning' ? 'returningCustomers' : 'totalCustomers'}`),
+    metric: payload.value?.customers?.[key] ?? null,
+})));
+
+onMounted(() => {
+    load();
+    if (seesInsights.value) found.load();
+});
+
+watch(() => filters.query, () => {
+    load();
+    if (seesInsights.value) found.load();
+}, { deep: true });
 </script>
 
 <template>
-    <div class="page">
-        <!-- The figure is what the eye finds first. A program that reads aloud asks what page this is. -->
-        <h1 class="sr-only">{{ t('nav.dashboard') }}</h1>
+    <PageBody>
+        <PageHeader :title="t('nav.dashboard')" show-range @open-filters="filterOpen = true">
+            <template #actions>
+                <FreshnessLine :freshness="freshness" />
+            </template>
+        </PageHeader>
+
+        <StateBlock v-if="blocked" :state="state" @retry="load" />
+        <StateBlock v-else-if="state === 'loading' && !payload" state="loading" :rows="6" />
+
         <!--
-            Not drawn at all when the figure behind it could not be fetched. A hero that keeps
-            its label, its scope and its date pill while the number is missing reads as a
-            figure the product failed to print, which is the one thing it must never look
-            like; the refusal below is the page in that case.
+            An empty scope is not an empty result. Every metric in this payload is unavailable for the reason
+            `no_company_in_scope`, and a generic empty state said "No results" about a question that was never put,
+            which reads as a measured nought across every company.
         -->
-        <HeroPanel v-if="!blocked">
-            <div class="hero__top">
-                <div>
-                    <p class="t-overline hero__scope">{{ companyLabel }}</p>
-                    <p class="t-overline hero__label">{{ t('dashboard.heroLabel') }}</p>
-                </div>
-                <div class="hero__controls">
-                    <!--
-                        The dashboard's own question, beside the figure it is asked about.
-                    -->
+        <StateBlock
+            v-else-if="noCompanySelected"
+            state="empty"
+            :title="t('filters.noCompanySelected')"
+            :body="t('dashboard.noCompanySelectedBody')"
+            :retryable="false"
+        />
+
+        <template v-else>
+            <FreshnessBanners :freshness="freshness" :demo-mode="auth.demoMode" />
+
+            <LeadArea
+                :label="t('dashboard.heroLabel')"
+                :period="period"
+                :metric="hero?.current"
+                :facts="[
+                    { key: 'profit', label: t('dashboard.net_profit'), metric: headline.net_profit?.current },
+                    { key: 'cash', label: t('dashboard.cash'), metric: position.cash },
+                    { key: 'owed', label: t('dashboard.receivables'), metric: position.receivables },
+                ]"
+            >
+                <template #acts>
+                    <!-- The dashboard's own question, beside the figure it is asked about. -->
                     <AskButton kind="dashboard" :label="t('nav.dashboard')" />
-                    <!--
-                        The scope sits beside the period because they are one question: these
-                        figures, over this time, for these companies. The owner's own words
-                        were that he reads numbers without knowing which company they belong
-                        to, and this row is the only place on the screen that can answer him.
+                </template>
 
-                        `companyLabel` below stays. It reports what the server's answer
-                        actually covered, taken from `meta.companies`, and it is the only
-                        thing on the page that can say no company is selected at all — which
-                        a control that offers a choice cannot say about itself.
-                    -->
-                    <InBar place="scope">
-                        <ScopePill />
-                        <DateRangePill @open="filterOpen = true" />
-                    </InBar>
-                </div>
-            </div>
-
-            <div v-if="state === 'loading' && !payload" class="hero__skeleton">
-                <div class="skeleton" style="height: 44px; width: 60%" />
-                <div class="skeleton" style="height: 16px; width: 32%; margin-top: var(--space-2)" />
-            </div>
-
-            <!--
-                Nothing is selected, so nothing was asked. The server says as much — every
-                figure in the payload carries `no_company_in_scope` — and the hero says it
-                in words instead of drawing the em dash of an unavailable figure under a
-                heading claiming every company.
-            -->
-            <p v-else-if="noCompanySelected" class="t-body hero__unasked">
-                {{ t('dashboard.noCompanySelectedBody') }}
-            </p>
-
-            <template v-else-if="hero">
-                <p class="t-display hero__value">
-                    <MoneyText :metric="hero.current" />
-                </p>
-                <div class="hero__meta">
+                <template #change>
                     <ChangeBadge
+                        v-if="hero"
                         :percent="hero.percent"
                         :points="hero.points"
                         :direction="hero.direction"
                         :favourable="hero.favourable"
-                       
                         show-label
                     />
-                    <!-- A label and a figure, so the run reads as the label's language does.
-                         `MoneyText` isolates the amount itself. -->
-                    <span class="hero__previous figures">
-                        {{ t('metric.previous') }}:
-                        <MoneyText :metric="hero.previous" :show-currency="false" />
+                    <span v-if="hero?.previous" class="lead__before">
+                        {{ t('metric.previous') }}: <FigureText :metric="hero.previous" :show-currency="false" />
                     </span>
-                </div>
-                <FreshnessLine :freshness="freshness" />
-            </template>
-        </HeroPanel>
+                    <span v-if="companyLabel" class="lead__scope"><bdi>{{ companyLabel }}</bdi></span>
+                </template>
 
-        <SheetSurface>
-            <StateBlock v-if="blocked" :state="state" @retry="load" />
-            <StateBlock v-else-if="!payload" state="loading" :rows="6" />
+                <Columns
+                    v-if="course.length"
+                    :items="course"
+                    :currency="payload?.trend?.total?.currency ?? money.currency"
+                    :decimals="payload?.trend?.total?.decimals ?? money.decimals"
+                    :label="t('dashboard.trend')"
+                    :height="190"
+                />
+                <!--
+                    The series is `SalesMetrics::trend()`, the untaxed total of sale orders by the day they were
+                    ordered. Its derivation stands with it and not in the list below, because an order and the invoice
+                    raised against it are the same money at two different stages.
+                -->
+                <MetricNotes v-if="course.length" source="kpis" :metrics="['confirmed_orders']" />
 
-            <!--
-                An empty scope is not an empty result. Every metric in this payload is
-                unavailable for the reason `no_company_in_scope`, and the generic empty state
-                said "No results" about a question that was never put — which reads as a
-                measured nought across every company.
-            -->
-            <StateBlock
-                v-else-if="noCompanySelected"
-                state="empty"
-                :title="t('filters.noCompanySelected')"
-                :body="t('dashboard.noCompanySelectedBody')"
-                :retryable="false"
-            />
-
-            <template v-else>
-                <FreshnessBanners :freshness="freshness" :demo-mode="auth.demoMode" />
-
-                <section>
-                    <h2 class="t-h3 page__heading">{{ t('dashboard.headline') }}</h2>
-                    <MetricGrid :columns="4">
-                        <MetricTile
-                            v-for="tile in headlineTiles"
-                            :key="tile.key"
-                            :label="t(`dashboard.${tile.key}`)"
-                            :metric="headline[tile.key]?.current"
-                            :percent="headline[tile.key]?.percent"
-                            :points="headline[tile.key]?.points"
-                            :direction="headline[tile.key]?.direction"
-                            :favourable="headline[tile.key]?.favourable"
-                            :kind="tile.kind"
-                            :to="tile.to"
-                            compact
-                        />
-                        <MetricTile
-                            :label="t('dashboard.gross_margin_percent')"
-                            :metric="payload?.margin?.gross_margin_percent"
-                            kind="percent"
-                        />
-                    </MetricGrid>
-
-                    <MetricNotes source="kpis" :metrics="[...headlineTiles.map((tile) => tile.metric ?? tile.key), 'gross_margin_percent']" />
-                </section>
-
-                <div class="page__split">
-                    <UiCard :title="t('dashboard.trend')" padded>
-                        <TrendChart
-                            v-if="payload?.trend?.points?.length"
-                            :points="payload.trend.points"
-                            :currency="payload.trend.total?.currency"
-                            :decimals="payload.trend.total?.decimals ?? 2"
-                            :grain="payload.trend.granularity"
-                            :label="t('dashboard.trend')"
-                        />
-                        <StateBlock
-                            v-else
-                            state="empty"
-                            :retryable="false"
-                            :body="emptyText(payload?.trend?.total, t('table.noResults'), t, locale)"
-                        />
-
-                        <!--
-                            `confirmed_orders`, not `net_invoiced_sales`. This series is
-                            `SalesMetrics::trend()` — the untaxed total of sale orders, bucketed
-                            by `date_order` — and the card used to publish the invoiced-revenue
-                            derivation beneath it, which is the one conflation the dictionary's
-                            own `confirmed_orders` caution warns against: "an order and the
-                            invoice raised against it are the same money at two different
-                            stages". The numbers were right; the sentence under them was not.
-                        -->
-                        <MetricNotes source="kpis" :metrics="['confirmed_orders']" />
-                    </UiCard>
-
-                    <TargetCard
-                        :target="payload?.target"
-                        :can-manage="auth.can('targets.manage') && auth.pageOf('targets') !== null"
-                        @edit="router.push('/targets')"
+                <template #beside>
+                    <NeedsYou
+                        v-if="seesInsights"
+                        :title="t('insights.title')"
+                        :items="waiting"
+                        :nothing="t('insights.quietTitle')"
+                        :more="{ label: t('insights.title'), to: '/insights' }"
                     />
-                </div>
+                </template>
+            </LeadArea>
 
-                <section>
-                    <h2 class="t-h3 page__heading">{{ t('dashboard.position') }}</h2>
-                    <MetricGrid :columns="4">
-                        <MetricTile
-                            v-for="tile in positionTiles"
-                            :key="tile.key"
-                            :label="t(`dashboard.${tile.key}`)"
-                            :metric="position[tile.key]"
-                            compact
-                        />
-                    </MetricGrid>
+            <TileGrid>
+                <!--
+                    What was reached against what was planned. `Bullet` draws the plan as a mark, so four times the
+                    plan is seen as four times the plan and not as a bar that has run out of room.
+                -->
+                <Tile :title="t('targets.title')" :wide="7" :to="maySetTargets ? '/targets' : null">
+                    <Bullet
+                        v-if="targets.length"
+                        :items="targets"
+                        :currency="money.currency"
+                        :decimals="money.decimals"
+                        :label="t('targets.title')"
+                        :plan-name="t('targets.target')"
+                        :height="targets.length > 1 ? 200 : 120"
+                    />
+                    <StateBlock v-else state="empty" depth="line" :body="t('targets.empty')" :retryable="false">
+                        <OpenableLink v-if="maySetTargets" to="/targets">{{ t('targets.setTarget') }}</OpenableLink>
+                    </StateBlock>
+                </Tile>
 
-                    <MetricNotes source="kpis" :metrics="positionTiles.map((tile) => tile.metric ?? tile.key)" />
-                </section>
-
-                <UiCard v-if="payload?.customers" :title="t('dashboard.customers')">
-                    <div class="customers">
-                        <div v-for="key in ['new', 'returning', 'total']" :key="key" class="customers__item">
-                            <p class="t-metric customers__value num">
-                                {{ formatNumber(payload.customers[key]?.value, { locale }) }}
-                            </p>
-                            <p class="t-body-sm customers__label">
-                                {{ t(`dashboard.${key === 'new' ? 'newCustomers' : key === 'returning' ? 'returningCustomers' : 'totalCustomers'}`) }}
-                            </p>
+                <!-- Who bought: three counts, and the one that is worth a glance is how many were new. -->
+                <Tile :title="t('dashboard.customers')" :wide="5" to="/customers">
+                    <dl class="count">
+                        <div v-for="one in customers" :key="one.key">
+                            <dt>{{ one.label }}</dt>
+                            <dd class="figure-column"><FigureText :metric="one.metric" kind="count" reason /></dd>
                         </div>
-                    </div>
+                    </dl>
+                    <template #foot>
+                        <MetricNotes source="kpis" :metrics="['new_vs_returning']" />
+                    </template>
+                </Tile>
+            </TileGrid>
 
-                    <MetricNotes source="kpis" class="customers__notes" :metrics="['new_vs_returning']" />
-                </UiCard>
+            <Sheet :title="t('dashboard.headline')" :period="period">
+                <SheetPart flush>
+                    <table class="figures">
+                        <tbody>
+                            <tr v-for="one in figures" :key="one.key">
+                                <th scope="row">
+                                    <component :is="one.to && opens(one.to) ? 'router-link' : 'span'" :to="one.to && opens(one.to) ? opens(one.to) : undefined">{{ one.label }}</component>
+                                </th>
+                                <td class="figures__value"><FigureText :metric="one.metric" :kind="one.kind" reason /></td>
+                                <td class="figures__move">
+                                    <ChangeBadge
+                                        v-if="one.change"
+                                        :percent="one.change.percent"
+                                        :points="one.change.points"
+                                        :direction="one.change.direction"
+                                        :favourable="one.change.favourable"
+                                    />
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </SheetPart>
 
-                <p v-if="meta" class="t-body-sm page__footnote">
-                    <StatusChip tone="neutral" :label="meta.reporting_currency" />
-                    <StatusChip
-                        tone="neutral"
-                        :label="meta.tax_basis === 'including_tax' ? t('filters.includingTax') : t('filters.excludingTax')"
+                <SheetPart :title="t('dashboard.position')">
+                    <dl class="count count--wide">
+                        <div v-for="one in standing" :key="one.key">
+                            <dt>
+                                <component :is="one.to && opens(one.to) ? 'router-link' : 'span'" :to="one.to && opens(one.to) ? opens(one.to) : undefined">{{ one.label }}</component>
+                            </dt>
+                            <dd class="figure-column"><FigureText :metric="one.value" reason /></dd>
+                        </div>
+                    </dl>
+                </SheetPart>
+
+                <SheetPart>
+                    <MetricNotes
+                        source="kpis"
+                        :metrics="[...HEADLINE.map((one) => one.key), 'gross_margin_percent', ...POSITION.map((one) => one.metric)]"
                     />
-                    <router-link to="/definitions" class="page__link">{{ t('metric.howCalculated') }}</router-link>
-                </p>
-            </template>
-        </SheetSurface>
+                </SheetPart>
+            </Sheet>
+
+            <p v-if="meta" class="t-body-sm page__footnote">
+                <StatusChip tone="neutral" :label="meta.reporting_currency" />
+                <StatusChip
+                    tone="neutral"
+                    :label="meta.tax_basis === 'including_tax' ? t('filters.includingTax') : t('filters.excludingTax')"
+                />
+                <router-link to="/definitions" class="page__link">{{ t('metric.howCalculated') }}</router-link>
+            </p>
+        </template>
 
         <DateFilterSheet :open="filterOpen" @close="filterOpen = false" />
-    </div>
+    </PageBody>
 </template>
 
 <style scoped>
-.hero__unasked {
-    margin: var(--space-3) 0 0;
-    color: var(--text-2);
-    max-width: 52ch;
-}
+.lead__before,
+.lead__scope { font-size: var(--type-1); color: var(--text-2); }
 
-.page {
-    display: flex;
-    flex-direction: column;
-    padding-block-start: var(--space-2);
-}
-.hero__top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--space-3);
-    margin-block-end: var(--space-4);
-}
-.hero__controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: var(--space-2);
-}
-
-.hero__scope {
-    margin: 0 0 var(--space-1);
-    color: var(--text-3);
-}
-.hero__label {
-    margin: 0;
-    color: var(--text-2);
-}
-.hero__value {
-    margin: 0 0 var(--space-2);
-    color: var(--text);
-}
-.hero__meta {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-3);
-    flex-wrap: wrap;
-    margin-block-end: var(--space-2);
-}
-.hero__previous {
-    font-size: var(--type-1);
-    color: var(--text-2);
-    display: inline-flex;
-    gap: var(--space-1);
-    align-items: baseline;
-}
-.hero__skeleton {
-    opacity: 0.35;
-}
-.page__heading {
-    margin: 0 0 var(--space-2);
-}
-.page__split {
+.count {
     display: grid;
-    gap: var(--space-4);
-    grid-template-columns: 1fr;
-}
-@media (min-width: 1000px) {
-    .page__split {
-        grid-template-columns: 1.6fr 1fr;
-        align-items: start;
-    }
-}
-.customers {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-3);
-}
-.customers__item {
-    text-align: center;
-}
-.customers__value {
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: var(--space-4) var(--space-5);
     margin: 0;
 }
-.customers__label {
-    margin: var(--space-1) 0 0;
-    color: var(--text-muted);
-}
-/* The card is unpadded, so the disclosure brings its own inset. */
-.customers__notes {
-    padding-inline: var(--space-4);
-    padding-block-end: var(--space-3);
-}
+.count--wide { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--space-5) var(--space-6); }
+.count div { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.count dt { font-size: var(--type-1); color: var(--text-2); }
+.count dd { margin: 0; font-size: var(--type-4); font-weight: 400; }
+.count :is(dt, th) a { color: inherit; text-decoration-line: underline; }
+
+.figures { inline-size: 100%; border-collapse: collapse; }
+.figures :is(th, td) { padding-block: 0; block-size: 44px; text-align: start; font-weight: 400; vertical-align: middle; border-block-start: 1px solid var(--line); }
+.figures tr:first-child :is(th, td) { border-block-start: 0; }
+.figures th { color: var(--text-2); }
+.figures th a { color: inherit; text-decoration-line: underline; }
+.figures th { inline-size: 100%; }
+.figures__value { text-align: end; font-weight: 500; white-space: nowrap; inline-size: 1%; padding-inline-start: var(--space-5); }
+.figures__move { text-align: start; inline-size: 1%; white-space: nowrap; padding-inline-start: var(--space-4); }
+
 .page__footnote {
     display: flex;
     align-items: center;
     gap: var(--space-2);
     flex-wrap: wrap;
     margin: 0;
-    color: var(--text-muted);
+    color: var(--text-2);
 }
-.page__link {
-    color: var(--brand-ink);
-    font-weight: 500;
-    text-decoration-line: underline;
-}
+.page__link { color: var(--text); font-weight: 500; text-decoration-line: underline; }
 </style>

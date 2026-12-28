@@ -1,11 +1,16 @@
 <script setup>
 /*
- * Finance.
+ * Finance: over these days, did the business make money, and where did the money go?
  *
- * The ageing table is the one place where the figures must add up on screen, so the total
- * row is the API's own `total` rather than a sum computed here: if the two ever disagree,
- * the server is right and the discrepancy should be visible rather than papered over by a
- * browser-side addition.
+ * The page leads with the end of that way — net profit — standing on the waterfall that walks net invoiced sales down
+ * through cost of sales, operating expenses and the expenses nobody has said the kind of. The thirteen figures that
+ * were equal tiles are the lines of one statement below it, each with its change and its share, so the order between
+ * them is seen and not guessed. Nothing the page said before is gone: `docs/design/pages/finance.md` says where each
+ * went.
+ *
+ * The ageing table is the one place where the figures must add up on screen, so the total row is the API's own `total`
+ * rather than a sum computed here: if the two ever disagree, the server is right and the discrepancy should be visible
+ * rather than papered over by a browser-side addition.
  */
 import { computed, onMounted, ref, watch } from 'vue';
 import { onBeforeRouteUpdate, useRoute } from 'vue-router';
@@ -15,16 +20,20 @@ import PageHeader from '../components/PageHeader.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
 import FreshnessBanners from '../components/FreshnessBanners.vue';
 import FreshnessLine from '../components/FreshnessLine.vue';
-import MetricGrid from '../components/MetricGrid.vue';
+import LeadArea from '../components/layout/LeadArea.vue';
+import NeedsYou from '../components/layout/NeedsYou.vue';
+import Sheet from '../components/layout/Sheet.vue';
+import SheetPart from '../components/layout/SheetPart.vue';
+import Statement from '../components/charts/Statement.vue';
+import Bars from '../components/charts/Bars.vue';
+import FigureText from '../components/ui/FigureText.vue';
+import ChangeBadge from '../components/ChangeBadge.vue';
+import NoteLine from '../components/ui/NoteLine.vue';
 import { isolateFigures } from '../components/figureText.js';
 import { basisText, isEstimate } from '../lib/metric.js';
 import { sayBasisAbove } from '../composables/useEstimates.js';
-import MetricTile from '../components/MetricTile.vue';
 import MetricNotes from '../components/MetricNotes.vue';
-import UiCard from '../components/UiCard.vue';
-import MoneyText from '../components/MoneyText.vue';
 import OpenableLink from '../components/legal/OpenableLink.vue';
-import ProgressBar from '../components/ProgressBar.vue';
 import StateBlock from '../components/StateBlock.vue';
 import DataTable from '../components/DataTable.vue';
 import { analytics, records } from '../api/endpoints.js';
@@ -34,7 +43,8 @@ import { useFilterStore } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
-import { formatNumber } from '../lib/format.js';
+import { formatDate, formatNumber } from '../lib/format.js';
+import { formatDecimal, formatPercent } from '../lib/money.js';
 import { ageingRow } from '../lib/ageing.js';
 import DirectionMark from '../components/ui/DirectionMark.vue';
 
@@ -59,9 +69,25 @@ const { data, state, load, blocked } = useResource((signal) => analytics.finance
 
 const payload = computed(() => data.value?.data ?? null);
 const meta = computed(() => payload.value?.meta ?? null);
+const money = computed(() => ({ currency: meta.value?.reporting_currency ?? null, decimals: meta.value?.reporting_currency_decimals ?? 3 }));
+/** The days the answer covers, in the words the period control uses, so the two never disagree. */
+const period = computed(() => {
+    const range = meta.value?.range ?? null;
+    if (range === null) return null;
+    if (range.preset && range.preset !== 'custom') return t(`range.${range.preset}`);
+
+    return range.start && range.end ? `${formatDate(range.start, locale.value)} \u2013 ${formatDate(range.end, locale.value)}` : null;
+});
+
+const revenue = computed(() => payload.value?.revenue ?? null);
+const profit = computed(() => payload.value?.profitability ?? null);
+const capital = computed(() => payload.value?.working_capital ?? null);
+const cash = computed(() => payload.value?.cash ?? null);
+const against = computed(() => payload.value?.comparison ?? null);
+
 /** Expenses nobody has said the kind of. Nearly every company has none, and is shown no figure for them. */
 const hasUnknown = computed(() => {
-    const amount = payload.value?.profitability?.unclassified_expenses?.value;
+    const amount = profit.value?.unclassified_expenses?.value;
 
     return amount !== null && amount !== undefined && Number(amount) !== 0;
 });
@@ -69,12 +95,98 @@ const opensKinds = computed(() => hasUnknown.value && auth.can('finance.view_exp
 
 /** What several of these figures are estimates for, said once above them where it is one and the same. */
 const sharedBasis = computed(() => {
-    const said = Object.values(payload.value?.profitability ?? {}).filter((one) => isEstimate(one) && one.basis).map((one) => basisText(one, t, locale.value));
+    const said = Object.values(profit.value ?? {}).filter((one) => isEstimate(one) && one.basis).map((one) => basisText(one, t, locale.value));
 
     return said.length > 1 && new Set(said).size === 1 ? said[0] : null;
 });
 sayBasisAbove(sharedBasis);
-const ageing = computed(() => payload.value?.working_capital?.receivables_ageing ?? null);
+const ageing = computed(() => capital.value?.receivables_ageing ?? null);
+
+/*
+ * The headline says the finding where the answer holds what it takes: of every hundred that was invoiced, what was
+ * left. Where the margin was not worked out the name of the page stands instead, and no sentence is invented.
+ */
+const finding = computed(() => {
+    const left = Number(profit.value?.net_profit?.value);
+    const sales = Number(revenue.value?.net_invoiced_sales?.value);
+    if (!Number.isFinite(left) || !Number.isFinite(sales) || sales === 0) return null;
+
+    return t('finance.leftOfHundred', { share: formatNumber(((left / sales) * 100).toFixed(1), { locale: locale.value, decimals: 1 }) });
+});
+
+const bands = computed(() => ({ revenue: revenue.value, profitability: profit.value }));
+
+/**
+ * The statement: every figure of the three bands, in the order of the books, each a line that opens. `isTotal` is a
+ * line that stands on nought in the waterfall beside it; the rest are steps.
+ */
+const lines = computed(() => {
+    if (payload.value === null) return [];
+    const of = (band, key, more = {}) => {
+        const metric = bands.value[band]?.[key] ?? capital.value?.[key] ?? cash.value?.[key] ?? null;
+        const change = against.value?.[key] ?? null;
+
+        return {
+            key,
+            name: t(`finance.${key}`),
+            value: metric?.value ?? null,
+            change: change?.percent?.value ?? null,
+            isBetter: change?.favourable ?? null,
+            note: isEstimate(metric) ? t('metric.estimate') : null,
+            ...more,
+        };
+    };
+
+    return [
+        of('revenue', 'net_invoiced_sales', { isTotal: true, parts: [of('revenue', 'credit_notes'), of('revenue', 'ledger_revenue')] }),
+        of('profitability', 'cost_of_sales', { sign: -1 }),
+        of('profitability', 'gross_profit', { isTotal: true }),
+        of('profitability', 'operating_expenses', { sign: -1 }),
+        of('profitability', 'operating_profit', { isTotal: true }),
+        ...(hasUnknown.value ? [of('profitability', 'unclassified_expenses', { sign: -1, isUnknown: true })] : []),
+        of('profitability', 'net_profit', { isTotal: true }),
+    ];
+});
+
+/** The oldest band is the one that needs somebody, and the drawing says which. */
+const oldestShare = computed(() => {
+    const whole = Number(ageing.value?.total?.value);
+    const old = Number(ageing.value?.overdue_90_plus?.value);
+
+    return Number.isFinite(whole) && Number.isFinite(old) && whole > 0 ? (old / whole) * 100 : null;
+});
+
+/**
+ * Beside the lead: what waits on this page, the heaviest first. A matter here is one whose figure is on this page and
+ * whose act is one press away; its words come out of the dictionary with the server's own amount in them.
+ */
+const waiting = computed(() => {
+    const out = [];
+    const old = ageing.value?.overdue_90_plus ?? null;
+    const amountOf = (metric) => isolateFigures(formatDecimal(metric?.value, {
+        locale: locale.value, decimals: metric?.decimals ?? money.value.decimals,
+    }) + ' ' + (metric?.currency ?? money.value.currency ?? ''));
+
+    if (old !== null && Number(old.value) > 0) {
+        out.push({
+            key: 'old',
+            kind: t('finance.overdue_90_plus'),
+            title: t('finance.oldOwedWaits', { amount: amountOf(old) }),
+            isLate: true,
+            to: '/invoices',
+        });
+    }
+    if (hasUnknown.value) {
+        out.push({
+            key: 'kinds',
+            kind: t('finance.unclassified_expenses'),
+            title: t('finance.kindsWait', { amount: amountOf(profit.value?.unclassified_expenses) }),
+            to: opensKinds.value ? '/finance/account-kinds' : null,
+        });
+    }
+
+    return out;
+});
 
 /*
  * Who settles late, measured from the ledger rather than read off the ageing buckets. Ageing
@@ -118,25 +230,42 @@ function delayText(days) {
 const delayOf = (days) => (Number(days) < 0 ? 'up' : 'down');
 
 const AGEING_ROWS = [
-    { key: 'current', label: 'ageingCurrent', tone: 'positive' },
-    { key: 'overdue_1_30', label: 'overdue_1_30', tone: 'warning' },
-    { key: 'overdue_31_60', label: 'overdue_31_60', tone: 'warning' },
-    { key: 'overdue_61_90', label: 'overdue_61_90', tone: 'danger' },
-    { key: 'overdue_90_plus', label: 'overdue_90_plus', tone: 'danger' },
+    { key: 'current', label: 'ageingCurrent' },
+    { key: 'overdue_1_30', label: 'overdue_1_30' },
+    { key: 'overdue_31_60', label: 'overdue_31_60' },
+    { key: 'overdue_61_90', label: 'overdue_61_90' },
+    { key: 'overdue_90_plus', label: 'overdue_90_plus' },
 ];
 
-/* Share of the total, for the bar only. The figure beside it is always the server's. */
 /*
- * How one ageing band is drawn — see `lib/ageing.js`.
- *
- * This used to be a bare percentage, and `ProgressBar` clamps a negative one to zero: a band
- * in credit (an unapplied credit note, an unmatched receipt) drew an empty track beside a
- * figure like "-190.000", which reads as a broken screen rather than as money owed back to
- * a customer.
+ * How one ageing band is drawn — see `lib/ageing.js`. A band in credit (an unapplied credit note, an unmatched
+ * receipt) has no length and keeps its word instead, which reads as money owed back rather than as a broken screen.
  */
-function bar(key) {
-    return ageingRow(ageing.value?.[key], ageing.value?.total);
-}
+const ageingBars = computed(() => (ageing.value === null ? [] : AGEING_ROWS.map((row) => {
+    const band = ageingRow(ageing.value[row.key], ageing.value.total);
+
+    return {
+        key: row.key,
+        name: t(`finance.${row.label}`),
+        value: ageing.value[row.key]?.value ?? null,
+        // A band in credit is owed back: it has no share of what is owed, and its word says so.
+        share: band.measured && !band.credit ? band.share / 100 : undefined,
+        note: band.credit ? t('finance.ageingCredit') : null,
+    };
+})));
+
+const CAPITAL = [
+    { key: 'receivables', band: 'working_capital' },
+    { key: 'payables', band: 'working_capital' },
+    { key: 'collections', band: 'cash' },
+    { key: 'cash_position', band: 'cash' },
+];
+
+const capitalFigures = computed(() => CAPITAL.map((one) => ({
+    key: one.key,
+    label: t(`finance.${one.key}`),
+    metric: (one.band === 'cash' ? cash.value : capital.value)?.[one.key] ?? null,
+})));
 
 const seesLatePayers = computed(() => !auth.closedPartOf('finance', 'latePayers'));
 
@@ -165,152 +294,164 @@ watch(() => filters.query, () => load(), { deep: true });
         <template v-else>
             <FreshnessBanners :freshness="meta?.freshness" :demo-mode="auth.demoMode" />
 
-            <section>
-                <h2 class="t-h3 heading">{{ t('finance.revenue') }}</h2>
-                <MetricGrid :columns="3">
-                    <MetricTile
-                        :label="t('finance.net_invoiced_sales')"
-                        :metric="payload?.revenue?.net_invoiced_sales"
-                        :percent="payload?.comparison?.net_invoiced_sales?.percent"
-                        :direction="payload?.comparison?.net_invoiced_sales?.direction"
-                        :favourable="payload?.comparison?.net_invoiced_sales?.favourable"
-                        compact
+            <!--
+                The end of the way, on the way itself. The waterfall is the page's one great instrument: it carries
+                every step the server stated, says where the steps do not come to the total, and hatches the amount
+                nobody has placed yet.
+            -->
+            <LeadArea
+                :label="t('finance.net_profit')"
+                :finding="finding"
+                :period="period"
+                :metric="profit?.net_profit"
+                :facts="[
+                    { key: 'sales', label: t('finance.net_invoiced_sales'), metric: revenue?.net_invoiced_sales },
+                    { key: 'margin', label: t('finance.gross_margin_percent'), metric: profit?.gross_margin_percent, kind: 'percent' },
+                    { key: 'cash', label: t('finance.cash_position'), metric: cash?.cash_position },
+                ]"
+            >
+                <template #change>
+                    <ChangeBadge
+                        v-if="against?.net_profit"
+                        :percent="against.net_profit.percent"
+                        :points="against.net_profit.points"
+                        :direction="against.net_profit.direction"
+                        :favourable="against.net_profit.favourable"
+                        show-label
                     />
-                    <MetricTile :label="t('finance.credit_notes')" :metric="payload?.revenue?.credit_notes" compact />
-                    <MetricTile :label="t('finance.ledger_revenue')" :metric="payload?.revenue?.ledger_revenue" compact />
-                </MetricGrid>
+                    <span v-if="against?.net_profit?.previous" class="lead__before">
+                        {{ t('metric.previous') }}: <FigureText :metric="against.net_profit.previous" :show-currency="false" />
+                    </span>
+                </template>
 
-                <!-- All three tiles in the grid above, `credit_notes` included. It was the one
-                     figure on this card with nothing to say whether it is already netted out of
-                     net invoiced sales — it is, so subtracting one tile from the other
-                     double-counts the credits. `MetricNotes` drops a key the server does not
-                     describe, so this line is only half of it: see the handoff for
-                     `KpiDefinitions::credit_notes`. -->
-                <MetricNotes source="kpis" :metrics="['net_invoiced_sales', 'credit_notes', 'ledger_revenue']" />
-            </section>
+                <template #beside>
+                    <NeedsYou
+                        :title="t('finance.needsYou')"
+                        :items="waiting"
+                        :nothing="t('finance.nothingWaits')"
+                    >
+                        <template #acts="{ item }">
+                            <OpenableLink v-if="item.key === 'kinds' && opensKinds" class="waits__act" to="/finance/account-kinds">
+                                {{ t('accountKinds.give') }}
+                            </OpenableLink>
+                            <OpenableLink v-else-if="item.key === 'old'" class="waits__act" to="/invoices">
+                                {{ t('nav.invoices') }}
+                            </OpenableLink>
+                        </template>
+                    </NeedsYou>
+                </template>
+            </LeadArea>
 
-            <section>
-                <h2 class="t-h3 heading">{{ t('finance.profitability') }}</h2>
-                <p v-if="sharedBasis || opensKinds" class="unknown">
-                    {{ isolateFigures(sharedBasis) }}
-                    <router-link v-if="opensKinds" to="/finance/account-kinds">{{ t('accountKinds.give') }}</router-link>
-                </p>
-                <MetricGrid :columns="hasUnknown ? 4 : 3">
-                    <MetricTile :label="t('finance.cost_of_sales')" :metric="payload?.profitability?.cost_of_sales" inverted compact />
-                    <MetricTile :label="t('finance.gross_profit')" :metric="payload?.profitability?.gross_profit" compact />
-                    <MetricTile :label="t('finance.gross_margin_percent')" :metric="payload?.profitability?.gross_margin_percent" kind="percent" />
-                    <MetricTile :label="t('finance.operating_expenses')" :metric="payload?.profitability?.operating_expenses" inverted compact />
-                    <MetricTile :label="t('finance.operating_profit')" :metric="payload?.profitability?.operating_profit" compact />
-                    <MetricTile v-if="hasUnknown" :label="t('finance.unclassified_expenses')" :metric="payload?.profitability?.unclassified_expenses" inverted compact />
-                    <MetricTile
-                        :label="t('finance.net_profit')"
-                        :metric="payload?.profitability?.net_profit"
-                        :percent="payload?.comparison?.net_profit?.percent"
-                        :direction="payload?.comparison?.net_profit?.direction"
-                        :favourable="payload?.comparison?.net_profit?.favourable"
-                        compact
+            <!--
+                The statement. Every figure that was a tile is a line here, with its change against the period before
+                and its share of what was invoiced; revenue per ledger and credit notes open under net invoiced sales,
+                because they say the same money another way.
+            -->
+            <Sheet :title="t('finance.statement')" :period="period">
+                <SheetPart flush>
+                    <Statement
+                        :rows="lines"
+                        :currency="money.currency"
+                        :decimals="money.decimals"
+                        :label="t('finance.statement')"
+                        :against="t('metric.previous')"
+                        :height="300"
                     />
-                </MetricGrid>
+                </SheetPart>
 
-                <MetricNotes source="kpis" :metrics="['cost_of_sales', 'gross_profit', 'gross_margin_percent', 'operating_expenses', 'operating_profit', ...(hasUnknown ? ['unclassified_expenses'] : []), 'net_profit']" />
-            </section>
+                <SheetPart>
+                    <NoteLine v-if="sharedBasis" :notes="[isolateFigures(sharedBasis)]" marked />
+                    <p v-if="opensKinds" class="statement__act">
+                        <router-link to="/finance/account-kinds">{{ t('accountKinds.give') }}</router-link>
+                    </p>
+                    <MetricNotes
+                        source="kpis"
+                        :metrics="[
+                            'net_invoiced_sales', 'credit_notes', 'ledger_revenue',
+                            'cost_of_sales', 'gross_profit', 'gross_margin_percent',
+                            'operating_expenses', 'operating_profit',
+                            ...(hasUnknown ? ['unclassified_expenses'] : []), 'net_profit',
+                        ]"
+                    />
+                </SheetPart>
+            </Sheet>
 
-            <section>
-                <h2 class="t-h3 heading">{{ t('finance.workingCapital') }}</h2>
-                <MetricGrid :columns="4">
-                    <MetricTile :label="t('finance.receivables')" :metric="payload?.working_capital?.receivables" compact />
-                    <MetricTile :label="t('finance.payables')" :metric="payload?.working_capital?.payables" compact />
-                    <MetricTile :label="t('finance.collections')" :metric="payload?.cash?.collections" compact />
-                    <MetricTile :label="t('finance.cash_position')" :metric="payload?.cash?.cash_position" compact />
-                </MetricGrid>
+            <!--
+                What the business is owed and owes, and how old the first of those is. The ageing keeps its bands, its
+                total as the server sent it, and the word for a band that is in credit.
+            -->
+            <Sheet :title="t('finance.workingCapital')" :period="period">
+                <SheetPart>
+                    <dl class="capital">
+                        <div v-for="one in capitalFigures" :key="one.key">
+                            <dt>{{ one.label }}</dt>
+                            <dd class="figure-column"><FigureText :metric="one.metric" reason /></dd>
+                        </div>
+                    </dl>
+                </SheetPart>
 
-                <MetricNotes source="kpis" :metrics="['receivables', 'payables', 'collections', 'cash_position']" />
-            </section>
+                <SheetPart v-if="ageing" :title="t('finance.ageing')" flush>
+                    <Bars
+                        :items="ageingBars"
+                        :currency="money.currency"
+                        :decimals="money.decimals"
+                        :label="t('finance.ageing')"
+                        :title="oldestShare === null ? null : t('finance.ageingFinding', { share: formatPercent(oldestShare, { locale, decimals: 0 }) })"
+                        shares
+                    />
+                    <p class="capital__total">
+                        <span>{{ t('finance.ageingTotal') }}</span>
+                        <span class="figure-column"><FigureText :metric="ageing.total" /></span>
+                    </p>
+                </SheetPart>
 
-            <UiCard v-if="ageing" :title="t('finance.ageing')">
-                <table class="ageing">
-                    <tbody>
-                        <tr v-for="row in AGEING_ROWS" :key="row.key">
-                            <th scope="row" class="ageing__label">{{ t(`finance.${row.label}`) }}</th>
-                            <td class="ageing__bar">
-                                <!--
-                                    A band in credit is marked rather than drawn: a bar has no
-                                    negative length, and an empty track beside a negative
-                                    figure reads as a fault. The marker is in the row, so it
-                                    is in the accessible name of the row too.
-                                -->
-                                <StatusChip
-                                    v-if="bar(row.key).credit"
-                                    tone="info"
-                                    :label="t('finance.ageingCredit')"
-                                />
-                                <ProgressBar
-                                    v-else-if="bar(row.key).measured"
-                                    :percent="bar(row.key).share"
-                                    :tone="row.tone"
-                                    :height="8"
-                                    :label="t(`finance.${row.label}`)"
-                                />
-                            </td>
-                            <td class="ageing__value num"><MoneyText :metric="ageing[row.key]" /></td>
-                        </tr>
-                    </tbody>
-                    <tfoot>
-                        <tr>
-                            <th scope="row" class="ageing__label">{{ t('finance.ageingTotal') }}</th>
-                            <td />
-                            <td class="ageing__value ageing__value--total num"><MoneyText :metric="ageing.total" /></td>
-                        </tr>
-                    </tfoot>
-                </table>
-
-                <MetricNotes source="kpis" :metrics="['receivables_ageing']" />
-            </UiCard>
+                <SheetPart>
+                    <MetricNotes source="kpis" :metrics="['receivables', 'payables', 'collections', 'cash_position', 'receivables_ageing']" />
+                </SheetPart>
+            </Sheet>
 
             <ClosedPart part="latePayers" />
-            <UiCard v-if="seesLatePayers" :title="t('payment.slowest')" :padded="false">
-                <DataTable
-                    :columns="slowestColumns"
-                    :rows="slowestRows"
-                    row-key="id"
-                    :loading="slowest.isLoading.value && !slowestRows.length"
-                    :state="slowest.state.value"
-                    :empty-text="t('payment.rankEmpty')"
-                    :row-to="(row) => `/customers/${row.id}`"
-                    @retry="slowest.load()"
-                >
-                    <template #cell-name="{ row }">
-                        <span class="slowest__name" dir="auto">{{ row.name }}</span>
-                    </template>
-                    <template #cell-invoices="{ row }">{{ formatNumber(row.invoices, { locale, decimals: 0 }) }}</template>
-                    <template #cell-average_days="{ row }"><DirectionMark v-if="Number(row.average_days)" :direction="delayOf(row.average_days)" /> {{ delayText(row.average_days) }}</template>
-                    <template #cell-worst_days="{ row }"><DirectionMark v-if="Number(row.worst_days)" :direction="delayOf(row.worst_days)" /> {{ delayText(row.worst_days) }}</template>
-                    <template #cell-on_time="{ row }">
-                        {{ formatNumber(row.on_time, { locale, decimals: 0 }) }}
-                        <small class="slowest__late">{{ t('payment.late') }} {{ formatNumber(row.late, { locale, decimals: 0 }) }}</small>
-                    </template>
-                </DataTable>
+            <Sheet v-if="seesLatePayers" :title="t('payment.slowest')">
+                <SheetPart flush>
+                    <DataTable
+                        :columns="slowestColumns"
+                        :rows="slowestRows"
+                        row-key="id"
+                        :most="8"
+                        :loading="slowest.isLoading.value && !slowestRows.length"
+                        :state="slowest.state.value"
+                        :empty-text="t('payment.rankEmpty')"
+                        :row-to="(row) => `/customers/${row.id}`"
+                        @retry="slowest.load()"
+                    >
+                        <template #cell-name="{ row }">
+                            <span class="slowest__name" dir="auto">{{ row.name }}</span>
+                        </template>
+                        <template #cell-invoices="{ row }">{{ formatNumber(row.invoices, { locale, decimals: 0 }) }}</template>
+                        <template #cell-average_days="{ row }"><DirectionMark v-if="Number(row.average_days)" :direction="delayOf(row.average_days)" /> {{ delayText(row.average_days) }}</template>
+                        <template #cell-worst_days="{ row }"><DirectionMark v-if="Number(row.worst_days)" :direction="delayOf(row.worst_days)" /> {{ delayText(row.worst_days) }}</template>
+                        <template #cell-on_time="{ row }">
+                            {{ formatNumber(row.on_time, { locale, decimals: 0 }) }}
+                            <small class="slowest__late">{{ t('payment.late') }} {{ formatNumber(row.late, { locale, decimals: 0 }) }}</small>
+                        </template>
+                    </DataTable>
+                </SheetPart>
 
-                <template #footer>
-                    <p class="slowest__note">
-                        <span v-if="slowestMeta?.excluded_too_few">
-                            {{ tn('payment.excludedTooFew', slowestMeta.excluded_too_few, { count: slowestMeta.excluded_too_few }) }}
-                        </span>
-                        {{ locale === 'ar' ? slowestMeta?.caveat_ar : slowestMeta?.caveat }}
-                    </p>
+                <template #foot>
+                    <NoteLine
+                        :notes="[
+                            slowestMeta?.excluded_too_few ? tn('payment.excludedTooFew', slowestMeta.excluded_too_few, { count: slowestMeta.excluded_too_few }) : null,
+                            locale === 'ar' ? slowestMeta?.caveat_ar : slowestMeta?.caveat,
+                        ]"
+                    />
                 </template>
-            </UiCard>
+            </Sheet>
         </template>
 
         <!--
-            The reporting currency and the tax basis in force, as the dashboard already shows
-            them. /finance was the one page with no basis chip, and it is the page the switch
-            moves most: `FinanceMetrics::netInvoicedSales()` reads `amount_total` or
-            `amount_untaxed` from `$context->includeTax` at runtime, so an owner who set the
-            filter to "Including tax" read 1,050.000 as net invoiced sales with nothing on the
-            screen saying which basis that figure was on. (The ⓘ beneath the card still states
-            a single, basis-blind formula from `KpiDefinitions`; that is a server-side fix and
-            is in the handoff. This chip is the part the client can state truthfully.)
+            The reporting currency and the tax basis in force. `FinanceMetrics::netInvoicedSales()` reads
+            `amount_total` or `amount_untaxed` from `$context->includeTax` at runtime, so which basis a figure is on
+            belongs on the screen that shows it.
         -->
         <p v-if="meta" class="t-body-sm page__footnote">
             <StatusChip tone="neutral" :label="meta.reporting_currency" />
@@ -327,63 +468,44 @@ watch(() => filters.query, () => load(), { deep: true });
 </template>
 
 <style scoped>
-.unknown { max-width: 78ch; margin: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.unknown a { color: var(--brand-ink); text-decoration-line: underline; font-weight: 500; white-space: nowrap; }
+.waits__act { font-weight: 500; text-decoration-line: underline; }
+.lead__before { font-size: var(--type-1); color: var(--text-2); }
+.statement__act { margin: var(--space-2) 0 0; font-size: var(--type-1); }
+.statement__act a { color: inherit; text-decoration-line: underline; }
+
+.capital {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: var(--space-5) var(--space-6);
+    margin: 0;
+}
+.capital div { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.capital dt { font-size: var(--type-1); color: var(--text-2); }
+.capital dd { margin: 0; font-size: var(--type-4); font-weight: 400; }
+.capital__total {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin: var(--space-4) var(--table-inset) 0;
+    padding-block-start: var(--space-3);
+    border-block-start: 1px solid var(--edge);
+    font-weight: 500;
+}
+
 .page__footnote {
     display: flex;
     align-items: center;
     gap: var(--space-2);
     flex-wrap: wrap;
     margin: 0;
-    color: var(--text-muted);
+    color: var(--text-2);
 }
-.page__go { color: var(--brand-ink); }
+.page__go { color: var(--text); }
 
-.heading { margin: 0 0 var(--space-2); }
 .slowest__name { font-weight: 500; }
 .slowest__late {
     display: block;
     font-size: var(--type-0);
-    color: var(--text-muted);
-}
-.slowest__note {
-    margin: 0;
-    font-size: var(--type-0);
-    color: var(--text-muted);
-}
-.slowest__note span { display: block; }
-.ageing {
-    width: 100%;
-    border-collapse: collapse;
-}
-.ageing th,
-.ageing td {
-    padding: var(--space-2) var(--space-2);
-    vertical-align: middle;
-}
-.ageing__label {
-    text-align: start;
-    font-weight: 500;
-    font-size: var(--type-1);
-    color: var(--text);
-    white-space: nowrap;
-}
-.ageing__bar { width: 55%; }
-.ageing__value {
-    text-align: var(--side-of-figures);
-    font-weight: 500;
-    white-space: nowrap;
-}
-.ageing tfoot th,
-.ageing tfoot td {
-    border-top: 1px solid var(--border-strong);
-    padding-top: var(--space-3);
-}
-.ageing__value--total { font-weight: 500; }
-@media (max-width: 640px) {
-    .ageing tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
-    .ageing :is(th, td) { padding-block: var(--space-1); }
-    .ageing__bar { order: 1; grid-column: 1 / -1; width: auto; }
-    .ageing td:empty { display: none; }
+    color: var(--text-2);
 }
 </style>

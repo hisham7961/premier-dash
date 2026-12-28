@@ -49,7 +49,8 @@ const CHART_CARDS = [
     {
         page: 'DashboardPage.vue',
         card: 'the dashboard trend chart',
-        series: 'payload.trend.points',
+        // The drawing is given its items already shaped; the series is named where they are shaped.
+        series: 'payload.value?.trend?.points',
         // `SalesMetrics::trend()`: SUM of `amount_untaxed` over sale orders, by `date_order`.
         measures: 'confirmed_orders',
     },
@@ -58,11 +59,11 @@ const CHART_CARDS = [
 for (const { page, card, series, measures } of CHART_CARDS) {
     test(`${card} explains the measure it plots`, () => {
         const source = read(page);
-        const at = source.indexOf(`:points="${series}"`);
-        assert.notEqual(at, -1, `${page} no longer plots ${series}`);
+        const at = source.indexOf(series);
+        assert.notEqual(at, -1, `${page} no longer draws ${series}`);
 
-        // The notes element that follows the chart inside the same card.
-        const after = source.slice(at);
+        // The notes element that follows the drawing of that series.
+        const after = source.slice(source.indexOf('<template>', at));
         const notes = /<MetricNotes[^>]*?:metrics="\[([^\]]*)\]"/s.exec(after);
         assert.ok(notes, `${card} publishes no derivation at all`);
 
@@ -104,25 +105,26 @@ test('the dashboard trend card is not headed as revenue', () => {
 const TILE_CARDS = [
     {
         page: 'FinancePage.vue',
-        card: 'the finance revenue card',
-        // The keys the payload publishes under this card's section, from the captured response.
-        published: () => Object.keys(fixture('finance.json').data.revenue),
-        notes: 0,
-    },
-    {
-        page: 'FinancePage.vue',
-        card: 'the finance profitability card',
-        published: () => Object.keys(fixture('finance.json').data.profitability),
-        notes: 1,
+        card: 'the finance statement',
+        /*
+         * The keys the payload publishes under the two sections this page draws, from the captured response.
+         *
+         * They were two cards with a notes list each. The statement is one instrument for both, so what is held here
+         * is the rule and not the old shape: every figure the page draws, wherever it draws it, is explained
+         * somewhere on the page. That holds however the figures are grouped tomorrow.
+         */
+        published: () => [
+            ...Object.keys(fixture('finance.json').data.revenue),
+            ...Object.keys(fixture('finance.json').data.profitability),
+        ],
     },
 ];
 
-for (const { page, card, published, notes } of TILE_CARDS) {
+for (const { page, card, published } of TILE_CARDS) {
     test(`${card} asks about every figure it shows`, () => {
-        const lists = noteLists(read(page));
-        assert.ok(lists[notes], `${page} has no ${notes + 1}th MetricNotes`);
+        const asked = noteLists(read(page)).flat();
+        const missing = published().filter((key) => !asked.includes(key));
 
-        const missing = published().filter((key) => !lists[notes].includes(key));
         assert.deepEqual(
             missing,
             [],

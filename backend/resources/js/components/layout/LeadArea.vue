@@ -47,7 +47,12 @@ const isKnown = computed(() => props.statement === null && (isAvailable(props.me
         <dl v-if="facts.length > 0" class="area__facts">
           <div v-for="fact in facts" :key="fact.key">
             <dt>{{ fact.label }}</dt>
-            <dd><template v-if="fact.text !== undefined">{{ fact.text }}</template><FigureText v-else :metric="fact.metric" :kind="fact.kind ?? 'money'" reason /></dd>
+            <!--
+                A fact says the word for what is missing, not the sentence behind it. The figure that leads already
+                carries that sentence, and where one hole in a chain stops three figures at once, three copies of the
+                same paragraph are the loudest thing on the page and say nothing the first did not.
+            -->
+            <dd><template v-if="fact.text !== undefined">{{ fact.text }}</template><FigureText v-else :metric="fact.metric" :kind="fact.kind ?? 'money'" /></dd>
           </div>
         </dl>
       </div>

@@ -1,0 +1,160 @@
+# Finance, treasury and the main dashboard
+
+Said before each page is built: what question it answers, what leads it, what moves, and why.
+Where the old order was right it stays, and the line says why. Everything a page said or did is
+still there or moved on purpose; the moves are written down under "What moved where".
+
+The centre leads with **two great instruments** (`SYSTEM.md`): the statement with its waterfall,
+and the water line of cash. Figures that were tiles become lines of a statement, so that the
+reader sees the way from the first total to the last instead of thirteen equal boxes.
+
+## `/finance` — Finance (T2)
+
+**The question.** Over these days, did the business make money, and where did the money go?
+
+**What leads.** Net profit, with the sentence the answer allows, standing on the waterfall that
+walks net invoiced sales down through cost of sales, operating expenses and expenses of a kind
+not known. One instrument in the place of thirteen equal tiles. Beside it, what needs somebody.
+
+**What moves.**
+
+- The three bands of tiles (revenue 3, profitability 6 or 7, working capital 4) become **one
+  statement** (`charts/Statement`): every line keeps its own figure, its change against the
+  period before, and its share; a line opens in its place. Nothing is dropped; the reader gains
+  the order between them, which thirteen boxes cannot show.
+- The paragraph about expenses of a kind not known (`WEB-07`, named by page in `PROGRESS.md`)
+  leaves the top of the page. It is the note of the lines it belongs to, behind one mark, and
+  the act it carries ("give kinds to accounts") becomes the act of the matter that waits.
+- The four repeats of "what these figures mean" become one mark per sheet.
+- Receivables ageing keeps its bands and its total, and the band that is in credit keeps its
+  word; it moves under working capital, where it belongs, instead of standing as a card of its own.
+- The twenty rows of who settles late fold to the slowest few with a way to all of them, so the
+  page ends within six screens at 375.
+
+**What stays.** The ageing total is the server's own and is never added up here; the words of an
+estimate, its basis, and the band in credit are said exactly as before.
+
+### What moved where
+
+| It was | It is now |
+|---|---|
+| three bands of 13 tiles (revenue, profitability, working capital) | the lead figure and its three facts; every one of the 13 is a line of the statement or of the working-capital sheet |
+| a paragraph on expenses of a kind not known, above the profitability tiles | one line with "more" under the statement, and the matter that waits beside the lead, with its act |
+| "what these figures mean", four times | once under the statement and once under working capital |
+| the ageing as a card of its own, with a progress bar a band in credit clamped to nought | a part of working capital, drawn by `charts/Bars`: a band in credit runs the other way and keeps its word, and is given no share |
+| 20 rows of who settles late | the slowest 8, with "show all 20" |
+| the total of the ageing | unchanged: still the server's own `total`, never added up here |
+| the currency and tax-basis chips, the way to tax settings | unchanged, at the foot |
+
+**Said and not changed.** Net profit is marked `ok` by the server while gross and operating profit,
+which it is derived from, are marked `estimated`. The page shows each exactly as the server marks it.
+
+## `/` — The main dashboard (T1)
+
+**The question.** What needs me now, and how does the business stand?
+
+**What leads.** Template T1 is "what needs you now, then the state", and the page had no "needs
+you" at all: the engine's own findings — a cash shortage forecast, eight confirmed data-quality
+faults, revenue down a fifth — were a page away on `/insights` while the dashboard showed eight
+tiles of equal weight. They now stand beside the figure of the day, the most urgent on the
+signal, with the way to the rest. The figure of the day keeps its place: it is the number the
+owner opens the page for, and it is what the lead tile is for.
+
+**What moves.**
+
+- The eight headline tiles become **one list** of name, figure and movement. The same eight
+  figures and the same changes, in a third of the room, with a rank nobody has to invent.
+- The thin line through daily sums becomes **columns**: a day is a sum, and a line between two
+  days invents a value that was never measured.
+- The target becomes a **bullet**: the plan is a mark of its own, so 403 per cent of a target is
+  seen as four times the plan instead of a full bar that says the same as reaching it exactly.
+- The financial position and the customer counts keep every figure and lose their boxes.
+- "What these figures mean", four times, becomes once per sheet — except the derivation of the
+  course, which stays with the course, because an order and the invoice raised against it are
+  the same money at two different stages.
+
+**What stays.** The empty scope is still an unasked question and not an empty result; the
+reporting currency and tax basis still stand at the foot; the dashboard's own question
+(`AskButton`) stays beside the figure it is asked about.
+
+## `/cash-flow` — Cash flow plan (T2)
+
+**The question.** When does cash run short, and how low does it go?
+
+**What leads.** The lowest balance in the horizon, with the day it first falls below nothing as
+the finding, standing on the **water line of cash**: the balance day by day over what comes in
+and goes out. That is the second of the centre's two great instruments.
+
+**What moves.** The three settings that change what the statement *means* — horizon, basis,
+scenario — go into the row where whose figures and which days are asked on every other page,
+with the server's own definition of each under them instead of a card of their own. Opening,
+closing and the lowest with assumptions become the facts beside the figure. The engine's eleven
+caveats become one line under the drawing with the rest one press away, and every sentence is
+still read aloud to whoever hears the page. The line through closing balances becomes the river,
+which also carries what came in and went out; the bucket table keeps every column and never goes
+away with the drawing, because it is where the engine's refusals are.
+
+**What stays.** A projected balance is not a bank balance, and the page still says so in the
+server's words. The minimum is still reported twice, with and without what somebody planned.
+
+## `/budgets` — Budgets (T2)
+
+**The question.** Are we inside the plan, and which period is going out of it?
+
+**What leads.** Each plan is a sheet, and its periods are rows of one drawing: what was spent or
+earned against the plan for that period, each on its own plan so a small month and a large one
+are read side by side, with the plan as a mark so that going past it is seen as going past it.
+
+**What moves.** The period cards — one card per period, four figures and a bar that clamps a
+reading past the plan to a full track — become those rows; the variance and the server's word for
+it stand under each row, so nothing is lost. What the server said of a period (the basis of an
+estimate, the owner's note, the version it was approved in) is gathered once under the drawing
+and no sentence is repeated. The fiscal year becomes a part of the same sheet rather than a card
+beside it. The subject's company, member, period type and currency move to the foot of its sheet.
+"A budget figure is this platform's own plan and never a posting" changes the meaning of every
+figure below it, so it stays in sight — as one line, not a full-width banner.
+
+**What stays.** Over and under are not good and bad: the direction of the plan judges a variance
+and the sign never does, and that is still the server's judgement, shown in figure, colour and
+word alike.
+
+## `/what-if` — What if (T8 workbench)
+
+**The question.** If one thing were different, what would the last closed period have been?
+
+**What leads.** The bench: the measure to vary, the levers, the run. It already did, and it stays.
+
+**What moves.** The eight levers this engine cannot simulate were eight paragraphs and half the
+page above the bench's answer; they are one line now, with every one of them a press away and all
+of them read aloud to whoever hears the page. Leaving them out would say "there is no such
+lever", so they are not left out. The result, the effect on cash and the break-even point were
+three cards a reader scrolled between to compare; they are three parts of one sheet. The mark for
+"neither way" is no longer drawn: a dash on the left of a figure in a column of money is read as
+a minus sign, which is the one thing it does not mean.
+
+## `/enterprise/treasury/accounts` — Accounts at the banks (T3 register)
+
+**Why it stays.** This is a register in the enterprise idiom and the order is already right: the
+accounts, each with its own currency and its own table of restricted against available; what a
+person restricted, with who said it and when; then the movements nobody has explained, filtered
+and paged. The first figure is in the first screen, no figure is added up across currencies, and
+what the bank says and what the ledger says stand side by side under the server's own sentence
+about which is which. Nothing here is a card for the sake of being a card.
+
+## What the pilot settled for every centre
+
+Three things found on these pages belong to the system, not to finance, and are mended in the
+shared parts so that every centre gets them:
+
+1. **A fact says the word, the lead says the sentence.** In `layout/LeadArea`, a figure the
+   server withheld no longer repeats its reason under every fact beside it. One hole in a chain
+   stops three figures at once, and three copies of the same paragraph are the loudest thing on
+   a page while saying nothing the first did not.
+2. **A drawing with nothing to draw says so.** Where no day carries a balance, the water line of
+   cash is an empty field under an axis of nought to one — a scale nobody worked out. It now
+   says in words what is missing and where the figures are instead.
+3. **The mark for "neither way" is not drawn.** A dash on the left of a figure in a column of
+   money is read as a minus sign.
+
+A reader whose role stops short of a figure, and a reader in another company, were opened on
+every page changed here; no console error, no 4xx and no sideways scroll on any shot taken.

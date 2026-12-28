@@ -22,6 +22,9 @@ import PageHeader from '../components/PageHeader.vue';
 import MoneyText from '../components/MoneyText.vue';
 import StateBlock from '../components/StateBlock.vue';
 import StatusChip from '../components/StatusChip.vue';
+import Sheet from '../components/layout/Sheet.vue';
+import SheetPart from '../components/layout/SheetPart.vue';
+import NoteLine from '../components/ui/NoteLine.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
 import UiButton from '../components/UiButton.vue';
 import UiCard from '../components/UiCard.vue';
@@ -227,25 +230,30 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
                 </div>
             </UiCard>
 
-            <!-- Levers the brief names and this installation cannot simulate, each with its
-                 reason. Omitting them would read as "there is no such lever". -->
-            <UiCard v-if="notModelled.length" :title="t('whatIf.notModelledTitle')" padded>
-                <ul class="plain">
-                    <li v-for="lever in notModelled" :key="lever.lever">
-                        <strong>{{ name(lever) }}</strong>
-                        <span class="definition">{{ why(lever) ?? t('whatIf.notModelledUnknown') }}</span>
-                    </li>
-                </ul>
-            </UiCard>
+            <!--
+                Levers the brief names and this installation cannot simulate, each with its reason. Leaving them out
+                would read as "there is no such lever"; eight paragraphs of them above the answer is a wall a reader
+                learns to scroll past. So: the title, one line of them, and all of them to whoever asks or listens.
+            -->
+            <NoteLine
+                v-if="notModelled.length"
+                :notes="[t('whatIf.notModelledTitle'), ...notModelled.map((lever) => `${name(lever)} \u2014 ${why(lever) ?? t('whatIf.notModelledUnknown')}`)]"
+                marked
+            />
 
             <UiCard v-if="refusal" padded>
                 <p class="refusal">{{ refusal }}</p>
             </UiCard>
 
             <template v-if="simulated">
-                <UiCard :title="t('whatIf.resultTitle')" padded>
-                    <StatusChip tone="warning" :label="t('whatIf.estimated')" />
+                <!--
+                    One answer, in three parts: what every line becomes, what it does to cash, and where it breaks
+                    even. They were three cards; a reader comparing them was scrolling between them.
+                -->
+                <Sheet :title="t('whatIf.resultTitle')">
+                    <template #acts><StatusChip tone="warning" :label="t('whatIf.estimated')" /></template>
 
+                    <SheetPart flush>
                     <table class="result">
                         <thead>
                             <tr>
@@ -272,7 +280,12 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
                                      keeps a refusal from being printed as an object. -->
                                 <td dir="ltr" :class="{ up: direction(row) > 0, down: direction(row) < 0 }">
                                     <template v-if="changeOf(row) !== null">
-                                        <DirectionMark :direction="direction(row) > 0 ? 'up' : direction(row) < 0 ? 'down' : null" />
+                                        <!--
+                                            A mark only where there is a direction to mark. The mark for "neither way"
+                                            is a dash, and a dash on the left of a figure in a column of money is read
+                                            as a minus sign, which is the one thing it does not mean.
+                                        -->
+                                        <DirectionMark v-if="direction(row) !== 0" :direction="direction(row) > 0 ? 'up' : 'down'" />
                                         <MoneyText v-if="!row.percent" :metric="row.impact.change" signed />
                                         <!-- A margin moves in percentage points, not per cent:
                                              a bare 0.33 under a column of money reads as money,
@@ -290,38 +303,32 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
 
                     <!-- Every simulated line carries the same sentence, so it is printed once
                          rather than six times under one table. -->
-                    <p v-if="simulationBasis" class="definition">{{ simulationBasis }}</p>
-                    <p v-for="row in refused" :key="`said-${row.key}`" class="definition">
-                        {{ row.label }} — {{ said(row.scenario) }}
-                    </p>
-                </UiCard>
+                    <NoteLine :notes="[simulationBasis, ...refused.map((row) => `${row.label} \u2014 ${said(row.scenario)}`)]" marked />
+                    </SheetPart>
 
-                <UiCard v-if="simulated.cash_flow_impact" :title="t('whatIf.cashTitle')" padded>
-                    <p class="opening"><MoneyText :metric="simulated.cash_flow_impact.eventual_cash_change" signed /></p>
-                    <StatusChip
-                        :tone="simulated.cash_flow_impact.is_dated ? 'info' : 'warning'"
-                        :label="simulated.cash_flow_impact.is_dated ? t('whatIf.dated') : t('whatIf.undated')"
-                    />
-                    <p class="definition">
-                        {{ locale === 'ar' ? simulated.cash_flow_impact.why_ar : simulated.cash_flow_impact.why }}
-                    </p>
-                </UiCard>
+                    <SheetPart v-if="simulated.cash_flow_impact" :title="t('whatIf.cashTitle')">
+                        <p class="opening figure-column"><MoneyText :metric="simulated.cash_flow_impact.eventual_cash_change" signed /></p>
+                        <StatusChip
+                            :tone="simulated.cash_flow_impact.is_dated ? 'info' : 'warning'"
+                            :label="simulated.cash_flow_impact.is_dated ? t('whatIf.dated') : t('whatIf.undated')"
+                        />
+                        <NoteLine :notes="[locale === 'ar' ? simulated.cash_flow_impact.why_ar : simulated.cash_flow_impact.why]" />
+                    </SheetPart>
 
-                <UiCard v-if="simulated.break_even" :title="t('whatIf.breakEvenTitle')" padded>
-                    <dl class="pairs">
-                        <div class="pairs__pair">
-                            <dt>{{ t('whatIf.breakEvenRevenue') }}</dt>
-                            <dd><MoneyText :metric="simulated.break_even.revenue" /></dd>
-                        </div>
-                        <div class="pairs__pair">
-                            <dt>{{ t('whatIf.breakEvenDistance') }}</dt>
-                            <dd><MoneyText :metric="simulated.break_even.distance" signed /></dd>
-                        </div>
-                    </dl>
-                    <p class="definition">
-                        {{ locale === 'ar' ? simulated.break_even.assumes_ar : simulated.break_even.assumes }}
-                    </p>
-                </UiCard>
+                    <SheetPart v-if="simulated.break_even" :title="t('whatIf.breakEvenTitle')">
+                        <dl class="pairs">
+                            <div class="pairs__pair">
+                                <dt>{{ t('whatIf.breakEvenRevenue') }}</dt>
+                                <dd class="figure-column"><MoneyText :metric="simulated.break_even.revenue" /></dd>
+                            </div>
+                            <div class="pairs__pair">
+                                <dt>{{ t('whatIf.breakEvenDistance') }}</dt>
+                                <dd class="figure-column"><MoneyText :metric="simulated.break_even.distance" signed /></dd>
+                            </div>
+                        </dl>
+                        <NoteLine :notes="[locale === 'ar' ? simulated.break_even.assumes_ar : simulated.break_even.assumes]" />
+                    </SheetPart>
+                </Sheet>
             </template>
         </template>
 
