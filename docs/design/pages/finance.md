@@ -48,3 +48,31 @@ estimate, its basis, and the band in credit are said exactly as before.
 
 **Said and not changed.** Net profit is marked `ok` by the server while gross and operating profit,
 which it is derived from, are marked `estimated`. The page shows each exactly as the server marks it.
+
+## `/` — The main dashboard (T1)
+
+**The question.** What needs me now, and how does the business stand?
+
+**What leads.** Template T1 is "what needs you now, then the state", and the page had no "needs
+you" at all: the engine's own findings — a cash shortage forecast, eight confirmed data-quality
+faults, revenue down a fifth — were a page away on `/insights` while the dashboard showed eight
+tiles of equal weight. They now stand beside the figure of the day, the most urgent on the
+signal, with the way to the rest. The figure of the day keeps its place: it is the number the
+owner opens the page for, and it is what the lead tile is for.
+
+**What moves.**
+
+- The eight headline tiles become **one list** of name, figure and movement. The same eight
+  figures and the same changes, in a third of the room, with a rank nobody has to invent.
+- The thin line through daily sums becomes **columns**: a day is a sum, and a line between two
+  days invents a value that was never measured.
+- The target becomes a **bullet**: the plan is a mark of its own, so 403 per cent of a target is
+  seen as four times the plan instead of a full bar that says the same as reaching it exactly.
+- The financial position and the customer counts keep every figure and lose their boxes.
+- "What these figures mean", four times, becomes once per sheet — except the derivation of the
+  course, which stays with the course, because an order and the invoice raised against it are
+  the same money at two different stages.
+
+**What stays.** The empty scope is still an unasked question and not an empty result; the
+reporting currency and tax basis still stand at the foot; the dashboard's own question
+(`AskButton`) stays beside the figure it is asked about.

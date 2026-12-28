@@ -42,6 +42,14 @@ const field = ref(null);
 const width = useWidth(field);
 const { locale, direction } = useI18n();
 const isMirrored = () => !props.isTime && field.value !== null && globalThis.getComputedStyle(field.value).direction === 'rtl';
+/*
+ * Which way the figure of the chosen mark moves off the edge it is pinned to.
+ *
+ * It follows the direction the drawing itself is laid out in, which is not always the page's: time runs from left to
+ * right in both languages, so a chart of days is `ltr` inside an Arabic page. Said here and not in a rule, because a
+ * rule can only ask what language the page is in, and the answer to that is the page and not the drawing.
+ */
+const way = computed(() => (props.isTime || direction.value !== 'rtl' ? 1 : -1));
 const { at: found, near, on } = usePointer({
     count: () => props.count,
     chosen: at,
@@ -84,7 +92,7 @@ defineExpose({ found, width });
 </script>
 
 <template>
-  <div class="plot" :class="{ 'plot--roomy': isRoomy }" :dir="isTime ? 'ltr' : undefined" :style="{ '--count': count, '--head': `${over}px`, '--spare': tick ? '40px' : '0px', blockSize: `${height}px` }">
+  <div class="plot" :class="{ 'plot--roomy': isRoomy }" :dir="isTime ? 'ltr' : undefined" :style="{ '--count': count, '--head': `${over}px`, '--spare': tick ? '40px' : '0px', '--way': way, blockSize: `${height}px` }">
     <div v-if="tick" class="plot__axis" aria-hidden="true">
       <span v-for="value in scale.ticks" :key="value"><b :style="{ insetBlockStart: percent((scale.high - value) / scale.span) }">{{ tick(value) }}</b><i>{{ tick(value) }}</i></span>
     </div>
@@ -130,11 +138,7 @@ defineExpose({ found, width });
 .plot__hold:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
 /* Its place is a share of the width: at the edges it stays inside, and only `transform` runs. */
 .plot__reading {
-    --way: 1;
     position: absolute; z-index: 2; inset-inline-start: 0; pointer-events: none; transition: transform var(--time-quick) var(--spring);
-}
-:dir(rtl) > .plot__reading {
-    --way: -1;
 }
 .plot__reading--mark { inset-block-start: 0; transform: translate(calc(var(--way) * clamp(min(0px, 100cqw - 100%), var(--x) * 100cqw - 50%, 100cqw - 100%)), calc(var(--y) * 100cqh - 100% - 8px)); }
 .plot__reading--mark { inline-size: max-content; max-inline-size: calc(100cqw + var(--spare)); }

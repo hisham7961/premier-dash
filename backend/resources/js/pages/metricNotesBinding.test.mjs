@@ -49,7 +49,8 @@ const CHART_CARDS = [
     {
         page: 'DashboardPage.vue',
         card: 'the dashboard trend chart',
-        series: 'payload.trend.points',
+        // The drawing is given its items already shaped; the series is named where they are shaped.
+        series: 'payload.value?.trend?.points',
         // `SalesMetrics::trend()`: SUM of `amount_untaxed` over sale orders, by `date_order`.
         measures: 'confirmed_orders',
     },
@@ -58,11 +59,11 @@ const CHART_CARDS = [
 for (const { page, card, series, measures } of CHART_CARDS) {
     test(`${card} explains the measure it plots`, () => {
         const source = read(page);
-        const at = source.indexOf(`:points="${series}"`);
-        assert.notEqual(at, -1, `${page} no longer plots ${series}`);
+        const at = source.indexOf(series);
+        assert.notEqual(at, -1, `${page} no longer draws ${series}`);
 
-        // The notes element that follows the chart inside the same card.
-        const after = source.slice(at);
+        // The notes element that follows the drawing of that series.
+        const after = source.slice(source.indexOf('<template>', at));
         const notes = /<MetricNotes[^>]*?:metrics="\[([^\]]*)\]"/s.exec(after);
         assert.ok(notes, `${card} publishes no derivation at all`);
 
