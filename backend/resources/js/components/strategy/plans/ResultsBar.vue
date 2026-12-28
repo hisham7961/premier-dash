@@ -32,7 +32,7 @@ const says = computed(() => t('strategy.plans.list.results', { of: formatList(he
 .results__bar i:first-child { border-start-start-radius: var(--corner-pill); border-end-start-radius: var(--corner-pill); }
 .results__bar i:last-child { border-start-end-radius: var(--corner-pill); border-end-end-radius: var(--corner-pill); }
 .is-good { background: var(--good); }
-.is-done { background: var(--body); }
+.is-done { background: var(--text-3); }
 .is-behind { background: var(--watch); }
 .is-missed { background: var(--critical); }
 .is-unknown { background: repeating-linear-gradient(135deg, var(--edge) 0 1.5px, transparent 1.5px 6px); }

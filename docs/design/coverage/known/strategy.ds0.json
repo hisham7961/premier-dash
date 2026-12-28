@@ -3,28 +3,48 @@
   "reasons": [
     {
       "page": "strategy\\.(tower|officer|workspace|office|briefings?|brief|warRoom|boardSession|decisions?|request|plans?|objectives|health|settings|onboarding)",
-      "what": "البحث في المركز|Search the center|Search in the center",
-      "why": "The magnifier of the centre opens the whole map of the centre, all its pages under their groups. What it finds comes with the first letter typed, as before, and the tour types nothing into it."
+      "what": "البحث في المركز|Search the center|\"(الصفحات|Pages)\"",
+      "why": "The magnifier of the centre opens the whole map of the centre, all its pages under the names of their groups. What it finds comes with the first letter typed, as before, and the tour types nothing into it."
     },
     {
       "page": "strategy\\.(tower|officer|workspace|office|briefings?|brief|warRoom|boardSession|decisions?|request|plans?|objectives|health|settings|onboarding)",
-      "what": "^(gone: )?GET /strategy/companies/\\d+/(search|research|research/searches|research/runs|profile/questions|profile/choices|markets|markets/choices|facts)\\?.*(q=ar|per_page=10|companies\\[\\]=1)(&section=identity&state=(proposed|confirmed))?$",
-      "why": "Asked by the pages the search led the tour to. The magnifier of the centre opens the whole map of the centre, all its pages under their groups. What it finds comes with the first letter typed, as before, and the tour types nothing into it."
+      "what": "\\(option\\)$",
+      "why": "One of the things found by the magnifier. The magnifier of the centre opens the whole map of the centre, all its pages under the names of their groups. What it finds comes with the first letter typed, as before, and the tour types nothing into it."
+    },
+    {
+      "page": "strategy\\.(tower|officer|workspace|office|briefings?|brief|warRoom|boardSession|decisions?|request|plans?|objectives|health|settings|onboarding)",
+      "what": "(أعمالنا وعلاماتنا|معرفة السوق|الفرص والاستراتيجية|المتابعة الآلية للأعمال|الإدارة التنفيذية|نظرة عامة|الذكاء الاصطناعي والإدارة)\" (to /strategy/|is \"|and is \")|^\"[^\"]* (مؤكد|مقترح|متابَع)\" is \"",
+      "why": "In the map of the centre the group stands over its pages, and is not said again beside each of them."
+    },
+    {
+      "page": "strategy\\.(tower|officer|workspace|office|briefings?|brief|warRoom|boardSession|decisions?|request|plans?|objectives|health|settings|onboarding)",
+      "what": "^\".*\" is \".*\" now, without \"",
+      "why": "How a record stands is no part of its name any more; it stands beside the name, as a word of its own."
+    },
+    {
+      "page": "strategy\\.(tower|officer|workspace|office|briefings?|brief|warRoom|boardSession|decisions?|request|plans?|objectives|health|settings|onboarding)",
+      "what": "^GET /strategy/companies/\\d+/(search|research|research/searches|research/runs|profile/questions|profile/choices|markets|markets/choices|facts)\\?.*by a press$",
+      "why": "Asked by the pages the search led the tour to. The magnifier of the centre opens the whole map of the centre, all its pages under the names of their groups. What it finds comes with the first letter typed, as before, and the tour types nothing into it."
+    },
+    {
+      "page": "frame",
+      "what": "لوحة بريمير|الامتثال|\"system\"|\"Owner\"",
+      "why": "The frame round every page is one for the whole house: its name and the bell of the compliance centre are said in the rail, the look and the person in the menu of the person."
     },
     {
       "page": "strategy\\.decisions",
-      "what": "^link: .* to /strategy/",
-      "why": "A row opens the matter beside the list, and the way to its page stands there on the one act of the reading. The five narrowings are presses that write the same address."
+      "what": "^\".*\" to /strategy/|^a row|^the link to /strategy/|^\"(اطّلعت عليه|تأجيل|تحويله إلى سؤال|العودة إليه الآن|رأيته|Seen|Put off|Make it a question|Bring it back): ",
+      "why": "A row opens the matter beside the list. What can be done with it (seen, put off, made a question, brought back) and the way to its page stand there, once for the matter that is open and no more on every row. The five narrowings are presses that write the same address."
     },
     {
       "page": "strategy\\.decisions",
-      "what": "^figure: |^word: (# أمور تجاوزت موعدها|After the call on Thursday|الأمر نفسه)",
+      "what": "^[\\d.,-]+%?( KWD)? \"|أمور تجاوزت موعدها|After the call on Thursday|الأمر نفسه",
       "why": "The list holds the same rows in the same order; what a row says beyond its name, its day and how grave it is stands in the reading, which shows the one that is open. What is past its day is counted at the head of the register."
     },
     {
       "page": "strategy\\.decisions",
       "what": "PUT /strategy/companies/\\d+/inbox/marks",
-      "why": "The same request in the same shape: the matter that stands open is another, because the acts stand in the reading of the first and no more on every row."
+      "why": "The same request in the same shape: the matter that stands open is another, because the acts stand in the reading of one matter and no more on every row."
     },
     {
       "page": "strategy\\.decisions",
@@ -33,23 +53,93 @@
     },
     {
       "page": "strategy\\.(decision|boardSession)",
-      "what": "^word: (أين|هل يمكن تنفيذه|رد فعل السوق|ما هو), |^table: the table \"الخيارات جنباً إلى جنب\"",
+      "what": "^(أين|هل يمكن تنفيذه|رد فعل السوق|ما هو)|الخيارات جنباً إلى جنب",
       "why": "What nobody knows of any option is named in one sentence under the options, and what is the same for all of them is said once there."
     },
     {
       "page": "strategy\\.boardSession",
-      "what": "^figure: 2 \"حُسب على أشهر",
+      "what": "حُسب على أشهر",
       "why": "Both options are reckoned over the same months, and that is said once under them."
     },
     {
-      "page": "strategy\\.plan",
-      "what": "^word: باختصار|the column \"النتيجة الرئيسية\"",
+      "page": "strategy\\.(plan|objectives)",
+      "what": "^باختصار|the column \"النتيجة الرئيسية\"",
       "why": "What the plan is for leads its page without a label, and a key result is a line with its own way and no row of a table."
+    },
+    {
+      "page": "strategy\\.boardSession",
+      "what": "ما وجده التدقيق الداخلي|هل يوجد دليل وهل ما زال",
+      "why": "Where the checks found nothing their heading stood over an empty field. It stands where there is something under it, as on the session whose checks found something."
+    },
+    {
+      "page": "strategy\\.boardSession",
+      "what": "الخيارات والمعايير",
+      "why": "What is the same for every option is said once under the table, and the option to leave things as they are says it in one sentence; what is left are the lines that tell the options apart."
+    },
+    {
+      "page": "strategy\\.boardSession",
+      "what": "^PUT /strategy/companies/\\d+/board-sessions/4/mark",
+      "why": "The same form stands on both sessions and the tour sends each form once: it does so on session 3 now and did on session 4 before."
+    },
+    {
+      "page": "strategy\\.boardSession",
+      "what": "/words",
+      "why": "The same request in the same shape: the voices are ordered by the option they speak for, so another one stands first."
+    },
+    {
+      "page": "strategy\\.plans",
+      "what": "بديلاً عن خطة موجودة|^POST /strategy/companies/\\d+/plans\\?",
+      "why": "Which plan it takes the place of is folded at the end of the form, since most plans begin anew. Where it is chosen it is sent as before."
     },
     {
       "page": "strategy\\.warRoom",
       "what": "الجلسة|سبب الدعوة",
       "why": "How most sittings stand and why they were called is the same for all of them and is said once over the list; one that differs says it on its row."
+    },
+    {
+      "page": "strategy\\.briefing",
+      "what": "\"من إلى\"|إن تُرك فارغًا|^من # إلى #|^لا أحد$|لا تبلغني بشيء حتى|من يُسأل إن لم أستجب|بعد كم ساعة|office/settings",
+      "why": "Three fields that hardly anybody fills are folded at the end of the form under a line that names them, with their hints. What is typed into them is sent as before."
+    },
+    {
+      "page": "strategy\\.brief",
+      "what": "(من إلى|from to)\"$",
+      "why": "The days of the brief are its name in the bar over the page, and are not said a second time as a heading under it."
+    },
+    {
+      "page": "strategy\\.briefing",
+      "what": "^POST /strategy/companies/\\d+/office/briefs/\\d+/acknowledge",
+      "why": "The same act on another of the same events: they stand the gravest first now, and the tour presses the first three."
+    },
+    {
+      "page": "strategy\\.brief",
+      "what": "^2027-01-01 \"يُتوقع نفاد النقد|briefs/76/report\\?.*csv",
+      "why": "The day stands in the sentence of the point and is not said again beside it. The tour had used up its presses before the third format of this brief; on the other brief it sends what it sent."
+    },
+    {
+      "page": "strategy\\.briefings",
+      "what": "\"a row\" to|^GET /strategy/companies/\\d+/office/(briefs/78|sent)\\?",
+      "why": "A row leads to its brief by its name, as a link of its own. The pages of what was sent are turned by the same two buttons, of which the tour pressed the first."
+    },
+    {
+      "page": "strategy\\.officer",
+      "what": "حدث خطأ|تعذّر على الخادم|إعادة المحاولة|/officer/runs\\?.*per_page=100",
+      "why": "The days are offered in the lengths the server answers, so that none of the choices ends in a refusal."
+    },
+    {
+      "page": "strategy\\.onboarding",
+      "what": "^\"فتح: ",
+      "why": "The question that comes next stands once, in the list of what is still to come."
+    },
+    {
+      "page": "strategy\\.settings",
+      "what": "^PUT /strategy/center/switch",
+      "why": "The form that asks for a reason before something is stopped is the one of the adviser, letter for letter, and the tour fills in and sends the same form once, there. What it sends for one company is sent here as before."
+    },
+    {
+      "page": "strategy\\.officer",
+      "what": "\"الدقائق\"",
+      "why": "The minutes are the same on every day shown and are said once under the table."
     }
   ]
 }

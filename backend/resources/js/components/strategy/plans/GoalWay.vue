@@ -45,9 +45,9 @@ const way = computed(() => {
 .way i { position: absolute; inset-block: 5px; border-radius: var(--corner-pill); }
 .way__road { background: var(--up); box-shadow: inset 0 0 0 1px var(--edge); }
 .way__leads { background: repeating-linear-gradient(135deg, var(--text-3) 0 1.5px, transparent 1.5px 6px); }
-.way__now { background: var(--body); }
+.way__now { background: var(--text-3); }
 .way .way__due { inset-block: 0; inline-size: 0; border-inline-start: 2px dashed var(--text); border-radius: 0; }
-.way .way__edge { inset-block: 0; inline-size: 2px; margin-inline-start: -1px; border-radius: 1px; background: var(--edge); }
+.way .way__edge { inset-block: 0; inline-size: 2px; margin-inline-start: -1px; background: var(--edge); }
 .way .way__edge--goal { inline-size: 3px; background: var(--text); }
 .way__none { inset-inline: 0; background: repeating-linear-gradient(135deg, var(--edge) 0 1.5px, transparent 1.5px 6px); }
 </style>

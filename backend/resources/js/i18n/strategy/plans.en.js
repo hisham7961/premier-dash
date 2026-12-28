@@ -170,7 +170,7 @@ export default {
         noPlans: 'No plan is in force yet, so there is no work to follow.',
         noneOfThese: 'None of its work is like this.',
         which: { label: 'Which work', all: 'All', open: 'Not finished', late: 'Late', held: 'Held up' },
-        barsNote: 'The dashed line is today. A square standing on its corner is a milestone, and it is filled once it is reached.',
+        barsNote: 'The dashed line is today. A square standing on its corner is a milestone, and it is filled once it is reached. What still lies ahead is hatched.',
         noDays: 'No days are set',
         noPerson: 'nobody does it yet',
         late: 'Late. It was due on {day}.',

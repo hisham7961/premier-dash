@@ -3,7 +3,7 @@
 import { computed, watch } from 'vue';
 import CenterRegion from '../CenterRegion.vue';
 import DataTable from '../../DataTable.vue';
-import NoteLine from '../../ui/NoteLine.vue';
+import ListNotes from '../../legal/ListNotes.vue';
 import StatusChip from '../../StatusChip.vue';
 import TablePager from '../../TablePager.vue';
 import { countsOf, RUN_TONES } from '../../../lib/strategy/officer.js';
@@ -44,7 +44,7 @@ const grid = useTellApart(columns, rows, { keep: ['on', 'came', 'steps'], of: (r
       <template #cell-minutes="{ row }"><span class="num" :class="{ 'sr-only': grid.isQuiet(row, 'minutes') }">{{ row.minutes }}</span></template>
       <template #cell-came="{ row }">{{ isolateFigures(row.came) }}</template>
     </DataTable>
-    <NoteLine v-if="grid.notes.length > 0" :notes="grid.notes" />
-    <TablePager v-if="meta && meta.last_page > 1" :meta="meta" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />
+    <ListNotes v-if="grid.notes.length > 0" :notes="grid.notes" />
+    <TablePager v-if="meta && meta.last_page > 1" :meta="meta" :per-page-options="[10, 25, 50]" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />
   </CenterRegion>
 </template>

@@ -75,9 +75,9 @@ const pieces = computed(() => rows.value.map((part) => ({ key: part.id, weight: 
 .score h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-head); font-weight: 500; color: var(--text); }
 .score__value { margin: 0; font-size: var(--type-5); line-height: var(--leading-tight); font-weight: 300; color: var(--text); font-variant-numeric: tabular-nums; }
 .score__none { margin: 0; max-width: 60ch; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text-2); }
-.score__bar { display: flex; gap: 3px; block-size: 12px; max-inline-size: 28rem; }
+.score__bar { display: flex; gap: 2px; block-size: 12px; max-inline-size: 28rem; }
 .score__bar span { flex: 1 1 0; min-inline-size: 4px; overflow: hidden; border-radius: var(--corner-mark); background: var(--up); }
-.score__bar i { display: block; block-size: 100%; background: var(--body); }
+.score__bar i { display: block; block-size: 100%; background: var(--text-3); }
 .score__bar .is-unknown { background: repeating-linear-gradient(135deg, var(--edge) 0 1.5px, transparent 1.5px 6px); }
 .score__parts :deep(.mark__body) { max-width: none; }
 </style>

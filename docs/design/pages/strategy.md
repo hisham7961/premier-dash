@@ -30,6 +30,8 @@ view: what decides between the options, and how far the truth may lie from the l
 mark where the likely case lies. Several stand on one scale under one another, and only what is in one currency shares
 a scale. The three figures are in the table beneath, in full. A way that is half gone and half hoped for
 (`plans/GoalWay`) is solid as far as it came, hatched as far as it is expected, with a tick where it should be today.
+Work on its months (`plans/RoadmapBars`) is solid up to today and hatched beyond it. The solid part is in `--text-3`, which
+carries on both grounds; amber and red are for what is held up and what is late.
 
 ### How sure we are
 
@@ -51,6 +53,8 @@ Nearly everything here is an estimate or was read somewhere, and a mark on every
 | **A case** | the likely figure, large | how far it may lie either way; what it takes for granted | |
 | **A decision** | what was chosen, or why it is asked where nothing is chosen yet | how far along it is, who decides and until when beside it; then the options | under what leads |
 | **A plan** | what it is for | its days, who looks after it and its money beside it; in a list, one piece of a bar for each key result | at the head |
+| **What came of it** | the figure that came, large | what was expected and how far apart they are beside it, never as a proof | |
+| **A voice** of the board | the option it speaks for, as the heading of all who do | what it answers for, why, how sure it is, on one line | |
 | **A key result** | how it stands now, large | its way from the start to the target | on its line |
 
 ### The page
@@ -60,7 +64,9 @@ Nearly everything here is an estimate or was read somewhere, and a mark on every
 - No rule between rows of a kind. A hairline stands under a head and over a total.
 - Two panels share a row where one is read against the other: what leads takes three of five parts, what it is read
   against takes two. Under 1100 pixels they follow one another in the same order.
-- The signal is on one thing: what waits for this reader. The chosen one is on bone.
+- The signal is on one thing: what waits for this reader. The chosen one is on bone. Where a list offers the same act on
+  every row, none of those is on the signal.
+- A heading over nothing is left out, unless that there is nothing is what the reader came to learn.
 
 ## The parts, and what each is for
 
@@ -92,12 +98,12 @@ Nearly everything here is an estimate or was read somewhere, and a mark on every
 | `strategy.brief` | What did it find? | What it came to, at the size of a head | The chart comes before the points; the points stand in two columns; not known and unchanged at the end |
 | `strategy.office` | What do I ask this morning? | The six answers, each larger than its question | Asking on and the reports stand beside them |
 | `strategy.warRoom` | Which question is before the board? | How many are open | The state is a row of presses; a room nobody closed is on the signal |
-| `strategy.boardSession` | What do the voices say, and where do they part? | What the hearing came to | The options beside each other, their cases on one scale, the recommended one on its own ground |
+| `strategy.boardSession` | What do the voices say, and where do they part? | What the hearing came to | The options beside each other, their cases on one scale, the recommended one on its own ground; the voices stand under the option they speak for; a fact names its kind once |
 | `strategy.decisions` | What waits for a yes, and what was decided? | What waits, past its day first | A matter is read beside its list and answered there; the state is a row of presses |
 | `strategy.decision` | What was chosen, and on what? | The chosen option, or why it is asked | The options come first, then what it reaches, what it takes for granted, and the weights beside each other |
 | `strategy.request` | May this be done? | What is asked, in full | Who asks, until when, and the answer stand beside it; what changed since is over both |
 | `strategy.plans` | Which plans are off their way? | How many, and those that are late | A row carries a bar of its key results; the kind is a row of presses |
-| `strategy.plan` | Does it get there? | What it is for, with days, owner and money beside it | Each key result shows its way from the start to the target; what is open and the steps stand beside each other |
+| `strategy.plan` | Does it get there? | What it is for, with days, owner and money beside it | Each key result shows its way from the start to the target; a piece of work says who has it and what holds it up, with what it serves and costs beside its steps |
 | `strategy.objectives` | Where do the goals stand? | How each key result stands now | The same line as in a plan |
 | `strategy.health` | How healthy is the company, and which way does it go? | The score, with its course beside it | How it is reckoned stands beneath both |
 | `strategy.settings` | Is the centre on, and what may I do in it? | Whether it is on, for whom | The rights that can do harm have a heading of their own instead of a mark each; the other settings are a row of ways |
@@ -114,3 +120,5 @@ Nearly everything here is an estimate or was read somewhere, and a mark on every
 5. Words for a lens or a head go into the file of the room (`i18n/strategy/<room>.{en,ar}.js`), in both languages.
 6. What is left of the older look is named by `node docs/design/coverage.mjs --borrowed=strategy`, and the older names
    of colours and corners (`--radius-*`, `--warning-*`, `--info-*`) are replaced as a page is built.
+7. What is missing on purpose is written into `docs/design/coverage/known/strategy.<key>.json`. The magnifier of the
+   centre and the frame are in there already, for the pages of the first table; widen the names of its first five lines.

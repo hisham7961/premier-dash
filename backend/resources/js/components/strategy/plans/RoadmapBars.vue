@@ -1,6 +1,7 @@
 <script setup>
 /*
- * The work of a plan on its months: when each begins and is due, and its milestones. The list beneath says the
+ * The work of a plan on its months: when each begins and is due, and its milestones. What has been worked on is solid up
+ * to today, and what still lies ahead is hatched. The list beneath says the
  * same in words with all that belongs to it, so a screen reader is not given this twice and a phone does without it.
  */
 import { computed } from 'vue';
@@ -42,9 +43,11 @@ const months = computed(() => {
 const now = computed(() => { const where = place(at(props.today)); return where >= 0 && where <= 100 ? where : null; });
 const bars = computed(() => dated.value.map((one) => {
     const [from, to] = [place(at(one.starts_on)), place(at(one.due_on) + DAY)];
+    const state = one.step.state.value;
+    const gone = state === 'done' ? to : ['not_begun', 'dropped'].includes(state) ? from : Math.min(to, Math.max(from, place(at(props.today))));
 
     return {
-        key: one.key, name: one.name, tone: one.is_late ? 'danger' : WORK_TONES[one.step.state.value], from, wide: Math.max(to - from, 1),
+        key: one.key, name: one.name, tone: one.is_late ? 'danger' : WORK_TONES[one.step.state.value], from, wide: Math.max(to - from, 1), gone: Math.max(gone - from, 0),
         stones: one.milestones.map((stone) => ({ key: stone.key, from: place(at(stone.on)), done: stone.step?.state.value === 'done', says: `${stone.name}, ${formatDate(stone.on, locale.value)}` })),
     };
 }));
@@ -60,7 +63,8 @@ const bars = computed(() => dated.value.map((one) => {
       <span class="bars__name"><bdi>{{ bar.name }}</bdi></span>
       <div class="bars__track">
         <i v-for="month in months" :key="month.time" class="bars__line" :style="{ insetInlineStart: `${month.from}%` }" />
-        <span class="bars__bar" :class="`bars__bar--${bar.tone}`" :style="{ insetInlineStart: `${bar.from}%`, inlineSize: `${bar.wide}%` }" />
+        <span class="bars__bar" :style="{ insetInlineStart: `${bar.from}%`, inlineSize: `${bar.wide}%` }" />
+        <span v-if="bar.gone > 0" class="bars__bar bars__gone" :class="`bars__gone--${bar.tone}`" :style="{ insetInlineStart: `${bar.from}%`, inlineSize: `${bar.gone}%` }" />
         <span v-for="stone in bar.stones" :key="stone.key" class="bars__stone" :class="{ 'bars__stone--done': stone.done }" :title="stone.says" :style="{ insetInlineStart: `${stone.from}%` }" />
         <i v-if="now !== null" class="bars__now" :style="{ insetInlineStart: `${now}%` }" />
       </div>
@@ -77,11 +81,10 @@ const bars = computed(() => dated.value.map((one) => {
 .bars__months .bars__track span { position: absolute; inset-block-start: 8px; font-size: var(--type-0); white-space: nowrap; color: var(--text-3); }
 .bars__line, .bars__now { position: absolute; inset-block: 0; border-inline-start: 1px solid var(--line); }
 .bars__now { border-inline-start: 2px dashed var(--text-3); }
-.bars__bar { position: absolute; inset-block: 10px; border-radius: var(--corner-mark); background: var(--edge); }
-.bars__bar--info { background: var(--body); }
-.bars__bar--positive { background: var(--positive); }
-.bars__bar--warning { background: var(--warning); }
-.bars__bar--danger { background: var(--critical); }
+.bars__bar { position: absolute; inset-block: 10px; border-radius: var(--corner-mark); background: repeating-linear-gradient(135deg, var(--text-3) 0 1.5px, transparent 1.5px 6px); }
+.bars__gone { background: var(--text-3); }
+.bars__gone--warning { background: var(--watch); }
+.bars__gone--danger { background: var(--critical); }
 .bars__stone { position: absolute; inset-block-start: calc(50% - 6px); inline-size: 12px; block-size: 12px; margin-inline-start: calc(-1 * var(--space-2)); rotate: 45deg; background: var(--tile); border: 2px solid var(--text); }
 .bars__stone--done { background: var(--text); }
 .bars__how { margin: var(--space-2) 0 0; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-3); }

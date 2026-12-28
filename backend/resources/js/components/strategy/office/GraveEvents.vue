@@ -31,7 +31,10 @@ const { busy, refusals, run } = useAct();
 const word = (key, values) => t(`strategy.office.${key}`, values);
 const when = (value) => formatDateTime(value, locale.value);
 
-const rows = computed(() => props.events.map((one) => {
+/** The gravest first, and among those as grave as each other in the order they came. */
+const GRAVE = ['critical', 'high'];
+const placeOf = ({ severity }) => { const at = GRAVE.indexOf(severity?.value ?? severity); return at < 0 ? GRAVE.length : at; };
+const rows = computed(() => [...props.events].sort((one, other) => placeOf(one) - placeOf(other)).map((one) => {
     const { acknowledged_at: at, acknowledged_by: by, is_mine: isMine } = one.marks;
 
     return {
@@ -53,7 +56,7 @@ async function take({ id }) {
     <RefusalNote :reasons="refusals" />
     <RowList v-if="rows.length > 0" :rows="rows">
       <template #aside="{ row }"><SeverityChip v-if="row.one.severity" :severity="row.one.severity" /></template>
-      <template #acts="{ row }"><UiButton v-if="!row.isTaken" size="sm" variant="primary" :loading="busy && taking === row.key" :disabled="busy" :aria-label="`${word('acts.acknowledge')}: ${row.name}`" @click="take(row.one)">{{ word('acts.acknowledge') }}</UiButton></template>
+      <template #acts="{ row }"><UiButton v-if="!row.isTaken" size="sm" :loading="busy && taking === row.key" :disabled="busy" :aria-label="`${word('acts.acknowledge')}: ${row.name}`" @click="take(row.one)">{{ word('acts.acknowledge') }}</UiButton></template>
     </RowList>
     <SaidLines :said="looked.said" />
     <p v-if="looked.at" class="looked">{{ word('briefing.lookedAt', { at: when(looked.at) }) }}</p>

@@ -105,10 +105,12 @@ async function go() {
 <template>
   <PageSection :title="say('center')" :subtitle="say('centerNote')">
     <div class="whole">
+      <div class="whole__stands">
       <StatusChip :tone="now.is_on ? 'positive' : 'neutral'" :label="say(now.is_on ? 'on' : 'off')" />
       <p class="whole__since">{{ standing }}</p>
-      <UiButton v-if="mayTurn(now)" :variant="now.is_on ? 'secondary' : 'primary'" @click="ask(!now.is_on)">{{ say(now.is_on ? 'turnOff' : 'turnOn') }}</UiButton>
       <p v-if="now.reason" class="whole__why"><bdi>{{ now.reason }}</bdi></p>
+      </div>
+      <UiButton v-if="mayTurn(now)" :variant="now.is_on ? 'secondary' : 'primary'" @click="ask(!now.is_on)">{{ say(now.is_on ? 'turnOff' : 'turnOn') }}</UiButton>
     </div>
   </PageSection>
 
@@ -138,11 +140,13 @@ async function go() {
 
 <style scoped>
 .turn { white-space: nowrap; }
-.said { margin: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3, var(--text-muted)); }
+.said { margin: 0; padding: var(--space-4) var(--table-inset, 0) var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3, var(--text-muted)); }
 /* Said once over the table, so here it is for the ear alone. */
 .asUsual { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); }
-.whole { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
-.whole__since { flex: 1 1 240px; margin: 0; color: var(--text-muted); font-size: var(--type-1); overflow-wrap: anywhere; }
+.whole { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-5); padding: var(--space-5); background: var(--tile); border-radius: var(--corner-tile); }
+.whole__stands { flex: 1 1 18rem; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--space-1); min-width: 0; }
+.whole__stands > :first-child { font-size: var(--type-4); }
+.whole__since { margin: 0; color: var(--text-2); font-size: var(--type-1); overflow-wrap: anywhere; }
 /* What somebody wrote stands on a line of its own, in the direction it was written in. */
-.whole__why { flex: 1 1 100%; margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
+.whole__why { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
 </style>
