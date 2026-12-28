@@ -424,7 +424,7 @@ async function save() {
 .held { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3); margin: var(--space-4) 0 0; font-size: var(--figure-great); font-weight: var(--weight-lead); }
 .held__of { font-size: var(--type-4); font-weight: var(--weight-text); color: var(--text-3); }
 .field { margin-block-start: var(--space-5); }
-.reach { display: grid; gap: var(--space-3); margin-inline-start: var(--reach, 0px); }
+.reach { display: grid; gap: var(--space-3); }
 .count { margin: 0; font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .key { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0 0 var(--space-3); color: var(--text-2); font-size: var(--type-1); }
 .key > span { display: inline-flex; align-items: center; gap: var(--space-2); }

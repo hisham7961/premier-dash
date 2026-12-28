@@ -246,7 +246,6 @@ if (!auth.isFromOutside) onMounted(identities.load);
 .person p { margin: 0; }
 .person__mark { grid-row: span 2; display: grid; place-items: center; inline-size: 64px; block-size: 64px; border-radius: var(--corner-pill); background: var(--on); color: var(--off); font-size: var(--type-5); font-weight: var(--weight-lead); }
 .person__name { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); overflow-wrap: anywhere; }
-.person, .person__facts { margin-inline-start: var(--reach, 0px); }
 .held { margin: 0; font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .beads { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: var(--space-3) 0 0; }
 .beads i { inline-size: 11px; block-size: 11px; border-radius: var(--corner-pill); background: var(--teal-hue); }
