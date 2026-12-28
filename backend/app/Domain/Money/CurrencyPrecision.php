@@ -97,6 +97,12 @@ final class CurrencyPrecision
         return $by === [] ? (string) $usual : 'case '.implode(' ', array_map(static fn (int $places, array $its): string => "when {$column} in ('".implode("', '", $its)."') then {$places}", array_keys($by), $by))." else {$usual} end";
     }
 
+    /** An amount of a statement, exact as the database keeps it, in the places of the currency in this column. */
+    public static function roundedInSql(string $amount, string $column): string
+    {
+        return "round({$amount}, ".self::inSql($column).')';
+    }
+
     private static function connectionIdOf(Company|OdooConnection|int|null $scope): ?int
     {
         return match (true) {
