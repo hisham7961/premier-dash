@@ -370,16 +370,9 @@ class MetricGrid extends StatelessWidget {
   }
 
   /// What the estimates here rest on, each sentence once with the figures it is about.
-  Map<String, List<String>> _notes(BuildContext context) {
-    final strings = Strings.of(context);
-    final said = <String, List<String>>{};
-    for (final one in children.whereType<MetricTile>()) {
-      final note = one._basisNote(strings);
-      if (note != null) said.putIfAbsent(note, () => []).add(one.label);
-    }
-
-    return said;
-  }
+  Map<String, List<String>> _notes(BuildContext context) => Basis.of(Strings.of(context), [
+    for (final one in children.whereType<MetricTile>()) (one.label, one.metric),
+  ]);
 
   Widget _ruled(BuildContext context, double wide, double edge) {
     const inner = 14.0;
@@ -478,9 +471,14 @@ class FreshnessBanners extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: Space.two),
-      child: StateLine([for (final warning in warnings) _said(strings, warning)]),
+      child: StateLine(cautionsOf(strings, freshness)),
     );
   }
+
+  /// The same for a page that says itself where they stand.
+  static List<Caution> cautionsOf(Strings strings, Freshness freshness) => [
+    for (final warning in freshness.warnings) _said(strings, warning),
+  ];
 
   static Caution _said(Strings strings, FreshnessWarning warning) {
     final of = warning.of;
@@ -626,7 +624,6 @@ class TrendChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final formats = Formats(strings.locale.languageCode);
     if (points.where((one) => one['value'] != null).length < 2) {
       return Blank(title: strings('metric.noData'), room: Room.row);
     }
@@ -636,25 +633,18 @@ class TrendChart extends StatelessWidget {
       decimals: moneyDecimals([decimals]),
       unit: unit == null ? '' : ' $unit',
     );
-    final isLine = isBalance || points.length > _mostColumns;
-    final days = [
-      for (final (at, one) in points.indexed)
-        () {
-          final on = '${one['bucket']}'.replaceAll(' ', 'T');
-          final label = grain == null ? formats.dateShort(on) : formats.bucketShort(on, grain);
-          final whole = grain == null ? formats.date(on) : formats.bucket(on, grain);
-          final value = Decimal.tryParse(one['value']);
-          final isPartial = partialFrom != null && partialFrom! > 0 && at >= partialFrom!;
-
-          return isLine
-              ? Day(label, value, whole: whole, isPartial: isPartial)
-              : Plot(label, value, whole: whole, isPartial: isPartial);
-        }(),
-    ];
-
-    return isLine
-        ? River([for (final one in days) one as Day], says: says, measure: measure)
-        : Columns(days, says: says, measure: measure, goodIsUp: goodIsUp);
+    return isBalance || points.length > _mostColumns
+        ? River(
+            daysOf(strings, points, grain: grain, partialFrom: partialFrom),
+            says: says,
+            measure: measure,
+          )
+        : Columns(
+            plotsOf(strings, points, grain: grain, partialFrom: partialFrom),
+            says: says,
+            measure: measure,
+            goodIsUp: goodIsUp,
+          );
   }
 }
 

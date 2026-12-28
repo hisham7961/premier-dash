@@ -257,11 +257,14 @@ class _Columns extends Painted {
 
             return (at - width / 2, at + width / 2);
           }();
+    // The last name is pushed in from the edge, and may reach the one before it.
+    var free = double.infinity;
     for (var index = plots.length - 1; index >= 0; index -= step) {
       if (index == own) continue;
       final width = widthOf(plots[index].label) + 4;
       final at = middle(index, width);
-      if (at + width / 2 > from && at - width / 2 < to) continue;
+      if (at + width / 2 > free || at + width / 2 > from && at - width / 2 < to) continue;
+      free = at - width / 2 - 4;
       words(canvas, plots[index].label, Offset(at, top));
     }
     if (own != null) {

@@ -4,6 +4,7 @@ library;
 export 'bento.dart';
 export 'decide.dart';
 export 'frame.dart';
+export 'known.dart';
 export 'lead.dart';
 export 'record.dart';
 export 'statement.dart';

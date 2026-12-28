@@ -187,11 +187,20 @@ class _ChosenFrom extends InheritedWidget {
 
 /// The room around what a page holds: narrow at the sides of a phone, and in a window that is wider as
 /// much as leaves lines that can be read. What floats over the foot of the page is scrolled past.
-EdgeInsets pageRoom(BuildContext context, {double above = 4, double below = 28}) {
-  final aside = math.max(12.0, (MediaQuery.sizeOf(context).width - _widest) / 2);
+EdgeInsets pageRoom(
+  BuildContext context, {
+  double above = 4,
+  double below = 28,
+  bool hasSides = false,
+}) {
+  final widest = hasSides ? _widestOfTwo : _widest;
+  final aside = math.max(12.0, (MediaQuery.sizeOf(context).width - widest) / 2);
 
   return EdgeInsets.fromLTRB(aside, above, aside, below + MediaQuery.paddingOf(context).bottom);
 }
 
 /// As wide as a page is read.
 const double _widest = 760;
+
+/// The same where the page has two sides.
+const double _widestOfTwo = 1200;

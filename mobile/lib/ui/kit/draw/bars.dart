@@ -28,7 +28,15 @@ class Bar {
     this.news,
     this.lead,
     this.length,
+    this.mark,
+    this.moved,
   });
+
+  /// Behind the name: the way to what it means.
+  final Widget? mark;
+
+  /// Under the bar, how it moved.
+  final Widget? moved;
 
   /// How long the bar is, where that is a share and not the amount itself.
   final double? length;
@@ -92,7 +100,18 @@ class Bars extends StatelessWidget {
                           crossAxisAlignment: WrapCrossAlignment.end,
                           spacing: Space.three,
                           children: [
-                            NameText(one.name, style: context.type.bodyMedium),
+                            if (one.mark == null)
+                              NameText(one.name, style: context.type.bodyMedium)
+                            else
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Flexible(
+                                    child: NameText(one.name, style: context.type.bodyMedium),
+                                  ),
+                                  one.mark!,
+                                ],
+                              ),
                             if (one.value == null)
                               Text(
                                 strings('metric.unavailable'),
@@ -111,6 +130,7 @@ class Bars extends StatelessWidget {
                         ),
                         if (one.about case final about?)
                           Text(about, style: context.type.bodySmall?.copyWith(color: shades.text2)),
+                        ?one.moved,
                       ],
                     ),
                   ),

@@ -9,6 +9,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:intl/intl.dart' show Bidi;
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_theme.dart';
@@ -44,6 +45,8 @@ class NameText extends StatelessWidget {
     maxLines: maxLines,
     overflow: overflow,
     softWrap: softWrap,
+    // What stands behind a name of two lines stands at its words, and not at the end of the line.
+    textWidthBasis: TextWidthBasis.longestLine,
     textDirection: Bidi.detectRtlDirectionality(name) ? TextDirection.rtl : TextDirection.ltr,
     textAlign: switch (textAlign ?? TextAlign.start) {
       TextAlign.start => _isRight(context) ? TextAlign.right : TextAlign.left,
@@ -182,7 +185,11 @@ class EntryRow extends StatelessWidget {
     this.beneath,
     this.onTap,
     this.goesOn = false,
+    this.mark,
   });
+
+  /// Behind the name: the way to what it means.
+  final Widget? mark;
 
   final String name;
 
@@ -229,97 +236,202 @@ class EntryRow extends StatelessWidget {
     };
     final isRight = Directionality.of(context) == TextDirection.rtl;
 
-    return RowTouch(
-      onTap: onTap,
-      child: LayoutBuilder(
-        builder: (context, room) {
-          final width = math.max(_FigureColumn.of(context), 0.0);
-          // A figure that would leave its name no room stands under it, whole.
-          final isStacked = figures != null && width > room.maxWidth * 0.56;
-          final end = figures == null
-              ? null
-              : ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minWidth: isStacked ? 0 : width,
-                    maxWidth: room.maxWidth * (isStacked ? 1 : 0.6),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: isStacked
-                        ? CrossAxisAlignment.start
-                        : figureText != null
-                        ? (isRight ? CrossAxisAlignment.start : CrossAxisAlignment.end)
-                        : CrossAxisAlignment.end,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      figureText == null
-                          ? figures
-                          : SizedBox(width: isStacked || width == 0 ? null : width, child: figures),
-                      if (under != null)
-                        Text(
-                          under!,
-                          style: context.type.bodySmall?.copyWith(color: shades.text3),
-                          textAlign: TextAlign.end,
-                        ),
-                    ],
-                  ),
-                );
-
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+    final wide = _FigureColumn.of(context);
+    final end = figures == null
+        ? null
+        : Column(
+            crossAxisAlignment: figureText != null && isRight
+                ? CrossAxisAlignment.start
+                : CrossAxisAlignment.end,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                children: [
-                  if (lead != null) ...[lead!, const SizedBox(width: Space.three)],
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        NameText(name, style: context.type.titleSmall),
-                        if (about != null || state != null)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 2),
-                            child: Wrap(
-                              spacing: Space.three,
-                              runSpacing: 2,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              children: [
-                                ?state,
-                                if (about != null)
-                                  Text(
-                                    isRight ? isolateFiguresInProse(about!) : about!,
-                                    style: context.type.bodySmall,
-                                  ),
-                              ],
-                            ),
-                          ),
-                        if (isStacked)
-                          Padding(
-                            padding: const EdgeInsets.only(top: Space.one),
-                            child: end,
-                          ),
-                      ],
-                    ),
-                  ),
-                  if (end != null && !isStacked) ...[const SizedBox(width: Space.three), end],
-                  if (goesOn) ...[
-                    const SizedBox(width: Space.one),
-                    Icon(Signs.onward, size: 18, color: shades.text3),
-                  ],
-                ],
-              ),
-              if (beneath != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: Space.two),
-                  child: beneath,
+              figureText != null && wide > 0 ? SizedBox(width: wide, child: figures) : figures,
+              if (under != null)
+                Text(
+                  under!,
+                  style: context.type.bodySmall?.copyWith(color: shades.text3),
+                  textAlign: TextAlign.end,
                 ),
             ],
           );
-        },
+    final names = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (mark == null)
+          NameText(name, style: context.type.titleSmall)
+        else
+          Row(
+            children: [
+              Flexible(child: NameText(name, style: context.type.titleSmall)),
+              mark!,
+            ],
+          ),
+        if (about != null || state != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Wrap(
+              spacing: Space.three,
+              runSpacing: 2,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                ?state,
+                if (about != null)
+                  Text(
+                    isRight ? isolateFiguresInProse(about!) : about!,
+                    style: context.type.bodySmall,
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+
+    return RowTouch(
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              if (lead != null) ...[lead!, const SizedBox(width: Space.three)],
+              Expanded(
+                child: end == null
+                    ? names
+                    : _NameAndFigure(
+                        least: wide,
+                        way: Directionality.of(context),
+                        children: [names, end],
+                      ),
+              ),
+              if (goesOn) ...[
+                const SizedBox(width: Space.one),
+                Icon(Signs.onward, size: 18, color: shades.text3),
+              ],
+            ],
+          ),
+          if (beneath != null)
+            Padding(
+              padding: const EdgeInsets.only(top: Space.two),
+              child: beneath,
+            ),
+        ],
       ),
     );
   }
+}
+
+/// A name at the beginning of a line and its figure at the end. Where the figure would leave the name so little that
+/// a word of it is broken, or would be cut itself, it stands under the name, whole.
+class _NameAndFigure extends MultiChildRenderObjectWidget {
+  const _NameAndFigure({required this.least, required this.way, required super.children});
+
+  final double least;
+  final TextDirection way;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderNameAndFigure(least, way);
+
+  @override
+  void updateRenderObject(BuildContext context, covariant _RenderNameAndFigure renderObject) =>
+      renderObject
+        ..least = least
+        ..way = way
+        ..markNeedsLayout();
+}
+
+class _NamePlace extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderNameAndFigure extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _NamePlace>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _NamePlace> {
+  _RenderNameAndFigure(this.least, this.way);
+
+  /// How wide the column of figures is.
+  double least;
+  TextDirection way;
+
+  static const _between = Space.three;
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _NamePlace) child.parentData = _NamePlace();
+  }
+
+  /// How wide the figure stands beside the name in a line of [wide], or nothing where it stands under it.
+  double? _beside(double wide) {
+    final figure = math.max(least, lastChild!.getMaxIntrinsicWidth(double.infinity).ceilToDouble());
+    final name = firstChild!.getMinIntrinsicWidth(double.infinity);
+
+    return figure <= wide * 0.62 && name <= wide - figure - _between ? figure : null;
+  }
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      math.max(firstChild!.getMinIntrinsicWidth(height), lastChild!.getMinIntrinsicWidth(height));
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      firstChild!.getMaxIntrinsicWidth(height) +
+      _between +
+      math.max(least, lastChild!.getMaxIntrinsicWidth(height));
+
+  @override
+  double computeMinIntrinsicHeight(double width) => computeMaxIntrinsicHeight(width);
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => switch (_beside(width)) {
+    final figure? => math.max(
+      firstChild!.getMaxIntrinsicHeight(width - figure - _between),
+      lastChild!.getMaxIntrinsicHeight(figure),
+    ),
+    null =>
+      firstChild!.getMaxIntrinsicHeight(width) +
+          Space.one +
+          lastChild!.getMaxIntrinsicHeight(width),
+  };
+
+  @override
+  void performLayout() {
+    final (name, figure) = (firstChild!, lastChild!);
+    final wide = constraints.maxWidth;
+    void put(RenderBox child, double fromStart, double top) =>
+        (child.parentData! as _NamePlace).offset = Offset(
+          way == TextDirection.ltr ? fromStart : wide - fromStart - child.size.width,
+          top,
+        );
+
+    if (_beside(wide) case final own?) {
+      figure.layout(
+        BoxConstraints(minWidth: math.min(least, own), maxWidth: own),
+        parentUsesSize: true,
+      );
+      name.layout(BoxConstraints.tightFor(width: wide - own - _between), parentUsesSize: true);
+      final high = math.max(name.size.height, figure.size.height);
+      size = constraints.constrain(Size(wide, high));
+      put(name, 0, (high - name.size.height) / 2);
+      put(figure, wide - figure.size.width, (high - figure.size.height) / 2);
+    } else {
+      name.layout(BoxConstraints.tightFor(width: wide), parentUsesSize: true);
+      figure.layout(BoxConstraints(maxWidth: wide), parentUsesSize: true);
+      size = constraints.constrain(Size(wide, name.size.height + Space.one + figure.size.height));
+      put(name, 0, 0);
+      put(figure, 0, name.size.height + Space.one);
+    }
+  }
+
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) =>
+      defaultComputeDistanceToFirstActualBaseline(baseline);
+
+  @override
+  void paint(PaintingContext context, Offset offset) => defaultPaint(context, offset);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
 }
 
 /// A matter that waits: what, why and until when, with its acts beneath.

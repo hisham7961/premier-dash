@@ -54,6 +54,9 @@ class Decimal {
     return true;
   }
 
+  /// The same amount above nought, where the words beside it say which way it is.
+  Decimal abs() => negative ? Decimal._(false, digits, scale) : this;
+
   bool get isZero => int.tryParse(digits) == 0 || digits.replaceAll('0', '').isEmpty;
 
   /// Half away from zero, the rule a reader expects: 0.0005 → 0.001, not 0.000.

@@ -213,6 +213,14 @@ class MetricHint extends StatelessWidget {
   }
 }
 
+/// Opens what [metricKey] means, for a row that leads to its own explanation wherever it is pressed. Null where the
+/// reader's catalogue has nothing on it.
+VoidCallback? explains(BuildContext context, String? metricKey) =>
+    switch (MetricDictionaryScope.entryOf(context, metricKey)) {
+      final entry? => () => showMetricHints(context, [entry]),
+      null => null,
+    };
+
 /// The marker for a whole card, where the figures in it are rows rather than tiles.
 ///
 /// The web's shape: one disclosure under the card, one entry per figure in it. Keys the

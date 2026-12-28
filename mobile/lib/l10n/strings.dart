@@ -8679,6 +8679,9 @@ const Map<String, String> _en = {
   'dashboard.target': 'Target',
   'dashboard.trend': 'Trend',
   'dashboard.greeting': 'Good morning',
+  'dashboard.earned': 'From invoices to profit',
+  'dashboard.answered': 'Nothing else waits for you',
+  'dashboard.answeredBody': 'Everything the checks found has your answer.',
   'dashboard.greetingEvening': 'Good evening',
 
   'kpi.confirmed_orders': 'Confirmed orders',
@@ -8723,6 +8726,8 @@ const Map<String, String> _en = {
 
   'target.achieved': 'Achieved',
   'target.remaining': 'Remaining',
+  'target.past': 'Past it by',
+  'target.evenPace': 'An even pace stands here today',
   'target.pace': 'Pace',
   'target.aheadOfPace': '{n}% ahead of an even pace',
   'target.behindPace': '{n}% behind an even pace',
@@ -24220,6 +24225,9 @@ const Map<String, String> _ar = {
   'dashboard.target': 'المستهدف',
   'dashboard.trend': 'المسار',
   'dashboard.greeting': 'صباح الخير',
+  'dashboard.earned': 'من الفواتير إلى الربح',
+  'dashboard.answered': 'لا شيء آخر ينتظرك',
+  'dashboard.answeredBody': 'أجبت عن كل ما وجدته الفحوص.',
   'dashboard.greetingEvening': 'مساء الخير',
 
   'kpi.confirmed_orders': 'الطلبات المؤكدة',
@@ -24265,6 +24273,8 @@ const Map<String, String> _ar = {
 
   'target.achieved': 'المحقّق',
   'target.remaining': 'المتبقي',
+  'target.past': 'ما زاد عليه',
+  'target.evenPace': 'هنا تقف الوتيرة المتساوية اليوم',
   'target.pace': 'الوتيرة',
   'target.aheadOfPace': '{n}% أعلى من الوتيرة المتساوية',
   'target.behindPace': '{n}% دون الوتيرة المتساوية',

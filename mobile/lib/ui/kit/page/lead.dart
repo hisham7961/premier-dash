@@ -22,6 +22,8 @@ class LeadTile extends StatefulWidget {
     required this.name,
     required this.metric,
     this.kind = MetricKind.money,
+    this.about,
+    this.hint,
     this.beside,
     this.moved,
     this.plots = const [],
@@ -38,6 +40,12 @@ class LeadTile extends StatefulWidget {
   final String name;
   final Metric metric;
   final MetricKind kind;
+
+  /// Quiet under the name: the days it is counted over.
+  final String? about;
+
+  /// Beside the name: the way to what it means.
+  final Widget? hint;
 
   /// What the figure is shown for and can be set to: its period, as a part that is pressed.
   final Widget? beside;
@@ -78,6 +86,8 @@ class _LeadTileState extends State<LeadTile> {
   Widget build(BuildContext context) => Tile(
     rank: widget.rank,
     title: widget.name,
+    about: widget.about,
+    beside: widget.hint,
     onOpen: widget.onOpen,
     openSays: widget.openSays,
     child: Builder(builder: _inside),
@@ -88,6 +98,7 @@ class _LeadTileState extends State<LeadTile> {
     final metric = widget.metric;
     final plots = widget.plots;
     final day = _at == null ? null : plots[_at!];
+    final why = metric.refusalText(strings.isArabic, strings.or, strings('metric.unavailable'));
     final isTable = _isTable ?? MediaQuery.accessibleNavigationOf(context);
     final measure = Measure(
       currency: widget.kind == MetricKind.money ? metric.currency : null,
@@ -111,6 +122,8 @@ class _LeadTileState extends State<LeadTile> {
             alignment: AlignmentDirectional.centerStart,
             child: measure.digits(day.value, size: FigureSize.lead),
           ),
+        if (day == null && why != null)
+          ProseText(why, style: context.type.bodySmall?.copyWith(color: context.shades.text2)),
         const SizedBox(height: Space.two),
         // One line whatever stands in it, so that the columns stay where the finger is.
         ConstrainedBox(

@@ -312,7 +312,10 @@ class _WhoseKeyState extends State<WhoseKey> {
               width: widget.isWide ? double.infinity : 76,
               constraints: const BoxConstraints(minHeight: 68),
               clipBehavior: Clip.antiAlias,
-              decoration: _floats(shades, shades.bone, 34),
+              // In the rail of a window nothing runs beneath it.
+              decoration: widget.isWide
+                  ? BoxDecoration(color: shades.bone, borderRadius: BorderRadius.circular(34))
+                  : _floats(shades, shades.bone, 34),
               alignment: Alignment.center,
               child: Transform.translate(
                 offset: Offset(_gone.clamp(-28.0, 28.0) * 0.6, 0),

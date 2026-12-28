@@ -306,21 +306,30 @@ class SectionedPageState extends State<SectionedPage> {
   ]);
 
   @override
-  Widget build(BuildContext context) => RefreshIndicator(
-    onRefresh: refresh,
+  Widget build(BuildContext context) {
     // A page shorter than the screen can still be pulled down.
-    child: widget.child == null
-        ? CustomScrollView(
-            controller: widget.controller,
-            physics: const AlwaysScrollableScrollPhysics(),
-            slivers: widget.slivers,
-          )
-        : SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: widget.padding ?? pageRoom(context),
-            child: SizedBox(width: double.infinity, child: widget.child),
-          ),
-  );
+    const always = AlwaysScrollableScrollPhysics();
+    if (widget.child case final child?) {
+      return RefreshIndicator(
+        onRefresh: refresh,
+        child: SingleChildScrollView(
+          physics: always,
+          padding: widget.padding ?? pageRoom(context),
+          child: SizedBox(width: double.infinity, child: child),
+        ),
+      );
+    }
+    final page = CustomScrollView(
+      controller: widget.controller,
+      physics: always,
+      slivers: widget.slivers,
+    );
+
+    // Inside an [AsyncView] it is that one which is pulled, and the regions beside its answer follow it.
+    return context.findAncestorWidgetOfExactType<RefreshIndicator>() == null
+        ? RefreshIndicator(onRefresh: refresh, child: page)
+        : page;
+  }
 }
 
 /// One region of a [SectionedPage]: its own question, its own skeleton, its own failure.

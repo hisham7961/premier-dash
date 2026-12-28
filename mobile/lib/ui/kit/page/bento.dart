@@ -14,6 +14,7 @@ enum Wide {
   whole(2, 4),
   most(2, 3),
   half(2, 2),
+  pair(1, 2),
   small(1, 1);
 
   const Wide(this.phone, this.window);
@@ -84,6 +85,46 @@ class Bento extends StatelessWidget {
       );
     },
   );
+}
+
+/// The pieces of a page that stands in two columns where the window has room for them: what the page is about, and
+/// beside it what is marked as [Aside]. On a phone they follow each other in the order they are given.
+class Sides extends StatelessWidget {
+  const Sides(this.pieces, {super.key, this.gap = Space.two});
+
+  /// From where on there is room for two.
+  static const double from = 780;
+
+  final List<Widget> pieces;
+  final double gap;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, room) {
+      Widget column(Iterable<Widget> own) =>
+          Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: gap, children: [...own]);
+      if (room.maxWidth < from) return column(pieces);
+
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: gap,
+        children: [
+          Expanded(flex: 7, child: column(pieces.where((one) => one is! Aside))),
+          Expanded(flex: 5, child: column(pieces.whereType<Aside>())),
+        ],
+      );
+    },
+  );
+}
+
+/// A piece of [Sides] that stands beside the others.
+class Aside extends StatelessWidget {
+  const Aside(this.child, {super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
 }
 
 /// Pieces beside each other, each as high as the highest. They are laid out twice instead of being asked for
