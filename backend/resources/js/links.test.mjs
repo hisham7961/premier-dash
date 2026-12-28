@@ -11,7 +11,8 @@ import { asksOf, PAGES } from './testing/pages.mjs';
 const read = (file) => readFileSync(new URL(file, import.meta.url), 'utf8');
 const files = readdirSync(new URL('.', import.meta.url), { recursive: true }).filter((name) => name.endsWith('.vue') && !/(^|\/)(legal|outside)\//.test(name));
 const LEADS = /<(router-link|RouterLink)\b|'router-link'|router\.push\(/;
-const ASKS = /import \{ useOpenable \}|import (OpenableName|OpenableLink) from/;
+/** `useOpening` of the drawings is `useOpenable` with the way to go there. */
+const ASKS = /import \{ useOpenable \}|import \{ [^}]*\buseOpening\b[^}]*\} from|import (OpenableName|OpenableLink) from/;
 
 /** A page and the pages it leads to, each of which asks for nothing the first does not. */
 const NO_MORE_THAN_ITSELF = {
@@ -129,7 +130,7 @@ test('what leads out of the legal center asks whether its reader may follow it',
 
 test('whatever an adviser from outside can open asks before it draws the way to another page', () => {
     // By a component or by the question itself. The rest stands here with why it needs none.
-    const ASKED_BY = /useOpenable\(|<Openable(Name|Link)\b/;
+    const ASKED_BY = /useOpenable\(|useOpening\(|<Openable(Name|Link)\b/;
     const LEADS_BY = /<(router-link|RouterLink)\b/;
     const table = read('router.js');
     const files = new Map([...table.matchAll(/name: '([^']+)',\s*component: \(\) => import\('\.\/([^']+)'\)/g)].map(([, name, file]) => [name, file]));

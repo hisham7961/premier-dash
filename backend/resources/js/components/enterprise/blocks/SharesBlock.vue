@@ -7,18 +7,18 @@ import { computed } from 'vue';
 import OpenableName from '../../OpenableName.vue';
 import ViewFigure from '../ViewFigure.vue';
 import WhyMissing from '../WhyMissing.vue';
-import { SERIES, seriesColour } from '../../../lib/chartPalette.js';
+import { REST, hueOf } from '../../charts/looks.js';
 import { isolate } from '../../figureText.js';
 import { formatPercent } from '../../../lib/money.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
-import { useUiStore } from '../../../stores/ui.js';
 
 const props = defineProps({ block: { type: Object, required: true } });
 const { t, locale } = useI18n();
-const ui = useUiStore();
 
 const NOT_KNOWN = ['unknown', 'not_known', 'rest', 'other'];
+/** More hues than these nobody tells apart. */
+const HUES = 8;
 
 /** Its colour goes with the part by its place in the answer. Those past the end of the colours, and what is not known, are grey. */
 const parts = computed(() => props.block.parts.map((part, at) => ({
@@ -26,7 +26,7 @@ const parts = computed(() => props.block.parts.map((part, at) => ({
     name: sentenceOf(part.title, locale.value),
     width: part.share === null ? null : Math.max(0, Number(part.share)),
     share: part.share === null ? null : isolate(formatPercent(part.share, { locale: locale.value, decimals: 1 })),
-    colour: seriesColour(at, ui.resolvedTheme === 'dark', NOT_KNOWN.includes(part.key) || at >= SERIES.length),
+    colour: NOT_KNOWN.includes(part.key) || at >= HUES ? REST : hueOf(at),
 })));
 </script>
 

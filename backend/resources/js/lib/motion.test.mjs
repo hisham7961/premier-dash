@@ -1,76 +1,104 @@
 /*
- * Motion is a correctness concern here, not a styling one, so it has tests.
- *
- * Two of the three assertions below exist because getting them wrong draws a figure the
- * business never had: a chart that re-animates on a data change tweens through amounts
- * nobody measured, and a duration scale that drifts apart between the stylesheet and the
- * canvas means the same figure changes at two different speeds on the two surfaces.
+ * Movement is a matter of what is true here, not only of taste, so it has tests: a figure that runs up from nought says
+ * amounts nobody measured, a time that is one thing in the stylesheet and another in JavaScript lets one figure change
+ * at two speeds, and whoever asked for no movement gets none.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 
-import { MOTION, chartMotion, motionAllowed } from './motion.js';
+import { EASING, SPRING, TIME, fades, goesFrom, motionAllowed, move, remember, runs, sprung } from './motion.js';
 
-const CSS = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'css', 'app.css');
+const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+const tokens = JSON.parse(read('../../../../design/tokens.json'));
+const sheet = read('../../css/tokens.css');
 
-test('the scale is the one the design system states', () => {
-    assert.deepEqual({ ...MOTION }, { quick: 120, base: 180, settle: 240, reveal: 320 });
-});
-
-test('the stylesheet and the canvas agree on every duration', () => {
-    const css = readFileSync(CSS, 'utf8');
-
-    for (const [name, ms] of Object.entries(MOTION)) {
-        const token = name === 'base' ? '--motion-base' : `--motion-${name}`;
-        const found = new RegExp(`${token}\\s*:\\s*([0-9]+)ms`).exec(css);
-        assert.ok(found, `${token} is not defined in app.css`);
-        assert.equal(Number(found[1]), ms, `${token} is ${found[1]}ms in CSS and ${ms}ms in JS`);
+/** Something that moves, and what it was asked to. */
+const thing = (at = {}) => { const asked = []; return { asked, animate: (frames, options) => { asked.push({ frames, options }); return { cancel() {}, finished: Promise.resolve() }; }, getBoundingClientRect: () => ({ left: 0, top: 0, width: 10, height: 10, ...at }) }; };
+/** A window whose reader asked for less movement, or for nothing. */
+function withWindow(reduced, body) {
+    const before = { window: globalThis.window, frame: globalThis.requestAnimationFrame, cancel: globalThis.cancelAnimationFrame };
+    globalThis.window = { matchMedia: (query) => ({ matches: reduced && query.includes('reduce') }) };
+    try { return body(); } finally {
+        if (before.window === undefined) delete globalThis.window; else globalThis.window = before.window;
+        globalThis.requestAnimationFrame = before.frame;
+        globalThis.cancelAnimationFrame = before.cancel;
     }
+}
+
+test('times and spring are the ones of the design, in the stylesheet and here', () => {
+    assert.deepEqual({ ...TIME }, tokens.time);
+    for (const [name, ms] of Object.entries(TIME)) assert.match(sheet, new RegExp(`--time-${name}:\\s*${ms}ms`));
+    assert.equal(EASING, tokens.spring);
+    assert.ok(sheet.includes(`--spring: ${EASING}`), 'and so is the spring');
 });
 
-test('the easings are defined once, and only once', () => {
-    const css = readFileSync(CSS, 'utf8');
+test('the spring begins where it was, ends where it goes and never passes it', () => {
+    assert.equal(sprung(0), 0);
+    assert.equal(sprung(1), 1);
+    assert.equal(SPRING.every((value, at) => at === 0 || value > SPRING[at - 1]), true);
+});
 
-    for (const token of ['--enter', '--exit']) {
-        const definitions = [...css.matchAll(new RegExp(`^\\s*${token}\\s*:`, 'gm'))];
-        assert.equal(definitions.length, 1, `${token} is defined ${definitions.length} times`);
+test('what moves, moves by transform and opacity alone, and ends', () => withWindow(false, () => {
+    const [column, line, ghost] = [thing(), thing(), thing()];
+    Object.assign(ghost, { setAttribute() {}, remove() {} });
+    Object.assign(line, { cloneNode: () => ghost, after() {}, parentNode: { querySelectorAll: () => [] } });
+    goesFrom(column, { at: 0.8, length: 0.2 }, { at: 0.2, length: 0.8 });
+    move(column, [{ transform: 'translateY(8px)' }, { transform: 'none' }]);
+    fades(line)();
+
+    assert.match(column.asked[0].frames[0].transform, /^translateY\(75\.000%\) scaleY\(0\.25000\)$/, 'it stands as tall as it did');
+    const asked = [column, line, ghost].flatMap((one) => one.asked);
+    assert.equal(asked.length, 4);
+    for (const { frames, options } of asked) {
+        for (const frame of [frames].flat()) for (const key of Object.keys(frame)) assert.ok(['transform', 'transformOrigin', 'opacity'].includes(key), `${key} is worked out again in every frame`);
+        assert.ok((options.iterations ?? 1) === 1, 'nothing goes on without end');
+        assert.ok(options.duration <= TIME.slow);
     }
-});
+}));
 
-test('a chart animates when it arrives and never when its data changes', () => {
-    const first = chartMotion(true);
-    const later = chartMotion(false);
+test('whoever asked for less movement gets none of it, and the figure is there at once', () => withWindow(true, () => {
+    assert.equal(motionAllowed(), false);
+    const column = thing();
+    goesFrom(column, { at: 0.8, length: 0.2 }, { at: 0.2, length: 0.8 });
+    fades(column)();
+    move(column, [{ opacity: 0 }, { opacity: 1 }]);
+    remember({ ...column, children: [thing()] })();
+    assert.deepEqual(column.asked, []);
 
-    assert.equal(first.animation, true);
-    assert.equal(first.animationDuration, MOTION.reveal);
-    assert.equal(later.animation, false);
+    const written = [];
+    runs(100, 250, (value, isLast) => written.push([value, isLast]));
+    assert.deepEqual(written, [[250, true]]);
+}));
 
-    /*
-     * The one that matters. ECharts reads `animationDurationUpdate` for every `setOption`
-     * after the first, and its own default is 300ms: left alone, a changed period morphs one
-     * series into the next and paints a dozen intermediate totals on the way.
-     */
-    assert.equal(first.animationDurationUpdate, 0);
-    assert.equal(later.animationDurationUpdate, 0);
-});
+test('a figure runs from the one that stood there, and ends on the exact one', () => withWindow(false, () => {
+    const frames = [];
+    globalThis.requestAnimationFrame = (next) => { frames.push(next); return frames.length; };
+    globalThis.cancelAnimationFrame = () => {};
+    const written = [];
+    runs(100, 250, (value, isLast) => written.push([value, isLast]));
+    for (let at = 0, now = performance.now(); frames.length > 0 && at < 60; at += 1) frames.shift()(now += 16);
 
-test('no stated preference means motion is allowed', () => {
-    // Node has no `window`; a reader who has asked for nothing has asked for nothing.
+    assert.deepEqual(written.at(-1), [250, true]);
+    assert.ok(written.length > 2 && written.every(([value]) => value >= 100 && value <= 250), 'never through nought, never past where it goes');
+}));
+
+test('a figure that had none before does not run: there is nothing it could come from', () => withWindow(false, () => {
+    const written = [];
+    globalThis.requestAnimationFrame = () => assert.fail('it ran');
+    runs(null, 250, (value, isLast) => written.push([value, isLast]));
+    assert.deepEqual(written, [[250, true]]);
+}));
+
+test('a column that came from nowhere, or from where it is, stands still', () => withWindow(false, () => {
+    const column = thing();
+    goesFrom(column, null, { at: 0.2, length: 0.8 });
+    goesFrom(column, { at: 1, length: 0 }, { at: 0.2, length: 0.8 });
+    goesFrom(column, { at: 0.2, length: 0.8 }, { at: 0.2, length: 0.8 });
+    assert.deepEqual(column.asked, []);
+}));
+
+test('no stated preference means movement is allowed', () => {
+    // Node has no window; a reader who has asked for nothing has asked for nothing.
     assert.equal(motionAllowed(), true);
-});
-
-test('a reader who asked for reduced motion gets none, even on a canvas', () => {
-    const previous = globalThis.window;
-    globalThis.window = { matchMedia: (query) => ({ matches: query.includes('reduce') }) };
-
-    try {
-        assert.equal(motionAllowed(), false);
-        assert.equal(chartMotion(true).animation, false);
-    } finally {
-        if (previous === undefined) delete globalThis.window;
-        else globalThis.window = previous;
-    }
 });

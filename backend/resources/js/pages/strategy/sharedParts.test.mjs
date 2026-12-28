@@ -32,7 +32,7 @@ test('a list of records is the one table', () => {
 });
 
 test('a chart is one of the application', () => {
-    assert.deepEqual(holding(/<svg\b|<canvas\b|\becharts\b/), ['components/strategy/ScatterPlot.vue'], 'draw it with a component there is');
+    assert.deepEqual(holding(/<svg\b|<canvas\b|\becharts\b/), [], 'draw it with a part of components/charts');
     assert.deepEqual(holding(/--chart-\w+\s*:|#[0-9a-fA-F]{6}\b/), [], 'the colours are in lib/chartPalette.js and the tokens');
 });
 

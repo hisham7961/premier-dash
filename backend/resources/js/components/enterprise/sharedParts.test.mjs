@@ -23,7 +23,7 @@ test('a list is the one table, and a picture has a place of its own', () => {
     // Its columns are the steps after a beginning, and each line has a heading.
     assert.deepEqual(holding(/<table\b/), ['components/enterprise/blocks/CohortsBlock.vue'], 'use DataTable or CompareTable');
     assert.match(read('components/enterprise/blocks/CohortsBlock.vue'), /<th[^>]*scope="row"/);
-    assert.deepEqual(holding(/<svg\b|<canvas\b|\becharts\b/), ['components/enterprise/CourseChart.vue'], 'draw it with a component there is');
+    assert.deepEqual(holding(/<svg\b|<canvas\b|\becharts\b/), [], 'draw it with a part of components/charts');
     assert.deepEqual(holding(/--chart-\w+\s*:|#[0-9a-fA-F]{6}\b/), [], 'the colours are in lib/chartPalette.js and the tokens');
 });
 
