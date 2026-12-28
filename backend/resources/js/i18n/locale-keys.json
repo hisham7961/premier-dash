@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 34610,
-    "web_count": 31944,
+    "count": 34612,
+    "web_count": 31946,
     "handset_count": 22541,
     "keys": [
         "abc.bandCount",
@@ -2103,6 +2103,7 @@
         "admin.roles.immutable",
         "admin.roles.key",
         "admin.roles.keyHint",
+        "admin.roles.matrix",
         "admin.roles.members",
         "admin.roles.name",
         "admin.roles.own",
@@ -2430,6 +2431,7 @@
         "admin.users.active",
         "admin.users.allCompanies",
         "admin.users.allCompaniesHint",
+        "admin.users.byRole",
         "admin.users.chooseRole",
         "admin.users.companies",
         "admin.users.copyPassword",
