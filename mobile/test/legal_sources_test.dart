@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/data/file_source.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/papers.dart' show Json;
+import 'package:premier_dashboard/ui/kit/kit.dart' show ChoiceRow;
 import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/legal/change_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_links.dart';
@@ -261,7 +262,7 @@ void main() {
 
     await page.tap('Filters');
     await page.tap('State');
-    await tester.tap(find.widgetWithText(ListTile, 'Not read in time'));
+    await tester.tap(find.widgetWithText(ChoiceRow, 'Not read in time'));
     await page.settle();
     await page.tap('Apply');
 

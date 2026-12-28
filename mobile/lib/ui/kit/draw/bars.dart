@@ -150,6 +150,7 @@ class Bullet extends StatelessWidget {
     super.key,
     required this.value,
     required this.of,
+    this.from = 0,
     this.goal,
     this.color,
     this.high = 10,
@@ -158,6 +159,9 @@ class Bullet extends StatelessWidget {
   });
 
   final double? value;
+
+  /// Where it begins, for a step that hangs where the one before it ended.
+  final double from;
 
   /// What the whole length is.
   final double of;
@@ -176,6 +180,7 @@ class Bullet extends StatelessWidget {
         painter: _Bullet(
           context,
           value: value,
+          from: from,
           of: of,
           goal: goal,
           color: color ?? (isChosen ? context.shades.bone : null),
@@ -191,6 +196,7 @@ class _Bullet extends Painted {
   _Bullet(
     super.context, {
     required this.value,
+    required this.from,
     required this.of,
     required this.goal,
     required this.color,
@@ -199,6 +205,7 @@ class _Bullet extends Painted {
   });
 
   final double? value;
+  final double from;
   final double of;
   final double? goal;
   final Color? color;
@@ -206,7 +213,7 @@ class _Bullet extends Painted {
   final bool isStart;
 
   @override
-  List<Object?> get drawn => [value, of, goal, color, isNotYet, isStart];
+  List<Object?> get drawn => [value, from, of, goal, color, isNotYet, isStart];
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -222,7 +229,14 @@ class _Bullet extends Painted {
       return Rect.fromLTWH(isStart ? size.width - wide : 0, 0, wide, size.height);
     }
 
-    if (value case final value? when value != 0) {
+    if (value case final value? when from != 0) {
+      final (a, b) = (until(math.min(from, value)), until(math.max(from, value)));
+      final wide = math.max(3.0, (b.width - a.width).abs());
+      final left = math.min(isStart ? b.left : a.right, size.width - wide);
+      final area = RRect.fromRectAndRadius(Rect.fromLTWH(left, 0, wide, size.height), round);
+      final ink = color ?? shades.text3;
+      isNotYet ? notYet(canvas, area, color: ink) : canvas.drawRRect(area, Paint()..color = ink);
+    } else if (value case final value? when value != 0) {
       final box = until(value);
       final least = math.min(size.height, size.width);
       final area = RRect.fromRectAndRadius(

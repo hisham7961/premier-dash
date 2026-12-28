@@ -330,38 +330,75 @@ class ActSheet extends StatelessWidget {
     final strings = Strings.of(context);
     final theme = Theme.of(context);
 
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.88),
-      child: ListView(
-        shrinkWrap: true,
-        padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
-        children: [
-          Text(title, style: theme.textTheme.titleLarge),
-          if (body case final words?) ...[
-            const SizedBox(height: 4),
-            ProseText(words, style: theme.textTheme.bodyMedium),
+    final high = MediaQuery.sizeOf(context).height * 0.88 - MediaQuery.viewInsetsOf(context).bottom;
+
+    return AboveKeys(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: high),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, Space.four),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(title, style: theme.textTheme.titleLarge),
+                    if (body case final words?) ...[
+                      const SizedBox(height: Space.one),
+                      ProseText(words, style: theme.textTheme.bodyMedium),
+                    ],
+                    if (children.isNotEmpty) const SizedBox(height: Space.four),
+                    for (final (at, child) in children.indexed) ...[
+                      if (at > 0) const SizedBox(height: Space.three),
+                      child,
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            // What it does stands under the thumb however long the questions are, and what was refused over it.
+            ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: high * 0.55),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, Space.four),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.three,
+                  children: [
+                    if (refusals.isNotEmpty) RefusalNote(refusals),
+                    if (doing case final words? when busy) UnderWay(words),
+                    Row(
+                      spacing: Space.two,
+                      children: [
+                        Act(
+                          strings('app.cancel'),
+                          kind: ActKind.plain,
+                          onPressed: busy ? null : () => Navigator.of(context).pop(),
+                        ),
+                        Expanded(
+                          child: FilledButton(
+                            style: danger
+                                ? FilledButton.styleFrom(
+                                    backgroundColor: theme.colorScheme.error,
+                                    foregroundColor: theme.colorScheme.onError,
+                                  )
+                                : null,
+                            onPressed: busy ? null : onDone,
+                            child: Text(action, textAlign: TextAlign.center),
+                          ),
+                        ),
+                      ],
+                    ),
+                    ?other,
+                  ],
+                ),
+              ),
+            ),
           ],
-          const SizedBox(height: 16),
-          for (final child in children) ...[child, const SizedBox(height: 12)],
-          if (refusals.isNotEmpty) ...[RefusalNote(refusals), const SizedBox(height: 12)],
-          if (doing case final words? when busy) ...[UnderWay(words), const SizedBox(height: 12)],
-          FilledButton(
-            style: danger
-                ? FilledButton.styleFrom(
-                    backgroundColor: theme.colorScheme.error,
-                    foregroundColor: theme.colorScheme.onError,
-                  )
-                : null,
-            onPressed: busy ? null : onDone,
-            child: Text(action, textAlign: TextAlign.center),
-          ),
-          if (other case final second?) ...[const SizedBox(height: 8), second],
-          const SizedBox(height: 4),
-          TextButton(
-            onPressed: busy ? null : () => Navigator.of(context).pop(),
-            child: Text(strings('app.cancel')),
-          ),
-        ],
+        ),
       ),
     );
   }

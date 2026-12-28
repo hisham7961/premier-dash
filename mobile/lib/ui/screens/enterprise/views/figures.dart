@@ -2,6 +2,8 @@
 /// stands, how long it is beside others, and why it is missing. Nothing is worked out here.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/formats.dart';
@@ -11,7 +13,7 @@ import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/enterprise_view.dart';
 import '../../../../models/metric.dart';
 import '../../../../theme/app_theme.dart';
-import '../../../kit/signs.dart';
+import '../../../kit/kit.dart' show Bullet, Signs;
 import '../../../widgets/figure_text.dart' show figureRun, isolateFigure;
 import '../../../widgets/figures.dart' show figureNotes;
 import '../../../widgets/metrics.dart' show MetricKind, MetricText;
@@ -224,13 +226,20 @@ double longestOf(Iterable<Metric?> figures) =>
     [0.0, for (final one in figures) ?placeOf(one)?.abs()].reduce((a, b) => a > b ? a : b);
 
 /// A bar from [from] to [to], both shares of its whole length. It repeats the figure beside it and says nothing by
-/// itself. Without a figure its place is an empty outline and no short bar.
+/// itself. An estimate is hatched, and without a figure its place is empty and no short bar.
 class LengthBar extends StatelessWidget {
-  const LengthBar({super.key, this.from = 0, required this.to, this.color});
+  const LengthBar({
+    super.key,
+    this.from = 0,
+    required this.to,
+    this.color,
+    this.isEstimate = false,
+  });
 
   /// As long as [metric] is beside [longest].
   LengthBar.of(Metric metric, double longest, {super.key, this.color})
     : from = 0,
+      isEstimate = metric.isEstimate,
       to = switch (placeOf(metric)) {
         null => null,
         final place => longest == 0 ? 0 : (place.abs() / longest).clamp(0, 1),
@@ -239,85 +248,16 @@ class LengthBar extends StatelessWidget {
   final double from;
   final double? to;
   final Color? color;
+  final bool isEstimate;
 
   @override
-  Widget build(BuildContext context) {
-    final colors = PremierColors.of(context);
-
-    return ExcludeSemantics(
-      child: SizedBox(
-        height: 8,
-        width: double.infinity,
-        child: CustomPaint(
-          painter: _Length(
-            from: from,
-            to: to,
-            ink: color ?? colors.brand,
-            track: colors.subtle.withValues(alpha: 0.16),
-            outline: colors.subtle,
-            isMirrored: Directionality.of(context) == TextDirection.rtl,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Length extends CustomPainter {
-  const _Length({
-    required this.from,
-    required this.to,
-    required this.ink,
-    required this.track,
-    required this.outline,
-    required this.isMirrored,
-  });
-
-  final double from;
-  final double? to;
-  final Color ink;
-  final Color track;
-  final Color outline;
-  final bool isMirrored;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const round = Radius.circular(Corner.mark);
-    final whole = Offset.zero & size;
-    final end = to;
-    if (end == null) {
-      // Broken, so that it is not read as a bar without anything in it.
-      final line = Paint()
-        ..color = outline
-        ..strokeWidth = 1;
-      for (var x = 0.0; x < size.width; x += 8) {
-        canvas.drawLine(
-          Offset(x, size.height / 2),
-          Offset((x + 4).clamp(0, size.width), size.height / 2),
-          line,
-        );
-      }
-
-      return;
-    }
-    canvas.drawRRect(RRect.fromRectAndRadius(whole, round), Paint()..color = track);
-    final (low, high) = from < end ? (from, end) : (end, from);
-    if (high == 0 && low == 0) return;
-    // The smallest thing there is still leaves a mark.
-    final wide = ((high - low) * size.width).clamp(2.0, size.width);
-    final left = (low * size.width).clamp(0.0, size.width - wide);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(isMirrored ? size.width - left - wide : left, 0, wide, size.height),
-        round,
-      ),
-      Paint()..color = ink,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_Length old) =>
-      from != old.from || to != old.to || ink != old.ink || isMirrored != old.isMirrored;
+  Widget build(BuildContext context) => Bullet(
+    value: from == 0 ? to : math.max(from, to ?? from),
+    from: from == 0 ? 0 : math.min(from, to ?? from),
+    of: 1,
+    color: color,
+    isNotYet: isEstimate,
+  );
 }
 
 // ─── Why something is missing ───

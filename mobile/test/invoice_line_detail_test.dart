@@ -143,7 +143,7 @@ void main() {
   /// Every `Text` on the screen, flattened, so a case can ask what a line actually says.
   List<String> drawn(WidgetTester tester) => tester
       .widgetList<Text>(find.byType(Text))
-      .map((text) => text.data ?? '')
+      .map((text) => text.data ?? text.textSpan?.toPlainText() ?? '')
       .where((text) => text.isNotEmpty)
       .toList();
 

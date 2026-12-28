@@ -10,6 +10,7 @@ import '../../../../core/formats.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/enterprise_view.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../kit/hatch.dart' show hatch;
 import '../../../widgets/motion.dart' show ChartSweep;
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
@@ -17,17 +18,17 @@ import '../../legal/compliance_pieces.dart';
 import 'figures.dart';
 import 'view_scope.dart';
 
-/// Three lines are told apart by how they are drawn as well as by their colour.
-const _strokes = <List<double>>[
-  [],
-  [7, 4],
-  [2, 3],
-];
+/// How an estimate is drawn: solid happened, broken did not.
+const _broken = <double>[5, 4];
 
-List<Color> _inks(BuildContext context) {
-  final colors = PremierColors.of(context);
+/// Three lines are told apart by the shape on them as well as by their colour.
+enum _Point { round, square, point }
 
-  return [colors.brand, colors.warning, colors.info];
+/// One line alone needs no colour to be told by.
+List<Color> _inks(BuildContext context, int many) {
+  final shades = context.shades;
+
+  return many < 2 ? [shades.body] : [shades.inflow, shades.outflow, shades.third];
 }
 
 class CoursePart extends StatefulWidget {
@@ -71,8 +72,8 @@ class _CoursePartState extends State<CoursePart> {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
     final small = Theme.of(context).textTheme.bodySmall;
-    final inks = _inks(context);
-    final lines = _block.lines.take(_strokes.length).toList();
+    final lines = _block.lines.take(_Point.values.length).toList();
+    final inks = _inks(context, lines.length);
     final hasBand = _block.band.any((one) => one != null);
     // With one value there is nothing to draw: the row is the answer.
     final isDrawn =
@@ -95,8 +96,8 @@ class _CoursePartState extends State<CoursePart> {
                 runSpacing: 4,
                 children: [
                   for (final (at, line) in lines.indexed)
-                    _Key(line.title.of(strings), ink: inks[at], stroke: _strokes[at]),
-                  if (hasBand) _Key(groundSay(strings, 'expected'), ink: inks[0], isBand: true),
+                    _Key(line.title.of(strings), ink: inks[at], point: _Point.values[at]),
+                  if (hasBand) _Key(groundSay(strings, 'expected'), ink: inks[0]),
                 ],
               ),
             ),
@@ -149,8 +150,9 @@ class _CoursePartState extends State<CoursePart> {
                                 marks: {for (final mark in _block.marks) ?mark.at},
                                 at: _at,
                                 inks: inks,
-                                ground: Theme.of(context).colorScheme.surfaceContainer,
-                                guide: PremierColors.of(context).subtle,
+                                ground: context.shades.tile,
+                                guide: context.shades.text3,
+                                chosen: context.shades.bone,
                                 scale: scale,
                               ),
                             ),
@@ -320,49 +322,61 @@ List<Widget> courseFoot(BuildContext context, CourseBlock block) {
 }
 
 class _Key extends StatelessWidget {
-  const _Key(this.words, {required this.ink, this.stroke = const [], this.isBand = false});
+  const _Key(this.words, {required this.ink, this.point});
 
   final String words;
   final Color ink;
-  final List<double> stroke;
-  final bool isBand;
+
+  /// Null for what was expected, which is a stretch and no line.
+  final _Point? point;
 
   @override
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     spacing: 6,
     children: [
-      SizedBox(
-        width: 22,
-        height: 10,
-        child: CustomPaint(painter: _Stroke(ink, stroke, isBand: isBand)),
-      ),
+      SizedBox(width: 22, height: 10, child: CustomPaint(painter: _Stroke(ink, point))),
       Flexible(child: Text(words, style: Theme.of(context).textTheme.bodySmall)),
     ],
   );
 }
 
 class _Stroke extends CustomPainter {
-  const _Stroke(this.ink, this.stroke, {required this.isBand});
+  const _Stroke(this.ink, this.point);
 
   final Color ink;
-  final List<double> stroke;
-  final bool isBand;
+  final _Point? point;
 
   @override
-  void paint(Canvas canvas, Size size) => isBand
-      ? canvas.drawRect(Offset.zero & size, Paint()..color = ink.withValues(alpha: 0.2))
-      : _along(
-          canvas,
-          Offset(0, size.height / 2),
-          Offset(size.width, size.height / 2),
-          _line(ink),
-          stroke,
-        );
+  void paint(Canvas canvas, Size size) {
+    final middle = size.height / 2;
+    if (point case final point?) {
+      canvas.drawLine(Offset(0, middle), Offset(size.width, middle), _line(ink));
+      _mark(canvas, Offset(size.width / 2, middle), point, Paint()..color = ink);
+    } else {
+      hatch(canvas, RRect.fromRectXY(Offset.zero & size, 3, 3), color: ink, step: 5);
+    }
+  }
 
   @override
   bool shouldRepaint(_Stroke old) => ink != old.ink;
 }
+
+/// The shape of a line on one of its steps.
+void _mark(Canvas canvas, Offset at, _Point point, Paint ink, [double half = 3.6]) =>
+    switch (point) {
+      _Point.round => canvas.drawCircle(at, half, ink),
+      _Point.square => canvas.drawRect(Rect.fromCircle(center: at, radius: half - 0.4), ink),
+      _Point.point => canvas.drawPath(
+        Path()..addPolygon([
+          at.translate(0, -half - 0.8),
+          at.translate(half + 0.8, 0),
+          at.translate(0, half + 0.8),
+          at.translate(-half - 0.8, 0),
+        ], true),
+        ink,
+      ),
+    };
 
 Paint _line(Color ink) => Paint()
   ..color = ink
@@ -389,6 +403,7 @@ class _Course extends CustomPainter {
     required this.inks,
     required this.ground,
     required this.guide,
+    required this.chosen,
     required this.scale,
   });
 
@@ -400,6 +415,10 @@ class _Course extends CustomPainter {
   final List<Color> inks;
   final Color ground;
   final Color guide;
+  final Color chosen;
+
+  /// Beyond so many steps a shape on each would hide the line.
+  static const _mostShapes = 16;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -419,19 +438,24 @@ class _Course extends CustomPainter {
       );
     }
 
-    final shade = Paint()..color = inks[0].withValues(alpha: 0.16);
+    final stretch = Path();
     for (var step = 0; step + 1 < band.length; step++) {
       if ((band[step], band[step + 1]) case (final one?, final next?)) {
-        canvas.drawPath(
-          Path()
-            ..moveTo(x(step), y(one.$1))
-            ..lineTo(x(step), y(one.$2))
-            ..lineTo(x(step + 1), y(next.$2))
-            ..lineTo(x(step + 1), y(next.$1))
-            ..close(),
-          shade,
-        );
+        stretch
+          ..moveTo(x(step), y(one.$1))
+          ..lineTo(x(step), y(one.$2))
+          ..lineTo(x(step + 1), y(next.$2))
+          ..lineTo(x(step + 1), y(next.$1))
+          ..close();
       }
+    }
+    final around = stretch.getBounds();
+    if (!around.isEmpty) {
+      canvas
+        ..save()
+        ..clipPath(stretch);
+      hatch(canvas, RRect.fromRectAndRadius(around, Radius.zero), color: guide, step: 6);
+      canvas.restore();
     }
 
     for (final step in marks) {
@@ -461,13 +485,24 @@ class _Course extends CustomPainter {
         final here = Offset(x(step), y(one.$1));
         final next = step + 1 < line.length ? line[step + 1] : null;
         if (next != null) {
-          _along(canvas, here, Offset(x(step + 1), y(next.$1)), pen, _strokes[nth]);
+          final isEstimate = one.$2 || next.$2;
+          _along(
+            canvas,
+            here,
+            Offset(x(step + 1), y(next.$1)),
+            pen,
+            isEstimate ? _broken : const [],
+          );
         }
         final isAlone = next == null && (step == 0 || line[step - 1] == null);
-        // An estimate is an open point, and one with nothing beside it would not be seen at all.
-        if (one.$2 || isAlone || step == at) {
-          canvas.drawCircle(here, 4, Paint()..color = inks[nth]);
-          if (one.$2) canvas.drawCircle(here, 2.2, Paint()..color = ground);
+        final shape = _Point.values[nth];
+        final hasShape = lines.length > 1 && line.length <= _mostShapes;
+        // An estimate is open, and one with nothing beside it would not be seen at all.
+        if (one.$2 || isAlone || hasShape || step == at) {
+          final ink = step == at ? chosen : inks[nth];
+          _mark(canvas, here, shape, Paint()..color = ground, step == at ? 6.4 : 5);
+          _mark(canvas, here, shape, Paint()..color = ink, step == at ? 4.6 : 3.6);
+          if (one.$2) _mark(canvas, here, shape, Paint()..color = ground, 1.8);
         }
       }
     }
@@ -492,7 +527,7 @@ class CourseLately extends StatelessWidget {
     child: SizedBox(
       height: 32,
       width: double.infinity,
-      child: CustomPaint(painter: _Lately(course, PremierColors.of(context).brand)),
+      child: CustomPaint(painter: _Lately(course, context.shades.text2)),
     ),
   );
 }

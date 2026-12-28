@@ -241,7 +241,7 @@ class MetricTile extends StatelessWidget {
   double _widthIn(BuildContext context) {
     if (!metric.isAvailable) return 0;
     final amount = _isCount
-        ? '${metric.count}'
+        ? Formats(Localizations.localeOf(context).languageCode).count(metric.count)
         : const MoneyFormat().format(metric.decimal!, decimals: metric.displayDecimals);
     final line = TextPainter(
       text: TextSpan(
@@ -587,6 +587,7 @@ class TrendChart extends StatelessWidget {
     this.partialFrom,
     this.grain,
     this.isBalance = false,
+    this.isNotYet = false,
     this.goodIsUp,
     this.says = '',
   });
@@ -612,6 +613,9 @@ class TrendChart extends StatelessWidget {
   /// What stood there at the end of each bucket, and not what came together in it: a stepped line.
   final bool isBalance;
 
+  /// All of it lies ahead: a plan, a balance by what is written on paper.
+  final bool isNotYet;
+
   /// Colours what is below nothing: true where that is worse.
   final bool? goodIsUp;
 
@@ -635,7 +639,7 @@ class TrendChart extends StatelessWidget {
     );
     return isBalance || points.length > _mostColumns
         ? River(
-            daysOf(strings, points, grain: grain, partialFrom: partialFrom),
+            daysOf(strings, points, grain: grain, partialFrom: partialFrom, isNotYet: isNotYet),
             says: says,
             measure: measure,
           )

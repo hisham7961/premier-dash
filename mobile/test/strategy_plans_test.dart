@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show Segments;
 import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/charts.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/compare.dart';
@@ -709,7 +710,10 @@ void main() {
     testWidgets('of all plans is narrowed to what is late', (tester) async {
       final screen = await _open(tester, 'strategy.initiatives');
       expect(screen.lines, contains('Autumn campaign'));
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Late'));
+      final late = find.descendant(of: find.byType(Segments<String>), matching: find.text('Late'));
+      await tester.ensureVisible(late);
+      await tester.pump();
+      await tester.tap(late);
       await screen.settle();
       expect(screen.lines, isNot(contains('Autumn campaign')));
       // What it waits for is named although it is not among those that are late.

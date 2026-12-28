@@ -64,7 +64,7 @@ void main() {
         expect(said.every((one) => one.bottom <= words.size.height), isTrue);
         expect(words.size.height, greaterThan(2 * 28));
         expect(
-          tester.getBottomLeft(find.byType(ChoiceChip).first).dy,
+          tester.getBottomLeft(find.byType(CenterTabs)).dy,
           greaterThanOrEqualTo(tester.getBottomLeft(find.text(name)).dy),
         );
       }

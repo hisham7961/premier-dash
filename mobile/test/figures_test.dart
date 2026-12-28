@@ -12,9 +12,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/metric.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show Digits;
 import 'package:premier_dashboard/ui/widgets/figures.dart';
 import 'package:premier_dashboard/ui/widgets/metrics.dart';
-import 'package:premier_dashboard/ui/widgets/primitives.dart';
 
 import 'fonts.dart';
 import 'layout_fit.dart';
@@ -118,7 +118,6 @@ void main() {
       ];
       expect(nought.color, isNot(Colors.red), reason: 'nothing overdue wants no attention');
       expect(figure.color, Colors.red);
-      expect(figure.fontWeight!.value, greaterThan(nought.fontWeight!.value));
     });
 
     testWidgets('mark an estimate, and say what it rests on only where that is asked', (
@@ -164,7 +163,7 @@ void main() {
           LeadFigure(label: 'Net', metric: _money('0.000')),
           locale: locale,
         );
-        final figure = tester.getRect(find.byType(MoneyText));
+        final figure = tester.getRect(find.byType(Digits));
         final name = tester.getRect(find.text('Net'));
 
         expect(

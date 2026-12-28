@@ -349,13 +349,7 @@ class _OneTarget extends StatelessWidget {
     final hasProgress = percent.isAvailable;
     // The word comes off the same rounded figure that is printed, so a value that reads 100.00% is never
     // called short.
-    final isReached =
-        hasProgress &&
-        (double.tryParse(
-                  const MoneyFormat().format(percent.decimal!, decimals: 2).replaceAll(',', ''),
-                ) ??
-                0) >=
-            100;
+    final isReached = hasProgress && double.parse('${percent.decimal!.roundTo(2)}') >= 100;
     // How far above or below an even pace, in percent: nought is exactly on it.
     final ahead = double.tryParse('${pace.raw}') ?? 0;
     final (done, all) = (pace.meta['days_elapsed'], pace.meta['days_total']);

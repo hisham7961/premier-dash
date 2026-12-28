@@ -151,14 +151,14 @@ class AreaSwitch extends StatelessWidget {
         Expanded(
           child: Material(
             color: shades.tile,
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(Corner.tile),
             clipBehavior: Clip.antiAlias,
             child: Semantics(
               button: true,
               child: InkWell(
                 onTap: onTap,
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 44),
+                  constraints: const BoxConstraints(minHeight: 48),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                     child: Row(

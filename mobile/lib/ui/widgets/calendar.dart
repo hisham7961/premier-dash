@@ -574,50 +574,46 @@ class _WeekdayShares extends StatelessWidget {
 
     return Directionality(
       textDirection: TextDirection.ltr,
-      child: SizedBox(
-        // The columns, and two lines of whatever size the reader has their text in.
-        height: 60 + MediaQuery.textScalerOf(context).scale(36),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            for (final day in profile)
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 3),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Text(
-                        percent.format(day.share),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          fontSize: TypeStep.zero,
-                          fontWeight: FontWeight.w500,
-                          color: colors.muted,
-                        ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          for (final day in profile)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      percent.format(day.share),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        fontSize: TypeStep.zero,
+                        fontWeight: FontWeight.w500,
+                        color: colors.muted,
                       ),
-                      const SizedBox(height: 3),
-                      Container(
-                        height: (day.height * 54).clamp(2.0, 54.0),
-                        decoration: BoxDecoration(
-                          color: PremierColors.of(context).brand,
-                          borderRadius: const BorderRadius.vertical(top: Radius.circular(3)),
-                        ),
+                    ),
+                    const SizedBox(height: 3),
+                    Container(
+                      height: (day.height * 54).clamp(2.0, 54.0),
+                      decoration: BoxDecoration(
+                        color: context.shades.text3,
+                        borderRadius: const BorderRadius.vertical(top: Radius.circular(3)),
                       ),
-                      const SizedBox(height: 3),
-                      Text(
-                        names[day.index],
-                        maxLines: 1,
-                        overflow: TextOverflow.clip,
-                        softWrap: false,
-                        style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(fontSize: TypeStep.zero, color: colors.subtle),
-                      ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      names[day.index],
+                      maxLines: 1,
+                      overflow: TextOverflow.clip,
+                      softWrap: false,
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(fontSize: TypeStep.zero, color: colors.subtle),
+                    ),
+                  ],
                 ),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }

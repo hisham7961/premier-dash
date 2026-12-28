@@ -156,7 +156,7 @@ class ScatterField extends StatelessWidget {
             const SizedBox(height: 8),
           ],
           Text(runs(up, upEnds), style: small),
-          const SizedBox(height: 4),
+          const SizedBox(height: 8),
           Semantics(
             label:
                 sentence ??
@@ -190,7 +190,7 @@ class ScatterField extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 8),
           Text(runs(across, acrossEnds), style: small),
           for (final axis in [across, up])
             if (axis.line != null && axis.lineLabel != null)

@@ -35,6 +35,7 @@ import 'package:premier_dashboard/core/secure_store.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show Shape;
 import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/dashboards_screen.dart';
 import 'package:premier_dashboard/ui/screens/data_quality_screen.dart';
@@ -435,7 +436,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 120));
 
       // MOB-10's rule: a skeleton in the shape of a panel over rows.
-      expect(find.byType(Skeleton), findsWidgets);
+      expect(find.byType(Shape), findsWidgets);
       expect(find.byType(CircularProgressIndicator), findsNothing);
 
       // And nothing that could be read as an answer.
@@ -444,7 +445,7 @@ void main() {
       held.complete();
       await settle(tester);
       expect(find.text('Conditions needing attention'), findsOneWidget);
-      expect(find.byType(Skeleton), findsNothing);
+      expect(find.byType(Shape), findsNothing);
 
       // And the answer says when it arrived, on the business clock the verification dates
       // beside it are written in, not on whichever clock the handset is carrying.

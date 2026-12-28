@@ -33,8 +33,7 @@ Future<T?> openSheet<T>(
     final foot = acts.isEmpty ? null : _SheetFoot(acts);
     if (fits) {
       return Ground(
-        child: SafeArea(
-          top: false,
+        child: AboveKeys(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -54,42 +53,61 @@ Future<T?> openSheet<T>(
     }
 
     return Ground(
-      child: DraggableScrollableSheet(
-        expand: false,
-        snap: true,
-        initialChildSize: half,
-        minChildSize: 0.36,
-        maxChildSize: 0.96,
-        snapSizes: [half],
-        builder: (context, scroll) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: CustomScrollView(
-                controller: scroll,
-                slivers: [
-                  PinnedHeaderSliver(
-                    child: ColoredBox(color: context.shades.floating, child: head),
-                  ),
-                  SliverPadding(
-                    padding: EdgeInsets.fromLTRB(
-                      18,
-                      0,
-                      18,
-                      Space.five + (foot == null ? MediaQuery.paddingOf(context).bottom : 0),
+      child: AboveKeys(
+        isSafe: false,
+        child: DraggableScrollableSheet(
+          expand: false,
+          snap: true,
+          initialChildSize: half,
+          minChildSize: 0.36,
+          maxChildSize: 0.96,
+          snapSizes: [half],
+          builder: (context, scroll) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: CustomScrollView(
+                  controller: scroll,
+                  slivers: [
+                    PinnedHeaderSliver(
+                      child: ColoredBox(color: context.shades.floating, child: head),
                     ),
-                    sliver: SliverToBoxAdapter(child: Builder(builder: builder)),
-                  ),
-                ],
+                    SliverPadding(
+                      padding: EdgeInsets.fromLTRB(
+                        18,
+                        0,
+                        18,
+                        Space.five + (foot == null ? MediaQuery.paddingOf(context).bottom : 0),
+                      ),
+                      sliver: SliverToBoxAdapter(child: Builder(builder: builder)),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            ?foot,
-          ],
+              ?foot,
+            ],
+          ),
         ),
       ),
     );
   },
 );
+
+/// Keeps the foot of a sheet over the keyboard, and over the line of the system where there is none.
+class AboveKeys extends StatelessWidget {
+  const AboveKeys({super.key, required this.child, this.isSafe = true});
+
+  final Widget child;
+
+  /// Off where what is scrolled may run under the line of the system.
+  final bool isSafe;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+    child: isSafe ? SafeArea(top: false, child: child) : child,
+  );
+}
 
 /// One of the choices of a sheet: its name, what tells it from another of that name, and bone where it is the
 /// one that holds.

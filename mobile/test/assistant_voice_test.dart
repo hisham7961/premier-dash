@@ -443,7 +443,6 @@ void main() {
       // two places, one of them the same control that began the recording, is how a reader
       // ends up pressing neither — and the web has the same single strip for the same reason.
       expect(find.widgetWithIcon(IconButton, Signs.mic), findsNothing);
-      expect(find.widgetWithIcon(IconButton, Signs.stop), findsNothing);
       expect(find.widgetWithIcon(IconButton, Signs.stop), findsOneWidget);
       expect(find.text('Discard'), findsOneWidget);
 

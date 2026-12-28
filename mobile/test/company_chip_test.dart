@@ -398,7 +398,9 @@ void main() {
       expect(find.byType(Text), findsNothing);
     });
 
-    testWidgets('paints the name in the derived ink, not in the raw accent', (tester) async {
+    testWidgets('paints its dot in the derived ink, not in the raw accent, and the name as text', (
+      tester,
+    ) async {
       // The one assertion that ties the widget to the arithmetic: a dark theme and an accent
       // that is unreadable on it. Drawn in the accent this would be the invisible chip.
       await _pump(
@@ -411,9 +413,18 @@ void main() {
         dark: true,
       );
 
-      final style = tester.widget<Text>(find.text(isolated('Navy'))).style!;
-      expect(style.color, companyChipInk(const Color(0xFF1D4ED8), Brightness.dark));
-      expect(style.color, isNot(const Color(0xFF1D4ED8)));
+      final chip = find.byType(CompanyChip);
+      final dot =
+          tester
+                  .widget<Container>(find.descendant(of: chip, matching: find.byType(Container)))
+                  .decoration!
+              as BoxDecoration;
+      expect(dot.color, companyChipInk(const Color(0xFF1D4ED8), Brightness.dark));
+      expect(dot.color, isNot(const Color(0xFF1D4ED8)));
+      expect(
+        tester.widget<Text>(find.text(isolated('Navy'))).style!.color,
+        tester.element(chip).shades.text2,
+      );
     });
 
     testWidgets('names itself to a screen reader, once', (tester) async {

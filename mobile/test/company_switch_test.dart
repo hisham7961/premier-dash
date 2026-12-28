@@ -240,7 +240,7 @@ void main() {
         FlutterError.onError = (details) => faults.add(details.exception);
         await open(tester, shell, data: data);
         final page = pages(tester)[at];
-        page.open(tester.element(find.byType(NavigationBar)));
+        page.open(tester.element(find.byType(PlaceBar)));
         await settle(tester);
         final drawn = faults.where((fault) => !'$fault'.contains('overflowed')).isEmpty;
         if (!drawn && data is! List<dynamic> || !drawn && (data as List).isNotEmpty) continue;

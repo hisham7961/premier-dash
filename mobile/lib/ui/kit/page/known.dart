@@ -177,10 +177,16 @@ List<Plot> plotsOf(Strings strings, List<dynamic> points, {String? grain, int? p
     Plot(label, value, whole: whole, isPartial: isPartial),
 ];
 
-/// The same as a balance or a long line.
-List<Day> daysOf(Strings strings, List<dynamic> points, {String? grain, int? partialFrom}) => [
+/// The same as a balance or a long line. [isNotYet] where all of it lies ahead.
+List<Day> daysOf(
+  Strings strings,
+  List<dynamic> points, {
+  String? grain,
+  int? partialFrom,
+  bool isNotYet = false,
+}) => [
   for (final (label, whole, value, isPartial) in _course(strings, points, grain, partialFrom))
-    Day(label, value, whole: whole, isPartial: isPartial),
+    Day(label, value, whole: whole, isPartial: isPartial, isNotYet: isNotYet),
 ];
 
 Iterable<(String, String, Decimal?, bool)> _course(

@@ -1,6 +1,8 @@
 /// One of a few, all of them on show. The chosen one is bone, and its ground slides to the next.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_theme.dart';
@@ -26,13 +28,18 @@ class Segments<T> extends StatelessWidget {
   final bool isWide;
   final Color? ground;
 
+  /// Round at the ends for one line, and no egg for a name that takes three.
+  static const _shape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.all(Radius.circular(Corner.tile)),
+  );
+
   @override
   Widget build(BuildContext context) {
     final shades = context.shades;
     final style = context.type.labelLarge!;
     final still = MediaQuery.disableAnimationsOf(context);
 
-    Widget one(int at, {required bool fills}) {
+    Widget one(int at, {required bool fills, double most = double.infinity}) {
       final (value, words) = choices[at];
       final isChosen = value == chosen;
 
@@ -47,16 +54,16 @@ class Segments<T> extends StatelessWidget {
                   Feel.choose();
                   onChoose(value);
                 },
-          customBorder: const StadiumBorder(),
+          customBorder: _shape,
           child: AnimatedContainer(
             duration: still ? Duration.zero : Time.quick,
             curve: spring,
-            constraints: const BoxConstraints(minHeight: 44, minWidth: 48),
+            constraints: BoxConstraints(minHeight: 44, minWidth: 48, maxWidth: most),
             alignment: Alignment.center,
             padding: EdgeInsets.symmetric(horizontal: fills ? Space.one : 14, vertical: Space.one),
             decoration: ShapeDecoration(
               color: isChosen ? shades.bone : shades.bone.withValues(alpha: 0),
-              shape: const StadiumBorder(),
+              shape: _shape,
             ),
             child: Text(
               words,
@@ -89,7 +96,7 @@ class Segments<T> extends StatelessWidget {
             room.maxWidth.isFinite && (widest + Space.two) * choices.length <= room.maxWidth;
         final plate = ShapeDecoration(
           color: ground ?? (Ground.isUnder(context) ? shades.up : shades.tile),
-          shape: const StadiumBorder(),
+          shape: _shape,
         );
         if (isWide && fits) {
           return DecoratedBox(
@@ -103,7 +110,7 @@ class Segments<T> extends StatelessWidget {
         }
 
         return ClipPath(
-          clipper: const ShapeBorderClipper(shape: StadiumBorder()),
+          clipper: const ShapeBorderClipper(shape: _shape),
           child: DecoratedBox(
             decoration: plate,
             child: SingleChildScrollView(
@@ -112,7 +119,10 @@ class Segments<T> extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   for (final (at, (value, _)) in choices.indexed)
-                    _InSight(isChosen: value == chosen, child: one(at, fills: false)),
+                    _InSight(
+                      isChosen: value == chosen,
+                      child: one(at, fills: false, most: math.max(48, room.maxWidth)),
+                    ),
                 ],
               ),
             ),

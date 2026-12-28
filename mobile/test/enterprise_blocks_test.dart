@@ -6,6 +6,7 @@ library;
 import 'dart:io';
 import 'dart:math';
 
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/enterprise_view.dart';
@@ -87,9 +88,8 @@ void main() {
       // No line of any text is dropped or cut with dots.
       final texts = find.descendant(of: find.byType(ViewPage), matching: find.byType(RichText));
       expect(texts, findsWidgets);
-      for (final element in texts.evaluate()) {
-        final text = element.widget as RichText;
-        expect(text.maxLines, isNull, reason: text.text.toPlainText());
+      for (final line in tester.renderObjectList<RenderParagraph>(texts)) {
+        expect(line.didExceedMaxLines, isFalse, reason: line.text.toPlainText());
       }
     }
 
