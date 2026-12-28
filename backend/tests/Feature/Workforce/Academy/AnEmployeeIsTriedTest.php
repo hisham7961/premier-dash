@@ -15,6 +15,7 @@ use App\Domain\Workforce\Skills\SkillRegister;
 use App\Domain\Workforce\Staff\TemplateCatalogue;
 use App\Domain\Workforce\Staff\TermsCheck;
 use App\Jobs\Workforce\TryAnEmployee;
+use App\Models\LegalEntity;
 use App\Models\StrategyDecisionVersion;
 use App\Models\StrategyOpportunity;
 use App\Models\User;
@@ -31,6 +32,7 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\TurnsTheEnterprise;
 use Tests\Support\WorkforceWorld;
 use Tests\TestCase;
 
@@ -38,6 +40,7 @@ use Tests\TestCase;
 final class AnEmployeeIsTriedTest extends TestCase
 {
     use RefreshDatabase;
+    use TurnsTheEnterprise;
     use WorkforceWorld;
 
     protected function setUp(): void
@@ -239,6 +242,9 @@ final class AnEmployeeIsTriedTest extends TestCase
     #[Test]
     public function what_only_a_group_has_is_no_skill_of_the_finance_chief_of_one_company_who_passes_whole(): void
     {
+        // The role reads the connectivity center as well, and brings that only where it is on.
+        $this->turnTheEnterprise(true);
+        array_map(fn (LegalEntity $one) => $this->turnTheEnterprise(true, $one), [$this->ours, $this->ownBooks, $this->twoBooks]);
         $brings = array_column(TemplateCatalogue::get('cfo')->terms()['skills'], 'key');
         $has = fn (WorkforceOffice $office, array $said = []): array => array_column($this->termsOf('cfo', $office, $said)['skills'], 'key');
         $this->assertContains('group_portfolio', $brings);

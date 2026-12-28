@@ -65,7 +65,7 @@ return static function (LegalDemoWorld $world): void {
             'cream' => ['Sahbara Night Cream 50 ml', 'كريم الليل من صحبارا 50 مل', 'sahbara', 'Skin care', 'SHB-050', '4006381333931', '50 ml', '6.500'],
             'shampoo' => ['Nadimar Argan Shampoo 400 ml', 'شامبو الأرغان من نديمار 400 مل', 'nadimar', 'Hair care', 'NDM-400', null, '400 ml', '3.250'],
             'sunscreen' => ['Lumenara Sun Fluid SPF 50 50 ml', 'واقي الشمس لومينارا 50 مل', 'lumenara', 'Sun care', 'LUM-050', null, '50 ml', '9.750'],
-            'collagen' => ['Orvanta Marine Collagen 30 sachets', 'كولاجين بحري من أورفانتا 30 كيسًا', 'orvanta', 'Food supplements', 'ORV-030', null, '30 sachets', '14.500'],
+            'collagen' => ['Orvanta Marine Collagen 30 sachets', 'كولاجين بحري من أورفانتا 30 كيساً', 'orvanta', 'Food supplements', 'ORV-030', null, '30 sachets', '14.500'],
         ] as $key => [$name, $arabic, $brand, $category, $sku, $gtin, $pack, $price]) {
             $offer = (int) $center->say($owner, 'POST', 'offers', array_filter([
                 'kind' => 'product', 'name' => $name, 'name_ar' => $arabic, 'strategy_brand_id' => $center->kept['brand.'.$brand], 'category' => $category, 'sku' => $sku, 'gtin' => $gtin,
@@ -100,7 +100,7 @@ return static function (LegalDemoWorld $world): void {
             'Sahbara Hand Balm 75 ml|مرطب اليدين من صحبارا|Sahbara|Skin care|2.400', 'Sahbara Lip Balm 10 ml|مرطب الشفاه من صحبارا|Sahbara|Skin care|1.250', 'Sahbara Body Oil 200 ml|زيت الجسم من صحبارا|Sahbara|Skin care|5.750',
             'Sahbara Clay Mask 100 ml|قناع الطين من صحبارا|Sahbara|Skin care|4.900', 'Sahbara Eye Gel 15 ml|جل العينين من صحبارا|Sahbara|Skin care|6.250', 'Nadimar Hair Mask 250 ml|قناع الشعر من نديمار|نديمار للعناية بالشعر|Hair care|4.100',
             'Nadimar Scalp Tonic 100 ml|منشّط الفروة من نديمار|نديمار للعناية بالشعر|Hair care|5.300', 'Lumenara Cleansing Milk 200 ml|حليب منظّف من لومينارا|Lumenara Skin|Skin care|6.900', 'Lumenara Kids Sun Milk 100 ml|حليب الشمس للأطفال من لومينارا|Lumenara Skin|Sun care|8.250',
-            'Orvanta Magnesium 60 tablets|مغنيسيوم من أورفانتا 60 قرصًا|Orvanta|Food supplements|6.000', 'Orvanta Zinc Drops 30 ml|قطرات الزنك من أورفانتا|Orvanta|Food supplements|4.750', 'Orvanta Daily Vitamins 90 tablets|فيتامينات يومية من أورفانتا|Orvanta|Food supplements|8.900',
+            'Orvanta Magnesium 60 tablets|مغنيسيوم من أورفانتا 60 قرصاً|Orvanta|Food supplements|6.000', 'Orvanta Zinc Drops 30 ml|قطرات الزنك من أورفانتا|Orvanta|Food supplements|4.750', 'Orvanta Daily Vitamins 90 tablets|فيتامينات يومية من أورفانتا|Orvanta|Food supplements|8.900',
         ] as $at => $row) {
             [$name, $arabic, $brand, $category, $price] = explode('|', $row);
             $rows .= implode(',', [$name, $arabic, $brand, $category, 'TBL-'.(100 + $at), 'piece', $price, 'KWD', 'KW'])."\n";

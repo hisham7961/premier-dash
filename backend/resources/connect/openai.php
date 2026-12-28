@@ -25,7 +25,7 @@ return [
         'wide' => ['en' => 'An admin key can do more than read when more is ticked. Choose reading of usage only: OpenAI does not tell us what a key may do.', 'ar' => 'يستطيع مفتاح المشرف أكثر من القراءة إن حُدّد له أكثر. اختر قراءة الاستخدام فقط، فلا يخبرنا OpenAI بما يُسمح للمفتاح.'],
         'how' => [
             'en' => 'Only an owner of the organisation can do this. On the OpenAI platform open Settings, Organization, Admin keys, create a new admin key and choose its permissions: reading of usage and nothing else. Copy the key at once. It costs nothing.',
-            'ar' => 'هذا متاح لمالك المؤسسة وحده. في منصة OpenAI افتح Settings ثم Organization ثم Admin keys وأنشئ مفتاح مشرف واختر صلاحياته: قراءة الاستخدام فقط دون غيرها. انسخ المفتاح فورًا. لا رسوم على ذلك.',
+            'ar' => 'هذا متاح لمالك المؤسسة وحده. في منصة OpenAI افتح Settings ثم Organization ثم Admin keys وأنشئ مفتاح مشرف واختر صلاحياته: قراءة الاستخدام فقط دون غيرها. انسخ المفتاح فوراً. لا رسوم على ذلك.',
         ],
     ],
     // The first day of 2026: any day answers, and one without costs answers too.
@@ -48,7 +48,7 @@ return [
     ],
     'gaps' => [
         'en' => ['What was used by which person or key is not read.', 'Searches, files and other tools stand only among the costs, not among the usage.', 'The invoice, credits and taxes are not told here. Bring the invoice in as a file.'],
-        'ar' => ['لا يُقرأ ما استخدمه أي شخص أو مفتاح.', 'يظهر البحث والملفات وسائر الأدوات ضمن التكاليف فقط لا ضمن الاستخدام.', 'لا تُذكر هنا الفاتورة ولا الأرصدة الدائنة ولا الضرائب. استورد الفاتورة ملفًا.'],
+        'ar' => ['لا يُقرأ ما استخدمه أي شخص أو مفتاح.', 'يظهر البحث والملفات وسائر الأدوات ضمن التكاليف فقط لا ضمن الاستخدام.', 'لا تُذكر هنا الفاتورة ولا الأرصدة الدائنة ولا الضرائب. استورد الفاتورة ملفاً.'],
     ],
     'costs' => null,
 ];

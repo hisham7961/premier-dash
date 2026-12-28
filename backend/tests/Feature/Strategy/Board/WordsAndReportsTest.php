@@ -94,8 +94,8 @@ final class WordsAndReportsTest extends TestCase
     {
         foreach ([
             // Thousands and millions as they are written after a number, and two of them.
-            ['50 orders', '50,000 dinars', 'ستجلب خمسين ألفًا من الدنانير'], ['50 orders', '50,000,000 dinars', '50 مليونًا من الدنانير'], ['50 orders', '50,000 dinars', 'ستجلب 50 الفا'],
-            ['2 orders', '2,000 dinars', 'ألفا دينار'], ['2 orders', '200 orders', 'مئتا طلب'], ['200 and 50', '250,000', 'مئتين وخمسين ألفا'], ['2,000 cans', '1,000 cans', 'بعنا ألفًا من العلب'],
+            ['50 orders', '50,000 dinars', 'ستجلب خمسين ألفاً من الدنانير'], ['50 orders', '50,000,000 dinars', '50 مليوناً من الدنانير'], ['50 orders', '50,000 dinars', 'ستجلب 50 الفا'],
+            ['2 orders', '2,000 dinars', 'ألفا دينار'], ['2 orders', '200 orders', 'مئتا طلب'], ['200 and 50', '250,000', 'مئتين وخمسين ألفا'], ['2,000 cans', '1,000 cans', 'بعنا ألفاً من العلب'],
             // Tens with their ones, and what is said with "and a half".
             ['5 orders in 20 days', '25 customers', 'خمسة وعشرون عميلا'], ['5 orders in 20 days', '25 customers', 'twenty-five customers'], ['10 orders', '11 customers', 'أحد عشر عميلا'], ['100, 20 and 3', '123', 'مئة وثلاثة وعشرون'],
             ['1,000,000', '1,500,000', 'مليون ونصف'], ['25,000 and 500', '25,500', '25 ألفا و500'],

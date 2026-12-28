@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Workforce\Skills;
 
+use App\Domain\Ai\Tools\Enterprise\EnterpriseLines;
 use App\Domain\Ai\Tools\ToolResult;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 
@@ -58,6 +59,7 @@ final class Answers
             'legal_documents' => $one->document(),
             'legal_contract_draft' => $one->contracts(),
             'legal_expansion' => $one->places(),
+            'enterprise_views', 'enterprise_trace', 'enterprise_cases', 'enterprise_things', 'enterprise_events', 'enterprise_terms', 'enterprise_procedures', 'enterprise_sources', 'enterprise_scenario' => $one->connected(),
             default => null,
         };
         $one->caveats($answer);
@@ -454,6 +456,68 @@ final class Answers
     }
 
     /** What the tool says has to be told with the answer. */
+    /**
+     * What the connectivity center told: its figures, tables and findings, and under them which sources they rest on, from
+     * when to when, how each stood and by which version it was worked out.
+     */
+    private function connected(): void
+    {
+        $title = static fn (array|string $one): array => is_array($one) ? $one : ['en' => $one, 'ar' => $one];
+        $isThere = false;
+        // Several pages stand in one result, and each calls its first part by the same key.
+        $page = $this->tool === 'enterprise_views' && $this->data['version'] !== null ? str_replace('.', '_', explode(' ', $this->data['version'])[0]).'.' : '';
+
+        foreach ($this->data['figures'] as $one) {
+            foreach (['' => $one['value'], '.before' => $one['before'] ?? null, '.change' => $one['change'] ?? null] as $end => $shown) {
+                if ($shown !== null) {
+                    $name = $title($one['title']);
+                    $this->figure($page.$one['key'].$end, $shown, $end === '' ? $name : Words::both('ends'.$end, ['what' => $name['en'], 'what_ar' => $name['ar']]));
+                    $isThere = $isThere || ($shown['value'] ?? null) !== null;
+                }
+            }
+        }
+
+        foreach ($this->data['tables'] as $one) {
+            $this->connectedTable($page.$one['key'], $title($one['title']), array_column($one['columns'], 'title', 'key'), $one['rows']);
+            $isThere = true;
+        }
+
+        foreach ($this->data['findings'] as $one) {
+            if ($one['is_beside'] ?? false) {
+                $this->reading->aside($page.$one['key'], $title($one['says']), $one['severity'], $this->part);
+
+                continue;
+            }
+
+            $this->finding($page.$one['key'], $title($one['says']), $one['severity']);
+            isset($one['value']) && $this->figure($page.$one['key'], $one['value'], $title($one['says']));
+            $isThere = true;
+        }
+
+        in_array($this->data['state'], ['partial', 'stale', 'unavailable'], true) && $this->reading->unknown('sources_'.$this->data['state']);
+
+        // Of what gave nothing it is told as a gap, and never as a table that looks like a result.
+        if ($isThere) {
+            $columns = array_map(static fn (string $one): array => EnterpriseLines::word('columns.'.$one), ['source' => 'source', 'dataset' => 'dataset', 'state' => 'state', 'from' => 'from', 'to' => 'to', 'seen_at' => 'seen_at', 'version' => 'version']);
+            $rows = array_map(static fn (array $one): array => ['version' => $one['version'] ?? null] + array_diff_key($one, ['id' => true]), $this->data['rests_on']);
+            $this->connectedTable('rests_on.'.($page === '' ? $this->tool.(isset($this->data['about']) ? '.'.$this->data['about'] : '') : rtrim($page, '.')), EnterpriseLines::word('titles.rests_on'), $columns, $rows);
+        }
+    }
+
+    /**
+     * @param  array{en: string, ar: string}  $title
+     * @param  array<string, array{en: string, ar: string}|string>  $called
+     * @param  list<array<string, mixed>>  $rows
+     */
+    private function connectedTable(string $key, array $title, array $called, array $rows): void
+    {
+        $known = array_map(static fn (array|string $one): array => is_array($one) ? ['label' => $one['en'], 'label_ar' => $one['ar']] : ['label' => $one], $called);
+        // A figure is one whichever currency it is in, and a name stays a name.
+        $rows = array_map(static fn (array $row): array => array_map(static fn (mixed $cell): mixed => is_array($cell) && array_key_exists('state', $cell) ? Reading::cell($cell) : (is_array($cell) ? Reading::said($cell['en'], $cell['ar']) : $cell), $row), $rows);
+
+        $this->reading->table($key, $this->part, $this->columnsOf($rows, $known), $rows, title: $title, source: $this->tool);
+    }
+
     private function caveats(ToolResult $answer): void
     {
         if ($answer->note !== null) {

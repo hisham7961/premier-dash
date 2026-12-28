@@ -16,7 +16,7 @@ return [
     'api' => ['version' => 'v1', 'read_on' => '2026-12-27', 'documents' => ['everything' => 'https://docs.hetzner.cloud/reference/cloud', 'description' => 'https://docs.hetzner.cloud/cloud.spec.json', 'token' => 'https://docs.hetzner.com/cloud/api/getting-started/generating-api-token/']],
     'settings' => [[
         'key' => 'project', 'names' => ['en' => 'Name of the project', 'ar' => 'اسم المشروع'], 'example' => 'invented-project', 'pattern' => '/^[A-Za-z0-9][A-Za-z0-9 _.-]{0,60}$/',
-        'says' => ['en' => 'As it stands in the Hetzner Console. A token belongs to one project and does not tell its name.', 'ar' => 'كما يظهر في لوحة Hetzner. الرمز يخص مشروعًا واحدًا ولا يذكر اسمه.'],
+        'says' => ['en' => 'As it stands in the Hetzner Console. A token belongs to one project and does not tell its name.', 'ar' => 'كما يظهر في لوحة Hetzner. الرمز يخص مشروعاً واحداً ولا يذكر اسمه.'],
     ]],
     'hosts' => ['api.hetzner.cloud'],
     'auth' => [
@@ -25,7 +25,7 @@ return [
         'reads' => ['read'], 'refuses' => ['read_write'],
         'how' => [
             'en' => 'In the Hetzner Console open the project, Security, API tokens, and generate a token with the permission Read. Never choose Read & Write. Do it once for each project. It costs nothing.',
-            'ar' => 'في لوحة Hetzner افتح المشروع ثم Security ثم API tokens وأنشئ رمزًا بصلاحية Read. لا تختر Read & Write أبدًا. كرر ذلك لكل مشروع. لا رسوم على ذلك.',
+            'ar' => 'في لوحة Hetzner افتح المشروع ثم Security ثم API tokens وأنشئ رمزاً بصلاحية Read. لا تختر Read & Write أبداً. كرر ذلك لكل مشروع. لا رسوم على ذلك.',
         ],
     ],
     'probe' => ['path' => '/v1/pricing', 'must' => ['pricing.currency']],
@@ -55,7 +55,7 @@ return [
     ],
     'gaps' => [
         'en' => ['No interface of Hetzner tells a bill or what was used up. Bring the invoice in as a file.', 'Dedicated servers of Hetzner Robot and storage boxes stand elsewhere and are not read.', 'How far a token reaches is not told by Hetzner. Make one with the permission Read.'],
-        'ar' => ['لا تذكر أي واجهة لدى Hetzner فاتورةً ولا استهلاكًا. استورد الفاتورة ملفًا.', 'الخوادم المخصصة في Hetzner Robot وصناديق التخزين في مكان آخر ولا تُقرأ.', 'لا يذكر Hetzner مدى صلاحيات الرمز، فأنشئ رمزًا بصلاحية Read.'],
+        'ar' => ['لا تذكر أي واجهة لدى Hetzner فاتورةً ولا استهلاكاً. استورد الفاتورة ملفاً.', 'الخوادم المخصصة في Hetzner Robot وصناديق التخزين في مكان آخر ولا تُقرأ.', 'لا يذكر Hetzner مدى صلاحيات الرمز، فأنشئ رمزاً بصلاحية Read.'],
     ],
     'costs' => null,
 ];

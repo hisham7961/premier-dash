@@ -10,12 +10,12 @@
    "state": {
     "code": "paused",
     "en": "Paused, and goes on by itself",
-    "ar": "متوقف مؤقتًا ويكمل تلقائيًا"
+    "ar": "متوقف مؤقتاً ويكمل تلقائياً"
    },
    "reason": {
     "code": "budget_used_up",
     "en": "The research budget is used up for now.",
-    "ar": "نفدت ميزانية البحث حاليًا."
+    "ar": "نفدت ميزانية البحث حالياً."
    },
    "again_at": "2027-01-01T06:00:00+00:00",
    "is_exploratory": true,
@@ -168,7 +168,7 @@
    {
     "code": "paused",
     "en": "Paused, and goes on by itself",
-    "ar": "متوقف مؤقتًا ويكمل تلقائيًا"
+    "ar": "متوقف مؤقتاً ويكمل تلقائياً"
    },
    {
     "code": "finished",

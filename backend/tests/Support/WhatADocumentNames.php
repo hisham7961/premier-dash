@@ -90,7 +90,9 @@ trait WhatADocumentNames
         if ($all === null) {
             preg_match_all("#\bto: '(/[^']*)'#", implode("\n", array_map(static fn (string $file): string => (string) file_get_contents($file), glob(resource_path('js/lib/{enterprise,workforce,strategy}/pages/*.js'), GLOB_BRACE) ?: [])), $pages);
             preg_match_all("#\bpath: '(/[^']*)'#", (string) file_get_contents(resource_path('js/router.js')), $older);
-            $all = array_map($shape, ['/workforce', '/enterprise', ...$pages[1], ...$older[1], ...array_map(static fn ($route): string => (string) preg_replace('#^api/v1/#', '', $route->uri()), app('router')->getRoutes()->getRoutes())]);
+            // An area of the center has a page of its own under its name.
+            preg_match('/AREAS = \\[([^]]*)\\]/', (string) file_get_contents(resource_path('js/lib/enterprise/sitemap.js')), $areas);
+            $all = array_map($shape, [...array_map(static fn (string $one): string => '/enterprise/'.trim($one, " '"), explode(',', $areas[1])), '/workforce', '/enterprise', ...$pages[1], ...$older[1], ...array_map(static fn ($route): string => (string) preg_replace('#^api/v1/#', '', $route->uri()), app('router')->getRoutes()->getRoutes())]);
         }
 
         // All that stand under it.

@@ -27,7 +27,7 @@ return [
         'levels' => 'https://developers.google.com/google-ads/api/docs/api-policy/access-levels', 'conversions' => 'https://developers.google.com/google-ads/api/docs/conversions/reporting', 'days' => 'https://developers.google.com/google-ads/api/docs/reporting/segmentation',
         'campaign' => 'https://developers.google.com/google-ads/api/fields/v26/campaign', 'budget' => 'https://developers.google.com/google-ads/api/fields/v26/campaign_budget', 'ad' => 'https://developers.google.com/google-ads/api/fields/v26/ad_group_ad', 'accounts' => 'https://developers.google.com/google-ads/api/docs/account-management/get-account-hierarchy',
     ]],
-    'settings' => [['key' => 'account', 'names' => ['en' => 'Customer ID', 'ar' => 'رقم العميل (Customer ID)'], 'says' => ['en' => 'Ten digits without strokes, shown at the top of Google Ads. That of the manager account, if you have one: the accounts below it are found by themselves.', 'ar' => 'عشرة أرقام دون شرطات، وتظهر أعلى صفحة إعلانات جوجل. إن كان لديك حساب إداري فأدخل رقمه، وستُعرف الحسابات التابعة له تلقائيًا.'], 'example' => '5550001234', 'pattern' => '/^\d{10}$/']],
+    'settings' => [['key' => 'account', 'names' => ['en' => 'Customer ID', 'ar' => 'رقم العميل (Customer ID)'], 'says' => ['en' => 'Ten digits without strokes, shown at the top of Google Ads. That of the manager account, if you have one: the accounts below it are found by themselves.', 'ar' => 'عشرة أرقام دون شرطات، وتظهر أعلى صفحة إعلانات جوجل. إن كان لديك حساب إداري فأدخل رقمه، وستُعرف الحسابات التابعة له تلقائياً.'], 'example' => '5550001234', 'pattern' => '/^\d{10}$/']],
     'hosts' => ['googleads.googleapis.com', 'oauth2.googleapis.com'],
     'auth' => [
         'kind' => 'client',
@@ -36,14 +36,14 @@ return [
             ['key' => 'private_key', 'names' => ['en' => 'private_key of the service account', 'ar' => 'private_key لحساب الخدمة']],
         ],
         'reads' => ['https://www.googleapis.com/auth/adwords'],
-        'wide' => ['en' => 'Google knows one right for all of Google Ads. What it may do is decided by the access level you give the service account in Google Ads: choose Read only. Nothing is written from here.', 'ar' => 'لدى جوجل صلاحية واحدة لكل إعلانات جوجل، وما يُسمح به يحدده مستوى الوصول الذي تمنحه لحساب الخدمة في إعلانات جوجل: اختر القراءة فقط. لا نكتب شيئًا من هنا.'],
+        'wide' => ['en' => 'Google knows one right for all of Google Ads. What it may do is decided by the access level you give the service account in Google Ads: choose Read only. Nothing is written from here.', 'ar' => 'لدى جوجل صلاحية واحدة لكل إعلانات جوجل، وما يُسمح به يحدده مستوى الوصول الذي تمنحه لحساب الخدمة في إعلانات جوجل: اختر القراءة فقط. لا نكتب شيئاً من هنا.'],
         'assertion' => ['kind' => 'jwt_rs256', 'claims' => ['iss' => '{secret:email}', 'scope' => 'https://www.googleapis.com/auth/adwords', 'aud' => 'https://oauth2.googleapis.com/token'], 'key' => 'private_key'],
         'ask' => ['host' => 'oauth2.googleapis.com', 'path' => '/token', 'body' => ['grant_type' => 'urn:ietf:params:oauth:grant-type:jwt-bearer', 'assertion' => '{assertion}']],
         'gives' => ['token' => 'access_token', 'lasts' => 'expires_in'],
         'ends' => null,
         'how' => [
             'en' => 'In the Google Cloud console make a project, enable the Google Ads API in it and apply for Explorer access on its overview page: without it only test accounts answer. Make a service account in the same project and a key for it as JSON. In Google Ads open Admin, Access and security, Users, add the address of the service account and choose Read only. A second administrator may have to approve it. Copy client_email and private_key from the JSON file into the fields, then keep the file in a safe place or delete it.',
-            'ar' => 'أنشئ مشروعًا في Google Cloud وفعّل فيه Google Ads API، ثم اطلب مستوى Explorer من صفحة نظرته العامة، فمن دونه لا تجيب إلا حسابات الاختبار. أنشئ في المشروع نفسه حساب خدمة ومفتاحًا له بصيغة JSON. في إعلانات جوجل افتح المشرف ثم الوصول والأمان ثم المستخدمون، وأضف عنوان حساب الخدمة واختر القراءة فقط. وقد يلزم أن يوافق مشرف ثانٍ. انسخ client_email وprivate_key من ملف JSON إلى الحقول، ثم احفظ الملف في مكان آمن أو احذفه.',
+            'ar' => 'أنشئ مشروعاً في Google Cloud وفعّل فيه Google Ads API، ثم اطلب مستوى Explorer من صفحة نظرته العامة، فمن دونه لا تجيب إلا حسابات الاختبار. أنشئ في المشروع نفسه حساب خدمة ومفتاحاً له بصيغة JSON. في إعلانات جوجل افتح المشرف ثم الوصول والأمان ثم المستخدمون، وأضف عنوان حساب الخدمة واختر القراءة فقط. وقد يلزم أن يوافق مشرف ثانٍ. انسخ client_email وprivate_key من ملف JSON إلى الحقول، ثم احفظ الملف في مكان آمن أو احذفه.',
         ],
     ],
     'probe' => [...array_diff_key($ask('SELECT customer.id, customer.descriptive_name FROM customer', '/v26/customers/{account}/googleAds:search'), ['size' => 1]), 'body' => ['query' => 'SELECT customer.id, customer.descriptive_name FROM customer'], 'must' => ['results[0].customer.id'], 'name' => 'results[0].customer.descriptiveName'],
@@ -123,6 +123,6 @@ return [
     'costs' => null,
     'gaps' => [
         'en' => ['Without Explorer access of the project only test accounts answer.', 'Conversions are added for up to 30 days and longer where the window was set so; the last 31 days are read again each time.', 'Days are told by campaign and not by advertisement.', 'What was spent is not the bill of Google.'],
-        'ar' => ['من دون مستوى Explorer للمشروع لا تجيب إلا حسابات الاختبار.', 'تُضاف التحويلات حتى 30 يومًا، وأطول إن ضُبطت المدة كذلك، فتُقرأ آخر 31 يومًا من جديد في كل مرة.', 'تُذكر الأيام لكل حملة لا لكل إعلان.', 'الإنفاق المذكور ليس فاتورة جوجل.'],
+        'ar' => ['من دون مستوى Explorer للمشروع لا تجيب إلا حسابات الاختبار.', 'تُضاف التحويلات حتى 30 يوماً، وأطول إن ضُبطت المدة كذلك، فتُقرأ آخر 31 يوماً من جديد في كل مرة.', 'تُذكر الأيام لكل حملة لا لكل إعلان.', 'الإنفاق المذكور ليس فاتورة جوجل.'],
     ],
 ];

@@ -171,7 +171,7 @@
             "said": {
                 "key": "strategy_presence.found.says_nothing_of_what_sets_it_apart",
                 "text": "The page of Rose shampoo 250 ml says none of what sets it apart: no added colour. Should it?",
-                "text_ar": "لا تذكر صفحة شامبو الورد 250 مل شيئًا مما يميزه: no added colour. هل ينبغي ذلك؟"
+                "text_ar": "لا تذكر صفحة شامبو الورد 250 مل شيئاً مما يميزه: no added colour. هل ينبغي ذلك؟"
             },
             "confidence": {
                 "level": "medium",
@@ -231,7 +231,7 @@
                     {
                         "key": "strategy_presence.sure.by_number_or_whole_name",
                         "text": "Articles are matched by their number or their whole name. One under another name is not recognised.",
-                        "text_ar": "تطابَق الأصناف برقمها أو باسمها كاملًا. ما يحمل اسمًا آخر لا يُتعرف عليه."
+                        "text_ar": "تطابَق الأصناف برقمها أو باسمها كاملاً. ما يحمل اسماً آخر لا يُتعرف عليه."
                     }
                 ]
             },

@@ -81,11 +81,11 @@ const Map<String, String> baseAr = {
   'enterprise.base.area.toIntegrations': 'فتح مركز التكاملات',
   'enterprise.base.area.besides': 'ضمن هذا المجال أيضاً',
   'enterprise.base.area.stoppedOne':
-      'العمل متوقف لهذه الشركة: {companies}. ما سُجّل يبقى متاحًا للقراءة، ولا يُجلب جديد.',
+      'العمل متوقف لهذه الشركة: {companies}. ما سُجّل يبقى متاحاً للقراءة، ولا يُجلب جديد.',
   'enterprise.base.area.stoppedTwo':
-      'العمل متوقف لهاتين الشركتين: {companies}. ما سُجّل يبقى متاحًا للقراءة، ولا يُجلب جديد.',
+      'العمل متوقف لهاتين الشركتين: {companies}. ما سُجّل يبقى متاحاً للقراءة، ولا يُجلب جديد.',
   'enterprise.base.area.stopped':
-      'العمل متوقف لهذه الشركات: {companies}. ما سُجّل يبقى متاحًا للقراءة، ولا يُجلب جديد.',
+      'العمل متوقف لهذه الشركات: {companies}. ما سُجّل يبقى متاحاً للقراءة، ولا يُجلب جديد.',
   'enterprise.base.area.missing': 'هذه النسخة من التطبيق لا تعرف هذا المجال.',
   'enterprise.base.tower.areas': 'ما يغطيه المركز',
   'enterprise.base.tower.ready': 'مفتوح',
@@ -96,7 +96,7 @@ const Map<String, String> baseAr = {
   'enterprise.base.tower.sourcesOne': 'مصدر واحد مُسند إليها، {active}',
   'enterprise.base.tower.sourcesTwo': 'مصدران مُسندان إليها، {active}',
   'enterprise.base.tower.sourcesFew': '{n} مصادر مُسندة إليها، {active}',
-  'enterprise.base.tower.sourcesMany': '{n} مصدرًا مُسندًا إليها، {active}',
+  'enterprise.base.tower.sourcesMany': '{n} مصدراً مُسنداً إليها، {active}',
   'enterprise.base.tower.sources': '{n} مصدر مُسند إليها، {active}',
   'enterprise.base.tower.activeOne': 'واحد بحساب فعّال',
   'enterprise.base.tower.activeTwo': 'اثنان بحساب فعّال',
@@ -118,7 +118,7 @@ const Map<String, String> baseAr = {
   'enterprise.base.settings.turnOffBody':
       'تُغلق صفحاته على الجميع ولا يُسأل بعدها أي نظام خارجي. وكل ما سُجّل محفوظ.',
   'enterprise.base.settings.turnOnForBody':
-      'تُفتح صفحاته لهذه الشركة. وتبقى الأنظمة تُربط واحدًا واحدًا، ولكل منها موافقته.',
+      'تُفتح صفحاته لهذه الشركة. وتبقى الأنظمة تُربط واحداً واحداً، ولكل منها موافقته.',
   'enterprise.base.settings.turnOffForBody':
       'تُغلق صفحاته لهذه الشركة ولا يُجلب لها شيء بعد ذلك. وكل ما سُجّل محفوظ.',
   'enterprise.base.settings.paused': 'يعمل، وعمله الذاتي متوقف',

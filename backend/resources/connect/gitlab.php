@@ -29,7 +29,7 @@ return [
         'granted' => ['path' => '/api/v4/personal_access_tokens/self', 'field' => 'scopes'],
         'how' => [
             'en' => 'On GitLab open the group, Settings, Access tokens, and add a token with the role Reporter and only the scope read_api. Choose a day on which it ends and write it down. GitLab.com offers tokens of a group with a paid plan; without one, a personal token of an account that is Reporter in these projects only does the same. This platform asks for no file and no code with it. It costs nothing.',
-            'ar' => 'في GitLab افتح المجموعة ثم Settings ثم Access tokens وأضف رمزًا بدور Reporter وبنطاق read_api وحده. اختر يوم انتهائه ودوّنه. يتيح GitLab.com رموز المجموعات ضمن خطة مدفوعة، ومن دونها يكفي رمز شخصي لحساب دوره Reporter في هذه المشاريع فقط. لا تطلب هذه المنصة به أي ملف ولا شيفرة. لا رسوم على ذلك.',
+            'ar' => 'في GitLab افتح المجموعة ثم Settings ثم Access tokens وأضف رمزاً بدور Reporter وبنطاق read_api وحده. اختر يوم انتهائه ودوّنه. يتيح GitLab.com رموز المجموعات ضمن خطة مدفوعة، ومن دونها يكفي رمز شخصي لحساب دوره Reporter في هذه المشاريع فقط. لا تطلب هذه المنصة به أي ملف ولا شيفرة. لا رسوم على ذلك.',
         ],
     ],
     'probe' => ['path' => '/api/v4/groups/{group}', 'query' => ['with_projects' => 'false'], 'must' => ['id', 'full_path'], 'name' => 'full_path'],
@@ -82,7 +82,7 @@ return [
     ],
     'gaps' => [
         'en' => ['Only projects on gitlab.com. A GitLab on a server of one\'s own is not read.', 'No code, no words of a commit, no title of an issue and nobody\'s name is taken in, and no figure about a person is made.', 'What GitLab charges is brought in as a file.'],
-        'ar' => ['مشاريع gitlab.com فقط. لا يُقرأ GitLab على خادم خاص.', 'لا تؤخذ الشيفرة ولا نصوص الإيداعات ولا عناوين المسائل ولا اسم أحد، ولا يُحسب رقم عن أي شخص.', 'ما يتقاضاه GitLab يُستورد ملفًا.'],
+        'ar' => ['مشاريع gitlab.com فقط. لا يُقرأ GitLab على خادم خاص.', 'لا تؤخذ الشيفرة ولا نصوص الإيداعات ولا عناوين المسائل ولا اسم أحد، ولا يُحسب رقم عن أي شخص.', 'ما يتقاضاه GitLab يُستورد ملفاً.'],
     ],
     'costs' => null,
 ];

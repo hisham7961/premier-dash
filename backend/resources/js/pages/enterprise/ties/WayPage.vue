@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import CaseTable from '../../../components/enterprise/ties/CaseTable.vue';
 import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
+import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
 import PageSection from '../../../components/PageSection.vue';
 import ResourceState from '../../../components/ResourceState.vue';
@@ -13,12 +14,14 @@ import ViewFigure from '../../../components/enterprise/ViewFigure.vue';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useEnterpriseResource } from '../../../composables/useEnterpriseView.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useMoneyActs } from '../../../composables/useMoneyActs.js';
 
 const { kind, origin, key } = useRoute().params;
 const { t, tn, locale } = useI18n();
 const word = (name, values) => t(`enterprise.ties.${name}`, values);
 const say = (one) => sentenceOf(one, locale.value);
 const answer = useEnterpriseResource((ask) => ask(`/money/way/${kind}/${encodeURIComponent(origin)}/${encodeURIComponent(key)}`));
+const { dialog, confirm, undo } = useMoneyActs(answer.load);
 const way = computed(() => answer.data.value?.data ?? null);
 const title = computed(() => (way.value === null ? null : `${say(way.value.start.kind.title)} ${way.value.start.name}`));
 const isHere = (side) => side.key === way.value.start.key && side.origin === way.value.start.origin && side.kind.key === way.value.start.kind.key;
@@ -45,9 +48,10 @@ const isHere = (side) => side.key === way.value.start.key && side.origin === way
       </PageSection>
       <PageSection :title="word('whyTied')">
         <NothingYet v-if="way.ties.length === 0" :text="word('nothingTied')" />
-        <TieList v-else :ties="way.ties" />
+        <TieList v-else :ties="way.ties" :may-decide="way.may.decide" @confirm="confirm" @undo="undo" />
       </PageSection>
     </ResourceState>
+    <LegalDialog :dialog="dialog" />
   </EnterprisePage>
 </template>
 

@@ -103,7 +103,12 @@ final class TodayView implements View
 
     private static function sources(Ask $ask): Sentences
     {
-        $all = array_filter(app(SystemsNow::class)->of($ask->companies), static fn (ConnectedSystem $one): bool => ! in_array($one->state, [ConnectedSystem::ENDED, ConnectedSystem::NOT_HERE], true));
+        $all = array_filter(app(SystemsNow::class)->of($ask->companies), static fn (ConnectedSystem $one): bool => match ($one->state) {
+            ConnectedSystem::ENDED, ConnectedSystem::NOT_HERE => false,
+            // Nobody reads what somebody brings. It is here only while days of it are missing.
+            ConnectedSystem::BY_FILE => $one->needsSomebody(),
+            default => true,
+        });
         $bad = count($wanting = array_filter($all, static fn (ConnectedSystem $one): bool => $one->needsSomebody()));
         $well = count(array_filter($all, static fn (ConnectedSystem $one): bool => $one->isWell()));
 

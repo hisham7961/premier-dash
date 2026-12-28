@@ -19,7 +19,7 @@ return [
         'reads' => ['account:read', 'billing:read', 'droplet:read', 'block_storage:read', 'database:read'], 'refuses' => ['*:create', '*:update', '*:delete', 'api:write', 'database:view_credentials'],
         'how' => [
             'en' => 'In the DigitalOcean control panel choose the team, open API, Tokens, and generate a token with Custom Scopes. Tick read for account, billing, droplet, block_storage and database and nothing else. Do not tick view_credentials for databases: with it DigitalOcean would send their passwords along. It costs nothing.',
-            'ar' => 'في لوحة DigitalOcean اختر الفريق ثم افتح API ثم Tokens وأنشئ رمزًا بخيار Custom Scopes. حدّد read لكل من account وbilling وdroplet وblock_storage وdatabase فقط. لا تحدّد view_credentials لقواعد البيانات، فبه يرسل DigitalOcean كلمات مرورها. لا رسوم على ذلك.',
+            'ar' => 'في لوحة DigitalOcean اختر الفريق ثم افتح API ثم Tokens وأنشئ رمزاً بخيار Custom Scopes. حدّد read لكل من account وbilling وdroplet وblock_storage وdatabase فقط. لا تحدّد view_credentials لقواعد البيانات، فبه يرسل DigitalOcean كلمات مرورها. لا رسوم على ذلك.',
         ],
     ],
     'probe' => ['path' => '/v2/account', 'must' => ['account.team.uuid'], 'name' => 'account.team.name'],

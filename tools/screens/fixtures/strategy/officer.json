@@ -60,7 +60,7 @@
      "الحد الأعلى لدقائق العمل في اليوم: 600",
      "الحد الأعلى للمهام التي يفتحها وحده في اليوم: 20",
      "عدد أيام الانتظار قبل التذكير: 3",
-     "لا يرسل تذكيرًا بين 20:00 و07:00",
+     "لا يرسل تذكيراً بين 20:00 و07:00",
      "يذكّر: Khaled Al Mutairi، Noura Al Sabah"
     ]
    },
@@ -174,7 +174,7 @@
      "الحد الأعلى لدقائق العمل في اليوم: 300",
      "الحد الأعلى للمهام التي يفتحها وحده في اليوم: 20",
      "عدد أيام الانتظار قبل التذكير: 3",
-     "لا يرسل تذكيرًا بين 20:00 و07:00",
+     "لا يرسل تذكيراً بين 20:00 و07:00",
      "يذكّر: Khaled Al Mutairi، Noura Al Sabah"
     ]
    },
@@ -247,7 +247,7 @@
      "says": {
       "key": "strategy_cso.duties.change_detection.says",
       "text": "Compares what it reads with what stood there before.",
-      "text_ar": "يقارن ما يقرؤه بما كان مكتوبًا قبله."
+      "text_ar": "يقارن ما يقرؤه بما كان مكتوباً قبله."
      }
     },
     {
@@ -451,7 +451,7 @@
      "name": {
       "key": "strategy_cso.never.reply",
       "text": "Reply to anybody in public",
-      "text_ar": "الرد على أحد علنًا"
+      "text_ar": "الرد على أحد علناً"
      },
      "says": null
     },
@@ -695,7 +695,7 @@
      "state": {
       "key": "nothing",
       "text": "Looked, nothing new",
-      "text_ar": "نظر ولم يجد جديدًا"
+      "text_ar": "نظر ولم يجد جديداً"
      },
      "why": null,
      "due_on": "2026-12-22",
@@ -726,7 +726,7 @@
      "state": {
       "key": "partly",
       "text": "Done in part",
-      "text_ar": "تم جزئيًا"
+      "text_ar": "تم جزئياً"
      },
      "why": null,
      "due_on": "2026-12-22",
@@ -1067,7 +1067,7 @@
      "says": {
       "key": "strategy_cso.duties.change_detection.says",
       "text": "Compares what it reads with what stood there before.",
-      "text_ar": "يقارن ما يقرؤه بما كان مكتوبًا قبله."
+      "text_ar": "يقارن ما يقرؤه بما كان مكتوباً قبله."
      }
     },
     {

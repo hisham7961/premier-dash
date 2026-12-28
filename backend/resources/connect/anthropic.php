@@ -24,11 +24,11 @@ return [
     'hosts' => ['api.anthropic.com'],
     'auth' => [
         'kind' => 'header', 'name' => 'x-api-key',
-        'secrets' => [['key' => 'key', 'names' => ['en' => 'Analytics API key', 'ar' => 'مفتاح Analytics API'], 'says' => ['en' => 'Begins with sk-ant-api01-. Never a key that begins with sk-ant-admin01-: that one can manage the organisation.', 'ar' => 'يبدأ بـ sk-ant-api01-. لا تستخدم مفتاحًا يبدأ بـ sk-ant-admin01- فهو يستطيع إدارة المؤسسة.']]],
+        'secrets' => [['key' => 'key', 'names' => ['en' => 'Analytics API key', 'ar' => 'مفتاح Analytics API'], 'says' => ['en' => 'Begins with sk-ant-api01-. Never a key that begins with sk-ant-admin01-: that one can manage the organisation.', 'ar' => 'يبدأ بـ sk-ant-api01-. لا تستخدم مفتاحاً يبدأ بـ sk-ant-admin01- فهو يستطيع إدارة المؤسسة.']]],
         'reads' => ['read:analytics'], 'refuses' => ['org:admin', 'delete:compliance_user_data'],
         'how' => [
             'en' => 'This needs a Claude Enterprise organisation. Its primary owner signs in to claude.ai, opens Organization settings, API, and turns on Analytics API. Then under Keys choose Create key, tick the scope read:analytics and nothing else, and copy the key: it is shown once. An organisation that only has the Claude Console cannot make such a key. There, bring the costs in as a file.',
-            'ar' => 'يتطلب ذلك مؤسسة Claude Enterprise. يدخل مالكها الرئيسي إلى claude.ai ويفتح Organization settings ثم API ويفعّل Analytics API. ثم ضمن Keys يختار Create key ويحدّد النطاق read:analytics وحده وينسخ المفتاح، فهو يُعرض مرة واحدة. المؤسسة التي لديها Claude Console فقط لا تستطيع إنشاء مفتاح كهذا، فاستورد تكاليفها ملفًا.',
+            'ar' => 'يتطلب ذلك مؤسسة Claude Enterprise. يدخل مالكها الرئيسي إلى claude.ai ويفتح Organization settings ثم API ويفعّل Analytics API. ثم ضمن Keys يختار Create key ويحدّد النطاق read:analytics وحده وينسخ المفتاح، فهو يُعرض مرة واحدة. المؤسسة التي لديها Claude Console فقط لا تستطيع إنشاء مفتاح كهذا، فاستورد تكاليفها ملفاً.',
         ],
     ],
     'probe' => ['path' => '/v1/organizations/analytics/cost', 'query' => ['starting_at' => '{lately}T00:00:00Z', 'limit' => '1'], 'headers' => $head, 'must' => ['data', 'has_more']],
@@ -50,7 +50,7 @@ return [
     ],
     'gaps' => [
         'en' => ['Only for Claude Enterprise. The admin key of a Claude Console organisation can also manage it, so it is not taken.', 'The interface is in beta. Nothing before 1 January 2026 and nothing older than 365 days is told.', 'A day can arrive up to 24 hours late. Credits, taxes and the invoice are not told.'],
-        'ar' => ['لمؤسسات Claude Enterprise فقط. مفتاح المشرف لمؤسسة Claude Console يستطيع إدارتها أيضًا، لذلك لا يُقبل.', 'الواجهة في مرحلة تجريبية، ولا تذكر ما قبل 1 يناير 2026 ولا ما مضى عليه أكثر من 365 يومًا.', 'قد يتأخر اليوم حتى 24 ساعة. لا تُذكر الأرصدة الدائنة ولا الضرائب ولا الفاتورة.'],
+        'ar' => ['لمؤسسات Claude Enterprise فقط. مفتاح المشرف لمؤسسة Claude Console يستطيع إدارتها أيضاً، لذلك لا يُقبل.', 'الواجهة في مرحلة تجريبية، ولا تذكر ما قبل 1 يناير 2026 ولا ما مضى عليه أكثر من 365 يوماً.', 'قد يتأخر اليوم حتى 24 ساعة. لا تُذكر الأرصدة الدائنة ولا الضرائب ولا الفاتورة.'],
     ],
     'costs' => null,
 ];

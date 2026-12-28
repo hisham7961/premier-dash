@@ -13,6 +13,7 @@ use App\Models\StrategyDecisionVersion;
 use App\Models\StrategyIncident;
 use App\Models\StrategyKeyResult;
 use App\Models\StrategyObjective;
+use App\Models\StrategyOpportunity;
 use App\Models\StrategyOutcome;
 use App\Models\StrategyPlan;
 use App\Models\StrategyPlanReading;
@@ -44,6 +45,16 @@ final class ThePagesThatLeadOnTest extends TestCase
         self::assertCount(1, $rows, 'What nobody approved is no target.');
         self::assertStringContainsString('Shops opened', json_encode($rows));
         self::assertStringContainsString('/strategy/plans/', $rows[0]['link']);
+    }
+
+    public function test_an_improvement_names_the_finding_and_the_chance_it_comes_from(): void
+    {
+        $found = $this->found($this->ownBooks);
+        $chance = $this->unattended($this->ownBooks, fn (): StrategyOpportunity => StrategyOpportunity::query()->create(['legal_entity_id' => $this->ownBooks->id, 'key' => str_repeat('b', 64), 'type' => 'market', 'scope' => 'market', 'stage' => 'discover', 'titled' => ['en' => 'Refills in the shop', 'ar' => 'إعادة التعبئة'], 'found_on' => '2026-05-01', 'last_seen_on' => '2026-05-15', 'confidence' => ['level' => 'low', 'because' => []]]));
+        $id = $this->begin('Fewer reminders', worth: '30', as: ['links' => [['kind' => 'incident', 'id' => $found->id], ['kind' => 'opportunity', 'id' => $chance->id]]])['id'];
+        $links = array_column($this->read($id)['links'], null, 'kind');
+        self::assertSame(['Something was found', 'Refills in the shop'], [$links['incident']['name']['text'], $links['opportunity']['name']['text']]);
+        self::assertSame(["/strategy/incidents/{$found->id}?entity={$this->ownBooks->id}", "/strategy/pipeline/{$chance->id}?entity={$this->ownBooks->id}"], [$links['incident']['link'], $links['opportunity']['link']]);
     }
 
     public function test_proposed_approved_carried_out_and_verified_are_apart_and_a_loss_stands_first(): void

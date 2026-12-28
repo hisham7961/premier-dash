@@ -22,7 +22,7 @@ final class ObservedDaysTest extends TestCase
             'with the day of the week' => ['With effect from Wednesday, 1 July 2026, the tax is paid monthly.', '2026-07-01'],
             'a label beside another' => ["Effective date: 1 July 2026\nPublished: 3 March 2026", '2026-07-01'],
             'broken over two lines' => ["This act shall come\ninto force on 1 July 2026.", '2026-07-01'],
-            'in Arabic' => ['ينشر هذا القانون في الجريدة الرسمية ويُعمل به اعتبارًا من 1 يوليو 2026.', '2026-07-01'],
+            'in Arabic' => ['ينشر هذا القانون في الجريدة الرسمية ويُعمل به اعتباراً من 1 يوليو 2026.', '2026-07-01'],
             'in Arabic of its articles' => ['يُعمل بأحكام هذا القرار من ١ يوليو ٢٠٢٦', '2026-07-01'],
             'by both calendars' => ['تسري أحكام هذا القانون اعتبارا من 1 محرم 1448هـ الموافق 16 يونيو 2026', '2026-06-16'],
             'said twice' => ['This act comes into force on 1 July 2026. The tax takes effect on 1 July 2026.', '2026-07-01'],

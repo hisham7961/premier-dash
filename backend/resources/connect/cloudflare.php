@@ -18,7 +18,7 @@ return [
     ]],
     'settings' => [[
         'key' => 'account', 'names' => ['en' => 'Account ID', 'ar' => 'معرّف الحساب'], 'example' => '0a1b2c3d4e5f60718293a4b5c6d7e8f9', 'pattern' => '/^[0-9a-f]{32}$/',
-        'says' => ['en' => '32 letters and digits. It stands in the Cloudflare dashboard on the page of the account under API.', 'ar' => '32 حرفًا ورقمًا، ويظهر في لوحة Cloudflare في صفحة الحساب ضمن API.'],
+        'says' => ['en' => '32 letters and digits. It stands in the Cloudflare dashboard on the page of the account under API.', 'ar' => '32 حرفاً ورقماً، ويظهر في لوحة Cloudflare في صفحة الحساب ضمن API.'],
     ]],
     'hosts' => ['api.cloudflare.com'],
     'auth' => [
@@ -74,7 +74,7 @@ return [
     ],
     'gaps' => [
         'en' => ['A site and the domain it stands on are two things here: the site is told as a network and only a domain registered at Cloudflare as a domain.', 'Buckets, workers and how much a site was visited are not read; what they cost stands with the costs.', 'How far a token reaches is not told by Cloudflare. Give one with the four rights named above.'],
-        'ar' => ['الموقع والنطاق الذي يقوم عليه شيئان منفصلان هنا: يظهر الموقع شبكةً، ولا يظهر نطاقًا إلا ما سُجّل لدى Cloudflare.', 'لا تُقرأ الحاويات ولا البرامج ولا عدد زيارات الموقع، أما تكلفتها فتظهر مع التكاليف.', 'لا يذكر Cloudflare مدى صلاحيات الرمز، فأعطِ رمزًا بالصلاحيات الأربع المذكورة أعلاه.'],
+        'ar' => ['الموقع والنطاق الذي يقوم عليه شيئان منفصلان هنا: يظهر الموقع شبكةً، ولا يظهر نطاقاً إلا ما سُجّل لدى Cloudflare.', 'لا تُقرأ الحاويات ولا البرامج ولا عدد زيارات الموقع، أما تكلفتها فتظهر مع التكاليف.', 'لا يذكر Cloudflare مدى صلاحيات الرمز، فأعطِ رمزاً بالصلاحيات الأربع المذكورة أعلاه.'],
     ],
     'costs' => null,
 ];

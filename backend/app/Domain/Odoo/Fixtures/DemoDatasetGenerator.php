@@ -32,6 +32,15 @@ final class DemoDatasetGenerator
 {
     private const SEED = 20261213;
 
+    /**
+     * Where the invented invoice numbers begin.
+     *
+     * High enough that no book of a real business of this size reaches it, so an invented name cannot land on one
+     * that somebody already issued. `NoLiveOdooHostTest` holds the two that were found this way and must never
+     * appear again; this is what keeps a third from being found.
+     */
+    private const FIRST_NUMBER = 90001;
+
     /** @var array<string, list<array<string, mixed>>> */
     private array $out = [];
 
@@ -851,7 +860,13 @@ final class DemoDatasetGenerator
                     $companyTotal = $companyUntaxed->plus($companyTax);
 
                     $dueDate = $invDate->addDays($this->pick([0, 15, 30, 45, 60]));
-                    $invoiceName = sprintf('INV/%s/%05d', $invDate->format('Y'), $moveId - 30000 + 1);
+                    /*
+                     * The sequence starts far above any book of a real business, so that an invented invoice can
+                     * never be given a number that somebody's own books already use. The year is the invoice's own,
+                     * because a date and a name that disagree are their own kind of untruth; it is the number that
+                     * is moved out of reach. A picture of a demo register is published with these names in it.
+                     */
+                    $invoiceName = sprintf('INV/%s/%05d', $invDate->format('Y'), self::FIRST_NUMBER + $moveId - 30000);
 
                     $moves[] = [
                         'id' => $moveId,
@@ -1166,7 +1181,7 @@ final class DemoDatasetGenerator
                                 $cnUntaxedCo = $cnUntaxed->multipliedBy($rate)->toScale(6, RoundingMode::HalfUp);
                                 $cnTaxCo = $cnTax->multipliedBy($rate)->toScale(6, RoundingMode::HalfUp);
                                 $cnTotalCo = $cnUntaxedCo->plus($cnTaxCo);
-                                $cnName = sprintf('RINV/%s/%05d', $cnDate->format('Y'), $moveId - 30000 + 1);
+                                $cnName = sprintf('RINV/%s/%05d', $cnDate->format('Y'), self::FIRST_NUMBER + $moveId - 30000);
                                 $cnMoveId = $moveId++;
 
                                 $moves[] = [

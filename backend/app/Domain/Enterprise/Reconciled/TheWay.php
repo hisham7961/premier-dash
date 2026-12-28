@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Enterprise\Reconciled;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Fabric\Contracts\Reference;
 use App\Domain\Fabric\Reconcile\OneSale;
 use App\Domain\Fabric\Reconcile\SameSale;
@@ -18,6 +19,8 @@ use Illuminate\Support\Facades\DB;
 /**
  * From an order to its money and back: what follows from a fact down to the bank, and what it came from up to the order.
  * Started at an order, its payout does not bring the other orders that are in it.
+ *
+ * What is only asked is no part of the way and of no sum. It stands with what is tied, so that whoever may says yes or no.
  */
 final readonly class TheWay
 {
@@ -73,7 +76,9 @@ final readonly class TheWay
         }
 
         $shown = array_merge(...array_values(array_map(static fn (array $some): array => array_slice($some, 0, self::SHOWN), $levels)));
-        [$sides, $places] = [Sides::read($id, $shown), MoneySaid::places($id, $shown)];
+        $asked = $this->asked($id, $shown);
+        $all = [...$shown, ...array_merge(...array_map(static fn (FabricTie $one): array => [$one->from(), $one->to()], $asked))];
+        [$sides, $places] = [Sides::read($id, $all), MoneySaid::places($id, $all)];
         $isShown = array_flip(array_map(MoneySaid::ref(...), $shown));
         $order = $levels['order'] === [] ? null : $levels['order'][0];
         $sale = $order === null || ($start->kind !== 'order' && count($levels['order']) !== 1) ? null : OneSale::of($id, $order);
@@ -82,8 +87,9 @@ final readonly class TheWay
             'start' => MoneySaid::side($reader, $start, $sides[MoneySaid::ref($start)] ?? null, $places),
             'sale' => $sale === null ? null : ['words' => array_values(array_map(fn (string $key, Word $word): array => $this->word($reader, $key, $word), array_keys($sale->words()), $sale->words())), 'same' => count($sale->same)],
             'levels' => array_values(array_filter(array_map(static fn (string $kind, array $some): array => MoneySaid::word('sides', $kind) + ['count' => count($some), 'sides' => array_map(static fn (Reference $one): array => MoneySaid::side($reader, $one, $sides[MoneySaid::ref($one)] ?? null, $places), array_slice($some, 0, self::SHOWN))], array_keys($levels), $levels), static fn (array $one): bool => $one['count'] > 0)),
-            'ties' => array_map(static fn (FabricTie $one): array => MoneySaid::tie($reader, $one, $sides, $places), array_values(array_filter(array_slice($ties, 0, 60), static fn (FabricTie $one): bool => isset($isShown[MoneySaid::ref($one->from())], $isShown[MoneySaid::ref($one->to())])))),
+            'ties' => array_map(static fn (FabricTie $one): array => MoneySaid::tie($reader, $one, $sides, $places), [...$asked, ...array_values(array_filter(array_slice($ties, 0, 60), static fn (FabricTie $one): bool => isset($isShown[MoneySaid::ref($one->from())], $isShown[MoneySaid::ref($one->to())])))]),
             'cases' => $this->cases->told($company, $this->casesOf($reader, $id, $shown)),
+            'may' => ['decide' => $reader->hasPermission(Permissions::ENTERPRISE_RECONCILE)],
         ];
     }
 
@@ -124,12 +130,25 @@ final readonly class TheWay
      * @param  list<Reference>  $at
      * @return list<FabricTie>
      */
-    private function next(int $company, array $at, string $here): array
+    private function next(int $company, array $at, string $here, string $state = FabricTie::TIED): array
     {
         $pairs = array_merge(...array_map(static fn (Reference $one): array => [$one->kind, $one->origin, $one->key], $at));
 
-        return FabricTie::query()->where('legal_entity_id', $company)->whereNull('valid_to')->where('state', FabricTie::TIED)->whereRaw("({$here}_kind, {$here}_origin, {$here}_key) in (".implode(', ', array_fill(0, count($at), '(?, ?, ?)')).')', $pairs)
+        return FabricTie::query()->where('legal_entity_id', $company)->whereNull('valid_to')->where('state', $state)->whereRaw("({$here}_kind, {$here}_origin, {$here}_key) in (".implode(', ', array_fill(0, count($at), '(?, ?, ?)')).')', $pairs)
             ->with(['decidedBy' => static fn ($by) => $by->withTrashed()])->orderBy('id')->limit(self::AT_ONCE * 25)->get()->all();
+    }
+
+    /**
+     * The questions about what is shown that nobody answered yet.
+     *
+     * @param  list<Reference>  $of
+     * @return list<FabricTie>
+     */
+    private function asked(int $company, array $of): array
+    {
+        $found = $of === [] ? [] : [...$this->next($company, $of, 'from', FabricTie::PROPOSED), ...$this->next($company, $of, 'to', FabricTie::PROPOSED)];
+
+        return array_slice(array_values(array_column($found, null, 'id')), 0, self::SHOWN);
     }
 
     /**

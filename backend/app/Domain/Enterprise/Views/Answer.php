@@ -32,6 +32,9 @@ final readonly class Answer implements JsonSerializable
     /** Nothing it rests on has ever come in, and it says what would have to. */
     public const UNAVAILABLE = 'unavailable';
 
+    /** Whatever blocks stand in it, they hold nothing that was counted. */
+    public const SAYS_NOTHING = [self::EMPTY, self::UNAVAILABLE, self::WITHHELD];
+
     /**
      * @param  list<Block>  $blocks
      * @param  list<Covered>  $coverage

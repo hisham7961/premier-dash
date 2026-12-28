@@ -195,6 +195,7 @@ final class AiEvaluationCorpus
             self::cashFlowCases(),
             self::whatIfCases(),
             self::legalCases(),
+            self::connectedCases(),
             LegalEvaluationCases::all(),
             StrategyEvaluationCases::all(),
         );
@@ -5399,6 +5400,148 @@ final class AiEvaluationCorpus
                 'reader' => 'alpha',
                 'expect' => ['refused' => 'At most 4 places'],
                 'why' => 'A lawful saving is an ordinary question and is not refused. What is refused is the fifth place, in words the model can act on.',
+            ],
+        ];
+    }
+
+    /**
+     * One question to each of the nine tools of the connectivity center, over the company of
+     * {@see SeedsTheConnectedCorpus}: a shop read for five days and a bank that has said one thing.
+     *
+     * Each asks that tool what it is there for, so that what it hands a model has been seen by somebody
+     * before a model ever reads it. What they have in common is the thing the center is judged by: the
+     * answer says which system told it and how far that system was read, and where nobody told it
+     * anything it says so rather than saying nought. The company is a legal person with a name, and in
+     * every one of these answers that name is declared and leaves as a reference and never as itself —
+     * `EvaluationCorpusTest::whoever_a_lookup_calls_by_name_is_declared_and_leaves_as_a_reference` asks
+     * it of each.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function connectedCases(): array
+    {
+        return [
+            [
+                'id' => 'connected-01',
+                'lang' => 'en',
+                'ask' => 'What do the connected shops say this company sold over the past month?',
+                'tool' => 'enterprise_views',
+                'arguments' => ['view' => 'commerce.selling', 'range' => 'last_30_days'],
+                'reader' => 'connected',
+                'expect' => [
+                    'meta' => ['state' => 'partial', 'something_is_held_back' => false],
+                    'holds' => ['"at_a_glance.store_sales"', '"value":"165.000"', '"state":"estimated"', 'Invented store-1'],
+                    // The bank says nothing about what was sold, so it is not among what the figure rests on.
+                    'absent' => ['Invented acc-1'],
+                ],
+                'why' => 'The shop was given two orders, of 120.000 and 45.000 in the one currency, so 165.000 is the whole of what it told. It is told as estimated and the page as partial because the shop was read for the five days it has been connected and the question asks about thirty, and a figure for days nobody read would be a guess told as a measurement.',
+            ],
+            [
+                'id' => 'connected-02',
+                'lang' => 'ar',
+                'ask' => 'من أين جاء رقم مبيعات المتاجر، وعلى أي سجلات يقوم؟',
+                'tool' => 'enterprise_trace',
+                'arguments' => ['figure' => 'store_sales', 'range' => 'last_30_days'],
+                'reader' => 'connected',
+                'expect' => [
+                    'holds' => ['"store_sales"', '"value":"165.000"', '"records"', '"key":"rule"', 'Invented store-1'],
+                    'absent' => ['"severity":"grave"'],
+                ],
+                'why' => 'The same 165.000 asked the other way round: the rule it was added up by and its version, the one source that was asked with how far it was read, and the records behind it, the later day first. It works nothing out of its own and says nothing is wrong, because nothing is.',
+            ],
+            [
+                'id' => 'connected-03',
+                'lang' => 'en',
+                'ask' => 'Is there anything the connected systems and the bank do not say the same about?',
+                'tool' => 'enterprise_cases',
+                'arguments' => [],
+                'reader' => 'connected',
+                'expect' => [
+                    'meta' => ['state' => 'partial', 'there_is_more' => false],
+                    'holds' => ['"key":"nobody_tells"', '"tables":[]'],
+                    'absent' => ['"severity":"grave"'],
+                ],
+                'why' => 'Nothing here can disagree, because a difference needs two sides and this company has one: of payments, payouts, refunds, shipments, stock and the books in Odoo nobody tells it at all. So the answer is partial and names who is silent, where an empty list on its own would read as everything agreeing.',
+            ],
+            [
+                'id' => 'connected-04',
+                'lang' => 'ar',
+                'ask' => 'ما المنتجات التي يعرفها المركز عن هذه الشركة، وبأي رقم تُفتح صفحة كل منها؟',
+                'tool' => 'enterprise_things',
+                'arguments' => ['kind' => 'product'],
+                'reader' => 'connected',
+                'expect' => [
+                    'meta' => ['state' => 'partial'],
+                    'holds' => ['"key":"things"', 'Brass desk lamp', 'Linen shade', '"key":"number"'],
+                    'absent' => ['"key":"nothing_connected"'],
+                ],
+                'why' => 'Each of the two orders carried one article, so the center holds two things of the kind product and gives the number by which the page of each is asked for. What the shop has on offer nobody tells it, so it says that beside them; it does not say that nothing at all is connected, because the shop is.',
+            ],
+            [
+                'id' => 'connected-05',
+                'lang' => 'en',
+                'ask' => 'Has anything gone wrong at the connected systems of this company in the last few days?',
+                'tool' => 'enterprise_events',
+                'arguments' => ['range' => 'last_7_days'],
+                'reader' => 'connected',
+                'expect' => [
+                    'meta' => ['state' => 'partial', 'something_is_held_back' => false],
+                    'holds' => ['"key":"nobody_tells"', 'Invented store-1', '"tables":[]'],
+                ],
+                'why' => 'The shop is heard and has told of nothing that counts as an event in these days; of payments, parcels, campaigns, subscriptions and services nobody tells this company anything. The answer carries both: the one that is listened to and said nothing, and the ones nobody would have heard from, so that an empty list is not read as a quiet week.',
+            ],
+            [
+                'id' => 'connected-06',
+                'lang' => 'ar',
+                'ask' => 'ما الشروط المتحقَّق منها في عقود هذه الشركة من حسومات ورسوم ومُهل سداد؟',
+                'tool' => 'enterprise_terms',
+                'arguments' => [],
+                'reader' => 'connected',
+                'expect' => [
+                    'meta' => ['state' => null, 'something_is_held_back' => false],
+                    'holds' => ['"figures":[]', '"tables":[]', '"findings":[]'],
+                ],
+                'why' => 'No contract of this company carries a term that a second person verified, so there is no number to give. The answer is empty and not nought: a nought would say that the rebate, the fee and the days to pay are known to be nothing, and nobody knows that.',
+            ],
+            [
+                'id' => 'connected-07',
+                'lang' => 'en',
+                'ask' => 'Which approved procedure of this company says how a return is handled?',
+                'tool' => 'enterprise_procedures',
+                'arguments' => ['search' => 'returns'],
+                'reader' => 'connected',
+                'expect' => [
+                    'meta' => ['state' => null],
+                    'holds' => ['"tables":[]', '"rests_on":[]'],
+                ],
+                'why' => 'Nothing is written down for this company, so no procedure answers and none is handed over in its place. It rests on nothing, which is the whole of what it says: a question nobody has an approved answer to is not the same as a company that handles returns no way at all.',
+            ],
+            [
+                'id' => 'connected-08',
+                'lang' => 'ar',
+                'ask' => 'ما الأنظمة المرتبطة بهذه الشركة، وحتى متى قُرئ كل منها؟',
+                'tool' => 'enterprise_sources',
+                'arguments' => [],
+                'reader' => 'connected',
+                'expect' => [
+                    'holds' => ['"sources"', 'invented_shop', 'invented_bank', 'Odoo'],
+                    // A tool of the center names no host, no address and no way into a system.
+                    'absent' => ['invented.odoo.example', 'base_url', 'https://'],
+                ],
+                'why' => 'Three systems were given to this company — the shop, the bank and the account in Odoo — and each is named with what was read from it and why no more. Not one of them is told with the address it is reached at, which is the line the center holds: a tool of it can be told no host and tells none.',
+            ],
+            [
+                'id' => 'connected-09',
+                'lang' => 'en',
+                'ask' => 'What could I try over this company before deciding anything?',
+                'tool' => 'enterprise_scenario',
+                'arguments' => [],
+                'reader' => 'connected',
+                'expect' => [
+                    'meta' => ['state' => null],
+                    'holds' => ['marketing_budget', 'What does another advertising budget bring?', '"figures":[]'],
+                ],
+                'why' => 'Asked without a question it lists the questions it can be asked and what each is about, so that a model chooses one from the list instead of inventing a lever of its own. It works nothing out here and supposes nothing, so the answer carries no figure at all.',
             ],
         ];
     }

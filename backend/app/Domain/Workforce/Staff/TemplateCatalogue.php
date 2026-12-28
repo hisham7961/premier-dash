@@ -11,6 +11,7 @@ namespace App\Domain\Workforce\Staff;
  *
  * A role there is `title`, `about`, `name` and `look` to begin with, `duties` and `goals` in both languages with the
  * measure of each goal, the `specialist` and perhaps the `officer` it works through, `skills`, `permissions`, `level`,
+ * `learned` with the skills each later version of it brought,
  * `needs`, `fits`, `rhythm` and `risk`. `her` is the Arabic title that agrees with the name of a woman.
  */
 final class TemplateCatalogue
@@ -122,6 +123,7 @@ final class TemplateCatalogue
             rhythm: $role['rhythm'],
             risk: $role['risk'],
             look: self::usual($role['look']),
+            learned: $role['learned'] ?? [],
         );
     }
 }

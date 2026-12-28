@@ -30,7 +30,7 @@ return [
         'ends' => null,
         'how' => [
             'en' => 'In the Google Cloud console make a project and enable the Google Analytics Data API and the Google Analytics Admin API in it. Make a service account there and a key for it as JSON. In Google Analytics open Admin, Property access management, add the address of the service account and give it the role Viewer. Copy client_email and private_key from the JSON file into the fields, then keep the file in a safe place or delete it.',
-            'ar' => 'أنشئ مشروعًا في Google Cloud وفعّل فيه Google Analytics Data API وGoogle Analytics Admin API. أنشئ فيه حساب خدمة ومفتاحًا له بصيغة JSON. في تحليلات جوجل افتح المشرف ثم إدارة الوصول إلى الموقع، وأضف عنوان حساب الخدمة بدور المشاهد. انسخ client_email وprivate_key من ملف JSON إلى الحقول، ثم احفظ الملف في مكان آمن أو احذفه.',
+            'ar' => 'أنشئ مشروعاً في Google Cloud وفعّل فيه Google Analytics Data API وGoogle Analytics Admin API. أنشئ فيه حساب خدمة ومفتاحاً له بصيغة JSON. في تحليلات جوجل افتح المشرف ثم إدارة الوصول إلى الموقع، وأضف عنوان حساب الخدمة بدور المشاهد. انسخ client_email وprivate_key من ملف JSON إلى الحقول، ثم احفظ الملف في مكان آمن أو احذفه.',
         ],
     ],
     'probe' => ['path' => '/v1beta/properties/{property}', 'must' => ['name', 'timeZone', 'currencyCode'], 'name' => 'displayName'],
@@ -66,6 +66,6 @@ return [
     'costs' => null,
     'gaps' => [
         'en' => ['Google leaves out rows with very few people and puts what is left over under "(other)", so sums can be lower than in its own pages.', 'The last 12 days still change, also where a visit came from, and are read again.', 'Whoever refuses cookies may be missing.'],
-        'ar' => ['تُسقط جوجل الصفوف التي يقل فيها عدد الأشخاص كثيرًا، وتجمع الباقي تحت «(other)»، فقد تقل المجاميع عمّا في صفحاتها.', 'تتغير آخر 12 يومًا، ومعها مصدر الزيارة، فتُقرأ من جديد في كل مرة.', 'قد يغيب من يرفض ملفات تعريف الارتباط.'],
+        'ar' => ['تُسقط جوجل الصفوف التي يقل فيها عدد الأشخاص كثيراً، وتجمع الباقي تحت «(other)»، فقد تقل المجاميع عمّا في صفحاتها.', 'تتغير آخر 12 يوماً، ومعها مصدر الزيارة، فتُقرأ من جديد في كل مرة.', 'قد يغيب من يرفض ملفات تعريف الارتباط.'],
     ],
 ];

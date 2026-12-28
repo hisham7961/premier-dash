@@ -19,7 +19,7 @@ return [
         'reads' => ['annotations:read'], 'refuses' => ['*:write', '*:create', '*:delete', 'Editor', 'Admin'],
         'how' => [
             'en' => 'In Grafana open Administration, Users and access, Service accounts, and add one with the role Viewer. Where Grafana offers single permissions, choose the role None and give it only annotations:read. Add a token with an end and copy it. It costs nothing. A second person approves the name of the server here.',
-            'ar' => 'في Grafana افتح Administration ثم Users and access ثم Service accounts وأضف حسابًا بدور Viewer. حيث يتيح Grafana صلاحيات مفردة اختر الدور None وامنحه annotations:read فقط. أضف رمزًا له تاريخ انتهاء وانسخه. لا رسوم على ذلك. يعتمد شخص ثانٍ اسم الخادم هنا.',
+            'ar' => 'في Grafana افتح Administration ثم Users and access ثم Service accounts وأضف حساباً بدور Viewer. حيث يتيح Grafana صلاحيات مفردة اختر الدور None وامنحه annotations:read فقط. أضف رمزاً له تاريخ انتهاء وانسخه. لا رسوم على ذلك. يعتمد شخص ثانٍ اسم الخادم هنا.',
         ],
     ],
     'probe' => ['path' => '/api/org', 'must' => ['id', 'name'], 'name' => 'name'],
@@ -44,7 +44,7 @@ return [
     ],
     'gaps' => [
         'en' => ['Only where Grafana writes the steps of its alerts as annotations. Where it is set to keep them in Loki alone, there is nothing to read here.', 'A step to no data or to an error neither begins nor ends an incident: then nobody was watching. Each thing under a rule is one of its own; where Grafana does not write which one it was, all under the rule stand as one.', 'Dashboards and what they show are not read. Connect Prometheus for how long a service was up.'],
-        'ar' => ['فقط حيث يكتب Grafana خطوات تنبيهاته كتعليقات. إن كان يحفظها في Loki وحده فلا شيء يُقرأ هنا.', 'الانتقال إلى انعدام البيانات أو إلى خطأ لا يبدأ حادثًا ولا ينهيه، فعندها لم يكن أحد يراقب. لكل شيء تحت القاعدة حادثه الخاص، وحيث لا يكتب Grafana أيها كان تظهر كلها حادثًا واحدًا.', 'لا تُقرأ لوحات المتابعة ولا ما تعرضه. اربط Prometheus لمعرفة مدة عمل الخدمة.'],
+        'ar' => ['فقط حيث يكتب Grafana خطوات تنبيهاته كتعليقات. إن كان يحفظها في Loki وحده فلا شيء يُقرأ هنا.', 'الانتقال إلى انعدام البيانات أو إلى خطأ لا يبدأ حادثاً ولا ينهيه، فعندها لم يكن أحد يراقب. لكل شيء تحت القاعدة حادثه الخاص، وحيث لا يكتب Grafana أيها كان تظهر كلها حادثاً واحداً.', 'لا تُقرأ لوحات المتابعة ولا ما تعرضه. اربط Prometheus لمعرفة مدة عمل الخدمة.'],
     ],
     'costs' => null,
 ];

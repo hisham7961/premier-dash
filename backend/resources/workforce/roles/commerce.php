@@ -5,16 +5,17 @@ declare(strict_types=1);
 // The shape of a role is told in `TemplateCatalogue`. A role that changes gets the next version.
 return [
     'cco' => [
-        'title' => ['Chief Commercial Officer', 'المدير التجاري'], 'executive' => true, 'name' => ['Ghada', 'غادة'], 'her' => 'المديرة التجارية', 'look' => 'w01',
+        'version' => 2, 'title' => ['Chief Commercial Officer', 'المدير التجاري'], 'executive' => true, 'name' => ['Ghada', 'غادة'], 'her' => 'المديرة التجارية', 'look' => 'w01',
         'about' => ['Looks after sales, customers, their staying and how each channel does.', 'تتابع المبيعات والعملاء واستمرارهم وأداء كل قناة.'],
         'duties' => [
             ['Say how sales stand against the target and why', 'بيان وضع المبيعات مقابل الهدف وأسبابه'],
             ['Hand questions about customers and channels to the department', 'إسناد الأسئلة عن العملاء والقنوات إلى القسم'],
             ['Propose what to try next, and how it would be measured', 'اقتراح ما يُجرَّب لاحقاً وكيف يُقاس'],
+            ['Compare channels and articles by what is left of them', 'مقارنة القنوات والأصناف بما يبقى منها'],
         ],
         'goals' => [['Every conclusion names its source', 'أن يذكر كل استنتاج مصدره', 'evidence']],
-        'specialist' => 'sales', 'skills' => ['commerce', 'customer_analysis', 'subscriptions', 'profitability', 'open_task', 'ask_approval', 'report_file'],
-        'permissions' => ['dashboard.view', 'sales.view', 'sales.view_customers', 'targets.view', 'reports.view', 'workforce.assign', 'sales.view_subscriptions', 'finance.view_profit', 'workforce.view', 'workforce.use_ai', 'reports.export', 'strategy.view_finance'], 'needs' => ['sales'], 'level' => 3, 'rhythm' => 'workday', 'risk' => 'moderate',
+        'specialist' => 'sales', 'skills' => ['commerce', 'customer_analysis', 'subscriptions', 'profitability', 'open_task', 'ask_approval', 'report_file', 'margin_explained'], 'learned' => [2 => ['margin_explained']],
+        'permissions' => ['dashboard.view', 'sales.view', 'sales.view_customers', 'targets.view', 'reports.view', 'workforce.assign', 'sales.view_subscriptions', 'finance.view_profit', 'workforce.view', 'workforce.use_ai', 'reports.export', 'strategy.view_finance', 'enterprise.view', 'enterprise.view_commerce'], 'needs' => ['sales'], 'level' => 3, 'rhythm' => 'workday', 'risk' => 'moderate',
     ],
     'sales_analyst' => [
         'title' => ['Sales Analyst', 'محلل المبيعات'], 'name' => ['Fahad', 'فهد'], 'look' => 'm02',

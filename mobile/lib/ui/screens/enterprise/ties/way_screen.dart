@@ -54,6 +54,7 @@ class WayScreen extends StatelessWidget {
           load: () => money.way(kind, origin, number),
           builder: (context, told) => _Way(
             told,
+            acts: MoneyActs(Strings.of(context), money),
             side: (side) => opens(wayOf(side, entity)),
             one: (one) => opens('/enterprise/cases/${one['id']}?entity=$entity'),
           ),
@@ -64,9 +65,10 @@ class WayScreen extends StatelessWidget {
 }
 
 class _Way extends StatelessWidget {
-  const _Way(this.way, {required this.side, required this.one});
+  const _Way(this.way, {required this.acts, required this.side, required this.one});
 
   final Json way;
+  final MoneyActs acts;
   final VoidCallback? Function(Json side) side;
   final VoidCallback? Function(Json one) one;
 
@@ -77,6 +79,7 @@ class _Way extends StatelessWidget {
     final start = mapOf(way['start']);
     final sale = mapOrNull(way['sale']);
     final cases = rowsOf(way['cases']);
+    final may = mapOf(way['may'])['decide'] == true;
     bool isHere(Json side) => side['key'] == start['key'] && side['origin'] == start['origin'];
 
     return Column(
@@ -125,7 +128,10 @@ class _Way extends StatelessWidget {
         RowsCard(
           title: t('whyTied'),
           empty: t('nothingTied'),
-          rows: [for (final tie in rowsOf(way['ties'])) TieTile(tie, opens: side)],
+          rows: [
+            for (final tie in rowsOf(way['ties']))
+              TieTile(tie, opens: side, acts: may ? acts : null),
+          ],
         ),
       ],
     );

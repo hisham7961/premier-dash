@@ -13,7 +13,7 @@ return [
     'api' => ['version' => 'v1', 'read_on' => '2026-12-27', 'documents' => ['reports' => 'https://docs.shape-reports.example/reports']],
     'hosts' => ['api.shape-reports.example'],
     'auth' => ['kind' => 'bearer', 'secrets' => [['key' => 'token', 'names' => ['en' => 'Key', 'ar' => 'المفتاح']]], 'reads' => ['reports:read'], 'refuses' => ['*:write'],
-        'how' => ['en' => 'Make a key that reads reports.', 'ar' => 'أنشئ مفتاحًا لقراءة التقارير.']],
+        'how' => ['en' => 'Make a key that reads reports.', 'ar' => 'أنشئ مفتاحاً لقراءة التقارير.']],
     'probe' => ['path' => '/v1/me', 'must' => ['id'], 'name' => 'name'],
     'sources' => ['kind' => 'ad_account', 'one' => ['key' => 'id', 'name' => 'name', 'currency' => 'currency', 'zone' => 'zone']],
     'limits' => ['every_ms' => 0, 'again_after' => 'Retry-After'],

@@ -37,12 +37,12 @@ return [
             ['key' => 'client_id', 'names' => ['en' => 'Client ID of the application', 'ar' => 'معرّف التطبيق (Client ID)']],
             ['key' => 'client_secret', 'names' => ['en' => 'Client secret of the application', 'ar' => 'المفتاح السري للتطبيق (Client Secret)']],
             ['key' => 'developer', 'names' => ['en' => 'Developer token', 'ar' => 'رمز المطوّر (Developer Token)']],
-            ['key' => 'lasting', 'names' => ['en' => 'Refresh token', 'ar' => 'رمز التحديث (Refresh Token)'], 'says' => ['en' => 'Comes by itself once reading was allowed at Microsoft.', 'ar' => 'يصل تلقائيًا بعد الموافقة على القراءة لدى مايكروسوفت.']],
+            ['key' => 'lasting', 'names' => ['en' => 'Refresh token', 'ar' => 'رمز التحديث (Refresh Token)'], 'says' => ['en' => 'Comes by itself once reading was allowed at Microsoft.', 'ar' => 'يصل تلقائياً بعد الموافقة على القراءة لدى مايكروسوفت.']],
         ],
         'reads' => [$scope], 'refuses' => ['https://ads.microsoft.com/ads.manage'],
         'wide' => [
             'en' => 'Microsoft knows one right for all of its advertising. It reaches as far as the user who allows it, so let a user with the role Viewer do it. Nothing is written from here.',
-            'ar' => 'لدى مايكروسوفت صلاحية واحدة لكل ما يخص الإعلانات، وحدودها حدود المستخدم الذي يمنحها. لذا دع مستخدمًا دوره «مشاهد» (Viewer) يمنحها. لا نكتب شيئًا من هنا.',
+            'ar' => 'لدى مايكروسوفت صلاحية واحدة لكل ما يخص الإعلانات، وحدودها حدود المستخدم الذي يمنحها. لذا دع مستخدماً دوره «مشاهد» (Viewer) يمنحها. لا نكتب شيئاً من هنا.',
         ],
         'also' => ['DeveloperToken' => '{secret:developer}'],
         'ask' => $exchange + ['body' => ['grant_type' => 'refresh_token', 'refresh_token' => '{secret:lasting}', 'scope' => $scope, ...$client]],
@@ -56,7 +56,7 @@ return [
         'ends' => null,
         'how' => [
             'en' => 'Register an application in the Azure portal under App registrations, for accounts in any organisation and personal Microsoft accounts. Enter the address of return shown here as its redirect URI for the web, and create a client secret: it is shown only once. The developer token is requested by a super admin in the Microsoft Advertising Developer Portal under Account. Then a user with the role Viewer allows the reading.',
-            'ar' => 'سجّل تطبيقًا في بوابة Azure من قسم App registrations، واختر الحسابات في أي مؤسسة والحسابات الشخصية لدى مايكروسوفت. أدخل عنوان العودة الظاهر هنا في خانة Redirect URI من نوع Web، ثم أنشئ مفتاحًا سريًا (Client Secret)، وهو يظهر مرة واحدة فقط. أما رمز المطوّر فيطلبه المشرف العام (Super Admin) من بوابة المطوّرين لدى إعلانات مايكروسوفت، من تبويب الحساب. بعد ذلك يوافق على القراءة مستخدم دوره «مشاهد» (Viewer).',
+            'ar' => 'سجّل تطبيقاً في بوابة Azure من قسم App registrations، واختر الحسابات في أي مؤسسة والحسابات الشخصية لدى مايكروسوفت. أدخل عنوان العودة الظاهر هنا في خانة Redirect URI من نوع Web، ثم أنشئ مفتاحاً سرياً (Client Secret)، وهو يظهر مرة واحدة فقط. أما رمز المطوّر فيطلبه المشرف العام (Super Admin) من بوابة المطوّرين لدى إعلانات مايكروسوفت، من تبويب الحساب. بعد ذلك يوافق على القراءة مستخدم دوره «مشاهد» (Viewer).',
         ],
     ],
     'probe' => ['host' => 'clientcenter.api.bingads.microsoft.com', 'must' => ['Accounts'], 'name' => 'Accounts[0].Name', 'body' => ['PageInfo' => ['Index' => 0, 'Size' => 1]] + $accounts['body']] + array_diff_key($accounts, ['size' => 1]),
@@ -138,7 +138,7 @@ return [
             'A daily budget that several campaigns share is not shown.',
         ],
         'ar' => [
-            'تحسب مايكروسوفت أيام تقاريرها بالتوقيت العالمي (UTC)، فيبدأ اليوم عند الثالثة فجرًا بتوقيت الكويت، وقد تختلف الأرقام قليلًا عمّا تراه في صفحة إعلانات مايكروسوفت.',
+            'تحسب مايكروسوفت أيام تقاريرها بالتوقيت العالمي (UTC)، فيبدأ اليوم عند الثالثة فجراً بتوقيت الكويت، وقد تختلف الأرقام قليلاً عمّا تراه في صفحة إعلانات مايكروسوفت.',
             'لا تذكر مايكروسوفت أي التحويلات عملية شراء، لذلك نعرض عددها وقيمتها كما تقولها هي ولا نعدّها مشتريات.',
             'تنتظر القراءة الأولى للأيام أن يؤكد أحدكم اسم المخزن الذي تضع فيه مايكروسوفت تقاريرها. وإن نقلتها إلى مخزن آخر سنسأل من جديد.',
             'لا تظهر الميزانية اليومية المشتركة بين عدة حملات.',

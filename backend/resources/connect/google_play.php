@@ -32,7 +32,7 @@ return [
         'gives' => ['token' => 'access_token', 'lasts' => 'expires_in'],
         'how' => [
             'en' => 'In the Google Cloud console make a service account without any role and a key for it as JSON. In the Play Console open Users and permissions, invite the address of the service account, and give it only View app information and download bulk reports, for the whole account. Copy client_email and private_key here. Do not give it financial data, reviews or releases. It costs nothing.',
-            'ar' => 'في لوحة Google Cloud أنشئ حساب خدمة بلا أي دور ومفتاحًا له بصيغة JSON. في Play Console افتح Users and permissions وادعُ عنوان حساب الخدمة وامنحه فقط View app information and download bulk reports للحساب كله. انسخ client_email وprivate_key إلى هنا. لا تمنحه البيانات المالية ولا المراجعات ولا الإصدارات. لا رسوم على ذلك.',
+            'ar' => 'في لوحة Google Cloud أنشئ حساب خدمة بلا أي دور ومفتاحاً له بصيغة JSON. في Play Console افتح Users and permissions وادعُ عنوان حساب الخدمة وامنحه فقط View app information and download bulk reports للحساب كله. انسخ client_email وprivate_key إلى هنا. لا تمنحه البيانات المالية ولا المراجعات ولا الإصدارات. لا رسوم على ذلك.',
         ],
     ],
     'probe' => ['path' => '/storage/v1/b/{bucket}/o', 'query' => ['prefix' => 'stats/installs/installs_{package}_', 'maxResults' => '1', 'fields' => 'kind,items(name)'], 'must' => ['items[0].name']],
@@ -51,7 +51,7 @@ return [
     ],
     'gaps' => [
         'en' => ['Google writes these files some days late, and a day is a day in Pacific Time.', 'Sales and the commission of Google stand in packed files whose names cannot be foretold. Bring the earnings report in as a file.', 'Reviews and whatever names a buyer or an order are never read.'],
-        'ar' => ['تكتب جوجل هذه الملفات متأخرة بضعة أيام، واليوم هو اليوم بتوقيت المحيط الهادئ.', 'المبيعات وعمولة جوجل في ملفات مضغوطة لا يمكن معرفة أسمائها مسبقًا. استورد تقرير الأرباح ملفًا.', 'لا تُقرأ أبدًا المراجعات ولا ما يذكر مشتريًا أو طلبًا.'],
+        'ar' => ['تكتب جوجل هذه الملفات متأخرة بضعة أيام، واليوم هو اليوم بتوقيت المحيط الهادئ.', 'المبيعات وعمولة جوجل في ملفات مضغوطة لا يمكن معرفة أسمائها مسبقاً. استورد تقرير الأرباح ملفاً.', 'لا تُقرأ أبداً المراجعات ولا ما يذكر مشترياً أو طلباً.'],
     ],
     'costs' => null,
 ];

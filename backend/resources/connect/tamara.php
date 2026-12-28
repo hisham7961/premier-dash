@@ -16,7 +16,7 @@ return [
     ]],
     'settings' => [[
         'key' => 'name', 'names' => ['en' => 'Name of the account', 'ar' => 'اسم الحساب'], 'example' => 'invented-store-sa', 'pattern' => '/^[A-Za-z0-9_-]{1,60}$/',
-        'says' => ['en' => 'A short name of your own, such as the store and its country: Tamara tells none.', 'ar' => 'اسم قصير تختاره أنت، كاسم المتجر وبلده، لأن تمارا لا تذكر اسمًا.'],
+        'says' => ['en' => 'A short name of your own, such as the store and its country: Tamara tells none.', 'ar' => 'اسم قصير تختاره أنت، كاسم المتجر وبلده، لأن تمارا لا تذكر اسماً.'],
     ]],
     'hosts' => ['api.tamara.co'],
     'auth' => [
@@ -25,11 +25,11 @@ return [
         'reads' => ['claims'],
         'wide' => [
             'en' => 'Tamara gives no token that only reads: whoever holds it could also give money back. The platform asks Tamara for the list of claims only and has no way to send it anything. If you do not want to give this token, bring in the settlement reports as files instead.',
-            'ar' => 'لا تتيح تمارا رمزًا للقراءة فقط: من يحمله يستطيع أيضًا إعادة المبالغ. المنصة تطلب من تمارا قائمة المطالبات فقط ولا تملك طريقة لإرسال أي شيء إليها. إن لم ترغب في إعطاء هذا الرمز، فأدخل تقارير التسوية كملفات بدلًا منه.',
+            'ar' => 'لا تتيح تمارا رمزاً للقراءة فقط: من يحمله يستطيع أيضاً إعادة المبالغ. المنصة تطلب من تمارا قائمة المطالبات فقط ولا تملك طريقة لإرسال أي شيء إليها. إن لم ترغب في إعطاء هذا الرمز، فأدخل تقارير التسوية كملفات بدلاً منه.',
         ],
         'how' => [
             'en' => 'In the Tamara Partners Portal, as an admin, open General settings, API tokens, and generate a new token. Tamara asks for the code it sends by e-mail. Make a token for this platform alone, so that it can be taken back without stopping the shop.',
-            'ar' => 'في بوابة شركاء تمارا وبصفة مدير افتح General settings ثم API tokens وأنشئ رمزًا جديدًا. تطلب تمارا رمز التحقق المرسل بالبريد. أنشئ رمزًا لهذه المنصة وحدها ليمكن إلغاؤه دون إيقاف المتجر.',
+            'ar' => 'في بوابة شركاء تمارا وبصفة مدير افتح General settings ثم API tokens وأنشئ رمزاً جديداً. تطلب تمارا رمز التحقق المرسل بالبريد. أنشئ رمزاً لهذه المنصة وحدها ليمكن إلغاؤه دون إيقاف المتجر.',
         ],
     ],
     'probe' => ['path' => '/claim-management/partner/v1/claims', 'query' => ['page' => 1, 'limit' => 1], 'must' => ['total']],

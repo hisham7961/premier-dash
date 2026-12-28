@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Studio;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Enterprise\Center\EnterpriseSwitch;
 use App\Domain\Legal\Tower\DutiesInScope;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Costs\Load;
@@ -12,6 +13,7 @@ use App\Domain\Workforce\Costs\Outlook;
 use App\Domain\Workforce\Offices\OfficeClock;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Orders\Stage;
+use App\Domain\Workforce\Skills\OfficeNeeds;
 use App\Domain\Workforce\Staff\StaffDesk;
 use App\Domain\Workforce\Staff\Template;
 use App\Domain\Workforce\Staff\TemplateCatalogue;
@@ -49,15 +51,18 @@ final readonly class Proposals
     /** Two do the same, and one of them has nothing to do. */
     public const JOIN = 'join';
 
+    /** The role of one who is there has grown since they were written down. */
+    public const RENEW = 'renew';
+
     /** Work that lies there speaks louder than a duty, and a duty louder than what a company is in general. */
-    private const WEIGHT = ['work_nobody_has' => 8, 'work_waits_for_a_skill' => 8, 'work_is_late' => 6, 'hands_are_full' => 6, 'duties_are_overdue' => 5, 'nobody_reviews' => 4, 'plans_are_in_force' => 3, 'books_nobody_reads' => 2, 'does_nothing_now' => 2, 'fits_what_the_company_does' => 1];
+    private const WEIGHT = ['work_nobody_has' => 8, 'work_waits_for_a_skill' => 8, 'work_is_late' => 6, 'hands_are_full' => 6, 'duties_are_overdue' => 5, 'role_has_grown' => 4, 'nobody_reviews' => 4, 'plans_are_in_force' => 3, 'books_nobody_reads' => 2, 'does_nothing_now' => 2, 'fits_what_the_company_does' => 1];
 
     /** So much waits before somebody who has no hand free is called full. */
     private const FULL = 3;
 
     public const MOST = 8;
 
-    public function __construct(private StaffDesk $desk, private SkillCatalogue $skills, private Load $load, private Outlook $outlook, private OfficeClock $clock) {}
+    public function __construct(private StaffDesk $desk, private SkillCatalogue $skills, private Load $load, private Outlook $outlook, private OfficeClock $clock, private EnterpriseSwitch $center) {}
 
     /**
      * @return list<array<string, mixed>> the weightiest first, all of them
@@ -79,6 +84,7 @@ final readonly class Proposals
 
         $this->byTheWork($office, $here, $staff, $add, $appoint);
         $this->byWhatIsThere($office, $reader, $here, $staff, $appoint);
+        $this->byTheirRole($office, $here, $staff, $add);
 
         $proposals = array_map(fn (array $one): array => $this->whole($one, $office, $reader, $here, $staff), array_values($found));
         $weight = static fn (array $one): int => array_sum(array_map(static fn (array $why): int => self::WEIGHT[$why['key']], $one['reasons']));
@@ -162,6 +168,47 @@ final readonly class Proposals
             if ($for !== [] && ! $role->executive && ! $role->forOnePerson && $here->of($role->key)['there']) {
                 $appoint($role, 'fits_what_the_company_does', count($for));
             }
+        }
+    }
+
+    /**
+     * @param  array<int, string>  $skills
+     * @return array<int, string> those that read the connectivity center
+     */
+    private function ofTheCenter(array $skills): array
+    {
+        return array_filter($skills, fn (string $one): bool => in_array(OfficeNeeds::ENTERPRISE, $this->skills->get($one)?->definition()->needs ?? [], true));
+    }
+
+    /**
+     * Whose role has learned something since, that would have something to work with here. Nobody is given it by that: a
+     * person has a version drafted, and it goes the way of every other version.
+     *
+     * @param  Collection<int, array<string, mixed>>  $staff
+     */
+    private function byTheirRole(WorkforceOffice $office, RolesHere $here, Collection $staff, callable $add): void
+    {
+        $turnedOn = $this->center->turnedOnAt($office->companyIds());
+        // What the role had when they were written down and they do not have was left out by somebody, and stays with that.
+        // Whoever came while the connectivity center was off was given the role without what reads it, in the version of today.
+        $since = fn (array $one): array => array_diff(array_unique([
+            ...$one['role']->learnedSince((int) $one['row']->employee->template_version), ...($turnedOn !== null && $one['row']->created_at <= $turnedOn ? $this->ofTheCenter($one['role']->skills) : []),
+        ]), $one['skills']);
+        $grown = $staff->filter(static fn (array $one): bool => $one['role'] !== null && ! $one['is_coming'] && $one['row']->version_id !== null && $since($one) !== []);
+        $versions = $grown->isEmpty() ? collect() : WorkforceDeploymentVersion::query()->where('office_id', $office->id)->whereIn('deployment_id', $grown->keys())->get(['id', 'deployment_id', 'state', 'terms'])->groupBy('deployment_id');
+
+        foreach ($grown as $id => $one) {
+            $its = $versions->get($id, collect());
+
+            if ($its->whereIn('state', WorkforceDeploymentVersion::OPEN)->isNotEmpty()) {
+                continue;
+            }
+
+            // Whoever held it once and does not any more had it taken away.
+            $held = $its->whereIn('state', [WorkforceDeploymentVersion::APPROVED, WorkforceDeploymentVersion::REPLACED])->flatMap(static fn (WorkforceDeploymentVersion $was): array => array_keys(Terms::read((array) $was->terms)->skills))->all();
+            $new = array_values(array_filter(array_intersect($one['role']->skills, array_diff($since($one), $held)), $here->isReady(...)));
+            // Whether somebody said no to it is known by the version of the role: the next one is asked about again.
+            $new === [] || $add(self::RENEW, $one['id'].':'.$one['role']->version, ['role' => $one['role']->key, 'deployments' => [$one['id']], 'new' => $new], 'role_has_grown', count($new));
         }
     }
 
@@ -269,13 +316,13 @@ final readonly class Proposals
     private function whole(array $one, WorkforceOffice $office, User $reader, RolesHere $here, Collection $staff): array
     {
         $role = TemplateCatalogue::get($one['role'] ?? null);
-        $skills = $role?->skills ?? (isset($one['skill']) ? [$one['skill']] : []);
+        $skills = $one['new'] ?? $role?->skills ?? (isset($one['skill']) ? [$one['skill']] : []);
 
         return [
             ...$one, 'role' => $role?->key, 'skill' => $one['skill'] ?? null, 'deployments' => $one['deployments'] ?? [],
             'skills' => $skills, 'lacks' => $here->of($role?->key, $skills),
             'risk' => $role?->risk, 'level' => $role?->level, 'cost' => $this->cost($skills, $office, $reader),
-            'instead' => $role === null ? ['shared' => [], 'here' => []] : $this->instead($role, $office, $reader, $staff),
+            'instead' => $role === null || $one['kind'] === self::RENEW ? ['shared' => [], 'here' => []] : $this->instead($role, $office, $reader, $staff),
         ];
     }
 

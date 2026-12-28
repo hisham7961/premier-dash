@@ -314,9 +314,9 @@ final class MandateOfTheOfficerTest extends TestCase
             return Notification::query()->withoutGlobalScopes()->where('type', NotificationTypes::STRATEGY_REMINDER)->latest('id')->firstOrFail()->only(['title', 'title_ar']);
         };
         $suggest(1, 20);
-        $this->assertSame(['title' => '20 matters wait for you', 'title_ar' => '20 أمرًا تنتظرك'], $remind());
+        $this->assertSame(['title' => '20 matters wait for you', 'title_ar' => '20 أمراً تنتظرك'], $remind());
         $suggest(21, 35);
-        $this->assertSame(['title' => 'More than 20 matters wait for you', 'title_ar' => 'ينتظرك أكثر من 20 أمرًا'], $remind());
+        $this->assertSame(['title' => 'More than 20 matters wait for you', 'title_ar' => 'ينتظرك أكثر من 20 أمراً'], $remind());
     }
 
     #[Test]

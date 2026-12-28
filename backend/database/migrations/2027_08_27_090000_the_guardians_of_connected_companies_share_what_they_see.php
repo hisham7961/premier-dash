@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Domain\Platform\Upgrade\MattersInOlderWords;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -34,6 +35,8 @@ return new class extends Migration
 
     public function down(): void
     {
+        // It knows no parts either: what a guardian of before saw stays, told by that one.
+        MattersInOlderWords::forGood();
         // The release before knows three judgements. Known already is the nearest: it was no error, and nobody wants to hear it again.
         DB::table('strategy_incidents')->where('verdict', 'not_worth_it')->update(['verdict' => 'known']);
         DB::statement('ALTER TABLE strategy_incidents DROP CONSTRAINT strategy_incidents_verdict');

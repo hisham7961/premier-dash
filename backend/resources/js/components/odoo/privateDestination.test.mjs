@@ -82,7 +82,7 @@ test('asking names the host, every address and the reason, after a password and 
 
 test('what the server refuses is read on the panel and nothing looks done', async () => {
     setReauthHandler(async () => true);
-    const refused = () => new Response(JSON.stringify({ message: 'No', message_ar: 'لا', problems: ['not_tested'], details: [{ en: 'Test the connection first.', ar: 'اختبر الاتصال أولًا.' }] }), { status: 422 });
+    const refused = () => new Response(JSON.stringify({ message: 'No', message_ar: 'لا', problems: ['not_tested'], details: [{ en: 'Test the connection first.', ar: 'اختبر الاتصال أولاً.' }] }), { status: 422 });
 
     await open(answer(request('tested', { approved: someone, tested: { ...request('x').tested, ...someone, passed: true, counts: true } }), { open: true, test: true }), { [`POST ${AT}/activation`]: refused }, async (page) => {
         await page.click('Open the address');

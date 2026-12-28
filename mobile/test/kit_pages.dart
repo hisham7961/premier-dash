@@ -49,7 +49,7 @@ Widget home(bool ar) => PageFrame(
         since: ar ? 'عن الفترة السابقة' : 'on the period before',
       ),
       beside: Segments<int>(
-        choices: [(7, ar ? '7 أيام' : '7 days'), (30, ar ? '30 يومًا' : '30 days')],
+        choices: [(7, ar ? '7 أيام' : '7 days'), (30, ar ? '30 يوماً' : '30 days')],
         chosen: 30,
         onChoose: (_) {},
       ),
@@ -92,7 +92,7 @@ Widget home(bool ar) => PageFrame(
         Wide.small,
         child: Tile(
           title: ar ? 'النقد يكفي' : 'Cash lasts',
-          child: Text(ar ? '47 يومًا' : '47 days'),
+          child: Text(ar ? '47 يوماً' : '47 days'),
         ),
       ),
       Span(
@@ -138,7 +138,7 @@ Widget statement(bool ar) => PageFrame(
   title: ar ? 'قائمة الدخل' : 'Income statement',
   pieces: [
     Statement(
-      title: ar ? 'ربحت 74,204 دينارًا في ديسمبر' : 'December made 74,204 dinars',
+      title: ar ? 'ربحت 74,204 ديناراً في ديسمبر' : 'December made 74,204 dinars',
       currency: 'KWD',
       periods: ar ? ['ديسمبر', 'نوفمبر'] : ['December', 'November'],
       lines: [
@@ -225,7 +225,7 @@ Widget record(bool ar) => PageFrame(
           (
             ar ? 'الإنهاء' : 'Ends with',
             ar
-                ? 'إشعار مكتوب قبل تسعين يومًا، ويتجدد من تلقاء نفسه إن لم يرسل أحد إشعارًا.'
+                ? 'إشعار مكتوب قبل تسعين يوماً، ويتجدد من تلقاء نفسه إن لم يرسل أحد إشعاراً.'
                 : 'Ninety days of written notice, and it renews itself where nobody sends one.',
           ),
         ]),
@@ -308,7 +308,7 @@ class _AskingState extends State<_Asking> {
           about: ar
               ? 'يحدد من يعتمده ومتى يُنبَّه إليه.'
               : 'It decides who approves it and when you are told.',
-          wrong: () => _kind == null ? (ar ? 'اختر نوعًا' : 'Choose a kind') : null,
+          wrong: () => _kind == null ? (ar ? 'اختر نوعاً' : 'Choose a kind') : null,
           said: () => [(ar ? 'النوع' : 'Kind', _kind ?? '')],
           builder: (_) => Choices<String>(
             choices: [

@@ -22,7 +22,7 @@ return [
     'auth' => [
         'kind' => 'bearer',
         'secrets' => [
-            ['key' => 'authorization', 'names' => ['en' => 'Authorization token', 'ar' => 'رمز Authorization'], 'says' => ['en' => 'The long one, called "authorization". It holds for about three years.', 'ar' => 'الرمز الطويل المسمّى authorization، ويبقى صالحًا نحو ثلاث سنوات.']],
+            ['key' => 'authorization', 'names' => ['en' => 'Authorization token', 'ar' => 'رمز Authorization'], 'says' => ['en' => 'The long one, called "authorization". It holds for about three years.', 'ar' => 'الرمز الطويل المسمّى authorization، ويبقى صالحاً نحو ثلاث سنوات.']],
             ['key' => 'manager', 'names' => ['en' => 'Manager token', 'ar' => 'رمز المدير'], 'says' => ['en' => 'The one called "access_token" or X-Manager-Token.', 'ar' => 'الرمز المسمّى access_token أو X-Manager-Token.']],
         ],
         'also' => ['X-Manager-Token' => '{secret:manager}', 'Store-Id' => '{store}'],
@@ -30,7 +30,7 @@ return [
         'ends' => null,
         'how' => [
             'en' => 'In the partner dashboard of Zid create a private application (Apps, All Apps, Create application). Under General settings choose the scopes Orders (Read), Coupons (Read) and Store Core (Read), and none that says Read and Write. Activate the application on your store and take the two tokens and the number of the store: Zid Bridge hands them out, and shows them once. The store may need the add-on Direct Integration (APIs). Zid does not tell here how far a token reaches, so choose the scopes with care.',
-            'ar' => 'في لوحة شركاء زد أنشئ تطبيقًا خاصًا (التطبيقات، كل التطبيقات، إنشاء تطبيق). من الإعدادات العامة اختر صلاحيات الطلبات (قراءة) وقسائم التخفيض (قراءة) وبيانات المتجر الأساسية (قراءة)، ولا تختر أي صلاحية قراءة وكتابة. فعّل التطبيق على متجرك وخذ الرمزين ورقم المتجر: تسلّمها أداة Zid Bridge وتعرضها مرة واحدة فقط. قد يحتاج المتجر إلى إضافة الربط المباشر (APIs). لا تخبر زد بحدود الرمز، فاختر الصلاحيات بعناية.',
+            'ar' => 'في لوحة شركاء زد أنشئ تطبيقاً خاصاً (التطبيقات، كل التطبيقات، إنشاء تطبيق). من الإعدادات العامة اختر صلاحيات الطلبات (قراءة) وقسائم التخفيض (قراءة) وبيانات المتجر الأساسية (قراءة)، ولا تختر أي صلاحية قراءة وكتابة. فعّل التطبيق على متجرك وخذ الرمزين ورقم المتجر: تسلّمها أداة Zid Bridge وتعرضها مرة واحدة فقط. قد يحتاج المتجر إلى إضافة الربط المباشر (APIs). لا تخبر زد بحدود الرمز، فاختر الصلاحيات بعناية.',
         ],
     ],
     'probe' => ['path' => '/v1/managers/account/store', 'must' => ['store.id'], 'name' => 'store.title'],
@@ -117,7 +117,7 @@ return [
     ],
     'gaps' => [
         'en' => ['What Zid or a marketplace behind it keeps of a sale', 'Test orders', 'Refunds made at the payment company alone', 'The messages Zid sends can be ordered only by writing, so nothing is pushed here'],
-        'ar' => ['ما تقتطعه زد أو أي سوق خلفها من البيع', 'الطلبات التجريبية', 'المبالغ المستردة لدى شركة الدفع وحدها', 'تنبيهات زد لا تُفعَّل إلا بطلب كتابة، لذلك لا يصل شيء تلقائيًا'],
+        'ar' => ['ما تقتطعه زد أو أي سوق خلفها من البيع', 'الطلبات التجريبية', 'المبالغ المستردة لدى شركة الدفع وحدها', 'تنبيهات زد لا تُفعَّل إلا بطلب كتابة، لذلك لا يصل شيء تلقائياً'],
     ],
     'costs' => null,
 ];

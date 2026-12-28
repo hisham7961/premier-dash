@@ -20,7 +20,7 @@ return [
         'secrets' => [
             ['key' => 'client_id', 'names' => ['en' => 'Client ID of the application', 'ar' => 'معرّف التطبيق (Client ID)']],
             ['key' => 'client_secret', 'names' => ['en' => 'Client secret of the application', 'ar' => 'المفتاح السري للتطبيق (Client Secret)']],
-            ['key' => 'lasting', 'names' => ['en' => 'Refresh token', 'ar' => 'رمز التحديث (Refresh Token)'], 'says' => ['en' => 'Comes by itself once the store allowed reading. It ends after a month without use.', 'ar' => 'يصل تلقائيًا بعد موافقة المتجر، وينتهي بعد شهر من دون استخدام.']],
+            ['key' => 'lasting', 'names' => ['en' => 'Refresh token', 'ar' => 'رمز التحديث (Refresh Token)'], 'says' => ['en' => 'Comes by itself once the store allowed reading. It ends after a month without use.', 'ar' => 'يصل تلقائياً بعد موافقة المتجر، وينتهي بعد شهر من دون استخدام.']],
         ],
         'reads' => ['orders.read', 'products.read', 'marketing.read', 'settings.read', 'offline_access'], 'refuses' => ['*.read_write'],
         'ask' => ['host' => 'accounts.salla.sa', 'path' => '/oauth2/token', 'body' => ['grant_type' => 'refresh_token', 'refresh_token' => '{secret:lasting}', 'client_id' => '{secret:client_id}', 'client_secret' => '{secret:client_secret}']],
@@ -34,7 +34,7 @@ return [
         'ends' => null,
         'how' => [
             'en' => 'In Salla Partners create a private application with Custom Mode authorization. Enter the address of return shown here as its callback URL. Under the scopes choose Read Only for orders, products, marketing and settings, and nothing that says Read and Write. Copy the client ID and the client secret into the fields, then sign in as the owner of the store and allow reading.',
-            'ar' => 'في منصة شركاء سلة أنشئ تطبيقًا خاصًا بنمط الربط المخصص (Custom Mode). أدخل عنوان العودة الظاهر هنا في خانة Callback URL. من الصلاحيات اختر القراءة فقط للطلبات والمنتجات والتسويق والإعدادات، ولا تختر أي صلاحية قراءة وكتابة. انسخ معرّف التطبيق ومفتاحه السري إلى الحقول، ثم سجّل الدخول بحساب مالك المتجر ووافق على القراءة.',
+            'ar' => 'في منصة شركاء سلة أنشئ تطبيقاً خاصاً بنمط الربط المخصص (Custom Mode). أدخل عنوان العودة الظاهر هنا في خانة Callback URL. من الصلاحيات اختر القراءة فقط للطلبات والمنتجات والتسويق والإعدادات، ولا تختر أي صلاحية قراءة وكتابة. انسخ معرّف التطبيق ومفتاحه السري إلى الحقول، ثم سجّل الدخول بحساب مالك المتجر ووافق على القراءة.',
         ],
     ],
     'probe' => ['path' => '/admin/v2/store/info', 'must' => ['data.id'], 'name' => 'data.name'],

@@ -46,7 +46,7 @@
    {
     "code": "paused",
     "en": "Paused",
-    "ar": "متوقف مؤقتًا",
+    "ar": "متوقف مؤقتاً",
     "count": 0
    }
   ],
@@ -116,7 +116,7 @@
      "reason": {
       "code": "asks_for_a_guard",
       "en": "The site asks for a check that only a person passes.",
-      "ar": "يطلب الموقع اختبارًا لا يجتازه إلا إنسان."
+      "ar": "يطلب الموقع اختباراً لا يجتازه إلا إنسان."
      },
      "asked_at": "2026-12-24T08:00:00+00:00",
      "failures": 3

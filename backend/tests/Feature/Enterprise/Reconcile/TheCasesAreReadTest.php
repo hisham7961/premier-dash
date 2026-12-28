@@ -118,6 +118,31 @@ final class TheCasesAreReadTest extends TestCase
         $this->assertSame(1, Approval::query()->withoutGlobalScopes()->where('status', 'pending')->count());
     }
 
+    /** Two stores have an order 1001 and the payment names its number alone. No case says so: nothing is late yet. */
+    #[Test]
+    public function a_question_about_a_payment_stands_on_the_way_of_its_order_until_a_person_answers_it(): void
+    {
+        $this->ordered($this->at['store'], '1001', '300', '2026-05-20');
+        $this->ordered($this->at['storeTwo'], '1001', '80', '2026-05-20');
+        $this->charged($this->at['gateway'], 'p-9', '300', '2026-05-20', ['order_number' => '1001']);
+        $this->reconciled($this->ours, '2026-05-20', '2026-05-24');
+        $way = fn (): array => $this->getJson("{$this->company}/money/way/order/source:{$this->at['store']->id}/1001")->assertOk()->json('data');
+        $paid = static fn (array $told): string => array_column($told['sale']['words'], null, 'key')['paid']['state']['key'];
+
+        $told = $way();
+        $this->assertSame([['proposed', '1001', 'p-9']], array_map(static fn (array $one): array => [$one['state']['key'], $one['from']['key'], $one['to']['key']], $told['ties']));
+        $this->assertSame([['order'], 'none', true], [array_column(array_column($told['levels'], null, 'key'), 'key'), $paid($told), $told['may']['decide']], 'what is only asked is no part of the way');
+        $this->assertSame(0, $this->getJson($this->company.'/cases')->json('meta.total'));
+
+        $this->postJson("{$this->company}/money/ties/{$told['ties'][0]['id']}/confirm", ['why' => 'The amount is that of this order.'])->assertOk();
+        $this->assertSame(['proposed', 'none'], [$way()['ties'][0]['state']['key'], $paid($way())], 'over 300 two people decide');
+        $this->postJson("{$this->company}/money/ties/{$told['ties'][0]['id']}/confirm", ['why' => 'Again.'])->assertConflict()->assertJsonPath('problems.0', 'waits_for_a_second_person');
+        $asked = Approval::query()->withoutGlobalScopes()->where('status', 'pending')->sole();
+        $this->callAs($this->second, 'POST', "{$this->company}/cases/requests/{$asked->id}/approve", ['seen_digest' => $asked->payload_digest])->assertOk();
+        $told = $way();
+        $this->assertSame([['order', 'charge'], 'told', ['tied']], [array_column($told['levels'], 'key'), $paid($told), array_column(array_column($told['ties'], 'state'), 'key')]);
+    }
+
     #[Test]
     public function a_difference_is_accepted_as_it_was_read_and_a_tolerance_by_two(): void
     {

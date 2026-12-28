@@ -23,17 +23,17 @@
    {
     "key": "overview",
     "en": "How does the company stand, and what needs attention first?",
-    "ar": "ما وضع الشركة، وما الذي يحتاج إلى اهتمام أولًا؟"
+    "ar": "ما وضع الشركة، وما الذي يحتاج إلى اهتمام أولاً؟"
    },
    {
     "key": "waiting",
     "en": "What waits for a decision, and until when?",
-    "ar": "ما الذي ينتظر قرارًا، وحتى متى؟"
+    "ar": "ما الذي ينتظر قراراً، وحتى متى؟"
    },
    {
     "key": "changes",
     "en": "What changed in the last 30 days?",
-    "ar": "ما الذي تغيّر خلال آخر 30 يومًا؟"
+    "ar": "ما الذي تغيّر خلال آخر 30 يوماً؟"
    },
    {
     "key": "competitors",

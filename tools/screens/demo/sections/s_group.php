@@ -35,7 +35,7 @@ return static function (LegalDemoWorld $world): void {
         $keep('selection', ['name' => 'Both companies that trade']);
         $keep('scenario', ['name' => 'Oman and the desk', 'because' => 'To see both in the same months.', 'choices' => [['option_id' => $center->kept['uses'][0], 'case' => 'base'], ['option_id' => $other, 'case' => 'base', 'later_months' => 3]]]);
         $keep('collaboration', ['name' => 'مخزن واحد للشركتين', 'language' => 'ar', 'about' => 'distribution', 'purpose' => 'مخزن واحد في دبي تأخذ منه الشركتان.', 'risks' => 'من يدفع ثمن ما يتلف في الطريق؟', 'review_on' => $center->day(-90), 'sides' => [
-            ['company_id' => $both[0], 'gives' => 'البضاعة ونظام المخزن', 'gets' => 'توصيلًا أسرع إلى عُمان'], ['company_id' => $both[1], 'gives' => 'المكان وشخصًا واحدًا', 'gets' => null],
+            ['company_id' => $both[0], 'gives' => 'البضاعة ونظام المخزن', 'gets' => 'توصيلاً أسرع إلى عُمان'], ['company_id' => $both[1], 'gives' => 'المكان وشخصاً واحداً', 'gets' => null],
         ]]);
     });
 };

@@ -14,7 +14,7 @@ const brief = (over = {}) => ({
 const whole = (over = {}) => ({
     data: {
         ...brief(), dataset: 'movements', may_read: true, digest: 'a'.repeat(64), kept_until: '2026-04-01T09:00:00Z', findings: [], may: ['take', 'let_go', 'shape'], because: null, undone_because: null, given: {}, asked: [], accounts: [], statements: [],
-        seen: { read: 2, refused: 1, there: 0, currencies: { KWD: 2 }, lines: [{ line: 7, field: { name: 'Amount', name_ar: 'المبلغ' }, text: 'This is no amount.', text_ar: 'هذا ليس مبلغًا.' }] },
+        seen: { read: 2, refused: 1, there: 0, currencies: { KWD: 2 }, lines: [{ line: 7, field: { name: 'Amount', name_ar: 'المبلغ' }, text: 'This is no amount.', text_ar: 'هذا ليس مبلغاً.' }] },
         sample: { columns: [{ ...both('booked_on', 'Booked on'), type: 'day', words: [] }, { ...both('amount', 'Amount'), type: 'money', words: [] }, { ...both('state', 'State'), type: 'one_of', words: [both('booked', 'Booked')] }], rows: [{ line: 2, values: { booked_on: '2026-03-13', amount: '500.250', state: 'booked' } }] },
         table: null, shape: null, ...over,
     },

@@ -29,6 +29,12 @@ final class Sides
         return $needs !== null && $reader->hasPermission($needs);
     }
 
+    /** The right that opens what the sources tell of such a thing. */
+    public static function needs(string $kind): string
+    {
+        return self::OF_A_SOURCE[$kind];
+    }
+
     /** @return list<string> the kinds of which somebody may read what the sources say */
     public static function kindsFor(User $reader): array
     {

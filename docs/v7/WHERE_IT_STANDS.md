@@ -55,7 +55,7 @@ Written by `python3 tools/v7/where.py` out of the code. How the parts belong tog
 | Enterprise | Search | 1 |
 | Enterprise | Supply | 41 |
 | Enterprise | Technology | 36 |
-| Enterprise | Terms | 25 |
+| Enterprise | Terms | 26 |
 | Enterprise | Things | 13 |
 | Enterprise | Tower | 44 |
 | Enterprise | Treasury | 26 |
@@ -133,11 +133,13 @@ Each belongs to one legal entity unless the page about it says why not.
 | 2027-08-25 | by which payment it came back and since when it is followed | none | `enterprise_leaks`, `enterprise_improvement_links`, `enterprise_improvements` |
 | 2027-08-25 | what was forecast and what came stand beside each other | `enterprise_forecasts` | none |
 | 2027-08-27 | the guardians of connected companies share what they see | none | `strategy_incidents`, `strategy_guardians`, `strategy_guard_runs` |
+| 2027-08-28 | a line that is put off keeps what it held | none | `strategy_inbox_marks` |
 | 2027-08-29 | reading can be stopped for one area | none | `connect_stops` |
+| 2027-08-30 | what a guardian of before said stays where another takes its matter over | none | `strategy_incidents` |
 
 ## Addresses
 
-290 ways in under `/api/v1/enterprise`, each with its permission in `docs/openapi.json`. By the first word after the company:
+294 ways in under `/api/v1/enterprise`, each with its permission in `docs/openapi.json`. By the first word after the company:
 
 | Word | Reading | Changing something here |
 |---|---|---|
@@ -178,7 +180,7 @@ Each belongs to one legal entity unless the page about it says why not.
 | switch | 0 | 1 |
 | terms | 6 | 9 |
 | things | 2 | 3 |
-| tower | 1 | 4 |
+| tower | 2 | 7 |
 | treasury | 2 | 5 |
 | trust | 5 | 5 |
 | views | 10 | 6 |
@@ -257,6 +259,7 @@ The phone has the same under `mobile/lib/ui/screens/enterprise`; `docs/v7/data/p
 | /enterprise/technology/plans/:plan(\\d+) | enterprise/tech/PlanPage.vue | tech |
 | /enterprise/things/:thing(\\d+) | enterprise/links/ThingPage.vue | links |
 | /enterprise/tower/alerts/:alert([a-z][a-z._]*-\\d+) | enterprise/tower/AlertPage.vue | tower |
+| /enterprise/tower/requests/:request(\\d+) | enterprise/tower/RequestPage.vue | tower |
 | /enterprise/tower/weights | enterprise/tower/WeightsPage.vue | tower |
 | /enterprise/treasury/accounts | enterprise/treasury/AccountsPage.vue | treasury |
 
@@ -275,6 +278,7 @@ The phone has the same under `mobile/lib/ui/screens/enterprise`; `docs/v7/data/p
 - [Code, servers, models, apps and watching (`cloud`)](data/cloud.md)
 - [What selling comes to](data/commerce.md)
 - [The tables of a connection](data/connect.md)
+- [The employees over the center: what they read, who has which part, and what they never can](data/crew.md)
 - [What the sources said, and what stands of it](data/facts.md)
 - [The tables of what people bring by hand](data/files.md)
 - [What a page of the center is made of](data/ground.md)
@@ -300,6 +304,7 @@ The phone has the same under `mobile/lib/ui/screens/enterprise`; `docs/v7/data/p
 - [The tower: what wants a hand, how each company does, and the pages that lead to the rest](data/tower.md)
 - [Money that is there, on its way, held back and owed](data/treasury.md)
 - [How far the data can be trusted](data/trust.md)
+- [The way from the release before, and back](data/upgrade.md)
 - [The walls between companies and to the outside](data/walls.md)
 - [What if, and what may come](data/whatif.md)
 - [The right to read an account, and the one way out](data/wire.md)

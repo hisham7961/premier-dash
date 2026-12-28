@@ -378,6 +378,16 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - Every view of the tower begins its `datasets` with `TowerMoved::DATASETS`: that is how a kept page of it is recognised as old.
 - In a test: `Tests\Support\TowerOfTheWorld` (`openTheTower`, `page`, `found`, `anotherEngine`, `signal`).
 
+## The employees over the center (`crew`, `../data/crew.md`)
+
+- Nine tools `enterprise_*`, all reading: `Ai\Tools\Enterprise\EnterpriseTools::ALL`. A new one extends `EnterpriseTool` (`needs`, `takes`, `read`) and tells through `EnterpriseLines`, which bounds, masks and leaves out what gives orders.
+- Fourteen skills in `Workforce\Skills\Library\Connected`. An input is never called `model`. A right that opens a figure stands in `opens`, or the figure is told as not there.
+- Parts of the roles: `resources/workforce/roles`, held by `WhoHasWhichPartOfTheCenterTest`. The part of a CTO is with `cdo`, that of a CISO with `risk_reviewer`.
+- An employee at work gets a new skill of its role only through the proposal `renew` of the studio: `ProposalAnswers::renew`.
+- A tool tells no person. `NobodyIsNamedToAModelTest` walks over every view and kind of thing out of their registers: a new view has nothing to register.
+- Knowledge: `ViewsForEmployees` tells a page by its whole name; `ProceduresForEmployees` as before.
+- In a test: `Tests\Support\CrewWorld` (`openTheCrew`, `asks`, `refuses`, `employeeAsOf`), `Tests\Support\TellsByFile` for a source that tells which days it covers.
+
 ## The walls (`walls`, `../data/walls.md`)
 - Every address, view, figure, question of a guardian, tool, kind of work and connector is walked over out of its register. A piece that adds one has nothing to register, and tells the walk only what it cannot guess:
 - a new word in an address (`{word}` that is no number): one line in `FillsTheCenter::WORDS_OF_WHAT_IS_CONNECTED`, or in `NUMBER_IN_A_WORD` where a number of a record stands in the word (`guard.incident-7`); without it the walk is red and names it.
@@ -387,3 +397,17 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - `PlaysAProvider` judges every request of its tests: what no manifest names as a reading makes the test red.
 - `FollowsTheCode` answers which classes a class comes to in the end (`reachedFrom`, `way`).
 - `Stops::stop(..., area: 'marketing')` stops one area; the areas are `ManifestCheck::AREAS`.
+
+## The way there and back (`upgrade`, `../data/upgrade.md`)
+- A new word in a table V6 has as well (a kind, a type, a subject, a measure): its rule stands in `Platform\Upgrade\WordsOfThisRelease::in()`. Without one V6 names it bare or breaks. A new figure goes into its `FIGURES`; a test is red until it does.
+- A new guardian, a way out of a matter or a step of its history: `GUARDIANS`, `WAYS`, `STEPS` there. `MattersInOlderWords` tells a shared matter by the older guardian's part. What such a one last said stays in `as_before` when only a new one goes on with the matter; whoever writes `parts` keeps that right (`IncidentBook::asBefore`).
+- `tools/upgrade/rehearse.sh` begins from `fe8ed395`; with `FROM` and `BUSINESS` it puts the invented business through before it goes back. The older release then has to answer word for word; a difference that is right goes into `tools/upgrade/older_again.json` with its reason. `tools/upgrade/holds.php DATABASE` says how long each migration holds which older table.
+- `docs/v7/RUNBOOKS.md` §13 is left for `crew`. Each part of that page is done by a test in `tests/Feature/Enterprise/Runbooks`: change a button or a sentence there and change both.
+- `Said` with a `count` says the form that fits (`{1} …|[2,*] …`), as `trans_choice` does.
+
+## The scenarios (`scenes`)
+- `Tests\Support\PlaysAScene` plays the world outside for a whole company: `openTheScene($now, $permissions)`, then `at($company, 'invented_shop', 'shop-1', $rows)` for what a provider holds, `connects($by, $company, 'invented_shop')` to connect it on the pages, `anHourGoesBy()` for the clock and the readings, `sees($who, 'treasury.payouts', $question)` with `tilesOf`, `rowsOf` and `plain` for what a person is told. A right ends or a provider is down with `ended` and `down`.
+- `QueueWithAClock` is its queue: at once, and what is put off waits for its hour. The `sync` queue takes up at once what was put off.
+- `anHourGoesBy()` analyses the tables of the fabric. Rows written inside the transaction of a test are not in the statistics of the database, and a figure over them then takes seconds.
+- Where a test has a queue of its own (`TheOneWay`, for the employees), `theProvidersAnswer()` after `openTheWay()` is enough.
+- `BooksOfAScene` holds what Odoo says of the two companies of scenario A.

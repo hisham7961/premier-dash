@@ -17,6 +17,7 @@ use App\Domain\Support\ReadOnce;
 use App\Models\EnterpriseSwitchRow;
 use App\Models\LegalEntity;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -92,6 +93,26 @@ final readonly class EnterpriseSwitch implements CentersThatAreOff, SaysWhetherT
 
         return ReadOnce::of('the connectivity center is on among '.implode(',', $companies), fn (): array => $this->entities->runUnscoped(static fn (): array => EnterpriseSwitchRow::query()
             ->whereIn('legal_entity_id', $companies)->where('is_on', true)->orderBy('legal_entity_id')->pluck('legal_entity_id')->map(intval(...))->all()));
+    }
+
+    /**
+     * The last moment it was turned on for one of these companies. Null where it is on for none of them.
+     *
+     * @param  list<int>  $companies
+     */
+    public function turnedOnAt(array $companies): ?CarbonImmutable
+    {
+        $on = $this->among($companies);
+
+        if ($on === []) {
+            return null;
+        }
+
+        $since = $this->center()['since'];
+        // Whose switch it is stays with the scope: each is asked within its own company.
+        $turned = array_map(fn (int $one): ?string => $this->entities->runOnly($one, static fn (): mixed => EnterpriseSwitchRow::query()->where('legal_entity_id', $one)->toBase()->value('turned_at')), $on);
+
+        return max(array_map(static fn (string $one): CarbonImmutable => CarbonImmutable::parse($one), array_filter([$since, ...$turned])) ?: [null]);
     }
 
     /**

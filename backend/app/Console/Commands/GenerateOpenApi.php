@@ -2177,6 +2177,7 @@ final class GenerateOpenApi extends Command
         'api.v1.workforce.offices.studio.approvers.end' => 'Somebody is named no longer. A field for which nobody is named is approved by whoever governs the office.',
         'api.v1.workforce.offices.studio.proposals.index' => 'Which staff the office could do with, out of what is known at this moment: open work, load, duties, plans, books and activities. Each reason says its count and its day, and counts only what this reader may see. A proposal makes nobody.',
         'api.v1.workforce.offices.studio.proposals.put_aside' => 'Put a proposal aside with the reason. It comes back when one of its reasons is new or counts for more.',
+        'api.v1.workforce.offices.studio.proposals.renew' => 'Draft the next version of an employee whose role has learned something since: its own terms, the skills that are new and the rights they need. It works by the terms it has until that draft is tested, reviewed and approved.',
         'api.v1.workforce.offices.studio.proposals.take_back' => 'Let a proposal that was put aside be shown again.',
         'api.v1.workforce.offices.versions.builder' => 'A version as it is written, step by step: what each says, what it began from, what is missing, what is worth a thought, and the next stage with who gives it and what stands in its way.',
         'api.v1.workforce.offices.versions.preview' => 'What the employee may do, sees and costs in this version for whoever asks, worked out by what decides at work, with the same in sentences.',

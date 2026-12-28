@@ -38,7 +38,7 @@ return [
         'reads' => ['charge_read', 'balance_read', 'payout_read', 'dispute_read'], 'refuses' => ['*_write'],
         'how' => [
             'en' => 'In the Stripe Dashboard open Developers, API keys, and create a key with custom permissions. Set Read for charges and refunds, for the balance, for payouts and for disputes. Leave everything else at None and choose Write nowhere. Stripe shows the key once: copy it here. It costs nothing.',
-            'ar' => 'في لوحة Stripe افتح Developers ثم API keys وأنشئ مفتاحًا بصلاحيات مخصّصة. اختر Read لعمليات الدفع والاسترداد، وللرصيد، وللتحويلات، وللاعتراضات. اترك ما عدا ذلك على None ولا تختر Write في أي مكان. يعرض Stripe المفتاح مرة واحدة: انسخه إلى هنا. لا رسوم على ذلك.',
+            'ar' => 'في لوحة Stripe افتح Developers ثم API keys وأنشئ مفتاحاً بصلاحيات مخصّصة. اختر Read لعمليات الدفع والاسترداد، وللرصيد، وللتحويلات، وللاعتراضات. اترك ما عدا ذلك على None ولا تختر Write في أي مكان. يعرض Stripe المفتاح مرة واحدة: انسخه إلى هنا. لا رسوم على ذلك.',
         ],
     ],
     'probe' => ['path' => '/v1/balance', 'headers' => $version, 'must' => ['object', 'available']],
@@ -138,7 +138,7 @@ return [
     ],
     'gaps' => [
         'en' => ['How far a key reaches is not told by Stripe. Give one that only reads.', 'The address and the full number of a card or of a bank account are never taken in.', 'Stripe does not say whose a key is. After another key was given, nothing is read until a person gives the source to its company once more.'],
-        'ar' => ['لا يذكر Stripe مدى صلاحيات المفتاح، فأعطِ مفتاحًا للقراءة فقط.', 'لا يؤخذ العنوان ولا الرقم الكامل للبطاقة أو الحساب البنكي أبدًا.', 'لا يذكر Stripe لمن المفتاح. بعد إعطاء مفتاح آخر لا يُقرأ شيء حتى يسند شخصٌ المصدر إلى شركته مرة أخرى.'],
+        'ar' => ['لا يذكر Stripe مدى صلاحيات المفتاح، فأعطِ مفتاحاً للقراءة فقط.', 'لا يؤخذ العنوان ولا الرقم الكامل للبطاقة أو الحساب البنكي أبداً.', 'لا يذكر Stripe لمن المفتاح. بعد إعطاء مفتاح آخر لا يُقرأ شيء حتى يسند شخصٌ المصدر إلى شركته مرة أخرى.'],
     ],
     'costs' => null,
 ];

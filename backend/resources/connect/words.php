@@ -33,12 +33,12 @@ return [
             'returned' => ['returned', 'refunded', 'مرتجع', 'تم الإرجاع'], 'failed' => ['failed', 'فشل', 'فاشل'],
         ],
         'payment_state' => [
-            'unpaid' => ['unpaid', 'pending', 'not paid', 'غير مدفوع'], 'authorised' => ['authorised', 'authorized', 'محجوز'], 'paid' => ['paid', 'مدفوع', 'تم الدفع'], 'partly_paid' => ['partially paid', 'partly paid', 'مدفوع جزئيًا', 'مدفوع جزئيا'],
-            'refunded' => ['refunded', 'مسترد', 'تم الاسترداد'], 'partly_refunded' => ['partially refunded', 'partly refunded', 'مسترد جزئيًا', 'مسترد جزئيا'], 'failed' => ['failed', 'فشل'],
+            'unpaid' => ['unpaid', 'pending', 'not paid', 'غير مدفوع'], 'authorised' => ['authorised', 'authorized', 'محجوز'], 'paid' => ['paid', 'مدفوع', 'تم الدفع'], 'partly_paid' => ['partially paid', 'partly paid', 'مدفوع جزئياً', 'مدفوع جزئيا'],
+            'refunded' => ['refunded', 'مسترد', 'تم الاسترداد'], 'partly_refunded' => ['partially refunded', 'partly refunded', 'مسترد جزئياً', 'مسترد جزئيا'], 'failed' => ['failed', 'فشل'],
         ],
         'pay_way' => [
-            'card' => ['card', 'credit card', 'debit card', 'visa', 'mastercard', 'بطاقة', 'بطاقة ائتمان'], 'cod' => ['cod', 'cash on delivery', 'cash', 'الدفع عند الاستلام', 'نقدًا', 'نقدا', 'كاش'], 'bank' => ['bank transfer', 'bank', 'تحويل بنكي', 'حوالة'],
-            'wallet' => ['wallet', 'apple pay', 'محفظة'], 'later' => ['pay later', 'instalments', 'installments', 'تقسيط', 'الدفع لاحقًا'],
+            'card' => ['card', 'credit card', 'debit card', 'visa', 'mastercard', 'بطاقة', 'بطاقة ائتمان'], 'cod' => ['cod', 'cash on delivery', 'cash', 'الدفع عند الاستلام', 'نقداً', 'نقدا', 'كاش'], 'bank' => ['bank transfer', 'bank', 'تحويل بنكي', 'حوالة'],
+            'wallet' => ['wallet', 'apple pay', 'محفظة'], 'later' => ['pay later', 'instalments', 'installments', 'تقسيط', 'الدفع لاحقاً'],
         ],
     ],
     'parcels' => ['state' => [
@@ -56,7 +56,7 @@ return [
     'supplies' => ['state' => [
         'asked' => ['draft', 'requested', 'quotation', 'مسودة', 'مطلوب'],
         'ordered' => ['ordered', 'open', 'sent', 'confirmed', 'approved', 'مؤكد', 'معتمد', 'مفتوح'],
-        'partly_received' => ['partially received', 'partly received', 'partial', 'مستلم جزئيًا', 'مستلم جزئيا'],
+        'partly_received' => ['partially received', 'partly received', 'partial', 'مستلم جزئياً', 'مستلم جزئيا'],
         'received' => ['received', 'completed', 'closed', 'done', 'مستلم', 'مكتمل'],
         'cancelled' => ['cancelled', 'canceled', 'ملغي'],
     ]],

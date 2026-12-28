@@ -56,6 +56,7 @@ A name that somebody wrote into the middle of a sentence cannot be recognised. A
 | A provider that was connected | the question its connector names, and the right to read. The hosts of a connector stand in its file under `resources/connect` and on the page of the account; what each connector asks for is told in [the page about the connectors](CONNECTORS.md). A host a person typed waits for a second person and is good in that company alone |
 | The public web | the address of a page of documentation somebody wants to be read |
 | A model, where one was set up and may be used | the words of a page of documentation or of a passage of a contract, as text and not as an order. What it answers is a proposal |
+| A model an employee works with, where the owner chose one | the figures a tool of the center told, with references in the place of names, and never who bought something. In which mode names are replaced is decided by the rule for what may leave (`Ai\Privacy\OutboundPolicy`) |
 | The scanner of the house | a file that came in |
 
 No request follows a redirect. A name that leads to an address inside is refused, at every question anew. A right goes to the host it was given for and to no other.
@@ -88,3 +89,53 @@ Every change says who, when, for which company and what was before, never a secr
 - No real account was connected. Every connector was tried with invented answers.
 - Nobody from outside has tried to break in.
 - That a provider changes nothing when it is asked a reading is the word of its documentation.
+
+## The threats this was built against
+
+What could go wrong, what stands against it and which test fails if that stops being so stands in three places, and nowhere twice:
+
+- [the design of V7](ARCHITECTURE_AND_REUSE.md), part 12, for the shape that holds each one: why one way out can be proven and three cannot, why a credential, a fact and a conclusion have different guards;
+- [the matrix of what was asked to be tried](../v4/SECURITY_TEST_MATRIX.md), part 18, for the fifteen rows about what is connected, each naming the tests that hold it. `SecurityTestMatrixTest` fails where a row names no test or one that is not there;
+- [the threat model](../V4_THREAT_MODEL.md) and [the list of every way in](../V4_ISOLATION_MATRIX.md) for the platform the center stands on.
+
+The thirteen of them, in short: something is changed at a provider; an address leads inside the network, or a redirect takes the credential along; a sign-in page or an error is taken for data; one company sees another's store, bank or customer; one sale is counted four times; a platform's claims are taken for sales; a message is forged or sent twice; a document or a payload gives orders; a secret reaches a log, an answer, a file or a model; a wrong mapping turns into money; a right is taken away while work waits; a picture is better than the evidence; money is spent by asking.
+
+## How the walls between companies are tried
+
+Nothing here is a list somebody keeps by hand. Each walk reads a register of the thing it tries, so whatever a piece added is tried without a line being written for it, and a walk that cannot guess something says which line is missing and is red until it is there.
+
+| What is walked | Out of | How many stand there now |
+|---|---|---:|
+| Addresses | the router | 294 of the center and one door for messages |
+| Views | the tag `enterprise.views` | 102 over nine areas |
+| Figures | the dictionary of the center | 146 |
+| Questions of the guardians | the tag `strategy.guard.questions` | 52 |
+| Tools of the employees | `Ai\Tools\Enterprise\EnterpriseTools` | 9 |
+| Kinds of work in the queue | `app/Jobs/Enterprise` | 13 |
+| Connectors | `backend/resources/connect` | 51 manifests |
+| Tables of a company | the database itself | 117 |
+
+Three companies are given a row in every table with the same keys, names and amounts (`Tests\Support\FillsEveryCompany`), one of them is filled so that every page has something to say (`Tests\Support\EverythingOfACompany`), and then four people ask: a reader of one company, somebody who holds two and may not see them together, somebody of the other owner, and nobody at all.
+
+| What has to be so | Walked by |
+|---|---|
+| A number of another company is answered as one that never was: the same status, the same words, and the same questions to the database | `EveryWayInTest::the_number_of_another_company_is_answered_as_one_that_never_was` |
+| The same in every field of every form and filter, and nothing of the other company moves | `EveryWayInTest::a_number_of_another_company_says_no_more_in_a_form_or_a_filter_than_one_that_never_was` |
+| Before somebody says who they are, no address says anything | `EveryWayInTest::nobody_is_told_anything_before_they_say_who_they_are` |
+| Every page really opens for whoever it is open to, so that the walk proves something | `EveryWayInTest::what_a_company_has_opens_for_whoever_it_is_open_to` |
+| No page, figure, question of a guardian or tool moves for a reader of one company while the others have everything | `NothingOfAnotherCompanyIsToldTest::no_page_of_the_center_or_of_the_rest_moves_for_a_reader_of_one_company`, `NothingOfAnotherCompanyIsToldTest::no_figure_no_question_of_a_guardian_and_no_tool_counts_a_row_of_another_company` |
+| A kept answer and the file made from it are handed to nobody else | `NothingOfAnotherCompanyIsToldTest::what_is_kept_of_a_view_and_its_file_are_told_to_nobody_else` |
+| Work that waits in the queue reaches no record of another company, nothing of a company turned off meanwhile, and nothing for somebody who lost the right | `WhatWaitsInTheQueueTest::work_that_names_the_records_of_another_company_reaches_none_of_them`, `WhatWaitsInTheQueueTest::work_for_a_company_that_was_turned_off_meanwhile_takes_nothing_in_and_works_nothing_out`, `WhatWaitsInTheQueueTest::a_file_somebody_gave_is_carried_on_only_while_they_may_still_give_one` |
+| Every door of a company, knocked on by itself | `TheDoorOfEveryCompanyTest::every_address_about_a_company_has_the_same_answer_for` |
+| More than one company only by name, and what is closed is left out by name | `TheDoorOfEveryCompanyTest::several_companies_ask_for_the_right_to_see_them_together_and_what_is_closed_is_left_out_by_name` |
+| Every table of a company read as another company, each kind of reading by itself | `LegalEntityIsolationTest`, `EveryTableIsIsolatedTest` |
+| Whatever changed something wrote down who did it | `WhatIsDoneStandsOnTheTrailTest::every_address_that_changed_something_wrote_who_did_it` |
+| What an employee reads of another owner, by a guessed number | `EnterpriseToolsTest::a_guessed_number_or_company_of_another_owner_opens_nothing` |
+| One employee in two offices reads in each only what is of its company | `AByAnEmployeeTest::one_employee_in_two_offices_reads_in_each_what_is_of_its_company` |
+| The other owner tries every way at once with the numbers of the first | `ATest::the_other_owner_tries_every_way_with_the_numbers_of_the_first` |
+
+Beside the walks: every table of a company has `legal_entity_id` and its model `LegalEntityScoped`, so that a question that forgot the scope reads nothing rather than everything, and the database itself refuses a source whose two columns disagree about whose it is. A digest of a person is made with the company in its key, so the same customer in two companies is two digests and neither can be matched to the other.
+
+### What the trying showed
+
+The runs that found something, and what they found, stand in [the evidence of the tests](TEST_EVIDENCE.md). Nothing of one company ever reached another in any of them; what the walks did find was a page that broke for a company nobody had turned on yet, figures offered where no source could answer them, and lists told in no order of their own. Each was mended and each has a test that was red before it.

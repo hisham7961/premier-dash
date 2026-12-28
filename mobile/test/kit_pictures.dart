@@ -32,7 +32,7 @@ const _money = Measure(currency: 'KWD', decimals: 3);
 final _pages = <String, List<Widget> Function(bool ar)>{
   'drawn1': (ar) => [
     Tile(
-      title: ar ? 'صافي الربح شهرًا بعد شهر' : 'Net profit month by month',
+      title: ar ? 'صافي الربح شهراً بعد شهر' : 'Net profit month by month',
       child: Columns(
         [
           for (final (index, one) in const [
@@ -62,7 +62,7 @@ final _pages = <String, List<Widget> Function(bool ar)>{
       ),
     ),
     Tile(
-      title: ar ? 'النقد يومًا بعد يوم' : 'Cash day by day',
+      title: ar ? 'النقد يوماً بعد يوم' : 'Cash day by day',
       child: Balance(
         [
           for (var day = 1; day <= 40; day++)
@@ -107,7 +107,7 @@ final _pages = <String, List<Widget> Function(bool ar)>{
       child: Parts(
         [
           (ar ? 'لم يحن' : 'Not due', _d(82000), null),
-          (ar ? 'حتى 30 يومًا' : 'Up to 30 days', _d(41000), null),
+          (ar ? 'حتى 30 يوماً' : 'Up to 30 days', _d(41000), null),
           (ar ? '31 إلى 60' : '31 to 60', _d(18000), null),
           (ar ? 'أكثر من 60' : 'Over 60', _d(9400), const Color(0xFFEC8A60)),
         ],
@@ -224,12 +224,12 @@ final _pages = <String, List<Widget> Function(bool ar)>{
     ),
     RowSheet(
       title: ar ? 'أكبر العملاء' : 'Largest customers',
-      about: ar ? 'آخر 30 يومًا' : 'last 30 days',
+      about: ar ? 'آخر 30 يوماً' : 'last 30 days',
       onOpen: (_) {},
       children: [
         EntryRow(
           name: 'AlNahda Trading Co.',
-          about: ar ? 'متأخر 42 يومًا' : '42 days late',
+          about: ar ? 'متأخر 42 يوماً' : '42 days late',
           state: NewsMark(ar ? 'متأخر' : 'Late', news: News.critical),
           figureText: '12,480.250',
           under: 'KWD',
@@ -277,7 +277,7 @@ final _pages = <String, List<Widget> Function(bool ar)>{
           state: NewsMark(ar ? 'اليوم' : 'Today', news: News.signal),
           due: ar ? 'حتى 29 ديسمبر' : 'until 29 December',
           what: ar ? 'تمديد عقد الإيجار' : 'Extend the lease',
-          why: ar ? 'ينتهي بعد 14 يومًا، والتجديد 1,200.000 KWD.' : 'It ends in 14 days.',
+          why: ar ? 'ينتهي بعد 14 يوماً، والتجديد 1,200.000 KWD.' : 'It ends in 14 days.',
           acts: [
             Act(ar ? 'وافق' : 'Approve', kind: ActKind.main, onPressed: () {}),
             Act(ar ? 'ارفض' : 'Refuse', harms: true, onPressed: () {}),
@@ -299,7 +299,7 @@ final _pages = <String, List<Widget> Function(bool ar)>{
             children: [
               Act(ar ? 'أرسل' : 'Send', kind: ActKind.main, sign: Signs.send, onPressed: () {}),
               Act(ar ? 'احفظ' : 'Save', kind: ActKind.bone, onPressed: () {}),
-              Act(ar ? 'لاحقًا' : 'Later', onPressed: () {}),
+              Act(ar ? 'لاحقاً' : 'Later', onPressed: () {}),
               Act(ar ? 'تفاصيل' : 'More', kind: ActKind.plain, onPressed: () {}),
               Act(ar ? 'معطّل' : 'Off', onPressed: null),
             ],

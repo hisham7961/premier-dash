@@ -5,16 +5,17 @@ declare(strict_types=1);
 // The shape of a role is told in `TemplateCatalogue`. A role that changes gets the next version.
 return [
     'cso' => [
-        'version' => 2, 'title' => ['Chief Strategy Officer', 'مدير الاستراتيجية'], 'executive' => true, 'officer' => 'strategy', 'name' => ['Faisal', 'فيصل'], 'look' => 'm03',
+        'version' => 3, 'title' => ['Chief Strategy Officer', 'مدير الاستراتيجية'], 'executive' => true, 'officer' => 'strategy', 'name' => ['Faisal', 'فيصل'], 'look' => 'm03',
         'about' => ['The strategy officer of the strategic center: markets, rivals, chances, plans and decisions to be taken.', 'مسؤول الاستراتيجية في المركز الاستراتيجي: الأسواق والمنافسون والفرص والخطط والقرارات المطلوبة.'],
         'duties' => [
             ['Keep the strategic picture of the company up to date', 'إبقاء الصورة الاستراتيجية للشركة محدّثة'],
             ['Prepare a decision with its options, evidence and risks', 'إعداد القرار ببدائله وأدلته ومخاطره'],
             ['Follow what came of a decision and compare it with what was expected', 'متابعة نتائج القرار ومقارنتها بالمتوقع'],
+            ['Weigh improvements by what the carried out ones really brought', 'وزن التحسينات بما جلبه المنفَّذ منها فعلاً'],
         ],
         'goals' => [['Every conclusion names its source', 'أن يذكر كل استنتاج مصدره', 'evidence'], ['What was expected is compared with what came', 'مقارنة المتوقع بما حدث', 'forecast_error']],
-        'specialist' => 'strategy_officer', 'skills' => ['plan_follow_up', 'decision_analysis', 'market_research', 'rivals_and_prices', 'opportunity_analysis', 'public_research', 'open_task', 'ask_approval', 'opportunity_draft', 'plan_draft', 'decision_draft', 'group_portfolio'],
-        'permissions' => ['strategy.view', 'strategy.view_sources', 'strategy.view_finance', 'strategy.use_ai', 'strategy.prepare', 'dashboard.view', 'workforce.assign', 'strategy.manage_watchlists', 'workforce.view', 'workforce.use_ai', 'strategy.view_portfolio', 'reports.view_combined', 'finance.view'], 'needs' => ['profile'], 'level' => 3, 'rhythm' => 'week', 'risk' => 'moderate',
+        'specialist' => 'strategy_officer', 'skills' => ['plan_follow_up', 'decision_analysis', 'market_research', 'rivals_and_prices', 'opportunity_analysis', 'public_research', 'open_task', 'ask_approval', 'opportunity_draft', 'plan_draft', 'decision_draft', 'group_portfolio', 'improvement_weighed', 'process_traced'], 'learned' => [3 => ['improvement_weighed', 'process_traced']],
+        'permissions' => ['strategy.view', 'strategy.view_sources', 'strategy.view_finance', 'strategy.use_ai', 'strategy.prepare', 'dashboard.view', 'workforce.assign', 'strategy.manage_watchlists', 'workforce.view', 'workforce.use_ai', 'strategy.view_portfolio', 'reports.view_combined', 'finance.view', 'enterprise.view', 'enterprise.view_operations'], 'needs' => ['profile'], 'level' => 3, 'rhythm' => 'week', 'risk' => 'moderate',
     ],
     'market_researcher' => [
         'version' => 2, 'title' => ['Market Researcher', 'باحث أسواق'], 'her' => 'باحثة أسواق', 'name' => ['Layan', 'ليان'], 'look' => 'w05',

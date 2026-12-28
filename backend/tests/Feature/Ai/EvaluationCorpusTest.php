@@ -43,6 +43,7 @@ use Illuminate\Http\Client\Factory;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\AiEvaluationCorpus;
 use Tests\Support\LooksForNames;
+use Tests\Support\SeedsTheConnectedCorpus;
 use Tests\Support\SeedsTheLegalCorpus;
 use Tests\Support\SeedsTheStrategyCorpus;
 use Tests\Support\StrategyAnswersInOtherWords;
@@ -78,6 +79,7 @@ use Tests\TestCase;
 final class EvaluationCorpusTest extends TestCase
 {
     use LooksForNames, RefreshDatabase, SeedsTheLegalCorpus;
+    use SeedsTheConnectedCorpus;
     use SeedsTheStrategyCorpus;
 
     /**
@@ -126,6 +128,7 @@ final class EvaluationCorpusTest extends TestCase
         $this->placesToExpandInto();
         $this->seedTheLegalCorpus();
         $this->seedTheStrategyCorpus();
+        $this->seedTheConnectedCorpus();
 
         // The gateway a case in `answer` mode talks to. Nothing leaves: every reply is scripted
         // by the case itself, and the provider below exists only so the router has something
@@ -1005,6 +1008,9 @@ final class EvaluationCorpusTest extends TestCase
             // One company each of the account the strategic cases are about, and both of those whose center is on.
             'plan', 'plan_empty', 'plan_off', 'plan_busy' => $this->userWithEverything([(int) $this->legalBooks[$key]->id]),
             'plan_two' => $this->userWithEverything([(int) $this->legalBooks['plan']->id, (int) $this->legalBooks['plan_empty']->id]),
+            // The company whose connectivity center is on, and nothing else: what the nine tools of the center
+            // tell is of one company at a time, and a second in view would be answered by none of them.
+            'connected' => $this->userWithEverything([(int) $this->legalBooks['connected']->id]),
             'plan_no_finance' => $this->everythingBut('plan', [Permissions::STRATEGY_VIEW_FINANCE]),
             'plan_busy_no_finance' => $this->everythingBut('plan_busy', [Permissions::STRATEGY_VIEW_FINANCE]),
             // Two companies, and not the right to see them beside each other.

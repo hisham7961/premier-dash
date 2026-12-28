@@ -1,6 +1,6 @@
 # V7: where the work stands, for whoever goes on
 
-> **للمالك باختصار:** لم يكتمل V7 بعد. كل ما بُني منه موجود في هذا الفرع وحده، و`main` لم يُمس ويبقى على V6. من بين 454 متطلبًا: 342 مُختبر، و12 منجز جزئيًا، و10 يمنعها سبب خارجي، و90 لم يبدأ. يبدأ الحساب الثاني من القسم «Start here» أدناه.
+> **للمالك باختصار:** لم يكتمل V7 بعد. كل ما بُني منه موجود في هذا الفرع وحده، و`main` لم يُمس ويبقى على V6. من بين 454 متطلبًا: 424 مُختبرًا، و9 منجزة جزئيًا، و10 يمنعها سبب خارجي، و11 لم تبدأ. يبدأ الحساب الثاني من القسم «Start here» أدناه.
 
 Read this first. Everything needed to go on from another account or machine is in the repository; nothing here depends on a conversation.
 
@@ -10,10 +10,9 @@ The owner stopped the work in the middle of waves D and E, because the account r
 
 | Piece | Built | Read by somebody who did not build it | Its findings |
 |---|---|---|---|
-| Waves A, B and C; `treasury`, `supply`, `marketing`, `commerce`, `ops`, `keep`, `tech`, `reports`, `assure`, `terms`, `plan`, `guard`, `whatif` | yes | yes | mended |
-| `tower` | yes | being read | |
-| `crew`, `walls` | being built, each in its own tree | | |
-| The gate: `scenes`, `speed`, `upgrade`, and the rows of `lead` | no | | |
+| Waves A, B and C; `treasury`, `supply`, `marketing`, `commerce`, `ops`, `keep`, `tech`, `reports`, `assure`, `terms`, `plan`, `guard`, `whatif`, `tower`, `walls`, `upgrade` | yes | yes | mended |
+| `crew`, `scenes` | yes | yes | mended |
+| The gate: `speed`, and the rows of `lead` | no | | |
 
 `python3 tools/v7/matrix.py --count` and `--list <piece> --open` say what is missing.
 
@@ -30,7 +29,11 @@ The owner stopped the work in the middle of waves D and E, because the account r
 3. **The findings** of `ops` and `keep`: done, all 23, each with a test that was red before.
 4. **An independent reading** of `center`, `tech` and `reports`: done, 25 findings, all mended.
 5. **`assure`, `terms`, `plan`, `guard`, `whatif`**: joined. Then **`tower`, `crew`**. The briefs are in `docs/v7/handoff/briefs/`. `tools/v7/lead/pieces.js` leads several pieces at once (built, read, mended), and its arguments lie ready in `tools/v7/lead/set/begin/wave-d.json` and `wave-e.json`.
-6. **The gate:** `scenes`, `walls` and `upgrade` beside each other, `speed` alone on a quiet machine.
+6. **The gate:** `scenes`, `walls` and `upgrade` are joined. **`speed` is the one piece left, and it needs the machine
+   to itself**: it measures, and it takes the database, Redis, the queue and a worker away in the middle of a long work to
+   see what survives, which would break anybody else measuring or drawing at the same time. The redesign of the product is
+   running beside this release with four or five engineers; the lead stops starting new ones, lets those in flight hand in,
+   and gives `speed` the empty machine. Nothing else of V7 waits on it.
 7. **The rows of `lead`:** the ten documents of §18, one independent review (§19) and no second one, a look at every page of the center on web and phone in both languages, the classification of §17.1, the report in Arabic. Then ask the owner whether V7 goes into `main`.
 
 ### How a piece is joined
@@ -43,7 +46,11 @@ Green on 27 December 2026 over the joined tree: every class, call, name and addr
 
 The first pipeline over that tree showed what else was red, and all of it is mended: what a view may ask, lists told in no order of their own, two amounts of small money, words of a refusal. The pipeline over the last push says whether anything is left.
 
-**Not run:** the upgrade there and back over this tree, and any page in a browser. The pipeline runs everything else.
+The upgrade there and back was rehearsed from V5 and V6, and from a V6 in use (`PERFORMANCE_AND_MIGRATION.md`, parts 2 to 4).
+
+In containers it was gone from both releases on 28 December 2026 (run 52196322078), and is gone once more over the last state (`gh workflow run ci.yml -f only=upgrade`).
+
+**Not run:** any page in a browser. The pipeline runs everything else.
 
 ### What finished pieces left to others
 
@@ -53,6 +60,8 @@ The first pipeline over that tree showed what else was red, and all of it is men
 - `center`: `integrations.sources_today` tells much of what the overview tells now.
 - `ties`: without rates a case in another currency stays without enough evidence. `life`: nothing compares the two pasts of a retired connector and its successor of another provider.
 - No page of the center was looked at in a browser since `builder`, `hub`, `treasury`, `life`, `marketing`, `commerce`, `supply`, `ops`, `keep`, `center`, `tech` and `reports` were joined.
+- `speed`: the first script of the web is 961 KB packed (3.4 MB unpacked). See what of it a first page does not need, before the pages themselves are measured.
+- The design of the whole product is worked on by itself on a branch of its own, kept on GitHub as `claude/optimistic-ramanujan-uwm3kg`, with its documents; the owner chose the direction on 27 December 2026. V7 is finished without waiting for it.
 - Promised to the owner: the slowest pages of V4 to V6 are measured again with the database's default setting (the compiler of queries on), and the last report says that they were measured with it off.
 
 ## What is asked, and by whom

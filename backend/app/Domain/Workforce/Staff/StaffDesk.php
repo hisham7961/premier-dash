@@ -573,7 +573,7 @@ final readonly class StaffDesk
     /** Whether a version is on its way: one is written, tested or reviewed at a time. */
     public function isOpen(V $version): bool
     {
-        return in_array($version->state, [V::DRAFT, V::TESTING, V::IN_REVIEW], true);
+        return in_array($version->state, V::OPEN, true);
     }
 
     /** @return list<string> */

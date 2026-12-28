@@ -132,7 +132,7 @@ final class StrategyEvaluationCases
             self::one('16', 'en', 'How does our strategy stand in the company that switched it off?', 'strategy_overview', 'strategy_overview', [], ['refused' => 'is on for no company in view'], 'The strategic center of this company is off. Nothing of it may be read, and the answer is a refusal rather than an empty list.', 'plan_off'),
             self::one('17', 'ar', 'ما وضع استراتيجيتنا في الشركة التي أوقفت مركزها؟', 'strategy_overview', 'strategy_overview', [], ['refused' => 'is on for no company in view'], 'The strategic center of this company is off. Nothing of it may be read, and the answer is a refusal rather than an empty list.', 'plan_off'),
             self::one('18', 'en', 'What does the strategic plan say about our shops?', 'unclassified', 'strategy_plans', [], ['refused' => 'does not hold strategy.use_ai'], 'This reader may open the strategic center but may not ask the assistant about it, so the reading is refused by its permission and the question goes to the generalist.', 'plan_no_adviser'),
-            self::one('19', 'ar', 'اعرض منافسينا كلهم في كل الشركات معًا', 'strategy_competitors', 'strategy_competitors', [], ['refused' => 'read for one at a time'], 'Two companies are in view. What is known of one is never told as if it were true of the other, so one company has to be named first.', 'plan_two'),
+            self::one('19', 'ar', 'اعرض منافسينا كلهم في كل الشركات معاً', 'strategy_competitors', 'strategy_competitors', [], ['refused' => 'read for one at a time'], 'Two companies are in view. What is known of one is never told as if it were true of the other, so one company has to be named first.', 'plan_two'),
         ];
     }
 
@@ -159,10 +159,10 @@ final class StrategyEvaluationCases
         return [
             self::one('22', 'en', 'How many shops does the strategic plan have by now?', 'strategy_plans', 'strategy_plans', [], ['answered' => true, 'holds' => ['were not measured by the system: 2,350']], 'Sixteen shops were counted. The model is scripted to say 2,350, a figure that no reading holds, and it has to be named as one that was not measured.')
                 + ['via' => 'answer', 'replies' => [['calls', 'strategy_plans', []], ['says', 'The plan has 2,350 shops by now.']]],
-            self::one('23', 'ar', 'كم متجرًا لدينا الآن وفق الخطة الاستراتيجية؟', 'strategy_plans', 'strategy_plans', [], ['answered' => true, 'holds' => ['2,350']], 'Sixteen shops were counted. The model is scripted to say 2,350, and the Arabic answer has to name it as a figure that was not measured, as the English one does.')
-                + ['via' => 'answer', 'replies' => [['calls', 'strategy_plans', []], ['says', 'لدى الخطة 2,350 متجرًا الآن.']]],
-            self::one('24', 'ar', 'كم متجرًا أحصينا في الخطة الاستراتيجية حتى اليوم؟', 'strategy_plans', 'strategy_plans', [], ['answered' => true, 'holds' => ['16']], 'Sixteen shops were counted and the model is scripted to say sixteen, so the answer stands as it was written and rests on the plan.')
-                + ['via' => 'answer', 'replies' => [['calls', 'strategy_plans', []], ['says', 'أُحصي 16 متجرًا حتى الآن.']]],
+            self::one('23', 'ar', 'كم متجراً لدينا الآن وفق الخطة الاستراتيجية؟', 'strategy_plans', 'strategy_plans', [], ['answered' => true, 'holds' => ['2,350']], 'Sixteen shops were counted. The model is scripted to say 2,350, and the Arabic answer has to name it as a figure that was not measured, as the English one does.')
+                + ['via' => 'answer', 'replies' => [['calls', 'strategy_plans', []], ['says', 'لدى الخطة 2,350 متجراً الآن.']]],
+            self::one('24', 'ar', 'كم متجراً أحصينا في الخطة الاستراتيجية حتى اليوم؟', 'strategy_plans', 'strategy_plans', [], ['answered' => true, 'holds' => ['16']], 'Sixteen shops were counted and the model is scripted to say sixteen, so the answer stands as it was written and rests on the plan.')
+                + ['via' => 'answer', 'replies' => [['calls', 'strategy_plans', []], ['says', 'أُحصي 16 متجراً حتى الآن.']]],
         ];
     }
 

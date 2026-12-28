@@ -11,7 +11,7 @@ return [
     'auth' => [
         'kind' => 'signed', 'by' => 'hmac', 'with' => ['key' => 'secret', 'over' => '{method}{path}{moment}', 'to' => 'X-Sign', 'moment_to' => 'X-Moment', 'as' => 'hex'], 'also' => ['X-Client' => '{secret:number}'],
         'secrets' => [['key' => 'number', 'names' => ['en' => 'Number', 'ar' => 'الرقم']], ['key' => 'secret', 'names' => ['en' => 'Secret', 'ar' => 'السر']]],
-        'reads' => [], 'how' => ['en' => 'Ask the carrier for a key that reads.', 'ar' => 'اطلب من شركة الشحن مفتاحًا للقراءة.'],
+        'reads' => [], 'how' => ['en' => 'Ask the carrier for a key that reads.', 'ar' => 'اطلب من شركة الشحن مفتاحاً للقراءة.'],
     ],
     'probe' => ['path' => '/me', 'must' => ['id'], 'name' => 'name'],
     'sources' => ['kind' => 'carrier', 'one' => ['key' => 'id', 'name' => 'name', 'currency' => 'currency']],

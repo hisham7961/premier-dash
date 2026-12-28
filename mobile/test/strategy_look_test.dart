@@ -794,10 +794,10 @@ void main() {
         1: 'عنصر واحد',
         2: 'عنصران',
         10: '10 عناصر',
-        11: '11 عنصرًا',
-        99: '99 عنصرًا',
+        11: '11 عنصراً',
+        99: '99 عنصراً',
         100: '100 عنصر',
-        111: '111 عنصرًا',
+        111: '111 عنصراً',
       };
       final row = (centerAnswer('watchlists')['data'] as List).first as Map<String, dynamic>;
       final screen = await _open(

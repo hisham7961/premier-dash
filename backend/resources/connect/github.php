@@ -29,7 +29,7 @@ return [
         'reads' => ['metadata:read', 'issues:read', 'pull_requests:read', 'actions:read', 'contents:read'], 'refuses' => ['*:write', 'administration:*', 'secrets:*'],
         'how' => [
             'en' => 'On GitHub open Settings, Developer settings, Personal access tokens, Fine-grained tokens, and generate one. Choose the organization as resource owner and Only select repositories. Under Repository permissions set Read-only for Issues, Pull requests, Actions and Contents; Metadata comes by itself. Releases need Contents: this platform asks for no file with it. Choose Read and write nowhere. An organization may have to approve the token first. It costs nothing.',
-            'ar' => 'في GitHub افتح Settings ثم Developer settings ثم Personal access tokens ثم Fine-grained tokens وأنشئ رمزًا. اختر المؤسسة مالكًا للموارد ثم Only select repositories. ضمن Repository permissions اختر Read-only لكل من Issues وPull requests وActions وContents، أما Metadata فتُضاف تلقائيًا. الإصدارات تحتاج Contents، ولا تطلب هذه المنصة بها أي ملف. لا تختر Read and write في أي مكان. قد يلزم أن توافق المؤسسة على الرمز أولًا. لا رسوم على ذلك.',
+            'ar' => 'في GitHub افتح Settings ثم Developer settings ثم Personal access tokens ثم Fine-grained tokens وأنشئ رمزاً. اختر المؤسسة مالكاً للموارد ثم Only select repositories. ضمن Repository permissions اختر Read-only لكل من Issues وPull requests وActions وContents، أما Metadata فتُضاف تلقائياً. الإصدارات تحتاج Contents، ولا تطلب هذه المنصة بها أي ملف. لا تختر Read and write في أي مكان. قد يلزم أن توافق المؤسسة على الرمز أولاً. لا رسوم على ذلك.',
         ],
     ],
     'probe' => ['path' => '/user', 'headers' => $as, 'must' => ['id', 'login']],
@@ -83,7 +83,7 @@ return [
     ],
     'gaps' => [
         'en' => ['How far a fine-grained token reaches is not told by GitHub. Give one that only reads.', 'No code, no words of a commit, no title of an issue and nobody\'s name is taken in, and no figure about a person is made.', 'Runs are read by the day they were made, 1,000 a day at most: more than that ends the reading as not whole. The last 7 days are read again, so one that ends later than that is seen to have ended with the weekly comparison. What GitHub charges is brought in as a file.', 'The name of a repository is one of its kind only with its owner. After another token or another owner was given, each repository waits until a person gives it to its company once more.'],
-        'ar' => ['لا يذكر GitHub مدى صلاحيات الرمز، فأعطِ رمزًا للقراءة فقط.', 'لا تؤخذ الشيفرة ولا نصوص الإيداعات ولا عناوين المسائل ولا اسم أحد، ولا يُحسب رقم عن أي شخص.', 'تُقرأ عمليات التشغيل بحسب يوم إنشائها وبحد أقصى 1,000 في اليوم، وما زاد على ذلك يُنهي القراءة على أنها غير مكتملة. تُعاد قراءة آخر 7 أيام، وما ينتهي بعدها تُعرف نهايته مع المقارنة الأسبوعية. ما يتقاضاه GitHub يُستورد ملفًا.', 'اسم المستودع لا يميّزه إلا مع مالكه. بعد إعطاء رمز آخر أو مالك آخر ينتظر كل مستودع حتى يسنده شخص إلى شركته من جديد.'],
+        'ar' => ['لا يذكر GitHub مدى صلاحيات الرمز، فأعطِ رمزاً للقراءة فقط.', 'لا تؤخذ الشيفرة ولا نصوص الإيداعات ولا عناوين المسائل ولا اسم أحد، ولا يُحسب رقم عن أي شخص.', 'تُقرأ عمليات التشغيل بحسب يوم إنشائها وبحد أقصى 1,000 في اليوم، وما زاد على ذلك يُنهي القراءة على أنها غير مكتملة. تُعاد قراءة آخر 7 أيام، وما ينتهي بعدها تُعرف نهايته مع المقارنة الأسبوعية. ما يتقاضاه GitHub يُستورد ملفاً.', 'اسم المستودع لا يميّزه إلا مع مالكه. بعد إعطاء رمز آخر أو مالك آخر ينتظر كل مستودع حتى يسنده شخص إلى شركته من جديد.'],
     ],
     'costs' => null,
 ];

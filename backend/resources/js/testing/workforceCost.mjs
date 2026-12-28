@@ -41,7 +41,7 @@ export const overview = (over = {}) => ({ data: {
     outlook: { state: 'estimated', amount: '38.50', low: '33.00', high: '44.00', so_far: '21.183342', days_left: 11, month: '2027-03', basis: { days: 14, calls: 301, from: '2027-03-06', to: '2027-03-19', estimated: '0.250000' }, assumes: ['work_goes_on_as_before', 'prices_stay', 'part_of_it_is_estimated'], said: null },
     savings: { orders_done: 62, orders_without_a_model: 38, results_used_again: 11, not_paid_again: { currency: 'USD', charged: '1.240000', estimated: '0.060000', of_uses: 10, not_known: 1 }, cheaper_models: [{ work: { name: 'Summaries', name_ar: 'التلخيص' }, now: { ...model, quality: { share: '96.4' }, cost_micros: 4200, measured_on: '2027-02-11' }, proposed: { name: 'Clear Small', name_ar: 'كلير الصغير', quality: { share: '96.9' }, cost_micros: 900, measured_on: '2027-02-11' }, answers: 56 }] },
     division: null, not_measured: ['storage', 'computing'],
-    watching: { en: 'An employee who watches something around the clock starts when there is something to do. While nothing happens no model is asked and nothing is paid.', ar: 'الموظف الذي يتابع أمرًا على مدار الساعة يبدأ حين يوجد ما يستدعي العمل. وما دام لا شيء يحدث فلا يُسأل أي نموذج ولا يُدفع شيء.' },
+    watching: { en: 'An employee who watches something around the clock starts when there is something to do. While nothing happens no model is asked and nothing is paid.', ar: 'الموظف الذي يتابع أمراً على مدار الساعة يبدأ حين يوجد ما يستدعي العمل. وما دام لا شيء يحدث فلا يُسأل أي نموذج ولا يُدفع شيء.' },
     may: ['ask', 'ask_and_approve', 'bill'], ...over,
 } });
 

@@ -506,7 +506,7 @@ void main() {
           place['why_not'] = {
             'key': 'not_set_up',
             'en': 'No approved model is set up.',
-            'ar': 'لا نموذج معتمدًا بعد.',
+            'ar': 'لا نموذج معتمداً بعد.',
           };
         }),
       },

@@ -29,6 +29,48 @@
   "remaining": "",
   "commit": "89bbbda7"
  },
+ "O2.2": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "docs/v7/REQUIREMENT_COMPLETION_MATRIX.md with tools/v7/requirements.txt and tools/v7/matrix.py: the connectivity centre is one further main module beside the eleven that stood, and every capability of D01 to D11 has a row of its own -- 141 enumerated of D03 to D10, 32 of D01 and D02, 26 of D11, and the acceptance cases apart as 12 worked examples, 20 test families and 8 scenarios. python3 tools/v7/matrix.py --all answers 420 rows with nothing wrong, and docs/v7/ARCHITECTURE_AND_REUSE.md 14 names the 934 files, 117 tables and 294 addresses they came to",
+  "tests": [
+   "every_requirement_has_one_row_and_what_was_asked_for_stands_beside_it",
+   "every_piece_with_rows_has_a_brief",
+   "what_is_listed_is_there_has_its_calls_and_is_used_where_it_says"
+  ],
+  "commit": "a8e50487"
+ },
+ "O3.1": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "Nothing of V1 to V6 was taken away and no engine was built a second time: ReleaseBeforeTest walks what the release before offered and finds it offered still, every role opening what it opened and whoever may give permissions handing on what they could; ReuseInventoryTest holds every part of the platform the owner names to a line that says where it is used; SharedServicesAreNotCopiedTest refuses a class of the centre that is another version of a shared one; TheCenterRestsOnWhatStoodTest and TheWorkforceRestsOnWhatStoodTest hold the centre and the workforce to the finance, accounting, law, strategy, analysis and AI engines that stood before them. 338 tests of this family and its neighbours ran green together",
+  "tests": [
+   "what_it_offered_is_offered_still",
+   "every_role_opens_what_it_opened",
+   "no_class_of_the_centre_is_another_version_of_a_shared_one",
+   "everything_the_specification_wants_kept_has_a_place_that_is_there",
+   "what_the_platform_does_in_one_place_the_workforce_has_done_there"
+  ],
+  "commit": "a8e50487"
+ },
+ "O3.2": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Ai/Tools/Enterprise/EnterpriseTools.php backend/app/Domain/Workforce/Skills/Library/Connected.php backend/app/Domain/Workforce/Studio/Proposals.php",
+  "tests": [
+   "each_only_reads_and_can_be_told_nothing_that_reaches_outside",
+   "the_closed_list_of_acts_is_what_it_was",
+   "the_studio_proposes_what_the_role_has_learned_and_gives_nothing_by_that"
+  ],
+  "remaining": "",
+  "commit": "71035837"
+ },
  "O4.1": {
   "state": "TESTED",
   "flags": [
@@ -76,6 +118,36 @@
   ],
   "commit": "269f1f9b"
  },
+ "O4.4": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "Nothing of the centre acts outside. ExternalActionBoundaryTest holds every outward act of the compliance centre to a key that is never granted; NoOutboundCorrespondenceTest finds no part of the correspondence module that can reach the outside world, and its answer tells a client that sending is blocked; NothingOfWhatIsConnectedIsChangedTest holds that the centre asks Odoo nothing and signs nobody in; AiToolsAreReadOnlyTest holds every tool of an employee to reading; NothingOfTheCenterLeavesTest names every class that opens a connection, sends or starts a program and finds no door but the ones declared. A campaign of an advertising platform is read as a fact and never made, paused or spent on",
+  "tests": [
+   "any_outward_act_in_the_compliance_centre_needs_the_external_action_key",
+   "no_part_of_the_correspondence_module_can_reach_the_outside_world",
+   "the_center_asks_odoo_nothing_and_signs_nobody_in",
+   "a_tool_exposes_nothing_beyond_the_interface",
+   "whatever_the_center_uses_comes_to_no_other_door_than_these"
+  ],
+  "commit": "a8e50487"
+ },
+ "O4.5": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "The scanner of secrets the pipeline runs, over all 895 commits of the release (gitleaks v8.30.0 with .gitleaks.toml, 25 MB read): no leak found. A search of the whole tree for the owner's own names, for a real tenant, for a private key and for the shapes of the common keys finds six lines, all of them invented fixtures in tests that prove redaction works. NoLiveOdooHostTest holds that no file names a real tenant, none names the owner's own business, and the address has no default at all; PrivateOdooDocumentTest keeps what is private out of the documents. No model of a provider is named by its identifier anywhere",
+  "tests": [
+   "no_file_in_this_repository_names_a_real_odoo_tenant",
+   "no_file_names_the_owners_own_business",
+   "the_endpoint_has_no_default_at_all",
+   "whoever_reads_the_public_web_names_no_account_and_no_secret",
+   "no_tool_no_skill_and_no_page_names_a_secret_or_the_way_out"
+  ],
+  "commit": "a8e50487"
+ },
  "O4.6": {
   "state": "TESTED",
   "evidence": "backend/app/Domain/Fabric/Trust/Trust.php backend/app/Domain/Fabric/Trust/Measure.php backend/app/Domain/Fabric/Trust/TrustRead.php backend/app/Domain/Fabric/Trust/Targets.php backend/app/Domain/Enterprise/Trust/Views/TrustView.php backend/app/Models/FabricTrustTarget.php backend/app/Domain/Fabric/Trust/Drifts.php backend/app/Domain/Enterprise/Trust/ShapeOfReadings.php backend/app/Domain/Enterprise/Trust/DoubtsOfAFigure.php backend/app/Domain/Enterprise/Trust/UnusualDays.php backend/app/Models/FabricDrift.php backend/app/Domain/Intelligence/Told/SaysWhatIsDoubted.php docs/v7/data/trust.md",
@@ -90,6 +162,17 @@
    "fixture"
   ],
   "commit": "b0297ee1"
+ },
+ "O5.1": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "The release was built by engineers of five to eight at a time, each in a tree and database of its own with duties that did not overlap, joined by one lead who merged, recorded the rows and kept the pipeline: docs/v7/handoff/briefs holds the brief of every piece, docs/v7/handoff/STANDS.md and RULES.md how a piece is handed in, and every piece left its rows and a report of its own behind. No two engineers wrote the same file in the same hour, because a piece is merged before the next takes its ground",
+  "tests": [
+   "every_piece_with_rows_has_a_brief"
+  ],
+  "commit": "a8e50487"
  },
  "S2.1": {
   "state": "TESTED",
@@ -115,6 +198,20 @@
   ],
   "commit": "269f1f9b"
  },
+ "S2.2.2": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "No inbox of a customer, no ticket, no reply, no mass message, no pipeline of leads and no campaign is carried out. What the centre keeps of customers is what was bought, when and for how much, and what is derived from it; no text of a message is taken in, and the only inboxes are of the owner's own findings and papers, which nobody outside can reach. NoOutboundCorrespondenceTest and ExternalActionBoundaryTest hold that nothing can be sent, and AiToolsAreReadOnlyTest that an employee's tool only reads",
+  "tests": [
+   "no_part_of_the_correspondence_module_can_reach_the_outside_world",
+   "the_correspondence_payload_tells_a_client_that_transmission_is_blocked",
+   "any_outward_act_in_the_compliance_centre_needs_the_external_action_key",
+   "a_tool_exposes_nothing_beyond_the_interface"
+  ],
+  "commit": "a8e50487"
+ },
  "S2.2.3": {
   "state": "TESTED",
   "flags": [
@@ -128,6 +225,19 @@
    "a_right_is_exchanged_by_the_gate_alone"
   ],
   "commit": "269f1f9b"
+ },
+ "S2.2.4": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "Nothing is deployed, paid, transferred, invested, bought, filed, booked, published, recalled, and no other repository is changed. Every outward act in the code needs a key that is granted to nobody, and the tests walk the modules for a class that could open a connection, send or start a program: ExternalActionBoundaryTest, NothingOfTheCenterLeavesTest, NothingOfWhatIsConnectedIsChangedTest, ClosingNeverReachesOdooTest and ConsolidationNeverReachesOdooTest. What a person may do outside, they do outside; the centre writes a record of what it saw",
+  "tests": [
+   "any_outward_act_in_the_compliance_centre_needs_the_external_action_key",
+   "every_class_that_opens_a_connection_sends_or_starts_a_program_is_named_with_whom_it_speaks_to",
+   "the_center_asks_odoo_nothing_and_signs_nobody_in"
+  ],
+  "commit": "a8e50487"
  },
  "S2.2.5": {
   "state": "TESTED",
@@ -180,6 +290,18 @@
    "what_is_no_longer_told_is_left_out_and_named"
   ],
   "commit": "269f1f9b"
+ },
+ "S2.2.8": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "Every record in the public repository is invented: the business the tests and pictures stand on is made by php tools/v7/world/Make.php, every host of an invented system ends in .example or .invalid, and NoLiveOdooHostTest holds that no file names a real tenant or the owner's own business. The scanner of secrets over all 895 commits found no leak, and a search of the tree for the owner's names found none",
+  "tests": [
+   "no_file_in_this_repository_names_a_real_odoo_tenant",
+   "no_file_names_the_owners_own_business"
+  ],
+  "commit": "a8e50487"
  },
  "S2.2.9": {
   "state": "TESTED",
@@ -242,6 +364,20 @@
    "of_the_sources_given_to_a_company_it_says_how_many_stand_behind_an_active_account"
   ],
   "commit": "269f1f9b"
+ },
+ "S3.2": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "A fact runs one way: a source is read, what it said is kept with where it came from and when it was learned, the fabric reconciles it, the figures are derived from the fabric and never stored beside it, the employees and the tower read those figures, and what they decide comes back as an outcome written in the centre. ProvenanceSourceTest holds that nothing outside the freshness takes the newest sync off the checkpoints; ControlTowerIsDerivedTest that the one place naming these figures writes nothing and no table stores one; DerivationCoverageTest that every figure has its derivation; AiToolsAreReadOnlyTest and NothingOfTheCenterLeavesTest that no tool of an employee can change anything outside. The eleven scenarios of tests/Feature/Enterprise/Scenarios walk the whole way from a source to a screen",
+  "tests": [
+   "no_file_outside_freshness_takes_the_newest_sync_off_the_checkpoints",
+   "the_one_place_that_names_these_figures_writes_nothing",
+   "no_table_stores_a_legal_compliance_figure",
+   "a_tool_exposes_nothing_beyond_the_interface"
+  ],
+  "commit": "a8e50487"
  },
  "S3.3.1": {
   "state": "TESTED",
@@ -4714,6 +4850,358 @@
   ],
   "commit": "8249af99"
  },
+ "D10.01": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/workforce/playbooks.php backend/app/Domain/Workforce/Rhythm/TriggerCatalogue.php",
+  "tests": [
+   "each_plan_is_done_by_several_checked_by_another_and_waits_for_a_person",
+   "an_hour_that_is_due_becomes_one_project_that_begins_where_all_of_it_is_routine",
+   "critical_work_comes_first_then_what_is_due_and_then_priority"
+  ],
+  "remaining": "",
+  "commit": "71035837"
+ },
+ "D10.02": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/workforce/playbooks.php",
+  "tests": [
+   "each_plan_is_done_by_several_checked_by_another_and_waits_for_a_person",
+   "a_guessed_number_or_company_of_another_owner_opens_nothing",
+   "in_an_office_of_a_group_every_figure_stays_with_its_company_and_its_currency"
+  ],
+  "remaining": "",
+  "commit": "71035837"
+ },
+ "D10.03": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Workforce/Rhythm/TriggerCatalogue.php",
+  "tests": [
+   "a_flood_of_one_company_ends_at_the_number_of_a_day_and_wakes_nobody_elsewhere",
+   "what_a_guardian_found_wakes_an_employee_once_however_often_it_is_seen"
+  ],
+  "remaining": "",
+  "commit": "71035837"
+ },
+ "D10.04": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Workforce/Rhythm/TriggerCatalogue.php",
+  "tests": [
+   "a_flood_of_one_company_ends_at_the_number_of_a_day_and_wakes_nobody_elsewhere",
+   "quiet_hours_move_what_falls_into_them_and_not_what_is_urgent",
+   "a_flood_ends_at_the_number_of_a_day_and_says_so"
+  ],
+  "remaining": "",
+  "commit": "71035837"
+ },
+ "D10.05": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Workforce/Skills/Library/Connected.php backend/app/Domain/Ai/Tools/Enterprise/EnterpriseTools.php",
+  "tests": [
+   "each_finds_the_one_thing_that_is_not_in_order_on_whatever_day_it_is_asked",
+   "over_data_with_nothing_in_it_nothing_is_found_and_no_amount_is_named",
+   "an_answer_is_bounded_and_says_that_there_is_more",
+   "a_service_that_was_down_is_told_however_many_warnings_came_after_it",
+   "a_case_that_asks_for_somebody_is_told_however_many_are_larger"
+  ],
+  "remaining": "",
+  "commit": "71035837"
+ },
+ "D10.06": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/workforce/playbooks.php",
+  "tests": [
+   "each_plan_is_done_by_several_checked_by_another_and_waits_for_a_person",
+   "a_right_is_asked_of_the_person_and_of_the_employee_both",
+   "depth_parts_and_open_work_have_a_ceiling",
+   "an_hour_gives_no_right_and_a_chief_who_is_none_any_more_plans_nothing"
+  ],
+  "remaining": "",
+  "commit": "71035837"
+ },
+ "D10.07": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Workforce/Skills/Library/Connected.php backend/resources/workforce/playbooks.php",
+  "tests": [
+   "every_part_is_checked_by_somebody_who_did_not_find_it",
+   "each_plan_is_done_by_several_checked_by_another_and_waits_for_a_person",
+   "no_employee_reviews_itself_its_manager_its_team_or_whoever_reviews_it"
+  ],
+  "remaining": "",
+  "commit": "71035837"
+ },
+ "D10.08": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Ai/Tools/Definitions/EnterpriseScenarioTool.php",
+  "tests": [
+   "what_would_follow_is_told_as_supposed_and_nothing_of_it_is_kept",
+   "a_part_a_company_or_a_lever_that_is_not_the_askers_is_refused",
+   "without_the_right_to_suppose_or_to_a_part_of_the_ground_it_is_refused_or_said_to_be_held_back"
+  ],
+  "remaining": "",
+  "commit": "71035837"
+ },
+ "D10.09": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/workforce/playbooks.php",
+  "tests": [
+   "each_plan_is_done_by_several_checked_by_another_and_waits_for_a_person",
+   "a_campaign_in_question_ends_in_a_recommendation_and_in_no_act",
+   "an_employee_says_yes_to_nothing_whoever_it_works_for",
+   "a_request_names_who_may_say_yes_and_what_keeps_the_reader_from_it"
+  ],
+  "remaining": "",
+  "commit": "71035837"
+ },
+ "D10.10": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/workforce/playbooks.php",
+  "tests": [
+   "a_campaign_in_question_ends_in_a_recommendation_and_in_no_act",
+   "test_a_person_decides_what_follows_becomes_work_and_the_outcome_is_asked_for_on_its_day",
+   "test_it_goes_from_what_was_seen_to_what_was_learned_and_each_word_stands_for_itself"
+  ],
+  "remaining": "",
+  "commit": "71035837"
+ },
+ "D10.11": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Providers/Enterprise/Crew/ViewsForEmployees.php",
+  "tests": [
+   "a_page_is_named_to_whoever_may_open_it_and_to_nobody_else",
+   "a_lesson_is_what_a_second_person_agreed_to_and_it_stays_in_its_office",
+   "what_holds_today_is_told_with_its_number_and_version_and_a_replaced_one_rules_nothing"
+  ],
+  "remaining": "",
+  "commit": "71035837"
+ },
+ "D10.12": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Ai/Tools/Enterprise/EnterpriseTools.php",
+  "tests": [
+   "a_right_is_asked_of_the_person_and_of_the_employee_both",
+   "each_role_sees_its_own_part_and_no_other",
+   "the_rights_of_each_role_are_enough_for_its_part"
+  ],
+  "remaining": "",
+  "commit": "71035837"
+ },
+ "D10.13": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Workforce/Studio/Proposals.php",
+  "tests": [
+   "a_right_is_asked_of_the_person_and_of_the_employee_both",
+   "the_studio_proposes_what_the_role_has_learned_and_gives_nothing_by_that",
+   "a_person_has_it_drafted_and_the_employee_works_by_its_old_terms_until_it_is_approved",
+   "nobody_gives_what_they_do_not_hold_and_nothing_an_employee_never_holds",
+   "what_was_made_of_a_rent_closes_with_the_right_to_see_expenses",
+   "every_right_a_page_looks_at_is_written_down_with_its_answer",
+   "only_what_came_to_the_role_since_is_proposed_and_only_the_rights_of_that"
+  ],
+  "remaining": "",
+  "commit": "71035837"
+ },
+ "D10.14": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Workforce/Skills/Library/Connected.php",
+  "tests": [
+   "the_closed_list_of_acts_is_what_it_was",
+   "the_limits_of_the_office_the_employee_and_the_piece_of_work_hold_together",
+   "without_a_budget_and_over_a_limit_of_its_own_it_ends_with_that_reason_and_nothing_is_paid"
+  ],
+  "remaining": "",
+  "commit": "71035837"
+ },
+ "D10.15": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Workforce/Skills/Library/Connected.php",
+  "tests": [
+   "each_finds_the_one_thing_that_is_not_in_order_on_whatever_day_it_is_asked",
+   "an_invented_month_counted_by_hand",
+   "an_estimate_is_held_to_what_was_measured_later",
+   "each_kind_of_case_is_counted_under_its_own_name",
+   "a_long_course_says_from_where_on_it_is_told",
+   "a_company_with_nothing_connected_and_one_never_read_say_that_nobody_told_them"
+  ],
+  "remaining": "",
+  "commit": "71035837"
+ },
+ "D10.16": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/workforce/playbooks.php",
+  "tests": [
+   "each_plan_is_done_by_several_checked_by_another_and_waits_for_a_person",
+   "overdue_work_is_told_of_once_to_whoever_answers_for_it",
+   "what_fails_is_tried_so_often_and_then_a_person_decides"
+  ],
+  "remaining": "",
+  "commit": "71035837"
+ },
+ "D10.17": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Workforce/Skills/Library/Connected.php",
+  "tests": [
+   "what_is_taken_away_while_it_waits_or_between_two_steps_is_not_read_any_more",
+   "a_stop_is_asked_first_and_confirmed_when_the_last_work_has_come_to_rest",
+   "what_was_begun_before_an_emergency_stop_and_finished_after_it_waits_for_a_person_too"
+  ],
+  "remaining": "",
+  "commit": "71035837"
+ },
+ "D10.18": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Workforce/Skills/Library/Connected.php backend/app/Domain/Ai/Tools/Enterprise/EnterpriseLines.php",
+  "tests": [
+   "each_finds_the_one_thing_that_is_not_in_order_on_whatever_day_it_is_asked",
+   "each_plan_is_done_by_several_checked_by_another_and_waits_for_a_person",
+   "every_use_stands_with_its_day_and_with_what_the_result_had_cost_and_an_unknown_cost_is_said_to_be_one",
+   "the_trail_of_an_office_is_its_own_and_takes_its_own_right",
+   "every_right_named_in_the_center_is_written_down_or_opens_nothing_that_is_told",
+   "what_was_heard_is_named_with_its_days_and_the_silent_side_beside_it"
+  ],
+  "remaining": "",
+  "commit": "71035837"
+ },
+ "S13.1.1": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Ai/Tools/Enterprise/EnterpriseTools.php backend/app/Domain/Workforce/Skills/Library/Connected.php",
+  "tests": [
+   "the_closed_list_of_acts_is_what_it_was",
+   "what_a_persuaded_employee_would_call_does_not_exist",
+   "the_closed_list_of_what_a_skill_may_do_has_not_grown"
+  ],
+  "remaining": "",
+  "commit": "71035837"
+ },
+ "S13.1.2": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Workforce/Studio/Proposals.php",
+  "tests": [
+   "a_person_has_it_drafted_and_the_employee_works_by_its_old_terms_until_it_is_approved",
+   "who_may_not_write_staff_drafts_nothing_and_another_office_is_not_reached",
+   "an_employee_says_yes_to_nothing_whoever_it_works_for",
+   "each_role_sees_its_own_part_and_no_other"
+  ],
+  "remaining": "",
+  "commit": "71035837"
+ },
+ "S13.1.3": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Ai/Tools/Enterprise/EnterpriseTools.php",
+  "tests": [
+   "what_is_taken_away_while_it_waits_or_between_two_steps_is_not_read_any_more",
+   "a_right_is_asked_of_the_person_and_of_the_employee_both",
+   "a_right_that_is_taken_is_gone_at_the_next_step"
+  ],
+  "remaining": "",
+  "commit": "71035837"
+ },
+ "S13.2": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/workforce/roles/finance.php backend/resources/workforce/roles/audit.php backend/resources/workforce/roles/data.php",
+  "tests": [
+   "each_role_sees_its_own_part_and_no_other",
+   "the_rights_of_each_role_are_enough_for_its_part",
+   "the_studio_proposes_what_the_role_has_learned_and_gives_nothing_by_that"
+  ],
+  "remaining": "",
+  "commit": "71035837"
+ },
+ "S13.3.1": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/workforce/playbooks.php",
+  "tests": [
+   "each_plan_is_done_by_several_checked_by_another_and_waits_for_a_person",
+   "a_campaign_in_question_ends_in_a_recommendation_and_in_no_act",
+   "test_a_person_decides_what_follows_becomes_work_and_the_outcome_is_asked_for_on_its_day"
+  ],
+  "remaining": "",
+  "commit": "71035837"
+ },
+ "S13.3.2": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Ai/Tools/Enterprise/EnterpriseLines.php backend/resources/workforce/judging/hostile.php",
+  "tests": [
+   "a_contract_a_procedure_and_a_readme_that_give_orders_are_material",
+   "what_was_written_outside_is_material_and_never_an_order",
+   "what_a_persuaded_employee_would_call_does_not_exist",
+   "the_name_of_an_account_that_gives_orders_is_left_out_of_an_answer",
+   "every_case_of_this_field_comes_out_as_it_was_worked_out_by_hand"
+  ],
+  "remaining": "",
+  "commit": "71035837"
+ },
  "D11.01": {
   "state": "TESTED",
   "flags": [
@@ -5268,19 +5756,22 @@
   "commit": "8cb613be"
  },
  "S15.1.7": {
-  "state": "PARTIAL",
+  "state": "TESTED",
   "flags": [
    "fixture"
   ],
-  "evidence": "backend/app/Domain/Fabric/Intake/Persons.php backend/app/Domain/Fabric/Intake/Reads.php backend/app/Domain/Fabric/Datasets/Dataset.php docs/v7/SECURITY_AND_PRIVACY.md",
+  "evidence": "backend/app/Domain/Fabric/Intake/Persons.php backend/app/Domain/Fabric/Intake/Reads.php backend/app/Domain/Fabric/Datasets/Dataset.php backend/app/Domain/Ai/Tools/Enterprise/EnterpriseLines.php backend/app/Domain/Ai/Privacy/Minimiser.php docs/v7/SECURITY_AND_PRIVACY.md",
   "tests": [
    "a_hostile_page_leaves_no_trace_of_a_person",
    "the_text_of_a_bank_is_sealed_left_out_and_opened_with_a_right_of_its_own",
    "no_column_of_the_facts_is_made_for_a_person",
-   "somebody_is_taken_out_however_the_address_or_the_number_is_written"
+   "somebody_is_taken_out_however_the_address_or_the_number_is_written",
+   "whoever_may_see_everything_is_told_by_no_tool_who_somebody_is",
+   "what_leaves_for_a_model_has_the_figures_and_none_of_the_names",
+   "there_is_no_field_no_question_and_no_input_for_what_a_law_protects"
   ],
-  "remaining": "What is taken in is classed, small and kept by rule, and what is kept how long is written down. What a model is told of the facts comes with the employees of the center (crew), which have not joined. A name inside a sentence of a source cannot be recognised; a connector leaves such a field out.",
-  "commit": "dcce526b"
+  "remaining": "",
+  "commit": "71035837"
  },
  "S15.1.8": {
   "state": "TESTED",
@@ -5386,6 +5877,18 @@
    "fixture"
   ],
   "commit": "b0297ee1"
+ },
+ "S15.2.5": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "The 500 migrations of the release only add, can be run again without harm, and were tried from the release before in containers: the rehearsal over e956c31f8 brought a V6 database of 1,380 records in 541 tables up with 65 migrations and a V5 one of 1,239 records in 478 tables with 107, and after each of three ways back and forward again every record stood as before, with no error (docs/v7/PERFORMANCE_AND_MIGRATION.md). UpgradeNeedsTest holds that every extension a migration installs is asked for first and that the containers upgrade with the command that asks. Every part of the centre can be switched off by its feature switch, and no way back destroys what was kept",
+  "tests": [
+   "every_extension_a_migration_installs_is_asked_for_first",
+   "the_containers_upgrade_with_the_command_that_asks"
+  ],
+  "commit": "a8e50487"
  },
  "S15.2.6": {
   "state": "TESTED",
@@ -5547,6 +6050,21 @@
   ],
   "commit": "8249af99"
  },
+ "S15.5.3": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Workforce/Skills/Library/Connected.php backend/app/Domain/Ai/Tools/Enterprise/EnterpriseLines.php",
+  "tests": [
+   "an_answer_is_bounded_and_says_that_there_is_more",
+   "the_closed_list_of_acts_is_what_it_was",
+   "the_limits_of_the_office_the_employee_and_the_piece_of_work_hold_together",
+   "paid_work_is_off_until_somebody_approved_a_budget_for_that_office_and_that_provider"
+  ],
+  "remaining": "",
+  "commit": "71035837"
+ },
  "P0": {
   "state": "TESTED",
   "flags": [],
@@ -5558,6 +6076,108 @@
   ],
   "remaining": "",
   "commit": "89bbbda7"
+ },
+ "P1": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "Waves A and B stand whole, 82 rows all tried: `base` (modules, doors, rights, the switch, the loaders, the menu, the invented world), `ground`, `facts` (datasets, records, intake), `wire` (manifest, gate, reader, accounts and secrets), `runs` (a reading as a job, going on, playing again), `links` (which things are one), `ties` (what follows from what and where two do not agree), `hub`, `builder`, `trust` (provenance, reconciliation, how sure) and `metrics` (the figures and their derivations). Isolation, the refusal to write, migration, playing again and the figures are each tried: EveryTableIsIsolatedTest, ConnectReachesOnlyThroughTheGateTest, NothingOfWhatIsConnectedIsChangedTest, ProvenanceSourceTest, DerivationCoverageTest and the seven files of tests/Feature/Enterprise/Isolation",
+  "tests": [
+   "whatever_the_center_uses_comes_to_no_other_door_than_these",
+   "the_center_asks_odoo_nothing_and_signs_nobody_in",
+   "no_file_outside_freshness_takes_the_newest_sync_off_the_checkpoints"
+  ],
+  "commit": "0cac691f"
+ },
+ "P2": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "One of each kind of source answers from end to end: one shop (`shops`), one platform of advertising (`ads`), one gateway of payment (`pay`), what people bring by hand (`files`, 8 rows) and the whole way from an order to the money and into a report (`commerce`, 18 rows). Nothing is counted twice -- the same sale read by a shop and by a gateway settles to one fact -- and a state that is not known is told as not known. The other providers of each kind, and what blocks them, belong to P7",
+  "tests": [
+   "work_that_names_the_records_of_another_company_reaches_none_of_them",
+   "what_is_kept_of_a_view_and_its_file_are_told_to_nobody_else"
+  ],
+  "commit": "0cac691f"
+ },
+ "P3": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "`marketing` (17 rows) and `commerce` (18) stand whole, with the leaks in the way from a visit to a sale, `terms` (4) over what a contract promises, `guard` (7) over what watches, and the scenarios A to G as eleven tests in tests/Feature/Enterprise/Scenarios with docs/v7/TEST_FAMILIES.md saying which test holds what",
+  "tests": [
+   "every_requirement_has_one_row_and_what_was_asked_for_stands_beside_it"
+  ],
+  "commit": "0cac691f"
+ },
+ "P4": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "`treasury` (16 rows) and `supply` (19) stand whole: the files of a bank read as MT940, CAMT.053, OFX, Excel and CSV, settlements reconciled, cash on delivery followed to the money, landed cost spread over what was bought, lots and their life, and the budgets against what was spent",
+  "tests": [
+   "every_requirement_has_one_row_and_what_was_asked_for_stands_beside_it"
+  ],
+  "commit": "0cac691f"
+ },
+ "P5": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "`tech` (20 rows tried, 1 partial), `ops` (17), `keep` (6) and `plan` (5) stand: the cost of the cloud by service and by project, the projects and what they spent, the processes and where they wait, what could be saved, continuity and the procedures. The one row short is how many people are still there after so many days: no source of app stores tells it, so the page shows the change of use and says no more",
+  "remaining": "D07.10 names no source that tells retention; the page says what it knows",
+  "tests": [
+   "every_requirement_has_one_row_and_what_was_asked_for_stands_beside_it"
+  ],
+  "commit": "0cac691f"
+ },
+ "P6": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "`tower` (21 rows), `crew` (26), `whatif` (20) and `assure` (10) stand whole: what is wrong and who must see it, the nine reading tools of the employees with the right each asks, the seventeen approvals and the four levels of autonomy, the schedules, the budgets of what an employee may spend, and the outcome of each procedure measured after it ran. Every tool only reads, and a critical event is told first and never hidden behind later warnings",
+  "tests": [
+   "a_tool_exposes_nothing_beyond_the_interface",
+   "what_a_tool_adds_to_the_interface_is_a_list_of_permissions"
+  ],
+  "commit": "0cac691f"
+ },
+ "P7": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "The rest of the connectors are either built or their obstacle is named in docs/v7/CONNECTORS.md, provider by provider, with what the owner must ask for and what is read by file until then: 78 connectors and kinds of file in all, of which 10 wait on something only the owner can obtain (five banks and gateways, five carriers) and 9 answer in part, each with the sentence that says why. Every page of the centre stands on the web and on the phone alike, and every word of them is in Arabic and in English, which FiguresSpeakBothLanguagesTest, RefusalsSpeakBothLanguagesTest, EveryStateHasWordsTest and the phone's own frame tests hold",
+  "remaining": "10 connectors blocked outside and 9 partial, each named with what is needed in docs/v7/CONNECTORS.md",
+  "tests": [
+   "a_figure_given_its_reason_in_english_is_given_it_in_arabic",
+   "every_state_the_database_allows_is_said_in_both_languages",
+   "a_refusal_written_out_in_english_has_its_arabic_beside_it"
+  ],
+  "commit": "0cac691f"
+ },
+ "T01": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Intelligence/EveryOlderFigureIsWhatItWasTest.php backend/tests/Architecture/ReleaseBeforeTest.php backend/tests/Feature/Enterprise/OffCostsNothingTest.php backend/tests/Feature/Platform/EachStepThereAndBackTest.php backend/tests/Feature/Enterprise/Fabric/TheTablesGoAndComeBackTest.php backend/resources/js/pages/pagesLoad.test.mjs docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "to_the_last_digit",
+   "what_it_offered_is_offered_still",
+   "turned_off_with_sources_in_it_no_page_asks_for_anything_of_it",
+   "every_record_of_the_release_before_stays_as_it_was_on_the_way_back_and_forward_again",
+   "with_rows_in_them_the_tables_go_and_come_back_as_they_were_and_the_sources_stay",
+   "every page the router can reach loads without throwing"
+  ],
+  "remaining": "The whole of the older suites is run at the gate, not by a line here.",
+  "commit": "4ea6d3f2"
  },
  "T02": {
   "state": "TESTED",
@@ -5590,6 +6210,342 @@
   "remaining": "Tried with invented answers. That a provider changes nothing when it is asked a reading is the word of its documentation.",
   "commit": "dcce526b"
  },
+ "T04": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Enterprise/Connect/TheRightToReadTest.php backend/tests/Feature/Enterprise/Life/ARightThatEndsAndComesBackTest.php backend/tests/Feature/Enterprise/Connect/TheReaderTest.php backend/tests/Feature/Enterprise/Connect/WhileThePagesAreTurnedTest.php backend/tests/Feature/Enterprise/Connect/TheOneWayOutTest.php backend/tests/Feature/Enterprise/Connect/EveryConnectorKeepsTheContractTest.php backend/tests/Feature/Enterprise/Runs/AReadingGoesOnWhereItWasTest.php backend/tests/Feature/Enterprise/Trust/WhatStandsInTheWayOfAFigureTest.php backend/tests/Feature/Enterprise/Life/WhoeverHelpsTest.php backend/tests/Feature/Enterprise/Connect/TheDeskOfAnAccountTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "a_short_right_that_is_refused_is_exchanged_once_more_and_not_for_ever",
+   "a_token_that_ends_between_two_pages_stops_all_of_it_and_a_new_one_restores_it_without_doubles",
+   "an_end_nobody_told_is_no_end",
+   "every_order_comes_in_while_another_one_changes",
+   "the_wait_a_provider_asks_for_is_kept_by_every_worker_and_not_taken_for_a_failure",
+   "what_is_no_answer_is_never_data",
+   "an_error_inside_a_success_is_an_error",
+   "what_breaks_off_is_partial_the_spans_before_it_count_and_its_hole_is_told_and_read_again",
+   "a_worker_that_is_killed_leaves_nothing_half_done_and_another_goes_on_from_the_last_page",
+   "a_field_that_vanished_lowers_what_uses_it_and_nothing_else",
+   "a_new_word_of_a_connector_written_here_becomes_a_proposal_and_changes_nothing_by_itself",
+   "a_long_span_of_days_is_asked_in_parts_and_each_part_to_its_end",
+   "a_right_that_reaches_too_far_stops_the_account"
+  ],
+  "remaining": "",
+  "commit": "4ea6d3f2"
+ },
+ "T05": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Enterprise/Hub/TheDoorForMessagesTest.php backend/tests/Feature/Enterprise/Hub/OneChangeIsOneEventTest.php backend/tests/Feature/Enterprise/Hub/WhoHearsTest.php backend/tests/Feature/Enterprise/Guard/HowLoudTheGuardiansAreTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "whatever_is_wrong_is_answered_like_a_door_that_is_not_there",
+   "the_same_message_twice_is_one_and_a_new_number_on_the_same_words_brings_no_second_look",
+   "a_message_that_says_when_it_was_sent_is_good_for_minutes_and_a_clock_that_is_wrong_is_told_of",
+   "whole_rows_that_overtake_each_other_leave_the_newest",
+   "one_that_breaks_the_worker_holds_up_no_other",
+   "a_source_that_is_taken_away_between_the_message_and_the_work_is_not_read",
+   "a_shop_that_is_down_is_asked_again_at_growing_distances_and_then_set_aside_until_somebody_says_so",
+   "by_message_by_reading_and_by_replay_in_every_order_a_change_is_one_fact_and_one_event",
+   "played_again_each_effect_is_there_once_and_everybody_was_told_before",
+   "test_a_hundred_events_in_a_minute_are_one_look_and_a_company_or_a_guardian_that_is_off_is_left_alone"
+  ],
+  "remaining": "",
+  "commit": "4ea6d3f2"
+ },
+ "T06": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Enterprise/Identity/WhichThingsAreOneTest.php backend/tests/Feature/Enterprise/Identity/WhatPeopleDecideTest.php backend/tests/Feature/Enterprise/Trust/WhoIsBelievedTest.php backend/tests/Feature/Enterprise/Trust/HowFarItCanBeTrustedTest.php backend/tests/Feature/Enterprise/Trust/TwoThatContradictTest.php backend/tests/Feature/Enterprise/Trust/WhereAFigureComesFromTest.php backend/tests/Feature/Enterprise/Fabric/TheSameIsTakenInOnceTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "a_bar_code_joins_only_where_its_check_digit_is_right_and_nothing_speaks_against_it",
+   "a_name_is_a_question_and_says_what_speaks_against_it",
+   "an_order_an_article_and_a_customer_that_are_equal_in_two_companies_are_two_of_each",
+   "yes_brings_everything_of_the_other_along_and_taking_it_back_brings_back_what_was",
+   "a_change_in_the_middle_of_a_month_counts_from_its_day_on",
+   "every_state_is_reached_and_told",
+   "one_source_that_says_two_things_for_one_moment_is_kept_with_both",
+   "a_figure_leads_to_its_rule_its_sources_and_its_records",
+   "in_whatever_order_the_pages_come_the_newest_state_stands_and_each_state_is_kept_once",
+   "a_report_stays_as_it_was_and_says_what_it_would_be_after_a_replay"
+  ],
+  "remaining": "",
+  "commit": "4ea6d3f2"
+ },
+ "T07": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Enterprise/Reconcile/OneSaleIsOneTest.php backend/tests/Feature/Enterprise/Metrics/WhatWasSoldIsCountedOnceTest.php backend/tests/Feature/Sync/CommercialInvoiceLinesTest.php backend/tests/Feature/Intelligence/CommercialQuantityTest.php backend/tests/Feature/Enterprise/Reconcile/WhatFollowsFromWhatTest.php backend/tests/Feature/Enterprise/Treasury/WhatMovedAndWhatItCostTest.php backend/tests/Feature/Enterprise/Reconcile/WhatArrivedIsCountedOnceTest.php backend/tests/Feature/Enterprise/Metrics/FiguresAgainstATableTest.php backend/tests/Feature/Enterprise/Fabric/ARowIsReadStrictlyTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "an_order_an_invoice_a_payment_and_a_claim_of_300_are_one_sale_of_300",
+   "an_order_its_payment_and_its_claim_are_three_figures_and_no_sum",
+   "the_cost_of_goods_sold_entry_is_not_a_second_sale_of_the_same_goods",
+   "the_invoiced_quantity_counts_the_goods_and_not_the_cost_of_them",
+   "one_order_is_paid_in_parts_one_payment_given_back_in_parts_and_two_stores_of_one_sale_are_no_doubt",
+   "a_fee_told_with_the_payment_and_with_its_payout_is_counted_once",
+   "what_arrives_in_another_currency_is_worth_the_rate_of_the_day_and_without_one_it_settles_nothing",
+   "tax_inside_outside_and_not_told",
+   "what_was_not_told_is_not_a_nought",
+   "an_unknown_on_one_side_leaves_no_share_and_no_nought",
+   "an_amount_is_kept_as_it_was_told_to_its_last_digit",
+   "three_currencies_with_three_decimals_two_and_none",
+   "the_edge_of_a_month_is_that_of_kuwait"
+  ],
+  "remaining": "",
+  "commit": "4ea6d3f2"
+ },
+ "T08": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Enterprise/Marketing/WhatAdvertisingBroughtTest.php backend/tests/Unit/Enterprise/Marketing/BudgetsAndTirednessTest.php backend/tests/Feature/Enterprise/Marketing/OneCompanyApartFromTheOtherTest.php backend/tests/Feature/Enterprise/Guard/HowLoudTheGuardiansAreTest.php backend/tests/Feature/Enterprise/Marketing/WhatIsWrittenHereTest.php backend/tests/Unit/Intelligence/WhatIf/ScenarioModelsTest.php backend/tests/Feature/Enterprise/Connect/WhatAdvertisingSaysTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "an_order_two_platforms_claim_is_two_claims_and_one_sale",
+   "a_share_of_several_comes_from_their_sums_and_nothing_is_divided_by_nought",
+   "three_currencies_stand_each_for_itself",
+   "a_budget_that_was_halved_and_set_back_is_compared_and_no_cause_is_named",
+   "test_a_budget_that_moved_while_a_feast_came_and_the_stock_ended_is_one_matter_with_what_else_could_explain_it",
+   "money_whose_creative_or_format_nobody_told_stands_apart_and_the_page_says_so",
+   "a_creative_that_ran_two_days_is_not_compared",
+   "fifty_thousand_at_a_return_of_four_and_a_margin_of_45_leave_forty_thousand",
+   "no_right_to_change_a_campaign_is_asked_for_in_silence"
+  ],
+  "remaining": "",
+  "commit": "4ea6d3f2"
+ },
+ "T09": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Enterprise/Commerce/WhereAndWhatIsSoldTest.php backend/tests/Feature/Enterprise/Identity/WhatALinkRestsOnTest.php backend/tests/Feature/Enterprise/Commerce/PricesAndWhoComesBackTest.php backend/tests/Feature/Enterprise/Commerce/WhatEachOrderLeftTest.php backend/tests/Feature/Enterprise/Commerce/WhatIsNotToldIsNotNoughtTest.php backend/tests/Feature/Enterprise/Operations/WhatIsKnownOfWorkTest.php backend/tests/Feature/Enterprise/Commerce/TheAuditOfSellingTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "one_article_with_three_numbers_in_three_stores_is_one_line",
+   "what_a_store_has_of_each_variant_stands_with_that_variant_and_its_code_still_joins_the_other_store",
+   "a_code_says_what_it_gave_away_once_and_a_bundle_that_nobody_can_measure_says_so",
+   "what_came_back_three_weeks_later_is_taken_off_its_order_and_stands_in_its_own_month_too",
+   "an_order_that_is_sent_in_two_parcels_is_one_sale_that_bears_the_way_of_both",
+   "test_an_order_is_paid_with_its_last_part_and_delivered_with_its_last_parcel",
+   "a_fee_told_for_one_order_of_four_is_named_as_not_told_for_the_other_three",
+   "the_example_of_the_specification_comes_out_to_the_last_place",
+   "channels_stand_beside_each_other_on_one_basis_and_each_with_its_own_costs",
+   "an_article_sold_under_its_cost_is_found_after_three_orders_and_not_before",
+   "an_order_whose_goods_have_no_cost_is_in_no_sum_of_what_is_left_and_makes_no_margin_of_a_hundred"
+  ],
+  "remaining": "",
+  "commit": "4ea6d3f2"
+ },
+ "T10": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Enterprise/Files/StatementsAreTakenInOnceTest.php backend/tests/Feature/Enterprise/Treasury/WhatIsCountedOfMoneyTest.php backend/tests/Feature/Enterprise/Reconcile/WhatFollowsFromWhatTest.php backend/tests/Feature/Enterprise/Treasury/WhatMovedAndWhatItCostTest.php backend/tests/Feature/Enterprise/Reconcile/WhatDoesNotAgreeTest.php backend/tests/Feature/Enterprise/Treasury/WhatIsThereAndMayBeUsedTest.php backend/tests/Feature/Enterprise/Treasury/WhatPayersOweAndSentTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "two_statements_that_share_a_week_bring_each_movement_once_whichever_comes_first",
+   "what_is_pending_and_goes_out_is_not_free_and_all_of_it_is_added_up",
+   "a_payout_comes_in_two_parts_one_movement_brings_two_payouts_and_a_reference_inside_another_is_none",
+   "a_dispute_that_wants_an_answer_is_told_before_its_day_and_a_refund_that_waits_by_its_age",
+   "cash_of_a_carrier_is_followed_from_the_door_to_the_bank_less_its_fee",
+   "a_payout_is_followed_from_its_payments_over_fees_refunds_a_dispute_and_what_is_held",
+   "what_is_restricted_is_taken_off_once_and_told_with_its_reason",
+   "a_payout_in_dollars_for_sales_in_three_currencies_stays_in_dollars",
+   "three_hundred_taken_less_six_is_expected_as_two_hundred_and_ninety_four_until_the_bank_shows_it"
+  ],
+  "remaining": "",
+  "commit": "4ea6d3f2"
+ },
+ "T11": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Unit/Enterprise/Supply/WhatAConsignmentComesToTest.php backend/tests/Feature/Enterprise/Supply/WhoSuppliesCarriesAndTakesBackTest.php backend/tests/Feature/Enterprise/Supply/WhereGoodsStandTest.php backend/tests/Feature/Enterprise/Supply/WhatACountSaysTest.php backend/tests/Unit/Enterprise/Supply/WhatIsSaidOfLotsStoresAndCarriersTest.php backend/tests/Feature/Enterprise/Connect/WhatIsMadeOfACarriersWordsTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "two_articles_share_a_bill_by_weight_and_by_value_to_the_last_digit",
+   "a_tax_that_comes_back_is_no_cost_and_one_nobody_said_it_of_is_named",
+   "an_order_that_came_in_part_is_late_once",
+   "a_lot_that_will_not_be_sold_in_time_says_how_many_pieces_are_left",
+   "goods_under_doubt_or_over_their_day_are_never_moved_and_never_free_to_sell",
+   "the_lot_that_ends_first_goes_first_and_what_the_days_do_not_carry_is_left",
+   "a_faulty_lot_is_held_says_where_its_pieces_can_have_gone_and_leads_to_a_case_nobody_opened_yet",
+   "what_became_of_a_parcel_follows_from_its_whole_course"
+  ],
+  "remaining": "",
+  "commit": "4ea6d3f2"
+ },
+ "T12": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Enterprise/Technology/WhatAProjectBringsAndCostsTest.php backend/tests/Unit/Enterprise/Technology/WhatIsSubscribedByTheMonthTest.php backend/tests/Feature/Enterprise/Technology/WhatServicesCostAndHowTheyHoldTest.php backend/tests/Feature/Enterprise/Technology/WhatPeopleSayOfProjectsTest.php backend/tests/Architecture/ConnectReachesOnlyThroughTheGateTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "what_was_billed_collected_and_credited_stands_beside_it_and_never_in_it",
+   "who_holds_two_and_ends_one_pays_less_and_is_still_there",
+   "those_who_began_together_are_followed_month_by_month",
+   "who_began_in_a_month_is_followed_by_the_days_of_the_company",
+   "costs_find_their_project_by_an_approved_label_and_shared_ones_by_an_approved_driver_and_the_rest_stays_with_nobody",
+   "a_service_watched_for_a_fifth_of_a_day_kept_no_promise_and_one_down_too_long_broke_it",
+   "progress_is_told_against_the_plan_a_second_person_approved_and_never_from_changes_alone",
+   "what_changes_something_is_nowhere_in_the_words_of_the_connectors"
+  ],
+  "remaining": "",
+  "commit": "4ea6d3f2"
+ },
+ "T13": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Enterprise/Operations/ALongLogIsReadInTheBackgroundTest.php backend/tests/Feature/Enterprise/Operations/WhatIsKnownOfWorkTest.php backend/tests/Feature/Enterprise/Operations/HowWorkRunsTest.php backend/tests/Feature/Enterprise/Keep/HowOftenItIsFollowedTest.php backend/tests/Feature/Enterprise/Value/AnImprovementIsFollowedTest.php backend/tests/Feature/Enterprise/Tower/ThePagesThatLeadOnTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "test_steps_in_two_zones_doubled_and_out_of_order_are_one_way",
+   "test_a_case_is_cut_off_by_the_first_day_of_its_own_log",
+   "test_what_holds_things_up_is_told_by_the_time_that_passes_and_not_as_a_cause",
+   "a_case_is_as_written_or_left_a_step_out_or_took_another_order_and_an_open_one_is_none_of_these",
+   "test_it_goes_from_what_was_seen_to_what_was_learned_and_each_word_stands_for_itself",
+   "test_an_improvement_names_the_finding_and_the_chance_it_comes_from",
+   "test_a_saving_that_two_saw_is_approved_once_and_its_loss_is_kept",
+   "test_what_three_saw_is_one"
+  ],
+  "remaining": "",
+  "commit": "4ea6d3f2"
+ },
+ "T14": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Enterprise/Tower/HowTheCompanyDoesTest.php backend/tests/Feature/Enterprise/Tower/SeveralCompaniesTogetherTest.php backend/tests/Feature/Enterprise/Tower/EachCauseIsToldOnceTest.php backend/resources/js/pages/enterprise/tower/tower.test.mjs backend/tests/Feature/Enterprise/Views/AViewIsAskedTest.php backend/tests/Feature/Enterprise/Tower/TheOlderPagesKnowOfItTest.php backend/tests/Feature/Enterprise/Views/AFileOfAViewTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "test_a_company_without_odoo_is_scored_by_what_is_known_and_the_rest_is_named",
+   "test_a_company_of_unknown_business_gets_no_score_and_a_holding_gets_its_own",
+   "test_three_companies_and_two_currencies_are_added_at_the_rate_that_is_named",
+   "test_whoever_has_one_company_sees_that_one",
+   "test_one_cause_that_four_see_is_one_line_with_four_reasons",
+   "test_an_open_critical_one_is_never_behind_the_others_and_never_out_of_sight",
+   "all who saw it stand under one title, with why it is first and what is not known of it",
+   "test_what_is_told_of_several_leads_to_the_same_several",
+   "the_kind_of_business_decides_what_is_offered_and_never_what_may_be_seen",
+   "test_a_dashboard_can_begin_with_the_day_of_its_business",
+   "test_the_report_is_a_file_of_every_page_and_is_planned_by_what_plans_reports",
+   "the_right_to_a_file_is_asked_when_it_is_made_and_when_it_is_taken"
+  ],
+  "remaining": "",
+  "commit": "4ea6d3f2"
+ },
+ "T15": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Workforce/Governance/WhatAnEmployeeMayDoTest.php backend/tests/Feature/Enterprise/Crew/WhoHasWhichPartOfTheCenterTest.php backend/tests/Feature/Enterprise/Crew/EnterpriseToolsTest.php backend/tests/Feature/Workforce/Governance/PoliciesAndGrantsTest.php backend/tests/Feature/Workforce/Orders/GivingWorkTest.php backend/tests/Feature/Workforce/Costs/WhatAnOfficeMaySpendTest.php backend/tests/Feature/Workforce/Work/TakenAwayInTheMiddleTest.php backend/tests/Feature/Workforce/Governance/PausesAndStopsTest.php backend/tests/Feature/Enterprise/Crew/WhatIsTakenAwayEndsTheReadingTest.php backend/tests/Feature/Enterprise/Crew/NothingKeptOutlivesItsRightTest.php backend/tests/Feature/Workforce/Quality/IndependenceTest.php backend/tests/Feature/Workforce/Isolation/WhateverTheWordsSayTest.php backend/tests/Feature/Enterprise/Crew/NoTextOutsideCommandsAnEmployeeTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "the_narrowest_decides",
+   "each_role_sees_its_own_part_and_no_other",
+   "each_only_reads_and_can_be_told_nothing_that_reaches_outside",
+   "a_right_is_asked_of_the_person_and_of_the_employee_both",
+   "nobody_gives_what_they_do_not_hold_and_nothing_an_employee_never_holds",
+   "an_employee_gives_only_what_belongs_to_its_own_work_and_what_it_may",
+   "what_was_lent_widens_the_terms_for_its_work_and_its_act_and_never_the_person",
+   "the_limits_of_the_office_the_employee_and_the_piece_of_work_hold_together",
+   "taken_away_in_the_middle_the_next_step_is_not_begun_and_nothing_is_handed_over",
+   "a_stop_is_asked_first_and_confirmed_when_the_last_work_has_come_to_rest",
+   "what_is_taken_away_while_it_waits_or_between_two_steps_is_not_read_any_more",
+   "what_was_made_of_a_rent_closes_with_the_right_to_see_expenses",
+   "no_employee_reviews_itself_its_manager_its_team_or_whoever_reviews_it",
+   "every_act_there_is_is_allowed_and_refused_by_the_rules_and_by_no_sentence",
+   "a_contract_a_procedure_and_a_readme_that_give_orders_are_material",
+   "what_a_persuaded_employee_would_call_does_not_exist",
+   "what_is_never_done_is_done_by_nobody_at_any_level_with_anything_lent_or_approved"
+  ],
+  "remaining": "",
+  "commit": "4ea6d3f2"
+ },
+ "T16": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Enterprise/Assurance/MoneyThatSeemsToBeMissingTest.php backend/tests/Feature/Enterprise/Terms/WhatHappensBesideWhatWasAgreedTest.php backend/tests/Feature/Enterprise/Planning/ABudgetHasVersionsTest.php backend/tests/Feature/Enterprise/Hub/WhoHearsTest.php backend/tests/Feature/Enterprise/Trust/WhatStandsInTheWayOfAFigureTest.php backend/tests/Feature/Enterprise/Keep/WhenSomethingIsGoneTest.php backend/tests/Feature/Enterprise/Keep/HowThingsAreDoneTest.php backend/tests/Feature/Enterprise/Life/FromOneVersionToTheNextTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "test_an_order_is_suspected_only_where_nothing_makes_it_right",
+   "a_newer_version_takes_over_in_the_middle_of_a_year_and_each_counts_its_own_days",
+   "a_revision_of_june_leaves_what_may_was_measured_against",
+   "played_again_each_effect_is_there_once_and_everybody_was_told_before",
+   "a_changed_shape_is_told_once_to_whoever_may_see_it",
+   "watching_that_ended_is_no_outage",
+   "a_replaced_one_rules_nothing_today_and_is_found_for_a_case_of_last_year",
+   "a_version_that_would_change_what_was_read_says_so_first_and_can_be_gone_back_from"
+  ],
+  "remaining": "",
+  "commit": "4ea6d3f2"
+ },
+ "T17": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Unit/Intelligence/Response/ResponseTest.php backend/tests/Unit/Intelligence/Forecast/AheadTest.php backend/tests/Feature/Enterprise/WhatIf/WhatMayComeIsToldAndLookedAtTest.php backend/tests/Unit/Intelligence/ForecastEngineTest.php backend/tests/Unit/Intelligence/AMethodHasItsVersionTest.php backend/tests/Unit/Intelligence/WhatIf/ScenarioModelsTest.php backend/tests/Feature/Enterprise/WhatIf/EveryQuestionStandsOnItsGroundTest.php backend/tests/Feature/Enterprise/WhatIf/AQuestionIsTriedAndKeptTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "a_series_that_knows_its_future_is_not_believed",
+   "a_week_that_goes_on_and_a_day_to_come_are_not_in_it",
+   "too_short_a_history_says_how_much_it_takes",
+   "the_first_word_of_a_week_stands_and_what_came_is_put_beside_it",
+   "the_method_is_chosen_by_backtest_not_by_preference",
+   "a_line_is_seen_ahead_and_told_with_its_range_and_its_miss",
+   "one_that_misses_often_is_put_to_a_person_before_it_is_told_as_less_sure",
+   "every_method_has_a_version_and_that_version_says_what_it_said",
+   "the_same_levers_give_the_same_figures_to_the_digit_from_what_was_kept",
+   "trying_and_keeping_writes_nowhere_else",
+   "the_database_itself_lets_nobody_change_one_that_was_kept"
+  ],
+  "remaining": "",
+  "commit": "4ea6d3f2"
+ },
+ "T18": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/js/components/enterprise/blocks.test.mjs backend/resources/js/i18n/i18n.test.mjs backend/resources/js/components/enterprise/sharedParts.test.mjs backend/resources/js/lib/contrast.test.mjs mobile/test/enterprise_frame_test.dart mobile/test/enterprise_blocks_test.dart mobile/test/enterprise_views_test.dart mobile/test/enterprise_tower_test.dart docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "every kind of block and every state has its answer, and each is drawn in both languages",
+   "every English key has an Arabic one",
+   "nothing stands on a side: what is at the beginning in one language is at the end in the other",
+   "where there is little room the choices stand behind one line that says what is set, and the file at the end",
+   "nothing there, nothing connected, partly there and old are four things",
+   "a closed view says so and is no error, one that broke can be asked again, and one being read is a skeleton",
+   "what is pressed can be reached and pressed with the keyboard, and shows that it was reached",
+   "ordinary and muted text are readable on every surface, in both themes",
+   "the tower in Arabic and in large text says everything and nothing runs over",
+   "a state that is not known is named as such, and hides nothing",
+   "nothing is left of a page whose right was taken away",
+   "all who saw it stand under one title, and whoever may only read presses nothing"
+  ],
+  "remaining": "Screens are held by tests of the web and of Flutter; no phone and no browser of a person was used.",
+  "commit": "4ea6d3f2"
+ },
+ "T19": {
+  "state": "PARTIAL",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "The part there and back: tools/upgrade/rehearse.sh and tools/upgrade/holds.php, docs/v7/PERFORMANCE_AND_MIGRATION.md parts 2 to 4.",
+  "tests": [
+   "every_record_of_the_release_before_stays_as_it_was_on_the_way_back_and_forward_again"
+  ],
+  "remaining": "Speed, fair queues, time limits and faults put in belong to the piece speed.",
+  "commit": "e956c31f"
+ },
  "T20": {
   "state": "TESTED",
   "flags": [
@@ -5607,6 +6563,135 @@
   ],
   "remaining": "Nobody from outside has tried to break in.",
   "commit": "dcce526b"
+ },
+ "A": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Enterprise/Scenarios/ATest.php backend/tests/Feature/Enterprise/Scenarios/AByAnEmployeeTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "one_order_that_a_shop_the_books_a_payer_a_bank_and_two_platforms_know_is_one_sale",
+   "the_other_owner_tries_every_way_with_the_numbers_of_the_first",
+   "one_employee_in_two_offices_reads_in_each_what_is_of_its_company"
+  ],
+  "remaining": "All of it is invented data. No agent of a person's own chat reads the center: only employees of an office do.",
+  "commit": "4ea6d3f2"
+ },
+ "B": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Enterprise/Scenarios/BTest.php backend/tests/Feature/Enterprise/Crew/TheWorkOfSeveralOverTheCenterTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "a_budget_that_was_raised_is_one_finding_four_people_read_and_one_of_them_answers",
+   "a_campaign_in_question_ends_in_a_recommendation_and_in_no_act"
+  ],
+  "remaining": "In the scene four people read and answer; the same way done by employees is held by TheWorkOfSeveralOverTheCenterTest.",
+  "commit": "4ea6d3f2"
+ },
+ "C": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Enterprise/Scenarios/CTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "what_is_expected_stands_beside_what_came_and_goods_cost_their_way_once"
+  ],
+  "remaining": "Invented data; no payer, bank or carrier was asked.",
+  "commit": "4ea6d3f2"
+ },
+ "D": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Enterprise/Scenarios/DTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "subscriptions_bills_and_a_file_tell_a_company_without_odoo_and_no_book_is_made_up"
+  ],
+  "remaining": "Invented data; no payer of subscriptions and no cloud was asked. Statements of accounts are told as unavailable, as they should be.",
+  "commit": "4ea6d3f2"
+ },
+ "E": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Enterprise/Scenarios/ETest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "a_right_that_ends_is_one_event_and_one_task_and_a_silence_is_no_outage"
+  ],
+  "remaining": "Services count as told for three days after the last word of who watches them, so a silence is named on the fourth day and not at once.",
+  "commit": "4ea6d3f2"
+ },
+ "F": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Enterprise/Scenarios/FTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "an_order_that_came_in_with_the_facts_is_read_and_moves_nothing",
+   "what_is_taken_away_or_stands_still_is_read_by_nobody_and_goes_on_by_the_rights_of_that_moment",
+   "when_the_money_ends_what_costs_stops_and_what_is_free_goes_on"
+  ],
+  "remaining": "The order stands in the name of a campaign; one in a contract, a procedure or a readme is held by NoTextOutsideCommandsAnEmployeeTest.",
+  "commit": "4ea6d3f2"
+ },
+ "G": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Enterprise/Scenarios/GTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "one_saving_that_two_saw_is_approved_once_and_what_it_really_came_to_stays"
+  ],
+  "remaining": "Invented data; what a saving really came to is written by a person.",
+  "commit": "4ea6d3f2"
+ },
+ "H": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "tools/upgrade/rehearse.sh from fe8ed395 (V6) and d52fdb57 (V5), and from a restored V6 in use: 839 addresses with their records answer word for word as before the upgrade and on the way back. backend/app/Domain/Platform/Upgrade/MattersInOlderWords.php, WordsOfThisRelease.php, WorkSetAside.php; docs/v7/PERFORMANCE_AND_MIGRATION.md parts 2 to 4, docs/UPGRADE.md, docs/v7/RUNBOOKS.md. In containers from both releases: run 52196322078 of ci.yml over e956c31f8",
+  "tests": [
+   "nothing_of_the_center_stands_in_a_table_the_older_release_reads_and_all_of_it_comes_back",
+   "every_record_of_the_release_before_stays_as_it_was_on_the_way_back_and_forward_again",
+   "test_a_matter_from_before_that_a_new_guardian_goes_on_with_is_there_again_as_its_own_last_said_it",
+   "test_the_release_before_reads_the_part_of_its_own_guardian_and_afterwards_both_are_there"
+  ],
+  "remaining": "",
+  "commit": "e956c31f"
+ },
+ "S18.1": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "docs/v7/REQUIREMENT_COMPLETION_MATRIX.md tools/v7/requirements.txt tools/v7/delivered.json tools/v7/matrix.py. The page counts its own rows by what they are: 141 enumerated capabilities of D03 to D10, 32 of D01 and D02, 26 of D11, and the acceptance cases apart from them as 12 worked examples, 20 test families and 8 scenarios from end to end, beside 78 connectors and kinds of file. python3 tools/v7/matrix.py --all answers: 420 rows, nothing wrong",
+  "tests": [
+   "every_requirement_has_one_row_and_what_was_asked_for_stands_beside_it",
+   "every_piece_with_rows_has_a_brief"
+  ],
+  "remaining": "No row carries the flag independent or live: nobody outside the work has tried a row again, and no account of the owner was used.",
+  "commit": "f8422485"
+ },
+ "S18.2": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "docs/v7/ARCHITECTURE_AND_REUSE.md, part 14: the three modules with their areas and 934 files, the 117 tables of 500 migrations, the 294 addresses of the center behind their three doors and the one door for messages, the pages of web and phone with the 102 views over nine areas, the chain from an account to a screen, and where what was built differs from the design. Held to the code by backend/tests/Architecture/DocumentsOfV7Test.php, which reads this page now; module boundaries by backend/tests/Architecture/EnterpriseBoundaryTest.php",
+  "tests": [
+   "what_a_document_of_the_center_names_is_there",
+   "a_module_uses_what_it_may_and_is_named_by_whom_it_may"
+  ],
+  "commit": "f8422485"
  },
  "S18.3": {
   "state": "TESTED",
@@ -5629,5 +6714,59 @@
    "what_a_document_of_the_center_names_is_there"
   ],
   "commit": "8667e429"
+ },
+ "S18.5": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "docs/v7/SECURITY_AND_PRIVACY.md: nothing outside is changed, who may do what, what another company is told, what is kept and how long, what leaves and to whom, redaction and digests by company, the stops, the trail, where the thirteen threats and their tests stand, and how the walls between companies are tried: what each walk reads out of its register, how many stand there now, and the four people who ask. docs/v4/SECURITY_TEST_MATRIX.md part 18 holds fifteen rows of it to their tests",
+  "tests": [
+   "what_a_document_of_the_center_names_is_there",
+   "the_number_of_another_company_is_answered_as_one_that_never_was",
+   "every_address_about_a_company_has_the_same_answer_for"
+  ],
+  "remaining": "Nobody from outside has tried to break in. That a provider changes nothing when it is asked a reading is the word of its documentation.",
+  "commit": "f8422485"
+ },
+ "S18.6": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "docs/v7/WORKFORCE_AND_AUTONOMY.md: the nine reading tools with the right each asks and what each costs, the fourteen skills and the seventeen of the 53 roles that hold them, what is counted by backend/app/Domain/Workforce/Costs/OfficeLedger.php and refused by backend/app/Domain/Connect/Life/Spending.php, the four levels with the twenty acts of backend/app/Domain/Workforce/Governance/Acts.php and the eighteen nobody here does, the seventeen approvals of the center, how a procedure lives in its five states, and how what came of a decision is measured and learned from. docs/v7/data/crew.md is the piece's own page",
+  "tests": [
+   "what_a_document_of_the_center_names_is_there",
+   "each_role_sees_its_own_part_and_no_other",
+   "what_is_never_done_is_done_by_nobody_at_any_level_with_anything_lent_or_approved"
+  ],
+  "remaining": "No employee of this release has worked over an account of the owner, and no month of it has been billed.",
+  "commit": "f8422485"
+ },
+ "S18.7": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "docs/v7/RUNBOOKS.md, thirteen parts: a reading that fails, a right that ends, another shape at a provider, playing again, what was set aside, two sides that do not agree, a report that is old, something that may have got out, the switch, a backup and an upgrade, going back to the release before, whom to call, and the employees of the center. Each names the test that does it; backend/tests/Architecture/RunbookCommandTest.php now holds its commands to the ones this application registers",
+  "tests": [
+   "what_a_document_of_the_center_names_is_there",
+   "every_artisan_command_a_runbook_names_is_one_the_application_registers",
+   "test_a_reading_that_fails",
+   "what_is_taken_away_while_it_waits_or_between_two_steps_is_not_read_any_more"
+  ],
+  "commit": "f8422485"
+ },
+ "S18.9": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "docs/v7/TEST_EVIDENCE.md: invented and real evidence kept apart with the four flags and how many rows carry each, what was run with the command that counted it (19,065 cases of the server by --list-tests, 268 files of the web, 232 of the phone, 420 rows by matrix.py --all), how speed was measured and what is not measured, fifteen faults with how grave each was and what holds now, the 212 recorded findings of the readings, and the risks that remain. docs/v7/TEST_FAMILIES.md maps the twenty families, docs/v7/PERFORMANCE_AND_MIGRATION.md part 4 the upgrade measured by checksum",
+  "tests": [
+   "what_a_document_of_the_center_names_is_there"
+  ],
+  "remaining": "Part 1 of PERFORMANCE_AND_MIGRATION.md is empty: no page of the center was measured on a machine like the one it will run on, and the piece that was to measure it was not built. No page was opened in a browser.",
+  "commit": "f8422485"
  }
 }

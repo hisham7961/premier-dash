@@ -26,7 +26,7 @@ export const someone = (id, name, nameAr, kind = 'employee') => ({ kind, id, nam
 export const MAJED = someone(13, 'Majed', 'ماجد');
 export const LAYLA = someone(12, 'Layla', 'ليلى');
 export const OMAR = someone(7, 'Omar Saleh', 'عمر صالح', 'person');
-export const version = (number, more = {}) => ({ number, holds: number === 3, from: number > 1 ? number - 1 : null, why: 'arranged', text: 'Arranged by hand', text_ar: 'رُتّب يدويًا', note: null, floors: 1, rooms: 6, desks: 12, made_by: OMAR, at: '2026-12-20T09:15:00Z', ...more });
+export const version = (number, more = {}) => ({ number, holds: number === 3, from: number > 1 ? number - 1 : null, why: 'arranged', text: 'Arranged by hand', text_ar: 'رُتّب يدوياً', note: null, floors: 1, rooms: 6, desks: 12, made_by: OMAR, at: '2026-12-20T09:15:00Z', ...more });
 
 /** Majed and Layla at the first desks of the first room, Omar without one. */
 export function house(more = {}) {

@@ -95,7 +95,7 @@ for (const [name, says, acts] of [
 
 test('what is handed out whole each time is said to be all there is, on the page of an account and of a source', async () => {
     const [account, source] = [`${HERE}/accounts/${ACCOUNTS['Ends soon']}`, `${HERE}/sources/12`];
-    for (const [path, locale, all, nothing] of [[account, 'en', 'Everything there is was read.', 'Nothing was read whole yet'], [source, 'en', 'Everything there is was read.', 'Nothing was read whole yet'], [account, 'ar', 'قُرئ كل ما هو موجود.', 'لم يُقرأ شيء كاملًا بعد']]) {
+    for (const [path, locale, all, nothing] of [[account, 'en', 'Everything there is was read.', 'Nothing was read whole yet'], [source, 'en', 'Everything there is was read.', 'Nothing was read whole yet'], [account, 'ar', 'قُرئ كل ما هو موجود.', 'لم يُقرأ شيء كاملاً بعد']]) {
         const page = await open(path, {}, { locale });
         const said = read(page);
         assert.ok(said.includes(all), `${path}: ${said.slice(0, 900)}`);

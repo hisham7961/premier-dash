@@ -32,11 +32,11 @@ return [
         'as' => ['name' => 'X-API-Key', 'before' => ''], 'reads' => ['packages'], 'ends' => null,
         'wide' => [
             'en' => 'LogesTechs has no key that only reads: whoever holds it could also make and cancel packages. The platform asks only for the states of packages and has no way to send anything. If you do not want to give this key, bring in the parcels and the cash statements as files.',
-            'ar' => 'لا توفّر LogesTechs مفتاحًا للقراءة فقط: من يحمله يستطيع أيضًا إنشاء الشحنات وإلغاءها. المنصة تسأل عن حالات الشحنات فقط ولا تملك طريقة لإرسال أي شيء. إن لم ترغب في إعطاء المفتاح، فأدخل الشحنات وكشوف التحصيل كملفات.',
+            'ar' => 'لا توفّر LogesTechs مفتاحاً للقراءة فقط: من يحمله يستطيع أيضاً إنشاء الشحنات وإلغاءها. المنصة تسأل عن حالات الشحنات فقط ولا تملك طريقة لإرسال أي شيء. إن لم ترغب في إعطاء المفتاح، فأدخل الشحنات وكشوف التحصيل كملفات.',
         ],
         'how' => [
             'en' => 'In the portal of your delivery company, which runs on LogesTechs, open your profile, API Keys, and make a key with the usage "API Integration", only for this platform. Where that page is missing, ask the delivery company: its administrator makes one under Partners, API Integrations.',
-            'ar' => 'في بوابة شركة التوصيل العاملة على LogesTechs افتح ملفك ثم API Keys وأنشئ مفتاحًا باستخدام «API Integration» لهذه المنصة وحدها. إن لم تظهر الصفحة، فاطلبه من شركة التوصيل، إذ ينشئه مديرها من Partners ثم API Integrations.',
+            'ar' => 'في بوابة شركة التوصيل العاملة على LogesTechs افتح ملفك ثم API Keys وأنشئ مفتاحاً باستخدام «API Integration» لهذه المنصة وحدها. إن لم تظهر الصفحة، فاطلبه من شركة التوصيل، إذ ينشئه مديرها من Partners ثم API Integrations.',
         ],
     ],
     'probe' => ['path' => '/api/secure/integration/packages/statuses', 'must' => ['[0].key']],
@@ -60,7 +60,7 @@ return [
     ]],
     'gaps' => [
         'en' => ['The amount to collect, the weight and the place of a package: its answer for them is not described', 'What the delivery company pays out: bring its cash statement as a file', 'Its messages about a change are not taken in: they carry no number of their own, and are sent only once'],
-        'ar' => ['المبلغ المطلوب تحصيله والوزن والمكان: الإجابة التي تحملها غير موصوفة', 'ما تحوّله شركة التوصيل: أدخل كشف التحصيل كملف', 'لا تُستقبل رسائلها عن التغييرات، إذ لا تحمل رقمًا خاصًا بها ولا تُرسل إلا مرة واحدة'],
+        'ar' => ['المبلغ المطلوب تحصيله والوزن والمكان: الإجابة التي تحملها غير موصوفة', 'ما تحوّله شركة التوصيل: أدخل كشف التحصيل كملف', 'لا تُستقبل رسائلها عن التغييرات، إذ لا تحمل رقماً خاصاً بها ولا تُرسل إلا مرة واحدة'],
     ],
     'costs' => null,
 ];

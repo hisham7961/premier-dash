@@ -21,7 +21,7 @@ return [
             ['key' => 'private_key', 'names' => ['en' => 'private_key from the file', 'ar' => 'قيمة private_key من الملف'], 'says' => ['en' => 'From BEGIN to END.', 'ar' => 'من BEGIN إلى END كاملة.']],
         ],
         'reads' => [],
-        'wide' => ['en' => 'noon does not tell how far a role reaches. Give the service account the smallest one that lists orders. Nothing is written from here.', 'ar' => 'لا توضح نون حدود كل دور. امنح حساب الخدمة أصغر دور يعرض الطلبات. لا نكتب شيئًا من هنا.'],
+        'wide' => ['en' => 'noon does not tell how far a role reaches. Give the service account the smallest one that lists orders. Nothing is written from here.', 'ar' => 'لا توضح نون حدود كل دور. امنح حساب الخدمة أصغر دور يعرض الطلبات. لا نكتب شيئاً من هنا.'],
         'assertion' => ['kind' => 'jwt_rs256', 'claims' => ['sub' => '{secret:key_id}', 'jti' => '{once}'], 'key' => 'private_key'],
         'ask' => ['host' => 'noon-api-gateway.noon.partners', 'path' => '/identity/public/v1/api/login', 'body_as' => 'json', 'body' => ['token' => '{assertion}', 'default_project_code' => '{project}']],
         'gives' => ['token' => 'cookies'],
@@ -29,7 +29,7 @@ return [
         'ends' => null,
         'how' => [
             'en' => 'In noon\'s Access app choose Add Service Account, give it a name and the smallest role that may list orders, and add it to the project. A file with the ending .json is downloaded. Copy key_id, private_key and project_code from it into the fields, then keep the file in a safe place or delete it.',
-            'ar' => 'في تطبيق Access لدى نون اختر Add Service Account، وأعطه اسمًا وأصغر دور يعرض الطلبات، ثم أضفه إلى المشروع. سيُنزَّل ملف بامتداد ‎.json، فانسخ منه key_id وprivate_key وproject_code إلى الحقول، ثم احفظ الملف في مكان آمن أو احذفه.',
+            'ar' => 'في تطبيق Access لدى نون اختر Add Service Account، وأعطه اسماً وأصغر دور يعرض الطلبات، ثم أضفه إلى المشروع. سيُنزَّل ملف بامتداد ‎.json، فانسخ منه key_id وprivate_key وproject_code إلى الحقول، ثم احفظ الملف في مكان آمن أو احذفه.',
         ],
     ],
     'probe' => ['path' => '/identity/v1/whoami', 'must' => ['user_code'], 'name' => 'username'],
@@ -58,7 +58,7 @@ return [
     ],
     'gaps' => [
         'en' => ['Orders that noon sends from its own stores', 'Returns', 'What noon keeps and pays out: take the file from noon and give it here', 'Products, their prices and their stock: noon tells them only for a number that is already known'],
-        'ar' => ['الطلبات التي تشحنها نون من مستودعاتها', 'المرتجعات', 'ما تقتطعه نون وما تحوّله: نزّل الملف من نون وأضفه هنا', 'المنتجات وأسعارها ومخزونها: لا تعطيها نون إلا لرقم معروف مسبقًا'],
+        'ar' => ['الطلبات التي تشحنها نون من مستودعاتها', 'المرتجعات', 'ما تقتطعه نون وما تحوّله: نزّل الملف من نون وأضفه هنا', 'المنتجات وأسعارها ومخزونها: لا تعطيها نون إلا لرقم معروف مسبقاً'],
     ],
     'costs' => null,
 ];

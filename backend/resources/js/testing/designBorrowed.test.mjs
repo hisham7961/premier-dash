@@ -75,7 +75,7 @@ test('a heading names what its panel holds', () => {
 });
 
 test('what was drawn is judged by the words it was written with, in either language', () => {
-    const states = headingsBy({ en: { a: 'Of every 100, {share} was left', b: 'New markets', c: '{n} markets', d: 'The balance falls below nought' }, ar: { a: 'من كل 100 بقي {share}', b: 'أسواق جديدة', c: '{n} سوقًا مفتوحة', d: 'الرصيد ينزل تحت الصفر' } });
+    const states = headingsBy({ en: { a: 'Of every 100, {share} was left', b: 'New markets', c: '{n} markets', d: 'The balance falls below nought' }, ar: { a: 'من كل 100 بقي {share}', b: 'أسواق جديدة', c: '{n} سوقاً مفتوحة', d: 'الرصيد ينزل تحت الصفر' } });
     assert.equal(states('Of every 100, 15.8 was left', false), true);
     assert.equal(states('من كل 100 بقي 15.8', false), true);
     assert.equal(states('New markets', true), false);

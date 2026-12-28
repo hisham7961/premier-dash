@@ -69,7 +69,7 @@
     "state": {
      "key": "nothing",
      "text": "Looked, nothing new",
-     "text_ar": "نظر ولم يجد جديدًا"
+     "text_ar": "نظر ولم يجد جديداً"
     },
     "why": null,
     "due_on": "2026-12-22",
@@ -100,7 +100,7 @@
     "state": {
      "key": "partly",
      "text": "Done in part",
-     "text_ar": "تم جزئيًا"
+     "text_ar": "تم جزئياً"
     },
     "why": null,
     "due_on": "2026-12-22",

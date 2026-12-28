@@ -29,12 +29,12 @@ return [
         'secrets' => [
             ['key' => 'client_id', 'names' => ['en' => 'Client ID of the security profile', 'ar' => 'معرّف التطبيق (Client ID)']],
             ['key' => 'client_secret', 'names' => ['en' => 'Client secret of the security profile', 'ar' => 'المفتاح السري للتطبيق (Client Secret)']],
-            ['key' => 'lasting', 'names' => ['en' => 'Refresh token', 'ar' => 'رمز التحديث (Refresh Token)'], 'says' => ['en' => 'Comes by itself once reading was allowed at Amazon.', 'ar' => 'يصل تلقائيًا بعد الموافقة على القراءة لدى أمازون.']],
+            ['key' => 'lasting', 'names' => ['en' => 'Refresh token', 'ar' => 'رمز التحديث (Refresh Token)'], 'says' => ['en' => 'Comes by itself once reading was allowed at Amazon.', 'ar' => 'يصل تلقائياً بعد الموافقة على القراءة لدى أمازون.']],
         ],
         'reads' => ['advertising::campaign_management'], 'refuses' => ['advertising::audiences'],
         'wide' => [
             'en' => 'Amazon knows one right for campaigns and their reports. It reaches as far as the user who allows it, so let a user who may only view the advertising account do it. Nothing is written from here.',
-            'ar' => 'لدى أمازون صلاحية واحدة للحملات وتقاريرها، وحدودها حدود المستخدم الذي يمنحها. لذا دع مستخدمًا لا يملك إلا الاطلاع على الحساب الإعلاني يمنحها. لا نكتب شيئًا من هنا.',
+            'ar' => 'لدى أمازون صلاحية واحدة للحملات وتقاريرها، وحدودها حدود المستخدم الذي يمنحها. لذا دع مستخدماً لا يملك إلا الاطلاع على الحساب الإعلاني يمنحها. لا نكتب شيئاً من هنا.',
         ],
         'also' => $app,
         'ask' => $exchange + ['body' => ['grant_type' => 'refresh_token', 'refresh_token' => '{secret:lasting}', ...$client]],
@@ -120,7 +120,7 @@ return [
         ],
         'ar' => [
             'نقرأ حسابات أوروبا والشرق الأوسط وأفريقيا. أما حسابات الأمريكتين والشرق الأقصى فلها عنوان آخر ولا نقرؤها.',
-            'نحسب المشتريات التي جاءت بعد نقرة. وتعرض أمازون أيضًا مبيعات من شاهد الإعلان فقط، فقد ترى في صفحتها أرقامًا أعلى.',
+            'نحسب المشتريات التي جاءت بعد نقرة. وتعرض أمازون أيضاً مبيعات من شاهد الإعلان فقط، فقد ترى في صفحتها أرقاماً أعلى.',
             'تنتظر القراءة الأولى للأيام أن يؤكد أحدكم اسم المخزن الذي تضع فيه أمازون تقاريرها. وإن نقلتها إلى مخزن آخر سنسأل من جديد.',
             'لا نقرأ حملات Amazon DSP.',
         ],

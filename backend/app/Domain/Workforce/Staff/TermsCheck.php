@@ -10,6 +10,7 @@ use App\Domain\Support\Redactor;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Rhythm\TriggerCatalogue;
+use App\Domain\Workforce\Skills\OfficeNeeds;
 use App\Domain\Workforce\Studio\WordsThatGive;
 use App\Models\StrategyBrand;
 use App\Models\WorkforceOffice;
@@ -33,7 +34,7 @@ final readonly class TermsCheck
 
     private const KEY = '/^[a-z][a-z0-9_.]{0,79}$/D';
 
-    public function __construct(private SkillCatalogue $skills) {}
+    public function __construct(private SkillCatalogue $skills, private OfficeNeeds $needs) {}
 
     /**
      * Terms over others: what is not named stays as it was.
@@ -79,15 +80,14 @@ final readonly class TermsCheck
     }
 
     /**
-     * The skills of a role that somebody in this office can ever use. One that only a group has would hold an employee
-     * of one company back for good: nobody can try it there. Whoever names one by hand is told so.
+     * The skills of a role that somebody in this office can be tried on. Whoever names another by hand is told so.
      *
      * @param  list<array{key: string, version: int|null}>  $skills
      * @return list<array{key: string, version: int|null}>
      */
     private function ofAnOfficeLike(WorkforceOffice $office, array $skills): array
     {
-        return $office->isOfAGroup() ? $skills : array_values(array_filter($skills, fn (array $one): bool => $this->skills->get((string) $one['key'])?->definition()->isOnlyForAGroup() !== true));
+        return array_values(array_filter($skills, fn (array $one): bool => $this->needs->couldBeHad($this->skills->get((string) $one['key'])?->definition(), $office)));
     }
 
     /**
