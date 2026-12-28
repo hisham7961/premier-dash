@@ -256,7 +256,7 @@ const ALTERNATIVES = '/legal/tax-position/alternatives';
 test('a relief nobody has shown says what it would take off, and never that it does', async () => {
     const text = await read(ALTERNATIVES, offered([relief()]));
 
-    assert.match(text, /Reliefs the approved rules name\s+1 to review\s+Whether this business qualifies is not decided here\./);
+    assert.match(text, /Reliefs the approved rules name Q4 2026\s+1 to review\s+Whether this business qualifies is not decided here\./);
     assert.match(text, /Not established/);
     assert.match(text, /It covers 38 sales of the period\./);
     assert.match(text, /Rule tax\.basic_nutrition, version 2026\.01\.4\./);

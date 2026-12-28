@@ -5096,6 +5096,8 @@ export default {
                 conversions: 'Amounts converted from another currency',
             },
             alternatives: {
+                restsOn: 'What they rest on',
+                lacking: 'Not on record',
                 lead: 'Reliefs the approved rules name',
                 some: { one: '1 to review', other: '{n} to review' },
                 none: 'None named',

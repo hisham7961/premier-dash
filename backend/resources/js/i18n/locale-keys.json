@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 34715,
-    "web_count": 32046,
+    "count": 34717,
+    "web_count": 32048,
     "handset_count": 22556,
     "keys": [
         "abc.bandCount",
@@ -19157,8 +19157,10 @@
         "legal.taxWork.alternatives.documents.one",
         "legal.taxWork.alternatives.documents.other",
         "legal.taxWork.alternatives.documentsOne",
+        "legal.taxWork.alternatives.lacking",
         "legal.taxWork.alternatives.lead",
         "legal.taxWork.alternatives.none",
+        "legal.taxWork.alternatives.restsOn",
         "legal.taxWork.alternatives.sales",
         "legal.taxWork.alternatives.sales.one",
         "legal.taxWork.alternatives.sales.other",
