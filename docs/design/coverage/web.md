@@ -10,7 +10,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Questions before an act | 170 | 10 | 77 | 0 |
 | Forms in a page | 53 | 32 | 41 | 0 |
 | Filters and searches | 138 | 53 | 81 | 0 |
-| Side panels | 41 | 0 | 33 | 0 |
+| Side panels | 41 | 0 | 34 | 0 |
 | Steps and wizards | 26 | 0 | 12 | 0 |
 | Outside pages | 7 | 0 | 7 | 0 |
 | Pages of an error | 1 | 0 | 1 | 0 |
@@ -20,18 +20,18 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 454 | 454 | 0 |
 | Phone sheets | 0 | 220 | 116 | 0 |
 | Phone pickers | 0 | 5 | 3 | 0 |
-| Parts | 1062 | 733 | 1088 | 0 |
-| Tables | 33 | 0 | 20 | 0 |
-| Drawings | 16 | 9 | 22 | 0 |
+| Parts | 1062 | 733 | 1087 | 0 |
+| Tables | 33 | 0 | 19 | 0 |
+| Drawings | 16 | 9 | 23 | 0 |
 | All | 2815 | 1552 | 2765 | 0 |
 
 | Center | Web | Phone | Parts | Open lines |
 |---|--:|--:|--:|--:|
 | Entrance (`entrance`) | 22 | 17 | 5 | 36 |
-| Dashboard and analysis (`dashboard`) | 35 | 49 | 33 | 62 |
+| Dashboard and analysis (`dashboard`) | 34 | 49 | 32 | 62 |
 | Forecasts and planning (`forecasts`) | 15 | 4 | 8 | 11 |
-| Finance (`finance`) | 54 | 26 | 36 | 73 |
-| Treasury (`treasury`) | 9 | 2 | 9 | 5 |
+| Finance (`finance`) | 54 | 26 | 37 | 73 |
+| Treasury (`treasury`) | 9 | 2 | 10 | 5 |
 | Sales (`sales`) | 7 | 2 | 4 | 5 |
 | Customers (`customers`) | 7 | 3 | 2 | 5 |
 | Stock and products (`stock`) | 7 | 3 | 3 | 7 |
@@ -43,7 +43,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | AI workforce and virtual office (`workforce`) | 289 | 108 | 340 | 660 |
 | Enterprise center (V7) (`enterprise`) | 207 | 72 | 84 | 212 |
 | Settings and administration (`settings`) | 84 | 44 | 24 | 48 |
-| Between the centers (`shared`) | 63 | 5 | 275 | 343 |
+| Between the centers (`shared`) | 64 | 5 | 274 | 343 |
 
 ## Entrance (18 lines, 4 surfaces within them)
 
@@ -71,15 +71,13 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `error:server` | error | backend/bootstrap/app.php | 404, 403, 419, 429, 500, 503 |
 | ····· | `file:GuestRoom.take` | file | `/api/v1/outside/room/documents/{document}/copy` |  |
 
-## Dashboard and analysis (16 lines, 27 surfaces within them)
+## Dashboard and analysis (16 lines, 25 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
 | ····· | `web:decisions` | T4 Work queue | `/insights/decisions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:dashboard` | T1 Command view | `/` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `panel:HeroPanel` | panel | in it | |
-| | `part:SheetSurface` | part | in it | |
-| | `part:TargetCard` | drawing | in it | |
+| | `part:layout/TileGrid` | table | in it | |
 | ····· | `web:statistics` | T2 Analysis | `/statistics` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:StatisticsPage.section` | tabs | in it | |
 | | `filter:StatisticsPage` | filter | in it | |
@@ -133,7 +131,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `file:WhatIf.export` | file | `/api/v1/analytics/what-if/scenarios/export` |  |
 | ····· | `file:Budget.export` | file | `/api/v1/budgets/export` |  |
 
-## Finance (38 lines, 24 surfaces within them)
+## Finance (38 lines, 25 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -168,6 +166,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:invoice` | T5 Record | `/invoices/:id` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `part:legal/crossBorder/CrossingLink` | part | in it | |
 | ····· | `web:finance` | T2 Analysis | `/finance` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| | `part:charts/Statement` | part | in it | |
 | ····· | `web:invoices` | T3 Register | `/invoices` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:InvoicesPage` | filter | in it | |
 | ····· | `dialog:consolidation.chart.changeTitle` | dialog | components/consolidation/ChartPaper.vue, on 7 pages |  |
@@ -190,7 +189,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `filter:ChartPlacings` | filter | components/consolidation/ChartPlacings.vue, on 7 pages |  |
 | ····· | `file:Report.export` | file | `/api/v1/finance/consolidation/groups/{group}/reports/{run}/export` |  |
 
-## Treasury (3 lines, 10 surfaces within them)
+## Treasury (3 lines, 11 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -199,7 +198,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `tabs:CashFlowPage.horizon`, `tabs:CashFlowPage.basis`, `tabs:CashFlowPage.scenario` | tabs | in it | |
 | | `dialog:cashFlow.planned.takeOut` | question | in it | |
 | | `dialog:cashFlow.planned.add` | dialog | in it | |
-| | `part:legal/LegalPayments`, `part:legal/scenario/ScenarioPayments`, `part:legal/tax/TaxPayments`, `part:planning/PlannedCash` | part | in it | |
+| | `part:charts/CashRiver`, `part:legal/LegalPayments`, `part:legal/scenario/ScenarioPayments`, `part:legal/tax/TaxPayments`, `part:planning/PlannedCash` | part | in it | |
 | ····· | `web:payments` | T3 Register | `/payments` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:PaymentsPage` | filter | in it | |
 
@@ -1574,7 +1573,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `part:access/AuthenticatorSetup`, `part:access/QrPicture`, `part:access/RecoveryCodes`, `part:access/SecondFactor` | part | in it | |
 | ····· | `file:Reconciliation.export` | file | `/api/v1/admin/reconciliation/export` |  |
 
-## Between the centers (63 lines, 0 surfaces within them)
+## Between the centers (64 lines, 0 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -1604,6 +1603,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `form:AskPanel` | form | components/AskPanel.vue |  |
 | ····· | `panel:AskPanel` | panel | components/AskPanel.vue |  |
 | ····· | `form:AskingTalk` | form | components/AskingTalk.vue, on 6 pages |  |
+| ····· | `panel:HeroPanel` | panel | components/HeroPanel.vue |  |
 | ····· | `form:ReauthDialog` | form | components/ReauthDialog.vue |  |
 | ····· | `filter:ScheduleFields` | filter | components/ScheduleFields.vue, on 10 pages |  |
 | ····· | `filter:SearchBox` | filter | components/SearchBox.vue |  |
@@ -1615,7 +1615,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `steps:Waterfall` | steps | components/charts/Waterfall.vue, on 13 pages |  |
 | ····· | `form:FormAndEffect` | form | components/layout/FormAndEffect.vue |  |
 | ····· | `panel:FormAndEffect` | panel | components/layout/FormAndEffect.vue |  |
-| ····· | `panel:Sheet` | panel | components/layout/Sheet.vue |  |
+| ····· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 5 pages |  |
 | ····· | `panel:Workbench` | panel | components/layout/Workbench.vue |  |
 | ····· | `form:ActDialog` | form | components/legal/ActDialog.vue, on 274 pages |  |
 | ····· | `filter:EntityPicker` | filter | components/legal/EntityPicker.vue, on 137 pages |  |

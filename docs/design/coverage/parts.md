@@ -909,7 +909,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:recovery/AskedOfYou` | part | components/recovery/AskedOfYou.vue, on 2 pages |  |
 | ····· | `part:recovery/RecoveryLink` | part | components/recovery/RecoveryLink.vue, on 2 pages |  |
 
-## Between the centers (275 lines, 0 surfaces within them)
+## Between the centers (274 lines, 0 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -938,22 +938,23 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:FreshnessBanners` | part | components/FreshnessBanners.vue, on 4 pages |  |
 | ····· | `part:FreshnessLine` | part | components/FreshnessLine.vue, on 4 pages |  |
 | ····· | `part:LeadFigure` | part | components/LeadFigure.vue, on 79 pages |  |
-| ····· | `part:MetricGrid` | table | components/MetricGrid.vue, on 5 pages |  |
+| ····· | `part:MetricGrid` | table | components/MetricGrid.vue, on 3 pages |  |
 | ····· | `part:MetricHint` | part | components/MetricHint.vue, on 6 pages |  |
 | ····· | `part:MetricNotes` | part | components/MetricNotes.vue, on 6 pages |  |
-| ····· | `part:MetricTile` | part | components/MetricTile.vue, on 6 pages |  |
-| ····· | `part:MoneyText` | part | components/MoneyText.vue, on 132 pages |  |
+| ····· | `part:MetricTile` | part | components/MetricTile.vue, on 4 pages |  |
+| ····· | `part:MoneyText` | part | components/MoneyText.vue, on 130 pages |  |
 | ····· | `part:MoreRows` | part | components/MoreRows.vue, on 281 pages |  |
 | ····· | `part:OpenableName` | part | components/OpenableName.vue, on 278 pages |  |
-| ····· | `part:PageBody` | part | components/PageBody.vue, on 422 pages |  |
+| ····· | `part:PageBody` | part | components/PageBody.vue, on 423 pages |  |
 | ····· | `part:PageCertainty` | part | components/PageCertainty.vue, on 2 pages |  |
-| ····· | `part:PageHeader` | part | components/PageHeader.vue, on 420 pages |  |
+| ····· | `part:PageHeader` | part | components/PageHeader.vue, on 421 pages |  |
 | ····· | `part:PageSection` | part | components/PageSection.vue, on 342 pages |  |
-| ····· | `part:ProgressBar` | drawing | components/ProgressBar.vue, on 37 pages |  |
+| ····· | `part:ProgressBar` | drawing | components/ProgressBar.vue, on 34 pages |  |
 | ····· | `part:ResourceState` | part | components/ResourceState.vue, on 374 pages |  |
 | ····· | `part:RowNotes` | part | components/RowNotes.vue, on 7 pages |  |
 | ····· | `part:ScopePill` | part | components/ScopePill.vue, on 421 pages |  |
 | ····· | `part:SegmentedTabs` | part | components/SegmentedTabs.vue, on 422 pages |  |
+| ····· | `part:SheetSurface` | part | components/SheetSurface.vue |  |
 | ····· | `part:SideNav` | part | components/SideNav.vue |  |
 | ····· | `part:Sparkline` | drawing | components/Sparkline.vue, on 12 pages |  |
 | ····· | `part:StateBlock` | part | components/StateBlock.vue, on 426 pages |  |
@@ -961,10 +962,11 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:StatusChip` | part | components/StatusChip.vue, on 394 pages |  |
 | ····· | `part:StepGraph` | drawing | components/StepGraph.vue, on 15 pages |  |
 | ····· | `part:TablePager` | table | components/TablePager.vue, on 143 pages |  |
+| ····· | `part:TargetCard` | drawing | components/TargetCard.vue |  |
 | ····· | `part:ToastHost` | part | components/ToastHost.vue |  |
-| ····· | `part:TrendChart` | drawing | components/TrendChart.vue, on 16 pages |  |
+| ····· | `part:TrendChart` | drawing | components/TrendChart.vue, on 14 pages |  |
 | ····· | `part:UiButton` | part | components/UiButton.vue, on 428 pages |  |
-| ····· | `part:UiCard` | part | components/UiCard.vue, on 55 pages |  |
+| ····· | `part:UiCard` | part | components/UiCard.vue, on 52 pages |  |
 | ····· | `part:UiField` | part | components/UiField.vue, on 424 pages |  |
 | ····· | `part:UiIcon` | part | components/UiIcon.vue, on 426 pages |  |
 | ····· | `part:UiInput` | part | components/UiInput.vue, on 424 pages |  |
@@ -980,15 +982,14 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:center/CenterSwitch` | part | components/center/CenterSwitch.vue, on 2 pages |  |
 | ····· | `part:center/ClosedCenter` | part | components/center/ClosedCenter.vue |  |
 | ····· | `part:center/SeveralCompanies` | part | components/center/SeveralCompanies.vue |  |
-| ····· | `part:charts/Bars` | part | components/charts/Bars.vue, on 9 pages |  |
-| ····· | `part:charts/Bullet` | part | components/charts/Bullet.vue |  |
-| ····· | `part:charts/CashRiver` | part | components/charts/CashRiver.vue |  |
-| ····· | `part:charts/ChartFrame` | part | components/charts/ChartFrame.vue, on 41 pages |  |
-| ····· | `part:charts/Columns` | part | components/charts/Columns.vue, on 6 pages |  |
-| ····· | `part:charts/Course` | part | components/charts/Course.vue, on 38 pages |  |
+| ····· | `part:charts/Bars` | part | components/charts/Bars.vue, on 10 pages |  |
+| ····· | `part:charts/Bullet` | part | components/charts/Bullet.vue, on 2 pages |  |
+| ····· | `part:charts/ChartFrame` | part | components/charts/ChartFrame.vue, on 43 pages |  |
+| ····· | `part:charts/Columns` | part | components/charts/Columns.vue, on 7 pages |  |
+| ····· | `part:charts/Course` | part | components/charts/Course.vue, on 36 pages |  |
 | ····· | `part:charts/Dots` | part | components/charts/Dots.vue |  |
 | ····· | `part:charts/Flow` | part | components/charts/Flow.vue |  |
-| ····· | `part:charts/FrameActs` | part | components/charts/FrameActs.vue, on 41 pages |  |
+| ····· | `part:charts/FrameActs` | part | components/charts/FrameActs.vue, on 43 pages |  |
 | ····· | `part:charts/Gauge` | part | components/charts/Gauge.vue |  |
 | ····· | `part:charts/HeatGrid` | table | components/charts/HeatGrid.vue |  |
 | ····· | `part:charts/Network` | part | components/charts/Network.vue, on 15 pages |  |
@@ -996,11 +997,10 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:charts/Points` | part | components/charts/Points.vue, on 13 pages |  |
 | ····· | `part:charts/Radar` | part | components/charts/Radar.vue |  |
 | ····· | `part:charts/Range` | part | components/charts/Range.vue |  |
-| ····· | `part:charts/RangeStrip` | part | components/charts/RangeStrip.vue, on 38 pages |  |
+| ····· | `part:charts/RangeStrip` | part | components/charts/RangeStrip.vue, on 37 pages |  |
 | ····· | `part:charts/SmallMultiples` | part | components/charts/SmallMultiples.vue, on 6 pages |  |
 | ····· | `part:charts/Spark` | part | components/charts/Spark.vue, on 17 pages |  |
 | ····· | `part:charts/Stacks` | part | components/charts/Stacks.vue, on 6 pages |  |
-| ····· | `part:charts/Statement` | part | components/charts/Statement.vue |  |
 | ····· | `part:charts/Timeline` | part | components/charts/Timeline.vue |  |
 | ····· | `part:charts/Treemap` | part | components/charts/Treemap.vue |  |
 | ····· | `part:enterprise/AsTable` | table | components/enterprise/AsTable.vue, on 12 pages |  |
@@ -1033,12 +1033,11 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:frame/InBar` | part | components/frame/InBar.vue, on 421 pages |  |
 | ····· | `part:frame/PageMap` | part | components/frame/PageMap.vue |  |
 | ····· | `part:frame/PagesRow` | part | components/frame/PagesRow.vue, on 106 pages |  |
-| ····· | `part:layout/LeadArea` | part | components/layout/LeadArea.vue |  |
+| ····· | `part:layout/LeadArea` | part | components/layout/LeadArea.vue, on 3 pages |  |
 | ····· | `part:layout/ListAndReading` | part | components/layout/ListAndReading.vue |  |
-| ····· | `part:layout/NeedsYou` | part | components/layout/NeedsYou.vue |  |
-| ····· | `part:layout/SheetPart` | part | components/layout/SheetPart.vue |  |
-| ····· | `part:layout/Tile` | part | components/layout/Tile.vue |  |
-| ····· | `part:layout/TileGrid` | table | components/layout/TileGrid.vue |  |
+| ····· | `part:layout/NeedsYou` | part | components/layout/NeedsYou.vue, on 2 pages |  |
+| ····· | `part:layout/SheetPart` | part | components/layout/SheetPart.vue, on 5 pages |  |
+| ····· | `part:layout/Tile` | part | components/layout/Tile.vue, on 3 pages |  |
 | ····· | `part:legal/ActForm` | part | components/legal/ActForm.vue, on 250 pages |  |
 | ····· | `part:legal/ApprovalDialog` | part | components/legal/ApprovalDialog.vue, on 44 pages |  |
 | ····· | `part:legal/ApprovalsLink` | part | components/legal/ApprovalsLink.vue, on 25 pages |  |
@@ -1059,7 +1058,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:legal/ListNotes` | part | components/legal/ListNotes.vue, on 70 pages |  |
 | ····· | `part:legal/ModuleTabs` | part | components/legal/ModuleTabs.vue, on 97 pages |  |
 | ····· | `part:legal/NothingYet` | part | components/legal/NothingYet.vue, on 277 pages |  |
-| ····· | `part:legal/OpenableLink` | part | components/legal/OpenableLink.vue, on 219 pages |  |
+| ····· | `part:legal/OpenableLink` | part | components/legal/OpenableLink.vue, on 221 pages |  |
 | ····· | `part:legal/OpeningRows` | part | components/legal/OpeningRows.vue, on 12 pages |  |
 | ····· | `part:legal/RecordState` | part | components/legal/RecordState.vue, on 79 pages |  |
 | ····· | `part:legal/RecordTrail` | part | components/legal/RecordTrail.vue, on 4 pages |  |
