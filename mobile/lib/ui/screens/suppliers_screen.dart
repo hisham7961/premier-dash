@@ -22,10 +22,10 @@ import '../../models/records.dart' hide Page;
 import '../../models/ask_about.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/field.dart' show FindField;
 import '../kit/head.dart';
 import '../kit/panes.dart';
 import '../kit/passage.dart';
-import '../kit/signs.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/metrics.dart';
 import '../widgets/own_page.dart';
@@ -94,15 +94,9 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TextField(
+              FindField(
+                says: strings('suppliers.searchPlaceholder'),
                 controller: _search,
-                textInputAction: TextInputAction.search,
-                decoration: InputDecoration(
-                  hintText: strings('suppliers.searchPlaceholder'),
-                  hintMaxLines: 2,
-                  prefixIcon: const Icon(Signs.search),
-                  isDense: true,
-                ),
                 onSubmitted: _onSearch,
               ),
               const SizedBox(height: 8),
@@ -133,6 +127,7 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
               supplier.name,
               // A Latin company name inside an Arabic layout otherwise has its trailing
               // punctuation moved to the other end. The direction comes from the name itself.
+              textAlign: readersEdge(context),
               textDirection: directionOf(supplier.name),
               style: Theme.of(context).textTheme.titleMedium,
               maxLines: 1,

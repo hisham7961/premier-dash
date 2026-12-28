@@ -224,6 +224,30 @@ void main() {
     expect(felt, hasLength(1));
   });
 
+  testWidgets('each of a few is as wide as its words, and all of them are in sight', (
+    tester,
+  ) async {
+    await tester.show(
+      host(
+        Segments(
+          choices: const [(7, '7 days'), (30, '30 days'), (90, '90 days')],
+          chosen: 30,
+          onChoose: (_) {},
+        ),
+      ),
+    );
+    for (final words in ['7 days', '30 days', '90 days']) {
+      expect(find.text(words).hitTestable(), findsOneWidget, reason: words);
+      expect(
+        tester
+            .getSize(find.ancestor(of: find.text(words), matching: find.byType(InkWell)).first)
+            .width,
+        lessThan(130),
+        reason: words,
+      );
+    }
+  });
+
   testWidgets('a button under way keeps its place and is not pressed twice', (tester) async {
     var pressed = 0;
     await tester.show(host(Act('Save', isUnderWay: true, onPressed: () => pressed++)));

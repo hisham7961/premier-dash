@@ -15,6 +15,10 @@ import 'figure_text.dart';
 import 'metric_hint.dart';
 import 'supposed_figures.dart';
 
+/// The edge where the reader of this page begins, for a name that keeps the direction of its own script.
+TextAlign readersEdge(BuildContext context) =>
+    Directionality.of(context) == TextDirection.rtl ? TextAlign.right : TextAlign.left;
+
 /// Which way a name coming out of Odoo should be laid out, read from the name itself.
 ///
 /// A Latin company name inside an Arabic screen otherwise has its trailing punctuation

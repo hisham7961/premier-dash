@@ -17,6 +17,7 @@ import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart' show calledApart;
 import '../../../theme/app_theme.dart';
+import '../../kit/field.dart' show FindField;
 import '../../kit/signs.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -696,12 +697,9 @@ class _PickSheetState extends State<_PickSheet> {
             if (widget.options.length > 10)
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                child: TextField(
+                child: FindField(
+                  says: strings('app.search'),
                   onChanged: (written) => setState(() => _search = written),
-                  decoration: InputDecoration(
-                    labelText: strings('app.search'),
-                    prefixIcon: const Icon(Signs.search, size: 20),
-                  ),
                 ),
               ),
             if (shown.isEmpty)

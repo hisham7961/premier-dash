@@ -287,6 +287,7 @@ class _TargetCard extends StatelessWidget {
                     children: [
                       Text(
                         scope,
+                        textAlign: readersEdge(context),
                         textDirection: directionOf(scope),
                         style: Theme.of(context).textTheme.titleMedium,
                         maxLines: 2,

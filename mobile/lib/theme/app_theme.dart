@@ -234,7 +234,7 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(style: button(of.up, of.text)),
       // A quiet ground says that it is a button; the line around it comes only for whoever works with keys.
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: button(of.up, of.text).copyWith(
+        style: button(of.tile, of.text).copyWith(
           side: WidgetStateProperty.resolveWith((now) => ring.resolve(now) ?? BorderSide.none),
         ),
       ),
@@ -262,7 +262,7 @@ class AppTheme {
         ),
       ),
       chipTheme: ChipThemeData(
-        color: states(of.up, chosen: of.bone),
+        color: states(of.tile, chosen: of.bone),
         labelStyle: type.labelLarge?.copyWith(
           color: WidgetStateColor.resolveWith(
             (now) => now.contains(WidgetState.selected)

@@ -18,6 +18,7 @@ import '../../../models/compliance_forms.dart' show figureTyped;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/field.dart' show FindField;
 import '../../kit/signs.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
@@ -461,13 +462,7 @@ class _ChoiceSheetState extends State<_ChoiceSheet> with Acts {
             if (_looks || (_found?.length ?? 0) > _short)
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                child: TextField(
-                  onChanged: _type,
-                  decoration: InputDecoration(
-                    labelText: strings('app.search'),
-                    prefixIcon: const Icon(Signs.search, size: 20),
-                  ),
-                ),
+                child: FindField(says: strings('app.search'), onChanged: _type),
               ),
             if (refusals.isNotEmpty)
               Padding(

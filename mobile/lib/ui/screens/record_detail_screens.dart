@@ -1067,6 +1067,7 @@ class _Allocation extends StatelessWidget {
                     Flexible(
                       child: Text(
                         number,
+                        textAlign: readersEdge(context),
                         textDirection: directionOf(number),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

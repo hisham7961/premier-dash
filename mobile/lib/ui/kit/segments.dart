@@ -59,16 +59,20 @@ class Segments<T> extends StatelessWidget {
             duration: still ? Duration.zero : Time.quick,
             curve: spring,
             constraints: BoxConstraints(minHeight: 44, minWidth: 48, maxWidth: most),
-            alignment: Alignment.center,
             padding: EdgeInsets.symmetric(horizontal: fills ? Space.one : 14, vertical: Space.one),
             decoration: ShapeDecoration(
               color: isChosen ? shades.bone : shades.bone.withValues(alpha: 0),
               shape: _shape,
             ),
-            child: Text(
-              words,
-              textAlign: TextAlign.center,
-              style: style.copyWith(color: isChosen ? shades.onBone : shades.text2),
+            // As wide as its words, and no wider because it might be.
+            child: Align(
+              widthFactor: fills ? null : 1,
+              heightFactor: 1,
+              child: Text(
+                words,
+                textAlign: TextAlign.center,
+                style: style.copyWith(color: isChosen ? shades.onBone : shades.text2),
+              ),
             ),
           ),
         ),

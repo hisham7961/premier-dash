@@ -542,14 +542,14 @@ class _BucketRow extends StatelessWidget {
               child: _Flow(
                 label: strings('cashFlow.direction.inflow'),
                 metric: bucket.inflow,
-                tone: PremierColors.of(context).positive,
+                isIn: true,
               ),
             ),
             Expanded(
               child: _Flow(
                 label: strings('cashFlow.direction.outflow'),
                 metric: bucket.outflow,
-                tone: PremierColors.of(context).negative,
+                isIn: false,
               ),
             ),
           ],
@@ -576,11 +576,11 @@ class _BucketRow extends StatelessWidget {
 }
 
 class _Flow extends StatelessWidget {
-  const _Flow({required this.label, required this.metric, required this.tone});
+  const _Flow({required this.label, required this.metric, required this.isIn});
 
   final String label;
   final Metric metric;
-  final Color tone;
+  final bool isIn;
 
   @override
   Widget build(BuildContext context) {
@@ -592,10 +592,15 @@ class _Flow extends StatelessWidget {
       children: [
         Row(
           children: [
-            Container(
-              width: 6,
-              height: 6,
-              decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
+            // In and out are a shape beside their colour, as every movement is.
+            ExcludeSemantics(
+              child: Text(
+                isIn ? '▲' : '▼',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontSize: TypeStep.zero,
+                  color: isIn ? context.shades.inflow : context.shades.outflow,
+                ),
+              ),
             ),
             const SizedBox(width: 6),
             Flexible(

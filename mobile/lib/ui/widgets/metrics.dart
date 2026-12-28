@@ -108,14 +108,15 @@ class MetricTile extends StatelessWidget {
       style: (isRow ? context.type.bodyMedium : small)?.copyWith(color: context.shades.text2),
     );
     final value = metric.isAvailable ? _value(context, cell) : _unavailable(context, strings);
-    // The marker shares the figure's line, not the label's: a label cut short is a different figure's
-    // name, and the figure gives way by its size alone. Without an entry there is no marker.
-    final figure = !explained
-        ? value
+    // In a tile the marker shares the figure's line, not the label's: a label cut short is a different figure's
+    // name, and the figure gives way by its size alone. In a row it stands behind the name, so that the figures
+    // under one another begin and end alike. Without an entry there is no marker.
+    Widget marked(Widget one, {required bool fills}) => !explained
+        ? one
         : Row(
-            mainAxisSize: isRow ? MainAxisSize.min : MainAxisSize.max,
+            mainAxisSize: fills ? MainAxisSize.max : MainAxisSize.min,
             children: [
-              if (isRow) Flexible(child: value) else Expanded(child: value),
+              if (fills) Expanded(child: one) else Flexible(child: one),
               MetricHint(metricKey: metricKey),
             ],
           );
@@ -176,11 +177,11 @@ class MetricTile extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (isRow)
-              FigureRow(start: name, end: figure)
+              FigureRow(start: marked(name, fills: false), end: value)
             else ...[
               name,
               const SizedBox(height: 6),
-              figure,
+              marked(value, fills: true),
             ],
             if (words.isNotEmpty) const SizedBox(height: Space.one),
             if (isRow)

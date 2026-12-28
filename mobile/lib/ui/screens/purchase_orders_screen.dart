@@ -22,6 +22,7 @@ import '../../l10n/strings.dart';
 import '../../models/records.dart' hide Page;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/field.dart' show FindField;
 import '../kit/head.dart';
 import '../kit/panes.dart';
 import '../kit/passage.dart';
@@ -128,15 +129,9 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TextField(
+              FindField(
+                says: strings('purchases.searchPlaceholder'),
                 controller: _search,
-                textInputAction: TextInputAction.search,
-                decoration: InputDecoration(
-                  hintText: strings('purchases.searchPlaceholder'),
-                  hintMaxLines: 4,
-                  prefixIcon: const Icon(Signs.search),
-                  isDense: true,
-                ),
                 onSubmitted: _onSearch,
               ),
               const SizedBox(height: 8),
@@ -164,6 +159,7 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
                 Expanded(
                   child: Text(
                     order.name,
+                    textAlign: readersEdge(context),
                     textDirection: directionOf(order.name),
                     style: Theme.of(context).textTheme.titleMedium,
                     maxLines: 1,
@@ -194,6 +190,7 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
                       Expanded(
                         child: Text(
                           order.supplier ?? '—',
+                          textAlign: readersEdge(context),
                           textDirection: directionOf(order.supplier ?? ''),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

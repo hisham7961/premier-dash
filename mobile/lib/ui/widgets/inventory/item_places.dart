@@ -234,6 +234,7 @@ class _Place extends StatelessWidget {
             Flexible(
               child: Text(
                 name,
+                textAlign: readersEdge(context),
                 textDirection: directionOf(name),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -306,6 +307,7 @@ class _Place extends StatelessWidget {
                         Expanded(
                           child: Text(
                             location.name ?? strings('stock.locationUnnamed'),
+                            textAlign: readersEdge(context),
                             textDirection: directionOf(location.name ?? ''),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,

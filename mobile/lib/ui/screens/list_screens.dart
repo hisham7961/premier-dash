@@ -15,10 +15,13 @@ import '../../models/records.dart' hide Page;
 import '../../models/records.dart' as api show Page;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/field.dart' show FindField;
 import '../kit/head.dart';
 import '../kit/panes.dart';
 import '../kit/passage.dart';
+import '../kit/said.dart' show Shape;
 import '../kit/signs.dart';
+import '../kit/tile.dart' show Ground;
 import '../widgets/company_chip.dart';
 import '../widgets/primitives.dart';
 import '../widgets/reading.dart';
@@ -228,16 +231,7 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
     final strings = Strings.of(context);
 
     if (_items.isEmpty && (_state == LoadState.loading || _state == LoadState.idle)) {
-      return ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          for (var i = 0; i < 8; i++)
-            const Padding(
-              padding: EdgeInsets.only(bottom: 10),
-              child: Skeleton(height: 74, radius: 14),
-            ),
-        ],
-      );
+      return ListView(padding: pageRoom(context), children: [Shape.rows(8)]);
     }
 
     if (_items.isEmpty) {
@@ -258,17 +252,18 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
       );
     }
 
+    final room = pageRoom(context);
+    final sides = EdgeInsets.only(left: room.left, right: room.right);
+
     return RefreshIndicator(
       onRefresh: refresh,
-      child: ListView.separated(
+      child: CustomScrollView(
         controller: _controller,
-        padding: pageRoom(context),
-        itemCount: _items.length + 2,
-        separatorBuilder: (_, index) => SizedBox(height: index == 0 ? 0 : 10),
-        itemBuilder: (context, index) {
-          if (index == 0) {
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 10),
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          SliverPadding(
+            padding: sides + EdgeInsets.only(top: room.top, bottom: Space.two),
+            sliver: SliverToBoxAdapter(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -300,17 +295,55 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
                   ),
                 ],
               ),
-            );
-          }
-          if (index == _items.length + 1) return _tail(context);
-          final row = widget.itemBuilder(context, _items[index - 1]);
+            ),
+          ),
+          SliverPadding(
+            padding: sides,
+            sliver: DecoratedSliver(
+              decoration: BoxDecoration(
+                color: context.shades.tile,
+                borderRadius: BorderRadius.circular(Corner.tile),
+              ),
+              sliver: SliverList.separated(
+                itemCount: _items.length,
+                separatorBuilder: (_, _) => const Divider(indent: 18, endIndent: 18),
+                itemBuilder: (context, at) {
+                  // One sheet of rows: a card of a row gives up its own ground for that of the sheet.
+                  final row = Ground(
+                    child: CardTheme(
+                      data: _rowOf(at),
+                      child: Builder(builder: (context) => widget.itemBuilder(context, _items[at])),
+                    ),
+                  );
 
-          // Seen to be waiting: these are the rows of the question before.
-          return _replacing ? Opacity(opacity: 0.55, child: row) : row;
-        },
+                  // Seen to be waiting: these are the rows of the question before.
+                  return _replacing ? Opacity(opacity: 0.55, child: row) : row;
+                },
+              ),
+            ),
+          ),
+          SliverPadding(
+            padding: sides + EdgeInsets.only(bottom: room.bottom),
+            sliver: SliverToBoxAdapter(child: _tail(context)),
+          ),
+        ],
       ),
     );
   }
+
+  /// The first and the last keep a finger inside the corners of the sheet.
+  CardThemeData _rowOf(int at) => CardThemeData(
+    color: const Color(0x00000000),
+    elevation: 0,
+    margin: EdgeInsets.zero,
+    clipBehavior: Clip.antiAlias,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(
+        top: at == 0 ? const Radius.circular(Corner.tile) : Radius.zero,
+        bottom: at == _items.length - 1 ? const Radius.circular(Corner.tile) : Radius.zero,
+      ),
+    ),
+  );
 }
 
 Color orderStateTone(BuildContext context, String state) => switch (state) {
@@ -390,6 +423,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                 Expanded(
                   child: Text(
                     order.name,
+                    textAlign: readersEdge(context),
                     textDirection: directionOf(order.name),
                     style: Theme.of(context).textTheme.titleMedium,
                     maxLines: 1,
@@ -422,6 +456,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                       Expanded(
                         child: Text(
                           order.partner ?? '—',
+                          textAlign: readersEdge(context),
                           textDirection: directionOf(order.partner ?? ''),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -565,6 +600,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                 Expanded(
                   child: Text(
                     invoice.name,
+                    textAlign: readersEdge(context),
                     textDirection: directionOf(invoice.name),
                     style: Theme.of(context).textTheme.titleMedium,
                     maxLines: 1,
@@ -601,6 +637,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                       Expanded(
                         child: Text(
                           invoice.partner ?? '—',
+                          textAlign: readersEdge(context),
                           textDirection: directionOf(invoice.partner ?? ''),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -754,14 +791,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: TextField(
+            child: FindField(
+              says: strings('app.search'),
               controller: _search,
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                hintText: strings('app.search'),
-                prefixIcon: const Icon(Signs.search, size: 20),
-                isDense: true,
-              ),
               onSubmitted: (value) => setState(() => _query = value.trim()),
             ),
           ),
@@ -780,6 +812,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                   title: Text(
                     product.name,
+                    textAlign: readersEdge(context),
                     textDirection: directionOf(product.name),
                     style: Theme.of(context).textTheme.titleMedium,
                     maxLines: 2,

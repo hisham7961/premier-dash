@@ -664,6 +664,7 @@ class _FindingCard extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
                   where,
+                  textAlign: readersEdge(context),
                   textDirection: directionOf(where),
                   style: theme.textTheme.bodySmall?.copyWith(
                     fontSize: TypeStep.zero,

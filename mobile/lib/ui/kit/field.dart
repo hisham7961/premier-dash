@@ -6,26 +6,35 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/strings.dart';
 import '../../theme/app_theme.dart';
 import 'signs.dart';
+import 'tile.dart';
 
 /// Looks for something in what is on the page, or everywhere: a pill 48 high, with a way to empty it.
 class FindField extends StatefulWidget {
   const FindField({
     super.key,
     required this.says,
-    required this.onChanged,
+    this.onChanged,
     this.controller,
     this.onSubmitted,
+    this.help,
+    this.direction,
     this.autofocus = false,
     this.ground,
   });
 
   /// What can be looked for, which is its hint and its name.
   final String says;
-  final ValueChanged<String> onChanged;
+
+  /// With every letter. Null where what is written goes to the server, and only when it is sent.
+  final ValueChanged<String>? onChanged;
   final TextEditingController? controller;
   final ValueChanged<String>? onSubmitted;
   final bool autofocus;
   final Color? ground;
+
+  /// What may be written there, under the field.
+  final String? help;
+  final TextDirection? direction;
 
   @override
   State<FindField> createState() => _FindFieldState();
@@ -44,7 +53,7 @@ class _FindFieldState extends State<FindField> {
   Widget build(BuildContext context) {
     final shades = context.shades;
     const pill = OutlineInputBorder(
-      borderRadius: BorderRadius.all(Radius.circular(Corner.pill)),
+      borderRadius: BorderRadius.all(Radius.circular(Corner.tile)),
       borderSide: BorderSide.none,
     );
 
@@ -56,10 +65,15 @@ class _FindFieldState extends State<FindField> {
         onChanged: widget.onChanged,
         onSubmitted: widget.onSubmitted,
         textInputAction: TextInputAction.search,
+        textDirection: widget.direction,
         style: context.type.bodyLarge,
         decoration: InputDecoration(
           hintText: widget.says,
-          fillColor: widget.ground ?? shades.up,
+          // What can be looked for is said whole, on two lines where it must.
+          hintMaxLines: 3,
+          helperText: widget.help,
+          helperMaxLines: 3,
+          fillColor: widget.ground ?? (Ground.isUnder(context) ? shades.up : shades.tile),
           prefixIcon: const Icon(Signs.search, size: 20),
           prefixIconConstraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           suffixIcon: _words.text.isEmpty
@@ -69,7 +83,7 @@ class _FindFieldState extends State<FindField> {
                   icon: const Icon(Signs.close, size: 18),
                   onPressed: () {
                     _words.clear();
-                    widget.onChanged('');
+                    (widget.onChanged ?? widget.onSubmitted)?.call('');
                   },
                 ),
           contentPadding: const EdgeInsets.symmetric(vertical: Space.three, horizontal: Space.four),

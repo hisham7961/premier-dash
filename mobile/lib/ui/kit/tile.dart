@@ -26,14 +26,50 @@ enum Rank {
 }
 
 /// Whether what is drawn here stands on a tile already.
-class Ground extends InheritedWidget {
-  const Ground({super.key, required super.child});
+class Ground extends StatelessWidget {
+  const Ground({super.key, required this.child});
+
+  final Widget child;
 
   static bool isUnder(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<Ground>() != null;
+      context.dependOnInheritedWidgetOfExactType<_Under>() != null;
 
   @override
-  bool updateShouldNotify(Ground old) => false;
+  Widget build(BuildContext context) {
+    final (shades, theme) = (context.shades, Theme.of(context));
+    // Within another one of the same colours nothing changes.
+    final under = context.dependOnInheritedWidgetOfExactType<_Under>();
+    if (under?.shades == shades) return child;
+
+    return _Under(
+      shades,
+      // What stands on the page as a ground of its own is one step higher on a tile.
+      child: ChipTheme(
+        data: theme.chipTheme.copyWith(
+          color: WidgetStateProperty.resolveWith(
+            (now) => now.contains(WidgetState.selected) ? shades.bone : shades.up,
+          ),
+        ),
+        child: OutlinedButtonTheme(
+          data: OutlinedButtonThemeData(
+            style: theme.outlinedButtonTheme.style?.copyWith(
+              backgroundColor: WidgetStatePropertyAll(shades.up),
+            ),
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+class _Under extends InheritedWidget {
+  const _Under(this.shades, {required super.child});
+
+  final Shades shades;
+
+  @override
+  bool updateShouldNotify(_Under old) => old.shades != shades;
 }
 
 class Tile extends StatelessWidget {

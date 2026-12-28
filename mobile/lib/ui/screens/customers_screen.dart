@@ -26,6 +26,7 @@ import '../../models/segmentation.dart';
 import '../../models/ask_about.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/field.dart' show FindField;
 import '../kit/head.dart';
 import '../kit/panes.dart';
 import '../kit/passage.dart';
@@ -272,15 +273,9 @@ class _CustomersScreenState extends State<CustomersScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            TextField(
+            FindField(
+              says: strings('customers.searchPlaceholder'),
               controller: _search,
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                hintText: strings('customers.searchPlaceholder'),
-                hintMaxLines: 2,
-                prefixIcon: const Icon(Signs.search),
-                isDense: true,
-              ),
               onSubmitted: _onSearch,
             ),
             const SizedBox(height: 8),
@@ -324,6 +319,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
             // A Latin company name inside an Arabic layout otherwise has its trailing
             // punctuation moved to the other end: "AlNahda Trading Co." reads as
             // ".AlNahda Trading Co". The direction is taken from the name itself.
+            textAlign: readersEdge(context),
             textDirection: directionOf(customer.name),
             style: Theme.of(context).textTheme.titleMedium,
             maxLines: 1,

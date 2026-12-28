@@ -74,6 +74,7 @@ class StockItemRow extends StatelessWidget {
           item.product.isEmpty ? '—' : item.product,
           // A product's name is the business's own text, laid out the way it was typed, so an
           // English name in an Arabic list is not trimmed from the wrong end.
+          textAlign: readersEdge(context),
           textDirection: directionOf(item.product),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,

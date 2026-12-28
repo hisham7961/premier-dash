@@ -485,6 +485,7 @@ class _AttentionRow extends StatelessWidget {
                 ),
               Text(
                 subtitle,
+                textAlign: readersEdge(context),
                 textDirection: directionOf(subtitle),
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: TypeStep.zero),
                 maxLines: 1,

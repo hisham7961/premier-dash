@@ -17,9 +17,9 @@ import '../../l10n/strings.dart';
 import '../../models/definitions.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/field.dart' show FindField;
 import '../kit/head.dart';
 import '../kit/panes.dart';
-import '../kit/signs.dart';
 import '../widgets/metric_hint.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
@@ -71,16 +71,10 @@ class _DefinitionsScreenState extends State<DefinitionsScreen> {
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
                 ),
                 const SizedBox(height: 12),
-                TextField(
+                FindField(
+                  says: strings('app.search'),
                   controller: _search,
-                  textInputAction: TextInputAction.search,
-                  decoration: InputDecoration(
-                    hintText: strings('app.search'),
-                    prefixIcon: const Icon(Signs.search, size: 20),
-                    isDense: true,
-                  ),
-                  // Filtered as the reader types. The catalogue arrives whole in one answer,
-                  // so there is nothing to fetch and no reason to make them press enter.
+                  // The catalogue arrives whole in one answer, so it is narrowed as the reader types.
                   onChanged: (value) => setState(() => _query = value),
                 ),
                 const SizedBox(height: 6),

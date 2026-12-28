@@ -207,10 +207,10 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          '${strings('settings.server')}: ${auth.serverBase ?? '—'}',
+                          // An address runs from left to right in either language, and stands after its name.
+                          '${strings('settings.server')}: \u2066${auth.serverBase ?? '—'}\u2069',
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(color: colors.subtle, fontSize: TypeStep.zero),
-                          textDirection: TextDirection.ltr,
                         ),
                       ],
                     ),

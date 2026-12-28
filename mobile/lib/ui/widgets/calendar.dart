@@ -12,6 +12,8 @@
 /// says why rather than squeezing four years into a strip.
 library;
 
+import 'dart:math' as math;
+
 import 'dart:async';
 
 // intl exports a TextDirection of its own, which would shadow the framework's.
@@ -268,11 +270,26 @@ class _TradingCalendarState extends State<TradingCalendar> with FollowsReading<T
           : traded.reduce((worst, day) => day.value! < worst.value! ? day : worst);
       final silent = days.where((day) => day.value != null && day.value! <= 0).length;
       final profile = _weekdays(days);
+      final small = context.type.bodySmall!.copyWith(fontSize: TypeStep.zero, height: 1);
+      double wideOf(String words) {
+        final line = TextPainter(
+          text: TextSpan(text: words, style: small),
+          textDirection: TextDirection.ltr,
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout();
+        final width = line.width.ceilToDouble();
+        line.dispose();
+        return width;
+      }
+
       final weekdayNames = [
         // 4 January 1970 was a Sunday, which is where the business week starts here.
         for (var i = 0; i < 7; i++)
           DateFormat('E', arabic ? 'ar' : 'en').format(DateTime.utc(1970, 1, 4 + i)),
       ];
+
+      // The names beside the days take the room that the longest of them needs, in either language.
+      final beside = weekdayNames.map(wideOf).reduce(math.max);
 
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -286,12 +303,19 @@ class _TradingCalendarState extends State<TradingCalendar> with FollowsReading<T
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _Months(weeks: weeks, cell: cell, gap: gap, arabic: arabic),
+                  _Months(
+                    weeks: weeks,
+                    cell: cell,
+                    gap: gap,
+                    arabic: arabic,
+                    from: beside + 6,
+                    wideOf: wideOf,
+                  ),
                   const SizedBox(height: 4),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _WeekdayLabels(names: weekdayNames, cell: cell, gap: gap),
+                      _WeekdayLabels(names: weekdayNames, cell: cell, gap: gap, wide: beside),
                       const SizedBox(width: 6),
                       Semantics(
                         label: strings('heatmap.title'),
@@ -400,7 +424,18 @@ class _TradingCalendarState extends State<TradingCalendar> with FollowsReading<T
 
 /// The month a column belongs to, printed once where the month changes.
 class _Months extends StatelessWidget {
-  const _Months({required this.weeks, required this.cell, required this.gap, required this.arabic});
+  const _Months({
+    required this.weeks,
+    required this.cell,
+    required this.gap,
+    required this.arabic,
+    required this.from,
+    required this.wideOf,
+  });
+
+  /// Where the first column begins, and how wide a name is.
+  final double from;
+  final double Function(String) wideOf;
 
   final List<List<_Day?>> weeks;
   final double cell;
@@ -411,10 +446,22 @@ class _Months extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = PremierColors.of(context);
     final format = DateFormat('MMM', arabic ? 'ar' : 'en');
+    final names = <int, String>{};
     var last = -1;
+    for (final (at, week) in weeks.indexed) {
+      final first = week.nonNulls.firstOrNull;
+      if (first == null || first.date.month == last) continue;
+      last = first.date.month;
+      names[at] = format.format(first.date);
+    }
+    // A month of which only the end is on show gives way to the next where both do not fit.
+    names.removeWhere((at, name) {
+      final next = names.keys.where((other) => other > at).firstOrNull;
+      return next != null && (next - at) * (cell + gap) < wideOf(name) + 4;
+    });
 
     return Padding(
-      padding: const EdgeInsets.only(left: 34),
+      padding: EdgeInsets.only(left: from),
       child: Row(
         children: [
           for (var w = 0; w < weeks.length; w++)
@@ -422,22 +469,18 @@ class _Months extends StatelessWidget {
               padding: EdgeInsets.only(right: w == weeks.length - 1 ? 0 : gap),
               child: SizedBox(
                 width: cell,
-                child: Builder(
-                  builder: (context) {
-                    final first = weeks[w].firstWhere((day) => day != null, orElse: () => null);
-                    if (first == null) return const SizedBox.shrink();
-                    if (first.date.month == last) return const SizedBox.shrink();
-                    last = first.date.month;
-                    return Text(
-                      format.format(first.date),
-                      maxLines: 1,
-                      overflow: TextOverflow.visible,
-                      softWrap: false,
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(fontSize: TypeStep.zero, color: colors.subtle),
-                    );
-                  },
-                ),
+                child: names[w] == null
+                    ? null
+                    : Text(
+                        names[w]!,
+                        maxLines: 1,
+                        overflow: TextOverflow.visible,
+                        softWrap: false,
+                        style: context.type.bodySmall?.copyWith(
+                          fontSize: TypeStep.zero,
+                          color: colors.subtle,
+                        ),
+                      ),
               ),
             ),
         ],
@@ -448,7 +491,14 @@ class _Months extends StatelessWidget {
 
 /// Monday, Wednesday and Friday named; the rest left to the eye, as a week is read.
 class _WeekdayLabels extends StatelessWidget {
-  const _WeekdayLabels({required this.names, required this.cell, required this.gap});
+  const _WeekdayLabels({
+    required this.names,
+    required this.cell,
+    required this.gap,
+    required this.wide,
+  });
+
+  final double wide;
 
   final List<String> names;
   final double cell;
@@ -458,7 +508,7 @@ class _WeekdayLabels extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = PremierColors.of(context);
     return SizedBox(
-      width: 28,
+      width: wide,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [

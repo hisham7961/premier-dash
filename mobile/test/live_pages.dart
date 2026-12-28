@@ -121,7 +121,7 @@ void main() {
         Future<void> press(Finder what) async {
           if (what.evaluate().isEmpty) fail('nothing to press: $what');
           final here = what.hitTestable();
-          final one = here.evaluate().isEmpty ? what.first : here.first;
+          final one = here.evaluate().isEmpty ? what.last : here.first;
           await tester.ensureVisible(one);
           await tester.pump(const Duration(milliseconds: 60));
           await tester.tap(one, warnIfMissed: false);
@@ -157,6 +157,11 @@ void main() {
           await tester.dragFrom(Offset(double.parse(wide) / 2, height * 0.7), Offset(0, -far));
           await settle();
         }
+
+        // Faces and plans are read and drawn outside the clock of a test.
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 500)));
+        await tester.pump(const Duration(milliseconds: 60));
+        await tester.pump(const Duration(milliseconds: 60));
 
         await expectLater(
           find.byType(MaterialApp),

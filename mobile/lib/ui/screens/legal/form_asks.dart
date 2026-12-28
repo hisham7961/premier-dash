@@ -11,6 +11,7 @@ import '../../../models/json.dart';
 import '../../../models/legal_products.dart' show plainDecimal;
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/field.dart' show FindField;
 import '../../kit/signs.dart';
 import '../../widgets/figure_text.dart';
 import '../../widgets/primitives.dart';
@@ -417,15 +418,10 @@ class _PickSheetState extends State<PickSheet> {
             if (widget.choices.length > _searchedFrom || widget.other != null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                child: TextField(
+                child: FindField(
+                  says: strings(widget.other == null ? 'app.search' : 'legal.form.searchOrWrite'),
                   controller: _written,
-                  textDirection: typed.isEmpty ? null : directionOf(typed),
-                  decoration: InputDecoration(
-                    labelText: strings(
-                      widget.other == null ? 'app.search' : 'legal.form.searchOrWrite',
-                    ),
-                    prefixIcon: const Icon(Signs.search, size: 20),
-                  ),
+                  direction: typed.isEmpty ? null : directionOf(typed),
                 ),
               ),
             Flexible(

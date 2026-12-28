@@ -20,6 +20,7 @@ import '../../models/records.dart' hide Page;
 import '../../models/stock_items.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/field.dart' show FindField;
 import '../kit/head.dart';
 import '../kit/passage.dart';
 import '../kit/signs.dart';
@@ -174,6 +175,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                 Expanded(
                   child: Text(
                     payment.name,
+                    textAlign: readersEdge(context),
                     textDirection: directionOf(payment.name),
                     style: Theme.of(context).textTheme.titleMedium,
                     maxLines: 2,
@@ -197,6 +199,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                 children: [
                   Text(
                     payment.partner ?? '—',
+                    textAlign: readersEdge(context),
                     textDirection: directionOf(payment.partner ?? ''),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -336,6 +339,7 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> {
                 Expanded(
                   child: Text(
                     delivery.name,
+                    textAlign: readersEdge(context),
                     textDirection: directionOf(delivery.name),
                     style: Theme.of(context).textTheme.titleMedium,
                     maxLines: 2,
@@ -359,6 +363,7 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> {
                 children: [
                   Text(
                     delivery.partner ?? '—',
+                    textAlign: readersEdge(context),
                     textDirection: directionOf(delivery.partner ?? ''),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -652,14 +657,9 @@ class _StockScreenState extends State<StockScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: TextField(
+            child: FindField(
+              says: strings(lots ? 'stock.searchLotsHint' : 'stock.searchHint'),
               controller: _search,
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                hintText: strings(lots ? 'stock.searchLotsHint' : 'stock.searchHint'),
-                prefixIcon: const Icon(Signs.search, size: 20),
-                isDense: true,
-              ),
               onSubmitted: (value) => setState(() => _query = value.trim()),
             ),
           ),
@@ -814,6 +814,7 @@ class _StockScreenState extends State<StockScreen> {
           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
           title: Text(
             row.product,
+            textAlign: readersEdge(context),
             textDirection: directionOf(row.product),
             style: Theme.of(context).textTheme.titleMedium,
             maxLines: 2,
@@ -932,6 +933,7 @@ class _StockScreenState extends State<StockScreen> {
             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
             title: Text(
               product,
+              textAlign: readersEdge(context),
               textDirection: directionOf(product),
               style: Theme.of(context).textTheme.titleMedium,
               maxLines: 2,

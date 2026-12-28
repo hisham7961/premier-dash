@@ -43,6 +43,7 @@ import '../../models/records.dart' show SessionUser;
 import '../../models/user_admin.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/field.dart' show FindField;
 import '../kit/head.dart';
 import '../kit/passage.dart';
 import '../kit/signs.dart';
@@ -169,20 +170,13 @@ class _UsersScreenState extends State<UsersScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-              child: TextField(
+              child: FindField(
+                says: strings('users.search'),
                 controller: _search,
-                textInputAction: TextInputAction.search,
-                decoration: InputDecoration(
-                  prefixIcon: const Icon(Signs.search, size: 18),
-                  labelText: strings('users.search'),
-                  // The server searches name, e-mail **and** username. Saying so matters:
-                  // an account created by hand may have no address at all, and a reader who
-                  // believed this searched addresses would conclude the colleague the owner
-                  // just created does not exist.
-                  helperText: strings('users.searchHint'),
-                  helperMaxLines: 3,
-                ),
                 onSubmitted: (_) => _reload(),
+                // The server searches name, e-mail **and** username, and that is said: an account created by
+                // hand may have no address at all.
+                help: strings('users.searchHint'),
               ),
             ),
             SwitchListTile(

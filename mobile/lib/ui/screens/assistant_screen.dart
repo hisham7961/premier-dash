@@ -140,6 +140,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                       overflow: TextOverflow.ellipsis,
                       // The title is the reader's own first question, which may run the
                       // other way from the interface.
+                      textAlign: readersEdge(context),
                       textDirection: directionOf(conversation.title),
                     ),
                     subtitle: Text(
