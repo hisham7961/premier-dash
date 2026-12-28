@@ -120,8 +120,8 @@ into the line: `premier:things-match` 0.5 s and `premier:ties-work` 0.6 s (7 com
 `premier:hub-clear` 0.9 s, `premier:connect-due` 1.7 s (3 streams late). What the line then holds is the work itself.
 
 The heaviest of that work is the tying of what belongs together. A month of one company with 100,000 invented orders, their payments,
-280 payouts and the movements of the bank was gone over twice beside other work on the same machine (load 10, one run each): its ties took
-26 seconds the first time and 56 when all of them stood already, its cases 61 and 92. `ManyAtOnceTest` holds each of the two rounds,
+280 payouts and the movements of the bank was gone over twice beside other work on the same machine (load 9, one run each): its ties took
+32 seconds the first time and 19 when all of them stood already, its cases 19 and 17. `ManyAtOnceTest` holds each of the two rounds,
 ties and cases together, under two minutes in every build.
 
 ### What survives when something is taken away
