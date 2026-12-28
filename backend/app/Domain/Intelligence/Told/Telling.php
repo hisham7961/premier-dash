@@ -230,6 +230,12 @@ final readonly class Telling
         return $this->shortOf($start, $end) !== [];
     }
 
+    /** Whether none of the days from this one on has come yet, of a fact that has a day. */
+    public function isStillToCome(string $start): bool
+    {
+        return ! $this->source->isStanding && $start > CarbonImmutable::now(BusinessTime::zone())->toDateString();
+    }
+
     /** Whether none of these days is known of anybody. */
     public function knowsNothingOf(string $start, string $end): bool
     {

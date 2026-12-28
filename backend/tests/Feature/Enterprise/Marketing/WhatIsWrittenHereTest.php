@@ -130,6 +130,32 @@ final class WhatIsWrittenHereTest extends TestCase
         $this->assertSame(1, EnterpriseExperiment::query()->withoutGlobalScopes()->count());
     }
 
+    /** Of twenty days at 40, 20, 10 and 10 a day the first knows its format and its theme, the second only that it is one, and the last two name none. */
+    #[Test]
+    public function money_whose_creative_or_format_nobody_told_stands_apart_and_the_page_says_so(): void
+    {
+        $this->everythingIsReadSince('2026-04-01');
+        $at = $this->sources($this->ours);
+
+        foreach (['told' => 'gift-1', 'half' => 'gift-2', 'silent' => null, 'bare' => null] as $ad => $creative) {
+            $this->campaign($at['ads'], $ad, "Advertisement {$ad}", '2026-04-20', ['level' => 'ad', 'campaign_key' => 'c-1', 'creative_key' => $creative]);
+        }
+
+        $this->takeIn($at['ads'], 'creatives', [['key' => 'gift-1', 'campaign_key' => 'c-1', 'ad_key' => 'told', 'format' => 'image'], ['key' => 'gift-2', 'campaign_key' => 'c-1', 'ad_key' => 'half']]);
+
+        foreach (['told' => '40', 'half' => '20', 'silent' => '10', 'bare' => '10'] as $ad => $aDay) {
+            $this->advertised($at['ads'], 'c-1', '2026-05-01', '2026-05-20', ['ad_key' => $ad, 'spend' => $aDay]);
+        }
+
+        $told = $this->page('creatives');
+        $spent = static fn (array $told, string $block): array => array_column(array_map(static fn (array $one): array => [$one['cells']['what']['text'] ?? $one['cells']['what'], self::short($one['cells']['ad_spend'])], $told['blocks'][$block]['rows']), 1, 0);
+        $this->assertSame(['Picture' => '800.000', 'Not told' => '400.000'], $spent($told, 'formats'));
+        $this->assertContains('enterprise_marketing.creatives.some_untold', array_column($told['gaps'], 'key'), 'the other 400 are in no format and are said to be missing');
+
+        $this->asks('PUT', 'creative-themes', ['source' => $at['ads']->id, 'creatives' => ['gift-1'], 'theme' => 'A gift'])->assertOk();
+        $this->assertSame(['A gift' => '800.000', 'Nobody said a theme' => '400.000'], $spent($this->page('creatives'), 'themes'));
+    }
+
     #[Test]
     public function a_theme_is_said_by_a_person_and_moves_the_page(): void
     {

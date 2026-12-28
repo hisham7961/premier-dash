@@ -109,14 +109,15 @@ final class WhatAnOrderLeaves
             ), sent as (
                 select id, min(currency) as currency, count(distinct currency) as currencies, sum(price) filter (where not is_back) as price, count(*) filter (where not is_back and price is null) as untold,
                     sum(price) filter (where is_back) as back, count(*) filter (where is_back and price is null) as untold_back, bool_or(came_back) as came_back, bool_or(turned_back) as turned_back, case when count(*) filter (where is_cash and cash_fee is null) = 0 then sum(cash_fee) filter (where is_cash) end as cash_fee
-                from (
+                from (select told.*, rank() over (partition by id order by is_silent, teller) as place from (
                     select t.id, p.currency, p.price, p.cod_amount is not null as is_cash, p.direction is not distinct from 'back' as is_back, p.cod_amount is not null and p.cod_collected_at is null and p.state in ('returning', 'returned', 'lost') as came_back, p.direction is distinct from 'back' and p.state in ('returning', 'returned') as turned_back,
-                        rank() over (partition by t.id order by p.price is null, {$rank('carrier')}) as place,
+                        {$rank('carrier')} as teller,
+                        not bool_or(p.price is not null) over (partition by t.id, {$rank('carrier')}) as is_silent,
                         (select case when count(*) > 0 then coalesce(sum(coalesce(i.fee, case when i.kind = 'fee' then -i.amount end)), 0) end from fabric_payout_items i where p.cod_amount is not null and i.legal_entity_id = p.legal_entity_id and i.for_key = p.key and i.for_kind = 'parcel') as cash_fee
                     from (select distinct id, to_source_id, to_key from tied where to_kind = 'parcel') t
                     join fabric_parcels p on p.connect_source_id = t.to_source_id and p.key = t.to_key join connect_sources s on s.id = p.connect_source_id
                     where p.gone_at is null and p.state <> 'cancelled'
-                ) heard where place = 1 group by id
+                ) told) heard where place = 1 group by id
             ), returned as (
                 select o.id, sum(r.amount) filter (where coalesce(r.currency, o.currency) = o.currency) as amount, count(*) filter (where r.amount is null or r.currency <> o.currency) as untold
                 from o join fabric_returns r on r.legal_entity_id = o.legal_entity_id and r.connect_source_id = o.connect_source_id and r.order_key = o.key where r.gone_at is null and r.stage = 'refunded' group by o.id

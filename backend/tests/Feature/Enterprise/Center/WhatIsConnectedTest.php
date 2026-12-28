@@ -275,6 +275,7 @@ final class WhatIsConnectedTest extends TestCase
         };
         $bring(null, null, 'products');
         self::assertNull($this->row($this->told(), 'to_do', $account), 'A table without days is there, and lacks none.');
+        self::assertStringContainsString('read as they should be: 0 of 1', $this->today(), 'Its Odoo alone is asked. What somebody brings is in no count of what is read.');
         $bring('2026-09-01', '2026-09-30');
         $bring('2026-12-01', '2026-12-20');
         $told = $this->told();
@@ -407,6 +408,12 @@ final class WhatIsConnectedTest extends TestCase
     private function told(?LegalEntity $company = null, ?User $as = null): array
     {
         return $this->actingAs($as ?? $this->owner)->getJson('/api/v1/enterprise/views/'.ConnectedView::KEY.'?companies='.($company ?? $this->ours)->id)->assertOk()->json('data');
+    }
+
+    /** What the first page says of the systems there are. */
+    private function today(): string
+    {
+        return (string) json_encode($this->actingAs($this->owner)->getJson('/api/v1/enterprise/views/tower.today?companies='.$this->ours->id)->assertOk()->json('data.blocks.*.sentences.*.said.text'));
     }
 
     /** @return array<string, string> */

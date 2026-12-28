@@ -404,3 +404,10 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - `tools/upgrade/rehearse.sh` begins from `fe8ed395`; with `FROM` and `BUSINESS` it puts the invented business through before it goes back. The older release then has to answer word for word; a difference that is right goes into `tools/upgrade/older_again.json` with its reason. `tools/upgrade/holds.php DATABASE` says how long each migration holds which older table.
 - `docs/v7/RUNBOOKS.md` §13 is left for `crew`. Each part of that page is done by a test in `tests/Feature/Enterprise/Runbooks`: change a button or a sentence there and change both.
 - `Said` with a `count` says the form that fits (`{1} …|[2,*] …`), as `trans_choice` does.
+
+## The scenarios (`scenes`)
+- `Tests\Support\PlaysAScene` plays the world outside for a whole company: `openTheScene($now, $permissions)`, then `at($company, 'invented_shop', 'shop-1', $rows)` for what a provider holds, `connects($by, $company, 'invented_shop')` to connect it on the pages, `anHourGoesBy()` for the clock and the readings, `sees($who, 'treasury.payouts', $question)` with `tilesOf`, `rowsOf` and `plain` for what a person is told. A right ends or a provider is down with `ended` and `down`.
+- `QueueWithAClock` is its queue: at once, and what is put off waits for its hour. The `sync` queue takes up at once what was put off.
+- `anHourGoesBy()` analyses the tables of the fabric. Rows written inside the transaction of a test are not in the statistics of the database, and a figure over them then takes seconds.
+- Where a test has a queue of its own (`TheOneWay`, for the employees), `theProvidersAnswer()` after `openTheWay()` is enough.
+- `BooksOfAScene` holds what Odoo says of the two companies of scenario A.
