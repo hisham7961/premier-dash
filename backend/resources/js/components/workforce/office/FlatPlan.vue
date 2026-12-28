@@ -62,7 +62,7 @@ const isLaid = computed(() => props.place.building && plan.value.floors.length <
 const free = computed(() => { const { top = 0, bottom = 0, left = 0, right = 0 } = props.rims; return { paddingBlock: `${top + 14}px ${bottom + 14}px`, paddingLeft: `${left + 14}px`, paddingRight: `${right + 14}px` }; });
 /** So many pixels a metre of the plan has: a face keeps to the scale of the plan, and whoever sits close together stands apart. */
 const metre = ref(24);
-const face = computed(() => Math.round(Math.max(isLaid.value ? 19 : 20, Math.min(34, metre.value * (isLaid.value ? 1.12 : 0.95)))));
+const face = computed(() => Math.round(Math.max(isLaid.value ? 19 : 20, Math.min(34, metre.value * (isLaid.value ? 1.12 : 1.2)))));
 const isNamed = (id) => !props.place.building && (props.names || id === props.picked);
 /** How large somebody is drawn, with their sign and, where it stands there, their name; in metres of the plan. */
 function sizeOf({ one }) {
@@ -114,7 +114,9 @@ onMounted(() => {
     lay();
     if (typeof ResizeObserver === 'undefined') return;
     watching = new ResizeObserver(lay);
-    watching.observe(root.value);
+    // What the panels leave of the picture changes without the picture itself changing.
+    for (const one of [root.value, root.value.firstElementChild]) watching.observe(one);
+    watch(sheets, () => { for (const paper of root.value?.querySelectorAll('.sheet__paper') ?? []) watching.observe(paper); }, { immediate: true, flush: 'post' });
 });
 onBeforeUnmount(() => watching?.disconnect());
 watch([sheets, () => props.near, () => props.rims], () => nextTick(lay));
@@ -162,7 +164,7 @@ const plateAt = (room) => { const at = laid.value.get(room.id); return at ? { le
 .sheet__plate > * { max-width: 100%; }
 .sheet__plate :deep(.plate__name) { white-space: normal; overflow: visible; text-align: center; line-height: 1.35; }
 .one { position: absolute; display: grid; justify-items: center; padding: 0; font: inherit; color: var(--hq-ink); background: none; border: 0; border-radius: 12px; cursor: pointer; transform: translate(-50%, calc(var(--face) / -2)); }
-.one__face { position: relative; display: block; border-radius: 30%; box-shadow: 0 0 0 2px var(--hq-sign-paper), 0 6px 12px -2px rgb(30 18 8 / 0.5); transition: transform 140ms var(--enter); }
+.one__face { position: relative; display: grid; border-radius: 30%; box-shadow: 0 0 0 2px var(--hq-sign-paper), 0 6px 12px -2px rgb(30 18 8 / 0.5); transition: transform 140ms var(--enter); }
 /* Whoever is at work has light round them, and whoever waits for somebody a ring of the colour of their sign. */
 .one--busy .one__face { box-shadow: 0 0 0 3px var(--hq-sign-busy), 0 0 22px 6px var(--hq-plan-lamp); }
 .one--waits .one__face { box-shadow: 0 0 0 3px var(--hq-sign-waits), 0 6px 12px -2px rgb(30 18 8 / 0.5); }
@@ -180,7 +182,13 @@ const plateAt = (room) => { const at = laid.value.get(room.id); return at ? { le
 .one__face::after { content: ''; position: absolute; inset: min(0px, (var(--face) - 34px) / 2); }
 .one__face :deep(.face__mark) { display: none; }
 .flat__none { grid-column: 1 / -1; margin: 0; text-align: center; color: var(--hq-muted); }
+/* Where little room is left beside the floors, the count stands under the name. */
+@container (max-width: 700px) {
+    .flat--laid .sheet__head { inset-block-start: -22px; }
+    .flat--laid .sheet__head :deep(.plate) { flex-direction: column; align-items: center; gap: 0; min-width: 0; padding: var(--space-1) var(--space-4) var(--space-2); border-radius: var(--corner-small); font-size: var(--type-1); }
+}
 @media (max-width: 999px) {
+    .flat--laid .sheet__head :deep(.plate) { flex-direction: row; gap: var(--space-2); border-radius: var(--corner-pill); }
     .flat { padding: 22px 10px 70px !important; }
     .flat__free { gap: 14px; }
     /* No room beside a floor: its name stands above it. */

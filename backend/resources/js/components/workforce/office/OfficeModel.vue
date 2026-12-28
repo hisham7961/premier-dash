@@ -90,13 +90,13 @@ function lay() {
         const at = new Map(figures.map((one) => [one.id, one]));
         const people = named.value.map(({ id }) => at.get(id)).filter(Boolean);
         const inTheWay = signs(figures.filter(({ id }) => near.value === null || props.picture.figures.find((one) => one.id === id)?.room === near.value));
-        const people_ = namesOver(people, (id) => sizeOf(`who:${id}`), box, [], inTheWay, lastNames);
-        lines.value = people_.filter(({ line }) => line !== null).map(({ id, line }) => ({ id, points: line.map(([x, y]) => [x + left, y + top]), chosen: id === props.picked, short: true }));
+        const written = namesOver(people, (id) => sizeOf(`who:${id}`), box, [], inTheWay, lastNames);
+        lines.value = written.filter(({ line }) => line !== null).map(({ id, line }) => ({ id, points: line.map(([x, y]) => [x + left, y + top]), chosen: id === props.picked, short: true }));
         const own = new Map(shownRooms.value.map((room, index) => [room.id, index]));
         const rooms = spots.rooms.filter(({ id }) => own.has(id)).map(({ id, wall }) => ({ ...inFree(wall), id })).sort((a, b) => Number(b.id === props.picked) - Number(a.id === props.picked) || Number(props.picture.counts.rooms[b.id]?.of ?? 0) - Number(props.picture.counts.rooms[a.id]?.of ?? 0));
-        const laid = withoutCovering(rooms, (id) => sizeOf(`room:${id}`), box, people_, 44, { free: inTheWay, last });
+        const laid = withoutCovering(rooms, (id) => sizeOf(`room:${id}`), box, written, 60, { free: inTheWay, last });
         laid.forEach((one) => shown.set(`room:${one.id}`, one));
-        people_.forEach((one) => shown.set(`who:${one.id}`, one));
+        written.forEach((one) => shown.set(`who:${one.id}`, one));
     }
     for (const [id, plate] of plates) {
         const at = shown.get(id);

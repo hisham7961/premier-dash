@@ -10,7 +10,7 @@ const props = defineProps({
     /** Its floors from the ground up, each with the share of its people who work now, 0 to 1. */
     lit: { type: Array, required: true },
 });
-const [WIDE, BAYS, HIGH, BAY, FROM, ROOF] = [260, 6, 62, 24, 66, 54];
+const [WIDE, BAYS, HIGH, BAY, FROM, ROOF] = [260, 6, 80, 24, 66, 54];
 const GROUND = 26;
 const top = computed(() => ROOF);
 const base = computed(() => ROOF + props.lit.length * HIGH);
@@ -27,9 +27,10 @@ const floors = computed(() => props.lit.map((share, index) => {
 
 <template>
   <svg class="front" :viewBox="`0 0 ${WIDE} ${tall}`" aria-hidden="true" focusable="false">
-    <rect class="front__pavement" x="-2" :y="base + 6" :width="WIDE + 4" height="9" />
-    <rect class="front__kerb" x="-2" :y="base + 15" :width="WIDE + 4" height="3" />
-    <rect class="front__road" x="-2" :y="base + 18" :width="WIDE + 4" height="8" />
+    <!-- the street goes on beyond the picture: a neighbour stands on it, or it ends with the page -->
+    <rect class="front__pavement" x="-400" :y="base + 6" :width="WIDE + 800" height="9" />
+    <rect class="front__kerb" x="-400" :y="base + 15" :width="WIDE + 800" height="3" />
+    <rect class="front__road" x="-400" :y="base + 18" :width="WIDE + 800" height="8" />
     <ellipse class="front__shade" :cx="138" :cy="base + 9" rx="112" ry="4.5" />
 
     <path class="front__trunk" :d="`M17 ${base + 7}v-34`" />
@@ -71,7 +72,7 @@ const floors = computed(() => props.lit.map((share, index) => {
 </template>
 
 <style scoped>
-.front { display: block; width: 100%; height: auto; max-height: 420px; overflow: visible; }
+.front { display: block; width: 100%; height: auto; overflow: visible; }
 .front__pavement { fill: var(--hq-plan-rest); }
 .front__kerb { fill: var(--hq-plan-soft); }
 .front__road { fill: color-mix(in srgb, var(--hq-plan-shade) 26%, var(--hq-plan-ground)); }

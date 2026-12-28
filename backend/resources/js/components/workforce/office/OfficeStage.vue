@@ -128,7 +128,7 @@ defineExpose({ isModel, goTo, show, bring: (errand) => model.value?.bring(errand
 
     <p v-if="said" class="stage__said" role="status">{{ word(`trouble.${said}`) }} <button type="button" @click="said = null">{{ word('understood') }}</button></p>
     <StageTools
-      v-model:names="names" v-model:rounds="rounds" v-model:houses="houses" v-model:full="isFull" class="stage__tools" :style="{ '--from': `${rims.top ?? 0}px`, '--to': `${rims.bottom ?? 0}px` }" :drawing="isModel ? 'model' : 'plan'" :can-round="canRound" :has-houses="all !== null"
+      v-model:names="names" v-model:rounds="rounds" v-model:houses="houses" v-model:full="isFull" class="stage__tools" :style="{ '--from': `${rims.top ?? 0}px`, '--to': houses && all !== null && !isModel ? '38%' : `${rims.bottom ?? 0}px` }" :drawing="isModel ? 'model' : 'plan'" :can-round="canRound" :has-houses="all !== null"
       @nearer="nearer" @whole="whole" @draw="draw"
     />
   </section>

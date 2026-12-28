@@ -78,7 +78,9 @@ onBeforeUnmount(() => document.removeEventListener('focusin', stay));
  */
 const GAP = 10;
 const [house, head, side, dock] = [ref(null), ref(null), ref(null), ref(null)];
-const laid = ref({ rims: {}, form: null, above: null, most: 3, isSmall: false });
+const laid = ref({ rims: {}, form: null, above: null, most: 3, isSmall: false, isLow: false });
+/** The names and counts of the floors alone, where what was chosen or a low window needs the room. */
+const isBrief = computed(() => chosen.value !== null || list.value !== null || laid.value.isLow);
 const isRtl = computed(() => locale.value === 'ar');
 function measure() {
     if (!house.value?.getBoundingClientRect || !side.value) return;
@@ -96,9 +98,9 @@ function measure() {
     }
     const isInCorner = card && Math.abs(card.bottom - box.bottom) < 2;
     laid.value = {
-        above, isSmall: false,
+        above, isSmall: false, isLow: box.height < 600,
         // As many of those who need somebody as there is room for beneath the floors.
-        most: Math.max(2, Math.min(6, Math.floor((box.height - 470) / 66))),
+        most: Math.max(2, Math.min(6, Math.floor((box.height - (box.height < 600 ? 330 : 470)) / 66))),
         rims: { top: (head.value?.offsetHeight ?? 0) + 8, bottom: (dock.value?.$el?.offsetHeight ?? 0) + 22, left: isRtl.value ? beside : tools, right: isRtl.value ? tools : beside },
         form: pieceOf(box.width, box.height, 28, isInCorner ? { be: [card.width + GAP, card.height + GAP] } : {}, isRtl.value),
     };
@@ -160,7 +162,7 @@ watch([house, side, dock, isStreet, chosen, list, showsHouses, isRtl, covers], (
           <aside ref="side" class="hq__side">
             <NeedsRow v-if="needs.length > 0 && isDrawn && (isAll || laid.isSmall)" class="hq__lime" :title="isAll ? word('needs.titleIn', { name }) : word('needs.title')" :count="needs.length" @open="showNeeds" />
             <HousesCard v-if="isAll && !isStreet" class="hq__floors" :resource="housesAsked" :houses="houses" :here="`o${picture.office.id}`" @open="enter" />
-            <SideCard v-else-if="isDrawn && !isAll" class="hq__floors" :class="{ 'hq__floors--brief': chosen !== null || list !== null }" :title="word('floors.label')" look="glass"><FloorsList :layout="picture.layout" :counts="picture.counts" :figures="picture.figures" :gatherings="picture.gatherings" :place="place" :brief="chosen !== null || list !== null" @go="(where) => { go(where); stage?.show(where); }" /></SideCard>
+            <SideCard v-else-if="isDrawn && !isAll" class="hq__floors" :class="{ 'hq__floors--brief': isBrief }" :title="word('floors.label')" look="glass"><FloorsList :layout="picture.layout" :counts="picture.counts" :figures="picture.figures" :gatherings="picture.gatherings" :place="place" :brief="isBrief" @go="(where) => { go(where); stage?.show(where); }" /></SideCard>
             <FigurePanel v-if="!isAll && chosen?.kind === 'figure'" :key="picked" class="hq__panel" :figure="chosen.figure" :zone="picture.office.zone" :old="isOld" @close="close" @changed="again" />
             <RoomPanel v-else-if="!isAll && chosen?.kind === 'room'" :key="picked" class="hq__panel" :room="chosen.room" :picture="picture" @close="close" @pick="choose" />
             <PeopleCard v-else-if="!isAll && list && isDrawn" :key="counted" class="hq__panel" :title="list.title" :people="list.people" :none="word('counts.nobody')" closes @close="close" @pick="choose" />
@@ -258,6 +260,8 @@ watch([house, side, dock, isStreet, chosen, list, showsHouses, isRtl, covers], (
     .hq__floors :deep(.card__body) { padding: 0; }
     .hq__panel { order: 3; scroll-margin-block-start: 72px; }
     .hq__dock { order: 4; }
+    /* The street is as long as its houses, and the page is what moves. */
+    .hq--street .hq__main.hq__main { height: auto; }
     .hq--full .hq__house { padding: var(--space-3); }
     .hq--full.hq--drawn .hq__main { height: calc(100dvh - 190px); }
 }

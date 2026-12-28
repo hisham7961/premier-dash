@@ -150,7 +150,7 @@ export function namesOver(people, sizeOf, box, taken = [], free = [], last = new
 
 /**
  * The plates of the rooms of a plan, each inside its own room or on its wall, where it covers nobody: along the back wall first,
- * then before the front one, then between.
+ * then before the front one, then between, and on the front wall, where another room begins, at the very last.
  *
  * @param {{id: string, x: number, y: number, w: number, h: number}[]} rooms  in pixels of the plan
  * @param {{x: number, y: number, width: number, height: number}[]} people  whoever is drawn, with their sign and name
@@ -161,7 +161,7 @@ export function inTheirRoom(rooms, sizeOf, people, box) {
     const out = new Map();
     for (const room of [...rooms].sort((a, b) => a.w * a.h - b.w * b.h)) {
         const { width, height } = sizeOf(room.id);
-        const downs = [-0.58 * height, 3, room.h - height * 0.42, room.h - height - 3, ...[0.3, 0.5, 0.7].map((part) => room.h * part - height / 2)];
+        const downs = [-0.58 * height, 3, room.h - height - 3, ...[0.7, 0.5, 0.3].map((part) => room.h * part - height / 2), room.h - height * 0.42];
         const alongs = [0.5, 0.25, 0.75, 0, 1].map((part) => (room.w - width) * part);
         const best = downs.flatMap((down, n) => alongs.map((along, m) => {
             const place = { x: clamp(room.x + along, 2, Math.max(2, box.width - width - 2)), y: clamp(room.y + down, -0.6 * height, Math.max(0, box.height - height * 0.6)), width, height };

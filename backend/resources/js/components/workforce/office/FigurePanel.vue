@@ -68,7 +68,9 @@ const asks = computed(() => {
     return [...list, ...(told.value?.reviews ?? []).map((one) => ({ key: `r${one.id}`, to: one.to, word: one.is_yours ? 'reviewYours' : one.what === 'gives' ? 'reviewGives' : 'reviewGets', isFirst: one.is_yours }))];
 });
 /** Lime goes to what waits for the reader, and to talking only where nothing does. */
-const asksFirst = computed(() => asks.value.some(({ isFirst, isDue }) => isFirst || isDue));
+const first = computed(() => asks.value.filter(({ isFirst, isDue }) => isFirst || isDue));
+/** What is only to be looked at stands among the other acts. */
+const looks = computed(() => asks.value.filter((one) => !first.value.includes(one)));
 /** What the server says that this reader may do with them. */
 const may = (act) => props.figure.may.includes(act);
 const deployment = computed(() => (props.figure.being === 'ai' ? Number(props.figure.id.slice(1)) : null));
@@ -112,10 +114,11 @@ function changed() {
         <p class="who__state"><MarkSign :sign="signOf(figure)" :size="16" />{{ saidIn(figure.said, locale) }}</p>
       </div>
     </div>
-    <ul v-if="asks.length > 0" class="asks"><li v-for="one in asks" :key="one.key"><span v-if="one.isDue" class="asks__due" /><OpenableLink v-else class="asks__way" :class="{ 'asks__way--first': one.isFirst }" :to="one.to">{{ word(one.word) }}</OpenableLink></li></ul>
-    <div v-if="may('talk') || may('give_work')" class="acts">
-      <UiButton v-if="may('talk')" size="sm" :variant="asksFirst ? 'secondary' : 'primary'" @click="talk">{{ word('talk') }}</UiButton>
+    <ul v-if="first.length > 0" class="asks"><li v-for="one in first" :key="one.key"><span v-if="one.isDue" class="asks__due" /><OpenableLink v-else class="asks__way" :to="one.to">{{ word(one.word) }}</OpenableLink></li></ul>
+    <div v-if="may('talk') || may('give_work') || looks.length > 0" class="acts">
+      <UiButton v-if="may('talk')" size="sm" :variant="first.length > 0 ? 'secondary' : 'primary'" @click="talk">{{ word('talk') }}</UiButton>
       <UiButton v-if="may('give_work')" size="sm" @click="opened = 'give'">{{ word('give') }}</UiButton>
+      <OpenableLink v-for="one in looks" :key="one.key" class="acts__look" :to="one.to">{{ word(one.word) }}</OpenableLink>
     </div>
     <p v-if="figure.why" class="why">{{ isolateFigures(saidIn(figure.why, locale)) }}</p>
     <SinceWhen v-if="figure.since || figure.last_heard" class="when" :since="figure.since" :heard="figure.last_heard" :zone="zone" :stale="old" />
@@ -184,6 +187,9 @@ function changed() {
 .why { margin-block-start: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); }
 .when { margin-block-start: var(--space-2); }
 .acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
+.acts__look { display: inline-flex; align-items: center; min-height: 32px; padding: 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-head); font-weight: var(--weight-word); color: var(--text); text-decoration: none; background: var(--control); border-radius: var(--corner-pill); }
+.acts__look:hover { background: var(--control-lit); }
+.acts__look:focus-visible { outline: 2px solid var(--hq-lead); outline-offset: 2px; }
 .part { display: grid; gap: var(--space-2); margin-block-start: var(--space-3); padding-block-start: var(--space-4); border-block-start: 1px solid var(--hq-line); }
 .part h3 { margin: 0; font-size: var(--type-0); line-height: var(--leading-body); font-weight: var(--weight-name); color: var(--hq-muted); }
 .part__lead { font-size: var(--type-2); line-height: var(--leading-body); font-weight: var(--weight-figure); overflow-wrap: anywhere; }
@@ -191,8 +197,8 @@ function changed() {
 .part__now { font-size: var(--type-1); line-height: var(--leading-body); }
 .asks { display: grid; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
 .asks li:empty { display: none; }
-.asks__way, .asks__due { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: var(--space-2) var(--space-4); font-size: var(--type-2); line-height: var(--leading-head); font-weight: var(--weight-lead); text-align: center; color: var(--hq-ink); background: var(--hq-tint); border-radius: var(--corner-pill); text-decoration: none; }
-.asks__way--first { color: var(--on-accent); background: var(--accent); }
+.asks__way, .asks__due { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: var(--space-2) var(--space-4); font-size: var(--type-2); line-height: var(--leading-head); font-weight: var(--weight-lead); text-align: center; color: var(--on-accent); background: var(--accent); border-radius: var(--corner-pill); text-decoration: none; }
+.asks__due { background: var(--hq-tint); }
 .asks__way:hover { box-shadow: inset 0 0 0 2px var(--hq-ink); }
 .asks__way:focus-visible { outline: 2px solid var(--hq-lead); outline-offset: 2px; }
 .rests { display: flex; flex-wrap: wrap; gap: 0; margin-inline: calc(-1 * var(--space-3)); }
