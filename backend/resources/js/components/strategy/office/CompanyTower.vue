@@ -17,7 +17,6 @@ import CenterRegion from '../CenterRegion.vue';
 import NothingYet from '../../legal/NothingYet.vue';
 import OpenableName from '../../OpenableName.vue';
 import ResourceState from '../../ResourceState.vue';
-import StateBlock from '../../StateBlock.vue';
 import TowerCard from '../TowerCard.vue';
 import UiButton from '../../UiButton.vue';
 import WaitingList from './WaitingList.vue';
@@ -131,13 +130,13 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
             </ul>
           </div>
         </Tile>
-        <Tile v-else-if="health.isLoading.value" :title="t('current.score')" :wide="5"><StateBlock state="loading" :rows="3" /></Tile>
+        <Tile v-else-if="health.isLoading.value" :title="t('current.score')" :wide="5" loading />
         <Tile v-if="allCases > 0" :title="t('current.openCases')" :wide="3" tint="coral" to="/strategy/incidents">
           <p class="say"><strong class="num">{{ formatNumber(allCases, { locale }) }}</strong></p>
           <div class="pile" aria-hidden="true"><template v-for="one in cases" :key="one.key"><i v-for="n in Math.min(120, one.value)" :key="n" :style="{ '--a': `var(--${one.hue}-a)`, '--b': `var(--${one.hue}-b)` }" /></template></div>
           <Legend class="grave" :items="cases" :compact="false" />
         </Tile>
-        <Tile v-else-if="guard.isLoading.value" :title="t('current.openCases')" :wide="3"><StateBlock state="loading" :rows="3" /></Tile>
+        <Tile v-else-if="guard.isLoading.value" :title="t('current.openCases')" :wide="3" loading />
         <Tile v-if="lines.length" :title="t('current.reached')" :wide="4" tint="lime" to="/strategy/objectives">
           <ul class="aims">
             <li v-for="one in lines" :key="one.key">
@@ -146,7 +145,7 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
             </li>
           </ul>
         </Tile>
-        <Tile v-else-if="aims.isLoading.value" :title="t('current.reached')" :wide="4"><StateBlock state="loading" :rows="3" /></Tile>
+        <Tile v-else-if="aims.isLoading.value" :title="t('current.reached')" :wide="4" loading />
       </TileGrid>
 
       <TileGrid>
@@ -216,7 +215,7 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
 .aims__way i { display: block; block-size: 100%; border-radius: 7px; background: linear-gradient(180deg, var(--a), var(--b)); box-shadow: inset 0 2px 0 -0.5px var(--shine); }
 .steps { gap: 5px; }
 .steps li { display: flex; align-items: center; gap: 9px; white-space: nowrap; }
-.steps i { display: flex; align-items: center; justify-content: center; min-inline-size: 30px; max-inline-size: 66%; block-size: 26px; border-radius: 13px 5px 5px 13px; background: linear-gradient(180deg, var(--aqua-a), var(--teal-b)); color: var(--lime-on); font-style: normal; box-shadow: inset 0 2px 0 -0.5px var(--shine); }
+.steps i { display: flex; align-items: center; justify-content: center; min-inline-size: 30px; max-inline-size: 66%; block-size: 26px; border-radius: 13px 5px 5px 13px; background: linear-gradient(180deg, var(--aqua-a), var(--teal-b)); color: var(--teal-on); font-style: normal; box-shadow: inset 0 2px 0 -0.5px var(--shine); }
 .steps i b { font-size: var(--type-1); }
 .decide { gap: 0; }
 .decide li { position: relative; display: grid; gap: 2px; padding-block: 7px; padding-inline-start: 20px; }
