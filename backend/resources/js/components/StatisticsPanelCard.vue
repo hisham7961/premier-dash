@@ -109,7 +109,7 @@ watch(views, (options) => {
             <button v-for="option in views" :key="option.value" type="button" class="views__item" :aria-pressed="option.value === view ? 'true' : 'false'" @click="view = option.value">{{ option.label }}</button>
         </div>
         <AnalysisView
-            :result="result" :meta="meta" :view="view" :sort="sort" :direction="direction" :chart-height="leads ? 480 : 240"
+            :result="result" :meta="meta" :view="view" :sort="sort" :direction="direction" :chart-height="leads ? 560 : 240"
             :loading="state === 'loading'" :state="state" figures
             @sort="onSort" @retry="load"
         />
@@ -117,9 +117,9 @@ watch(views, (options) => {
 </template>
 
 <style scoped>
-.asks { margin: 0 0 var(--space-3); color: var(--text-2); font-size: var(--type-1); line-height: 1.5; }
+.asks { margin: 0 0 var(--space-3); color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
 /* Clear of the round button in the corner, which is why it stands under the name and not beside it. */
-.views { display: inline-flex; align-self: start; flex-wrap: wrap; gap: 2px; margin-block-end: var(--space-3); padding: 3px; border-radius: var(--corner-pill); background: var(--control-ground, var(--up)); }
+.views { display: inline-flex; align-self: start; flex-wrap: wrap; gap: var(--space-1); margin-block-end: var(--space-3); padding: var(--space-1); border-radius: var(--corner-pill); background: var(--control-ground, var(--up)); }
 .views__item { min-block-size: 38px; padding-inline: var(--space-4); border: 0; border-radius: var(--corner-pill); background: none; color: var(--text-2); font: inherit; font-size: var(--type-0); cursor: pointer; }
 .views__item[aria-pressed='true'] { background: var(--bone); color: var(--on-bone); font-weight: var(--weight-name); }
 :deep(.analysis) { flex: 1 1 auto; }

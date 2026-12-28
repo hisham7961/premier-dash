@@ -49,12 +49,12 @@ const says = (on) => t('legal.calendar.onThatDay', { date: formatDate(on, locale
 </template>
 
 <style scoped>
-.months { --heat-1: color-mix(in srgb, var(--sky-hue) 30%, var(--fill-b, var(--tile))); --heat-2: color-mix(in srgb, var(--sky-hue) 58%, var(--fill-b, var(--tile))); --heat-4: var(--sky-lit); display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items: start; gap: var(--space-4) var(--space-5); }
+.months { --heat-1: color-mix(in srgb, var(--sky-hue) 30%, var(--fill-b, var(--tile))); --heat-2: color-mix(in srgb, var(--sky-hue) 58%, var(--fill-b, var(--tile))); --heat-4: var(--sky-lit); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: var(--space-4) var(--space-5); }
 .one { inline-size: 100%; border-collapse: separate; border-spacing: 3px; table-layout: fixed; font-size: var(--type-0); }
 .one caption { padding: 0 var(--space-1) var(--space-1); color: var(--text); font-size: var(--type-1); font-weight: var(--weight-name); text-align: start; }
 .one th { padding: 0; font-weight: 400; color: var(--text-3); }
 .one td { padding: 0; text-align: center; color: var(--text-3); }
-.one td > * { display: grid; place-items: center; min-block-size: 28px; border-radius: 9px; }
+.one td > * { display: grid; place-items: center; min-block-size: 28px; border-radius: var(--corner-inner); }
 .one td > span { background: var(--rest); }
 .held { color: var(--text); font-weight: var(--weight-name); text-decoration: none; transition: scale var(--time-quick) var(--spring); }
 .held--1 { background: var(--heat-1); }
@@ -63,6 +63,7 @@ const says = (on) => t('legal.calendar.onThatDay', { date: formatDate(on, locale
 .held:hover { scale: 1.14; }
 .held:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
 .one td > .now { background: var(--now); color: var(--on-now); }
+@container (max-width: 800px) { .months { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 959px) {
     .months { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: min(88%, 20rem); overflow-x: auto; scroll-snap-type: x proximity; }
     .one { scroll-snap-align: start; }

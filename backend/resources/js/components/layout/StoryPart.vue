@@ -30,14 +30,14 @@ const heading = useId();
 .part { --table-inset: 0px; position: relative; display: grid; gap: var(--space-3) var(--space-7); min-width: 0; padding-inline-start: var(--space-6); padding-block-end: var(--space-7); scroll-margin-block-start: var(--frame-bar); }
 .part:last-child { padding-block-end: 0; }
 /* The thread, from the bead of this part to the bead of the next. */
-.part::before { content: ''; position: absolute; inset-block: 8px -8px; inset-inline-start: 5px; inline-size: 4px; border-radius: 4px; background: color-mix(in srgb, var(--hue) 34%, transparent); }
+.part::before { content: ''; position: absolute; inset-block: 8px -8px; inset-inline-start: 5px; inline-size: 4px; border-radius: var(--corner-mark); background: color-mix(in srgb, var(--hue) 34%, transparent); }
 .part:last-child::before { inset-block-end: 0; }
 .part--open::before { background: repeating-linear-gradient(var(--hatch) 0 6px, transparent 6px 12px); }
-.part::after { content: ''; position: absolute; inset-block-start: 5px; inset-inline-start: -1px; inline-size: 16px; block-size: 16px; border-radius: 50%; background: var(--hue); box-shadow: 0 0 0 4px var(--tile); }
+.part::after { content: ''; position: absolute; inset-block-start: 5px; inset-inline-start: -1px; inline-size: 16px; block-size: 16px; border-radius: var(--corner-pill); background: var(--hue); box-shadow: 0 0 0 4px var(--tile); }
 .part--open::after { background: var(--tile); border: 4px solid var(--hue); box-sizing: border-box; }
-.part__name { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: 1.35; }
+.part__name { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .part__count { margin: var(--space-1) 0 0; font-size: var(--type-6); }
-.part__note { max-inline-size: 44ch; margin: var(--space-2) 0 0; color: var(--text-2); font-size: var(--type-1); line-height: 1.6; }
+.part__note { max-inline-size: 44ch; margin: var(--space-2) 0 0; color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
 .part__tells { min-width: 0; }
 @container story (min-width: 900px) {
     .part { grid-template-columns: 220px minmax(0, 1fr); }

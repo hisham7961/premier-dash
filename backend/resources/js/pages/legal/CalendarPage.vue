@@ -179,7 +179,7 @@ const chooseSpan = (span) => list.set(span === OWN
 <style scoped>
 .covers { margin: 0; padding: 0; list-style: none; color: var(--text-3); }
 .missed__figure { margin: 0 0 var(--space-3); font-size: var(--type-6); }
-.undatedBlock__says { margin: 0; font-size: var(--type-1); line-height: 1.5; }
+.undatedBlock__says { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .narrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
 .lists { display: grid; gap: var(--space-5); min-width: 0; }
 .undated { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--space-4) var(--space-6); margin: 0; padding: 0; list-style: none; }

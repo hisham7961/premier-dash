@@ -26,16 +26,18 @@ const HEAD = 6;
 const slim = computed(() => width.value < 620);
 const spread = computed(() => (width.value - (slim.value ? 14 : props.start) - props.end) / (props.drops.length + 1.4));
 /** Names under the wells: each over the width of its own lane, and in two rows where a lane is narrower than a word. */
-const rowsOf = computed(() => (spread.value < 88 && props.drops.length > 2 ? 2 : 1));
+const rowsOf = computed(() => (spread.value < 116 && props.drops.length > 2 ? 2 : 1));
 /** Where not even two rows hold the names they stand in a list under the water, in the order of the wells. */
 const isListed = computed(() => spread.value * 2 < 104 && props.drops.length > 2);
-const nameWide = computed(() => Math.max(56, Math.min(150, spread.value * rowsOf.value - 8)));
+const nameWide = computed(() => Math.max(56, Math.min(150, spread.value * rowsOf.value * (rowsOf.value > 1 ? 0.84 : 1) - 8)));
 /** Each row of names is as tall as its longest name turned over the lines it needs, with the figure under it. */
 const rowTall = computed(() => Array.from({ length: rowsOf.value }, (_, row) => Math.max(1, ...props.drops.filter((_one, n) => n % rowsOf.value === row).map(({ name }) => turned(name, nameWide.value, { each: 6.9, most: 5 })?.length ?? 3)) * 18 + 26));
 const foot = computed(() => (isListed.value ? 14 : 16 + rowTall.value.reduce((all, one) => all + one, 0)));
 const falls = computed(() => fallsOf(props, { width: width.value, height: props.height, start: slim.value ? 14 : props.start, end: props.end, head: HEAD, most: slim.value ? Math.min(130, props.most) : props.most, foot: foot.value, sunk: 24 }));
 const goalHue = computed(() => props.goal.hue ?? 'lime');
 const markAt = (mark) => { const lane = falls.value.lanes.find(({ key }) => key === mark.after); return lane ? lane.mid + lane.thick / 2 + 18 : falls.value.x0 + 18; };
+/** A mark is as wide as the water up to the next one, so that no name runs into another. */
+const markWide = (n) => (n + 1 < props.marks.length ? markAt(props.marks[n + 1]) - markAt(props.marks[n]) - 10 : falls.value.goal.mid - markAt(props.marks[n]));
 /** What is left gathers at the foot, in a block with its share in it. */
 const pool = computed(() => Math.min(isListed.value ? 84 : 118, (falls.value.yFoot - falls.value.head) * 0.52));
 /** The names of the sources beside their inlets, and never one on another. */
@@ -69,7 +71,7 @@ const quiet = (key) => near.value !== null && near.value !== key;
     </svg>
     <template v-if="falls">
       <template v-if="!slim"><span v-for="(one, n) in falls.inlets" :key="one.key" class="falls__name" :style="{ inlineSize: `${start - 26}px`, insetBlockStart: `${inletAt[n]}px` }"><b dir="auto">{{ one.name }}</b><span class="num">{{ one.say }}</span></span></template>
-      <span v-for="(mark, n) in slim ? marks.slice(0, 1) : marks" :key="mark.name" class="falls__mark" :class="{ 'is-quiet': near !== null, 'falls__mark--first': n === 0 }" :style="{ insetInlineStart: `${markAt(mark)}px`, insetBlockStart: `${falls.head + 14}px` }"><b>{{ mark.name }}</b><span class="num">{{ mark.say }}</span></span>
+      <span v-for="(mark, n) in slim ? marks.slice(0, 1) : marks" :key="mark.name" class="falls__mark" :class="{ 'is-quiet': near !== null, 'falls__mark--first': n === 0 }" :style="{ insetInlineStart: `${markAt(mark)}px`, maxInlineSize: slim ? null : `${markWide(n)}px`, insetBlockStart: `${falls.head + 14}px` }"><b>{{ mark.name }}</b><span class="num">{{ mark.say }}</span></span>
       <span class="falls__goal" :class="{ 'is-out': falls.goal.thick <= 84, 'is-listed': isListed }" :style="{ insetInlineStart: `${falls.goal.mid}px`, insetBlockStart: falls.goal.thick > 84 ? `${falls.yFoot - pool / 2 + 3}px` : isListed ? null : `${falls.yFoot + 34}px`, color: falls.goal.thick > 84 ? `var(--${goalHue}-on)` : null }"><span class="num">{{ goal.share }}</span><b>{{ goal.name }}</b></span>
       <span v-for="lane in isListed ? [] : falls.lanes" :key="lane.key" class="falls__well" :class="{ 'is-quiet': quiet(lane.key) }" :style="{ inlineSize: `${nameWide}px`, insetInlineStart: `${lane.mid}px`, insetBlockStart: `${falls.yFoot + 13 + (lane.n % rowsOf) * rowTall[0]}px` }"><b dir="auto">{{ lane.name }}</b><span class="num">{{ lane.say }}</span></span>
     </template>

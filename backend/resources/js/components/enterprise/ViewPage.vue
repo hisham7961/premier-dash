@@ -11,6 +11,7 @@ import CoverageLine from './CoverageLine.vue';
 import InBar from '../frame/InBar.vue';
 import NoteLine from '../ui/NoteLine.vue';
 import ResourceState from '../ResourceState.vue';
+import SplitView from './SplitView.vue';
 import StateBlock from '../StateBlock.vue';
 import UiButton from '../UiButton.vue';
 import ViewBlock from './ViewBlock.vue';
@@ -48,6 +49,19 @@ const host = ref(null);
 const isNarrow = useRoomFor(host, 34);
 /** Where the page as a whole says that there is nothing, a part with nothing in it would say so again. */
 const blocks = computed(() => (['empty', 'unavailable'].includes(told.value.state) ? told.value.blocks.filter((block) => !holdsNothing(block)) : told.value.blocks));
+/**
+ * What wants a hand is read one at a time where there is room for a list and the one that is read beside it: the first view of the tower.
+ * The rows are the server's, and nothing of them is left out. What waits keeps its own table under it, whole.
+ */
+const isTight = useRoomFor(host, 68);
+const SPLIT = 'tower.today';
+const split = computed(() => {
+    const part = (key, kind) => blocks.value.find((block) => block.key === key && block.kind === kind && (block.rows ?? block.sentences).length > 0) ?? null;
+    if (props.view !== SPLIT || isTight.value || part('now', 'table') === null) return null;
+
+    return { now: part('now', 'table'), waits: part('waits', 'table'), said: part('sources', 'said') };
+});
+const under = computed(() => (split.value === null ? blocks.value : blocks.value.filter((block) => block !== split.value.now && block !== split.value.said)));
 const hasFile = computed(() => told.value.view.is_exported && !['empty', 'unavailable', 'withheld'].includes(told.value.state));
 
 /**
@@ -65,8 +79,8 @@ const isShort = (block) => block.kind === 'said'
 /** @returns {object[][]} each row of the answer: one part, or two that are short. */
 const inRows = computed(() => {
     const rows = [];
-    for (let at = 0; at < blocks.value.length; at += 1) {
-        const [here, next] = [blocks.value[at], blocks.value[at + 1]];
+    for (let at = 0; at < under.value.length; at += 1) {
+        const [here, next] = [under.value[at], under.value[at + 1]];
         if (next !== undefined && isShort(here) && isShort(next)) {
             rows.push([here, next]);
             at += 1;
@@ -97,6 +111,7 @@ const inRows = computed(() => {
           <UiButton size="sm" @click="question.widen()">{{ t('enterprise.ground.widen') }}</UiButton>
         </StateBlock>
         <StateBlock v-else-if="told.state === 'unavailable'" state="unknown" :title="t('enterprise.ground.notConnected')" :body="isolateFigures(missing.join(' ')) || t('enterprise.ground.notConnectedBody')" :retryable="false" />
+        <SplitView v-if="split" v-bind="split" />
         <div v-for="row in inRows" :key="row[0].key" class="view__row" :class="{ 'view__row--pair': row.length > 1 }">
           <ViewBlock v-for="block in row" :key="block.key" :block="block" :companies="told.asked.companies" />
         </div>
