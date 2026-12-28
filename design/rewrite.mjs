@@ -13,6 +13,7 @@ export const EXCEPTIONS = [
   { is: /^margin[a-z-]*:.*-1px/, why: 'one pixel back lays a line over the line beside it' },
   { is: /^(font-size|padding|margin|gap)[a-z-]*:.*\d(em|cqi|cqw|vw|ch|%)/, why: 'it follows the letters or the box it stands in' },
   { is: /^animation:.*infinite/, why: 'a sign of waiting turns for as long as somebody waits, and has no way to go' },
+  { at: /components\/charts\/\w+\.vue$/, is: /^(border-[a-z-]*radius|margin[a-z-]*|padding[a-z-]*|(row-|column-)?gap):/, why: 'inside a drawing it is measured on the marks and not on the page' },
   { at: /workforce\/office\/(FlatPlan|OfficeStage|RoomPlate)\.vue$/, is: /./, why: 'the plates over the model of the Virtual Office are measured on the model' },
 ];
 

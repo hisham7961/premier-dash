@@ -117,6 +117,6 @@ a.time__name { text-decoration: underline; text-decoration-color: var(--edge); t
 .time .time__rules { position: absolute; inset: 24px 0 0; }
 .time__rules i { position: absolute; inset-block: 0 22px; border-inline-start: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
 .time__rules b { position: absolute; inset-block: 0 0; border-inline-start: 1.5px solid var(--signal-ink); font-weight: 500; }
-.time__rules b span { position: absolute; inset-block-end: 0; inset-inline-start: 6px; white-space: nowrap; font-size: var(--type-0); line-height: 1.3; color: var(--signal-ink); }
+.time__rules b span { position: absolute; inset-block-end: 0; inset-inline-start: 6px; white-space: nowrap; font-size: var(--type-0); line-height: var(--leading-head); color: var(--signal-ink); }
 .time__rules b span.is-back { inset-inline: auto 6px; }
 </style>

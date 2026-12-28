@@ -109,7 +109,7 @@ watch(lines, () => {
 .bars__row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; min-block-size: 44px; padding-block: var(--space-1); }
 .bars__mark { grid-column: mark; min-inline-size: 1.4em; color: var(--text-3); font-size: var(--type-0); font-variant-numeric: tabular-nums; }
 .bars__mark i { display: block; inline-size: 12px; block-size: 12px; border-radius: 3px; background: var(--of); }
-.bars__name { grid-column: name; min-inline-size: 0; line-height: 1.45; }
+.bars__name { grid-column: name; min-inline-size: 0; line-height: var(--leading-head); }
 .bars__name :is(a, span) { color: var(--text); overflow-wrap: anywhere; }
 .bars__name a { text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; }
 .bars__name a:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; border-radius: 4px; }

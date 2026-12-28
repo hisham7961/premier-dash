@@ -118,7 +118,7 @@ defineExpose({ found, width });
 .plot { position: relative; display: grid; grid-template: var(--head) minmax(0, 1fr) auto / auto minmax(0, 1fr); min-inline-size: 0; font-size: var(--type-0); color: var(--text-3); }
 .plot__axis { grid-area: 2 / 1; position: relative; min-inline-size: 0; padding-inline-end: var(--space-3); }
 .plot__axis span { display: block; block-size: 0; }
-.plot__axis b { position: absolute; inset-inline-start: 0; font-weight: 400; line-height: 1; transform: translateY(-50%); white-space: nowrap; }
+.plot__axis b { position: absolute; inset-inline-start: 0; font-weight: 400; line-height: var(--leading-tight); transform: translateY(-50%); white-space: nowrap; }
 /* As wide as the widest of them: a second copy that takes room and is not seen. */
 .plot__axis i { display: block; block-size: 0; overflow: hidden; font-style: normal; white-space: nowrap; visibility: hidden; }
 .plot__field { grid-area: 2 / 2; position: relative; container-type: size; min-inline-size: 0; }
@@ -138,7 +138,7 @@ defineExpose({ found, width });
 }
 .plot__reading--mark { inset-block-start: 0; transform: translate(calc(var(--way) * clamp(min(0px, 100cqw - 100%), var(--x) * 100cqw - 50%, 100cqw - 100%)), calc(var(--y) * 100cqh - 100% - 8px)); }
 .plot__reading--mark { inline-size: max-content; max-inline-size: calc(100cqw + var(--spare)); }
-.plot__pill { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; margin: 0; padding: 4px 12px; border-radius: 14px; background: var(--bone); color: var(--on-bone); font-size: var(--type-1); line-height: 1.5; white-space: nowrap; }
+.plot__pill { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; margin: 0; padding: 4px 12px; border-radius: 14px; background: var(--bone); color: var(--on-bone); font-size: var(--type-1); line-height: var(--leading-body); white-space: nowrap; }
 .plot__pill strong { font-weight: 500; }
 .plot__pill :is(span, em) { font-style: normal; font-size: var(--type-0); opacity: 0.82; }
 .plot__reading--beside { inset-block-start: 0; transform: translateX(calc(var(--way) * (var(--x) * 100cqw + 14px))); }
@@ -150,7 +150,7 @@ defineExpose({ found, width });
 .plot__panel dl > div { display: contents; }
 .plot__panel dt { display: flex; align-items: center; gap: 6px; min-inline-size: 0; color: var(--text-2); }
 .plot__panel dd { margin: 0; direction: ltr; text-align: end; font-size: var(--type-1); font-weight: 500; color: var(--text); white-space: nowrap; }
-.plot__names { grid-area: 3 / 2; position: relative; block-size: 28px; container-type: inline-size; line-height: 1.4; }
+.plot__names { grid-area: 3 / 2; position: relative; block-size: 28px; container-type: inline-size; line-height: var(--leading-head); }
 .plot__names span { position: absolute; inset-block-start: 9px; inset-inline-start: 0; white-space: nowrap; transform: translateX(clamp(0px, calc(var(--x) * 100cqw - 50%), calc(100cqw - 100%))); }
 .plot__names b { font-weight: inherit; }
 .plot__names .is-at { color: var(--text); font-weight: 500; }

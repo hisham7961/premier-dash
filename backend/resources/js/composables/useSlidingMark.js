@@ -6,7 +6,7 @@
  * Until it has been measured `ready` is false, and the row paints the chosen child itself.
  */
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { motionAllowed } from '../lib/motion.js';
+import { move } from '../lib/motion.js';
 
 /**
  * @param {import('vue').Ref<?HTMLElement>} row what holds the choices and the mark, and is what the mark is placed in
@@ -31,12 +31,8 @@ export function useSlidingMark(row, mark, chosen, selector) {
         const now = { x: at.offsetLeft, y: at.offsetTop, w: at.offsetWidth, h: at.offsetHeight };
         place.value = { left: `${now.x}px`, top: `${now.y}px`, width: `${now.w}px`, height: `${now.h}px` };
         ready.value = true;
-        if (moves && before && motionAllowed() && (before.x !== now.x || before.y !== now.y)) {
-            const styles = getComputedStyle(row.value);
-            mark.value?.animate?.(
-                [{ transform: `translate(${before.x - now.x}px, ${before.y - now.y}px) scale(${before.w / now.w}, ${before.h / now.h})` }, { transform: 'none' }],
-                { duration: parseFloat(styles.getPropertyValue('--time-base')) || 240, easing: styles.getPropertyValue('--spring').trim() || 'ease-out' },
-            );
+        if (moves && before && (before.x !== now.x || before.y !== now.y)) {
+            move(mark.value, [{ transform: `translate(${before.x - now.x}px, ${before.y - now.y}px) scale(${before.w / now.w}, ${before.h / now.h})` }, { transform: 'none' }]);
         }
         before = now;
     }

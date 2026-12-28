@@ -76,7 +76,8 @@ Pages written before keep the names they were written in. Each is an alias in `b
 A series takes the four hues in their order (`--in`, `--out`, `--third`, `--fourth`), then the second step of each, nearer to the
 ink; the summed rest of a long ranking is `--text-3`. `backend/resources/js/lib/chartPalette.js` works them out, together with
 the furniture of a chart (`--chart-*`). A dash and a marker go with each series, so a print without colour can be read. **Gains and
-losses never rest on colour alone**: they carry `▲` or `▼` and a sign.
+losses never rest on colour alone**: they carry `▲` or `▼` and a sign. Which drawing answers which question, and what each takes:
+`docs/design/CHARTS.md`.
 
 ---
 

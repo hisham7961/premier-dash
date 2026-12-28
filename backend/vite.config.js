@@ -19,9 +19,7 @@ const noticesOfOthers = () => ({
             texts.push(...readdirSync(letters).sort().map((name) => `## The letters, ${name}\n\n${readFileSync(new URL(`${name}/OFL.txt`, letters), 'utf8')}`));
             const written = bundle[LICENCES];
             if (!written) throw new Error(`the build wrote no ${LICENCES}`);
-            // Apache-2.0 asks for the notice beside the licence.
-            const apache = readFileSync(new URL('./node_modules/echarts/NOTICE', import.meta.url), 'utf8');
-            written.source = [...texts, String(written.source), `## echarts, NOTICE\n\n${apache}`].join('\n\n---\n\n');
+            written.source = [...texts, String(written.source)].join('\n\n---\n\n');
         },
     },
 });

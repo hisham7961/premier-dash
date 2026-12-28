@@ -231,7 +231,7 @@ watch(shape, () => { become?.(); become = null; }, { flush: 'post' });
 .course__dot.is-ring, .course__dot.is-frame, .course__dot.is-diamond { background: var(--behind); box-shadow: inset 0 0 0 2px var(--of); }
 .course__dot.is-frame, .course__dot.is-diamond { border-radius: 1.5px; }
 .course__dot--at { inline-size: 12px; block-size: 12px; margin: -6px 0 0 -6px; box-shadow: 0 0 0 2px var(--up); }
-.course__end { position: absolute; padding-inline-end: 2px; font-size: var(--type-1); font-weight: 500; line-height: 1; color: var(--text); transform: translateY(calc(-100% - 9px)); text-shadow: 0 0 4px var(--behind), 0 0 4px var(--behind); }
+.course__end { position: absolute; padding-inline-end: 2px; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-tight); color: var(--text); transform: translateY(calc(-100% - 9px)); text-shadow: 0 0 4px var(--behind), 0 0 4px var(--behind); }
 .course__end.is-under { transform: translateY(12px); }
 .course__flag { position: absolute; inline-size: 16px; block-size: 16px; margin: -8px 0 0 -8px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--watch); }
 </style>

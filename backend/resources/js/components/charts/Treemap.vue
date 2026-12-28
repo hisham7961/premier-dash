@@ -69,7 +69,7 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), t('cha
 <style scoped>
 .land { position: relative; margin: -1.5px; }
 .land__tile { position: absolute; display: flex; flex-direction: column; justify-content: space-between; padding: 0; border: 1.5px solid transparent; border-radius: 13px; background: color-mix(in oklab, var(--text) var(--much), var(--behind)); background-clip: padding-box; overflow: hidden; color: var(--text); }
-.land__tile p { margin: 0; padding: 0 13px; overflow: hidden; font-size: var(--type-1); line-height: 1.4; }
+.land__tile p { margin: 0; padding: 0 13px; overflow: hidden; font-size: var(--type-1); line-height: var(--leading-head); }
 .land__tile bdi { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines); overflow-wrap: anywhere; }
 .land__tile p:first-child { padding-block-start: 8px; }
 .land__tile .land__figure { flex: none; padding-block-end: 9px; white-space: nowrap; }

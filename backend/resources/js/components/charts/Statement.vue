@@ -129,7 +129,7 @@ async function toggle(row) {
 .paper tbody th small { display: block; }
 .paper tbody th { min-inline-size: 9rem; }
 .paper .paper__way { inline-size: 46%; padding-inline-end: 0; }
-.is-total :is(th, .paper__figure:not(.paper__change)) { font-weight: 600; }
+.is-total :is(th, .paper__figure:not(.paper__change)) { font-weight: 500; }
 .paper__move svg { display: inline-block; inline-size: 0.6em; block-size: 0.6em; margin-inline-end: 0.4em; fill: currentColor; }
 .paper .is-total :is(th, td) { border-block-start-color: var(--edge); }
 .paper button { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 44px; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }

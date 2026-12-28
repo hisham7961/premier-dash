@@ -173,7 +173,7 @@ watch(() => [stands.value, props.links], () => nextTick(measure), { deep: true }
 .is-wide:has(.net__title) .net__column { align-self: start; }
 .net__lines { position: absolute; inset-block-start: 0; inset-inline: 0; pointer-events: none; overflow: visible; }
 .net__line { fill: none; stroke: var(--edge); }
-.net__count { position: absolute; z-index: 1; left: 0; padding: 0 5px; border-radius: 6px; background: var(--behind); color: var(--text-2); font-size: var(--type-0); font-weight: 400; line-height: 1.5; pointer-events: none; transform: translate(calc(var(--x) - 50%), -50%); }
+.net__count { position: absolute; z-index: 1; left: 0; padding: 0 5px; border-radius: 6px; background: var(--behind); color: var(--text-2); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); pointer-events: none; transform: translate(calc(var(--x) - 50%), -50%); }
 .net__count.is-on { color: var(--text); font-weight: 500; }
 .net.is-near .net__count:not(.is-on) { opacity: 0.35; }
 .net__head { fill: var(--edge); }

@@ -1,8 +1,10 @@
 /*
  * The letters of the product, there before the first page is drawn.
  *
- * A page would be written again once they come, but a chart is a canvas: it keeps the letters it was drawn in. They are
- * files of the build and asked for in the head of the page, so this waits for next to nothing, and never for long.
+ * A page would be written again once they come, but what is measured first is measured in other letters: the row of pages
+ * that rolls up what does not fit, the names under a drawing, the plates of the Virtual Office, which are a canvas and stay as
+ * they were drawn. They are files of the build and asked for in the head of the page, so this waits for next to nothing, and
+ * never for long.
  */
 import { FACE } from './designTokens.js';
 

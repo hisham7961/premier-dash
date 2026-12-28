@@ -64,7 +64,7 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), t('cha
 .gauge path.gauge__goal { stroke: var(--signal-ink); stroke-width: 3; }
 .gauge p { margin: 0; }
 .gauge__figure { position: absolute; inset-inline: 22%; inset-block-end: calc(100% - 100cqw * 0.4917); }
-.gauge__figure strong { font-size: clamp(var(--type-2), min(15cqw, 78cqw / var(--long)), var(--type-6)); font-weight: 300; line-height: 1.1; white-space: nowrap; }
+.gauge__figure strong { font-size: clamp(var(--type-2), min(15cqw, 78cqw / var(--long)), var(--type-6)); font-weight: 300; line-height: var(--leading-tight); white-space: nowrap; }
 .is-unknown .gauge__figure strong { font-size: var(--type-2); color: var(--text-2); }
 .gauge__ends { display: flex; justify-content: space-between; padding: 4px 4cqw 0; color: var(--text-3); font-size: var(--type-0); }
 .gauge__say { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--space-2); color: var(--text-2); font-size: var(--type-1); }

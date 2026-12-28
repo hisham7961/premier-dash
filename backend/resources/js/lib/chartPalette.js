@@ -17,10 +17,7 @@
  * The first two are the hues of what comes in and what goes out, and there is no red and no green among them.
  */
 
-import { COLOUR, FACE } from './designTokens.js';
-
-/** The letters of the product, as a chart takes them: `echarts.init(host, LETTERS, …)`. A canvas inherits nothing from the page. */
-export const LETTERS = { textStyle: { fontFamily: `${FACE}, sans-serif` } };
+import { COLOUR } from './designTokens.js';
 
 /** One colour laid over another, so that a hue has a second step without a value of its own. */
 function mixed(colour, ground, share) {
