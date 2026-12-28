@@ -128,7 +128,7 @@ final class DocumentsOfV5Test extends TestCase
             'منفَّذ بلا اختبار يخصّه وحده' => $states['implemented'] ?? 0,
             'جزئي' => $states['partial'] ?? 0,
             'لم يُنفَّذ' => $states['planned'] ?? 0,
-            'ينتظر طرفاً خارجياً' => $states['externally blocked'] ?? 0,
+            'ينتظر طرفًا خارجيًا' => $states['externally blocked'] ?? 0,
         ], array_diff_key($told, ['المجموع' => true]));
         self::assertSame(array_sum($told) - $told['المجموع'], $told['المجموع']);
         self::assertSame($told['المجموع'], preg_match_all('/^[A-Z][\w.]* \| /m', $this->document('tools/v5/requirements.txt')));

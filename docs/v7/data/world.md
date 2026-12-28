@@ -64,7 +64,7 @@ whole business is two months long, the earliest rungs have nowhere to spread to 
 And `fabric_conflicts` stays empty, which no section can mend. A conflict of two sources about one order needs one
 order linked from two sources, and the rule that links an order (`named_order` in `Fabric\Identity\Rules`) matches
 a source against the mirror and never against another source: *the number of an order in two stores is only ever a
-question to a person*. So `Conflicts::twoAboutOneOrder` finds no pair, even though the business does plant the
+question to a person*. So `twoAboutOneOrder` of `Conflicts` finds no pair, even though the business does plant the
 story — `Selling.php` makes the hand-typed table differ from the shop by ten dinars on one order. Filling that
 register would take a change to the matching, not to the world.
 
