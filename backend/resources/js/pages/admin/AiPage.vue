@@ -435,6 +435,13 @@ const profileSays = (profile) => said([
     `${t('ai.profiles.carriesUpTo')}: ${classification(profile.carries_up_to)}`,
     (profile.steps ?? []).length ? `${t('ai.profiles.order')}: ${profile.steps.map((step) => step.gateway_name ?? step.model).join(locale.value === 'ar' ? '، ثم ' : ', then ')}` : tn('ai.profiles.modelCount', profile.models ?? 0),
 ]);
+/** What every purpose has in common is said once over them. */
+const allRouted = computed(() => (profiles.value.length > 1 && new Set(profiles.value.map(profileSays)).size === 1 ? profileSays(profiles.value[0]) : null));
+const profileLine = (profile) => {
+    const purpose = t(`ai.purpose.${profile.purpose}`, {}, profile.purpose);
+
+    return said([profile.name && profile.name !== purpose ? profile.name : null, allRouted.value ? null : profileSays(profile)]);
+};
 
 /* ── What was spent ─────────────────────────────────────────────────────────────────────── */
 
@@ -467,7 +474,7 @@ onMounted(async () => {
                     <ul class="facts">
                         <li v-for="fact in facts" :key="fact.key" :class="{ 'facts--no': !fact.on }">{{ fact.value }}<span v-if="fact.when" class="quiet">{{ ' ' }}<bdi>{{ formatDate(fact.when, locale) }}</bdi></span></li>
                     </ul>
-                    <template #foot>
+                    <template v-if="!blockers.length" #foot>
                         <UiButton :loading="probing" :disabled="!gateway.configured" @click="probe">{{ t('ai.gateway.probe') }}</UiButton>
                         <p class="quiet">{{ t('ai.gateway.probeNote') }}</p>
                     </template>
@@ -475,6 +482,11 @@ onMounted(async () => {
 
                 <Tile v-if="blockers.length" rank="signal" :title="t('ai.inTheWay')" :wide="4">
                     <ul class="way"><li v-for="(line, index) in blockers" :key="index">{{ line }}</li></ul>
+                    <!-- Asking the gateway is how most of these are found out or found gone, so it stands with them. -->
+                    <template #foot>
+                        <UiButton :loading="probing" :disabled="!gateway.configured" @click="probe">{{ t('ai.gateway.probe') }}</UiButton>
+                        <p class="way__note">{{ t('ai.gateway.probeNote') }}</p>
+                    </template>
                 </Tile>
 
                 <Tile :title="t('ai.budgets.title')" :period="tightest ? budgetName(tightest) : null" :wide="picture.ready ? 5 : 4">
@@ -529,11 +541,12 @@ onMounted(async () => {
 
                 <SheetPart beside :title="t('ai.profiles.title')" :note="t('ai.profiles.orderHint')">
                     <NothingYet v-if="!profiles.length" :text="t('ai.profiles.empty')" />
-                    <ul v-else class="rows">
+                    <p v-if="allRouted" class="rows__all">{{ allRouted }}</p>
+                    <ul v-if="profiles.length" class="rows">
                         <li v-for="profile in profiles" :key="profile.key">
                             <div>
                                 <p class="rows__name">{{ t(`ai.purpose.${profile.purpose}`, {}, profile.purpose) }}</p>
-                                <p class="quiet"><bdi>{{ profile.name }}</bdi>. {{ profileSays(profile) }}</p>
+                                <p v-if="profileLine(profile)" class="quiet">{{ profileLine(profile) }}</p>
                             </div>
                             <UiButton size="sm" :aria-label="`${t('app.edit')}: ${profile.name}, ${t(`ai.purpose.${profile.purpose}`, {}, profile.purpose)}`" @click="editProfile(profile)">{{ t('app.edit') }}</UiButton>
                         </li>
@@ -732,6 +745,8 @@ onMounted(async () => {
 .rows { display: grid; gap: var(--space-4); }
 .rows li { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
 .rows p { margin: 0; overflow-wrap: anywhere; }
+.rows__all { margin: 0; line-height: var(--leading-body); color: var(--text-2); }
+.way__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .rows__name { font-weight: 500; line-height: var(--leading-body); }
 .rows__acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
 .add { margin-block-start: var(--space-4); }

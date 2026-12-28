@@ -59,7 +59,7 @@ test('a permission that decides is not offered to whoever only holds it, and the
         assert.match(page.text(), /Approve legal actions\nOnly an owner gives this permission\./);
 
         assert.match(page.text(), /Every owner holds them all: Example owner\./);
-        assert.match(page.text(), /Example reviewer, with their role\nExample accountant, only for Second Trading/);
+        assert.match(page.text(), /With their role: Example reviewer.\nExample accountant, only for Second Trading/);
         assert.match(page.text(), /Approve legal rules\nNobody but an owner\./);
     });
 

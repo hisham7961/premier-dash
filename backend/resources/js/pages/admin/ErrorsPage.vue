@@ -35,6 +35,7 @@ import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
 import FactList from '../../components/legal/FactList.vue';
+import FoldedPart from '../../components/legal/FoldedPart.vue';
 import ListAndReading from '../../components/layout/ListAndReading.vue';
 import RecordHead from '../../components/layout/RecordHead.vue';
 import Register from '../../components/layout/Register.vue';
@@ -174,6 +175,8 @@ async function move(row, nextState) {
     }
 }
 
+/** What went wrong, apart from the way there: a fault nobody caught carries its whole trace in its name. */
+const headOf = (row) => String(row.title ?? '').split(/\s+(?:Stack trace:|in \/)/)[0];
 const at = (moment) => (moment ? formatDateTime(moment, locale.value) : null);
 const peopleOf = (row) => tn('admin.errors.people', Number(row.affected_users), { count: count(row.affected_users) });
 const factsOf = (row) => [
@@ -223,12 +226,12 @@ const problemSaid = computed(() => (problem.value === null ? null : t(`admin.err
                 </template>
 
                 <StateBlock v-if="state === 'loading' && !rows.length" state="loading" :rows="5" />
-                <ListAndReading v-else v-model:chosen="chosen" :items="rows" :label="t('admin.errors.title')" :name-of="(row) => row.title" @reading="read">
+                <ListAndReading v-else v-model:chosen="chosen" :items="rows" :label="t('admin.errors.title')" :name-of="headOf" @reading="read">
                     <template #nothing><StateBlock state="empty" depth="line" :body="t('admin.errors.empty')" /></template>
 
                     <template #item="{ item: row }">
                         <!-- That it is open is the usual state here and is not said. -->
-                        <RowLine :name="row.title" :when="at(row.last_seen_at)" :standing="row.is_regressed || row.state !== 'open' ? [stateLabel(row)] : []" :figure-label="t('admin.errors.occurrences')">
+                        <RowLine class="fault" :name="headOf(row)" :when="at(row.last_seen_at)" :standing="row.is_regressed || row.state !== 'open' ? [stateLabel(row)] : []" :figure-label="t('admin.errors.occurrences')">
                             <!-- Both numbers: forty times by one person and forty by forty people are different faults with the same count. -->
                             <span>{{ count(row.occurrences) }}</span>
                             <span class="people" :class="{ 'occurrences--widespread': row.is_widespread }">{{ peopleOf(row) }}</span>
@@ -237,7 +240,7 @@ const problemSaid = computed(() => (problem.value === null ? null : t(`admin.err
                     </template>
 
                     <template #reading="{ item: row }">
-                        <RecordHead :level="2" :name="row.title" :figure-label="t('admin.errors.occurrences')">
+                        <RecordHead :level="2" :name="headOf(row)" :figure-label="t('admin.errors.occurrences')">
                             <template #figure>{{ count(row.occurrences) }} <span class="people" :class="{ 'occurrences--widespread': row.is_widespread }">{{ peopleOf(row) }}</span></template>
                             <template #standing><span class="state" :data-tone="stateTone(row)">{{ stateLabel(row) }}</span></template>
                         </RecordHead>
@@ -261,11 +264,12 @@ const problemSaid = computed(() => (problem.value === null ? null : t(`admin.err
                         <p v-else class="quiet">{{ t('admin.errors.readOnly') }}</p>
 
                         <FactList :facts="factsOf(row)" class="facts" />
+                        <FoldedPart v-if="headOf(row) !== row.title" :label="t('admin.errors.whole')"><p class="mono whole"><bdi dir="ltr">{{ row.title }}</bdi></p></FoldedPart>
 
                         <StateBlock v-if="detailState === 'error'" state="error" depth="line" @retry="read(row.id)" />
                         <StateBlock v-else-if="detailState === 'loading'" state="loading" :rows="3" />
                         <section v-else-if="detail" class="events">
-                            <h3>{{ t('admin.errors.occurrencesHeading', { count: count(detail.occurrences_shown) }) }}</h3>
+                            <h3>{{ tn('admin.errors.occurrencesHeading', Number(detail.occurrences_shown), { count: count(detail.occurrences_shown) }) }}</h3>
                             <ul>
                                 <li v-for="event in detail.events" :key="event.id">
                                     <p>{{ at(event.occurred_at) }}</p>
@@ -293,6 +297,8 @@ const problemSaid = computed(() => (problem.value === null ? null : t(`admin.err
 </template>
 
 <style scoped>
+.fault :deep(.line__name) { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.whole { margin: 0; overflow-wrap: anywhere; }
 .people { display: block; font-size: var(--type-1); font-weight: 400; color: var(--text-3); }
 .occurrences--widespread { color: var(--critical); }
 .state { font-size: var(--type-1); color: var(--text-3); }

@@ -232,7 +232,10 @@ const newest = computed(() => {
 
     return ages.length ? Math.min(...ages) : null;
 });
-const wrong = computed(() => blocking.value !== null || dominantFailure.value !== null || (meta.value?.overall !== 'healthy' && (meta.value?.stale_steps ?? []).length > 0));
+const late = computed(() => meta.value?.stale_steps ?? []);
+/** So many names are read in a sentence. */
+const NAMED = 5;
+const wrong = computed(() => blocking.value !== null || dominantFailure.value !== null || (meta.value?.overall !== 'healthy' && late.value.length > 0));
 
 /** What is known of the account itself. That it is read live and answers is the usual state, and is said by the figure. */
 const about = computed(() => {
@@ -259,10 +262,13 @@ const historySays = computed(() => {
 
 /* ── The tables ─────────────────────────────────────────────────────────────────────────── */
 
+/** Where every set of data stands the same, the panel over the table has said it. */
+const allAlike = computed(() => steps.value.length > 1 && steps.value.every(({ state }) => state === steps.value[0].state && state !== 'failing'));
+
 /** What is not ordinary about a data set: that it lags or fails, and how much of its history is missing. */
 function standingOf(row) {
     return [
-        isWell(row) ? null : t(`admin.sync.${row.state}`, {}, row.state),
+        isWell(row) || allAlike.value ? null : t(`admin.sync.${row.state}`, {}, row.state),
         row.coverage && row.coverage !== 'full_import_complete' ? t(`admin.sync.coverage.${row.coverage}`, {}, row.coverage) : null,
     ].filter(Boolean).join('. ');
 }
@@ -386,7 +392,7 @@ onMounted(async () => {
 
         <template v-else>
             <div class="first">
-                <Tile :title="payload.connection?.name ?? t('admin.sync.account')" :wide="wrong ? 7 : 12">
+                <Tile :title="accountOptions.length > 1 ? t('admin.sync.account') : payload.connection?.name ?? t('admin.sync.account')" :wide="wrong ? 7 : 12">
                     <!--
                         Which account this page is about. Drawn only when more than one is connected: with one, every figure
                         below is already about it.
@@ -403,7 +409,7 @@ onMounted(async () => {
                         />
                     </template>
 
-                    <p class="lead num"><bdi>{{ n(onTime) }}</bdi><span class="lead__of">{{ t('admin.sync.ofAll', { total: n(steps.length) }) }}</span></p>
+                    <p class="lead"><bdi>{{ n(onTime) }}</bdi><span class="lead__of">{{ t('admin.sync.ofAll', { total: n(steps.length) }) }}</span></p>
                     <p>{{ t('admin.sync.onTime') }}</p>
                     <p class="quiet">{{ newest === null ? t('admin.sync.diagnosis.neverSynchronised') : t('admin.sync.newest', { age: formatAge(newest, tn) }) }}</p>
                     <AccountHealth class="health" :health="payload.connection?.health" />
@@ -437,7 +443,12 @@ onMounted(async () => {
                     </template>
                 </Tile>
                 <Tile v-else-if="wrong" :title="t('admin.sync.stale')" :wide="5">
-                    <p>{{ formatList((meta?.stale_steps ?? []).map(stepName), locale) }}</p>
+                    <!-- Few are named. Many are counted, because the table under it begins with them. -->
+                    <p v-if="late.length <= NAMED">{{ formatList(late.map(stepName), locale) }}</p>
+                    <template v-else>
+                        <p class="lead"><bdi>{{ n(late.length) }}</bdi></p>
+                        <p>{{ t('admin.sync.lateFirst') }}</p>
+                    </template>
                     <template v-if="staleAfter" #foot><p class="quiet">{{ staleAfter }}</p></template>
                 </Tile>
             </div>
@@ -457,7 +468,7 @@ onMounted(async () => {
 
             <FirstReading v-if="firstReading" :reading="firstReading" />
 
-            <Sheet :title="t('admin.sync.step')" :notes="[historySays, staleAfter, t('admin.sync.mirroredHint')]">
+            <Sheet :title="t('admin.sync.step')" :notes="[historySays, t('admin.sync.mirroredHint')]">
                 <SheetPart flush>
                     <DataTable :columns="stepColumns" :rows="steps" row-key="step_key" :most="many(steps, ({ state }) => state === 'failing')">
                         <!-- What a data set is failing on stands under its name, with whether it will mend itself. -->

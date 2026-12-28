@@ -175,13 +175,12 @@ async function discover() {
 
 <template>
     <PageBody>
-        <PageHeader :title="t('accounts.title')">
-            <template #actions>
-                <UiButton v-if="canManage && side !== 'roles'" :loading="discovering" @click="discover">{{ t('accounts.discover') }}</UiButton>
-            </template>
-        </PageHeader>
+        <PageHeader :title="t('accounts.title')" />
 
-        <SegmentedTabs v-model="side" :options="sideOptions" :aria-label="t('accounts.sideLabel')" />
+        <div class="bar">
+            <SegmentedTabs v-model="side" :options="sideOptions" :aria-label="t('accounts.sideLabel')" />
+            <UiButton v-if="canManage && side !== 'roles'" :loading="discovering" @click="discover">{{ t('accounts.discover') }}</UiButton>
+        </div>
 
         <AccountRoleSheet v-if="side === 'roles'" :company-id="askedAbout" :may-change="canManage" />
 
@@ -190,12 +189,12 @@ async function discover() {
         <template v-else-if="data">
             <div class="first">
                 <Tile v-if="unclassified > 0" rank="signal" :title="t('accounts.source.unclassified')" :wide="5">
-                    <p class="lead num"><bdi>{{ n(unclassified) }}</bdi></p>
+                    <p class="lead"><bdi>{{ n(unclassified) }}</bdi></p>
                     <p>{{ t(`accounts.unclassifiedBody.${side}`) }}</p>
                 </Tile>
                 <!-- Whose chart of accounts this is. Two companies number their accounts differently, so the name is not decoration. -->
                 <Tile :title="data.company_name" :wide="unclassified > 0 ? 7 : 12">
-                    <p class="lead num"><bdi>{{ n(accounts.length) }}</bdi><span class="lead__of">{{ t(`accounts.side.${side}`) }}</span></p>
+                    <p class="lead"><bdi>{{ n(accounts.length) }}</bdi><span class="lead__of">{{ t(`accounts.side.${side}`) }}</span></p>
                     <p v-if="footnote" class="quiet">{{ footnote }}</p>
                 </Tile>
             </div>
@@ -258,6 +257,7 @@ async function discover() {
 </template>
 
 <style scoped>
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .first { display: grid; gap: var(--space-4); }
 @media (min-width: 1100px) { .first { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
 .first p { margin: 0; line-height: var(--leading-body); }

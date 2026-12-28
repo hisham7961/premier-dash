@@ -18,12 +18,9 @@ defineProps({
 
 <style scoped>
 .asked {
-    padding: var(--space-3) var(--space-4);
     font-size: var(--type-1);
     line-height: var(--leading-body);
     color: var(--text);
-    background: var(--up);
-    border-radius: var(--corner-inner);
 }
 .asked p, .asked ul { margin: 0; max-width: 52rem; }
 .asked ul { padding-inline-start: var(--space-4); }

@@ -94,11 +94,7 @@ const facts = computed(() => {
 
 <template>
   <PageBody>
-    <PageHeader :title="t('filesAside.title')">
-      <template #actions>
-        <UiButton variant="ghost" :loading="list.isLoading.value" @click="list.load()">{{ t('app.refresh') }}</UiButton>
-      </template>
-    </PageHeader>
+    <PageHeader :title="t('filesAside.title')" />
 
     <ResourceState :resource="list" :rows="6">
       <Register
@@ -108,6 +104,7 @@ const facts = computed(() => {
         :notes="[t('filesAside.subtitle')]"
         :exception="undecided.length > 0 ? { key: 'undecided', label: t('filesAside.undecided'), held: undecided.length } : null"
       >
+        <template #acts><UiButton variant="ghost" :loading="list.isLoading.value" @click="list.load()">{{ t('app.refresh') }}</UiButton></template>
         <div class="ground">
           <NothingYet v-if="rows.length === 0" :text="t(scanner.state.key === 'off' ? 'filesAside.noneOff' : 'filesAside.none')" />
           <section v-for="part in parts" :key="part.key">
@@ -177,7 +174,7 @@ const facts = computed(() => {
 .file__finding { font-weight: 500; }
 .file__size, .file .file__quiet { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .file__decision { display: grid; align-content: start; gap: var(--space-1); }
-.file__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.file__acts { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-2); }
 .says { margin: var(--space-2) 0 var(--space-4); max-width: 46rem; line-height: var(--leading-body); color: var(--text-2); }
 .says--strong { color: var(--warning-text); }
 .facts { margin-block-end: var(--space-3); }

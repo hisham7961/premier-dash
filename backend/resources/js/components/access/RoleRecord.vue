@@ -50,7 +50,12 @@ const parts = computed(() => props.groups
       <p>{{ listed(sensitive) }}</p>
     </section>
 
-    <section>
+    <!-- An owner is not held to a list, so an empty one is not read as nothing. -->
+    <section v-if="role.is_owner_role">
+      <h3>{{ t('permissions.ownerTitle') }}</h3>
+      <p class="role__quiet">{{ t('permissions.ownerBody') }}</p>
+    </section>
+    <section v-else>
       <h3>{{ tn('admin.roles.holds', role.permissions.length) }}</h3>
       <FactList :facts="parts" />
     </section>

@@ -15326,6 +15326,7 @@ export default {
             emailOptional: 'البريد الإلكتروني — اختياري',
             identifierHint: 'اسم مستخدم أو بريد إلكتروني. أيٌّ منهما يكفي للدخول.',
             identifierRequired: 'اكتب اسم مستخدم أو بريداً إلكترونياً.',
+            chooseRole: 'اختر دوراً',
             mustChange: 'اطلب كلمة سر جديدة عند أول دخول',
             mustChangeHint: 'اتركه مطفأً لتسليم كلمة السر كما هي. وإن شغّلته اختار الشخص كلمة سره ولن تعود تعرفها.',
             password: 'كلمة السر',
@@ -15882,6 +15883,7 @@ export default {
             truncated: 'توقّف مبكراً',
             ofAll: 'من {total}',
             onTime: 'مجموعة بيانات وصلت في موعدها',
+            lateFirst: 'مجموعة بيانات. وهي في أول القائمة.',
             newest: 'آخر ما وصل: {age}',
             readsOnly: 'الإذن في أودو',
             openErrors: { one: 'خطأ واحد لم يُعالج', two: 'خطآن لم يُعالجا', few: '{n} أخطاء لم تُعالج', many: '{n} خطأً لم يُعالج', other: '{n} خطأ لم يُعالج' },
@@ -16199,7 +16201,8 @@ export default {
             noteHint: 'يُحفظ مع العطل ويُعرض لمن يفتحه بعدك.',
             notePlaceholder: 'سبب الإقرار بهذا العطل أو حلّه أو تنحيته',
             loadingFault: 'جارٍ فتح العطل',
-            occurrencesHeading: 'آخر {count} وقوعاً',
+            occurrencesHeading: { one: 'آخر مرة', two: 'آخر مرتين', few: 'آخر {count} مرات', other: 'آخر {count} مرة' },
+            whole: 'الرسالة كاملة',
             states: {
                 open_ish: 'مفتوحة أو مُقرَّة',
                 any: 'أي حالة',
@@ -16232,6 +16235,7 @@ export default {
             title: 'الخدمات الخارجية',
             turnedOn: 'قيد الاستخدام',
             noneOn: 'لا يخرج شيء من هذه المنصة إلى خدمة أخرى.',
+            noneSet: 'لم تُعدّ أي منها بعد.',
             standing: 'الحال',
             neverChecked: 'لم يُثبت أحد أن المفتاح يعمل. أرسل حدثاً تجريبياً لتعرف.',
             lastChecked: 'آخر فحص',
@@ -18241,6 +18245,13 @@ export default {
     },
 
     quality: {
+        together: {
+            stale_records: { one: 'مجموعة بيانات واحدة', two: 'مجموعتا بيانات', few: '{n} مجموعات بيانات', other: '{n} مجموعة بيانات' },
+            missing_optional_fields: { one: 'نموذج واحد لا يعرض كل الحقول الاختيارية', two: 'نموذجان لا يعرضان كل الحقول الاختيارية', few: '{n} نماذج لا تعرض كل الحقول الاختيارية', other: '{n} نموذجاً لا تعرض كل الحقول الاختيارية' },
+            missing_fields: { one: 'نموذج واحد تنقصه حقول لا يُنسخ بدونها', two: 'نموذجان تنقصهما حقول لا يُنسخان بدونها', few: '{n} نماذج تنقصها حقول لا تُنسخ بدونها', other: '{n} نموذجاً تنقصها حقول لا تُنسخ بدونها' },
+            any: { one: 'نتيجة واحدة', two: 'نتيجتان', few: '{n} نتائج', other: '{n} نتيجة' },
+            which: 'أيها',
+        },
         title: 'جودة البيانات',
         checksRun: 'فحوص جرت',
         seenBy: 'ما الذي وُجد',
@@ -18854,10 +18865,12 @@ export default {
             owners: 'ويحملها كلها كل مالك: {names}.',
             nobody: 'لا أحد سوى المالك.',
             from: {
-                role: '{name}، من دوره',
-                override: '{name}، مُنحت له بالاسم',
                 companies: '{name}، في {companies} فقط',
-                engagement: '{name}، بموجب تكليف',
+            },
+            through: {
+                role: 'من دورهم: {names}.',
+                override: 'مُنحت لهم بالاسم: {names}.',
+                engagement: 'بموجب تكليف: {names}.',
             },
         },
         named: {

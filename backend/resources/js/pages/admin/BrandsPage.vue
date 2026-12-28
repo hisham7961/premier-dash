@@ -179,7 +179,7 @@ onMounted(load);
             :exception="unassigned > 0 ? { key: 'none', label: t('admin.brands.unassigned'), held: unassigned } : null"
             :notes="[t('admin.brands.locked'), t('admin.brands.keptWithProducts')]"
         >
-            <template #acts><UiButton variant="primary" @click="startCreate">{{ t('admin.brands.create') }}</UiButton></template>
+            <template #acts><UiButton :variant="unassigned ? 'secondary' : 'primary'" @click="startCreate">{{ t('admin.brands.create') }}</UiButton></template>
 
             <StateBlock v-if="state === 'loading' && !brands.length" state="loading" :rows="4" />
             <StateBlock v-else-if="!brands.length" state="empty" depth="line" :body="t('admin.brands.none')" />

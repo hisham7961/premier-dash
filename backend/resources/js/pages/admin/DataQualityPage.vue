@@ -39,9 +39,9 @@ import { useResource } from '../../composables/useResource.js';
 import { useI18n } from '../../i18n/index.js';
 import { inLocale } from '../../lib/bilingual.js';
 import { formatDate, formatDateTime, formatFacts, formatList, formatNumber } from '../../lib/format.js';
+import { mattersOf } from '../../lib/qualityMatters.js';
 
 const { t, tn, locale } = useI18n();
-
 
 const report = useResource((signal) => quality.report({}, signal), { immediate: true });
 
@@ -105,9 +105,14 @@ const lenses = computed(() => GROUPS.map((key) => ({ key, label: t(`quality.grou
 /** Worst first within a group, and each finding under a name of its own: one check may find the same in two companies. */
 const SEVERITY_ORDER = ['critical', 'high', 'medium', 'low'];
 const rank = ({ severity }) => (SEVERITY_ORDER.indexOf(severity) + SEVERITY_ORDER.length + 1) % (SEVERITY_ORDER.length + 1);
-const findings = computed(() => (data.value?.[group.value] ?? [])
+const findings = computed(() => mattersOf((data.value?.[group.value] ?? [])
     .map((row, index) => ({ ...row, id: `${row.check}-${row.company_id ?? 'all'}-${index}` }))
-    .sort((one, other) => rank(one) - rank(other)));
+    .sort((one, other) => rank(one) - rank(other)), text));
+/** One cause found many times is one row that says of how many. */
+const nameOf = (row) => (row.members
+    ? [tn(`quality.together.${TOGETHER.has(row.check) ? row.check : 'any'}`, row.members.length), row.says].filter(Boolean).join(': ')
+    : text(row.title));
+const TOGETHER = new Set(['stale_records', 'missing_optional_fields', 'missing_fields']);
 const chosen = ref(null);
 watch(group, () => { chosen.value = null; });
 
@@ -195,16 +200,16 @@ function evidence(row) {
                     <p v-if="notStarted" class="wrong" role="alert">{{ t('quality.againFailed') }}</p>
                 </template>
 
-                <ListAndReading v-model:chosen="chosen" :items="findings" :label="t(`quality.group.${group}`)" :name-of="(row) => text(row.title)">
+                <ListAndReading v-model:chosen="chosen" :items="findings" :label="t(`quality.group.${group}`)" :name-of="nameOf">
                     <template #nothing><StateBlock state="empty" depth="line" :body="`${t(`quality.empty.${group}`)} ${t(`quality.emptyBody.${group}`)}`" /></template>
                     <template #item="{ item: row }">
-                        <RowLine :name="text(row.title)" :standing="group === 'healthy' ? [] : [standing(row)]">
+                        <RowLine :name="nameOf(row)" :standing="group === 'healthy' ? [] : [standing(row)]">
                             <template v-if="where(row)" #under>{{ where(row) }}</template>
                         </RowLine>
                     </template>
                     <template #reading="{ item: row }">
-                        <RecordHead :level="2" :name="text(row.title)" :under="where(row) || null" />
-                        <p class="detail">{{ text(row.detail) }}</p>
+                        <RecordHead :level="2" :name="nameOf(row)" :under="where(row) || null" />
+                        <p v-if="!row.members" class="detail">{{ text(row.detail) }}</p>
                         <template v-if="row.affected_figures?.length">
                             <h3>{{ t('quality.affects') }}</h3>
                             <p class="detail">{{ formatList(row.affected_figures.map((figure) => inLocale(figure, 'name', locale)), locale) }}</p>
@@ -214,7 +219,16 @@ function evidence(row) {
                             <p class="detail">{{ text(row.remediation) }}</p>
                         </template>
                         <p v-if="row.link" class="detail"><OpenableLink :to="row.link">{{ t('quality.open') }}</OpenableLink></p>
-                        <template v-if="evidence(row).length">
+                        <!-- Of one cause found many times, each opens to what is true of it alone. -->
+                        <template v-if="row.members">
+                            <h3>{{ t('quality.together.which') }}</h3>
+                            <details v-for="one in row.members" :key="one.id" class="one">
+                                <summary><bdi>{{ one.name }}</bdi></summary>
+                                <p class="detail">{{ text(one.detail) }}</p>
+                                <FactList :facts="evidence(one)" />
+                            </details>
+                        </template>
+                        <template v-else-if="evidence(row).length">
                             <h3>{{ t('quality.seenBy') }}</h3>
                             <FactList :facts="evidence(row)" />
                         </template>
@@ -237,5 +251,7 @@ function evidence(row) {
 .wrong { margin: 0; color: var(--critical); }
 .detail { margin: var(--space-2) 0 0; max-width: 46rem; line-height: var(--leading-body); overflow-wrap: anywhere; }
 h3 { margin: var(--space-5) 0 var(--space-2); font-size: var(--type-2); font-weight: 500; }
+.one summary { min-height: 44px; padding-block: var(--space-2); cursor: pointer; }
+.one[open] { margin-block-end: var(--space-4); }
 h3 + .detail { margin-block-start: 0; }
 </style>
