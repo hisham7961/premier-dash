@@ -83,7 +83,7 @@ The people of the AI workforce have a face (their portrait of today stays), a st
 | Finance, treasury | statement and waterfall, water line of cash | two great instruments, then sheets |
 | Sales, customers, stock, supply, marketing | the columns of its days or of its ages, then the register | drawing over sheet |
 | Strategy | options side by side, ranges | wide tiles, few words |
-| Legal | paper and margin, dates | sheets, calendar, no gauges |
+| Legal | the weight of a date, and what is said beside a clause | panels, calendar, no gauges, no ruled paper |
 | Enterprise | what passes between systems, what is reconciled | a network, matrices |
 | Workforce | the fleet and what waits | gauges, dots, the office |
 | Settings | what is on and whether it is well | one sheet with sections |
@@ -102,3 +102,24 @@ work had taken from the other two directions go, wherever they stand:
 Nothing else changes: the grounds, the colours, the type, the frame, the movement and the six states are the Control
 Room's own and were never borrowed. Whoever redesigns a surface from now on builds only in this language, and whoever
 finds one of the three on a surface already done mends it there.
+
+### Where the three end, settled by the lead on 28 December
+
+The register of surfaces counts 1,415 lines that carry one of the three, and three of its counts turned on questions
+the owner's words do not answer by themselves. They are answered here, once, so that no engineer answers them again:
+
+* **A network is not a flow, as long as its lines do not swell.** Who hands what to whom is a shape worth drawing:
+  each worker or system a point, each handing a line between two. What was struck out is a quantity drawn as
+  thickness -- "bands as thick as what they carry" -- and that is as true of a line in a network as of a river. So
+  `charts/Network.vue` stays, and its lines are all of one weight; what is handed is read as a figure, on the line or
+  in the table under the drawing. Direction is an arrow, not a width.
+* **A hairline may part two things of different kinds; never two of the same.** The ruled paper that went is a rule
+  under every row of one register. A single hairline between the head and its rows, over a total, or between two
+  groups of controls that ask different questions, is structure and stays. Two rows of one register, two readings of
+  one panel, two cells of one table: nothing between them but room.
+* **A panel may hold parts, and the parts may be parted.** "No box inside a box" forbids a second bordered, raised,
+  rounded ground inside a tile. It does not forbid a tile from holding two parts with a hairline between them, which
+  is the statement's own shape, and the register's with its head.
+
+An engineer who thinks a surface needs an exception to any of this writes it in `known/borrowed.json` with the reason;
+nothing else closes such a line.
