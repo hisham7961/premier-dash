@@ -699,7 +699,7 @@ watch(() => filters.companies, () => {
 </template>
 
 <style scoped>
-.assistant { display: grid; gap: 10px; min-width: 0; }
+.assistant { display: grid; gap: var(--space-2); min-width: 0; }
 .about { margin: 0; max-width: 68ch; color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .way { display: inline-flex; align-items: center; min-height: 40px; color: inherit; text-decoration-color: var(--edge); }
 
@@ -716,7 +716,7 @@ watch(() => filters.companies, () => {
     padding: var(--space-4);
     border: 0;
     border-block-start: 3px solid var(--hue);
-    border-radius: 6px 6px var(--corner-inner) var(--corner-inner);
+    border-radius: var(--corner-mark) var(--corner-mark) var(--corner-inner) var(--corner-inner);
     background: color-mix(in srgb, var(--hue) 13%, var(--fill-b));
     color: var(--text);
     font: inherit;

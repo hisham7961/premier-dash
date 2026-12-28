@@ -373,7 +373,7 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
 .turn--user { display: grid; justify-items: start; gap: var(--space-1); }
 
 /* The question is what the answer is read by. It is somebody's own words, in the direction they were written in. */
-.turn__asked { max-width: 46ch; margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--corner-inner); border-end-start-radius: 6px; background: var(--bone); color: var(--on-bone); font-size: var(--type-2); font-weight: var(--weight-word); line-height: var(--leading-body); overflow-wrap: anywhere; white-space: pre-line; }
+.turn__asked { max-width: 46ch; margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--corner-inner); border-end-start-radius: var(--corner-mark); background: var(--bone); color: var(--on-bone); font-size: var(--type-2); font-weight: var(--weight-word); line-height: var(--leading-body); overflow-wrap: anywhere; white-space: pre-line; }
 
 /* Asked from where: one line over the question, smaller than it. */
 .turn__about { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin: 0; color: var(--text-3); font-size: var(--type-0); }
@@ -435,7 +435,7 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
 .turn__ground p { margin: 0; }
 .turn__groundName { color: var(--text-2); font-size: var(--type-1); font-weight: var(--weight-name); }
 .sources { display: grid; gap: var(--space-2); margin: 0; padding: 0; color: var(--text-2); font-size: var(--type-1); list-style: none; }
-.sources li { position: relative; padding-inline-start: 18px; overflow-wrap: anywhere; }
+.sources li { position: relative; padding-inline-start: var(--space-4); overflow-wrap: anywhere; }
 .sources li::before { content: ''; position: absolute; inset-block-start: 0.5em; inset-inline-start: 0; inline-size: 8px; block-size: 8px; border-radius: var(--corner-pill); background: var(--teal-hue); }
 .sources a { color: var(--text); text-decoration-color: var(--edge); }
 .sources a:hover { text-decoration-color: currentColor; }

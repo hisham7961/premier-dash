@@ -78,8 +78,8 @@ const pane = ref(null);
 .door__mark { margin-block-start: var(--space-1); color: var(--text); }
 .door__said { display: grid; gap: var(--space-1); min-width: 0; }
 .door__said > * { margin: 0; }
-.door__name { font-size: var(--type-3); font-weight: 600; line-height: var(--leading-head); }
-.door__greeting { font-size: clamp(var(--type-5), 3.6vw, var(--type-6)); font-weight: 700; line-height: var(--leading-head); }
+.door__name { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.door__greeting { font-size: clamp(var(--type-5), 3.6vw, var(--type-6)); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .door__day { display: block; color: var(--text-2); font-size: var(--type-3); font-weight: 400; }
 .door__notice { max-width: 34ch; margin: 0 auto; text-align: center; text-wrap: balance; color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .door__pane {
@@ -105,7 +105,7 @@ const pane = ref(null);
     cursor: pointer;
 }
 .door__language:hover { color: var(--text); }
-.door__language[aria-pressed='true'] { background: var(--control); color: var(--text); font-weight: 600; }
+.door__language[aria-pressed='true'] { background: var(--control); color: var(--text); font-weight: var(--weight-name); }
 .door__asked { width: 100%; max-width: 420px; margin: auto; }
 /* There is little to fill in here, and it is filled in every day. */
 .door__asked :deep(.input) { min-height: 54px; padding-inline: var(--space-4); font-size: var(--type-2); }
@@ -114,7 +114,7 @@ const pane = ref(null);
 .door__asked :deep(.asked) { display: grid; gap: var(--space-5); }
 .door__asked :deep(:is(.asked p, .asked__head p)) { margin: 0; }
 .door__asked :deep(.asked__head) { display: grid; gap: var(--space-2); color: var(--text-2); }
-.door__asked :deep(.asked__title) { margin: 0; color: var(--text); font-size: var(--type-5); font-weight: 700; line-height: var(--leading-head); overflow-wrap: anywhere; }
+.door__asked :deep(.asked__title) { margin: 0; color: var(--text); font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); overflow-wrap: anywhere; }
 .door__asked :deep(.asked__who) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-4); color: var(--text-2); overflow-wrap: anywhere; }
 .door__asked :deep(.asked__said) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--corner-inner); background: var(--control); color: var(--text); font-size: var(--type-1); line-height: var(--leading-body); }
 .door__asked :deep(.asked__said > .icon) { height: 1lh; color: var(--watch); }

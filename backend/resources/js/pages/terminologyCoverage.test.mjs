@@ -92,8 +92,8 @@ const NOT_THE_SAME_THING = ['suppliers.orders'];
  * Flutter's key of the same name is the composite "Recent orders" — and takes the plural.
  */
 const SUBSTITUTED = {
-    'nav.orders': ['orders', { 'components/SideNav.vue': 1 }],
-    'nav.products': ['products', { 'components/SideNav.vue': 1 }],
+    'nav.orders': ['orders', { 'lib/menu.js': 1 }],
+    'nav.products': ['products', { 'lib/menu.js': 1 }],
     /*
   * Four on the register: the page's own heading, the name the register answers to for whoever cannot see it, the
   * word over its count, and the name of the list inside it. One screen says the word four times because four
@@ -172,7 +172,7 @@ const SUBSTITUTED = {
 const LEFT_BARE = {
     // Plural. The registry declares "Shopper" / "المتسوّق", not its plural, and pluralising an
     // Arabic noun from a singular is guesswork rather than translation.
-    'nav.customers': { 'components/SideNav.vue': 1 },
+    'nav.customers': { 'lib/menu.js': 1 },
     'customers.title': { 'pages/CustomersPage.vue': 4 },
     'dashboard.customers': { 'pages/DashboardPage.vue': 1 },
     'subscriptions.renewalsCustomers': { 'pages/SubscriptionsPage.vue': 1 },

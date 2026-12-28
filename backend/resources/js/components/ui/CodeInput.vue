@@ -41,7 +41,7 @@ function type(event) {
 
 <style scoped>
 .code { position: relative; display: grid; grid-template-columns: repeat(var(--of), minmax(0, 1fr)); gap: var(--space-2); }
-.code__cell { display: grid; place-items: center; min-block-size: 62px; border: 1px solid var(--well-rim); border-radius: var(--space-4); background: var(--well); box-shadow: var(--well-shade); font-size: var(--type-5); font-weight: 650; transition: border-color var(--time-quick) var(--spring), background-color var(--time-quick) var(--spring); }
+.code__cell { display: grid; place-items: center; min-block-size: 62px; border: 1px solid var(--well-rim); border-radius: var(--space-4); background: var(--well); box-shadow: var(--well-shade); font-size: var(--type-5); font-weight: var(--weight-figure); transition: border-color var(--time-quick) var(--spring), background-color var(--time-quick) var(--spring); }
 .code__cell--full { background: var(--control-lit); }
 .code__cell--now { border-color: var(--reached); outline: 1px solid var(--reached); box-shadow: var(--halo); }
 .code--wrong .code__cell { border-color: var(--critical); }

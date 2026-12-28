@@ -9,7 +9,7 @@
     --well: color-mix(in srgb, var(--text) 4%, transparent);
     --well-lit: color-mix(in srgb, var(--text) 8%, transparent);
     --well-shade: inset 0 1px 3px rgb(0 0 0 / 0.38);
-    --well-rim: color-mix(in srgb, var(--edge) 86%, transparent);
+    --well-rim: var(--edge);
     --pebble-lit: inset 0 1px 0 rgb(255 255 255 / 0.12);
     --halo: 0 0 0 4px color-mix(in srgb, var(--aqua-b) 26%, transparent);
     --reached: var(--aqua-b);

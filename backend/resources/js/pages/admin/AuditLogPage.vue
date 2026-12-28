@@ -201,11 +201,11 @@ onMounted(load);
 </template>
 
 <style scoped>
-.first { display: grid; gap: 10px; }
+.first { display: grid; gap: var(--space-2); }
 @media (min-width: 1000px) { .first { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); } .first > :deep(*) { grid-column: auto; } }
 .whole { display: grid; align-content: space-between; gap: var(--space-5); block-size: 100%; }
 .held { display: grid; align-content: space-between; gap: var(--space-5); block-size: 100%; }
-.held__many { margin: 0; font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: 1; }
+.held__many { margin: 0; font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .held__last { display: grid; gap: var(--space-1); margin: 0; font-size: var(--type-1); }
 .says { margin: 0; max-width: 60rem; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-body); }
 .quiet { margin: var(--space-1) 0 0; font-size: var(--type-1); opacity: 0.8; }

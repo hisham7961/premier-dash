@@ -80,7 +80,7 @@ function along(event) {
 }
 .seg__item:hover { color: var(--text); }
 .seg__item--active,
-.seg__item--active:hover { color: var(--on-bone); font-weight: 600; }
+.seg__item--active:hover { color: var(--on-bone); font-weight: var(--weight-name); }
 .seg:not(.seg--marked) .seg__item--active { background: var(--bone); }
 .seg__item:focus-visible { outline-offset: -2px; border-radius: var(--corner-pill); }
 </style>

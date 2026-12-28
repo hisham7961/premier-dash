@@ -130,7 +130,7 @@ onBeforeUnmount(() => {
     max-height: 92dvh;
     overflow-y: auto;
     background: var(--float);
-    border-radius: 32px 32px 0 0;
+    border-radius: var(--corner-tile) var(--corner-tile) 0 0;
     box-shadow: inset 0 0 0 1px var(--lit-b, transparent), inset 0 1px 0 var(--lit-a, transparent), var(--e3);
     animation: rise var(--time-slow) var(--spring);
 }
@@ -140,7 +140,7 @@ onBeforeUnmount(() => {
 @media (min-width: 640px) {
     .panel__grip { display: none; }
     .overlay { align-items: center; padding: var(--space-5); }
-    .panel { max-width: 580px; border-radius: 32px; }
+    .panel { max-width: 580px; border-radius: var(--corner-tile); }
     .panel--sm { max-width: 440px; }
     .panel--lg { max-width: 880px; }
     .overlay--side { align-items: stretch; justify-content: flex-end; padding: var(--space-3); }
@@ -166,7 +166,7 @@ html[dir='rtl'] .overlay--side { --from-side: -1; }
     background: linear-gradient(var(--float) 72%, transparent);
 }
 html[dir='rtl'] .panel__head { padding: var(--space-4) var(--space-5) var(--space-2) var(--space-4); }
-.panel__title { margin: 0; font-size: var(--type-4); font-weight: 650; line-height: var(--leading-head); overflow-wrap: anywhere; }
+.panel__title { margin: 0; font-size: var(--type-4); font-weight: var(--weight-figure); line-height: var(--leading-head); overflow-wrap: anywhere; }
 .panel__close {
     flex: none;
     display: grid;

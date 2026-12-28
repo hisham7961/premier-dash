@@ -85,7 +85,7 @@ test('a page that is taken away while it is open closes, and says what it needs 
 
         assert.equal(page.where().name, 'forbidden');
         assert.equal(page.where().query.next, '/orders');
-        assert.match(page.text(), /This page needs a permission you do not have: Permission to sales view\. If you need it, ask The owner\./);
+        assert.match(page.text(), /This page needs a permission you do not have: Permission to sales view\.\s+If you need it, ask The owner\./);
     });
 });
 

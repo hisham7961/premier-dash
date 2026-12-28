@@ -65,8 +65,8 @@ table { inline-size: 100%; border-collapse: separate; border-spacing: 0; }
 th { font-weight: var(--weight-word); }
 tbody th { padding: 0 var(--space-3); font-size: var(--type-1); text-align: start; white-space: nowrap; }
 .matrix__of { margin-inline: var(--space-2); color: var(--text-3); font-weight: var(--weight-text); }
-thead th, thead td { padding: 0 2px var(--space-2); vertical-align: bottom; }
-.matrix__role { display: grid; align-content: end; gap: 2px; justify-items: center; inline-size: 100%; min-inline-size: 84px; min-block-size: 74px; padding: var(--space-2); border: 0; border-radius: var(--corner-inner); background: none; color: var(--text); font: inherit; font-size: var(--type-1); font-weight: var(--weight-name); line-height: 1.3; cursor: pointer; }
+thead th, thead td { padding: 0 var(--space-1) var(--space-2); vertical-align: bottom; }
+.matrix__role { display: grid; align-content: end; gap: var(--space-1); justify-items: center; inline-size: 100%; min-inline-size: 84px; min-block-size: 74px; padding: var(--space-2); border: 0; border-radius: var(--corner-inner); background: none; color: var(--text); font: inherit; font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-head); cursor: pointer; }
 .matrix__role:hover { background: var(--control); }
 .matrix__role[aria-pressed='true'] { background: var(--now); color: var(--on-now); }
 .matrix__people { color: var(--text-3); font-size: var(--type-0); font-weight: var(--weight-text); }

@@ -42,8 +42,8 @@ const threads = computed(() => props.services.flatMap((service, i) => [-2, -1, 0
 
 <style scoped>
 .outlets { display: grid; grid-template-columns: auto minmax(60px, 1fr) minmax(0, auto); align-items: center; }
-.outlets__house { display: grid; place-items: center; inline-size: 96px; block-size: 96px; border-radius: 30px 30px 30px 10px; background: var(--teal-fill); }
-html[dir='rtl'] .outlets__house { border-radius: 30px 30px 10px 30px; }
+.outlets__house { display: grid; place-items: center; inline-size: 96px; block-size: 96px; border-radius: var(--corner-tile) var(--corner-tile) var(--corner-tile) var(--corner-inner); background: var(--teal-fill); }
+html[dir='rtl'] .outlets__house { border-radius: var(--corner-tile) var(--corner-tile) var(--corner-inner) var(--corner-tile); }
 .outlets__house svg { inline-size: 58px; fill: none; stroke: var(--teal-on); stroke-width: 6.4; stroke-linecap: round; stroke-linejoin: round; }
 .outlets__ways { display: block; inline-size: 100%; overflow: visible; }
 html[dir='rtl'] .outlets__ways { transform: scaleX(-1); }
@@ -61,8 +61,8 @@ html[dir='rtl'] .outlets__ways { transform: scaleX(-1); }
 .outlets__mark--off { border: 2px solid var(--edge); color: var(--text-2); }
 .outlets__mark--none { border: 1.5px dashed var(--edge); background: repeating-linear-gradient(45deg, var(--body) 0 2px, transparent 2px 7px); color: transparent; }
 .outlets__mark--wrong { background: linear-gradient(150deg, var(--coral-from), var(--coral-to)); color: var(--coral-on); }
-.outlets__words { display: grid; gap: 2px; max-inline-size: 22rem; }
+.outlets__words { display: grid; gap: var(--space-1); max-inline-size: 22rem; }
 .outlets__words b { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .outlets__words span { color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-head); }
-@media (max-width: 640px) { .outlets { grid-template-columns: auto minmax(28px, 1fr) minmax(0, 3fr); } .outlets__house { inline-size: 56px; block-size: 56px; border-radius: 18px; } .outlets__house svg { inline-size: 34px; } .outlets__mark { inline-size: 40px; block-size: 40px; } }
+@media (max-width: 640px) { .outlets { grid-template-columns: auto minmax(28px, 1fr) minmax(0, 3fr); } .outlets__house { inline-size: 56px; block-size: 56px; border-radius: var(--corner-inner); } .outlets__house svg { inline-size: 34px; } .outlets__mark { inline-size: 40px; block-size: 40px; } }
 </style>

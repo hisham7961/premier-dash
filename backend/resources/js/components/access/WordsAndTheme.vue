@@ -58,7 +58,7 @@ html[dir='ltr'] .small { transform: scaleX(-1); }
 .small__stream { fill: none; stroke: var(--p-teal); stroke-width: 4; stroke-linecap: round; }
 .page { display: flex; gap: var(--space-3); block-size: 92px; padding: var(--space-3); background: var(--up); }
 .page__rail { inline-size: 14px; border-radius: var(--corner-pill); background: linear-gradient(var(--teal-hue), var(--aqua-hue)); }
-.page__words { display: grid; flex: 1; align-content: center; gap: 8px; }
+.page__words { display: grid; flex: 1; align-content: center; gap: var(--space-2); }
 .page__words b { font-size: var(--type-4); line-height: var(--leading-head); }
 .page__words i { block-size: 6px; inline-size: 74%; border-radius: var(--corner-pill); background: var(--body); }
 .page__words i + i { inline-size: 48%; }

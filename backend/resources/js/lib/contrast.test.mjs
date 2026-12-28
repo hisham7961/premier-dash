@@ -68,7 +68,10 @@ test('the one act of a page and the act that cannot be undone carry their words,
     holds(['--text-on-brand'], ['--danger-fill', '--danger-fill-hover'], 4.5);
 
     const button = source('UiButton');
-    assert.match(button, /\.btn--primary \{[^}]*background:\s*var\(--signal\);[^}]*color:\s*var\(--on-signal\)/);
+    assert.match(button, /\.btn--signal \{[^}]*background:\s*var\(--signal\);[^}]*color:\s*var\(--on-signal\)/);
+    // What leads where nothing waits for it stands on bone, and is read as well as the lime one.
+    holds(['--on-bone'], ['--bone'], 7);
+    assert.match(button, /\.btn--primary \{[^}]*background:\s*var\(--bone\);[^}]*color:\s*var\(--on-bone\)/);
     assert.match(button, /\.btn--danger \{[^}]*background:\s*var\(--danger-fill\);[^}]*color:\s*var\(--text-on-brand\)/);
 });
 
@@ -84,9 +87,10 @@ test('a sign on a fill of a state is seen', () => {
 test("a control's boundary clears 3:1 against the grounds it sits on", () => {
     holds(['--border-control'], ['--surface', '--bg'], 3);
 
-    // The controls a reader types into or opens draw it, and agree.
+    // The controls a reader types into or opens draw it, and agree: the rim of every hollow is that edge, and nothing thinner.
+    assert.match(readFileSync(new URL('../components/ui/controls.css', import.meta.url), 'utf8'), /--well-rim: var\(--edge\);/);
     for (const component of ['UiInput', 'UiSelect', 'UiTextArea']) {
-        assert.match(source(component), /border:\s*1px solid var\(--(border-control|edge)\)/, `${component} does not bound its control`);
+        assert.match(source(component), /border:\s*1px solid var\(--(border-control|edge|well-rim)\)/, `${component} does not bound its control`);
     }
 
     // The search has no line round it: its mark says what it is, and is seen like a word.

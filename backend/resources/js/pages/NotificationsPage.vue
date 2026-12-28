@@ -164,9 +164,9 @@ const alwaysOn = computed(() => alerts.value.filter((entry) => !entry.configurab
 </template>
 
 <style scoped>
-.first { display: grid; gap: 10px; }
+.first { display: grid; gap: var(--space-2); }
 .unread { display: grid; align-content: space-between; justify-items: start; gap: var(--space-5); block-size: 100%; }
-.unread__many { margin: 0; font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: 1; }
+.unread__many { margin: 0; font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 @media (min-width: 1000px) { .first:has(> :nth-child(2)) { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); } .first > :deep(*) { grid-column: auto; } }
 /* The day at one side and its notices at the other, so that the eye goes down the days and stops at one. */
 .day { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 0 var(--space-4); padding: var(--space-3) var(--table-inset); }

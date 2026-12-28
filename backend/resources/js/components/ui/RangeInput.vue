@@ -25,8 +25,8 @@ const part = computed(() => (props.max > props.min ? (value.value - props.min) /
 </template>
 
 <style scoped>
-.range { --bead: 26px; position: relative; display: grid; gap: var(--space-1); padding-block-start: 38px; }
-.range__said { position: absolute; inset-block-start: 0; inset-inline-start: calc(var(--bead) / 2 + (100% - var(--bead)) * var(--part)); translate: -50% 0; padding: 4px 12px; border-radius: var(--corner-pill); background: var(--bone); color: var(--on-bone); font-size: var(--type-1); font-weight: 600; white-space: nowrap; }
+.range { --bead: 26px; position: relative; display: grid; gap: var(--space-1); padding-block-start: var(--space-6); }
+.range__said { position: absolute; inset-block-start: 0; inset-inline-start: calc(var(--bead) / 2 + (100% - var(--bead)) * var(--part)); translate: -50% 0; padding: var(--space-1) var(--space-3); border-radius: var(--corner-pill); background: var(--bone); color: var(--on-bone); font-size: var(--type-1); font-weight: var(--weight-name); white-space: nowrap; }
 html[dir='rtl'] .range__said { translate: 50% 0; }
 .range__box { position: relative; appearance: none; inline-size: 100%; block-size: var(--bead); margin: 0; background: none; cursor: grab; }
 .range__box::before { content: ''; position: absolute; z-index: -1; inset-block: 8px; inset-inline: 0; border-radius: var(--corner-pill); background: linear-gradient(to right, var(--teal-b), var(--aqua-b)) left / calc(var(--bead) + (100% - var(--bead)) * var(--part)) 100% no-repeat, var(--well-lit); }

@@ -331,7 +331,7 @@ const problemSaid = computed(() => {
 </template>
 
 <style scoped>
-.first { display: grid; gap: 10px; }
+.first { display: grid; gap: var(--space-2); }
 .first__note { grid-column: 1 / -1; padding: var(--space-2) var(--space-4); }
 .leads { display: grid; align-items: center; gap: var(--space-5); }
 @media (min-width: 900px) { .leads { grid-template-columns: minmax(200px, 2fr) 5fr; } }

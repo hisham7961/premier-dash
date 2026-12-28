@@ -28,7 +28,7 @@ const roles = computed(() => [...Map.groupBy(props.people, (one) => props.roleOf
 <style scoped>
 .crowd { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-5) var(--space-6); margin: 0; padding: 0; list-style: none; }
 .crowd__role { display: grid; gap: var(--space-3); }
-.crowd__beads { display: flex; flex-wrap: wrap-reverse; gap: 7px; max-inline-size: calc(var(--many) * 27px); }
+.crowd__beads { display: flex; flex-wrap: wrap-reverse; gap: var(--space-2); max-inline-size: calc(var(--many) * 27px); }
 .crowd__beads i { box-sizing: border-box; inline-size: 20px; block-size: 20px; border-radius: var(--corner-pill); background: linear-gradient(160deg, var(--orchid-lit), var(--orchid-hue)); }
 .crowd__beads .is-closed { border: 2px solid var(--orchid-hue); background: none; }
 .crowd__beads .is-locked { background: var(--coral-hue); }

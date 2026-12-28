@@ -90,14 +90,14 @@ function whileItWaits(event) {
 .btn--signal {
     background: var(--signal);
     color: var(--on-signal);
-    font-weight: 600;
+    font-weight: var(--weight-name);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5);
 }
 .btn--signal:hover:not(:disabled) { background: color-mix(in srgb, var(--signal) 82%, #fff); }
 .btn--primary {
     background: var(--bone);
     color: var(--on-bone);
-    font-weight: 600;
+    font-weight: var(--weight-name);
 }
 .btn--primary:hover:not(:disabled) { background: color-mix(in srgb, var(--bone) 86%, var(--edge)); }
 .btn--secondary {
@@ -117,7 +117,7 @@ function whileItWaits(event) {
 .btn--danger {
     background: var(--danger-fill);
     color: var(--text-on-brand);
-    font-weight: 600;
+    font-weight: var(--weight-name);
 }
 .btn--danger:hover:not(:disabled) { background: var(--danger-fill-hover); }
 /* What cannot be undone, where it is not what the page is for. */

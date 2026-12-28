@@ -55,7 +55,7 @@ function fell(event) {
     </ul>
     <span v-if="part !== null" class="fall__way" role="progressbar" :aria-valuenow="Math.round(part * 100)" aria-valuemin="0" aria-valuemax="100"><span :style="{ inlineSize: `${part * 100}%` }" /></span>
     <span class="fall__row">
-      <label :for="id" class="fall__choose"><UiIcon name="file" :size="16" />{{ files.length > 0 ? again : choose }}</label>
+      <label :for="id" class="fall__choose"><UiIcon name="attach" :size="16" />{{ files.length > 0 ? again : choose }}</label>
       <span v-if="files.length === 0" class="fall__or">{{ t('app.dropFile') }}</span>
     </span>
     <p v-if="hint" class="fall__hint">{{ isolateFigures(hint) }}</p>
@@ -74,11 +74,11 @@ function fell(event) {
 .fall__or, .fall__hint { margin: 0; color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .fall__files { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .slip { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
-.slip__kind { flex: none; display: grid; place-items: end center; inline-size: 38px; block-size: 46px; padding-block-end: 6px; border-radius: 6px 14px 6px 6px; background: var(--azure-fill, var(--sky-b)); color: #ffffff; font-size: 11px; font-weight: 700; }
+.slip__kind { flex: none; display: grid; place-items: end center; inline-size: 38px; block-size: 46px; padding-block-end: var(--space-2); border-radius: var(--corner-mark) var(--corner-inner) var(--corner-mark) var(--corner-mark); background: var(--azure-fill, var(--sky-b)); color: #ffffff; font-size: var(--type-0); font-weight: var(--weight-lead); }
 .slip__words { display: grid; min-width: 0; flex: 1; }
 .slip__name { font-size: var(--type-1); font-weight: 500; overflow-wrap: anywhere; }
 .slip__size { color: var(--text-3); font-size: var(--type-0); }
-.slip__part { font-weight: 650; }
+.slip__part { font-weight: var(--weight-figure); }
 .fall__way { display: block; block-size: 8px; border-radius: var(--corner-pill); background: var(--well-lit); overflow: hidden; }
 .fall__way > span { display: block; block-size: 100%; border-radius: var(--corner-pill); background: linear-gradient(90deg, var(--teal-b), var(--aqua-b)); transition: inline-size var(--time-base) var(--spring); }
 </style>

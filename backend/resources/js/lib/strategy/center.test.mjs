@@ -67,7 +67,7 @@ test('what somebody may not open is not in their navigation, and without a page 
 });
 
 test('the main menu has one entry for the law and one for strategy, and every page of either stands behind it', () => {
-    const entries = [...readFileSync(new URL('../../components/SideNav.vue', import.meta.url), 'utf8').matchAll(/\bto: '([^']+)'/g)].map(([, to]) => to);
+    const entries = [...readFileSync(new URL('../menu.js', import.meta.url), 'utf8').matchAll(/\bto: '([^']+)'/g)].map(([, to]) => to);
     assert.ok(entries.length > 40);
 
     for (const center of ['/legal', '/strategy']) {

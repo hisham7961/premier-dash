@@ -42,7 +42,7 @@ const name = useId();
 .card--off { opacity: 0.5; cursor: not-allowed; }
 .card__picture { display: block; overflow: hidden; border-radius: var(--space-3); }
 .card__row { display: flex; align-items: flex-start; gap: var(--space-3); padding-inline: var(--space-1); }
-.card__words { display: grid; gap: 2px; min-width: 0; }
-.card__name { font-size: var(--type-2); font-weight: 600; line-height: 22px; }
+.card__words { display: grid; gap: var(--space-1); min-width: 0; }
+.card__name { font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); }
 .card__body { color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
 </style>
