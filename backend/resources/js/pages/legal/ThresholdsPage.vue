@@ -259,61 +259,61 @@ const method = computed(() => {
 </template>
 
 <style scoped>
-.used { margin-block-start: 14px; }
+.used { margin-block-start: var(--space-3); }
 .used__share {
-    margin: 6px 0 0;
-    font-size: 13px;
+    margin: var(--space-2) 0 0;
+    font-size: var(--type-1);
     color: var(--text-muted);
 }
 .outlook {
-    margin: 12px 0 0;
+    margin: var(--space-3) 0 0;
     max-width: 34rem;
-    font-size: 13.5px;
-    line-height: 1.7;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--text-muted);
 }
 .outlook__tag {
-    padding: 1px 6px;
-    font-size: 11px;
-    font-weight: 600;
+    padding: var(--space-1) var(--space-2);
+    font-size: var(--type-0);
+    font-weight: 500;
     border: 1px solid var(--border);
-    border-radius: 999px;
+    border-radius: var(--corner-pill);
 }
 .limit__head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 4px 12px;
+    gap: var(--space-1) var(--space-3);
 }
 .limit__name {
     margin: 0;
-    font-size: 15px;
-    font-weight: 600;
+    font-size: var(--type-2);
+    font-weight: 500;
     color: var(--text);
 }
 .limit {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    gap: 4px 16px;
-    margin: 8px 0 0;
+    gap: var(--space-1) var(--space-4);
+    margin: var(--space-2) 0 0;
 }
 .limit dd {
     margin: 0;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--text);
 }
-.limit__of { margin: 4px 0 0; font-size: 13px; color: var(--text-muted); }
-.limit .limit__words { font-weight: 450; line-height: 1.6; }
-.limit__line { margin: 10px 0 0; }
-.limit__ways { display: flex; flex-wrap: wrap; gap: 4px 18px; }
-.limit__link { font-weight: 600; color: var(--brand-ink); }
+.limit__of { margin: var(--space-1) 0 0; font-size: var(--type-1); color: var(--text-muted); }
+.limit .limit__words { font-weight: 400; line-height: var(--leading-body); }
+.limit__line { margin: var(--space-2) 0 0; }
+.limit__ways { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
+.limit__link { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 .note {
     display: block;
-    margin: 2px 0 0;
-    font-size: 13px;
-    line-height: 1.6;
-    font-weight: 450;
+    margin: var(--space-1) 0 0;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
+    font-weight: 400;
     color: var(--text-muted);
 }
 </style>

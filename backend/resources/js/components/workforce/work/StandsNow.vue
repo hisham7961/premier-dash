@@ -90,12 +90,12 @@ const isCounted = computed(() => isRunning.value || steps.value.known !== null);
 </template>
 
 <style scoped>
-.now { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.now { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
 .now p { margin: 0; }
-.now__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 24px; }
-.now__state { display: grid; gap: 4px; min-width: 0; }
-.now__waits { font-size: 14.5px; line-height: 1.7; color: var(--text); }
-.now__note { padding: 10px 12px; font-size: 14px; line-height: 1.7; white-space: pre-line; overflow-wrap: anywhere; color: var(--text); background: var(--surface-sunken); border-radius: var(--radius-md); }
-.now__link { justify-self: start; display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 600; }
-.now__acts { display: flex; flex-wrap: wrap; gap: 8px; padding-block-start: 12px; border-block-start: 1px solid var(--border); }
+.now__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-3) var(--space-5); }
+.now__state { display: grid; gap: var(--space-1); min-width: 0; }
+.now__waits { font-size: var(--type-2); line-height: var(--leading-body); color: var(--text); }
+.now__note { padding: var(--space-3) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); white-space: pre-line; overflow-wrap: anywhere; color: var(--text); background: var(--surface-sunken); border-radius: var(--radius-md); }
+.now__link { justify-self: start; display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 500; }
+.now__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-block-start: var(--space-3); border-block-start: 1px solid var(--border); }
 </style>

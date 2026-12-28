@@ -60,5 +60,5 @@ async function save() {
 </template>
 
 <style scoped>
-.plan__what { margin: 0 0 14px; font-size: 13.5px; line-height: 1.6; color: var(--text-muted); }
+.plan__what { margin: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

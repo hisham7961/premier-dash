@@ -202,12 +202,12 @@ const askTheRules = () => actions.act('rules', () => api.askTheRules(entityId.va
 
 <style scoped>
 .unused { margin: 0; padding: 0; list-style: none; border-block: 1px solid var(--border); }
-.unused li { display: grid; gap: 4px 20px; padding: 12px 2px; }
+.unused li { display: grid; gap: var(--space-1) var(--space-4); padding: var(--space-3) var(--space-1); }
 .unused li + li { border-block-start: 1px solid var(--border); }
-.unused__name { font-size: 14.5px; font-weight: 600; color: var(--text); }
-.unused__about { font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.unused__name { font-size: var(--type-2); font-weight: 500; color: var(--text); }
+.unused__about { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .unused li :deep(button) { justify-self: start; }
-.none { margin: 0; max-width: 46rem; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.only { max-width: 16rem; margin-block-end: 12px; }
+.none { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.only { max-width: 16rem; margin-block-end: var(--space-3); }
 @media (min-width: 820px) { .unused li { grid-template-columns: 16rem minmax(0, 1fr) auto; align-items: baseline; } }
 </style>

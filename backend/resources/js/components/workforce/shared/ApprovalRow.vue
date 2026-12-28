@@ -55,12 +55,12 @@ const says = computed(() => [
 </template>
 
 <style scoped>
-.ask { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 10px 20px; padding: 12px 0; border-block-end: 1px solid var(--border); }
+.ask { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--space-2) var(--space-4); padding: var(--space-3) 0; border-block-end: 1px solid var(--border); }
 .ask:last-child { border-block-end: 0; }
 .ask p { margin: 0; }
-.ask__title { font-size: 14.5px; line-height: 1.6; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-.ask .ask__not { margin-block-start: 2px; font-size: 13px; line-height: 1.6; color: var(--text); }
-.ask__way { display: inline-flex; align-items: center; min-height: 36px; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
-.ask__about { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+.ask__title { font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.ask .ask__not { margin-block-start: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.ask__way { display: inline-flex; align-items: center; min-height: 36px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.ask__about { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 @media (min-width: 760px) { .ask { grid-template-columns: minmax(0, 1fr) minmax(180px, 260px) auto; align-items: center; } }
 </style>

@@ -6,19 +6,20 @@ import AxisUnit from '../AxisUnit.vue';
 import CourseChart from '../CourseChart.vue';
 import OpenableName from '../../OpenableName.vue';
 import WhyMissing from '../WhyMissing.vue';
+import { hueOf } from '../../charts/looks.js';
 import { isolateFigures } from '../../figureText.js';
 import { formatBucket, formatDate } from '../../../lib/format.js';
-import { seriesColour } from '../../../lib/chartPalette.js';
 import { stepOf } from '../../../lib/enterprise/steps.js';
 import { isEstimate } from '../../../lib/metric.js';
 import { placeOf, written } from '../../../lib/enterprise/figures.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
-import { useUiStore } from '../../../stores/ui.js';
 
 const props = defineProps({ block: { type: Object, required: true } });
 const { t, tn, locale } = useI18n();
-const ui = useUiStore();
+/** As the drawing has them: a line alone in the colour of the text, and what was expected hatched. */
+const colourOf = (at) => (lines.value.length > 1 ? hueOf(at) : 'var(--text)');
+const HATCHED = 'repeating-linear-gradient(135deg, var(--edge) 0 1.5px, transparent 1.5px 4.5px)';
 
 const lines = computed(() => props.block.lines.map((line) => ({ ...line, name: sentenceOf(line.title, locale.value) })));
 /** With one value there is nothing to draw: the table under it is the answer. */
@@ -38,8 +39,8 @@ const figures = computed(() => lines.value.flatMap(({ values }) => values.map((m
 <template>
   <div class="over">
     <ul v-if="isDrawn && (lines.length > 1 || hasBand)" class="over__keys">
-      <li v-for="(line, at) in lines" :key="line.key"><span class="over__key" :class="`over__key--${at}`" :style="{ '--colour': seriesColour(at, ui.resolvedTheme === 'dark') }" aria-hidden="true" />{{ line.name }}</li>
-      <li v-if="hasBand"><span class="over__key over__key--band" :style="{ '--colour': seriesColour(0, ui.resolvedTheme === 'dark') }" aria-hidden="true" />{{ t('enterprise.ground.expected') }}</li>
+      <li v-for="(line, at) in lines" :key="line.key"><span class="over__key" :class="`over__key--${at}`" :style="{ '--colour': colourOf(at) }" aria-hidden="true" />{{ line.name }}</li>
+      <li v-if="hasBand"><span class="over__key over__key--band" :style="{ background: HATCHED }" aria-hidden="true" />{{ t('enterprise.ground.expected') }}</li>
     </ul>
     <AxisUnit v-if="isDrawn" :of="figures.find(({ metric }) => placeOf(metric) !== null).metric" />
     <CourseChart v-if="isDrawn" :steps="block.steps" :every="block.every" :lines="lines" :marks="marks.filter(({ at }) => at !== null)" :band="hasBand ? block.band : null" :label="t('enterprise.ground.pictureOf', { title: sentenceOf(block.title, locale) })" />
@@ -52,13 +53,13 @@ const figures = computed(() => lines.value.flatMap(({ values }) => values.map((m
 </template>
 
 <style scoped>
-.over { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.over__keys { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 0; list-style: none; font-size: 0.8125rem; color: var(--text); }
-.over__keys li { display: inline-flex; align-items: center; gap: 7px; }
+.over { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.over__keys { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); color: var(--text); }
+.over__keys li { display: inline-flex; align-items: center; gap: var(--space-2); }
 .over__key { width: 18px; border-block-start: 2px solid var(--colour); }
 .over__key--1 { border-block-start-style: dashed; }
 .over__key--2 { border-block-start-style: dotted; }
-.over__key--band { height: 10px; border: 0; border-radius: 2px; background: color-mix(in srgb, var(--colour) 24%, transparent); }
-.over__marks { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 0.8125rem; line-height: 1.7; color: var(--text-muted); }
-.over__number { display: inline-block; min-width: 1.5em; margin-inline-end: 4px; font-weight: 700; color: var(--chart-marker-text); }
+.over__key--band { height: 10px; border: 0; border-radius: var(--corner-mark); background: color-mix(in srgb, var(--colour) 24%, transparent); }
+.over__marks { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.over__number { display: inline-block; min-width: 1.5em; margin-inline-end: var(--space-1); font-weight: 500; color: var(--chart-marker-text); }
 </style>

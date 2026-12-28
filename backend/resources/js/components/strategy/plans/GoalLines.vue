@@ -132,18 +132,18 @@ const groups = computed(() => props.objectives.map((one) => {
 
 <style scoped>
 .goals, .goals__one { display: grid; grid-template-columns: minmax(0, 1fr); }
-.goals { gap: 28px; }
-.goals__one { gap: 10px; }
-.goals header { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 8px 16px; }
+.goals { gap: var(--space-5); }
+.goals__one { gap: var(--space-2); }
+.goals header { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: var(--space-2) var(--space-4); }
 .goals__of { min-width: 0; }
-.goals h3 { margin: 0; font-size: 16px; line-height: 1.6; font-weight: 650; color: var(--text); overflow-wrap: anywhere; }
-.goals header p { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.goals h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.goals header p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .goals header .goals__why { max-width: 70ch; color: var(--text); }
-@media (min-width: 761px) { .goals__table { overflow: clip; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); } }
-.goals__acts, .goals__does { display: flex; flex-wrap: wrap; gap: 4px; }
-.goals__name { display: grid; gap: 4px; justify-items: start; }
-.goals__name small, .goals__figure small { font-size: 12.5px; line-height: 1.6; font-weight: 400; color: var(--text-muted); }
+@media (min-width: 761px) { .goals__table { overflow: clip; background: var(--surface); border-radius: var(--radius-lg); } }
+.goals__acts, .goals__does { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.goals__name { display: grid; gap: var(--space-1); justify-items: start; }
+.goals__name small, .goals__figure small { font-size: var(--type-0); line-height: var(--leading-body); font-weight: 400; color: var(--text-muted); }
 .goals__figure { display: grid; justify-items: end; white-space: normal; }
-.goals__figure strong { font-weight: 650; font-variant-numeric: tabular-nums; }
+.goals__figure strong { font-weight: 500; font-variant-numeric: tabular-nums; }
 .goals__none { color: var(--text-muted); }
 </style>

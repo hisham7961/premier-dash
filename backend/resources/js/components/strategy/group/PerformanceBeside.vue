@@ -80,12 +80,12 @@ const before = computed(() => props.rows.find(({ state }) => state === 'told')?.
 </template>
 
 <style scoped>
-.did { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.did { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .did__model { max-width: 22rem; }
-.did__cell { display: grid; justify-items: start; gap: 2px; }
+.did__cell { display: grid; justify-items: start; gap: var(--space-1); }
 .did__cell p { display: grid; margin: 0; }
-.did__cell p + p { margin-block-start: 6px; }
-.did__cell small { font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
-.did__value { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.did__before { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.did__cell p + p { margin-block-start: var(--space-2); }
+.did__cell small { font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.did__value { font-size: var(--type-2); font-weight: 500; font-variant-numeric: tabular-nums; }
+.did__before { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); }
 </style>

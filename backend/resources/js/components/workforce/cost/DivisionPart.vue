@@ -69,5 +69,5 @@ const change = () => dialog.ask(async () => {
 </template>
 
 <style scoped>
-.rule { display: flex; flex-wrap: wrap; gap: 2px 10px; margin: 0 0 10px; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); overflow-wrap: anywhere; }
+.rule { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
 </style>

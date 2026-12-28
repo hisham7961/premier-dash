@@ -134,12 +134,12 @@ const notes = computed(() => ['howCounted', 'howSeveral', 'howUnknown', 'howOfte
 </template>
 
 <style scoped>
-.page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
-.head { display: grid; gap: 12px; }
+.page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.head { display: grid; gap: var(--space-3); }
 .covers { margin: 0; padding: 0; list-style: none; }
-.name { font-weight: 600; color: var(--brand-ink); text-decoration: none; }
+.name { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 .name:hover, .whose:hover { text-decoration: underline; }
-.under { display: block; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.under { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .whose { color: var(--text-muted); text-decoration: none; }
 .quiet { color: var(--text-muted); }
 </style>

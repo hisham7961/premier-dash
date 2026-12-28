@@ -221,13 +221,6 @@ export function formatPoints(decimal, { locale = 'en', signed = true, unit = '',
     return unit === '' ? figure : `${figure} ${unit}`;
 }
 
-/** ▲ / ▼ / — for a direction, so a gain reads as a gain in monochrome. */
-export function directionGlyph(direction) {
-    if (direction === 'up') return '▲';
-    if (direction === 'down') return '▼';
-    return '—';
-}
-
 /**
  * A document's own amount, with the sign its kind gives it.
  *

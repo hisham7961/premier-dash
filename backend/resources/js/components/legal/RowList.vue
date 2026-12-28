@@ -57,57 +57,57 @@ const lines = (row) => (row.about ?? []).filter(Boolean).map((line) => (typeof l
     padding: 0;
     list-style: none;
     background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
+    border-radius: var(--corner-tile);
 }
 .rows--bare { background: none; border: 0; border-radius: 0; }
 .rows--bare > .rows__row { padding-inline: 0; }
-.rows__row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 12px; padding: 12px 16px; }
-.rows__row + .rows__row { border-block-start: 1px solid var(--border); }
+.rows__row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2) var(--space-3); padding: var(--space-3) var(--space-5); }
+.rows__row + .rows__row { border-block-start: 1px solid var(--line); }
 .rows__row[id] { scroll-margin-block: 80px; }
-.rows__row--marked { background: var(--brand-50); }
-.rows__row--marked:first-child { border-start-start-radius: var(--radius-lg); border-start-end-radius: var(--radius-lg); }
-.rows__row--marked:last-child { border-end-start-radius: var(--radius-lg); border-end-end-radius: var(--radius-lg); }
+.rows__row--marked { background: var(--up); }
+.rows__row--marked:first-child { border-start-start-radius: var(--corner-tile); border-start-end-radius: var(--corner-tile); }
+.rows__row--marked:last-child { border-end-start-radius: var(--corner-tile); border-end-end-radius: var(--corner-tile); }
 .rows__mark {
     flex: none;
     display: grid;
     place-items: center;
     width: 20px;
     height: 20px;
-    margin-block-start: 2px;
-    color: var(--surface);
-    border: 1.5px solid var(--border-control);
-    border-radius: 50%;
+    margin-block-start: var(--space-1);
+    color: var(--tile);
+    border: 1.5px solid var(--edge);
+    border-radius: var(--corner-pill);
 }
-.rows__mark--done { background: var(--positive-text); border-color: var(--positive-text); }
+.rows__mark--done { background: var(--bone); border-color: var(--bone); color: var(--on-bone); }
 .rows__text { flex: 1 1 16rem; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; min-width: 0; overflow-wrap: anywhere; }
 .rows__text > :deep(*) { grid-column: 1 / -1; min-width: 0; }
 .rows__text > :first-child:not(.rows__state) { grid-column: 1; }
-.rows__text > .rows__state { grid-area: 1 / 2; align-self: start; margin-inline-start: 12px; }
+.rows__text > .rows__state { grid-area: 1 / 2; align-self: start; margin-inline-start: var(--space-3); }
 /* On the narrowest phones a name keeps the whole line, and its mark stands beneath. */
 @media (max-width: 350px) {
-    .rows__text > .rows__state { grid-area: auto / 1 / auto / -1; justify-self: start; margin: 4px 0 0; }
+    .rows__text > .rows__state { grid-area: auto / 1 / auto / -1; justify-self: start; margin: var(--space-1) 0 0; }
 }
 /* Beside its mark, on a phone too. */
 .rows__mark + .rows__text { flex-basis: 11rem; }
-.rows__text p { margin: 0; line-height: 1.7; }
-.rows__name { font-size: 14px; font-weight: 600; color: var(--text); }
-.rows__name a { color: var(--brand-ink); text-decoration: none; }
+.rows__text p { margin: 0; line-height: var(--leading-body); }
+.rows__name { font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.rows__name a { color: var(--brand-ink); text-decoration-line: underline; }
 .rows__name a:hover { text-decoration: underline; }
-.rows__about { max-width: 46rem; font-size: 13px; color: var(--text-muted); }
-.rows__name + .rows__about { margin-block-start: 1px; }
+.rows__about { max-width: 46rem; font-size: var(--type-1); color: var(--text-muted); }
+.rows__name + .rows__about { margin-block-start: var(--space-1); }
 .rows__about:only-child,
-.rows__about:first-child:has(+ .rows__state) { font-size: 14px; color: var(--text); }
-.rows__about--late { font-weight: 600; color: var(--danger-text); }
+.rows__about:first-child:has(+ .rows__state) { font-size: var(--type-1); color: var(--text); }
+.rows__about--late { font-weight: 500; color: var(--danger-text); }
 .rows__text .rows__quote {
     max-width: 46rem;
-    margin-block-start: 6px;
-    padding-inline-start: 12px;
-    font-size: 13.5px;
+    margin-block-start: var(--space-2);
+    padding-inline-start: var(--space-3);
+    font-size: var(--type-1);
     color: var(--text);
     border-inline-start: 2px solid var(--border-strong);
 }
+@media (max-width: 640px) { .rows__row { padding-inline: var(--space-4); } }
 /* A button is taller than the chip and the name beside it, and is read on the same line as they are. */
-.rows__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-block: -4px; }
+.rows__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block: calc(-1 * var(--space-1)); }
 .rows__acts:empty { display: none; }
 </style>

@@ -389,11 +389,11 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
 
 .turn__asked {
     margin: 0;
-    padding: 0.5rem 0.75rem;
-    border-radius: 0.5rem;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--corner-inner);
     background: var(--surface-sunken);
     max-width: 85%;
-    line-height: 1.55;
+    line-height: var(--leading-body);
 }
 
 /*
@@ -405,25 +405,25 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
     flex-wrap: wrap;
     justify-content: flex-end;
     align-items: center;
-    gap: 0.25rem 0.5rem;
-    margin: 0 0 0.25rem;
+    gap: var(--space-1) var(--space-2);
+    margin: 0 0 var(--space-1);
     max-width: 85%;
 }
 
 .turn__about-chip {
     display: inline-block;
-    padding: 0.125rem 0.4375rem;
+    padding: var(--space-1) var(--space-2);
     border: 1px solid var(--border);
-    border-radius: 0.25rem;
+    border-radius: var(--corner-mark);
     color: var(--text-muted);
-    font-size: 0.75rem;
+    font-size: var(--type-0);
     /* A long product name wraps inside the chip rather than widening the thread. */
     overflow-wrap: anywhere;
 }
 
 .turn__about-ref {
-    margin-inline-start: 0.5rem;
-    font-size: 0.6875rem;
+    margin-inline-start: var(--space-2);
+    font-size: var(--type-0);
     color: var(--text-subtle);
     /* An identifier is one token. Allowed to wrap, GLV-NIT-PF-L broke at its own
        hyphens on a phone and read as two different codes. */
@@ -432,55 +432,55 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
 
 .turn__about-period {
     color: var(--text-subtle);
-    font-size: 0.6875rem;
+    font-size: var(--type-0);
     font-variant-numeric: tabular-nums;
 }
 
 .turn__answer {
     display: grid;
-    gap: 0.625rem;
+    gap: var(--space-2);
     max-width: 48rem;
 }
 
 .block-p {
     margin: 0;
-    line-height: 1.65;
+    line-height: var(--leading-body);
     font-variant-numeric: tabular-nums;
 }
 
 .block-list {
     display: grid;
-    gap: 4px;
+    gap: var(--space-1);
     margin: 0;
-    padding-inline-start: 1.25rem;
+    padding-inline-start: var(--space-5);
     list-style: disc;
-    line-height: 1.65;
+    line-height: var(--leading-body);
     font-variant-numeric: tabular-nums;
 }
 
 .block-figures {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.625rem 1.5rem;
+    gap: var(--space-2) var(--space-5);
     margin: 0;
-    padding: 0.625rem 0;
+    padding: var(--space-3) 0;
     border-block: 1px solid var(--border);
 }
 
 .block-figures__pair {
     display: flex;
     flex-direction: column;
-    gap: 0.125rem;
+    gap: var(--space-1);
 }
 
 .block-figures dt {
-    font-size: 0.6875rem;
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 
 .block-figures dd {
     margin: 0;
-    font-weight: 600;
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
 }
 
@@ -491,18 +491,18 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
 .block-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.875rem;
+    font-size: var(--type-1);
 }
 
 .block-table caption {
-    padding: 0.25rem 0.625rem;
+    padding: var(--space-1) var(--space-3);
     text-align: start;
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .block-table th,
 .block-table td {
-    padding: 0.375rem 0.625rem;
+    padding: var(--space-2) var(--space-3);
     border-bottom: 1px solid var(--border);
     text-align: start;
     font-variant-numeric: tabular-nums;
@@ -510,8 +510,8 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
 
 .block-table th {
     color: var(--text-muted);
-    font-size: 0.75rem;
-    font-weight: 600;
+    font-size: var(--type-0);
+    font-weight: 500;
 }
 
 /* Specific enough to beat `.block-table td` above, which sets `text-align: start`. */
@@ -525,9 +525,9 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
 }
 
 .block-table__note {
-    margin: 0.375rem 0 0;
+    margin: var(--space-2) 0 0;
     color: var(--text-muted);
-    font-size: 0.75rem;
+    font-size: var(--type-0);
 }
 
 /*
@@ -541,9 +541,9 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     background: var(--surface-sunken);
-    padding: 0.75rem 0.875rem;
+    padding: var(--space-3) var(--space-4);
     display: grid;
-    gap: 0.5rem;
+    gap: var(--space-2);
 }
 
 .block-report__head {
@@ -551,42 +551,42 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.5rem;
+    gap: var(--space-2);
 }
 
 .block-report__kicker {
     color: var(--text-muted);
-    font-size: 0.75rem;
+    font-size: var(--type-0);
 }
 
 .block-report__name {
-    font-size: 1rem;
-    font-weight: 600;
+    font-size: var(--type-2);
+    font-weight: 500;
 }
 
 .block-report__how {
     margin: 0;
     color: var(--text-muted);
-    font-size: 0.8125rem;
-    line-height: 1.6;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
 }
 
 .block-report__actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.375rem;
+    gap: var(--space-2);
 }
 
 .block-report__open {
     display: inline-flex;
     align-items: center;
     min-height: 36px;
-    padding: 0 14px;
+    padding: 0 var(--space-4);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
-    font-size: 14px;
-    font-weight: 600;
+    font-size: var(--type-1);
+    font-weight: 500;
     color: inherit;
     text-decoration: none;
 }
@@ -601,7 +601,7 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
     padding: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.375rem;
+    gap: var(--space-2);
 }
 
 .sources__item--link {
@@ -618,22 +618,22 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
 .sources__item {
     display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
-    padding: 0.1875rem 0.4375rem;
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-2);
     border: 1px solid var(--border);
-    border-radius: 0.25rem;
+    border-radius: var(--corner-mark);
     color: var(--text-muted);
-    font-size: 0.75rem;
+    font-size: var(--type-0);
 }
 
 .turn__foot {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--space-2);
     margin: 0;
     color: var(--text-muted);
-    font-size: 0.6875rem;
+    font-size: var(--type-0);
     font-variant-numeric: tabular-nums;
 }
 
@@ -646,16 +646,16 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
-    gap: 0.25rem 0.5rem;
-    margin: 0.375rem 0 0;
+    gap: var(--space-1) var(--space-2);
+    margin: var(--space-2) 0 0;
 }
 
 .turn__file {
     display: inline-flex;
-    gap: 0.25rem;
+    gap: var(--space-1);
     align-items: center;
     color: var(--text-muted);
-    font-size: 0.75rem;
+    font-size: var(--type-0);
     overflow-wrap: anywhere;
 }
 
@@ -668,9 +668,9 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0.1875rem;
+    padding: var(--space-1);
     border: 0;
-    border-radius: 0.3125rem;
+    border-radius: var(--corner-mark);
     background: none;
     color: var(--text-subtle);
     cursor: pointer;

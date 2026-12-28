@@ -75,16 +75,16 @@ const rows = computed(() => props.companies ?? []);
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 8px;
+    gap: var(--space-2);
 }
 .company {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-2);
     flex-wrap: wrap;
-    padding: 6px 0;
+    padding: var(--space-2) 0;
     border-bottom: 1px solid var(--border);
 }
 .company:last-child { border-bottom: 0; }
-.company__chips { display: flex; gap: 6px; flex-wrap: wrap; margin-inline-start: auto; }
+.company__chips { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-inline-start: auto; }
 </style>

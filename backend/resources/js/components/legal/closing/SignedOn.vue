@@ -51,8 +51,8 @@ const lines = computed(() => {
 </template>
 
 <style scoped>
-.signed { margin-block-start: 6px; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.signed summary { width: fit-content; font-weight: 600; cursor: pointer; }
+.signed { margin-block-start: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.signed summary { width: fit-content; font-weight: 500; cursor: pointer; }
 .signed summary:hover { color: var(--text); }
-.signed ul { display: grid; gap: 4px; margin: 6px 0 0; padding: 0; list-style: none; max-width: 46rem; }
+.signed ul { display: grid; gap: var(--space-1); margin: var(--space-2) 0 0; padding: 0; list-style: none; max-width: 46rem; }
 </style>

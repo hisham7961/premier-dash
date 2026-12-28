@@ -155,16 +155,16 @@ const canReplace = computed(() => stands.value && !ends.value && act.value.super
 </template>
 
 <style scoped>
-.stands { display: grid; justify-items: start; gap: 8px; }
-.stands__says { margin: 0; max-width: 46rem; font-size: 14px; line-height: 1.7; color: var(--text); }
-.stands__acts { display: flex; flex-wrap: wrap; gap: 8px; }
-.stands__go { font-weight: 600; color: var(--brand-ink); }
-.card { padding: 8px 16px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.card__title { margin: 12px 0 2px; font-size: 13.5px; font-weight: 600; color: var(--text-muted); }
-.card__list { margin: 0; padding-inline-start: 20px; font-size: 14px; line-height: 1.8; }
-.card__line { margin: 6px 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.near { margin: 0; padding: 4px 16px; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); font-size: 14px; line-height: 1.7; }
-.near li { padding-block: 8px; }
+.stands { display: grid; justify-items: start; gap: var(--space-2); }
+.stands__says { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.stands__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.stands__go { font-weight: 500; color: var(--brand-ink); }
+.card { padding: var(--space-2) var(--space-4) var(--space-3); background: var(--surface); border-radius: var(--radius-lg); }
+.card__title { margin: var(--space-3) 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
+.card__list { margin: 0; padding-inline-start: var(--space-5); font-size: var(--type-1); line-height: var(--leading-read); }
+.card__line { margin: var(--space-2) 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.near { margin: 0; padding: var(--space-1) var(--space-4); list-style: none; background: var(--surface); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); }
+.near li { padding-block: var(--space-2); }
 .near li + li { border-block-start: 1px solid var(--border); }
-.near__label { display: block; font-size: 13px; color: var(--text-muted); }
+.near__label { display: block; font-size: var(--type-1); color: var(--text-muted); }
 </style>

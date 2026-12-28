@@ -36,5 +36,5 @@ const seconds = (ms) => word('seconds', { n: formatNumber(ms / 1000, { locale: l
 </template>
 
 <style scoped>
-.count { margin: 0 0 10px; }
+.count { margin: 0 0 var(--space-2); }
 </style>

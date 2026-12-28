@@ -866,7 +866,7 @@ watch(() => filters.companies, () => {
      * `.rail__item-title` below carry `min-width: 0`.
      */
     grid-template-columns: 15rem minmax(0, 1fr);
-    gap: 1rem;
+    gap: var(--space-4);
     align-items: start;
 }
 
@@ -882,29 +882,29 @@ watch(() => filters.companies, () => {
 
 .rail {
     border: 1px solid var(--border);
-    border-radius: 0.5rem;
-    padding: 0.75rem;
+    border-radius: var(--corner-inner);
+    padding: var(--space-3);
 }
 
 .rail__top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem;
-    margin-bottom: 0.5rem;
+    gap: var(--space-2);
+    margin-bottom: var(--space-2);
 }
 
 .rail__title {
     margin: 0;
-    font-size: 0.8125rem;
+    font-size: var(--type-1);
     color: var(--text-muted);
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .rail__empty {
     margin: 0;
     color: var(--text-muted);
-    font-size: 0.8125rem;
+    font-size: var(--type-1);
 }
 
 .rail__list {
@@ -919,7 +919,7 @@ watch(() => filters.companies, () => {
      * `text-overflow: ellipsis` on the label inside never got the chance to apply.
      */
     grid-template-columns: minmax(0, 1fr);
-    gap: 0.125rem;
+    gap: var(--space-1);
 }
 
 .rail__item {
@@ -928,15 +928,15 @@ watch(() => filters.companies, () => {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem;
+    gap: var(--space-2);
     width: 100%;
-    padding: 0.4375rem 0.5rem;
+    padding: var(--space-2) var(--space-2);
     border: 0;
-    border-radius: 0.375rem;
+    border-radius: var(--corner-mark);
     background: transparent;
     color: inherit;
     font: inherit;
-    font-size: 0.8125rem;
+    font-size: var(--type-1);
     text-align: start;
     cursor: pointer;
 }
@@ -948,7 +948,7 @@ watch(() => filters.companies, () => {
 
 .rail__item--on {
     background: var(--surface-raised);
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .rail__item-title {
@@ -959,17 +959,17 @@ watch(() => filters.companies, () => {
     white-space: nowrap;
 }
 
-.rail__item-end { flex: 1 0 100%; color: var(--text-muted); font-size: 0.75rem; line-height: 1.5; }
+.rail__item-end { flex: 1 0 100%; color: var(--text-muted); font-size: var(--type-0); line-height: var(--leading-body); }
 .rail__item-meta {
     color: var(--text-muted);
-    font-size: 0.6875rem;
+    font-size: var(--type-0);
     font-variant-numeric: tabular-nums;
 }
 
 .chat {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: var(--space-3);
     min-width: 0;
     /* A readable measure. Prose set across a 1600px column is not read, it is scanned past. */
     max-width: 58rem;
@@ -985,24 +985,24 @@ watch(() => filters.companies, () => {
 .thread {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: var(--space-4);
     min-width: 0;
 }
 
 .opener {
-    padding: 2rem 0;
+    padding: var(--space-6) 0;
 }
 
 .opener__title {
-    margin: 0 0 0.375rem;
-    font-size: 1.375rem;
+    margin: 0 0 var(--space-2);
+    font-size: var(--type-4);
 }
 
 .opener__body {
-    margin: 0 0 1.25rem;
+    margin: 0 0 var(--space-4);
     max-width: 60ch;
     color: var(--text-muted);
-    line-height: 1.6;
+    line-height: var(--leading-body);
 }
 
 .strategy { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); }
@@ -1012,19 +1012,19 @@ watch(() => filters.companies, () => {
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 0.375rem;
+    gap: var(--space-2);
     max-width: 34rem;
 }
 
 .example {
     width: 100%;
-    padding: 0.5rem 0.75rem;
+    padding: var(--space-2) var(--space-3);
     border: 1px solid var(--border);
-    border-radius: 0.375rem;
+    border-radius: var(--corner-mark);
     background: transparent;
     color: inherit;
     font: inherit;
-    font-size: 0.875rem;
+    font-size: var(--type-1);
     text-align: start;
     cursor: pointer;
 }
@@ -1036,17 +1036,17 @@ watch(() => filters.companies, () => {
 
 .withheld {
     margin: 0;
-    padding: 0.5rem 0.75rem;
+    padding: var(--space-2) var(--space-3);
     border-inline-start: 2px solid var(--warning-text);
     color: var(--text-muted);
-    font-size: 0.8125rem;
+    font-size: var(--type-1);
 }
 
 .composer {
     display: flex;
-    gap: 0.5rem;
+    gap: var(--space-2);
     align-items: flex-end;
-    padding-top: 0.75rem;
+    padding-top: var(--space-3);
     border-top: 1px solid var(--border);
 }
 
@@ -1063,29 +1063,29 @@ watch(() => filters.companies, () => {
  * question — which files is this about — and a divider above them beats a gap between cards.
  */
 .files {
-    padding-top: 0.75rem;
+    padding-top: var(--space-3);
     border-top: 1px solid var(--border);
 }
 
 .files__title {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: var(--space-2);
     align-items: baseline;
-    margin: 0 0 0.5rem;
-    font-size: 0.8125rem;
-    font-weight: 600;
+    margin: 0 0 var(--space-2);
+    font-size: var(--type-1);
+    font-weight: 500;
 }
 
 .files__hint {
     color: var(--text-muted);
-    font-size: 0.75rem;
+    font-size: var(--type-0);
     font-weight: 400;
 }
 
 .files__list {
     display: grid;
-    gap: 0.5rem;
+    gap: var(--space-2);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -1112,9 +1112,9 @@ watch(() => filters.companies, () => {
 }
 
 .file {
-    padding: 0.5rem 0.625rem;
+    padding: var(--space-2) var(--space-3);
     border: 1px solid var(--border);
-    border-radius: 0.375rem;
+    border-radius: var(--corner-mark);
     /* The structural marker, on the logical start edge so it mirrors with the page. */
     border-inline-start-width: 3px;
     border-inline-start-color: var(--border);
@@ -1131,16 +1131,16 @@ watch(() => filters.companies, () => {
 .file__row {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 0.75rem;
+    gap: var(--space-1) var(--space-3);
     align-items: baseline;
 }
 
 .file__pick {
     display: flex;
-    gap: 0.5rem;
+    gap: var(--space-2);
     align-items: baseline;
     cursor: pointer;
-    font-size: 0.875rem;
+    font-size: var(--type-1);
 }
 
 .file__pick input:disabled {
@@ -1155,32 +1155,32 @@ watch(() => filters.companies, () => {
 .file__meta {
     margin-inline-start: auto;
     color: var(--text-muted);
-    font-size: 0.75rem;
+    font-size: var(--type-0);
     /* Figures that can change between files must not shift width between rows. */
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
 
 .file__detail {
-    margin: 0.25rem 0 0;
+    margin: var(--space-1) 0 0;
     color: var(--text-muted);
-    font-size: 0.75rem;
-    line-height: 1.5;
+    font-size: var(--type-0);
+    line-height: var(--leading-body);
 }
 
 .file__warning {
-    margin: 0.25rem 0 0;
+    margin: var(--space-1) 0 0;
     /* The readable value of the pair, not the fill: a warning sentence is body text and
        #f59e0b on white does not measure 4.5:1. */
     color: var(--warning-text);
-    font-size: 0.75rem;
-    line-height: 1.5;
+    font-size: var(--type-0);
+    line-height: var(--leading-body);
 }
 
 .file__actions {
     display: flex;
-    gap: 0.75rem;
-    margin: 0.375rem 0 0;
+    gap: var(--space-3);
+    margin: var(--space-2) 0 0;
 }
 
 .file__action {
@@ -1189,7 +1189,7 @@ watch(() => filters.companies, () => {
     background: none;
     color: var(--text-muted);
     font: inherit;
-    font-size: 0.75rem;
+    font-size: var(--type-0);
     text-decoration: underline;
     cursor: pointer;
 }
@@ -1212,13 +1212,13 @@ watch(() => filters.companies, () => {
 
 .composer__input {
     flex: 1;
-    padding: 0.5rem 0.625rem;
+    padding: var(--space-2) var(--space-3);
     border: 1px solid var(--border);
-    border-radius: 0.375rem;
+    border-radius: var(--corner-mark);
     background: transparent;
     color: inherit;
     font: inherit;
-    line-height: 1.5;
+    line-height: var(--leading-body);
     resize: vertical;
 }
 .composer__input::placeholder { color: var(--text-subtle); }
@@ -1226,7 +1226,7 @@ watch(() => filters.companies, () => {
 .caution {
     margin: 0;
     color: var(--text-muted);
-    font-size: 0.75rem;
+    font-size: var(--type-0);
 }
 
 .chat__actions {

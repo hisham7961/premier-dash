@@ -78,11 +78,11 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
 </template>
 
 <style scoped>
-.tower-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
-.made { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; margin-block-end: -16px; }
-.made p { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.first { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); align-items: start; gap: 28px; }
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 14px; }
-.unknown h3 { margin: 0 0 8px; font-size: 13.5px; line-height: 1.6; font-weight: 600; color: var(--text-muted); }
-.cards + .unknown { margin-block-start: 16px; }
+.tower-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.made { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); margin-block-end: calc(-1 * var(--space-4)); }
+.made p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.first { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); align-items: start; gap: var(--space-5); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--space-3); }
+.unknown h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text-muted); }
+.cards + .unknown { margin-block-start: var(--space-4); }
 </style>

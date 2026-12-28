@@ -60,10 +60,10 @@ const columns = computed(() => [
 </template>
 
 <style scoped>
-.what { font-weight: 600; color: var(--text); text-decoration: none; }
+.what { font-weight: 500; color: var(--text); text-decoration: none; }
 .what:hover { text-decoration: underline; }
-.where { display: block; font-size: 13px; font-weight: 450; color: var(--text-muted); }
+.where { display: block; font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
 .when :deep(.due) { flex-wrap: nowrap; }
-.more { padding: 8px 12px; border-block-start: 1px solid var(--border); }
+.more { padding: var(--space-2) var(--space-3); border-block-start: 1px solid var(--border); }
 @media (max-width: 640px) { .more { padding-inline: 0; border: 0; } }
 </style>

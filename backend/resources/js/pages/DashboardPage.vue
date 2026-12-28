@@ -12,6 +12,7 @@ import { useRouter } from 'vue-router';
 import HeroPanel from '../components/HeroPanel.vue';
 import SheetSurface from '../components/SheetSurface.vue';
 import DateRangePill from '../components/DateRangePill.vue';
+import InBar from '../components/frame/InBar.vue';
 import ScopePill from '../components/ScopePill.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
 import FreshnessLine from '../components/FreshnessLine.vue';
@@ -126,11 +127,9 @@ watch(() => filters.query, () => load(), { deep: true });
                 </div>
                 <div class="hero__controls">
                     <!--
-                        The dashboard's own question, next to the period it is asked over.
-                        This row is already where the scope of the figures is set, which makes
-                        it the one place an "ask about this" belongs on this screen.
+                        The dashboard's own question, beside the figure it is asked about.
                     -->
-                    <AskButton kind="dashboard" :label="t('nav.dashboard')" on-dark />
+                    <AskButton kind="dashboard" :label="t('nav.dashboard')" />
                     <!--
                         The scope sits beside the period because they are one question: these
                         figures, over this time, for these companies. The owner's own words
@@ -142,14 +141,16 @@ watch(() => filters.query, () => load(), { deep: true });
                         thing on the page that can say no company is selected at all — which
                         a control that offers a choice cannot say about itself.
                     -->
-                    <ScopePill on-dark />
-                    <DateRangePill on-dark @open="filterOpen = true" />
+                    <InBar place="scope">
+                        <ScopePill />
+                        <DateRangePill @open="filterOpen = true" />
+                    </InBar>
                 </div>
             </div>
 
             <div v-if="state === 'loading' && !payload" class="hero__skeleton">
                 <div class="skeleton" style="height: 44px; width: 60%" />
-                <div class="skeleton" style="height: 16px; width: 32%; margin-top: 10px" />
+                <div class="skeleton" style="height: 16px; width: 32%; margin-top: var(--space-2)" />
             </div>
 
             <!--
@@ -172,7 +173,7 @@ watch(() => filters.query, () => load(), { deep: true });
                         :points="hero.points"
                         :direction="hero.direction"
                         :favourable="hero.favourable"
-                        on-dark
+                       
                         show-label
                     />
                     <!-- A label and a figure, so the run reads as the label's language does.
@@ -182,7 +183,7 @@ watch(() => filters.query, () => load(), { deep: true });
                         <MoneyText :metric="hero.previous" :show-currency="false" />
                     </span>
                 </div>
-                <FreshnessLine :freshness="freshness" on-dark />
+                <FreshnessLine :freshness="freshness" />
             </template>
         </HeroPanel>
 
@@ -220,8 +221,6 @@ watch(() => filters.query, () => load(), { deep: true });
                             :direction="headline[tile.key]?.direction"
                             :favourable="headline[tile.key]?.favourable"
                             :kind="tile.kind"
-                            :icon="tile.icon"
-                            :accent="tile.accent"
                             :to="tile.to"
                             compact
                         />
@@ -229,8 +228,6 @@ watch(() => filters.query, () => load(), { deep: true });
                             :label="t('dashboard.gross_margin_percent')"
                             :metric="payload?.margin?.gross_margin_percent"
                             kind="percent"
-                            icon="percent"
-                            accent="positive"
                         />
                     </MetricGrid>
 
@@ -281,8 +278,6 @@ watch(() => filters.query, () => load(), { deep: true });
                             :key="tile.key"
                             :label="t(`dashboard.${tile.key}`)"
                             :metric="position[tile.key]"
-                            :icon="tile.icon"
-                            :accent="tile.accent"
                             compact
                         />
                     </MetricGrid>
@@ -322,77 +317,66 @@ watch(() => filters.query, () => load(), { deep: true });
 
 <style scoped>
 .hero__unasked {
-    margin: 12px 0 0;
-    color: var(--text-on-brand-muted);
+    margin: var(--space-3) 0 0;
+    color: var(--text-2);
     max-width: 52ch;
 }
 
 .page {
     display: flex;
     flex-direction: column;
+    padding-block-start: var(--space-2);
 }
 .hero__top {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 12px;
-    margin-block-end: 18px;
+    gap: var(--space-3);
+    margin-block-end: var(--space-4);
 }
 .hero__controls {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
-    gap: 0.5rem;
+    gap: var(--space-2);
 }
 
 .hero__scope {
-    margin: 0 0 4px;
-    color: var(--text-on-brand-subtle);
+    margin: 0 0 var(--space-1);
+    color: var(--text-3);
 }
 .hero__label {
     margin: 0;
-    color: var(--text-on-brand-muted);
+    color: var(--text-2);
 }
 .hero__value {
-    margin: 0 0 8px;
-    color: var(--text-on-brand);
-}
-/*
- * The currency code may drop below the digits when there is no room for both. The digits
- * themselves never break — a figure split across two lines is a figure read wrong — but the
- * code is a label, and a label on its own line is better than a page that scrolls sideways.
- */
-.hero__value .money {
-    flex-wrap: wrap;
-}
-/* The muted grey of a code is measured on a card, and this panel is dark in both themes. */
-.hero__value :deep(.money__code) {
-    color: inherit;
+    margin: 0 0 var(--space-2);
+    color: var(--text);
 }
 .hero__meta {
     display: flex;
     align-items: baseline;
-    gap: 14px;
+    gap: var(--space-3);
     flex-wrap: wrap;
-    margin-block-end: 6px;
+    margin-block-end: var(--space-2);
 }
 .hero__previous {
-    font-size: 13px;
-    color: var(--text-on-brand-muted);
+    font-size: var(--type-1);
+    color: var(--text-2);
     display: inline-flex;
-    gap: 5px;
+    gap: var(--space-1);
     align-items: baseline;
 }
 .hero__skeleton {
     opacity: 0.35;
 }
 .page__heading {
-    margin: 0 0 10px;
+    margin: 0 0 var(--space-2);
 }
 .page__split {
     display: grid;
-    gap: 16px;
+    gap: var(--space-4);
     grid-template-columns: 1fr;
 }
 @media (min-width: 1000px) {
@@ -404,7 +388,7 @@ watch(() => filters.query, () => load(), { deep: true });
 .customers {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
+    gap: var(--space-3);
 }
 .customers__item {
     text-align: center;
@@ -413,25 +397,25 @@ watch(() => filters.query, () => load(), { deep: true });
     margin: 0;
 }
 .customers__label {
-    margin: 2px 0 0;
+    margin: var(--space-1) 0 0;
     color: var(--text-muted);
 }
 /* The card is unpadded, so the disclosure brings its own inset. */
 .customers__notes {
-    padding-inline: 16px;
-    padding-block-end: 12px;
+    padding-inline: var(--space-4);
+    padding-block-end: var(--space-3);
 }
 .page__footnote {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-2);
     flex-wrap: wrap;
     margin: 0;
     color: var(--text-muted);
 }
 .page__link {
     color: var(--brand-ink);
-    font-weight: 600;
-    text-decoration: none;
+    font-weight: 500;
+    text-decoration-line: underline;
 }
 </style>

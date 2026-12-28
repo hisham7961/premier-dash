@@ -54,7 +54,7 @@ const act = (key, body) => (key === 'adopt'
 
 <template>
   <CenterRegion :title="word('learned')" :subtitle="word('learnedNote')">
-    <AlertBanner v-if="suggestion" tone="info" icon="i" :title="word('suggestion')" :body="suggestion.learned ? isolateFigures(word('suggestionBody', { judged: count(suggestion.learned.judged), falseAlarms: count(suggestion.learned.false_alarms) })) : word('suggestionWithheld')">
+    <AlertBanner v-if="suggestion" tone="info" :title="word('suggestion')" :body="suggestion.learned ? isolateFigures(word('suggestionBody', { judged: count(suggestion.learned.judged), falseAlarms: count(suggestion.learned.false_alarms) })) : word('suggestionWithheld')">
       <SaidLines :said="suggestion.changes" />
       <DecisionBar :acts="acts" :act="act" @done="emit('done')" />
     </AlertBanner>
@@ -64,5 +64,5 @@ const act = (key, body) => (key === 'adopt'
 </template>
 
 <style scoped>
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 </style>

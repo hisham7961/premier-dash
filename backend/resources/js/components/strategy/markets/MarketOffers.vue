@@ -116,18 +116,18 @@ const tryIt = (one) => dialog.ask(props.forms.tryPrices(one.offer, one.prices?.c
 </template>
 
 <style scoped>
-.for-all { margin-block-end: 14px; }
+.for-all { margin-block-end: var(--space-3); }
 .offers { display: grid; grid-template-columns: minmax(0, 1fr); }
-.offer { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding-block: 16px; border-block-end: 1px solid var(--border); }
+.offer { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding-block: var(--space-4); border-block-end: 1px solid var(--border); }
 .offer:first-child { padding-block-start: 0; }
-.offer header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
-.offer h3, .room h3 { margin: 0; font-size: 16px; font-weight: 600; }
+.offer header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.offer h3, .room h3 { margin: 0; font-size: var(--type-2); font-weight: 500; }
 .offer__acts { margin-inline-start: auto; }
-.tried { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 12px; background: var(--surface-sunken); border-radius: var(--radius-sm); }
-.tried h4 { margin: 0; font-size: 14px; font-weight: 600; }
-.tried p, .room p { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.tried__price { font-weight: 600; }
-.room { display: grid; gap: 4px; padding-block-start: 16px; }
+.tried { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-3); background: var(--surface-sunken); border-radius: var(--radius-sm); }
+.tried h4 { margin: 0; font-size: var(--type-1); font-weight: 500; }
+.tried p, .room p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.tried__price { font-weight: 500; }
+.room { display: grid; gap: var(--space-1); padding-block-start: var(--space-4); }
 @media (max-width: 640px) {
     .offer h3 { flex-basis: 100%; }
     .offer__acts { margin-inline-start: 0; }

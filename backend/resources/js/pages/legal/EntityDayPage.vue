@@ -222,27 +222,27 @@ const title = computed(() => (company.value ? nameOf(it.value ?? company.value, 
     display: flex;
     flex-wrap: wrap;
     align-items: end;
-    gap: 8px 20px;
-    padding: 12px 16px;
+    gap: var(--space-2) var(--space-4);
+    padding: var(--space-3) var(--space-4);
     background: var(--surface);
     border: 1px solid var(--border-control);
     border-radius: var(--radius-lg);
 }
 .day--shown { position: sticky; inset-block-start: 64px; z-index: 4; border-color: var(--warning-text); }
-.day__says { flex: 1 1 20rem; margin: 0; align-self: center; font-size: 14px; font-weight: 600; line-height: 1.6; color: var(--text); }
+.day__says { flex: 1 1 20rem; margin: 0; align-self: center; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
 .day__field { flex: none; }
-.day__today { align-self: center; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
-.day__gone { margin: 0; padding: 12px 16px; background: var(--warning-tint); border-radius: var(--radius-lg); font-size: 14px; line-height: 1.7; color: var(--text); }
-.box { padding: 8px 16px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.after { margin-block-start: 8px; }
-.within { margin: 16px 0 8px; font-size: 14px; font-weight: 600; color: var(--text); }
-.says { margin: 0; padding-block: 6px; font-size: 14px; line-height: 1.7; color: var(--text); }
-.nothing { margin: 0; padding: 12px 16px; border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.year { margin: 8px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.turning { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
-.turning a { font-weight: 600; color: var(--brand-ink); }
-.lines { margin: 0; padding: 4px 16px; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); font-size: 14px; line-height: 1.7; }
-.lines li { display: flex; justify-content: space-between; gap: 16px; padding-block: 8px; }
+.day__today { align-self: center; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.day__gone { margin: 0; padding: var(--space-3) var(--space-4); background: var(--warning-tint); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.box { padding: var(--space-2) var(--space-4) var(--space-3); background: var(--surface); border-radius: var(--radius-lg); }
+.after { margin-block-start: var(--space-2); }
+.within { margin: var(--space-4) 0 var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.says { margin: 0; padding-block: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.nothing { margin: 0; padding: var(--space-3) var(--space-4); border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.year { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.turning { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); }
+.turning a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.lines { margin: 0; padding: var(--space-1) var(--space-4); list-style: none; background: var(--surface); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); }
+.lines li { display: flex; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-2); }
 .lines li + li { border-block-start: 1px solid var(--border); }
-.lines__about { display: block; font-size: 13px; color: var(--text-muted); }
+.lines__about { display: block; font-size: var(--type-1); color: var(--text-muted); }
 </style>

@@ -76,6 +76,6 @@ const subtitle = computed(() => (file.value
 </template>
 
 <style scoped>
-.back { color: var(--brand-ink); font-size: 13.5px; font-weight: 600; text-decoration: none; }
+.back { color: var(--brand-ink); font-size: var(--type-1); font-weight: 500; text-decoration-line: underline; }
 .back:hover { text-decoration: underline; }
 </style>

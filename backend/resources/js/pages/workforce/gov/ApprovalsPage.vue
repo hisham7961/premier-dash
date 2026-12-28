@@ -56,6 +56,6 @@ const centers = computed(() => choices(['workforce', 'law', 'strategy', 'busines
 
 <style scoped>
 .rows { margin: 0; padding: 0; list-style: none; }
-.more { margin: 8px 0 0; font-size: 13px; color: var(--text-muted); }
-.narrow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; inline-size: 400px; max-inline-size: 100%; }
+.more { margin: var(--space-2) 0 0; font-size: var(--type-1); color: var(--text-muted); }
+.narrow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2) var(--space-3); inline-size: 400px; max-inline-size: 100%; }
 </style>

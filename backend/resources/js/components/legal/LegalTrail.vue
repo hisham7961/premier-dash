@@ -49,18 +49,19 @@ const shown = computed(() => steps.value.filter((step) => step.isBefore || says(
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0 16px;
-    margin-block: -6px -10px;
-    font-size: 13.5px;
-    line-height: 1.7;
+    gap: 0 var(--space-4);
+    margin-block: calc(-1 * var(--space-2)) calc(-1 * var(--space-3));
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
 }
 .trail__step {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--space-1);
     min-height: 32px;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--brand-ink);
+    text-decoration-line: underline;
 }
 .trail__whose { margin: 0; color: var(--text-muted); }
 

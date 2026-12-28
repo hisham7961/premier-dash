@@ -62,12 +62,12 @@ const said = computed(() => [
 </template>
 
 <style scoped>
-.waits { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text); }
-.file { max-height: 460px; overflow: auto; padding: 12px 14px; background: var(--surface-sunken); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.file:focus-visible { outline: 2px solid var(--brand-500); outline-offset: 2px; }
-.file pre { width: max-content; min-width: 100%; margin: 0; font-family: var(--font-mono); font-size: 12px; line-height: 1.7; color: var(--text); text-align: start; }
+.waits { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.file { max-height: 460px; overflow: auto; padding: var(--space-3) var(--space-4); background: var(--surface-sunken); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.file:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
+.file pre { width: max-content; min-width: 100%; margin: 0; font-family: var(--font-mono); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text); text-align: start; }
 .file .file__ruler { color: var(--text-subtle); }
-.file table { border-collapse: collapse; font-size: 13px; line-height: 1.6; }
-.file th, .file td { padding: 4px 10px; border: 1px solid var(--border); background: var(--surface); text-align: start; white-space: nowrap; }
-.file th { font-weight: 600; }
+.file table { border-collapse: collapse; font-size: var(--type-1); line-height: var(--leading-body); }
+.file th, .file td { padding: var(--space-1) var(--space-3); border: 1px solid var(--border); background: var(--surface); text-align: start; white-space: nowrap; }
+.file th { font-weight: 500; }
 </style>

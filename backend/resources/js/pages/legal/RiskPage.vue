@@ -273,26 +273,25 @@ const said = (field, value) => ({
 </template>
 
 <style scoped>
-.about { display: grid; gap: 8px; }
+.about { display: grid; gap: var(--space-2); }
 .about p { margin: 0; }
-.about__where { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.about__what { max-width: 46rem; font-size: 15px; line-height: 1.8; color: var(--text); overflow-wrap: anywhere; }
-.about__quiet { margin: 8px 0 0; max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.when { display: grid; gap: 10px; margin: 0; }
-.when > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 2px 14px; align-items: baseline; }
+.about__where { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.about__what { max-width: 46rem; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); overflow-wrap: anywhere; }
+.about__quiet { margin: var(--space-2) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.when { display: grid; gap: var(--space-2); margin: 0; }
+.when > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-1) var(--space-3); align-items: baseline; }
 .when dt { color: var(--text-muted); }
 .when dd { margin: 0; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
-.when__late { margin-inline-start: 6px; color: var(--danger-text); }
+.when__late { margin-inline-start: var(--space-2); color: var(--danger-text); }
 .when__state { max-width: 16rem; }
-.when__case { display: block; font-weight: 600; color: var(--brand-ink); }
-.known { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 14px; }
-.paper { font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-.paper__says { display: block; font-size: 13px; line-height: 1.7; font-weight: 450; color: var(--text-muted); }
+.when__case { display: block; font-weight: 500; color: var(--brand-ink); }
+.known { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
+.paper { font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.paper__says { display: block; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 400; color: var(--text-muted); }
 .boxed {
-    padding: 8px 16px;
+    padding: var(--space-2) var(--space-4);
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
-.boxed .about__quiet { padding-block-end: 8px; }
+.boxed .about__quiet { padding-block-end: var(--space-2); }
 </style>

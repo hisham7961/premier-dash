@@ -105,7 +105,7 @@ const line = computed(() => [
 /* Few choices stand as wide as many: a list of three words is not half a page. */
 @media (min-width: 481px) { .filters__all :deep(.filters__row) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); } }
 .filters__clear { align-self: end; }
-.filters__line { justify-content: space-between; width: 100%; height: auto; min-height: 44px; padding-block: 8px; line-height: 1.5; white-space: normal; text-align: start; }
+.filters__line { justify-content: space-between; width: 100%; height: auto; min-height: 44px; padding-block: var(--space-2); line-height: var(--leading-body); white-space: normal; text-align: start; }
 .filters__word { color: var(--text-muted); font-weight: 500; }
 .filters__is { min-width: 0; text-align: end; }
 </style>

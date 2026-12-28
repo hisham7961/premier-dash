@@ -14,6 +14,7 @@ import { formatList } from '../../../lib/format.js';
 import { inLocale, saidIn } from '../../../lib/bilingual.js';
 import { standingOf } from '../../../lib/workforce/skills.js';
 import { useI18n } from '../../../i18n/index.js';
+import UiIcon from '../../UiIcon.vue';
 
 const props = defineProps({
     /** The skills of the office as `GET skills` tells them. */
@@ -50,7 +51,7 @@ const drop = (key) => { skills.value = skills.value.filter((one) => one !== key)
     <ul v-if="held.length > 0" class="skills__held">
       <li v-for="one in held" :key="one.key">
         <span class="skills__words"><strong><bdi>{{ nameOf(one) }}</bdi></strong><span v-if="one.purpose">{{ inLocale(one, 'purpose', locale) }}</span><StateMark v-if="!one.ready" of="skill" :state="standingOf(one)" :why="saidIn(one.said, locale)" /></span>
-        <button type="button" class="skills__drop" :aria-label="t('legal.form.remove', { name: nameOf(one) })" @click="drop(one.key)"><span aria-hidden="true">×</span></button>
+        <button type="button" class="skills__drop" :aria-label="t('legal.form.remove', { name: nameOf(one) })" @click="drop(one.key)"><UiIcon name="close" :size="14" /></button>
       </li>
     </ul>
     <UiField :label="word('add')" :for-id="`${id}-add`"><UiSelect :id="`${id}-add`" model-value="" :options="left" :placeholder="word('choose')" @update:model-value="take" /></UiField>
@@ -70,16 +71,16 @@ const drop = (key) => { skills.value = skills.value.filter((one) => one !== key)
 </template>
 
 <style scoped>
-.skills { display: grid; gap: 14px; }
+.skills { display: grid; gap: var(--space-3); }
 .skills__held { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-md); }
-.skills__held li { display: grid; grid-template-columns: minmax(0, 1fr) 40px; gap: 8px; align-items: start; padding: 10px 14px; border-block-end: 1px solid var(--border); }
+.skills__held li { display: grid; grid-template-columns: minmax(0, 1fr) 40px; gap: var(--space-2); align-items: start; padding: var(--space-3) var(--space-4); border-block-end: 1px solid var(--border); }
 .skills__held li:last-child { border-block-end: 0; }
-.skills__words { display: grid; gap: 2px; line-height: 1.6; }
-.skills__words > span:not(:last-child), .skills__words > strong + span { font-size: 13px; color: var(--text-muted); }
-.skills__drop { width: 40px; height: 40px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-muted); font-size: 20px; line-height: 1; cursor: pointer; }
+.skills__words { display: grid; gap: var(--space-1); line-height: var(--leading-body); }
+.skills__words > span:not(:last-child), .skills__words > strong + span { font-size: var(--type-1); color: var(--text-muted); }
+.skills__drop { width: 40px; height: 40px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-muted); font-size: var(--type-4); line-height: var(--leading-tight); cursor: pointer; }
 .skills__drop:hover { background: var(--surface-sunken); color: var(--text); }
-.skills__beyond { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--warning-tint); color: var(--warning-text); }
+.skills__beyond { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); background: var(--warning-tint); color: var(--warning-text); }
 .skills__more { background: var(--surface-sunken); color: var(--text); }
-.skills__beyond p { flex: 1 1 260px; margin: 0; font-size: 13px; line-height: 1.7; }
-.skills__note { margin: 0 0 10px; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.skills__beyond p { flex: 1 1 260px; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.skills__note { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

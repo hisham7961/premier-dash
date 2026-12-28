@@ -49,6 +49,6 @@ const go = (value) => router.replace({ path: here, query: { ...route.query, tab:
 </template>
 
 <style scoped>
-.tabs { display: grid; gap: 18px; min-width: 0; }
+.tabs { display: grid; gap: var(--space-4); min-width: 0; }
 .tabs > :deep(.seg) { justify-self: start; }
 </style>

@@ -18,5 +18,5 @@ const { t } = useI18n();
 </template>
 
 <style scoped>
-.marks { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.marks { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 </style>

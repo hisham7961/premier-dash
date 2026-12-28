@@ -68,7 +68,7 @@ const open = (words, copy) => { reading.value = { title: inOneLine([title.value,
   <LegalPage :title="title">
     <StateBlock v-if="record.error.value?.status === 404" state="empty" :title="t('legal.change.notHere')" :body="t('legal.change.notHereBody')" :retryable="false" />
     <ResourceState v-else :resource="record" :rows="6">
-      <AlertBanner v-if="change.source.review_state?.code === 'observed'" class="observed" tone="info" icon="i" :title="t('legal.lawSearch.found.states.observed')">
+      <AlertBanner v-if="change.source.review_state?.code === 'observed'" class="observed" tone="info" :title="t('legal.lawSearch.found.states.observed')">
         <p>{{ t('legal.lawSearch.found.changeWaits') }} <OpenableLink :to="{ name: 'legal.source', params: { source: change.source.id } }">{{ t('legal.lawSearch.found.openSource') }}</OpenableLink></p>
       </AlertBanner>
       <LeadFigure :label="t('legal.change.what')" :statement="isolateFigures(howItDiffers(change.size, { t, tn, locale }))">
@@ -115,18 +115,18 @@ const open = (words, copy) => { reading.value = { title: inOneLine([title.value,
 </template>
 
 <style scoped>
-.observed { margin-block-end: 16px; }
-.observed p { margin: 2px 0 0; font-size: 14px; line-height: 1.7; }
-.observed a { font-weight: 600; color: var(--brand-ink); }
-.stands { margin: 10px 0 0; }
-.texts { display: flex; flex-wrap: wrap; gap: 4px; }
-.guess { margin-block-start: 12px; padding: 12px 16px; font-size: 14px; line-height: 1.8; border: 1px dashed var(--border-control); border-radius: var(--radius-lg); }
-.guess h3 { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+.observed { margin-block-end: var(--space-4); }
+.observed p { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.observed a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.stands { margin: var(--space-2) 0 0; }
+.texts { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.guess { margin-block-start: var(--space-3); padding: var(--space-3) var(--space-4); font-size: var(--type-1); line-height: var(--leading-read); border: 1px dashed var(--border-control); border-radius: var(--radius-lg); }
+.guess h3 { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
 .guess p { margin: 0; max-width: 46rem; }
-.guess .guess__by { margin-block-start: 6px; font-size: 13px; color: var(--text-muted); }
-.again { margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); font-size: 14px; line-height: 1.7; }
-.again li { display: flex; flex-wrap: wrap; gap: 0 16px; padding: 10px 16px; }
+.guess .guess__by { margin-block-start: var(--space-2); font-size: var(--type-1); color: var(--text-muted); }
+.again { margin: 0; padding: 0; list-style: none; background: var(--surface); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); }
+.again li { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); padding: var(--space-3) var(--space-4); }
 .again li + li { border-block-start: 1px solid var(--border); }
-.again__who { flex: 1 1 14rem; font-weight: 600; color: var(--text); }
+.again__who { flex: 1 1 14rem; font-weight: 500; color: var(--text); }
 .again__when { color: var(--text-muted); }
 </style>

@@ -156,52 +156,52 @@ const withUnit = (value) => {
 <style scoped>
 .places {
     display: grid;
-    gap: 12px;
-    padding: 12px 20px 14px;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-5) var(--space-4);
     background: var(--surface-sunken);
-    border-radius: 10px;
+    border-radius: var(--corner-inner);
 }
 .places__head {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px 20px;
+    gap: var(--space-2) var(--space-4);
 }
 .places__total {
     display: flex;
     align-items: baseline;
-    gap: 6px;
+    gap: var(--space-2);
     margin: 0;
 }
 .places__figure {
-    font-size: 26px;
-    font-weight: 650;
-    line-height: 1.1;
+    font-size: var(--type-5);
+    font-weight: 500;
+    line-height: var(--leading-tight);
 }
 .places__unit {
-    font-size: 13px;
+    font-size: var(--type-1);
     font-weight: 500;
     color: var(--text-muted);
 }
 .places__split {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 18px;
+    gap: var(--space-1) var(--space-4);
     margin: 0;
 }
 .places__split dt {
-    font-size: 11.5px;
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 .places__split dd {
-    margin: 2px 0 0;
-    font-size: 14px;
-    font-weight: 600;
+    margin: var(--space-1) 0 0;
+    font-size: var(--type-1);
+    font-weight: 500;
 }
 .places__coverage {
     margin: 0;
-    font-size: 12px;
+    font-size: var(--type-0);
     color: var(--text-subtle);
 }
 .places__list,
@@ -212,58 +212,58 @@ const withUnit = (value) => {
 }
 .places__list {
     display: grid;
-    gap: 12px;
+    gap: var(--space-3);
 }
 .place__top {
     display: flex;
     align-items: baseline;
-    gap: 8px;
-    margin-block-end: 5px;
+    gap: var(--space-2);
+    margin-block-end: var(--space-1);
 }
 .place__name {
-    font-size: 13.5px;
-    font-weight: 600;
+    font-size: var(--type-1);
+    font-weight: 500;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 .place__code {
-    font-size: 11px;
+    font-size: var(--type-0);
     color: var(--text-subtle);
 }
 .place__qty {
     margin-inline-start: auto;
-    font-size: 13.5px;
-    font-weight: 650;
+    font-size: var(--type-1);
+    font-weight: 500;
     flex-shrink: 0;
 }
 .place__meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 2px 14px;
-    margin: 5px 0 0;
-    font-size: 11.5px;
+    gap: var(--space-1) var(--space-3);
+    margin: var(--space-1) 0 0;
+    font-size: var(--type-0);
     color: var(--text-subtle);
 }
 .place__note {
-    margin: 4px 0 0;
-    font-size: 11.5px;
-    line-height: 1.7;
+    margin: var(--space-1) 0 0;
+    font-size: var(--type-0);
+    line-height: var(--leading-body);
     color: var(--warning-text);
 }
 .locations {
     display: grid;
-    gap: 2px;
-    margin-block-start: 6px;
-    padding-inline-start: 12px;
+    gap: var(--space-1);
+    margin-block-start: var(--space-2);
+    padding-inline-start: var(--space-3);
     border-inline-start: 2px solid var(--border);
 }
 .location {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 12px;
-    font-size: 12px;
+    gap: var(--space-3);
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 .location__name {

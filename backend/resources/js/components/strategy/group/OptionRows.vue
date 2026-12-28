@@ -47,6 +47,6 @@ const rows = computed(() => props.options.map((one) => ({
 </template>
 
 <style scoped>
-.name { font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-.more { display: block; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+.name { font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.more { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

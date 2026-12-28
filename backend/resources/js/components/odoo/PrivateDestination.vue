@@ -223,19 +223,19 @@ function close() {
 
 <style scoped>
 .inside__quiet { color: var(--text-muted); }
-.inside__quiet code { margin-inline-start: 6px; }
-.inside__ranges { margin: 8px 0 0; padding-inline-start: 18px; }
-.inside__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 20px; margin: 0; }
-.inside__facts dt { color: var(--text-muted); font-size: 12px; }
+.inside__quiet code { margin-inline-start: var(--space-2); }
+.inside__ranges { margin: var(--space-2) 0 0; padding-inline-start: var(--space-4); }
+.inside__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-2) var(--space-4); margin: 0; }
+.inside__facts dt { color: var(--text-muted); font-size: var(--type-0); }
 .inside__facts dd { margin: 0; overflow-wrap: anywhere; }
 .inside__facts bdi { display: block; width: fit-content; }
-.inside__steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px 20px; margin: 16px 0 0; padding: 0; list-style-position: inside; }
-.inside__steps li { padding-block-start: 8px; border-block-start: 2px solid var(--border-strong); }
+.inside__steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-3) var(--space-4); margin: var(--space-4) 0 0; padding: 0; list-style-position: inside; }
+.inside__steps li { padding-block-start: var(--space-2); border-block-start: 2px solid var(--border-strong); }
 .inside__steps li.is-done { border-block-start-color: var(--positive); }
-.inside__steps span:not(.t-label) { display: block; margin-block-start: 2px; }
-.inside__form { display: grid; gap: 14px; max-width: 640px; }
-.inside__acts { display: flex; flex-wrap: wrap; gap: 10px; margin-block-start: 14px; }
+.inside__steps span:not(.t-label) { display: block; margin-block-start: var(--space-1); }
+.inside__form { display: grid; gap: var(--space-3); max-width: 640px; }
+.inside__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
 .inside__acts:empty { display: none; }
-p { margin: 10px 0 0; }
+p { margin: var(--space-2) 0 0; }
 p:first-child { margin-block-start: 0; }
 </style>

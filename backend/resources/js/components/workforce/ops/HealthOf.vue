@@ -92,20 +92,20 @@ const rules = computed(() => [{ key: 'what', label: word('what') }, { key: 'done
 </template>
 
 <style scoped>
-.health { display: grid; gap: 28px; }
+.health { display: grid; gap: var(--space-5); }
 .health > * { min-width: 0; }
-.lead { display: grid; gap: 8px; }
-.lead__good, .lead__bad { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 22px; line-height: 1.6; font-weight: 700; }
+.lead { display: grid; gap: var(--space-2); }
+.lead__good, .lead__bad { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--type-4); line-height: var(--leading-body); font-weight: 500; }
 .lead__good { color: var(--positive-text); }
 .lead__bad { color: var(--danger-text); }
-.trouble { display: grid; gap: 8px; margin: 0; padding-inline-start: 20px; list-style: disc; max-width: 72ch; font-size: 15px; line-height: 1.7; color: var(--text); }
-.groups > * { break-inside: avoid; margin-block-end: 24px; min-width: 0; }
-.lines { margin: 0; font-size: 14px; line-height: 1.8; }
-.lines > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; padding: 7px 0; border-block-end: 1px solid var(--border); }
+.trouble { display: grid; gap: var(--space-2); margin: 0; padding-inline-start: var(--space-5); list-style: disc; max-width: 72ch; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text); }
+.groups > * { break-inside: avoid; margin-block-end: var(--space-5); min-width: 0; }
+.lines { margin: 0; font-size: var(--type-1); line-height: var(--leading-read); }
+.lines > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--space-4); padding: var(--space-2) 0; border-block-end: 1px solid var(--border); }
 .lines > div:last-child { border-block-end: 0; }
 .lines dt { color: var(--text-muted); }
-.lines dd { margin: 0; text-align: end; font-weight: 600; color: var(--text); }
-.lines .lines__note { grid-column: 1 / -1; text-align: start; font-size: 13px; font-weight: 400; color: var(--text-muted); }
+.lines dd { margin: 0; text-align: end; font-weight: 500; color: var(--text); }
+.lines .lines__note { grid-column: 1 / -1; text-align: start; font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
 .lines .bad, .bad { color: var(--danger-text); }
-@media (min-width: 900px) { .groups { columns: 2; column-gap: 48px; } }
+@media (min-width: 900px) { .groups { columns: 2; column-gap: var(--space-7); } }
 </style>

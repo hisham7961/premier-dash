@@ -32,16 +32,16 @@ const NOT_YET = () => ({ tone: 'neutral', icon: 'free', en: word('last.none'), a
 
 <style scoped>
 .tasks { margin: 0; padding: 0; list-style: none; }
-.tasks li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 12px 0; border-block-start: 1px solid var(--border); }
+.tasks li { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); padding: var(--space-3) 0; border-block-start: 1px solid var(--border); }
 .tasks li:first-child { border-block-start: 0; }
-.tasks p { margin: 0; line-height: 1.7; }
-.tasks__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 4px 16px; }
-.tasks__head p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; font-size: 14.5px; }
-.tasks__head p span { font-size: 13px; color: var(--text-muted); }
-.tasks__why { max-width: 72ch; font-size: 13.5px; color: var(--text-muted); }
-.tasks__why strong { color: var(--text); font-weight: 600; }
-.tasks dl { display: grid; gap: 4px; margin: 0 0 8px; }
-.tasks dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 20px; max-width: 34rem; font-size: 13.5px; line-height: 1.7; }
+.tasks p { margin: 0; line-height: var(--leading-body); }
+.tasks__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-1) var(--space-4); }
+.tasks__head p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); font-size: var(--type-2); }
+.tasks__head p span { font-size: var(--type-1); color: var(--text-muted); }
+.tasks__why { max-width: 72ch; font-size: var(--type-1); color: var(--text-muted); }
+.tasks__why strong { color: var(--text); font-weight: 500; }
+.tasks dl { display: grid; gap: var(--space-1); margin: 0 0 var(--space-2); }
+.tasks dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-4); max-width: 34rem; font-size: var(--type-1); line-height: var(--leading-body); }
 .tasks dt { color: var(--text-muted); }
-.tasks dd { margin: 0; font-weight: 600; }
+.tasks dd { margin: 0; font-weight: 500; }
 </style>

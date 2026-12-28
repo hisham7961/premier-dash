@@ -56,10 +56,10 @@ async function read(number) {
 
 <style scoped>
 .versions { margin: 0; padding: 0; list-style: none; }
-.versions li { display: grid; justify-items: start; gap: 2px; padding: 10px 0; border-block-end: 1px solid var(--border); }
+.versions li { display: grid; justify-items: start; gap: var(--space-1); padding: var(--space-3) 0; border-block-end: 1px solid var(--border); }
 .versions li:first-child { padding-block-start: 0; }
 .versions li:last-child { border-block-end: 0; }
-.versions p { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); overflow-wrap: anywhere; }
-.versions .versions__head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-.versions strong { font-weight: 600; color: var(--text); }
+.versions p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
+.versions .versions__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.versions strong { font-weight: 500; color: var(--text); }
 </style>

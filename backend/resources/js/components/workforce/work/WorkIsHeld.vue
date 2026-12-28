@@ -31,6 +31,6 @@ const by = computed(() => (props.hold.asked_by ? word('by', { name: asWritten(pr
 </template>
 
 <style scoped>
-.held { padding: 10px 12px; font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; color: var(--text); background: var(--surface-sunken); border-radius: var(--radius-md); }
-.held__there { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 600; }
+.held { padding: var(--space-3) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; color: var(--text); background: var(--surface-sunken); border-radius: var(--radius-md); }
+.held__there { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 500; }
 </style>

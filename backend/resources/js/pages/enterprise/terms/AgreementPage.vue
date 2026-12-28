@@ -115,8 +115,8 @@ const mayCredit = computed(() => one.value.may_keep && ['rebate', 'bonus', 'cred
 </template>
 
 <style scoped>
-.side { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 0 32px; align-items: start; }
-.quiet { margin: 12px 0 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.gaps { margin: 12px 0 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.8; color: var(--text-muted); }
-.acts, .ways { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.side { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 0 var(--space-6); align-items: start; }
+.quiet { margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.gaps { margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
+.acts, .ways { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
 </style>

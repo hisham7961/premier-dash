@@ -29,6 +29,7 @@
 import { computed, ref } from 'vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
+import FilterBar from '../../components/legal/FilterBar.vue';
 import UiCard from '../../components/UiCard.vue';
 import UiField from '../../components/UiField.vue';
 import UiInput from '../../components/UiInput.vue';
@@ -210,7 +211,7 @@ async function move(row, nextState) {
 
             <UiCard>
                 <template #header>
-                    <div class="filters">
+                    <FilterBar>
                         <UiField :label="t('admin.errors.state')">
                             <UiSelect
                                 :model-value="filters.state"
@@ -228,11 +229,12 @@ async function move(row, nextState) {
                         <UiField :label="t('admin.errors.search')">
                             <UiInput
                                 :model-value="filters.search"
+                                type="search"
                                 :placeholder="t('admin.errors.searchHint')"
                                 @update:model-value="setFilter('search', $event)"
                             />
                         </UiField>
-                    </div>
+                    </FilterBar>
                 </template>
 
                 <DataTable
@@ -374,21 +376,21 @@ async function move(row, nextState) {
 <style scoped>
 .counts {
     display: flex;
-    gap: 24px;
-    padding-block: 8px;
+    gap: var(--space-5);
+    padding-block: var(--space-2);
 }
 
 .count {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--space-1);
 }
 
 .count__value {
-    font-size: 30px;
-    font-weight: 650;
+    font-size: var(--type-5);
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
-    line-height: 1.1;
+    line-height: var(--leading-tight);
 }
 
 .count--bad .count__value {
@@ -396,20 +398,15 @@ async function move(row, nextState) {
 }
 
 .count__label {
-    font-size: 13px;
+    font-size: var(--type-1);
     color: var(--text-subtle);
 }
 
-.filters {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 12px;
-}
 
 .fault {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--space-1);
     align-items: flex-start;
     background: none;
     border: 0;
@@ -426,20 +423,20 @@ async function move(row, nextState) {
 }
 
 .fault__frame {
-    font-size: 11.5px;
+    font-size: var(--type-0);
     color: var(--text-subtle);
 }
 
 .occurrences {
     display: inline-flex;
-    gap: 8px;
+    gap: var(--space-2);
     align-items: baseline;
     justify-content: flex-end;
 }
 
 .occurrences--widespread {
     color: var(--warning-text);
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .tabular {
@@ -448,7 +445,7 @@ async function move(row, nextState) {
 
 .moves {
     display: flex;
-    gap: 8px;
+    gap: var(--space-2);
     flex-wrap: wrap;
 }
 
@@ -456,23 +453,23 @@ async function move(row, nextState) {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: var(--space-3);
 }
 
 .facts {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 12px;
-    margin: 0 0 16px;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-4);
 }
 
 .facts dt {
-    font-size: 11.5px;
+    font-size: var(--type-0);
     color: var(--text-subtle);
 }
 
 .facts dd {
-    margin: 2px 0 0;
+    margin: var(--space-1) 0 0;
 }
 
 .events {
@@ -481,37 +478,37 @@ async function move(row, nextState) {
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--space-3);
 }
 
 .event {
     border-inline-start: 2px solid var(--border);
-    padding-inline-start: 12px;
-    padding-block: 4px;
+    padding-inline-start: var(--space-3);
+    padding-block: var(--space-1);
 }
 
 .event__when {
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--type-1);
+    font-weight: 500;
 }
 
 .event__where,
 .event__who {
     display: flex;
-    gap: 8px;
-    font-size: 13px;
+    gap: var(--space-2);
+    font-size: var(--type-1);
     color: var(--text-subtle);
     flex-wrap: wrap;
 }
 
 .trace {
-    margin: 8px 0 0;
-    padding-inline-start: 16px;
-    font-size: 11.5px;
+    margin: var(--space-2) 0 0;
+    padding-inline-start: var(--space-4);
+    font-size: var(--type-0);
     color: var(--text-subtle);
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--space-1);
 }
 
 .mono {
@@ -526,7 +523,7 @@ async function move(row, nextState) {
 }
 
 .small {
-    font-size: 11.5px;
+    font-size: var(--type-0);
 }
 
 .datetime {

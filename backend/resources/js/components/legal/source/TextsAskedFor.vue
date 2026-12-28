@@ -59,12 +59,12 @@ function brought() {
 </template>
 
 <style scoped>
-.asked { margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.asked li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding: 14px 16px; }
+.asked { margin: 0; padding: 0; list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
+.asked li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-5); padding: var(--space-4) var(--space-4); }
 .asked li + li { border-block-start: 1px solid var(--border); }
-.asked__what { flex: 1 1 20rem; min-width: 0; font-size: 14px; line-height: 1.7; color: var(--text); }
+.asked__what { flex: 1 1 20rem; min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .asked__what p { margin: 0; }
-.asked__name { font-weight: 600; color: var(--text); text-decoration: none; }
+.asked__name { font-weight: 500; color: var(--text); text-decoration: none; }
 .asked__name:hover { color: var(--brand-ink); text-decoration: underline; }
-.asked__what .asked__quiet { font-size: 13px; color: var(--text-muted); }
+.asked__what .asked__quiet { font-size: var(--type-1); color: var(--text-muted); }
 </style>

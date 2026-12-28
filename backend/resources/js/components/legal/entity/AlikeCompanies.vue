@@ -43,11 +43,11 @@ function show({ company_ids: ids }) {
 </template>
 
 <style scoped>
-.alike { margin: 6px 0 0; padding: 0; list-style: none; }
-.alike li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding-block: 8px; }
+.alike { margin: var(--space-2) 0 0; padding: 0; list-style: none; }
+.alike li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding-block: var(--space-2); }
 .alike li + li { border-block-start: 1px solid color-mix(in srgb, var(--warning) 28%, transparent); }
 .alike__what { min-width: 0; }
-.alike__name { display: block; font-size: 14px; font-weight: 600; line-height: 1.6; color: var(--text); overflow-wrap: anywhere; }
-.alike__why { display: block; font-size: 13px; line-height: 1.65; color: var(--text-muted); }
-.alike__go { font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.alike__name { display: block; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
+.alike__why { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.alike__go { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 </style>

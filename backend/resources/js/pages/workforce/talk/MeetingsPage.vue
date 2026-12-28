@@ -61,7 +61,7 @@ const called = (meeting) => { if (opens(meeting.to)) router.push(meeting.to); el
 </template>
 
 <style scoped>
-.meetings { margin: 0; padding: 4px 18px; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.aside { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.aside a { display: inline-flex; align-items: center; min-height: 32px; font-weight: 600; color: var(--brand-ink); }
+.meetings { margin: 0; padding: var(--space-1) var(--space-4); list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
+.aside { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.aside a { display: inline-flex; align-items: center; min-height: 32px; font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 </style>

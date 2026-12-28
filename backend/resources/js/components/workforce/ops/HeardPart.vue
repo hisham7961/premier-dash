@@ -52,11 +52,11 @@ const states = computed(() => ['all', 'waiting', 'given', 'joined', 'nothing'].m
 
 <style scoped>
 .heard, .heard__orders { margin: 0; padding: 0; list-style: none; }
-.heard { padding: 4px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.heard > li { padding: 12px 0; border-block-end: 1px solid var(--border); }
+.heard { padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.heard > li { padding: var(--space-3) 0; border-block-end: 1px solid var(--border); }
 .heard > li:last-child { border-block-end: 0; }
-.heard p { margin: 0 0 4px; line-height: 1.7; }
-.heard__what { font-size: 14.5px; font-weight: 600; color: var(--text); }
-.heard__about { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: 13px; color: var(--text-muted); }
-.heard__orders { margin-block-start: 6px; font-size: 14px; line-height: 1.8; overflow-wrap: anywhere; }
+.heard p { margin: 0 0 var(--space-1); line-height: var(--leading-body); }
+.heard__what { font-size: var(--type-2); font-weight: 500; color: var(--text); }
+.heard__about { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--type-1); color: var(--text-muted); }
+.heard__orders { margin-block-start: var(--space-2); font-size: var(--type-1); line-height: var(--leading-read); overflow-wrap: anywhere; }
 </style>

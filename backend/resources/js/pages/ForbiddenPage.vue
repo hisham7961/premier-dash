@@ -79,24 +79,25 @@ const why = computed(() => {
 
 <style scoped>
 .forbidden {
-    padding: 48px 20px;
+    padding: var(--space-7) var(--space-5);
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2);
 }
 .forbidden__path {
     /* The address, as an address: Latin and left-to-right even on an Arabic screen. */
     direction: ltr;
     unicode-bidi: isolate;
     font-family: var(--font-mono);
-    font-size: 13px;
+    font-size: var(--type-1);
     color: var(--text-muted);
     margin: 0;
 }
 .forbidden__link {
     color: var(--brand-ink);
-    font-weight: 600;
-    font-size: 14px;
+    text-decoration-line: underline;
+    font-weight: 500;
+    font-size: var(--type-1);
 }
 </style>

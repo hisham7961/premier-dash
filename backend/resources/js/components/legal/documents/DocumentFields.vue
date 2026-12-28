@@ -103,6 +103,6 @@ function setAuthority(chosen) {
 .fields {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
-    gap: 14px;
+    gap: var(--space-3);
 }
 </style>

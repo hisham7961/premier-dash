@@ -237,7 +237,7 @@ const title = computed(() => (sheet.value
 </template>
 
 <style scoped>
-.writing { display: grid; gap: 28px; max-width: 60rem; }
-.foot { display: grid; gap: 10px; justify-items: start; }
-.foot p { margin: 0; max-width: 46rem; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.writing { display: grid; gap: var(--space-5); max-width: 60rem; }
+.foot { display: grid; gap: var(--space-2); justify-items: start; }
+.foot p { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

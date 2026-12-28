@@ -52,5 +52,5 @@ const columns = () => [{ key: 'title', label: word('kind'), primary: true }, { k
 </template>
 
 <style scoped>
-.none { font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.none { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

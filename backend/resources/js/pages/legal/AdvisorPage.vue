@@ -168,7 +168,7 @@ const renewed = computed(() => (link.value ? inLocale(link.value.meta.note, 'tex
     </template>
 
     <RecordState :resource="record" :title="t('legal.adviser.notFound')" :body="t('legal.adviser.notFoundBody')">
-      <AlertBanner v-if="isWaited" tone="info" icon="i" :title="name(invitation.state_label)" :body="isolateFigures(t(`legal.adviser.invite.${invitation.state}`, { at: when(invitation.expires_at) }))">
+      <AlertBanner v-if="isWaited" tone="info" :title="name(invitation.state_label)" :body="isolateFigures(t(`legal.adviser.invite.${invitation.state}`, { at: when(invitation.expires_at) }))">
         <template #actions>
           <UiButton size="sm" variant="secondary" :loading="act.busy.value" @click="again">{{ t('legal.adviser.invite.again') }}</UiButton>
           <UiButton v-if="invitation.state === 'open'" size="sm" variant="ghost" @click="dialog.ask(takeBack)">{{ t('legal.adviser.invite.takeBack') }}</UiButton>
@@ -236,14 +236,14 @@ const renewed = computed(() => (link.value ? inLocale(link.value.meta.note, 'tex
 </template>
 
 <style scoped>
-.columns { display: grid; gap: 28px; }
-.column { display: grid; align-content: start; gap: 28px; min-width: 0; }
-.name { font-weight: 600; color: var(--text); text-decoration: none; }
+.columns { display: grid; gap: var(--space-5); }
+.column { display: grid; align-content: start; gap: var(--space-5); min-width: 0; }
+.name { font-weight: 500; color: var(--text); text-decoration: none; }
 .name:hover { text-decoration: underline; }
-.under { display: block; margin-block-start: 2px; font-size: 12.5px; font-weight: 400; line-height: 1.6; color: var(--text-muted); }
+.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
 .cell { display: inline-block; }
-.beside { max-width: 46rem; margin: 10px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.beside { max-width: 46rem; margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 @media (min-width: 1100px) {
-    .columns { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 32px; }
+    .columns { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: var(--space-6); }
 }
 </style>

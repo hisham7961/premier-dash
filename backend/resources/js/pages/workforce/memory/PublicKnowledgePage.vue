@@ -101,14 +101,14 @@ function act(name, one) {
 <style scoped>
 .states { max-width: 100%; overflow-x: auto; }
 .items, .one__facts { list-style: none; margin: 0; padding: 0; }
-.one { padding: 14px 16px; }
+.one { padding: var(--space-4) var(--space-4); }
 .one + .one { border-block-start: 1px solid var(--border); }
-.one__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 4px 12px; }
-.one__title { margin: 0; flex: 1 1 200px; min-width: 0; font-size: 15px; line-height: 1.6; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-.one__text { margin: 2px 0 0; max-width: 78ch; font-size: 14px; line-height: 1.75; color: var(--text); white-space: pre-line; overflow-wrap: anywhere; }
-.one__late { margin: 4px 0 0; font-size: 13px; color: var(--warning-text); }
-.one__about { margin: 4px 0 0; font-size: 13px; color: var(--text-muted); }
-.one__facts { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-block-start: 6px; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
-.one__facts a { color: var(--brand-ink); font-weight: 600; }
-.one__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 10px; }
+.one__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-1) var(--space-3); }
+.one__title { margin: 0; flex: 1 1 200px; min-width: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.one__text { margin: var(--space-1) 0 0; max-width: 78ch; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); white-space: pre-line; overflow-wrap: anywhere; }
+.one__late { margin: var(--space-1) 0 0; font-size: var(--type-1); color: var(--warning-text); }
+.one__about { margin: var(--space-1) 0 0; font-size: var(--type-1); color: var(--text-muted); }
+.one__facts { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin-block-start: var(--space-2); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.one__facts a { color: var(--brand-ink); text-decoration-line: underline; font-weight: 500; }
+.one__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-2); }
 </style>

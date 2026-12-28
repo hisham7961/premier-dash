@@ -169,17 +169,16 @@ const facts = computed(() => {
 .scanner {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-    gap: 12px 32px;
-    padding: 14px 16px;
+    gap: var(--space-3) var(--space-6);
+    padding: var(--space-4) var(--space-4);
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
-.scanner__state p { margin: 8px 0 0; max-width: 40rem; font-size: 14px; line-height: 1.7; color: var(--text); }
-.old { margin-block-start: 10px; }
-.finding { font-weight: 600; overflow-wrap: anywhere; }
+.scanner__state p { margin: var(--space-2) 0 0; max-width: 40rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.old { margin-block-start: var(--space-2); }
+.finding { font-weight: 500; overflow-wrap: anywhere; }
 .file { overflow-wrap: anywhere; }
-.under { display: block; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); overflow-wrap: anywhere; }
-.acts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
-.facts { margin-block-end: 12px; }
+.under { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: flex-end; }
+.facts { margin-block-end: var(--space-3); }
 </style>

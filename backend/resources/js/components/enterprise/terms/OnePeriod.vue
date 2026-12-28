@@ -51,15 +51,15 @@ const missingPieces = computed(() => props.period.missing_pieces ?? props.period
 </template>
 
 <style scoped>
-.period { padding-block: 16px; border-block-start: 1px solid var(--border); }
+.period { padding-block: var(--space-4); border-block-start: 1px solid var(--border); }
 .period:first-child { border: 0; padding-block-start: 0; }
-h3 { margin: 0 0 10px; font-size: 14px; font-weight: 600; }
-.period__figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 12px 24px; margin: 0 0 12px; }
-dt { font-size: 13px; color: var(--text-muted); }
-dd { margin: 2px 0 0; font-size: 15px; }
-.is-first dd { font-size: 22px; font-weight: 600; }
-.period__because { margin: 0 0 12px; padding: 0; list-style: none; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: 500; }
+.period__figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: var(--space-3) var(--space-5); margin: 0 0 var(--space-3); }
+dt { font-size: var(--type-1); color: var(--text-muted); }
+dd { margin: var(--space-1) 0 0; font-size: var(--type-2); }
+.is-first dd { font-size: var(--type-4); font-weight: 500; }
+.period__because { margin: 0 0 var(--space-3); padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .quiet { color: var(--text-muted); }
-.more { margin: 8px 0 0; font-size: 13px; color: var(--text-muted); }
-.out { margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.9; }
+.more { margin: var(--space-2) 0 0; font-size: var(--type-1); color: var(--text-muted); }
+.out { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-read); }
 </style>

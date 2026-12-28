@@ -34,11 +34,11 @@ const word = (key) => t(`workforce.ops.tower.${key}`);
 
 <style scoped>
 .next { margin: 0; padding: 0; list-style: none; }
-.next li { display: grid; gap: 0 20px; padding: 8px 0; border-block-end: 1px solid var(--border); font-size: 14px; line-height: 1.8; }
+.next li { display: grid; gap: 0 var(--space-4); padding: var(--space-2) 0; border-block-end: 1px solid var(--border); font-size: var(--type-1); line-height: var(--leading-read); }
 .next li:last-child { border-block-end: 0; }
 .next__at { color: var(--text-muted); }
 .next__what { overflow-wrap: anywhere; }
-.next small { font-size: 13px; color: var(--text-muted); }
-.next__all { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.next small { font-size: var(--type-1); color: var(--text-muted); }
+.next__all { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 @media (min-width: 640px) { .next li { grid-template-columns: 190px minmax(0, 1fr); } }
 </style>

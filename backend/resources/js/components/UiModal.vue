@@ -2,6 +2,7 @@
 import { onMounted, onBeforeUnmount, ref, watch, nextTick } from 'vue';
 import { goesAway, isOnTop, keepTabInside, standsOver } from '../lib/openDialogs.js';
 import { useI18n } from '../i18n/index.js';
+import UiIcon from './UiIcon.vue';
 
 const props = defineProps({
     open: { type: Boolean, default: false },
@@ -97,7 +98,7 @@ onBeforeUnmount(() => {
             >
                 <header class="panel__head">
                     <h2 class="t-h3 panel__title">{{ title }}</h2>
-                    <button type="button" class="panel__close" :aria-label="t('app.close')" @click="goAway">&times;</button>
+                    <button type="button" class="panel__close" :aria-label="t('app.close')" @click="goAway"><UiIcon name="close" /></button>
                 </header>
                 <div class="panel__body"><slot /></div>
                 <footer v-if="$slots.footer" class="panel__footer"><slot name="footer" :go-away="goAway" /></footer>
@@ -110,74 +111,73 @@ onBeforeUnmount(() => {
 .overlay {
     position: fixed;
     inset: 0;
-    background: var(--scrim);
+    z-index: 60;
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    z-index: 60;
-    padding: 0;
+    background: var(--scrim);
+    animation: come-to-light var(--time-quick) var(--exit);
 }
 .overlay--above { z-index: 70; }
-@media (min-width: 640px) {
-    .overlay {
-        align-items: center;
-        padding: 24px;
-    }
-}
 .panel {
-    background: var(--surface);
+    --table-ground: var(--float);
+    --table-inset: var(--space-2);
+    --control-ground: var(--up);
     width: 100%;
-    max-height: 92vh;
+    max-height: 92dvh;
     overflow-y: auto;
-    border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+    background: var(--float);
+    border-radius: var(--corner-tile) var(--corner-tile) 0 0;
     box-shadow: var(--e3);
-    animation: rise var(--motion-settle) var(--enter);
+    animation: rise var(--time-slow) var(--spring);
 }
+.panel:focus-visible { outline: none; }
 @media (min-width: 640px) {
-    .panel {
-        border-radius: var(--radius-xl);
-        max-width: 560px;
-    }
+    .overlay { align-items: center; padding: var(--space-5); }
+    .panel { max-width: 560px; border-radius: var(--corner-tile); }
     .panel--sm { max-width: 420px; }
     .panel--lg { max-width: 860px; }
 }
 @keyframes rise {
-    from { transform: translateY(16px); opacity: 0; }
+    from { transform: translateY(24px); opacity: 0; }
     to { transform: translateY(0); opacity: 1; }
 }
 .panel__head {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding: 18px 20px 12px;
-    border-bottom: 1px solid var(--border);
-    position: sticky;
-    inset-block-start: 0;
-    background: var(--surface);
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5) var(--space-2);
+    background: var(--float);
 }
 .panel__title { margin: 0; }
 .panel__close {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
     border: 0;
-    background: transparent;
-    font-size: 26px;
-    line-height: 1;
-    color: var(--text-muted);
+    border-radius: var(--corner-pill);
+    background: var(--up);
+    color: var(--text);
     cursor: pointer;
-    width: 32px;
-    height: 32px;
-    border-radius: var(--radius-sm);
 }
-.panel__close:hover { background: var(--surface-sunken); color: var(--text); }
-.panel__body { padding: 20px; }
+.panel__close:hover { background: var(--body); }
+.panel__body { padding: var(--space-3) var(--space-5) var(--space-5); }
 .panel__footer {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-    padding: 14px 20px;
-    border-top: 1px solid var(--border);
-    background: var(--surface-sunken);
     position: sticky;
     inset-block-end: 0;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-5) max(var(--space-4), env(safe-area-inset-bottom));
+    background: var(--float);
+    border-block-start: 1px solid var(--line);
 }
 </style>

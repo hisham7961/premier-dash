@@ -140,18 +140,18 @@ function settled() {
 
 <style scoped>
 .view { min-width: 14rem; }
-.quiet { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.gone { margin: 0 0 12px; font-size: 14px; line-height: 1.7; color: var(--text); }
-.subject { margin: 0; font-size: 14.5px; font-weight: 600; line-height: 1.6; color: var(--text); }
-.put { margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
-.put li { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 20px; padding: 14px 16px; scroll-margin-block: 80px; }
+.quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.gone { margin: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.subject { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
+.put { margin: 0; padding: 0; list-style: none; background: var(--surface); border-radius: var(--radius-lg); overflow: hidden; }
+.put li { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2) var(--space-4); padding: var(--space-4) var(--space-4); scroll-margin-block: 80px; }
 .put li + li { border-block-start: 1px solid var(--border); }
 .put__named { box-shadow: inset 3px 0 0 var(--brand-500); }
 .put__what { flex: 1 1 20rem; min-width: 0; overflow-wrap: anywhere; }
-.put__what p { margin: 0; max-width: 46rem; font-size: 14px; line-height: 1.7; color: var(--text); }
-.put__what .put__title { font-size: 15px; font-weight: 600; }
-.put__what .put__quiet { margin-block-start: 2px; font-size: 13px; color: var(--text-muted); }
-.put__quiet a { margin-inline-start: 10px; font-weight: 600; color: var(--brand-ink); }
-.put__what .put__note { margin-block-start: 6px; padding-inline-start: 12px; font-size: 13.5px; border-inline-start: 2px solid var(--border-strong); }
-.put__acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.put__what p { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.put__what .put__title { font-size: var(--type-2); font-weight: 500; }
+.put__what .put__quiet { margin-block-start: var(--space-1); font-size: var(--type-1); color: var(--text-muted); }
+.put__quiet a { margin-inline-start: var(--space-2); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.put__what .put__note { margin-block-start: var(--space-2); padding-inline-start: var(--space-3); font-size: var(--type-1); border-inline-start: 2px solid var(--border-strong); }
+.put__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 </style>

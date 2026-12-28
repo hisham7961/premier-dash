@@ -123,20 +123,20 @@ const each = computed(() => (props.companies.length > 1 ? props.companies : []).
 </template>
 
 <style scoped>
-.about { display: block; font-size: 13px; font-weight: 450; line-height: 1.7; color: var(--text-muted); }
-.figure { font-size: 15px; font-weight: 650; color: var(--text); }
-.line { margin: 0; max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.name { font-weight: 600; color: var(--text); text-decoration: none; }
-a.name { color: var(--brand-ink); }
+.about { display: block; font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
+.figure { font-size: var(--type-2); font-weight: 500; color: var(--text); }
+.line { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.name { font-weight: 500; color: var(--text); text-decoration: none; }
+a.name { color: var(--brand-ink); text-decoration-line: underline; }
 a.name:hover { text-decoration: underline; }
-.under { display: block; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
-.head { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
-.each { margin: 0; max-width: 32rem; font-size: 14px; }
-.each__row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding-block: 6px; }
+.under { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.head { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
+.each { margin: 0; max-width: 32rem; font-size: var(--type-1); }
+.each__row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-4); padding-block: var(--space-2); }
 .each__row + .each__row { border-block-start: 1px solid var(--border); }
 .each dt { min-width: 0; }
 .each dd { margin: 0; font-variant-numeric: tabular-nums; }
-.each a { color: var(--brand-ink); text-decoration: none; }
+.each a { color: var(--brand-ink); text-decoration-line: underline; }
 .each a:hover { text-decoration: underline; }
 @media (min-width: 641px) { .inputs { border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; } }
 </style>

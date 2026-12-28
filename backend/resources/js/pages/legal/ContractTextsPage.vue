@@ -73,5 +73,5 @@ function nothing(kind) {
 </template>
 
 <style scoped>
-.over { font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
+.over { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 </style>

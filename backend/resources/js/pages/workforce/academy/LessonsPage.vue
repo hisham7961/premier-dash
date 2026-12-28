@@ -53,13 +53,13 @@ onMounted(() => { if (numberIn(result) || numberIn(decision)) write(null, { resu
 
 <style scoped>
 .rows { list-style: none; margin: 0; padding: 0; }
-.rows li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.8fr) minmax(9rem, .8fr); gap: 10px 28px; padding: 14px 16px; border-block-end: 1px solid var(--border); }
+.rows li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.8fr) minmax(9rem, .8fr); gap: var(--space-2) var(--space-5); padding: var(--space-4) var(--space-4); border-block-end: 1px solid var(--border); }
 .rows li:last-child { border-block-end: 0; }
 .rows li > div { min-width: 0; }
-.rows p { margin: 0; line-height: 1.7; }
-.rows__what { display: grid; align-content: start; gap: 6px; font-size: 14.5px; font-weight: 600; overflow-wrap: anywhere; }
-.rows__how { display: grid; align-content: start; justify-items: start; gap: 4px; }
-.rows .rows__of { font-size: 13px; color: var(--text-muted); }
+.rows p { margin: 0; line-height: var(--leading-body); }
+.rows__what { display: grid; align-content: start; gap: var(--space-2); font-size: var(--type-2); font-weight: 500; overflow-wrap: anywhere; }
+.rows__how { display: grid; align-content: start; justify-items: start; gap: var(--space-1); }
+.rows .rows__of { font-size: var(--type-1); color: var(--text-muted); }
 @media (max-width: 900px) { .rows li { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) { .rows li { padding-inline: 0; } }
 </style>

@@ -51,31 +51,30 @@ const sections = computed(() => bySection(props.lines, (line) => line.section));
     border-collapse: separate;
     border-spacing: 0;
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
-    font-size: 14px;
-    line-height: 1.7;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
 }
 .sheet th { font-weight: 400; text-align: start; }
-.sheet th, .sheet td { padding: 10px 16px; vertical-align: top; }
+.sheet th, .sheet td { padding: var(--space-3) var(--space-4); vertical-align: top; }
 .sheet td { width: 45%; text-align: end; color: var(--text); overflow-wrap: anywhere; }
-.sheet__value { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 12px; }
+.sheet__value { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-1) var(--space-3); }
 .sheet__said { flex: 1 1 11rem; min-width: 0; }
-.sheet__acts { display: flex; gap: 4px; margin-block: -3px; }
+.sheet__acts { display: flex; gap: var(--space-1); margin-block: calc(-1 * var(--space-1)); }
 .sheet tbody + tbody tr:first-child > *, .sheet tr + tr > * { border-block-start: 1px solid var(--border); }
-.sheet .sheet__section { padding-block: 14px 8px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+.sheet .sheet__section { padding-block: var(--space-4) var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
 .sheet .sheet__section bdi { display: inline-block; }
-.sheet__field { display: grid; gap: 0 12px; }
+.sheet__field { display: grid; gap: 0 var(--space-3); }
 .sheet__field--numbered { grid-template-columns: 4.5rem minmax(0, 1fr); }
-.sheet__key { font-size: 12.5px; line-height: 1.9; color: var(--text-muted); overflow-wrap: anywhere; }
+.sheet__key { font-size: var(--type-0); line-height: var(--leading-read); color: var(--text-muted); overflow-wrap: anywhere; }
 .sheet__label { color: var(--text); }
 .sheet__field--numbered .sheet__note { grid-column: 2; }
-.sheet__note { font-size: 12.5px; line-height: 1.65; color: var(--text-muted); }
+.sheet__note { font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
 @media (max-width: 640px) {
     .sheet__field--numbered { grid-template-columns: minmax(0, 1fr); }
     .sheet__field--numbered .sheet__note { grid-column: 1; }
-    .sheet th, .sheet td { padding-inline: 12px; }
+    .sheet th, .sheet td { padding-inline: var(--space-3); }
     .sheet td { width: 48%; }
-    .sheet__acts { margin-block: 0; margin-inline-end: -10px; }
+    .sheet__acts { margin-block: 0; margin-inline-end: calc(-1 * var(--space-3)); }
 }
 </style>

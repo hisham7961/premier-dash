@@ -95,7 +95,7 @@ const close = (book) => dialog.ask({
 </template>
 
 <style scoped>
-.books__none { margin: 0; padding: 12px 16px; border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.books__why { margin: 12px 0 0; font-size: 14px; line-height: 1.7; color: var(--text); }
-.books__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 12px; }
+.books__none { margin: 0; padding: var(--space-3) var(--space-4); border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.books__why { margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.books__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
 </style>

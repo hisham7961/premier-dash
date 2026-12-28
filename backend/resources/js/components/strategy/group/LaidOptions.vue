@@ -110,12 +110,12 @@ const how = computed(() => props.worked.criteria.map((one) => ({ key: one.key, l
 </template>
 
 <style scoped>
-.laid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-.laid__name { font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-.laid__more { display: flex; flex-wrap: wrap; gap: 0 10px; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
-.laid__state { display: grid; justify-items: start; gap: 4px; white-space: normal; }
-.laid__state small { font-size: 13px; line-height: 1.6; color: var(--text-muted); overflow-wrap: anywhere; }
-.laid__part { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-block-start: 10px; }
-.laid__part h3 { margin: 0; font-size: 15px; line-height: 1.6; font-weight: 600; color: var(--text); }
-.laid__why { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 14px; align-items: start; padding-block: 8px; }
+.laid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.laid__name { font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.laid__more { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.laid__state { display: grid; justify-items: start; gap: var(--space-1); white-space: normal; }
+.laid__state small { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
+.laid__part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); margin-block-start: var(--space-2); }
+.laid__part h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.laid__why { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--space-3); align-items: start; padding-block: var(--space-2); }
 </style>

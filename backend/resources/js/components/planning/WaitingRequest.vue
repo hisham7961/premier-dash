@@ -97,8 +97,8 @@ function refuse() {
 </template>
 
 <style scoped>
-.waits { display: grid; gap: 2px; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.waits { display: grid; gap: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .waits p { margin: 0; overflow-wrap: anywhere; }
-.waits .waits__note { padding-inline-start: 12px; color: var(--text); border-inline-start: 2px solid var(--border-strong); }
-.waits__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 6px; }
+.waits .waits__note { padding-inline-start: var(--space-3); color: var(--text); border-inline-start: 2px solid var(--border-strong); }
+.waits__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-2); }
 </style>

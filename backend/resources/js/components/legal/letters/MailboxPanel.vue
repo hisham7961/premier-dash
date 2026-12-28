@@ -80,19 +80,19 @@ async function withdraw(row) {
 </template>
 
 <style scoped>
-.boxes { margin: 0 0 12px; padding: 0; list-style: none; }
+.boxes { margin: 0 0 var(--space-3); padding: 0; list-style: none; }
 .boxes__one {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 4px 16px;
-    padding-block: 8px;
+    gap: var(--space-1) var(--space-4);
+    padding-block: var(--space-2);
     border-block-end: 1px solid var(--border);
 }
 .boxes__one:last-child { border-block-end: 0; }
 .boxes__name { flex: 1 1 14rem; min-width: 0; }
 .boxes__name p { margin: 0; }
-.boxes__name > :first-child { font-weight: 600; color: var(--text); }
+.boxes__name > :first-child { font-weight: 500; color: var(--text); }
 .boxes__address { overflow-wrap: anywhere; }
 </style>

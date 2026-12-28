@@ -72,9 +72,9 @@ const opened = (study) => router.push({ name: 'legal.expansionStudy', params: { 
 </template>
 
 <style scoped>
-.study__title { font-weight: 600; color: var(--text); text-decoration: none; }
+.study__title { font-weight: 500; color: var(--text); text-decoration: none; }
 .study__title:hover { color: var(--brand-ink); text-decoration: underline; }
-.study__under { display: block; margin-block-start: 2px; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
+.study__under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
 .study__cell { display: inline-block; }
 @media (max-width: 640px) { .study__cell { text-align: end; } }
 </style>

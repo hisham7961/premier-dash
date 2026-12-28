@@ -80,6 +80,6 @@ async function readNow() {
 </template>
 
 <style scoped>
-.way { display: inline-flex; align-items: center; min-height: 40px; width: fit-content; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.way { display: inline-flex; align-items: center; min-height: 40px; width: fit-content; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 .tabs { max-width: 100%; overflow-x: auto; }
 </style>

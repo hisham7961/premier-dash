@@ -44,6 +44,6 @@ const inShort = computed(() => (props.plan.steps.length === 0 ? null : formatFac
 </template>
 
 <style scoped>
-.plan, .plan__beside { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-content: start; }
-@media (min-width: 1000px) { .plan__beside { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; } }
+.plan, .plan__beside { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); align-content: start; }
+@media (min-width: 1000px) { .plan__beside { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); } }
 </style>

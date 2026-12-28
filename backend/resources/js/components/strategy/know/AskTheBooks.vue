@@ -37,10 +37,10 @@ async function look() {
 </template>
 
 <style scoped>
-.look { display: grid; gap: 10px; }
-.look__ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; }
-.look p { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.look { display: grid; gap: var(--space-2); }
+.look__ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.look p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .look__ask p { max-width: 40rem; }
-.look__found { display: grid; gap: 10px; padding: 14px 16px; background: var(--surface-sunken); border-radius: var(--radius-lg); }
+.look__found { display: grid; gap: var(--space-2); padding: var(--space-4) var(--space-4); background: var(--surface-sunken); border-radius: var(--radius-lg); }
 .look__found > p { color: var(--text); }
 </style>

@@ -48,14 +48,14 @@ const hasSteps = computed(() => !isOver.value && (props.order.steps_known > 0 ||
 </template>
 
 <style scoped>
-.order { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px 20px; padding: 12px 0; border-block-end: 1px solid var(--border); }
+.order { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2) var(--space-4); padding: var(--space-3) 0; border-block-end: 1px solid var(--border); }
 .order:last-child { border-block-end: 0; }
 .order p { margin: 0; }
-.order__title { font-size: 14.5px; line-height: 1.6; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-.order__about { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-block-start: 4px !important; }
-.order__from { font-size: 13px; color: var(--text-muted); }
-.order__due { font-size: 13px; color: var(--text-muted); }
-.order__due--late { color: var(--danger-text); font-weight: 600; }
+.order__title { font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.order__about { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-2); margin-block-start: var(--space-1) !important; }
+.order__from { font-size: var(--type-1); color: var(--text-muted); }
+.order__due { font-size: var(--type-1); color: var(--text-muted); }
+.order__due--late { color: var(--danger-text); font-weight: 500; }
 @media (min-width: 760px) {
     .order--wide { grid-template-columns: minmax(0, 1fr) minmax(180px, 260px) 150px; align-items: center; }
     .order--own { grid-template-columns: minmax(0, 1fr) 150px; }

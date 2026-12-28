@@ -47,7 +47,7 @@ const away = () => dialog.ask({ title: word('away'), action: word('away'), body:
 </template>
 
 <style scoped>
-.asks { margin: 0; max-width: 46rem; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.ways { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-block-start: 8px; }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.asks { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.ways { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-block-start: var(--space-2); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 </style>

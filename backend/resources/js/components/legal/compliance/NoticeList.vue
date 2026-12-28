@@ -115,14 +115,14 @@ const isOpen = (notice) => !['given', 'withdrawn'].includes(notice.state);
 </template>
 
 <style scoped>
-.none, .quiet { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.notice { display: grid; gap: 10px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.notice + .notice { margin-block-start: 12px; }
-.notice__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
-.notice__name { margin: 0; font-size: 14.5px; font-weight: 600; color: var(--text); }
-.notice__to { margin: 0; font-size: 13.5px; color: var(--text-muted); }
-.notice__text { max-width: 46rem; padding: 14px 16px; font-size: 15px; line-height: 1.9; white-space: pre-line; color: var(--text); background: var(--surface-sunken); border-radius: var(--radius-md); }
-.notice__trail { margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.8; color: var(--text-muted); }
-.do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; }
-.link { font-size: 13.5px; color: var(--brand-ink); }
+.none, .quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.notice { display: grid; gap: var(--space-2); padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.notice + .notice { margin-block-start: var(--space-3); }
+.notice__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); }
+.notice__name { margin: 0; font-size: var(--type-2); font-weight: 500; color: var(--text); }
+.notice__to { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
+.notice__text { max-width: 46rem; padding: var(--space-4) var(--space-4); font-size: var(--type-2); line-height: var(--leading-read); white-space: pre-line; color: var(--text); background: var(--surface-sunken); border-radius: var(--radius-md); }
+.notice__trail { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
+.do { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0; }
+.link { font-size: var(--type-1); color: var(--brand-ink); text-decoration-line: underline; }
 </style>

@@ -203,15 +203,15 @@ async function done(answer) {
 </template>
 
 <style scoped>
-.run { margin: 0 0 10px; }
-.run p { margin: 0; line-height: 1.7; }
-.run__name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 14px; font-weight: 600; }
-.run__about { max-width: 46rem; font-size: 13px; color: var(--text-muted); }
-.more { margin-block-start: 8px; }
-.go { font-size: 14px; font-weight: 600; color: var(--brand-ink); }
-.earlier { margin-block-start: 14px; }
-.earlier__title { margin: 0; font-size: 13px; font-weight: 600; color: var(--text-muted); }
-.earlier__all { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 0; padding: 0; list-style: none; }
-.earlier__all button { min-height: 36px; padding: 0; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); background: none; border: 0; cursor: pointer; }
+.run { margin: 0 0 var(--space-2); }
+.run p { margin: 0; line-height: var(--leading-body); }
+.run__name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); font-size: var(--type-1); font-weight: 500; }
+.run__about { max-width: 46rem; font-size: var(--type-1); color: var(--text-muted); }
+.more { margin-block-start: var(--space-2); }
+.go { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.earlier { margin-block-start: var(--space-3); }
+.earlier__title { margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
+.earlier__all { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: 0; padding: 0; list-style: none; }
+.earlier__all button { min-height: 36px; padding: 0; font: inherit; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); background: none; border: 0; cursor: pointer; }
 .earlier__all button:hover { text-decoration: underline; }
 </style>

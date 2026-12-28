@@ -203,8 +203,8 @@ function onKeydown(event) {
     width: min(26rem, 100vw);
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
-    padding: 1rem;
+    gap: var(--space-3);
+    padding: var(--space-4);
     background: var(--surface);
     border-inline-start: 1px solid var(--border);
     /* The one shadow on this screen: the panel really is above the page. */
@@ -216,9 +216,9 @@ function onKeydown(event) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0.25rem;
+    padding: var(--space-1);
     border: 0;
-    border-radius: 0.3125rem;
+    border-radius: var(--corner-mark);
     background: none;
     color: var(--text-muted);
     cursor: pointer;
@@ -233,7 +233,7 @@ function onKeydown(event) {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: var(--space-3);
 }
 
 .ask__who {
@@ -243,14 +243,14 @@ function onKeydown(event) {
 .ask__eyebrow {
     margin: 0;
     color: var(--text-muted);
-    font-size: 0.75rem;
+    font-size: var(--type-0);
 }
 
 .ask__subject {
-    margin: 0.125rem 0 0;
-    font-size: 1rem;
-    font-weight: 600;
-    line-height: 1.35;
+    margin: var(--space-1) 0 0;
+    font-size: var(--type-2);
+    font-weight: 500;
+    line-height: var(--leading-head);
     /* A long product name wraps; it does not widen the panel or get an ellipsis, because the
        part that identifies one variant from another is usually at the end. */
     overflow-wrap: anywhere;
@@ -259,22 +259,20 @@ function onKeydown(event) {
 .ask__intents {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.375rem;
+    gap: var(--space-2);
 }
 
 .ask__intent {
-    padding: 0.3125rem 0.625rem;
-    border: 1px solid var(--border);
-    border-radius: 0.375rem;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--corner-mark);
     background: var(--surface);
     color: var(--text);
     font: inherit;
-    font-size: 0.8125rem;
+    font-size: var(--type-1);
     cursor: pointer;
 }
 
 .ask__intent:hover:not(:disabled) {
-    border-color: var(--hero);
     background: var(--surface-sunken, var(--brand-50));
 }
 
@@ -289,41 +287,40 @@ function onKeydown(event) {
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 0.875rem;
-    padding-inline-end: 0.25rem;
+    gap: var(--space-3);
+    padding-inline-end: var(--space-1);
 }
 
 .ask__composer {
     display: flex;
     align-items: flex-end;
-    gap: 0.5rem;
-    padding-top: 0.75rem;
+    gap: var(--space-2);
+    padding-top: var(--space-3);
     border-top: 1px solid var(--border);
 }
 
 .ask__input {
     flex: 1;
     min-width: 0;
-    padding: 0.5rem 0.625rem;
-    border: 1px solid var(--border);
-    border-radius: 0.375rem;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--corner-mark);
     background: var(--surface);
     color: var(--text);
     font: inherit;
-    font-size: 0.875rem;
+    font-size: var(--type-1);
     resize: none;
 }
 .ask__input::placeholder { color: var(--text-subtle); }
 
 .ask__more {
     margin: 0;
-    font-size: 0.8125rem;
+    font-size: var(--type-1);
 }
 
 .ask__link {
     display: inline-flex;
     align-items: center;
-    gap: 0.3125rem;
+    gap: var(--space-1);
     color: var(--text-muted);
     text-decoration: none;
 }
@@ -346,8 +343,8 @@ function onKeydown(event) {
         max-height: 78vh;
         border-inline-start: 0;
         border-top: 1px solid var(--border);
-        border-start-start-radius: 0.75rem;
-        border-start-end-radius: 0.75rem;
+        border-start-start-radius: var(--corner-inner);
+        border-start-end-radius: var(--corner-inner);
         box-shadow: 0 -8px 24px -16px var(--panel-shade);
     }
 }

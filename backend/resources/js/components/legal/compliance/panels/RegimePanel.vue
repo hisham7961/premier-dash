@@ -45,7 +45,7 @@ const who = computed(() => regime.value.determined_on && isolateFigures(t('legal
 </template>
 
 <style scoped>
-.regime { display: grid; justify-items: start; gap: 6px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.regime__basis, .regime__who { margin: 0; max-width: 46rem; font-size: 13.5px; line-height: 1.8; color: var(--text-muted); }
-.regime__who a { color: var(--brand-ink); }
+.regime { display: grid; justify-items: start; gap: var(--space-2); padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.regime__basis, .regime__who { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
+.regime__who a { color: var(--brand-ink); text-decoration-line: underline; }
 </style>

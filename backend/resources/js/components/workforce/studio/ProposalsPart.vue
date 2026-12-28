@@ -80,18 +80,18 @@ const newFor = (one) => ({ path: '/workforce/studio/new', query: { from: `role:$
 </template>
 
 <style scoped>
-.quiet { margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .proposals, .aside, .proposal__why { list-style: none; margin: 0; padding: 0; }
-.proposal { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr) auto; gap: 12px 28px; padding: 16px 0; border-block-end: 1px solid var(--border); }
-.proposal h3 { margin: 0 0 4px; font-size: 16px; font-weight: 600; line-height: 1.5; }
-.proposal__why { margin-block-start: 8px; display: grid; gap: 4px; line-height: 1.6; }
-.proposal__why small, .aside small { font-size: 12px; color: var(--text-muted); }
-.proposal__facts { margin: 0; display: grid; gap: 6px; align-content: start; font-size: 13px; line-height: 1.6; }
-.proposal__facts div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px; }
+.proposal { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr) auto; gap: var(--space-3) var(--space-5); padding: var(--space-4) 0; border-block-end: 1px solid var(--border); }
+.proposal h3 { margin: 0 0 var(--space-1); font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); }
+.proposal__why { margin-block-start: var(--space-2); display: grid; gap: var(--space-1); line-height: var(--leading-body); }
+.proposal__why small, .aside small { font-size: var(--type-0); color: var(--text-muted); }
+.proposal__facts { margin: 0; display: grid; gap: var(--space-2); align-content: start; font-size: var(--type-1); line-height: var(--leading-body); }
+.proposal__facts div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: var(--space-2); }
 dt { color: var(--text-muted); }
 dd { margin: 0; }
-.proposal__acts { display: grid; gap: 4px; align-content: start; justify-items: start; }
-.act { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 600; }
-.aside li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 8px 0; line-height: 1.7; }
-@media (max-width: 900px) { .proposal { grid-template-columns: minmax(0, 1fr); } .proposal__acts { display: flex; flex-wrap: wrap; gap: 4px 16px; } }
+.proposal__acts { display: grid; gap: var(--space-1); align-content: start; justify-items: start; }
+.act { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 500; }
+.aside li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-2) 0; line-height: var(--leading-body); }
+@media (max-width: 900px) { .proposal { grid-template-columns: minmax(0, 1fr); } .proposal__acts { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); } }
 </style>

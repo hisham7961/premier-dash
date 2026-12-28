@@ -46,5 +46,5 @@ const rows = computed(() => drawn.value.flatMap(({ key, name, points }) => point
 </template>
 
 <style scoped>
-.none { margin: 0; max-width: 46rem; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.none { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

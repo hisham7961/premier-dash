@@ -1,10 +1,10 @@
 /* What the shared parts of the center say of what they are given, and above all of what they are not given. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { openPage } from '../../../testing/openPage.mjs';
 import { routes } from '../../../router.js';
 import { STATES } from '../../../lib/workforce/states.js';
+import { isMark } from '../../../lib/icons.js';
 import { initialsOf } from '../../../lib/workforce/people.js';
 import { NOT_THERE_YET, holderOf, workforceOffices } from '../../../testing/workforce.mjs';
 import en from '../../../i18n/workforce/parts.en.js';
@@ -34,10 +34,9 @@ const nura = { id: 'd12', being: 'ai', name: 'Nura Salem', name_ar: 'نورة ا
 const sami = { id: 'u7', being: 'human', name: 'Sami Hadi', title: 'Reviewer', state: 'available' };
 
 test('every state has a mark that is declared and a word of its own', () => {
-    const icons = readFileSync(new URL('../../UiIcon.vue', import.meta.url), 'utf8');
     for (const [of, states] of Object.entries(STATES)) {
         assert.deepEqual(Object.keys(states).sort(), Object.keys(en.states[of]).sort(), of);
-        for (const [, icon] of Object.values(states)) assert.match(icons, new RegExp(`\\n    ${icon}: \\[`), `${icon} is not declared`);
+        for (const [, icon] of Object.values(states)) assert.ok(isMark(icon), `${icon} is not declared`);
         const words = Object.values(en.states[of]);
         assert.equal(new Set(words).size, words.length, `two states of ${of} are called the same`);
     }

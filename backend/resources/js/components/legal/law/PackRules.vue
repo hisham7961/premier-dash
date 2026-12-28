@@ -51,5 +51,5 @@ const writing = computed(() => ({ name: 'legal.rule.write', params: { pack: prop
 </template>
 
 <style scoped>
-.write { display: inline-flex; align-items: center; min-height: 36px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.write { display: inline-flex; align-items: center; min-height: 36px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 </style>

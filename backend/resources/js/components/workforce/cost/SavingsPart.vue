@@ -57,7 +57,7 @@ const says = (model, digits) => [
 </template>
 
 <style scoped>
-.head { margin: 16px 0 8px; font-size: 14px; line-height: 22px; font-weight: 600; color: var(--text); }
-.model small { display: block; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
-.note { margin: 10px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.head { margin: var(--space-4) 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.model small { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.note { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

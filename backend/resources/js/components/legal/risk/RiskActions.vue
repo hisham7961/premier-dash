@@ -108,42 +108,41 @@ const by = (one) => (one.target_on ? t('legal.risk.work.byDate', { date: formatD
 </template>
 
 <style scoped>
-.none { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.why { margin-block-end: 10px; font-size: 13.5px; }
+.none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.why { margin-block-end: var(--space-2); font-size: var(--type-1); }
 .work {
     margin: 0;
     padding: 0;
     list-style: none;
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
 .work__one {
     display: grid;
-    gap: 6px 24px;
-    padding: 12px 16px;
-    font-size: 14px;
-    line-height: 1.7;
+    gap: var(--space-2) var(--space-5);
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
 }
 .work__one + .work__one { border-block-start: 1px solid var(--border); }
-.work__one--over .work__title { font-weight: 450; color: var(--text-muted); }
+.work__one--over .work__title { font-weight: 400; color: var(--text-muted); }
 .work p { margin: 0; overflow-wrap: anywhere; }
-.work__title { font-weight: 600; color: var(--text); }
-.work__quiet { font-size: 13px; color: var(--text-muted); }
-.work__held { font-size: 13px; color: var(--warning-text); }
-.work__late { font-size: 13px; font-weight: 600; color: var(--danger-text); }
+.work__title { font-weight: 500; color: var(--text); }
+.work__quiet { font-size: var(--type-1); color: var(--text-muted); }
+.work__held { font-size: var(--type-1); color: var(--warning-text); }
+.work__late { font-size: var(--type-1); font-weight: 500; color: var(--danger-text); }
 .work__move {
-    padding: 4px 0;
+    padding: var(--space-1) 0;
     font: inherit;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--type-1);
+    font-weight: 500;
     color: var(--brand-ink);
     background: none;
     border: 0;
     cursor: pointer;
 }
 .work__move:hover { text-decoration: underline; }
-.add { margin-block-start: 12px; }
+.add { margin-block-start: var(--space-3); }
 @media (min-width: 720px) {
     .work__one { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 0.8fr); }
 }

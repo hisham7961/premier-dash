@@ -88,7 +88,7 @@ const table = computed(() => ({
 </template>
 
 <style scoped>
-.said { max-width: 78ch; margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.payments { margin-block-start: 12px; }
-.open { font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
+.said { max-width: 78ch; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.payments { margin-block-start: var(--space-3); }
+.open { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 </style>

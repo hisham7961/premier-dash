@@ -109,22 +109,22 @@ const when = (one) => inOneLine([
 </template>
 
 <style scoped>
-.knowledge { display: grid; gap: 24px; }
-.ask { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.knowledge { display: grid; gap: var(--space-5); }
+.ask { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); }
 .ask__words { flex: 1 1 18rem; max-width: 34rem; }
 .found { margin: 0; padding: 0; list-style: none; border-block-start: 1px solid var(--border); }
-.found li { padding: 14px 2px; border-block-end: 1px solid var(--border); }
+.found li { padding: var(--space-4) var(--space-1); border-block-end: 1px solid var(--border); }
 .found p { margin: 0; }
-.found__name { font-size: 14.5px; font-weight: 600; line-height: 1.6; color: var(--text); }
-.found__passage { max-width: 46rem; margin: 6px 0; padding-inline-start: 14px; border-inline-start: 2px solid var(--border-strong); font-size: 15px; line-height: 1.9; color: var(--text); }
-.found__name a { color: var(--brand-ink); text-decoration: none; }
+.found__name { font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
+.found__passage { max-width: 46rem; margin: var(--space-2) 0; padding-inline-start: var(--space-4); border-inline-start: 2px solid var(--border-strong); font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); }
+.found__name a { color: var(--brand-ink); text-decoration-line: underline; }
 .found__name a:hover { text-decoration: underline; }
-.quiet { max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.beside strong { font-weight: 600; color: var(--text); }
+.quiet { max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.beside strong { font-weight: 500; color: var(--text); }
 .beside strong::after { content: ':'; }
 .warn { color: var(--warning-text); }
-.link { font-size: 13px; color: var(--brand-ink); overflow-wrap: anywhere; }
-.unread { font-size: 13px; line-height: 1.8; color: var(--text-muted); }
-.unread__title { margin: 0 0 4px; font-size: 13.5px; font-weight: 600; color: var(--text); }
-.unread ul { margin: 0; padding-inline-start: 1.25rem; }
+.link { font-size: var(--type-1); color: var(--brand-ink); text-decoration-line: underline; overflow-wrap: anywhere; }
+.unread { font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
+.unread__title { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.unread ul { margin: 0; padding-inline-start: var(--space-5); }
 </style>

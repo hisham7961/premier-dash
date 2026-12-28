@@ -35,9 +35,9 @@ const far = computed(() => {
 </template>
 
 <style scoped>
-.due { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.due { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); }
 .due__on { white-space: nowrap; }
-.due__far { font-size: 13px; color: var(--text-muted); white-space: nowrap; }
-.due__far--past { font-weight: 600; color: var(--danger-text); }
-.due__far--soon { font-weight: 600; color: var(--warning-text); }
+.due__far { font-size: var(--type-1); color: var(--text-muted); white-space: nowrap; }
+.due__far--past { font-weight: 500; color: var(--danger-text); }
+.due__far--soon { font-weight: 500; color: var(--warning-text); }
 </style>

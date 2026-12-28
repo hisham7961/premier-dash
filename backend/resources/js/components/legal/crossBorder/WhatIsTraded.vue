@@ -104,8 +104,8 @@ const explained = computed(() => [
 </template>
 
 <style scoped>
-.line { color: var(--text); font-weight: 600; }
-.line--part { font-weight: 400; padding-inline-start: 16px; }
-.under { display: block; max-width: 40rem; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); white-space: normal; }
-.way { display: inline-block; font-size: 12.5px; line-height: 1.6; font-weight: 600; color: var(--brand-ink); }
+.line { color: var(--text); font-weight: 500; }
+.line--part { font-weight: 400; padding-inline-start: var(--space-4); }
+.under { display: block; max-width: 40rem; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); white-space: normal; }
+.way { display: inline-block; font-size: var(--type-0); line-height: var(--leading-body); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 </style>

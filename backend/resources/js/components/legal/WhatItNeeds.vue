@@ -48,7 +48,7 @@ function opened(event) {
 </template>
 
 <style scoped>
-.needs { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
-.needs__name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-weight: 600; color: var(--text); }
+.needs { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.needs__name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); font-weight: 500; color: var(--text); }
 .needs p { margin: 0; }
 </style>

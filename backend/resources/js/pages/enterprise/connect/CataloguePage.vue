@@ -81,13 +81,13 @@ const columns = computed(() => [
 </template>
 
 <style scoped>
-.name { font-weight: 600; }
-.line { display: block; font-size: 14px; line-height: 1.6; }
+.name { font-weight: 500; }
+.line { display: block; font-size: var(--type-1); line-height: var(--leading-body); }
 .tells { max-width: 40ch; }
 .quiet { color: var(--text-muted); }
 /* The whole of it stands on the page of the provider. */
 .why { display: -webkit-box; overflow: hidden; max-width: 34ch; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.else { display: grid; gap: 8px; font-size: 14px; line-height: 1.7; }
+.else { display: grid; gap: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); }
 .else p { margin: 0; }
-.else a { display: block; font-weight: 600; color: var(--brand-ink); }
+.else a { display: block; font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 </style>

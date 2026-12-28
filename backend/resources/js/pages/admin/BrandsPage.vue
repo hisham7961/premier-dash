@@ -234,21 +234,21 @@ onMounted(load);
 </template>
 
 <style scoped>
-.sub { margin: 2px 0 0; color: var(--text-subtle); }
-.form { display: flex; flex-direction: column; gap: 14px; }
-.maps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.maps__item { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.maps__value { font-size: 12.5px; color: var(--text-muted); }
+.sub { margin: var(--space-1) 0 0; color: var(--text-subtle); }
+.form { display: flex; flex-direction: column; gap: var(--space-3); }
+.maps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.maps__item { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.maps__value { font-size: var(--type-0); color: var(--text-muted); }
 .maps__off { flex-basis: 100%; margin: 0; color: var(--text-muted); }
 .link {
     border: 0;
     background: transparent;
     color: var(--brand-ink);
     font: inherit;
-    font-size: 13.5px;
-    font-weight: 600;
+    font-size: var(--type-1);
+    font-weight: 500;
     cursor: pointer;
-    padding: 4px;
+    padding: var(--space-1);
 }
 .link--danger { color: var(--danger-text); }
 .muted { margin: 0; color: var(--text-subtle); }

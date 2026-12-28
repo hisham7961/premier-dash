@@ -97,5 +97,5 @@ const settle = (contact) => dialog.ask({
 </template>
 
 <style scoped>
-.contacts { display: grid; gap: 24px; }
+.contacts { display: grid; gap: var(--space-5); }
 </style>

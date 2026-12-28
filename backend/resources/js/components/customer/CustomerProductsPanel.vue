@@ -323,31 +323,31 @@ watch(() => filters.query, () => load(), { deep: true });
  * The bottom border is what separates the two without a second card's worth of chrome.
  */
 .products__head {
-    padding: 0 20px 14px;
+    padding: 0 var(--space-5) var(--space-4);
     border-bottom: 1px solid var(--border);
 }
-.products__notes { padding: 14px 20px; }
+.products__notes { padding: var(--space-4) var(--space-5); }
 .note {
-    margin: 10px 0 0;
-    font-size: 12.5px;
+    margin: var(--space-2) 0 0;
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 /* The same note in the tone that says something did not go as asked. The sentence carries the
    whole meaning on its own, so a reader who cannot see the colour loses nothing. */
 .note--caution { color: var(--warning-text); }
 .products__basis { max-width: 320px; }
-.name { font-weight: 600; }
+.name { font-weight: 500; }
 .name__sku {
-    margin-inline-start: 8px;
-    font-size: 11.5px;
+    margin-inline-start: var(--space-2);
+    font-size: var(--type-0);
     color: var(--text-muted);
     font-family: var(--font-mono);
 }
 /* The unit sits with the figure rather than in a column of its own: most catalogues have one
    unit, and a column that reads "Unit" forty times down a table earns nothing. */
 .unit {
-    margin-inline-start: 4px;
-    font-size: 11.5px;
+    margin-inline-start: var(--space-1);
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 .unavailable {

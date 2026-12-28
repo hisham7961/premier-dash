@@ -141,13 +141,13 @@ const mayTakeBack = computed(() => auth.can('admin.manage_users'));
 </template>
 
 <style scoped>
-.company { font-weight: 600; color: var(--text); }
+.company { font-weight: 500; color: var(--text); }
 .cell { display: inline-block; }
 .who { display: block; }
-.how { font-size: 12.5px; color: var(--text-muted); }
-.short { display: block; margin-block-start: 2px; font-size: 12.5px; font-weight: 600; line-height: 1.6; color: var(--warning-text); }
-.over { margin-block-start: 12px; }
-.over summary { width: fit-content; margin-block-end: 8px; font-size: 13.5px; font-weight: 600; color: var(--text-muted); cursor: pointer; }
+.how { font-size: var(--type-0); color: var(--text-muted); }
+.short { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: 500; line-height: var(--leading-body); color: var(--warning-text); }
+.over { margin-block-start: var(--space-3); }
+.over summary { width: fit-content; margin-block-end: var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); cursor: pointer; }
 .over summary:hover { color: var(--text); }
 @media (max-width: 640px) {
     .cell { text-align: end; }

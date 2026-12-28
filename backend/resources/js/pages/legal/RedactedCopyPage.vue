@@ -119,7 +119,7 @@ async function make() {
       </template>
 
       <template v-else>
-        <AlertBanner tone="info" icon="i" :title="t('legal.redaction.means')" :body="inLocale(meta.means, 'text', locale)" />
+        <AlertBanner tone="info" :title="t('legal.redaction.means')" :body="inLocale(meta.means, 'text', locale)" />
         <AlertBanner v-if="meta.recognised" :title="t('legal.document.file.recognised')" :body="inLocale(meta.recognised, 'text', locale)" />
         <div class="columns">
           <PageSection :title="t('legal.redaction.words')" :subtitle="howMany">
@@ -179,43 +179,43 @@ async function make() {
 </template>
 
 <style scoped>
-.columns { display: grid; gap: 28px; }
-.column { display: grid; align-content: start; gap: 28px; min-width: 0; }
-.as { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--text); cursor: pointer; }
+.columns { display: grid; gap: var(--space-5); }
+.column { display: grid; align-content: start; gap: var(--space-5); min-width: 0; }
+.as { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--type-1); color: var(--text); cursor: pointer; }
 .as input { accent-color: var(--brand-600); }
 .sheet {
     max-height: 70vh;
     overflow: auto;
-    padding: 20px;
+    padding: var(--space-5);
     white-space: pre-wrap;
     /* A paper in both languages: each line runs the way it is written. */
     unicode-bidi: plaintext;
     overflow-wrap: anywhere;
-    font-size: 14.5px;
-    line-height: 1.9;
+    font-size: var(--type-2);
+    line-height: var(--leading-read);
     color: var(--text);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
-.sheet del { padding-inline: 1px; color: var(--danger-text); background: var(--danger-tint); }
-.sheet .mark { color: var(--text); letter-spacing: -1px; }
-.choose, .finish { display: grid; gap: 14px; }
+.sheet del { padding-inline: var(--space-1); color: var(--danger-text); background: var(--danger-tint); }
+.sheet .mark { color: var(--text); }
+.choose, .finish { display: grid; gap: var(--space-3); }
 .finish .btn { justify-self: start; }
-.picked { display: grid; justify-items: start; gap: 8px; padding: 12px; background: var(--brand-50); border-radius: var(--radius-md); }
-.picked p { margin: 0; max-height: 6.8em; overflow: auto; font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
-.typed { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.picked { display: grid; justify-items: start; gap: var(--space-2); padding: var(--space-3); background: var(--brand-50); border-radius: var(--radius-md); }
+.picked p { margin: 0; max-height: 6.8em; overflow: auto; font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
+.typed { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2); }
 .typed .field { flex: 1 1 12rem; min-width: 0; }
-.quiet { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.passages { margin: 14px 0 0; padding: 0 14px; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.passages li { padding-block: 10px; }
+.quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.passages { margin: var(--space-3) 0 0; padding: 0 var(--space-4); list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
+.passages li { padding-block: var(--space-3); }
 .passages li + li { border-block-start: 1px solid var(--border); }
-.passages__text { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.7; overflow-wrap: anywhere; }
-.passages__row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block-start: 6px; }
+.passages__text { margin: 0; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); overflow-wrap: anywhere; }
+.passages__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block-start: var(--space-2); }
 .passages__row > :first-child { flex: 1 1 10rem; min-width: 0; }
 @media (max-width: 1099px) {
     .sheet { max-height: 50vh; }
 }
 @media (min-width: 1100px) {
-    .columns { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 32px; }
+    .columns { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: var(--space-6); }
 }
 </style>

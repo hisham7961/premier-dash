@@ -41,9 +41,9 @@ const needs = (one) => one.takes.filter(({ needed }) => needed).map(({ key }) =>
 </template>
 
 <style scoped>
-.ways { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: start; margin: 0; padding: 0; list-style: none; }
-.ways__in { display: grid; justify-items: start; gap: 8px; }
-.ways p { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); overflow-wrap: anywhere; }
-.ways strong { display: block; font-weight: 600; color: var(--text); }
+.ways { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); align-items: start; margin: 0; padding: 0; list-style: none; }
+.ways__in { display: grid; justify-items: start; gap: var(--space-2); }
+.ways p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
+.ways strong { display: block; font-weight: 500; color: var(--text); }
 @media (min-width: 1000px) { .ways { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>

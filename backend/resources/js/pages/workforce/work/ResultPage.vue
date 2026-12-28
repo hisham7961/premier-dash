@@ -86,13 +86,13 @@ const takeFile = () => dialog.ask({
 </template>
 
 <style scoped>
-.result, .result__main, .result__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-content: start; }
+.result, .result__main, .result__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); align-content: start; }
 .result p { margin: 0; }
-.result__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 24px; }
-.result__head > div:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
-.result__draft { font-size: 14px; line-height: 1.7; color: var(--text); }
-.result__none { font-size: 14px; color: var(--text-muted); }
-.result__ways { display: flex; flex-wrap: wrap; gap: 0 20px; }
-.result__ways a { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 600; }
-@media (min-width: 1100px) { .result { grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 32px; } }
+.result__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-3) var(--space-5); }
+.result__head > div:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
+.result__draft { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.result__none { font-size: var(--type-1); color: var(--text-muted); }
+.result__ways { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
+.result__ways a { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); text-decoration-line: underline; font-weight: 500; }
+@media (min-width: 1100px) { .result { grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: var(--space-6); } }
 </style>

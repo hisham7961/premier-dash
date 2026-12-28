@@ -104,10 +104,10 @@ const give = () => dialog.ask(async () => {
 </template>
 
 <style scoped>
-.advice { display: grid; gap: 12px; min-width: 0; }
-.advice h2 { margin: 0; max-width: 46rem; font-size: 19px; line-height: 1.6; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 14px; color: var(--text-muted); }
-.said { margin: 0; max-width: 46rem; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.steps { margin: 0 0 16px; list-style: decimal; padding-inline-start: 22px; max-width: 46rem; font-size: 14.5px; line-height: 1.8; color: var(--text); }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.advice { display: grid; gap: var(--space-3); min-width: 0; }
+.advice h2 { margin: 0; max-width: 46rem; font-size: var(--type-4); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font-size: var(--type-1); color: var(--text-muted); }
+.said { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.steps { margin: 0 0 var(--space-4); list-style: decimal; padding-inline-start: var(--space-5); max-width: 46rem; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 </style>

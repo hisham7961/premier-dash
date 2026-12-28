@@ -51,10 +51,10 @@ const lines = computed(() => [
 </template>
 
 <style scoped>
-.here { margin-block-start: 14px; padding-block-start: 12px; border-block-start: 1px solid var(--border); }
-.here h4 { margin: 0; font-size: 14px; font-weight: 600; color: var(--text); }
-.here__figures { max-width: 40rem; margin-block-start: 6px; }
-.here__why, .here__line { margin: 6px 0 0; max-width: 46rem; font-size: 13.5px; line-height: 1.7; }
+.here { margin-block-start: var(--space-3); padding-block-start: var(--space-3); border-block-start: 1px solid var(--border); }
+.here h4 { margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.here__figures { max-width: 40rem; margin-block-start: var(--space-2); }
+.here__why, .here__line { margin: var(--space-2) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); }
 .here__why { color: var(--text); }
 .here__line { color: var(--text-muted); }
 </style>

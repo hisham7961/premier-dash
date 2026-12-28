@@ -75,16 +75,16 @@ useWhileUnderWay(() => event.value?.turns.some(({ state }) => ['waiting', 'worki
 </template>
 
 <style scoped>
-.stands { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0 0 20px; font-size: 14px; }
-.quiet { margin: 0; color: var(--text-muted); font-size: 14px; line-height: 1.7; }
-.mono { font-family: var(--font-mono, monospace); font-size: 13px; }
+.stands { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0 0 var(--space-4); font-size: var(--type-1); }
+.quiet { margin: 0; color: var(--text-muted); font-size: var(--type-1); line-height: var(--leading-body); }
+.mono { font-family: var(--font-mono, monospace); font-size: var(--type-1); }
 /* Each step rests on the one before it: a line leads down from it. */
 .trace { margin: 0; padding: 0; list-style: none; }
-.trace li { position: relative; padding: 0 0 20px; padding-inline-start: 22px; border-inline-start: 1px solid var(--border); }
+.trace li { position: relative; padding: 0 0 var(--space-5); padding-inline-start: var(--space-5); border-inline-start: 1px solid var(--border); }
 .trace li:last-child { padding-bottom: 0; border-inline-start-color: transparent; }
-.trace li::before { content: ''; position: absolute; inset-block-start: 7px; inset-inline-start: -5px; inline-size: 9px; block-size: 9px; background: var(--surface); border: 2px solid var(--text-muted); border-radius: 50%; }
-.trace h3 { margin: 0 0 4px; font-size: 14px; font-weight: 600; line-height: 1.6; }
-.trace p { margin: 0 0 2px; }
-.played { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.trace li::before { content: ''; position: absolute; inset-block-start: 7px; inset-inline-start: -5px; inline-size: 9px; block-size: 9px; background: var(--surface); border: 2px solid var(--text-muted); border-radius: var(--corner-pill); }
+.trace h3 { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); }
+.trace p { margin: 0 0 var(--space-1); }
+.played { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 .played__why { margin: 0; overflow-wrap: anywhere; }
 </style>

@@ -111,12 +111,12 @@ const title = computed(() => inLocale(one.value?.employee, 'name', locale.value)
 </template>
 
 <style scoped>
-.learns { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr); gap: 28px 32px; align-items: start; }
-.learns__main, .learns__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; min-width: 0; align-content: start; }
-.learns__parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-.learns__parts p { margin: 0; font-size: 14px; color: var(--text-muted); }
-.learns__now { margin: 0; padding: 10px 14px; font-size: 14.5px; line-height: 1.7; background: var(--surface-sunken); border-radius: var(--radius-md); }
-.learns__ways { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 4px 0 0; }
-.learns__ways a, .learns__now a { display: inline-flex; align-items: center; min-height: 40px; font-weight: 600; color: var(--brand-ink); }
+.learns { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr); gap: var(--space-5) var(--space-6); align-items: start; }
+.learns__main, .learns__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); min-width: 0; align-content: start; }
+.learns__parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.learns__parts p { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
+.learns__now { margin: 0; padding: var(--space-3) var(--space-4); font-size: var(--type-2); line-height: var(--leading-body); background: var(--surface-sunken); border-radius: var(--radius-md); }
+.learns__ways { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: var(--space-1) 0 0; }
+.learns__ways a, .learns__now a { display: inline-flex; align-items: center; min-height: 40px; font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 @media (max-width: 1000px) { .learns { grid-template-columns: minmax(0, 1fr); } }
 </style>

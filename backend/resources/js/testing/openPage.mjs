@@ -201,6 +201,8 @@ function detach(piece) {
 
 /** Where a dialog is drawn: at the end of whichever page is open. */
 let body = null;
+/** The command bar over it, where a page puts its name, its scope and the state of its figures (`frame/InBar.vue`). */
+let bar = null;
 
 const surface = {
     createElement: (tag) => new Piece(tag),
@@ -219,7 +221,7 @@ const surface = {
     remove: detach,
     parentNode: (piece) => piece.parent,
     nextSibling: (piece) => piece.parent?.children[piece.parent.children.indexOf(piece) + 1] ?? null,
-    querySelector: () => body,
+    querySelector: (selector) => bar?.[selector] ?? body,
     setScopeId() {},
     insertStaticContent(content, parent, before) {
         const piece = new Piece('div', content.replace(/<[^>]+>/g, ' '));
@@ -336,6 +338,8 @@ export async function openPage(path, { answers = {}, otherwise, locale = 'en', p
     const faults = [];
     const root = new Piece('#root');
     body = root;
+    bar = Object.fromEntries(['name', 'scope', 'state'].map((place) => [`#bar-${place}`, new Piece('div')]));
+    for (const place of Object.values(bar)) surface.insert(place, root);
     const router = createRouter({ history: createMemoryHistory(), routes });
     const app = createRenderer(surface).createApp({
         // The shell listens for its reader's rights; what else it draws is no part of a page.

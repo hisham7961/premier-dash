@@ -224,39 +224,38 @@ function finished() {
 
 <style scoped>
 .lead {
-    padding: 18px 20px;
+    padding: var(--space-4) var(--space-5);
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
-.others { font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
-.lead__chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
-.lead__said { margin: 0 0 12px; max-width: 60ch; font-size: 18px; font-weight: 600; line-height: 1.55; color: var(--text); }
+.others { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.lead__chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-2); }
+.lead__said { margin: 0 0 var(--space-3); max-width: 60ch; font-size: var(--type-3); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
 /* Two columns at most, ruled straight across: the gap between them is inside each cell. */
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(320px, 40%)), 1fr)); margin: 0; font-size: 14px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(320px, 40%)), 1fr)); margin: 0; font-size: var(--type-1); }
 .facts > div {
     display: grid;
     grid-template-columns: minmax(7rem, 11rem) minmax(0, 1fr);
-    gap: 14px;
-    padding-block: 8px;
-    padding-inline-end: 20px;
+    gap: var(--space-3);
+    padding-block: var(--space-2);
+    padding-inline-end: var(--space-5);
     border-block-start: 1px solid var(--border);
 }
 .facts > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .facts dt { color: var(--text-muted); }
 .facts dd { margin: 0; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
 .facts dd.quiet { color: var(--text-muted); }
-.facts--framed { overflow: hidden; padding-inline: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.facts--framed { overflow: hidden; padding-inline: var(--space-5); background: var(--surface); border-radius: var(--radius-lg); }
 /* The frame is the first rule, over however many cells the first row has. */
 .facts--framed > div { margin-block-start: -1px; }
-.standing { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.prose { margin: 0; max-width: 72ch; font-size: 14.5px; line-height: 1.8; color: var(--text); overflow-wrap: anywhere; }
+.standing { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.prose { margin: 0; max-width: 72ch; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); overflow-wrap: anywhere; }
 .prose--theirs { white-space: pre-line; }
-.by { margin: 4px 0 0; font-size: 13px; color: var(--text-muted); }
-.acts { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 14px; }
+.by { margin: var(--space-1) 0 0; font-size: var(--type-1); color: var(--text-muted); }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
 @media (max-width: 640px) {
-    .lead { padding: 14px 16px; }
+    .lead { padding: var(--space-4) var(--space-4); }
     .facts > div { grid-template-columns: minmax(0, 38%) minmax(0, 1fr); padding-inline-end: 0; }
-    .facts--framed { padding-inline: 16px; }
+    .facts--framed { padding-inline: var(--space-4); }
 }
 </style>

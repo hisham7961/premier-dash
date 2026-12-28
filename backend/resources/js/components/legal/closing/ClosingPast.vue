@@ -109,7 +109,7 @@ const groups = computed(() => {
 </template>
 
 <style scoped>
-.past { padding-inline: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.past + .past { margin-block-start: 12px; }
-.past h3 { margin: 0; padding-block: 12px 2px; font-size: 13.5px; font-weight: 600; color: var(--text-muted); }
+.past { padding-inline: var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.past + .past { margin-block-start: var(--space-3); }
+.past h3 { margin: 0; padding-block: var(--space-3) var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
 </style>

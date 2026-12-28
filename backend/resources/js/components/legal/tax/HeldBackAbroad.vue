@@ -140,7 +140,7 @@ function done() {
   <PageSection :title="word('title')" :subtitle="word('body')">
     <template #actions>
       <BookPicker :books="books" :book="book" @choose="choose" />
-      <PeriodPicker class="period" />
+      <PeriodPicker in-place class="period" />
     </template>
     <ResourceState :resource="list" :rows="3">
       <NothingYet v-if="found === null" :text="t('legal.frame.closedBooks')" />
@@ -170,8 +170,8 @@ function done() {
 </template>
 
 <style scoped>
-.amount { font-size: 14px; font-weight: 600; color: var(--text); }
+.amount { font-size: var(--type-1); font-weight: 500; color: var(--text); }
 .period { flex: 0 1 200px; }
-.remark { max-width: 78ch; margin: 10px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.remark a { font-weight: 600; color: var(--brand-ink); }
+.remark { max-width: 78ch; margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.remark a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 </style>

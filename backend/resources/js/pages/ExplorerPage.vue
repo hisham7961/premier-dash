@@ -530,11 +530,10 @@ watch(viewOptions, (options) => {
 .back {
     display: inline-flex;
     align-items: center;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm, 6px);
-    padding: 6px 12px;
-    font-size: 13px;
-    font-weight: 600;
+    border-radius: var(--radius-sm);
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--type-1);
+    font-weight: 500;
     color: var(--text);
     text-decoration: none;
     background: var(--surface);
@@ -542,35 +541,35 @@ watch(viewOptions, (options) => {
 .layout {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: var(--space-4);
 }
 .builder {
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: var(--space-4);
 }
 .builder__group {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--space-2);
 }
 .builder__group--row {
     display: grid;
-    gap: 12px;
+    gap: var(--space-3);
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
 }
 .builder__heading {
     display: flex;
     align-items: baseline;
-    gap: 8px;
+    gap: var(--space-2);
     margin: 0;
-    font-size: 13px;
-    font-weight: 650;
+    font-size: var(--type-1);
+    font-weight: 500;
     color: var(--text);
 }
 .builder__count {
-    font-size: 12px;
-    font-weight: 600;
+    font-size: var(--type-0);
+    font-weight: 500;
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
     direction: ltr;
@@ -579,35 +578,33 @@ watch(viewOptions, (options) => {
 .chips {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--space-2);
 }
 .chips__label {
     margin: 0;
-    font-size: 12px;
-    font-weight: 600;
+    font-size: var(--type-0);
+    font-weight: 500;
     color: var(--text-muted);
 }
 .chips__row {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: var(--space-2);
 }
 .chip {
-    border: 1px solid var(--border);
-    background: var(--surface);
-    border-radius: 999px;
-    padding: 5px 12px;
+    background: var(--up);
+    border-radius: var(--corner-pill);
+    padding: var(--space-1) var(--space-3);
     font: inherit;
-    font-size: 12.5px;
+    font-size: var(--type-0);
     color: var(--text);
     cursor: pointer;
 }
 .chip:hover:not(:disabled) {
-    border-color: var(--brand-ink);
+    background: var(--body);
 }
 .chip--on {
     background: var(--brand-600);
-    border-color: var(--brand-ink);
     color: var(--text-on-brand);
 }
 .chip--off,
@@ -620,12 +617,12 @@ watch(viewOptions, (options) => {
 .builder__actions {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-2);
     flex-wrap: wrap;
 }
 .builder__hint {
     margin: 0;
-    font-size: 12.5px;
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 .saved {
@@ -639,8 +636,8 @@ watch(viewOptions, (options) => {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding: 10px 0;
+    gap: var(--space-3);
+    padding: var(--space-3) 0;
     border-bottom: 1px solid var(--border);
 }
 .saved__item:last-child {
@@ -650,7 +647,7 @@ watch(viewOptions, (options) => {
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--space-1);
     border: 0;
     background: transparent;
     padding: 0;
@@ -659,37 +656,37 @@ watch(viewOptions, (options) => {
     cursor: pointer;
 }
 .saved__name {
-    font-size: 14px;
-    font-weight: 600;
+    font-size: var(--type-1);
+    font-weight: 500;
     color: var(--text);
 }
 .saved__description,
 .saved__author {
-    font-size: 12.5px;
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 .saved__remove {
     border: 0;
     background: transparent;
     font: inherit;
-    font-size: 12.5px;
-    font-weight: 600;
+    font-size: var(--type-0);
+    font-weight: 500;
     color: var(--danger-text);
     cursor: pointer;
 }
 .share {
     display: flex;
-    gap: 8px;
+    gap: var(--space-2);
     align-items: flex-start;
-    margin-top: 6px;
-    font-size: 13px;
+    margin-top: var(--space-2);
+    font-size: var(--type-1);
     color: var(--text);
 }
 .share small {
     display: block;
-    margin-top: 2px;
-    font-size: 12px;
+    margin-top: var(--space-1);
+    font-size: var(--type-0);
     color: var(--text-muted);
-    line-height: 1.6;
+    line-height: var(--leading-body);
 }
 </style>

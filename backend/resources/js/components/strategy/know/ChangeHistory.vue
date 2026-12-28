@@ -52,5 +52,5 @@ const rows = computed(() => props.changes.map((one, index) => ({
 </template>
 
 <style scoped>
-.none { margin: 0; font-size: 14px; color: var(--text-muted); }
+.none { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
 </style>

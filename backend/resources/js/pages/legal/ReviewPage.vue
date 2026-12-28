@@ -90,9 +90,9 @@ const facts = computed(() => {
 </template>
 
 <style scoped>
-.lead__part { margin-block-start: 14px; }
-.lead__heading { margin: 0; font-size: 13.5px; font-weight: 600; line-height: 1.6; }
-.lead__lines { display: grid; gap: 4px; margin: 4px 0 0; padding-inline-start: 1.1rem; max-width: 44rem; font-size: 14px; line-height: 1.7; }
-.steps { margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.lead__part { margin-block-start: var(--space-3); }
+.lead__heading { margin: 0; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); }
+.lead__lines { display: grid; gap: var(--space-1); margin: var(--space-1) 0 0; padding-inline-start: var(--space-4); max-width: 44rem; font-size: var(--type-1); line-height: var(--leading-body); }
+.steps { margin: 0; padding: 0; list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
 .steps > * + * { border-block-start: 1px solid var(--border); }
 </style>

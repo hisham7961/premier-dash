@@ -19,6 +19,8 @@ import { useUiStore } from './stores/ui.js';
 import { readerScopedPlugin } from './stores/readerScoped.js';
 import { listen as listenForFaults } from './platform/reporter.js';
 import { openAnewWhereCodeIsGone } from './platform/pageCode.js';
+import { lettersCome } from './lib/letters.js';
+import { movePages } from './lib/pageMotion.js';
 
 const app = createApp(App);
 
@@ -45,8 +47,9 @@ applyDocumentLocale();
 
 // Before the first address is opened, whose code can be gone as well.
 openAnewWhereCodeIsGone(router);
+movePages(router);
 
-auth.bootstrap().finally(() => {
+Promise.allSettled([auth.bootstrap(), lettersCome()]).then(() => {
     app.use(router);
     app.mount('#app');
 });

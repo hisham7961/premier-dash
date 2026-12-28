@@ -45,20 +45,20 @@ const several = computed(() => new Set(props.lines.map((line) => line.company_id
 </template>
 
 <style scoped>
-.lines { display: grid; margin: 10px 0 0; padding: 0; list-style: none; }
+.lines { display: grid; margin: var(--space-2) 0 0; padding: 0; list-style: none; }
 .lines li {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 6px 16px;
-    padding-block: 8px;
+    gap: var(--space-2) var(--space-4);
+    padding-block: var(--space-2);
     border-block-start: 1px solid color-mix(in srgb, var(--warning) 28%, transparent);
 }
 .lines li > div { flex: 1 1 18rem; min-width: 0; }
-.lines__where { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 0; font-size: 14px; color: var(--text); }
-.lines__who { font-size: 13px; color: var(--text-muted); }
-.lines__what { margin: 2px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--text-muted); }
-.lines__go { color: var(--brand-ink); font-size: 13.5px; font-weight: 600; text-decoration: none; }
+.lines__where { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-1); color: var(--text); }
+.lines__who { font-size: var(--type-1); color: var(--text-muted); }
+.lines__what { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.lines__go { color: var(--brand-ink); font-size: var(--type-1); font-weight: 500; text-decoration-line: underline; }
 .lines__go:hover { text-decoration: underline; }
 </style>

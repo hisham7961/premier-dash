@@ -52,8 +52,8 @@ const toOne = (one) => ({ path: `/workforce/performance/${one.who.id.slice(1)}`,
 
 <style scoped>
 .days { width: 100%; max-width: 15rem; }
-.parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
-.parts h3 { margin: 0 0 8px; font-size: 15px; line-height: 1.6; }
-.parts ul { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.note { margin: 0; max-width: 60rem; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.parts h3 { margin: 0 0 var(--space-2); font-size: var(--type-2); line-height: var(--leading-body); }
+.parts ul { list-style: none; margin: 0; padding: 0; background: var(--surface); border-radius: var(--radius-lg); }
+.note { margin: 0; max-width: 60rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

@@ -31,5 +31,5 @@ const { resource, rows, meta, filters, set, clear, isNarrowed } = useStrategyLis
 </template>
 
 <style scoped>
-.narrow { margin-block-end: 12px; }
+.narrow { margin-block-end: var(--space-3); }
 </style>

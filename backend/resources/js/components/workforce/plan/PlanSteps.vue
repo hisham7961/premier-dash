@@ -44,13 +44,13 @@ const decides = computed(() => props.plan.understood.decides);
 </template>
 
 <style scoped>
-.none { margin: 0; font-size: 14px; color: var(--text-muted); }
-.parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
-.parts__title { margin: 0 0 8px; font-size: 13px; line-height: 1.6; font-weight: 600; color: var(--text-muted); }
-.parts__alone { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(232px, 100%), 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.none { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
+.parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.parts__title { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text-muted); }
+.parts__alone { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(232px, 100%), 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .parts__alone > li { display: grid; min-width: 0; }
-.joined { display: grid; justify-items: start; gap: 6px; padding: 12px 14px; background: var(--surface-sunken); border: 1px solid var(--border-strong); border-radius: var(--radius-md); }
-.joined h3 { margin: 0; font-size: 14.5px; line-height: 1.55; font-weight: 600; color: var(--text); }
-.joined p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--text-muted); overflow-wrap: anywhere; }
-.joined__way { display: inline-flex; align-items: center; min-height: 32px; font-size: 13px; font-weight: 600; color: var(--brand-ink); }
+.joined { display: grid; justify-items: start; gap: var(--space-2); padding: var(--space-3) var(--space-4); background: var(--surface-sunken); border: 1px solid var(--border-strong); border-radius: var(--radius-md); }
+.joined h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.joined p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
+.joined__way { display: inline-flex; align-items: center; min-height: 32px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 </style>

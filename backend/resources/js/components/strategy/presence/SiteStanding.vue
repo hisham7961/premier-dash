@@ -77,7 +77,7 @@ const timed = computed(() => [
 </template>
 
 <style scoped>
-.halves { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 28px; align-items: start; min-width: 0; }
-.part { display: grid; gap: 14px; min-width: 0; }
-.part h3 { margin: 6px 0 0; font-size: 15px; font-weight: 600; color: var(--text); }
+.halves { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--space-5); align-items: start; min-width: 0; }
+.part { display: grid; gap: var(--space-3); min-width: 0; }
+.part h3 { margin: var(--space-2) 0 0; font-size: var(--type-2); font-weight: 500; color: var(--text); }
 </style>

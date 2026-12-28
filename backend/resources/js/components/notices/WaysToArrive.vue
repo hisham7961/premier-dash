@@ -28,11 +28,11 @@ const { t, locale } = useI18n();
 </template>
 
 <style scoped>
-.ways { margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.ways li { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 4px 16px; align-items: baseline; padding: 10px 20px; font-size: 14px; line-height: 1.7; }
+.ways { margin: 0; padding: 0; list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
+.ways li { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: var(--space-1) var(--space-4); align-items: baseline; padding: var(--space-3) var(--space-5); font-size: var(--type-1); line-height: var(--leading-body); }
 .ways li + li { border-block-start: 1px solid var(--border); }
 .ways li > :first-child { justify-self: start; }
 .ways p { margin: 0; color: var(--text-muted); }
-.quiet { margin: 8px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-@media (max-width: 720px) { .ways li { grid-template-columns: minmax(0, 1fr); padding: 10px 16px; } }
+.quiet { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+@media (max-width: 720px) { .ways li { grid-template-columns: minmax(0, 1fr); padding: var(--space-3) var(--space-4); } }
 </style>

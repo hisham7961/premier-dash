@@ -135,11 +135,11 @@ const transfer = () => dialog.ask(async () => {
 </template>
 
 <style scoped>
-.owners { padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.owners__says { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text); }
-.owners__moves { margin-block-start: 8px; }
-.lines { margin: 0; padding: 4px 16px; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); font-size: 14px; line-height: 1.7; }
-.lines li { display: flex; justify-content: space-between; gap: 16px; padding-block: 8px; }
+.owners { padding: var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.owners__says { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.owners__moves { margin-block-start: var(--space-2); }
+.lines { margin: 0; padding: var(--space-1) var(--space-4); list-style: none; background: var(--surface); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); }
+.lines li { display: flex; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-2); }
 .lines li + li { border-block-start: 1px solid var(--border); }
-.lines__about { display: block; font-size: 13px; color: var(--text-muted); }
+.lines__about { display: block; font-size: var(--type-1); color: var(--text-muted); }
 </style>

@@ -60,9 +60,9 @@ const entity = computed(() => (route.query.entity ? { entity: route.query.entity
 </template>
 
 <style scoped>
-.stands { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 20px; }
-.reasons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 0 32px; }
-.quiet { margin: 0 0 16px; color: var(--text-muted); line-height: 1.7; }
-.ways { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 8px 0 0; }
-.ways a { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 600; }
+.stands { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-bottom: var(--space-4); }
+.reasons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 0 var(--space-6); }
+.quiet { margin: 0 0 var(--space-4); color: var(--text-muted); line-height: var(--leading-body); }
+.ways { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin: var(--space-2) 0 0; }
+.ways a { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); text-decoration-line: underline; font-weight: 500; }
 </style>

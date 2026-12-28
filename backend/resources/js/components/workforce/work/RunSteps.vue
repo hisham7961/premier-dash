@@ -45,11 +45,11 @@ const about = (step) => [
 </template>
 
 <style scoped>
-.steps { list-style: none; margin: 0; padding: 4px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.steps li { padding: 12px 0; border-block-end: 1px solid var(--border); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.steps { list-style: none; margin: 0; padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.steps li { padding: var(--space-3) 0; border-block-end: 1px solid var(--border); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .steps li:last-child { border-block-end: 0; }
 .steps p { margin: 0; }
-.steps__title { font-size: 14.5px; font-weight: 600; line-height: 1.6; color: var(--text); }
+.steps__title { font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
 .steps--coming .steps__title { font-weight: 500; color: var(--text-muted); }
-.steps__about { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: 13px; line-height: 1.7; }
+.steps__about { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
 </style>

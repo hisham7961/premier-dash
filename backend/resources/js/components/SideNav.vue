@@ -13,6 +13,7 @@ import { wayIntoWorkforce } from '../lib/workforce/center.js';
 export const menuOf = (t, terminology, waiting = null) => [
     {
         key: 'groupAnalytics',
+        icon: 'dashboard',
         items: [
             { to: '/', label: t('nav.dashboard'), icon: 'dashboard', exact: true },
             { to: '/statistics', label: t('nav.statistics'), icon: 'statistics' },
@@ -40,6 +41,7 @@ export const menuOf = (t, terminology, waiting = null) => [
          * after the records is below the fold.
          */
         key: 'groupCompliance',
+        icon: 'legal',
         items: [
             { to: '/legal', label: t('nav.legal'), icon: 'legal', waiting },
         ],
@@ -47,6 +49,7 @@ export const menuOf = (t, terminology, waiting = null) => [
     {
         // One entry as well: where the companies stand against the world outside, and what to do next.
         key: 'groupStrategy',
+        icon: 'strategy',
         items: [
             { to: '/strategy', label: t('nav.strategy'), icon: 'strategy' },
         ],
@@ -54,6 +57,7 @@ export const menuOf = (t, terminology, waiting = null) => [
     {
         // And one for who works on all of it: the employees that are not people, and the people beside them.
         key: 'groupWorkforce',
+        icon: 'workforce',
         items: [
             { to: '/workforce', label: t('nav.workforce'), icon: 'workforce' },
         ],
@@ -61,6 +65,7 @@ export const menuOf = (t, terminology, waiting = null) => [
     {
         // One entry for every system the companies work with, and what those tell together.
         key: 'groupEnterprise',
+        icon: 'enterprise',
         items: [
             { to: '/enterprise', label: t('nav.enterprise'), icon: 'enterprise' },
         ],
@@ -69,6 +74,7 @@ export const menuOf = (t, terminology, waiting = null) => [
         // The screens that answer "what should I do", rather than "what happened". They are kept
         // apart from the overview because an owner reaches for them at a different moment.
         key: 'groupPlanning',
+        icon: 'scenario',
         items: [
             { to: '/cash-flow', label: t('nav.cashFlow'), icon: 'cash' },
             { to: '/budgets', label: t('nav.budgets'), icon: 'budget' },
@@ -79,6 +85,7 @@ export const menuOf = (t, terminology, waiting = null) => [
     },
     {
         key: 'groupRecords',
+        icon: 'ledger',
         items: [
             { to: '/orders', label: terminology.term('orders', t('nav.orders')), icon: 'orders' },
             { to: '/customers', label: t('nav.customers'), icon: 'customers' },
@@ -93,6 +100,7 @@ export const menuOf = (t, terminology, waiting = null) => [
     },
     {
         key: 'groupTools',
+        icon: 'display',
         items: [
             { to: '/dashboards', label: t('nav.dashboards'), icon: 'display' },
             { to: '/assistant', label: t('nav.assistant'), icon: 'assistant' },
@@ -105,6 +113,7 @@ export const menuOf = (t, terminology, waiting = null) => [
     },
     {
         key: 'admin',
+        icon: 'sliders',
         items: [
             { to: '/admin/users', label: t('nav.adminUsers'), icon: 'users' },
             { to: '/admin/recoveries', label: t('nav.adminRecoveries'), icon: 'recover' },
@@ -149,14 +158,18 @@ export const leadsTo = ({ to }, opens, isFromOutside = false) => {
 </script>
 
 <script setup>
-/* The navigation. A page that is not this reader's is simply absent from it. */
-import { computed } from 'vue';
-import { useRoute } from 'vue-router';
+/*
+ * The dock: every place of the application by its mark, with its name beside it when it is pointed at or reached by the keyboard,
+ * and at its end the map of all of them. A place that is not this reader's is simply absent.
+ */
+import { computed, ref } from 'vue';
 import { useAuthStore } from '../stores/auth.js';
 import { useUiStore } from '../stores/ui.js';
 import { useTerminologyStore } from '../stores/terminology.js';
+import { useAreas } from '../composables/useAreas.js';
+import { useSlidingMark } from '../composables/useSlidingMark.js';
 import { useI18n } from '../i18n/index.js';
-import { useOpenable } from '../composables/useOpenable.js';
+import PageMap from './frame/PageMap.vue';
 import UiIcon from './UiIcon.vue';
 
 const auth = useAuthStore();
@@ -164,184 +177,117 @@ const ui = useUiStore();
 const { t, tn } = useI18n();
 
 /*
- * What this business calls an order and a product — V3 §15. The navigation is the first place
- * the word is read, so it is where the profile is fetched; every other screen that asks finds
- * it already loaded. `term()` can only replace a default label, never blank one, so a reader
- * whose profile has not arrived yet, or whose business nobody has classified, sees exactly the
- * navigation they saw before this existed.
+ * What this business calls an order and a product — V3 §15. The navigation is the first place the word is read, so it is
+ * where the profile is fetched; every other screen that asks finds it already loaded. `term()` can only replace a default
+ * label, never blank one.
  */
 const terminology = useTerminologyStore();
 if (!auth.isFromOutside) terminology.load();
 
-const groups = computed(() => menuOf(t, terminology, auth.legalWaiting));
+const { areas, here } = useAreas();
 
-const opens = useOpenable();
-/** An adviser is told of what waits in the notices of this menu, and finds the rest in the center's own. */
-const addressOf = (item) => leadsTo(item, opens, auth.isFromOutside);
+const dock = ref(null);
+const mark = ref(null);
+const { place, ready } = useSlidingMark(dock, mark, () => here.value?.key ?? null, '[aria-current="true"]');
 
-/** A centre is marked on every page of it, also for a reader whose way in is not its first page. */
-const route = useRoute();
-const isWithin = ({ home }) => home in WAYS_IN && (route?.path === home || route?.path.startsWith(`${home}/`));
-
-const visibleGroups = computed(() =>
-    groups.value
-        .map((group) => ({ ...group, items: group.items.map((item) => ({ ...item, home: item.to, to: addressOf(item) })).filter(({ to }) => to !== null) }))
-        .filter((group) => group.items.length > 0),
-);
+const isOpen = computed(() => ui.navOpen);
 </script>
 
 <template>
-    <nav class="nav" :class="{ 'nav--open': ui.navOpen }" :aria-label="t('nav.dashboard')">
-      <!-- The column runs the height of the page; this is the part that sticks (UI-12). -->
-      <div class="nav__inner">
-        <div class="nav__brand">
-            <span class="nav__mark" aria-hidden="true">P</span>
-            <span class="nav__name">{{ t('app.name') }}</span>
-        </div>
-
-        <div class="nav__scroll">
-            <div v-for="group in visibleGroups" :key="group.key" class="nav__group">
-                <p class="t-overline nav__legend">{{ t(`nav.${group.key}`) }}</p>
-                <router-link
-                    v-for="item in group.items"
-                    :key="item.to"
-                    :to="item.to"
-                    class="nav__item"
-                    :class="{ 'nav__item--active': isWithin(item) }"
-                    :exact-active-class="item.exact ? 'nav__item--active' : ''"
-                    :active-class="item.exact ? '' : 'nav__item--active'"
-                    @click="ui.toggleNav(false)"
-                >
-                    <UiIcon :name="item.icon" class="nav__icon" />
-                    <span>{{ item.label }}</span>
-                    <!-- How much waits, where anything does. A nought would only be one more thing to read. -->
-                    <span v-if="item.waiting > 0" class="nav__waiting figures">
-                        <bdi aria-hidden="true" dir="ltr">{{ item.waiting > 99 ? '99+' : item.waiting }}</bdi>
-                        <span class="sr-only">{{ tn('nav.waiting', item.waiting) }}</span>
-                    </span>
-                </router-link>
-            </div>
-        </div>
-      </div>
-    </nav>
+  <nav ref="dock" class="dock" :aria-label="t('nav.map')">
+    <span v-show="ready" ref="mark" class="dock__mark" :style="place" aria-hidden="true" />
+    <router-link
+      v-for="area in areas" :key="area.key" :to="area.to" class="dock__place"
+      :class="{ 'dock__place--now': area.current, 'dock__place--bare': area.current && !ready }" :aria-current="area.current ? 'true' : undefined"
+    >
+      <UiIcon :name="area.icon" :size="20" />
+      <span class="dock__name">{{ area.name }}
+        <!-- How much waits, where anything does. A nought would only be one more thing to read. -->
+        <span v-if="area.waiting > 0" class="dock__count">{{ tn('nav.waiting', area.waiting) }}</span>
+      </span>
+      <span v-if="area.waiting > 0" class="dock__waits" aria-hidden="true" />
+    </router-link>
+    <button type="button" class="dock__place dock__place--map" aria-haspopup="dialog" :aria-expanded="isOpen" @click="ui.openMap()">
+      <UiIcon name="menu" :size="20" />
+      <span class="dock__name">{{ t('nav.map') }}</span>
+    </button>
+  </nav>
+  <PageMap :areas="areas" :open="isOpen" :looks="ui.mapLooks" @close="ui.toggleNav(false)" />
 </template>
 
 <style scoped>
-.nav {
-    width: 248px;
-    flex-shrink: 0;
-    background: var(--surface);
-    border-inline-end: 1px solid var(--border);
-    /*
-     * The column is as tall as the page; `.nav__inner` is the viewport-height part that
-     * sticks. It used to be `height: 100vh` on the column itself, which is right in a
-     * browser and wrong on paper: a full-page capture of a long route showed the sidebar's
-     * surface and border stopping partway down with the page background below it (UI-12).
-     * A printed or exported view of a page is a real view of it.
-     */
-    align-self: stretch;
+.dock {
+    position: fixed;
+    inset-block-start: 50%;
+    inset-inline-start: var(--space-4);
+    z-index: 40;
+    display: grid;
+    gap: var(--space-1);
+    width: 64px;
+    padding: var(--space-2);
+    background: var(--tile);
+    border-radius: var(--space-6);
+    translate: 0 -50%;
 }
-.nav__inner {
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    position: sticky;
-    inset-block-start: 0;
-}
-.nav__brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 18px 18px 14px;
-}
-.nav__mark {
-    width: 30px;
-    height: 30px;
-    border-radius: 9px;
-    background: var(--hero);
-    color: var(--text-on-brand);
+.dock__place {
+    position: relative;
+    z-index: 1;
     display: grid;
     place-items: center;
-    font-weight: 700;
-    font-size: 15px;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--corner-pill);
+    background: none;
+    color: var(--text-2);
+    cursor: pointer;
+    transition: color var(--time-quick) var(--spring);
 }
-.nav__name {
-    font-weight: 700;
-    font-size: 15px;
-    letter-spacing: -0.01em;
+.dock__place:hover { color: var(--text); }
+.dock__place--now, .dock__place--now:hover { color: var(--on-bone); }
+.dock__place--bare { background: var(--bone); }
+.dock__place--map { margin-block-start: var(--space-3); }
+.dock__place--map::before { content: ''; position: absolute; inset: calc(-1 * var(--space-2)) var(--space-3) auto; border-block-start: 1px solid var(--line); }
+.dock__mark { position: absolute; z-index: 0; border-radius: var(--corner-pill); background: var(--bone); transform-origin: 0 0; }
+.dock__waits {
+    position: absolute;
+    inset-block-start: var(--space-3);
+    inset-inline-end: var(--space-3);
+    width: 9px;
+    height: 9px;
+    border-radius: var(--corner-pill);
+    background: var(--text);
+    box-shadow: 0 0 0 3px var(--tile);
 }
-.nav__scroll {
-    overflow-y: auto;
-    padding: 0 10px 20px;
-    flex: 1;
-}
-.nav__group {
-    margin-block-end: 18px;
-}
-.nav__legend {
-    margin: 0 0 6px;
-    padding-inline: 8px;
-    color: var(--text-subtle);
-}
-.nav__item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 10px;
-    border-radius: var(--radius-sm);
-    color: var(--text-muted);
-    text-decoration: none;
-    font-size: 14px;
+.dock__place--now .dock__waits { background: var(--on-bone); box-shadow: 0 0 0 3px var(--bone); }
+.dock__name {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: calc(100% + var(--space-4));
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--corner-pill);
+    background: var(--bone);
+    color: var(--on-bone);
+    font-size: var(--type-1);
     font-weight: 500;
-    min-height: 36px;
+    white-space: nowrap;
+    opacity: 0;
+    translate: 0 -50%;
+    transform: translateX(-6px);
+    pointer-events: none;
+    transition: opacity var(--time-quick) var(--spring), transform var(--time-quick) var(--spring);
 }
-.nav__item:hover {
-    background: var(--surface-sunken);
-    color: var(--text);
+html[dir='rtl'] .dock__name { transform: translateX(6px); }
+.dock__place:is(:hover, :focus-visible) .dock__name { opacity: 1; transform: none; }
+.dock__count { margin-inline-start: var(--space-2); font-weight: 400; }
+/* A window lower than the dock: the places stand closer. */
+@media (max-height: 640px) {
+    .dock { gap: 0; }
+    .dock__place { height: 40px; }
+    .dock__place--now, .dock__mark { border-radius: var(--corner-inner); }
 }
-.nav__item--active {
-    background: var(--brand-50);
-    color: var(--brand-ink);
-    font-weight: 600;
-}
-.nav__icon {
-    color: var(--text-subtle);
-}
-.nav__waiting {
-    margin-inline-start: auto;
-    padding: 0 7px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    font-size: 12.5px;
-    font-weight: 600;
-    line-height: 20px;
-    color: var(--text);
-}
-.nav__item:hover .nav__icon,
-.nav__item--active .nav__icon {
-    color: inherit;
-}
-
-@media (max-width: 899px) {
-    .nav {
-        position: fixed;
-        inset-block: 0;
-        inset-inline-start: 0;
-        z-index: 50;
-        transform: translateX(-100%);
-        transition: transform var(--motion-settle) var(--enter);
-        box-shadow: var(--e3);
-    }
-    html[dir='rtl'] .nav {
-        transform: translateX(100%);
-    }
-    /* Fixed to the viewport already: nothing inside it needs to stick as well. */
-    .nav__inner {
-        position: static;
-        height: 100%;
-    }
-    .nav--open {
-        transform: translateX(0) !important;
-    }
-}
+/* In a small window the map holds them all, and the command bar opens it. */
+@media (max-width: 899px) { .dock { display: none; } }
+@media print { .dock { display: none; } }
 </style>

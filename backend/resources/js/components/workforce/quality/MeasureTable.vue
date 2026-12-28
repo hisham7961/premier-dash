@@ -42,5 +42,5 @@ const why = (one) => (one.why === null || one.why.code === 'too_few_to_say' ? nu
 
 <style scoped>
 .lines { display: grid; }
-.lines small { font-size: 12.5px; line-height: 1.6; color: var(--text-muted); white-space: normal; }
+.lines small { font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); white-space: normal; }
 </style>

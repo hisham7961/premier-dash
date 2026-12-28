@@ -370,12 +370,12 @@ function apply() {
 .sheet {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: var(--space-4);
 }
 .sheet__section {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--space-2);
 }
 .sheet__legend {
     margin: 0;
@@ -383,7 +383,7 @@ function apply() {
 }
 .sheet__row {
     display: grid;
-    gap: 14px;
+    gap: var(--space-3);
     grid-template-columns: 1fr;
 }
 @media (min-width: 560px) {
@@ -394,24 +394,24 @@ function apply() {
 .presets {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--space-2);
 }
 /* Groups sit directly under the "All companies" row; only a titled group needs separating,
    and a hairline does that better than a gap. */
 .group {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--space-2);
 }
 .group--titled {
-    padding-block-start: 10px;
+    padding-block-start: var(--space-3);
     border-block-start: 1px solid var(--border);
 }
 .group__head {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 10px;
+    gap: var(--space-2);
 }
 .group__name {
     margin: 0;
@@ -430,10 +430,10 @@ function apply() {
        and as ink it measured 3.88:1 on the dark card and 3.58:1 on `--brand-50`. */
     color: var(--brand-800);
     font: inherit;
-    font-size: 12.5px;
-    font-weight: 600;
-    padding: 4px 6px;
-    margin-inline-end: -6px;
+    font-size: var(--type-0);
+    font-weight: 500;
+    padding: var(--space-1) var(--space-2);
+    margin-inline-end: calc(-1 * var(--space-2));
     border-radius: var(--radius-sm);
     cursor: pointer;
     min-height: 28px;
@@ -450,11 +450,11 @@ function apply() {
     border: 1px solid var(--border-strong);
     background: var(--surface);
     color: var(--text);
-    border-radius: 999px;
-    padding: 6px 13px;
+    border-radius: var(--corner-pill);
+    padding: var(--space-2) var(--space-3);
     font: inherit;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--type-1);
+    font-weight: 500;
     cursor: pointer;
     min-height: 32px;
 }
@@ -464,7 +464,7 @@ function apply() {
     color: var(--brand-ink);
 }
 .sheet__note {
-    margin: 4px 0 0;
+    margin: var(--space-1) 0 0;
     color: var(--text-muted);
 }
 .sheet__note--look {

@@ -68,33 +68,33 @@ const nameOf = (one) => nameIn(inLanguage(locale.value, one.legal_entity, one.le
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 2px 12px;
-    padding: 12px 16px;
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-3) var(--space-4);
     background: var(--danger-tint);
 }
-.breaches__title { margin: 0; font-size: 15px; line-height: 22px; font-weight: 650; color: var(--danger-text); }
-.breaches__note { margin: 0; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+.breaches__title { margin: 0; font-size: var(--type-2); line-height: var(--leading-head); font-weight: 500; color: var(--danger-text); }
+.breaches__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .breaches__list { margin: 0; padding: 0; list-style: none; }
 .breach {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 8px 24px;
-    padding: 14px 16px;
+    gap: var(--space-2) var(--space-5);
+    padding: var(--space-4) var(--space-4);
     border-block-start: 1px solid var(--border);
 }
 .breach__what { flex: 1 1 20rem; min-width: 0; }
-.breach__title { font-weight: 600; line-height: 1.6; color: var(--text); text-decoration-color: var(--border-control); text-underline-offset: 4px; }
+.breach__title { font-weight: 500; line-height: var(--leading-body); color: var(--text); text-decoration-color: var(--border-control); text-underline-offset: 4px; }
 .breach__title:hover { color: var(--brand-ink); }
-.breach__when { margin: 2px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.breach__late { margin-inline-start: 6px; color: var(--danger-text); }
-.breach__amount { font-size: 17px; font-weight: 650; }
-.breach__elsewhere { flex: 1 1 16rem; margin: 0; font-size: 14px; line-height: 1.7; }
+.breach__when { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.breach__late { margin-inline-start: var(--space-2); color: var(--danger-text); }
+.breach__amount { font-size: var(--type-3); font-weight: 500; }
+.breach__elsewhere { flex: 1 1 16rem; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .breach__open {
     padding: 0;
     font: inherit;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--brand-ink);
     text-align: start;
     background: none;

@@ -54,8 +54,8 @@ const rows = computed(() => found.value.map((one) => ({
 </template>
 
 <style scoped>
-.narrow { padding: 14px 16px; }
-.what { display: flex; flex-direction: column; gap: 2px; }
-.what span { font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+.narrow { padding: var(--space-4) var(--space-4); }
+.what { display: flex; flex-direction: column; gap: var(--space-1); }
+.what span { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .what .what__again { color: var(--warning-text); }
 </style>

@@ -33,7 +33,7 @@ const until = (to) => to && props.days.choose(props.atTheEnd ? { from: undefined
 </template>
 
 <style scoped>
-.days { display: flex; flex-wrap: wrap; gap: 12px 14px; }
+.days { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-3); }
 .days > * { flex: 0 1 11rem; }
-.days__why { flex-basis: 100%; margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--danger-text); }
+.days__why { flex-basis: 100%; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--danger-text); }
 </style>

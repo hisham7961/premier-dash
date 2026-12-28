@@ -65,6 +65,6 @@ const makeFile = () => props.work.takeAlong('pdf', async ({ id }) => {
 </template>
 
 <style scoped>
-.gone { margin: 10px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.gone { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 </style>

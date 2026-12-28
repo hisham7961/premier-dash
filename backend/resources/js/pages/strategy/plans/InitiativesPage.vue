@@ -50,6 +50,6 @@ const plans = computed(() => (read.data.value?.data ?? []).map((one) => ({ ...on
 </template>
 
 <style scoped>
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
-.work { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.work { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 </style>

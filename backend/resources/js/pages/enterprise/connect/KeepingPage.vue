@@ -60,6 +60,6 @@ const forget = () => dialog.ask({
 </template>
 
 <style scoped>
-.name { font-weight: 600; }
-.quiet { display: block; font-size: 14px; color: var(--text-muted); }
+.name { font-weight: 500; }
+.quiet { display: block; font-size: var(--type-1); color: var(--text-muted); }
 </style>

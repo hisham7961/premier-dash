@@ -69,11 +69,11 @@ const readings = (book) => {
 </template>
 
 <style scoped>
-.stock { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 12px; background: var(--surface-sunken); border-radius: var(--radius-sm); }
-.stock h4, .stock h5 { margin: 0; font-size: 14px; font-weight: 600; }
-.stock__book, .stock__one { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-.stock__unit { margin-inline-start: 6px; font-weight: 400; color: var(--text-muted); }
-.stock__why { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.stock__reads { margin: 0; padding: 0; list-style: none; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.stock__reads .is-old { font-weight: 600; color: var(--text); }
+.stock { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-3); background: var(--surface-sunken); border-radius: var(--radius-sm); }
+.stock h4, .stock h5 { margin: 0; font-size: var(--type-1); font-weight: 500; }
+.stock__book, .stock__one { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.stock__unit { margin-inline-start: var(--space-2); font-weight: 400; color: var(--text-muted); }
+.stock__why { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.stock__reads { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.stock__reads .is-old { font-weight: 500; color: var(--text); }
 </style>

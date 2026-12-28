@@ -41,7 +41,7 @@ const columns = computed(() => [{ key: 'gtin', label: word('gtin'), mono: true, 
 </template>
 
 <style scoped>
-header h2 { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.5; color: var(--text); overflow-wrap: anywhere; }
-header p { margin: 4px 0 0; font-size: 14px; color: var(--text-muted); }
-.words { max-height: 32rem; margin: 0; padding: 16px; overflow: auto; font: inherit; font-size: 14px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+header h2 { margin: 0; font-size: var(--type-4); font-weight: 500; line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
+header p { margin: var(--space-1) 0 0; font-size: var(--type-1); color: var(--text-muted); }
+.words { max-height: 32rem; margin: 0; padding: var(--space-4); overflow: auto; font: inherit; font-size: var(--type-1); line-height: var(--leading-read); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); background: var(--surface); border-radius: var(--radius-lg); }
 </style>

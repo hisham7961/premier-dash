@@ -56,5 +56,5 @@ const rows = computed(() => moved.value.map((row) => ({
 
 <style scoped>
 .against { min-width: 12rem; }
-.same { margin: 8px 4px 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.same { margin: var(--space-2) var(--space-1) 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

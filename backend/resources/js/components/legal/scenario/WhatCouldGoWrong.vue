@@ -81,6 +81,6 @@ const general = computed(() => termsOf(props.answer.penalties_naming_no_duty ?? 
 </template>
 
 <style scoped>
-.under { margin: 14px 4px 0; font-size: 14px; line-height: 1.6; font-weight: 600; color: var(--text); }
-.penalties { margin: 4px 4px 0; padding: 0; list-style: none; font-size: 13.5px; line-height: 1.8; color: var(--text); }
+.under { margin: var(--space-3) var(--space-1) 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.penalties { margin: var(--space-1) var(--space-1) 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); }
 </style>

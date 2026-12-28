@@ -169,7 +169,7 @@ const makePaper = () => at('paper', () => act('paper'));
 
     <RecordState :resource="record" :title="word('notFoundTitle')" :body="word('notFoundBody')">
       <RefusalNote :reasons="refusals" />
-      <AlertBanner v-for="one in beside" :key="one.key" tone="info" icon="i" :title="inLocale(one, 'text', locale)" />
+      <AlertBanner v-for="one in beside" :key="one.key" tone="info" :title="inLocale(one, 'text', locale)" />
 
       <ContractStanding :text="text" />
       <OfficerMark :trace="text.from_the_officer" />
@@ -180,7 +180,7 @@ const makePaper = () => at('paper', () => act('paper'));
           <template v-else>
             <p v-if="text.withheld_because || text.erased_at" class="none">{{ text.erased_at ? word('erased') : saidIn(text.withheld_because, locale) }}</p>
             <template v-else>
-              <AlertBanner v-if="older !== null" tone="info" icon="i" class="older" :title="isolateFigures(t('legal.letter.reply.readOnly', { n: number(older), latest: number(text.version) }))">
+              <AlertBanner v-if="older !== null" tone="info" class="older" :title="isolateFigures(t('legal.letter.reply.readOnly', { n: number(older), latest: number(text.version) }))">
                 <template #actions><UiButton size="sm" variant="ghost" @click="read(null)">{{ t('legal.letter.reply.latest') }}</UiButton></template>
               </AlertBanner>
               <ResourceState v-if="!shown" :resource="version" :rows="5" />
@@ -207,18 +207,18 @@ const makePaper = () => at('paper', () => act('paper'));
 </template>
 
 <style scoped>
-.columns { display: grid; gap: 28px; }
+.columns { display: grid; gap: var(--space-5); }
 .column { min-width: 0; }
-.column--beside { display: grid; align-content: start; gap: 28px; }
+.column--beside { display: grid; align-content: start; gap: var(--space-5); }
 /* A narrow column: the button stays at the end of its heading, level with it, and its words end
    where the column does. */
 .column--beside :deep(.section__names) { flex-basis: 7rem; }
 .column--beside :deep(.section__head) { align-items: center; }
-.column--beside :deep(.section__head > .btn) { margin-block: -4px; margin-inline-end: -11px; }
-.older { margin-block-end: 12px; }
-.none, .foot { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.foot { margin-block-start: 8px; font-size: 13px; }
+.column--beside :deep(.section__head > .btn) { margin-block: calc(-1 * var(--space-1)); margin-inline-end: calc(-1 * var(--space-3)); }
+.older { margin-block-end: var(--space-3); }
+.none, .foot { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.foot { margin-block-start: var(--space-2); font-size: var(--type-1); }
 @media (min-width: 1100px) {
-    .columns:not(.columns--one) { grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr); gap: 32px; }
+    .columns:not(.columns--one) { grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr); gap: var(--space-6); }
 }
 </style>

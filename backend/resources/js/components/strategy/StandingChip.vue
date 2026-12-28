@@ -18,5 +18,5 @@ const { t } = useI18n();
 
 <style scoped>
 /* A sentence more than a word, in cells as narrow as a column of a comparison. */
-.standing.chip { max-width: 100%; border-radius: 12px; white-space: normal; }
+.standing.chip { max-width: 100%; border-radius: var(--corner-inner); white-space: normal; }
 </style>

@@ -51,14 +51,14 @@ const rows = computed(() => [...new Map(props.reasons.map((reason) => [reason.en
 <style scoped>
 .reasons {
     display: grid;
-    gap: 6px;
+    gap: var(--space-2);
     max-width: 46rem;
     margin: 0;
-    padding-inline-start: 18px;
-    font-size: 13.5px;
-    line-height: 1.7;
+    padding-inline-start: var(--space-4);
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--text-muted);
 }
 .reasons li::marker { color: var(--text-subtle); }
-.reasons__page { margin-inline-start: 4px; font-weight: 600; color: var(--brand-ink); white-space: nowrap; }
+.reasons__page { margin-inline-start: var(--space-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; white-space: nowrap; }
 </style>

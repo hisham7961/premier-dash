@@ -37,14 +37,14 @@ const about = computed(() => inLocale(props.message.about, 'title', locale.value
 </template>
 
 <style scoped>
-.line { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 14px 0; border-block-end: 1px solid var(--border); }
+.line { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); padding: var(--space-4) 0; border-block-end: 1px solid var(--border); }
 .line:last-child { border-block-end: 0; }
 .line p { margin: 0; }
-.line__words { font-size: 15px; line-height: 1.7; }
+.line__words { font-size: var(--type-2); line-height: var(--leading-body); }
 .line__words a { color: var(--text); text-decoration: none; }
 .line__words a:hover, .line__words a:focus-visible { text-decoration: underline; }
 .line__cut { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
-.line--new .line__words { font-weight: 600; }
-.line__about { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); overflow-wrap: anywhere; }
+.line--new .line__words { font-weight: 500; }
+.line__about { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
 .line__about strong { color: var(--brand-ink); }
 </style>

@@ -37,5 +37,5 @@ const facts = computed(() => {
 </template>
 
 <style scoped>
-.outside { margin-block-start: 14px; }
+.outside { margin-block-start: var(--space-3); }
 </style>

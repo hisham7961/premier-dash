@@ -83,8 +83,8 @@ const more = {
 </template>
 
 <style scoped>
-.hand + .hand { margin-block-start: 18px; }
-.hand__name { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--text); }
-.hand__cut { margin: 0 0 12px; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.hand__amount { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
+.hand + .hand { margin-block-start: var(--space-4); }
+.hand__name { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.hand__cut { margin: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.hand__amount { font-size: var(--type-1); font-weight: 500; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
 </style>

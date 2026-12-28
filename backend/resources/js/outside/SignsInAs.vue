@@ -19,7 +19,7 @@ defineProps({
 <style scoped>
 .who {
     margin: 0;
-    padding: 12px 14px;
+    padding: var(--space-3) var(--space-4);
     border-radius: var(--radius-md);
     background: var(--surface-sunken);
 }
@@ -27,8 +27,8 @@ defineProps({
     color: var(--text-muted);
 }
 .who dd {
-    margin: 2px 0 0;
-    font-weight: 600;
+    margin: var(--space-1) 0 0;
+    font-weight: 500;
     overflow-wrap: anywhere;
 }
 .go {
@@ -36,11 +36,11 @@ defineProps({
     align-items: center;
     justify-content: center;
     min-height: 40px;
-    padding-inline: 16px;
+    padding-inline: var(--space-4);
     border-radius: var(--radius-md);
     background: var(--brand-fill);
     color: var(--text-on-brand);
-    font-weight: 600;
+    font-weight: 500;
     text-decoration: none;
 }
 .go:hover {

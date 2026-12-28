@@ -38,7 +38,7 @@ const dates = computed(() => [
 </template>
 
 <style scoped>
-.dates { display: grid; gap: 2px; }
-.dates__one { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
-.dates__what { font-size: 13px; color: var(--text-muted); }
+.dates { display: grid; gap: var(--space-1); }
+.dates__one { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); }
+.dates__what { font-size: var(--type-1); color: var(--text-muted); }
 </style>

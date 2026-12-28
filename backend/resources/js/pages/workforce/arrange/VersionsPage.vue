@@ -107,18 +107,18 @@ const lines = computed(() => {
 </template>
 
 <style scoped>
-.pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 260px)); gap: 12px 16px; }
+.pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 260px)); gap: var(--space-3) var(--space-4); }
 .shown { scroll-margin-block-start: 140px; }
-.between { display: grid; gap: 16px; }
+.between { display: grid; gap: var(--space-4); }
 .between p { margin: 0; }
-.between__lines { margin: 0; padding-inline-start: 18px; font-size: 14px; line-height: 1.8; }
-.between__two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; }
-h3 { margin: 0 0 8px; font-size: 14px; font-weight: 650; }
+.between__lines { margin: 0; padding-inline-start: var(--space-4); font-size: var(--type-1); line-height: var(--leading-read); }
+.between__two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--space-4); }
+h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: 500; }
 .versions { margin: 0; padding: 0; list-style: none; }
-.versions li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; padding: 12px 0; }
+.versions li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-3) 0; }
 .versions li + li { border-block-start: 1px solid var(--border); }
-.versions p { margin: 0; font-size: 14px; line-height: 1.6; }
-.versions strong { margin-inline-start: 6px; padding: 1px 9px; border-radius: 999px; background: var(--positive-tint); font-size: 12px; }
-.versions small { font-size: 12.5px; color: var(--text-muted); }
-.versions__acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.versions p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.versions strong { margin-inline-start: var(--space-2); padding: var(--space-1) var(--space-2); border-radius: var(--corner-pill); background: var(--positive-tint); font-size: var(--type-0); }
+.versions small { font-size: var(--type-0); color: var(--text-muted); }
+.versions__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 </style>

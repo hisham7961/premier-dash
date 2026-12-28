@@ -99,22 +99,22 @@ const title = computed(() => (one.value === null ? null : one.value.about.key ? 
 </template>
 
 <style scoped>
-.stands { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 16px; }
+.stands { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-bottom: var(--space-4); }
 .stands button { margin-inline-start: auto; }
-.amounts { display: flex; flex-wrap: wrap; gap: 12px 32px; margin: 0 0 12px; }
-.amounts dt, .lines dt { font-size: 13px; color: var(--text-muted); }
-.amounts dd { margin: 0; font-size: 20px; font-weight: 700; }
+.amounts { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin: 0 0 var(--space-3); }
+.amounts dt, .lines dt { font-size: var(--type-1); color: var(--text-muted); }
+.amounts dd { margin: 0; font-size: var(--type-4); font-weight: 500; }
 .lines { max-width: 420px; margin: 0; }
-.lines div { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; border-top: 1px solid var(--border); }
+.lines div { display: flex; justify-content: space-between; gap: var(--space-4); padding: var(--space-2) 0; border-top: 1px solid var(--border); }
 .lines div:first-child { border-top: 0; }
 .lines dd { margin: 0; }
-.quiet { margin: 8px 0 16px; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.says { margin: 0; line-height: 1.7; overflow-wrap: anywhere; }
-.notes { margin: 6px 0 0; padding-inline-start: 18px; line-height: 1.7; color: var(--text-muted); }
+.quiet { margin: var(--space-2) 0 var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.says { margin: 0; line-height: var(--leading-body); overflow-wrap: anywhere; }
+.notes { margin: var(--space-2) 0 0; padding-inline-start: var(--space-4); line-height: var(--leading-body); color: var(--text-muted); }
 .choices, .steps { list-style: none; margin: 0; padding: 0; }
-.choices li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border); }
-.steps li { display: grid; grid-template-columns: 170px minmax(0, 1fr) auto; gap: 2px 16px; padding: 8px 0; border-top: 1px solid var(--border); line-height: 1.7; overflow-wrap: anywhere; }
+.choices li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-4); align-items: center; padding: var(--space-3) 0; border-top: 1px solid var(--border); }
+.steps li { display: grid; grid-template-columns: 170px minmax(0, 1fr) auto; gap: var(--space-1) var(--space-4); padding: var(--space-2) 0; border-top: 1px solid var(--border); line-height: var(--leading-body); overflow-wrap: anywhere; }
 .choices li:first-child, .steps li:first-child { border-top: 0; }
-.steps time, .steps__sums { font-size: 13px; color: var(--text-muted); }
+.steps time, .steps__sums { font-size: var(--type-1); color: var(--text-muted); }
 @media (max-width: 640px) { .steps li, .choices li { grid-template-columns: minmax(0, 1fr); } }
 </style>

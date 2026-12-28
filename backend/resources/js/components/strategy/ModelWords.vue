@@ -23,7 +23,7 @@ const { locale } = useI18n();
 </template>
 
 <style scoped>
-.words { margin: 0 0 14px; padding: 14px 18px; background: var(--surface-sunken); border-radius: var(--radius-lg); }
-.words p { margin: 0 0 8px; max-width: 75ch; font-size: 14.5px; line-height: 1.8; color: var(--text); }
-.words footer { font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.words { margin: 0 0 var(--space-3); padding: var(--space-4) var(--space-4); background: var(--surface-sunken); border-radius: var(--radius-lg); }
+.words p { margin: 0 0 var(--space-2); max-width: 75ch; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); }
+.words footer { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

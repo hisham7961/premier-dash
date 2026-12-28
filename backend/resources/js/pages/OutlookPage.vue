@@ -483,37 +483,37 @@ watch(
  */
 .outlook__controls {
     display: grid;
-    gap: 16px;
+    gap: var(--space-4);
     grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
 }
 
 .outlook__facts {
     display: grid;
-    gap: 16px;
+    gap: var(--space-4);
     grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-    margin: 0 0 16px;
+    margin: 0 0 var(--space-4);
 }
 
 .outlook__facts dt {
     color: var(--text-muted);
-    font-size: 12.5px;
-    font-weight: 600;
-    line-height: 16px;
-    margin-bottom: 2px;
+    font-size: var(--type-0);
+    font-weight: 500;
+    line-height: var(--leading-head);
+    margin-bottom: var(--space-1);
 }
 
 .outlook__facts dd {
     margin: 0;
     font-variant-numeric: tabular-nums;
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .outlook__methodology,
 .outlook__note {
     color: var(--text-muted);
-    font-size: 13.5px;
-    line-height: 20px;
-    margin: 0 0 12px;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
+    margin: 0 0 var(--space-3);
     max-width: 68ch;
 }
 
@@ -526,11 +526,11 @@ watch(
 .outlook__caveat {
     border-inline-start: 2px solid var(--border-strong);
     color: var(--text);
-    font-size: 13.5px;
-    line-height: 20px;
-    margin: 16px 0 0;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
+    margin: var(--space-4) 0 0;
     max-width: 68ch;
-    padding-inline-start: 12px;
+    padding-inline-start: var(--space-3);
 }
 
 .outlook__quiet {
@@ -547,17 +547,17 @@ watch(
 .outlook__rowNote {
     display: block;
     color: var(--text-muted);
-    font-size: 13px;
+    font-size: var(--type-1);
     font-weight: 400;
-    line-height: 19px;
-    margin-block-start: 3px;
+    line-height: var(--leading-head);
+    margin-block-start: var(--space-1);
     max-width: 62ch;
 }
 
 /* The refusal. Not muted and not small: on a refused question it is the whole answer. */
 .outlook__unavailable {
     color: var(--text);
-    margin: 0 0 16px;
+    margin: 0 0 var(--space-4);
     max-width: 68ch;
 }
 </style>

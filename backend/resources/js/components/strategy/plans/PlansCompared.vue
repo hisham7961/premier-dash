@@ -63,8 +63,8 @@ function saysOf(one, key) {
 </template>
 
 <style scoped>
-.compared { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-.compared p { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.compared__cell { display: grid; justify-items: start; gap: 4px; font-size: 13.5px; line-height: 1.7; white-space: normal; }
-.compared__cell small { display: block; font-size: 12.5px; color: var(--text-muted); }
+.compared { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.compared p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.compared__cell { display: grid; justify-items: start; gap: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); white-space: normal; }
+.compared__cell small { display: block; font-size: var(--type-0); color: var(--text-muted); }
 </style>

@@ -72,11 +72,11 @@ const table = computed(() => props.rows.map((row) => ({ ...row, id: row.subject.
 </template>
 
 <style scoped>
-.lines { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.often { font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
-.name { font-weight: 600; color: var(--text); text-decoration: none; }
+.lines { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.often { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.name { font-weight: 500; color: var(--text); text-decoration: none; }
 .name:hover { color: var(--brand-ink); text-decoration: underline; }
-.under { display: block; margin-block-start: 2px; font-size: 12.5px; font-weight: 450; line-height: 1.6; color: var(--text-muted); }
-.also { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.also a { color: var(--brand-ink); }
+.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
+.also { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.also a { color: var(--brand-ink); text-decoration-line: underline; }
 </style>

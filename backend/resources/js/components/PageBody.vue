@@ -1,5 +1,5 @@
 <script setup>
-/* The standard inner page container: max width, column, consistent gaps. */
+/* What a page stands in: one column with even gaps, as wide as the frame leaves it. */
 </script>
 
 <template>
@@ -8,14 +8,12 @@
 
 <style scoped>
 .body {
-    max-width: 1320px;
-    margin: 0 auto;
-    padding: 20px 16px 48px;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: var(--space-4);
+    padding: var(--space-2) var(--space-4) var(--space-7);
 }
 @media (min-width: 900px) {
-    .body { padding: 24px 32px 64px; }
+    .body { padding: var(--space-2) 0 var(--space-7); }
 }
 </style>

@@ -82,8 +82,8 @@ const events = computed(() => props.letter.timeline.map((event, at) => ({
 </template>
 
 <style scoped>
-.line { margin: 0; padding: 0; list-style: none; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.line li { position: relative; padding-block-end: 16px; padding-inline-start: 22px; }
+.line { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.line li { position: relative; padding-block-end: var(--space-4); padding-inline-start: var(--space-5); }
 .line li:last-child { padding-block-end: 0; }
 .line li::before {
     content: '';
@@ -93,7 +93,7 @@ const events = computed(() => props.letter.timeline.map((event, at) => ({
     width: 9px;
     height: 9px;
     border: 2px solid var(--border-strong);
-    border-radius: 50%;
+    border-radius: var(--corner-pill);
     background: var(--surface);
 }
 .line li:not(:last-child)::after {
@@ -106,10 +106,10 @@ const events = computed(() => props.letter.timeline.map((event, at) => ({
 /* What has not happened yet is a filled mark, so it is told from the past without its colour. */
 .line .line__next::before { border-color: var(--brand-500); background: var(--brand-500); }
 .line p { margin: 0; }
-.line__said { font-size: 14.5px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-.line__more { display: flex; flex-wrap: wrap; gap: 0 14px; }
-.line__more a { font-weight: 600; color: var(--brand-ink); }
+.line__said { font-size: var(--type-2); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.line__more { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); }
+.line__more a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 .line__note { overflow-wrap: anywhere; }
-.tone--danger { font-weight: 600; color: var(--danger-text); }
-.tone--warning { font-weight: 600; color: var(--warning-text); }
+.tone--danger { font-weight: 500; color: var(--danger-text); }
+.tone--warning { font-weight: 500; color: var(--warning-text); }
 </style>

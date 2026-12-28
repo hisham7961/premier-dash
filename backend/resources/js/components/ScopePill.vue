@@ -34,11 +34,10 @@ import { useFilterStore } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
 import { scopeSummary } from '../composables/companyChips.js';
 import { useI18n } from '../i18n/index.js';
+import UiIcon from './UiIcon.vue';
 
-defineProps({
-    /** On the dashboard hero, which is painted in the brand colour. As `DateRangePill`. */
-    onDark: { type: Boolean, default: false },
-});
+/** Pages whose rows and figures are not those of the chosen companies: settings, words, and centers with a choice of their own. */
+const HAS_NONE = /^\/(admin|strategy|workforce|enterprise|settings|definitions|notifications|exports|dashboards)(\/|$)/;
 
 const filters = useFilterStore();
 const auth = useAuthStore();
@@ -64,8 +63,8 @@ const open = ref(false);
  */
 const shown = computed(
     // An adviser chooses an engagement and not companies: those of the entity follow from it.
-    // The strategic center names its own company above every page and the workforce center its office, and a second choice beside it would contradict it.
-    () => auth.companies.length > 1 && !auth.isFromOutside && !String(route?.path ?? '').startsWith('/admin') && !/^\/(strategy|workforce)(\/|$)/.test(route?.path ?? ''),
+    // The strategic and the connectivity center name their own company and the workforce center its office, and a second choice beside it would contradict it.
+    () => auth.companies.length > 1 && !auth.isFromOutside && !HAS_NONE.test(route?.path ?? ''),
 );
 
 const scope = computed(() => scopeSummary(auth.companies, filters.companies));
@@ -96,11 +95,10 @@ const namedOne = computed(
         <button
             type="button"
             class="pill"
-            :class="{ 'pill--dark': onDark }"
             :title="t('scope.change')"
             @click="open = true"
         >
-            <span aria-hidden="true" class="pill__glyph">&#127970;</span>
+            <UiIcon name="companies" :size="16" />
             <span class="sr-only">{{ t('scope.companiesShown') }}: </span>
             <!--
                 One company is drawn as its own chip, so the colour the owner chose for it is
@@ -112,7 +110,7 @@ const namedOne = computed(
             <span v-else-if="scope.kind === 'none'">{{ t('filters.companies') }}</span>
             <span v-else-if="scope.kind === 'all'">{{ t('filters.allCompanies') }}</span>
             <span v-else>{{ tn('filters.nCompanies', scope.count) }}</span>
-            <span aria-hidden="true" class="pill__caret">&#9662;</span>
+            <UiIcon class="pill__caret" name="down" :size="14" />
         </button>
 
         <!-- Opened on the companies, not on the period: this control is about the companies,
@@ -133,31 +131,23 @@ const namedOne = computed(
 .pill {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 7px 14px;
-    border-radius: 999px;
-    border: 1px solid var(--border-strong);
-    background: var(--surface);
+    gap: var(--space-2);
+    padding: 0 var(--space-4);
+    border-radius: var(--corner-pill);
+    border: 0;
+    background: var(--tile);
     color: var(--text);
     font: inherit;
-    font-size: 13.5px;
-    font-weight: 600;
+    font-size: var(--type-1);
     cursor: pointer;
-    min-height: 36px;
+    min-height: 48px;
+    white-space: nowrap;
+    transition: background-color var(--time-quick) var(--spring);
     max-inline-size: 100%;
 }
-.pill--dark {
-    background: var(--surface-on-brand);
-    border-color: var(--border-on-brand);
-    color: var(--text-on-brand);
-}
 .pill:hover {
-    border-color: var(--brand-500);
+    background: var(--up);
 }
-.pill--dark:hover {
-    background: var(--surface-on-brand-hover);
-    border-color: var(--border-on-brand-hover);
-}
-.pill__glyph { font-size: 14px; }
-.pill__caret { font-size: 10px; opacity: 0.8; }
+.pill__caret { color: var(--text-3); }
+@media (max-width: 899px) { .pill { min-height: 44px; gap: var(--space-1); padding-inline: var(--space-3); } .pill > :first-child { display: none; } }
 </style>

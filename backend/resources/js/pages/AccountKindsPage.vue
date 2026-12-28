@@ -173,17 +173,17 @@ function propose(account) {
 </template>
 
 <style scoped>
-.cover { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 16px 28px; margin: 0; padding: 0; list-style: none; }
-.cover li { display: grid; gap: 4px; justify-items: start; }
-.cover p, .account p { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.cover__amount { font-size: 22px; font-weight: 600; color: var(--text); }
-.account { padding: 16px 18px; }
+.cover { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--space-4) var(--space-5); margin: 0; padding: 0; list-style: none; }
+.cover li { display: grid; gap: var(--space-1); justify-items: start; }
+.cover p, .account p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.cover__amount { font-size: var(--type-4); font-weight: 500; color: var(--text); }
+.account { padding: var(--space-4) var(--space-4); }
 .account + .account { border-block-start: 1px solid var(--border); }
-.account > :deep(.rows) { margin-block-start: 6px; }
-.account header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; }
-.account h3 { margin: 0 0 4px; font-size: 15px; font-weight: 600; line-height: 1.6; color: var(--text); }
-.account__amount { font-size: 15px; font-weight: 600; color: var(--text); text-align: end; }
+.account > :deep(.rows) { margin-block-start: var(--space-2); }
+.account header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.account h3 { margin: 0 0 var(--space-1); font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
+.account__amount { font-size: var(--type-2); font-weight: 500; color: var(--text); text-align: end; }
 .account__amount p { font-weight: 400; }
-.account > :deep(button) { margin-block-start: 10px; }
-summary { width: fit-content; padding-block: 8px; font-size: 13.5px; color: var(--text-muted); cursor: pointer; }
+.account > :deep(button) { margin-block-start: var(--space-2); }
+summary { width: fit-content; padding-block: var(--space-2); font-size: var(--type-1); color: var(--text-muted); cursor: pointer; }
 </style>

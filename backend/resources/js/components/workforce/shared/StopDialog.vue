@@ -54,5 +54,5 @@ async function go() {
 </template>
 
 <style scoped>
-.note { margin: 0; font-size: 14px; line-height: 1.7; font-weight: 600; color: var(--warning-text); }
+.note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--warning-text); }
 </style>

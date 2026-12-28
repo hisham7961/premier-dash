@@ -61,10 +61,10 @@ const employeeOf = (row) => ({ ...row, id: `d${row.id}`, being: 'ai', department
 </template>
 
 <style scoped>
-.total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; margin: 0 0 12px; font-size: 15px; line-height: 1.7; color: var(--text); }
-.rows { margin: 0; padding: 4px 16px; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.others { margin: 4px 0 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 20px; padding: 12px 0; border-block-end: 1px solid var(--border); font-size: 14.5px; line-height: 1.7; overflow-wrap: anywhere; }
+.total { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); margin: 0 0 var(--space-3); font-size: var(--type-2); line-height: var(--leading-body); color: var(--text); }
+.rows { margin: 0; padding: var(--space-1) var(--space-4); list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
+.others { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-3) 0; border-block-end: 1px solid var(--border); font-size: var(--type-2); line-height: var(--leading-body); overflow-wrap: anywhere; }
 .line:last-child { border-block-end: 0; }
-.line__more { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.line__more { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
 </style>

@@ -36,11 +36,11 @@ const change = (index, row) => { rows.value = rows.value.map((held, at) => (at =
 </template>
 
 <style scoped>
-.rows { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; }
-.rows__label { padding: 0 0 6px; color: var(--text-muted); }
+.rows { display: grid; gap: var(--space-2); margin: 0; padding: 0; border: 0; min-width: 0; }
+.rows__label { padding: 0 0 var(--space-2); color: var(--text-muted); }
 .rows__must { color: var(--danger-text); }
 .rows__hint { margin: 0; color: var(--text-subtle); }
-.rows__one { display: grid; gap: 6px; padding-block-end: 10px; border-block-end: 1px solid var(--border); }
+.rows__one { display: grid; gap: var(--space-2); padding-block-end: var(--space-3); border-block-end: 1px solid var(--border); }
 .rows__drop {
     justify-self: start;
     min-height: 32px;
@@ -49,8 +49,8 @@ const change = (index, row) => { rows.value = rows.value.map((held, at) => (at =
     background: none;
     color: var(--brand-ink);
     font: inherit;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--type-1);
+    font-weight: 500;
     cursor: pointer;
 }
 .rows__drop:hover { text-decoration: underline; }

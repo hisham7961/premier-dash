@@ -30,6 +30,6 @@ const groups = computed(() => ['us', 'others'].map((key) => ({ key, label: word(
 </template>
 
 <style scoped>
-.map { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.map p { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.map { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.map p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

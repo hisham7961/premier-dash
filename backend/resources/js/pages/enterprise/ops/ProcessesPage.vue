@@ -74,6 +74,6 @@ const { dialog, agree, stop, aim, stopAim, except, exceptNoMore, think, evidence
 </template>
 
 <style scoped>
-.note { margin: 0; padding-block: 8px; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.earlier + .earlier { margin-block-start: 12px; padding-block-start: 12px; border-block-start: 1px solid var(--border); }
+.note { margin: 0; padding-block: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.earlier + .earlier { margin-block-start: var(--space-3); padding-block-start: var(--space-3); border-block-start: 1px solid var(--border); }
 </style>

@@ -55,17 +55,17 @@ const reviewer = computed(() => props.everybody[props.node.reviewer] ?? null);
 
 <style scoped>
 .node { min-width: 0; }
-.node__one { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-height: 52px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
-.node__one--gone { border-style: dashed; border-color: var(--border-strong); }
+.node__one { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); min-height: 52px; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--surface); }
+.node__one--gone { border-style: dashed; box-shadow: inset 0 0 0 1px var(--edge); }
 .node__who { flex: 1 1 200px; }
-.node__marks { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
-.node__quiet { font-size: 12.5px; line-height: 1.5; color: var(--text-muted); overflow-wrap: anywhere; }
-.node__fold { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; margin-inline-start: -4px; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-muted); cursor: pointer; }
+.node__marks { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
+.node__quiet { font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
+.node__fold { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; margin-inline-start: calc(-1 * var(--space-1)); padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-muted); cursor: pointer; }
 .node__fold:hover { background: var(--surface-sunken); color: var(--text); }
 .node__fold span { display: grid; }
 [dir='rtl'] .node__fold span { transform: scaleX(-1); }
 .node__fold .node__turned, [dir='rtl'] .node__fold .node__turned { transform: rotate(90deg); }
-.node__team { display: grid; gap: 8px; margin: 8px 0 0; padding: 0; padding-inline-start: 22px; margin-inline-start: 18px; border-inline-start: 2px solid var(--border); list-style: none; }
-@media (max-width: 640px) { .node__team { padding-inline-start: 10px; margin-inline-start: 6px; } .node__who { flex-basis: 150px; } }
+.node__team { display: grid; gap: var(--space-2); margin: var(--space-2) 0 0; padding: 0; padding-inline-start: var(--space-5); margin-inline-start: var(--space-4); border-inline-start: 2px solid var(--border); list-style: none; }
+@media (max-width: 640px) { .node__team { padding-inline-start: var(--space-3); margin-inline-start: var(--space-2); } .node__who { flex-basis: 150px; } }
 @media (pointer: coarse) { .node__fold { width: 44px; height: 44px; } }
 </style>

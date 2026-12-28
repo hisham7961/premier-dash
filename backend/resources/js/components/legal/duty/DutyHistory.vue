@@ -55,13 +55,13 @@ function again(row) {
 
 <style scoped>
 .past { margin: 0; padding: 0; list-style: none; }
-.past__one { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 6px 24px; padding-block: 10px; border-block-end: 1px solid var(--border); }
+.past__one { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2) var(--space-5); padding-block: var(--space-3); border-block-end: 1px solid var(--border); }
 .past__one:last-child { border-block-end: 0; }
 .past__what { flex: 1 1 22rem; min-width: 0; }
 .past__what p { margin: 0; }
-.past__status { font-size: 14px; line-height: 1.7; font-weight: 600; color: var(--text); }
-.past__quiet { max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.past__found { margin-block-start: 4px; font-size: 13.5px; line-height: 1.7; color: var(--text); }
-.past__again { padding: 0; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); background: none; border: 0; cursor: pointer; }
+.past__status { font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.past__quiet { max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.past__found { margin-block-start: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.past__again { padding: 0; font: inherit; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); background: none; border: 0; cursor: pointer; }
 .past__again:disabled { color: var(--text-muted); cursor: default; }
 </style>

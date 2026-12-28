@@ -64,9 +64,9 @@ const setDays = (chosen) => set('daily', chosen.length > 0 ? { weekdays: chosen.
 </template>
 
 <style scoped>
-.rhythms { display: grid; margin: 0; padding: 0; list-style: none; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
-.rhythms li { display: grid; gap: 12px; padding: 14px 16px; }
+.rhythms { display: grid; margin: 0; padding: 0; list-style: none; border-radius: var(--radius-lg); background: var(--surface); }
+.rhythms li { display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-4); }
 .rhythms li + li { border-block-start: 1px solid var(--border); }
-.rhythms__name { justify-self: start; font-weight: 600; }
-.rhythms__when { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); gap: 12px; }
+.rhythms__name { justify-self: start; font-weight: 500; }
+.rhythms__when { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); gap: var(--space-3); }
 </style>

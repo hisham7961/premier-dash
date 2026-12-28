@@ -60,11 +60,11 @@ const columns = () => [
 </template>
 
 <style scoped>
-.find { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-bottom: 20px; }
+.find { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); margin-bottom: var(--space-4); }
 .find > :first-child { flex: 0 1 340px; }
 .found { list-style: none; margin: 0; padding: 0; }
-.found li { padding: 10px 0; border-top: 1px solid var(--border); }
+.found li { padding: var(--space-3) 0; border-top: 1px solid var(--border); }
 .found li:first-child { border-top: 0; }
-.sum { display: grid; gap: 2px; }
-.sum small, .none { font-size: 13px; color: var(--text-muted); }
+.sum { display: grid; gap: var(--space-1); }
+.sum small, .none { font-size: var(--type-1); color: var(--text-muted); }
 </style>

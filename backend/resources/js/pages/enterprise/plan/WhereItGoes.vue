@@ -39,5 +39,5 @@ const keep = () => dialog.ask({
 </template>
 
 <style scoped>
-.parts { display: grid; gap: 16px; }
+.parts { display: grid; gap: var(--space-4); }
 </style>

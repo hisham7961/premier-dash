@@ -56,13 +56,13 @@ const confirmed = computed(() => (minutes.value.confirmed === null ? null : word
 </template>
 
 <style scoped>
-.stands { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.stands { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .stands p { margin: 0; }
-.stands__state, .stands__about { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.stands__about { gap: 2px 6px; overflow-wrap: anywhere; }
-.stands__note { font-size: 14px; line-height: 1.7; color: var(--text-muted); overflow-wrap: anywhere; }
-.stands__aim { max-width: 68ch; font-size: 16px; line-height: 1.75; color: var(--text); white-space: pre-line; overflow-wrap: anywhere; }
-.stands__who { display: flex; flex-wrap: wrap; gap: 12px 40px; }
-.stands__who p { margin-block-end: 4px; font-size: 13px; color: var(--text-muted); }
-.stands__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 6px; }
+.stands__state, .stands__about { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.stands__about { gap: var(--space-1) var(--space-2); overflow-wrap: anywhere; }
+.stands__note { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
+.stands__aim { max-width: 68ch; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); white-space: pre-line; overflow-wrap: anywhere; }
+.stands__who { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); }
+.stands__who p { margin-block-end: var(--space-1); font-size: var(--type-1); color: var(--text-muted); }
+.stands__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-2); }
 </style>

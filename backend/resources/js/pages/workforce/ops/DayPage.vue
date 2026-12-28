@@ -82,17 +82,17 @@ const noTomorrow = computed(() => day.value.tomorrow === null || day.value.tomor
 </template>
 
 <style scoped>
-.parts, .tomorrow { display: grid; gap: 26px; }
+.parts, .tomorrow { display: grid; gap: var(--space-5); }
 .parts > *, .tomorrow > * { min-width: 0; }
-.which { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.which { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2); }
 @media (max-width: 520px) {
     .which { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .which > :nth-child(2) { grid-column: 1 / -1; order: -1; }
 }
 .lead h2, .lead p { margin: 0; }
-.lead h2 { font-size: 15px; line-height: 1.7; font-weight: 600; color: var(--text); }
-.lead small { font-weight: 400; font-size: 13.5px; color: var(--text-muted); }
-.lead__says { max-width: 64ch; margin-block: 4px 6px !important; font-size: 20px; line-height: 1.7; font-weight: 600; color: var(--text); }
-.tomorrow h3 { margin: 0; font-size: 14px; line-height: 1.7; font-weight: 600; color: var(--text-muted); }
-.note { font-size: 13.5px; color: var(--text-muted); }
+.lead h2 { font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.lead small { font-weight: 400; font-size: var(--type-1); color: var(--text-muted); }
+.lead__says { max-width: 64ch; margin-block: var(--space-1) var(--space-2) !important; font-size: var(--type-4); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.tomorrow h3 { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text-muted); }
+.note { font-size: var(--type-1); color: var(--text-muted); }
 </style>

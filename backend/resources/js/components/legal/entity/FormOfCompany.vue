@@ -60,8 +60,8 @@ const nothing = computed(() => {
 </template>
 
 <style scoped>
-.form { margin-block-start: 12px; padding-block-start: 12px; border-block-start: 1px solid var(--border-strong); }
-.form__title { margin: 0 0 4px; font-size: 14px; line-height: 1.7; font-weight: 600; color: var(--text); }
-.form__more { margin: 6px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.form__more a { color: var(--brand-ink); }
+.form { margin-block-start: var(--space-3); padding-block-start: var(--space-3); border-block-start: 1px solid var(--border-strong); }
+.form__title { margin: 0 0 var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.form__more { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.form__more a { color: var(--brand-ink); text-decoration-line: underline; }
 </style>

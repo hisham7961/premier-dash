@@ -72,13 +72,13 @@ const ways = computed(() => [['work', 'order_id', '/workforce/work'], ['result',
 </template>
 
 <style scoped>
-.lesson { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr); gap: 28px 32px; align-items: start; }
-.lesson__main, .lesson__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; min-width: 0; align-content: start; }
-.lesson p { margin: 0; max-width: 72ch; font-size: 15px; line-height: 1.8; white-space: pre-line; overflow-wrap: anywhere; }
-.lesson .lesson__none { font-size: 13.5px; color: var(--text-muted); }
-.lesson__state { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
-.lesson__state p { font-size: 14px; }
-.lesson .lesson__ways { display: flex; flex-wrap: wrap; gap: 0 20px; font-size: 14px; }
-.lesson__ways a, .lesson__state a { display: inline-flex; align-items: center; min-height: 40px; font-weight: 600; color: var(--brand-ink); }
+.lesson { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr); gap: var(--space-5) var(--space-6); align-items: start; }
+.lesson__main, .lesson__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); min-width: 0; align-content: start; }
+.lesson p { margin: 0; max-width: 72ch; font-size: var(--type-2); line-height: var(--leading-read); white-space: pre-line; overflow-wrap: anywhere; }
+.lesson .lesson__none { font-size: var(--type-1); color: var(--text-muted); }
+.lesson__state { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
+.lesson__state p { font-size: var(--type-1); }
+.lesson .lesson__ways { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); font-size: var(--type-1); }
+.lesson__ways a, .lesson__state a { display: inline-flex; align-items: center; min-height: 40px; font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 @media (max-width: 1000px) { .lesson { grid-template-columns: minmax(0, 1fr); } }
 </style>

@@ -98,11 +98,11 @@ const rows = computed(() => list.rows.value.map((one) => ({
 </template>
 
 <style scoped>
-.narrow { margin-block-end: 12px; }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
-.tabs { margin-block-end: 12px; max-width: 100%; overflow-x: auto; }
-.name { font-weight: 600; color: var(--brand-ink); text-decoration: none; overflow-wrap: anywhere; }
-.line { display: block; width: fit-content; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
-.note { margin: 0 0 6px; max-width: 46rem; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.gaps { margin-block-start: 14px; }
+.narrow { margin-block-end: var(--space-3); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.tabs { margin-block-end: var(--space-3); max-width: 100%; overflow-x: auto; }
+.name { font-weight: 500; color: var(--brand-ink); text-decoration: none; overflow-wrap: anywhere; }
+.line { display: block; width: fit-content; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.note { margin: 0 0 var(--space-2); max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.gaps { margin-block-start: var(--space-3); }
 </style>

@@ -46,10 +46,10 @@ const stands = computed(() => {
 </template>
 
 <style scoped>
-.ours { display: grid; justify-items: start; gap: 4px; font-size: 14px; line-height: 1.6; }
-.ours > strong { font-size: 15px; white-space: nowrap; }
-.ours__line { font-size: 13px; color: var(--text-muted); }
+.ours { display: grid; justify-items: start; gap: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); }
+.ours > strong { font-size: var(--type-2); white-space: nowrap; }
+.ours__line { font-size: var(--type-1); color: var(--text-muted); }
 .ours__paid { display: grid; justify-items: start; }
 .ours__stands { margin: 0; }
-.ours__way { display: inline-flex; align-items: center; min-height: 32px; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
+.ours__way { display: inline-flex; align-items: center; min-height: 32px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 </style>

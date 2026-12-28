@@ -66,7 +66,7 @@ const rows = computed(() => list.rows.value.map((one) => ({
 </template>
 
 <style scoped>
-.narrow { margin-block-end: 12px; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-block: 6px 2px; }
-.way { display: inline-flex; align-items: center; min-height: 36px; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
+.narrow { margin-block-end: var(--space-3); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block: var(--space-2) var(--space-1); }
+.way { display: inline-flex; align-items: center; min-height: 36px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 </style>

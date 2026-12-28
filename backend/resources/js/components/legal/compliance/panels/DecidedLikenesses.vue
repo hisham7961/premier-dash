@@ -103,28 +103,27 @@ const lift = (one) => props.actions.ask({
     padding: 0;
     list-style: none;
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
-.said li { display: grid; gap: 10px 20px; padding: 13px 16px; }
+.said li { display: grid; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-4); }
 .said li + li { border-block-start: 1px solid var(--border); }
 .said p { margin: 0; }
 .said__what { min-width: 0; max-width: 46rem; }
-.said__who { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 14.5px; line-height: 1.6; color: var(--text); }
-.said__name { font-weight: 600; overflow-wrap: anywhere; }
-.said__as { font-size: 13px; color: var(--text-muted); }
-.said__line { font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.said__who { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); font-size: var(--type-2); line-height: var(--leading-body); color: var(--text); }
+.said__name { font-weight: 500; overflow-wrap: anywhere; }
+.said__as { font-size: var(--type-1); color: var(--text-muted); }
+.said__line { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .said__why {
-    margin: 4px 0;
-    padding-inline-start: 10px;
-    font-size: 13.5px;
-    line-height: 1.7;
+    margin: var(--space-1) 0;
+    padding-inline-start: var(--space-3);
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--text);
     overflow-wrap: anywhere;
     border-inline-start: 2px solid var(--border-strong);
 }
-.said__go { font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
-.said__acts { display: flex; flex-wrap: wrap; align-content: start; gap: 6px; }
+.said__go { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.said__acts { display: flex; flex-wrap: wrap; align-content: start; gap: var(--space-2); }
 @container (min-width: 33rem) {
     .said li { grid-template-columns: minmax(0, 1fr) auto; }
     .said__acts { max-width: 15rem; justify-content: flex-end; }

@@ -78,8 +78,8 @@ const isWorse = computed(() => isAvailable(one.value.need_at_worst) && one.value
 </template>
 
 <style scoped>
-.stands { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
-.stands p { margin: 0; font-size: 14px; color: var(--text-muted); }
-.takes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 16px 28px; align-items: end; }
-.because { margin: 0 0 10px; max-width: 70ch; font-size: 15px; line-height: 1.8; color: var(--text); overflow-wrap: anywhere; }
+.stands { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.stands p { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
+.takes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-4) var(--space-5); align-items: end; }
+.because { margin: 0 0 var(--space-2); max-width: 70ch; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); overflow-wrap: anywhere; }
 </style>

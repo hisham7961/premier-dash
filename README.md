@@ -8,7 +8,7 @@ Odoo and is **strictly read-only** there.
 
 | Surface | Stack |
 |---|---|
-| Executive web dashboard + admin panel | Laravel 13 · Vue 3 · Vite · Tailwind 4 · ECharts |
+| Executive web dashboard + admin panel | Laravel 13 · Vue 3 · Vite · Tailwind 4 |
 | iOS & Android app | Flutter 3.50 · http · fl_chart |
 | Backend & API | Laravel 13 · PHP 8.3 · PostgreSQL 16 · Redis · Horizon · Sanctum |
 | Integration | Odoo 14.0 to 20.1 over JSON-2, JSON-RPC or XML-RPC, several accounts side by side (read-only allowlist). Only 19.0 over JSON-2 was ever read on a real server |

@@ -149,7 +149,7 @@ const plan = (one) => ({ path: one.plan ? `/enterprise/excellence/plans/${one.pl
 </template>
 
 <style scoped>
-.share { margin: 0; font-size: 14px; }
-.share span { font-size: 13px; color: var(--text-muted); }
-.note { margin: 4px 0 0; font-size: 13px; color: var(--text-muted); }
+.share { margin: 0; font-size: var(--type-1); }
+.share span { font-size: var(--type-1); color: var(--text-muted); }
+.note { margin: var(--space-1) 0 0; font-size: var(--type-1); color: var(--text-muted); }
 </style>

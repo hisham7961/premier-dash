@@ -37,11 +37,11 @@ const named = (alerts) => formatList(alerts.map((alert) => inLanguage(alert, 'na
 </template>
 
 <style scoped>
-.waiting { margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.7; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.waiting li { padding: 12px 20px; }
+.waiting { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); background: var(--surface); border-radius: var(--radius-lg); }
+.waiting li { padding: var(--space-3) var(--space-5); }
 .waiting li + li { border-block-start: 1px solid var(--border); }
 .waiting p { margin: 0; max-inline-size: 90ch; }
 .waiting__which { color: var(--text-muted); }
-.waiting a { color: var(--brand-ink); }
-@media (max-width: 720px) { .waiting li { padding: 12px 16px; } }
+.waiting a { color: var(--brand-ink); text-decoration-line: underline; }
+@media (max-width: 720px) { .waiting li { padding: var(--space-3) var(--space-4); } }
 </style>

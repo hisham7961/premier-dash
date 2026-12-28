@@ -12,12 +12,12 @@ defineProps({ reasons: { type: Array, default: () => [] } });
 <style scoped>
 .refusals {
     display: grid;
-    gap: 4px;
+    gap: var(--space-1);
     margin: 0;
-    padding: 10px 14px;
+    padding: var(--space-3) var(--space-4);
     list-style: none;
-    font-size: 13.5px;
-    line-height: 1.7;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--text);
     background: var(--danger-tint);
     border: 1px solid color-mix(in srgb, var(--danger) 28%, transparent);

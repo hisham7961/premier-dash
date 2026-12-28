@@ -110,9 +110,9 @@ const liftFields = computed(() => [{ key: 'reason', type: 'long', label: t('lega
 </template>
 
 <style scoped>
-.none { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.paper { font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-.paper__why { display: block; font-size: 13px; line-height: 1.7; font-weight: 450; color: var(--text-muted); }
-.lift { padding: 0; font: inherit; font-weight: 600; color: var(--brand-ink); background: none; border: 0; cursor: pointer; }
+.none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.paper { font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.paper__why { display: block; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 400; color: var(--text-muted); }
+.lift { padding: 0; font: inherit; font-weight: 500; color: var(--brand-ink); background: none; border: 0; cursor: pointer; }
 .lift:hover { text-decoration: underline; }
 </style>

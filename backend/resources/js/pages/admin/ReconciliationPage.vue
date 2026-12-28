@@ -387,7 +387,7 @@ onBeforeUnmount(() => {
         <StateBlock v-if="latest.state.value !== 'ready'" :state="latest.state.value" :rows="5" @retry="latest.load()" />
 
         <template v-else>
-            <AlertBanner v-if="refusal" class="refusal" tone="warning" icon="!" :title="t('reconciliation.notStarted')" :body="refusal" />
+            <AlertBanner v-if="refusal" class="refusal" tone="warning" :title="t('reconciliation.notStarted')" :body="refusal" />
 
             <!-- Nothing has been compared. Said in words, with the distinction spelled out,
                  because the alternative reading is the dangerous one. -->
@@ -583,54 +583,54 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.never { margin-block-start: 1rem; }
-.never__title { margin: 0; font-size: 1.0625rem; font-weight: 600; }
-.never__body { margin-block: 0.5rem 0; color: var(--text-muted); }
-.never__body--muted { font-size: 0.875rem; color: var(--text-subtle); }
+.never { margin-block-start: var(--space-4); }
+.never__title { margin: 0; font-size: var(--type-3); font-weight: 500; }
+.never__body { margin-block: var(--space-2) 0; color: var(--text-muted); }
+.never__body--muted { font-size: var(--type-1); color: var(--text-subtle); }
 
 .choice { width: auto; min-width: 180px; }
-.refusal { margin-block-start: 1rem; }
-.whose { display: flex; flex-wrap: wrap; gap: 0 0.75rem; margin: 0 0 0.5rem; font-weight: 600; }
+.refusal { margin-block-start: var(--space-4); }
+.whose { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: 0 0 var(--space-2); font-weight: 500; }
 .whose__companies { color: var(--text-muted); font-weight: 400; }
 
-.head { margin-block: 1rem; }
-.head__top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
-.head__window { color: var(--text-muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
-.head__label { color: var(--text-muted); margin-block-start: 0.75rem; }
+.head { margin-block: var(--space-4); }
+.head__top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.head__window { color: var(--text-muted); font-size: var(--type-1); font-variant-numeric: tabular-nums; }
+.head__label { color: var(--text-muted); margin-block-start: var(--space-3); }
 .head__figure {
-    font-size: 2.75rem;
-    font-weight: 650;
-    line-height: 1.1;
+    font-size: var(--type-6);
+    font-weight: 500;
+    line-height: var(--leading-tight);
     font-variant-numeric: tabular-nums;
-    margin-block: 0.25rem 0;
+    margin-block: var(--space-1) 0;
 }
 .head__of { color: var(--text-muted); margin: 0; }
 .head__statuses {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: var(--space-2);
     list-style: none;
-    margin: 0.75rem 0 0;
+    margin: var(--space-3) 0 0;
     padding: 0;
 }
 
-.head__progress { margin-block-start: 0.75rem; }
-.head__progress-text { margin-block: 0.375rem 0; color: var(--text-muted); font-size: 0.8125rem; }
+.head__progress { margin-block-start: var(--space-3); }
+.head__progress-text { margin-block: var(--space-2) 0; color: var(--text-muted); font-size: var(--type-1); }
 
 .head__facts {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 1.5rem;
-    margin-block: 0.75rem 0;
-    padding-block-start: 0.75rem;
+    gap: var(--space-1) var(--space-5);
+    margin-block: var(--space-3) 0;
+    padding-block-start: var(--space-3);
     border-block-start: 1px solid var(--border);
 }
-.head__pair { display: flex; gap: 0.5rem; font-size: 0.875rem; }
+.head__pair { display: flex; gap: var(--space-2); font-size: var(--type-1); }
 .head__pair dt { color: var(--text-muted); }
 .head__pair dd { margin: 0; font-variant-numeric: tabular-nums; }
 
-.table-card { margin-block-start: 1rem; }
-.row__note { margin-block: 0.25rem 0; color: var(--text-subtle); font-size: 0.75rem; }
+.table-card { margin-block-start: var(--space-4); }
+.row__note { margin-block: var(--space-1) 0; color: var(--text-subtle); font-size: var(--type-0); }
 
 .pick {
     background: none;
@@ -641,28 +641,28 @@ onBeforeUnmount(() => {
     cursor: pointer;
     text-align: start;
 }
-.pick[aria-expanded='true'] { color: var(--text); font-weight: 600; }
+.pick[aria-expanded='true'] { color: var(--text); font-weight: 500; }
 
-.differs { color: var(--danger-text); font-weight: 600; }
+.differs { color: var(--danger-text); font-weight: 500; }
 .muted { color: var(--text-subtle); }
 
 .periods__head {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.5rem;
-    margin: 0 0 0.5rem;
-    font-size: 0.9375rem;
-    font-weight: 600;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-2);
+    font-size: var(--type-2);
+    font-weight: 500;
 }
-.periods__count { color: var(--text-muted); font-weight: 400; font-size: 0.8125rem; }
-.periods__why { margin: 0 0 12px; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.periods__count { color: var(--text-muted); font-weight: 400; font-size: var(--type-1); }
+.periods__why { margin: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 
-.footnotes { margin-block-start: 1rem; }
-.footnotes p { margin: 0; color: var(--text-muted); font-size: 0.875rem; }
+.footnotes { margin-block-start: var(--space-4); }
+.footnotes p { margin: 0; color: var(--text-muted); font-size: var(--type-1); }
 .footnotes__note {
-    margin-block-start: 0.5rem !important;
-    padding-block-start: 0.5rem;
+    margin-block-start: var(--space-2) !important;
+    padding-block-start: var(--space-2);
     border-block-start: 1px solid var(--border);
 }
 </style>

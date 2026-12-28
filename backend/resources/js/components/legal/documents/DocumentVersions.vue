@@ -30,18 +30,18 @@ const nameOf = (version) => isolateFigures(t('legal.document.versions.name', { n
 </template>
 
 <style scoped>
-.versions { display: grid; margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.7; }
+.versions { display: grid; margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
 .versions li {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 2px 14px;
-    padding-block: 7px;
+    gap: var(--space-1) var(--space-3);
+    padding-block: var(--space-2);
     border-block-end: 1px solid var(--border);
 }
 .versions li:last-child { border-block-end: 0; }
-.versions a { font-weight: 600; color: var(--brand-ink); }
-.versions__here { font-weight: 600; }
-.versions__when { display: inline-flex; flex-wrap: wrap; gap: 0 10px; font-size: 13px; color: var(--text-muted); }
+.versions a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.versions__here { font-weight: 500; }
+.versions__when { display: inline-flex; flex-wrap: wrap; gap: 0 var(--space-2); font-size: var(--type-1); color: var(--text-muted); }
 </style>

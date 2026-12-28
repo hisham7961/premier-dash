@@ -54,8 +54,8 @@ const columns = computed(() => [{ key: 'kind', label: word('kind'), primary: tru
 </template>
 
 <style scoped>
-.name { font-weight: 600; }
-.line, .quiet { display: block; font-size: 14px; line-height: 1.6; }
-.quiet { color: var(--text-muted); font-size: 13px; }
-.acts { display: flex; flex-wrap: wrap; gap: 4px; }
+.name { font-weight: 500; }
+.line, .quiet { display: block; font-size: var(--type-1); line-height: var(--leading-body); }
+.quiet { color: var(--text-muted); font-size: var(--type-1); }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 </style>

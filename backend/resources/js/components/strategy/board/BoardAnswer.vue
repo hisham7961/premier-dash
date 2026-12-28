@@ -62,11 +62,11 @@ const next = computed(() => {
 </template>
 
 <style scoped>
-.answer { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.answer__label { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--text-muted); }
-.answer__says { margin: 0; font-size: 26px; line-height: 1.35; font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
-.answer__next { margin: 0; max-width: 46rem; font-size: 14.5px; line-height: 1.7; }
-.answer__ways { display: flex; flex-wrap: wrap; gap: 4px 20px; }
-.way { display: inline-flex; align-items: center; min-height: 40px; padding: 0; font: inherit; font-size: 14px; font-weight: 600; color: var(--brand-ink); background: none; border: 0; cursor: pointer; }
-@media (max-width: 640px) { .answer__says { font-size: 22px; } }
+.answer { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.answer__label { margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
+.answer__says { margin: 0; font-size: var(--type-5); line-height: var(--leading-head); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.answer__next { margin: 0; max-width: 46rem; font-size: var(--type-2); line-height: var(--leading-body); }
+.answer__ways { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
+.way { display: inline-flex; align-items: center; min-height: 40px; padding: 0; font: inherit; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); background: none; border: 0; cursor: pointer; }
+@media (max-width: 640px) { .answer__says { font-size: var(--type-4); } }
 </style>

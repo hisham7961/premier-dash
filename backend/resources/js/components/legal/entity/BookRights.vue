@@ -101,7 +101,7 @@ const sayRule = () => dialog.ask({
 </template>
 
 <style scoped>
-.rights__say { margin: 0 0 10px; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.rights__name { margin: 18px 0 8px; font-size: 14px; font-weight: 600; color: var(--text); }
-.rights__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 10px; }
+.rights__say { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.rights__name { margin: var(--space-4) 0 var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.rights__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-2); }
 </style>

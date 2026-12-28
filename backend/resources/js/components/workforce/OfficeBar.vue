@@ -8,7 +8,8 @@ import { useRoute, useRouter } from 'vue-router';
 import KeptViews from './KeptViews.vue';
 import OfficeSheet from './OfficeSheet.vue';
 import SegmentedTabs from '../SegmentedTabs.vue';
-import UiField from '../UiField.vue';
+import BarField from '../frame/BarField.vue';
+import InBar from '../frame/InBar.vue';
 import UiSelect from '../UiSelect.vue';
 import { workforce as api } from '../../api/workforce.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
@@ -19,6 +20,7 @@ import { useOpenable } from '../../composables/useOpenable.js';
 import { useResource } from '../../composables/useResource.js';
 import { keyOf, useWorkforceStore } from '../../stores/workforce.js';
 import { useI18n } from '../../i18n/index.js';
+import UiIcon from '../UiIcon.vue';
 
 const props = defineProps({
     /** The page being read, as its piece lists it. */
@@ -101,80 +103,33 @@ const views = computed(() => VIEWS.map((value) => ({ value, label: word(`views.$
 </script>
 
 <template>
-  <section class="bar" :class="{ 'bar--wide': page.drawn }" :aria-label="word('label')">
-    <UiField
-      v-if="isAboutAnOffice" class="bar__one" :label="word('office')" :for-id="officeId"
+  <section class="office" :aria-label="word('label')">
+    <BarField
+      v-if="isAboutAnOffice" :label="word('office')" :for-id="officeId"
       :hint="isGroup ? word('groupOf', { companies: formatList(store.office.companies.map((one) => asWritten(nameOf(one))), locale) }) : null"
     >
       <UiSelect :id="officeId" :model-value="keyOf(store.office)" :options="options" @update:model-value="choose" />
-    </UiField>
-    <UiField v-if="takes.length > 0" class="bar__one" :label="word('shownFor')" :for-id="shownId">
-      <button :id="shownId" type="button" class="bar__open" aria-haspopup="dialog" :title="word('change')" @click="narrowing = true">
-        <span class="bar__words"><template v-for="(one, index) in words" :key="index">{{ index > 0 ? (locale === 'ar' ? '، ' : ', ') : '' }}<bdi>{{ one }}</bdi></template></span>
-        <span aria-hidden="true" class="bar__caret">&#9662;</span>
+    </BarField>
+    <BarField v-if="takes.length > 0" :label="word('shownFor')" :for-id="shownId">
+      <button :id="shownId" type="button" class="office__open" aria-haspopup="dialog" @click="narrowing = true">
+        <span class="office__words"><template v-for="(one, index) in words" :key="index">{{ index > 0 ? (locale === 'ar' ? '، ' : ', ') : '' }}<bdi>{{ one }}</bdi></template></span>
+        <UiIcon class="office__caret" name="down" :size="14" />
       </button>
-    </UiField>
-    <div v-if="isAboutAnOffice && store.openId !== null" class="bar__acts">
+    </BarField>
+    <InBar v-if="isAboutAnOffice && store.openId !== null" place="scope">
       <SegmentedTabs v-if="page.drawn" :model-value="store.view" :options="views" :aria-label="word('views.label')" @update:model-value="store.setView" />
       <KeptViews :page="page" />
-    </div>
+    </InBar>
 
     <OfficeSheet v-if="narrowing" :takes="takes" :choices="choices" @close="narrowing = false" />
   </section>
 </template>
 
 <style scoped>
-.bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 10px 16px;
-    max-width: 1320px;
-    margin: 0 auto;
-    padding: 12px 16px 0;
-}
-/* Over a page that is a picture, which takes the width there is. */
-.bar--wide { max-width: 1760px; }
-.bar--wide :deep(.field__hint) { color: var(--hq-muted); }
-.bar__one { flex: 1 1 220px; max-width: 420px; }
-/* Beside the two lists and not beside their labels. */
-.bar__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-block-start: 23px; }
-/* The same boundary, height and ink as `UiSelect`, which it stands beside. */
-.bar__open {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    width: 100%;
-    min-height: 38px;
-    padding: 6px 12px;
-    font: inherit;
-    text-align: start;
-    color: var(--text);
-    background: var(--surface);
-    border: 1px solid var(--border-control);
-    border-radius: var(--radius-md);
-    cursor: pointer;
-}
-.bar__words { min-width: 0; overflow-wrap: anywhere; }
-.bar__caret { flex: none; color: var(--text-muted); }
-/* Too narrow for all of it in one line, so the acts stand in a line of their own. */
-@media (max-width: 1259px) { .bar__acts { flex-basis: 100%; margin-block-start: 0; } }
-/* On a phone the saved views stand at the end of the line that names the office, and the page begins sooner. */
-@media (max-width: 599px) {
-    .bar { position: relative; padding-block-start: 8px; }
-    .bar__one { flex-basis: 100%; max-width: none; gap: 2px; }
-    .bar__one:first-child :deep(.field__label) { display: flex; align-items: center; min-height: 34px; }
-    .bar__acts:not(:has(.seg)) { flex-basis: 0; gap: 0; }
-    .bar__acts > :last-child { position: absolute; inset-block-start: 8px; inset-inline-end: 16px; }
-    .bar__acts > :last-child :deep(> .btn) { min-height: 34px; padding-inline: 8px; font-size: 13px; color: var(--brand-ink); background: none; border-color: transparent; }
-}
-@media (max-width: 599px) {
-    /* The picture comes sooner where both lists stand in one line and the acts in the next. */
-    .bar--wide .bar__one { flex: 1 1 calc(50% - 8px); min-width: 0; }
-    .bar--wide .bar__one:first-child :deep(.field__label) { display: block; min-height: 0; }
-    .bar--wide .bar__acts:not(:has(.seg)), .bar--wide .bar__acts { flex-flow: nowrap; flex-basis: 100%; justify-content: space-between; gap: 4px; }
-    .bar--wide .bar__acts > :last-child { position: static; flex: none; }
-}
-@media (min-width: 900px) { .bar { padding: 20px 32px 0; } }
+/* All of it stands in the command bar. In a small window it is a row over the page. */
+.office { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding-inline: var(--space-4); }
+.office__open { display: inline-flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-4); cursor: pointer; }
+.office__words { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.office__caret { flex: none; color: var(--text-3); }
+@media (min-width: 900px) { .office { padding-inline: 0; } }
 </style>

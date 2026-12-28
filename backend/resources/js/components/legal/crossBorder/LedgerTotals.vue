@@ -26,6 +26,6 @@ const { t, tn } = useI18n();
 </template>
 
 <style scoped>
-.totals { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.under { display: block; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
+.totals { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.under { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

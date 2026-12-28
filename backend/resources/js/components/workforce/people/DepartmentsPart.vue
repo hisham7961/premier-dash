@@ -63,14 +63,14 @@ defineExpose({ change: (id) => { const one = rows.value.find((row) => row.id ===
 
 <style scoped>
 .departments { margin: 0; padding: 0; list-style: none; }
-.departments li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 16px; }
+.departments li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-4); }
 .departments li + li { border-block-start: 1px solid var(--border); }
 .departments__what { flex: 1 1 240px; min-width: 0; }
 .departments p { margin: 0; }
-.departments__name { font-size: 14.5px; line-height: 1.6; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-.departments__says { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
-.departments__acts { display: inline-flex; flex-wrap: wrap; gap: 6px; }
-.departments__closed { padding: 8px 16px; }
+.departments__name { font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.departments__says { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.departments__acts { display: inline-flex; flex-wrap: wrap; gap: var(--space-2); }
+.departments__closed { padding: var(--space-2) var(--space-4); }
 /* The frame around it is gone on a phone, and so is the room it needed. */
 @media (max-width: 640px) { .departments li { padding-inline: 0; } }
 </style>

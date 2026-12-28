@@ -76,10 +76,10 @@ const places = computed(() => rows.value.map((row) => ({
 </template>
 
 <style scoped>
-.place { display: grid; gap: 10px; }
-.place + .place { margin-block-start: 20px; }
-.place h3 { margin: 0; font-size: 15px; font-weight: 650; color: var(--text); }
-.place__why { margin: 0; max-width: 78ch; font-size: 14px; line-height: 1.7; color: var(--warning-text); }
-.place__open { justify-self: start; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
-.note { max-width: 78ch; margin: 14px 0 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.place { display: grid; gap: var(--space-2); }
+.place + .place { margin-block-start: var(--space-4); }
+.place h3 { margin: 0; font-size: var(--type-2); font-weight: 500; color: var(--text); }
+.place__why { margin: 0; max-width: 78ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--warning-text); }
+.place__open { justify-self: start; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.note { max-width: 78ch; margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

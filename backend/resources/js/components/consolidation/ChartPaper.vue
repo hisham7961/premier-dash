@@ -100,5 +100,5 @@ const remove = (account) => dialog.ask({
 </template>
 
 <style scoped>
-.acts { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.acts { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); }
 </style>

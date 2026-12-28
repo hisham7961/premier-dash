@@ -57,12 +57,12 @@ const end = (one, field) => dialog.ask({ title: word('endTitle', { name: asWritt
 
 <style scoped>
 .fields { list-style: none; margin: 0; padding: 0; }
-.fields > li { display: grid; grid-template-columns: 140px minmax(0, 1fr) auto; gap: 8px 20px; align-items: start; padding: 12px 0; border-block-end: 1px solid var(--border); }
+.fields > li { display: grid; grid-template-columns: 140px minmax(0, 1fr) auto; gap: var(--space-2) var(--space-4); align-items: start; padding: var(--space-3) 0; border-block-end: 1px solid var(--border); }
 .fields > li:last-child { border-block-end: 0; }
-.fields__who { display: grid; gap: 10px; }
-.fields__none { margin: 0; color: var(--text-muted); line-height: 1.6; }
-.fields__one { display: grid; grid-template-columns: minmax(180px, 2fr) minmax(0, 3fr) auto; gap: 6px 16px; align-items: center; }
-.fields__one p { margin: 0; font-size: 13px; line-height: 1.6; }
+.fields__who { display: grid; gap: var(--space-2); }
+.fields__none { margin: 0; color: var(--text-muted); line-height: var(--leading-body); }
+.fields__one { display: grid; grid-template-columns: minmax(180px, 2fr) minmax(0, 3fr) auto; gap: var(--space-2) var(--space-4); align-items: center; }
+.fields__one p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .fields__one small { color: var(--text-muted); }
 .fields__cannot { display: block; color: var(--warning-text); }
 @media (max-width: 760px) { .fields > li, .fields__one { grid-template-columns: minmax(0, 1fr); } }

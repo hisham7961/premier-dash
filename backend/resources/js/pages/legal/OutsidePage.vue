@@ -253,8 +253,8 @@ async function carryOut() {
 </template>
 
 <style scoped>
-.ask { margin-block-start: 16px; }
-.links { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-block-start: 4px; font-size: 13px; }
-.links a { font-weight: 600; color: var(--brand-ink); }
-.subject { margin: 0; font-size: 14.5px; font-weight: 600; line-height: 1.6; color: var(--text); }
+.ask { margin-block-start: var(--space-4); }
+.links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin-block-start: var(--space-1); font-size: var(--type-1); }
+.links a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.subject { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
 </style>

@@ -12,7 +12,10 @@
 import { computed, onMounted } from 'vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
+import FilterBar from '../components/legal/FilterBar.vue';
+import NoteLine from '../components/ui/NoteLine.vue';
 import UiCard from '../components/UiCard.vue';
+import UiField from '../components/UiField.vue';
 import UiInput from '../components/UiInput.vue';
 import UiSelect from '../components/UiSelect.vue';
 import DataTable from '../components/DataTable.vue';
@@ -91,28 +94,29 @@ onMounted(load);
     <PageBody>
         <PageHeader :title="t('purchases.title')" />
 
-        <UiCard padded>
-            <div class="filters">
+        <FilterBar>
+            <UiField :label="t('app.search')">
                 <UiInput
                     :model-value="query.search ?? ''"
                     :placeholder="t('purchases.searchPlaceholder')"
                     @update:model-value="setFilter('search', $event)"
+                    type="search"
                 />
-                <UiSelect
-                    :model-value="query.state ?? ''"
-                    :options="stateOptions"
-                    :aria-label="t('purchases.state')"
-                    @update:model-value="setFilter('state', $event)"
-                />
-                <UiSelect
-                    :model-value="query.receipt_status ?? ''"
-                    :options="receiptOptions"
-                    :aria-label="t('purchases.receiptStatus')"
-                    @update:model-value="setFilter('receipt_status', $event)"
-                />
-            </div>
-            <p class="note">{{ t('purchases.basisNote') }}</p>
-        </UiCard>
+            </UiField>
+            <UiSelect
+                :model-value="query.state ?? ''"
+                :options="stateOptions"
+                :aria-label="t('purchases.state')"
+                @update:model-value="setFilter('state', $event)"
+            />
+            <UiSelect
+                :model-value="query.receipt_status ?? ''"
+                :options="receiptOptions"
+                :aria-label="t('purchases.receiptStatus')"
+                @update:model-value="setFilter('receipt_status', $event)"
+            />
+        </FilterBar>
+        <NoteLine marked :notes="[t('purchases.basisNote')]" />
 
         <UiCard :padded="false">
             <DataTable
@@ -161,19 +165,3 @@ onMounted(load);
         </UiCard>
     </PageBody>
 </template>
-
-<style scoped>
-.filters {
-    display: grid;
-    gap: 10px;
-    grid-template-columns: 1fr;
-}
-@media (min-width: 720px) {
-    .filters { grid-template-columns: 2fr 1fr 1fr; }
-}
-.note {
-    margin: 10px 0 0;
-    font-size: 12.5px;
-    color: var(--text-muted);
-}
-</style>

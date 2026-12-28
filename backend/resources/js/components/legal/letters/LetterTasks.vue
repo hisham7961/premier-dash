@@ -107,16 +107,16 @@ const finish = async (body) => answered(await api.updateTask(finishing.value.id,
 </template>
 
 <style scoped>
-.none { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.tasks { margin: 0; padding: 0; list-style: none; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.tasks li { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; padding-block: 11px; border-block-end: 1px solid var(--border); }
-.tasks li:first-child { padding-block-start: 2px; }
+.none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.tasks { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.tasks li { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2) var(--space-4); padding-block: var(--space-3); border-block-end: 1px solid var(--border); }
+.tasks li:first-child { padding-block-start: var(--space-1); }
 .tasks li:last-child { border-block-end: 0; }
 .tasks__what { flex: 1 1 16rem; min-width: 0; }
-.tasks__head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-.tasks__head h3 { margin: 0; font-size: 14.5px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-.tasks__lines { display: flex; flex-wrap: wrap; gap: 0 14px; }
-.tasks__acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.tasks__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.tasks__head h3 { margin: 0; font-size: var(--type-2); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.tasks__lines { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); }
+.tasks__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .tasks p { margin: 0; overflow-wrap: anywhere; }
 .tasks .tasks__late { color: var(--danger-text); }
 </style>

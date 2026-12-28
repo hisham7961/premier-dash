@@ -303,10 +303,10 @@ const ruled = computed(() => asks.value.places.flatMap((place) => place.duties.m
 </template>
 
 <style scoped>
-.file__body { margin: 8px 0 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.file__take { margin-block-start: 14px; }
-.file__links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 12px 0 0; font-size: 14px; font-weight: 600; }
-.file__links a { color: var(--brand-ink); }
-.file__columns { padding: 4px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.file__more { margin: 8px 0 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.file__body { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.file__take { margin-block-start: var(--space-3); }
+.file__links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: var(--space-3) 0 0; font-size: var(--type-1); font-weight: 500; }
+.file__links a { color: var(--brand-ink); text-decoration-line: underline; }
+.file__columns { padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.file__more { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

@@ -61,7 +61,7 @@ const columns = computed(() => [
 </template>
 
 <style scoped>
-.title { font-weight: 600; color: var(--text); text-decoration: none; }
+.title { font-weight: 500; color: var(--text); text-decoration: none; }
 .title:hover { color: var(--brand-ink); text-decoration: underline; }
-.under { display: flex; flex-wrap: wrap; gap: 0 10px; margin-block-start: 2px; font-size: 12.5px; color: var(--text-muted); }
+.under { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); margin-block-start: var(--space-1); font-size: var(--type-0); color: var(--text-muted); }
 </style>

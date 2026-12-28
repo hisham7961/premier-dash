@@ -26,6 +26,6 @@ const rest = computed(() => [props.health.state !== 'turned_away' && props.healt
 </template>
 
 <style scoped>
-.health { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 16px; font-size: 14px; color: var(--text-muted); }
-.health__of { font-weight: 600; color: var(--text); }
+.health { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0 0 var(--space-4); font-size: var(--type-1); color: var(--text-muted); }
+.health__of { font-weight: 500; color: var(--text); }
 </style>

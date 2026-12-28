@@ -364,12 +364,11 @@ onMounted(async () => {
             <AlertBanner
                 v-if="payload.connection?.is_demo"
                 tone="warning"
-                icon="D"
                 :title="t('freshness.demo')"
                 :body="t('freshness.demoBody')"
             />
             <!-- Nothing is read until this is done, by hand or on schedule. The rest below follows from it. -->
-            <AlertBanner v-if="blocking" tone="warning" icon="!" :title="t('admin.sync.diagnosis.blockedTitle')">
+            <AlertBanner v-if="blocking" tone="warning" :title="t('admin.sync.diagnosis.blockedTitle')">
                 <p class="t-body-sm">{{ said(blocking.reason_text) }}</p>
                 <p class="t-body-sm"><strong>{{ t('admin.sync.diagnosis.nextStep') }}:</strong> {{ said(blocking.step_title) }}</p>
                 <template v-if="auth.can('admin.manage_odoo')" #actions>
@@ -379,7 +378,6 @@ onMounted(async () => {
             <AlertBanner
                 v-else-if="meta?.overall !== 'healthy'"
                 tone="warning"
-                icon="!"
                 :title="t('admin.sync.stale')"
                 :body="formatList((meta?.stale_steps ?? []).map(stepName), locale)"
             />
@@ -387,14 +385,12 @@ onMounted(async () => {
             <AlertBanner
                 v-if="history && !history.complete && !payload.connection?.is_demo && firstReading?.state === 'ended'"
                 tone="warning"
-                icon="!"
                 :title="t('admin.sync.history.incompleteTitle')"
                 :body="t('admin.sync.history.incompleteBody', { done: history.steps_complete, total: history.steps_applicable })"
             />
             <AlertBanner
                 v-else-if="history?.complete"
                 tone="positive"
-                icon="✓"
                 :title="t('admin.sync.history.completeTitle')"
                 :body="t('admin.sync.history.completeBody', { date: formatDateTime(history.completed_at, locale) })"
             />
@@ -660,21 +656,21 @@ onMounted(async () => {
 <style scoped>
 /* Wide enough for an account name without stretching the header's action row. */
 .account { width: auto; min-width: 180px; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.health { margin-block-start: 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.health { margin-block-start: var(--space-3); }
 .hint { color: var(--text-muted, inherit); font-size: 0.85em; margin: 0; }
-.controls { display: grid; gap: 10px; margin-top: 10px; }
-.control { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.progress { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin: 12px 0 0; }
+.controls { display: grid; gap: var(--space-2); margin-top: var(--space-2); }
+.control { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.progress { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: var(--space-3); margin: var(--space-3) 0 0; }
 .progress dt { font-size: 0.8em; color: var(--text-muted, inherit); }
-.progress dd { margin: 2px 0 0; font-variant-numeric: tabular-nums; }
+.progress dd { margin: var(--space-1) 0 0; font-variant-numeric: tabular-nums; }
 .progress progress { width: 100%; }
 /* A bar over a run with failures must not read as a finished one. */
 .progress progress.failing { accent-color: var(--danger, #b42318); }
 .progress dd.bad { color: var(--danger, #b42318); }
-.warn { margin: 12px 0 0; color: var(--danger, #b42318); }
-.evidence { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 16px; margin: 12px 0 0; }
+.warn { margin: var(--space-3) 0 0; color: var(--danger, #b42318); }
+.evidence { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-2) var(--space-4); margin: var(--space-3) 0 0; }
 .evidence dt { font-size: 0.8em; color: var(--text-muted, inherit); }
-.evidence dd { margin: 2px 0 0; }
+.evidence dd { margin: var(--space-1) 0 0; }
 .evidence__wide { grid-column: 1 / -1; }
 </style>

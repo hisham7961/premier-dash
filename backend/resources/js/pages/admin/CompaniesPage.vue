@@ -130,7 +130,7 @@ onMounted(load);
     <PageBody>
         <PageHeader :title="t('admin.companies.title')" />
 
-        <AlertBanner tone="info" icon="i" :title="t('admin.companies.title')" :body="t('admin.companies.readOnlyNote')" />
+        <AlertBanner tone="info" :title="t('admin.companies.title')" :body="t('admin.companies.readOnlyNote')" />
 
         <StateBlock v-if="blocked" :state="state" @retry="load" />
         <StateBlock v-else-if="state === 'loading' && !companies.length" state="loading" :rows="3" />
@@ -203,24 +203,24 @@ onMounted(load);
 </template>
 
 <style scoped>
-.group { display: grid; gap: 14px; }
+.group { display: grid; gap: var(--space-3); }
 .group__head {
     display: flex;
     align-items: baseline;
-    gap: 10px;
+    gap: var(--space-2);
     flex-wrap: wrap;
     /* Set apart from the cards below, so the heading reads as their parent rather than as a
        caption on the first one. */
-    margin-top: 10px;
-    padding-bottom: 6px;
+    margin-top: var(--space-2);
+    padding-bottom: var(--space-2);
     border-bottom: 1px solid var(--border);
 }
 .group__title { margin: 0; }
 .group__count { margin: 0; color: var(--text-muted); }
-.sub { margin: 2px 0 0; color: var(--text-subtle); }
+.sub { margin: var(--space-1) 0 0; color: var(--text-subtle); }
 .form {
     display: grid;
-    gap: 14px;
+    gap: var(--space-3);
     grid-template-columns: 1fr;
     align-items: end;
 }
@@ -230,6 +230,6 @@ onMounted(load);
     .form__submit { justify-content: flex-end; }
 }
 .form__submit { display: flex; }
-.form__hint { margin: 2px 0 0; max-inline-size: 80ch; color: var(--text-muted); }
-.meta { margin: 12px 0 0; color: var(--text-subtle); }
+.form__hint { margin: var(--space-1) 0 0; max-inline-size: 80ch; color: var(--text-muted); }
+.meta { margin: var(--space-3) 0 0; color: var(--text-subtle); }
 </style>

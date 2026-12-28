@@ -32,7 +32,7 @@ const said = computed(() => {
 </template>
 
 <style scoped>
-.away { font-size: 14px; color: var(--text-muted); }
-.away--soon { font-weight: 600; color: var(--warning-text); }
-.away--past { font-weight: 650; color: var(--danger-text); }
+.away { font-size: var(--type-1); color: var(--text-muted); }
+.away--soon { font-weight: 500; color: var(--warning-text); }
+.away--past { font-weight: 500; color: var(--danger-text); }
 </style>

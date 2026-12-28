@@ -60,7 +60,7 @@ So **twelve files decide how nine pages in ten look**: `SideNav`, `TopBar`, `Cen
 
 ## Charts
 
-Web: ECharts 6 in six files, everything else by hand. **352 of the 428 pages have no chart, no bar and no progress at all; 38 have a real chart.**
+Web, before `CHARTS.md`: ECharts 6 in six files, everything else by hand. **352 of the 428 pages have no chart, no bar and no progress at all; 38 have a real chart.**
 
 | Form | File | Pages | Touch |
 |---|---|--:|---|

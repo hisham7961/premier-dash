@@ -58,21 +58,21 @@ const subjects = computed(() => ({ en: props.payload.subject, ar: props.payload.
 </template>
 
 <style scoped>
-.request { display: grid; gap: 8px; container-type: inline-size; font-size: 14px; line-height: 1.8; color: var(--text); }
+.request { display: grid; gap: var(--space-2); container-type: inline-size; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); }
 .request p { margin: 0; }
-.request h3 { margin: 10px 0 0; font-size: 13.5px; font-weight: 600; color: var(--text-muted); }
-.request__head { display: grid; gap: 4px; margin: 0; }
-.request__head > div { display: flex; flex-wrap: wrap; gap: 0 10px; }
+.request h3 { margin: var(--space-2) 0 0; font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
+.request__head { display: grid; gap: var(--space-1); margin: 0; }
+.request__head > div { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); }
 .request__head dt { color: var(--text-muted); }
-.request__head dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
-.pair { display: grid; gap: 6px 20px; padding-block: 10px; border-block-end: 1px solid var(--border); }
+.request__head dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+.pair { display: grid; gap: var(--space-2) var(--space-4); padding-block: var(--space-3); border-block-end: 1px solid var(--border); }
 .pair:last-of-type { border-block-end: 0; }
 .pair p { white-space: pre-line; overflow-wrap: anywhere; }
 .pair__mark { justify-self: start; }
 .quiet { color: var(--text-muted); }
-.open { font-weight: 600; color: var(--warning-text); }
+.open { font-weight: 500; color: var(--warning-text); }
 .request ul { margin: 0; padding: 0; list-style: none; }
-.request a { font-weight: 600; color: var(--brand-ink); }
+.request a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 @container (min-width: 34rem) {
     .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .pair__mark { grid-column: 1 / -1; }

@@ -128,12 +128,12 @@ const quiet = computed(() => [
 </template>
 
 <style scoped>
-.name { font-weight: 600; color: var(--text); }
+.name { font-weight: 500; color: var(--text); }
 .name:hover { color: var(--brand-ink); }
-.settle { font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
-.beside { display: block; font-size: 13px; font-weight: 400; color: var(--text-muted); }
+.settle { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.beside { display: block; font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
 .quiet > :deep(* + *) { border-block-start: 0; }
-.quiet__partial { display: grid; gap: 12px; }
-.quiet__names { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.quiet__names span { margin-inline-start: 6px; color: var(--text-subtle); }
+.quiet__partial { display: grid; gap: var(--space-3); }
+.quiet__names { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.quiet__names span { margin-inline-start: var(--space-2); color: var(--text-subtle); }
 </style>

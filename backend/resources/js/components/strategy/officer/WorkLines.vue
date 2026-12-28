@@ -65,5 +65,5 @@ const asks = (step) => props.mayAnswer && step.state.key === 'waits_for_a_yes';
 </template>
 
 <style scoped>
-.more { display: grid; gap: 4px; margin: 0; padding-inline-start: 1.25rem; list-style: disc; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.more { display: grid; gap: var(--space-1); margin: 0; padding-inline-start: var(--space-5); list-style: disc; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

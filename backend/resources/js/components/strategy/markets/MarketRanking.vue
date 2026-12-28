@@ -69,15 +69,15 @@ const partName = (key) => t(`strategy.markets.ranking.parts.${key}`);
 </template>
 
 <style scoped>
-.ranking { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.name { display: grid; justify-items: start; gap: 2px; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
-.name small { font-size: 13px; font-weight: 400; color: var(--text-muted); }
-.score { font-weight: 600; }
-.points { display: grid; gap: 2px; white-space: normal; }
-.points small { font-size: 13px; color: var(--text-muted); }
-.assumed { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--warning-text); }
+.ranking { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.name { display: grid; justify-items: start; gap: var(--space-1); min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
+.name small { font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
+.score { font-weight: 500; }
+.points { display: grid; gap: var(--space-1); white-space: normal; }
+.points small { font-size: var(--type-1); color: var(--text-muted); }
+.assumed { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--warning-text); }
 .none { color: var(--text-muted); }
-.why { scroll-margin-block: 80px; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 20px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-md); }
-.why__beside { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 20px; }
+.why { scroll-margin-block: 80px; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--space-4); padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-md); }
+.why__beside { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-4); }
 @media (min-width: 960px) { .why { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
 </style>

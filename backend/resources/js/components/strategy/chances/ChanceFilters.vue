@@ -35,5 +35,5 @@ const orders = computed(() => [{ value: '', label: word('sorts.priority') }, ...
 </template>
 
 <style scoped>
-.filters { margin-block-end: 12px; }
+.filters { margin-block-end: var(--space-3); }
 </style>

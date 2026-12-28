@@ -107,13 +107,13 @@ const lacking = (row) => formatList([...row.blank, ...row.not_known].map((key) =
 <style scoped>
 .line { margin: 0; }
 .warn { color: var(--warning-text); }
-.bad { font-weight: 600; color: var(--danger-text); }
-.quiet { font-size: 13px; color: var(--text-muted); }
-.link { color: var(--brand-ink); }
+.bad { font-weight: 500; color: var(--danger-text); }
+.quiet { font-size: var(--type-1); color: var(--text-muted); }
+.link { color: var(--brand-ink); text-decoration-line: underline; }
 .mandates { margin: 0; padding: 0; list-style: none; border-block: 1px solid var(--border); }
-.mandates li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 12px 2px; }
+.mandates li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); padding: var(--space-3) var(--space-1); }
 .mandates li + li { border-block-start: 1px solid var(--border); }
-.name { font-size: 14.5px; font-weight: 600; color: var(--text); text-decoration: none; }
+.name { font-size: var(--type-2); font-weight: 500; color: var(--text); text-decoration: none; }
 .name:hover { text-decoration: underline; }
-.more { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 8px 12px; font-size: 13px; color: var(--text-muted); border-block-start: 1px solid var(--border); }
+.more { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); padding: var(--space-2) var(--space-3); font-size: var(--type-1); color: var(--text-muted); border-block-start: 1px solid var(--border); }
 </style>

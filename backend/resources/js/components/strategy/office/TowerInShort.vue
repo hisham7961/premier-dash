@@ -49,11 +49,11 @@ const calm = ({ not_known: notKnown }) => (notKnown > 0 ? tn('strategy.office.wi
 </template>
 
 <style scoped>
-.short { display: grid; gap: 14px; font-size: 13.5px; line-height: 1.6; color: var(--text); }
-.short h4 { margin: 0 0 4px; font-size: 14px; font-weight: 600; }
-.short ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.short { display: grid; gap: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.short h4 { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; }
+.short ul { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .short li { display: grid; }
-.short a { color: var(--brand-ink); font-weight: 600; }
+.short a { color: var(--brand-ink); text-decoration-line: underline; font-weight: 500; }
 .short p { margin: 0; }
 .short__quiet { color: var(--text-muted); }
 </style>

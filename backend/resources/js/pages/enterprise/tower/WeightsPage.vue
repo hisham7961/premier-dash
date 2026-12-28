@@ -61,5 +61,5 @@ const propose = (one) => dialog.ask({
 </template>
 
 <style scoped>
-.quiet { margin: 0; font-size: 13px; color: var(--text-muted); }
+.quiet { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
 </style>

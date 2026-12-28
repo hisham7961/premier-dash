@@ -47,13 +47,13 @@ const { t, locale } = useI18n();
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    gap: 4px 14px;
-    padding-block: 9px;
+    gap: var(--space-1) var(--space-3);
+    padding-block: var(--space-2);
 }
 .dated > li + li { border-block-start: 1px solid var(--border); }
-.dated__says { font-size: 13.5px; font-weight: 500; line-height: 1.6; color: var(--text); }
-.dated__when, .dated__note { display: block; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
-.dated__acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; margin-inline-start: -2px; }
+.dated__says { font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
+.dated__when, .dated__note { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.dated__acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-1); margin-inline-start: calc(-1 * var(--space-1)); }
 .dated__acts:empty { display: none; }
 @container (min-width: 36rem) {
     /* One width for the buttons of every line, so that the words before them stand in a column. */

@@ -33,7 +33,7 @@ const inEach = computed(() => (props.books.currencies ?? []).map((one) => ({
 </template>
 
 <style scoped>
-.own + .own { margin-block-start: 12px; }
-.own__span { margin: 6px 0 0; font-size: 13px; color: var(--text-muted); }
-.own__none { margin: 0; padding: 12px 16px; border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.own + .own { margin-block-start: var(--space-3); }
+.own__span { margin: var(--space-2) 0 0; font-size: var(--type-1); color: var(--text-muted); }
+.own__none { margin: 0; padding: var(--space-3) var(--space-4); border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

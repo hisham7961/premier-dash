@@ -57,12 +57,12 @@ const inUse = ({ materials: papers, exercises, lessons }) => isolateFigures(word
 </template>
 
 <style scoped>
-.academy { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.academy { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
 .rows { list-style: none; margin: 0; padding: 0; }
-.waits { display: grid; gap: 8px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.waits h2 { margin: 0; font-size: 15px; line-height: 1.6; }
-.waits ul { display: flex; flex-wrap: wrap; gap: 0 28px; margin: 0; padding: 0; list-style: none; }
-.waits li { display: inline-flex; align-items: center; min-height: 40px; font-size: 14.5px; font-weight: 600; }
-.waits a, .way { display: inline-flex; align-items: center; min-height: 40px; font-weight: 600; color: var(--brand-ink); }
-.waits p { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.waits { display: grid; gap: var(--space-2); padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.waits h2 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); }
+.waits ul { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); margin: 0; padding: 0; list-style: none; }
+.waits li { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-2); font-weight: 500; }
+.waits a, .way { display: inline-flex; align-items: center; min-height: 40px; font-weight: 500; color: var(--brand-ink); }
+.waits p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

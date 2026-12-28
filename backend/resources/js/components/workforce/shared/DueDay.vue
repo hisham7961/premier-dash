@@ -22,5 +22,5 @@ const { t, locale } = useI18n();
 </template>
 
 <style scoped>
-.due--late { color: var(--danger-text); font-weight: 600; }
+.due--late { color: var(--danger-text); font-weight: 500; }
 </style>

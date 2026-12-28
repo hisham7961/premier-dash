@@ -116,20 +116,19 @@ function keyLabel(account) {
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 10px;
+    gap: var(--space-2);
 }
 .account {
     width: 100%;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px 16px;
-    padding: 12px 14px;
+    gap: var(--space-2) var(--space-4);
+    padding: var(--space-3) var(--space-4);
     text-align: start;
     font: inherit;
     color: inherit;
-    background: var(--surface);
-    border: 1px solid var(--border);
+    background: var(--up);
     border-radius: var(--radius-md);
     cursor: pointer;
 }
@@ -140,20 +139,20 @@ function keyLabel(account) {
    `--brand-ink`, because this is a fill and a border and not a letterform — the stylesheet
    keeps the ink token for `color:` and this ramp step for everything drawn. */
 .account--on {
-    border-color: var(--brand-600);
+    box-shadow: inset 0 0 0 1px var(--bone);
     box-shadow: inset 3px 0 0 0 var(--brand-600);
 }
-.account__lead { display: flex; flex-direction: column; gap: 2px; min-width: 200px; }
+.account__lead { display: flex; flex-direction: column; gap: var(--space-1); min-width: 200px; }
 .account__name { margin: 0; }
 .account__url { color: var(--text-subtle); word-break: break-all; }
-.account__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.account__chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .account__counts {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2);
     margin-inline-start: auto;
     color: var(--text-muted);
 }
-.add { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+.add { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--space-3); }
 .hint { margin: 0; color: var(--text-muted); }
 </style>

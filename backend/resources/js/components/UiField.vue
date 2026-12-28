@@ -29,11 +29,9 @@ const labelId = sayFieldLabel(props.forId !== null);
 .field {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--space-2);
 }
-.field__label {
-    color: var(--text-muted);
-}
+.field__label { color: var(--text-2); }
 .field__required {
     color: var(--danger-text);
 }
@@ -43,6 +41,6 @@ const labelId = sayFieldLabel(props.forId !== null);
 }
 .field__hint {
     margin: 0;
-    color: var(--text-subtle);
+    color: var(--text-3);
 }
 </style>

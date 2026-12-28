@@ -5,7 +5,8 @@
  */
 import { computed } from 'vue';
 import EstimateMark from './EstimateMark.vue';
-import { formatPercent, formatPoints, directionGlyph, decimalSign } from '../lib/money.js';
+import DirectionMark from './ui/DirectionMark.vue';
+import { formatPercent, formatPoints, decimalSign } from '../lib/money.js';
 import { changeChannel, changeTone } from '../lib/metric.js';
 import { useI18n } from '../i18n/index.js';
 
@@ -37,7 +38,6 @@ const props = defineProps({
     unjudged: { type: Boolean, default: false },
     /** The movement of `percent` in words, where it is counted in another unit: an amount, or a number of things. */
     said: { type: String, default: null },
-    onDark: { type: Boolean, default: false },
     showLabel: { type: Boolean, default: false },
 });
 
@@ -58,11 +58,11 @@ const tone = computed(() => changeTone(channel.value?.metric, {
  * the sign of the figure itself decides: a badge that printed a flat dash over a −19% fall, as
  * this one once did, is worse than no badge.
  */
-const glyph = computed(() => {
+const direction = computed(() => {
     const stated = props.direction ?? channel.value?.metric?.meta?.direction;
-    if (stated) return directionGlyph(stated);
+    if (stated) return stated;
     const sign = decimalSign(channel.value?.metric?.value);
-    return directionGlyph(sign > 0 ? 'up' : sign < 0 ? 'down' : 'flat');
+    return sign > 0 ? 'up' : sign < 0 ? 'down' : 'flat';
 });
 /*
  * `pts` and `نقطة` are written the same at every magnitude on purpose. Arabic inflects a counted
@@ -83,8 +83,8 @@ const text = computed(() => {
 </script>
 
 <template>
-    <span v-if="available" class="change" :class="[`change--${tone}`, { 'change--dark': onDark }]">
-        <span class="change__glyph" aria-hidden="true">{{ glyph }}</span>
+    <span v-if="available" class="change" :class="`change--${tone}`">
+        <DirectionMark :direction="direction" />
         <span class="num">{{ text }}</span>
         <!-- A change worked out from an estimate is one, and says so like any other figure. -->
         <EstimateMark class="change__estimate" :metric="channel.metric" />
@@ -97,30 +97,16 @@ const text = computed(() => {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px;
-    font-size: 13px;
-    font-weight: 600;
-}
-.change__glyph {
-    font-size: 9px;
+    gap: var(--space-1);
+    font-size: var(--type-1);
+    font-weight: 500;
 }
 .change__label {
-    color: var(--text-muted);
-    font-weight: 450;
-    font-size: 12.5px;
+    color: var(--text-3);
+    font-weight: 400;
 }
-.change--positive { color: var(--positive-text); }
-.change--danger { color: var(--danger-text); }
-.change--neutral { color: var(--text-muted); }
-/*
- * On the dashboard's dark hero the light theme's own text colours are the wrong way round:
- * #b91c1c on indigo measures 2.2:1. The hero is dark whichever theme is on, so it takes
- * the light-on-dark pair outright.
- */
-.change--dark.change--positive { color: var(--positive-on-brand); }
-.change--dark.change--danger { color: var(--danger-on-brand); }
-.change--dark.change--neutral { color: var(--text-on-brand-muted); }
-.change--dark .change__label,
-.change--dark .change__estimate { color: var(--text-on-brand-muted); }
-.change--dark .change__estimate { border-color: currentColor; }
+/* Better and worse are the two hues of what comes in and goes out, and never without their sign. */
+.change--positive { color: var(--in); }
+.change--danger { color: var(--out); }
+.change--neutral { color: var(--text-2); }
 </style>

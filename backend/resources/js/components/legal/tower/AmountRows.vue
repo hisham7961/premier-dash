@@ -104,19 +104,19 @@ const amounts = computed(() => amountsShown(props.figures, props.companies).map(
 </template>
 
 <style scoped>
-.amounts { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.about { display: block; font-size: 13px; font-weight: 450; line-height: 1.7; color: var(--text-muted); }
-.figure { font-size: 15px; font-weight: 650; color: var(--text); }
-.line { margin: 0; max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.each { margin: 0; font-size: 14px; }
-.each__row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 24px; padding-block: 6px; }
+.amounts { background: var(--surface); border-radius: var(--radius-lg); }
+.about { display: block; font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
+.figure { font-size: var(--type-2); font-weight: 500; color: var(--text); }
+.line { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.each { margin: 0; font-size: var(--type-1); }
+.each__row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-5); padding-block: var(--space-2); }
 .each__row + .each__row { border-block-start: 1px solid var(--border); }
 .each dt { flex: 0 1 14rem; min-width: 0; }
 .each dd { margin: 0; font-variant-numeric: tabular-nums; }
 .each .each__made { flex: 1 1 100%; font-variant-numeric: normal; }
-.each__made summary { width: fit-content; padding-block: 4px; font-size: 13px; color: var(--text-muted); cursor: pointer; }
+.each__made summary { width: fit-content; padding-block: var(--space-1); font-size: var(--type-1); color: var(--text-muted); cursor: pointer; }
 .each__made summary:hover { color: var(--brand-ink); }
-.each .each__why { flex: 1 1 18rem; max-width: 40rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.each a { font-weight: 600; color: var(--brand-ink); text-decoration: none; }
+.each .each__why { flex: 1 1 18rem; max-width: 40rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.each a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 .each a:hover { text-decoration: underline; }
 </style>

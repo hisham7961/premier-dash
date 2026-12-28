@@ -62,8 +62,8 @@ const parts = computed(() => [
 </template>
 
 <style scoped>
-.changes__part { max-width: 20rem; margin-block-end: 12px; }
-.changes__none { margin: 0; padding: 12px 16px; border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.changes__go { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 10px 0 0; font-size: 13.5px; font-weight: 600; }
-.changes__go a { color: var(--brand-ink); }
+.changes__part { max-width: 20rem; margin-block-end: var(--space-3); }
+.changes__none { margin: 0; padding: var(--space-3) var(--space-4); border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.changes__go { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-2) 0 0; font-size: var(--type-1); font-weight: 500; }
+.changes__go a { color: var(--brand-ink); text-decoration-line: underline; }
 </style>

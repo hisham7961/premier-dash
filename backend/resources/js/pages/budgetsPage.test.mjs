@@ -40,10 +40,10 @@ for (const [direction, welcome, tone, word] of [['spend', true, 'positive', 'Fav
             answers: { '/budgets': { data: [under('operating_expenses', direction, welcome)], meta: {} }, '/budgets/measures': { data: [], meta: {} } },
         });
         const classed = (start) => page.all('span').filter((span) => new RegExp(`\\b${start}`).test([span.props.class].flat().join(' ')));
-        const falls = classed('money--').filter((span) => /[-−\u2212](100|1,200)\.000/.test(span.text()));
+        const falls = classed('fig--').filter((span) => /[-−\u2212](100|1,200)\.000/.test(span.text()));
 
         assert.equal(falls.length, 2, page.text());
-        for (const fall of falls) assert.match([fall.props.class].flat().join(' '), new RegExp(`money--${tone}`));
+        for (const fall of falls) assert.match([fall.props.class].flat().join(' '), new RegExp(`fig--${tone}`));
         const words = classed('verdict--');
         assert.equal(words.length, 2);
         for (const said of words) {

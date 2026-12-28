@@ -149,6 +149,6 @@ const calls = (key, row, figure) => word(`places.${key}`, { what: said(measureOf
 </template>
 
 <style scoped>
-.amount { font-size: 14px; font-weight: 600; color: var(--text); }
-.other { margin-block-start: 6px; }
+.amount { font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.other { margin-block-start: var(--space-2); }
 </style>

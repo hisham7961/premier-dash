@@ -88,10 +88,10 @@ const pageOf = (entry) => ({ name: 'consolidation.entry', params: { group: id.va
 </template>
 
 <style scoped>
-.open { font-weight: 600; color: var(--brand-ink); text-decoration: none; }
+.open { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 .open:hover { text-decoration: underline; }
-.aside { display: block; font-size: 12.5px; font-weight: 400; color: var(--text-muted); }
+.aside { display: block; font-size: var(--type-0); font-weight: 400; color: var(--text-muted); }
 @media (min-width: 641px) {
-    .framed { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+    .framed { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
 }
 </style>

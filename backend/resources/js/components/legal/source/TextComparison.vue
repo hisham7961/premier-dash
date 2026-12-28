@@ -44,22 +44,22 @@ const TAG = { same: 'span', added: 'ins', removed: 'del' };
 </template>
 
 <style scoped>
-.compared { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.passage { padding: 14px 16px; }
+.compared { background: var(--surface); border-radius: var(--radius-lg); }
+.passage { padding: var(--space-4) var(--space-4); }
 .passage + .passage, .rest { border-block-start: 1px solid var(--border); }
-.passage__kind { margin: 0 0 4px; font-size: 13px; line-height: 1.6; font-weight: 600; color: var(--text-muted); }
-.passage__words { margin: 0; max-width: 52rem; font-size: 15px; line-height: 2; color: var(--text); overflow-wrap: anywhere; }
+.passage__kind { margin: 0 0 var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text-muted); }
+.passage__words { margin: 0; max-width: 52rem; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); overflow-wrap: anywhere; }
 .passage__words ins {
-    padding: 1px 2px;
+    padding: var(--space-1) var(--space-1);
     text-decoration: underline;
     text-underline-offset: 3px;
     color: var(--positive-text);
     background: var(--positive-tint);
 }
-.passage__words del { padding: 1px 2px; color: var(--danger-text); background: var(--danger-tint); }
-.rest { margin: 0; padding: 12px 16px; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.passage__words del { padding: var(--space-1) var(--space-1); color: var(--danger-text); background: var(--danger-tint); }
+.rest { margin: 0; padding: var(--space-3) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 @media (min-width: 720px) {
-    .passage { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 0 16px; align-items: baseline; }
+    .passage { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 0 var(--space-4); align-items: baseline; }
     .passage__kind { margin: 0; }
 }
 </style>

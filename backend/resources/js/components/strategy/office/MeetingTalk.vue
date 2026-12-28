@@ -82,7 +82,7 @@ const dictation = useDictation(question, { mayListen, maxSeconds: () => capabili
 </template>
 
 <style scoped>
-.talk { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-.talk__note { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.talk__way { display: inline-flex; align-items: center; justify-self: start; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.talk { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.talk__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.talk__way { display: inline-flex; align-items: center; justify-self: start; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 </style>

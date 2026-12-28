@@ -28,7 +28,7 @@ const who = computed(() => {
 </template>
 
 <style scoped>
-.version { display: grid; gap: 8px; }
-.version__why, .version__who { margin: 0; font-size: 13px; line-height: 1.7; }
+.version { display: grid; gap: var(--space-2); }
+.version__why, .version__who { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .version__who { color: var(--text-muted); }
 </style>

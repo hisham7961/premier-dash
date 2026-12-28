@@ -106,14 +106,14 @@ const isWriting = computed(() => writes.value && steps.value.some(({ key }) => k
 </template>
 
 <style scoped>
-.build { display: grid; grid-template-columns: minmax(0, 7fr) minmax(280px, 3fr); gap: 28px 40px; align-items: start; }
+.build { display: grid; grid-template-columns: minmax(0, 7fr) minmax(280px, 3fr); gap: var(--space-5) var(--space-6); align-items: start; }
 .build__next, .build__steps { grid-column: 1; min-width: 0; }
-.build__beside { grid-column: 2; grid-row: 1 / span 3; display: grid; gap: 24px; min-width: 0; padding: 20px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
-.build__face { display: flex; align-items: center; gap: 18px; }
-.build__face p { display: grid; gap: 2px; margin: 0; line-height: 1.5; }
-.build__face strong { font-size: 17px; }
-.build__face small, .build__note { font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.build__note { margin: 0 0 8px; }
-.way { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 600; }
+.build__beside { grid-column: 2; grid-row: 1 / span 3; display: grid; gap: var(--space-5); min-width: 0; padding: var(--space-5); border-radius: var(--radius-lg); background: var(--surface); }
+.build__face { display: flex; align-items: center; gap: var(--space-4); }
+.build__face p { display: grid; gap: var(--space-1); margin: 0; line-height: var(--leading-body); }
+.build__face strong { font-size: var(--type-3); }
+.build__face small, .build__note { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.build__note { margin: 0 0 var(--space-2); }
+.way { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 500; }
 @media (max-width: 1100px) { .build { grid-template-columns: minmax(0, 1fr); } .build__beside { grid-column: 1; grid-row: auto; } }
 </style>

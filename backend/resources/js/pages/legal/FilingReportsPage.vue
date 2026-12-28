@@ -85,6 +85,6 @@ const formats = computed(() => formatList([...new Set(reports.value.flatMap((rep
 </template>
 
 <style scoped>
-.note { margin: 0; max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.go { font-weight: 600; color: var(--brand-ink); }
+.note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.go { font-weight: 500; color: var(--brand-ink); }
 </style>

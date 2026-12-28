@@ -164,14 +164,14 @@ function corrected(answer) {
 </template>
 
 <style scoped>
-.why { margin: 6px 0 0; max-width: 34rem; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.waits { margin: 8px 0 0; }
-.boxed { padding: 4px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.address { display: grid; gap: 2px 14px; margin: 0; padding-block: 7px; font-size: 14px; line-height: 1.7; border-block-start: 1px solid var(--border); }
+.why { margin: var(--space-2) 0 0; max-width: 34rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.waits { margin: var(--space-2) 0 0; }
+.boxed { padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.address { display: grid; gap: var(--space-1) var(--space-3); margin: 0; padding-block: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); border-block-start: 1px solid var(--border); }
 .address span { color: var(--text-muted); }
-.address a { justify-self: start; min-width: 0; color: var(--brand-ink); overflow-wrap: anywhere; }
+.address a { justify-self: start; min-width: 0; color: var(--brand-ink); text-decoration-line: underline; overflow-wrap: anywhere; }
 @media (min-width: 641px) {
-    .framed { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+    .framed { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
 }
 @media (min-width: 480px) {
     .address { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }

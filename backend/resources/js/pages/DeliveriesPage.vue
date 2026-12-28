@@ -13,7 +13,10 @@
 import { computed, onMounted } from 'vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
+import FilterBar from '../components/legal/FilterBar.vue';
+import NoteLine from '../components/ui/NoteLine.vue';
 import UiCard from '../components/UiCard.vue';
+import UiField from '../components/UiField.vue';
 import UiInput from '../components/UiInput.vue';
 import UiSelect from '../components/UiSelect.vue';
 import UiSwitch from '../components/UiSwitch.vue';
@@ -113,38 +116,39 @@ onMounted(load);
     <PageBody>
         <PageHeader :title="t('deliveries.title')" />
 
-        <UiCard padded>
-            <div class="filters">
+        <FilterBar>
+            <UiField :label="t('app.search')">
                 <UiInput
                     :model-value="query.search ?? ''"
                     :placeholder="t('app.search')"
                     @update:model-value="setFilter('search', $event)"
+                    type="search"
                 />
-                <UiSelect
-                    v-if="kindOptions.length > 1"
-                    :model-value="query.kind ?? ''"
-                    :options="kindOptions"
-                    @update:model-value="setFilter('kind', $event)"
-                />
-                <UiSelect
-                    :model-value="query.state ?? ''"
-                    :options="stateOptions"
-                    @update:model-value="setFilter('state', $event)"
-                />
-                <UiSelect
-                    :model-value="query.date_basis ?? 'scheduled'"
-                    :options="basisOptions"
-                    :aria-label="t('orders.date')"
-                    @update:model-value="setFilter('date_basis', $event)"
-                />
-                <UiSwitch
-                    :model-value="switchedOn(query.late)"
-                    :label="t('deliveries.lateOnly')"
-                    @update:model-value="setFilter('late', $event ? 1 : null)"
-                />
-            </div>
-            <p v-if="basisNote" class="t-body-sm note">{{ basisNote }}</p>
-        </UiCard>
+            </UiField>
+            <UiSelect
+                v-if="kindOptions.length > 1"
+                :model-value="query.kind ?? ''"
+                :options="kindOptions"
+                @update:model-value="setFilter('kind', $event)"
+            />
+            <UiSelect
+                :model-value="query.state ?? ''"
+                :options="stateOptions"
+                @update:model-value="setFilter('state', $event)"
+            />
+            <UiSelect
+                :model-value="query.date_basis ?? 'scheduled'"
+                :options="basisOptions"
+                :aria-label="t('orders.date')"
+                @update:model-value="setFilter('date_basis', $event)"
+            />
+            <UiSwitch
+                :model-value="switchedOn(query.late)"
+                :label="t('deliveries.lateOnly')"
+                @update:model-value="setFilter('late', $event ? 1 : null)"
+            />
+        </FilterBar>
+        <NoteLine marked :notes="[basisNote]" />
 
         <UiCard :padded="false">
             <DataTable
@@ -192,18 +196,5 @@ onMounted(load);
 </template>
 
 <style scoped>
-.filters {
-    display: grid;
-    gap: 10px;
-    grid-template-columns: 1fr;
-    align-items: center;
-}
-@media (min-width: 1100px) {
-    .filters { grid-template-columns: 2fr 1fr 1fr 1fr auto; }
-}
-.note {
-    color: var(--text-muted);
-    margin: 10px 0 0;
-}
-.chip-after { margin-inline-start: 6px; }
+.chip-after { margin-inline-start: var(--space-2); }
 </style>

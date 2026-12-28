@@ -69,16 +69,15 @@ const word = (verdict) => t(`legal.products.file.verdict.${verdict}`);
     padding: 0;
     list-style: none;
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
-.claims > li { display: grid; gap: 8px; padding: 14px 16px; }
+.claims > li { display: grid; gap: var(--space-2); padding: var(--space-4) var(--space-4); }
 .claims > li + li { border-block-start: 1px solid var(--border); }
-.claims__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
-.claims__text { flex: 1 1 18rem; margin: 0; font-size: 14.5px; font-weight: 600; line-height: 1.7; color: var(--text); }
-.claims__why { display: flex; flex-wrap: wrap; gap: 0 10px; margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.claims__why strong { font-weight: 600; color: var(--text); }
-.claims__offer { display: grid; gap: 8px; padding: 10px 12px; border-radius: var(--radius-md); background: var(--surface-sunken); }
-.claims__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-.claims__propose { justify-self: start; margin-inline-start: -10px; }
+.claims__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.claims__text { flex: 1 1 18rem; margin: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
+.claims__why { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.claims__why strong { font-weight: 500; color: var(--text); }
+.claims__offer { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-3); border-radius: var(--radius-md); background: var(--surface-sunken); }
+.claims__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-2); }
+.claims__propose { justify-self: start; margin-inline-start: calc(-1 * var(--space-3)); }
 </style>

@@ -58,8 +58,8 @@ async function lookNow() {
 </template>
 
 <style scoped>
-.look { display: grid; gap: 4px; }
-.look__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
-.look__head p { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.look { display: grid; gap: var(--space-1); }
+.look__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.look__head p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .look__open { color: var(--warning-text); }
 </style>

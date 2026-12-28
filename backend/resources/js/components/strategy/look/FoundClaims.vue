@@ -55,15 +55,15 @@ const rows = computed(() => props.claims.filter(saysSomething).map((claim, index
 
 <style scoped>
 .claims { margin: 0; padding: 0; list-style: none; }
-.claims > li { padding-block: 12px; border-block-end: 1px solid var(--border); }
+.claims > li { padding-block: var(--space-3); border-block-end: 1px solid var(--border); }
 .claims > li:last-child { border-block-end: 0; }
-.claims__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 6px 12px; }
-.claims p { margin: 0; line-height: 1.7; overflow-wrap: anywhere; }
-.claims__what { font-size: 13.5px; color: var(--text-muted); }
-.claims__values--two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 8px 20px; }
-.claims__values--two .claims__value { padding-inline-start: 12px; border-inline-start: 2px solid var(--border-strong); }
-.claims__says { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 15px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
-.claims__says small, .claims__source, .claims__copies { font-size: 13px; font-weight: 400; color: var(--text-muted); }
-.claims__source { display: flex; flex-wrap: wrap; gap: 0 8px; }
-.claims__source a { color: var(--brand-ink); }
+.claims__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2) var(--space-3); }
+.claims p { margin: 0; line-height: var(--leading-body); overflow-wrap: anywhere; }
+.claims__what { font-size: var(--type-1); color: var(--text-muted); }
+.claims__values--two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--space-2) var(--space-4); }
+.claims__values--two .claims__value { padding-inline-start: var(--space-3); border-inline-start: 2px solid var(--border-strong); }
+.claims__says { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); font-size: var(--type-2); font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
+.claims__says small, .claims__source, .claims__copies { font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
+.claims__source { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); }
+.claims__source a { color: var(--brand-ink); text-decoration-line: underline; }
 </style>

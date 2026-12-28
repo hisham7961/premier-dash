@@ -121,8 +121,8 @@ async function submit() {
 </template>
 
 <style scoped>
-.completes { margin: 0; max-width: 46rem; font-size: 13.5px; line-height: 1.8; color: var(--text-muted); }
-.declared { display: grid; gap: 16px 20px; }
+.completes { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
+.declared { display: grid; gap: var(--space-4) var(--space-4); }
 .declared__wide { grid-column: 1 / -1; }
 @media (min-width: 700px) { .declared { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
 </style>

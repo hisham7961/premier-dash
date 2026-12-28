@@ -70,13 +70,13 @@ const officeName = (id) => inLocale(offices.offices?.find((one) => one.id === id
 </template>
 
 <style scoped>
-.list { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.list li { display: grid; grid-template-columns: minmax(11rem, 1fr) minmax(0, 1.6fr) minmax(0, 2fr); align-items: start; gap: 8px 24px; padding: 14px 16px; border-block-end: 1px solid var(--border); }
+.list { list-style: none; margin: 0; padding: 0; background: var(--surface); border-radius: var(--radius-lg); }
+.list li { display: grid; grid-template-columns: minmax(11rem, 1fr) minmax(0, 1.6fr) minmax(0, 2fr); align-items: start; gap: var(--space-2) var(--space-5); padding: var(--space-4) var(--space-4); border-block-end: 1px solid var(--border); }
 .list li:last-child { border-block-end: 0; }
-.list__what, .list__who { display: grid; justify-items: start; gap: 6px; min-width: 0; }
-.list__what a { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
-.list__with { font-size: 12.5px; color: var(--text-muted); }
+.list__what, .list__who { display: grid; justify-items: start; gap: var(--space-2); min-width: 0; }
+.list__what a { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.list__with { font-size: var(--type-0); color: var(--text-muted); }
 .list li[aria-current] { border-inline-start: 3px solid var(--brand-ink); }
-.list__what small, .list__who small { display: block; margin-block-start: 2px; font-size: 12.5px; color: var(--text-muted); }
+.list__what small, .list__who small { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); color: var(--text-muted); }
 @media (max-width: 860px) { .list li { grid-template-columns: minmax(0, 1fr); } }
 </style>

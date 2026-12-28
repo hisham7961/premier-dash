@@ -113,13 +113,13 @@ const columns = computed(() => [
 </template>
 
 <style scoped>
-.alone { display: grid; gap: 12px; }
+.alone { display: grid; gap: var(--space-3); }
 .tick { width: 18px; height: 18px; accent-color: var(--brand-500); }
-.open { font-weight: 600; color: var(--brand-ink); text-decoration: none; }
+.open { font-weight: 500; color: var(--brand-ink); text-decoration: none; }
 .open:hover { text-decoration: underline; }
-.aside { display: block; font-size: 12.5px; font-weight: 400; color: var(--text-muted); }
+.aside { display: block; font-size: var(--type-0); font-weight: 400; color: var(--text-muted); }
 .unsettled { color: var(--warning-text); }
-.note { margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .hand {
     position: sticky;
     inset-block-end: 12px;
@@ -127,14 +127,14 @@ const columns = computed(() => [
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
-    padding: 10px 14px;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
     background: var(--surface);
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-md);
 }
-.hand p { flex: 1 1 12rem; margin: 0; font-size: 14px; font-weight: 600; color: var(--text); }
+.hand p { flex: 1 1 12rem; margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 @media (min-width: 641px) {
-    .framed { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+    .framed { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
 }
 </style>

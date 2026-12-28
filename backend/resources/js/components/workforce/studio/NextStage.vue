@@ -64,21 +64,21 @@ const refuses = computed(() => props.told.version.may.includes('refused'));
 </template>
 
 <style scoped>
-.next { display: grid; gap: 12px; padding: 18px 20px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
-.next h2 { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.5; }
-.next__way { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0; padding: 0 0 12px; list-style: none; border-block-end: 1px solid var(--border); font-size: 13px; color: var(--text-muted); }
-.next__way li { display: flex; align-items: flex-start; gap: 6px; line-height: 1.5; }
-.next__way li > :first-child { margin-block-start: 3px; }
-.next__way small { display: block; font-size: 12px; }
-.next__done { color: var(--text); font-weight: 600; }
+.next { display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-5); border-radius: var(--radius-lg); background: var(--surface); }
+.next h2 { margin: 0; font-size: var(--type-3); font-weight: 500; line-height: var(--leading-body); }
+.next__way { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: 0; padding: 0 0 var(--space-3); list-style: none; border-block-end: 1px solid var(--border); font-size: var(--type-1); color: var(--text-muted); }
+.next__way li { display: flex; align-items: flex-start; gap: var(--space-2); line-height: var(--leading-body); }
+.next__way li > :first-child { margin-block-start: var(--space-1); }
+.next__way small { display: block; font-size: var(--type-0); }
+.next__done { color: var(--text); font-weight: 500; }
 .next__done small { font-weight: 400; color: var(--text-muted); }
 .next__done > :first-child { color: var(--positive-text); }
-.next__lacks { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; line-height: 1.7; }
-.next__lacks li { display: flex; flex-wrap: wrap; gap: 0 12px; align-items: baseline; }
-.next__lacks button, .next__lacks a { min-height: 32px; display: inline-flex; align-items: center; padding: 0; border: 0; background: none; color: var(--brand-ink); font: inherit; font-weight: 600; cursor: pointer; }
+.next__lacks { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-2); line-height: var(--leading-body); }
+.next__lacks li { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); align-items: baseline; }
+.next__lacks button, .next__lacks a { min-height: 32px; display: inline-flex; align-items: center; padding: 0; border: 0; background: none; color: var(--brand-ink); text-decoration-line: underline; font: inherit; font-weight: 500; cursor: pointer; }
 .next__lacks :is(button, a):hover { text-decoration: underline; }
-.next__who { margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.next__named { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px 24px; }
-.next__acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.next__who { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.next__named { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); }
+.next__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .next__acts:empty { display: none; }
 </style>

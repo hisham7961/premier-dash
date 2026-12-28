@@ -1,7 +1,7 @@
 <script setup>
 /* A state of the center as a mark and a word, `why` it is so, and nothing by colour alone. One this client does not know is said to be not known. */
 import { computed } from 'vue';
-import UiIcon from '../../UiIcon.vue';
+import StatusChip from '../../StatusChip.vue';
 import { isolateFigures } from '../../figureText.js';
 import { saidIn } from '../../../lib/bilingual.js';
 import { toldAs } from '../../../lib/workforce/states.js';
@@ -25,27 +25,12 @@ const reason = computed(() => (props.why === null || typeof props.why === 'strin
 
 <template>
   <span class="state">
-    <span class="state__mark" :class="`state__mark--${mark.tone}`"><UiIcon :name="mark.icon" :size="14" />{{ word }}</span>{{ ' ' }}
+    <StatusChip :tone="mark.tone" :icon="mark.icon" :label="word" />{{ ' ' }}
     <span v-if="reason" class="state__why">{{ isolateFigures(reason) }}</span>
   </span>
 </template>
 
 <style scoped>
-.state { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-.state__mark {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 3px 9px;
-    border-radius: 12px;
-    font-size: 12.5px;
-    line-height: 18px;
-    font-weight: 600;
-}
-.state__mark--positive { background: var(--positive-tint); color: var(--positive-text); }
-.state__mark--warning { background: var(--warning-tint); color: var(--warning-text); }
-.state__mark--danger { background: var(--danger-tint); color: var(--danger-text); }
-.state__mark--info { background: var(--info-tint); color: var(--info-text); }
-.state__mark--neutral { background: var(--neutral-tint); color: var(--neutral-text); }
-.state__why { font-size: 13px; line-height: 1.6; color: var(--text-muted); overflow-wrap: anywhere; }
+.state { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.state__why { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
 </style>

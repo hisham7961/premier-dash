@@ -50,7 +50,7 @@ defineExpose({ load: () => resource.load() });
 </template>
 
 <style scoped>
-.when { font-weight: 600; color: var(--text); text-decoration: none; }
+.when { font-weight: 500; color: var(--text); text-decoration: none; }
 .late { display: block; color: var(--text-muted); }
 .when:hover { color: var(--brand-ink); text-decoration: underline; }
 </style>

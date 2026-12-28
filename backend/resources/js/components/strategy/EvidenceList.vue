@@ -99,18 +99,18 @@ const sides = computed(() => ROLES.map((role) => ({
 </template>
 
 <style scoped>
-.evidence { display: grid; gap: 18px; }
+.evidence { display: grid; gap: var(--space-4); }
 .evidence__side { min-width: 0; }
-.evidence h3 { margin: 0 0 4px; font-size: 14px; line-height: 1.6; font-weight: 600; color: var(--text); }
+.evidence h3 { margin: 0 0 var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
 .evidence ul { margin: 0; padding: 0; list-style: none; border-block-start: 1px solid var(--border); }
-.evidence li { display: grid; gap: 4px; padding-block: 12px; border-block-end: 1px solid var(--border); }
-.evidence__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
-.evidence__title { flex: 1 1 14rem; min-width: 0; margin: 0; font-size: 14.5px; line-height: 1.6; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-.evidence__value { justify-self: start; margin: 0; font-size: 16px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
-.evidence__part { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text); font-variant-numeric: tabular-nums; }
-.evidence blockquote { margin: 0; padding-inline-start: 10px; font-size: 13.5px; line-height: 1.7; color: var(--text); overflow-wrap: anywhere; border-inline-start: 2px solid var(--border-strong); }
-.evidence__about { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.evidence__about a { padding-block: 4px; font-weight: 600; color: var(--brand-ink); }
-.evidence__note { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-@media (pointer: coarse) { .evidence__about a { padding-block: 11px; } }
+.evidence li { display: grid; gap: var(--space-1); padding-block: var(--space-3); border-block-end: 1px solid var(--border); }
+.evidence__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-3); }
+.evidence__title { flex: 1 1 14rem; min-width: 0; margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.evidence__value { justify-self: start; margin: 0; font-size: var(--type-2); font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
+.evidence__part { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-4); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); font-variant-numeric: tabular-nums; }
+.evidence blockquote { margin: 0; padding-inline-start: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; border-inline-start: 2px solid var(--border-strong); }
+.evidence__about { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.evidence__about a { padding-block: var(--space-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.evidence__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+@media (pointer: coarse) { .evidence__about a { padding-block: var(--space-3); } }
 </style>

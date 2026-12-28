@@ -209,11 +209,11 @@ const notes = computed(() => {
 </template>
 
 <style scoped>
-.scope { margin: 0 0 6px; }
-.filters { margin-block-end: 12px; }
-.record { color: var(--text); font-weight: 600; }
-.under { display: block; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
-.behind { display: block; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); text-decoration: underline; text-underline-offset: 2px; }
+.scope { margin: 0 0 var(--space-2); }
+.filters { margin-block-end: var(--space-3); }
+.record { color: var(--text); font-weight: 500; }
+.under { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.behind { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); text-decoration: underline; text-underline-offset: 2px; }
 .behind:hover { color: var(--brand-ink); }
-.more { font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
+.more { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 </style>

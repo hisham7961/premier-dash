@@ -54,6 +54,12 @@ final class HardeningTest extends TestCase
         $this->assertStringNotContainsString("script-src 'self' 'unsafe-inline'", $csp);
         $this->assertStringNotContainsString("'unsafe-eval'", $csp);
 
+        // The letters are served with the build: neither a style nor a font comes from another host.
+        $this->assertStringContainsString("font-src 'self';", $csp);
+        $this->assertStringContainsString("style-src 'self' 'unsafe-inline';", $csp);
+        $this->assertStringNotContainsString('https://', $csp);
+        $this->assertStringNotContainsString('https://fonts', (string) $response->getContent());
+
         // The boot payload rides on the mount element. It used to be an inline <script>,
         // which the policy above silently blocked and left the dashboard blank.
         $response->assertSee('id="app" data-boot="', false);

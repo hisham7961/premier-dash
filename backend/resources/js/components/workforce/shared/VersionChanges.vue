@@ -53,21 +53,21 @@ const steps = computed(() => [...new Set(props.changes.map(({ step }) => step))]
 </template>
 
 <style scoped>
-.changes__step { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 4px 28px; padding: 16px 0; border-block-end: 1px solid var(--border); }
+.changes__step { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--space-1) var(--space-5); padding: var(--space-4) 0; border-block-end: 1px solid var(--border); }
 .changes__step:last-child { border-block-end: 0; }
-.changes__step h3 { margin: 0; font-weight: 600; font-size: 15px; line-height: 1.6; }
-.changes__these { display: grid; gap: 12px; min-width: 0; }
-.change { min-width: 0; line-height: 1.7; }
+.changes__step h3 { margin: 0; font-weight: 500; font-size: var(--type-2); line-height: var(--leading-body); }
+.changes__these { display: grid; gap: var(--space-3); min-width: 0; }
+.change { min-width: 0; line-height: var(--leading-body); }
 .change p, .change dl, .change dd { margin: 0; }
-.change__material { margin-inline-start: 8px; font-size: 12px; font-weight: 600; color: var(--warning-text); }
+.change__material { margin-inline-start: var(--space-2); font-size: var(--type-0); font-weight: 500; color: var(--warning-text); }
 .change__kept, .change__from { color: var(--text-muted); }
-.change__turn { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.change__turn { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); }
 .change__turn dt { color: var(--text-muted); }
-.change__arrow { display: inline-block; vertical-align: middle; margin-inline: 4px; color: var(--text-muted); }
+.change__arrow { display: inline-block; vertical-align: middle; margin-inline: var(--space-1); color: var(--text-muted); }
 .change__list { list-style: none; margin: 0; padding: 0; }
-.change__list li { display: flex; align-items: flex-start; gap: 8px; }
-.change__list li:not(.change__gone) > svg { flex: none; margin-block-start: 6px; color: var(--positive-text); }
+.change__list li { display: flex; align-items: flex-start; gap: var(--space-2); }
+.change__list li:not(.change__gone) > svg { flex: none; margin-block-start: var(--space-2); color: var(--positive-text); }
 .change__gone > bdi { text-decoration: line-through; color: var(--text-muted); }
-.change__gone > svg { flex: none; margin-block-start: 6px; color: var(--danger-text); }
+.change__gone > svg { flex: none; margin-block-start: var(--space-2); color: var(--danger-text); }
 @media (max-width: 760px) { .changes__step { grid-template-columns: minmax(0, 1fr); } }
 </style>

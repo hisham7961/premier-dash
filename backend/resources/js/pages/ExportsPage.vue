@@ -263,7 +263,7 @@ onMounted(async () => {
 <style scoped>
 .form {
     display: grid;
-    gap: 14px;
+    gap: var(--space-3);
     grid-template-columns: 1fr;
     align-items: end;
 }
@@ -271,11 +271,11 @@ onMounted(async () => {
     .form { grid-template-columns: 2fr 1fr 1fr 1fr auto; }
 }
 .form__submit { display: flex; }
-.form__why { grid-column: 1 / -1; margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.error { color: var(--danger-text); font-size: 12.5px; }
-.kind { display: block; font-size: 12.5px; font-weight: 400; color: var(--text-muted); }
+.form__why { grid-column: 1 / -1; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.error { color: var(--danger-text); font-size: var(--type-0); }
+.kind { display: block; font-size: var(--type-0); font-weight: 400; color: var(--text-muted); }
 /* The secondary sentences in the actions and rows columns: a revoked file, a stop that will
    be honoured shortly, a count still climbing. The class was already being used here and had
    never been defined, so all of it rendered at body weight and colour. */
-.muted { color: var(--text-muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.muted { color: var(--text-muted); font-size: var(--type-0); font-variant-numeric: tabular-nums; }
 </style>

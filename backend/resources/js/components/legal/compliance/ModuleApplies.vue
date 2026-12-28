@@ -54,16 +54,16 @@ const place = (line) => together([said(line, locale.value, 'jurisdiction'), said
 </template>
 
 <style scoped>
-.applies { padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.applies__answer { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
-.applies__why { flex: 1 1 20rem; margin: 0; max-width: 46rem; font-size: 14px; line-height: 1.8; color: var(--text); }
-.applies__source { margin: 8px 0 0; max-width: 50rem; font-size: 13.5px; line-height: 1.8; color: var(--text-muted); }
-.applies__lines { margin-block-start: 8px; font-size: 13.5px; color: var(--text-muted); }
-.applies__lines summary { width: fit-content; padding-block: 4px; cursor: pointer; }
+.applies { padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.applies__answer { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-3); }
+.applies__why { flex: 1 1 20rem; margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); }
+.applies__source { margin: var(--space-2) 0 0; max-width: 50rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
+.applies__lines { margin-block-start: var(--space-2); font-size: var(--type-1); color: var(--text-muted); }
+.applies__lines summary { width: fit-content; padding-block: var(--space-1); cursor: pointer; }
 .applies__lines ul { margin: 0; padding: 0; list-style: none; border-block-start: 1px solid var(--border); }
-.applies__lines li { display: grid; gap: 0 20px; padding: 8px 0; border-block-end: 1px solid var(--border); color: var(--text); }
-.applies__place { font-weight: 600; }
-.applies__basis { margin: 6px 0 0; line-height: 1.7; color: var(--text-muted); }
+.applies__lines li { display: grid; gap: 0 var(--space-4); padding: var(--space-2) 0; border-block-end: 1px solid var(--border); color: var(--text); }
+.applies__place { font-weight: 500; }
+.applies__basis { margin: var(--space-2) 0 0; line-height: var(--leading-body); color: var(--text-muted); }
 .applies__lines li .applies__basis { margin: 0; }
 @media (min-width: 760px) { .applies__lines li { grid-template-columns: 16rem 9rem minmax(0, 1fr); } }
 </style>

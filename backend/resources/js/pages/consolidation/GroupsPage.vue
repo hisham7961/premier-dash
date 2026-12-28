@@ -90,7 +90,7 @@ const open = () => dialog.ask(async () => {
 </template>
 
 <style scoped>
-.more { margin: 12px 0 0; }
-.more__button { min-height: 32px; padding: 0; border: 0; background: none; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); cursor: pointer; }
+.more { margin: var(--space-3) 0 0; }
+.more__button { min-height: 32px; padding: 0; border: 0; background: none; font: inherit; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); cursor: pointer; }
 .more__button:hover { text-decoration: underline; }
 </style>

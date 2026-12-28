@@ -202,17 +202,15 @@ watch(() => route.params.id, () => load());
             </UiCard>
 
             <MetricGrid :columns="3">
-                <MetricTile :label="t('suppliers.lifetimeCommitted')" :metric="lifetime.committed" icon="total" accent="brand" compact />
-                <MetricTile :label="t('suppliers.periodCommitted')" :metric="period.committed" icon="purchases" accent="info" compact />
-                <MetricTile :label="t('suppliers.periodBilled')" :metric="period.billed" icon="invoices" accent="neutral" compact />
-                <MetricTile :label="t('suppliers.periodPaid')" :metric="period.paid" icon="payments" accent="positive" compact />
-                <MetricTile :label="t('suppliers.openPayable')" :metric="supplier.open_payable" icon="pending" accent="warning" inverted compact />
+                <MetricTile :label="t('suppliers.lifetimeCommitted')" :metric="lifetime.committed" compact />
+                <MetricTile :label="t('suppliers.periodCommitted')" :metric="period.committed" compact />
+                <MetricTile :label="t('suppliers.periodBilled')" :metric="period.billed" compact />
+                <MetricTile :label="t('suppliers.periodPaid')" :metric="period.paid" compact />
+                <MetricTile :label="t('suppliers.openPayable')" :metric="supplier.open_payable" inverted compact />
                 <MetricTile
                     :label="t('suppliers.lifetimeOrders')"
                     :metric="{ state: 'ok', value: String(lifetime.orders ?? 0) }"
                     kind="count"
-                    icon="purchases"
-                    accent="brand"
                     compact
                 />
             </MetricGrid>
@@ -335,19 +333,19 @@ watch(() => route.params.id, () => load());
 <style scoped>
 .facts {
     display: grid;
-    gap: 14px;
+    gap: var(--space-3);
     grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
     margin: 0;
 }
 .facts dt {
-    font-size: 12.5px;
-    font-weight: 600;
+    font-size: var(--type-0);
+    font-weight: 500;
     color: var(--text-muted);
-    margin-bottom: 3px;
+    margin-bottom: var(--space-1);
 }
 .facts dd {
     margin: 0;
-    font-size: 15px;
+    font-size: var(--type-2);
     overflow-wrap: anywhere;
 }
 .pipeline__list {
@@ -355,32 +353,32 @@ watch(() => route.params.id, () => load());
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 12px;
+    gap: var(--space-3);
 }
 .pipeline__list li {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 16px;
+    gap: var(--space-4);
 }
-.pipeline__label { font-size: 13.5px; color: var(--text-muted); }
+.pipeline__label { font-size: var(--type-1); color: var(--text-muted); }
 .pipeline__figure {
     display: flex;
     align-items: baseline;
-    gap: 10px;
+    gap: var(--space-2);
     font-variant-numeric: tabular-nums;
-    font-size: 16px;
-    font-weight: 600;
+    font-size: var(--type-2);
+    font-weight: 500;
 }
 .pipeline__count {
-    font-size: 12px;
+    font-size: var(--type-0);
     font-weight: 400;
     color: var(--text-muted);
 }
-.pipeline__unavailable { font-size: 13px; font-weight: 400; color: var(--text-muted); }
+.pipeline__unavailable { font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
 .basis {
-    margin: 14px 0 0;
-    font-size: 12.5px;
+    margin: var(--space-3) 0 0;
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 .aging {
@@ -388,23 +386,24 @@ watch(() => route.params.id, () => load());
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 8px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2) var(--space-4);
 }
 .aging li {
-    display: flex;
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
     align-items: baseline;
-    justify-content: space-between;
-    gap: 16px;
-    padding-bottom: 8px;
+    padding-bottom: var(--space-2);
     border-bottom: 1px solid var(--border);
 }
 .aging li:last-child { border-bottom: 0; padding-bottom: 0; }
-.aging__label { font-size: 13.5px; color: var(--text-muted); }
-.aging__value { font-variant-numeric: tabular-nums; }
-.aging__unavailable { font-size: 12.5px; color: var(--text-muted); }
+.aging__label { font-size: var(--type-1); color: var(--text-muted); }
+.aging__value { text-align: var(--side-of-figures); font-variant-numeric: tabular-nums; }
+.aging__unavailable { font-size: var(--type-0); color: var(--text-muted); }
 .aging__total {
-    margin: 14px 0 0;
-    font-size: 13.5px;
+    margin: var(--space-3) 0 0;
+    font-size: var(--type-1);
     display: flex;
     justify-content: space-between;
 }

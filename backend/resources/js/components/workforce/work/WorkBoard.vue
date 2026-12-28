@@ -35,13 +35,13 @@ const columns = computed(() => PARTS.map((key) => props.parts.find(({ part }) =>
 </template>
 
 <style scoped>
-.board { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
-.column { min-width: 0; padding: 4px 16px 6px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.column__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; min-height: 44px; border-block-end: 1px solid var(--border); }
-.column__head h3 { margin: 0; font-size: 14.5px; font-weight: 600; color: var(--text); }
-.column__head a { display: inline-flex; align-items: center; min-height: 40px; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
+.board { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+.column { min-width: 0; padding: var(--space-1) var(--space-4) var(--space-2); background: var(--surface); border-radius: var(--radius-lg); }
+.column__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-3); min-height: 44px; border-block-end: 1px solid var(--border); }
+.column__head h3 { margin: 0; font-size: var(--type-2); font-weight: 500; color: var(--text); }
+.column__head a { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 .column__many { color: var(--text-muted); font-weight: 500; }
-.column__none { margin: 0; padding: 12px 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.column__none { margin: 0; padding: var(--space-3) 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .column ul { list-style: none; margin: 0; padding: 0; }
 @media (min-width: 760px) { .board { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1320px) { .board { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

@@ -46,6 +46,6 @@ const lines = computed(() => [
 </template>
 
 <style scoped>
-.points { font-size: 20px; font-weight: 700; color: var(--text); }
-.none { font-size: 14px; color: var(--text-muted); }
+.points { font-size: var(--type-4); font-weight: 500; color: var(--text); }
+.none { font-size: var(--type-1); color: var(--text-muted); }
 </style>

@@ -68,11 +68,11 @@ async function download(document) {
 
 <style scoped>
 .files { margin: 0; padding: 0; list-style: none; }
-.file { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; padding: 10px 0; }
+.file { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-4); padding: var(--space-3) 0; }
 .file + .file { border-block-start: 1px solid var(--border); }
 .file__what { flex: 1 1 16rem; min-width: 0; }
-.file__name { font-size: 14.5px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-.file__about { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.file__warning { display: block; font-size: 13px; line-height: 1.7; color: var(--warning-text); }
-.file__do { display: inline-flex; gap: 4px; }
+.file__name { font-size: var(--type-2); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.file__about { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.file__warning { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--warning-text); }
+.file__do { display: inline-flex; gap: var(--space-1); }
 </style>

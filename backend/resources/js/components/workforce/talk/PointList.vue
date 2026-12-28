@@ -24,6 +24,6 @@ const { t } = useI18n();
 </template>
 
 <style scoped>
-.points { margin: 0; padding: 4px 18px; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-@media (max-width: 640px) { .points { padding-inline: 14px; } }
+.points { margin: 0; padding: var(--space-1) var(--space-4); list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
+@media (max-width: 640px) { .points { padding-inline: var(--space-4); } }
 </style>

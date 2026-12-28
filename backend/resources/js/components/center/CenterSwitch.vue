@@ -119,8 +119,8 @@ async function go() {
 
 <style scoped>
 .turn { white-space: nowrap; }
-.whole { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
-.whole__since { flex: 1 1 240px; margin: 0; color: var(--text-muted); font-size: 14px; overflow-wrap: anywhere; }
+.whole { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.whole__since { flex: 1 1 240px; margin: 0; color: var(--text-muted); font-size: var(--type-1); overflow-wrap: anywhere; }
 /* What somebody wrote stands on a line of its own, in the direction it was written in. */
-.whole__why { flex: 1 1 100%; margin: 0; max-width: 46rem; font-size: 14px; line-height: 1.6; color: var(--text-muted); overflow-wrap: anywhere; }
+.whole__why { flex: 1 1 100%; margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
 </style>

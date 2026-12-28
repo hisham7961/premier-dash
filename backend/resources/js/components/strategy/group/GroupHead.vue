@@ -37,8 +37,8 @@ const notes = computed(() => sentencesOf([...(props.scope?.left_out ?? []).map((
 </template>
 
 <style scoped>
-.head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-.head__who p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; margin: 0; font-size: 13.5px; line-height: 1.8; }
+.head { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.head__who p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-4); margin: 0; font-size: var(--type-1); line-height: var(--leading-read); }
 .head__label { color: var(--text-muted); }
-.head__one { font-weight: 600; color: var(--text); }
+.head__one { font-weight: 500; color: var(--text); }
 </style>

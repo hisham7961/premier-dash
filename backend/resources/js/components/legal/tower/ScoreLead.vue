@@ -47,7 +47,7 @@ const beside = computed(() => {
 </template>
 
 <style scoped>
-.why { margin: 8px 0 0; max-width: 34rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.open { display: inline-block; margin-block-start: 10px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.why { margin: var(--space-2) 0 0; max-width: 34rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.open { display: inline-block; margin-block-start: var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 .beside { margin: 0; padding: 0; list-style: none; }
 </style>

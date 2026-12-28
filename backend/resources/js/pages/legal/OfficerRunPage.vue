@@ -110,7 +110,7 @@ const undoneLine = ({ step, what, count }) => {
 </template>
 
 <style scoped>
-.undone, .steps { margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.undone li { padding: 12px 16px; font-size: 14px; line-height: 1.7; color: var(--text); overflow-wrap: anywhere; }
+.undone, .steps { margin: 0; padding: 0; list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
+.undone li { padding: var(--space-3) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
 .undone li + li, .steps > * + * { border-block-start: 1px solid var(--border); }
 </style>

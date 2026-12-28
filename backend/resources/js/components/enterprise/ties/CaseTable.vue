@@ -41,8 +41,8 @@ const columns = () => [
 </template>
 
 <style scoped>
-.about { display: grid; justify-items: start; gap: 2px; min-width: 0; }
-.about a { display: inline-flex; align-items: center; min-height: 32px; color: var(--brand-ink); font-weight: 600; overflow-wrap: anywhere; }
-.about > span:not([class]) { font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+.about { display: grid; justify-items: start; gap: var(--space-1); min-width: 0; }
+.about a { display: inline-flex; align-items: center; min-height: 32px; color: var(--brand-ink); text-decoration-line: underline; font-weight: 500; overflow-wrap: anywhere; }
+.about > span:not([class]) { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .none { color: var(--text-muted); }
 </style>

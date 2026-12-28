@@ -47,13 +47,13 @@ const paid = computed(() => amounts(props.version.budget));
 </template>
 
 <style scoped>
-.changes { display: grid; gap: 12px; margin: 0; }
-.changes dt { font-size: 13px; line-height: 1.6; color: var(--text-muted); }
-.changes dd { margin: 0; font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
-.changes p, .changes__none, .cost p { margin: 0; font-size: 14px; line-height: 1.7; }
-.changes__side { font-weight: 600; }
+.changes { display: grid; gap: var(--space-3); margin: 0; }
+.changes dt { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.changes dd { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
+.changes p, .changes__none, .cost p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.changes__side { font-weight: 500; }
 .changes__side--more { color: var(--warning-text); }
-.changes__amount { margin-inline-end: 14px; }
-.cost { margin-block-start: 18px; }
-.cost h3 { margin: 0 0 2px; font-size: 14px; }
+.changes__amount { margin-inline-end: var(--space-3); }
+.cost { margin-block-start: var(--space-4); }
+.cost h3 { margin: 0 0 var(--space-1); font-size: var(--type-1); }
 </style>

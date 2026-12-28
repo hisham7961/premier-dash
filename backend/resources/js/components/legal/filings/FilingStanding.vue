@@ -116,8 +116,8 @@ const next = computed(() => nextOf(props.one));
 </template>
 
 <style scoped>
-.also { margin: 6px 0 0; max-width: 44rem; font-size: 13.5px; line-height: 1.75; color: var(--text-muted); }
-.also a { font-weight: 600; color: var(--brand-ink); }
-.due { display: flex; flex-wrap: wrap; gap: 2px 8px; margin: 10px 0 0; font-size: 14px; line-height: 1.7; color: var(--text); }
-.next { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 16px; }
+.also { margin: var(--space-2) 0 0; max-width: 44rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
+.also a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.due { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.next { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-4); }
 </style>

@@ -52,9 +52,9 @@ test('every reference of the specification was examined at an exact revision, wi
     for (const [, licence] of register.matchAll(/`backend\/resources\/office\/(licences\/[\w.-]+)`/g)) assert.ok(files.includes(licence), licence);
 });
 
-test('the build writes the notices of the office beside the licences of the code, on one page that goes with every copy', () => {
+test('the build writes the notices of the office and of the letters beside the licences of the code, on one page that goes with every copy', () => {
     const build = readFileSync(new URL('../../../vite.config.js', import.meta.url), 'utf8');
     assert.match(build, /license: \{ fileName: LICENCES \}/);
-    assert.match(build, /noticesOfTheOffice\(\),/);
+    assert.match(build, /noticesOfOthers\(\),/);
     assert.match(readFileSync(new URL('../pages/SettingsPage.vue', import.meta.url), 'utf8'), /licences\.txt/);
 });

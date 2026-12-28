@@ -105,11 +105,11 @@ const start = (workflow) => props.actions.ask({
 </template>
 
 <style scoped>
-.frame { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.quiet { font-size: 13px; font-weight: 450; line-height: 1.7; color: var(--text-muted); }
+.frame { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
+.quiet { font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
 .block { display: block; }
-.plan { margin: 0; padding-inline-start: 1.5rem; font-size: 14px; line-height: 1.8; color: var(--text); }
-.plan li { padding-inline-start: 4px; }
-.plan .quiet { margin-inline-start: 12px; }
-.do { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.plan { margin: 0; padding-inline-start: var(--space-5); font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); }
+.plan li { padding-inline-start: var(--space-1); }
+.plan .quiet { margin-inline-start: var(--space-3); }
+.do { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; }
 </style>

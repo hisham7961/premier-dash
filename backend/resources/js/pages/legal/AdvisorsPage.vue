@@ -162,14 +162,14 @@ const invite = () => ({
 </template>
 
 <style scoped>
-.name { font-weight: 600; color: var(--text); text-decoration: none; }
+.name { font-weight: 500; color: var(--text); text-decoration: none; }
 .name:hover { text-decoration: underline; }
-.link { font-weight: 600; color: var(--brand-ink); }
-.under { display: block; margin-block-start: 2px; font-size: 12.5px; font-weight: 400; line-height: 1.6; color: var(--text-muted); }
-.link + .chip { margin-inline-start: 6px; }
-.stack { display: inline-grid; gap: 6px; }
+.link { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
+.link + .chip { margin-inline-start: var(--space-2); }
+.stack { display: inline-grid; gap: var(--space-2); }
 .quiet { color: var(--text-muted); }
-.ours { font-weight: 600; color: var(--warning-text); }
+.ours { font-weight: 500; color: var(--warning-text); }
 @media (max-width: 640px) {
     .stack { justify-items: end; text-align: end; }
 }

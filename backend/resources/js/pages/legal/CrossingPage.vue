@@ -178,8 +178,8 @@ const describe = () => (supply.value.document
 </template>
 
 <style scoped>
-.amount { margin: 10px 0 0; font-size: 1.125rem; font-weight: 600; }
-.source { display: inline-block; margin-block-start: 10px; color: var(--brand-ink); }
-.known { display: grid; gap: 14px; padding-block: 14px; }
-.known h3 { margin: 0; font-size: 13px; line-height: 1.6; font-weight: 600; color: var(--text); }
+.amount { margin: var(--space-2) 0 0; font-size: var(--type-3); font-weight: 500; }
+.source { display: inline-block; margin-block-start: var(--space-2); color: var(--brand-ink); text-decoration-line: underline; }
+.known { display: grid; gap: var(--space-3); padding-block: var(--space-4); }
+.known h3 { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
 </style>

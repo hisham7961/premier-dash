@@ -56,14 +56,14 @@ const rows = computed(() => props.levers.map((lever) => ({ ...lever, name: sente
 
 <style scoped>
 .levers { margin: 0; padding: 0; list-style: none; }
-.levers__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 24px; align-items: center; padding: 12px 0; border-block-start: 1px solid var(--border); }
+.levers__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2) var(--space-5); align-items: center; padding: var(--space-3) 0; border-block-start: 1px solid var(--border); }
 .levers__row:first-child { border-block-start: 0; }
-.levers__name, .levers__now, .levers__about, .levers__needed { margin: 0; line-height: 1.6; }
-.levers__name { font-weight: 600; }
-.levers__now { font-size: 14px; }
-.levers__label, .levers__about { font-size: 12px; color: var(--text-muted); }
-.levers__needed { font-size: 13px; color: var(--danger-text); }
-.levers__fields { display: flex; flex-wrap: wrap; gap: 8px; }
-.levers__field { display: grid; gap: 4px; inline-size: 132px; }
+.levers__name, .levers__now, .levers__about, .levers__needed { margin: 0; line-height: var(--leading-body); }
+.levers__name { font-weight: 500; }
+.levers__now { font-size: var(--type-1); }
+.levers__label, .levers__about { font-size: var(--type-0); color: var(--text-muted); }
+.levers__needed { font-size: var(--type-1); color: var(--danger-text); }
+.levers__fields { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.levers__field { display: grid; gap: var(--space-1); inline-size: 132px; }
 @container (max-width: 34rem) { .levers__row { grid-template-columns: minmax(0, 1fr); } .levers__field { flex: 1 1 96px; inline-size: auto; } }
 </style>

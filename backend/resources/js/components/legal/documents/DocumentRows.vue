@@ -98,23 +98,23 @@ const mayEnd = (row) => row.expiry?.expires_on || (row.state !== 'draft' && (wor
 </template>
 
 <style scoped>
-.name { font-weight: 600; color: var(--text); text-decoration: none; }
+.name { font-weight: 500; color: var(--text); text-decoration: none; }
 .name:hover { text-decoration: underline; }
 .about {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 14px;
-    margin: 2px 0 0;
-    font-size: 13px;
-    font-weight: 450;
-    line-height: 1.7;
+    gap: 0 var(--space-3);
+    margin: var(--space-1) 0 0;
+    font-size: var(--type-1);
+    font-weight: 400;
+    line-height: var(--leading-body);
     color: var(--text-muted);
 }
-.withheld { margin: 0; font-size: 13.5px; font-weight: 450; color: var(--text-muted); }
-.stack { display: grid; justify-items: start; gap: 4px; }
+.withheld { margin: 0; font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
+.stack { display: grid; justify-items: start; gap: var(--space-1); }
 .quiet { color: var(--text-muted); }
-.tone--danger { font-weight: 600; color: var(--danger-text); }
-.tone--warning { font-weight: 600; color: var(--warning-text); }
+.tone--danger { font-weight: 500; color: var(--danger-text); }
+.tone--warning { font-weight: 500; color: var(--warning-text); }
 @media (max-width: 640px) {
     .stack { justify-items: end; text-align: end; }
     /* A card on a phone keeps the lines that say something about this paper and not about most. */

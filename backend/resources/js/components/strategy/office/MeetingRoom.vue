@@ -61,12 +61,12 @@ function ended() {
 </template>
 
 <style scoped>
-.room__gone { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.room, .room__beside { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-content: start; }
-.room__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.room__gone { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.room, .room__beside { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); align-content: start; }
+.room__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
 .room__head > :first-child { flex: 1 1 16rem; }
-.room h2 { margin: 0; font-size: 18px; line-height: 1.6; font-weight: 700; color: var(--text); }
-.room__head p { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.room__sides { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.room h2 { margin: 0; font-size: var(--type-3); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.room__head p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.room__sides { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
 @media (min-width: 1100px) { .room__sides { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; } }
 </style>

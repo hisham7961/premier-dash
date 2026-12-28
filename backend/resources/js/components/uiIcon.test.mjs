@@ -1,64 +1,28 @@
 /*
- * The icon registry, and the names the templates ask it for.
+ * The marks of the product, and what the templates ask for.
  *
- * `UiIcon` used to fail open: `PATHS[props.name] ?? []` for a name it does not declare, which
- * renders an `<svg>` with no paths in it. Inside a `MetricTile` that is a tinted circle with
- * a hole in the middle — which reads as a deliberate decoration, not as a fault — and twenty-
- * eight of them shipped that way, because four screens passed character literals ('∑', '↩',
- * '☷', '❖', '%') to a registry keyed by name. /finance, /inventory and every customer and
- * supplier record carried them, in both themes and both locales.
- *
- * The registry also had `reports` declared twice. A duplicate key in an object literal
- * silently keeps the last one, so the sheaf-of-tables mark that a comment above it explains
- * at length was dead code and the sidebar drew the folded sheet that marks Invoices instead —
- * and the comment that would have stopped the next editor making the two marks identical was
- * sitting on the declaration nobody could see.
- *
- * Both are the same weakness: a registry nothing checks. This checks it.
+ * `UiIcon` is the only door to a mark and `lib/icons.js` the only place that says which drawing stands for a name. So each
+ * name a template hands over has to be declared there, no two names that stand side by side in the navigation may look alike,
+ * and no character of a font takes the place of a drawing: it looks different on every device, or is not there at all.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
+import { ICONS, isMark, OWN } from '../lib/icons.js';
 
 const COMPONENTS = new URL('./', import.meta.url);
 const icon = readFileSync(new URL('UiIcon.vue', COMPONENTS), 'utf8');
 
-/** The registry's keys, in declaration order, duplicates kept. */
-function declaredKeys() {
-    const start = icon.indexOf('const PATHS = {');
-    assert.notEqual(start, -1, 'UiIcon.vue declares no PATHS');
-    const body = icon.slice(start, icon.indexOf('\n};', start));
-
-    // A key at the top level of the literal: four spaces of indentation, then a name.
-    return body
-        .split('\n')
-        .map((line) => /^ {4}([A-Za-z][A-Za-z0-9_]*):\s*\[/.exec(line)?.[1])
-        .filter(Boolean);
-}
-
-const KEYS = declaredKeys();
-
-test('the registry declares enough marks to be the registry', () => {
-    assert.ok(KEYS.length >= 40, `only ${KEYS.length} marks found — the parser or the file moved`);
+test('each name leads to one drawing, out of the set or our own', () => {
+    assert.ok(Object.keys(ICONS).length >= 90);
+    assert.deepEqual(Object.keys(ICONS).filter((name) => typeof ICONS[name] !== 'function' && typeof ICONS[name] !== 'object'), []);
+    assert.deepEqual(Object.keys(OWN).filter((name) => name in ICONS), [], 'these are declared twice');
+    for (const [name, paths] of Object.entries(OWN)) assert.ok(paths.every((path) => path.startsWith('M')), `${name} does not begin with a move`);
 });
 
-test('no mark is declared twice', () => {
-    /*
-     * The first run of this guard named `reports`. JavaScript keeps the later declaration and
-     * says nothing, so two nav destinations carried near-identical marks and the comment
-     * explaining why they should differ sat on the one that never rendered.
-     */
-    const seen = new Set();
-    const twice = KEYS.filter((key) => (seen.has(key) ? true : (seen.add(key), false)));
-    assert.deepEqual(twice, [], 'these marks are declared more than once and the earlier one is dead');
-});
-
-test('every mark is a list of path data, and no two marks are the same drawing', () => {
-    for (const key of KEYS) {
-        const at = icon.indexOf(`\n    ${key}: [`);
-        const line = icon.slice(at + 1, icon.indexOf('],', at) + 2);
-        assert.match(line, /^ {4}[A-Za-z][A-Za-z0-9_]*: \['M/, `${key} does not begin with a move`);
-    }
+test('no two marks of the product are the same drawing', () => {
+    const names = Object.keys(ICONS);
+    assert.deepEqual(names.filter((name, at) => names.findIndex((one) => ICONS[one] === ICONS[name]) !== at), []);
 });
 
 /** Every name a template hands to UiIcon or to a MetricTile badge, with where it came from. */
@@ -86,13 +50,7 @@ function requestedNames() {
                 }
             });
 
-            /*
-             * `<MetricTile … icon="…">`, which passes its value straight to `UiIcon :name`.
-             * The tag spans several lines, so the element is matched whole.
-             *
-             * `AlertBanner`'s `icon` is NOT this: it renders the value as a character inside
-             * the badge ('!', 'D', 'i', '✓'), so a literal there is correct and is skipped.
-             */
+            // `<MetricTile … icon="…">` passes its value straight on. The tag spans several lines, so it is matched whole.
             for (const [element] of source.matchAll(/<MetricTile[\s\S]*?\/?>/g)) {
                 const named = /\sicon="([^"]+)"/.exec(element);
                 if (!named) continue;
@@ -108,35 +66,46 @@ function requestedNames() {
 }
 
 test('every mark a template asks for is a mark the registry declares', () => {
-    /*
-     * The twenty-eight. Each of these drew a tinted circle with nothing in it:
-     *   FinancePage          ▤ ↩ ☷ ▽ ◑ % ▼ ◉ ↗ ↘ ⤓ ■
-     *   InventoryPage        ▣ ■ □ ❖
-     *   CustomerDetailPage   ∑ ↗ ▤ ◑ ● ≡
-     *   SupplierDetailPage   ∑ ↘ ▤ ◑ ● ≡
-     */
     const asked = requestedNames();
     assert.ok(asked.length >= 20, `only ${asked.length} icon names found — the scan is not reaching the templates`);
 
     const missing = asked
-        .filter(([name]) => !KEYS.includes(name))
+        .filter(([name]) => !isMark(name))
         .map(([name, where]) => `${where} asks for "${name}"`);
 
-    assert.deepEqual(missing, [], 'these names are not declared in UiIcon.vue, so they draw nothing');
+    assert.deepEqual(missing, [], 'these names are not declared in lib/icons.js, so they draw nothing');
 });
 
-test('an undeclared name renders nothing at all, rather than an empty badge', () => {
-    // Absence is a defect anybody can see. A blank tinted circle is one nobody did.
-    assert.match(icon, /const declared = Object\.hasOwn\(PATHS, props\.name\)/);
-    assert.match(icon, /<svg\s*\n\s*v-if="declared"/);
-    assert.match(icon, /console\.error/, 'a missing mark is silent in development');
+test('an undeclared name draws nothing at all, and says so while the product is built', () => {
+    assert.equal(isMark('no such mark'), false);
+    assert.equal(isMark('constructor'), false);
+    assert.match(icon, /console\.error/);
+    assert.equal((icon.match(/v-(else-)?if="declared/g) ?? []).length, 2);
+});
+
+/*
+ * What a mark must not be. Arrows, boxes, signs and pictures of a font; the names of keys on a keyboard are words. A cross, a
+ * plus or a chevron alone in an element is a drawing too; in a sentence it is a letter.
+ */
+const DRAWN = /[\u2190-\u21ff\u2300-\u23ff\u2500-\u27bf\u2900-\u2bff\u{1f000}-\u{1ffff}]/u;
+const ALONE = />\s*[×+‹›«»]\s*</;
+const KEYS_ON_A_KEYBOARD = 'workforce/arrange/KeysHelp.vue';
+
+test('no template and no style draws with a character of a font', () => {
+    const js = new URL('../', COMPONENTS);
+    const said = (text) => text
+        .replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\//g, '')
+        .replace(/(^|\s)\/\/ .*$/gm, '')
+        .replace(/&#(x?)([0-9a-f]+);/gi, (_, hex, code) => String.fromCodePoint(parseInt(code, hex ? 16 : 10)))
+        .replace(/content:\s*'\\([0-9a-f]{4,5})'/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)))
+        .replace(/&times;/g, '×').replace(/&[lr]a?quo;/g, '«');
+    const drawn = readdirSync(js, { recursive: true }).map(String)
+        .filter((name) => /\.(vue|js)$/.test(name) && !name.startsWith('i18n') && !name.endsWith(KEYS_ON_A_KEYBOARD))
+        .flatMap((name) => said(readFileSync(new URL(name, js), 'utf8')).split('\n').filter((line) => DRAWN.test(line) || (name.endsWith('.vue') && ALONE.test(line))).map((line) => `${name}: ${line.trim()}`));
+    assert.deepEqual(drawn, []);
 });
 
 test('a MetricTile badge carries a mark, not a character', () => {
-    /*
-     * The rule the twenty-eight broke, stated directly: `icon` on a MetricTile is a key into
-     * the registry. A single glyph there is a literal somebody meant as a drawing.
-     */
-    const offenders = requestedNames().filter(([name]) => !/^[a-z][a-z-]*$/.test(name));
+    const offenders = requestedNames().filter(([name]) => !/^[a-z][A-Za-z]*$/.test(name));
     assert.deepEqual(offenders.map(([n, w]) => `${w}: ${n}`), []);
 });

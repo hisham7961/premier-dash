@@ -82,11 +82,11 @@ const facts = computed(() => [
 </template>
 
 <style scoped>
-.look { display: grid; gap: 20px; }
-.look h3 { margin: 0 0 6px; font-size: 13.5px; font-weight: 600; line-height: 1.5; }
-.look__list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.7; }
-.look__list a { font-weight: 600; color: var(--brand-ink); }
-.look__whose { display: block; font-size: 13px; color: var(--text-muted); }
-.look__stopped { margin: 0 0 6px; font-size: 14px; line-height: 1.7; }
-.look__quiet { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.look { display: grid; gap: var(--space-4); }
+.look h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); }
+.look__list { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
+.look__list a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.look__whose { display: block; font-size: var(--type-1); color: var(--text-muted); }
+.look__stopped { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); }
+.look__quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

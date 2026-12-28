@@ -47,8 +47,8 @@ const words = computed(() => valueWords(props.field, value.value, { t, locale: l
 
 <style scoped>
 .quiet { color: var(--text-muted); }
-.note { margin: 0; white-space: pre-line; line-height: 1.8; }
-.list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-.link { color: var(--brand-ink); overflow-wrap: anywhere; }
+.note { margin: 0; white-space: pre-line; line-height: var(--leading-read); }
+.list { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.list li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.link { color: var(--brand-ink); text-decoration-line: underline; overflow-wrap: anywhere; }
 </style>

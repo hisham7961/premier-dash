@@ -51,13 +51,13 @@ const unsaid = computed(() => topics.value.filter((topic) => !said.value.include
 </template>
 
 <style scoped>
-.rules { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.6; }
-th, td { padding: 10px 14px; text-align: start; vertical-align: top; }
-thead th { font-size: 13px; font-weight: 600; color: var(--text-muted); background: var(--surface-sunken); }
+.rules { overflow-x: auto; background: var(--surface); border-radius: var(--radius-lg); }
+table { width: 100%; border-collapse: collapse; font-size: var(--type-1); line-height: var(--leading-body); }
+th, td { padding: var(--space-3) var(--space-4); text-align: start; vertical-align: top; }
+thead th { font-size: var(--type-1); font-weight: 500; color: var(--text-muted); background: var(--surface-sunken); }
 tbody th { font-weight: 500; color: var(--text); }
 tbody tr > * { border-block-start: 1px solid var(--border); }
 td { white-space: nowrap; color: var(--text); }
 .silent { color: var(--text-muted); }
-.unsaid { margin: 10px 4px 0; max-width: 52rem; font-size: 13px; line-height: 1.8; color: var(--text-muted); }
+.unsaid { margin: var(--space-2) var(--space-1) 0; max-width: 52rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
 </style>

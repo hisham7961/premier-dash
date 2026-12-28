@@ -77,6 +77,7 @@ final class SecurityHeaders
      * manager, so a policy that admits a third-party script would admit it for nothing.
      * Styles allow inline because Vue writes `style` attributes for the few values that are
      * computed — a progress bar's width — and an inline style attribute cannot carry script.
+     * The letters are files of the build, so neither styles nor fonts name another host.
      *
      * A page that shows a paper in place holds it as a `blob:` it fetched itself, and a browser
      * draws a PDF with a viewer that both the frame and the object rule can stop. Only that page
@@ -84,8 +85,6 @@ final class SecurityHeaders
      */
     public static function contentSecurityPolicy(bool $showsPapers = false): string
     {
-        $fontHosts = 'https://fonts.googleapis.com https://fonts.gstatic.com';
-
         // Vite's dev server injects an inline module preamble and a hot-reload client, and
         // neither is first-party in the browser's sense. Production serves a built bundle
         // with no inline script at all, so the policy that matters stays strict.
@@ -96,8 +95,8 @@ final class SecurityHeaders
         return implode('; ', [
             "default-src 'self'",
             $scriptSrc,
-            "style-src 'self' 'unsafe-inline' {$fontHosts}",
-            "font-src 'self' data: {$fontHosts}",
+            "style-src 'self' 'unsafe-inline'",
+            "font-src 'self'",
             "img-src 'self' data: blob:",
             "connect-src 'self'",
             ...($showsPapers ? ["frame-src 'self' blob:", "object-src 'self' blob:"] : ["object-src 'none'"]),

@@ -24,8 +24,6 @@ const props = defineProps({
     id: { type: [String, Number], default: null },
     /** The page's own heading, for the panel's heading. Never sent to the server. */
     label: { type: String, default: '' },
-    /** Set when the button sits on the dark hero panel rather than on the page surface. */
-    onDark: { type: Boolean, default: false },
 });
 
 const { t } = useI18n();
@@ -45,7 +43,6 @@ function open() {
         v-if="offered"
         type="button"
         class="ask-btn"
-        :class="{ 'ask-btn--dark': onDark }"
         @click="open"
     >
         <UiIcon name="assistant" :size="15" />
@@ -57,37 +54,19 @@ function open() {
 .ask-btn {
     display: inline-flex;
     align-items: center;
-    gap: 0.375rem;
-    padding: 0.375rem 0.625rem;
-    border: 1px solid var(--border);
-    border-radius: 0.375rem;
-    background: var(--surface);
+    gap: var(--space-2);
+    min-height: 40px;
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: var(--corner-pill);
+    background: var(--up);
     color: var(--text);
     font: inherit;
-    font-size: 0.8125rem;
+    font-size: var(--type-1);
+    font-weight: 500;
     cursor: pointer;
     white-space: nowrap;
+    transition: background-color var(--time-quick) var(--spring);
 }
-
-.ask-btn:hover,
-.ask-btn:focus-visible {
-    border-color: var(--hero);
-    background: var(--surface-sunken, var(--brand-50));
-}
-
-/*
- * On the hero. The same control, drawn against a dark panel: a translucent fill rather than a
- * second colour, so it sits in the hero instead of on it.
- */
-.ask-btn--dark {
-    border-color: var(--border-on-brand);
-    background: var(--surface-on-brand);
-    color: var(--text-on-brand);
-}
-
-.ask-btn--dark:hover,
-.ask-btn--dark:focus-visible {
-    border-color: var(--border-on-brand-hover);
-    background: var(--surface-on-brand-hover);
-}
+.ask-btn:hover { background: var(--body); }
 </style>

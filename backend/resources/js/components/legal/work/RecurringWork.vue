@@ -154,17 +154,17 @@ async function remove() {
 </template>
 
 <style scoped>
-.nothing { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.round { margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.round li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 14px 16px; }
+.nothing { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.round { margin: 0; padding: 0; list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
+.round li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding: var(--space-4) var(--space-4); }
 .round li + li { border-block-start: 1px solid var(--border); }
 .round p { margin: 0; overflow-wrap: anywhere; }
-.round__what { flex: 1 1 20rem; min-width: 0; font-size: 14px; line-height: 1.7; color: var(--text); }
-.round .round__title { font-size: 15px; font-weight: 600; }
-.round__quiet { font-size: 13px; color: var(--text-muted); }
-.round__next { font-size: 14px; color: var(--text); }
-.round__acts { display: flex; gap: 4px; }
+.round__what { flex: 1 1 20rem; min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.round .round__title { font-size: var(--type-2); font-weight: 500; }
+.round__quiet { font-size: var(--type-1); color: var(--text-muted); }
+.round__next { font-size: var(--type-1); color: var(--text); }
+.round__acts { display: flex; gap: var(--space-1); }
 @media (min-width: 720px) {
-    .round li { padding-inline: 20px; }
+    .round li { padding-inline: var(--space-5); }
 }
 </style>

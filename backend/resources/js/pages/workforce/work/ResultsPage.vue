@@ -52,6 +52,6 @@ const withheld = computed(() => meta.value?.withheld ?? 0);
 </template>
 
 <style scoped>
-.results { list-style: none; margin: 0; padding: 4px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.withheld { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.results { list-style: none; margin: 0; padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.withheld { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

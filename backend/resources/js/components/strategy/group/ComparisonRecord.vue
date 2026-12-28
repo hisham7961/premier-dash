@@ -49,10 +49,10 @@ const since = computed(() => (proposal.value?.since ?? []).map((one) => word(`si
 </template>
 
 <style scoped>
-.since { margin-block-end: 12px; padding: 12px 16px; font-size: 14px; line-height: 1.7; color: var(--warning-text); background: var(--warning-tint); border-radius: var(--radius-md); }
-.since p { margin: 0; font-weight: 600; }
-.since ul { margin: 0; padding-inline-start: 18px; list-style: disc; }
-.sum { margin: 0 0 10px; font-size: 14px; color: var(--text-muted); }
+.since { margin-block-end: var(--space-3); padding: var(--space-3) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--warning-text); background: var(--warning-tint); border-radius: var(--radius-md); }
+.since p { margin: 0; font-weight: 500; }
+.since ul { margin: 0; padding-inline-start: var(--space-4); list-style: disc; }
+.sum { margin: 0 0 var(--space-2); font-size: var(--type-1); color: var(--text-muted); }
 .sum strong { color: var(--text); }
-.name { font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.name { font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
 </style>

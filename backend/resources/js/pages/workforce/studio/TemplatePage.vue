@@ -81,11 +81,11 @@ const turn = (act) => dialog.ask(read.asked({ title: word(`${act}.title`, { name
 </template>
 
 <style scoped>
-.template { display: grid; grid-template-columns: minmax(0, 7fr) minmax(260px, 3fr); gap: 28px 40px; align-items: start; }
+.template { display: grid; grid-template-columns: minmax(0, 7fr) minmax(260px, 3fr); gap: var(--space-5) var(--space-6); align-items: start; }
 .template__steps { min-width: 0; }
-.template__beside { display: grid; gap: 24px; min-width: 0; padding: 20px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
-.template__beside ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; line-height: 1.7; }
-.quiet { margin: 0 0 8px; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.way { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 600; }
+.template__beside { display: grid; gap: var(--space-5); min-width: 0; padding: var(--space-5); border-radius: var(--radius-lg); background: var(--surface); }
+.template__beside ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); line-height: var(--leading-body); }
+.quiet { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.way { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 500; }
 @media (max-width: 1100px) { .template { grid-template-columns: minmax(0, 1fr); } }
 </style>

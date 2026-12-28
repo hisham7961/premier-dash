@@ -112,14 +112,14 @@ const realized = computed(() => (one.value.realized?.books ?? []).map((book) => 
 </template>
 
 <style scoped>
-.acts, .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.acts, .chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 @media (pointer: coarse) { .acts__first { min-height: 44px; } }
-.acts a { font-size: 14px; font-weight: 600; color: var(--brand-ink); }
-.prices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.prices > section { padding: 16px; min-width: 0; }
-.prices h3 { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--text-muted); }
-.prices ul { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
-.prices li { display: grid; justify-items: start; gap: 6px; }
-.price { margin: 0; font-size: 18px; line-height: 1.5; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
-.none { margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.acts a { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.prices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); background: var(--surface); border-radius: var(--radius-lg); }
+.prices > section { padding: var(--space-4); min-width: 0; }
+.prices h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
+.prices ul { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.prices li { display: grid; justify-items: start; gap: var(--space-2); }
+.price { margin: 0; font-size: var(--type-3); line-height: var(--leading-body); font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
+.none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

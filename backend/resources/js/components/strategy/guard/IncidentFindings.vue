@@ -44,13 +44,13 @@ const listed = computed(() => props.incident.findings.map((one) => ({
 </template>
 
 <style scoped>
-.missing { margin-block-end: 14px; }
-.found { margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.found li { padding: 14px 16px; }
+.missing { margin-block-end: var(--space-3); }
+.found { margin: 0; padding: 0; list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
+.found li { padding: var(--space-4) var(--space-4); }
 .found li + li { border-block-start: 1px solid var(--border); }
-.found h3 { margin: 0; font-size: 15px; font-weight: 650; line-height: 1.6; }
-.found p { margin: 4px 0 0; max-width: 46rem; font-size: 14px; line-height: 1.7; }
-.found .found__about { display: flex; flex-wrap: wrap; gap: 0 16px; max-width: none; font-size: 13px; color: var(--text-muted); }
+.found h3 { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); }
+.found p { margin: var(--space-1) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); }
+.found .found__about { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); max-width: none; font-size: var(--type-1); color: var(--text-muted); }
 .found .found__look { color: var(--text-muted); }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 </style>

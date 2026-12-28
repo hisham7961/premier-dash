@@ -238,19 +238,19 @@ const title = computed(() => (existing.value && policy.value
 </template>
 
 <style scoped>
-.link { font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
-.form { display: grid; gap: 16px; min-width: 0; }
-.card { display: grid; gap: 16px; min-width: 0; padding: 18px 20px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.card h2 { margin: 0; font-size: 15px; font-weight: 600; color: var(--text); }
-.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); align-items: end; gap: 14px; }
-.card details { font-size: 13.5px; }
-.card summary { width: fit-content; padding-block: 4px; font-weight: 600; color: var(--text-muted); cursor: pointer; }
+.link { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.form { display: grid; gap: var(--space-4); min-width: 0; }
+.card { display: grid; gap: var(--space-4); min-width: 0; padding: var(--space-4) var(--space-5); background: var(--surface); border-radius: var(--radius-lg); }
+.card h2 { margin: 0; font-size: var(--type-2); font-weight: 500; color: var(--text); }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); align-items: end; gap: var(--space-3); }
+.card details { font-size: var(--type-1); }
+.card summary { width: fit-content; padding-block: var(--space-1); font-weight: 500; color: var(--text-muted); cursor: pointer; }
 .card summary:hover { color: var(--text); }
-.card details > :not(summary) { margin-block-start: 10px; }
-.hint, .send p { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.card details > :not(summary) { margin-block-start: var(--space-2); }
+.hint, .send p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .send { justify-items: start; }
 @media (max-width: 640px) {
-    .card { padding: 16px; }
+    .card { padding: var(--space-4); }
     .send { justify-items: stretch; }
 }
 </style>

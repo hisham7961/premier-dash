@@ -128,8 +128,8 @@ function actsOf(way) {
 </template>
 
 <style scoped>
-.choose { margin-block-start: 10px; }
-.figure { display: flex; flex-direction: column; gap: 2px; font-weight: 600; }
-.quiet { font-size: 13px; font-weight: 400; line-height: 1.6; color: var(--text-muted); }
-.about { margin: 12px 0 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.choose { margin-block-start: var(--space-2); }
+.figure { display: flex; flex-direction: column; gap: var(--space-1); font-weight: 500; }
+.quiet { font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
+.about { margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

@@ -108,6 +108,6 @@ async function send() {
 </template>
 
 <style scoped>
-.days { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 14px; }
-.note { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.days { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: var(--space-3); }
+.note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

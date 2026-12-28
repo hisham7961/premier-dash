@@ -92,7 +92,7 @@ async function lay() {
 </template>
 
 <style scoped>
-.say { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.say__note { margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.say__do { display: flex; justify-content: flex-end; gap: 8px; }
+.say { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.say__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.say__do { display: flex; justify-content: flex-end; gap: var(--space-2); }
 </style>

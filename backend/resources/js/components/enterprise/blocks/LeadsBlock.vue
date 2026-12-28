@@ -23,11 +23,11 @@ const leads = computed(() => props.block.leads.filter(({ link }) => opens(link))
 </template>
 
 <style scoped>
-.leads { overflow: hidden; margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.leads { overflow: hidden; margin: 0; padding: 0; list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
 .leads li + li { border-block-start: 1px solid var(--border); }
-.lead { display: grid; gap: 1px; min-height: 48px; align-content: center; padding: 10px 16px; font-size: 0.875rem; line-height: 1.6; color: var(--text); text-decoration: none; }
+.lead { display: grid; gap: 0; min-height: 48px; align-content: center; padding: var(--space-3) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); text-decoration: none; }
 .lead:hover { background: var(--surface-sunken); }
-.lead:focus-visible { outline: 2px solid var(--brand-500); outline-offset: -3px; }
-.lead__title { font-weight: 600; color: var(--brand-ink); }
-.lead__says { font-size: 0.8125rem; color: var(--text-muted); }
+.lead:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: -3px; }
+.lead__title { font-weight: 500; color: var(--brand-ink); }
+.lead__says { font-size: var(--type-1); color: var(--text-muted); }
 </style>

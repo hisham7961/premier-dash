@@ -181,7 +181,6 @@ onMounted(load);
                 <AlertBanner
                     v-if="removesPermission"
                     tone="warning"
-                    icon="!"
                     :title="t('admin.roles.permissions')"
                     :body="t('admin.roles.revokeWarning')"
                 />
@@ -217,37 +216,37 @@ onMounted(load);
 </template>
 
 <style scoped>
-.sub { margin: 2px 0 0; color: var(--text-subtle); }
-.perms { display: flex; flex-wrap: wrap; gap: 6px; }
-.form { display: flex; flex-direction: column; gap: 18px; }
-.form__row { display: grid; gap: 14px; grid-template-columns: 1fr; }
+.sub { margin: var(--space-1) 0 0; color: var(--text-subtle); }
+.perms { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.form { display: flex; flex-direction: column; gap: var(--space-4); }
+.form__row { display: grid; gap: var(--space-3); grid-template-columns: 1fr; }
 @media (min-width: 640px) {
     .form__row { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
 }
 .group__title {
-    margin: 0 0 6px;
-    font-size: 13px;
-    font-weight: 600;
+    margin: 0 0 var(--space-2);
+    font-size: var(--type-1);
+    font-weight: 500;
     color: var(--text-muted);
 }
-.group__items { display: grid; gap: 10px 20px; grid-template-columns: 1fr; }
+.group__items { display: grid; gap: var(--space-2) var(--space-4); grid-template-columns: 1fr; }
 @media (min-width: 640px) {
     .group__items { grid-template-columns: 1fr 1fr; }
 }
-.perm { display: flex; align-items: center; gap: 8px; }
-.perm__what { margin: 2px 0 0; max-width: 44rem; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
-.perm__what--strong { font-weight: 600; color: var(--text); }
+.perm { display: flex; align-items: center; gap: var(--space-2); }
+.perm__what { margin: var(--space-1) 0 0; max-width: 44rem; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.perm__what--strong { font-weight: 500; color: var(--text); }
 .link {
     border: 0;
     background: transparent;
     color: var(--brand-ink);
     font: inherit;
-    font-size: 13.5px;
-    font-weight: 600;
+    font-size: var(--type-1);
+    font-weight: 500;
     cursor: pointer;
-    padding: 4px;
+    padding: var(--space-1);
 }
 .link--danger { color: var(--danger-text); }
-.muted { color: var(--text-subtle); margin: 0 0 10px; }
+.muted { color: var(--text-subtle); margin: 0 0 var(--space-2); }
 .error { color: var(--danger-text); margin: 0; }
 </style>

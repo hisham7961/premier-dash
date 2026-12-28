@@ -86,6 +86,6 @@ const tone = computed(() => ({ failed: 'danger', ready: 'success' }[state.value]
 </template>
 
 <style scoped>
-.write, .write__state { display: grid; justify-items: start; gap: 8px; }
-.write__way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.write, .write__state { display: grid; justify-items: start; gap: var(--space-2); }
+.write__way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 </style>

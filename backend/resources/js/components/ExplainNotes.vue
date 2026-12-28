@@ -7,6 +7,7 @@
  * not belong here: `FigureStrip` and `LeadFigure` say that beside the figure.
  */
 import { computed } from 'vue';
+import NoteMark from './ui/NoteMark.vue';
 import { isolateFigures } from './figureText.js';
 import { useI18n } from '../i18n/index.js';
 
@@ -21,33 +22,8 @@ const said = computed(() => [...new Set(props.notes.filter(Boolean))]);
 </script>
 
 <template>
-  <details v-if="said.length > 0 || $slots.default" class="explain">
-    <summary class="explain__title">{{ title ?? t('hint.workedOut') }}</summary>
-    <div class="explain__body">
-      <p v-for="note in said" :key="note">{{ isolateFigures(note) }}</p>
-      <slot />
-    </div>
-  </details>
+  <NoteMark v-if="said.length > 0 || $slots.default" :title="title ?? t('hint.workedOut')">
+    <p v-for="note in said" :key="note">{{ isolateFigures(note) }}</p>
+    <slot />
+  </NoteMark>
 </template>
-
-<style scoped>
-.explain {
-    border-block: 1px solid var(--border);
-    font-size: 13.5px;
-}
-.explain__title {
-    padding: 12px 2px;
-    font-weight: 600;
-    color: var(--text-muted);
-    cursor: pointer;
-}
-.explain__title:hover { color: var(--text); }
-.explain__body {
-    max-width: 46rem;
-    padding: 0 2px 14px;
-    line-height: 1.8;
-    color: var(--text-muted);
-}
-.explain__body p { margin: 0 0 8px; }
-.explain__body p:last-child { margin-block-end: 0; }
-</style>

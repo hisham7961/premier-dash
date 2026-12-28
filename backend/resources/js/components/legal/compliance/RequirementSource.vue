@@ -80,9 +80,9 @@ const passage = (one) => together([
 </template>
 
 <style scoped>
-.source { display: grid; gap: 10px; }
-.quiet { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.cited { margin: 0; padding-inline-start: 1.25rem; font-size: 14px; line-height: 1.8; color: var(--text); }
-.none { margin: 0; font-size: 13.5px; color: var(--text-muted); }
-.link { color: var(--brand-ink); }
+.source { display: grid; gap: var(--space-2); }
+.quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.cited { margin: 0; padding-inline-start: var(--space-5); font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); }
+.none { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
+.link { color: var(--brand-ink); text-decoration-line: underline; }
 </style>

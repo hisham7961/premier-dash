@@ -63,12 +63,12 @@ function leave() {
 </template>
 
 <style scoped>
-.once { display: grid; gap: 14px; font-size: 14px; line-height: 1.7; }
+.once { display: grid; gap: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .once p, .once h3 { margin: 0; }
-.once h3 { font-size: 14px; font-weight: 600; margin-bottom: -10px; }
-.once__one { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 10px; }
-.once__one label { font-weight: 600; }
-.once__one textarea { grid-column: 1 / -1; inline-size: 100%; padding: 10px 12px; resize: none; border: 1px solid var(--border-control); border-radius: var(--radius-md); background: var(--surface-sunken); color: var(--text); font-family: var(--font-mono, monospace); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.once h3 { font-size: var(--type-1); font-weight: 500; margin-bottom: calc(-1 * var(--space-3)); }
+.once__one { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--space-2) var(--space-2); }
+.once__one label { font-weight: 500; }
+.once__one textarea { grid-column: 1 / -1; inline-size: 100%; padding: var(--space-3) var(--space-3); resize: none; border: 1px solid var(--border-control); border-radius: var(--radius-md); background: var(--surface-sunken); color: var(--text); font-family: var(--font-mono, monospace); font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
 .once__one button { grid-column: 2; grid-row: 1; }
-.once .once__warning { font-weight: 600; color: var(--danger-text); }
+.once .once__warning { font-weight: 500; color: var(--danger-text); }
 </style>

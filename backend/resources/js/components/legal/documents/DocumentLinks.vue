@@ -116,19 +116,19 @@ function remove(link) {
 </template>
 
 <style scoped>
-.none { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.links { display: grid; margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.links { display: grid; margin: 0; padding: 0; list-style: none; font-size: var(--type-1); }
 .links li {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 10px;
-    padding-block: 9px;
+    gap: var(--space-2);
+    padding-block: var(--space-2);
     border-block-end: 1px solid var(--border);
 }
 .links li:last-child { border-block-end: 0; }
-.links__what { display: grid; min-width: 0; line-height: 1.7; }
-.links__kind, .links__more { font-size: 13px; color: var(--text-muted); overflow-wrap: anywhere; }
-.links__what a { font-weight: 600; color: var(--brand-ink); overflow-wrap: anywhere; }
-.links__name { font-weight: 600; overflow-wrap: anywhere; }
+.links__what { display: grid; min-width: 0; line-height: var(--leading-body); }
+.links__kind, .links__more { font-size: var(--type-1); color: var(--text-muted); overflow-wrap: anywhere; }
+.links__what a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; overflow-wrap: anywhere; }
+.links__name { font-weight: 500; overflow-wrap: anywhere; }
 </style>

@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import { formatPercent } from '../../../lib/money.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
+import UiIcon from '../../UiIcon.vue';
 
 const props = defineProps({
     lines: { type: Array, required: true },
@@ -19,7 +20,7 @@ const rows = computed(() => props.lines.map((one) => ({
 <template>
   <ul class="lines">
     <li v-for="one in rows" :key="one.code" :class="{ 'lines__against': against }">
-      <span class="lines__mark" aria-hidden="true">{{ against ? '▲' : '✓' }}</span>
+      <UiIcon class="lines__mark" :name="against ? 'alert' : 'check'" :size="14" />
       <span class="sr-only">{{ t(against ? 'enterprise.links.speaksAgainst' : 'enterprise.links.speaksFor') }}</span>
       <span>{{ one.says }}<template v-if="one.share"> <bdi class="num">{{ one.share }}</bdi></template>
         <span v-if="one.ours !== null || one.theirs !== null" class="lines__what">
@@ -31,9 +32,9 @@ const rows = computed(() => props.lines.map((one) => ({
 </template>
 
 <style scoped>
-.lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13.5px; line-height: 1.6; }
-.lines li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 6px; }
-.lines__mark { color: var(--positive-text); font-size: 12px; line-height: 1.8; }
+.lines { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); }
+.lines li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: var(--space-2); }
+.lines__mark { color: var(--positive-text); font-size: var(--type-0); line-height: var(--leading-read); }
 .lines__against .lines__mark { color: var(--warning-text); }
 .lines__what { display: block; color: var(--text-muted); overflow-wrap: anywhere; }
 </style>

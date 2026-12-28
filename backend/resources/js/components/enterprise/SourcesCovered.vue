@@ -46,11 +46,11 @@ const lines = computed(() => props.sources.map((one, at) => ({
 
 <style scoped>
 .sources { margin: 0; padding: 0; list-style: none; }
-.source { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 16px; padding-block: 10px; font-size: 0.875rem; line-height: 1.6; }
+.source { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-1) var(--space-4); padding-block: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .source + .source { border-block-start: 1px solid var(--border); }
-.source__name { display: flex; flex-wrap: wrap; gap: 0 10px; margin: 0; font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.source__name { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); margin: 0; font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
 .source__whose { font-weight: 400; color: var(--text-muted); }
-.source__says, .source__why { grid-column: 1 / -1; margin: 0; font-size: 0.8125rem; color: var(--text-muted); }
-.source__says { display: flex; flex-wrap: wrap; gap: 2px 16px; }
+.source__says, .source__why { grid-column: 1 / -1; margin: 0; font-size: var(--type-1); color: var(--text-muted); }
+.source__says { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
 .source__why { color: var(--text); }
 </style>

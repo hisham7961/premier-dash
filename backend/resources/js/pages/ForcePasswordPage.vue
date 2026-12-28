@@ -110,13 +110,12 @@ async function submit() {
     width: 100%;
     max-width: 420px;
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-xl);
     box-shadow: var(--e2);
-    padding: 24px;
+    padding: var(--space-5);
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: var(--space-4);
 }
 .pw__title { margin: 0; }
 .pw__hint { margin: 0; color: var(--text-muted); }

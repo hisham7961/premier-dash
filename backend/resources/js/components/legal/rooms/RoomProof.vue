@@ -86,16 +86,15 @@ const facts = computed(() => [
 <style scoped>
 .proof {
     display: grid;
-    gap: 12px;
-    padding: 16px;
+    gap: var(--space-3);
+    padding: var(--space-4);
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
-.proof__note { margin: 0; max-width: 46rem; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.proof__form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.proof__note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.proof__form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2); }
 .proof__digest { flex: 1 1 18rem; min-width: 0; }
-.proof__answer { padding-block-start: 12px; border-block-start: 1px solid var(--border); }
-.proof__answer > p { margin: 0 0 6px; max-width: 46rem; font-size: 15px; font-weight: 600; line-height: 1.7; color: var(--text); }
+.proof__answer { padding-block-start: var(--space-3); border-block-start: 1px solid var(--border); }
+.proof__answer > p { margin: 0 0 var(--space-2); max-width: 46rem; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
 .proof__answer > .proof__says--left_by { color: var(--warning-text); }
 </style>

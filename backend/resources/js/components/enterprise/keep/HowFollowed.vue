@@ -30,9 +30,9 @@ const cases = computed(() => props.followed.otherwise.map((one) => ({ key: one.k
 </template>
 
 <style scoped>
-.followed { display: grid; gap: 12px; }
-.counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 12px 24px; margin: 0; }
-dt, .quiet { font-size: 13px; color: var(--text-muted); }
-dd { margin: 2px 0 0; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.quiet { margin: 0; line-height: 1.6; }
+.followed { display: grid; gap: var(--space-3); }
+.counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: var(--space-3) var(--space-5); margin: 0; }
+dt, .quiet { font-size: var(--type-1); color: var(--text-muted); }
+dd { margin: var(--space-1) 0 0; font-size: var(--type-4); font-weight: 500; font-variant-numeric: tabular-nums; }
+.quiet { margin: 0; line-height: var(--leading-body); }
 </style>

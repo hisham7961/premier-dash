@@ -69,8 +69,8 @@ function moved() {
 </template>
 
 <style scoped>
-.tree { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.tree { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .gaps { margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-md); list-style: none; }
-.gaps li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; min-height: 48px; padding: 8px 14px; font-size: 14px; line-height: 1.6; color: var(--text); }
+.gaps li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); min-height: 48px; padding: var(--space-2) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .gaps li + li { border-block-start: 1px solid var(--border); }
 </style>

@@ -45,6 +45,6 @@ const states = computed(() => [...OPTION_STATES.map((value) => ({ value: value =
 </template>
 
 <style scoped>
-.filters { max-width: 24rem; padding: 14px 16px; }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.filters { padding: var(--space-4) var(--space-4); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 </style>

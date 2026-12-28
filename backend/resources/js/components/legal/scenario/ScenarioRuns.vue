@@ -54,11 +54,11 @@ const versions = (run) => run.rule_versions.map((one) => t('legal.scenario.runs.
 </template>
 
 <style scoped>
-.runs { margin: 0; padding: 2px 16px; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.runs li { padding-block: 10px; }
+.runs { margin: 0; padding: var(--space-1) var(--space-4); list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
+.runs li { padding-block: var(--space-3); }
 .runs li + li { border-block-start: 1px solid var(--border); }
-.runs__when { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 0; font-size: 14px; line-height: 1.7; color: var(--text); }
-.runs__when a { font-weight: 600; color: var(--brand-ink); }
-.runs__earlier { min-height: 36px; margin-block-start: 8px; padding: 6px 4px; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); cursor: pointer; }
-.runs__note { margin: 8px 4px 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.runs__when { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.runs__when a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.runs__earlier { min-height: 36px; margin-block-start: var(--space-2); padding: var(--space-2) var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); cursor: pointer; }
+.runs__note { margin: var(--space-2) var(--space-1) 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

@@ -70,8 +70,8 @@ const about = (row) => aboutOf({ about: row.dataset, about_key: row.key }, local
 </template>
 
 <style scoped>
-.name { font-weight: 600; overflow-wrap: anywhere; }
-.line { display: block; font-size: 14px; line-height: 1.6; }
+.name { font-weight: 500; overflow-wrap: anywhere; }
+.line { display: block; font-size: var(--type-1); line-height: var(--leading-body); }
 .quiet { color: var(--text-muted); }
-.mono { font-family: var(--font-mono, monospace); font-size: 13px; }
+.mono { font-family: var(--font-mono, monospace); font-size: var(--type-1); }
 </style>

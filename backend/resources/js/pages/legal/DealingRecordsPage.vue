@@ -87,14 +87,13 @@ const notes = computed(() => [
 </template>
 
 <style scoped>
-.record { color: var(--text); font-weight: 600; text-decoration: none; }
+.record { color: var(--text); font-weight: 500; text-decoration: none; }
 a.record:hover { color: var(--brand-ink); text-decoration: underline; }
-.under { display: block; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
+.under { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
 @media (min-width: 641px) {
     .framed {
         overflow: hidden;
         background: var(--surface);
-        border: 1px solid var(--border);
         border-radius: var(--radius-lg);
     }
 }

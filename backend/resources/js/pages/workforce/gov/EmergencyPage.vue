@@ -97,7 +97,7 @@ function turn(one) {
 </template>
 
 <style scoped>
-.parts { display: grid; gap: 28px; }
+.parts { display: grid; gap: var(--space-5); }
 .parts > * { min-width: 0; }
 .rows { margin: 0; padding: 0; list-style: none; }
 </style>

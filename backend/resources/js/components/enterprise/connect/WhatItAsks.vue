@@ -36,9 +36,9 @@ const facts = computed(() => [
 </template>
 
 <style scoped>
-.asks { display: grid; gap: 14px; }
-.back { padding: 12px 14px; font-size: 14px; background: var(--surface-sunken); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.asks { display: grid; gap: var(--space-3); }
+.back { padding: var(--space-3) var(--space-4); font-size: var(--type-1); background: var(--surface-sunken); border: 1px solid var(--border); border-radius: var(--radius-lg); }
 .back p { margin: 0; }
-.back__at { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-block-start: 6px !important; }
-code { font-size: 13px; overflow-wrap: anywhere; }
+.back__at { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-2); margin-block-start: var(--space-2) !important; }
+code { font-size: var(--type-1); overflow-wrap: anywhere; }
 </style>

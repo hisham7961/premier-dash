@@ -157,6 +157,6 @@ const reopen = () => ({
 </template>
 
 <style scoped>
-.also { margin: 6px 0 0; max-width: 44rem; font-size: 13.5px; line-height: 1.75; color: var(--text-muted); }
-.next { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 16px; }
+.also { margin: var(--space-2) 0 0; max-width: 44rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
+.next { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-4); }
 </style>

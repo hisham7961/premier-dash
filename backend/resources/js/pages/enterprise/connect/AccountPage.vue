@@ -123,7 +123,7 @@ const changes = computed(() => account.value.changes.map((one, nth) => ({ key: n
       <AlertBanner v-if="soon && !isOver && health.why?.code !== 'right_ends_soon'" tone="warning" :title="t('enterprise.center.right.endsOn', { day: formatDate(soon.until, locale) })" :body="t('enterprise.center.right.soon')">
         <template v-if="renew" #actions><UiButton size="sm" @click="renew.run">{{ renew.label }}</UiButton></template>
       </AlertBanner>
-      <AlertBanner v-if="isOver" tone="info" icon="i" :title="word('leaveThere')" :body="say(life.at_the_provider, locale)" />
+      <AlertBanner v-if="isOver" tone="info" :title="word('leaveThere')" :body="say(life.at_the_provider, locale)" />
 
       <PageSection v-if="seen" :title="t('enterprise.center.steps.tryIt')"><PreviewResult :seen="{ ...seen.page, asked: true }" /></PageSection>
 
@@ -147,15 +147,15 @@ const changes = computed(() => account.value.changes.map((one, nth) => ({ key: n
 </template>
 
 <style scoped>
-.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .more { position: relative; }
-.more summary { display: inline-flex; align-items: center; min-height: 32px; padding-inline: 10px; font-size: 14px; font-weight: 500; color: var(--text-muted); cursor: pointer; }
-.more__all { position: absolute; z-index: 5; inset-inline-end: 0; display: grid; justify-items: start; min-width: 13rem; padding: 6px; background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); box-shadow: 0 6px 20px rgb(0 0 0 / 12%); }
-.now { display: grid; gap: 12px; max-width: 60rem; }
-.now__state { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.now__why { margin: 0; font-size: 15px; line-height: 1.6; }
-.now__next { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0; font-size: 14px; font-weight: 600; }
-.go { color: var(--brand-ink); }
+.more summary { display: inline-flex; align-items: center; min-height: 32px; padding-inline: var(--space-3); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); cursor: pointer; }
+.more__all { position: absolute; z-index: 5; inset-inline-end: 0; display: grid; justify-items: start; min-width: 13rem; padding: var(--space-2); background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); box-shadow: 0 6px 20px rgb(0 0 0 / 12%); }
+.now { display: grid; gap: var(--space-3); max-width: 60rem; }
+.now__state { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.now__why { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); }
+.now__next { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0; font-size: var(--type-1); font-weight: 500; }
+.go { color: var(--brand-ink); text-decoration-line: underline; }
 .tabs { justify-self: start; max-width: 100%; overflow-x: auto; }
 @media (max-width: 560px) { .more__all { inset-inline: 0 auto; } }
 </style>

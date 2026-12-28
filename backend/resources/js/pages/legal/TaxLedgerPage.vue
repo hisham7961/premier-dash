@@ -301,19 +301,19 @@ const claims = computed(() => found.value.claims.map((row) => ({
 </template>
 
 <style scoped>
-.asof { max-width: 62ch; margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.asof { max-width: 62ch; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .asof strong { color: var(--text); }
 .asof p { margin: 0; }
-.tax { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.tax { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
 /* A row says several things of one tax, and its figures belong to the first of them. */
 .balances :deep(td) { vertical-align: top; }
-.remark { margin: 4px 0 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 0; }
-.acts__go, .proof a { color: var(--brand-ink); font-size: 13px; font-weight: 600; }
-.proof { margin: 4px 0 0; }
-.away { display: block; font-size: 13px; }
+.remark { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-2) 0 0; }
+.acts__go, .proof a { color: var(--brand-ink); text-decoration-line: underline; font-size: var(--type-1); font-weight: 500; }
+.proof { margin: var(--space-1) 0 0; }
+.away { display: block; font-size: var(--type-1); }
 .quiet { color: var(--text-muted); }
-.amount { font-size: 14px; font-weight: 600; color: var(--text); }
-.steps { display: grid; gap: 4px; margin: 8px 0 0; padding-inline-start: 18px; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.amount { font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.steps { display: grid; gap: var(--space-1); margin: var(--space-2) 0 0; padding-inline-start: var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .steps__note { display: block; color: var(--text); }
 </style>

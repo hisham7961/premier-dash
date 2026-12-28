@@ -63,6 +63,6 @@ async function goOn() {
 </template>
 
 <style scoped>
-.still { display: grid; gap: 10px; }
+.still { display: grid; gap: var(--space-2); }
 .still__stop { justify-self: end; }
 </style>

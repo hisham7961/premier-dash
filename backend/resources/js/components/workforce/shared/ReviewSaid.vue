@@ -70,18 +70,18 @@ const aside = computed(() => (props.review.set_aside === null ? null : word('set
 </template>
 
 <style scoped>
-.said { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.said { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .said p { margin: 0; }
-.said__head { display: flex; flex-wrap: wrap; gap: 6px 10px; }
-.said__who { display: flex; flex-wrap: wrap; gap: 12px 32px; }
-.said__who > div { display: grid; gap: 4px; min-width: 0; }
-.said__label { font-size: 12.5px; color: var(--text-muted); }
-.said__note { margin: 0; padding-inline-start: 12px; border-inline-start: 2px solid var(--border-strong); font-size: 14px; line-height: 1.7; white-space: pre-line; overflow-wrap: anywhere; }
-.said__found h4 { margin: 0 0 6px; font-size: 14px; line-height: 1.6; }
-.said__found ul { display: grid; gap: 10px; list-style: none; margin: 0; padding: 0; }
-.said__found li { display: grid; grid-template-columns: minmax(6.5rem, auto) minmax(0, 1fr); align-items: start; gap: 4px 12px; font-size: 14px; line-height: 1.7; }
+.said__head { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-2); }
+.said__who { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); }
+.said__who > div { display: grid; gap: var(--space-1); min-width: 0; }
+.said__label { font-size: var(--type-0); color: var(--text-muted); }
+.said__note { margin: 0; padding-inline-start: var(--space-3); border-inline-start: 2px solid var(--border-strong); font-size: var(--type-1); line-height: var(--leading-body); white-space: pre-line; overflow-wrap: anywhere; }
+.said__found h4 { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); }
+.said__found ul { display: grid; gap: var(--space-2); list-style: none; margin: 0; padding: 0; }
+.said__found li { display: grid; grid-template-columns: minmax(6.5rem, auto) minmax(0, 1fr); align-items: start; gap: var(--space-1) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .said__found p { overflow-wrap: anywhere; }
-.said__aside { padding: 10px 12px; font-size: 13.5px; line-height: 1.7; background: var(--warning-tint); color: var(--warning-text); border-radius: var(--radius-sm); }
-.said__way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.said__aside { padding: var(--space-3) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); background: var(--warning-tint); color: var(--warning-text); border-radius: var(--radius-sm); }
+.said__way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 @media (max-width: 520px) { .said__found li { grid-template-columns: minmax(0, 1fr); } }
 </style>

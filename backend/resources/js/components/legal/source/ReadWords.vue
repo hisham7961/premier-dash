@@ -60,17 +60,17 @@ const none = computed(() => (words.value || notes.value.length > 0 || props.text
 </template>
 
 <style scoped>
-.note { margin: 0 0 12px; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.note { margin: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .words {
     max-width: 46rem;
-    font-size: 15px;
-    line-height: 1.9;
+    font-size: var(--type-2);
+    line-height: var(--leading-read);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     color: var(--text);
 }
-.part { margin-block-start: 20px; padding-block-start: 16px; border-block-start: 1px solid var(--border); }
+.part { margin-block-start: var(--space-4); padding-block-start: var(--space-4); border-block-start: 1px solid var(--border); }
 .part:first-child { margin-block-start: 0; padding-block-start: 0; border-block-start: 0; }
-.part h3 { margin: 0 0 6px; font-size: 14px; font-weight: 600; line-height: 1.7; color: var(--text); }
-.part .note { margin-block-end: 6px; font-size: 13px; }
+.part h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
+.part .note { margin-block-end: var(--space-2); font-size: var(--type-1); }
 </style>

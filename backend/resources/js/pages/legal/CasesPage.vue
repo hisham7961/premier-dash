@@ -192,25 +192,24 @@ const opened = (one) => router.push({ name: 'legal.case', params: { case: one.id
 </template>
 
 <style scoped>
-.first { display: grid; gap: 12px; }
+.first { display: grid; gap: var(--space-3); }
 .first p { margin: 0; }
-.first__title { font-size: 15px; font-weight: 600; color: var(--text); text-decoration-color: var(--border-control); text-underline-offset: 4px; }
+.first__title { font-size: var(--type-2); font-weight: 500; color: var(--text); text-decoration-color: var(--border-control); text-underline-offset: 4px; }
 .first__title:hover { color: var(--brand-ink); }
-.clear { font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
-.menus { margin-block-end: 12px; }
-.menus :deep(.filters__row > :first-child) { grid-column: auto; }
+.clear { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.menus { margin-block-end: var(--space-3); }
 .row__cell { display: inline-block; }
-.row__kind { display: block; margin-block-end: 4px; }
-.row__title { font-weight: 600; color: var(--text); text-decoration: none; }
+.row__kind { display: block; margin-block-end: var(--space-1); }
+.row__title { font-weight: 500; color: var(--text); text-decoration: none; }
 .row__title:hover { color: var(--brand-ink); text-decoration: underline; }
-.row__under { display: block; margin-block-start: 2px; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
-.row__late { display: block; font-size: 12.5px; font-weight: 600; color: var(--danger-text); }
+.row__under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.row__late { display: block; font-size: var(--type-0); font-weight: 500; color: var(--danger-text); }
 .row__quiet { color: var(--text-muted); }
 @media (max-width: 640px) {
     .row__cell { text-align: end; }
-    .row__kind { display: inline; margin-inline-end: 8px; }
+    .row__kind { display: inline; margin-inline-end: var(--space-2); }
 }
 @media (min-width: 641px) {
-    .framed { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+    .framed { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
 }
 </style>

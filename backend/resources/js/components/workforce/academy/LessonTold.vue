@@ -36,10 +36,10 @@ const day = (value) => formatDate(value, locale.value);
 </template>
 
 <style scoped>
-.told { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; min-width: 0; }
-.told p { margin: 0; max-width: 72ch; font-size: 15px; line-height: 1.8; white-space: pre-line; overflow-wrap: anywhere; }
-.told h4 { margin: 10px 0 2px; font-size: 13.5px; font-weight: 600; color: var(--text-muted); }
-.told ul { margin: 0; padding-inline-start: 18px; font-size: 14.5px; line-height: 1.8; }
-.told .told__none { font-size: 13.5px; color: var(--text-muted); }
-.told .told__better { padding-inline-start: 14px; border-inline-start: 3px solid var(--border-strong); }
+.told { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); min-width: 0; }
+.told p { margin: 0; max-width: 72ch; font-size: var(--type-2); line-height: var(--leading-read); white-space: pre-line; overflow-wrap: anywhere; }
+.told h4 { margin: var(--space-2) 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
+.told ul { margin: 0; padding-inline-start: var(--space-4); font-size: var(--type-2); line-height: var(--leading-read); }
+.told .told__none { font-size: var(--type-1); color: var(--text-muted); }
+.told .told__better { padding-inline-start: var(--space-4); border-inline-start: 3px solid var(--border-strong); }
 </style>

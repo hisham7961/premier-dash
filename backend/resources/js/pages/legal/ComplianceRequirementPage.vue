@@ -189,19 +189,19 @@ const unlinkControl = (control) => actions.act(`unlink-${control.id}`, () => api
 </template>
 
 <style scoped>
-.stands { display: grid; gap: 8px; padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.stands__line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 0; font-size: 14px; color: var(--text-muted); }
-.why { margin: 0; max-width: 46rem; font-size: 14px; line-height: 1.8; color: var(--text); }
-.do { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; }
-.detail { margin: 8px 0 0; max-width: 46rem; font-size: 14.5px; line-height: 1.8; white-space: pre-line; color: var(--text); }
-.quiet { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.link { color: var(--brand-ink); }
-.assessed { padding: 12px 0; border-block-start: 1px solid var(--border); }
-.assessed__head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; font-size: 13.5px; color: var(--text-muted); }
+.stands { display: grid; gap: var(--space-2); padding: var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.stands__line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-1); color: var(--text-muted); }
+.why { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); }
+.do { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-2) 0 0; }
+.detail { margin: var(--space-2) 0 0; max-width: 46rem; font-size: var(--type-2); line-height: var(--leading-read); white-space: pre-line; color: var(--text); }
+.quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.link { color: var(--brand-ink); text-decoration-line: underline; }
+.assessed { padding: var(--space-3) 0; border-block-start: 1px solid var(--border); }
+.assessed__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-1); color: var(--text-muted); }
 .assessed--old .detail { color: var(--text-muted); }
 .controls { margin: 0; padding: 0; list-style: none; border-block: 1px solid var(--border); }
-.controls li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 10px 2px; }
+.controls li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); padding: var(--space-3) var(--space-1); }
 .controls li + li { border-block-start: 1px solid var(--border); }
-.controls__name { font-size: 14.5px; font-weight: 600; color: var(--text); text-decoration: none; }
+.controls__name { font-size: var(--type-2); font-weight: 500; color: var(--text); text-decoration: none; }
 .controls__name:hover { text-decoration: underline; }
 </style>

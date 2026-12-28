@@ -18,7 +18,7 @@ defineProps({
 </template>
 
 <style scoped>
-.more { margin-block-start: 8px; font-size: 13.5px; line-height: 1.8; }
-.more summary { min-height: 36px; padding: 6px 4px; font-weight: 600; color: var(--brand-ink); cursor: pointer; }
-.more ul { margin: 0; padding-inline-start: 24px; color: var(--text); overflow-wrap: anywhere; }
+.more { margin-block-start: var(--space-2); font-size: var(--type-1); line-height: var(--leading-read); }
+.more summary { min-height: 36px; padding: var(--space-2) var(--space-1); font-weight: 500; color: var(--brand-ink); cursor: pointer; }
+.more ul { margin: 0; padding-inline-start: var(--space-5); color: var(--text); overflow-wrap: anywhere; }
 </style>

@@ -2,16 +2,15 @@
 /*
  * The navigation inside a centre: what `lib/center.js` makes of its list of pages for one reader.
  *
- * The main menu holds one entry for all of it. Inside it, a wide window keeps the groups in a
- * column beside the page, with the pages of the group being read under its name. A narrower one
- * has no room for that column: it shows the group, the pages beside the current one, and the whole
- * list behind a button (`CenterNavSheet`). The search of the centre stands above the list in both.
+ * One row under the command bar: the group being read, the pages of that group with the rest of them under "more", and behind
+ * the name of the group every page of the centre with its search (`CenterNavSheet`).
  */
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import CenterNavSheet from './CenterNavSheet.vue';
-import SearchBox from '../SearchBox.vue';
+import PagesRow from '../frame/PagesRow.vue';
 import UiIcon from '../UiIcon.vue';
+import { useNarrow } from '../../composables/useNarrow.js';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
@@ -19,8 +18,6 @@ const props = defineProps({
     center: { type: Object, required: true },
     /** From `navigationOf()`. */
     groups: { type: Array, required: true },
-    /** The page beside it is a picture that needs the width: the line over it stands for the list until there is room for both. */
-    yields: { type: Boolean, default: false },
     /** Whom the search of the centre asks, or null where this reader has none. */
     ask: { type: Function, default: null },
     /** The pages it finds by name, from `useNamedPages()`. */
@@ -32,15 +29,15 @@ const props = defineProps({
 const route = useRoute();
 const { t } = useI18n();
 
+const narrow = useNarrow();
 const open = ref(false);
-const siblings = ref(null);
 const sheet = ref(null);
 
 const current = computed(() => props.groups.find((group) => group.current) ?? null);
 const pageCount = computed(() => props.groups.reduce((n, group) => n + group.pages.length, 0));
 
 const groupName = (group) => t(props.center.groupName(group.key));
-const pageName = (page) => t(props.center.pageName(page.key));
+const pages = computed(() => (current.value?.pages ?? []).map((page) => ({ ...page, label: t(props.center.pageName(page.key)) })));
 
 function look() {
     open.value = true;
@@ -48,235 +45,52 @@ function look() {
 }
 
 watch(() => route.path, () => { open.value = false; });
-
-/* The pages beside this one run under the edge, and the one being read may be the one that does. */
-watch([siblings, () => route.path], ([bar]) => {
-    const link = [...(bar?.children ?? [])].find((child) => child.getAttribute('aria-current') === 'page');
-    if (!link) return;
-
-    const room = bar.getBoundingClientRect();
-    const at = link.getBoundingClientRect();
-    if (at.left < room.left || at.right > room.right) {
-        bar.scrollLeft += at.left + at.width / 2 - room.left - room.width / 2;
-    }
-}, { flush: 'post' });
 </script>
 
 <template>
-  <div v-if="pageCount > (evenOne ? 0 : 1)" class="cnav" :class="{ 'cnav--yields': yields }">
-    <div class="cnav__rail">
-      <SearchBox
-        v-if="ask" class="cnav__find" :name="center.search.name" :ask="ask" :pages="named"
-        :label="t(center.search.label)" :placeholder="t(center.search.hint)"
-      />
-      <nav class="cnav__list" :aria-label="t(center.title)"><ul class="cnav__groups">
-        <li v-for="group in groups" :key="group.key">
-          <router-link
-            :to="group.to"
-            class="cnav__group"
-            :class="{
-              'cnav__group--current': group.current,
-              'cnav__group--page': group.current && group.pages.length === 1,
-            }"
-            :aria-current="group.current && group.pages.length === 1 ? 'page' : undefined"
-          >{{ groupName(group) }}</router-link>
+  <Teleport defer to="#row-pages" :disabled="!narrow">
+    <div v-if="pageCount > (evenOne ? 0 : 1)" class="cnav">
+      <PagesRow :key="current?.key" :pages="pages.length > 1 ? pages : []" :label="current ? groupName(current) : t(center.title)">
+        <template #lead>
+          <button type="button" class="cnav__all" aria-haspopup="dialog" :aria-expanded="open" :title="t('nav.ofCenter')" @click="open = true">
+            <span>{{ current ? groupName(current) : t('legal.frame.sections') }}</span>
+            <UiIcon class="cnav__caret" name="down" :size="14" />
+          </button>
+        </template>
+        <template v-if="ask" #end>
+          <button type="button" class="cnav__look" aria-haspopup="dialog" :aria-label="t(center.search.label)" :title="t(center.search.label)" @click="look"><UiIcon name="search" :size="18" /></button>
+        </template>
+      </PagesRow>
 
-          <ul v-if="group.current && group.pages.length > 1" class="cnav__pages">
-            <li v-for="page in group.pages" :key="page.to">
-              <router-link
-                :to="page.to"
-                class="cnav__page"
-                :class="{ 'cnav__page--current': page.current }"
-                :aria-current="page.current ? 'page' : undefined"
-              >{{ pageName(page) }}<span v-if="page.rests" class="cnav__rests">{{ t('legal.atRest.off') }}</span></router-link>
-            </li>
-          </ul>
-        </li>
-      </ul></nav>
+      <CenterNavSheet ref="sheet" :open="open" :center="center" :groups="groups" :ask="ask" :named="named" @close="open = false" />
     </div>
-
-    <nav class="cnav__bar" :aria-label="t(center.title)">
-      <button type="button" class="cnav__all" aria-haspopup="dialog" :aria-expanded="open" @click="open = true">
-        <UiIcon name="menu" :size="16" />
-        <span>{{ current ? groupName(current) : t('legal.frame.sections') }}</span>
-        <span aria-hidden="true" class="cnav__caret">&#9662;</span>
-      </button>
-      <button v-if="ask" type="button" class="cnav__look" aria-haspopup="dialog" :aria-label="t(center.search.label)" @click="look">
-        <UiIcon name="search" :size="17" />
-      </button>
-
-      <div v-if="current && current.pages.length > 1" ref="siblings" class="cnav__siblings">
-        <router-link
-          v-for="page in current.pages"
-          :key="page.to"
-          :to="page.to"
-          class="cnav__sibling"
-          :class="{ 'cnav__sibling--current': page.current }"
-          :aria-current="page.current ? 'page' : undefined"
-        >{{ pageName(page) }}</router-link>
-      </div>
-    </nav>
-
-    <CenterNavSheet ref="sheet" :open="open" :center="center" :groups="groups" :ask="ask" :named="named" @close="open = false" />
-  </div>
+  </Teleport>
 </template>
 
 <style scoped>
-.cnav__rail { display: none; }
-
-.cnav__bar {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    padding: 12px 16px 0;
-}
-
-.cnav__all {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
-    min-height: 40px;
-    padding: 0 14px;
-    border: 1px solid var(--border-strong);
-    border-radius: 999px;
-    background: var(--surface);
-    color: var(--text);
-    font: inherit;
-    font-size: 13.5px;
-    font-weight: 600;
-    cursor: pointer;
-}
-.cnav__all:hover { background: var(--surface-sunken); }
-.cnav__look {
+.cnav { padding: 0 var(--space-3) var(--space-2); }
+.cnav__all, .cnav__look {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
-    width: 40px;
-    height: 40px;
+    flex: none;
+    gap: var(--space-2);
+    min-height: 40px;
+    padding: 0 var(--space-4);
     border: 0;
-    border-radius: 999px;
-    background: transparent;
-    color: var(--text-muted);
+    border-radius: var(--corner-pill);
+    background: var(--tile);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--type-1);
+    font-weight: 500;
+    white-space: nowrap;
     cursor: pointer;
 }
-.cnav__look:hover { background: var(--surface-sunken); color: var(--text); }
-.cnav__caret { color: var(--text-muted); font-size: 11px; }
-
-/* The pages beside this one scroll under the edge; the button that lists every page does not. */
-.cnav__siblings {
-    display: flex;
-    gap: 2px;
-    min-width: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
-}
-.cnav__siblings::-webkit-scrollbar { display: none; }
-
-.cnav__sibling {
-    display: inline-flex;
-    align-items: center;
-    min-height: 40px;
-    padding: 0 12px;
-    border-radius: 999px;
-    color: var(--text-muted);
-    font-size: 13.5px;
-    font-weight: 500;
-    text-decoration: none;
-    white-space: nowrap;
-}
-.cnav__sibling:hover { color: var(--text); }
-.cnav__sibling--current {
-    background: var(--brand-50);
-    color: var(--brand-ink);
-    font-weight: 600;
-}
-
-/* On a phone what is left of the line holds half a name, and the button beside it lists every page. */
-@media (max-width: 639px) {
-    .cnav__siblings { display: none; }
-}
-
-@media (min-width: 900px) {
-    .cnav__bar { padding: 20px 32px 0; }
-}
-
-@media (min-width: 1280px) {
-    .cnav__bar { display: none; }
-
-    .cnav {
-        flex-shrink: 0;
-        width: 224px;
-        border-inline-end: 1px solid var(--border);
-    }
-    .cnav__rail {
-        display: flex;
-        flex-direction: column;
-        position: sticky;
-        /* The height of the bar at the top of the application, which is sticky as well. */
-        inset-block-start: 56px;
-        max-height: calc(100vh - 56px);
-        /* What a search finds lies over the page beside it, and under that bar. */
-        z-index: 20;
-    }
-    .cnav__find {
-        --search-panel: min(420px, 60vw);
-        flex: none;
-        margin: 20px 12px 0;
-    }
-    .cnav__list {
-        min-height: 0;
-        overflow-y: auto;
-        padding: 14px 12px 32px;
-    }
-    .cnav__groups,
-    .cnav__pages {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-    }
-    .cnav__group,
-    .cnav__page {
-        display: flex;
-        align-items: center;
-        min-height: 34px;
-        padding: 4px 12px;
-        border-radius: var(--radius-sm);
-        color: var(--text-muted);
-        font-size: 13.5px;
-        text-decoration: none;
-    }
-    .cnav__group { font-weight: 500; }
-    .cnav__rests { margin-inline-start: auto; padding-inline-start: 8px; font-size: 12px; font-weight: 500; color: var(--text-muted); }
-    .cnav__group:hover,
-    .cnav__page:hover {
-        background: var(--surface-sunken);
-        color: var(--text);
-    }
-    .cnav__group--current {
-        color: var(--text);
-        font-weight: 600;
-    }
-    .cnav__group--page,
-    .cnav__page--current,
-    .cnav__group--page:hover,
-    .cnav__page--current:hover {
-        background: var(--brand-50);
-        color: var(--brand-ink);
-        font-weight: 600;
-    }
-    .cnav__pages {
-        margin: 2px 0 8px;
-        margin-inline-start: 12px;
-        padding-inline-start: 8px;
-        border-inline-start: 1px solid var(--border);
-    }
-}
-
-@media (min-width: 1280px) and (max-width: 1759px) {
-    .cnav--yields { width: auto; border-inline-end: 0; }
-    .cnav--yields .cnav__rail { display: none; }
-    .cnav--yields .cnav__bar { display: flex; padding-block-start: 12px; }
-}
+.cnav__all:hover, .cnav__look:hover { background: var(--up); }
+.cnav__all { flex: 0 1 auto; min-width: 0; }
+.cnav__all > span { overflow: hidden; text-overflow: ellipsis; }
+.cnav__caret { color: var(--text-3); }
+.cnav__look { width: 40px; margin-inline-start: auto; padding: 0; }
+@media (min-width: 900px) { .cnav { padding-inline: 0; } }
 </style>

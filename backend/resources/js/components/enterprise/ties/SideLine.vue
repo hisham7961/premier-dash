@@ -36,11 +36,11 @@ const missing = computed(() => (props.side.hidden ? t('enterprise.ties.hidden') 
 </template>
 
 <style scoped>
-.side { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; align-items: baseline; }
-.side__what { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; overflow-wrap: anywhere; }
-.side__what a { display: inline-flex; align-items: center; min-height: 32px; color: var(--brand-ink); font-weight: 600; }
+.side { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-4); align-items: baseline; }
+.side__what { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); min-width: 0; overflow-wrap: anywhere; }
+.side__what a { display: inline-flex; align-items: center; min-height: 32px; color: var(--brand-ink); text-decoration-line: underline; font-weight: 500; }
 .side__kind { color: var(--text-muted); }
-.side__name { font-weight: 600; }
-.side__quiet { display: flex; flex-wrap: wrap; gap: 0 12px; font-size: 13px; color: var(--text-muted); }
-.side__amount { grid-column: 2; grid-row: 1; justify-self: end; font-weight: 600; }
+.side__name { font-weight: 500; }
+.side__quiet { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--type-1); color: var(--text-muted); }
+.side__amount { grid-column: 2; grid-row: 1; justify-self: end; font-weight: 500; }
 </style>

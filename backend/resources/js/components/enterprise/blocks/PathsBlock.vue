@@ -57,9 +57,9 @@ const ways = computed(() => [...props.block.ways].sort((one, other) => other.num
 </template>
 
 <style scoped>
-.paths { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.activity { display: grid; gap: 1px; padding: 10px 12px; font-size: 0.8125rem; line-height: 1.5; background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: var(--radius-md); }
-.activity__name { font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-.activity__number { justify-self: start; font-size: 1rem; font-weight: 650; color: var(--text); }
+.paths { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.activity { display: grid; gap: 0; padding: var(--space-3) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: var(--radius-md); }
+.activity__name { font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.activity__number { justify-self: start; font-size: var(--type-2); font-weight: 500; color: var(--text); }
 .activity__takes { color: var(--text-muted); }
 </style>

@@ -89,8 +89,8 @@ async function look() {
 </template>
 
 <style scoped>
-.matches { list-style: none; margin: 0; padding: 2px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.several { position: sticky; top: 64px; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; padding: 10px 16px; background: var(--surface); border: 1px solid var(--brand-500); border-radius: var(--radius-lg); font-weight: 600; }
+.matches { list-style: none; margin: 0; padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.several { position: sticky; top: 64px; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-bottom: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--surface); border: 1px solid var(--brand-500); border-radius: var(--radius-lg); font-weight: 500; }
 .several span { margin-inline-end: auto; }
-.note { margin: 12px 0 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.note { margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

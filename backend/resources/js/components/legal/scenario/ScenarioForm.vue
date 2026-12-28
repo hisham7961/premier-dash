@@ -143,16 +143,16 @@ const send = (typed) => api.save({
 </template>
 
 <style scoped>
-.kinds + .kinds { margin-block-start: 18px; }
-.kinds__title { margin: 0 0 6px; font-size: 13px; line-height: 1.6; font-weight: 600; color: var(--text-muted); }
+.kinds + .kinds { margin-block-start: var(--space-4); }
+.kinds__title { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text-muted); }
 .kinds ul { margin: 0; padding: 0; list-style: none; border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
 .kinds li + li { border-block-start: 1px solid var(--border); }
 .kinds__one {
     display: grid;
-    gap: 2px;
+    gap: var(--space-1);
     width: 100%;
     min-height: 56px;
-    padding: 10px 14px;
+    padding: var(--space-3) var(--space-4);
     text-align: start;
     font: inherit;
     color: var(--text);
@@ -161,10 +161,10 @@ const send = (typed) => api.save({
     cursor: pointer;
 }
 .kinds__one:hover { background: var(--surface-sunken); }
-.kinds__one:focus-visible { outline: 2px solid var(--brand-500); outline-offset: -3px; }
+.kinds__one:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: -3px; }
 .kinds__one:disabled { cursor: default; background: none; }
 .kinds__one:disabled .kinds__name { color: var(--text-muted); }
-.kinds__name { font-size: 14.5px; line-height: 1.6; font-weight: 600; }
-.kinds__about { font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.note { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--warning-text); }
+.kinds__name { font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; }
+.kinds__about { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--warning-text); }
 </style>

@@ -32,6 +32,6 @@ const rows = computed(() => turning.value.map((criterion) => ({ id: criterion, c
 </template>
 
 <style scoped>
-.turns { margin: 0 0 10px; max-width: 46rem; font-size: 14.5px; line-height: 1.7; }
-.turns__cell { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.turns { margin: 0 0 var(--space-2); max-width: 46rem; font-size: var(--type-2); line-height: var(--leading-body); }
+.turns__cell { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
 </style>

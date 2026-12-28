@@ -225,7 +225,7 @@ const lead = computed(() => {
 .recover {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: var(--space-4);
 }
 .recover p {
     margin: 0;
@@ -239,7 +239,7 @@ const lead = computed(() => {
 .recover__show {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2);
     min-height: 32px;
     color: var(--text-muted);
 }
@@ -251,9 +251,10 @@ const lead = computed(() => {
 }
 .recover__stop {
     align-self: flex-start;
-    padding-block: 6px;
-    font-size: 13.5px;
-    font-weight: 600;
+    padding-block: var(--space-2);
+    font-size: var(--type-1);
+    font-weight: 500;
     color: var(--brand-ink);
+    text-decoration-line: underline;
 }
 </style>

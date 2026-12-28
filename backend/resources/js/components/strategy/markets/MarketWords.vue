@@ -53,6 +53,6 @@ defineExpose({ load: list.resource.load });
 </template>
 
 <style scoped>
-.topic { max-width: 18rem; margin-block-end: 10px; }
-.none { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.topic { max-width: 18rem; margin-block-end: var(--space-2); }
+.none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

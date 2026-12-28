@@ -117,16 +117,15 @@ const columns = computed(() => [
 
 <style scoped>
 .scope { margin: 0; }
-.filters { margin-block-end: 12px; }
-.name { font-weight: 600; color: var(--text); }
-.under { display: block; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
-.standing { margin-inline-start: 8px; }
-.acts { display: flex; justify-content: flex-end; gap: 4px; }
+.filters { margin-block-end: var(--space-3); }
+.name { font-weight: 500; color: var(--text); }
+.under { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.standing { margin-inline-start: var(--space-2); }
+.acts { display: flex; justify-content: flex-end; gap: var(--space-1); }
 @media (min-width: 641px) {
     .framed {
         overflow: hidden;
         background: var(--surface);
-        border: 1px solid var(--border);
         border-radius: var(--radius-lg);
     }
 }

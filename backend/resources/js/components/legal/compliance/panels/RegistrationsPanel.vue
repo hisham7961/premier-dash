@@ -48,6 +48,6 @@ const unsaid = (row) => t(row.withheld_because ? 'legal.compliance.withheld' : '
 </template>
 
 <style scoped>
-.none { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.where { display: block; font-size: 13px; font-weight: 450; color: var(--text-muted); }
+.none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.where { display: block; font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
 </style>

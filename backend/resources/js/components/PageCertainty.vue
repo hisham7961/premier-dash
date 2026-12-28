@@ -53,7 +53,7 @@ const lines = computed(() => pages.value.map((page) => {
 </template>
 
 <style scoped>
-.sure { margin-block-start: 6px; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.sure { margin-block-start: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .sure p { margin: 0; }
-.sure ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 0 16px; margin: 0; padding: 0; list-style: none; }
+.sure ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 0 var(--space-4); margin: 0; padding: 0; list-style: none; }
 </style>

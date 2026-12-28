@@ -79,6 +79,6 @@ function close() {
 </template>
 
 <style scoped>
-.ways { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
-.ways__when { margin: 0; font-size: 13px; color: var(--text-muted); }
+.ways { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.ways__when { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
 </style>

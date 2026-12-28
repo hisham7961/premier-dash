@@ -85,7 +85,7 @@ const says = computed(() => [
 </template>
 
 <style scoped>
-.case__note { margin: 0 0 8px; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.case__stop { margin-block-start: 8px; }
-.case__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 12px; }
+.case__note { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.case__stop { margin-block-start: var(--space-2); }
+.case__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
 </style>

@@ -39,11 +39,11 @@ const price = computed(() => props.cell.item?.prices[props.kind] ?? null);
 </template>
 
 <style scoped>
-.cell { display: grid; justify-items: start; gap: 5px; min-width: 0; font-size: 13.5px; line-height: 1.6; }
+.cell { display: grid; justify-items: start; gap: var(--space-1); min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .cell p { margin: 0; }
-.cell__far { font-size: 15px; }
+.cell__far { font-size: var(--type-2); }
 .cell__basis { color: var(--text-muted); }
-.cell__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.cell__chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .cell__item { color: var(--brand-ink); overflow-wrap: anywhere; }
-.cell__more summary { width: fit-content; padding-block: 4px; font-weight: 600; color: var(--text-muted); cursor: pointer; }
+.cell__more summary { width: fit-content; padding-block: var(--space-1); font-weight: 500; color: var(--text-muted); cursor: pointer; }
 </style>

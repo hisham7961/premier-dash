@@ -89,8 +89,8 @@ const address = computed(() => (/^https?:\/\/\S+$/i.test(props.one.published_at)
 </template>
 
 <style scoped>
-.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-block-start: 14px; }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-block-start: var(--space-3); }
 .acts:empty { display: none; }
-.acts__link, .source a { font-size: 14px; font-weight: 600; color: var(--brand-ink); }
-.source { margin: 8px 0 0; line-height: 1.7; }
+.acts__link, .source a { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.source { margin: var(--space-2) 0 0; line-height: var(--leading-body); }
 </style>

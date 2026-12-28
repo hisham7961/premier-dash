@@ -276,10 +276,10 @@ const looking = ref(false);
 </template>
 
 <style scoped>
-.soon { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-block-start: 8px; }
+.soon { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-block-start: var(--space-2); }
 .soon:empty { display: none; }
-.links { display: grid; gap: 12px; }
+.links { display: grid; gap: var(--space-3); }
 .links > .btn { justify-self: start; }
-.more summary { width: fit-content; padding-block: 4px; font-size: 16px; font-weight: 600; color: var(--text); cursor: pointer; }
-.more[open] summary { margin-block-end: 8px; }
+.more summary { width: fit-content; padding-block: var(--space-1); font-size: var(--type-2); font-weight: 500; color: var(--text); cursor: pointer; }
+.more[open] summary { margin-block-end: var(--space-2); }
 </style>

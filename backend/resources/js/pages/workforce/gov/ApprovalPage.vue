@@ -123,14 +123,14 @@ function act(what) {
 </template>
 
 <style scoped>
-.stands { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 12px 14px; font-size: 14px; line-height: 1.7; border: 1px solid var(--border); border-radius: var(--radius-md); }
+.stands { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-3) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); border: 1px solid var(--border); border-radius: var(--radius-md); }
 .stands p, .stands ul { margin: 0; }
 .stands ul { padding: 0; list-style: none; }
-.ask { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); gap: 28px 32px; align-items: start; }
-.ask__main, .ask__side { min-width: 0; display: grid; gap: 28px; align-content: start; }
-.quiet { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.note { margin: 10px 0 0; font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
-.for { margin: 12px 0 6px; font-size: 13px; color: var(--text-muted); }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-weight: 600; color: var(--brand-ink); }
+.ask { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); gap: var(--space-5) var(--space-6); align-items: start; }
+.ask__main, .ask__side { min-width: 0; display: grid; gap: var(--space-5); align-content: start; }
+.quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.note { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
+.for { margin: var(--space-3) 0 var(--space-2); font-size: var(--type-1); color: var(--text-muted); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-weight: 500; color: var(--brand-ink); }
 @media (max-width: 1000px) { .ask { grid-template-columns: minmax(0, 1fr); } }
 </style>

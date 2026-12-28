@@ -40,11 +40,11 @@ const heading = computed(() => (props.count > 0 ? `${props.title} (${formatNumbe
 
 <style scoped>
 .day { margin: 0; padding: 0; list-style: none; }
-.day li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; padding: 10px 0; border-block-end: 1px solid var(--border); font-size: 14.5px; line-height: 1.7; }
+.day li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-4); padding: var(--space-3) 0; border-block-end: 1px solid var(--border); font-size: var(--type-2); line-height: var(--leading-body); }
 .day li:last-child { border-block-end: 0; }
 .day__what { flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; }
-.day small { font-size: 13px; color: var(--text-muted); }
+.day small { font-size: var(--type-1); color: var(--text-muted); }
 .day__rest a, .day__more :deep(a) { color: var(--brand-ink); }
 .day__closed, .day__rest { color: var(--text-muted); }
-.day__rest { display: flex; flex-wrap: wrap; gap: 0 14px; margin: 6px 0 0; font-size: 13.5px; line-height: 1.8; }
+.day__rest { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-read); }
 </style>

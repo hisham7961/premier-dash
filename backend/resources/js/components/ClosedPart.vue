@@ -39,20 +39,20 @@ const names = computed(() => formatList(closed.value.needs.map((one) => asWritte
 
 <style scoped>
 .closed {
-    padding: 14px 18px;
+    padding: var(--space-4) var(--space-4);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
 .closed__name {
     margin: 0;
-    font-size: 15px;
-    font-weight: 600;
+    font-size: var(--type-2);
+    font-weight: 500;
     color: var(--text);
 }
 .closed__why {
-    margin: 4px 0 0;
+    margin: var(--space-1) 0 0;
     max-width: 70ch;
-    font-size: 14px;
+    font-size: var(--type-1);
     color: var(--text-muted);
 }
 </style>

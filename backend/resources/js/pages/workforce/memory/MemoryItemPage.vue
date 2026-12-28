@@ -115,13 +115,13 @@ const toldTo = (one) => (one.through ? word('through', { name: asWritten(inLocal
 </template>
 
 <style scoped>
-.item { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); gap: 28px 32px; align-items: start; }
-.item__main, .item__side { min-width: 0; display: grid; gap: 28px; align-content: start; }
-.item__said { margin-block-start: 10px; }
-.quiet { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.item { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); gap: var(--space-5) var(--space-6); align-items: start; }
+.item__main, .item__side { min-width: 0; display: grid; gap: var(--space-5); align-content: start; }
+.item__said { margin-block-start: var(--space-2); }
+.quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .list { list-style: none; margin: 0; padding: 0; }
-.list--plain { display: grid; gap: 8px; font-size: 14px; line-height: 1.6; }
-.list--plain a { color: var(--brand-ink); font-weight: 600; }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
+.list--plain { display: grid; gap: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); }
+.list--plain a { color: var(--brand-ink); text-decoration-line: underline; font-weight: 500; }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 @media (max-width: 1000px) { .item { grid-template-columns: minmax(0, 1fr); } }
 </style>

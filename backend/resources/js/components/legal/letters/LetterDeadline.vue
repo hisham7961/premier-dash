@@ -141,9 +141,9 @@ async function chosen(value) {
 </template>
 
 <style scoped>
-.line { margin: 6px 0 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.passage { margin-block-end: 10px; }
-.acts { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 12px; }
+.line { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.passage { margin-block-end: var(--space-2); }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
 /* A button without an edge starts where the lines above it start. */
-.acts > .btn--ghost:first-child { margin-inline-start: -15px; }
+.acts > .btn--ghost:first-child { margin-inline-start: calc(-1 * var(--space-4)); }
 </style>

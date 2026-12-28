@@ -30,11 +30,11 @@ const first = (one) => one.waits_for.map(nameOf).filter(Boolean);
 
 <style scoped>
 .added { margin: 0; padding: 0; list-style: none; }
-.added > li { display: grid; gap: 4px; padding: 12px 0; border-block-start: 1px solid var(--border); }
+.added > li { display: grid; gap: var(--space-1); padding: var(--space-3) 0; border-block-start: 1px solid var(--border); }
 .added > li:first-child { border-block-start: 0; }
-.added p { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.added__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; font-size: 14.5px; line-height: 1.7; }
-.added ul { margin: 0; padding-inline-start: 18px; font-size: 14px; line-height: 1.8; }
-.added__papers { display: flex; flex-wrap: wrap; gap: 0 18px; }
-.added__papers a { display: inline-flex; align-items: center; min-height: 40px; font-weight: 600; color: var(--brand-ink); }
+.added p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.added__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-4); font-size: var(--type-2); line-height: var(--leading-body); }
+.added ul { margin: 0; padding-inline-start: var(--space-4); font-size: var(--type-1); line-height: var(--leading-read); }
+.added__papers { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
+.added__papers a { display: inline-flex; align-items: center; min-height: 40px; font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 </style>

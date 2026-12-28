@@ -53,7 +53,7 @@ const rows = computed(() => props.drawn.instead.rows.map((one, index) => ({
 </template>
 
 <style scoped>
-.fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
-.fields__none { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-@media (min-width: 761px) { .fields__table { overflow: clip; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); } }
+.fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.fields__none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+@media (min-width: 761px) { .fields__table { overflow: clip; background: var(--surface); border-radius: var(--radius-lg); } }
 </style>

@@ -126,11 +126,11 @@ const groups = computed(() => SEVERITIES.map((severity) => ({
 </template>
 
 <style scoped>
-.narrow { margin-block-end: 14px; }
-.lacks { margin-block-end: 12px; }
-.more { margin-block-start: 12px; }
-.counts { margin-block-end: 12px; }
-.late { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--danger-text); }
-.group + .group { margin-block-start: 18px; }
-.group h3 { margin: 0 0 8px; font-size: 13px; }
+.narrow { margin-block-end: var(--space-3); }
+.lacks { margin-block-end: var(--space-3); }
+.more { margin-block-start: var(--space-3); }
+.counts { margin-block-end: var(--space-3); }
+.late { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--danger-text); }
+.group + .group { margin-block-start: var(--space-4); }
+.group h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); }
 </style>

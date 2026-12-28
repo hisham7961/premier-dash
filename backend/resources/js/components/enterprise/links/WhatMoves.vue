@@ -21,5 +21,5 @@ const rests = computed(() => props.touches.rests.map((one) => sentenceOf(one, lo
 </template>
 
 <style scoped>
-.moves { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; line-height: 1.7; }
+.moves { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); }
 </style>

@@ -73,10 +73,10 @@ const way = computed(() => (about.value?.kind === 'work' ? { to: `/workforce/wor
 </template>
 
 <style scoped>
-.rests { display: grid; gap: 10px; font-size: 14px; line-height: 1.7; }
+.rests { display: grid; gap: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); }
 .rests p, .rests ul { margin: 0; }
 .rests__quiet, .rests__money span { color: var(--text-muted); }
-.rests__missing { padding: 10px 12px; color: var(--warning-text); background: var(--warning-tint); border-radius: var(--radius-sm); }
-.rests__missing ul { padding-inline-start: 18px; }
-.rests__way { display: inline-flex; align-items: center; min-height: 40px; width: fit-content; font-weight: 600; color: var(--brand-ink); }
+.rests__missing { padding: var(--space-3) var(--space-3); color: var(--warning-text); background: var(--warning-tint); border-radius: var(--radius-sm); }
+.rests__missing ul { padding-inline-start: var(--space-4); }
+.rests__way { display: inline-flex; align-items: center; min-height: 40px; width: fit-content; font-weight: 500; color: var(--brand-ink); }
 </style>

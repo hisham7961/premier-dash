@@ -94,8 +94,8 @@ async function send() {
     position: relative;
     display: grid;
     justify-items: start;
-    gap: 8px;
-    padding: 16px;
+    gap: var(--space-2);
+    padding: var(--space-4);
     background: var(--surface-sunken);
     border: 1px dashed var(--border-control);
     border-radius: var(--radius-md);
@@ -105,9 +105,9 @@ async function send() {
     display: inline-flex;
     align-items: center;
     min-height: 36px;
-    padding: 0 14px;
-    font-size: 14px;
-    font-weight: 600;
+    padding: 0 var(--space-4);
+    font-size: var(--type-1);
+    font-weight: 500;
     color: var(--text);
     background: var(--surface);
     border: 1px solid var(--border-strong);
@@ -115,8 +115,8 @@ async function send() {
     cursor: pointer;
 }
 .file__choose:hover { background: var(--surface-raised); }
-.file__input:focus-visible + .file__choose { outline: 2px solid var(--brand-500); outline-offset: 2px; }
-.file p { margin: 0; line-height: 1.6; }
-.file__name { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
-.file__kinds { font-size: 13px; color: var(--text-muted); }
+.file__input:focus-visible + .file__choose { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
+.file p { margin: 0; line-height: var(--leading-body); }
+.file__name { font-size: var(--type-1); font-weight: 500; overflow-wrap: anywhere; }
+.file__kinds { font-size: var(--type-1); color: var(--text-muted); }
 </style>

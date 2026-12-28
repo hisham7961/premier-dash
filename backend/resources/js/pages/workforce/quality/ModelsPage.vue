@@ -70,10 +70,10 @@ const seconds = (milliseconds) => t('workforce.quality.models.seconds', { n: for
 </template>
 
 <style scoped>
-.parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-.parts h3 { margin: 14px 0 0; font-size: 15px; line-height: 1.6; }
-.note { margin: 0; max-width: 60rem; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.parts h3 { margin: var(--space-3) 0 0; font-size: var(--type-2); line-height: var(--leading-body); }
+.note { margin: 0; max-width: 60rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .lines { display: grid; }
-.lines small { font-size: 12.5px; line-height: 1.6; color: var(--text-muted); white-space: normal; }
+.lines small { font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); white-space: normal; }
 .lines--end { justify-items: end; }
 </style>

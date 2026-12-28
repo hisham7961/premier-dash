@@ -52,15 +52,15 @@ const below = (measure) => [
 </template>
 
 <style scoped>
-.staff { display: grid; grid-template-columns: minmax(13rem, 1fr) minmax(0, 3fr); gap: 12px 28px; padding: 16px; border-block-end: 1px solid var(--border); }
+.staff { display: grid; grid-template-columns: minmax(13rem, 1fr) minmax(0, 3fr); gap: var(--space-3) var(--space-5); padding: var(--space-4); border-block-end: 1px solid var(--border); }
 .staff:last-child { border-block-end: 0; }
-.staff p { margin: 6px 0 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.staff__way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
-.staff dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: 14px 20px; margin: 0; }
-.staff dt { font-size: 13px; line-height: 1.5; color: var(--text-muted); }
-.staff dd { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin: 0; }
-.staff dd strong { font-size: 18px; line-height: 1.5; }
-.staff .staff__below { font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
+.staff p { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.staff__way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.staff dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: var(--space-3) var(--space-4); margin: 0; }
+.staff dt { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.staff dd { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin: 0; }
+.staff dd strong { font-size: var(--type-3); line-height: var(--leading-body); }
+.staff .staff__below { font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
 @media (max-width: 860px) { .staff { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 520px) { .staff dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>

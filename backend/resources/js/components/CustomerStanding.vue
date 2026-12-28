@@ -16,6 +16,7 @@ import MoneyText from './MoneyText.vue';
 import { moneyDecimals } from '../lib/money.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate, formatNumber } from '../lib/format.js';
+import DirectionMark from './ui/DirectionMark.vue';
 
 const props = defineProps({
     segment: { type: Object, default: null },
@@ -92,10 +93,10 @@ function delay(days) {
         decimals: Number.isInteger(value) ? 0 : 1,
     });
 
-    if (value === 0) return { arrow: '', text: t('payment.sameDay'), tone: 'neutral' };
-    if (value < 0) return { arrow: '▲', text: t('payment.daysEarly', { count: size }), tone: 'positive' };
+    if (value === 0) return { direction: null, text: t('payment.sameDay'), tone: 'neutral' };
+    if (value < 0) return { direction: 'up', text: t('payment.daysEarly', { count: size }), tone: 'positive' };
 
-    return { arrow: '▼', text: t('payment.daysLate', { count: size }), tone: 'negative' };
+    return { direction: 'down', text: t('payment.daysLate', { count: size }), tone: 'negative' };
 }
 
 const average = computed(() => delay(props.behaviour?.average_days));
@@ -172,7 +173,7 @@ const unmeasured = computed(() => {
 
             <template v-else-if="behaviour.invoices_measured > 0">
                 <p v-if="behaviour.sufficient" class="standing__headline" :class="`standing__headline--${average.tone}`">
-                    <span aria-hidden="true">{{ average.arrow }}</span> {{ average.text }}
+                    <DirectionMark v-if="average.direction" :direction="average.direction" /> {{ average.text }}
                 </p>
                 <p v-else class="standing__none">
                     {{ t('payment.insufficient', { minimum: behaviour.minimum_invoices }) }}
@@ -224,71 +225,70 @@ const unmeasured = computed(() => {
 <style scoped>
 .standing {
     display: grid;
-    gap: 16px;
+    gap: var(--space-4);
     grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
 }
 .standing__name {
     margin: 0;
-    font-size: 24px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
+    font-size: var(--type-4);
+    font-weight: 500;
 }
-.standing__rule { margin: 4px 0 0; }
+.standing__rule { margin: var(--space-1) 0 0; }
 .standing__rule code {
-    font-size: 11.5px;
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 .standing__headline {
     margin: 0;
-    font-size: 20px;
-    font-weight: 700;
+    font-size: var(--type-4);
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
 }
 .standing__headline--negative { color: var(--danger-text); }
 .standing__headline--positive { color: var(--positive-text); }
 .standing__from {
-    margin: 4px 0 0;
-    font-size: 12.5px;
+    margin: var(--space-1) 0 0;
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 .standing__facts {
     display: grid;
-    gap: 10px 18px;
+    gap: var(--space-2) var(--space-4);
     grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
-    margin: 14px 0 0;
+    margin: var(--space-3) 0 0;
 }
 .standing__facts dt {
-    font-size: 11.5px;
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 .standing__facts dd {
-    margin: 2px 0 0;
-    font-size: 14.5px;
-    font-weight: 600;
+    margin: var(--space-1) 0 0;
+    font-size: var(--type-2);
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
 }
 .standing__facts small {
     display: block;
-    font-size: 11px;
+    font-size: var(--type-0);
     font-weight: 400;
     color: var(--text-subtle);
 }
 .standing__window, .standing__none {
-    margin: 12px 0 0;
-    font-size: 12.5px;
+    margin: var(--space-3) 0 0;
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 .standing__gaps {
-    margin: 12px 0 0;
-    padding-inline-start: 16px;
-    font-size: 12px;
+    margin: var(--space-3) 0 0;
+    padding-inline-start: var(--space-4);
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 .standing__caveat {
-    margin: 12px 0 0;
-    padding-inline-start: 10px;
+    margin: var(--space-3) 0 0;
+    padding-inline-start: var(--space-3);
     border-inline-start: 2px solid var(--border-strong);
-    font-size: 12px;
+    font-size: var(--type-0);
     color: var(--text-muted);
 }
 </style>

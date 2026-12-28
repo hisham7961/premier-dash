@@ -140,12 +140,12 @@ const askYear = (place, year) => ask(place, year, (held) => ({
 
 <style scoped>
 .places, .place__facts { margin: 0; padding: 0; list-style: none; }
-.places { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.place { display: grid; gap: 2px 20px; padding: 12px 16px; font-size: 14px; line-height: 1.8; }
+.places { background: var(--surface); border-radius: var(--radius-lg); }
+.place { display: grid; gap: var(--space-1) var(--space-4); padding: var(--space-3) var(--space-4); font-size: var(--type-1); line-height: var(--leading-read); }
 .place + .place { border-block-start: 1px solid var(--border); }
-.place__name { margin: 0; font-weight: 600; color: var(--text); }
-.fact { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 16px; color: var(--text-muted); }
-.fact__act { min-height: 32px; padding: 0; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); background: none; border: 0; cursor: pointer; }
+.place__name { margin: 0; font-weight: 500; color: var(--text); }
+.fact { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-4); color: var(--text-muted); }
+.fact__act { min-height: 32px; padding: 0; font: inherit; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); background: none; border: 0; cursor: pointer; }
 .fact__act:hover { text-decoration: underline; }
 .fact__act[aria-disabled] { color: var(--text-muted); cursor: progress; }
 @media (min-width: 720px) {

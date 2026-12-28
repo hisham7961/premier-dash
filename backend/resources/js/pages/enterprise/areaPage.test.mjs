@@ -16,17 +16,20 @@ async function open(path, { views = VIEWS, over = {}, ...rest } = {}) {
             ...Object.fromEntries(['commerce.sales', 'commerce.orders', 'commerce.makers'].map((key) => [`/enterprise/views/${key}`, answer(key)])), ...over,
         },
     });
-    const links = () => page.all('nav').filter((one) => one.props.class?.includes?.('contents')).flatMap((one) => one.all('a'));
+    const links = () => page.all('nav').filter((one) => String(one.props.class).includes('pages__row') && one.props['aria-label'] === 'Pages of this area').flatMap((one) => one.all('a'));
 
     return { ...page, links, read: () => plain(page.text()), shown: () => page.asked.filter(({ path: at }) => at.startsWith('/enterprise/views/')) };
 }
 
-test('the first page opens, the others stand beside it, and one unusual for the business stands last', async () => {
+test('the first page opens, the others stand beside it, and one unusual for the business stands apart under more', async () => {
     const page = await open('/enterprise/commerce?entity=7');
+    const row = page.links().map((one) => plain(one.text()));
+    await page.click('More');
     const text = page.read();
     page.close();
 
-    assert.match(text, /Page of sales\s*Page of orders\s*What is meant about prices\s*Unusual for this kind of business\s*Page of makers/);
+    assert.deepEqual(row.slice(0, 3), ['Page of sales', 'Page of orders', 'What is meant about prices']);
+    assert.match(text, /Unusual for this kind of business\s*Page of makers/);
     assert.deepEqual(page.shown().map(({ path }) => path), ['/enterprise/views/commerce.sales']);
     assert.equal(page.shown()[0].query.get('companies'), '7');
 });

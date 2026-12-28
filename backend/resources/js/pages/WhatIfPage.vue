@@ -33,6 +33,7 @@ import { refusalsOf } from '../lib/refusals.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useOpenable } from '../composables/useOpenable.js';
 import { useI18n } from '../i18n/index.js';
+import DirectionMark from '../components/ui/DirectionMark.vue';
 
 const { t, locale } = useI18n();
 const opens = useOpenable();
@@ -271,7 +272,7 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
                                      keeps a refusal from being printed as an object. -->
                                 <td dir="ltr" :class="{ up: direction(row) > 0, down: direction(row) < 0 }">
                                     <template v-if="changeOf(row) !== null">
-                                        <span aria-hidden="true">{{ direction(row) > 0 ? '▲' : direction(row) < 0 ? '▼' : '•' }}</span>
+                                        <DirectionMark :direction="direction(row) > 0 ? 'up' : direction(row) < 0 ? 'down' : null" />
                                         <MoneyText v-if="!row.percent" :metric="row.impact.change" signed />
                                         <!-- A margin moves in percentage points, not per cent:
                                              a bare 0.33 under a column of money reads as money,
@@ -338,13 +339,13 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
    as a line of prose until someone hovers it. */
 .change__percent {
     color: var(--text-muted);
-    font-size: 0.8125rem;
-    margin-inline-start: 0.25rem;
+    font-size: var(--type-1);
+    margin-inline-start: var(--space-1);
 }
 
 .levers > :deep(button) {
     border: 1px solid var(--border);
-    border-radius: 999px;
+    border-radius: var(--corner-pill);
 }
 
 .levers > :deep(button:disabled) {
@@ -356,23 +357,23 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
 .levers {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.375rem;
+    gap: var(--space-2);
 }
 
 .chosen {
     list-style: none;
-    margin: 1rem 0 0;
+    margin: var(--space-4) 0 0;
     padding: 0;
     display: grid;
-    gap: 0.5rem;
+    gap: var(--space-2);
 }
 
 .chosen__row {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--space-3);
     flex-wrap: wrap;
-    padding-block: 0.375rem;
+    padding-block: var(--space-2);
     border-block-start: 1px solid var(--border);
 }
 
@@ -380,21 +381,20 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
     flex: 1 1 10rem;
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--space-2);
     font-weight: 500;
 }
 
 .chosen__input {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: var(--space-1);
     color: var(--text-muted);
 }
 
 .chosen__field {
     inline-size: 5.5rem;
-    padding: 0.25rem 0.5rem;
-    border: 1px solid var(--border);
+    padding: var(--space-1) var(--space-2);
     border-radius: var(--radius-sm);
     background: var(--surface);
     color: var(--text);
@@ -403,19 +403,20 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
 }
 
 .actions {
-    margin-block-start: 1rem;
+    margin-block-start: var(--space-4);
 }
 
 .definition {
-    margin: 0.5rem 0 0;
-    font-size: 0.8125rem;
-    line-height: 1.7;
+    margin: var(--space-2) 0 0;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--text-muted);
 }
 
 .elsewhere a {
-    font-weight: 600;
+    font-weight: 500;
     color: var(--brand-ink);
+    text-decoration-line: underline;
 }
 
 .definition:empty {
@@ -424,8 +425,8 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
 
 .refusal {
     margin: 0;
-    font-size: 0.875rem;
-    line-height: 1.7;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--danger-text);
 }
 
@@ -442,27 +443,27 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 0.625rem;
+    gap: var(--space-2);
 }
 
 .result {
     width: 100%;
     border-collapse: collapse;
-    margin-block-start: 0.75rem;
+    margin-block-start: var(--space-3);
     font-variant-numeric: tabular-nums;
 }
 
 .result th,
 .result td {
-    padding: 0.5rem 0;
-    text-align: end;
+    padding: var(--space-2) 0;
+    text-align: var(--side-of-figures);
 }
 
 .result thead th {
     border-block-end: 1px solid var(--border);
     color: var(--text-muted);
     font-weight: 500;
-    font-size: 0.8125rem;
+    font-size: var(--type-1);
 }
 
 .result tbody th {
@@ -480,28 +481,28 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
 }
 
 .opening {
-    margin: 0 0 0.5rem;
-    font-size: 1.5rem;
-    font-weight: 650;
+    margin: 0 0 var(--space-2);
+    font-size: var(--type-4);
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
 }
 
 .pairs {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-    gap: 0.75rem 1.5rem;
+    gap: var(--space-3) var(--space-5);
     margin: 0;
 }
 
 .pairs__pair dt {
-    font-size: 0.8125rem;
+    font-size: var(--type-1);
     color: var(--text-muted);
 }
 
 .pairs__pair dd {
-    margin: 0.125rem 0 0;
-    font-size: 1.125rem;
-    font-weight: 600;
+    margin: var(--space-1) 0 0;
+    font-size: var(--type-3);
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
 }
 </style>

@@ -68,5 +68,5 @@ useWhileUnderWay(() => rows.value.some(({ state }) => state === 'running'), () =
 </template>
 
 <style scoped>
-.rows { list-style: none; margin: 0; padding: 4px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.rows { list-style: none; margin: 0; padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
 </style>

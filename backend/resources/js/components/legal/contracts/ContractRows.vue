@@ -65,11 +65,11 @@ const still = (row) => [
 </template>
 
 <style scoped>
-.name { font-weight: 600; color: var(--text); text-decoration: none; }
+.name { font-weight: 500; color: var(--text); text-decoration: none; }
 .name:hover { text-decoration: underline; }
-.about { display: flex; flex-wrap: wrap; gap: 0 14px; margin-block-start: 2px; font-size: 13px; font-weight: 450; line-height: 1.7; color: var(--text-muted); }
-.stack { display: grid; justify-items: start; gap: 4px; }
-.quiet { font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.about { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin-block-start: var(--space-1); font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
+.stack { display: grid; justify-items: start; gap: var(--space-1); }
+.quiet { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 @media (max-width: 640px) {
     .stack { justify-items: end; text-align: end; }
 }

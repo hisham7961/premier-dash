@@ -27,10 +27,10 @@ const { t, locale } = useI18n();
 </template>
 
 <style scoped>
-.document { display: grid; gap: 1px; min-width: 0; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
-.document__name { font-size: 14px; font-weight: 600; color: var(--brand-ink); text-decoration: none; }
+.document { display: grid; gap: 0; min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.document__name { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration: none; }
 .document__name:hover { text-decoration: underline; }
-.document__amount { font-size: 14px; font-weight: 600; color: var(--text); }
+.document__amount { font-size: var(--type-1); font-weight: 500; color: var(--text); }
 .document__reference { overflow-wrap: anywhere; }
-.hidden { font-size: 13px; color: var(--text-muted); }
+.hidden { font-size: var(--type-1); color: var(--text-muted); }
 </style>

@@ -138,13 +138,13 @@ const notes = computed(() => {
 
 <style scoped>
 .scope { margin: 0; padding: 0; list-style: none; }
-.none { margin: 0; max-width: 46rem; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.none { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .tools { margin: 0; padding: 0; list-style: none; border-block: 1px solid var(--border); }
-.tools li { display: grid; gap: 0 20px; padding: 12px 2px; }
+.tools li { display: grid; gap: 0 var(--space-4); padding: var(--space-3) var(--space-1); }
 .tools li + li { border-block-start: 1px solid var(--border); }
-.tools__name { font-size: 14.5px; font-weight: 600; color: var(--text); text-decoration: none; }
+.tools__name { font-size: var(--type-2); font-weight: 500; color: var(--text); text-decoration: none; }
 a.tools__name:hover { text-decoration: underline; }
 .tools__name--closed { color: var(--text-muted); }
-.tools__about { font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.tools__about { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 @media (min-width: 820px) { .tools li { grid-template-columns: 16rem minmax(0, 1fr); align-items: baseline; } }
 </style>

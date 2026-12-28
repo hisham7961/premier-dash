@@ -58,7 +58,7 @@ const write = useWriting();
 </template>
 
 <style scoped>
-.messages { margin: 0; padding: 4px 18px; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.narrowed { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-@media (max-width: 640px) { .messages { padding-inline: 14px; } }
+.messages { margin: 0; padding: var(--space-1) var(--space-4); list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
+.narrowed { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+@media (max-width: 640px) { .messages { padding-inline: var(--space-4); } }
 </style>

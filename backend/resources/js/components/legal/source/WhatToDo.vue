@@ -127,13 +127,13 @@ const form = computed(() => {
 </template>
 
 <style scoped>
-.steps { margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.steps li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding: 14px 16px; }
+.steps { margin: 0; padding: 0; list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
+.steps li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-5); padding: var(--space-4) var(--space-4); }
 .steps li + li { border-block-start: 1px solid var(--border); }
-.steps__what { flex: 1 1 22rem; min-width: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.steps__what h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; font-size: 14px; line-height: 1.7; font-weight: 600; color: var(--text); }
+.steps__what { flex: 1 1 22rem; min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.steps__what h3 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
 .steps__what p { margin: 0; overflow-wrap: anywhere; }
-.steps__what .steps__own { font-size: 14px; color: var(--text); }
-.steps__what a { font-weight: 600; color: var(--brand-ink); }
-.steps__acts { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.steps__what .steps__own { font-size: var(--type-1); color: var(--text); }
+.steps__what a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.steps__acts { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
 </style>

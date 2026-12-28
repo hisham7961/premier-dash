@@ -27,8 +27,8 @@ const nameOf = (one) => t(`workforce.gov.steps.${KNOWN.includes(one.action) ? on
 </template>
 
 <style scoped>
-.steps { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.6; }
-.steps li { display: grid; gap: 1px; padding-inline-start: 12px; border-inline-start: 2px solid var(--border); }
-.steps span, .steps p { margin: 0; font-size: 13px; color: var(--text-muted); overflow-wrap: anywhere; }
-.steps time { margin-inline-start: 6px; }
+.steps { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
+.steps li { display: grid; gap: 0; padding-inline-start: var(--space-3); border-inline-start: 2px solid var(--border); }
+.steps span, .steps p { margin: 0; font-size: var(--type-1); color: var(--text-muted); overflow-wrap: anywhere; }
+.steps time { margin-inline-start: var(--space-2); }
 </style>

@@ -90,9 +90,9 @@ useWhileUnderWay(() => isMoving(order.value), () => record.again());
 </template>
 
 <style scoped>
-.work, .work__main, .work__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-content: start; }
-.work__note { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.work__note a { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 600; }
-.work__rows { list-style: none; margin: 0; padding: 4px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-@media (min-width: 1100px) { .work { grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 32px; } }
+.work, .work__main, .work__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); align-content: start; }
+.work__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.work__note a { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); text-decoration-line: underline; font-weight: 500; }
+.work__rows { list-style: none; margin: 0; padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+@media (min-width: 1100px) { .work { grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: var(--space-6); } }
 </style>

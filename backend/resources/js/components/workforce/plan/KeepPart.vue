@@ -70,7 +70,7 @@ async function keep() {
 </template>
 
 <style scoped>
-.keep { display: grid; gap: 14px; max-width: 46rem; }
-.keep__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
-.keep__foot p { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--text-muted); }
+.keep { display: grid; gap: var(--space-3); max-width: 46rem; }
+.keep__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
+.keep__foot p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

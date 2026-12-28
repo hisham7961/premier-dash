@@ -182,8 +182,8 @@ const remove = (book, set) => props.actions.ask({
 
 <style scoped>
 .year { width: auto; min-width: 6.5rem; }
-.budget, .budget__book { display: grid; gap: 12px; }
-.budget__whose { margin: 0; font-size: 14.5px; font-weight: 600; color: var(--text); }
-.budget__line { margin: 6px 2px 0; max-width: 46rem; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.budget__do { display: flex; flex-wrap: wrap; gap: 8px; }
+.budget, .budget__book { display: grid; gap: var(--space-3); }
+.budget__whose { margin: 0; font-size: var(--type-2); font-weight: 500; color: var(--text); }
+.budget__line { margin: var(--space-2) var(--space-1) 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.budget__do { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 </style>

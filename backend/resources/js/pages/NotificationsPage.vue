@@ -126,10 +126,10 @@ const alwaysOn = computed(() => alerts.value.filter((entry) => !entry.configurab
 </template>
 
 <style scoped>
-.framed { margin: 0; padding: 0; overflow: hidden; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.always { font-size: 14px; line-height: 1.7; }
-.always > div { padding: 10px 20px; }
+.framed { margin: 0; padding: 0; overflow: hidden; list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
+.always { font-size: var(--type-1); line-height: var(--leading-body); }
+.always > div { padding: var(--space-3) var(--space-5); }
 .always > div + div { border-block-start: 1px solid var(--border); }
-.always dd { margin: 0; font-size: 13.5px; color: var(--text-muted); }
-@media (max-width: 720px) { .always > div { padding: 10px 16px; } }
+.always dd { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
+@media (max-width: 720px) { .always > div { padding: var(--space-3) var(--space-4); } }
 </style>

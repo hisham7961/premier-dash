@@ -172,17 +172,17 @@ const whose = computed(() => entity.value && (entity.value.display_name || entit
 </template>
 
 <style scoped>
-.name { font-weight: 600; color: var(--text); text-decoration: none; }
+.name { font-weight: 500; color: var(--text); text-decoration: none; }
 .name:hover { text-decoration: underline; }
-.under { display: block; margin-block-start: 2px; font-size: 12.5px; font-weight: 400; line-height: 1.6; color: var(--text-muted); }
+.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
 .under :deep(.away) { font-size: inherit; }
-.cell, .stack { display: inline-grid; gap: 4px; }
+.cell, .stack { display: inline-grid; gap: var(--space-1); }
 .quiet { color: var(--text-muted); }
-.ours { font-weight: 600; color: var(--warning-text); }
+.ours { font-weight: 500; color: var(--warning-text); }
 @media (max-width: 640px) {
     .cell, .stack { justify-items: end; text-align: end; }
 }
 @media (min-width: 641px) {
-    .framed { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+    .framed { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
 }
 </style>

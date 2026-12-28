@@ -261,15 +261,15 @@ const settled = () => {
 
 <style scoped>
 .states { align-self: flex-start; }
-.only, .all { margin: 0; font-size: 13.5px; color: var(--text-muted); }
-.all label { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; cursor: pointer; }
-.link { min-height: 32px; padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--brand-ink); cursor: pointer; }
+.only, .all { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
+.all label { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 32px; cursor: pointer; }
+.link { min-height: 32px; padding: 0; border: 0; background: none; font: inherit; font-weight: 500; color: var(--brand-ink); cursor: pointer; }
 .link:hover { text-decoration: underline; }
-.matches { display: grid; gap: 10px; }
+.matches { display: grid; gap: var(--space-2); }
 .tick { width: 18px; height: 18px; accent-color: var(--brand-500); }
-.aside { display: block; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
-.aside--open { font-weight: 600; color: var(--warning-text); }
-.acts { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
+.aside { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.aside--open { font-weight: 500; color: var(--warning-text); }
+.acts { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); }
 .hand {
     position: sticky;
     inset-block-end: 12px;
@@ -277,14 +277,14 @@ const settled = () => {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
-    padding: 10px 14px;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
     background: var(--surface);
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-md);
 }
-.hand p { flex: 1 1 12rem; margin: 0; font-size: 14px; font-weight: 600; color: var(--text); }
+.hand p { flex: 1 1 12rem; margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 @media (min-width: 641px) {
-    .framed { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+    .framed { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
 }
 </style>

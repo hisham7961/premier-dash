@@ -218,9 +218,9 @@ function decide(act, row) {
 </template>
 
 <style scoped>
-.piece__line { display: block; font-size: 13px; font-weight: 450; line-height: 1.7; color: var(--text-muted); }
-.worth { display: inline-grid; justify-items: start; gap: 2px; }
-.acts { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 6px; }
+.piece__line { display: block; font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
+.worth { display: inline-grid; justify-items: start; gap: var(--space-1); }
+.acts { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-1) var(--space-2); }
 .acts :deep(button) { white-space: nowrap; }
 @media (min-width: 641px) {
     .acts { flex-direction: column; align-items: flex-end; }

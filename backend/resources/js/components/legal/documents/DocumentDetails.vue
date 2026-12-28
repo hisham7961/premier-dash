@@ -81,5 +81,5 @@ async function save() {
 </template>
 
 <style scoped>
-.kind { margin-block-start: 8px; }
+.kind { margin-block-start: var(--space-2); }
 </style>

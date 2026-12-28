@@ -136,12 +136,12 @@ function tick(field, value, on) {
 .fields {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-    gap: 16px;
+    gap: var(--space-4);
 }
 .fields__wide { grid-column: 1 / -1; }
-.fields__error { margin: -10px 0 0; color: var(--danger-text); }
-.money { display: grid; grid-template-columns: minmax(0, 1fr) 5rem; gap: 8px; }
-.share { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.fields__error { margin: calc(-1 * var(--space-3)) 0 0; color: var(--danger-text); }
+.money { display: grid; grid-template-columns: minmax(0, 1fr) 5rem; gap: var(--space-2); }
+.share { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-2); }
 .share__sign { color: var(--text-muted); }
 .several { margin: 0; padding: 0; border: 0; min-width: 0; }
 .several__label { padding: 0; color: var(--text-muted); }
@@ -149,10 +149,10 @@ function tick(field, value, on) {
 .several__all {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
-    gap: 4px 16px;
-    margin-block-start: 4px;
+    gap: var(--space-1) var(--space-4);
+    margin-block-start: var(--space-1);
 }
-.several__one { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 14px; line-height: 1.5; color: var(--text); }
+.several__one { display: flex; align-items: center; gap: var(--space-2); min-height: 40px; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .several__one input { flex: none; width: 18px; height: 18px; accent-color: var(--brand-500); }
-.several__hint { margin: 4px 0 0; color: var(--text-subtle); }
+.several__hint { margin: var(--space-1) 0 0; color: var(--text-subtle); }
 </style>

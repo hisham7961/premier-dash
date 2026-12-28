@@ -150,19 +150,19 @@ const missing = computed(() => [...new Map(opened.value.rules.flatMap((rule) => 
 </template>
 
 <style scoped>
-.link { font-weight: 600; color: var(--brand-ink); }
+.link { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 .row__cell { display: inline-block; }
-.row__title { font-weight: 600; color: var(--text); text-decoration: none; }
+.row__title { font-weight: 500; color: var(--text); text-decoration: none; }
 a.row__title:hover { color: var(--brand-ink); text-decoration: underline; }
-.row__under { display: block; margin-block-start: 2px; font-size: 12.5px; font-weight: 450; line-height: 1.6; color: var(--text-muted); }
+.row__under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
 .row__why { max-width: 24rem; white-space: normal; }
 .row__quiet { color: var(--text-muted); }
-.row__do { display: block; min-height: 28px; margin-block-start: 2px; padding: 0; font: inherit; font-size: 13px; font-weight: 600; color: var(--brand-ink); background: none; border: 0; cursor: pointer; }
+.row__do { display: block; min-height: 28px; margin-block-start: var(--space-1); padding: 0; font: inherit; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); background: none; border: 0; cursor: pointer; }
 @media (max-width: 640px) {
     .row__cell { text-align: end; }
     .row__do { margin-inline-start: auto; }
 }
 @media (min-width: 641px) {
-    .framed { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+    .framed { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
 }
 </style>

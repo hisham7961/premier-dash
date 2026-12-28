@@ -101,15 +101,15 @@ const parts = computed(() => [
 </template>
 
 <style scoped>
-.rests { container-type: inline-size; min-width: 0; font-size: 13px; line-height: 1.65; }
-.rests__list { display: grid; gap: 6px; margin: 0; }
-.rests__group { display: grid; gap: 0 14px; }
+.rests { container-type: inline-size; min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.rests__list { display: grid; gap: var(--space-2); margin: 0; }
+.rests__group { display: grid; gap: 0 var(--space-3); }
 .rests dt { color: var(--text-muted); }
 .rests dd { margin: 0; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
-.rests ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.rests a { color: var(--brand-ink); }
-.rests__note { font-size: 12.5px; color: var(--text-muted); }
-.rests__note strong { margin-inline-start: 4px; font-weight: 600; }
+.rests ul { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.rests a { color: var(--brand-ink); text-decoration-line: underline; }
+.rests__note { font-size: var(--type-0); color: var(--text-muted); }
+.rests__note strong { margin-inline-start: var(--space-1); font-weight: 500; }
 @container (min-width: 22rem) {
     .rests__group { grid-template-columns: 6.5rem minmax(0, 1fr); }
 }

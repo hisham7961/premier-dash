@@ -11,7 +11,8 @@ import { asksOf, PAGES } from './testing/pages.mjs';
 const read = (file) => readFileSync(new URL(file, import.meta.url), 'utf8');
 const files = readdirSync(new URL('.', import.meta.url), { recursive: true }).filter((name) => name.endsWith('.vue') && !/(^|\/)(legal|outside)\//.test(name));
 const LEADS = /<(router-link|RouterLink)\b|'router-link'|router\.push\(/;
-const ASKS = /import \{ useOpenable \}|import (OpenableName|OpenableLink) from/;
+/** `useOpening` of the drawings is `useOpenable` with the way to go there. */
+const ASKS = /import \{ useOpenable \}|import \{ [^}]*\buseOpening\b[^}]*\} from|import (OpenableName|OpenableLink) from/;
 
 /** A page and the pages it leads to, each of which asks for nothing the first does not. */
 const NO_MORE_THAN_ITSELF = {
@@ -77,10 +78,11 @@ const ASKED_ANOTHER_WAY = {
     'pages/admin/SyncPage.vue': 'beside the permission to manage accounts',
     'pages/admin/UsersPage.vue': 'beside the permission to recover an account',
     'components/SearchBox.vue': 'the server leaves out what the reader may not open',
-    'components/center/CenterNav.vue': 'given the pages of its centre, about which its caller has asked',
-    'components/center/CenterNavSheet.vue': 'the same pages again',
+    'components/center/CenterNavSheet.vue': 'given the pages of its centre, about which its caller has asked',
+    'components/SideNav.vue': 'given the places of this reader, about which `useAreas` has asked',
+    'components/frame/PageMap.vue': 'the same places again, each with its pages',
+    'components/frame/PagesRow.vue': 'given its pages by the shell, a centre or a module, each of which has asked',
     'components/enterprise/connect/StreamList.vue': 'to another part of the page it stands on',
-    'components/enterprise/ViewContents.vue': 'the server lists only the views its reader may open, and the area asks before it hands over a page of its own',
     'pages/enterprise/builder/ConnectorsPage.vue': 'what is being written is listed only where the server says that its reader sees it, and a version asks for no more than the list',
     'pages/enterprise/builder/VersionPage.vue': 'to what its reader has just begun to write, beside the server\'s word on what they may do',
     'components/AnswerOffer.vue': 'to what the reader has just made',
@@ -128,7 +130,7 @@ test('what leads out of the legal center asks whether its reader may follow it',
 
 test('whatever an adviser from outside can open asks before it draws the way to another page', () => {
     // By a component or by the question itself. The rest stands here with why it needs none.
-    const ASKED_BY = /useOpenable\(|<Openable(Name|Link)\b/;
+    const ASKED_BY = /useOpenable\(|useOpening\(|<Openable(Name|Link)\b/;
     const LEADS_BY = /<(router-link|RouterLink)\b/;
     const table = read('router.js');
     const files = new Map([...table.matchAll(/name: '([^']+)',\s*component: \(\) => import\('\.\/([^']+)'\)/g)].map(([, name, file]) => [name, file]));
@@ -143,6 +145,7 @@ test('whatever an adviser from outside can open asks before it draws the way to 
 
     assert.ok(theirs.length > 40 && theirs.every(Boolean) && seen.size > 200);
     assert.deepEqual([...seen].filter((file) => file.endsWith('.vue') && LEADS_BY.test(read(file)) && !ASKED_BY.test(read(file))).sort(), [
+        'components/frame/PagesRow.vue', // to the pages it is given, about which whoever draws it has asked
         'components/legal/EachCompany.vue', // to the same page, of one company
         'components/legal/calendar/MonthsAhead.vue', // to a day of the same page
         'components/legal/duty/EarlierPeriods.vue', // to the same page, narrowed

@@ -29,7 +29,7 @@ const about = computed(() => [sentenceOf(props.request.what.title, locale.value)
 </template>
 
 <style scoped>
-.request { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-bottom: 16px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); }
-.request__what { flex: 1 1 260px; display: grid; gap: 2px; min-width: 0; line-height: 1.7; }
-.request__what span, .request__quiet { font-size: 13px; color: var(--text-muted); }
+.request { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-bottom: var(--space-4); padding: var(--space-3) var(--space-4); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); }
+.request__what { flex: 1 1 260px; display: grid; gap: var(--space-1); min-width: 0; line-height: var(--leading-body); }
+.request__what span, .request__quiet { font-size: var(--type-1); color: var(--text-muted); }
 </style>

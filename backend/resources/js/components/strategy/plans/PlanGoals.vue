@@ -53,5 +53,5 @@ const opening = (name) => props.forms.dialog.opening.value === name;
 </template>
 
 <style scoped>
-.plan-goals { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.plan-goals { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
 </style>

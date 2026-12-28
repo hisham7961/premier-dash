@@ -84,7 +84,7 @@ function done() {
 </template>
 
 <style scoped>
-.as { display: grid; gap: 2px; margin: 0; font-size: 13.5px; color: var(--text-muted); }
-.as bdi { font-size: 15px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-.money { display: grid; grid-template-columns: minmax(0, 1fr) 5rem; gap: 8px; }
+.as { display: grid; gap: var(--space-1); margin: 0; font-size: var(--type-1); color: var(--text-muted); }
+.as bdi { font-size: var(--type-2); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.money { display: grid; grid-template-columns: minmax(0, 1fr) 5rem; gap: var(--space-2); }
 </style>

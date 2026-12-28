@@ -18,5 +18,5 @@ const { t } = useI18n();
 </template>
 
 <style scoped>
-.papers { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.papers { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); }
 </style>

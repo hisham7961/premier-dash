@@ -50,5 +50,5 @@ const lines = computed(() => (read.data.value?.data.lines ?? []).map((one) => ({
 </template>
 
 <style scoped>
-.plan-work { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.plan-work { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 </style>

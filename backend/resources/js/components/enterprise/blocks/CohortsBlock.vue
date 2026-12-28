@@ -62,14 +62,14 @@ const steps = computed(() => props.block.after.map((step) => (Number(step) === 0
 </template>
 
 <style scoped>
-.cohorts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.cohorts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
 /* What is said only aloud is placed by its nearest place, and without one it would widen the page. */
 .cohorts__scroll { position: relative; overflow-x: auto; }
-.cohorts__scroll:focus-visible { outline: 2px solid var(--brand-500); outline-offset: 2px; }
-table { width: 100%; border-collapse: separate; border-spacing: 2px; font-size: 0.8125rem; line-height: 1.5; }
-th { padding: 6px 8px; font-weight: 500; text-align: start; white-space: nowrap; color: var(--text-muted); }
+.cohorts__scroll:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
+table { width: 100%; border-collapse: separate; border-spacing: 2px; font-size: var(--type-1); line-height: var(--leading-body); }
+th { padding: var(--space-2) var(--space-2); font-weight: 500; text-align: start; white-space: nowrap; color: var(--text-muted); }
 tbody th { color: var(--text); }
-td { padding: 6px 8px; white-space: nowrap; color: var(--text); border-radius: 4px; }
+td { padding: var(--space-2) var(--space-2); white-space: nowrap; color: var(--text); border-radius: var(--corner-mark); }
 .cohorts__end { text-align: end; }
 .cohorts__none { color: var(--text-muted); }
 .cohorts__cell--1 { background: color-mix(in srgb, var(--brand-500) 8%, var(--surface)); }

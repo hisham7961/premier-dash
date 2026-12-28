@@ -210,7 +210,6 @@ function written(saved) {
       <AlertBanner
         v-if="runId && past.data.value"
         tone="info"
-        icon="i"
         :title="isolateFigures(t('legal.scenario.runs.of', { date: formatDateTime(past.data.value.meta.run.last_ran_at, locale) }))"
         :body="t(`legal.scenario.runs.${cameToTheSame}`)"
       >
@@ -279,18 +278,18 @@ function written(saved) {
 </template>
 
 <style scoped>
-.link { font-weight: 600; color: var(--brand-ink); }
-.link { font-size: 13.5px; }
-.words { margin: 0; max-width: 46rem; font-size: 14px; line-height: 1.8; color: var(--text); overflow-wrap: anywhere; }
-.problems { display: grid; gap: 4px; margin: 6px 0 0; padding: 0; list-style: none; font-size: 13.5px; line-height: 1.7; color: var(--text); }
-.again { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-block: 10px 4px; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
-.taken { display: grid; justify-items: start; gap: 4px; }
-.also { margin: 6px 0 0; font-size: 14px; line-height: 1.7; color: var(--text); }
-.supposed { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 14px 0 0; max-width: 34rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.quiet { margin: 0; max-width: 46rem; font-size: 13.5px; line-height: 1.8; color: var(--text-muted); }
-.questions { display: grid; margin: 0; padding: 2px 16px; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.questions li { padding-block: 10px; font-size: 14px; line-height: 1.7; color: var(--text); }
+.link { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.link { font-size: var(--type-1); }
+.words { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); overflow-wrap: anywhere; }
+.problems { display: grid; gap: var(--space-1); margin: var(--space-2) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.again { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-block: var(--space-2) var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.taken { display: grid; justify-items: start; gap: var(--space-1); }
+.also { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.supposed { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin: var(--space-3) 0 0; max-width: 34rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.quiet { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
+.questions { display: grid; margin: 0; padding: var(--space-1) var(--space-4); list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
+.questions li { padding-block: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .questions li + li { border-block-start: 1px solid var(--border); }
-.questions strong { display: block; font-weight: 600; }
-.questions span { font-size: 13px; color: var(--text-muted); }
+.questions strong { display: block; font-weight: 500; }
+.questions span { font-size: var(--type-1); color: var(--text-muted); }
 </style>

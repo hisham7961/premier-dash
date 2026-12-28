@@ -43,20 +43,20 @@ const SIDES = ['ours', 'theirs'];
 </template>
 
 <style scoped>
-.both { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); font-size: 14px; line-height: 1.6; }
-.both__row { display: grid; grid-template-columns: 150px repeat(2, minmax(0, 1fr)); gap: 4px 20px; padding: 10px 16px; border-top: 1px solid var(--border); }
+.both { background: var(--surface); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); }
+.both__row { display: grid; grid-template-columns: 150px repeat(2, minmax(0, 1fr)); gap: var(--space-1) var(--space-4); padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border); }
 .both__row:first-child { border-top: 0; }
 .both__row--differs { background: var(--warning-tint); }
-.both__whose ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; }
-.both__whose li { display: flex; flex-wrap: wrap; gap: 0 10px; }
-.both__whose a { color: var(--brand-ink); font-weight: 600; }
+.both__whose ul { list-style: none; margin: var(--space-1) 0 0; padding: 0; display: grid; gap: var(--space-2); }
+.both__whose li { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); }
+.both__whose a { color: var(--brand-ink); text-decoration-line: underline; font-weight: 500; }
 .both__field { color: var(--text-muted); }
-.both__differs { display: block; color: var(--warning-text); font-size: 12.5px; font-weight: 600; }
+.both__differs { display: block; color: var(--warning-text); font-size: var(--type-0); font-weight: 500; }
 .both p { margin: 0; overflow-wrap: anywhere; }
-.both small, .both__quiet { color: var(--text-muted); font-size: 13px; }
+.both small, .both__quiet { color: var(--text-muted); font-size: var(--type-1); }
 .both__side { display: none; }
 @media (max-width: 720px) {
     .both__row { grid-template-columns: minmax(0, 1fr); }
-    .both__side { display: block; color: var(--text-muted); font-size: 12.5px; }
+    .both__side { display: block; color: var(--text-muted); font-size: var(--type-0); }
 }
 </style>

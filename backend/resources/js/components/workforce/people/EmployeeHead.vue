@@ -46,19 +46,19 @@ const notes = computed(() => [
 </template>
 
 <style scoped>
-.head { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(240px, 1fr); gap: 20px 32px; padding: 20px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+.head { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(240px, 1fr); gap: var(--space-4) var(--space-6); padding: var(--space-5); border-radius: var(--radius-lg); background: var(--surface); }
 .head p { margin: 0; }
-.head__who { display: flex; gap: 18px; min-width: 0; }
-.head__words { display: grid; align-content: start; gap: 6px; min-width: 0; }
-.head__title { font-size: 17px; line-height: 1.5; font-weight: 650; color: var(--text); overflow-wrap: anywhere; }
-.head__title span { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-muted); }
-.head__department { font-size: 14px; color: var(--text-muted); }
-.head__state { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
-.head__about { max-width: 60ch; font-size: 14px; line-height: 1.7; color: var(--text); white-space: pre-line; }
-.head__note { font-size: 13px; line-height: 1.6; color: var(--text-muted); }
-.head__lines { display: grid; align-content: start; gap: 12px; margin: 0; padding-inline-start: 24px; border-inline-start: 1px solid var(--border); }
-.head__lines dt { margin-block-end: 4px; font-size: 12.5px; font-weight: 600; color: var(--text-muted); }
+.head__who { display: flex; gap: var(--space-4); min-width: 0; }
+.head__words { display: grid; align-content: start; gap: var(--space-2); min-width: 0; }
+.head__title { font-size: var(--type-3); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.head__title span { display: block; font-size: var(--type-0); font-weight: 500; color: var(--text-muted); }
+.head__department { font-size: var(--type-1); color: var(--text-muted); }
+.head__state { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.head__about { max-width: 60ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); white-space: pre-line; }
+.head__note { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.head__lines { display: grid; align-content: start; gap: var(--space-3); margin: 0; padding-inline-start: var(--space-5); border-inline-start: 1px solid var(--border); }
+.head__lines dt { margin-block-end: var(--space-1); font-size: var(--type-0); font-weight: 500; color: var(--text-muted); }
 .head__lines dd { margin: 0; }
-@media (max-width: 900px) { .head { grid-template-columns: minmax(0, 1fr); } .head__lines { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); padding: 16px 0 0; border-inline-start: 0; border-block-start: 1px solid var(--border); } }
-@media (max-width: 480px) { .head { padding: 16px; } .head__who { flex-direction: column; gap: 12px; } }
+@media (max-width: 900px) { .head { grid-template-columns: minmax(0, 1fr); } .head__lines { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); padding: var(--space-4) 0 0; border-inline-start: 0; border-block-start: 1px solid var(--border); } }
+@media (max-width: 480px) { .head { padding: var(--space-4); } .head__who { flex-direction: column; gap: var(--space-3); } }
 </style>

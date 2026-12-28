@@ -51,13 +51,13 @@ const choose = (code, on) => emit('choose', on ? [...props.chosen, code] : props
 </template>
 
 <style scoped>
-.list { margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.list > li { display: flex; align-items: center; justify-content: space-between; gap: 4px 20px; padding: 8px 16px; }
+.list { margin: 0; padding: 0; list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
+.list > li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-4); padding: var(--space-2) var(--space-4); }
 .list > li + li { border-block-start: 1px solid var(--border); }
 .list__what { flex: 1; min-width: 0; }
-.list__why { margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.list__who { flex: none; font-size: 13px; color: var(--text-muted); }
-.always { margin: 16px 0 4px; font-size: 13.5px; font-weight: 600; line-height: 1.7; }
-.names { margin: 0; padding-inline-start: 1.2em; font-size: 14px; line-height: 1.8; color: var(--text-muted); }
-@media (min-width: 900px) { .names { columns: 2; column-gap: 32px; } .names li { break-inside: avoid; } }
+.list__why { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.list__who { flex: none; font-size: var(--type-1); color: var(--text-muted); }
+.always { margin: var(--space-4) 0 var(--space-1); font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); }
+.names { margin: 0; padding-inline-start: 1.2em; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
+@media (min-width: 900px) { .names { columns: 2; column-gap: var(--space-6); } .names li { break-inside: avoid; } }
 </style>

@@ -155,7 +155,7 @@ async function send() {
 </template>
 
 <style scoped>
-.parts { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.parts { display: grid; gap: var(--space-2); min-width: 0; margin: 0; padding: 0; border: 0; }
 .parts__label { padding: 0; color: var(--text-muted); }
-.parts__hint { margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.parts__hint { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

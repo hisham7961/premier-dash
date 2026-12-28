@@ -663,19 +663,19 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
 
 <style scoped>
 .cover {
-    margin-block-end: 1rem;
+    margin-block-end: var(--space-4);
 }
 
 .cover__head {
     display: flex;
     align-items: center;
-    gap: 0.625rem;
+    gap: var(--space-2);
     flex-wrap: wrap;
 }
 
 .cover__days,
 .cover__gap {
-    font-size: 0.8125rem;
+    font-size: var(--type-1);
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
 }
@@ -685,14 +685,14 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
 }
 
 .cover__said {
-    margin: 0.5rem 0 0;
-    font-size: 0.875rem;
-    line-height: 1.7;
+    margin: var(--space-2) 0 0;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--text-muted);
 }
 
 .bridge__chart {
-    margin-block-end: 18px;
+    margin-block-end: var(--space-4);
 }
 .bridge {
     width: 100%;
@@ -703,13 +703,13 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
 .bridge th {
     text-align: start;
     font-weight: 500;
-    padding: 0.5rem 0;
+    padding: var(--space-2) 0;
     color: var(--text-muted);
 }
 
 .bridge td {
-    text-align: end;
-    padding: 0.5rem 0;
+    text-align: var(--side-of-figures);
+    padding: var(--space-2) 0;
 }
 
 .bridge__sign {
@@ -721,45 +721,45 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
 .bridge__row--total th,
 .bridge__row--total td {
     border-block-start: 1px solid var(--border-strong);
-    font-weight: 650;
+    font-weight: 500;
     color: var(--text);
 }
 
 .bridge__count {
     inline-size: 4rem;
     color: var(--text-muted);
-    font-size: 0.8125rem;
+    font-size: var(--type-1);
 }
 
 .bridge__check {
     display: flex;
     align-items: center;
-    gap: 0.625rem;
+    gap: var(--space-2);
     flex-wrap: wrap;
-    margin: 0.875rem 0 0;
+    margin: var(--space-3) 0 0;
 }
 
 .bridge__window {
-    font-size: 0.8125rem;
+    font-size: var(--type-1);
     color: var(--text-muted);
 }
 
 .rates {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-    gap: 0.75rem 1.5rem;
+    gap: var(--space-3) var(--space-5);
     margin: 0;
 }
 
 .rates__pair dt {
-    font-size: 0.8125rem;
+    font-size: var(--type-1);
     color: var(--text-muted);
 }
 
 .rates__pair dd {
-    margin: 0.125rem 0 0;
-    font-size: 1.125rem;
-    font-weight: 600;
+    margin: var(--space-1) 0 0;
+    font-size: var(--type-3);
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
     color: var(--text);
 }
@@ -769,9 +769,9 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
 }
 
 .note {
-    margin: 0.75rem 0 0;
-    font-size: 0.8125rem;
-    line-height: 1.7;
+    margin: var(--space-3) 0 0;
+    font-size: var(--type-1);
+    line-height: var(--leading-body);
     color: var(--text-muted);
 }
 
@@ -780,30 +780,29 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 0.5rem;
+    gap: var(--space-2);
 }
 
 .plain li {
     display: flex;
     align-items: center;
-    gap: 0.625rem;
+    gap: var(--space-2);
 }
 
 .horizon {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    margin-block: 0.75rem;
+    gap: var(--space-2);
+    margin-block: var(--space-3);
 }
 
 .horizon__label {
-    font-size: 0.8125rem;
+    font-size: var(--type-1);
     color: var(--text-muted);
 }
 
 .horizon__select {
-    padding: 0.25rem 0.5rem;
-    border: 1px solid var(--border);
+    padding: var(--space-1) var(--space-2);
     border-radius: var(--radius-sm);
     background: var(--surface);
     color: var(--text);
@@ -818,13 +817,13 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
     width: 100%;
     border-collapse: collapse;
     font-variant-numeric: tabular-nums;
-    font-size: 0.875rem;
+    font-size: var(--type-1);
 }
 
 .cohorts__table th,
 .cohorts__table td {
-    padding: 0.375rem 0.625rem;
-    text-align: end;
+    padding: var(--space-2) var(--space-3);
+    text-align: var(--side-of-figures);
     white-space: nowrap;
 }
 
@@ -836,7 +835,7 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
 
 .cohorts__table tbody th {
     text-align: start;
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .muted {
@@ -845,7 +844,7 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
 
 .overdue {
     color: var(--danger-text);
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .sr-only {

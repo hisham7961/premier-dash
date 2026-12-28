@@ -89,8 +89,8 @@ const give = () => ({
 </template>
 
 <style scoped>
-.others { margin: 12px 0 0; font-size: 13.5px; color: var(--text-muted); }
-.over { margin-block-start: 12px; }
-.over summary { width: fit-content; margin-block-end: 8px; font-size: 13.5px; font-weight: 600; color: var(--text-muted); cursor: pointer; }
+.others { margin: var(--space-3) 0 0; font-size: var(--type-1); color: var(--text-muted); }
+.over { margin-block-start: var(--space-3); }
+.over summary { width: fit-content; margin-block-end: var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); cursor: pointer; }
 .over summary:hover { color: var(--text); }
 </style>

@@ -40,7 +40,7 @@ const decide = (one, how) => dialog.ask({
 
 <template>
   <PageSection v-if="rows.length > 0" :title="word('title')" :subtitle="word('says')">
-    <AlertBanner v-if="waiting" tone="warning" icon="!" :title="word('waits')" :body="word('waitsSays', { host: waiting.host })" />
+    <AlertBanner v-if="waiting" tone="warning" :title="word('waits')" :body="word('waitsSays', { host: waiting.host })" />
     <RowList :rows="rows">
       <template v-if="mayDecide" #acts="{ row }">
         <UiButton v-if="row.one.state !== 'approved'" size="sm" :variant="row.one.state === 'asked' ? 'primary' : 'ghost'" @click="decide(row.one, 'approve')">{{ word('approve') }}</UiButton>

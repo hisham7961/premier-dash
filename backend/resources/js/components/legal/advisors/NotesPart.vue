@@ -80,25 +80,24 @@ async function change(note) {
 </template>
 
 <style scoped>
-.notes { display: grid; gap: 14px; }
-.notes__form { display: grid; gap: 10px; }
-.notes__send { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.notes { display: grid; gap: var(--space-3); }
+.notes__form { display: grid; gap: var(--space-2); }
+.notes__send { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
 .notes__send .btn { margin-inline-start: auto; }
-.notes__mark { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 8px; max-width: 40rem; font-size: 13.5px; line-height: 1.7; }
-.notes__mark input { margin-block-start: 4px; accent-color: var(--brand-600); }
-.quiet { display: block; font-size: 13px; color: var(--text-muted); }
+.notes__mark { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--space-2); max-width: 40rem; font-size: var(--type-1); line-height: var(--leading-body); }
+.notes__mark input { margin-block-start: var(--space-1); accent-color: var(--brand-600); }
+.quiet { display: block; font-size: var(--type-1); color: var(--text-muted); }
 .notes__all {
     margin: 0;
-    padding: 0 16px;
+    padding: 0 var(--space-4);
     list-style: none;
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
-.notes__all li { padding-block: 12px; }
+.notes__all li { padding-block: var(--space-3); }
 .notes__all li + li { border-block-start: 1px solid var(--border); }
-.notes__who { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.notes__body { margin: 4px 0 0; max-width: 46rem; font-size: 14px; line-height: 1.75; color: var(--text); white-space: pre-line; overflow-wrap: anywhere; }
-.notes__change { padding: 4px 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--brand-ink); cursor: pointer; }
+.notes__who { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.notes__body { margin: var(--space-1) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); white-space: pre-line; overflow-wrap: anywhere; }
+.notes__change { padding: var(--space-1) 0; border: 0; background: none; font: inherit; font-weight: 500; color: var(--brand-ink); cursor: pointer; }
 .notes__change:hover { text-decoration: underline; }
 </style>

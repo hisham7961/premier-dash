@@ -5,34 +5,37 @@
  * once here rather than per component, because two charts on the same screen using different
  * ramps for the same categories is how a dashboard stops reading as one product.
  *
- * Three constraints shaped these:
+ * The colours are those of `design/tokens.json`. Three constraints shaped them:
  *
- *   - Each hue is given a light-theme and a dark-theme value. The same hex cannot serve both:
- *     a mid indigo that reads as deliberate on white disappears against #0B1120.
+ *   - Each hue is given a light-theme and a dark-theme value, because the same hex cannot serve both.
  *   - Neighbours are far enough apart in hue to be told apart by someone with the common forms
  *     of colour blindness, which rules out a smooth rainbow ramp.
  *   - Colour is never the only signal. A line series also takes a dash pattern and a marker
  *     from `DASHES` and `MARKERS`, so a printed export is still readable. A stacked bar relies
  *     on the legend and on stack order, which is why the order here is stable.
  *
- * Red and green are deliberately late in the ramp: early in a financial chart they read as
- * loss and gain rather than as "the second category".
+ * The first two are the hues of what comes in and what goes out, and there is no red and no green among them.
  */
 
-/** The categorical ramp, in the order series take it. */
-export const SERIES = [
-    { light: '#4f46e5', dark: '#818cf8' }, // indigo
-    { light: '#0891b2', dark: '#22d3ee' }, // cyan
-    { light: '#b45309', dark: '#fbbf24' }, // amber
-    { light: '#7c3aed', dark: '#c4b5fd' }, // violet
-    { light: '#047857', dark: '#34d399' }, // emerald
-    { light: '#be185d', dark: '#f472b6' }, // pink
-    { light: '#1d4ed8', dark: '#93c5fd' }, // blue
-    { light: '#65a30d', dark: '#bef264' }, // lime
-];
+import { COLOUR } from './designTokens.js';
+
+/** One colour laid over another, so that a hue has a second step without a value of its own. */
+function mixed(colour, ground, share) {
+    const [a, b] = [rgb(colour), rgb(ground)];
+
+    return `#${a.map((channel, at) => Math.round(channel * share + b[at] * (1 - share)).toString(16).padStart(2, '0')).join('')}`;
+}
+
+/** The second step of a hue, nearer to the ink of its theme. */
+const nearer = (tone) => ({ light: mixed(tone.light, COLOUR.text.light, 0.55), dark: mixed(tone.dark, COLOUR.text.dark, 0.5) });
+
+const HUES = [COLOUR.in, COLOUR.out, COLOUR.third, COLOUR.fourth];
+
+/** The categorical ramp, in the order series take it: the four hues of the system, then the second step of each. */
+export const SERIES = [...HUES.map(({ light, dark }) => ({ light, dark })), ...HUES.map(nearer)];
 
 /** The summed remainder, grey on purpose: it is a residue, not a category. */
-export const REMAINDER = { light: '#94a3b8', dark: '#64748b' };
+export const REMAINDER = COLOUR['text-3'];
 
 /** Line dash patterns, so a series is distinguishable in a printed export. */
 export const DASHES = ['solid', [6, 3], [2, 3], [9, 3, 2, 3], [4, 2], [12, 4], [1, 3], [7, 2, 2, 2]];
@@ -69,38 +72,24 @@ export function seriesMarker(position) {
  * The axis, the labels, the tooltip and the ring around a marker. These are not categories,
  * so they are not in `SERIES`; they are the furniture a chart is drawn on.
  *
- * They are declared in `app.css` as `--chart-*` and repeated here because a canvas cannot read
- * a custom property: ECharts takes an option object of strings, so the value has to exist in
- * JavaScript. Two copies of a colour is exactly the drift this module was written to stop, so
- * `chartPalette.test.mjs` parses the stylesheet and fails if either copy moves without the
- * other. Add a value here only together with its `--chart-*` declaration.
- *
- * Chrome is its own layer rather than a reference to `--border` or `--surface-raised` because
- * the two layers answer to different rules: a tooltip floats above the page and wants the
- * raised surface in light and a lifted one in dark, while an axis line wants to be quieter
- * than any border in the DOM. Naming them separately lets the test bind one to one.
+ * They are declared in `app.css` as `--chart-*`, each an alias of a token, and named here once more because a canvas
+ * cannot read a custom property. `chartPalette.test.mjs` fails if the two stop naming the same token.
  */
 const CHROME = {
-    axis: { light: '#e2e8f0', dark: '#334155' },
-    label: { light: '#64748b', dark: '#94a3b8' },
-    tooltipBg: { light: '#ffffff', dark: '#16203a' },
-    tooltipText: { light: '#111827', dark: '#f1f5f9' },
-    // The ring punched out of a data marker so it reads as a point rather than a blob. It is
-    // the page behind the chart, not a colour of its own.
-    markerRing: { light: '#ffffff', dark: '#0b1120' },
-    // Gain and loss on a waterfall. These are the product's `--positive-text` and
-    // `--danger-text`, not a brighter pair chosen for the chart: a green that means "up" here
-    // and a different green that means "up" on the tile beside it is the inconsistency §43
-    // asks to remove, and the deeper pair also clears 4.5:1 on white where the brighter one
-    // did not.
-    gain: { light: '#047857', dark: '#34d399' },
-    loss: { light: '#b91c1c', dark: '#f87171' },
-    // A projection, drawn beside the measured line. Paler than the series it continues, in
-    // both themes, because a forecast may not look more certain than a fact.
-    ahead: { light: '#818cf8', dark: '#a5b4fc' },
+    axis: COLOUR.line,
+    label: COLOUR['text-3'],
+    tooltipBg: COLOUR.float,
+    tooltipText: COLOUR.text,
+    // The ring punched out of a data marker so it reads as a point rather than a blob: the tile behind the chart.
+    markerRing: COLOUR.tile,
+    // Gain and loss are what comes in and what goes out, here and beside every figure.
+    gain: COLOUR.in,
+    loss: COLOUR.out,
+    // A projection, drawn beside the measured line and quieter than it: a forecast may not look more certain than a fact.
+    ahead: COLOUR.edge,
     // The rule a waterfall's net line is drawn with.
-    marker: { light: '#b45309', dark: '#f59e0b' },
-    markerText: { light: '#92400e', dark: '#fbbf24' },
+    marker: COLOUR['text-2'],
+    markerText: COLOUR.text,
 };
 
 /**
@@ -133,9 +122,7 @@ export const CHROME_TOKENS = {
 /**
  * An ECharts vertical gradient under a line series, built from that series' own colour.
  *
- * Written here because two of the four chart components used to hard-code the light-theme
- * indigo with no dark branch at all, so a dark dashboard drew a pale lilac wash under a
- * series that was no longer pale lilac.
+ * Every chart takes it from here, so that the wash follows the series in both themes.
  *
  * @param {number} position zero-based index in the chart's series list
  * @param {boolean} dark whether the dark theme is in force

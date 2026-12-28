@@ -262,7 +262,7 @@ const looking = ref(false);
 </template>
 
 <style scoped>
-.to-adviser { font-size: 14px; font-weight: 600; line-height: 1.7; color: var(--brand-ink); }
-.log summary { width: fit-content; padding-block: 4px; font-size: 16px; font-weight: 600; color: var(--text); cursor: pointer; }
-.log[open] summary { margin-block-end: 8px; }
+.to-adviser { font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--brand-ink); text-decoration-line: underline; }
+.log summary { width: fit-content; padding-block: var(--space-1); font-size: var(--type-2); font-weight: 500; color: var(--text); cursor: pointer; }
+.log[open] summary { margin-block-end: var(--space-2); }
 </style>

@@ -53,6 +53,6 @@ const asks = computed(() => !group.value.archived_at && may.value.see_figures &&
 <style scoped>
 .kinds { align-self: flex-start; }
 @media (min-width: 641px) {
-    .framed { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+    .framed { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
 }
 </style>

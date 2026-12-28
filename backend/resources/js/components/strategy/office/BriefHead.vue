@@ -70,11 +70,11 @@ const putIntoWords = () => run(async () => { words.value = (await center.post(`/
 </template>
 
 <style scoped>
-.head { display: grid; gap: 10px; }
-.head__came-to { max-width: 46rem; margin: 0; font-size: 16px; line-height: 1.7; font-weight: 600; color: var(--text); }
-.head__about { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.head__taken { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text); }
-.head__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.head__later { margin: 0; padding: 10px 14px; border: 1px solid var(--info); border-radius: var(--radius-md, 10px); background: var(--info-tint); color: var(--info-text); font-size: 14px; line-height: 1.7; }
-.head__later a { font-weight: 600; text-decoration: underline; color: inherit; }
+.head { display: grid; gap: var(--space-2); }
+.head__came-to { max-width: 46rem; margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.head__about { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.head__taken { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.head__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.head__later { margin: 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--info); border-radius: var(--radius-md); background: var(--info-tint); color: var(--info-text); font-size: var(--type-1); line-height: var(--leading-body); }
+.head__later a { font-weight: 500; text-decoration: underline; color: inherit; }
 </style>

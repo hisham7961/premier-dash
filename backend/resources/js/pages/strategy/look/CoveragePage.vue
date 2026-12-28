@@ -92,13 +92,13 @@ const cost = computed(() => [
 </template>
 
 <style scoped>
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
-.inside, .filters { padding: 16px 20px; }
-.filters { padding-block-end: 4px; }
-@media (max-width: 640px) { .inside, .filters { padding: 0; } .filters { margin-block-end: 12px; } }
-.lead { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.6; color: var(--text); }
-.stands { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 10px 0; padding: 0; list-style: none; }
-.stands li { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: var(--text); }
-.note { margin: 0; max-width: 46rem; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-small { display: block; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.inside, .filters { padding: var(--space-4) var(--space-5); }
+.filters { padding-block-end: var(--space-1); }
+@media (max-width: 640px) { .inside, .filters { padding: 0; } .filters { margin-block-end: var(--space-3); } }
+.lead { margin: 0; font-size: var(--type-4); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
+.stands { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: var(--space-2) 0; padding: 0; list-style: none; }
+.stands li { display: flex; align-items: center; gap: var(--space-2); font-size: var(--type-2); font-weight: 500; color: var(--text); }
+.note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+small { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

@@ -87,13 +87,13 @@ const record = () => beginning.run(async () => {
 </template>
 
 <style scoped>
-.unrecorded { display: grid; justify-items: start; gap: 8px; margin-block-end: 6px; }
-.unrecorded p { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.uses { display: grid; margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.7; }
-.uses li { display: grid; min-width: 0; padding-block: 9px; border-block-end: 1px solid var(--border); }
+.unrecorded { display: grid; justify-items: start; gap: var(--space-2); margin-block-end: var(--space-2); }
+.unrecorded p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.uses { display: grid; margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
+.uses li { display: grid; min-width: 0; padding-block: var(--space-2); border-block-end: 1px solid var(--border); }
 .uses li:last-child { border-block-end: 0; }
-.uses a { font-weight: 600; color: var(--brand-ink); overflow-wrap: anywhere; }
-.uses__name { font-weight: 600; overflow-wrap: anywhere; }
-.quiet { font-size: 13px; color: var(--text-muted); overflow-wrap: anywhere; }
-.uses__other { font-size: 13px; color: var(--warning-text); }
+.uses a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; overflow-wrap: anywhere; }
+.uses__name { font-weight: 500; overflow-wrap: anywhere; }
+.quiet { font-size: var(--type-1); color: var(--text-muted); overflow-wrap: anywhere; }
+.uses__other { font-size: var(--type-1); color: var(--warning-text); }
 </style>

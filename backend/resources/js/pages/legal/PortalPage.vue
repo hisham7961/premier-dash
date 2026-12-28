@@ -138,7 +138,7 @@ const signature = computed(() => {
 </template>
 
 <style scoped>
-.ends { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; margin: 10px 0 0; font-size: 14px; color: var(--text-muted); }
-.waits { margin-block-end: 12px; }
-.signature { padding: 12px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.ends { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1); margin: var(--space-2) 0 0; font-size: var(--type-1); color: var(--text-muted); }
+.waits { margin-block-end: var(--space-3); }
+.signature { padding: var(--space-3) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
 </style>

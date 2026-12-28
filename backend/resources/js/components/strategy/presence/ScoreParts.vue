@@ -52,6 +52,6 @@ const rows = computed(() => props.parts.map((part) => ({
 </template>
 
 <style scoped>
-.parts { margin-block-start: 24px; }
-.place { display: block; font-size: 14px; line-height: 1.8; font-weight: 600; color: var(--brand-ink); overflow-wrap: anywhere; }
+.parts { margin-block-start: var(--space-5); }
+.place { display: block; font-size: var(--type-1); line-height: var(--leading-read); font-weight: 500; color: var(--brand-ink); overflow-wrap: anywhere; }
 </style>

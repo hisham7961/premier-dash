@@ -42,18 +42,18 @@ const hour = (at) => formatDateTime(at, locale.value, meta.value.zone).split(/[,
 </template>
 
 <style scoped>
-.far { margin-block-end: 12px; }
+.far { margin-block-end: var(--space-3); }
 .days, .days ul { margin: 0; padding: 0; list-style: none; }
-.days { padding: 4px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.days__one { display: grid; gap: 4px 24px; padding: 12px 0; border-block-end: 1px solid var(--border); }
+.days { padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.days__one { display: grid; gap: var(--space-1) var(--space-5); padding: var(--space-3) 0; border-block-end: 1px solid var(--border); }
 .days__one:last-child { border-block-end: 0; }
-.days__name { margin: 0; font-size: 14.5px; line-height: 1.8; font-weight: 600; color: var(--text); }
-.days__name small { font-size: 13px; font-weight: 400; color: var(--text-muted); }
+.days__name { margin: 0; font-size: var(--type-2); line-height: var(--leading-read); font-weight: 500; color: var(--text); }
+.days__name small { font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
 .days__one--none .days__name { font-weight: 400; color: var(--text-muted); }
-.days__one ul li { display: flex; align-items: baseline; gap: 14px; min-height: 32px; font-size: 14px; line-height: 1.8; }
+.days__one ul li { display: flex; align-items: baseline; gap: var(--space-3); min-height: 32px; font-size: var(--type-1); line-height: var(--leading-read); }
 .days__hour { flex: none; color: var(--text-muted); }
 .days__what { overflow-wrap: anywhere; }
-.days__what small { font-size: 13px; color: var(--text-muted); }
-.days__none { margin: 0; font-size: 13.5px; line-height: 1.9; color: var(--text-muted); }
+.days__what small { font-size: var(--type-1); color: var(--text-muted); }
+.days__none { margin: 0; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
 @media (min-width: 760px) { .days__one { grid-template-columns: 220px minmax(0, 1fr); } }
 </style>

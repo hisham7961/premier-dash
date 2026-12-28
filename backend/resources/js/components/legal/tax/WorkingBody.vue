@@ -59,9 +59,9 @@ const packs = computed(() => props.rules.map((pack) => ({
 </template>
 
 <style scoped>
-.converted { padding: 12px 16px; border-block-start: 1px solid var(--border); font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.converted summary { font-size: 14px; font-weight: 600; color: var(--text); cursor: pointer; }
-.converted section { margin-block-start: 12px; }
-.converted h3 { margin: 0; font-size: 13px; font-weight: 600; color: var(--text); }
-.converted p { margin: 2px 0 0; }
+.converted { padding: var(--space-3) var(--space-4); border-block-start: 1px solid var(--border); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.converted summary { font-size: var(--type-1); font-weight: 500; color: var(--text); cursor: pointer; }
+.converted section { margin-block-start: var(--space-3); }
+.converted h3 { margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.converted p { margin: var(--space-1) 0 0; }
 </style>

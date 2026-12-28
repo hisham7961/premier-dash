@@ -47,7 +47,7 @@ const lines = computed(() => props.beside.measures.map((one) => ({
 </template>
 
 <style scoped>
-h3 { margin: 16px 0 4px; font-size: 14px; font-weight: 600; color: var(--text); }
-.read { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.read li { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+h3 { margin: var(--space-4) 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.read { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.read li { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

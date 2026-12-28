@@ -24,14 +24,13 @@ defineProps({
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    gap: 8px 16px;
-    padding: 12px 16px;
+    gap: var(--space-2) var(--space-4);
+    padding: var(--space-3) var(--space-4);
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
-.going__said { grid-column: 1; margin: 0; font-size: 14px; line-height: 1.7; color: var(--text); }
+.going__said { grid-column: 1; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .going__bar { grid-column: 1; grid-row: 2; }
-.going__note { grid-column: 1; margin: 0; font-size: 13px; line-height: 1.65; color: var(--text-muted); }
+.going__note { grid-column: 1; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .going__act { grid-column: 2; grid-row: 1 / span 2; }
 </style>

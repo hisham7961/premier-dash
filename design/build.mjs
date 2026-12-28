@@ -1,4 +1,4 @@
-// Writes the tokens for the web and for the phone out of design/tokens.json.
+// Writes the tokens for the web (a style sheet, and the same for a canvas) and for the phone out of design/tokens.json.
 //   node design/build.mjs           write them
 //   node design/build.mjs --check   end with 1 when a written file is not what the source says, or a contrast is too low
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'; import { fileURLToPath } from 'node:url';
@@ -40,6 +40,16 @@ ${of('light')}
 ${of('dark')}
 }
 `;
+const js = `/* Written by design/build.mjs out of design/tokens.json. Change it there. For a canvas, which reads no custom property. */
+export const FACE = ${JSON.stringify(t.font.face)};
+
+export const TYPE = { ${Object.entries(t.type).map(([k, v]) => `${k}: ${v}`).join(', ')} };
+
+/** Each colour as \`{ dark, light }\`. */
+export const COLOUR = {
+${names.map((n) => `    ${/-/.test(n) ? `'${n}'` : n}: { dark: '${t.colour[n].dark}', light: '${t.colour[n].light}' },`).join('\n')}
+};
+`;
 const camel = (n) => n.replace(/-(\w)/g, (_, c) => c.toUpperCase()), dartName = (n) => ({ in: 'inflow', out: 'outflow', float: 'floating' })[n] || camel(n);
 const argb = (h) => `0x${(h.slice(7) || 'ff').toUpperCase()}${h.slice(1, 7).toUpperCase()}`;
 const word = { 0: 'zero', 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight' };
@@ -63,7 +73,7 @@ ${['dark', 'light'].map((theme) => `  static const ${theme} = Shades(\n${names.m
 }
 `;
 const check = process.argv.includes('--check');
-for (const [path, text] of [['../backend/resources/css/tokens.css', css], ['../mobile/lib/theme/tokens.dart', dart]]) {
+for (const [path, text] of [['../backend/resources/css/tokens.css', css], ['../backend/resources/js/lib/designTokens.js', js], ['../mobile/lib/theme/tokens.dart', dart]]) {
   if (!check) writeFileSync(at(path), text); else if (!existsSync(at(path)) || readFileSync(at(path), 'utf8') !== text) wrong.push(`${path.slice(3)} is not what design/tokens.json says: run node design/build.mjs`);
 }
 console.log(wrong.length ? wrong.join('\n') : 'the tokens hold'); process.exitCode = wrong.length ? 1 : 0;

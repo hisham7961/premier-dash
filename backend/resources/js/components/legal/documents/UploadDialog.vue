@@ -108,23 +108,23 @@ async function add(again = false) {
 </template>
 
 <style scoped>
-.note { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .already {
     display: grid;
     justify-items: start;
-    gap: 8px;
-    padding: 12px 14px;
-    font-size: 13.5px;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--type-1);
     background: var(--warning-tint);
     border: 1px solid color-mix(in srgb, var(--warning) 28%, transparent);
     border-radius: var(--radius-md);
 }
-.already__title { margin: 0; font-weight: 600; }
-.already ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.already li { display: flex; flex-wrap: wrap; gap: 2px 12px; }
-.already a { font-weight: 600; color: var(--brand-ink); }
-.more { font-size: 14px; }
-.more summary { padding-block: 4px; font-weight: 600; color: var(--text-muted); cursor: pointer; }
+.already__title { margin: 0; font-weight: 500; }
+.already ul { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.already li { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); }
+.already a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.more { font-size: var(--type-1); }
+.more summary { padding-block: var(--space-1); font-weight: 500; color: var(--text-muted); cursor: pointer; }
 .more summary:hover { color: var(--text); }
-.more__fields { padding-block-start: 10px; }
+.more__fields { padding-block-start: var(--space-3); }
 </style>

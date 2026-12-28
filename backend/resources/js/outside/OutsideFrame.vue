@@ -75,10 +75,10 @@ watchEffect(() => {
     max-width: 480px;
     min-height: 100dvh;
     margin-inline: auto;
-    padding: 16px 16px 48px;
+    padding: var(--space-4) var(--space-4) var(--space-7);
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: var(--space-5);
 }
 .outside--wide {
     max-width: 960px;
@@ -88,39 +88,39 @@ watchEffect(() => {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px 16px;
+    gap: var(--space-2) var(--space-4);
 }
 .outside__brand {
     margin: 0;
     display: flex;
     align-items: center;
-    gap: 10px;
-    font-weight: 700;
+    gap: var(--space-2);
+    font-weight: 500;
 }
 .outside__mark {
     width: 30px;
     height: 30px;
-    border-radius: 9px;
+    border-radius: var(--corner-inner);
     background: var(--hero);
     color: var(--text-on-brand);
     display: grid;
     place-items: center;
-    font-size: 15px;
+    font-size: var(--type-2);
 }
 .outside__languages {
     display: flex;
-    gap: 4px;
+    gap: var(--space-1);
 }
 .outside__language {
     min-height: 36px;
-    padding-inline: 12px;
+    padding-inline: var(--space-3);
     border: 0;
     border-radius: var(--radius-sm);
     background: transparent;
     color: var(--text-muted);
     font: inherit;
-    font-size: 13.5px;
-    font-weight: 600;
+    font-size: var(--type-1);
+    font-weight: 500;
     cursor: pointer;
 }
 .outside__language:hover {
@@ -133,9 +133,8 @@ watchEffect(() => {
 .outside__sheet {
     display: flex;
     flex-direction: column;
-    gap: 20px;
-    padding: 24px;
-    border: 1px solid var(--border);
+    gap: var(--space-4);
+    padding: var(--space-5);
     border-radius: var(--radius-lg);
     background: var(--surface);
     box-shadow: var(--e1);
@@ -143,7 +142,7 @@ watchEffect(() => {
 .outside__head {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--space-2);
 }
 .outside__title,
 .outside__lead {
@@ -157,7 +156,7 @@ watchEffect(() => {
 .outside__waiting {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--space-3);
 }
 .outside__line {
     height: 14px;
@@ -169,7 +168,7 @@ watchEffect(() => {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 16px;
+    gap: var(--space-4);
 }
 .outside__refused p {
     margin: 0;

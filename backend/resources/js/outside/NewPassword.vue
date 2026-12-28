@@ -67,7 +67,7 @@ defineExpose({ agrees });
 .show {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2);
     min-height: 32px;
     color: var(--text-muted);
 }

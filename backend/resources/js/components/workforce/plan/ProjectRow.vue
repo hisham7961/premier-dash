@@ -40,12 +40,12 @@ const says = computed(() => [
 </template>
 
 <style scoped>
-.project { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px 20px; padding: 14px 0; border-block-end: 1px solid var(--border); }
+.project { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2) var(--space-4); padding: var(--space-4) 0; border-block-end: 1px solid var(--border); }
 .project:last-child { border-block-end: 0; }
 .project p { margin: 0; }
-.project__title { font-size: 15px; line-height: 1.6; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-.project__about { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-block-start: 4px !important; font-size: 13px; color: var(--text-muted); }
-.project__why { margin-block-start: 4px !important; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
-.project__none { font-size: 13px; color: var(--text-muted); }
+.project__title { font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.project__about { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin-block-start: var(--space-1) !important; font-size: var(--type-1); color: var(--text-muted); }
+.project__why { margin-block-start: var(--space-1) !important; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.project__none { font-size: var(--type-1); color: var(--text-muted); }
 @media (min-width: 900px) { .project { grid-template-columns: minmax(0, 1fr) minmax(180px, 240px) 150px; align-items: center; } }
 </style>

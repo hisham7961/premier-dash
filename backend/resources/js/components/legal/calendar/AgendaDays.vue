@@ -78,34 +78,33 @@ const numberOf = (on) => formatNumber(Number(on.slice(8)), { locale: locale.valu
 <style scoped>
 .agenda {
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
 .month + .month { border-block-start: 1px solid var(--border); }
-.month__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; padding: 12px 16px; cursor: pointer; }
+.month__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); padding: var(--space-3) var(--space-4); cursor: pointer; }
 .month__head:hover .month__name { color: var(--brand-ink); }
 .month__head:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: -2px; border-radius: var(--radius-lg); }
-.month[open] > .month__head { padding-block-end: 4px; }
-.month__name { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.6; color: var(--text); }
-.month__holds { font-size: 13px; color: var(--text-muted); }
+.month[open] > .month__head { padding-block-end: var(--space-1); }
+.month__name { margin: 0; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
+.month__holds { font-size: var(--type-1); color: var(--text-muted); }
 .month__days, .day__what { margin: 0; padding: 0; list-style: none; }
 .day {
     display: grid;
     grid-template-columns: 4.25rem minmax(0, 1fr);
-    gap: 12px;
-    padding: 12px 16px;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
 }
 .day + .day { border-block-start: 1px solid var(--border); }
 .day--named { background: var(--brand-50); }
-.day__date { margin: 0; line-height: 1.4; }
+.day__date { margin: 0; line-height: var(--leading-head); }
 .day__date time { display: block; }
-.day__number { display: block; font-size: 20px; font-weight: 700; color: var(--text); }
-.day__name { display: block; font-size: 12.5px; color: var(--text-muted); }
-.day__today { display: block; margin-block-start: 2px; font-size: 12.5px; font-weight: 600; color: var(--brand-ink); }
-.day__what { display: grid; gap: 14px; min-width: 0; }
-.day__holiday { font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.day__number { display: block; font-size: var(--type-4); font-weight: 500; color: var(--text); }
+.day__name { display: block; font-size: var(--type-0); color: var(--text-muted); }
+.day__today { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: 500; color: var(--brand-ink); }
+.day__what { display: grid; gap: var(--space-3); min-width: 0; }
+.day__holiday { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 @media (min-width: 720px) {
-    .day { grid-template-columns: 6rem minmax(0, 1fr); gap: 20px; padding-inline: 20px; }
-    .month__head { padding-inline: 20px; }
+    .day { grid-template-columns: 6rem minmax(0, 1fr); gap: var(--space-4); padding-inline: var(--space-5); }
+    .month__head { padding-inline: var(--space-5); }
 }
 </style>

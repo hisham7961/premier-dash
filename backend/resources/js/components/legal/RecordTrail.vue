@@ -70,16 +70,16 @@ const particulars = (row) => (row.said ?? []).filter(({ now, was }) => now || wa
 
 <style scoped>
 .trail { container-type: inline-size; margin: 0; padding: 0; list-style: none; }
-.trail__act { padding-block: 10px; border-block-end: 1px solid var(--border); }
+.trail__act { padding-block: var(--space-3); border-block-end: 1px solid var(--border); }
 .trail__act:last-child { border-block-end: 0; }
 .trail__act > div { min-width: 0; overflow-wrap: anywhere; }
-.trail__what { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text); }
-.trail__line { margin: 2px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--text); }
-.trail__line a { font-weight: 600; color: var(--brand-ink); }
-.trail__why { margin: 2px 0 0; max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.trail__who { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 0; font-size: 12.5px; line-height: 1.7; color: var(--text-muted); }
+.trail__what { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.trail__line { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.trail__line a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.trail__why { margin: var(--space-1) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.trail__who { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: 0; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
 @container (min-width: 40rem) {
-    .trail__act { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
+    .trail__act { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-5); }
     .trail__who { flex: none; }
 }
 </style>
