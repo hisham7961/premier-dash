@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import { useFieldLabel } from '../composables/useFieldLabel.js';
 import { inLatinDigits } from '../lib/digits.js';
 import { formatDate } from '../lib/format.js';
-import { useI18n } from '../i18n/index.js';
+import { state as language } from '../i18n/locale.js';
 
 const props = defineProps({
     modelValue: { type: [String, Number], default: '' },
@@ -19,10 +19,9 @@ const props = defineProps({
 defineEmits(['update:modelValue']);
 
 const label = useFieldLabel();
-const { locale } = useI18n();
 
 /** A day reads as days read on the page. While it is typed the browser shows it in its own order. */
-const day = computed(() => (props.type === 'date' && /^\d{4}-\d\d-\d\d$/.test(String(props.modelValue ?? '')) ? formatDate(String(props.modelValue), locale.value) : null));
+const day = computed(() => (props.type === 'date' && /^\d{4}-\d\d-\d\d$/.test(String(props.modelValue ?? '')) ? formatDate(String(props.modelValue), language.locale) : null));
 
 /** A box for figures takes the digits of either keyboard, and holds them as the server reads them. */
 const asHeld = (typed) => (props.numeric || ['numeric', 'decimal'].includes(props.inputmode) ? inLatinDigits(typed) : typed);
