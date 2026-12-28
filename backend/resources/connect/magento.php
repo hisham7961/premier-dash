@@ -31,11 +31,11 @@ return [
         'kind' => 'bearer',
         'secrets' => [['key' => 'token', 'names' => ['en' => 'Access Token of the integration', 'ar' => 'رمز الوصول (Access Token) للتكامل']]],
         'reads' => [],
-        'wide' => ['en' => 'In Magento the right to see products or discounts is also the right to change them. The other rights only read. Nothing is written from here.', 'ar' => 'في ماجنتو، صلاحية عرض المنتجات أو الخصومات هي نفسها صلاحية تعديلها، أما بقية الصلاحيات فللقراءة فقط. لا نكتب شيئًا من هنا.'],
+        'wide' => ['en' => 'In Magento the right to see products or discounts is also the right to change them. The other rights only read. Nothing is written from here.', 'ar' => 'في ماجنتو، صلاحية عرض المنتجات أو الخصومات هي نفسها صلاحية تعديلها، أما بقية الصلاحيات فللقراءة فقط. لا نكتب شيئاً من هنا.'],
         'ends' => null,
         'how' => [
             'en' => 'In the admin of the store open System, Integrations and add one. Under API choose Custom and tick only: Sales, Operations, Orders, View; Credit Memos; Catalog, Products; Stores, Settings; and, where wanted, Marketing, Cart Price Rules and Inventory, Sources. Save, activate, and copy the Access Token. From version 2.4.4 on, Stores, Configuration, Services, OAuth has to allow the access token to be used alone.',
-            'ar' => 'في لوحة إدارة المتجر افتح System ثم Integrations وأضف تكاملًا جديدًا. في تبويب API اختر Custom وحدد فقط: عرض الطلبات ضمن Sales، وCredit Memos، وProducts ضمن Catalog، وSettings ضمن Stores، ومعها إن رغبت Cart Price Rules ضمن Marketing وSources ضمن Inventory. احفظ ثم فعّل التكامل وانسخ Access Token. ابتداءً من الإصدار 2.4.4 يجب السماح باستخدام الرمز وحده من Stores ثم Configuration ثم Services ثم OAuth.',
+            'ar' => 'في لوحة إدارة المتجر افتح System ثم Integrations وأضف تكاملاً جديداً. في تبويب API اختر Custom وحدد فقط: عرض الطلبات ضمن Sales، وCredit Memos، وProducts ضمن Catalog، وSettings ضمن Stores، ومعها إن رغبت Cart Price Rules ضمن Marketing وSources ضمن Inventory. احفظ ثم فعّل التكامل وانسخ Access Token. ابتداءً من الإصدار 2.4.4 يجب السماح باستخدام الرمز وحده من Stores ثم Configuration ثم Services ثم OAuth.',
         ],
     ],
     'probe' => ['path' => '/rest/V1/orders', 'query' => ['searchCriteria[pageSize]' => '1', 'fields' => 'total_count'], 'must' => ['total_count']],
@@ -92,7 +92,7 @@ return [
     ],
     'gaps' => [
         'en' => ['What the payment company keeps and pays out: connect that company', 'The parts of a set: the set is one line', 'Special prices, prices of groups and the codes of a discount', 'Test orders: Magento does not mark them'],
-        'ar' => ['ما تقتطعه شركة الدفع وما تحوّله: اربط تلك الشركة', 'مكونات المجموعة: تظهر المجموعة بندًا واحدًا', 'الأسعار الخاصة وأسعار مجموعات العملاء ورموز الخصم', 'الطلبات التجريبية: لا تميّزها ماجنتو'],
+        'ar' => ['ما تقتطعه شركة الدفع وما تحوّله: اربط تلك الشركة', 'مكونات المجموعة: تظهر المجموعة بنداً واحداً', 'الأسعار الخاصة وأسعار مجموعات العملاء ورموز الخصم', 'الطلبات التجريبية: لا تميّزها ماجنتو'],
     ],
     'costs' => null,
 ];

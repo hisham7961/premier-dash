@@ -11,12 +11,12 @@
    "review_state": {
     "code": "observed",
     "en": "Found by itself, and nobody has said yet what it is",
-    "ar": "وُجد تلقائيًا، ولم يقل أحد بعد ما هو"
+    "ar": "وُجد تلقائياً، ولم يقل أحد بعد ما هو"
    },
    "standing": {
     "code": "observed",
     "en": "Found by itself. Nobody has said yet what it is, and nothing is cited from it.",
-    "ar": "وُجد تلقائيًا. لم يقل أحد بعد ما هو، ولا يُستشهد بشيء منه."
+    "ar": "وُجد تلقائياً. لم يقل أحد بعد ما هو، ولا يُستشهد بشيء منه."
    },
    "kind": {
     "code": "other_official",
@@ -32,7 +32,7 @@
    "publisher_known_by": {
     "code": "listed_site",
     "en": "A person listed it as a public body’s site",
-    "ar": "سمّاه شخص موقعًا لجهة عامة"
+    "ar": "سمّاه شخص موقعاً لجهة عامة"
    },
    "topic": "value_added_tax",
    "topic_name": {

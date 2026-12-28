@@ -11,7 +11,7 @@ return [
             ['Keep the strategic picture of the company up to date', 'إبقاء الصورة الاستراتيجية للشركة محدّثة'],
             ['Prepare a decision with its options, evidence and risks', 'إعداد القرار ببدائله وأدلته ومخاطره'],
             ['Follow what came of a decision and compare it with what was expected', 'متابعة نتائج القرار ومقارنتها بالمتوقع'],
-            ['Weigh improvements by what the carried out ones really brought', 'وزن التحسينات بما جلبه المنفَّذ منها فعلًا'],
+            ['Weigh improvements by what the carried out ones really brought', 'وزن التحسينات بما جلبه المنفَّذ منها فعلاً'],
         ],
         'goals' => [['Every conclusion names its source', 'أن يذكر كل استنتاج مصدره', 'evidence'], ['What was expected is compared with what came', 'مقارنة المتوقع بما حدث', 'forecast_error']],
         'specialist' => 'strategy_officer', 'skills' => ['plan_follow_up', 'decision_analysis', 'market_research', 'rivals_and_prices', 'opportunity_analysis', 'public_research', 'open_task', 'ask_approval', 'opportunity_draft', 'plan_draft', 'decision_draft', 'group_portfolio', 'improvement_weighed', 'process_traced'], 'learned' => [3 => ['improvement_weighed', 'process_traced']],

@@ -22,7 +22,7 @@ const Map<String, String> centerPhoneAr = {
   'enterprise.center.phone.given': 'تم الإسناد.',
   'enterprise.center.phone.taken': 'تم الاسترداد.',
   'enterprise.center.phone.nothingFound': 'لم يُعثر على شيء بعد.',
-  'enterprise.center.phone.nothingAsked': 'لا يقدم مزوده شيئًا يمكن اختياره.',
+  'enterprise.center.phone.nothingAsked': 'لا يقدم مزوده شيئاً يمكن اختياره.',
   'enterprise.center.phone.noRow': 'لم يأتِ أي سجل.',
   'enterprise.center.phone.consent': 'يطلب {provider} موافقتك على صفحة خاصة به تعيدك إلى المتصفح. افتح هذا الحساب في المتصفح للمتابعة.',
   'enterprise.center.phone.forgotten': 'مُسح كل ما وُجد منه.',

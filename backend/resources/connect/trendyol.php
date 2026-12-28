@@ -30,7 +30,7 @@ return [
             ['key' => 'api_secret', 'names' => ['en' => 'API Secret Key', 'ar' => 'سر API']],
         ],
         'reads' => [],
-        'wide' => ['en' => 'Trendyol has one key for reading and writing. Nothing is written from here, but whoever holds the key could.', 'ar' => 'تمنح ترينديول مفتاحًا واحدًا للقراءة والكتابة. لا نكتب شيئًا من هنا، لكن من يملك المفتاح يستطيع.'],
+        'wide' => ['en' => 'Trendyol has one key for reading and writing. Nothing is written from here, but whoever holds the key could.', 'ar' => 'تمنح ترينديول مفتاحاً واحداً للقراءة والكتابة. لا نكتب شيئاً من هنا، لكن من يملك المفتاح يستطيع.'],
         'ends' => null,
         'how' => [
             'en' => 'Sign in to the seller panel of Trendyol as its owner, open the account information (Hesap Bilgilerim) and there the integration information (Entegrasyon Bilgileri). Copy the seller number, the API Key and the API Secret Key into the fields.',
@@ -115,7 +115,7 @@ return [
     ],
     'gaps' => [
         'en' => ['Orders whose last change is more than a month old', 'Promotions', 'Payouts outside Turkey: Trendyol does not tell their currency', 'Products that wait for approval, and those beyond the first 10,000', 'What of an invoice of Trendyol is transport, advertising or service: it is one amount'],
-        'ar' => ['الطلبات التي مضى على آخر تغيير فيها أكثر من شهر', 'العروض', 'الحوالات خارج تركيا: لا تذكر ترينديول عملتها', 'المنتجات التي تنتظر الموافقة، وما بعد أول 10,000 منتج', 'تفصيل فاتورة ترينديول بين الشحن والإعلان والخدمات: تأتي مبلغًا واحدًا'],
+        'ar' => ['الطلبات التي مضى على آخر تغيير فيها أكثر من شهر', 'العروض', 'الحوالات خارج تركيا: لا تذكر ترينديول عملتها', 'المنتجات التي تنتظر الموافقة، وما بعد أول 10,000 منتج', 'تفصيل فاتورة ترينديول بين الشحن والإعلان والخدمات: تأتي مبلغاً واحداً'],
     ],
     'costs' => null,
 ];

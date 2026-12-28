@@ -27,7 +27,7 @@ return [
         'reads' => ['query'], 'refuses' => ['web.enable-admin-api', 'web.enable-lifecycle'],
         'how' => [
             'en' => 'In the web configuration file of Prometheus add a user for this platform under basic_auth_users, with a long password of its own, and serve it over https. Leave --web.enable-admin-api and --web.enable-lifecycle switched off, as they are from the start: without them this interface can only be asked. It costs nothing. A second person approves the name of the server here.',
-            'ar' => 'في ملف إعداد الويب لـ Prometheus أضف مستخدمًا لهذه المنصة ضمن basic_auth_users بكلمة مرور طويلة خاصة به، وقدّم الخدمة عبر https. اترك ‎--web.enable-admin-api و‎--web.enable-lifecycle معطّلين كما هما افتراضيًا، فمن دونهما لا يمكن إلا سؤال هذه الواجهة. لا رسوم على ذلك. يعتمد شخص ثانٍ اسم الخادم هنا.',
+            'ar' => 'في ملف إعداد الويب لـ Prometheus أضف مستخدماً لهذه المنصة ضمن basic_auth_users بكلمة مرور طويلة خاصة به، وقدّم الخدمة عبر https. اترك ‎--web.enable-admin-api و‎--web.enable-lifecycle معطّلين كما هما افتراضياً، فمن دونهما لا يمكن إلا سؤال هذه الواجهة. لا رسوم على ذلك. يعتمد شخص ثانٍ اسم الخادم هنا.',
         ],
     ],
     'probe' => ['path' => '/api/v1/query', 'query' => ['query' => 'count(up)'], 'must' => ['status', 'data.resultType']],
@@ -52,7 +52,7 @@ return [
     ],
     'gaps' => [
         'en' => ['Prometheus keeps 15 days unless it was told otherwise. A day it no longer holds comes back empty, and is not a day without faults.', 'That something answered Prometheus does not say that it answered its customers. The blackbox exporter and Uptime Kuma look from outside; where this Prometheus asks an Uptime Kuma for its /metrics, each of its monitors is read here.', 'A server that answers only inside a network or at another port cannot be read.'],
-        'ar' => ['يحتفظ Prometheus بـ 15 يومًا ما لم يُضبط غير ذلك. اليوم الذي لم يعد لديه يعود فارغًا، وليس يومًا بلا أعطال.', 'أن يجيب شيء Prometheus لا يعني أنه أجاب عملاءه. أداتا blackbox exporter وUptime Kuma تنظران من الخارج، وحيث يسأل Prometheus هذا أداة Uptime Kuma عن /metrics تُقرأ كل مراقبة فيها هنا.', 'لا يمكن قراءة خادم لا يجيب إلا داخل شبكة أو على منفذ آخر.'],
+        'ar' => ['يحتفظ Prometheus بـ 15 يوماً ما لم يُضبط غير ذلك. اليوم الذي لم يعد لديه يعود فارغاً، وليس يوماً بلا أعطال.', 'أن يجيب شيء Prometheus لا يعني أنه أجاب عملاءه. أداتا blackbox exporter وUptime Kuma تنظران من الخارج، وحيث يسأل Prometheus هذا أداة Uptime Kuma عن /metrics تُقرأ كل مراقبة فيها هنا.', 'لا يمكن قراءة خادم لا يجيب إلا داخل شبكة أو على منفذ آخر.'],
     ],
     'costs' => null,
 ];

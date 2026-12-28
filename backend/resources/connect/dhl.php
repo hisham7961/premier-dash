@@ -17,7 +17,7 @@ return [
     ]],
     'settings' => [
         ['key' => 'service', 'names' => ['en' => 'House of DHL', 'ar' => 'قسم دي إتش إل'], 'example' => 'express', 'pattern' => '/^[a-z][a-z-]{1,30}$/', 'says' => ['en' => 'As DHL writes it, such as express or parcel-de. Without it DHL can answer with another parcel.', 'ar' => 'كما تكتبه DHL، مثل express أو parcel-de. من دونه قد تجيب DHL عن شحنة أخرى.']],
-        ['key' => 'name', 'names' => ['en' => 'Name of the account', 'ar' => 'اسم الحساب'], 'example' => 'invented-company', 'pattern' => '/^[A-Za-z0-9_-]{1,60}$/', 'says' => ['en' => 'A short name of your own: DHL tells none.', 'ar' => 'اسم قصير تختاره أنت، لأن DHL لا تذكر اسمًا.']],
+        ['key' => 'name', 'names' => ['en' => 'Name of the account', 'ar' => 'اسم الحساب'], 'example' => 'invented-company', 'pattern' => '/^[A-Za-z0-9_-]{1,60}$/', 'says' => ['en' => 'A short name of your own: DHL tells none.', 'ar' => 'اسم قصير تختاره أنت، لأن DHL لا تذكر اسماً.']],
         ['key' => 'parcel', 'names' => ['en' => 'Number of one of your parcels', 'ar' => 'رقم إحدى شحناتك'], 'example' => '0000000101', 'pattern' => '/^[A-Z0-9]{8,39}$/', 'says' => ['en' => 'The connection is tried with a question about it.', 'ar' => 'يُجرَّب الاتصال بالسؤال عنها.']],
     ],
     'hosts' => ['api-eu.dhl.com'],
@@ -26,7 +26,7 @@ return [
         'as' => ['name' => 'DHL-API-Key', 'before' => ''], 'reads' => ['track'], 'ends' => null,
         'how' => [
             'en' => 'On developer.dhl.com sign in, create an app only for this platform and add to it "Shipment Tracking - Unified" and nothing else: the key of an app opens everything the app was given. Once DHL has approved it, open the app and choose "Show key". A new key may ask 250 times a day, once in five seconds; for more parcels ask DHL on the same page to raise it.',
-            'ar' => 'سجّل الدخول إلى developer.dhl.com وأنشئ تطبيقًا لهذه المنصة وحدها، وأضف إليه «Shipment Tracking - Unified» فقط، لأن مفتاح التطبيق يفتح كل ما أُعطي له. بعد موافقة DHL افتح التطبيق واختر «Show key». يسمح المفتاح الجديد بـ250 سؤالًا في اليوم وسؤال كل خمس ثوانٍ، ولعدد أكبر من الشحنات اطلب من DHL رفع الحد من الصفحة نفسها.',
+            'ar' => 'سجّل الدخول إلى developer.dhl.com وأنشئ تطبيقاً لهذه المنصة وحدها، وأضف إليه «Shipment Tracking - Unified» فقط، لأن مفتاح التطبيق يفتح كل ما أُعطي له. بعد موافقة DHL افتح التطبيق واختر «Show key». يسمح المفتاح الجديد بـ250 سؤالاً في اليوم وسؤال كل خمس ثوانٍ، ولعدد أكبر من الشحنات اطلب من DHL رفع الحد من الصفحة نفسها.',
         ],
     ],
     'probe' => $ask('{parcel}') + ['must' => ['shipments']],

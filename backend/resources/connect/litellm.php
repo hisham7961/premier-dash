@@ -21,11 +21,11 @@ return [
     'hosts' => ['{own:server}'],
     'auth' => [
         'kind' => 'bearer',
-        'secrets' => [['key' => 'key', 'names' => ['en' => 'Virtual key', 'ar' => 'مفتاح افتراضي'], 'says' => ['en' => 'The key of a user with the role proxy_admin_viewer. Never the master key.', 'ar' => 'مفتاح مستخدم بدور proxy_admin_viewer، لا المفتاح الرئيسي أبدًا.']]],
+        'secrets' => [['key' => 'key', 'names' => ['en' => 'Virtual key', 'ar' => 'مفتاح افتراضي'], 'says' => ['en' => 'The key of a user with the role proxy_admin_viewer. Never the master key.', 'ar' => 'مفتاح مستخدم بدور proxy_admin_viewer، لا المفتاح الرئيسي أبداً.']]],
         'reads' => ['/user/daily/activity/aggregated'], 'refuses' => ['proxy_admin'],
         'how' => [
             'en' => 'In the LiteLLM dashboard make a user of its own with the role proxy_admin_viewer: it sees all spend and cannot make or delete keys or users. Make a virtual key for that user and allow it only the route /user/daily/activity/aggregated. Give the key an end and write it down. It costs nothing. A second person approves the name of the server here.',
-            'ar' => 'في لوحة LiteLLM أنشئ مستخدمًا مستقلًا بدور proxy_admin_viewer، فهو يرى الإنفاق كله ولا يستطيع إنشاء المفاتيح أو المستخدمين ولا حذفهم. أنشئ له مفتاحًا افتراضيًا ولا تسمح له إلا بالمسار ‎/user/daily/activity/aggregated. حدّد للمفتاح تاريخ انتهاء ودوّنه. لا رسوم على ذلك. يعتمد شخص ثانٍ اسم الخادم هنا.',
+            'ar' => 'في لوحة LiteLLM أنشئ مستخدماً مستقلاً بدور proxy_admin_viewer، فهو يرى الإنفاق كله ولا يستطيع إنشاء المفاتيح أو المستخدمين ولا حذفهم. أنشئ له مفتاحاً افتراضياً ولا تسمح له إلا بالمسار ‎/user/daily/activity/aggregated. حدّد للمفتاح تاريخ انتهاء ودوّنه. لا رسوم على ذلك. يعتمد شخص ثانٍ اسم الخادم هنا.',
         ],
     ],
     'probe' => ['path' => '/user/daily/activity/aggregated', 'query' => ['start_date' => '{lately}', 'end_date' => '{lately}'], 'must' => ['results', 'metadata']],
@@ -44,7 +44,7 @@ return [
     ],
     'gaps' => [
         'en' => ['Every amount is reckoned by LiteLLM and stands on the bill of a provider too. Never add the two.', 'LiteLLM calls this interface a beta that can change.', 'A server that answers only inside a network or at another port cannot be read.'],
-        'ar' => ['كل مبلغ هنا حسبه LiteLLM وهو موجود أيضًا في فاتورة المزوّد. لا تجمع الاثنين أبدًا.', 'يصف LiteLLM هذه الواجهة بأنها تجريبية وقد تتغير.', 'لا يمكن قراءة خادم لا يجيب إلا داخل شبكة أو على منفذ آخر.'],
+        'ar' => ['كل مبلغ هنا حسبه LiteLLM وهو موجود أيضاً في فاتورة المزوّد. لا تجمع الاثنين أبداً.', 'يصف LiteLLM هذه الواجهة بأنها تجريبية وقد تتغير.', 'لا يمكن قراءة خادم لا يجيب إلا داخل شبكة أو على منفذ آخر.'],
     ],
     'costs' => null,
 ];

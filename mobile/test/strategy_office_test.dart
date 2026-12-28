@@ -246,7 +246,7 @@ void main() {
       locale: 'ar',
       answers: {'$_at/tower': waits(3, hasMore: true)},
     );
-    expect(arabic.says('أمور، والمعروض هو الأكثر إلحاحًا'), isTrue);
+    expect(arabic.says('أمور، والمعروض هو الأكثر إلحاحاً'), isTrue);
     expect(arabic.says('ينتظر أكثر من'), isTrue);
 
     // With nothing to show it is no list of nothing, and no number is told.

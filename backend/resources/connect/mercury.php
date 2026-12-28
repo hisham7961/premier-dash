@@ -16,11 +16,11 @@ return [
     'hosts' => ['api.mercury.com'],
     'auth' => [
         'kind' => 'bearer',
-        'secrets' => [['key' => 'token', 'names' => ['en' => 'Read-only API token', 'ar' => 'رمز واجهة للقراءة فقط'], 'says' => ['en' => 'Begins with secret-token:. Copy all of it.', 'ar' => 'يبدأ بـ secret-token:. انسخه كاملًا.']]],
+        'secrets' => [['key' => 'token', 'names' => ['en' => 'Read-only API token', 'ar' => 'رمز واجهة للقراءة فقط'], 'says' => ['en' => 'Begins with secret-token:. Copy all of it.', 'ar' => 'يبدأ بـ secret-token:. انسخه كاملاً.']]],
         'reads' => ['read_only'], 'refuses' => ['*Write*', 'RequestSendMoney'],
         'how' => [
             'en' => 'In Mercury open All Settings, Tokens, and create an API token of the kind Read Only. It can send no money and needs no list of addresses. Never choose Read and Write. Mercury shows the token once. It deletes a token nobody used for 45 days, which does not happen while this connection is on.',
-            'ar' => 'في Mercury افتح All Settings ثم Tokens وأنشئ رمزًا من نوع Read Only. لا يستطيع إرسال أموال ولا يحتاج إلى قائمة عناوين. لا تختر Read and Write أبدًا. يظهر الرمز مرة واحدة. تحذف ميركوري الرمز الذي لم يُستخدم 45 يومًا، ولا يحدث ذلك ما دام هذا الربط يعمل.',
+            'ar' => 'في Mercury افتح All Settings ثم Tokens وأنشئ رمزاً من نوع Read Only. لا يستطيع إرسال أموال ولا يحتاج إلى قائمة عناوين. لا تختر Read and Write أبداً. يظهر الرمز مرة واحدة. تحذف ميركوري الرمز الذي لم يُستخدم 45 يوماً، ولا يحدث ذلك ما دام هذا الربط يعمل.',
         ],
     ],
     'probe' => ['path' => '/api/v1/accounts', 'query' => ['limit' => 1], 'must' => ['accounts']],

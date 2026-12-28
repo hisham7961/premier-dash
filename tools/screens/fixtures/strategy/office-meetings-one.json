@@ -270,7 +270,7 @@
         "said": {
           "key": "strategy_office.questions.today.some",
           "text": "This is what presses most.",
-          "text_ar": "هذا هو الأكثر إلحاحًا."
+          "text_ar": "هذا هو الأكثر إلحاحاً."
         }
       },
       {
@@ -371,7 +371,7 @@
         "said": {
           "key": "strategy_office.questions.p",
           "text": "Nothing is known to have moved, and not everything could be looked at.",
-          "text_ar": "لا يُعرف أن شيئًا تحرك، ولم يتسنَّ فحص كل شيء."
+          "text_ar": "لا يُعرف أن شيئاً تحرك، ولم يتسنَّ فحص كل شيء."
         }
       },
       {

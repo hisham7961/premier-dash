@@ -21,7 +21,7 @@ return [
         'ends' => null,
         'how' => [
             'en' => 'In the Google Cloud console make a project and enable the Google Search Console API in it. Make a service account there and a key for it as JSON. In Search Console open Settings, Users and permissions, add the address of the service account and choose Restricted. Copy client_email and private_key from the JSON file into the fields, then keep the file in a safe place or delete it.',
-            'ar' => 'أنشئ مشروعًا في Google Cloud وفعّل فيه Google Search Console API. أنشئ فيه حساب خدمة ومفتاحًا له بصيغة JSON. في Search Console افتح الإعدادات ثم المستخدمون والأذونات، وأضف عنوان حساب الخدمة واختر الإذن المقيّد. انسخ client_email وprivate_key من ملف JSON إلى الحقول، ثم احفظ الملف في مكان آمن أو احذفه.',
+            'ar' => 'أنشئ مشروعاً في Google Cloud وفعّل فيه Google Search Console API. أنشئ فيه حساب خدمة ومفتاحاً له بصيغة JSON. في Search Console افتح الإعدادات ثم المستخدمون والأذونات، وأضف عنوان حساب الخدمة واختر الإذن المقيّد. انسخ client_email وprivate_key من ملف JSON إلى الحقول، ثم احفظ الملف في مكان آمن أو احذفه.',
         ],
     ],
     'probe' => ['path' => '/webmasters/v3/sites', 'must' => ['siteEntry'], 'name' => 'siteEntry[0].siteUrl'],

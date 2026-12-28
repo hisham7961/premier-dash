@@ -39,7 +39,7 @@ final class WhatAskingMayCostTest extends TestCase
         parent::setUp();
         $this->openTheLife();
         $this->costly = $this->aNewerVersion(static function (array $told): array {
-            $told['datasets']['orders']['costs'] = ['each' => ['amount' => '0.01', 'currency' => 'USD'], 'en' => 'Each question costs a cent.', 'ar' => 'كل سؤال يكلّف سنتًا.'];
+            $told['datasets']['orders']['costs'] = ['each' => ['amount' => '0.01', 'currency' => 'USD'], 'en' => 'Each question costs a cent.', 'ar' => 'كل سؤال يكلّف سنتاً.'];
 
             return $told;
         });

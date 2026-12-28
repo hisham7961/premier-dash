@@ -233,7 +233,7 @@ return [
         'steps' => [
             'margin' => [['What moved the margin', 'ما الذي حرّك الهامش'], 'profitability_analyst', 'margin_check'],
             'campaigns' => [['What advertising cost and brought', 'كم كلّف الإعلان وماذا جلب'], 'cmo', 'campaign_check', 'may_be_missing' => true],
-            'fees' => [['What was kept back as fees', 'ما اقتُطع رسومًا'], 'cash_flow_analyst', 'settlement_review', 'may_be_missing' => true],
+            'fees' => [['What was kept back as fees', 'ما اقتُطع رسوماً'], 'cash_flow_analyst', 'settlement_review', 'may_be_missing' => true],
             'agreed' => [['What suppliers and payers had agreed to', 'ما اتُّفق عليه مع الموردين وشركات الدفع'], 'clco', 'promises_review', 'may_be_missing' => true],
             'checked' => [['Whether the figure holds, by its rule and its records', 'هل الرقم صحيح بحسب قاعدته وسجلاته'], 'chief_auditor', 'figure_check', 'with' => ['figure' => 'store_article_profit'], 'after' => ['margin'], 'may_be_missing' => true],
             'money' => [['What it means for the result', 'أثره في النتيجة'], 'cfo', 'finance_picture', 'after' => ['margin', 'fees'], 'may_be_missing' => true],
@@ -253,15 +253,15 @@ return [
         ],
     ],
     'source_ended' => [
-        'name' => ['A source that ended', 'مصدر توقف'], 'for' => ['Which connected system stopped, what rests on it, and what is not known since', 'أي نظام مرتبط توقف وما الذي يستند إليه وما الذي لم يعد معروفًا'],
+        'name' => ['A source that ended', 'مصدر توقف'], 'for' => ['Which connected system stopped, what rests on it, and what is not known since', 'أي نظام مرتبط توقف وما الذي يستند إليه وما الذي لم يعد معروفاً'],
         'words' => ['source ended', 'source stopped', 'stopped sending', 'مصدر توقف', 'توقف المصدر', 'انقطع المصدر'],
         'decides' => 'person', 'period' => 'last_90_days',
-        'result' => ['What is no longer known and since when, and what it touches', 'ما لم يعد معروفًا ومنذ متى وما الذي يتأثر به'],
+        'result' => ['What is no longer known and since when, and what it touches', 'ما لم يعد معروفاً ومنذ متى وما الذي يتأثر به'],
         'steps' => [
             'source' => [['Which source stopped and how far it was read', 'أي مصدر توقف وإلى أي مدى قُرئ'], 'odoo_monitor', 'source_check'],
             'figure' => [['Which records the sales still rest on', 'ما السجلات التي ما زالت المبيعات تستند إليها'], 'chief_auditor', 'figure_check', 'with' => ['figure' => 'store_sales'], 'after' => ['source'], 'may_be_missing' => true],
             'risk' => [['What depends on it and what cannot wait', 'ما الذي يعتمد عليه وما الذي لا يحتمل الانتظار'], 'risk_reviewer', 'service_check', 'after' => ['source'], 'may_be_missing' => true],
-            'money' => [['What is on its way and no longer seen', 'ما هو في الطريق ولم يعد ظاهرًا'], 'cash_flow_analyst', 'cash_trail', 'after' => ['source'], 'may_be_missing' => true],
+            'money' => [['What is on its way and no longer seen', 'ما هو في الطريق ولم يعد ظاهراً'], 'cash_flow_analyst', 'cash_trail', 'after' => ['source'], 'may_be_missing' => true],
         ],
     ],
     'late_consignment' => [

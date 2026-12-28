@@ -31,7 +31,7 @@ return [
         'reads' => ['subscription_read', 'invoice_read', 'plan_read', 'product_read', 'coupon_read'], 'refuses' => ['*_write'],
         'how' => [
             'en' => 'In the Stripe Dashboard open Developers, API keys, and create a key with custom permissions. Set Read for subscriptions, invoices, prices, products and coupons. Leave everything else at None and choose Write nowhere. Stripe shows the key once: copy it here. It costs nothing.',
-            'ar' => 'في لوحة Stripe افتح Developers ثم API keys وأنشئ مفتاحًا بصلاحيات مخصّصة. اختر Read للاشتراكات والفواتير والأسعار والمنتجات والقسائم. اترك ما عدا ذلك على None ولا تختر Write في أي مكان. يعرض Stripe المفتاح مرة واحدة: انسخه إلى هنا. لا رسوم على ذلك.',
+            'ar' => 'في لوحة Stripe افتح Developers ثم API keys وأنشئ مفتاحاً بصلاحيات مخصّصة. اختر Read للاشتراكات والفواتير والأسعار والمنتجات والقسائم. اترك ما عدا ذلك على None ولا تختر Write في أي مكان. يعرض Stripe المفتاح مرة واحدة: انسخه إلى هنا. لا رسوم على ذلك.',
         ],
     ],
     'probe' => ['path' => '/v1/subscriptions', 'query' => ['limit' => '1', 'status' => 'all'], 'headers' => $version, 'must' => ['object', 'data']],
@@ -74,7 +74,7 @@ return [
     ],
     'gaps' => [
         'en' => ['Attempts to pay, fees and payouts are read by the connector for payments of the same account.', 'Steps and use of a price are not read, so such a subscription has no price here.', 'Names, addresses and cards of customers are never kept.'],
-        'ar' => ['محاولات الدفع والرسوم والتحويلات يقرؤها موصّل المدفوعات للحساب نفسه.', 'لا تُقرأ الشرائح ولا الاستخدام في السعر، لذلك لا سعر هنا لاشتراك كهذا.', 'لا تُحفظ أبدًا أسماء العملاء ولا عناوينهم ولا بطاقاتهم.'],
+        'ar' => ['محاولات الدفع والرسوم والتحويلات يقرؤها موصّل المدفوعات للحساب نفسه.', 'لا تُقرأ الشرائح ولا الاستخدام في السعر، لذلك لا سعر هنا لاشتراك كهذا.', 'لا تُحفظ أبداً أسماء العملاء ولا عناوينهم ولا بطاقاتهم.'],
     ],
     'costs' => null,
 ];

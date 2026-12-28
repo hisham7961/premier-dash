@@ -80,7 +80,7 @@ const states = <State>[
     en: 'Reviews a result',
     ar: 'يراجع نتيجة',
   ),
-  (state: 'paused', posture: 'sits_at_desk', isAtWork: false, en: 'Paused', ar: 'متوقف مؤقتًا'),
+  (state: 'paused', posture: 'sits_at_desk', isAtWork: false, en: 'Paused', ar: 'متوقف مؤقتاً'),
   (state: 'done', posture: 'sits_at_desk', isAtWork: false, en: 'Done', ar: 'أنجز'),
 ];
 

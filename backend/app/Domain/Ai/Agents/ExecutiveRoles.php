@@ -173,7 +173,7 @@ final class ExecutiveRoles
                     'en' => 'What the strategic center knows of one company: competitors, markets, opportunities, '
                         .'incidents, plans and what waits for a decision. It proposes, and a person decides.',
                     'ar' => 'ما يعرفه المركز الاستراتيجي عن شركة واحدة: المنافسون والأسواق والفرص والحوادث '
-                        .'والخطط وما ينتظر قرارًا. هو يقترح، والقرار لشخص.',
+                        .'والخطط وما ينتظر قراراً. هو يقترح، والقرار لشخص.',
                 ],
             ],
         ];

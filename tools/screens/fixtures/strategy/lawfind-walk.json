@@ -40,7 +40,7 @@
     "known_by": {
      "code": "listed_site",
      "en": "A person listed it as a public body’s site",
-     "ar": "سمّاه شخص موقعًا لجهة عامة"
+     "ar": "سمّاه شخص موقعاً لجهة عامة"
     },
     "pages": 12,
     "not_read": null
@@ -70,7 +70,7 @@
      "review_state": {
       "code": "observed",
       "en": "Found by itself, and nobody has said yet what it is",
-      "ar": "وُجد تلقائيًا، ولم يقل أحد بعد ما هو"
+      "ar": "وُجد تلقائياً، ولم يقل أحد بعد ما هو"
      }
     }
    },

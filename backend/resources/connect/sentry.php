@@ -25,7 +25,7 @@ return [
         'reads' => ['org:read', 'project:read', 'event:read'], 'refuses' => ['*:write', '*:admin', 'project:releases', 'org:ci'],
         'how' => [
             'en' => 'In Sentry open Settings, Developer Settings, Custom Integrations, and create an internal integration. Choose Read for Organization, for Project and for Issue & Event, leave everything else at No Access, and give it no webhook. Copy the token it shows. It costs nothing.',
-            'ar' => 'في Sentry افتح Settings ثم Developer Settings ثم Custom Integrations وأنشئ تكاملًا داخليًا. اختر Read لكل من Organization وProject وIssue & Event واترك الباقي على No Access ولا تضف webhook. انسخ الرمز المعروض. لا رسوم على ذلك.',
+            'ar' => 'في Sentry افتح Settings ثم Developer Settings ثم Custom Integrations وأنشئ تكاملاً داخلياً. اختر Read لكل من Organization وProject وIssue & Event واترك الباقي على No Access ولا تضف webhook. انسخ الرمز المعروض. لا رسوم على ذلك.',
         ],
     ],
     'probe' => ['path' => '/api/0/organizations/{organization}/projects/', 'query' => ['per_page' => '1'], 'must' => ['[0].id']],
@@ -63,7 +63,7 @@ return [
     ],
     'gaps' => [
         'en' => ['The title of an error, its text, where in the code it came from and whom it touched are never read.', 'Counts reach back 90 days.', 'The bill of Sentry has no interface. Bring it in as a file.'],
-        'ar' => ['لا يُقرأ أبدًا عنوان الخطأ ولا نصه ولا موضعه في الشيفرة ولا من تأثر به.', 'ترجع الأعداد 90 يومًا إلى الوراء.', 'لا واجهة لفاتورة Sentry، فاستوردها ملفًا.'],
+        'ar' => ['لا يُقرأ أبداً عنوان الخطأ ولا نصه ولا موضعه في الشيفرة ولا من تأثر به.', 'ترجع الأعداد 90 يوماً إلى الوراء.', 'لا واجهة لفاتورة Sentry، فاستوردها ملفاً.'],
     ],
     'costs' => null,
 ];

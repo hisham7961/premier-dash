@@ -37,7 +37,7 @@ return [
         'refuses' => ['*/services/payments/*', '*/payments/payouts*', '*/services/disputes/update*', '*/services/invoicing*', '*/services/vault/*', '*/services/subscriptions*'],
         'how' => [
             'en' => 'With the business account open developer.paypal.com, Apps & Credentials, switch to Live and create an app only for this platform. Under its features switch on Transaction search and switch off everything else, above all accepting payments, payouts, invoicing and disputes: this platform refuses an app that can move money. Copy the client ID and the secret. It can take some hours until PayPal gives the right to search.',
-            'ar' => 'افتح developer.paypal.com بحساب الأعمال، ثم Apps & Credentials، وانتقل إلى Live وأنشئ تطبيقًا لهذه المنصة فقط. فعّل من ميزاته Transaction search وأوقف ما عداها، وخصوصًا استقبال المدفوعات والتحويلات والفواتير والاعتراضات: ترفض هذه المنصة أي تطبيق يستطيع تحريك الأموال. انسخ معرّف التطبيق وسره. قد تمر ساعات حتى يمنح PayPal صلاحية البحث.',
+            'ar' => 'افتح developer.paypal.com بحساب الأعمال، ثم Apps & Credentials، وانتقل إلى Live وأنشئ تطبيقاً لهذه المنصة فقط. فعّل من ميزاته Transaction search وأوقف ما عداها، وخصوصاً استقبال المدفوعات والتحويلات والفواتير والاعتراضات: ترفض هذه المنصة أي تطبيق يستطيع تحريك الأموال. انسخ معرّف التطبيق وسره. قد تمر ساعات حتى يمنح PayPal صلاحية البحث.',
         ],
     ],
     'probe' => ['path' => '/v1/reporting/balances', 'headers' => $iso, 'must' => ['account_id', 'balances'], 'name' => 'account_id'],
@@ -83,7 +83,7 @@ return [
     ],
     'gaps' => [
         'en' => ['A transaction can take three hours until PayPal lists it.', 'PayPal does not say whether it lists a transaction by the day it was made or the day it changed. The last twelve days are read again each time, a later change may be seen only when the past is read again, and no transaction is taken as gone.', 'Payments the company itself makes with PayPal, and exchanges between its currencies, are not read. They can be brought in as a file.'],
-        'ar' => ['قد تتأخر المعاملة حتى ثلاث ساعات قبل أن يدرجها PayPal.', 'لا يذكر PayPal هل يدرج المعاملة بيوم إجرائها أم بيوم تغيّرها. لذلك تُعاد قراءة آخر اثني عشر يومًا في كل مرة، وقد لا يظهر تغيير لاحق إلا عند إعادة قراءة الماضي، ولا تُعدّ أي معاملة محذوفة.', 'لا تُقرأ المدفوعات التي تدفعها الشركة نفسها عبر PayPal ولا التحويل بين عملاتها، ويمكن إدخالها من ملف.'],
+        'ar' => ['قد تتأخر المعاملة حتى ثلاث ساعات قبل أن يدرجها PayPal.', 'لا يذكر PayPal هل يدرج المعاملة بيوم إجرائها أم بيوم تغيّرها. لذلك تُعاد قراءة آخر اثني عشر يوماً في كل مرة، وقد لا يظهر تغيير لاحق إلا عند إعادة قراءة الماضي، ولا تُعدّ أي معاملة محذوفة.', 'لا تُقرأ المدفوعات التي تدفعها الشركة نفسها عبر PayPal ولا التحويل بين عملاتها، ويمكن إدخالها من ملف.'],
     ],
     'costs' => null,
 ];

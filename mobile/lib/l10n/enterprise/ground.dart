@@ -395,7 +395,7 @@ const Map<String, String> groundAr = {
   'enterprise.ground.toTheArea': 'افتح أول صفحة هنا',
   'enterprise.ground.beginAgain': 'عرض الصفحة من دونه',
   'enterprise.ground.file': 'إنشاء ملف',
-  'enterprise.ground.plan': 'إعداده دوريًا',
+  'enterprise.ground.plan': 'إعداده دورياً',
   'enterprise.ground.contents.label': 'صفحات هذا المجال',
   'enterprise.ground.contents.unusual': 'غير معتادة لهذا النوع من الأعمال',
   'enterprise.ground.widget.choose':
@@ -410,7 +410,7 @@ const Map<String, String> groundAr = {
   'enterprise.ground.widget.page': 'الصفحة',
   'enterprise.ground.widget.choosePage': 'اختر صفحة',
   'enterprise.ground.widget.part': 'جزء من الصفحة',
-  'enterprise.ground.widget.choosePart': 'اختر جزءًا',
+  'enterprise.ground.widget.choosePart': 'اختر جزءاً',
   'enterprise.ground.widget.noViews': 'لا توجد صفحة متاحة لك في مركز التكاملات.',
   'enterprise.ground.widget.noParts': 'لا يوجد في هذه الصفحة بعد ما يمكن وضعه في لوحة معلومات.',
   'enterprise.ground.fileKind': 'نوع الملف',

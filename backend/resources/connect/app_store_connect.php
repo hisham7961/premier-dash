@@ -20,7 +20,7 @@ return [
         'secrets' => [
             ['key' => 'issuer', 'names' => ['en' => 'Issuer ID', 'ar' => 'معرّف المُصدر']],
             ['key' => 'key_id', 'names' => ['en' => 'Key ID', 'ar' => 'معرّف المفتاح']],
-            ['key' => 'private_key', 'names' => ['en' => 'Private key (the .p8 file)', 'ar' => 'المفتاح الخاص (ملف ‎.p8)'], 'says' => ['en' => 'Paste the whole content of the file. Apple lets it be downloaded once.', 'ar' => 'الصق محتوى الملف كاملًا. تسمح أبل بتنزيله مرة واحدة.']],
+            ['key' => 'private_key', 'names' => ['en' => 'Private key (the .p8 file)', 'ar' => 'المفتاح الخاص (ملف ‎.p8)'], 'says' => ['en' => 'Paste the whole content of the file. Apple lets it be downloaded once.', 'ar' => 'الصق محتوى الملف كاملاً. تسمح أبل بتنزيله مرة واحدة.']],
         ],
         'with' => ['iss' => '{secret:issuer}', 'aud' => 'appstoreconnect-v1', 'kid' => '{secret:key_id}', 'key' => 'private_key', 'lasts' => 600],
         'reads' => ['Sales'], 'refuses' => ['Admin', 'Finance', 'App Manager', 'Developer', 'Marketing', 'Customer Support'],
@@ -55,7 +55,7 @@ return [
     ],
     'gaps' => [
         'en' => ['A report stands from about 8 in the morning Pacific Time on the next day, and a day is a day there, not here.', 'Apple does not tell its commission by day. It stands neither here nor apart from the taxes.', 'Reports are kept for one year. Reviews, names of buyers and numbers of subscribers are never read.', 'A refund of a part of a price is not among the proceeds: Apple writes it as a line of no unit, and it is laid aside. The payout holds it.', 'What was paid out is settled by month and comes with the bank or as a file.'],
-        'ar' => ['يظهر التقرير نحو الثامنة صباحًا بتوقيت المحيط الهادئ من اليوم التالي، واليوم هو اليوم هناك لا هنا.', 'لا تذكر أبل عمولتها بحسب اليوم، ولا تفصلها هنا عن الضرائب.', 'تُحفظ التقارير سنة واحدة. لا تُقرأ أبدًا المراجعات ولا أسماء المشترين ولا أرقام المشتركين.', 'ردّ جزء من السعر لا يدخل في العائدات: تكتبه أبل في سطر بلا وحدات فيُنحّى جانبًا، وتجده في الدفعة المحوّلة.', 'ما دُفع يُسوّى شهريًا ويأتي مع البنك أو ملفًا.'],
+        'ar' => ['يظهر التقرير نحو الثامنة صباحاً بتوقيت المحيط الهادئ من اليوم التالي، واليوم هو اليوم هناك لا هنا.', 'لا تذكر أبل عمولتها بحسب اليوم، ولا تفصلها هنا عن الضرائب.', 'تُحفظ التقارير سنة واحدة. لا تُقرأ أبداً المراجعات ولا أسماء المشترين ولا أرقام المشتركين.', 'ردّ جزء من السعر لا يدخل في العائدات: تكتبه أبل في سطر بلا وحدات فيُنحّى جانباً، وتجده في الدفعة المحوّلة.', 'ما دُفع يُسوّى شهرياً ويأتي مع البنك أو ملفاً.'],
     ],
     'costs' => null,
 ];

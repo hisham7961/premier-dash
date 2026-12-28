@@ -27,11 +27,11 @@ return [
         'reads' => ['balances', 'balance_statements'],
         'wide' => [
             'en' => 'Wise describes no token that only reads: whoever holds this one could also prepare a transfer. The platform asks Wise for balances and statements only and has no way to send it anything. If you do not want to give it, bring in the statement of Wise as a file instead.',
-            'ar' => 'لا تصف وايز رمزًا للقراءة فقط: من يحمل هذا الرمز يستطيع أيضًا تجهيز تحويل. المنصة تطلب من وايز الأرصدة وكشوف الحساب فقط ولا تملك طريقة لإرسال أي شيء إليها. إن لم ترغب في إعطائه، فأدخل كشف حساب وايز كملف بدلًا منه.',
+            'ar' => 'لا تصف وايز رمزاً للقراءة فقط: من يحمل هذا الرمز يستطيع أيضاً تجهيز تحويل. المنصة تطلب من وايز الأرصدة وكشوف الحساب فقط ولا تملك طريقة لإرسال أي شيء إليها. إن لم ترغب في إعطائه، فأدخل كشف حساب وايز كملف بدلاً منه.',
         ],
         'how' => [
             'en' => 'Sign in to Wise with the business account and open the settings of the account. Under Accounting integrations scroll to Developer tools, choose API tokens and add a new token. Wise asks for its second step. The token stays valid until you delete it in the same place.',
-            'ar' => 'سجّل الدخول إلى وايز بحساب النشاط وافتح إعدادات الحساب. ضمن Accounting integrations انزل إلى Developer tools واختر API tokens ثم أضف رمزًا جديدًا. تطلب وايز خطوة التحقق الثانية. يبقى الرمز صالحًا حتى تحذفه من المكان نفسه.',
+            'ar' => 'سجّل الدخول إلى وايز بحساب النشاط وافتح إعدادات الحساب. ضمن Accounting integrations انزل إلى Developer tools واختر API tokens ثم أضف رمزاً جديداً. تطلب وايز خطوة التحقق الثانية. يبقى الرمز صالحاً حتى تحذفه من المكان نفسه.',
         ],
     ],
     'probe' => ['path' => $version.'/profiles/{profile}/balances', 'query' => ['types' => 'STANDARD,SAVINGS'], 'must' => ['[0].id']],
@@ -68,7 +68,7 @@ return [
             'Balances in investments can move by themselves. What they are worth is not read.',
         ],
         'ar' => [
-            'تسمح وايز لصاحب الحساب بقراءة كشف حسابه بهذه الطريقة فقط إذا كان النشاط مسجلًا في الولايات المتحدة أو كندا أو أستراليا أو نيوزيلندا أو سنغافورة أو ماليزيا. في غيرها تطلب وايز خطوة تحقق من شخص في كل مرة: نزّل الكشف من هناك وأدخله كملف.',
+            'تسمح وايز لصاحب الحساب بقراءة كشف حسابه بهذه الطريقة فقط إذا كان النشاط مسجلاً في الولايات المتحدة أو كندا أو أستراليا أو نيوزيلندا أو سنغافورة أو ماليزيا. في غيرها تطلب وايز خطوة تحقق من شخص في كل مرة: نزّل الكشف من هناك وأدخله كملف.',
             'الأرصدة المستثمرة قد تتغيّر قيمتها وحدها، ولا تُقرأ قيمتها.',
         ],
     ],

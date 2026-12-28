@@ -243,7 +243,7 @@ return [
         'may_be_left_out' => 'يمكن إسقاطها',
         'agreed_times' => 'المدد المتفق عليها',
         'waiting_or_work' => 'انتظار أو عمل',
-        'costs_a_month' => 'الكلفة الثابتة شهريًا',
+        'costs_a_month' => 'الكلفة الثابتة شهرياً',
         'teams' => 'الفرق',
         'autonomy' => 'مستوى الاستقلالية',
         'permissions_asked' => 'الصلاحيات',

@@ -23,10 +23,10 @@ return [
         'secrets' => [
             ['key' => 'client_id', 'names' => ['en' => 'Client ID of the application', 'ar' => 'معرّف التطبيق (Client ID)']],
             ['key' => 'client_secret', 'names' => ['en' => 'Client secret of the application', 'ar' => 'المفتاح السري للتطبيق (Client Secret)']],
-            ['key' => 'lasting', 'names' => ['en' => 'Refresh token', 'ar' => 'رمز التحديث (Refresh Token)'], 'says' => ['en' => 'Comes by itself once reading was allowed at Snapchat.', 'ar' => 'يصل تلقائيًا بعد الموافقة على القراءة لدى سناب شات.']],
+            ['key' => 'lasting', 'names' => ['en' => 'Refresh token', 'ar' => 'رمز التحديث (Refresh Token)'], 'says' => ['en' => 'Comes by itself once reading was allowed at Snapchat.', 'ar' => 'يصل تلقائياً بعد الموافقة على القراءة لدى سناب شات.']],
         ],
         'reads' => ['snapchat-marketing-api'], 'refuses' => ['snapchat-offline-conversions-api'],
-        'wide' => ['en' => 'Snapchat knows one right for all of its advertising. It reaches as far as the user who allows it, so let a user with the role Reports of the ad account do it. Nothing is written from here.', 'ar' => 'لدى سناب شات صلاحية واحدة لكل ما يخص الإعلانات، وحدودها حدود المستخدم الذي يمنحها. لذا دع مستخدمًا دوره «التقارير» في الحساب الإعلاني يمنحها. لا نكتب شيئًا من هنا.'],
+        'wide' => ['en' => 'Snapchat knows one right for all of its advertising. It reaches as far as the user who allows it, so let a user with the role Reports of the ad account do it. Nothing is written from here.', 'ar' => 'لدى سناب شات صلاحية واحدة لكل ما يخص الإعلانات، وحدودها حدود المستخدم الذي يمنحها. لذا دع مستخدماً دوره «التقارير» في الحساب الإعلاني يمنحها. لا نكتب شيئاً من هنا.'],
         'ask' => ['host' => 'accounts.snapchat.com', 'path' => '/login/oauth2/access_token', 'body' => ['grant_type' => 'refresh_token', 'refresh_token' => '{secret:lasting}', ...$token]],
         'gives' => ['token' => 'access_token', 'lasts' => 'expires_in', 'lasting' => 'refresh_token', 'scopes' => 'scope'],
         'rotates' => 'lasting',
@@ -38,7 +38,7 @@ return [
         'ends' => null,
         'how' => [
             'en' => 'In Snapchat Ads Manager open Business Details as an administrator of the organisation and create an OAuth application under OAuth Apps. Enter the address of return shown here as its redirect URI. The client secret is shown only once: copy both into the fields at once. Then a user with the role Reports of the ad account allows the reading.',
-            'ar' => 'في مدير إعلانات سناب شات افتح تفاصيل النشاط التجاري بصفتك مشرفًا على المنظمة، وأنشئ تطبيقًا من قسم OAuth Apps. أدخل عنوان العودة الظاهر هنا في خانة Redirect URI. يظهر المفتاح السري مرة واحدة فقط، فانسخ المعرّف والمفتاح إلى الحقول فورًا. بعد ذلك يوافق على القراءة مستخدم دوره «التقارير» في الحساب الإعلاني.',
+            'ar' => 'في مدير إعلانات سناب شات افتح تفاصيل النشاط التجاري بصفتك مشرفاً على المنظمة، وأنشئ تطبيقاً من قسم OAuth Apps. أدخل عنوان العودة الظاهر هنا في خانة Redirect URI. يظهر المفتاح السري مرة واحدة فقط، فانسخ المعرّف والمفتاح إلى الحقول فوراً. بعد ذلك يوافق على القراءة مستخدم دوره «التقارير» في الحساب الإعلاني.',
         ],
     ],
     'probe' => ['path' => '/v1/me/organizations', 'must' => ['organizations'], 'name' => 'organizations[0].organization.name'],

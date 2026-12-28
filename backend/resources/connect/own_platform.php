@@ -24,7 +24,7 @@ return [
     'hosts' => ['{own:server}'],
     'auth' => [
         'kind' => 'bearer',
-        'secrets' => [['key' => 'token', 'names' => ['en' => 'Reading key', 'ar' => 'مفتاح القراءة'], 'says' => ['en' => 'Made by whoever looks after the platform, long and random, and good for these questions only.', 'ar' => 'ينشئه المسؤول عن المنصة، طويلًا وعشوائيًا، ولا يصلح إلا لهذه الأسئلة.']]],
+        'secrets' => [['key' => 'token', 'names' => ['en' => 'Reading key', 'ar' => 'مفتاح القراءة'], 'says' => ['en' => 'Made by whoever looks after the platform, long and random, and good for these questions only.', 'ar' => 'ينشئه المسؤول عن المنصة، طويلاً وعشوائياً، ولا يصلح إلا لهذه الأسئلة.']]],
         'reads' => ['premier.read'],
         'ends' => null,
         'how' => [

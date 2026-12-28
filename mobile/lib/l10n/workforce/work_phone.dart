@@ -42,13 +42,13 @@ const Map<String, String> workPhoneAr = {
   'workforce.phone.work.closeTitle': 'هل تريد إغلاق هذا العمل؟',
   'workforce.phone.work.closeBody': 'لا يُنتظر منه شيء بعد ذلك. ويبقى ما تم فيه وتبقى نتائجه.',
   'workforce.phone.work.finishBody':
-      'ينتهي العمل بكلمتك وباسمك. وإذا كان له من يراجعه انتقل إليه أولًا.',
+      'ينتهي العمل بكلمتك وباسمك. وإذا كان له من يراجعه انتقل إليه أولاً.',
   'workforce.phone.work.reviewBody': 'بكلمتك هذه تقول إن النتيجة صحيحة، وينتهي العمل بها.',
   'workforce.phone.work.sendBack': 'إعادته',
   'workforce.phone.work.sendBackTitle': 'هل تريد إعادة هذا العمل؟',
-  'workforce.phone.work.sendBackBody': 'يعود إلى من يتولاه ويبقى مفتوحًا، ولا يُعدّ منتهيًا.',
+  'workforce.phone.work.sendBackBody': 'يعود إلى من يتولاه ويبقى مفتوحاً، ولا يُعدّ منتهياً.',
   'workforce.phone.work.reopenBody': 'يُستأنف العمل نفسه، ويبقى ما تم فيه حتى الآن.',
 
   // The parts of one piece of work, in the order they are asked for.
-  'workforce.phone.work.asked': 'المطلوب كاملًا',
+  'workforce.phone.work.asked': 'المطلوب كاملاً',
 };

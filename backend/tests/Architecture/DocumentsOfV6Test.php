@@ -172,7 +172,7 @@ final class DocumentsOfV6Test extends TestCase
         $delivered = json_decode(self::read('tools/v6/delivered.json'), true, 512, JSON_THROW_ON_ERROR);
         $finished = array_filter($delivered, static fn (array $row): bool => in_array($row['state'], ['tested', 'verified'], true));
 
-        self::assertSame(1, preg_match('/(\d+) متطلبًا من (\d+) مكتمل ومختبَر/u', self::partOf($report, 1), $told));
+        self::assertSame(1, preg_match('/(\d+) متطلباً من (\d+) مكتمل ومختبَر/u', self::partOf($report, 1), $told));
         self::assertSame([count($finished), preg_match_all('/^[A-Z][\w.]* \| /m', self::read('tools/v6/requirements.txt'))], [(int) $told[1], (int) $told[2]]);
 
         foreach (array_keys(array_diff_key($delivered, $finished)) as $number) {

@@ -14,7 +14,7 @@ return [
     'key' => 'ups', 'version' => 1, 'names' => ['en' => 'UPS', 'ar' => 'يو بي إس'], 'area' => 'logistics',
     'api' => ['version' => 'v1', 'read_on' => '2026-12-26', 'documents' => ['parcels' => "{$at}/Tracking.yaml", 'signing_in' => "{$at}/OAuthClientCredentials.yaml"]],
     'settings' => [
-        ['key' => 'name', 'names' => ['en' => 'Name of the account', 'ar' => 'اسم الحساب'], 'example' => 'invented-company', 'pattern' => '/^[A-Za-z0-9_-]{1,60}$/', 'says' => ['en' => 'A short name of your own: UPS tells none.', 'ar' => 'اسم قصير تختاره أنت، لأن UPS لا تذكر اسمًا.']],
+        ['key' => 'name', 'names' => ['en' => 'Name of the account', 'ar' => 'اسم الحساب'], 'example' => 'invented-company', 'pattern' => '/^[A-Za-z0-9_-]{1,60}$/', 'says' => ['en' => 'A short name of your own: UPS tells none.', 'ar' => 'اسم قصير تختاره أنت، لأن UPS لا تذكر اسماً.']],
         ['key' => 'parcel', 'names' => ['en' => 'Number of one of your parcels', 'ar' => 'رقم إحدى شحناتك'], 'example' => '1Z0000000000000101', 'pattern' => '/^1Z[0-9A-Z]{16}$/', 'says' => ['en' => 'The connection is tried with a question about it.', 'ar' => 'يُجرَّب الاتصال بالسؤال عنها.']],
     ],
     'hosts' => ['onlinetools.ups.com'],
@@ -26,7 +26,7 @@ return [
         'reads' => ['track'],
         'how' => [
             'en' => 'On developer.ups.com, signed in with the profile that holds the shipper number, open Apps and add an app only for this platform. Choose the product "Tracking" and nothing else: not Shipping, not Pickup, not Rating. Then enter its client ID and client secret here.',
-            'ar' => 'في developer.ups.com، بالملف الذي يحمل رقم الشاحن، افتح Apps وأضف تطبيقًا لهذه المنصة وحدها. اختر المنتج «Tracking» فقط، لا Shipping ولا Pickup ولا Rating. ثم أدخل هنا Client ID وClient secret.',
+            'ar' => 'في developer.ups.com، بالملف الذي يحمل رقم الشاحن، افتح Apps وأضف تطبيقاً لهذه المنصة وحدها. اختر المنتج «Tracking» فقط، لا Shipping ولا Pickup ولا Rating. ثم أدخل هنا Client ID وClient secret.',
         ],
     ],
     'probe' => $ask('{parcel}') + ['must' => ['trackResponse.shipment']],

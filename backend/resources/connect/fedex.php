@@ -21,7 +21,7 @@ return [
     'key' => 'fedex', 'version' => 1, 'names' => ['en' => 'FedEx', 'ar' => 'فيديكس'], 'area' => 'logistics',
     'api' => ['version' => 'v1', 'read_on' => '2026-12-26', 'documents' => ['parcels' => $track, 'signing_in' => 'https://developer.fedex.com/api/en-us/catalog/authorization/v1/docs.html', 'limits' => 'https://developer.fedex.com/api/en-us/guides/ratelimits.html', 'codes' => 'https://developer.fedex.com/api/en-us/guides/api-reference.html']],
     'settings' => [
-        ['key' => 'name', 'names' => ['en' => 'Name of the account', 'ar' => 'اسم الحساب'], 'example' => 'invented-company', 'pattern' => '/^[A-Za-z0-9_-]{1,60}$/', 'says' => ['en' => 'A short name of your own: FedEx tells none.', 'ar' => 'اسم قصير تختاره أنت، لأن فيديكس لا تذكر اسمًا.']],
+        ['key' => 'name', 'names' => ['en' => 'Name of the account', 'ar' => 'اسم الحساب'], 'example' => 'invented-company', 'pattern' => '/^[A-Za-z0-9_-]{1,60}$/', 'says' => ['en' => 'A short name of your own: FedEx tells none.', 'ar' => 'اسم قصير تختاره أنت، لأن فيديكس لا تذكر اسماً.']],
         ['key' => 'parcel', 'names' => ['en' => 'Number of one of your parcels', 'ar' => 'رقم إحدى شحناتك'], 'example' => '000000000101', 'pattern' => '/^[0-9]{12,22}$/', 'says' => ['en' => 'The connection is tried with a question about it. Any parcel sent in the last weeks will do.', 'ar' => 'يُجرَّب الاتصال بالسؤال عنها. تصلح أي شحنة أُرسلت في الأسابيع الأخيرة.']],
     ],
     'hosts' => ['apis.fedex.com'],
@@ -33,7 +33,7 @@ return [
         'reads' => ['track'],
         'how' => [
             'en' => 'On developer.fedex.com create an organization, then a project only for this platform. Choose "Track API" alone: not Ship, not Pickup, not Rate. Whoever holds the keys of a project can do everything the project was given. Move the project to production, copy the API key and the secret key from its overview, and enter them here.',
-            'ar' => 'في developer.fedex.com أنشئ مؤسسة ثم مشروعًا لهذه المنصة وحدها. اختر «Track API» فقط، لا Ship ولا Pickup ولا Rate، فمن يحمل مفاتيح المشروع يستطيع كل ما أُعطي للمشروع. انقل المشروع إلى الإنتاج، ثم انسخ API key وSecret key من صفحته وأدخلهما هنا.',
+            'ar' => 'في developer.fedex.com أنشئ مؤسسة ثم مشروعاً لهذه المنصة وحدها. اختر «Track API» فقط، لا Ship ولا Pickup ولا Rate، فمن يحمل مفاتيح المشروع يستطيع كل ما أُعطي للمشروع. انقل المشروع إلى الإنتاج، ثم انسخ API key وSecret key من صفحته وأدخلهما هنا.',
         ],
     ],
     'probe' => [...$ask('{parcel}'), 'must' => ['output.completeTrackResults']],

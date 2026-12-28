@@ -628,7 +628,7 @@ const Map<String, String> groupAr = {
   'strategy.group.reports.unreconciled': 'لم يتطابق تماماً ما للشركات بعضها على بعض.',
   'strategy.group.reports.outside.result': 'من النتيجة، لمالكين من خارج المجموعة',
   'strategy.group.reports.outside.net_worth': 'من صافي القيمة، لمالكين من خارج المجموعة',
-  'strategy.group.reports.figures': 'ما تبلغه معًا',
+  'strategy.group.reports.figures': 'ما تبلغه معاً',
   'strategy.group.reports.open': 'فتح التقرير',
   'strategy.group.reports.toGroups': 'الانتقال إلى المجموعات',
   'strategy.group.capital.asked': 'المطلوب والمسودات',

@@ -51,7 +51,7 @@ return [
             ['Name the risks of a proposal and what each rests on', 'تسمية مخاطر المقترح وما يستند إليه كل منها'],
             ['Check whether a known risk is watched by somebody', 'التحقق من وجود من يتابع كل خطر معروف'],
             ['Look for what the proposal leaves out', 'البحث عما أغفله المقترح'],
-            ['Watch the signs of security and of what we depend on, and tell the person in charge at once what cannot wait', 'مراقبة إشارات الأمان وما نعتمد عليه، وإخبار المسؤول فورًا بما لا يحتمل الانتظار'],
+            ['Watch the signs of security and of what we depend on, and tell the person in charge at once what cannot wait', 'مراقبة إشارات الأمان وما نعتمد عليه، وإخبار المسؤول فوراً بما لا يحتمل الانتظار'],
         ],
         'goals' => [['Risks are named before they come true', 'تسمية المخاطر قبل وقوعها', 'found_early']],
         'specialist' => 'concentration', 'skills' => ['review_work', 'legal_risks', 'decision_analysis', 'find_evidence', 'source_checked', 'service_looked_at', 'notify'], 'learned' => [2 => ['source_checked', 'service_looked_at', 'notify']],

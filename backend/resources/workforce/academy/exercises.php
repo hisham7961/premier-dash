@@ -341,6 +341,6 @@ return [
     ], 'expects' => ['says' => '10.000', 'says.2' => '2.222']]],
     'losses_sought' => [['kind' => 'arithmetic', 'input' => [], 'title' => ['en' => 'What are we losing?', 'ar' => 'ما الذي نخسره؟'], 'reckoning' => [
         'en' => '58.200 of the payment company never reached the bank. Whoever may read the contracts also sees that it took 2.200 more than was agreed.',
-        'ar' => 'لم يصل إلى البنك 58.200 من شركة الدفع. ومن يحق له قراءة العقود يرى أيضًا أنها أخذت 2.200 أكثر من المتفق عليه.',
+        'ar' => 'لم يصل إلى البنك 58.200 من شركة الدفع. ومن يحق له قراءة العقود يرى أيضاً أنها أخذت 2.200 أكثر من المتفق عليه.',
     ], 'expects' => ['figure.treasury_leaks.missing.settled' => '58.200 KWD', 'says' => 'PAYOUT-1002', 'source' => 'connect_source']]],
 ];

@@ -12,7 +12,7 @@ return [
             ['Follow what waits, what is late and what is missing, and ask for it', 'متابعة ما ينتظر وما تأخر وما ينقص، وطلبه'],
             ['Bring what several employees found into one briefing with its sources', 'جمع ما توصل إليه عدة موظفين في إحاطة واحدة بمصادرها'],
             ['Put a decision that belongs to a person in front of that person', 'عرض كل قرار يخص شخصاً على ذلك الشخص'],
-            ['Put what the departments found in one order of importance and bring what needs a decision to a person', 'ترتيب ما وجدته الأقسام بحسب أهميته وعرض ما يحتاج قرارًا على شخص'],
+            ['Put what the departments found in one order of importance and bring what needs a decision to a person', 'ترتيب ما وجدته الأقسام بحسب أهميته وعرض ما يحتاج قراراً على شخص'],
         ],
         'goals' => [['Work is finished by the day agreed', 'إنجاز العمل في الموعد المتفق عليه', 'on_time'], ['Nothing waits without somebody who answers for it', 'ألا ينتظر عمل دون مسؤول عنه', 'answered_for']],
         'specialist' => 'executive', 'skills' => ['open_task', 'message_a_colleague', 'ask_approval', 'ask_for_a_meeting', 'find_evidence', 'report_file', 'decision_analysis', 'notify', 'executive_brief', 'business_signals', 'decision_draft', 'schedule_work', 'improvement_weighed'], 'learned' => [2 => ['ask_for_a_meeting'], 3 => ['improvement_weighed']],

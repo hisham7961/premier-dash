@@ -12,7 +12,7 @@ return [
     'auth' => [
         'kind' => 'basic',
         'secrets' => [['key' => 'user', 'names' => ['en' => 'User', 'ar' => 'المستخدم']], ['key' => 'password', 'names' => ['en' => 'Password', 'ar' => 'كلمة المرور']]],
-        'reads' => [], 'how' => ['en' => 'Whoever runs the server gives a user that only reads.', 'ar' => 'يعطيك من يدير الخادم مستخدمًا للقراءة فقط.'],
+        'reads' => [], 'how' => ['en' => 'Whoever runs the server gives a user that only reads.', 'ar' => 'يعطيك من يدير الخادم مستخدماً للقراءة فقط.'],
     ],
     'probe' => ['path' => '/state.json', 'must' => ['list'], 'name' => 'list'],
     'sources' => ['kind' => 'system', 'one' => ['key' => 'list', 'name' => 'list', 'currency' => 'currency']],

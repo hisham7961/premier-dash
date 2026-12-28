@@ -25,12 +25,12 @@ return [
             ['key' => 'client_secret', 'names' => ['en' => 'Value of the client secret', 'ar' => 'قيمة سر العميل'], 'says' => ['en' => 'The value, not its ID. Azure shows it once.', 'ar' => 'القيمة لا المعرّف، ويعرضها أزور مرة واحدة.']],
         ],
         'reads' => ['https://management.azure.com/.default'],
-        'wide' => ['en' => 'Azure knows one scope here. What it may do is decided by the roles on the subscription: give Reader and Cost Management Reader only. Nothing is written from here.', 'ar' => 'لا يعرف أزور هنا إلا نطاقًا واحدًا، وما يسمح به تحدده الأدوار على الاشتراك: امنح دوري Reader وCost Management Reader فقط. لا شيء يُكتب من هنا.'],
+        'wide' => ['en' => 'Azure knows one scope here. What it may do is decided by the roles on the subscription: give Reader and Cost Management Reader only. Nothing is written from here.', 'ar' => 'لا يعرف أزور هنا إلا نطاقاً واحداً، وما يسمح به تحدده الأدوار على الاشتراك: امنح دوري Reader وCost Management Reader فقط. لا شيء يُكتب من هنا.'],
         'ask' => ['host' => 'login.microsoftonline.com', 'path' => '/{tenant}/oauth2/v2.0/token', 'body' => ['grant_type' => 'client_credentials', 'client_id' => '{secret:client_id}', 'client_secret' => '{secret:client_secret}', 'scope' => 'https://management.azure.com/.default']],
         'gives' => ['token' => 'access_token', 'lasts' => 'expires_in'],
         'how' => [
             'en' => 'In the Azure portal open Microsoft Entra ID, App registrations, and register an application without a redirect address. Under Certificates & secrets make a client secret and copy its value. Then open the subscription, Access control (IAM), and give this application the roles Reader and Cost Management Reader, no other. Write down when the secret ends. It costs nothing.',
-            'ar' => 'في بوابة أزور افتح Microsoft Entra ID ثم App registrations وسجّل تطبيقًا بلا عنوان إعادة توجيه. ضمن Certificates & secrets أنشئ سر عميل وانسخ قيمته. ثم افتح الاشتراك ثم Access control (IAM) وامنح هذا التطبيق دوري Reader وCost Management Reader دون غيرهما. دوّن تاريخ انتهاء السر. لا رسوم على ذلك.',
+            'ar' => 'في بوابة أزور افتح Microsoft Entra ID ثم App registrations وسجّل تطبيقاً بلا عنوان إعادة توجيه. ضمن Certificates & secrets أنشئ سر عميل وانسخ قيمته. ثم افتح الاشتراك ثم Access control (IAM) وامنح هذا التطبيق دوري Reader وCost Management Reader دون غيرهما. دوّن تاريخ انتهاء السر. لا رسوم على ذلك.',
         ],
     ],
     'probe' => ['path' => '/subscriptions/{subscription}', 'query' => ['api-version' => '2022-12-01'], 'must' => ['subscriptionId'], 'name' => 'displayName'],
@@ -83,7 +83,7 @@ return [
     ],
     'gaps' => [
         'en' => ['Costs are estimates until the invoice, without prepaid credits, taxes and support charges.', 'The first costs of a new subscription can take up to 48 hours to be told.', 'Of resources, machines, disks, public addresses, SQL databases and storage accounts are listed.'],
-        'ar' => ['التكاليف تقديرية حتى صدور الفاتورة، ولا تشمل الأرصدة المدفوعة مقدمًا ولا الضرائب ولا رسوم الدعم.', 'قد تتأخر التكاليف الأولى لاشتراك جديد حتى 48 ساعة.', 'تُسرد من الموارد الأجهزة والأقراص والعناوين العامة وقواعد SQL وحسابات التخزين.'],
+        'ar' => ['التكاليف تقديرية حتى صدور الفاتورة، ولا تشمل الأرصدة المدفوعة مقدماً ولا الضرائب ولا رسوم الدعم.', 'قد تتأخر التكاليف الأولى لاشتراك جديد حتى 48 ساعة.', 'تُسرد من الموارد الأجهزة والأقراص والعناوين العامة وقواعد SQL وحسابات التخزين.'],
     ],
     'costs' => null,
 ];

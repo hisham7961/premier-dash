@@ -32,7 +32,7 @@ return [
         'says' => ['en' => 'api for Kuwait, Bahrain, Jordan and Oman, api-sa for Saudi Arabia, api-ae for the Emirates, api-qa for Qatar, api-eg for Egypt. An account with several countries has a key for each: connect each by itself.', 'ar' => 'api للكويت والبحرين والأردن وعُمان، وapi-sa للسعودية، وapi-ae للإمارات، وapi-qa لقطر، وapi-eg لمصر. للحساب الذي يشمل عدة دول مفتاح لكل دولة: اربط كل واحدة على حدة.'],
     ], [
         'key' => 'name', 'names' => ['en' => 'Name of the account', 'ar' => 'اسم الحساب'], 'example' => 'invented-store-kw', 'pattern' => '/^[A-Za-z0-9_-]{1,60}$/',
-        'says' => ['en' => 'A short name of your own, such as the shop and its country: MyFatoorah tells none.', 'ar' => 'اسم قصير تختاره أنت، كاسم المتجر وبلده، لأن ماي فاتورة لا تذكر اسمًا.'],
+        'says' => ['en' => 'A short name of your own, such as the shop and its country: MyFatoorah tells none.', 'ar' => 'اسم قصير تختاره أنت، كاسم المتجر وبلده، لأن ماي فاتورة لا تذكر اسماً.'],
     ]],
     'hosts' => ['{country}.myfatoorah.com'],
     'auth' => [
@@ -41,7 +41,7 @@ return [
         'reads' => ['GetInvoicesReport', 'GetDepositsReport', 'GetDepositedInvoicesReport', 'GetAccountStatementReport'], 'refuses' => ['*Refund', '*Payment', '*Supplier', 'Transfer*', 'Super*'],
         'how' => [
             'en' => 'In the MyFatoorah portal, with the main account, open Integration Settings, API Key, and add a key. Under Permissions tick only GetInvoicesReport, GetDepositsReport, GetDepositedInvoicesReport and GetAccountStatementReport. Never tick a permission that creates or changes payments, refunds or suppliers. Choose a day on which it ends and note it here. The user who made the key has to stay active, or the key ends with that user.',
-            'ar' => 'في بوابة ماي فاتورة وبالحساب الرئيسي افتح Integration Settings ثم API Key وأضف مفتاحًا. حدّد من Permissions هذه الأربع فقط: GetInvoicesReport وGetDepositsReport وGetDepositedInvoicesReport وGetAccountStatementReport. لا تحدّد أبدًا صلاحية تنشئ أو تغيّر مدفوعات أو مبالغ معادة أو موردين. اختر تاريخ انتهاء وسجّله هنا. يجب أن يبقى المستخدم الذي أنشأ المفتاح مفعّلًا، وإلا توقف المفتاح معه.',
+            'ar' => 'في بوابة ماي فاتورة وبالحساب الرئيسي افتح Integration Settings ثم API Key وأضف مفتاحاً. حدّد من Permissions هذه الأربع فقط: GetInvoicesReport وGetDepositsReport وGetDepositedInvoicesReport وGetAccountStatementReport. لا تحدّد أبداً صلاحية تنشئ أو تغيّر مدفوعات أو مبالغ معادة أو موردين. اختر تاريخ انتهاء وسجّله هنا. يجب أن يبقى المستخدم الذي أنشأ المفتاح مفعّلاً، وإلا توقف المفتاح معه.',
         ],
     ],
     'probe' => ['path' => '/v3/reports/accountStatement', 'query' => ['page' => 1, 'pageSize' => 1], 'must' => ['Data.Pagination.PagesCount']],
@@ -97,7 +97,7 @@ return [
     ],
     'gaps' => [
         'en' => ['Fees that are not charged for a single payment, such as a subscription or the fee of a deposit, are in the statement of the account and are not read.', 'How far a key reaches is not told by MyFatoorah. Give one that only reads reports.', 'MyFatoorah does not say whose a key is. After another key was given, nothing is read until a person gives the source to its company once more.'],
-        'ar' => ['الرسوم غير المرتبطة بدفعة واحدة، كالاشتراك أو رسوم الإيداع، موجودة في كشف الحساب ولا تُقرأ.', 'لا تذكر ماي فاتورة مدى صلاحيات المفتاح، فأعطِ مفتاحًا يقرأ التقارير فقط.', 'لا تذكر ماي فاتورة لمن المفتاح. بعد إعطاء مفتاح آخر لا يُقرأ شيء حتى يسند شخصٌ المصدر إلى شركته مرة أخرى.'],
+        'ar' => ['الرسوم غير المرتبطة بدفعة واحدة، كالاشتراك أو رسوم الإيداع، موجودة في كشف الحساب ولا تُقرأ.', 'لا تذكر ماي فاتورة مدى صلاحيات المفتاح، فأعطِ مفتاحاً يقرأ التقارير فقط.', 'لا تذكر ماي فاتورة لمن المفتاح. بعد إعطاء مفتاح آخر لا يُقرأ شيء حتى يسند شخصٌ المصدر إلى شركته مرة أخرى.'],
     ],
     'costs' => null,
 ];

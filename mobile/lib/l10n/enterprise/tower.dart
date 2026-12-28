@@ -105,7 +105,7 @@ const Map<String, String> towerAr = {
   'enterprise.tower.somebody': 'شخص ما',
   'enterprise.tower.propose': 'اقتراح أوزان أخرى',
   'enterprise.tower.proposed': 'ينتظر الموافقة.',
-  'enterprise.tower.waits': 'اقترح {by} أوزانًا أخرى. وهي تنتظر الموافقة.',
+  'enterprise.tower.waits': 'اقترح {by} أوزاناً أخرى. وهي تنتظر الموافقة.',
   'enterprise.tower.openRequest': 'فتح الطلب',
   'enterprise.tower.proposeMeans': 'لا يُحسب إلا نسبة بعضها إلى بعض. والجزء الذي وزنه 0 لا يُحسب.',
   'enterprise.tower.noScores': 'لا توجد هنا درجة لها أوزان.',

@@ -7,16 +7,16 @@ const SUBJECTS = [{ code: 'value_added_tax', ...VAT }, { code: 'employment', en:
 const paged = (rows, over = {}) => ({ total: rows.length, current_page: 1, per_page: 25, last_page: 1, ...over });
 
 export const STATES = {
-    observed: worded('observed', 'Found by itself, and nobody has said yet what it is', 'وُجد تلقائيًا، ولم يقل أحد بعد ما هو'),
+    observed: worded('observed', 'Found by itself, and nobody has said yet what it is', 'وُجد تلقائياً، ولم يقل أحد بعد ما هو'),
     proposed: worded('proposed', 'Nobody has accepted it yet', 'لم يقبله أحد بعد'),
-    rejected: worded('rejected', 'Refused as a source', 'رُفض مصدرًا'),
+    rejected: worded('rejected', 'Refused as a source', 'رُفض مصدراً'),
 };
 const LIST = worded('site_map', 'In the list of pages the site gives itself', 'في قائمة الصفحات التي يعطيها الموقع');
-const LISTED = worded('listed_site', 'A person listed it as a public body’s site', 'سمّاه شخص موقعًا لجهة عامة');
+const LISTED = worded('listed_site', 'A person listed it as a public body’s site', 'سمّاه شخص موقعاً لجهة عامة');
 
 export const seen = (over = {}) => ({
     id: 41, name: 'Act on value added tax', name_ar: null, title: 'Act on value added tax', url: 'https://law.example.test/acts/value-added-tax', original_language: 'en', language_was_said: true,
-    review_state: STATES.observed, standing: worded('observed', 'Found by itself. Nobody has said yet what it is, and nothing is cited from it.', 'وُجد تلقائيًا. لم يقل أحد بعد ما هو، ولا يُستشهد بشيء منه.'),
+    review_state: STATES.observed, standing: worded('observed', 'Found by itself. Nobody has said yet what it is, and nothing is cited from it.', 'وُجد تلقائياً. لم يقل أحد بعد ما هو، ولا يُستشهد بشيء منه.'),
     kind: worded('other_official', 'Another official publication', 'منشور رسمي آخر'), jurisdiction: place, authority: null,
     publisher_known_by: LISTED, topic: 'value_added_tax', topic_name: VAT, how: LIST,
     published_on: '2026-02-03', modified_on: null, effective_on: '2026-03-01', effective_quote: 'This Act takes effect on 1 March 2026.', effective_doubt: null,

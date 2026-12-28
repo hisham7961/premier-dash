@@ -56,7 +56,7 @@ return [
         'ends' => null,
         'how' => [
             'en' => 'Your business needs an app of its own at Meta for Developers with the Marketing API added to it. In Meta Business Suite, open the settings of the business, Users, System users, and add one as an employee and not as an administrator. Give it your advertising accounts with the right to view their performance and nothing more. Then generate a token for your app and tick ads_read, and nothing else. For your own accounts no review by Meta is needed; until Meta raises the app to full access it answers fewer questions an hour. If your business has to use tokens that expire, make a new one every 60 days and enter it here.',
-            'ar' => 'تحتاج شركتك إلى تطبيق خاص بها في Meta for Developers مضافًا إليه Marketing API. من إعدادات النشاط التجاري في Meta Business Suite افتح المستخدمون ثم مستخدمو النظام، وأضف مستخدمًا بدور موظف لا مسؤول. امنحه حساباتك الإعلانية بصلاحية عرض الأداء فقط. ثم أنشئ رمزًا لتطبيقك وحدّد ads_read ولا شيء غيرها. لا تحتاج حساباتك أنت إلى مراجعة من ميتا، لكنها تجيب عن أسئلة أقل في الساعة إلى أن ترفع مستوى التطبيق. وإن كانت شركتك ملزمة برموز تنتهي، فأنشئ رمزًا جديدًا كل 60 يومًا وأدخله هنا.',
+            'ar' => 'تحتاج شركتك إلى تطبيق خاص بها في Meta for Developers مضافاً إليه Marketing API. من إعدادات النشاط التجاري في Meta Business Suite افتح المستخدمون ثم مستخدمو النظام، وأضف مستخدماً بدور موظف لا مسؤول. امنحه حساباتك الإعلانية بصلاحية عرض الأداء فقط. ثم أنشئ رمزاً لتطبيقك وحدّد ads_read ولا شيء غيرها. لا تحتاج حساباتك أنت إلى مراجعة من ميتا، لكنها تجيب عن أسئلة أقل في الساعة إلى أن ترفع مستوى التطبيق. وإن كانت شركتك ملزمة برموز تنتهي، فأنشئ رمزاً جديداً كل 60 يوماً وأدخله هنا.',
         ],
     ],
     'probe' => ['path' => "{$version}/me", 'query' => ['fields' => 'id,name'], 'must' => ['id'], 'name' => 'name'],
@@ -123,6 +123,6 @@ return [
     'costs' => null,
     'gaps' => [
         'en' => ['Meta does not say whether tax is in what was spent, and it is not its bill.', 'The last 28 days still change; each reading asks for them again.', 'What was spent on advertisements deleted before the first reading may be missing.', 'No reach over several days: the days cannot be added.'],
-        'ar' => ['لا تذكر ميتا هل يشمل الإنفاق الضريبة، وهو ليس فاتورتها.', 'تتغير آخر 28 يومًا، فتُقرأ من جديد في كل مرة.', 'قد يغيب ما أُنفق على إعلانات حُذفت قبل أول قراءة.', 'لا يُعرف الوصول لعدة أيام معًا، فأيامه لا تُجمع.'],
+        'ar' => ['لا تذكر ميتا هل يشمل الإنفاق الضريبة، وهو ليس فاتورتها.', 'تتغير آخر 28 يوماً، فتُقرأ من جديد في كل مرة.', 'قد يغيب ما أُنفق على إعلانات حُذفت قبل أول قراءة.', 'لا يُعرف الوصول لعدة أيام معاً، فأيامه لا تُجمع.'],
     ],
 ];

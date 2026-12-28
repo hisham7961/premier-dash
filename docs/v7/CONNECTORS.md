@@ -29,57 +29,57 @@ What was read from a trial or a real account is never written by a release. It f
 
 | Connector | Area | Proven by | What it tells | Interface, and when its documentation was read |
 |---|---|---|---|---|
-| Mercury (`mercury`) | Banking | 7 invented answers | `movements`, `balances` | v1, 2026-12-26 |
-| Wise (`wise`) | Banking | 5 invented answers | `movements`, `balances` | 2026Q4, 2026-12-26 |
-| Amazon (sellers) (`amazon_seller`) | Commerce | 14 invented answers | `orders`, `returns`, `listings`, `stock`, `payouts` | orders 2026-01-01, finances 2024-06-19 and v0, listings 2021-08-01, sellers v1, 2026-12-26 |
+| Mercury (`mercury`) | Banking | nothing yet | `movements`, `balances` | v1, 2026-12-26 |
+| Wise (`wise`) | Banking | nothing yet | `movements`, `balances` | 2026Q4, 2026-12-26 |
+| Amazon (sellers) (`amazon_seller`) | Commerce | nothing yet | `orders`, `returns`, `listings`, `stock`, `payouts` | orders 2026-01-01, finances 2024-06-19 and v0, listings 2021-08-01, sellers v1, 2026-12-26 |
 | BigCommerce (`bigcommerce`) | Commerce | 11 invented answers | `orders`, `returns`, `listings`, `promotions` | v2/v3, 2026-12-26 |
-| Magento / Adobe Commerce (`magento`) | Commerce | 11 invented answers | `orders`, `returns`, `listings`, `promotions` | V1, 2026-12-26 |
-| Salla (`salla`) | Commerce | 10 invented answers | `orders`, `listings`, `promotions` | admin/v2, 2026-12-26 |
-| Shopify (`shopify`) | Commerce | 16 invented answers | `orders`, `returns`, `listings`, `promotions`, `payouts` | 2026-10, 2026-12-26 |
-| Trendyol (`trendyol`) | Commerce | 18 invented answers | `orders`, `returns`, `listings`, `payouts` | v2, 2026-12-26 |
-| WooCommerce (`woocommerce`) | Commerce | 8 invented answers | `orders`, `returns`, `listings`, `promotions` | wc/v3, 2026-12-26 |
-| Zid (`zid`) | Commerce | 10 invented answers | `orders`, `returns`, `listings`, `promotions` | v1, 2026-12-26 |
-| noon (`noon`) | Commerce | 6 invented answers | `orders` | v1, 2026-12-26 |
-| DHL (`dhl`) | Logistics | 7 invented answers | `parcels` | v1, 2026-12-26 |
-| FedEx (`fedex`) | Logistics | 5 invented answers | `parcels` | v1, 2026-12-26 |
-| LogesTechs (`logestechs`) | Logistics | 7 invented answers | `parcels` | v5, 2026-12-26 |
-| UPS (`ups`) | Logistics | 6 invented answers | `parcels` | v1, 2026-12-26 |
-| Amazon Ads (`amazon_ads`) | Marketing | 10 invented answers | `ad_days`, `campaigns` | v1, 2026-12-27 |
-| Apple Ads (`apple_ads`) | Marketing | 7 invented answers | `ad_days`, `campaigns` | v1, 2026-12-26 |
-| Google Ads (`google_ads`) | Marketing | 11 invented answers | `ad_days`, `campaigns`, `creatives` | v26, 2026-12-26 |
-| Google Analytics 4 (`ga4`) | Marketing | 3 invented answers | `web_days` | v1beta, 2026-12-26 |
-| Google Search Console (`search_console`) | Marketing | 4 invented answers | `search_days` | v3, 2026-12-26 |
-| Meta Ads (`meta_ads`) | Marketing | 13 invented answers | `ad_days`, `campaigns`, `creatives` | v26.0, 2026-12-26 |
-| Microsoft Advertising (`microsoft_ads`) | Marketing | 8 invented answers | `ad_days`, `campaigns` | v13, 2026-12-27 |
-| Snapchat Ads (`snapchat_ads`) | Marketing | 9 invented answers | `ad_days`, `campaigns`, `creatives` | v1, 2026-12-26 |
-| A platform of one's own (`own_platform`) | Own | 9 invented answers | `plans`, `subscriptions`, `bills`, `usage_days`, `service_checks`, `incidents` | v1, 2026-12-26 |
-| A shop or interface of one's own (`own_shop`) | Own | 7 invented answers | `orders`, `returns`, `listings` | v1, 2026-12-26 |
-| A supplier portal (`supplier_portal`) | Own | 6 invented answers | `supplies`, `freights` | v1, 2026-12-26 |
-| A warehouse system (`own_warehouse`) | Own | 5 invented answers | `stock`, `freights` | v1, 2026-12-26 |
-| Marketing figures of one's own (`own_marketing`) | Own | 6 invented answers | `campaigns`, `ad_days`, `web_days` | v1, 2026-12-26 |
-| Parcels of one's own or of another delivery company (`own_logistics`) | Own | 6 invented answers | `parcels`, `payouts` | v1, 2026-12-26 |
-| MyFatoorah (`myfatoorah`) | Payments | 11 invented answers | `charges`, `refunds`, `disputes`, `payouts`, `balances` | v3, 2026-12-26 |
-| PayPal (`paypal`) | Payments | 9 invented answers | `charges`, `refunds`, `disputes`, `payouts`, `balances` | v1, 2026-12-26 |
-| Stripe (`stripe`) | Payments | 17 invented answers | `charges`, `refunds`, `disputes`, `payouts`, `balances` | 2026-12-16.endive, 2026-12-26 |
-| Tabby (`tabby`) | Payments | 7 invented answers | `charges`, `refunds`, `disputes` | v2, 2026-12-26 |
-| Tamara (`tamara`) | Payments | 4 invented answers | `disputes` | v1, 2026-12-26 |
-| Amazon Web Services (`aws`) | Technology | 8 invented answers | `cost_lines`, `resources` | 2016-11-15, 2026-12-27 |
-| Anthropic (`anthropic`) | Technology | 8 invented answers | `cost_lines`, `usage_days` | 2026-10-21, 2026-12-27 |
-| App Store Connect (`app_store_connect`) | Technology | 5 invented answers | `usage_days` | v1, 2026-12-27 |
-| Cloudflare (`cloudflare`) | Technology | 7 invented answers | `cost_lines`, `resources` | v4, 2026-12-27 |
-| DigitalOcean (`digitalocean`) | Technology | 8 invented answers | `cost_lines`, `resources` | v2, 2026-12-27 |
-| GitHub (`github`) | Technology | 11 invented answers | `work_items`, `resources` | 2026-03-10, 2026-12-27 |
-| GitLab (`gitlab`) | Technology | 10 invented answers | `work_items`, `resources` | v4, 2026-12-27 |
-| Google Cloud (`google_cloud`) | Technology | 7 invented answers | `cost_lines`, `resources` | v2, 2026-12-27 |
-| Google Play (`google_play`) | Technology | 6 invented answers | `usage_days` | v1, 2026-12-27 |
-| Grafana (`grafana`) | Technology | 3 invented answers | `incidents` | 1, 2026-12-27 |
-| Hetzner Cloud (`hetzner`) | Technology | 9 invented answers | `resources` | v1, 2026-12-27 |
-| LiteLLM (`litellm`) | Technology | 6 invented answers | `cost_lines`, `usage_days` | 1, 2026-12-27 |
-| Microsoft Azure (`azure`) | Technology | 7 invented answers | `cost_lines`, `resources` | 2026-06-01, 2026-12-27 |
-| OpenAI (`openai`) | Technology | 12 invented answers | `cost_lines`, `usage_days` | v1, 2026-12-27 |
-| Own telemetry (Prometheus) (`own_telemetry`) | Technology | 5 invented answers | `service_checks` | v1, 2026-12-27 |
-| Sentry (`sentry`) | Technology | 16 invented answers | `service_checks`, `usage_days`, `incidents`, `resources` | 0, 2026-12-27 |
-| Stripe Billing (`stripe_billing`) | Technology | 8 invented answers | `subscriptions`, `plans`, `bills` | 2026-12-16.endive, 2026-12-27 |
+| Magento / Adobe Commerce (`magento`) | Commerce | nothing yet | `orders`, `returns`, `listings`, `promotions` | V1, 2026-12-26 |
+| Salla (`salla`) | Commerce | nothing yet | `orders`, `listings`, `promotions` | admin/v2, 2026-12-26 |
+| Shopify (`shopify`) | Commerce | nothing yet | `orders`, `returns`, `listings`, `promotions`, `payouts` | 2026-10, 2026-12-26 |
+| Trendyol (`trendyol`) | Commerce | nothing yet | `orders`, `returns`, `listings`, `payouts` | v2, 2026-12-26 |
+| WooCommerce (`woocommerce`) | Commerce | nothing yet | `orders`, `returns`, `listings`, `promotions` | wc/v3, 2026-12-26 |
+| Zid (`zid`) | Commerce | nothing yet | `orders`, `returns`, `listings`, `promotions` | v1, 2026-12-26 |
+| noon (`noon`) | Commerce | nothing yet | `orders` | v1, 2026-12-26 |
+| DHL (`dhl`) | Logistics | nothing yet | `parcels` | v1, 2026-12-26 |
+| FedEx (`fedex`) | Logistics | nothing yet | `parcels` | v1, 2026-12-26 |
+| LogesTechs (`logestechs`) | Logistics | nothing yet | `parcels` | v5, 2026-12-26 |
+| UPS (`ups`) | Logistics | nothing yet | `parcels` | v1, 2026-12-26 |
+| Amazon Ads (`amazon_ads`) | Marketing | nothing yet | `ad_days`, `campaigns` | v1, 2026-12-27 |
+| Apple Ads (`apple_ads`) | Marketing | nothing yet | `ad_days`, `campaigns` | v1, 2026-12-26 |
+| Google Ads (`google_ads`) | Marketing | nothing yet | `ad_days`, `campaigns`, `creatives` | v26, 2026-12-26 |
+| Google Analytics 4 (`ga4`) | Marketing | nothing yet | `web_days` | v1beta, 2026-12-26 |
+| Google Search Console (`search_console`) | Marketing | nothing yet | `search_days` | v3, 2026-12-26 |
+| Meta Ads (`meta_ads`) | Marketing | nothing yet | `ad_days`, `campaigns`, `creatives` | v26.0, 2026-12-26 |
+| Microsoft Advertising (`microsoft_ads`) | Marketing | nothing yet | `ad_days`, `campaigns` | v13, 2026-12-27 |
+| Snapchat Ads (`snapchat_ads`) | Marketing | nothing yet | `ad_days`, `campaigns`, `creatives` | v1, 2026-12-26 |
+| A platform of one's own (`own_platform`) | Own | nothing yet | `plans`, `subscriptions`, `bills`, `usage_days`, `service_checks`, `incidents` | v1, 2026-12-26 |
+| A shop or interface of one's own (`own_shop`) | Own | nothing yet | `orders`, `returns`, `listings` | v1, 2026-12-26 |
+| A supplier portal (`supplier_portal`) | Own | nothing yet | `supplies`, `freights` | v1, 2026-12-26 |
+| A warehouse system (`own_warehouse`) | Own | nothing yet | `stock`, `freights` | v1, 2026-12-26 |
+| Marketing figures of one's own (`own_marketing`) | Own | nothing yet | `campaigns`, `ad_days`, `web_days` | v1, 2026-12-26 |
+| Parcels of one's own or of another delivery company (`own_logistics`) | Own | nothing yet | `parcels`, `payouts` | v1, 2026-12-26 |
+| MyFatoorah (`myfatoorah`) | Payments | nothing yet | `charges`, `refunds`, `disputes`, `payouts`, `balances` | v3, 2026-12-26 |
+| PayPal (`paypal`) | Payments | nothing yet | `charges`, `refunds`, `disputes`, `payouts`, `balances` | v1, 2026-12-26 |
+| Stripe (`stripe`) | Payments | nothing yet | `charges`, `refunds`, `disputes`, `payouts`, `balances` | 2026-12-16.endive, 2026-12-26 |
+| Tabby (`tabby`) | Payments | nothing yet | `charges`, `refunds`, `disputes` | v2, 2026-12-26 |
+| Tamara (`tamara`) | Payments | nothing yet | `disputes` | v1, 2026-12-26 |
+| Amazon Web Services (`aws`) | Technology | nothing yet | `cost_lines`, `resources` | 2016-11-15, 2026-12-27 |
+| Anthropic (`anthropic`) | Technology | nothing yet | `cost_lines`, `usage_days` | 2026-10-21, 2026-12-27 |
+| App Store Connect (`app_store_connect`) | Technology | nothing yet | `usage_days` | v1, 2026-12-27 |
+| Cloudflare (`cloudflare`) | Technology | nothing yet | `cost_lines`, `resources` | v4, 2026-12-27 |
+| DigitalOcean (`digitalocean`) | Technology | nothing yet | `cost_lines`, `resources` | v2, 2026-12-27 |
+| GitHub (`github`) | Technology | nothing yet | `work_items`, `resources` | 2026-03-10, 2026-12-27 |
+| GitLab (`gitlab`) | Technology | nothing yet | `work_items`, `resources` | v4, 2026-12-27 |
+| Google Cloud (`google_cloud`) | Technology | nothing yet | `cost_lines`, `resources` | v2, 2026-12-27 |
+| Google Play (`google_play`) | Technology | nothing yet | `usage_days` | v1, 2026-12-27 |
+| Grafana (`grafana`) | Technology | nothing yet | `incidents` | 1, 2026-12-27 |
+| Hetzner Cloud (`hetzner`) | Technology | nothing yet | `resources` | v1, 2026-12-27 |
+| LiteLLM (`litellm`) | Technology | nothing yet | `cost_lines`, `usage_days` | 1, 2026-12-27 |
+| Microsoft Azure (`azure`) | Technology | nothing yet | `cost_lines`, `resources` | 2026-06-01, 2026-12-27 |
+| OpenAI (`openai`) | Technology | nothing yet | `cost_lines`, `usage_days` | v1, 2026-12-27 |
+| Own telemetry (Prometheus) (`own_telemetry`) | Technology | nothing yet | `service_checks` | v1, 2026-12-27 |
+| Sentry (`sentry`) | Technology | nothing yet | `service_checks`, `usage_days`, `incidents`, `resources` | 0, 2026-12-27 |
+| Stripe Billing (`stripe_billing`) | Technology | nothing yet | `subscriptions`, `plans`, `bills` | 2026-12-16.endive, 2026-12-27 |
 
 <!-- end -->
 

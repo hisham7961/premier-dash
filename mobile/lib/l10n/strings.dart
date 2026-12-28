@@ -56,7 +56,7 @@ class Strings {
   ///
   /// Arabic counts in five shapes, not two: one (`نتيجة واحدة`), two (`نتيجتان`), a few — 3 to 10, and
   /// also 103, 1007 — which takes the broken plural (`7 نتائج`), many — 11 to 99, and also 111 —
-  /// which takes the singular in the accusative (`15 عنصرًا`), and the round hundreds with what
+  /// which takes the singular in the accusative (`15 عنصراً`), and the round hundreds with what
   /// follows them closely, which take the bare singular (`100 عنصر`). English only needs one and
   /// the rest. `key` is the last form; `key + 'Zero'`, `key + 'One'`, `key + 'Two'`, `key + 'Few'`
   /// and `key + 'Many'` are used where the table has them, so a string that is written alike in two

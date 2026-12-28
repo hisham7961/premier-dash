@@ -24,7 +24,7 @@ return [
         'ends' => null,
         'how' => [
             'en' => 'In WordPress open WooCommerce, Settings, Advanced, REST API and add a key. Choose as its user somebody who may manage the store, and "Read" as its permission: WooCommerce does not tell us how far a key reaches, so nothing else may be chosen. Copy the consumer key and the consumer secret. The store must answer under https at the root of its server.',
-            'ar' => 'في ووردبريس افتح WooCommerce ثم الإعدادات ثم متقدم ثم REST API وأضف مفتاحًا. اختر له مستخدمًا يملك إدارة المتجر، واجعل الصلاحية «قراءة» فقط، فووكومرس لا يخبرنا بمدى صلاحية المفتاح. انسخ مفتاح العميل وسره. يجب أن يعمل المتجر عبر https وعلى جذر الخادم مباشرة.',
+            'ar' => 'في ووردبريس افتح WooCommerce ثم الإعدادات ثم متقدم ثم REST API وأضف مفتاحاً. اختر له مستخدماً يملك إدارة المتجر، واجعل الصلاحية «قراءة» فقط، فووكومرس لا يخبرنا بمدى صلاحية المفتاح. انسخ مفتاح العميل وسره. يجب أن يعمل المتجر عبر https وعلى جذر الخادم مباشرة.',
         ],
     ],
     'probe' => ['path' => '/wp-json/wc/v3/data/currencies/current', 'must' => ['code'], 'name' => 'code'],
@@ -87,11 +87,11 @@ return [
     'messages' => [
         'signed' => ['kind' => 'hmac_sha256', 'header' => 'X-WC-Webhook-Signature', 'over' => 'body', 'as' => 'base64', 'moment' => null, 'within_minutes' => 5],
         'once' => 'X-WC-Webhook-Delivery-ID', 'kind' => 'X-WC-Webhook-Topic', 'means' => ['order.created' => ['orders', 'id'], 'order.updated' => ['orders', 'id']], 'takes' => false,
-        'how' => ['en' => 'In WooCommerce, Settings, Advanced, Webhooks add one for "Order created" and one for "Order updated", with the address and the secret shown here.', 'ar' => 'في WooCommerce ثم الإعدادات ثم متقدم ثم Webhooks أضف واحدًا لحدث إنشاء الطلب وآخر لحدث تحديثه، بالعنوان والسر الظاهرين هنا.'],
+        'how' => ['en' => 'In WooCommerce, Settings, Advanced, Webhooks add one for "Order created" and one for "Order updated", with the address and the secret shown here.', 'ar' => 'في WooCommerce ثم الإعدادات ثم متقدم ثم Webhooks أضف واحداً لحدث إنشاء الطلب وآخر لحدث تحديثه، بالعنوان والسر الظاهرين هنا.'],
     ],
     'gaps' => [
         'en' => ['What payment companies pay out: ask them', 'Variants of a product', 'What goods cost', 'Whether an order was a test'],
-        'ar' => ['ما تحوّله شركات الدفع: يُعرف منها', 'خيارات المنتج الواحد', 'تكلفة البضاعة', 'هل كان الطلب تجريبيًا'],
+        'ar' => ['ما تحوّله شركات الدفع: يُعرف منها', 'خيارات المنتج الواحد', 'تكلفة البضاعة', 'هل كان الطلب تجريبياً'],
     ],
     'costs' => null,
 ];

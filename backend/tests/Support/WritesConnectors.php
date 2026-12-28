@@ -42,7 +42,7 @@ trait WritesConnectors
         return [
             'names' => ['en' => 'Invented desk', 'ar' => 'مكتب مخترع'], 'area' => 'own', 'api' => ['version' => '1', 'read_on' => '2026-12-26', 'documents' => ['of' => 'https://desk.example/docs']],
             'settings' => [], 'hosts' => ['api.desk.example'],
-            'auth' => ['kind' => 'bearer', 'secrets' => [['key' => 'token', 'names' => ['en' => 'Reading key', 'ar' => 'مفتاح القراءة']]], 'reads' => ['orders.read'], 'how' => ['en' => 'Ask whoever looks after the desk for a key that only reads.', 'ar' => 'اطلب من المسؤول عن المكتب مفتاحًا للقراءة فقط.']],
+            'auth' => ['kind' => 'bearer', 'secrets' => [['key' => 'token', 'names' => ['en' => 'Reading key', 'ar' => 'مفتاح القراءة']]], 'reads' => ['orders.read'], 'how' => ['en' => 'Ask whoever looks after the desk for a key that only reads.', 'ar' => 'اطلب من المسؤول عن المكتب مفتاحاً للقراءة فقط.']],
             'probe' => ['path' => '/v1/me', 'must' => ['id'], 'name' => 'name'], 'sources' => ['kind' => 'store', 'one' => ['key' => 'id', 'name' => 'name', 'currency' => 'currency', 'zone' => 'zone']],
             'limits' => ['every_ms' => 100, 'again_after' => 'Retry-After'],
             'datasets' => ['orders' => [

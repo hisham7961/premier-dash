@@ -38,7 +38,7 @@ return [
         'ends' => null,
         'how' => [
             'en' => 'In the Shopify Dev Dashboard, in the organisation that owns the store, create an app. Give its version only these scopes: read_orders, read_products, read_customers, read_inventory, read_discounts, read_shopify_payments_accounts, read_shopify_payments_payouts. Add read_all_orders if Shopify allows it to you: without it only the last 60 days of orders can be read. Under Settings, Access requests, ask for protected customer data, for the address too: only the country is read of it. Install the app on the store, then copy the Client ID and the Client secret from its Settings.',
-            'ar' => 'في لوحة مطوّري Shopify ‏(Dev Dashboard)، داخل المؤسسة المالكة للمتجر، أنشئ تطبيقًا. امنح نسخته هذه الصلاحيات فقط: read_orders وread_products وread_customers وread_inventory وread_discounts وread_shopify_payments_accounts وread_shopify_payments_payouts. أضف read_all_orders إن أتاحتها لك Shopify، فمن دونها لا تُقرأ إلا طلبات آخر 60 يومًا. من Settings ثم Access requests اطلب الوصول إلى بيانات العملاء المحمية ومنها العنوان، ولا يُقرأ منه إلا البلد. ثبّت التطبيق على المتجر، ثم انسخ Client ID وClient secret من الإعدادات.',
+            'ar' => 'في لوحة مطوّري Shopify ‏(Dev Dashboard)، داخل المؤسسة المالكة للمتجر، أنشئ تطبيقاً. امنح نسخته هذه الصلاحيات فقط: read_orders وread_products وread_customers وread_inventory وread_discounts وread_shopify_payments_accounts وread_shopify_payments_payouts. أضف read_all_orders إن أتاحتها لك Shopify، فمن دونها لا تُقرأ إلا طلبات آخر 60 يوماً. من Settings ثم Access requests اطلب الوصول إلى بيانات العملاء المحمية ومنها العنوان، ولا يُقرأ منه إلا البلد. ثبّت التطبيق على المتجر، ثم انسخ Client ID وClient secret من الإعدادات.',
         ],
     ],
     'probe' => $graph('query { shop { id name } }', [], ['must' => ['data.shop.id'], 'name' => 'data.shop.name']),
@@ -146,7 +146,7 @@ return [
     ],
     'gaps' => [
         'en' => ['Orders older than 60 days, unless Shopify allows read_all_orders', 'What goods cost', 'What other payment companies pay out', 'Goods on their way back without a refund'],
-        'ar' => ['الطلبات الأقدم من 60 يومًا ما لم تتح Shopify صلاحية read_all_orders', 'تكلفة البضاعة', 'ما تحوّله شركات الدفع الأخرى', 'البضاعة المرتجعة التي لم يُردّ ثمنها بعد'],
+        'ar' => ['الطلبات الأقدم من 60 يوماً ما لم تتح Shopify صلاحية read_all_orders', 'تكلفة البضاعة', 'ما تحوّله شركات الدفع الأخرى', 'البضاعة المرتجعة التي لم يُردّ ثمنها بعد'],
     ],
     'costs' => null,
 ];

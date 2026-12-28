@@ -262,7 +262,7 @@ return [
         'steps' => [['margin_explained']], 'roles' => ['profitability_analyst', 'cfo', 'cco', 'cpo'], 'words' => ['why did the margin', 'margin of the shop', 'margin fell', 'هامش المتجر', 'انخفض الهامش', 'تراجع الهامش'],
     ],
     'settlement_review' => [
-        'name' => ['Check of settlements', 'فحص التسويات'], 'for' => ['Whether what was paid out reached the bank whole, and what was kept back', 'هل وصل ما حُوّل إلى البنك كاملًا وما الذي اقتُطع'], 'form' => 'report',
+        'name' => ['Check of settlements', 'فحص التسويات'], 'for' => ['Whether what was paid out reached the bank whole, and what was kept back', 'هل وصل ما حُوّل إلى البنك كاملاً وما الذي اقتُطع'], 'form' => 'report',
         'steps' => [['settlement_check']], 'roles' => ['cash_flow_analyst', 'cfo', 'chief_auditor', 'financial_reviewer'], 'words' => ['settlement', 'payout', 'التسويات', 'تسوية', 'تحويلات شركة الدفع'],
     ],
     'cash_trail' => [
@@ -286,7 +286,7 @@ return [
         'steps' => [['process_traced']], 'roles' => ['coo', 'cso'], 'words' => ['bottleneck', 'where does work wait', 'اختناق', 'أين ينتظر العمل'],
     ],
     'source_check' => [
-        'name' => ['Check of the sources', 'فحص المصادر'], 'for' => ['Which connected system stopped, contradicts another or is incomplete', 'أي نظام مرتبط توقف أو ناقض غيره أو كان ناقصًا'], 'form' => 'report',
+        'name' => ['Check of the sources', 'فحص المصادر'], 'for' => ['Which connected system stopped, contradicts another or is incomplete', 'أي نظام مرتبط توقف أو ناقض غيره أو كان ناقصاً'], 'form' => 'report',
         'steps' => [['source_checked']], 'roles' => ['odoo_monitor', 'cdo', 'risk_reviewer'], 'words' => ['connected system', 'which source', 'الأنظمة المرتبطة', 'أي مصدر'],
     ],
     'figure_check' => [
@@ -294,7 +294,7 @@ return [
         'steps' => [['figure_traced']], 'roles' => ['chief_auditor'], 'words' => ['where does the figure', 'trace the figure', 'مصدر الرقم', 'تتبع الرقم'],
     ],
     'improvement_review' => [
-        'name' => ['Review of improvements', 'مراجعة التحسينات'], 'for' => ['What the improvements were expected to bring and what was measured', 'ما كان منتظرًا من التحسينات وما قيس فعلًا'], 'form' => 'report',
+        'name' => ['Review of improvements', 'مراجعة التحسينات'], 'for' => ['What the improvements were expected to bring and what was measured', 'ما كان منتظراً من التحسينات وما قيس فعلاً'], 'form' => 'report',
         'steps' => [['improvement_weighed']], 'roles' => ['cso', 'chief_of_staff', 'chief_auditor'], 'words' => ['improvement', 'التحسينات', 'تحسين'],
     ],
     'promises_review' => [

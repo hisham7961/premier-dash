@@ -29,11 +29,11 @@ return [
     'hosts' => ['{country}'],
     'auth' => [
         'kind' => 'bearer',
-        'secrets' => [['key' => 'key', 'names' => ['en' => 'Live secret key', 'ar' => 'المفتاح السري المباشر'], 'says' => ['en' => 'Begins with sk_. The public key reads nothing.', 'ar' => 'يبدأ بـ sk_. المفتاح العام لا يقرأ شيئًا.']]],
+        'secrets' => [['key' => 'key', 'names' => ['en' => 'Live secret key', 'ar' => 'المفتاح السري المباشر'], 'says' => ['en' => 'Begins with sk_. The public key reads nothing.', 'ar' => 'يبدأ بـ sk_. المفتاح العام لا يقرأ شيئاً.']]],
         'reads' => ['payments', 'disputes'],
         'wide' => [
             'en' => 'Tabby gives a store one secret key and no key that only reads: whoever holds it could also give money back. The platform asks Tabby questions only and has no way to send it anything. If you do not want to give this key, bring in the settlement reports as files instead.',
-            'ar' => 'تمنح تابي المتجر مفتاحًا سريًا واحدًا ولا تتيح مفتاحًا للقراءة فقط: من يحمله يستطيع أيضًا إعادة المبالغ. المنصة تقرأ من تابي فقط ولا تملك طريقة لإرسال أي شيء إليها. إن لم ترغب في إعطاء هذا المفتاح، فأدخل تقارير التسوية كملفات بدلًا منه.',
+            'ar' => 'تمنح تابي المتجر مفتاحاً سرياً واحداً ولا تتيح مفتاحاً للقراءة فقط: من يحمله يستطيع أيضاً إعادة المبالغ. المنصة تقرأ من تابي فقط ولا تملك طريقة لإرسال أي شيء إليها. إن لم ترغب في إعطاء هذا المفتاح، فأدخل تقارير التسوية كملفات بدلاً منه.',
         ],
         'how' => [
             'en' => 'In the Tabby dashboard, as the admin of the workspace, open Sales, Stores, and choose Integrations under the store. Copy the live secret key and the merchant code. A key can only be taken back by Tabby: write to partner support if it was ever seen by somebody else.',

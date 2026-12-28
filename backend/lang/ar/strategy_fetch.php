@@ -21,10 +21,10 @@ return [
     // Why a page was not read.
     'why' => [
         'research_is_off' => 'قراءة الصفحات العامة موقوفة على هذا الخادم.',
-        'research_is_paused' => 'قراءة الصفحات العامة موقوفة مؤقتًا.',
-        'host_is_paused' => 'أوقف أحدهم القراءة من هذا الموقع مؤقتًا.',
+        'research_is_paused' => 'قراءة الصفحات العامة موقوفة مؤقتاً.',
+        'host_is_paused' => 'أوقف أحدهم القراءة من هذا الموقع مؤقتاً.',
         'host_rests_after_errors' => 'ردّ الموقع بأخطاء عدة مرات، فتُرك فترة قبل المحاولة من جديد.',
-        'host_is_not_asked_so_often' => 'طُلبت صفحة من هذا الموقع قبل قليل، وتُطلب هذه لاحقًا.',
+        'host_is_not_asked_so_often' => 'طُلبت صفحة من هذا الموقع قبل قليل، وتُطلب هذه لاحقاً.',
         'being_read_already' => 'الصفحة قيد القراءة الآن.',
         'not_a_public_address' => 'هذا ليس عنوان صفحة عامة.',
         'address_without_end' => 'العنوان واحد من سلسلة لا تنتهي.',
@@ -35,9 +35,9 @@ return [
         'part_of_the_site_is_excluded' => 'هذا القسم من الموقع مستبعد.',
         'robots_file_forbids_it' => 'يطلب الموقع من القارئات الآلية ألا تفتح هذه الصفحة.',
         'robots_file_not_readable' => 'تعذّرت قراءة قواعد الموقع للقارئات الآلية، فلا يُقرأ منه شيء.',
-        'site_reserves_its_text' => 'يحتفظ الموقع بحقوق نصه ولا يسمح بتحليله آليًا.',
+        'site_reserves_its_text' => 'يحتفظ الموقع بحقوق نصه ولا يسمح بتحليله آلياً.',
         'too_large' => 'الصفحة أكبر من الحد المسموح.',
-        'offered_as_a_download' => 'العنوان يقدّم ملفًا للتنزيل وليس صفحة.',
+        'offered_as_a_download' => 'العنوان يقدّم ملفاً للتنزيل وليس صفحة.',
         'paper_holds_pictures_of_text' => 'المستند صور لصفحات مكتوبة، ولا يمكن أخذ كلماته منه.',
         'paper_could_not_be_read' => 'تعذر فتح المستند أو قراءته.',
         'kind_of_file_not_read' => 'لا تُقرأ الملفات من هذا النوع.',
@@ -54,7 +54,7 @@ return [
         'certificate_not_accepted' => 'شهادة الموقع غير صالحة.',
         'no_connection' => 'تعذّر الوصول إلى الموقع.',
         'did_not_complete' => 'انقطع الاتصال قبل اكتمال الصفحة.',
-        'way_out_not_usable' => 'الوسيط المخصص لخروج البحث إلى الإنترنت غير معدّ إعدادًا صحيحًا على هذا الخادم.',
+        'way_out_not_usable' => 'الوسيط المخصص لخروج البحث إلى الإنترنت غير معدّ إعداداً صحيحاً على هذا الخادم.',
         'server_error' => 'ردّ الموقع بخطأ من جهته.',
         'site_asked_us_to_wait' => 'طلب الموقع الانتظار قبل المحاولة من جديد.',
         'answer_not_understood' => 'تعذّر فهم رد الموقع.',
@@ -86,7 +86,7 @@ return [
         'service_allows_no_more' => 'لا تسمح الخدمة بمزيد من البحث الآن.',
         'no_model_with_search' => 'لا يوجد نموذج متصل يستطيع البحث في الويب.',
         'no_budget' => 'لا توجد ميزانية تسمح بذلك.',
-        'research_stands_still' => 'البحث في الإنترنت متوقف كله مؤقتًا، فلا يُسأل أي نموذج عنه.',
+        'research_stands_still' => 'البحث في الإنترنت متوقف كله مؤقتاً، فلا يُسأل أي نموذج عنه.',
         'nobody_answers_for_the_cost' => 'لم يعد لمن شغّله حساب هنا أو لم يعد القرار في ذلك إليه، ويلزم أن يشغّله من جديد من له هذه الصلاحية.',
         'the_office_has_no_budget_for_it' => 'لا توجد في مكتب هذا الموظف ميزانية سارية تدفع مقابله.',
         'a_rule_of_the_office_forbids_spending' => 'تمنع قاعدة من قواعد المكتب موظفيه من الإنفاق.',
@@ -133,7 +133,7 @@ return [
     // What must not be read into it.
     'limits' => [
         'publisher_not_known' => 'لم يحدد أحد بعد من ينشر هنا.',
-        'entries_made_by_the_listed' => 'كثيرًا ما يكتب البيانات أصحابها المدرجون.',
+        'entries_made_by_the_listed' => 'كثيراً ما يكتب البيانات أصحابها المدرجون.',
         'says_it_of_itself' => 'الناشر يتحدث عن نفسه.',
         'sellers_say_it' => 'الأسعار والأوصاف من البائعين أنفسهم.',
         'opinions_of_those_who_wrote' => 'التقييمات آراء من كتبوها.',
@@ -148,7 +148,7 @@ return [
     'signs' => [
         'has_hidden_text' => 'فيها نص لا يراه الزائر',
         'speaks_to_machines' => 'فيها عبارات موجهة إلى البرامج التي تقرؤها',
-        'names_another_site_as_its_own' => 'تذكر موقعًا آخر على أنه عنوانها الأصلي',
+        'names_another_site_as_its_own' => 'تذكر موقعاً آخر على أنه عنوانها الأصلي',
         'says_it_is_another_site' => 'تدّعي أنها موقع آخر',
         'links_without_end' => 'تؤدي إلى عناوين لا تنتهي',
         'longer_than_is_kept' => 'أطول مما يُحفظ منها',
@@ -159,8 +159,8 @@ return [
 
     // Why a fact is not taken for sure.
     'doubts' => [
-        'page_shows_another_price' => 'تعرض الصفحة للزائر سعرًا آخر',
-        'far_from_the_last_reading' => 'بعيد جدًا عن السعر في القراءة السابقة',
+        'page_shows_another_price' => 'تعرض الصفحة للزائر سعراً آخر',
+        'far_from_the_last_reading' => 'بعيد جداً عن السعر في القراءة السابقة',
         'page_says_two_things' => 'تذكر الصفحة قيمتين مختلفتين',
         'page_leaves_the_tax_out' => 'تذكره الصفحة دون ضريبة',
     ],
@@ -168,7 +168,7 @@ return [
     // How a site stands with us.
     'standings' => [
         'open' => 'يُقرأ',
-        'paused' => 'موقوف مؤقتًا',
+        'paused' => 'موقوف مؤقتاً',
         'excluded' => 'مستبعد',
     ],
 
@@ -177,7 +177,7 @@ return [
         'its_terms' => 'شروطه لا تسمح بذلك',
         'it_asked_us' => 'طلب الموقع ذلك',
         'not_trustworthy' => 'ما ينشره لا يوثق به',
-        'harmful' => 'قد يكون ضارًا',
+        'harmful' => 'قد يكون ضاراً',
         'not_needed' => 'لا حاجة إليه',
         'being_looked_at' => 'قيد المراجعة',
     ],

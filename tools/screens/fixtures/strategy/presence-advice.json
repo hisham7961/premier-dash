@@ -212,7 +212,7 @@
                 {
                     "key": "strategy_presence.advice.ask_about_claims.step_2",
                     "text": "Change nothing in haste. Wait for the answer, and note it here.",
-                    "text_ar": "لا تغيّر شيئًا على عجل. انتظر الجواب وسجّله هنا."
+                    "text_ar": "لا تغيّر شيئاً على عجل. انتظر الجواب وسجّله هنا."
                 }
             ],
             "confidence": {
@@ -276,7 +276,7 @@
             "supposed_effect": {
                 "key": "strategy_presence.advice.look_into_a_mention.supposed",
                 "text": "The company should know early who uses its name or articles.",
-                "text_ar": "يُفترض أن تعرف الشركة مبكرًا من يستخدم اسمها أو أصنافها."
+                "text_ar": "يُفترض أن تعرف الشركة مبكراً من يستخدم اسمها أو أصنافها."
             },
             "effort": {
                 "value": "small",
@@ -300,7 +300,7 @@
                 {
                     "key": "strategy_presence.advice.look_into_a_mention.step_2",
                     "text": "Take what touches a right to the compliance center. Write to nobody before that.",
-                    "text_ar": "اعرض ما يمس حقًا على مركز الامتثال، ولا تكتب إلى أحد قبل ذلك."
+                    "text_ar": "اعرض ما يمس حقاً على مركز الامتثال، ولا تكتب إلى أحد قبل ذلك."
                 }
             ],
             "confidence": {
@@ -347,7 +347,7 @@
             "supposed_effect": {
                 "key": "strategy_presence.advice.look_into_a_mention.supposed",
                 "text": "The company should know early who uses its name or articles.",
-                "text_ar": "يُفترض أن تعرف الشركة مبكرًا من يستخدم اسمها أو أصنافها."
+                "text_ar": "يُفترض أن تعرف الشركة مبكراً من يستخدم اسمها أو أصنافها."
             },
             "effort": {
                 "value": "small",
@@ -371,7 +371,7 @@
                 {
                     "key": "strategy_presence.advice.look_into_a_mention.step_2",
                     "text": "Take what touches a right to the compliance center. Write to nobody before that.",
-                    "text_ar": "اعرض ما يمس حقًا على مركز الامتثال، ولا تكتب إلى أحد قبل ذلك."
+                    "text_ar": "اعرض ما يمس حقاً على مركز الامتثال، ولا تكتب إلى أحد قبل ذلك."
                 }
             ],
             "confidence": {
@@ -437,7 +437,7 @@
                 {
                     "key": "strategy_presence.advice.answer_a_concern.step_1",
                     "text": "Find out first whether they are right.",
-                    "text_ar": "تأكد أولًا هل هم على حق."
+                    "text_ar": "تأكد أولاً هل هم على حق."
                 },
                 {
                     "key": "strategy_presence.advice.answer_a_concern.step_2",
@@ -462,7 +462,7 @@
             "asks_the_law": false,
             "law_link": null,
             "draft": {
-                "text": "شكرًا لأنك أخبرتنا بأمر يتعلق بـ التوصيل. نأسف لأنه لم يكن كما يجب. أرسل إلينا رقم طلبك في رسالة خاصة لننظر فيه. فريق روزالي للتجارة",
+                "text": "شكراً لأنك أخبرتنا بأمر يتعلق بـ التوصيل. نأسف لأنه لم يكن كما يجب. أرسل إلينا رقم طلبك في رسالة خاصة لننظر فيه. فريق روزالي للتجارة",
                 "language": "ar",
                 "by": {
                     "value": "pattern",
@@ -496,7 +496,7 @@
             "said": {
                 "key": "strategy_presence.advice.show_offers.said",
                 "text": "Show 1 articles that were in no post for 60 days, beginning with Lily soap 100 g",
-                "text_ar": "اعرض 1 من الأصناف لم تظهر في أي منشور منذ 60 يومًا، وابدأ بـ صابون الزنبق 100 غ"
+                "text_ar": "اعرض 1 من الأصناف لم تظهر في أي منشور منذ 60 يوماً، وابدأ بـ صابون الزنبق 100 غ"
             },
             "why": [
                 {
@@ -527,7 +527,7 @@
                 {
                     "key": "strategy_presence.advice.show_offers.step_1",
                     "text": "Take one article a week and answer one question about it.",
-                    "text_ar": "خذ صنفًا كل أسبوع وأجب عن سؤال واحد عنه."
+                    "text_ar": "خذ صنفاً كل أسبوع وأجب عن سؤال واحد عنه."
                 },
                 {
                     "key": "strategy_presence.advice.show_offers.step_2",
@@ -594,7 +594,7 @@
                 {
                     "key": "strategy_presence.found.says_nothing_of_what_sets_it_apart",
                     "text": "The page of Rose shampoo 250 ml says none of what sets it apart: no added colour. Should it?",
-                    "text_ar": "لا تذكر صفحة شامبو الورد 250 مل شيئًا مما يميزه: no added colour. هل ينبغي ذلك؟"
+                    "text_ar": "لا تذكر صفحة شامبو الورد 250 مل شيئاً مما يميزه: no added colour. هل ينبغي ذلك؟"
                 }
             ],
             "supposed_effect": {
@@ -698,7 +698,7 @@
             "supposed_effect": {
                 "key": "strategy_presence.advice.check_the_range.supposed",
                 "text": "People should find what is really for sale.",
-                "text_ar": "يُفترض أن يجد الزائر ما هو معروض للبيع فعلًا."
+                "text_ar": "يُفترض أن يجد الزائر ما هو معروض للبيع فعلاً."
             },
             "effort": {
                 "value": "small",
@@ -731,7 +731,7 @@
                     {
                         "key": "strategy_presence.sure.by_number_or_whole_name",
                         "text": "Articles are matched by their number or their whole name. One under another name is not recognised.",
-                        "text_ar": "تطابَق الأصناف برقمها أو باسمها كاملًا. ما يحمل اسمًا آخر لا يُتعرف عليه."
+                        "text_ar": "تطابَق الأصناف برقمها أو باسمها كاملاً. ما يحمل اسماً آخر لا يُتعرف عليه."
                     }
                 ]
             },
