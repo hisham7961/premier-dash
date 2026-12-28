@@ -179,3 +179,9 @@ test('a page may open with one column read, and nothing steps back before the re
     assert.equal(page.marks('is-asked').length, 0);
     page.close();
 });
+
+test('the rest of a month that still runs never reaches past the foot of its column, over the name of the month', async () => {
+    const page = await show(await part('Columns'), { items: [{ key: 'a', name: 'Nov', value: '900' }, { key: 'b', name: 'Dec', value: '-4', kind: 'part' }], title: 'Sales' });
+    assert.deepEqual(page.marks('col__rest').map(({ style }) => style['--over']), ['0px']);
+    page.close();
+});

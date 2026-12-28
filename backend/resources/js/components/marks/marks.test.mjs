@@ -83,3 +83,12 @@ test('a name turns whole, or is left out whole', () => {
     assert.deepEqual(turned('Marsa Hotels', 60), ['Marsa', 'Hotels']);
     assert.equal(turned('Consolidation', 20), null);
 });
+
+test('a count in a legend is written as a count, and money with its places', async () => {
+    const counts = await show(await part('Legend'), { items: [{ key: 'a', name: 'High', value: 19, hue: 'coral' }], kind: 'count', compact: false });
+    assert.doesNotMatch(counts.text(), /19\.0/);
+    counts.close();
+    const money = await show(await part('Legend'), { items: [{ key: 'a', name: 'Paid', value: '19', hue: 'azure' }], currency: 'KWD', compact: false });
+    assert.match(money.text(), /19\.0/);
+    money.close();
+});

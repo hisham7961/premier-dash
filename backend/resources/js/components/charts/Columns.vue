@@ -134,7 +134,7 @@ watch(() => marks.value.map(({ mark }) => mark), (now, was) => {
                 <b v-if="feet && !quiet && !one.isHatched && index !== found && thickness(drawn.length, width) >= 40 && one.mark.length * height > 78" class="col__foot">{{ say.short(one.value) }}</b>
               </i>
               <i v-if="one.under" class="col__bar col__under mk mk--down is-foot" :class="{ 'is-ahead': one.isHatched, 'has-bead': !one.isHatched && !one.isPassed && thickness(drawn.length, width) >= 24 && one.under.length * height > 40 }" :style="{ insetBlockStart: percent(one.under.at), blockSize: percent(one.under.length), ...toneOf(underHue) }" />
-              <i v-if="one.mark && one.kind === 'part' && !one.plan" class="col__rest mk is-ahead" :style="{ insetBlockEnd: percent(1 - one.mark.at) }" />
+              <i v-if="one.mark && one.kind === 'part' && !one.plan" class="col__rest mk is-ahead" :style="{ insetBlockEnd: percent(1 - one.mark.at), '--over': `${one.isBelow ? 0 : (one.mark.length * height).toFixed(1)}px` }" />
               <i v-if="one.before !== null" class="col__before" :style="{ insetBlockStart: percent(one.before) }" />
               <i v-if="one.mark === null" class="col__none mk is-none" />
             </span>
@@ -162,8 +162,8 @@ watch(() => marks.value.map(({ mark }) => mark), (now, was) => {
 .col > .col__none { inset-block: 0; border-radius: var(--round); opacity: 0.42; }
 .col > .col__plan { inset-inline: calc(50% - var(--thick) / 2 - 4px); border-radius: calc(var(--round) + 3px) calc(var(--round) + 3px) 9px 9px; background: var(--hatching); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hatch) 60%, transparent); opacity: 0.75; }
 .col > .col__plan.is-passed { z-index: 2; block-size: 3px; border-radius: 2px; background: var(--text); box-shadow: 0 0 0 2px var(--behind); opacity: 1; }
-/* The rest of a period that still runs: how much it will be nobody knows, so it is as tall for every one. */
-.col__rest { block-size: 30px; margin-block-end: calc(-1 * var(--round) + 1px); border-radius: var(--round) var(--round) 0 0; z-index: -1; opacity: 0.8; }
+/* The rest of a period that still runs: how much it will be nobody knows, so it is as tall for every one, and never reaches past the foot of a small one. */
+.col__rest { block-size: 30px; margin-block-end: calc(-1 * min(var(--round), var(--over)) + 1px); border-radius: var(--round) var(--round) 0 0; z-index: -1; opacity: 0.8; }
 .col > .col__before { z-index: 2; inset-inline: calc(50% - var(--thick) / 2 - 3px); block-size: 3px; border-radius: 2px; background: var(--text); box-shadow: 0 0 0 2px var(--behind); }
 .cols__goal { position: absolute; z-index: 1; inset-inline: 0; border-block-start: 1.5px dashed var(--text-2); font-size: var(--type-0); font-weight: var(--weight-word); color: var(--text-2); }
 .cols__goal span { position: absolute; inset-block-end: 3px; inset-inline-start: 0; padding: 0 6px 0 2px; border-radius: 6px; background: var(--behind); }

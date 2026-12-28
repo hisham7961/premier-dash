@@ -25,7 +25,7 @@ const mark = computed(() => (props.goal === null ? null : [at(r.value + 2, props
 </script>
 
 <template>
-  <div class="dial" :class="`hue-${hue}`" :style="{ inlineSize: `${size}px` }">
+  <div class="dial" :class="`hue-${hue}`" :style="{ inlineSize: `${size}px`, '--rim': `${thick + size * 0.06}px` }">
     <svg :width="size" :height="size / 2 + 4" role="img" :aria-label="label">
       <line v-for="one in ticks" v-show="!one.done" :key="one.part" :x1="one.from[0]" :y1="one.from[1]" :x2="one.to[0]" :y2="one.to[1]" class="dial__tick" />
       <path v-if="reach" :d="reach" class="dial__reach" :style="{ fill: open ? `url(#hatch-${hue})` : 'var(--hue)' }" />
@@ -44,5 +44,7 @@ svg { display: block; direction: ltr; overflow: visible; }
 @keyframes sweep { from { opacity: 0; transform: rotate(-60deg); } }
 .dial__tip { fill: var(--fill-b); }
 .dial__goal { stroke: var(--text); stroke-width: 3; stroke-linecap: round; }
-.dial__says { position: absolute; inset-inline: 0; inset-block-end: 0; display: grid; justify-items: center; text-align: center; line-height: 1.15; }
+/* Inside the arc and never on it: a word that has no room beside the figure stands under it. */
+.dial__says { position: absolute; inset-inline: var(--rim); inset-block-end: 0; display: grid; justify-items: center; text-align: center; line-height: 1.15; }
+.dial__says :deep(.fig) { justify-content: center; }
 </style>
