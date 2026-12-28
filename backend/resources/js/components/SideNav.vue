@@ -1,13 +1,3 @@
-<<<<<<< HEAD
-<script>
-// What the menu holds and where each entry leads stands in `lib/menu.js`, where whatever is no component can read it too.
-import { leadsTo, menuOf } from '../lib/menu.js';
-
-export { leadsTo, menuOf };
-</script>
-
-=======
->>>>>>> wt/da1
 <script setup>
 /*
  * The rail: the mark of the house, every place of the application by its mark, and at its end the map of all of them. It is black in

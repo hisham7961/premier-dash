@@ -414,12 +414,8 @@ test('no stylesheet is written for one direction only', () => {
     // Arabic is the default here. `margin-left` is a layout that was only ever looked at in English.
     const physical = /(?<![-\w])(?:(?:margin|padding|border)-(?:left|right)(?:-\w+)?\s*:|text-align:\s*(?:left|right)|float:\s*(?:left|right))|^\s*(?:left|right)\s*:/gm;
 
-<<<<<<< HEAD
-    // Digits run left to right in either language, and the side a column of them keeps to is written once, in app.css.
-=======
     // A block of code runs left to right in either language. So do digits, and the side a column of them keeps to is
     // written once, in app.css.
->>>>>>> wt/da1
     const deliberate = {};
 
     const found = components().map(({ name, styles }) => [name, (styles.match(physical) ?? []).length]).filter(([, count]) => count > 0);

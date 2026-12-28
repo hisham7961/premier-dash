@@ -229,20 +229,14 @@ const problemSaid = computed(() => {
 
         <template v-else>
             <div class="first">
-<<<<<<< HEAD
                 <Tile rank="lead" :title="t('admin.integrations.turnedOn')" :wide="waits ? 8 : 12">
                     <div class="leads">
                         <div class="leads__says">
                             <p class="lead big"><bdi>{{ formatNumber(on.length, { locale }) }}</bdi><span class="lead__of">{{ t('admin.sync.ofAll', { total: formatNumber(providers.length, { locale }) }) }}</span></p>
-                            <p>{{ on.length ? formatList(on.map((provider) => label(provider, 'label')), locale) : t('admin.integrations.noneOn') }}{{ noneSet ? ` ${t('admin.integrations.noneSet')}` : '' }}</p>
+                            <p>{{ on.length ? formatList(on.map((provider) => label(provider, 'label')), locale) : t('admin.integrations.noneOn') }}<template v-if="noneSet">{{ ` ${t('admin.integrations.noneSet')}` }}</template></p>
                         </div>
                         <Outlets :services="ends" />
                     </div>
-=======
-                <Tile :title="t('admin.integrations.turnedOn')" :wide="waits ? 7 : 12">
-                    <p class="lead"><bdi>{{ formatNumber(on.length, { locale }) }}</bdi><span class="lead__of">{{ t('admin.sync.ofAll', { total: formatNumber(providers.length, { locale }) }) }}</span></p>
-                    <p>{{ on.length ? formatList(on.map((provider) => label(provider, 'label')), locale) : t('admin.integrations.noneOn') }}<template v-if="noneSet">{{ ` ${t('admin.integrations.noneSet')}` }}</template></p>
->>>>>>> wt/da1
                 </Tile>
                 <Tile v-if="waits" rank="signal" :title="label(waits, 'label')" :wide="4">
                     <p class="wrong">{{ waits.last_error_code ? failure(waits) : t('admin.integrations.onUnverified') }}</p>

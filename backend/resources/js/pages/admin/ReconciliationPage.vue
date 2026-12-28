@@ -429,8 +429,8 @@ onBeforeUnmount(() => {
 .choice { width: auto; min-width: 180px; }
 .first { display: grid; gap: var(--space-4); }
 @media (min-width: 1100px) { .first { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
-.lead { margin: 0 0 var(--space-2); font-size: var(--type-4); font-weight: 500; line-height: var(--leading-head); }
-.lead--figure { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); font-size: var(--type-6); line-height: var(--leading-tight); }
+.lead { margin: 0 0 var(--space-2); font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.lead--figure { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .lead__of { font-size: var(--type-3); font-weight: 400; }
 .tells { margin: 0; max-width: 46rem; line-height: var(--leading-body); }
 .tells + .tells { margin-block-start: var(--space-2); }

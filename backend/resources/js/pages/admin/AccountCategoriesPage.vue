@@ -247,11 +247,7 @@ async function discover() {
                 <dl class="catalogue">
                     <template v-for="row in unused" :key="row.id">
                         <dt>{{ categoryName(row.id) }}</dt>
-<<<<<<< HEAD
-                        <dd>{{ categoryBody(row.id) }}{{ row.permission ? ` ${t('accounts.disclosureNote')}` : '' }}</dd>
-=======
                         <dd>{{ categoryBody(row.id) }}<template v-if="row.permission">{{ ` ${t('accounts.disclosureNote')}` }}</template></dd>
->>>>>>> wt/da1
                     </template>
                 </dl>
             </FoldedPart>
@@ -265,7 +261,7 @@ async function discover() {
 .first { display: grid; gap: var(--space-4); }
 @media (min-width: 1100px) { .first { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
 .first p { margin: 0; line-height: var(--leading-body); }
-.first .lead { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); font-size: var(--type-6); font-weight: 500; line-height: var(--leading-tight); }
+.first .lead { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .lead__of { font-size: var(--type-3); font-weight: 400; color: var(--text-3); }
 .quiet { font-size: var(--type-1); color: var(--text-3); }
 .rows { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }

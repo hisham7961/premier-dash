@@ -376,7 +376,7 @@ onMounted(() => {
 .first { display: grid; gap: var(--space-4); }
 @media (min-width: 1100px) { .first { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
 .first p { margin: 0; line-height: var(--leading-body); }
-.first .lead { margin-block-end: var(--space-2); font-size: var(--type-6); font-weight: 500; line-height: var(--leading-tight); }
+.first .lead { margin-block-end: var(--space-2); font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .quiet { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .first .quiet { margin-block-start: var(--space-2); max-width: 46rem; }
 .under { display: block; }
