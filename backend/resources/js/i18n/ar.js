@@ -153,6 +153,10 @@ export default {
     },
     nav: {
         map: 'كل المراكز والصفحات',
+        railOpen: 'إظهار الأسماء',
+        railClose: 'إخفاء الأسماء',
+        mapFind: 'ابحث عن صفحة أو سجل',
+        mapPages: 'صفحات {area}',
         more: 'المزيد',
         toPage: 'إلى الصفحة',
         person: 'أنت وإعداداتك',

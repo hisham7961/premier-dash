@@ -10,7 +10,6 @@ import { useRoute } from 'vue-router';
 import CenterNavSheet from './CenterNavSheet.vue';
 import PagesRow from '../frame/PagesRow.vue';
 import UiIcon from '../UiIcon.vue';
-import { useNarrow } from '../../composables/useNarrow.js';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
@@ -29,7 +28,6 @@ const props = defineProps({
 const route = useRoute();
 const { t } = useI18n();
 
-const narrow = useNarrow();
 const open = ref(false);
 const sheet = ref(null);
 
@@ -48,7 +46,7 @@ watch(() => route.path, () => { open.value = false; });
 </script>
 
 <template>
-  <Teleport defer to="#row-pages" :disabled="!narrow">
+  <Teleport defer to="#row-pages">
     <div v-if="pageCount > (evenOne ? 0 : 1)" class="cnav">
       <PagesRow :key="current?.key" :pages="pages.length > 1 ? pages : []" :label="current ? groupName(current) : t(center.title)">
         <template #lead>
