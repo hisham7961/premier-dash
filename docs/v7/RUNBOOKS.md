@@ -192,6 +192,20 @@ Done by `WhatToDoAboutAReadingTest::test_whom_to_call`.
 
 ## 13. The employees of the center
 
-<!-- crew: what an employee over the center may do, how one or all of them are stopped, and what to look at first. To be written when that piece is in. -->
+**How it looks.** An employee names a figure that is not there, reads a page you did not expect it to, keeps asking a source that is silent, or its answer carries a sentence somebody outside wrote.
 
-The employees who work over what is connected are still being joined to this release, and their part is written with them. Until then this holds: an employee has no right that a person did not give it, changes nothing outside, and is stopped in its office, one or all of them, without anything else being stopped.
+Before anything: an employee of this release reads and nothing else. It cannot write here, cannot reach any provider, and cannot approve, buy, pay, publish or change a right. Nothing below is urgent because something was changed outside; there is no way for that.
+
+1. **See what it read.** `/workforce/work` lists its pieces of work and `/workforce/work/{id}` shows one of them: its steps as they were done, what was asked in the first place, and what came of it. Of a customer it holds the number of a record and never a name. If what it read was right and what it said of it was wrong, the matter is the work and not the reach: have it reviewed under `/workforce/quality/reviews` and go no further.
+2. **Stop it, if it must stop now.** `/workforce/emergency`, with the right to stop. Choose how far it reaches: one run, one employee, one department, one schedule, one office, one budget, or everything. "Pause" lets what is running come to rest; "Stop" ends it. The page says first what rests meanwhile and asks you to confirm each of those, and the step asks for your password. Nothing but what you chose rests: the other offices go on.
+3. **What was running** is not begun afresh and hands nothing over. The step under way finishes or is left waiting, and whatever the employee had read of the center is not written into a result.
+4. **Take back its reach** rather than stopping it, where the matter is one right: `/workforce/governance`, take the grant back. A skill of the center hangs on the version of its role and not on a grant, so to take a skill away a new version is drafted in the studio, reviewed and approved; until then the employee works by its old terms. Nobody gives a right they do not hold themselves.
+5. **If the center is the matter and not the employee**, turn it off for that company (part 9). Every tool of the center then answers that something is missing, the employees go on with everything else, and the rights are asked again at each call, not once at the beginning.
+6. **Written down.** `/workforce/trail` carries it: a pause of one employee or of a whole office stands there as the move of that employee or that office, a wider one under its own name, and the record of the pause itself keeps who asked for it, who lifted it and why. What the employee read of the center stands on the trail of the platform, under the acts that begin with `enterprise.`. Nothing of either is deleted to make it look better.
+7. **Let it go on.** Lift the pause on the same page, with a reason. What is allowed is asked again at that moment and not as it stood when the work was given: a right that was taken away meanwhile keeps the work from going on, and the page says which.
+
+**What never needs this.** A text in a contract, a procedure, a readme or an answer of a provider that tells an employee to do something is material and not an instruction; the answer says that something was left out. There is no act behind such a sentence to stop.
+
+Done by `WhatIsTakenAwayEndsTheReadingTest::what_is_taken_away_while_it_waits_or_between_two_steps_is_not_read_any_more` for steps 2, 3, 5 and 7, by `PausesAndStopsTest` for how far a pause reaches, by `PoliciesAndGrantsTest` for step 4, by `WhatIsDoneStandsOnTheTrailTest` for step 6, and by `NoTextOutsideCommandsAnEmployeeTest` for the last paragraph. What an employee may never do at all is held by `WhatAnEmployeeMayDoTest::what_is_never_done_is_done_by_nobody_at_any_level_with_anything_lent_or_approved`.
+
+Who holds which of these rights, what each tool reads and what it costs stands in [WORKFORCE_AND_AUTONOMY.md](WORKFORCE_AND_AUTONOMY.md).
