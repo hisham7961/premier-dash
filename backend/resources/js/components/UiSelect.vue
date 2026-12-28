@@ -69,6 +69,7 @@ useNarrowingControl({ el: box, label: () => box.value?.labels?.[0]?.textContent?
     color: var(--text);
     font: inherit;
     font-size: var(--type-1);
+    line-height: var(--leading-read);
     text-overflow: ellipsis;
     cursor: pointer;
 }

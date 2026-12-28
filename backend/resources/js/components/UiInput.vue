@@ -57,6 +57,7 @@ const asHeld = (typed) => (props.numeric || ['numeric', 'decimal'].includes(prop
     color: var(--text);
     font: inherit;
     font-size: var(--type-1);
+    line-height: var(--leading-read);
     transition: background-color var(--time-quick) var(--spring), border-color var(--time-quick) var(--spring), box-shadow var(--time-quick) var(--spring);
 }
 .input:hover:not(:disabled) { background: var(--well-lit); }
