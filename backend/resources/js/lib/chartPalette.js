@@ -1,38 +1,31 @@
 /*
- * One palette for every chart that draws more than one series.
+ * The hues of the series, as values, for the few places that need one in JavaScript.
  *
- * Canvas cannot read a CSS custom property, so chart colour is written in JavaScript; written
- * once here rather than per component, because two charts on the same screen using different
- * ramps for the same categories is how a dashboard stops reading as one product.
+ * The drawings of `components/charts` take the names of the stylesheet (`looks.js`) and need none of this. A key that a
+ * page paints itself does, and it is the same hue: the first four are the tokens `--in`, `--out`, `--third` and
+ * `--fourth` of `design/tokens.json`, and the four after them are the same ones laid thinner over a tile. The test
+ * beside this file holds both to the source.
  *
- * Three constraints shaped these:
- *
- *   - Each hue is given a light-theme and a dark-theme value. The same hex cannot serve both:
- *     a mid indigo that reads as deliberate on white disappears against #0B1120.
- *   - Neighbours are far enough apart in hue to be told apart by someone with the common forms
- *     of colour blindness, which rules out a smooth rainbow ramp.
- *   - Colour is never the only signal. A line series also takes a dash pattern and a marker
- *     from `DASHES` and `MARKERS`, so a printed export is still readable. A stacked bar relies
- *     on the legend and on stack order, which is why the order here is stable.
- *
- * Red and green are deliberately late in the ramp: early in a financial chart they read as
- * loss and gain rather than as "the second category".
+ *   - Each hue has a value for the light theme and one for the dark. One value cannot serve both.
+ *   - Neighbours are far enough apart in hue to be told apart by someone with the common forms of colour blindness,
+ *     which rules out a smooth rainbow.
+ *   - Colour is never the only signal. A line also takes a dash and a mark, so a printed page is still readable.
  */
 
-/** The categorical ramp, in the order series take it. */
+/** The hues, in the order series take them. */
 export const SERIES = [
-    { light: '#4f46e5', dark: '#818cf8' }, // indigo
-    { light: '#0891b2', dark: '#22d3ee' }, // cyan
-    { light: '#b45309', dark: '#fbbf24' }, // amber
-    { light: '#7c3aed', dark: '#c4b5fd' }, // violet
-    { light: '#047857', dark: '#34d399' }, // emerald
-    { light: '#be185d', dark: '#f472b6' }, // pink
-    { light: '#1d4ed8', dark: '#93c5fd' }, // blue
-    { light: '#65a30d', dark: '#bef264' }, // lime
+    { light: '#146592', dark: '#6cb0e0' }, // --in
+    { light: '#a8421a', dark: '#ec8a60' }, // --out
+    { light: '#6a4aa3', dark: '#a68fe8' }, // --third
+    { light: '#7d5f00', dark: '#d1b14c' }, // --fourth
+    { light: '#608ead', dark: '#54809f' }, // --in, thinner
+    { light: '#c3785c', dark: '#a8674b' }, // --out, thinner
+    { light: '#907cba', dark: '#796aa4' }, // --third, thinner
+    { light: '#a08955', dark: '#95803f' }, // --fourth, thinner
 ];
 
-/** The summed remainder, grey on purpose: it is a residue, not a category. */
-export const REMAINDER = { light: '#94a3b8', dark: '#64748b' };
+/** The summed remainder, `--text-3`: it is a residue, not a category. */
+export const REMAINDER = { light: '#605d53', dark: '#9a988d' };
 
 /** Line dash patterns, so a series is distinguishable in a printed export. */
 export const DASHES = ['solid', [6, 3], [2, 3], [9, 3, 2, 3], [4, 2], [12, 4], [1, 3], [7, 2, 2, 2]];

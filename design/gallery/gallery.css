@@ -1,0 +1,12 @@
+html, body { background: var(--page); color: var(--text); font-family: var(--face); font-size: var(--type-2); margin: 0; }
+.g { max-inline-size: 1440px; margin: auto; padding: 16px; }
+.g__top { display: flex; flex-wrap: wrap; gap: 16px; align-items: baseline; padding: 8px 8px 16px; color: var(--text-3); }
+.g__top h1 { font-size: 20px; font-weight: 500; color: var(--text); margin: 0; }
+.g__top a { color: var(--text-2); }
+.g > section { margin-block-end: 24px; }
+.g > section > h2 { font-size: 17px; font-weight: 500; margin: 8px 8px 12px; }
+.g__tiles { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; }
+.g__tile { grid-column: span 6; background: var(--tile); color: var(--text); border-radius: 26px; padding: 22px 24px 16px; min-inline-size: 0; }
+.g__tile[data-wide='12'] { grid-column: span 12; } .g__tile[data-wide='8'] { grid-column: span 8; } .g__tile[data-wide='4'] { grid-column: span 4; } .g__tile[data-wide='3'] { grid-column: span 3; }
+@media (max-width: 900px) { .g { padding: 8px; } .g__tile, .g__tile[data-wide] { grid-column: span 12; padding: 18px 16px 12px; } }
+.g button.go { min-block-size: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--up); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
