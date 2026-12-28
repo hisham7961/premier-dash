@@ -66,13 +66,16 @@ part says in its first lines what it is for and how it is called.
   address, the arrows of the keyboard go through the list, and the record opens in full by itself.
 - **A table** (`DataTable`) for what is compared. The naming column and the head stay while it runs. A column may say `share(row)`, from 0
   to 1 or null, and `hue`. `rowTo` makes the row a way to its record and lets the record know what comes before and after.
+- The amounts of a `RowLine` have one width and keep to the side of the figures, so that the points stand under each other in both
+  languages. The chosen row is black on white and light on black.
 - **`TablePager`** has the page, how many a page, and with `rows` the button that brings the rows of a table closer; the choice is kept.
 - **In a cell**: `Party` for whose it is (round for a person), `Share` for a bar under a figure, `Tally` for a count of a few.
 
 ### States
 
-Loading keeps the shape of the piece and of the rows. No rows at all, no rows for this filter, wrong and forbidden are said by
-`StateBlock`, in the panel of the rows; forbidden stands in place of the page.
+Loading keeps the shape of the piece and of the rows. `records/NothingFound.vue` (`narrowed, nothing`, event `all`) says that nothing is
+here yet, or that nothing matches with a press that lets everything in again; `isNarrowed` and `letAll` come from `useListQuery`, and a
+`DataTable` takes it in its slot `nothing`. Wrong and forbidden are said by `StateBlock`; forbidden stands in place of the page.
 
 ## A record: `components/layout/RecordHead.vue` and `components/layout/Sheet.vue`
 
