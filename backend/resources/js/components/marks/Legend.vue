@@ -15,7 +15,7 @@ const { locale } = useI18n();
       <svg width="14" height="14" aria-hidden="true"><rect width="14" height="14" rx="5" :fill="one.open ? `url(#hatch-${one.hue ?? 'plain'})` : 'var(--hue)'" /></svg>
       <span class="legend__name" dir="auto">{{ one.name }}</span>
       <span v-if="one.share !== undefined && one.share !== null" class="legend__share num">{{ formatPercent(String(one.share), { locale, decimals: 0 }) }}</span>
-      <span v-if="one.value !== undefined && one.value !== null" class="legend__figure"><FigureText :value="one.value" :currency="currency" :decimals="decimals" :compact="compact" :show-currency="false" /></span>
+      <span v-if="one.value !== undefined && one.value !== null" class="legend__figure"><FigureText :value="one.value" :currency="currency" :decimals="decimals ?? (!currency && Number.isInteger(Number(one.value)) ? 0 : null)" :compact="compact" :show-currency="false" /></span>
     </li>
   </ul>
 </template>

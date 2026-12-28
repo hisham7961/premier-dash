@@ -420,8 +420,7 @@ watch(() => filters.query, () => { load(); if (mayOwe.value) crowd.load(); }, { 
 .tops a { overflow: hidden; color: var(--text); text-decoration: none; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
 .tops a:hover { text-decoration: underline; }
 .tops i { block-size: 20px; border-radius: 7px; }
-.tops i i { display: block; background: linear-gradient(180deg, var(--sky-a), var(--sky-b)); box-shadow: inset 0 2px 0 -0.5px var(--shine); }
-.tops li:first-child i i { background: linear-gradient(180deg, var(--lime-a), var(--lime-b)); }
+.tops i i { display: block; background: linear-gradient(180deg, var(--violet-a), var(--violet-b)); box-shadow: inset 0 2px 0 -0.5px var(--shine); }
 .lands li { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; font-size: var(--type-0); color: var(--text-2); }
 .lands li > i { grid-column: 1 / -1; display: flex; gap: 2px; block-size: 14px; }
 .lands i i { min-inline-size: 3px; border-radius: 4px; box-shadow: inset 0 2px 0 -0.5px var(--shine); }
