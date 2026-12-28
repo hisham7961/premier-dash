@@ -59,32 +59,32 @@ const isHere = (id) => !props.place.building && props.place.floor === id;
 </template>
 
 <style scoped>
-.floors { display: grid; gap: 3px; }
+.floors { display: grid; gap: var(--space-1); }
 .floors__one {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: baseline;
-    gap: 0 10px;
+    gap: 0 var(--space-2);
     width: 100%;
     min-height: 44px;
-    padding: var(--space-2) var(--space-3) 9px;
+    padding: var(--space-2) var(--space-3) var(--space-2);
     font: inherit;
     text-align: start;
     color: var(--hq-ink);
     background: none;
     border: 0;
-    border-radius: 18px;
+    border-radius: var(--corner-inner);
     cursor: pointer;
 }
-.floors--brief .floors__one { min-height: 38px; padding-block: 5px; }
+.floors--brief .floors__one { min-height: 38px; padding-block: var(--space-1); }
 .floors__one:hover { background: var(--hq-tint); }
 .floors__one:focus-visible { outline: 2px solid var(--hq-lead); outline-offset: -2px; }
-.floors__name { display: contents; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 700; }
+.floors__name { display: contents; font-size: var(--type-2); line-height: var(--leading-body); font-weight: var(--weight-lead); }
 .floors__name small { grid-column: 1 / -1; font-size: var(--type-0); line-height: var(--leading-body); font-weight: 500; color: var(--hq-muted); }
-.floors__name .floors__meets { display: flex; align-items: center; gap: var(--space-1); font-weight: 600; color: var(--hq-lead); }
-.floors__count { grid-area: 1 / 2; font-size: var(--type-1); font-weight: 600; font-variant-numeric: tabular-nums; }
+.floors__name .floors__meets { display: flex; align-items: center; gap: var(--space-1); font-weight: var(--weight-name); color: var(--hq-lead); }
+.floors__count { grid-area: 1 / 2; font-size: var(--type-1); font-weight: var(--weight-name); font-variant-numeric: tabular-nums; }
 /* Everybody of a floor in a row, each with the colour of how they stand. The words and the counts beside it say the same. */
-.floors__all { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-1); margin-block: 5px 2px; }
+.floors__all { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-1); margin-block: var(--space-1) var(--space-1); }
 .floors__all :deep(.sign) { width: 11px; height: 11px; }
 .floors__one--here, .floors__one--here:hover { color: var(--hq-on-chosen); background: var(--hq-chosen); }
 .floors__one--here .floors__name small { color: inherit; opacity: 0.8; }
@@ -92,7 +92,7 @@ const isHere = (id) => !props.place.building && props.place.floor === id;
 /* In a low window what the words and the counts say is not said by signs as well. */
 @media (min-width: 1000px) and (max-height: 859px) { .floors__all { display: none; } }
 @media (max-width: 999px) {
-    .floors { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+    .floors { display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; }
     .floors__one { flex: none; align-items: center; width: auto; min-height: 44px; padding: var(--space-1) var(--space-4); border-radius: var(--corner-pill); }
     .floors__one:not(.floors__one--here) { background: var(--hq-card); }
     .floors__name small, .floors__all { display: none; }

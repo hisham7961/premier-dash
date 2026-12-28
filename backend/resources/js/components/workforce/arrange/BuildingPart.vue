@@ -41,7 +41,7 @@ const house = computed(() => props.layout.floors[0]);
 
 <style scoped>
 .building { display: grid; gap: var(--space-3); }
-h3 { margin: 6px 0 0; font-size: var(--type-1); font-weight: 650; }
+h3 { margin: var(--space-2) 0 0; font-size: var(--type-1); font-weight: var(--weight-figure); }
 p { margin: 0; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
 .building__three { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: var(--space-3); }
 </style>

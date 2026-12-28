@@ -32,9 +32,9 @@ const word = (key) => t(`workforce.arrange.hand.${key}`);
 </template>
 
 <style scoped>
-.hand { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) 14px; padding: 10px var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.hand { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); padding: var(--space-3) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .hand p { flex: 1 1 170px; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.hand strong { display: block; font-size: var(--type-1); font-weight: 650; color: var(--text); }
+.hand strong { display: block; font-size: var(--type-1); font-weight: var(--weight-figure); color: var(--text); }
 .hand--short { flex: none; padding: 0; border: 0; }
 .hand--short p { flex: 0 1 auto; }
 </style>

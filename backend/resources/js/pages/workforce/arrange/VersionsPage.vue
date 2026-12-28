@@ -111,15 +111,15 @@ const lines = computed(() => {
 .shown { scroll-margin-block-start: 140px; }
 .between { display: grid; gap: var(--space-4); }
 .between p { margin: 0; }
-.between__lines { margin: 0; padding-inline-start: 18px; font-size: var(--type-1); line-height: var(--leading-read); }
-.between__two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 10px; }
-.between__two > section { padding: 18px 20px 28px; border-radius: 24px; background: radial-gradient(75% 70% at 50% 45%, var(--hq-plan-ground-lit), var(--hq-plan-ground)); color: var(--hq-ink); }
-h3 { margin: 0 0 10px; font-size: var(--type-3); font-weight: 700; }
+.between__lines { margin: 0; padding-inline-start: var(--space-4); font-size: var(--type-1); line-height: var(--leading-read); }
+.between__two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--space-2); }
+.between__two > section { padding: var(--space-4) var(--space-5) var(--space-6); border-radius: var(--corner-tile); background: radial-gradient(75% 70% at 50% 45%, var(--hq-plan-ground-lit), var(--hq-plan-ground)); color: var(--hq-ink); }
+h3 { margin: 0 0 var(--space-2); font-size: var(--type-3); font-weight: var(--weight-lead); }
 .versions { margin: 0; padding: 0; list-style: none; }
-.versions li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) 20px; padding: var(--space-3) 0; }
+.versions li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-3) 0; }
 .versions li + li { border-block-start: 1px solid var(--border); }
 .versions p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
-.versions strong { margin-inline-start: 6px; padding: 3px var(--space-3); border-radius: var(--corner-pill); background: linear-gradient(165deg, var(--hq-day-a), var(--hq-day-b)); color: var(--hq-on-day); font-size: var(--type-0); }
+.versions strong { margin-inline-start: var(--space-2); padding: var(--space-1) var(--space-3); border-radius: var(--corner-pill); background: linear-gradient(165deg, var(--hq-day-a), var(--hq-day-b)); color: var(--hq-on-day); font-size: var(--type-0); }
 .versions small { font-size: var(--type-0); color: var(--text-muted); }
-.versions__acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.versions__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 </style>

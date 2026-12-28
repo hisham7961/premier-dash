@@ -38,28 +38,28 @@ const about = computed(() => props.one.doing?.title ?? saidIn(props.one.why, loc
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
-    gap: 11px;
+    gap: var(--space-3);
     width: 100%;
-    padding: var(--space-2) 10px;
+    padding: var(--space-2) var(--space-3);
     font: inherit;
     text-align: start;
     color: var(--hq-ink);
     background: none;
     border: 0;
-    border-radius: 18px;
+    border-radius: var(--corner-inner);
     cursor: pointer;
 }
 .person:hover { background: var(--hq-tint); }
 .person:focus-visible { outline: 2px solid var(--hq-lead); outline-offset: -2px; }
 .person--chosen { background: var(--hq-tint); }
-.person__words { display: grid; gap: 1px; min-width: 0; }
-.person__name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); font-size: var(--type-2); line-height: var(--leading-body); font-weight: 650; overflow-wrap: anywhere; }
+.person__words { display: grid; gap: 0; min-width: 0; }
+.person__name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); font-size: var(--type-2); line-height: var(--leading-body); font-weight: var(--weight-figure); overflow-wrap: anywhere; }
 .person__name small { font-size: var(--type-0); font-weight: 500; color: var(--hq-muted); }
-.person__state { display: flex; align-items: center; gap: 6px; font-size: var(--type-0); line-height: var(--leading-body); color: var(--hq-muted); }
+.person__state { display: flex; align-items: center; gap: var(--space-2); font-size: var(--type-0); line-height: var(--leading-body); color: var(--hq-muted); }
 .person__about { font-size: var(--type-1); line-height: var(--leading-body); text-align: -webkit-match-parent; text-align: match-parent; overflow-wrap: anywhere; }
 /* Name and state in one line, and beneath them what it is about. */
-.person--brief { padding-block: 6px; }
-.person--brief .person__words { grid-template-columns: auto minmax(0, 1fr); gap: 0 10px; align-items: baseline; }
+.person--brief { padding-block: var(--space-2); }
+.person--brief .person__words { grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--space-2); align-items: baseline; }
 .person--brief .person__state { justify-self: end; }
 .person--brief .person__about { grid-column: 1 / -1; font-size: var(--type-0); }
 </style>

@@ -53,7 +53,7 @@ const loadAgain = async () => { const before = told.value; await read.load(); if
 </template>
 
 <style scoped>
-.begin { display: grid; justify-items: start; gap: var(--space-3); max-width: 64ch; padding: 26px 28px; border-radius: var(--corner-tile); background: var(--surface); }
-h2 { margin: 0; font-size: 21px; font-weight: 700; }
+.begin { display: grid; justify-items: start; gap: var(--space-3); max-width: 64ch; padding: var(--space-5) var(--space-6); border-radius: var(--corner-tile); background: var(--surface); }
+h2 { margin: 0; font-size: var(--type-4); font-weight: var(--weight-lead); }
 p { margin: 0; font-size: var(--type-2); line-height: var(--leading-read); }
 </style>

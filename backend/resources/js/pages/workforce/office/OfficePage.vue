@@ -163,28 +163,28 @@ watch([house, side, dock, chosen, list, showsHouses, isRtl, covers], () => { fol
     --side: 316px;
     --hq-round: 28px;
 }
-.hq.hq { max-width: none; padding-block: 10px var(--space-3); }
-.hq__house { position: relative; display: grid; gap: 10px; min-width: 0; }
+.hq.hq { max-width: none; padding-block: var(--space-3) var(--space-3); }
+.hq__house { position: relative; display: grid; gap: var(--space-2); min-width: 0; }
 .hq__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); color: var(--hq-ink); }
-.hq__head h1 { flex-basis: 100%; margin: 0; font-size: 24px; line-height: var(--leading-head); font-weight: 700; }
+.hq__head h1 { flex-basis: 100%; margin: 0; font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-lead); }
 .hq__head p { margin: 0; }
-.hq__now { padding: 6px var(--space-4); font-size: var(--type-2); line-height: 24px; font-weight: 700; color: var(--hq-on-day); background: linear-gradient(165deg, var(--hq-day-a), var(--hq-day-b)); border-radius: var(--corner-pill); }
-.hq__old { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); padding: var(--space-1) 6px var(--space-1) 14px; font-size: var(--type-1); background: var(--hq-card); border-radius: 18px; }
-.hq__again { min-height: 32px; padding: 2px var(--space-3); font: inherit; font-weight: 600; color: var(--hq-on-chosen); background: var(--hq-chosen); border: 0; border-radius: var(--corner-pill); cursor: pointer; }
-.hq__links { display: flex; flex-wrap: wrap; gap: 6px; font-size: var(--type-1); font-weight: 600; }
-.hq__links :deep(a) { display: inline-flex; align-items: center; min-height: 36px; padding: 2px 15px; color: var(--hq-ink); text-decoration: none; background: var(--hq-glass); border-radius: var(--corner-pill); box-shadow: inset 0 0 0 1px var(--hq-glass-rim); }
+.hq__now { padding: var(--space-2) var(--space-4); font-size: var(--type-2); line-height: var(--leading-body); font-weight: var(--weight-lead); color: var(--hq-on-day); background: linear-gradient(165deg, var(--hq-day-a), var(--hq-day-b)); border-radius: var(--corner-pill); }
+.hq__old { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4); font-size: var(--type-1); background: var(--hq-card); border-radius: var(--corner-inner); }
+.hq__again { min-height: 32px; padding: var(--space-1) var(--space-3); font: inherit; font-weight: var(--weight-name); color: var(--hq-on-chosen); background: var(--hq-chosen); border: 0; border-radius: var(--corner-pill); cursor: pointer; }
+.hq__links { display: flex; flex-wrap: wrap; gap: var(--space-2); font-size: var(--type-1); font-weight: var(--weight-name); }
+.hq__links :deep(a) { display: inline-flex; align-items: center; min-height: 36px; padding: var(--space-1) var(--space-4); color: var(--hq-ink); text-decoration: none; background: var(--hq-glass); border-radius: var(--corner-pill); box-shadow: inset 0 0 0 1px var(--hq-glass-rim); }
 .hq__links :deep(a:hover) { color: var(--hq-on-chosen); background: var(--hq-chosen); }
 .hq__main { min-width: 0; }
 .hq__side { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
-.hq__grid--list { display: grid; grid-template-columns: minmax(0, 1fr) 328px; gap: 10px; align-items: start; }
+.hq__grid--list { display: grid; grid-template-columns: minmax(0, 1fr) 328px; gap: var(--space-2); align-items: start; }
 .hq__grid--list .hq__side { position: sticky; inset-block-start: 76px; max-height: calc(100dvh - 96px); }
-.hq__meetings { display: grid; gap: 6px; margin-block-start: var(--space-3); }
-.hq__meetings h3 { margin: 0; font-size: var(--type-0); font-weight: 600; color: var(--hq-muted); }
-.hq__meeting { display: grid; gap: 1px; width: 100%; padding: 10px 14px; font: inherit; font-size: var(--type-2); font-weight: 650; text-align: start; color: var(--hq-ink); background: var(--hq-tint); border: 0; border-radius: 16px; cursor: pointer; overflow-wrap: anywhere; }
+.hq__meetings { display: grid; gap: var(--space-2); margin-block-start: var(--space-3); }
+.hq__meetings h3 { margin: 0; font-size: var(--type-0); font-weight: var(--weight-name); color: var(--hq-muted); }
+.hq__meeting { display: grid; gap: 0; width: 100%; padding: var(--space-3) var(--space-4); font: inherit; font-size: var(--type-2); font-weight: var(--weight-figure); text-align: start; color: var(--hq-ink); background: var(--hq-tint); border: 0; border-radius: var(--corner-inner); cursor: pointer; overflow-wrap: anywhere; }
 .hq__meeting:disabled { cursor: default; }
 .hq__meeting small { font-size: var(--type-0); font-weight: 500; color: var(--hq-muted); }
 .hq__meeting:focus-visible, .hq__again:focus-visible { outline: 2px solid var(--hq-lead); outline-offset: 2px; }
-.hq__note { margin: 0; padding-inline: 6px; font-size: var(--type-1); line-height: var(--leading-body); color: var(--hq-muted); }
+.hq__note { margin: 0; padding-inline: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--hq-muted); }
 /* Over everything but a dialog and the way back from it. */
 .hq--full.hq--full { position: fixed; inset: 0; z-index: 55; width: auto; margin: 0; padding: 0; overflow: auto; background: var(--hq-paper); }
 
@@ -194,14 +194,14 @@ watch([house, side, dock, chosen, list, showsHouses, isRtl, covers], () => { fol
     .hq--full .hq__house { height: 100dvh; }
     .hq--drawn .hq__grid { position: absolute; inset: 0; }
     .hq--drawn .hq__main { height: 100%; border-radius: var(--hq-round); overflow: hidden; }
-    .hq--drawn .hq__head { position: absolute; inset-block-start: 0; inset-inline: 0 var(--side); z-index: 3; padding: 20px 26px 0; pointer-events: none; }
+    .hq--drawn .hq__head { position: absolute; inset-block-start: 0; inset-inline: 0 var(--side); z-index: 3; padding: var(--space-5) var(--space-5) 0; pointer-events: none; }
     .hq--drawn .hq__head > * { pointer-events: auto; }
     .hq--drawn .hq__side { position: absolute; inset-block: 0; inset-inline-end: 0; width: var(--side); z-index: 3; pointer-events: none; }
     .hq--drawn .hq__side > * { pointer-events: auto; }
-    .hq--drawn .hq__floors { flex: 0 1 auto; margin-block-start: 14px; margin-inline-end: 14px; min-height: 150px; }
+    .hq--drawn .hq__floors { flex: 0 1 auto; margin-block-start: var(--space-3); margin-inline-end: var(--space-3); min-height: 150px; }
     .hq--drawn .hq__floors--brief { flex-shrink: 0; }
     /* From near there is wood and glass beneath the name of the house, and not the sky. */
-    .hq--near .hq__head h1 { flex: 0 1 auto; margin-inline-end: 40%; padding: var(--space-1) 18px 6px; font-size: 20px; background: var(--hq-glass); border-radius: 24px; box-shadow: inset 0 0 0 1px var(--hq-glass-rim), var(--hq-glass-shade); }
+    .hq--near .hq__head h1 { flex: 0 1 auto; margin-inline-end: 40%; padding: var(--space-1) var(--space-4) var(--space-2); font-size: var(--type-4); background: var(--hq-glass); border-radius: var(--corner-tile); box-shadow: inset 0 0 0 1px var(--hq-glass-rim), var(--hq-glass-shade); }
     .hq--drawn .hq__panel { flex: 0 1 auto; margin-block-start: auto; min-height: 0; border-radius: var(--hq-round); }
     .hq--drawn .hq__dock { position: absolute; inset-block-end: 14px; inset-inline: 14px calc(var(--side) + 14px); z-index: 3; }
     .hq--drawn .hq__note { position: absolute; inset-block-end: 4px; inset-inline-start: 24px; z-index: 3; }
@@ -211,11 +211,11 @@ watch([house, side, dock, chosen, list, showsHouses, isRtl, covers], () => { fol
     .hq {
         --side: 284px;
     }
-    .hq--drawn .hq__head h1 { font-size: 20px; }
+    .hq--drawn .hq__head h1 { font-size: var(--type-4); }
 }
 @media (max-width: 999px) {
     .hq__grid--list { grid-template-columns: minmax(0, 1fr); }
-    .hq__grid { display: grid; gap: 10px; }
+    .hq__grid { display: grid; gap: var(--space-2); }
     .hq--drawn .hq__main { order: 1; height: clamp(420px, 64dvh, 680px); border-radius: var(--hq-round); overflow: hidden; }
     .hq__side { display: contents; }
     .hq__grid--list .hq__side { display: grid; position: static; order: -1; max-height: none; }
@@ -228,5 +228,5 @@ watch([house, side, dock, chosen, list, showsHouses, isRtl, covers], () => { fol
     .hq--full .hq__house { padding: var(--space-3); }
     .hq--full.hq--drawn .hq__main { height: calc(100dvh - 190px); }
 }
-@media (max-width: 699px) { .hq__head h1 { font-size: 19px; } .hq--drawn .hq__main { height: clamp(360px, 50dvh, 520px); margin-inline: calc(-1 * var(--space-4)); border-radius: 0; } }
+@media (max-width: 699px) { .hq__head h1 { font-size: var(--type-3); } .hq--drawn .hq__main { height: clamp(360px, 50dvh, 520px); margin-inline: calc(-1 * var(--space-4)); border-radius: 0; } }
 </style>

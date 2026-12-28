@@ -52,10 +52,10 @@ const count = (people) => (people === 0 ? word('nobody') : isolateFigures(tn('wo
 
 <style scoped>
 .floors { display: grid; gap: var(--space-3); }
-ol { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); padding: 6px; border-radius: var(--corner-inner); background: var(--up); }
+ol { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); padding: var(--space-2); border-radius: var(--corner-inner); background: var(--up); }
 .is-shown { box-shadow: inset 0 0 0 2px var(--hq-chosen); }
-.floors__one { display: grid; flex: 1 1 110px; min-width: 0; padding: 5px var(--space-2); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text); font: inherit; font-size: var(--type-1); font-weight: 600; text-align: start; cursor: pointer; overflow-wrap: anywhere; }
+.floors__one { display: grid; flex: 1 1 110px; min-width: 0; padding: var(--space-1) var(--space-2); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text); font: inherit; font-size: var(--type-1); font-weight: var(--weight-name); text-align: start; cursor: pointer; overflow-wrap: anywhere; }
 .floors__one:focus-visible { outline: 2px solid var(--brand-ink); }
 .floors__one small { font-size: var(--type-0); font-weight: 400; color: var(--text-muted); }
 .floors__acts { display: flex; }

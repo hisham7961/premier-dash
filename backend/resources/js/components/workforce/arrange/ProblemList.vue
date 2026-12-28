@@ -30,9 +30,9 @@ const count = computed(() => isolateFigures(tn('workforce.arrange.problems.count
 </template>
 
 <style scoped>
-.wrong { padding: var(--space-4) 20px; border-radius: 24px; background: var(--danger-tint); }
-h3 { margin: 0 0 6px; font-size: var(--type-2); font-weight: 650; color: var(--danger-text); }
+.wrong { padding: var(--space-4) var(--space-5); border-radius: var(--corner-tile); background: var(--danger-tint); }
+h3 { margin: 0 0 var(--space-2); font-size: var(--type-2); font-weight: var(--weight-figure); color: var(--danger-text); }
 ul { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
-li { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: var(--type-1); line-height: var(--leading-body); }
-bdi { font-weight: 650; }
+li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); }
+bdi { font-weight: var(--weight-figure); }
 </style>

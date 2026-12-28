@@ -63,10 +63,10 @@ const doors = computed(() => (room.value.doors ?? []).map((door, n) => ({ id: `$
 <style scoped>
 .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
 .fields__wide { grid-column: 1 / -1; }
-h4 { margin: var(--space-1) 0 0; font-size: var(--type-1); font-weight: 650; }
+h4 { margin: var(--space-1) 0 0; font-size: var(--type-1); font-weight: var(--weight-figure); }
 .has { display: grid; justify-items: start; gap: var(--space-2); }
-.has ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.has button:not(.btn) { padding: 5px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; font-size: var(--type-0); cursor: pointer; }
+.has ul { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.has button:not(.btn) { padding: var(--space-1) var(--space-3); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; font-size: var(--type-0); cursor: pointer; }
 .has button:not(.btn):hover { border-color: var(--hq-chosen); }
 .has button:not(.btn):focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 1px; }
 .has p { margin: 0; font-size: var(--type-1); color: var(--text-muted); }

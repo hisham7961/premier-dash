@@ -25,9 +25,9 @@ const ICONS = { done: 'check', kept: 'check', running: 'running', waiting: 'pend
 <style scoped>
 .steps { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
 .steps li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2); color: var(--hq-muted); }
-.steps li > :first-child { margin-block-start: 3px; }
+.steps li > :first-child { margin-block-start: var(--space-1); }
 .steps span { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); overflow-wrap: anywhere; }
 .steps small { font-size: var(--type-0); color: var(--hq-muted); }
 .steps__one--done > :first-child, .steps__one--kept > :first-child { color: var(--hq-lead); }
-.steps .steps__one--running { font-weight: 650; color: var(--hq-ink); }
+.steps .steps__one--running { font-weight: var(--weight-figure); color: var(--hq-ink); }
 </style>

@@ -12,6 +12,7 @@ import UiIcon from '../../UiIcon.vue';
 import { asSitting, nameAt } from '../../../lib/workforce/arrange.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { motionAllowed } from '../../../lib/motion.js';
+import { readPlan } from '../../../office/plan.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useUiStore } from '../../../stores/ui.js';
 
@@ -44,6 +45,13 @@ const wrong = shallowRef([]);
 const chosen = shallowRef(null);
 const isReady = ref(false);
 const isPlan = computed(() => props.as === 'plan');
+/** Until the model stands its floor is seen as it is drawn. */
+const first = computed(() => {
+    if (isPlan.value || isReady.value) return null;
+    const plan = readPlan(props.layout);
+    const floor = plan.floors.find(({ id }) => id === props.floor) ?? plan.floors[0];
+    return floor ? { floor, seats: [...plan.seats.values()].filter((seat) => seat.floor === floor.id && !['stand', 'entry', 'lift'].includes(seat.kind)) } : null;
+});
 const canTurn = computed(() => chosen.value?.kind === 'piece');
 let tools = null;
 let picture = null;
@@ -158,6 +166,7 @@ const rooms = computed(() => (drawn.value && isPlan.value ? drawn.value.floor.ro
   <div ref="root" class="stage" :class="{ 'stage--plan': isPlan }" dir="ltr">
     <div ref="box" class="stage__box" :style="isPlan && drawn ? { '--wide': (drawn.floor.width + 1.4) / (drawn.floor.depth + 1.4) } : null">
       <template v-if="isPlan && drawn"><PlanDrawing :floor="drawn.floor" :seats="drawn.seats" /><PlanMarks :floor="drawn.floor" :sheets="drawn.sheets" :wrong="drawn.wrong" :grid="look === 'arrange'" /></template>
+      <div v-if="first" class="stage__first" :style="{ '--wide': (first.floor.width + 1.4) / (first.floor.depth + 1.4) }"><PlanDrawing :floor="first.floor" :seats="first.seats" /></div>
       <div v-if="isPlan" ref="over" class="stage__hand" tabindex="0" role="application" :aria-label="word('plan')" aria-describedby="arrange-keys" />
       <canvas v-else ref="canvas" class="stage__hand" tabindex="0" role="application" :aria-label="word('model')" aria-describedby="arrange-keys" />
       <template v-if="look !== 'outside'"><span v-for="id in rooms" :key="id" :ref="keep(plates, id)" class="stage__name"><bdi>{{ names.get(id) }}</bdi></span></template>
@@ -173,13 +182,14 @@ const rooms = computed(() => (drawn.value && isPlan.value ? drawn.value.floor.ro
 
 <style scoped>
 .stage { position: relative; overflow: hidden; display: grid; place-items: center; min-height: 0; border-radius: var(--corner-tile); background: var(--hq-paper); }
-.stage--plan { padding-block: 62px 66px; background: radial-gradient(75% 70% at 50% 45%, var(--hq-plan-ground-lit), var(--hq-plan-ground)); }
+.stage--plan { padding-block: var(--space-8) var(--space-8); background: radial-gradient(75% 70% at 50% 45%, var(--hq-plan-ground-lit), var(--hq-plan-ground)); }
 .stage__box { position: relative; width: 100%; height: 100%; }
 .stage--plan .stage__box { width: min(100% - 32px, calc((var(--stage-height) - 128px) * var(--wide, 1.4))); height: auto; aspect-ratio: var(--wide, 1.4); }
+.stage__first { position: absolute; inset: 0; margin: auto; width: min(100% - 32px, calc((var(--stage-height) - 128px) * var(--wide))); height: fit-content; aspect-ratio: var(--wide); opacity: 0.6; }
 .stage__hand { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; user-select: none; outline-offset: -3px; }
 .stage__hand:focus-visible { outline: 3px solid var(--hq-chosen); border-radius: var(--corner-tile); }
-.stage__name { position: absolute; top: 0; left: 0; visibility: hidden; max-width: 190px; padding: 3px var(--space-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: var(--corner-pill); box-shadow: 0 5px 14px -3px rgb(6 30 40 / 0.34); background: var(--hq-plate); color: var(--hq-ink); font-size: var(--type-0); line-height: var(--leading-body); font-weight: 600; pointer-events: none; }
-.stage__wrong { position: absolute; top: 0; left: 0; visibility: hidden; display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid var(--surface); border-radius: 50%; background: var(--danger-fill); color: var(--text-on-brand); pointer-events: none; }
-.stage__bar { position: absolute; top: 0; left: 0; visibility: hidden; display: flex; gap: 2px; padding: var(--space-1); border-radius: var(--corner-pill); background: var(--surface); box-shadow: 0 8px 22px -6px rgb(6 30 40 / 0.5); }
-.stage__wait { position: absolute; inset-block-end: 70px; margin: 0; padding: 6px 14px; border-radius: var(--corner-pill); background: var(--hq-card); color: var(--hq-muted); font-size: var(--type-1); }
+.stage__name { position: absolute; top: 0; left: 0; visibility: hidden; max-width: 190px; padding: var(--space-1) var(--space-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: var(--corner-pill); box-shadow: 0 5px 14px -3px rgb(6 30 40 / 0.34); background: var(--hq-plate); color: var(--hq-ink); font-size: var(--type-0); line-height: var(--leading-body); font-weight: var(--weight-name); pointer-events: none; }
+.stage__wrong { position: absolute; top: 0; left: 0; visibility: hidden; display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid var(--surface); border-radius: var(--corner-pill); background: var(--danger-fill); color: var(--text-on-brand); pointer-events: none; }
+.stage__bar { position: absolute; top: 0; left: 0; visibility: hidden; display: flex; gap: var(--space-1); padding: var(--space-1); border-radius: var(--corner-pill); background: var(--surface); box-shadow: 0 8px 22px -6px rgb(6 30 40 / 0.5); }
+.stage__wait { position: absolute; inset-block-end: 70px; margin: 0; padding: var(--space-2) var(--space-4); border-radius: var(--corner-pill); background: var(--hq-card); color: var(--hq-muted); font-size: var(--type-1); }
 </style>

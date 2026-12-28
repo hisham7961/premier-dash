@@ -82,14 +82,14 @@ const set = (fields) => props.tools.set(props.taken.id, fields);
 </template>
 
 <style scoped>
-.panel { display: grid; gap: 14px; }
+.panel { display: grid; gap: var(--space-3); }
 .panel header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
-h3 { margin: 0; font-size: var(--type-3); font-weight: 700; overflow-wrap: anywhere; }
+h3 { margin: 0; font-size: var(--type-3); font-weight: var(--weight-lead); overflow-wrap: anywhere; }
 .panel__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .panel__two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
 .panel__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .panel__rooms { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
-.panel__rooms button { width: 100%; min-height: 44px; padding: 9px var(--space-4); border: 0; border-radius: var(--corner-inner); background: var(--up); color: var(--text); font: inherit; font-size: var(--type-1); text-align: start; cursor: pointer; }
+.panel__rooms button { width: 100%; min-height: 44px; padding: var(--space-2) var(--space-4); border: 0; border-radius: var(--corner-inner); background: var(--up); color: var(--text); font: inherit; font-size: var(--type-1); text-align: start; cursor: pointer; }
 .panel__rooms button:hover { color: var(--on-bone); background: var(--bone); }
 .panel__rooms button:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 1px; }
 </style>

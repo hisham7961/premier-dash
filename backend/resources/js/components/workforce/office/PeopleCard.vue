@@ -27,8 +27,8 @@ defineEmits(['close', 'pick']);
 </template>
 
 <style scoped>
-.people { margin: 0 -10px; padding: 0; list-style: none; }
-.people__count { font-size: 24px; line-height: 1; font-weight: 700; }
-.people__count--need { font-size: 44px; }
+.people { margin: 0 calc(-1 * var(--space-3)); padding: 0; list-style: none; }
+.people__count { font-size: var(--type-4); line-height: var(--leading-tight); font-weight: var(--weight-lead); }
+.people__count--need { font-size: var(--type-6); }
 .people__none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--hq-muted); }
 </style>

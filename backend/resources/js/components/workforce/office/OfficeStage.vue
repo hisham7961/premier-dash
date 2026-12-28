@@ -40,6 +40,9 @@ const isTender = () => !motionAllowed() || globalThis.navigator?.connection?.sav
 const isModel = computed(() => cannot.value === null && (store.drawing === null ? !isTender() : store.drawing === 'model'));
 const said = ref(cannot.value);
 const model = ref(null);
+/** Until the model stands the house is seen as its plan, and can be used as that. */
+const stands = ref(false);
+watch([isModel, () => props.picture.office.id, locale, houses], () => { stands.value = false; });
 const [names, near, rounds] = [ref(false), ref(1), ref(false)];
 
 function draw(as) {
@@ -108,9 +111,11 @@ defineExpose({ isModel, goTo, show, bring: (errand) => model.value?.bring(errand
     <HousesTable v-if="houses && all !== null" :key="isModel" :houses="all" :here="`o${picture.office.id}`" :model="isModel" @open="(house) => emit('open', house)" @trouble="trouble" />
     <OfficeModel
       v-else-if="isModel" :key="`${picture.office.id}/${locale}`" ref="model" :picture="picture" :picked="picked" :start="place.building ? { building: true } : { floor: place.floor }" :names="names" :narrowed="narrowed" :rims="rims"
-      @pick="pick" @place="(where) => emit('place', where)" @trouble="trouble" @slow="slow" @touched="stop"
+      @pick="pick" @place="(where) => emit('place', where)" @trouble="trouble" @slow="slow" @touched="stop" @ready="stands = true"
     />
     <FlatPlan v-else :picture="picture" :picked="picked" :place="place" :names="names" :narrowed="narrowed" :near="near" :rims="rims" @pick="pick" @place="(where) => emit('place', where)" />
+
+    <Transition name="stage__first"><FlatPlan v-if="isModel && !stands && !(houses && all !== null)" class="stage__first" :picture="picture" :picked="picked" :place="place" :narrowed="narrowed" :rims="rims" @pick="pick" @place="(where) => emit('place', where)" /></Transition>
 
     <p v-if="said" class="stage__said" role="status">{{ word(`trouble.${said}`) }} <button type="button" @click="said = null">{{ word('understood') }}</button></p>
     <StageTools
@@ -122,6 +127,9 @@ defineExpose({ isModel, goTo, show, bring: (errand) => model.value?.bring(errand
 
 <style scoped>
 .stage { position: relative; height: 100%; min-width: 0; overflow: hidden; background: var(--hq-paper); }
+.stage__first { position: absolute; inset: 0; z-index: 1; }
+.stage__first-leave-active { transition: opacity var(--time-slow) var(--spring); }
+.stage__first-leave-to { opacity: 0; }
 .stage__tools { position: absolute; inset-block-end: 12px; inset-inline: 0; z-index: 4; margin-inline: auto; }
 .stage__said { position: absolute; inset-block-start: 12px; inset-inline: 12px; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; width: fit-content; max-width: 560px; margin: 0 auto; padding: 8px 16px; font-size: 13.5px; line-height: 1.5; color: var(--hq-ink); background: var(--hq-card); border-radius: 20px; box-shadow: var(--hq-glass-shade); }
 .stage__said button { min-height: 32px; padding: 2px 8px; font: inherit; font-weight: 600; color: var(--hq-lead); background: none; border: 0; border-radius: 12px; cursor: pointer; }

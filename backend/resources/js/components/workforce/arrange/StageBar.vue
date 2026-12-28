@@ -52,7 +52,7 @@ const isLooking = computed(() => look.value !== 'arrange');
 .bar__space { flex: 1; }
 /* Each group is a piece of glass of its own over the picture. */
 .bar > :deep(.seg), .bar__group, .bar > :deep(.tool) { background: var(--hq-glass); box-shadow: inset 0 0 0 1px var(--hq-glass-rim), var(--hq-glass-shade); }
-.bar__group { display: flex; padding: 3px; border-radius: var(--corner-pill); }
+.bar__group { display: flex; padding: var(--space-1); border-radius: var(--corner-pill); }
 .bar > :deep(.tool) { width: 42px; height: 42px; }
 .bar > :deep(.tool:hover:not(:disabled)) { color: var(--hq-on-chosen); background: var(--hq-chosen); }
 </style>

@@ -49,8 +49,8 @@ const set = (fields) => props.tools.set(props.taken.id, fields);
 <style scoped>
 .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
 .fields__wide { grid-column: 1 / -1; }
-h4 { margin: 0 0 6px; font-size: var(--type-1); font-weight: 650; }
+h4 { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: var(--weight-figure); }
 ul { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 p { margin: 0; font-size: var(--type-1); }
-.sits__how { margin-block-start: 6px; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.sits__how { margin-block-start: var(--space-2); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

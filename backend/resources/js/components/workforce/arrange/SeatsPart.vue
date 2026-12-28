@@ -92,5 +92,5 @@ const count = computed(() => isolateFigures([tn('workforce.arrange.people', rows
 .find { margin-block-end: var(--space-3); }
 .where { display: grid; font-size: var(--type-1); line-height: var(--leading-body); }
 .where small { font-size: var(--type-0); color: var(--text-muted); }
-.acts { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.acts { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
 </style>

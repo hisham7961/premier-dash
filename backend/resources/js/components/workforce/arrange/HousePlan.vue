@@ -58,20 +58,20 @@ const sheets = computed(() => (isHouse.value ? [...world.value.floors].reverse()
 </template>
 
 <style scoped>
-.house { display: grid; gap: 22px; justify-items: start; min-width: 0; }
+.house { display: grid; gap: var(--space-5); justify-items: start; min-width: 0; }
 .house__sheet { position: relative; width: 100%; }
 /* Where the page says how high it may stand (`--tall`), all its floors are seen in one window. */
 .house--laid .house__sheet { width: min(100%, (var(--tall, 4000px) - 22px * (var(--floors) - 1)) / var(--floors) * var(--shape)); margin-inline: auto; }
 .house__plan { container-type: inline-size; position: relative; width: 100%; }
 .house--laid .house__plan { position: absolute; top: 0; transform-origin: 0 0; }
 /* Laid down, a floor leans away from its first corner, and its name stands in the room that this leaves. */
-.house__floor { position: absolute; z-index: 2; inset: -8px auto auto -10px; padding: 5px 14px 6px; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 700; color: var(--hq-ink); background: var(--hq-plate); border-radius: var(--corner-pill); box-shadow: 0 5px 14px -3px rgb(6 30 40 / 0.34); }
-.house__name { position: absolute; transform: translate(-50%, calc(-100% - 5px)); max-width: 32%; padding: 2px 11px; text-align: center; border-radius: 14px; background: var(--hq-plate); color: var(--hq-ink); font-size: 11.5px; line-height: var(--leading-body); font-weight: 700; box-shadow: 0 4px 12px -3px rgb(6 30 40 / 0.34); }
+.house__floor { position: absolute; z-index: 2; inset: -8px auto auto -10px; padding: var(--space-1) var(--space-4) var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); font-weight: var(--weight-lead); color: var(--hq-ink); background: var(--hq-plate); border-radius: var(--corner-pill); box-shadow: 0 5px 14px -3px rgb(6 30 40 / 0.34); }
+.house__name { position: absolute; transform: translate(-50%, calc(-100% - 5px)); max-width: 32%; padding: var(--space-1) var(--space-3); text-align: center; border-radius: var(--corner-inner); background: var(--hq-plate); color: var(--hq-ink); font-size: var(--type-0); line-height: var(--leading-body); font-weight: var(--weight-lead); box-shadow: 0 4px 12px -3px rgb(6 30 40 / 0.34); }
 .house__who { position: absolute; transform: translate(-50%, -50%); }
 .house__who > * { border-color: var(--hq-sign-paper); box-shadow: 0 5px 10px -2px rgb(30 18 8 / 0.5); }
 @container (max-width: 600px) {
-  .house__name { transform: translate(-50%, calc(-100% - 2px)); font-size: 9.5px; padding: 0 5px; }
+  .house__name { transform: translate(-50%, calc(-100% - 2px)); font-size: var(--type-0); padding: 0 var(--space-1); }
   .house__who > * { zoom: 0.6; }
 }
-@media (max-width: 699px) { .house { gap: 34px; } .house__floor { inset-block-start: -22px; padding: 2px 10px 3px; font-size: 11.5px; } }
+@media (max-width: 699px) { .house { gap: var(--space-6); } .house__floor { inset-block-start: -22px; padding: var(--space-1) var(--space-3) var(--space-1); font-size: var(--type-0); } }
 </style>

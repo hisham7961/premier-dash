@@ -52,8 +52,8 @@ async function send() {
 </template>
 
 <style scoped>
-.dress { display: grid; grid-template-columns: minmax(260px, 400px) minmax(0, 1fr); gap: 10px; align-items: stretch; }
-.dress__choice { display: flex; flex-direction: column; gap: 22px; min-width: 0; padding: 26px; background: var(--surface); border-radius: var(--corner-tile); }
+.dress { display: grid; grid-template-columns: minmax(260px, 400px) minmax(0, 1fr); gap: var(--space-2); align-items: stretch; }
+.dress__choice { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; padding: var(--space-5); background: var(--surface); border-radius: var(--corner-tile); }
 .dress__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .dress__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: auto; }
 @media (max-width: 860px) { .dress { grid-template-columns: minmax(0, 1fr); } }
