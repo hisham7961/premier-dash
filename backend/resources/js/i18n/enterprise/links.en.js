@@ -3,6 +3,7 @@ export default {
     pages: { matches: 'Matching review', match: 'Is it the same?', thing: 'What it is made of' },
     subtitle: 'Records of different systems that may be one product, customer, order or supplier. A figure over all channels is only as good as the answers here.',
     look: 'Look again now', looking: 'The rules are looking. What they find appears here in a few minutes.', lookFailed: 'The rules could not be started. Try again in a minute.',
+    waitingFact: 'Questions waiting', waitingSay: 'Each is whether two records are one thing.', worth: 'How much hangs on it',
     kind: 'What', everyKind: 'Everything', sure: 'How sure', anySureness: 'Any', currency: 'Currency', anyCurrency: 'Any',
     none: 'No question is open. What is certain is linked by itself, and new questions appear here every hour.', noneFits: 'No open question fits this choice.', showAll: 'Show all',
     order: 'Those with the most money come first. Amounts stand in their own currency and are not converted.',

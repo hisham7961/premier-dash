@@ -1,5 +1,11 @@
 <script setup>
-/* What one source can tell, each kind with how far it came as a line of days, and what can be asked of it now. */
+/*
+ * What one source can tell, each kind with how far it came as a line of days, and what can be asked of it now.
+ *
+ * Every kind of data carried a chip for how far it had come, and on a source that is doing its work they all said the
+ * same word in the same colour. The reading they share is said once, above them; a kind carries a chip only where it
+ * says something its neighbours do not.
+ */
 import { computed } from 'vue';
 import DaysLine from './DaysLine.vue';
 import LegalDialog from '../../legal/LegalDialog.vue';
@@ -8,6 +14,7 @@ import ResourceState from '../../ResourceState.vue';
 import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
 import { COVERAGE, rhythm, rhythms } from '../../../lib/enterprise/connecting.js';
+import { isUsual, sameForAll } from '../../../lib/sameForAll.js';
 import { formatDate, formatDateTime, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { say } from '../../../lib/enterprise/hub.js';
@@ -81,17 +88,37 @@ const factsOf = (one) => [
     one.is_on && one.next_at && !streams.data.value.why_not ? word('nextAt', { at: formatDateTime(one.next_at, locale.value) }) : null,
 ].filter(Boolean);
 const aside = (one) => tn('enterprise.center.reading.aside', one.coverage.kept_aside, { n: n(one.coverage.kept_aside) });
+
+/*
+ * The reading that nearly every kind of data shares. Said once over them all, in the words every register of the centre
+ * uses for the same thing, so that a chip beside a kind always means that this kind is not like the rest.
+ */
+const all = computed(() => (streams.data.value?.data ?? []).map((one) => ({ ...one, howFar: say(one.coverage.state, locale.value) })));
+/* The same reckoning the registers of the centre make over a column, made here over the kinds of data of one source. */
+const grid = computed(() => sameForAll(
+    [{ key: 'dataset', label: word('kind') }, { key: 'howFar', label: word('howFar') }, { key: 'acts', label: '' }],
+    all.value,
+    { of: (row, key) => (key === 'howFar' ? row.howFar : null), said: (column, value, isUsualOne) => t(isUsualOne ? 'enterprise.ground.usualRow' : 'enterprise.ground.everyRow', { label: column.label, value }) },
+));
+/* Where every kind says the same, the reckoning takes the whole column away; where most do, it names the usual value. */
+const everySame = computed(() => !grid.value.columns.some(({ key }) => key === 'howFar'));
+const isQuiet = (one) => everySame.value || isUsual(say(one.coverage.state, locale.value), grid.value.usual.howFar);
+const usualSaid = computed(() => grid.value.forAll[0] ?? null);
 </script>
 
 <template>
   <ResourceState :resource="streams" :rows="4">
     <p v-if="streams.data.value.why_not && !onTheWay" class="note">{{ word('whyNot') }}: {{ say(streams.data.value.why_not, locale) }}</p>
+    <!-- What nearly every kind of data says about how far it has come, said once rather than beside each of them. -->
+    <p v-if="usualSaid" class="note quiet">{{ usualSaid }}</p>
     <NothingYet v-if="streams.data.value.data.length === 0" :text="word('nothingToTell')" />
     <ul v-else class="streams">
       <li v-for="one in streams.data.value.data" :key="one.dataset.code" class="stream" :class="{ 'stream--off': one.coverage.state.code === 'not_read' }">
         <div class="stream__head">
           <h4>{{ say(one.dataset, locale) }}</h4>
-          <StatusChip :tone="COVERAGE[one.coverage.state.code] ?? 'neutral'" :label="say(one.coverage.state, locale)" />
+          <!-- Where this kind says no more than the line above, it is read out and not printed. -->
+          <span v-if="isQuiet(one)" class="asUsual">{{ say(one.coverage.state, locale) }}</span>
+          <StatusChip v-else :tone="COVERAGE[one.coverage.state.code] ?? 'neutral'" :label="say(one.coverage.state, locale)" />
         </div>
         <template v-if="one.coverage.state.code !== 'not_read'">
           <DaysLine :coverage="one.coverage" />
@@ -122,6 +149,8 @@ const aside = (one) => tn('enterprise.center.reading.aside', one.coverage.kept_a
 .stream__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); }
 h4 { margin: 0; font-size: var(--type-2); font-weight: 500; }
 .quiet { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
+/* Said once above, so here it is for the ear alone. */
+.asUsual { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); }
 .fact + .fact::before { content: ''; display: inline-block; width: 1px; height: 0.8em; margin-inline: var(--space-2); background: var(--border-control); vertical-align: -0.05em; }
 .why, .note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .note { padding-block-end: var(--space-3); }
