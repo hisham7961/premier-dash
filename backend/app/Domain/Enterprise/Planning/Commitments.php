@@ -403,8 +403,11 @@ final readonly class Commitments
         $taxes = $this->taxes->fallingDue($context, $horizon);
         $all = ['rents' => [], 'came' => [], 'taxes' => [], 'legal' => []];
         $kinds = self::kindsOfAccounts($books);
+        // A cost that repeats is told which entries of the books are a tax, by account and number, as `TaxLiabilitySchedule`
+        // tells them: a tax that is already named among the taxes below may not repeat here as a cost as well.
+        $taxEntries = array_values(array_unique(array_filter(array_map(static fn (TaxLiability $tax): ?string => $tax->isEntry, $taxes))));
 
-        foreach ($this->recurring->schedule($context, $horizon, $taxes)['series'] as $at => $one) {
+        foreach ($this->recurring->schedule($context, $horizon, $taxEntries)['series'] as $at => $one) {
             $kind = $kinds[$one['account_code']] ?? null;
             $named = ['en' => implode(', ', array_filter([$one['account_name'], $one['partner_name']])), 'ar' => implode('، ', array_filter([$one['account_name'], $one['partner_name']]))];
 

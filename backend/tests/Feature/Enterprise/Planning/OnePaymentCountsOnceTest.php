@@ -5,9 +5,16 @@ declare(strict_types=1);
 namespace Tests\Feature\Enterprise\Planning;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Support\Metric;
 use App\Domain\Enterprise\Planning\Commitment;
 use App\Domain\Enterprise\Planning\Commitments;
+use App\Domain\Intelligence\CashFlow\Horizon;
+use App\Domain\Intelligence\CashFlow\Stratum;
+use App\Domain\Intelligence\CashFlow\TaxLiability;
+use App\Domain\Intelligence\CashFlow\TaxLiabilitySource;
 use App\Domain\Legal\Modules\Cost\LegalCostVocabulary;
+use App\Domain\Money\Money;
 use App\Domain\Strategy\Guard\Questions;
 use App\Models\LegalCost;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -191,6 +198,34 @@ final class OnePaymentCountsOnceTest extends TestCase
         DB::table('fabric_entity_links')->insert(['legal_entity_id' => $this->ours->id, 'kind' => 'supplier', 'fabric_entity_id' => $thing, 'origin' => $origin, 'connect_source_id' => $source, 'key' => $key, 'state' => 'linked', 'way' => 'person', 'rule' => 'by_hand', 'sureness' => 'certain', 'mark' => str_repeat('0', 32), 'why' => 'Invented', 'decided_by' => $this->owner->id, 'decided_at' => now()]);
 
         return $thing;
+    }
+
+    #[Test]
+    public function a_tax_the_books_hold_as_an_entry_leaves_the_plan_standing(): void
+    {
+        // A cost that repeats is told which entries of the books are a tax, so that it does not count one a second time.
+        // It is told by the number of the entry; handed the liability itself, the database refuses the question and the
+        // page fails. One tax with an entry behind it is enough to find that.
+        $this->planned(['measure' => 'operating_expenses', 'total' => '12000', 'period_type' => 'year']);
+        $this->app->instance(TaxLiabilitySource::class, new class((int) $this->books['ours']->id) implements TaxLiabilitySource
+        {
+            public function __construct(private int $company) {}
+
+            /** @return list<TaxLiability> */
+            public function fallingDue(MetricContext $context, Horizon $horizon): array
+            {
+                return [new TaxLiability(
+                    key: 'tax:1', ref: $this->company.':kw:vat:2026-05-01:2026-05-31', label: 'A tax', labelAr: 'ضريبة',
+                    place: 'Invented place', placeAr: 'مكان مُختلق', from: '2026-05-01', to: '2026-05-31', companyId: $this->company,
+                    amount: Metric::ok(Money::of('100.000', 'KWD')), on: '2026-06-15', stratum: Stratum::CONFIRMED,
+                    standing: TaxLiability::OWED, kind: ['key' => 'recorded', 'label' => 'On record', 'label_ar' => 'مسجلة'],
+                    isEntry: '1:7007',
+                )];
+            }
+        });
+
+        // `sees` holds that the page answers and that no block of it failed.
+        self::assertCount(1, $this->committed());
     }
 
     /** @return list<array{string, string, bool}> by kind, what counts of each beside the others, and whether that is only perhaps so */
