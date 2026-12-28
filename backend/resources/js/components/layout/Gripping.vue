@@ -25,6 +25,8 @@ const props = defineProps({
     wide: { type: Number, default: 7 },
     /** How far the piece beside reaches into the lead: over it in a `step`, up into it in a `bay`. */
     reach: { type: Number, default: 176 },
+    /** What stands beside is read before the lead, and where the pieces come apart it stands above it. */
+    besideFirst: Boolean,
     /** The least height of each row. */
     rows: { type: Array, default: () => [200, 208] },
 });
@@ -45,8 +47,9 @@ const BESIDE = { plain: () => ({}), step: () => ({ bs: [props.reach, -TONGUE] })
 
 <template>
   <div ref="host" class="gripping" :class="[`gripping--${form}`, { 'is-gripping': isWide }]" :style="{ '--lead-wide': wide, '--reach': isWide && form === 'step' ? `${reach}px` : '0px', '--rise': `${reach}px`, '--row-1': `${rows[0]}px`, '--row-2': `${rows[1]}px` }">
+    <div v-if="$slots.beside && besideFirst" class="gripping__beside"><slot name="beside" :grips="BESIDE[form]()" /></div>
     <div class="gripping__lead"><slot name="lead" :grips="LEAD[form]()" /></div>
-    <div v-if="$slots.beside" class="gripping__beside"><slot name="beside" :grips="BESIDE[form]()" /></div>
+    <div v-if="$slots.beside && !besideFirst" class="gripping__beside"><slot name="beside" :grips="BESIDE[form]()" /></div>
     <div v-if="$slots.default" class="gripping__others"><slot /></div>
   </div>
 </template>
