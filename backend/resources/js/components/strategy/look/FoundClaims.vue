@@ -55,15 +55,14 @@ const rows = computed(() => props.claims.filter(saysSomething).map((claim, index
 
 <style scoped>
 .claims { margin: 0; padding: 0; list-style: none; }
-.claims > li { padding-block: var(--space-3); border-block-end: 1px solid var(--border); }
-.claims > li:last-child { border-block-end: 0; }
+.claims > li { padding-block: var(--space-3); }
 .claims__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2) var(--space-3); }
 .claims p { margin: 0; line-height: var(--leading-body); overflow-wrap: anywhere; }
-.claims__what { font-size: var(--type-1); color: var(--text-muted); }
+.claims__what { font-size: var(--type-1); color: var(--text-3); }
 .claims__values--two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--space-2) var(--space-4); }
-.claims__values--two .claims__value { padding-inline-start: var(--space-3); border-inline-start: 2px solid var(--border-strong); }
+.claims__values--two .claims__value { padding-inline-start: var(--space-3); border-inline-start: 2px solid var(--edge); }
 .claims__says { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); font-size: var(--type-2); font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
-.claims__says small, .claims__source, .claims__copies { font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
+.claims__says small, .claims__source, .claims__copies { font-size: var(--type-1); font-weight: 400; color: var(--text-3); }
 .claims__source { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); }
-.claims__source a { color: var(--brand-ink); text-decoration-line: underline; }
+.claims__source a { color: var(--text); text-decoration-line: underline; }
 </style>

@@ -1,5 +1,8 @@
 <script setup>
-/* How a company stands as a whole: a score out of what is known of it, with each part, its weight and what is missing, and how it moved. */
+/*
+ * How a company stands as a whole: the score leads with the parts it is made of, how it moved lies beside, and how each part is
+ * worked out stands beneath.
+ */
 import { computed } from 'vue';
 import CenterRegion from '../../../components/strategy/CenterRegion.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
@@ -32,28 +35,30 @@ const change = computed(() => {
 
 <template>
   <StrategyPage :title="t('strategy.plans.pages.health')" :subtitle="word('subtitle')">
-    <CenterRegion :title="word('title')" :resource="read">
-      <ScoreCard v-if="told.is_shown" :title="word('score')" :score="told.score" :name-of="nameOf" :confidence="told.confidence" />
-      <p v-if="told.is_shown && told.comparable" class="health__note">{{ sentenceOf(told.comparable, locale) }}</p>
-      <NothingYet v-if="!told.is_shown" :text="word('notShown', { needs: formatList(told.needs.map((one) => sentenceOf(one, locale)), locale) })" />
-    </CenterRegion>
-    <template v-if="told">
-      <CenterRegion v-if="told.is_shown" :title="word('trend')" :withheld="told.trend.withheld">
+    <div class="health" :class="{ 'health--both': told?.is_shown }">
+      <CenterRegion :title="word('title')" :resource="read">
+        <ScoreCard v-if="told.is_shown" :title="word('score')" :score="told.score" :name-of="nameOf" :confidence="told.confidence" />
+        <p v-if="told.is_shown && told.comparable" class="health__note">{{ sentenceOf(told.comparable, locale) }}</p>
+        <NothingYet v-if="!told.is_shown" :text="word('notShown', { needs: formatList(told.needs.map((one) => sentenceOf(one, locale)), locale) })" />
+      </CenterRegion>
+      <CenterRegion v-if="told?.is_shown" :title="word('trend')" :withheld="told.trend.withheld">
         <p v-if="change" class="health__note">{{ isolateFigures(change) }}</p>
         <p v-if="told.trend.why_not_compared" class="health__note">{{ sentenceOf(told.trend.why_not_compared, locale) }}</p>
         <TrendChart v-if="points.length > 1" :points="points.map((one) => ({ bucket: one.on, value: one.value }))" :decimals="WHOLE" grain="day" :label="word('trend')" />
       </CenterRegion>
-      <CenterRegion :title="word('how')" :subtitle="word('howNote')">
-        <dl class="health__how"><div v-for="one in how" :key="one.key"><dt>{{ one.name }}</dt><dd>{{ isolateFigures(one.said) }}</dd></div></dl>
-        <p v-if="told.business_model.length > 0" class="health__note">{{ word('model', { names: formatList(told.business_model.map((one) => sentenceOf(one, locale)), locale) }) }}</p>
-      </CenterRegion>
-    </template>
+    </div>
+    <CenterRegion v-if="told" :title="word('how')" :subtitle="word('howNote')">
+      <dl class="health__how"><div v-for="one in how" :key="one.key"><dt>{{ one.name }}</dt><dd>{{ isolateFigures(one.said) }}</dd></div></dl>
+      <p v-if="told.business_model.length > 0" class="health__note">{{ word('model', { names: formatList(told.business_model.map((one) => sentenceOf(one, locale)), locale) }) }}</p>
+    </CenterRegion>
   </StrategyPage>
 </template>
 
 <style scoped>
-.health__note { margin: var(--space-2) 0 0; max-width: 75ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.health { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+@media (min-width: 1100px) { .health--both { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+.health__note { margin: var(--space-2) 0 0; max-width: 75ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .health__how { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--space-3) var(--space-5); margin: 0 0 var(--space-3); }
 .health__how dt { font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
-.health__how dd { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.health__how dd { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

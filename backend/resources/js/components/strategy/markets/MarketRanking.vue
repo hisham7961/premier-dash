@@ -71,13 +71,13 @@ const partName = (key) => t(`strategy.markets.ranking.parts.${key}`);
 <style scoped>
 .ranking { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 .name { display: grid; justify-items: start; gap: var(--space-1); min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
-.name small { font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
+.name small { font-size: var(--type-1); font-weight: 400; color: var(--text-3); }
 .score { font-weight: 500; }
 .points { display: grid; gap: var(--space-1); white-space: normal; }
-.points small { font-size: var(--type-1); color: var(--text-muted); }
+.points small { font-size: var(--type-1); color: var(--text-3); }
 .assumed { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--warning-text); }
-.none { color: var(--text-muted); }
-.why { scroll-margin-block: 80px; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--space-4); padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-md); }
+.none { color: var(--text-3); }
+.why { scroll-margin-block: 80px; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--space-4); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); }
 .why__beside { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-4); }
 @media (min-width: 960px) { .why { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
 </style>

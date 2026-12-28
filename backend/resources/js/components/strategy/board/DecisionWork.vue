@@ -45,6 +45,6 @@ const plans = computed(() => props.one.plans.map((plan, index) => ({ key: `${pla
 </template>
 
 <style scoped>
-.keep { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
-.each + .each { margin-block-start: var(--space-4); padding-block-start: var(--space-5); border-block-start: 1px solid var(--border); }
+.keep { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.each + .each { margin-block-start: var(--space-6); }
 </style>

@@ -57,13 +57,13 @@ const costs = computed(() => (props.standing.costs ?? []).map(({ what, metric })
 </template>
 
 <style scoped>
-.law { display: grid; gap: var(--space-2); min-width: 0; padding: var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
-.law__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); }
-.law h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.law { display: grid; align-content: start; gap: var(--space-3); min-width: 0; padding: var(--box-inset, var(--space-5)); background: var(--box-ground, var(--tile)); border-radius: var(--corner-tile); }
+.law__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-3); }
+.law h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-head); font-weight: 500; color: var(--text); }
 .law p { margin: 0; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
-.law ul { margin: 0; padding-inline-start: var(--space-4); list-style: disc; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); }
-.law dl { margin: 0; font-size: var(--type-1); }
-.law dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-4); padding-block: var(--space-2); border-block-end: 1px solid var(--border); }
-.law dt { color: var(--text-muted); }
+.law ul { display: grid; gap: var(--space-1); margin: var(--space-1) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.law dl { margin: var(--space-1) 0 0; max-width: 28rem; font-size: var(--type-1); line-height: var(--leading-body); }
+.law dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-4); padding-block: var(--space-1); }
+.law dt { color: var(--text-2); }
 .law dd { margin: 0; font-weight: 500; color: var(--text); }
 </style>

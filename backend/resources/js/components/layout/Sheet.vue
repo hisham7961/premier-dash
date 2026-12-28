@@ -22,6 +22,8 @@ defineProps({
     notes: { type: Array, default: () => [] },
     level: { type: Number, default: 2 },
     reads: { type: Boolean, default: false },
+    /** What stands right above says the name already: it is then only read aloud. */
+    quiet: { type: Boolean, default: false },
 });
 
 const heading = useId();
@@ -30,9 +32,10 @@ provide('table.named', { 'aria-labelledby': heading });
 
 <template>
   <section class="sheet" :class="{ 'sheet--margin': $slots.margin, 'sheet--reads': reads }" :aria-labelledby="title ? heading : null">
-    <header v-if="title || $slots.acts" class="sheet__head">
+    <component :is="`h${level}`" v-if="title && quiet" :id="heading" class="sr-only">{{ title }}</component>
+    <header v-if="(title && !quiet) || notes.length > 0 || $slots.acts" class="sheet__head">
       <div class="sheet__names">
-        <component :is="`h${level}`" v-if="title" :id="heading" class="sheet__title">{{ title }}<span v-if="period" class="sheet__period">{{ ' ' }}<bdi>{{ period }}</bdi></span></component>
+        <component :is="`h${level}`" v-if="title && !quiet" :id="heading" class="sheet__title">{{ title }}<span v-if="period" class="sheet__period">{{ ' ' }}<bdi>{{ period }}</bdi></span></component>
         <NoteLine v-if="notes.length > 0" :notes="notes" />
       </div>
       <div v-if="$slots.acts" class="sheet__acts"><slot name="acts" /></div>

@@ -110,7 +110,7 @@ defineExpose({ reload: () => list.resource.load() });
 .list { display: grid; gap: var(--space-3); min-width: 0; }
 .tick { width: 18px; height: 18px; accent-color: var(--brand-600); }
 .name { font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
-.more { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.more { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .group + .group { margin-block-start: var(--space-4); }
 .group h3 { margin: 0 0 var(--space-2); font-size: var(--type-2); font-weight: 500; color: var(--text); }
 </style>

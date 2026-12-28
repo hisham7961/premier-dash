@@ -85,7 +85,7 @@ const before = computed(() => props.rows.find(({ state }) => state === 'told')?.
 .did__cell { display: grid; justify-items: start; gap: var(--space-1); }
 .did__cell p { display: grid; margin: 0; }
 .did__cell p + p { margin-block-start: var(--space-2); }
-.did__cell small { font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.did__cell small { font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-3); }
 .did__value { font-size: var(--type-2); font-weight: 500; font-variant-numeric: tabular-nums; }
 .did__before { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); }
 </style>

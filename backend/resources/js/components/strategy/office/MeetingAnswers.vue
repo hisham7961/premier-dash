@@ -40,12 +40,11 @@ const answers = computed(() => props.meeting.answers.map((one) => ({
 </template>
 
 <style scoped>
-.answers { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.answers { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
 .answer { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
-.answer + .answer { padding-block-start: var(--space-5); border-block-start: 1px solid var(--border); }
 .answer header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-4); }
 .answer h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
-.answer header p, .answer__more { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.answer header p, .answer__more { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .answer__said { margin: 0; max-width: 46rem; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 </style>

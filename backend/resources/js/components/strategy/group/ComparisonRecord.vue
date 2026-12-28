@@ -52,7 +52,7 @@ const since = computed(() => (proposal.value?.since ?? []).map((one) => word(`si
 .since { margin-block-end: var(--space-3); padding: var(--space-3) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--warning-text); background: var(--warning-tint); border-radius: var(--radius-md); }
 .since p { margin: 0; font-weight: 500; }
 .since ul { margin: 0; padding-inline-start: var(--space-4); list-style: disc; }
-.sum { margin: 0 0 var(--space-2); font-size: var(--type-1); color: var(--text-muted); }
+.sum { margin: 0 0 var(--space-2); font-size: var(--type-1); color: var(--text-3); }
 .sum strong { color: var(--text); }
 .name { font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
 </style>

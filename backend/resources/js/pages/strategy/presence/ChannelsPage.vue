@@ -42,5 +42,5 @@ const rows = computed(() => (channels.data.value?.data ?? []).map((one) => {
 </template>
 
 <style scoped>
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 </style>

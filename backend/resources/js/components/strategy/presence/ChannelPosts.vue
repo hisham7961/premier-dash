@@ -49,5 +49,5 @@ const aboutOf = (one) => [...one.topics.map((topic) => labelOf(topic, locale.val
 </template>
 
 <style scoped>
-.more { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.more { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

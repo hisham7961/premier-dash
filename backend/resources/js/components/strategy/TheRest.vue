@@ -28,5 +28,5 @@ const count = (value) => formatNumber(value, { locale: locale.value });
 
 <style scoped>
 .rest { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-3) var(--space-4); }
-.rest p { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
+.rest p { margin: 0; font-size: var(--type-1); color: var(--text-3); }
 </style>

@@ -118,14 +118,14 @@ const tryIt = (one) => dialog.ask(props.forms.tryPrices(one.offer, one.prices?.c
 <style scoped>
 .for-all { margin-block-end: var(--space-3); }
 .offers { display: grid; grid-template-columns: minmax(0, 1fr); }
-.offer { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding-block: var(--space-4); border-block-end: 1px solid var(--border); }
+.offer { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding-block: var(--space-4); }
 .offer:first-child { padding-block-start: 0; }
 .offer header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .offer h3, .room h3 { margin: 0; font-size: var(--type-2); font-weight: 500; }
 .offer__acts { margin-inline-start: auto; }
-.tried { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-3); background: var(--surface-sunken); border-radius: var(--radius-sm); }
+.tried { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-3); background: var(--up); border-radius: var(--radius-sm); }
 .tried h4 { margin: 0; font-size: var(--type-1); font-weight: 500; }
-.tried p, .room p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.tried p, .room p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .tried__price { font-weight: 500; }
 .room { display: grid; gap: var(--space-1); padding-block-start: var(--space-4); }
 @media (max-width: 640px) {

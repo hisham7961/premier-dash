@@ -37,7 +37,7 @@ const show = (value) => router.replace({ query: { ...(route.query.entity ? { ent
   <StrategyPage :title="t('strategy.board.pages.decisions')" :subtitle="word('subtitle')">
     <template #actions>
       <OpenableLink class="way" to="/strategy/war-room">{{ t('strategy.board.pages.warRoom') }}</OpenableLink>
-      <UiButton v-if="mayPrepare" variant="primary" @click="dialog.ask(() => forms.begin())">{{ t('strategy.board.form.begin') }}</UiButton>
+      <UiButton v-if="mayPrepare" @click="dialog.ask(() => forms.begin())">{{ t('strategy.board.form.begin') }}</UiButton>
     </template>
     <div class="tabs"><SegmentedTabs :options="tabs" :model-value="view" :aria-label="word('view')" @update:model-value="show" /></div>
     <BoardInbox v-if="view === 'waits'" :kinds="material.options('kinds')" :may-prepare="mayPrepare" />
@@ -48,6 +48,6 @@ const show = (value) => router.replace({ query: { ...(route.query.entity ? { ent
 </template>
 
 <style scoped>
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.way { display: inline-flex; align-items: center; min-height: 40px; padding-inline: var(--space-3); font-size: var(--type-1); font-weight: 500; color: var(--text); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.3em; }
 .tabs { max-width: 100%; overflow-x: auto; }
 </style>

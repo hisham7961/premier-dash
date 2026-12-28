@@ -44,5 +44,5 @@ const others = computed(() => Array.from({ length: Math.min(props.id - 1, 50) },
 
 <style scoped>
 header h2 { margin: 0; font-size: var(--type-4); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
-header p { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+header p { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

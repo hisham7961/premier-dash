@@ -1,7 +1,10 @@
 <script setup>
 /*
- * What something rests on, for and against. What the reader may not see is named as missing and not
- * passed over. Words of somebody else's page are a quotation, and its address opens in a window of its own.
+ * What something rests on: what speaks for it beside what speaks against it, so that the weight of each side is seen before
+ * a line is read. What the reader may not see is named as missing and not passed over. Words of somebody else's page are a
+ * quotation, and its address opens in a window of its own.
+ *
+ * What most of it rests on, and how sure most of it is, is said once at the end; a word beside a line is of that line.
  */
 import { computed } from 'vue';
 import ConfidenceNote from './ConfidenceNote.vue';
@@ -9,12 +12,16 @@ import FirstFew from '../FirstFew.vue';
 import FreshNote from './FreshNote.vue';
 import MoneyText from '../MoneyText.vue';
 import SaidLines from './SaidLines.vue';
+import NoteMark from '../ui/NoteMark.vue';
 import StandingChip from './StandingChip.vue';
+import UsualLine from './UsualLine.vue';
 import { countryName } from '../../lib/countries.js';
-import { daysOf, sentenceOf, valueOf } from '../../lib/strategy/words.js';
+import { daysOf, sentenceOf, sentencesOf, valueOf } from '../../lib/strategy/words.js';
 import { decimalsOf } from '../../lib/money.js';
-import { formatDate } from '../../lib/format.js';
+import { formatDate, formatNumber } from '../../lib/format.js';
 import { isolateFigures } from '../figureText.js';
+import { provideUsual } from '../../composables/useUsual.js';
+import { theUsual } from '../../lib/sameForAll.js';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
@@ -60,20 +67,25 @@ const sides = computed(() => ROLES.map((role) => ({
     role,
     rows: (props.evidence?.rows ?? []).filter((one) => (ROLES.includes(one.role) ? one.role : 'context') === role).map(read),
 })).filter(({ rows }) => rows.length > 0));
+const count = (number) => formatNumber(number, { locale: locale.value });
+
+const usual = provideUsual(() => (props.evidence?.rows ?? []).map((one) => ({ standing: one.standing, as_of: null })));
+/** How sure most of it is. The reasons stay to be read, each beside the name of what it is a reason about. */
+const usualLevel = computed(() => theUsual((props.evidence?.rows ?? []).map((one) => one.confidence?.level ?? null)));
+const isUsualLevel = (one) => usualLevel.value !== null && one.confidence.level === usualLevel.value;
+const because = computed(() => (usualLevel.value === null ? [] : sides.value.flatMap(({ rows }) => rows).filter((one) => one.confidence && isUsualLevel(one))
+    .map((one) => ({ id: one.id, title: one.title, reasons: sentencesOf(one.confidence.because ?? [], locale.value) })).filter(({ reasons }) => reasons.length > 0)));
 </script>
 
 <template>
-  <div class="evidence">
+  <div class="evidence" :class="{ 'evidence--sides': sides.length > 1 }">
     <p v-if="sides.length === 0 && !evidence?.withheld" class="evidence__note">{{ word('none') }}</p>
-    <section v-for="side in sides" :key="side.role" class="evidence__side">
-      <h3>{{ word(`roles.${side.role}`) }}</h3>
+    <section v-for="side in sides" :key="side.role" class="evidence__side" :class="`evidence__side--${side.role}`">
+      <h3>{{ word(`roles.${side.role}`) }} <span class="evidence__count num">{{ count(side.rows.length) }}</span></h3>
       <FirstFew v-slot="{ rows }" :rows="side.rows" :most="most">
         <ul>
           <li v-for="one in rows" :key="one.id">
-            <div class="evidence__head">
-              <p class="evidence__title"><bdi>{{ isolateFigures(one.title) }}</bdi></p>
-              <StandingChip v-if="one.standing" :standing="one.standing" />
-            </div>
+            <p class="evidence__title"><bdi>{{ isolateFigures(one.title) }}</bdi></p>
             <p v-if="one.currency && one.value !== null" class="evidence__value"><MoneyText :value="one.value" :currency="one.currency" :decimals="decimalsOf(one.value)" /></p>
             <p v-else-if="one.written" class="evidence__value num">{{ one.written }}</p>
             <p v-for="(part, at) in one.parts" :key="at" class="evidence__part">
@@ -83,34 +95,55 @@ const sides = computed(() => ROLES.map((role) => ({
             </p>
             <blockquote v-if="one.quote" dir="auto">{{ one.quote }}</blockquote>
             <p class="evidence__about">
+              <StandingChip v-if="one.standing" :standing="one.standing" />
               <span v-for="line in one.about" :key="line">{{ isolateFigures(line) }}</span>
               <FreshNote :as-of="one.observed_at" :stale="one.stale" />
               <a v-if="one.address" :href="one.address" target="_blank" rel="noopener noreferrer" :aria-label="word('goOf', { what: one.title })">{{ word('go') }}</a>
             </p>
             <SaidLines :said="one.limitations ?? []" />
-            <ConfidenceNote v-if="one.confidence" :confidence="one.confidence" />
+            <ConfidenceNote v-if="one.confidence && !isUsualLevel(one)" :confidence="one.confidence" />
             <slot name="acts" :one="one" />
           </li>
         </ul>
       </FirstFew>
     </section>
-    <p v-if="evidence?.withheld" class="evidence__note">{{ word('withheld') }}</p>
+    <div v-if="usual.standing || usualLevel || evidence?.withheld" class="evidence__foot">
+      <UsualLine :usual="usual" />
+      <template v-if="usualLevel">
+        <NoteMark v-if="because.length > 0" :title="t('strategy.parts.confidence.says', { level: t(`strategy.parts.confidence.${usualLevel}`) })">
+          <p v-for="one in because" :key="one.id"><b>{{ isolateFigures(one.title) }}</b> {{ isolateFigures(one.reasons.join(' ')) }}</p>
+        </NoteMark>
+        <p v-else class="evidence__note">{{ t('strategy.parts.confidence.says', { level: t(`strategy.parts.confidence.${usualLevel}`) }) }}</p>
+      </template>
+      <p v-if="evidence?.withheld" class="evidence__note">{{ word('withheld') }}</p>
+    </div>
   </div>
 </template>
 
 <style scoped>
-.evidence { display: grid; gap: var(--space-4); }
+.evidence { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5) var(--space-6); }
 .evidence__side { min-width: 0; }
-.evidence h3 { margin: 0 0 var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
-.evidence ul { margin: 0; padding: 0; list-style: none; border-block-start: 1px solid var(--border); }
-.evidence li { display: grid; gap: var(--space-1); padding-block: var(--space-3); border-block-end: 1px solid var(--border); }
-.evidence__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-3); }
-.evidence__title { flex: 1 1 14rem; min-width: 0; margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
-.evidence__value { justify-self: start; margin: 0; font-size: var(--type-2); font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
-.evidence__part { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-4); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); font-variant-numeric: tabular-nums; }
-.evidence blockquote { margin: 0; padding-inline-start: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; border-inline-start: 2px solid var(--border-strong); }
-.evidence__about { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.evidence__about a { padding-block: var(--space-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.evidence__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.evidence h3 { margin: 0 0 var(--space-3); font-size: var(--type-2); line-height: var(--leading-head); font-weight: 500; color: var(--text); }
+.evidence__count { font-weight: 400; color: var(--text-3); }
+.evidence ul { display: grid; gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
+.evidence li { display: grid; align-content: start; gap: var(--space-1); min-width: 0; }
+.evidence__title { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 400; color: var(--text); overflow-wrap: anywhere; }
+.evidence__value { justify-self: start; margin: 0; font-size: var(--type-4); line-height: var(--leading-head); font-weight: 400; color: var(--text); font-variant-numeric: tabular-nums; }
+.evidence__part { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-4); margin: 0; max-width: 28rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); font-variant-numeric: tabular-nums; }
+.evidence blockquote { margin: 0; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text-2); overflow-wrap: anywhere; quotes: '“' '”'; }
+.evidence blockquote:lang(ar), .evidence blockquote[dir='rtl'] { quotes: '«' '»'; }
+.evidence blockquote::before { content: open-quote; }
+.evidence blockquote::after { content: close-quote; }
+.evidence__about { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--space-3); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.evidence__about a { padding-block: var(--space-1); color: var(--text); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.3em; }
+.evidence__about a:hover { text-decoration-color: currentColor; }
+.evidence__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.evidence__foot { display: grid; gap: var(--space-1); grid-column: 1 / -1; }
+/* One side alone sets what it holds in columns; two stand opposite each other, and what is read beside them runs under both. */
+@media (min-width: 900px) {
+    .evidence--sides { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .evidence__side--context, .evidence:not(.evidence--sides) .evidence__side { grid-column: 1 / -1; }
+    .evidence__side--context ul, .evidence:not(.evidence--sides) ul { grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); column-gap: var(--space-6); }
+}
 @media (pointer: coarse) { .evidence__about a { padding-block: var(--space-3); } }
 </style>

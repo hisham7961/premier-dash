@@ -62,5 +62,5 @@ async function accept() {
 </template>
 
 <style scoped>
-.right { display: block; color: var(--text-muted); font-size: var(--type-0); }
+.right { display: block; color: var(--text-3); font-size: var(--type-0); }
 </style>

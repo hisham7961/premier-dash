@@ -1,5 +1,5 @@
 <script setup>
-/* Everything the plans in force want, one plan after the other, with how each goal stands today. */
+/* Everything the plans in force want, one plan after the other: each goal with where it stands today, on its way to what is wanted. */
 import CenterRegion from '../../../components/strategy/CenterRegion.vue';
 import GoalLines from '../../../components/strategy/plans/GoalLines.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
@@ -29,5 +29,5 @@ const plans = computed(() => read.data.value?.data ?? []);
 </template>
 
 <style scoped>
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 </style>

@@ -120,7 +120,7 @@ const versions = computed(() => one.value.versions.map((each) => ({
 
 <style scoped>
 .stands { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
-.stands p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.stands p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .stands__note { flex-basis: 100%; }
 .weigh { margin-block-start: var(--space-3); }
 .beside { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }

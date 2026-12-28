@@ -87,5 +87,5 @@ const add = () => dialog.ask(() => ({ title: word('add'), body: word('addNote'),
 <style scoped>
 .narrow { margin-block-end: var(--space-3); }
 .name { font-weight: 500; overflow-wrap: anywhere; }
-.about { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.about { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

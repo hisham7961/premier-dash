@@ -48,8 +48,8 @@ const stands = computed(() => {
 <style scoped>
 .ours { display: grid; justify-items: start; gap: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); }
 .ours > strong { font-size: var(--type-2); white-space: nowrap; }
-.ours__line { font-size: var(--type-1); color: var(--text-muted); }
+.ours__line { font-size: var(--type-1); color: var(--text-3); }
 .ours__paid { display: grid; justify-items: start; }
 .ours__stands { margin: 0; }
-.ours__way { display: inline-flex; align-items: center; min-height: 32px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.ours__way { display: inline-flex; align-items: center; min-height: 32px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 </style>

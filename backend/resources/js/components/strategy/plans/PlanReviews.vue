@@ -93,9 +93,9 @@ async function put(review, { reason }) {
 .reviews section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .reviews header, .reviews__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .reviews h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
-.reviews__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.reviews__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .reviews__ways { margin-block-start: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .reviews__ways p { margin: 0; font-weight: 500; }
 .reviews__ways ul { margin: 0; padding-inline-start: var(--space-4); list-style: disc; }
-.reviews__way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.reviews__way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 </style>

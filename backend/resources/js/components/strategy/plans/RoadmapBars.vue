@@ -70,21 +70,20 @@ const bars = computed(() => dated.value.map((one) => {
 </template>
 
 <style scoped>
-.bars { padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.bars { padding: var(--space-4) var(--space-4); background: var(--tile); border-radius: var(--corner-tile); }
 .bars__row { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: var(--space-3); align-items: center; min-height: 34px; }
-.bars__row + .bars__row { border-block-start: 1px solid var(--border); }
 .bars__name { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bars__track { position: relative; align-self: stretch; }
-.bars__months .bars__track span { position: absolute; inset-block-start: 8px; font-size: var(--type-0); white-space: nowrap; color: var(--text-muted); }
-.bars__line, .bars__now { position: absolute; inset-block: 0; border-inline-start: 1px solid var(--border); }
-.bars__now { border-inline-start: 2px dashed var(--text-muted); }
-.bars__bar { position: absolute; inset-block: 10px; border-radius: var(--corner-mark); background: var(--border-strong); }
-.bars__bar--info { background: var(--brand-500); }
+.bars__months .bars__track span { position: absolute; inset-block-start: 8px; font-size: var(--type-0); white-space: nowrap; color: var(--text-3); }
+.bars__line, .bars__now { position: absolute; inset-block: 0; border-inline-start: 1px solid var(--line); }
+.bars__now { border-inline-start: 2px dashed var(--text-3); }
+.bars__bar { position: absolute; inset-block: 10px; border-radius: var(--corner-mark); background: var(--edge); }
+.bars__bar--info { background: var(--body); }
 .bars__bar--positive { background: var(--positive); }
 .bars__bar--warning { background: var(--warning); }
 .bars__bar--danger { background: var(--danger); }
-.bars__stone { position: absolute; inset-block-start: calc(50% - 6px); inline-size: 12px; block-size: 12px; margin-inline-start: calc(-1 * var(--space-2)); rotate: 45deg; background: var(--surface); border: 2px solid var(--text); }
+.bars__stone { position: absolute; inset-block-start: calc(50% - 6px); inline-size: 12px; block-size: 12px; margin-inline-start: calc(-1 * var(--space-2)); rotate: 45deg; background: var(--tile); border: 2px solid var(--text); }
 .bars__stone--done { background: var(--text); }
-.bars__how { margin: var(--space-2) 0 0; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.bars__how { margin: var(--space-2) 0 0; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-3); }
 @media (max-width: 760px) { .bars { display: none; } }
 </style>

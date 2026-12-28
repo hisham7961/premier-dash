@@ -66,5 +66,5 @@ const parts = computed(() => [
 <style scoped>
 .range { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 var(--space-2); }
 .days { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); }
-.quiet { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.quiet { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

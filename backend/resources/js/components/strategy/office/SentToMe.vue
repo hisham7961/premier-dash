@@ -42,5 +42,5 @@ const says = ({ channel, outcome }) => word('ways.says', { way: word(`ways.${cha
 
 <style scoped>
 .ways { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-1) 0 0; }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 </style>

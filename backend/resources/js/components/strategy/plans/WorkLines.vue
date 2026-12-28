@@ -78,7 +78,7 @@ const rows = computed(() => props.lines.map((one) => {
 <style scoped>
 .work__note { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .work__stones { display: grid; gap: var(--space-1); margin: var(--space-2) 0 0; padding: 0; list-style: none; }
-.work__stones li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-height: 32px; padding-inline-start: var(--space-3); border-inline-start: 2px solid var(--border-strong); }
+.work__stones li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-height: 32px; padding-inline-start: var(--space-3); border-inline-start: 2px solid var(--edge); }
 .work__stone { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.work__stone small { display: block; font-size: var(--type-0); color: var(--text-muted); }
+.work__stone small { display: block; font-size: var(--type-0); color: var(--text-3); }
 </style>

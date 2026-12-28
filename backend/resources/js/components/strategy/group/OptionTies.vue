@@ -50,5 +50,5 @@ const outside = computed(() => props.worked.outside.map((one) => ({ key: one.id,
 .ties p { margin: 0; }
 .ties__ask { display: grid; justify-items: start; gap: var(--space-2); padding: var(--space-3) var(--space-4); color: var(--warning-text); background: var(--warning-tint); border-radius: var(--radius-md); }
 .ties__pair { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); font-weight: 500; }
-.ties__none { color: var(--text-muted); }
+.ties__none { color: var(--text-3); }
 </style>

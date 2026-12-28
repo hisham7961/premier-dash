@@ -23,6 +23,7 @@ export default {
     steps: { low: 'منخفض', medium: 'متوسط', high: 'مرتفع' },
     center: { subtitle: 'ما ينتظر جواباً، وكل سؤال طرحته الشركة وما آل إليه.', view: 'ما يُعرض', waits: 'ما ينتظر', decisions: 'الأسئلة', requests: 'طلبات الاعتماد' },
     inbox: {
+        late: 'تجاوزت موعدها', openIt: 'فتحه',
         title: 'ما ينتظر', subtitle: 'كل ما يحتاج إلى شخص في المركز، مرة واحدة لكل أمر، والأخطر أولاً.',
         whose: 'لمن', whoseAll: 'كل ما هو متاح لي', mine: 'ما يخصني', others: 'متاح لمن يتولاه',
         shown: 'المعروض', now: 'المستحق الآن', put_off: 'ما أجّلته', all: 'كلاهما',
@@ -120,8 +121,8 @@ export default {
     },
     options: {
         caption: 'الخيارات جنباً إلى جنب', chosen: 'المختار', what: 'ما هو', money: 'المال', where: 'أين', serves: 'الأهداف التي يخدمها', servesNone: 'لم يُذكر أي هدف', aGoal: 'هدف من أهداف الشركة', ability: 'هل يمكن تنفيذه', reaction: 'رد فعل السوق', risks: 'ما قد يسوء', risksNote: 'احتماله وأثره',
-        risk: '{text} (الاحتمال: {likelihood}، الأثر: {effect})', riskAnswered: '{text} (الاحتمال: {likelihood}، الأثر: {effect}). المواجهة: {answer}', noRisks: 'لم يُكتب أي خطر، وهذا لا يعني عدم وجوده.', levers: 'ما يغيّره', noLevers: 'لا شيء', evidence: 'عدد الأدلة', acts: 'الكتابة عليه', same: 'كما هو اليوم',
-        costs: 'يكلف {amount} ({basis})', worked: { one: 'حُسب على شهر واحد في {lines} بنود', two: 'حُسب على شهرين في {lines} بنود', few: 'حُسب على {n} أشهر في {lines} بنود', many: 'حُسب على {n} شهراً في {lines} بنود', other: 'حُسب على {n} شهر في {lines} بنود' }, change: 'تغيير', workOut: 'حساب المال', drop: 'إزالة', always: 'قائم دائماً', of: '{act}: {what}',
+        risk: '{text} (الاحتمال: {likelihood}، الأثر: {effect})', riskAnswered: '{text} (الاحتمال: {likelihood}، الأثر: {effect}). المواجهة: {answer}', noRisks: 'لم يُكتب أي خطر، وهذا لا يعني عدم وجوده.', levers: 'ما يغيّره', noLevers: 'لا شيء', evidence: 'عدد الأدلة', acts: 'الكتابة عليه', same: 'كل شيء كما هو اليوم.',
+        costs: 'يكلف {amount} ({basis})', worked: { one: 'حُسب على شهر واحد في {lines} بنود', two: 'حُسب على شهرين في {lines} بنود', few: 'حُسب على {n} أشهر في {lines} بنود', many: 'حُسب على {n} شهراً في {lines} بنود', other: 'حُسب على {n} شهر في {lines} بنود' }, change: 'تغيير', workOut: 'حساب المال', drop: 'إزالة', of: '{act}: {what}',
     },
     hearings: { title: 'الجلسات', subtitle: 'تُحفظ كل جلسة مع الحقائق التي عُرضت عليها.', of: 'جلسة {when}', by: 'دعا إليها {name}', until: 'انتهت في {when}', none: 'لم يُدعَ المجلس للنظر في هذا السؤال.' },
     work: {

@@ -61,7 +61,7 @@ const rows = computed(() => found.value.map((one) => ({
 <style scoped>
 .narrow { padding: var(--space-4) var(--space-4); }
 .what { display: flex; flex-direction: column; gap: var(--space-1); }
-.what span { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.withheld { margin: 0; padding: var(--space-3) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.what span { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.withheld { margin: 0; padding: var(--space-3) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 </style>

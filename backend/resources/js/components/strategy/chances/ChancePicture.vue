@@ -67,7 +67,7 @@ const levelOf = (level) => word(`risk.${level}`);
 </template>
 
 <style scoped>
-.note { margin: var(--space-2) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.note { margin: var(--space-2) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .items { display: grid; gap: var(--space-1); margin: var(--space-1) 0; padding-inline-start: var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); }
-.items__more { display: block; font-size: var(--type-1); color: var(--text-muted); }
+.items__more { display: block; font-size: var(--type-1); color: var(--text-3); }
 </style>

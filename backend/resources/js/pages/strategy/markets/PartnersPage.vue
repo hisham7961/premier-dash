@@ -84,9 +84,9 @@ const name = () => dialog.ask(forms.namePartner((body) => center.post('/partners
 </template>
 
 <style scoped>
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 .party { display: grid; justify-items: start; gap: var(--space-1); min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
-.party small { font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
+.party small { font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-3); }
 .score { font-weight: 500; }
-.none { color: var(--text-muted); }
+.none { color: var(--text-3); }
 </style>

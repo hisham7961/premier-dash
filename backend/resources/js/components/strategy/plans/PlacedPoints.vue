@@ -39,8 +39,8 @@ const places = computed(() => drawn.value.places.map((one) => ({ ...one, called:
 <style scoped>
 .places { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: var(--space-5) var(--space-5); align-items: start; }
 .places section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); align-content: start; }
-.places header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 40px; border-block-end: 1px solid var(--border); }
+.places header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 40px; border-block-end: 1px solid var(--line); }
 .places h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
-.places h3 span { font-weight: 400; color: var(--text-muted); }
-.places p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.places h3 span { font-weight: 400; color: var(--text-3); }
+.places p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

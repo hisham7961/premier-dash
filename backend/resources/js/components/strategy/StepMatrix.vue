@@ -85,18 +85,18 @@ const columns = computed(() => [
 
 <style scoped>
 .steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
-.steps__up { margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
-.steps__grid { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 3px; font-size: var(--type-1); color: var(--text-muted); }
+.steps__up { margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text-3); }
+.steps__grid { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 3px; font-size: var(--type-1); color: var(--text-3); }
 .steps__grid tbody th { padding-inline-end: var(--space-2); font-weight: 500; text-align: start; color: var(--text); overflow-wrap: break-word; }
-.steps__grid tbody td { height: 48px; padding: 0; border-radius: var(--radius-sm); }
+.steps__grid tbody td { height: 48px; padding: 0; border-radius: var(--corner-inner); }
 .steps__grid tfoot td { padding: var(--space-1); line-height: var(--leading-head); text-align: center; vertical-align: top; }
 .steps__grid tfoot .steps__across { font-weight: 500; }
 .steps__names { width: 6.5rem; }
-.shade--0 { background: var(--surface-sunken); }
+.shade--0 { background: var(--up); }
 .shade--1 { background: var(--heat-1); }
 .shade--2 { background: var(--heat-2); }
-.steps__grid button { width: 100%; height: 100%; min-height: 48px; font: inherit; font-size: var(--type-3); font-weight: 500; color: var(--text); background: none; border: 2px solid transparent; border-radius: var(--radius-sm); cursor: pointer; }
-.steps__grid button:hover { border-color: var(--text-muted); }
+.steps__grid button { width: 100%; height: 100%; min-height: 48px; font: inherit; font-size: var(--type-3); font-weight: 500; color: var(--text); background: none; border: 2px solid transparent; border-radius: var(--corner-inner); cursor: pointer; }
+.steps__grid button:hover { border-color: var(--text-3); }
 .steps__grid button[aria-pressed='true'] { border-color: var(--text); }
 .steps__grid button:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
 .steps__chosen { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }

@@ -103,8 +103,8 @@ function go(view) {
 </template>
 
 <style scoped>
-.saved { list-style: none; margin: 0; padding: 0; }
-.saved__row { display: flex; align-items: center; gap: var(--space-2); border-block-end: 1px solid var(--border); }
+.saved { list-style: none; margin: 0 calc(-1 * var(--space-3)); padding: 0; }
+.saved__row { display: flex; align-items: center; gap: var(--space-2); }
 .saved__open {
     flex: 1;
     min-width: 0;
@@ -113,8 +113,9 @@ function go(view) {
     flex-wrap: wrap;
     align-items: baseline;
     gap: var(--space-1) var(--space-2);
-    padding: var(--space-3) var(--space-1);
+    padding: var(--space-3);
     border: 0;
+    border-radius: var(--corner-inner);
     background: none;
     color: var(--text);
     font: inherit;
@@ -123,9 +124,9 @@ function go(view) {
     overflow-wrap: anywhere;
 }
 button.saved__open { cursor: pointer; }
-button.saved__open:hover { background: var(--surface-sunken); }
-.saved__open--gone { color: var(--text-muted); }
-.saved__page { color: var(--text-muted); font-size: var(--type-1); font-weight: 400; }
+button.saved__open:hover { background: var(--up); }
+.saved__open--gone { color: var(--text-3); }
+.saved__page { color: var(--text-3); font-size: var(--type-1); font-weight: 400; }
 .saved__drop {
     flex: none;
     display: inline-flex;
@@ -134,13 +135,13 @@ button.saved__open:hover { background: var(--surface-sunken); }
     width: 44px;
     height: 44px;
     border: 0;
-    border-radius: var(--radius-sm);
+    border-radius: var(--corner-pill);
     background: none;
-    color: var(--text-muted);
+    color: var(--text-3);
     cursor: pointer;
 }
-.saved__drop:hover { background: var(--surface-sunken); color: var(--text); }
+.saved__drop:hover { background: var(--up); color: var(--text); }
 .saved__keep { display: grid; gap: var(--space-3); justify-items: start; margin-block-start: var(--space-4); }
 .saved__keep > :first-child { width: 100%; }
-.saved__note { margin: var(--space-3) 0 0; color: var(--text-muted); font-size: var(--type-1); }
+.saved__note { margin: var(--space-3) 0 0; color: var(--text-3); font-size: var(--type-1); }
 </style>

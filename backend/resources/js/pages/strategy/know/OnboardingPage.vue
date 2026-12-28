@@ -104,9 +104,9 @@ const groups = computed(() => ['first', 'then', 'later', 'done'].map((group) => 
 .top { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); align-items: start; gap: var(--space-4) var(--space-6); }
 .top__done { display: grid; gap: var(--space-2); }
 .top__done p { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
-.finished { display: grid; justify-items: start; gap: var(--space-2); padding: var(--space-5); background: var(--surface); border-radius: var(--radius-lg); }
+.finished { display: grid; justify-items: start; gap: var(--space-2); padding: var(--space-5); background: var(--tile); border-radius: var(--corner-tile); }
 .finished h2 { margin: 0; font-size: var(--type-4); color: var(--text); }
-.finished p { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.finished a, .way a { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.finished p { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.finished a, .way a { font-size: var(--type-1); font-weight: 500; color: var(--text); text-decoration-line: underline; }
 .way { margin: 0; }
 </style>

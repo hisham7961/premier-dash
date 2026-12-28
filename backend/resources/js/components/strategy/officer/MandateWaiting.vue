@@ -56,5 +56,5 @@ const act = (key, body) => center.post(`/officer/mandates/${props.mandate.id}/${
 <style scoped>
 .waiting { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding: var(--space-4) var(--space-5) var(--space-5); }
 .waiting__says { display: grid; gap: var(--space-2); max-width: 52rem; margin: 0; padding-inline-start: var(--space-4); list-style: disc; font-size: var(--type-2); line-height: var(--leading-read); }
-.waiting__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.waiting__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

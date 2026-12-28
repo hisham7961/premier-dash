@@ -94,7 +94,7 @@ const sources = computed(() => props.now.sources.map((one) => {
 <style scoped>
 .over { color: var(--danger); font-weight: 500; }
 .uses { display: grid; gap: var(--space-2); }
-.ways { padding: var(--space-1) var(--space-4); border-block-start: 1px solid var(--border); }
-.note { margin: 0; padding: var(--space-3) 0; border-block-start: 1px solid var(--border); color: var(--text-muted); font-size: var(--type-1); line-height: var(--leading-body); }
+.ways { padding: var(--space-1) var(--space-4); border-block-start: 1px solid var(--line); }
+.note { margin: 0; padding: var(--space-3) 0; border-block-start: 1px solid var(--line); color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .note--first { padding: 0 0 var(--space-3); border: 0; }
 </style>

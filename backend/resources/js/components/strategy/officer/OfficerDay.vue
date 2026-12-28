@@ -66,7 +66,7 @@ async function answer(step, yes) {
 
 <style scoped>
 .day { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-.day__about { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.day__about { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .day__group { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .day__name { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; }
 </style>

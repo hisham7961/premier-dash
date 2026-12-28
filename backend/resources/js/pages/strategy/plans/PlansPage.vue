@@ -1,6 +1,10 @@
 <script setup>
-/* The plans of a company: what is in force and what is being written, beginning one or having one drafted from a question, and laying ways beside one another. */
+/*
+ * The plans of a company: how many, each with what it is for and how its goals stand, narrowed by a press. Two to four of them
+ * are laid beside one another above the list, and one is begun or drafted from a question.
+ */
 import { computed } from 'vue';
+import CenterRegister from '../../../components/strategy/CenterRegister.vue';
 import CenterRegion from '../../../components/strategy/CenterRegion.vue';
 import FilterBar from '../../../components/legal/FilterBar.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
@@ -9,10 +13,7 @@ import PlanRows from '../../../components/strategy/plans/PlanRows.vue';
 import PlansCompared from '../../../components/strategy/plans/PlansCompared.vue';
 import SearchField from '../../../components/legal/SearchField.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
-import TablePager from '../../../components/TablePager.vue';
 import UiButton from '../../../components/UiButton.vue';
-import UiField from '../../../components/UiField.vue';
-import UiSelect from '../../../components/UiSelect.vue';
 import { PLAN_STATES, planAt } from '../../../lib/strategy/plans.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useDialog } from '../../../composables/useDialog.js';
@@ -30,7 +31,7 @@ const word = (key, values) => t(`strategy.plans.list.${key}`, values);
 const mayPrepare = computed(() => auth.can('strategy.prepare'));
 
 const plans = useStrategyList((ask, params) => ask('/plans', params), ['state', 'words']);
-const states = computed(() => [{ value: '', label: word('anyState') }, ...PLAN_STATES.map((value) => ({ value, label: t(`strategy.plans.list.states.${value}`) }))]);
+const lenses = computed(() => [{ key: 'all', label: word('anyState') }, ...PLAN_STATES.map((key) => ({ key, label: t(`strategy.plans.list.states.${key}`) }))]);
 const forms = usePlanForms(() => null, () => {});
 const go = (answer) => router.push(planAt(answer.data.id));
 
@@ -58,21 +59,13 @@ const alone = () => router.replace({ path: route.path, query: { ...route.query, 
       <PlansCompared :compared="compared.data.value.data" />
     </CenterRegion>
 
-    <CenterRegion quiet :title="word('title')" :resource="plans.resource">
-      <template v-if="plans.rows.value.length > 1" #actions><UiButton size="sm" @click="beside">{{ word('compare') }}</UiButton></template>
-      <FilterBar class="filters">
-        <SearchField id="plans-words" :label="word('search')" :model-value="plans.filters.value.words" @update:model-value="plans.set({ words: $event })" />
-        <UiField :label="word('state')" for-id="plans-state"><UiSelect id="plans-state" :options="states" :model-value="plans.filters.value.state" @update:model-value="plans.set({ state: $event })" /></UiField>
-      </FilterBar>
+    <CenterRegister :label="word('title')" :list="plans" :lenses="lenses" :on="plans.filters.value.state || 'all'" :per-page="[plans.meta.value?.per_page ?? 25]" @lens="plans.set({ state: $event === 'all' ? '' : $event })">
+      <template v-if="plans.rows.value.length > 1" #acts><UiButton size="sm" @click="beside">{{ word('compare') }}</UiButton></template>
+      <template #bar><FilterBar><SearchField id="plans-words" :label="word('search')" :model-value="plans.filters.value.words" @update:model-value="plans.set({ words: $event })" /></FilterBar></template>
       <PlanRows v-if="plans.rows.value.length > 0" :plans="plans.rows.value" />
       <NothingYet v-else :text="word(plans.isNarrowed.value ? 'noneFound' : 'none')" />
-      <TablePager v-if="plans.meta.value?.last_page > 1" :meta="plans.meta.value" :per-page-options="[plans.meta.value.per_page]" @page="plans.set({ page: $event })" />
-    </CenterRegion>
+    </CenterRegister>
     <LegalDialog :dialog="forms.dialog" />
     <LegalDialog :dialog="choice" />
   </StrategyPage>
 </template>
-
-<style scoped>
-.filters { margin-block-end: var(--space-3); }
-</style>

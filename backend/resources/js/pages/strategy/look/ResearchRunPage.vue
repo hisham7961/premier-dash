@@ -105,8 +105,8 @@ const title = computed(() => t('strategy.look.research.one', { kind: said(one.va
 
 <style scoped>
 .stands { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
-.stands p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.stands p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .found { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 </style>

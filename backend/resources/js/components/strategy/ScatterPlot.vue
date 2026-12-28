@@ -86,6 +86,6 @@ const axisOf = (axis) => ({ name: axis.label, kind: axis.kind, low: axis.min ?? 
 
 <style scoped>
 .scatter { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
-.scatter__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.scatter__number { display: inline-block; min-width: 1.5em; margin-inline-end: var(--space-2); font-weight: 500; color: var(--text-muted); }
+.scatter__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.scatter__number { display: inline-block; min-width: 1.5em; margin-inline-end: var(--space-2); font-weight: 500; color: var(--text-3); }
 </style>

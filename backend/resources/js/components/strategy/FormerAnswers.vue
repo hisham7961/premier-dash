@@ -27,9 +27,9 @@ const line = (one) => word(one.by ? 'by' : 'byNobodyNamed', { state: sentenceOf(
 </template>
 
 <style scoped>
-.former { max-width: 70ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.former { max-width: 70ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .former h3 { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text); }
 .former p { margin: 0; }
-.former ul { margin: var(--space-1) 0 0; padding-inline-start: var(--space-4); list-style: disc; }
+.former ul { margin: var(--space-1) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-2); }
 .former bdi { display: block; overflow-wrap: anywhere; }
 </style>

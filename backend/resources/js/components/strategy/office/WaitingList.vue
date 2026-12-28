@@ -1,11 +1,11 @@
 <script setup>
-/* What waits for this reader over all of the center, what presses most first, with the full number of it. */
+/*
+ * What waits for this reader over all of the center: what presses most on the signal, where it opens, and the next under
+ * it as lines, each with how grave it is and since when. The full number of it is said beneath.
+ */
 import { computed } from 'vue';
-import CenterRegion from '../CenterRegion.vue';
-import NothingYet from '../../legal/NothingYet.vue';
-import RowList from '../../legal/RowList.vue';
-import SeverityChip from '../SeverityChip.vue';
-import { formatDate, formatNumber } from '../../../lib/format.js';
+import NeedsYou from '../../layout/NeedsYou.vue';
+import { formatDate, formatFacts, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -18,24 +18,31 @@ const props = defineProps({
 const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`strategy.office.waiting.${key}`, values);
 const day = (value) => formatDate(value, locale.value);
-const rows = computed(() => props.waiting.first.map((one) => ({
-    key: `${one.kind}-${one.record_id}`, name: sentenceOf(one.title, locale.value), to: one.link, severity: one.severity,
-    about: [one.due_on ? word('due', { day: day(one.due_on) }) : word('since', { day: day(one.since) }), one.is_theirs === false ? word('others') : null].filter(Boolean),
-})));
+const rows = computed(() => props.waiting.first.map((one, at) => {
+    const [title, grave] = [sentenceOf(one.title, locale.value), one.severity ? t(`strategy.parts.severity.${one.severity}`) : null];
+    const others = one.is_theirs === false ? word('others') : null;
+
+    return {
+        key: `${one.kind}-${one.record_id}`, to: one.link, when: one.due_on ? word('due', { day: day(one.due_on) }) : word('since', { day: day(one.since) }),
+        // The first is read whole; of the next the matter is the name and how it stands reads under it.
+        ...(at === 0 ? { title, note: formatFacts([grave, others], locale.value) } : { kind: title, title: formatFacts([grave, others], locale.value) }),
+    };
+}));
 const couldNot = computed(() => props.waiting.parts_that_could_not_say);
 const isCut = computed(() => props.waiting.count > 0 && (props.waiting.has_more || props.waiting.count > rows.value.length));
 const none = computed(() => (props.waiting.has_more ? 'onlyMore' : couldNot.value > 0 ? 'noneKnown' : 'none'));
 </script>
 
 <template>
-  <CenterRegion :title="word('title')">
-    <RowList v-if="rows.length > 0" :rows="rows"><template #aside="{ row }"><SeverityChip :severity="row.severity" /></template></RowList>
-    <NothingYet v-else :text="word(none)" />
+  <div class="waits">
+    <NeedsYou :title="word('title')" :items="rows" :nothing="word(none)" />
     <p v-if="isCut" class="note">{{ isolateFigures(tn(`strategy.office.waiting.${waiting.has_more ? 'allAndMore' : 'all'}`, waiting.count, { shown: formatNumber(rows.length, { locale }) })) }}</p>
     <p v-if="couldNot > 0" class="note" role="status">{{ isolateFigures(tn('strategy.office.waiting.couldNot', couldNot)) }}</p>
-  </CenterRegion>
+  </div>
 </template>
 
 <style scoped>
-.note { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.waits { min-width: 0; }
+.note { margin: var(--space-2) 0 0; padding-inline: var(--space-5); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+@media (max-width: 640px) { .note { padding-inline: var(--space-4); } }
 </style>

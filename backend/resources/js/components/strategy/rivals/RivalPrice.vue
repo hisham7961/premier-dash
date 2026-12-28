@@ -45,6 +45,6 @@ const lines = computed(() => {
 <style scoped>
 .price { display: grid; justify-items: start; gap: 0; min-width: 0; }
 .price__amount { font-weight: 500; white-space: nowrap; }
-.price__line { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); white-space: normal; }
-.price__none { font-size: var(--type-1); color: var(--text-muted); }
+.price__line { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); white-space: normal; }
+.price__none { font-size: var(--type-1); color: var(--text-3); }
 </style>

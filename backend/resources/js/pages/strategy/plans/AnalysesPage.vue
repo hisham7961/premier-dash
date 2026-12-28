@@ -68,5 +68,5 @@ const rows = computed(() => list.rows.value.map((one) => ({
 .filters { margin-block-end: var(--space-3); }
 .kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--space-3) var(--space-5); margin: 0; }
 .kinds dt { font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
-.kinds dd { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.kinds dd { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

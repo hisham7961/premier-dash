@@ -79,9 +79,9 @@ const blocks = computed(() => [
 .effect__block { display: grid; gap: var(--space-2); min-width: 0; }
 .effect__block h3, .effect__block h4 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; }
 .effect__block h4 { margin-block-start: var(--space-2); font-size: var(--type-1); }
-.effect__days { margin: calc(-1 * var(--space-2)) 0 0; font-size: var(--type-1); color: var(--text-muted); }
-.way { width: fit-content; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.effect__days { margin: calc(-1 * var(--space-2)) 0 0; font-size: var(--type-1); color: var(--text-3); }
+.way { width: fit-content; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 .effect__now { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0; }
-.effect__now dt { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.effect__now dt { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .effect__now dd { margin: 0; font-size: var(--type-2); font-weight: 500; }
 </style>

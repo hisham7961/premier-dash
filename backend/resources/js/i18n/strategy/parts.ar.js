@@ -80,7 +80,8 @@ export default {
         },
     },
     tower: { good: 'على ما يرام', watch: 'للمتابعة', act: 'يتطلب إجراءً', unknown: 'غير معروف' },
-    compare: { line: 'موضوع المقارنة' },
+    compare: { line: 'موضوع المقارنة', same: 'واحد لها جميعاً', unknown: 'غير معروف لأي منها: {what}' },
+    usual: 'ما لم يُذكر غير ذلك: {what}.',
     former: { title: 'إجابات سابقة', note: 'طُرح السؤال من جديد بعدها، فلا تشمله الإجابة السابقة الآن.', by: '{state}، بقرار من {name} في {day}', byNobodyNamed: '{state} في {day}' },
     decision: {
         waits: 'بانتظار الموافقة',

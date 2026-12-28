@@ -72,7 +72,7 @@ const putIntoWords = () => run(async () => { words.value = (await center.post(`/
 <style scoped>
 .head { display: grid; gap: var(--space-2); }
 .head__came-to { max-width: 46rem; margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
-.head__about { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.head__about { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .head__taken { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .head__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .head__later { margin: 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--info); border-radius: var(--radius-md); background: var(--info-tint); color: var(--info-text); font-size: var(--type-1); line-height: var(--leading-body); }

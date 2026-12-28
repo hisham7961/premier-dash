@@ -50,9 +50,8 @@ const act = (chosen, body) => center.post('/rival-responses', { ...props.about, 
 </template>
 
 <style scoped>
-.choices { margin: 0; padding: 0; list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
+.choices { margin: 0; padding: 0; list-style: none; background: var(--tile); border-radius: var(--corner-tile); }
 .choices li { display: grid; gap: var(--space-2); padding: var(--space-4) var(--space-4); }
-.choices li + li { border-block-start: 1px solid var(--border); }
 .choices h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; }
 .choices p { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); }
 </style>

@@ -80,5 +80,5 @@ const ways = computed(() => settings.value.channels.map((one) => ({
 
 <style scoped>
 .settings { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
-.settings__way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.settings__way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 </style>

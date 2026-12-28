@@ -60,17 +60,16 @@ const asks = computed(() => props.lists.prepares.filter((one) => one.asks_first)
 </template>
 
 <style scoped>
-.lists { display: grid; grid-template-columns: minmax(0, 1fr); background: var(--surface); border-radius: var(--radius-lg); }
+.lists { display: grid; grid-template-columns: minmax(0, 1fr); background: var(--tile); border-radius: var(--corner-tile); }
 .list { display: grid; align-content: start; gap: var(--space-3); min-width: 0; padding: var(--space-4) var(--space-5); }
-.list + .list { border-block-start: 1px solid var(--border); }
 .list__name { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; }
-.list__why, .list__says { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.list__why, .list__says { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .list__told { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
 .list__told li { display: grid; justify-items: start; gap: var(--space-1); }
 .list__told strong { font-weight: 500; }
 .list__names { display: grid; gap: var(--space-1); margin: var(--space-2) 0 0; padding-inline-start: var(--space-4); list-style: disc; font-size: var(--type-1); line-height: var(--leading-body); }
 @media (min-width: 1100px) {
     .lists { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .list + .list { border-block-start: 0; border-inline-start: 1px solid var(--border); }
+    .list + .list { border-block-start: 0; border-inline-start: 1px solid var(--line); }
 }
 </style>

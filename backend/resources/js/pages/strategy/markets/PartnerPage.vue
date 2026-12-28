@@ -129,12 +129,12 @@ const settle = (check) => dialog.ask(forms.answerCheck(check, (body) => center.p
 .stands { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .beside { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
 .risks { margin-block-start: var(--space-3); }
-.note { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.note { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .contact { display: grid; gap: var(--space-3); margin: 0; }
 .contact div { display: grid; gap: var(--space-1); }
-.contact dt { font-size: var(--type-1); color: var(--text-muted); }
+.contact dt { font-size: var(--type-1); color: var(--text-3); }
 .contact dd { display: grid; justify-items: start; gap: var(--space-1); margin: 0; font-size: var(--type-2); overflow-wrap: anywhere; }
-.contact small { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.contact a { color: var(--brand-ink); text-decoration-line: underline; }
+.contact small { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.contact a { color: var(--text); text-decoration-line: underline; }
 @media (min-width: 960px) { .beside { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>

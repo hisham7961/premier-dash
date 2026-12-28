@@ -78,7 +78,7 @@ const act = (key, body) => center.post(`/guard/incidents/${props.incident.id}/${
 .stands { display: grid; gap: var(--space-4); }
 .stands__said { margin: 0; max-width: 46rem; font-size: var(--type-2); line-height: var(--leading-read); }
 .stands__three { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: var(--space-3) var(--space-5); margin: 0; }
-.stands__three dt { font-size: var(--type-1); color: var(--text-muted); }
+.stands__three dt { font-size: var(--type-1); color: var(--text-3); }
 .stands__three dd { margin: var(--space-1) 0 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; }
-.stands__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.stands__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

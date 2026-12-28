@@ -45,6 +45,6 @@ const give = (ask) => dialog.ask({
 
 <style scoped>
 .asks { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-.asks p { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
+.asks p { margin: 0; font-size: var(--type-1); color: var(--text-3); }
 .asks h3 { margin: 0 0 var(--space-2); font-size: var(--type-2); font-weight: 500; }
 </style>

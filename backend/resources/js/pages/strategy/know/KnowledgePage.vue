@@ -107,5 +107,5 @@ async function find({ section, key, market }) {
 .tabs__parts { display: grid; gap: var(--space-5); min-width: 0; }
 .note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .ways { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-2) 0 0; font-size: var(--type-1); font-weight: 500; }
-.ways a { color: var(--brand-ink); text-decoration-line: underline; }
+.ways a { color: var(--text); text-decoration-line: underline; }
 </style>

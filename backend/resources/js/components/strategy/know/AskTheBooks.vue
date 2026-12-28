@@ -39,8 +39,8 @@ async function look() {
 <style scoped>
 .look { display: grid; gap: var(--space-2); }
 .look__ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
-.look p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.look p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .look__ask p { max-width: 40rem; }
-.look__found { display: grid; gap: var(--space-2); padding: var(--space-4) var(--space-4); background: var(--surface-sunken); border-radius: var(--radius-lg); }
+.look__found { display: grid; gap: var(--space-2); padding: var(--space-4) var(--space-4); background: var(--up); border-radius: var(--corner-tile); }
 .look__found > p { color: var(--text); }
 </style>

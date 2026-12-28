@@ -1,6 +1,7 @@
 <script setup>
 /*
- * Where a decision stands, why it matters, who holds it, and what can be done with it now. What still lacks before
+ * Where a decision stands and what can be done with it now. What was chosen leads, or while nothing is chosen the question
+ * why it matters; the way it has come runs under it, and who holds it and by when stands beside. What still lacks before
  * it can be sent for approval is said beforehand, and what changed under it stands above everything else.
  */
 import { computed } from 'vue';
@@ -38,9 +39,7 @@ const lacks = computed(() => (mayBeWritten(props.one) ? props.one.version?.lacks
 const chosen = computed(() => (['open', 'draft', 'under_review', 'reopened'].includes(props.one.state) ? null : optionName(props.one.version, props.one.version?.chosen)));
 const cameOut = computed(() => props.one.outcomes?.[0]?.outcome_name ?? null);
 const facts = computed(() => [
-    { key: 'chosen', label: t('strategy.board.options.chosen'), value: chosen.value },
-    { key: 'came', label: word('cameOut'), value: sentenceOf(cameOut.value, locale.value), sentence: true },
-    { key: 'why', label: word('why'), value: props.one.why },
+    { key: 'why', label: word('why'), value: chosen.value ? props.one.why : null },
     { key: 'holder', label: word('holder'), value: props.one.holder?.name ?? word('nobody') },
     { key: 'by', label: word('decideBy'), value: day(props.one.decide_by), sentence: true },
     { key: 'until', label: word('deferredUntil'), value: day(props.one.deferred_until), sentence: true },
@@ -48,6 +47,9 @@ const facts = computed(() => [
     { key: 'closed', label: word('closedOn'), value: day(props.one.closed_on), sentence: true, note: props.one.closed_note },
     { key: 'asked', label: word('askedBy'), value: props.one.asked_by?.name ?? word('byTheCenter') },
 ]);
+
+/** What the reader came for: what was chosen, or why the question is asked at all. */
+const lead = computed(() => (chosen.value ? { label: t('strategy.board.options.chosen'), says: chosen.value } : props.one.why ? { label: word('why'), says: props.one.why } : null));
 
 const approval = computed(() => (props.one.state === 'awaiting_approval' && props.one.version?.approval_id ? { id: props.one.version.approval_id, status: 'pending' } : null));
 const acts = computed(() => {
@@ -76,30 +78,50 @@ const act = (key, body) => props.forms.center.post(`/decisions/${props.one.id}/$
 </script>
 
 <template>
-  <CenterRegion :title="word('standing')">
-    <template v-if="mayPrepare && !['closed', 'outcome_measured'].includes(one.state)" #actions><button type="button" class="way" @click="emit('ask', 'change')">{{ word('change') }}</button></template>
+  <CenterRegion :title="word('standing')" quiet>
     <div class="stands">
-      <SaidLines v-if="one.look_again.said.length > 0" tone="danger" :title="word('lookAgain')" :said="one.look_again.said" />
-      <p v-if="one.look_again.withheld" class="note">{{ word('lookAgainWithheld') }}</p>
-      <div class="stands__chips"><StatusChip :tone="DECISION_TONES[one.state]" :label="sentenceOf(one.state_name, locale)" /><SeverityChip :severity="one.severity" /></div>
-      <StageBar v-if="place" :steps="steps" :at="place.at" :stopped="place.stopped" />
-      <SaidLines :said="one.waits_for" />
-      <FactList :facts="facts" />
-      <OpenableLink v-if="one.origin?.link" class="way" :to="one.origin.link">{{ word('toOrigin') }}</OpenableLink>
-      <OpenableLink v-if="one.conversation?.link" class="way" :to="one.conversation.link">{{ word('toConversation') }}</OpenableLink>
-      <p v-else-if="one.conversation?.gone_at" class="note">{{ word('conversationGone', { day: day(one.conversation.gone_at) }) }}</p>
-      <SaidLines v-if="mayPrepare && one.version" :title="word('lacks')" :said="lacks" />
-      <p v-if="mayPrepare && mayBeWritten(one) && !one.version" class="note">{{ word('writeFirst') }}</p>
-      <p v-if="sits" class="note">{{ word('sits') }}</p>
-      <DecisionBar :acts="acts" :act="act" :approval="approval" @done="emit('done', $event)" />
-      <p v-if="one.version?.decided_note" class="note">{{ word('decidedNote', { who: asWritten(one.version.decided_by?.name ?? '') }) }} <bdi>{{ one.version.decided_note }}</bdi></p>
+      <div class="stands__is">
+        <SaidLines v-if="one.look_again.said.length > 0" tone="danger" :title="word('lookAgain')" :said="one.look_again.said" />
+        <p v-if="one.look_again.withheld" class="note">{{ word('lookAgainWithheld') }}</p>
+        <div class="stands__words"><StatusChip :tone="DECISION_TONES[one.state]" :label="sentenceOf(one.state_name, locale)" /><SeverityChip :severity="one.severity" /></div>
+        <div v-if="lead" class="stands__lead">
+          <p>{{ lead.label }}</p>
+          <p :class="chosen ? 'stands__chosen' : 'stands__why'"><bdi>{{ lead.says }}</bdi></p>
+          <p v-if="cameOut">{{ word('cameOut') }}: <strong>{{ sentenceOf(cameOut, locale) }}</strong></p>
+        </div>
+        <StageBar v-if="place" :steps="steps" :at="place.at" :stopped="place.stopped" />
+        <SaidLines :said="one.waits_for" />
+        <SaidLines v-if="mayPrepare && one.version" :title="word('lacks')" :said="lacks" />
+        <p v-if="mayPrepare && mayBeWritten(one) && !one.version" class="note">{{ word('writeFirst') }}</p>
+        <p v-if="sits" class="note">{{ word('sits') }}</p>
+        <DecisionBar :acts="acts" :act="act" :approval="approval" @done="emit('done', $event)" />
+        <blockquote v-if="one.version?.decided_note" class="stands__said"><bdi>{{ one.version.decided_note }}</bdi><footer>{{ word('decidedNote', { who: asWritten(one.version.decided_by?.name ?? '') }) }}</footer></blockquote>
+      </div>
+      <div class="stands__facts">
+        <FactList :facts="facts" />
+        <div class="stands__ways">
+          <button v-if="mayPrepare && !['closed', 'outcome_measured'].includes(one.state)" type="button" class="way" @click="emit('ask', 'change')">{{ word('change') }}</button>
+          <OpenableLink v-if="one.origin?.link" class="way" :to="one.origin.link">{{ word('toOrigin') }}</OpenableLink>
+          <OpenableLink v-if="one.conversation?.link" class="way" :to="one.conversation.link">{{ word('toConversation') }}</OpenableLink>
+          <p v-else-if="one.conversation?.gone_at" class="note">{{ word('conversationGone', { day: day(one.conversation.gone_at) }) }}</p>
+        </div>
+      </div>
     </div>
   </CenterRegion>
 </template>
 
 <style scoped>
-.stands { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
-.stands__chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.way { display: inline-flex; align-items: center; min-height: 40px; padding: 0; font: inherit; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); background: none; border: 0; cursor: pointer; }
+.stands { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5) var(--space-7); }
+.stands__is { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-4); }
+.stands__words { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+.stands__lead p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.stands__lead strong { font-weight: 500; color: var(--text); }
+.stands__lead .stands__chosen { font-size: var(--type-5); line-height: var(--leading-head); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.stands__lead .stands__why { max-width: 46rem; font-size: var(--type-3); color: var(--text); overflow-wrap: anywhere; }
+.stands__said { margin: 0; max-width: 46rem; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text); }
+.stands__said footer { font-size: var(--type-1); color: var(--text-3); }
+.stands__ways { display: grid; justify-items: start; margin-block-start: var(--space-3); }
+.note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.way { display: inline-flex; align-items: center; min-height: 40px; padding: 0; font: inherit; font-size: var(--type-1); font-weight: 500; text-align: start; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.3em; color: var(--text); background: none; border: 0; cursor: pointer; }
+@media (min-width: 1000px) { .stands { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
 </style>

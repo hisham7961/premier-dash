@@ -46,5 +46,5 @@ const shown = computed(() => rows.value.map((one) => ({
 </template>
 
 <style scoped>
-.under { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.under { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-3); }
 </style>
