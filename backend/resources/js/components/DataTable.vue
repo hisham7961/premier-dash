@@ -326,31 +326,12 @@ function ariaSort(column) {
 .align-center { text-align: center; }
 
 /*
- * A figure column, and its heading, align to the same edge of the column.
- *
- * `.num` forces the cell left-to-right, which a figure needs — without it "−4.55%" reads as a
- * positive number followed by a dash. The cost is that `start` and `end` inside that cell answer
- * to the figure's direction and not the table's, so an Arabic table put every heading against
- * the right edge of its column and every figure against the left: a reader had to look at a
- * different edge to find the name of the column they were reading.
- *
- * So figures are aligned physically, by the direction of the page, and the heading is given the
- * same rule. Right in English, left in Arabic — which is to say, the end of the row in both, the
- * edge a decimal point sits nearest.
+ * A column of figures and its heading keep to the right in both languages: digits run left to right in both, so that is the
+ * side their points stand under each other on (`FigureText` keeps free what a row lacks).
  */
 .table th.th--num,
-.table td.num { text-align: right; }
-
-html[dir='rtl'] .table th.th--num,
-html[dir='rtl'] .table td.num { text-align: left; }
-
-/* A sentence with a figure in it runs the way the page does, so its end is that same edge. */
-.table td.figures { text-align: end; }
-
-/* What drops beneath a figure for want of room keeps to that edge. In Arabic it already does: the
-   cell runs left to right, and its start is the end of the row. */
-html:not([dir='rtl']) .table td.num :deep(.money),
-html:not([dir='rtl']) .table td.num :deep(.money__figure) { justify-content: flex-end; }
+.table td.num,
+.table td.figures { text-align: var(--side-of-figures); }
 .th__button {
     border: 0;
     background: transparent;

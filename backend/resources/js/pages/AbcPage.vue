@@ -385,7 +385,7 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
 .ranked th,
 .ranked td {
     padding: var(--space-2) var(--space-2);
-    text-align: end;
+    text-align: var(--side-of-figures);
 }
 
 .ranked thead th {

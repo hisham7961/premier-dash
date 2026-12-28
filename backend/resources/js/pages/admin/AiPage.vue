@@ -1014,7 +1014,7 @@ onMounted(async () => {
 }
 
 .ai-num {
-    text-align: end;
+    text-align: var(--side-of-figures);
 }
 
 .ai-row-actions {

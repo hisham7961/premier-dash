@@ -174,12 +174,10 @@ watch(() => filters.query, () => load(), { deep: true });
                         :percent="payload?.comparison?.net_invoiced_sales?.percent"
                         :direction="payload?.comparison?.net_invoiced_sales?.direction"
                         :favourable="payload?.comparison?.net_invoiced_sales?.favourable"
-                        icon="invoices"
-                        accent="brand"
                         compact
                     />
-                    <MetricTile :label="t('finance.credit_notes')" :metric="payload?.revenue?.credit_notes" icon="refund" accent="warning" compact />
-                    <MetricTile :label="t('finance.ledger_revenue')" :metric="payload?.revenue?.ledger_revenue" icon="ledger" accent="info" compact />
+                    <MetricTile :label="t('finance.credit_notes')" :metric="payload?.revenue?.credit_notes" compact />
+                    <MetricTile :label="t('finance.ledger_revenue')" :metric="payload?.revenue?.ledger_revenue" compact />
                 </MetricGrid>
 
                 <!-- All three tiles in the grid above, `credit_notes` included. It was the one
@@ -198,20 +196,18 @@ watch(() => filters.query, () => load(), { deep: true });
                     <router-link v-if="opensKinds" to="/finance/account-kinds">{{ t('accountKinds.give') }}</router-link>
                 </p>
                 <MetricGrid :columns="hasUnknown ? 4 : 3">
-                    <MetricTile :label="t('finance.cost_of_sales')" :metric="payload?.profitability?.cost_of_sales" icon="purchases" accent="warning" inverted compact />
-                    <MetricTile :label="t('finance.gross_profit')" :metric="payload?.profitability?.gross_profit" icon="profit" accent="positive" compact />
-                    <MetricTile :label="t('finance.gross_margin_percent')" :metric="payload?.profitability?.gross_margin_percent" kind="percent" icon="percent" accent="positive" />
-                    <MetricTile :label="t('finance.operating_expenses')" :metric="payload?.profitability?.operating_expenses" icon="expenses" accent="danger" inverted compact />
-                    <MetricTile :label="t('finance.operating_profit')" :metric="payload?.profitability?.operating_profit" icon="profit" accent="positive" compact />
-                    <MetricTile v-if="hasUnknown" :label="t('finance.unclassified_expenses')" :metric="payload?.profitability?.unclassified_expenses" icon="expenses" accent="warning" inverted compact />
+                    <MetricTile :label="t('finance.cost_of_sales')" :metric="payload?.profitability?.cost_of_sales" inverted compact />
+                    <MetricTile :label="t('finance.gross_profit')" :metric="payload?.profitability?.gross_profit" compact />
+                    <MetricTile :label="t('finance.gross_margin_percent')" :metric="payload?.profitability?.gross_margin_percent" kind="percent" />
+                    <MetricTile :label="t('finance.operating_expenses')" :metric="payload?.profitability?.operating_expenses" inverted compact />
+                    <MetricTile :label="t('finance.operating_profit')" :metric="payload?.profitability?.operating_profit" compact />
+                    <MetricTile v-if="hasUnknown" :label="t('finance.unclassified_expenses')" :metric="payload?.profitability?.unclassified_expenses" inverted compact />
                     <MetricTile
                         :label="t('finance.net_profit')"
                         :metric="payload?.profitability?.net_profit"
                         :percent="payload?.comparison?.net_profit?.percent"
                         :direction="payload?.comparison?.net_profit?.direction"
                         :favourable="payload?.comparison?.net_profit?.favourable"
-                        icon="targets"
-                        accent="positive"
                         compact
                     />
                 </MetricGrid>
@@ -222,10 +218,10 @@ watch(() => filters.query, () => load(), { deep: true });
             <section>
                 <h2 class="t-h3 heading">{{ t('finance.workingCapital') }}</h2>
                 <MetricGrid :columns="4">
-                    <MetricTile :label="t('finance.receivables')" :metric="payload?.working_capital?.receivables" icon="receivables" accent="warning" compact />
-                    <MetricTile :label="t('finance.payables')" :metric="payload?.working_capital?.payables" icon="payables" accent="danger" compact />
-                    <MetricTile :label="t('finance.collections')" :metric="payload?.cash?.collections" icon="collections" accent="info" compact />
-                    <MetricTile :label="t('finance.cash_position')" :metric="payload?.cash?.cash_position" icon="cash" accent="positive" compact />
+                    <MetricTile :label="t('finance.receivables')" :metric="payload?.working_capital?.receivables" compact />
+                    <MetricTile :label="t('finance.payables')" :metric="payload?.working_capital?.payables" compact />
+                    <MetricTile :label="t('finance.collections')" :metric="payload?.cash?.collections" compact />
+                    <MetricTile :label="t('finance.cash_position')" :metric="payload?.cash?.cash_position" compact />
                 </MetricGrid>
 
                 <MetricNotes source="kpis" :metrics="['receivables', 'payables', 'collections', 'cash_position']" />
@@ -374,7 +370,7 @@ watch(() => filters.query, () => load(), { deep: true });
 }
 .ageing__bar { width: 55%; }
 .ageing__value {
-    text-align: end;
+    text-align: var(--side-of-figures);
     font-weight: 500;
     white-space: nowrap;
 }

@@ -34,7 +34,7 @@ const drawn = computed(() => lines.value.map(({ key, name, value, isTotal }) => 
     <ol class="bridge__all">
       <li v-for="line in lines" :key="line.key" class="line" :class="{ 'line--total': line.isTotal }">
         <span class="line__name"><OpenableName :to="line.link ?? null">{{ line.name }}</OpenableName></span>
-        <span class="line__value"><ViewFigure :metric="line.value" :signed="!line.isTotal" /></span>
+        <span class="line__value figure-column"><ViewFigure :metric="line.value" :signed="!line.isTotal" /></span>
         <span class="line__share num">{{ line.share }}</span>
       </li>
     </ol>
@@ -44,12 +44,12 @@ const drawn = computed(() => lines.value.map(({ key, name, value, isTotal }) => 
 
 <style scoped>
 .bridge { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
-.bridge__all { margin: 0; padding: 0; list-style: none; }
-.line { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(3.75rem, auto); align-items: baseline; gap: var(--space-1) var(--space-3); padding-block: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); border-block-end: 1px solid var(--border); }
+.bridge__all { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(3.75rem, auto); column-gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.line { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; gap: var(--space-1) var(--space-3); padding-block: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); border-block-end: 1px solid var(--border); }
 .line:last-child { border: 0; }
 .line__name { min-width: 0; color: var(--text); overflow-wrap: anywhere; }
-.line__value { color: var(--text); text-align: end; }
-.line__share { color: var(--text-muted); text-align: end; }
+.line__value { color: var(--text); text-align: var(--side-of-figures); }
+.line__share { color: var(--text-muted); text-align: var(--side-of-figures); }
 .line--total { font-weight: 500; }
 /* A name has the width before its amount does: the two stand one below the other where the letters leave no room for both. */
 @container (max-width: 26rem) {

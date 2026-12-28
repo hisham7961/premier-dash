@@ -70,7 +70,7 @@ function weight(line, metric) {
     border-radius: var(--radius-lg);
 }
 .beside { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--type-1); }
-.beside th, .beside td { padding: var(--space-3) var(--space-3); text-align: end; vertical-align: baseline; border-block-end: 1px solid var(--border); }
+.beside th, .beside td { padding: var(--space-3) var(--space-3); text-align: var(--side-of-figures); vertical-align: baseline; border-block-end: 1px solid var(--border); }
 .beside tr:last-child > * { border-block-end: 0; }
 .beside thead th { vertical-align: bottom; font-weight: 500; line-height: var(--leading-body); background: var(--surface-sunken); }
 .beside .beside__corner, .beside .beside__line {
@@ -94,7 +94,7 @@ a.beside__name:hover { color: var(--brand-ink); text-decoration: underline; }
 .beside__figure { color: var(--text); text-decoration: none; font-weight: 500; }
 a.beside__figure:hover { text-decoration: underline; }
 /* A column grows for its widest figure, so that a code is not dropped beneath its digits. */
-.beside__figure :deep(.money__figure) { flex-wrap: nowrap; }
+.beside__figure :deep(.fig__run) { flex-wrap: nowrap; }
 .beside__figure--nought, .beside__figure--none { font-weight: 400; color: var(--text-muted); }
 .beside__figure--danger { color: var(--danger-text); }
 .beside__figure--warning { color: var(--warning-text); }

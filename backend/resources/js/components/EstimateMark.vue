@@ -24,16 +24,14 @@ const shown = computed(() => !saidAlready && isEstimate(props.metric));
 </template>
 
 <style scoped>
+/* A word beside the figure and never part of it, however large the figure is set. */
 .estimate {
-    /* A label beside the figure and never part of it, however large the figure is set. */
-    font-size: clamp(11px, 0.68em, 13px);
-    font-weight: 500;
-    text-decoration: none;
+    font-size: var(--type-0);
+    font-weight: 400;
     white-space: nowrap;
-    color: var(--text-muted);
-    border: 1px solid var(--border);
-    border-radius: var(--corner-pill);
-    padding: var(--space-1) var(--space-2);
+    color: var(--text-3);
+    text-decoration: underline dotted;
+    text-underline-offset: 0.3em;
     cursor: help;
 }
 </style>

@@ -202,17 +202,15 @@ watch(() => route.params.id, () => load());
             </UiCard>
 
             <MetricGrid :columns="3">
-                <MetricTile :label="t('suppliers.lifetimeCommitted')" :metric="lifetime.committed" icon="total" accent="brand" compact />
-                <MetricTile :label="t('suppliers.periodCommitted')" :metric="period.committed" icon="purchases" accent="info" compact />
-                <MetricTile :label="t('suppliers.periodBilled')" :metric="period.billed" icon="invoices" accent="neutral" compact />
-                <MetricTile :label="t('suppliers.periodPaid')" :metric="period.paid" icon="payments" accent="positive" compact />
-                <MetricTile :label="t('suppliers.openPayable')" :metric="supplier.open_payable" icon="pending" accent="warning" inverted compact />
+                <MetricTile :label="t('suppliers.lifetimeCommitted')" :metric="lifetime.committed" compact />
+                <MetricTile :label="t('suppliers.periodCommitted')" :metric="period.committed" compact />
+                <MetricTile :label="t('suppliers.periodBilled')" :metric="period.billed" compact />
+                <MetricTile :label="t('suppliers.periodPaid')" :metric="period.paid" compact />
+                <MetricTile :label="t('suppliers.openPayable')" :metric="supplier.open_payable" inverted compact />
                 <MetricTile
                     :label="t('suppliers.lifetimeOrders')"
                     :metric="{ state: 'ok', value: String(lifetime.orders ?? 0) }"
                     kind="count"
-                    icon="purchases"
-                    accent="brand"
                     compact
                 />
             </MetricGrid>

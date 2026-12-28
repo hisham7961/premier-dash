@@ -94,7 +94,7 @@ const about = (entry) => [entry.counterparty, inLocale(entry, 'journal', locale.
 .ledger :is(th, td):last-child { padding-inline-end: var(--space-4); }
 .ledger thead th { font-size: var(--type-0); font-weight: 500; color: var(--text-muted); background: var(--surface-sunken); border-block-end: 1px solid var(--border); }
 .ledger tr + tr td { border-block-start: 1px solid var(--border); }
-.ledger .figure { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ledger .figure { text-align: var(--side-of-figures); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ledger .date { white-space: nowrap; color: var(--text-muted); }
 .ledger .what { overflow-wrap: anywhere; }
 

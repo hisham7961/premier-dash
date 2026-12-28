@@ -456,7 +456,7 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
 .result th,
 .result td {
     padding: var(--space-2) 0;
-    text-align: end;
+    text-align: var(--side-of-figures);
 }
 
 .result thead th {

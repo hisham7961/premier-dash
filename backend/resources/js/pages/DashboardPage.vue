@@ -220,8 +220,6 @@ watch(() => filters.query, () => load(), { deep: true });
                             :direction="headline[tile.key]?.direction"
                             :favourable="headline[tile.key]?.favourable"
                             :kind="tile.kind"
-                            :icon="tile.icon"
-                            :accent="tile.accent"
                             :to="tile.to"
                             compact
                         />
@@ -229,8 +227,6 @@ watch(() => filters.query, () => load(), { deep: true });
                             :label="t('dashboard.gross_margin_percent')"
                             :metric="payload?.margin?.gross_margin_percent"
                             kind="percent"
-                            icon="percent"
-                            accent="positive"
                         />
                     </MetricGrid>
 
@@ -281,8 +277,6 @@ watch(() => filters.query, () => load(), { deep: true });
                             :key="tile.key"
                             :label="t(`dashboard.${tile.key}`)"
                             :metric="position[tile.key]"
-                            :icon="tile.icon"
-                            :accent="tile.accent"
                             compact
                         />
                     </MetricGrid>

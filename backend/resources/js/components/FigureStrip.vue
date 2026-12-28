@@ -1,6 +1,6 @@
 <script setup>
 /*
- * Several figures that answer one question, in one bordered region divided by hairlines.
+ * Several figures that answer one question, on one sheet ruled by hairlines.
  *
  * A figure that is not available says so in its cell in two words, and why is said beneath, once,
  * naming every figure it holds for. A nought is set quieter than a figure, so that the one count
@@ -91,21 +91,19 @@ function weight({ metric, tone }) {
 }
 .strip__figure:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .strip__label {
-    font-size: var(--type-0);
+    font-size: var(--type-1);
     line-height: var(--leading-head);
-    font-weight: 500;
-    color: var(--text-muted);
+    color: var(--text-2);
 }
 .strip__value {
     margin: var(--space-1) 0 0;
-    font-size: var(--type-3);
-    line-height: var(--leading-body);
-    font-weight: 500;
+    font-size: var(--type-4);
+    line-height: var(--leading-head);
+    font-weight: 400;
     color: var(--text);
-    font-variant-numeric: tabular-nums;
 }
-.strip__value--nought { font-weight: 500; color: var(--text-muted); }
-.strip__value--none { font-size: var(--type-1); font-weight: 500; }
+.strip__value--nought { color: var(--text-3); }
+.strip__value--none { font-size: var(--type-1); line-height: var(--leading-body); }
 .strip__value--danger { color: var(--danger-text); }
 .strip__value--warning { color: var(--warning-text); }
 .strip__link { color: inherit; text-decoration: none; }
@@ -128,7 +126,6 @@ function weight({ metric, tone }) {
     font-size: var(--type-1);
     line-height: var(--leading-body);
     color: var(--text-muted);
-    background: var(--surface-sunken);
     border-block-start: 1px solid var(--border);
 }
 .strip__about { font-weight: 500; color: var(--text); }
@@ -137,7 +134,5 @@ function weight({ metric, tone }) {
 @container (min-width: 38rem) {
     .strip__figures { grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); }
     .strip__figure:last-child:nth-child(odd) { grid-column: auto; }
-    .strip__value { font-size: var(--type-4); }
-    .strip__value--none { font-size: var(--type-1); line-height: var(--leading-read); }
 }
 </style>

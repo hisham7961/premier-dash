@@ -29,11 +29,11 @@ const figures = computed(() => bars.value.flatMap(({ name, value, beside }) => [
 <template>
   <div class="bars">
     <p class="bars__head" aria-hidden="true"><span>{{ said(block.measure) }}</span><span v-if="block.second" class="bars__second">{{ said(block.second) }}</span></p>
-    <ol class="bars__all">
+    <ol class="bars__all" :class="{ 'bars__all--two': block.second }">
       <li v-for="bar in bars" :key="bar.key" class="bar">
         <span class="bar__name"><OpenableName :to="bar.link"><bdi>{{ bar.name }}</bdi></OpenableName></span>
-        <span class="bar__value"><span class="sr-only">{{ said(block.measure) }}</span>{{ ' ' }}<ViewFigure :metric="bar.value" /></span>
-        <span v-if="block.second" class="bar__beside"><template v-if="bar.beside"><span class="sr-only">{{ said(block.second) }}</span>{{ ' ' }}<ViewFigure :metric="bar.beside" /></template></span>
+        <span class="bar__value figure-column"><span class="sr-only">{{ said(block.measure) }}</span>{{ ' ' }}<ViewFigure :metric="bar.value" /></span>
+        <span v-if="block.second" class="bar__beside figure-column"><template v-if="bar.beside"><span class="sr-only">{{ said(block.second) }}</span>{{ ' ' }}<ViewFigure :metric="bar.beside" /></template></span>
         <span class="bar__track" :class="{ 'bar__track--none': bar.length === null }" aria-hidden="true"><span v-if="bar.length" class="bar__fill" :class="{ 'bar__fill--below': bar.isBelow }" :style="{ inlineSize: `${bar.length}%` }" /></span>
       </li>
     </ol>
@@ -44,14 +44,14 @@ const figures = computed(() => bars.value.flatMap(({ name, value, beside }) => [
 
 <style scoped>
 .bars { container-type: inline-size; display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
-.bars__all { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.bars__all { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3) var(--space-4); margin: 0; padding: 0; list-style: none; }
 .bars__head { display: flex; justify-content: flex-end; gap: var(--space-4); margin: 0; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
 .bars__second { min-width: 5.5rem; text-align: end; }
-.bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-1) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); }
-.bar:has(.bar__beside) { grid-template-columns: minmax(0, 1fr) auto minmax(5.5rem, auto); }
+.bars__all--two { grid-template-columns: minmax(0, 1fr) auto minmax(5.5rem, auto); }
+.bar { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; gap: var(--space-1) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); }
 .bar__name { min-width: 0; font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
-.bar__value { font-weight: 500; color: var(--text); text-align: end; }
-.bar__beside { color: var(--text-muted); text-align: end; }
+.bar__value { font-weight: 500; color: var(--text); text-align: var(--side-of-figures); }
+.bar__beside { color: var(--text-muted); text-align: var(--side-of-figures); }
 .bar__track { grid-column: 1 / -1; height: 6px; overflow: hidden; background: var(--surface-sunken); border-radius: var(--corner-mark); }
 /* Nothing is known of it: a broken line, and not a bar of no length. */
 .bar__track--none { height: 0; margin-block: var(--space-1); background: none; border-block-start: 1px dashed var(--border-strong); border-radius: 0; }

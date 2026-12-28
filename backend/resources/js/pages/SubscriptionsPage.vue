@@ -708,7 +708,7 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
 }
 
 .bridge td {
-    text-align: end;
+    text-align: var(--side-of-figures);
     padding: var(--space-2) 0;
 }
 
@@ -823,7 +823,7 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
 .cohorts__table th,
 .cohorts__table td {
     padding: var(--space-2) var(--space-3);
-    text-align: end;
+    text-align: var(--side-of-figures);
     white-space: nowrap;
 }
 

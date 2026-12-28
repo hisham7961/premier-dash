@@ -40,7 +40,7 @@ const parts = computed(() => props.block.parts.map((part, at) => ({
       <li v-for="part in parts" :key="part.key" class="share">
         <span class="share__key" :class="{ 'shares__part--none': NOT_KNOWN.includes(part.key) }" :style="{ '--colour': part.colour }" aria-hidden="true" />
         <span class="share__name"><OpenableName :to="part.link"><bdi>{{ part.name }}</bdi></OpenableName></span>
-        <span class="share__value"><ViewFigure :metric="part.value" /></span>
+        <span class="share__value figure-column"><ViewFigure :metric="part.value" /></span>
         <span class="share__share num">{{ part.share ?? '' }}</span>
       </li>
     </ul>
@@ -55,13 +55,13 @@ const parts = computed(() => props.block.parts.map((part, at) => ({
 .shares__bar { display: flex; gap: var(--space-1); height: 18px; overflow: hidden; border-radius: var(--corner-mark); }
 .shares__part { flex: 0 1 0; min-width: 3px; background: var(--colour); }
 .shares__part--none { background: repeating-linear-gradient(135deg, var(--colour) 0 3px, transparent 3px 6px); }
-.shares__all { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.share { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto minmax(3.5rem, auto); align-items: baseline; gap: var(--space-1) var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); }
+.shares__all { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto minmax(3.5rem, auto); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.share { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; gap: var(--space-1) var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); }
 .share__key { align-self: center; width: 12px; height: 12px; border-radius: var(--corner-mark); background: var(--colour); }
 .share__key.shares__part--none { background: repeating-linear-gradient(135deg, var(--colour) 0 3px, transparent 3px 6px); }
 .share__name { min-width: 0; color: var(--text); overflow-wrap: anywhere; }
-.share__value { font-weight: 500; color: var(--text); text-align: end; }
-.share__share { color: var(--text-muted); text-align: end; }
+.share__value { font-weight: 500; color: var(--text); text-align: var(--side-of-figures); }
+.share__share { color: var(--text-muted); text-align: var(--side-of-figures); }
 @container (max-width: 26rem) {
     .share { grid-template-columns: 12px minmax(0, 1fr) auto; }
     .share__name { grid-column: 2 / -1; }

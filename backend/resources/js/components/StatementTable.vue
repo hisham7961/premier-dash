@@ -135,7 +135,7 @@ const beneath = (line) => [
 .statement th { font-weight: 400; text-align: start; }
 .statement th, .statement td { padding: var(--space-2) var(--space-4); vertical-align: baseline; color: var(--text); }
 .statement thead th { font-size: var(--type-0); font-weight: 500; color: var(--text-muted); background: var(--surface-sunken); border-block-end: 1px solid var(--border); }
-.statement .figure { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.statement .figure { text-align: var(--side-of-figures); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .statement thead .figure { white-space: normal; }
 .figure__nought { color: var(--text-subtle); }
 

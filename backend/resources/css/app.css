@@ -2,8 +2,8 @@
  * Premier Dashboard: what every page stands on.
  *
  * Every size, space, corner, time and colour comes out of `design/tokens.json`, which `design/build.mjs` writes into
- * `tokens.css`. This file holds no value of its own but two: the palette of the Virtual Office, and the times a canvas
- * reads from `lib/motion.js`. `docs/design/SYSTEM.md` says what each token is for.
+ * `tokens.css`. This file holds no value of its own but these: the palette of the Virtual Office, the times a canvas reads
+ * from `lib/motion.js`, and the side a column of figures keeps to. `docs/design/SYSTEM.md` says what each token is for.
  *
  * Layout uses logical properties throughout (inline-start/end, not left/right), because Arabic is the first language
  * and the whole shell mirrors.
@@ -24,6 +24,9 @@
 
 :root {
     color-scheme: dark;
+
+    /* A column of figures keeps to this side in both languages: digits run left to right in both. */
+    --side-of-figures: right;
 
     /* The corners by their former names. */
     --radius-sm: var(--corner-inner);

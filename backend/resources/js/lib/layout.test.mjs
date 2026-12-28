@@ -443,13 +443,14 @@ test('no stylesheet is written for one direction only', () => {
     // Arabic is the default here. `margin-left` is a layout that was only ever looked at in English.
     const physical = /(?<![-\w])(?:(?:margin|padding|border)-(?:left|right)(?:-\w+)?\s*:|text-align:\s*(?:left|right)|float:\s*(?:left|right))|^\s*(?:left|right)\s*:/gm;
 
-    // Both are about text that runs left to right in either language: a column of figures, which is
-    // turned back for Arabic on the next line, and a block of code.
-    const deliberate = { 'components/DataTable.vue': 2, 'pages/admin/AuditLogPage.vue': 1 };
+    // A block of code runs left to right in either language. So do digits, and the side a column of them keeps to is
+    // written once, in app.css.
+    const deliberate = { 'pages/admin/AuditLogPage.vue': 1 };
 
     const found = components().map(({ name, styles }) => [name, (styles.match(physical) ?? []).length]).filter(([, count]) => count > 0);
 
     assert.deepEqual(Object.fromEntries(found), deliberate);
+    assert.match(readFileSync(new URL('../../css/app.css', import.meta.url), 'utf8'), /--side-of-figures: right;/);
 });
 
 test('no page carries the marks of a generated dashboard', () => {

@@ -50,51 +50,52 @@ const notes = computed(() => (props.statement !== null ? [] : figureNotes(
 
 <style scoped>
 .lead {
+    container-type: inline-size;
     display: grid;
-    gap: var(--space-4);
+    gap: var(--space-4) var(--space-6);
     padding: var(--space-5);
-    background: var(--surface);
-    border-radius: var(--radius-lg);
+    background: var(--tile);
+    border-radius: var(--corner-tile);
 }
+.lead__answer { min-width: 0; }
 .lead__label {
     margin: 0;
     font-size: var(--type-1);
     line-height: var(--leading-body);
-    font-weight: 500;
-    color: var(--text-muted);
+    font-weight: 400;
+    color: var(--text-2);
 }
 .lead__value {
     margin: var(--space-1) 0 0;
-    font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.5rem);
-    font-weight: 500;
+    font-size: clamp(var(--type-5), 9cqi, var(--type-6));
+    font-weight: 300;
     line-height: var(--leading-tight);
     color: var(--text);
-    font-variant-numeric: tabular-nums;
 }
 /* Words are not set in the type of the figure they stand in for. */
-.lead__value--none { font-size: var(--type-4); font-weight: 500; }
+.lead__value--none { font-size: var(--type-4); font-weight: 500; line-height: var(--leading-head); }
 .lead__note {
     margin: var(--space-2) 0 0;
     max-width: 34rem;
     font-size: var(--type-1);
     line-height: var(--leading-body);
-    color: var(--text-muted);
+    color: var(--text-2);
 }
 .lead__scope {
     min-width: 0;
     padding-block-start: var(--space-4);
-    border-block-start: 1px solid var(--border);
+    border-block-start: 1px solid var(--line);
     font-size: var(--type-1);
     line-height: var(--leading-read);
-    color: var(--text-muted);
+    color: var(--text-2);
 }
 @media (min-width: 820px) {
-    .lead { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+    .lead:has(.lead__scope) { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
     .lead__scope {
         padding-block-start: 0;
-        padding-inline-start: var(--space-5);
+        padding-inline-start: var(--space-6);
         border-block-start: 0;
-        border-inline-start: 1px solid var(--border);
+        border-inline-start: 1px solid var(--line);
     }
 }
 </style>

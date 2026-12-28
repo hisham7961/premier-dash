@@ -73,7 +73,7 @@ const notes = computed(() => {
 .pair { width: 100%; border-collapse: collapse; font-size: var(--type-1); }
 .pair th { padding: var(--space-3) var(--space-3); font-size: var(--type-0); font-weight: 500; text-align: start; color: var(--text-muted); background: var(--surface-sunken); }
 .pair td { padding: var(--space-3) var(--space-3); text-align: start; vertical-align: middle; color: var(--text); border-block-start: 1px solid var(--border); }
-.pair th:last-child, .pair td:last-child { text-align: end; }
+.pair th:last-child, .pair td:last-child { text-align: var(--side-of-figures); }
 .pair tfoot td { font-weight: 500; background: var(--surface-sunken); }
 .frame--pair { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
 .frame--pair .after { margin: 0; padding: var(--space-3); background: var(--surface-sunken); border-block-start: 1px solid var(--border); }

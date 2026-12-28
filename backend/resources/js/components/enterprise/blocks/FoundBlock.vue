@@ -27,7 +27,7 @@ const rest = computed(() => Math.max(0, props.block.all - props.block.found.leng
           <span>{{ t(`strategy.guard.incidents.states.${one.state}`, {}, '') }}</span>
           <span class="figures">{{ t('enterprise.ground.since', { day: formatDate(one.since, locale) }) }}</span>
         </p>
-        <span v-if="one.value" class="one__value"><ViewFigure :metric="one.value" /></span>
+        <span v-if="one.value" class="one__value figure-column"><ViewFigure :metric="one.value" /></span>
       </li>
     </ul>
     <p v-if="rest > 0" class="found__rest">{{ isolateFigures(tn('enterprise.ground.moreFound', rest, { n: formatNumber(rest, { locale }) })) }}</p>
@@ -36,11 +36,11 @@ const rest = computed(() => Math.max(0, props.block.all - props.block.found.leng
 
 <style scoped>
 .found { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
-.found__all { margin: 0; padding: 0; list-style: none; }
-.one { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-4); padding: var(--space-3) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); }
+.found__all { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.one { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; gap: var(--space-1) var(--space-4); padding: var(--space-3) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); }
 .one + .one { border-block-start: 1px solid var(--border); }
 .one__title { margin: 0; font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
 .one__about { grid-column: 1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-1); color: var(--text-muted); }
-.one__value { grid-column: 2; grid-row: 1; font-weight: 500; color: var(--text); text-align: end; }
+.one__value { grid-column: 2; grid-row: 1; font-weight: 500; color: var(--text); text-align: var(--side-of-figures); }
 .found__rest { margin: 0; padding: var(--space-3) var(--space-4); font-size: var(--type-1); color: var(--text-muted); background: var(--surface-sunken); border-block-start: 1px solid var(--border); }
 </style>
