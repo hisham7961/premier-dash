@@ -1,6 +1,5 @@
 <script setup>
 import { computed } from 'vue';
-import './ui/controls.css';
 import { useFieldLabel } from '../composables/useFieldLabel.js';
 import { inLatinDigits } from '../lib/digits.js';
 import { formatDate } from '../lib/format.js';

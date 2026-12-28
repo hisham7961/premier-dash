@@ -6,7 +6,6 @@
  *     <CodeInput id="code" v-model="code" :length="6" @full="send" />
  */
 import { ref } from 'vue';
-import './controls.css';
 import { useFieldLabel } from '../../composables/useFieldLabel.js';
 import { inLatinDigits } from '../../lib/digits.js';
 

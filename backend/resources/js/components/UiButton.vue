@@ -14,7 +14,6 @@
  * and whoever pressed it by a key begins again at the top of the page, also after the form it opened.
  */
 import UiIcon from './UiIcon.vue';
-import './ui/controls.css';
 
 const props = defineProps({
     variant: { type: String, default: 'secondary' }, // signal | primary | secondary | ghost | danger | danger-quiet

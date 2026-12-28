@@ -1,6 +1,5 @@
 <script setup>
 /* Several lines of text, drawn as `UiInput` draws one. */
-import './ui/controls.css';
 import { useFieldLabel } from '../composables/useFieldLabel.js';
 
 defineProps({

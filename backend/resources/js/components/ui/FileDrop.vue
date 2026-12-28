@@ -8,7 +8,6 @@
  * `part` is what the browser told of the sending, 0 to 1; without it nothing is claimed.
  */
 import { computed, ref } from 'vue';
-import './controls.css';
 import UiIcon from '../UiIcon.vue';
 import { fileSize } from '../../lib/closing.js';
 import { isolateFigures } from '../figureText.js';

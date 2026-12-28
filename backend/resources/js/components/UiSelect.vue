@@ -1,6 +1,5 @@
 <script setup>
 import { computed, ref } from 'vue';
-import './ui/controls.css';
 import { useFieldLabel } from '../composables/useFieldLabel.js';
 import { useNarrowingControl } from '../composables/useNarrowing.js';
 

@@ -6,7 +6,6 @@
  *     <ChoiceCards v-model="theme" :legend="…" :options="[{ value, label, body? }]"><template #picture="{ option }">…</template></ChoiceCards>
  */
 import { useId } from 'vue';
-import './controls.css';
 
 defineProps({
     legend: { type: String, required: true },

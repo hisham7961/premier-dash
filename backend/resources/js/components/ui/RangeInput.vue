@@ -1,7 +1,6 @@
 <script setup>
 /* How much of something, by hand: its value stands over the bead, and the ends say what they are. `<RangeInput v-model="days" :min="0" :max="90" :say="(n) => …" />` */
 import { computed } from 'vue';
-import './controls.css';
 import { useFieldLabel } from '../../composables/useFieldLabel.js';
 
 const props = defineProps({
