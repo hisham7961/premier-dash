@@ -6,7 +6,8 @@
  * balance.** The opening figure is the posted ledger's view of cash, which differs from a bank
  * statement by whatever is unreconciled; everything after it is what documents already recorded
  * say will land, not what will actually land. The server states both of those in `strata` and
- * `warnings`, and they are rendered here rather than folded behind a tooltip.
+ * `warnings`, and they stand under the drawing itself: as much as fits in one line, the rest one press away, and
+ * every sentence of it to whoever hears the page rather than sees it.
  *
  * Two controls change what the statement *means* rather than how it looks, so they sit above it
  * with their definitions beside them:
@@ -26,10 +27,14 @@ import { useRoute, useRouter } from 'vue-router';
 import AlertBanner from '../components/AlertBanner.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
+import LeadArea from '../components/layout/LeadArea.vue';
+import Sheet from '../components/layout/Sheet.vue';
+import SheetPart from '../components/layout/SheetPart.vue';
+import CashRiver from '../components/charts/CashRiver.vue';
+import NoteLine from '../components/ui/NoteLine.vue';
 import MoneyText from '../components/MoneyText.vue';
 import StatusChip from '../components/StatusChip.vue';
 import SegmentedTabs from '../components/SegmentedTabs.vue';
-import TrendChart from '../components/TrendChart.vue';
 import DataTable from '../components/DataTable.vue';
 import LegalPayments from '../components/legal/LegalPayments.vue';
 import PlannedCash from '../components/planning/PlannedCash.vue';
@@ -37,7 +42,7 @@ import ResourceState from '../components/ResourceState.vue';
 import ScenarioPayments from '../components/legal/scenario/ScenarioPayments.vue';
 import TaxPayments from '../components/legal/tax/TaxPayments.vue';
 import UiButton from '../components/UiButton.vue';
-import UiCard from '../components/UiCard.vue';
+import InBar from '../components/frame/InBar.vue';
 import { cashFlow as api } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
@@ -168,6 +173,22 @@ const firstUnavailable = computed(() => {
     };
 });
 
+/*
+ * The water line of cash: the balance over what came in and went out, day by day. Only the buckets the chain could
+ * value carry a balance — `BalanceChain` stops at the first flow it cannot value — and a day with none is a gap in the
+ * line and not a nought.
+ */
+const river = computed(() => buckets.value.map((row) => ({
+    key: row.bucket,
+    name: formatDate(row.bucket, locale.value),
+    balance: row.closing?.state === 'ok' ? row.closing.value : null,
+    in: row.inflow?.state === 'ok' ? row.inflow.value : null,
+    out: row.outflow?.state === 'ok' ? row.outflow.value : null,
+})));
+
+/** The finding, where the chain reached a day below nought: the lowest it goes and the day it first falls. */
+const finding = computed(() => (plan.value?.first_shortfall ? whenOf('shortfall', plan.value.first_shortfall) : null));
+
 const bucketColumns = computed(() => [
     { key: 'bucket', label: t('cashFlow.column.on') },
     { key: 'opening', label: t('cashFlow.column.opening'), numeric: true },
@@ -191,15 +212,20 @@ watch([horizon, basis, scenario, supposedId, () => filters.currency], () => {
 
         <!-- The three controls that change what the statement means, each with the server's own
              definition of the setting underneath it. -->
-        <UiCard class="controls" padded>
-            <div class="controls__row">
-                <SegmentedTabs v-model="horizon" :options="presets" :aria-label="t('cashFlow.horizonLabel')" />
-                <SegmentedTabs v-model="basis" :options="bases" :aria-label="t('cashFlow.basisLabel')" />
-                <SegmentedTabs v-if="scenarios.length" v-model="scenario" :options="scenarios" :aria-label="t('cashFlow.scenarioLabel')" />
-            </div>
-            <p v-if="meta?.basis_definition" class="definition">{{ bilingual(meta.basis_definition) }}</p>
-            <p v-if="meta?.scenario_definition" class="definition">{{ bilingual(meta.scenario_definition) }}</p>
-        </UiCard>
+        <!--
+            The three controls that change what the statement means, in the row where whose figures and which days are
+            asked everywhere else, with the server's own definition of each setting under them.
+        -->
+        <InBar place="scope">
+            <SegmentedTabs v-model="horizon" :options="presets" :aria-label="t('cashFlow.horizonLabel')" />
+            <SegmentedTabs v-model="basis" :options="bases" :aria-label="t('cashFlow.basisLabel')" />
+            <SegmentedTabs v-if="scenarios.length" v-model="scenario" :options="scenarios" :aria-label="t('cashFlow.scenarioLabel')" />
+        </InBar>
+        <NoteLine
+            v-if="meta?.basis_definition || meta?.scenario_definition"
+            class="meaning"
+            :notes="[bilingual(meta?.basis_definition), bilingual(meta?.scenario_definition)]"
+        />
 
         <AlertBanner v-if="notLaidIn.length > 0" :title="t('cashFlow.supposed.cannot')">
             <p v-for="reason in notLaidIn" :key="reason" class="definition">{{ isolateFigures(reason) }}</p>
@@ -217,116 +243,82 @@ watch([horizon, basis, scenario, supposedId, () => filters.currency], () => {
                 @leave="withoutIt"
             />
 
-            <!-- The answer to the screen's question, set alone: how low does cash go, and when. -->
-            <UiCard class="headline" padded>
-                <p class="headline__label">{{ t('cashFlow.minimumLabel') }}</p>
-                <p class="headline__value">
-                    <MoneyText :metric="plan.minimum_cash" signed />
-                </p>
-                <p class="headline__when">
-                    {{ plan.minimum_on ? whenOf('minimum', plan.minimum_on) : '' }}
-                    {{ t('cashFlow.throughTo', { date: formatDate(plan.horizon?.to, locale) }) }}
-                </p>
-
-                <div class="headline__chips">
-                    <StatusChip
-                        :tone="plan.first_shortfall ? 'danger' : 'positive'"
-                        :label="plan.first_shortfall
-                            ? whenOf('shortfall', plan.first_shortfall)
-                            : t('cashFlow.noShortfall')"
-                    />
+            <!--
+                The answer to the screen's question, on the drawing that answers it: how low does cash go, when does it
+                first fall below nothing, and what carries it there. The balance has a scale of its own and does not
+                begin at nought; the drawing says so.
+            -->
+            <LeadArea
+                :label="t('cashFlow.minimumLabel')"
+                :finding="finding"
+                :period="t('cashFlow.throughTo', { date: formatDate(plan.horizon?.to, locale) })"
+                :metric="plan.minimum_cash"
+                :facts="[
+                    { key: 'opening', label: t('cashFlow.openingTitle'), metric: plan.opening_cash },
+                    { key: 'closing', label: t('cashFlow.closing'), metric: plan.closing_cash },
+                    ...(plan.has_assumptions ? [{ key: 'planned', label: t('cashFlow.minimumWithAssumptions'), metric: plan.minimum_cash_with_assumptions }] : []),
+                ]"
+            >
+                <template #change>
+                    <span v-if="plan.minimum_on" class="lead__when">{{ whenOf('minimum', plan.minimum_on) }}</span>
                     <StatusChip
                         v-if="plan.shortfall_only_with_assumptions"
                         tone="warning"
                         :label="t('cashFlow.onlyWithAssumptions')"
                     />
-                </div>
-            </UiCard>
+                    <StatusChip
+                        v-else-if="!plan.first_shortfall"
+                        tone="positive"
+                        :label="t('cashFlow.noShortfall')"
+                    />
+                </template>
 
-            <!-- Opening is a ledger balance and says so. This is the warning the engine itself
-                 raises; it is not editorial. -->
-            <UiCard :title="t('cashFlow.openingTitle')" padded>
-                <p class="opening">
-                    <MoneyText :metric="plan.opening_cash" />
-                </p>
-                <!-- The engine raises one caveat per thing it could not see. The first is
-                     printed; the rest sit behind a disclosure, because eight orange paragraphs
-                     above the figures is a wall a reader learns to scroll past, and the point
-                     of a caveat is that it gets read. -->
-                <p v-if="warnings.length" class="warning">{{ warnings[0] }}</p>
-                <details v-if="warnings.length > 1" class="more">
-                    <summary>{{ tn('cashFlow.moreWarnings', warnings.length - 1, { n: warnings.length - 1 }) }}</summary>
-                    <p v-for="(warning, index) in warnings.slice(1)" :key="index" class="warning">{{ warning }}</p>
-                </details>
-                <p v-if="meta?.strata?.actual" class="definition">{{ bilingual(meta.strata.actual) }}</p>
-            </UiCard>
-
-            <UiCard :title="t('cashFlow.closingTitle')" padded>
-                <dl class="pairs">
-                    <div class="pairs__pair">
-                        <dt>{{ t('cashFlow.closing') }}</dt>
-                        <dd><MoneyText :metric="plan.closing_cash" signed /></dd>
-                    </div>
-                    <div v-if="plan.has_assumptions" class="pairs__pair">
-                        <dt>{{ t('cashFlow.closingWithAssumptions') }}</dt>
-                        <dd><MoneyText :metric="plan.closing_cash_with_assumptions" signed /></dd>
-                    </div>
-                    <div v-if="plan.has_assumptions" class="pairs__pair">
-                        <dt>{{ t('cashFlow.minimumWithAssumptions') }}</dt>
-                        <dd><MoneyText :metric="plan.minimum_cash_with_assumptions" signed /></dd>
-                    </div>
-                </dl>
-            </UiCard>
-
-            <!--
-                The chart and the per-bucket table are two things, and only the chart depends
-                on there being a closing balance to plot. One `v-if` over both used to take
-                the table away with the line, which is backwards: the table is where the
-                engine's refusals are, so the less the chart can draw the more the table is
-                worth reading.
-            -->
-            <UiCard
-                v-if="buckets.length"
-                :title="t('cashFlow.shortfallChartTitle')"
-                :subtitle="t('cashFlow.chartPeriod', {
-                    from: formatDate(plan.horizon?.as_of, locale),
-                    to: formatDate(plan.horizon?.to, locale),
-                })"
-                padded
-            >
-                <TrendChart
-                    v-if="series.length"
-                    :points="series"
+                <CashRiver
+                    v-if="river.length"
+                    :days="river"
                     :currency="meta?.currency"
                     :decimals="plan.minimum_cash?.decimals ?? 3"
-                    :grain="plan.horizon?.grain"
                     :label="t('cashFlow.closing')"
-                />
-
-                <!--
-                    The subtitle above names the whole horizon. Where the line stops short of
-                    it, the reader is told where and why, rather than being shown a complete-
-                    looking shorter chart.
-                -->
-                <p v-if="dropped > 0" class="t-body-sm cash__truncated">
-                    {{ tn('cashFlow.bucketsWithoutClosing', dropped, {
+                    :height="230"
+                    :partly="dropped > 0 ? tn('cashFlow.bucketsWithoutClosing', dropped, {
                         n: dropped,
                         bucket: formatDate(firstUnavailable?.bucket, locale),
                         reason: t(`metric.reason.${firstUnavailable?.reason}`, {}, t('metric.unavailable')),
-                    }) }}
-                </p>
+                    }) : null"
+                />
+                <!--
+                    What the engine could not see, and what the opening figure is. As much as fits is in sight and the
+                    rest is one press away; whoever hears the page hears every sentence of it.
+                -->
+                <NoteLine :notes="[...warnings, bilingual(meta?.strata?.actual)]" marked />
 
-                <DataTable :columns="bucketColumns" :rows="buckets" row-key="bucket" :most="10">
-                    <template #cell-bucket="{ row }">
-                        <bdi>{{ formatDate(row.bucket, locale) }}</bdi>
-                    </template>
-                    <template #cell-opening="{ row }"><MoneyText :metric="row.opening" signed /></template>
-                    <template #cell-inflow="{ row }"><MoneyText :metric="row.inflow" /></template>
-                    <template #cell-outflow="{ row }"><MoneyText :metric="row.outflow" /></template>
-                    <template #cell-closing="{ row }"><MoneyText :metric="row.closing" signed /></template>
-                    <template #cell-closing_with_assumptions="{ row }"><MoneyText :metric="row.closing_with_assumptions" signed /></template>
-                </DataTable>
-            </UiCard>
+            </LeadArea>
+
+            <!--
+                The chain day by day. The table is where the engine's refusals are, so the less the drawing above can
+                show the more the table is worth reading: it never goes away with the line.
+            -->
+            <Sheet
+                v-if="buckets.length"
+                :title="t('cashFlow.shortfallChartTitle')"
+                :period="t('cashFlow.chartPeriod', {
+                    from: formatDate(plan.horizon?.as_of, locale),
+                    to: formatDate(plan.horizon?.to, locale),
+                })"
+            >
+                <SheetPart flush>
+                    <DataTable :columns="bucketColumns" :rows="buckets" row-key="bucket" :most="10">
+                        <template #cell-bucket="{ row }">
+                            <bdi>{{ formatDate(row.bucket, locale) }}</bdi>
+                        </template>
+                        <template #cell-opening="{ row }"><MoneyText :metric="row.opening" signed /></template>
+                        <template #cell-inflow="{ row }"><MoneyText :metric="row.inflow" /></template>
+                        <template #cell-outflow="{ row }"><MoneyText :metric="row.outflow" /></template>
+                        <template #cell-closing="{ row }"><MoneyText :metric="row.closing" signed /></template>
+                        <template #cell-closing_with_assumptions="{ row }"><MoneyText :metric="row.closing_with_assumptions" signed /></template>
+                    </DataTable>
+                </SheetPart>
+            </Sheet>
 
             <TaxPayments v-if="taxes" :taxes="taxes" :said="sentences('taxes')" />
             <LegalPayments v-if="legalCosts" :costs="legalCosts" :said="sentences('legal')" />
