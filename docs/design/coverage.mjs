@@ -303,7 +303,8 @@ async function main() {
     }
     if (flags.found) {
         const { toldIn } = await import('../../tools/screens/tour/kept.mjs');
-        const pages = takeIn(toldIn(flags.found).filter(({ reader }) => reader === 'owner' || reader === 'guest'));
+        // What is for whoever is let in from outside is told by an adviser, and by its owner only that it is none of theirs.
+        const pages = takeIn(toldIn(flags.found).filter(({ reader, name }) => (/^(?:legal\.portal(?:\.|$)|Portal\w*Screen$)/.test(name) ? reader === 'adviser' : reader === 'owner' || reader === 'guest')));
         await keepFound(pages);
         console.log(`${Object.keys(pages).length} pages were taken in.`);
     }

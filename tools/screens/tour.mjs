@@ -42,7 +42,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { asked as askedFor, stop } from './tour/asked.mjs';
-import { dressed } from './tour/clothes.mjs';
+import { dressed, wordsOf } from './tour/clothes.mjs';
 import { letters } from './tour/letters.mjs';
 import { fileName, keptBefore, toldIn } from './tour/kept.mjs';
 import { Lane, SIZES, opener } from './tour/opening.mjs';
@@ -149,6 +149,8 @@ async function lived(lane, view, options) {
     }
 }
 
+const NOWHERE = new Set(SAYS ? Object.values(await wordsOf()).map(({ states }) => states?.notFound) : []);
+
 /** Opens one view and takes down what came of it. */
 async function visit(lane, view, options) {
     const isHeld = (view.state ?? 'ordinary') !== 'ordinary';
@@ -159,7 +161,11 @@ async function visit(lane, view, options) {
     const most = !SAYS ? undefined : { ...(view.most ?? (met.has(kind) ? AGAIN : MOST)), ...(flags.presses ? { presses: Number(flags.presses) } : {}) };
     met.add(kind);
     const { faults: found, ...result } = isThere ? JSON.parse(readFileSync(kept, 'utf8')).opening : await lived(lane, { ...view, most }, options);
-    const { told, asked: paths, ...opening } = result;
+    const { told: all, asked: paths, ...opening } = result;
+    // A page that says there is no such page is told as what it is, and never as the page that was asked for.
+    const isNowhere = all && view.name !== 'not-found' && NOWHERE.has(all.heading);
+    if (isNowhere) found.push({ kind: 'nowhere', what: 'nothing stands at this address, so nothing was told of its page', file: null, at: null });
+    const told = isNowhere ? null : all;
     // What was cut off is taken down by the next run, and whoever goes on has to find nothing of it.
     if (kept && !isThere && (told || (isHeld && opening.opened)) && ended === null) {
         writeFileSync(kept, JSON.stringify({ address: view.address, page: view.page, name: view.name, reader: view.reader, language: view.language, width: view.width, ...(isHeld ? { state: view.state } : {}), from: view.found ?? null, most, ...(flags.press || isHeld ? {} : { look: true }), ...told, opening: { ...opening, asked: [...paths], faults: found } }));

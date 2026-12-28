@@ -174,15 +174,21 @@ export function headingsBy(dictionaries) {
     };
 }
 
+/** All that the tree that is asked for has words for, by language. */
+export async function wordsOf() {
+    const words = {};
+    for (const language of ['ar', 'en']) words[language] = (await import(pathToFileURL(join(TREE, `backend/resources/js/i18n/${language}.js`)).href)).default;
+
+    return words;
+}
+
 /** Looks at pages of the tree that is asked for: with its own tokens, or with ours where it has none yet. */
 export async function dressed() {
     const file = [join(TREE, 'design/tokens.json'), new URL('../../../design/tokens.json', import.meta.url)].find((one) => existsSync(one));
     const tokens = JSON.parse(readFileSync(file, 'utf8'));
     const known = JSON.parse(readFileSync(new URL('clothes-known.json', import.meta.url), 'utf8'));
 
-    const words = {};
-    for (const language of ['ar', 'en']) words[language] = (await import(pathToFileURL(join(TREE, `backend/resources/js/i18n/${language}.js`)).href)).default;
-    const states = headingsBy(words);
+    const states = headingsBy(await wordsOf());
 
     return async (page, { theme, width }) => (await page.evaluate(clothes, { tokens, theme, phone: /phone|narrow/.test(width) }))
         .flatMap(({ leads, apart = [], ...one }) => (one.kind !== 'heading' ? [one] : [one.what, ...apart].some((text) => states(text, leads)) ? [{ ...one, kind: 'finding', what: `a heading that states the finding: "${one.what}"` }] : []))

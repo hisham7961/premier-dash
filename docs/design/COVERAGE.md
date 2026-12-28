@@ -80,6 +80,10 @@ Several people write beside each other, each in the files of their own center. `
 
 `whole` and `works` are the machine's word for a page and a screen. For what no machine opens (a paper, a letter, a page of an error) a person writes them the same way: by whom, when, and how it was tried. A page that is changed after it was proven is open again.
 
+Each run looks at a copy of the world in which looking leaves no trace: who read what is written down by the product, and a page that shows that log would say something else each time. What is for whoever is let in from outside (the pages of an adviser) is opened as an adviser, in a step of its own called `outside`.
+
+Fifteen pages of the enterprise center and one tax working have no record in the invented world, so nothing was told of them for the release before, and no proof can be made of them: `web:enterprise.agreement`, `.budget`, `.conflict`, `.connect`, `.connector.version`, `.connector.writing`, `.experiment`, `.file`, `.improvement`, `.leak`, `.plan`, `.procedure`, `.procedure.writing`, `.project_plan`, `.request` and `web:legal.taxWorking`, with their screens in the app. Whoever redesigns one makes the record first, in the world of both releases, and runs `--before` for that page.
+
 What the tools do not see, and a person looks for: whether the drawing says what its figures say, the 3D office, the later steps of a form that asks for a file or a second person, what only a gesture or an animation shows, and everything `coverage/unreached.md` lists.
 
 ## Order

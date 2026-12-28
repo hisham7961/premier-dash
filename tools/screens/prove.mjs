@@ -9,7 +9,7 @@
  *   node tools/screens/prove.mjs --keep                       writes what the release before said into `docs/design/coverage/before`; `--phone` the app's
  *   node tools/screens/prove.mjs --self-test                  whether what is taken off a page is found
  *
- *   --steps=pressed,windows,states,readers   these alone      --go-on       keep what a run that was stopped has already
+ *   --steps=pressed,windows,states,readers   these alone (`outside` as well, for legal)      --go-on       keep what a run that was stopped has already
  *   --tree=FOLDER     the tree to prove, this one if none is named; its web files are built (`npm run build`)
  *   --dry             writes nothing into `docs`, as for a trial over another tree
  *   --home=FOLDER     where `proof.json` lies and the pictures go, PROOF_HOME unless said otherwise
@@ -70,16 +70,25 @@ const STEPS_OF_THE_PHONE = {
 };
 if (PHONE) { for (const one of Object.keys(STEPS)) delete STEPS[one]; Object.assign(STEPS, STEPS_OF_THE_PHONE); }
 const IT = PHONE ? { script: 'tour-phone.mjs', more: [], folder: '-phone', kind: 'screen', first: 'owner ar phone', picture: 'png' } : { script: 'tour.mjs', more: [...(set.letters ? [`--letters=${set.letters}`] : [])], folder: '', kind: 'page', first: 'owner ar desktop', picture: 'jpg' };
+/** What is for whoever is let in from outside is opened as an adviser, and tells its owner only that it is none of theirs. */
+const OUTSIDE = /^(?:legal\.portal(?:\.|$)|Portal\w*Screen$)/;
+if (center === 'legal') STEPS.outside = { corners: PHONE ? 'ar-light-phone,ar-dark-phone' : 'ar-light-desktop,ar-dark-desktop', more: [PHONE ? '--press=pages' : '--press', '--as=adviser'] };
 const steps = flags.quick ? ['pressed'] : typeof flags.steps === 'string' ? flags.steps.split(',') : Object.keys(STEPS);
 for (const one of steps) if (!STEPS[one]) stop(`Which steps: ${Object.keys(STEPS).join(', ')}`);
 
 /* ── Its own copy of the world, and a free door ──────────────────────────────────────────── */
 
 const copies = new Set();
+/**
+ * A copy of the world to be looked at. Whoever reads a record is written down in it, and a page that shows that log would say
+ * something else each time: in a copy that is made for looking, what the looking itself writes there is taken away at once.
+ */
+const LOGS = ['audit_logs', 'workforce_knowledge_reads'];
+const LEAVES_NO_TRACE = `create function looking_leaves_no_trace() returns trigger language plpgsql as $$ begin execute format('delete from %I where id = $1', tg_table_name) using new.id; return null; end $$; ${LOGS.map((log) => `alter table ${log} disable trigger user; create trigger looking_leaves_no_trace after insert on ${log} for each row execute function looking_leaves_no_trace();`).join(' ')}`;
 function copyOf(name) {
-    const run = (sql) => execFileSync('psql', [...PSQL, '-c', sql], { stdio: ['ignore', 'pipe', 'pipe'] }).toString().trim();
+    const run = (sql, more = []) => execFileSync('psql', [...PSQL, ...more, '-v', 'ON_ERROR_STOP=1', '-c', sql], { stdio: ['ignore', 'pipe', 'pipe'] }).toString().trim();
     if (run(`select 1 from pg_database where datname = '${name}'`) === '1') return name;
-    try { run(`create database ${name} template ${set.world} owner ${set.owner ?? 'premier'}`); } catch (error) { stop(`No copy of ${set.world} could be made: ${error.stderr ?? error.message}`); }
+    try { run(`create database ${name} template ${set.world} owner ${set.owner ?? 'premier'}`); run(LEAVES_NO_TRACE, ['-d', name]); } catch (error) { stop(`No copy of ${set.world} could be made: ${error.stderr ?? error.message}`); }
 
     return name;
 }
@@ -139,7 +148,7 @@ if (!flags.after && HAS_BEFORE) {
     for (const one of steps) {
         const told = existsSync(join(BEFORE, 'says')) ? toldIn(BEFORE) : [];
         const own = one === 'pressed' ? new Set(told.filter((record) => !record.look && `${record.reader} ${record.language} ${record.width}` === IT.first).map(({ name }) => name)) : new Set();
-        const lacking = [...names].filter((name) => !own.has(name) && !through()[one]?.includes(name));
+        const lacking = [...names].filter((name) => (one !== 'outside' || OUTSIDE.test(name)) && !own.has(name) && !through()[one]?.includes(name));
         if (lacking.length === 0) continue;
         const known = PHONE ? told.filter(({ name }) => lacking.includes(name)) : [];
         if (!PHONE || known.length > 0) await tour(BEFORE, set.before, base, PHONE ? waysTo(known) : anyOf(lacking), STEPS[one]);
@@ -157,7 +166,8 @@ if (!flags.compare) {
     const copy = copyOf(`${set.world}_${NAME.replace(/\W/g, '_')}_${center}`);
     copies.add(copy);
     const extra = PHONE ? [`--like=${LIKE}`] : [`--like=${LIKE}`, '--clothes', '--round'];
-    for (const one of steps) await tour(AFTER, TREE, copy, PHONE ? waysTo(before) : anyOf(names), STEPS[one], [...extra, ...(one === 'windows' && !PHONE ? ['--judged'] : [])]);
+    const isFor = (one) => (name) => one !== 'outside' || OUTSIDE.test(name);
+    for (const one of steps.filter((step) => [...names].some(isFor(step)))) await tour(AFTER, TREE, copy, PHONE ? waysTo(before.filter(({ name }) => isFor(one)(name))) : anyOf([...names].filter(isFor(one))), STEPS[one], [...extra, ...(one === 'windows' && !PHONE ? ['--judged'] : [])]);
     if (!flags.quick) {
         // What stood there at first sight may lie behind a press now. A window where something is not found is pressed through as well.
         const { renamed, reasons } = knownIn();
@@ -183,7 +193,10 @@ const after = whole.filter(inCenter);
 
 const SHEETS = join(HOME, 'sheets', `${NAME}${IT.folder}`, center);
 const { renamed, reasons } = knownIn();
-const pages = comparedAll(before, whole, { renamed, reasons, fits: ({ name }) => names.has(name) });
+// Where only some steps were gone through, what the others would have opened is no loss.
+const windowsOf = new Set(whole.map(({ reader, language, width }) => `${reader} ${language} ${width}`));
+const isWhole = steps.length === Object.keys(STEPS).length;
+const pages = comparedAll(isWhole ? before : before.filter(({ reader, language, width }) => windowsOf.has(`${reader} ${language} ${width}`)), whole, { renamed, reasons, fits: ({ name }) => names.has(name) });
 const kindsOfFaults = new Set(['broken', 'answer', 'waits', 'closed']);
 const faultsOf = (records) => new Set(records.flatMap(({ opening }) => (opening?.faults ?? []).map(({ kind, what }) => `${kind}: ${what}`)));
 const held = (folder) => (existsSync(join(folder, 'held')) ? readdirSync(join(folder, 'held')).map((name) => JSON.parse(readFileSync(join(folder, 'held', name), 'utf8'))).filter(inCenter) : []);
@@ -204,10 +217,10 @@ for (const line of mine) {
     const marks = [...Map.groupBy(is.flatMap((one) => (one.clothes ?? []).map((mark) => ({ ...mark, page: line.name, address: one.address, width: one.width }))), ({ kind, what, file }) => `${kind} ${what} ${file}`).values()].map(([one]) => one);
     clothes.push(...marks);
     const made = new Set();
-    for (const one of is) for (const theme of ['light', 'dark']) if (one.reader === 'owner' && existsSync(join(AFTER, 'pictures', `${fileName(one, theme)}.${IT.picture}`)) && (was.length === 0 || existsSync(join(BEFORE, 'pictures', `${fileName(one, theme)}.${IT.picture}`)))) made.add(`${one.language} ${theme} ${one.width}`);
+    for (const one of is) for (const theme of ['light', 'dark']) if (one.reader === (OUTSIDE.test(line.name) ? 'adviser' : 'owner') && existsSync(join(AFTER, 'pictures', `${fileName(one, theme)}.${IT.picture}`)) && (was.length === 0 || existsSync(join(BEFORE, 'pictures', `${fileName(one, theme)}.${IT.picture}`)))) made.add(`${one.language} ${theme} ${one.width}`);
     if (is.length === 0 && was.length === 0) continue;
     const states = [...new Set(heldAfter.filter((one) => one.name === line.name).map(({ state }) => state))].sort();
-    const kept = flags.quick || steps.length < 4 ? proven[line.id] ?? {} : {};
+    const kept = flags.quick || steps.length < Object.keys(STEPS).length ? proven[line.id] ?? {} : {};
     proven[line.id] = {
         ...kept, on: today,
         pictures: [...new Set([...(kept.pictures ?? []), ...made])].sort(), states: [...new Set([...(kept.states ?? []), ...states])].sort(),
@@ -222,7 +235,7 @@ const byLine = (all) => `{\n${Object.keys(all).sort().map((id) => `${JSON.string
 if (!flags.dry) {
     mkdirSync(join(DESIGN, 'proven'), { recursive: true });
     writeFileSync(join(DESIGN, `proven/${center}.json`), byLine(proven));
-    await keepFound(takeIn(after.filter(({ reader }) => reader === 'owner')), { lines });
+    await keepFound(takeIn(after.filter(({ reader, name }) => reader === (OUTSIDE.test(name) ? 'adviser' : 'owner'))), { lines });
 }
 
 if (!flags.quick || flags.sheets) {
