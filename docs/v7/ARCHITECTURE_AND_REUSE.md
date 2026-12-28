@@ -85,7 +85,7 @@ Tables: `connect_accounts` (an account at a provider: company, provider, name, s
 **The manifest** (`data/MANIFEST.md`): `Connect\Manifest\Manifest::of(array)`, `ManifestCheck::problems(array): list`. Closed lists for signing, paging, turning a value and reading an error. No code, no expression, no address from an answer except the next page on the same host and path.
 **The way out**: `Connect\Way\Gate::ask(ConnectAccount, Call): Reply`. In this order: the stop, the state of the account, the manifest in force names this call, the host is approved, limits and turn, the address judged and pinned (`Support\PublicRequest`; a private address never: the list of approved ones is Odoo's alone, and a system inside the network comes as a file or under a public name), signed, asked without following redirects, the body bounded, the answer judged (`Judged::of`): kind of content, shape, error inside a success, sign-in page. It writes how the account did; a secret never enters an exception, a log or a trace.
 **Reading**: `Connect\Reading\Reader::pages(ConnectSource, string $dataset, Wanted): Generator<Page{rows, cursor, whole}>`; `Connect\Reading\FixturePlayer` answers the same calls from invented files.
-**Running**: `Connect\Runs\RunDesk::ask(ConnectStream, mode, ?Span, ?User): ConnectRun`, `Runner::take(run)`: a lease, bounded slices, the cursor moves with the transaction of its page, retry with jitter only of what may be asked again, breaker by account, quota by provider, one live run for a stream, turns between companies. A run that did not reach the end says `partial` and what is missing. `Replay::of(refused|span)`.
+**Running**: `Connect\Runs\RunDesk::ask(ConnectStream, mode, ?Span, ?User): ConnectRun`, `Runner::take(run)`: a lease, bounded slices, the cursor moves with the transaction of its page, retry with jitter only of what may be asked again, breaker by account, quota by provider, one live run for a stream, turns between companies. A run that did not reach the end says `partial` and what is missing. A span is played again as a run of its own (`RunDesk::ask` with the mode `replay`), single rows by their keys (`RunDesk::askForThese`), events to whoever hears them (`Fabric\Events\Again`).
 **Life**: `Connect\Life\AccountDesk` is the only writer of an account: `draft → validated → authorised → tested → active`, `paused`, `needs_authority`, `disconnected`, `retired`; `authorise, test, activate, pause, resume, rotate, disconnect, moveTo(manifest version), back`. Active needs a reading that worked. More scopes than before stop it until somebody approves. Each step stands in `connect_changes` and on the trail.
 **Files**: `Connect\Files\Imports`: csv, xlsx, ofx, mt940, camt.053, json; look first (`preview`), then `take`; formulas and macros are text; the same file twice is known by its digest, the same row by its key.
 **Built here**: `Connect\Build\Builder` (a manifest by steps, with a preview that keeps nothing), `Connect\Build\FromOpenApi` (reads a published description without a model), port `Connect\Ports\ReadsDocumentation` (a model proposes, with the passage each line rests on). A proposal is never in force before a person with `enterprise.approve_connectors` approved the version, and nobody approves their own.
@@ -94,7 +94,7 @@ Tables: `connect_accounts` (an account at a provider: company, provider, name, s
 
 - `MetricContext` learns `entityIds` (companies of the center in this question) beside `companyIds`. A fact source of V7 is narrowed by the first, one of the mirror by the second, both from the context and never from the request. `FactSource` gets `store_orders, store_lines, store_returns, charges, payout_items, movements, parcels, ad_days, ad_claims, cost_lines, usage_days, service_checks, subscriptions_elsewhere`; dimensions `business` (the company of the center), `source`, `provider`, `campaign`, `creative`, `carrier`, `service`, `project`, `payment_method`, `listing` beside those that exist (`company`, `product`, `country`, `city`, `sales_channel`, …), which join over the links of the fabric.
 - **Different words for different money**, never added: `store_sales` (ordered), `invoiced_revenue`, `ledger_revenue` (recognised), `captured`, `settled`, `received` (bank), `attributed_revenue` (claimed by a platform). A ratio over two of them names both.
-- Engines in `Intelligence`: `Contribution` (order, line, product, channel, campaign: net sales less each cost with its basis and coverage), `Settlement` (expected against paid), `Landed` (allocation by quantity, value, weight, volume or a named share), `UnitEconomics`, `Attribution` (claims, overlap, known and unknown), `Allocation` (shared costs by an approved driver, the rest unallocated), `Process` (paths, variants, waiting, rework, conformance), `Response` (sales against spend with saturation, only where the history carries it), `Savings`. Each is a pure function over amounts with their basis, exact decimals, `Metric` out, unknown stays unknown.
+- Engines in `Intelligence`: `Contribution` (order, line, product, channel, campaign: net sales less each cost with its basis and coverage), `Settlement` (expected against paid), `Landed` (allocation by quantity, value, weight, volume or a named share), `UnitEconomics`, `Attribution` (claims, overlap, known and unknown), `Allocation` (shared costs by an approved driver, the rest unallocated), `Intelligence\Process` (paths, variants, waiting, rework, conformance), `Response` (sales against spend with saturation, only where the history carries it), `Savings`. Each is a pure function over amounts with their basis, exact decimals, `Metric` out, unknown stays unknown.
 - What-if: the library of V3 takes a `model` (`marketing_budget, commerce, treasury, supply, saas, operations, group`) with its levers and its version; a saved scenario is never changed, only followed by another.
 - `Enterprise\Metrics\Dictionary::all()`: every figure of the center with its words, formula, basis, permission, source and version, also those that are not metrics of the registry.
 
@@ -188,3 +188,57 @@ See `handoff/briefs/README.md` for who builds what and in which order. Tables: `
 ## 13. Not built, on purpose
 
 No writing at any provider, no dormant scope for it. No chat, ticket or message to a customer. No campaign, price, stock, booking, declaration, payment or transfer. No reading behind a sign-in by a browser. No second register of employees, tasks, findings, decisions, budgets or metrics. No feature of V8.
+
+## 14. What stands, and where
+
+The sections above are the design the pieces were built to. This one is what the joined tree holds on 28 December 2026, and every figure in it comes from the command named beside it, run over that tree. Where the design and what was built differ, the difference stands at the end of this section.
+
+### The code
+
+| Module | Folder | Its areas | Files |
+|---|---|---|---:|
+| `Connect` | `app/Domain/Connect` | `Adapters`, `Build`, `Contracts`, `Files`, `Hooks`, `Life`, `Manifest`, `Ports`, `Reading`, `Registry`, `Runs`, `Way` | 242 |
+| `Fabric` | `app/Domain/Fabric` | `Authority`, `Contracts`, `Datasets`, `Events`, `History`, `Identity`, `Intake`, `Keep`, `Lineage`, `Missing`, `Reconcile`, `Trust` | 125 |
+| `Enterprise` | `app/Domain/Enterprise` | `Assurance`, `Center`, `Commerce`, `Connecting`, `Continuity`, `Contracts`, `Guard`, `Marketing`, `Metrics`, `Operations`, `Planning`, `Procedures`, `Reconciled`, `Search`, `Supply`, `Technology`, `Terms`, `Things`, `Tower`, `Treasury`, `Trust`, `Value`, `Views`, `WhatIf`, `Written` | 567 |
+
+(`find app/Domain/<module> -name '*.php' | wc -l`.) Beside them: 55 files in `backend/resources/connect`, one provider each and the catalogue; 26 route files in `backend/routes/enterprise`; one provider a piece in `app/Providers/Enterprise`. Which module may use which is `EnterpriseBoundaryTest`; that none of `Strategy`, `Legal`, `Odoo`, `Sync` or `Intelligence` imports the three is held there too.
+
+### The tables
+
+117 tables, all added and none of V6 rewritten: 22 `connect_*`, 61 `fabric_*`, 34 `enterprise_*` (`grep -ohE "Schema::create\('(connect|fabric|enterprise)_[a-z_]+'" database/migrations/*.php`, out of 500 migrations in all). Each one of a company carries `legal_entity_id` and its model `LegalEntityScoped`; `EveryTableIsIsolatedTest` and `LegalEntityIsolationTest` read every one of them as another company. Which piece owns which table stands on its page in `data/`, and the columns of what a source may tell in `data/DATASETS.md`.
+
+### The addresses
+
+294 addresses under `/api/v1/enterprise` and one under `/api/v1/hooks` (`php artisan route:list --json`), of which 273 behind `enterprise.company`, 16 behind `enterprise.scope` and 5 for the installation. 295 operations of them are written out in `docs/openapi.json`, each with what it answers and what it refuses. `TheDoorOfEveryCompanyTest` knocks on each by itself with the number of another company; `EveryWayInTest` opens each with a record of the other owner.
+
+### The pages
+
+| Where | What | How many |
+|---|---|---:|
+| Web, the nine areas | `resources/js/pages/enterprise/AreaPage.vue` draws every view of an area | 9 |
+| Web, pages of their own | 20 lists in `resources/js/lib/enterprise/pages`, 59 components under `resources/js/pages/enterprise` | 57 |
+| Phone, the nine areas | `mobile/lib/ui/screens/enterprise/views/` draws the same answers | 9 |
+| Phone, pages of their own | 19 lists in `mobile/lib/ui/screens/enterprise/pages`, 114 files under `mobile/lib/ui/screens/enterprise` | 54 |
+| Views told by the server | 102, over the nine areas | 102 |
+
+(`grep -c "to: '" resources/js/lib/enterprise/pages/*.js`, `grep -c 'EnterpriseModule(' mobile/lib/ui/screens/enterprise/pages/*.dart` less the ten of the frame, and the tag `Enterprise\Center\Areas::VIEWS` counted in `php artisan tinker`.)
+
+The 102 views by area: `tower` 11, `integrations` 2, `data` 4, `marketing` 11, `commerce` 16, `treasury` 16, `supply` 11, `technology` 13, `excellence` 18. Both clients read them through the same answer, so a view that is tagged is on the phone the same day. `Enterprise\Metrics\Dictionary::all()` names 146 figures of the center, with the words, the basis, the permission and the version of each.
+
+### From a source to a screen
+
+One chain, each step the one place that does it:
+
+`Connect\Life\AccountDesk` (an account from draft to active) → `Connect\Runs\RunDesk` (a reading as work) → `Connect\Way\Gate` (the one way out, or `Connect\Reading\FixturePlayer` on invented answers) → `Connect\Reading\Reader` (pages by the manifest) → `Fabric\Intake\Intake` (record, fact, children, event, in one transaction) → `Fabric\Identity\Matcher` and `Fabric\Reconcile\Tying` (what is one thing, what follows from what) → `Fabric\Authority\Authorities` and `Fabric\Trust\Trust` (who is believed, how good it is) → `Intelligence\QueryEngine` over the fact sources of `Intelligence\Metrics` → `Enterprise\Views\Views` (a page told by the server) → `AreaPage.vue` on the web and `AreaScreen` on the phone, or a file of the same answer.
+
+Beside it, one way back: `Fabric\Events\Hub` writes what happened, those with the tag `fabric.hears` hear it once each, the guardians through `Strategy\Contracts\HearsOfAChange` and the employees through `Workforce\Contracts\Triggers`. `Fabric\Lineage\Lineage` walks the chain the other way, from a figure to the records it rests on.
+
+### Where what was built differs from the design above
+
+| Design | What stands | Why |
+|---|---|---|
+| Playing again as one class of its own (§5) | `RunDesk::ask` with the mode `replay` for a span, `RunDesk::askForThese` for named rows, `Fabric\Events\Again` for events | Playing again is a reading like any other, with the same lease, slices and cursor. A second engine for it would have been a second place where a run can go wrong |
+| `Enterprise\Value\Improvements` holds the amounts (§9) | `Value\Improvements` opens one and `Value\Ledger` with `Value\Worth` reads what may be added | One improvement for one cause is one question; what may be added over several is another, and only the second knows the currencies and what two of them share |
+| Guardians `marketing, commerce, treasury, supply, technology, excellence, sources` beside `enterprise` (§9) | The same eight, all off until somebody turns them on, as `Guardians::CONNECTED` | — |
+
+Nothing of §13 was built. `NothingOfTheCenterLeavesTest` and `NothingOfWhatIsConnectedIsChangedTest` hold that, address by address.
