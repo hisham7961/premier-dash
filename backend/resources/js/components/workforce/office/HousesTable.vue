@@ -91,9 +91,9 @@ watch(() => ui.resolvedTheme, (light) => table?.setLight(light));
 .houses__canvas:focus-visible { outline: 2px solid var(--hq-lead); outline-offset: -3px; border-radius: var(--corner-inner); }
 .houses__plates { position: absolute; inset: 0; pointer-events: none; direction: ltr; }
 .houses__plate { position: absolute; inset: 0 auto auto 0; visibility: hidden; }
-.fronts { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); align-content: safe center; gap: var(--space-4); height: 100%; margin: 0; padding: var(--space-6) var(--space-6) var(--space-8); overflow: auto; list-style: none; background: var(--hq-paper); }
-.fronts__one { display: grid; justify-items: center; align-content: end; gap: var(--space-1); width: 100%; height: 100%; padding: var(--space-4) var(--space-3); font: inherit; color: var(--hq-ink); background: var(--hq-card); border: 1px solid var(--hq-line); border-radius: var(--corner-inner); cursor: pointer; }
-.fronts__one:hover { border-color: var(--hq-edge); }
+.fronts { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); align-content: safe center; gap: var(--space-4); height: 100%; margin: 0; padding: var(--space-4); overflow: auto; list-style: none; }
+.fronts__one { display: grid; justify-items: center; align-content: end; gap: var(--space-1); width: 100%; height: 100%; padding: var(--space-4) var(--space-3); font: inherit; color: var(--hq-ink); background: var(--hq-card); border: 0; border-radius: var(--corner-tile); cursor: pointer; }
+.fronts__one:hover { box-shadow: inset 0 0 0 2px var(--hq-edge); }
 .fronts__one:focus-visible { outline: 2px solid var(--hq-lead); outline-offset: 2px; }
 .fronts__one--here { box-shadow: inset 0 0 0 2px var(--hq-lead); }
 .fronts__name { margin-block-start: var(--space-2); font-size: var(--type-2); font-weight: var(--weight-figure); overflow-wrap: anywhere; }

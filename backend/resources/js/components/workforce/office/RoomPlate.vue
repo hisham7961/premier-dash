@@ -46,7 +46,7 @@ const told = computed(() => [isCounted.value ? t('workforce.office.atWorkOf', { 
     background: var(--hq-plate);
     border: 0;
     border-radius: 99px;
-    box-shadow: 0 0 0 1px rgb(6 40 52 / 0.08), 0 5px 14px -3px rgb(6 30 40 / 0.34);
+    box-shadow: inset 0 0 0 1px var(--hq-glass-rim), 0 0 0 1px rgb(6 40 52 / 0.08), 0 5px 14px -3px rgb(6 30 40 / 0.34);
     cursor: pointer;
     pointer-events: auto;
 }

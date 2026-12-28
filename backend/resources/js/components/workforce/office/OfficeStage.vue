@@ -40,6 +40,8 @@ const isTender = () => !motionAllowed() || globalThis.navigator?.connection?.sav
 const isModel = computed(() => cannot.value === null && (store.drawing === null ? !isTender() : store.drawing === 'model'));
 const said = ref(cannot.value);
 const model = ref(null);
+/** The table with all houses has no ground that goes on beneath the panels: it stands whole in what they leave. */
+const within = computed(() => { const { top = 0, bottom = 0, left = 0, right = 0 } = props.rims; return { height: `calc(100% - ${top + bottom}px)`, margin: `${top}px ${right}px ${bottom}px ${left}px` }; });
 /** Until the model stands the house is seen as its plan, and can be used as that. */
 const stands = ref(false);
 watch([isModel, () => props.picture.office.id, locale, houses], () => { stands.value = false; });
@@ -108,7 +110,7 @@ defineExpose({ isModel, goTo, show, bring: (errand) => model.value?.bring(errand
 
 <template>
   <section class="stage" :class="{ 'stage--full': isFull }" :aria-label="word('label')" @pointerdown="(event) => { if (!event.target.closest('.stage__tools')) stop(); }">
-    <HousesTable v-if="houses && all !== null" :key="isModel" :houses="all" :here="`o${picture.office.id}`" :model="isModel" @open="(house) => emit('open', house)" @trouble="trouble" />
+    <HousesTable v-if="houses && all !== null" :key="isModel" :houses="all" :here="`o${picture.office.id}`" :model="isModel" :style="within" @open="(house) => emit('open', house)" @trouble="trouble" />
     <OfficeModel
       v-else-if="isModel" :key="`${picture.office.id}/${locale}`" ref="model" :picture="picture" :picked="picked" :start="place.building ? { building: true } : { floor: place.floor }" :names="names" :narrowed="narrowed" :rims="rims"
       @pick="pick" @place="(where) => emit('place', where)" @trouble="trouble" @slow="slow" @touched="stop" @ready="stands = true"
