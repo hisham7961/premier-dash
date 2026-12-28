@@ -77,7 +77,7 @@ watch(() => ui.resolvedTheme, (light) => table?.setLight(light));
   <ul v-else class="fronts">
     <li v-for="house in houses" :key="house.id">
       <button type="button" class="fronts__one" :class="{ 'fronts__one--here': house.id === here }" :aria-current="house.id === here ? 'true' : undefined" @click="emit('open', house)">
-        <HouseFront :lit="asHouse(house).lit" :height="150" />
+        <HouseFront :lit="asHouse(house).lit" :height="170" />
         <bdi class="fronts__name">{{ inLocale(house, 'name', locale) }}</bdi>
         <span class="fronts__told">{{ house.of > 0 ? t('workforce.office.atWorkOf', { n: house.at_work, of: house.of }) : t('workforce.office.houses.empty') }}</span>
       </button>
@@ -91,7 +91,7 @@ watch(() => ui.resolvedTheme, (light) => table?.setLight(light));
 .houses__canvas:focus-visible { outline: 2px solid var(--hq-lead); outline-offset: -3px; border-radius: var(--corner-inner); }
 .houses__plates { position: absolute; inset: 0; pointer-events: none; direction: ltr; }
 .houses__plate { position: absolute; inset: 0 auto auto 0; visibility: hidden; }
-.fronts { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); align-content: safe center; gap: var(--space-4); height: 100%; margin: 0; padding: var(--space-4); overflow: auto; list-style: none; }
+.fronts { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); align-content: safe center; gap: var(--space-4); height: 100%; margin: 0; padding: var(--space-4); overflow: auto; list-style: none; }
 .fronts__one { display: grid; justify-items: center; align-content: end; gap: var(--space-1); width: 100%; height: 100%; padding: var(--space-4) var(--space-3); font: inherit; color: var(--hq-ink); background: var(--hq-card); border: 0; border-radius: var(--corner-tile); cursor: pointer; }
 .fronts__one:hover { box-shadow: inset 0 0 0 2px var(--hq-edge); }
 .fronts__one:focus-visible { outline: 2px solid var(--hq-lead); outline-offset: 2px; }
