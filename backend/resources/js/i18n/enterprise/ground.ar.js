@@ -13,6 +13,7 @@ export default {
     notYet: 'لم يحن بعد',
     notKnown: 'غير معروف',
     unnamed: 'بلا اسم',
+    everyRow: '{label}: {value}، في كل صف هنا.',
     sum: 'المجموع',
     pastTheEnd: 'تنتهي الصفوف قبل هذه الصفحة.',
     firstOnly: 'تظهر هنا الصفوف الأولى فقط.',

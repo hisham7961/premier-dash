@@ -146,8 +146,12 @@ test('ways that were not planned are told in words, and the better of two things
 test('nothing there, nothing connected, partly there and old are four things', async () => {
     assert.match(await shown('state_empty'), /Nothing happened in these days/);
     assert.match(await shown('state_unavailable'), /Nothing is connected for this yet[\s\S]*No shop is connected to this company yet[\s\S]*Connect a shop|Nothing is connected for this yet[\s\S]*No shop is connected/);
-    const partial = await shown('state_partial');
-    assert.match(partial, /Partly there/);
+    // The state of the data is a word in the command bar, with how many things there are to know; each of them is one press away.
+    const page = await open(answerOf('state_partial'));
+    assert.match(page.read(), /Partly there[\s\S]*5 things to know/);
+    await page.click('Partly there');
+    const partial = page.read();
+    page.close();
     assert.match(partial, /The bank has sent nothing for 23 days/);
     assert.match(partial, /Sales at the counter are not in these figures/);
     assert.match(partial, /for somebody with further access:\s*Margin by product/);

@@ -13,6 +13,7 @@ export default {
     notYet: 'Not come yet',
     notKnown: 'Not known',
     unnamed: 'Unnamed',
+    everyRow: '{label}: {value}, on every row here.',
     sum: 'Sum',
     pastTheEnd: 'These rows end before this page.',
     firstOnly: 'Only the first rows stand here.',

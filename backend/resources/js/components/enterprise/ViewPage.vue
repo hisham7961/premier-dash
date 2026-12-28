@@ -8,6 +8,8 @@
  */
 import { computed, ref } from 'vue';
 import CoverageLine from './CoverageLine.vue';
+import InBar from '../frame/InBar.vue';
+import NoteLine from '../ui/NoteLine.vue';
 import ResourceState from '../ResourceState.vue';
 import StateBlock from '../StateBlock.vue';
 import UiButton from '../UiButton.vue';
@@ -47,18 +49,33 @@ const isNarrow = useRoomFor(host, 34);
 /** Where the page as a whole says that there is nothing, a part with nothing in it would say so again. */
 const blocks = computed(() => (['empty', 'unavailable'].includes(told.value.state) ? told.value.blocks.filter((block) => !holdsNothing(block)) : told.value.blocks));
 const hasFile = computed(() => told.value.view.is_exported && !['empty', 'unavailable', 'withheld'].includes(told.value.state));
+
+/**
+ * The first screen: what the view answers with, and beside it what waits for somebody.
+ *
+ * The server puts the figures first and what wants a hand straight after, and stacked they filled two screens before
+ * the register of the area began. A second part stands beside the first where it is short enough to: a few sentences,
+ * or a table that is all there is of it. Anything longer stays where the server put it, below.
+ */
+const BESIDE_AT_MOST = 5;
+const standsBeside = (block) => block !== undefined && !holdsNothing(block)
+    && (block.kind === 'said' || (block.kind === 'table' && (block.pages ?? 1) <= 1 && block.rows.length <= BESIDE_AT_MOST));
+const first = computed(() => (blocks.value[0]?.kind === 'figures' && standsBeside(blocks.value[1]) ? blocks.value.slice(0, 2) : blocks.value.slice(0, 1)));
+const after = computed(() => blocks.value.slice(first.value.length));
 </script>
 
 <template>
   <div ref="host" class="view">
-    <div v-if="known" class="view__about">
-      <p>{{ said(known.view.about) }}</p>
-      <ViewFile v-if="told && hasFile && !isNarrow" :told="told" :asked="question.asked.value" />
-    </div>
+    <!--
+        What the view is asked is one line, the rest a press away, and it stands with the choices rather than over them:
+        a paragraph of prose above the first figure pushed every answer of this centre out of the first screen.
+    -->
+    <NoteLine v-if="known" class="view__about" :notes="[said(known.view.about)]" />
     <ViewFilters v-if="known" :question="question" :view="known.view" :choices="known.choices" :folded="isNarrow" />
     <ResourceState v-if="!isRefused && !isNotHere" :resource="resource" :rows="6">
       <div v-if="told" class="view__answer">
-        <CoverageLine :told="told" />
+        <!-- How far the answer can be believed is the state of the data, which has its own place in the command bar. -->
+        <InBar place="state"><CoverageLine :told="told" /></InBar>
         <StateBlock v-if="told.state === 'empty'" state="empty" :title="t(question.isNarrowed.value ? 'enterprise.ground.nothingFits' : 'enterprise.ground.nothingThere')" :body="t(question.isNarrowed.value ? 'enterprise.ground.nothingFitsBody' : 'enterprise.ground.nothingThereBody')" :retryable="false">
           <UiButton v-if="question.isNarrowed.value" size="sm" @click="question.widen()">{{ t('enterprise.ground.widen') }}</UiButton>
         </StateBlock>
@@ -67,9 +84,13 @@ const hasFile = computed(() => told.value.view.is_exported && !['empty', 'unavai
           <UiButton size="sm" @click="question.widen()">{{ t('enterprise.ground.widen') }}</UiButton>
         </StateBlock>
         <StateBlock v-else-if="told.state === 'unavailable'" state="unknown" :title="t('enterprise.ground.notConnected')" :body="isolateFigures(missing.join(' ')) || t('enterprise.ground.notConnectedBody')" :retryable="false" />
-        <ViewBlock v-for="block in blocks" :key="block.key" :block="block" :companies="told.asked.companies" />
+        <div class="view__first" :class="{ 'view__first--pair': first.length > 1 }">
+          <ViewBlock v-for="block in first" :key="block.key" :block="block" :companies="told.asked.companies" />
+        </div>
+        <ViewBlock v-for="block in after" :key="block.key" :block="block" :companies="told.asked.companies" />
         <p v-if="told.withheld.length > 0" class="view__withheld">{{ t('enterprise.ground.withheld') }} <span v-for="one in told.withheld" :key="one.text">{{ said(one) }}</span></p>
-        <ViewFile v-if="hasFile && isNarrow" :told="told" :asked="question.asked.value" />
+        <!-- Taking the answer away is a way out of the page, so it stands at its foot and not over its first figure. -->
+        <ViewFile v-if="hasFile" :told="told" :asked="question.asked.value" />
       </div>
     </ResourceState>
     <StateBlock v-else-if="isNotHere" state="missing" :title="t(question.isNarrowed.value ? 'enterprise.ground.choiceNotHere' : 'enterprise.ground.pageNotHere')" :body="t(question.isNarrowed.value ? 'enterprise.ground.choiceNotHereBody' : 'enterprise.ground.pageNotHereBody')" :retryable="false">
@@ -85,8 +106,10 @@ const hasFile = computed(() => told.value.view.is_exported && !['empty', 'unavai
 <style scoped>
 .view { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 .view__answer { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
-.view__about { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
-.view__about p { flex: 1 1 18rem; max-width: 68ch; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.view__first { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+/* The figures and what waits for somebody read as one screen, the figures the wider of the two. */
+@media (min-width: 60rem) { .view__first--pair { grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); align-items: start; } }
+.view__about { color: var(--text-muted); }
 .view__withheld { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .view__withheld span + span::before { content: ', '; }
 :dir(rtl) .view__withheld span + span::before { content: '، '; }

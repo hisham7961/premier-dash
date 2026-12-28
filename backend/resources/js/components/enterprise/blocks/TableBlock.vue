@@ -2,9 +2,15 @@
 /*
  * Rows with columns of one kind each. Order and page are the server's: a browser that sorted the page it holds would
  * put twenty-five rows out of a thousand in order.
+ *
+ * A column that carries one and the same value on every row of this page leaves the grid and is said once under it
+ * (`lib/sameForAll.js`): the eighteen connected systems all began on the same day and all lack nothing, and eighteen
+ * repetitions of that take the room the names need. The value and the column's own name are kept, so nothing is lost;
+ * a state that is the usual one here loses its colour with its column, because a colour every row carries says nothing.
  */
 import { computed, inject } from 'vue';
 import DataTable from '../../DataTable.vue';
+import NoteLine from '../../ui/NoteLine.vue';
 import StatusChip from '../../StatusChip.vue';
 import TablePager from '../../TablePager.vue';
 import ToneMark from '../ToneMark.vue';
@@ -13,6 +19,7 @@ import WhyMissing from '../WhyMissing.vue';
 import { isolateFigures } from '../../figureText.js';
 import { formatDate, formatDateTime, formatNumber } from '../../../lib/format.js';
 import { chipOf } from '../../../lib/enterprise/tones.js';
+import { sameForAll } from '../../../lib/sameForAll.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -43,7 +50,32 @@ function goTo(page) {
     question.narrow({ page: there === 1 ? null : there });
 }
 
-const columns = computed(() => props.block.columns.map((column, at) => ({
+/**
+ * What a cell says in words, for the line that stands in the place of a column every row agrees on. A figure never
+ * leaves the grid: an amount is read against the amounts beside it, and a sum below it must still have its column.
+ */
+function writtenCell(column, value) {
+    if (['figure', 'words'].includes(column.type) && column.is_main) return null;
+    if (column.type === 'figure') return null;
+    if (column.type === 'state') return sentenceOf(value.said, locale.value);
+    if (column.type === 'day') return formatDate(value, locale.value);
+    if (column.type === 'moment') return formatDateTime(value, locale.value);
+
+    return sentenceOf(value, locale.value) ?? (typeof value === 'object' ? null : String(value));
+}
+/** Columns that tell the rows apart, and what every row here shares, said once. */
+const grid = computed(() => sameForAll(props.block.columns, props.block.rows, {
+    of: (row, key) => row.cells[key] ?? null,
+    said: (column, value) => {
+        const written = writtenCell(column, value);
+
+        return written === null ? null : t('enterprise.ground.everyRow', { label: sentenceOf(column.title, locale.value), value: written });
+    },
+    // The column the rows are in the order of stays, so that whoever set it sees where it acts.
+    keep: (column) => column.key === sorted.value.key,
+}));
+const forAll = computed(() => grid.value.forAll.map((one) => isolateFigures(one)));
+const columns = computed(() => grid.value.columns.map((column, at) => ({
     key: column.key, label: sentenceOf(column.title, locale.value), type: column.type, numeric: column.type === 'figure', sentence: column.type === 'figure', align: column.type === 'figure' ? 'end' : 'start',
     nowrap: ['day', 'moment'].includes(column.type), sortable: question !== null && column.sort !== null, primary: at === 0,
     defaultDirection: FROM_THE_TOP.includes(column.type) ? 'desc' : 'asc',
@@ -74,6 +106,7 @@ const nameOf = (cells) => {
         <span v-else-if="!isTotal" class="rows__none">{{ t('enterprise.ground.notKnown') }}</span>
       </template>
     </DataTable>
+    <NoteLine v-if="forAll.length > 0" class="rows__forAll" :notes="forAll" />
     <WhyMissing :figures="figures" />
     <TablePager v-if="question && (block.pages > 1 || block.page > 1)" :meta="meta" @page="goTo" @per-page="question.narrow({ size: $event, page: null })" />
     <p v-else-if="block.pages > 1" class="rows__none">{{ t('enterprise.ground.firstOnly') }} {{ isolateFigures(t('table.total', { n: formatNumber(block.all, { locale }) })) }}</p>
@@ -86,4 +119,5 @@ const nameOf = (cells) => {
 @media (min-width: 641px) { .rows :deep(td:first-child) { min-width: 9.5rem; } }
 .rows__tone { margin-inline-end: var(--space-2); vertical-align: middle; }
 .rows__none { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
+.rows__forAll { color: var(--text-muted); }
 </style>
