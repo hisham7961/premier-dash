@@ -26,7 +26,7 @@ Counts of everything are in `web.md`.
 | ····· | `phoneform:login_screen` | form | screens/login_screen.dart, on 2 pages |  |
 | ····· | `phoneform:way_back_screens` | form | screens/way_back_screens.dart, on 2 pages |  |
 
-## Dashboard and analysis (33 lines, 25 surfaces within them)
+## Dashboard and analysis (33 lines, 24 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -35,7 +35,7 @@ Counts of everything are in `web.md`.
 | ····· | `phone:RowSheet` | sheet | kit/rows.dart, not reached: its screen was not opened | empty |
 | ····· | `phone:ConcentrationScreen` | screen | screens/concentration_screen.dart | loading, error, forbidden, offline, old, empty, refused |
 | ····· | `phone:DashboardScreen` | screen | screens/dashboard_screen.dart | loading, error, forbidden, offline, old, empty, refused, waiting |
-| | `phonepart:Parts`*, `phonepart:Span`*, `phonepart:Bento`*, `phonepart:Sides`*, `phonepart:Aside`*, `phonepart:Swipe`*, `phonepart:Matters`*, `phonepart:LeadShape`* | part | in it | |
+| | `phonepart:Parts`*, `phonepart:Span`*, `phonepart:Bento`*, `phonepart:Aside`*, `phonepart:Swipe`*, `phonepart:Matters`*, `phonepart:LeadShape`* | part | in it | |
 | ····· | `phone:DashboardsScreen` | screen | screens/dashboards_screen.dart | loading, error, forbidden, offline, old, empty, sending, refused |
 | | `phonepart:WidgetCard`*, `phonepart:PartOfAView`*, `phonepart:LegalBrief`*, `phonepart:TowerInShort`* | part | in it | |
 | ····· | `phone:screens/DecisionsScreen` | screen | screens/decisions_screen.dart | loading, error, forbidden, offline, old, empty |

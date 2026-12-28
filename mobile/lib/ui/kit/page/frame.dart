@@ -252,7 +252,10 @@ class _PageBodyState extends State<PageBody> {
         ...pieces.take(leads),
         if (pieces[leads] case Sides(pieces: [final first, ...final rest], :final gap))
           Sides([first, line, ...rest], gap: gap)
-        else ...[pieces[leads], line],
+        else ...[
+          pieces[leads],
+          line,
+        ],
         ...pieces.skip(leads + 1),
       ],
     );

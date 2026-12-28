@@ -7,7 +7,7 @@ Written by `node docs/design/coverage.mjs`. The design is the Control Room alone
 | Ruled paper (`paper`) | 228 | 1209 | 149 |
 | A flow in bands (`flow`) | 5 | 45 | 4 |
 | A heading that states the finding (`finding`) | 18 | 22 | 10 |
-| Any of the three | 251 | 1211 of 2844 | 150 |
+| Any of the three | 251 | 1211 of 2847 | 150 |
 
 ## Where mending reaches furthest
 
@@ -84,7 +84,7 @@ A place in a shared part goes from every surface at once.
 
 2 that wait for their redesign.
 
-## Dashboard and analysis (24 of 128 lines)
+## Dashboard and analysis (24 of 131 lines)
 
 Built of the new parts, and not finished:
 

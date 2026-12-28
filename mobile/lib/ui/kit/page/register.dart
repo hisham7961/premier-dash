@@ -136,9 +136,7 @@ class _RegisterLineState extends State<RegisterLine> {
     child: Semantics(
       button: true,
       expanded: _isOpen,
-      label: cautions
-          .map((one) => ['${one.title}.', one.body, ...one.points].join(' '))
-          .join(' '),
+      label: cautions.map((one) => ['${one.title}.', one.body, ...one.points].join(' ')).join(' '),
       excludeSemantics: true,
       onTap: () => setState(() => _isOpen = !_isOpen),
       child: InkWell(
