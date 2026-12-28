@@ -16,7 +16,7 @@ const props = defineProps({
     height: { type: Number, default: 200 },
     names: { type: Boolean, default: true },
 });
-const { locale } = useI18n();
+const { locale, t } = useI18n();
 const host = ref(null);
 const width = useWidth(host, 420);
 const chosen = ref(null);
@@ -48,10 +48,12 @@ defineExpose({ each });
         <text v-if="names && one.i % every === (items.length - 1) % every" :x="one.x" :y="height - 5" class="head__name">{{ one.short ?? one.name }}</text>
       </g>
     </svg>
+    <p v-if="each > 1" class="field__each">{{ t('chart.kit.eachDot', { n: n(each) }) }}</p>
   </div>
 </template>
 
 <style scoped>
+.field__each { margin: 6px 0 0; font-size: var(--type-0); color: var(--text-3); }
 .field { min-width: 0; }
 svg { display: block; direction: ltr; overflow: visible; font-family: var(--face); font-variant-numeric: tabular-nums; }
 .dot { fill: var(--hue); animation: drop 380ms var(--spring) both; animation-delay: calc(var(--row) * 12ms + var(--i) * 14ms); }

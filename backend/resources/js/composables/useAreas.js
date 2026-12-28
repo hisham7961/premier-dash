@@ -6,7 +6,7 @@
  */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
-import { leadsTo, menuOf } from '../components/SideNav.vue';
+import { leadsTo, menuOf } from '../lib/menu.js';
 import { navigationOf } from '../lib/center.js';
 import { ENTERPRISE_CENTER } from '../lib/enterprise/center.js';
 import { LEGAL_CENTER } from '../lib/legalModules.js';

@@ -17,7 +17,11 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const JS_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const CSS = ['tokens.css', 'app.css', 'office.css'].map((name) => join(JS_ROOT, '..', 'css', name));
+const CSS = [
+    ...['tokens.css', 'app.css', 'office.css'].map((name) => join(JS_ROOT, '..', 'css', name)),
+    // What a family of parts shares stands in a stylesheet beside them.
+    ...readdirSync(join(JS_ROOT, 'components'), { recursive: true }).filter((name) => String(name).endsWith('.css')).map((name) => join(JS_ROOT, 'components', String(name))),
+];
 
 /**
  * Tokens defined outside the two stylesheets, with the reason each is safe.
@@ -41,7 +45,7 @@ function sources(dir, out = []) {
 
 test('every design token a component uses is defined in the stylesheet', () => {
     const css = CSS.map((file) => readFileSync(file, 'utf8')).join('\n');
-    const defined = new Set([...css.matchAll(/^\s*(--[a-z0-9-]+)\s*:/gm)].map(([, name]) => name));
+    const defined = new Set([...css.matchAll(/(?:^|[{;"'`])\s*(--[a-z0-9-]+)\s*:/gm)].map(([, name]) => name));
     defined.add(...DEFINED_ELSEWHERE);
 
     assert.ok(defined.size > 30, `only ${defined.size} tokens were read from the stylesheets — the scan is not reaching it`);
@@ -57,7 +61,7 @@ test('every design token a component uses is defined in the stylesheet', () => {
          * `:style="{ '--cols': columns }"` is how a grid is told how many columns to draw, and
          * the property exists only because that binding put it there.
          */
-        for (const [, name] of text.matchAll(/^\s*(--[a-z0-9-]+)\s*:/gm)) defined.add(name);
+        for (const [, name] of text.matchAll(/(?:^|[{;"'`])\s*(--[a-z0-9-]+)\s*:/gm)) defined.add(name);
         for (const [, name] of text.matchAll(/['"](--[a-z0-9-]+)['"]\s*:/g)) defined.add(name);
 
         for (const [, name] of text.matchAll(/var\(\s*(--[a-z0-9-]+)/g)) {

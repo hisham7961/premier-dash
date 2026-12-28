@@ -222,7 +222,7 @@ of a grammatical pair is rendered there, because `orders.number` and `products.n
 |---|---|---|
 | `nav.customers` | Customers / العملاء | plural |
 | `customers.title` | Customers / العملاء | plural |
-| `dashboard.customers` | Customers / العملاء | plural |
+| `current.ordersWord` | Orders / الطلبات | how many a customer placed, under the pointer of a drawing: the name of a count |
 | `subscriptions.renewalsCustomers` | Customers / العملاء | plural |
 | `admin.brands.products` | Products / المنتجات | rendered as `{count} {label}` beside a number: the unit of a count, not the name of the thing |
 
@@ -244,19 +244,20 @@ one entry the coverage test excludes by name (`NOT_THE_SAME_THING`), and its cas
 exclusion honest: it names `pages/SuppliersPage.vue` as the one call site and fails if the label
 is ever substituted there, or disappears.
 
-Twelve further entries are reached only through a key the code builds at run time, so there is
+Thirteen further entries are reached only through a key the code builds at run time, so there is
 no written label at the call site to wrap. Two of them — the order and the product search result
 groups — are nonetheless substituted, by mapping the id before it becomes a key; the rest are not,
 for the reason under the table:
 
 | Web keys | Built in | What the key is |
 |---|---|---|
+| `dashboard.customers` | `DashboardPage.vue`, `TargetsPage.vue` | the key of a figure of the home page; plural |
 | `dimension.customer`, `dimension.product` | `AnalysisView.vue`, `ReportsPage.vue` | a dimension id |
 | `metricGroup.customers`, `metricGroup.products` | `ExplorerPage.vue`, `DashboardBuilderPage.vue`, `CustomReportForm.vue` | a metric group id |
 | `insights.figure.customer`, `insights.figure.product` | `InsightsPage.vue` | a figure name chosen by the detector that measured it |
 | `search.groups.order`, `search.groups.customer`, `search.groups.product` | `SearchBox.vue` | a search result group's type — *the order and the product are mapped and substituted, the customer is not, see below* |
 | `admin.sync.steps.products` | `SyncPage.vue` | a sync step's key |
-| `permissions.group.products` | `PermissionCenterPage.vue`, `RolesPage.vue` | a permission group's name |
+| `permissions.group.products` | `RoleRecord.vue`, `PermissionCenterPage.vue`, `RolesPage.vue` | a permission group's name |
 | `strategy.guard.names.customer` | `strategy/guard/IncidentsPage.vue` | the key of the guardian that watches the customers; its name is a plural |
 | `enterprise.ground.filter.customer`, `enterprise.ground.filter.order`, `enterprise.ground.filter.product` | `enterprise/ViewFilters.vue` | what a view of the connectivity center is narrowed by; the center has companies of its own in view, and the words of a business follow the switcher of the application |
 

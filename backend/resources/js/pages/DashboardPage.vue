@@ -29,6 +29,8 @@ import Posts from '../components/marks/Posts.vue';
 import Blocks from '../components/marks/Blocks.vue';
 import DotField from '../components/marks/DotField.vue';
 import Hills from '../components/marks/Hills.vue';
+import River from '../components/current/River.vue';
+import { useRiver } from '../composables/useRiver.js';
 import Hundred from '../components/marks/Hundred.vue';
 import Legend from '../components/marks/Legend.vue';
 import Pair from '../components/marks/Pair.vue';
@@ -233,6 +235,9 @@ const standsAs = computed(() => [
     { key: 'stock_value', hue: 'amber' }, { key: 'cash', hue: 'azure' }, { key: 'receivables', hue: 'violet' }, { key: 'payables', hue: 'coral', down: true },
 ].map((one) => ({ ...one, name: t(`dashboard.${one.key}`), value: shown(position.value[one.key]) })));
 const FIGURE_HUES = { order_count: 'violet', average_order_value: 'violet', net_invoiced_sales: 'violet', gross_profit: 'violet', net_profit: 'violet', collections: 'azure', active_customers: 'orchid', gross_margin_percent: 'violet' };
+/* The current of the money, from the countries it was invoiced in to what is left. */
+const flow = useRiver(() => ({ invoiced: headline.value.net_invoiced_sales?.current, gross: headline.value.gross_profit?.current, net: headline.value.net_profit?.current }));
+const nearFlow = ref(null);
 const margin = computed(() => payload.value?.margin?.gross_margin_percent ?? null);
 
 onMounted(() => {
@@ -333,6 +338,11 @@ watch(() => filters.query, () => {
             </Gripping>
 
             <TileGrid>
+              <!-- The current of the money: in by country, out by cost, and what arrives. -->
+              <Tile v-if="flow" rank="lead" :wide="12" :title="t('current.flow')" :period="period" to="/finance">
+                <River v-model:near="nearFlow" v-bind="flow" :label="t('current.flowLabel')" :height="300" />
+              </Tile>
+
               <!-- Where the money stands: ours stands up, what is owed hangs under the line. -->
               <Tile :tall="2" :title="t('dashboard.position')">
                 <Blocks :items="standsAs" :label="t('dashboard.position')"    :height="268" :currency="money.currency" :decimals="money.decimals" />
@@ -443,7 +453,7 @@ watch(() => filters.query, () => {
 .needs__sides { display: grid; flex: 1; gap: var(--space-2); }
 .needs__side { display: grid; grid-template-columns: 74px 1fr; align-items: center; gap: var(--space-2); }
 .needs__side b { font-size: var(--type-3); font-weight: var(--weight-name); }
-.needs__side i { container-type: inline-size; display: flex; align-items: center; padding-inline: var(--space-4); overflow: hidden; font-style: normal; font-size: var(--type-0); white-space: nowrap; color: var(--off); block-size: 32px; border-radius: var(--corner-inner); background: linear-gradient(90deg, color-mix(in srgb, var(--on) 84%, var(--off)), var(--on)); }
+.needs__side i { container-type: inline-size; display: flex; align-items: center; padding-inline: var(--space-4); overflow: hidden; font-style: normal; font-size: var(--type-0); white-space: nowrap; color: var(--off); block-size: 32px; border-radius: var(--corner-inner); background: var(--on); }
 .needs__side--was b { font-weight: 400; }
 .needs__side--was i { color: var(--text); background: var(--rest); }
 .needs__note { flex: 1; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
@@ -484,7 +494,7 @@ watch(() => filters.query, () => {
 .ranks__name { text-align: start !important; }
 .ranks b { font-size: var(--type-2); font-weight: var(--weight-name); }
 .ranks__bar { grid-column: 2 / -1; block-size: 12px; border-radius: var(--corner-mark); background: var(--ring-rest); }
-.ranks__bar i { display: block; block-size: 100%; border-radius: var(--corner-mark); background: linear-gradient(90deg, var(--violet-lit), var(--violet)); opacity: calc(1 - var(--i) * 0.13); }
+.ranks__bar i { display: block; block-size: 100%; border-radius: var(--corner-mark); background: var(--violet-fill); opacity: calc(1 - var(--i) * 0.13); }
 
 .page__footnote { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; margin: 0; color: var(--text-2); }
 .page__link { color: var(--text); font-weight: 500; text-decoration-line: underline; }

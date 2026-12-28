@@ -170,9 +170,9 @@ async function takeOver(row) {
                             <p v-if="!row.live && !fromTheServer(row)">{{ t('admin.odoo.hosts.revokedBy', { who: row.revoked_by ? asWritten(row.revoked_by) : '\u2014', when: formatDate(row.revoked_at, locale) }) }}</p>
                             <!-- Another port is open on this host alone, and is closed on its own. -->
                             <p v-for="port in row.ports ?? []" :key="port.port" class="host__port">
-                                <span>{{ t('admin.odoo.hosts.port') }} <bdi class="num" dir="ltr">{{ port.port }}</bdi>. {{ port.live || !port.revoked_at
+                                <span>{{ t('admin.odoo.hosts.port') }} <bdi class="num" dir="ltr">{{ port.port }}</bdi>. <span>{{ port.live || !port.revoked_at
                                     ? t('admin.odoo.hosts.portAllowedBy', { who: port.authorized_by ? asWritten(port.authorized_by) : '\u2014', when: formatDate(port.authorized_at, locale) })
-                                    : t('admin.odoo.hosts.portClosedBy', { who: port.revoked_by ? asWritten(port.revoked_by) : '\u2014', when: formatDate(port.revoked_at, locale) }) }}</span>
+                                    : t('admin.odoo.hosts.portClosedBy', { who: port.revoked_by ? asWritten(port.revoked_by) : '\u2014', when: formatDate(port.revoked_at, locale) }) }}</span></span>
                                 <UiButton v-if="port.live" variant="ghost" size="sm" :disabled="busy" :aria-label="t('admin.odoo.hosts.portCloseOne', { host: row.host, port: port.port })" @click="closePort(row, port)">{{ t('admin.odoo.hosts.portClose') }}</UiButton>
                             </p>
                         </div>

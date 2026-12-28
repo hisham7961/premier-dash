@@ -1,125 +1,177 @@
 # The Premier design system
 
-What the product looks like from here on, on the web and on the phone. It replaces `docs/DESIGN_SYSTEM.md` where the two differ; that file is brought in line when the last page has moved.
+How the product looks and moves, on the web and on the phone. It stands above `docs/DESIGN_SYSTEM.md`, which holds the former names of the tokens. The parts by name are in `COMPONENTS.md`, the drawings in `CHARTS.md`, the phone in `PHONE.md`; all of them stand live in the gallery (`design/gallery`).
 
 ## What the owner decided
 
 | When | What |
 |---|---|
-| 27 December 2026 | **The Control Room** is the identity of the whole product (`directions/b`). |
-| 28 December 2026 | **The Control Room alone**, in the owner's words: ب. غرفة القيادة اعتمده وحده. Nothing is taken from the other two directions: no ruled paper inside a sheet, no drawing of a flow, and no headline that states the finding. A panel is named for what it holds, and the figure leads. |
-| the same day | A figure runs from the value that stood there to the new one in 240 ms or less. Never up from zero. |
-| the same day | No map. Countries are compared by columns. |
+| 27 December 2026 | The Control Room is the identity of the whole product. |
+| 28 December 2026 | The Control Room alone: a panel is named for what it holds and the figure leads. No heading states a finding, no ruled paper, no map. |
+| the same day | A figure runs from the value that stood there to the new one in 240 ms. Never up from nought. |
+| the same day, evening | The look was not beautiful enough. Four looks were drawn on real pages. |
+| **the same day, 21:43 UTC** | **"الاثنين بالوسط مع المجرى الحي / خذ من كل تصميم مزايا واشكال وطبقها لتكون اكثر توسعا / انطلق وانجز التصميم"**: black, chalk and colour, joined with the living current, widened with the best shapes of the other two. |
 
-**Deep, and everywhere.** By the order of 28 December 2026 every surface is rethought by itself: order of the content, what leads, the way through it, how data are shown and handled. `COVERAGE.md` says when one is finished.
+The last line binds over those before it. The current of the money is drawn (`River`, `Falls`); a drawing is asked for and no longer kept small; a whole block may be a colour. What stays of the first ones: a panel is named for what it holds, a figure never runs up from nought, no map.
 
-What stays as it was, without exception: calculations, definitions of figures, permissions, the walls between companies, Odoo, addresses and their answers, every function. A page may show the same things in another order and folded; it may not drop one. What is unknown, estimated, forecast or old is told as before, only more quietly.
+Never changed by a design: a calculation, a definition, a permission, the wall between companies, Odoo, an address or its answer, a function, a word that carries meaning. No figure is shown that the server did not send. What is unknown, estimated, forecast or old is said.
 
 ## One source
 
-`design/tokens.json` holds every size, space, corner, time and colour. `node design/build.mjs` writes `backend/resources/css/tokens.css` and `mobile/lib/theme/tokens.dart`; `--check` fails when they differ or when a contrast is too low. No page writes a size, a space, a corner, a time or a colour by itself: a test counts them and the count may only fall.
+`design/tokens.json` holds every size, space, corner, time, weight and colour. `node design/build.mjs` writes `tokens.css` and `tokens.dart`; `--check` fails when they differ, when a contrast is too low, or when two neighbours in the order of hues are too alike. No page writes a number of its own: `node design/rewrite.mjs` turns them into tokens, and a test counts what is left.
 
-## Four grounds
+## Ground and light
 
-1. **Page.** Most things lie on it: headings, lists that belong to the page.
-2. **Tile** (corner 26). One matter that leads or that opens. At most six in the first screen, never two of equal size beside a third of equal size: a tile has a rank. The tile that leads keeps graphite in the light theme (`.ink`). A tile that opens into a page has its corner cut out for the round button.
-3. **Panel** (corner 26). Registers, statements, records and papers: one large tile holding a reading of the instrument.
-   Inside it there is no paper and no ruling: rows stand apart by space and by alignment, one hairline under the head that
-   stays while the rows run under it, figures aligned at the point, the naming column keeping the start. No box inside a box.
-   A statement is the panel's table with its total at the foot; a row opens in its place.
-4. **Float.** Dialog, menu, tooltip, side panel, sheet of the phone. Only these have a shadow.
+| | Dark | Light |
+|---|---|---|
+| Page | true black | cool chalk |
+| Piece | charcoal, lit from above | white |
+| **The piece that leads** | charcoal | **black** (`.ink`): one a window |
+| Block | a hue, whole | the same hue |
+| Rail | black | black |
+| Float: dialog, menu, tooltip | lifted charcoal | white |
 
-## Colour says something or is not there
+A piece has an edge that catches the light above and loses it below. Only a float has a shadow. In the depth of the page stands a breath of petrol, barely seen. Corners: 28 for a piece, 20 inside one, round for a button. No box in a box.
 
-- **Signal** (citron): one thing in a screen, what needs you now or the one act of the page. Never decoration, never a series.
-- **Bone**: the chosen thing (tab, period, column under the finger).
-- **In and out** (blue, clay): money in and out, better and worse, the first two series. Better and worse always carry ▲ ▼ and a sign.
-- **Good, watch, critical**: states, always with their icon and their word. The usual state has no colour and no chip: plain text.
-- Text in a link is text with a line under it. Identity of a center is its composition, not a coat of colour.
+## Colour is a matter
 
-**Solid happened. Hatched did not: plan, forecast, estimate, not known.** One rule in every drawing of the product.
+| Hue | Is always |
+|---|---|
+| **lime** | now, chosen, needs you. **One block of it in a window** |
+| violet | sold, earned, profit |
+| azure | money in hand, collected |
+| coral | owed and late, money out, at risk |
+| orchid | people |
+| teal, aqua | in order, what runs, what passes between systems |
+| amber | goods, and what is to be watched |
+| sky | the world outside, places |
+| chalk, graphite, petrol | the measure and the rest |
+
+In a ranking of categories the hues are an order (`ORDER`: violet, teal, azure, coral, orchid, amber, sky), the key names each, and a category keeps its hue on every page. Better and worse carry ▲ ▼ and a sign; a state has its icon and its word. Colour never says anything alone.
+
+**Texture.** Wave: now. Hatch: did not happen, plan, forecast, estimate, unknown. Dots: things one can count. Water lines: the brand, and nothing else.
+
+A hue has six steps, `--lit --hue --deep --ink --on --fill`: `ink` is the one text may take on a tile, `on` is what is written on a block. On a block everything takes `--on`.
+
+## The centers
+
+`data-center` on the page (`lib/centerOf.js`) gives two hues and a pattern of light to the rail, the map and the heads. They tint; they do not replace a matter: money owed is coral in every center.
+
+| Center | Hues | Pattern | Leads with |
+|---|---|---|---|
+| Overview | violet, lime | current | the figure of the day, and the river from the countries to what is left |
+| Finance | azure, violet | falls | the profit seen from the side, the cash beside it |
+| Sales | violet, orchid | columns | the columns of its days, what waits |
+| Customers | orchid, azure | weave | who they are, how they pay |
+| Stock, supply | amber, teal | crates | what runs out, along its days |
+| Strategy | teal, violet | threads | the options beside each other, the matters |
+| Legal | graphite, sky; coral only on what is late | seal | the weight of a date |
+| Enterprise | teal, azure | circuit | what passes between systems, what wants a hand |
+| Workforce | sky, lime | swarm | who works, on what, at what quality |
+| Plans | violet, amber | branches | what is expected, hatched, between its bounds |
+| Tools, administration | graphite, teal | grid | whether it is on and well |
 
 ## Type
 
-Alexandria for both scripts, served by ourselves, tabular digits. Figures that lead: 72 or 44, weight 300, the places after the point and the currency in `text-3`. Headline of a page or tile 20 or 15, weight 500. Text 15, dense tables 13, notes 12, papers to be read 17 with leading 1.85. No size under 12, no capitals, no spaced letters.
+Alexandria for Arabic, Geist for Latin and for figures, served by ourselves, digits of one width. Sizes 12, 13, 15, 17, 21, 30, 46, 68. A name 600, a figure 660, what leads 700, text 400. Places after the point and the currency are quiet and stand beside the figure. No size under 12, no capitals, no spaced letters: they break Arabic. A heading is two or three words and carries no figure.
 
-**A panel is named for what it holds**, in two or three words, and the figure under the name leads. What the figure means
-stands under it as a reading in `text-3`, never as the heading, and where a figure is missing the reading says so. No
-heading is a sentence, and no heading carries a figure in it.
+A figure is written by one part (`ui/FigureText.vue`, `ui/kit/figure.dart`): its digits run left to right in both languages, the unknown is a word, an estimate has its mark. A cell that is a sentence with a figure in it is `sentence` and not `numeric`, so that its words keep their order.
 
-## Figures
+## The measure of one window
 
-One part, `Figure` (web `components/ui/FigureText.vue`, phone `ui/kit/figure.dart`): digits isolated and left to right, decimal points on one line in both directions, currency quiet, unknown in words, estimate with its mark, the note one touch away. Label and figure share an edge.
+One leading piece with **one great drawing**. **One** block of lime. **One to three** blocks of other hues. The rest charcoal or white. No two pieces drawn alike. **At least one pair that grips** in the first window; under 1080 of room they come apart, each whole, in the order they are written.
+
+A drawing fills its piece. Where a block is half empty the drawing is too small or the block too tall. Nothing is drawn under a cut corner. A name is never cut off where there is room for a second line.
+
+## Pieces
+
+| Piece | By | For |
+|---|---|---|
+| Lead | `Tile rank="lead"`, `LeadArea` | the one matter of the page; black in light |
+| Need | `NeedsYou`, `Tile rank="signal"` | what waits, on lime, where it can be decided |
+| Block | `Tile hue="violet"` | one figure of one matter with its drawing |
+| Plain | `Tile` | a matter among others; `tint` gives its sign a hue |
+| Quiet | `Tile rank="quiet"` | what belongs to the page and wants no ground |
+| Glass | `Tile rank="glass"` | what lies over a drawing |
+| With a way | `to="/…"` | the corner is cut and the round button stands in it. Where the reader may not go the piece is whole |
+| A strip | `Strip` | three to six figures over a register, a record or a form |
+| A pair | `Gripping`, `LeadArea form` | what leads and what waits, or two that belong together |
+
+**States of a piece.** Pointed at: the round button turns, the edge lights, what belongs to it elsewhere stays and the rest steps back; let go, all of it comes back. At rest nothing is dimmed. Focus: a ring of 2 in `--signal-ink`. Pressed: 0.98. Loading: the shape of what comes.
+
+## Compositions
+
+| Composition | When | By | See |
+|---|---|---|---|
+| **Instrument leads** | a page about one course: sales, cash | `LeadArea form="bay"` | `/sales`, `/finance` |
+| **Step** | one figure leads and one thing waits | `Gripping form="step"` | `/`, `/legal/calendar` |
+| **Register** | many rows are worked through; the drawing over them is of the same rows, and the row that is pointed at lights in it | `LeadArea` over `DataTable` or `Register` | `/inventory` |
+| **Split** | a list is read one by one: the chosen one in full beside it | `SplitView`, `ListAndReading` | `/enterprise` |
+| **Story** | one paper or one time read from top to foot | `Story`, `StoryPart` | `/legal/calendar` |
+| **Bench** | the reader asks and the answer changes beside the question | `LeadArea beside-first`, `Workbench` | `/outlook` |
+| **Wall** | many answers of one weight | `Wall` | `/statistics` |
+
+A center does not use one of them for all its pages. A register, a record and a form are beautiful without a great drawing: a strip, a head with one mark, room.
+
+## Which drawing for which question
+
+| Question | Drawing |
+|---|---|
+| Where did the money come from and where did it go | `River`; seen from the side, by account, `Falls`; line by line `Statement` |
+| How much in each period | `Posts` for up to a year, `Columns` with a table and the period before, `Tiny` in a block |
+| How did the sum come together | `Climb` |
+| Where is it going | `Course`; the cash over nought and under it `WaterLine` |
+| What is it made of | `Ring` for three to six parts, `Split` as one band, `Strata` with what runs the other way |
+| Who is largest | `Bars`; `Bubbles` where much hangs on few; `Hills` for up to five |
+| Each with its share left | `Twin` |
+| Who went up and who fell | `Ranks` |
+| How far of a hundred | `Dial`, `Hundred`; many beside each other `Reaches`, `Capsules` |
+| How many times the goal | `Units`, `Laps` |
+| How old is what is owed | `Ages` |
+| What is ours and what is owed | `Blocks` |
+| How many are there | `DotField` over time, `DotCount` for those that wait |
+| What ends when | `DayLine`; as squares `MonthsAhead`, `HeatCalendar` |
+| Where does it stand on its way | `Stations` |
+| What presses | `Orbit` |
+| What is a score made of | `Rose` |
+| Who owes, since when, how much | `Shoal` |
+| From where to what state | `Weave` |
+| Several courses over the same days | `Landscape` |
+| Now against before | `Pair` |
+
+One figure is a figure and no drawing. Never two scales, never a map, never a ring without its figures. The lines in a river run where something enters and leaves and are gone in the trunk, because nobody knows which money went where. Every drawing has its figure under pointer and key, a table for whoever cannot see it, and its words when there is nothing.
 
 ## The frame
 
-**Web.** A floating dock at the inline start: the centers as icons, names on hover and focus, the chosen one bone, its mark slides. The last button opens the **map**: every center and every page the person may see, with search. No second column of navigation. On top the command bar: name of the page, search (Ctrl K), company and period where they act, state of the data in one word (the banner only when a figure must not be trusted), notices, person (theme and language live there). Under it at most one row of the pages of the center; what does not fit is under "more".
+**Rail.** Black, 76 wide, round buttons: a center each, the open one lime, a coral bead for what waits. Opened (256) and kept open by whoever wants it, it shows whole names, the count of what waits and the pages of the center on a thread. Its foot opens the **map**.
 
-**Phone.** A floating tab bar with five places and the company under the thumb; a head of one row; lists with swipe acts; sheets with stops; the figure follows the finger on a chart; haptics on confirming. From 720 wide: list and detail beside each other and the dock instead of the tab bar.
+**Map and search** (Ctrl K) are one place: the field over everything, a coloured piece for each center, and on a black piece the pages of the chosen one. What is found takes the place of the map.
 
-## Drawings
-
-Thick pill columns with a cap; the chosen one bone with grooves; stepped lines (no curve that invents a value); a balance drawn as the columns of its days with the running total stepped over them; waterfall with a magnified second half that says by how much; half gauges against a marked goal, their scale written; dot fields for countable pieces of work; small multiples on one scale; heat calendar; treemap; funnel; radar only for up to six measures on one scale; range of a forecast hatched. Never a donut over three parts, never two scales, never a map.
-
-Each has: a title that names what is drawn, period and currency beside it, a legend only when names cannot stand at the marks, a figure under the pointer or finger, a way to the records where the server has one, a table for the screen reader and by a button for everybody, and its words when there is nothing.
+**Head.** The name of the page and, in capsules, search, whose figures and which days, the state of the data, notices, the person. Under it one row with the pages of the center; what has no room is under "more". From 900 to 1240 the search is its sign alone. Under 900 the rail gives way to one button that opens the map.
 
 ## Movement
 
-180 for an answer to a touch, 240 for a change of value or place, 320 for a page or sheet; one spring without bounce. Only `transform` and `opacity` on every frame. A tile grows into its page; the mark slides; a decided matter leaves and the next steps up; columns go from old to new; a list keeps its rows and moves them. Nothing runs for ever, nothing enters section by section. All stops under reduced motion.
+180 for an answer to a touch, 240 for a change of value or place, 320 for a page or sheet, one spring without a bounce. Only `transform` and `opacity` move on every frame. A chosen mark slides; a tile grows into its page; columns go from old to new; the theme and the language change in one breath. A drawing enters once. Nothing runs for ever. Under reduced motion all of it stands still at its end.
 
 ## The states
 
-Loading (in the shape of what comes), empty (what would fill it, and the next act), wrong (what and again), old, forbidden, invented, partly known. Small, middle and full page have one part for all three.
+Waiting (in the shape of what comes), nothing (what would fill it, and the next act), wrong (what, and again), old, not allowed, partly known: one part, `StateBlock`, in three depths. A lime piece says that nothing waits only when everybody asked has answered.
 
-## Who works in the office
+## Both directions, both themes, every width
 
-The people of the AI workforce have a face (their portrait of today stays), a state as word and shape, work now, done of given as dots, quality on a gauge against its goal. Who hands what to whom is a network -- each worker a point, each handing a line between two of them -- drawn only from what is recorded, and never as a flow. The Virtual Office stays as it was before the redesign, by the owner's word of 28 December 2026 (`OWNER_DIRECTIVE.md`): its building, its panels, its colours and how they are laid out. It takes the typeface and what goes round the page from here, and nothing else.
+Everything is written with start and end, never with left and right. Time runs with the reading; digits never turn. A page is looked at in Arabic and English, dark and light, at 1440, 1180, 834 and 390. Text 4.5 to 1, marks 3 to 1. Everything a pointer can do a key can.
 
-## Character of the centers
+## What goes wrong most often
 
-| Center | Leads with | Rhythm |
-|---|---|---|
-| Dashboard | the figure of the day and what needs you | bento |
-| Finance, treasury | statement and waterfall, water line of cash | two great instruments, then sheets |
-| Sales, customers, stock, supply, marketing | the columns of its days or of its ages, then the register | drawing over sheet |
-| Strategy | options side by side, ranges | wide tiles, few words |
-| Legal | the weight of a date, and what is said beside a clause | panels, calendar, no gauges, no ruled paper |
-| Enterprise | what passes between systems, what is reconciled | a network, matrices |
-| Workforce | the fleet and what waits | gauges, dots, the office |
-| Settings | what is on and whether it is well | one sheet with sections |
-
-## The Control Room alone, 28 December
-
-The owner settled the direction a second time, in their own words: **ب. غرفة القيادة اعتمده وحده**. The three things this
-work had taken from the other two directions go, wherever they stand:
-
-| What goes | Where it was | What stands instead |
-|---|---|---|
-| The ruled paper of a ledger inside a sheet | statements, registers, legal papers | a panel: space and alignment hold the rows apart, one hairline under the head that stays |
-| The drawing of a flow (a river of money, bands as thick as what they carry) | home, finance, the AI workforce | the columns of the days with the running total stepped over them, or a waterfall that says by how much |
-| A heading that states the finding ("Of every 100 dinars 15.8 were left") | every page that leads with a figure | the panel is named for what it holds; the figure leads; the sentence stands under it as a reading |
-
-Nothing else changes: the grounds, the colours, the type, the frame, the movement and the six states are the Control
-Room's own and were never borrowed. Whoever redesigns a surface from now on builds only in this language, and whoever
-finds one of the three on a surface already done mends it there.
-
-### Where the three end, settled by the lead on 28 December
-
-The register of surfaces counts 1,415 lines that carry one of the three, and three of its counts turned on questions
-the owner's words do not answer by themselves. They are answered here, once, so that no engineer answers them again:
-
-* **A network is not a flow, as long as its lines do not swell.** Who hands what to whom is a shape worth drawing:
-  each worker or system a point, each handing a line between two. What was struck out is a quantity drawn as
-  thickness -- "bands as thick as what they carry" -- and that is as true of a line in a network as of a river. So
-  `charts/Network.vue` stays, and its lines are all of one weight; what is handed is read as a figure, on the line or
-  in the table under the drawing. Direction is an arrow, not a width.
-* **A hairline may part two things of different kinds; never two of the same.** The ruled paper that went is a rule
-  under every row of one register. A single hairline between the head and its rows, over a total, or between two
-  groups of controls that ask different questions, is structure and stays. Two rows of one register, two readings of
-  one panel, two cells of one table: nothing between them but room.
-* **A panel may hold parts, and the parts may be parted.** "No box inside a box" forbids a second bordered, raised,
-  rounded ground inside a tile. It does not forbid a tile from holding two parts with a hairline between them, which
-  is the statement's own shape, and the register's with its head.
-
-An engineer who thinks a surface needs an exception to any of this writes it in `known/borrowed.json` with the reason;
-nothing else closes such a line.
+- Half of a block is empty, or two blocks beside each other hold the same drawing.
+- Two pieces of lime in one window; or lime for what is merely good.
+- The highest column marked as if it were now. The wave is for now alone.
+- Everything dimmed at rest because something is chosen from the start.
+- A drawing under the round button. In a cut corner nothing stands but the button.
+- A hue taken because it is pretty. Ask what the matter is.
+- Hatching for decoration. It says: this did not happen, or is not known.
+- A name cut off beside empty room; two names on each other at 390.
+- A figure written into a heading, a finding made a title.
+- `?? 0` for what is not known.
+- A number of one's own in a stylesheet; a class called like one of `charts/marks.css`.
+- A page made only for Arabic or only for dark.
