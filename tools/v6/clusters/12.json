@@ -65,7 +65,7 @@
      "stand in Arabic, dark, narrow and in large text"
     ],
     "mobile/test/theme_of_the_device_test.dart": [
-     "who chose nothing sees the app go dark with the device, and back",
+     "who chose the device sees the app go dark with it, and back",
      "a theme somebody chose stays whatever the device does, and is remembered"
     ]
    },
@@ -153,7 +153,7 @@
     "backend/resources/js/office/notices.test.mjs": [
      "every shape, movement and picture of the office stands in the notices, by its name or by the figure it belongs to",
      "each source is named with its exact revision and its licence, whose whole text is there",
-     "the build writes the notices of the office beside the licences of the code, on one page that goes with every copy"
+     "the build writes the notices of the office and of the letters beside the licences of the code, on one page that goes with every copy"
     ],
     "mobile/test/office_state_test.dart": [
      "weigh less than four megabytes, each named with its source and licence"

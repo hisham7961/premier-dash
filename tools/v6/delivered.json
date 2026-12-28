@@ -2710,7 +2710,7 @@
   "tests": [
    "notices.test.mjs::every shape, movement and picture of the office stands in the notices, by its name or by the figure it belongs to",
    "notices.test.mjs::each source is named with its exact revision and its licence, whose whole text is there",
-   "notices.test.mjs::the build writes the notices of the office beside the licences of the code, on one page that goes with every copy",
+   "notices.test.mjs::the build writes the notices of the office and of the letters beside the licences of the code, on one page that goes with every copy",
    "weigh less than four megabytes, each named with its source and licence",
    "the licences of the app name where the pictures of the office come from"
   ],
@@ -3255,7 +3255,7 @@
    "every reference of the specification was examined at an exact revision, with its licence and what became of it",
    "every shape, movement and picture of the office stands in the notices, by its name or by the figure it belongs to",
    "each source is named with its exact revision and its licence, whose whole text is there",
-   "the build writes the notices of the office beside the licences of the code, on one page that goes with every copy",
+   "the build writes the notices of the office and of the letters beside the licences of the code, on one page that goes with every copy",
    "a building keeps its face: said, or from its name, and offices differ",
    "the name on the wall is whole and within it, in Arabic and in English, however long",
    "going over from anything into anything, even interrupted, no hand and no head leaps",

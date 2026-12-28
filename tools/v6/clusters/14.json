@@ -15,7 +15,7 @@
         "backend/resources/js/office/notices.test.mjs": [
           "every shape, movement and picture of the office stands in the notices, by its name or by the figure it belongs to",
           "each source is named with its exact revision and its licence, whose whole text is there",
-          "the build writes the notices of the office beside the licences of the code, on one page that goes with every copy"
+          "the build writes the notices of the office and of the letters beside the licences of the code, on one page that goes with every copy"
         ]
       }
     },

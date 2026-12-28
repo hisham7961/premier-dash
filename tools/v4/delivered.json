@@ -10498,7 +10498,7 @@
   "state": "tested",
   "evidence": "Every page of the centre was opened on the web and on the phone over the real API with tools/screens/tour.mjs and tools/screens/tour-phone.mjs, in Arabic from the right and English from the left, light and dark, at a desk and on a phone. Of the centre alone that was on 23 December 236 pages in 1591 openings as the owner and 215 in 1389 as the other readers on the web, and 2019 looks on the phone, and once more over the joined tree on both; no text under WCAG AA, no page wider than its window and no words cut off or written over others were left. Which way a sentence runs is not measured by it. Loading, empty, error, forbidden, offline and unknown are states of components/StateBlock.vue and mobile/lib/ui/widgets/states.dart, and `--states` draws the first five on every page. The theme that follows the device is stores/ui.js on the web, which now draws a page again when the device changes while it is open, and mobile/lib/state/app_state.dart on the phone. Contrast is measured by the tour on every page as it is painted, and on the palette by lib/contrast.test.mjs, lib/tokens.test.mjs and mobile/test/palette_parity_test.dart; sizes by lib/layout.test.mjs and mobile/test/handset_layout_test.dart. These suites passed in the round at `9f99827e`. Passed in the full round of 2026-12-23 at `9f99827e`.",
   "tests": [
-   "ordinary and muted text are readable on every surface, in both themes",
+   "what is written is readable on every ground",
    "an unknown state says so in both languages, with no",
    "a page that follows the device is drawn again when the device goes dark, and back",
    "every semantic tone clears 4.5:1 on the surface it is drawn on"
