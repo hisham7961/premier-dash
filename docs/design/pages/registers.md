@@ -319,15 +319,28 @@ line of text for anybody else.
 
 ---
 
-## 4. Pages not touched, and why
+## 4. What this pass covered
+
+The **Records** group of the menu is nine registers and the eight records behind them —
+`/orders`, `/customers`, `/purchase-orders`, `/suppliers`, `/invoices`, `/payments`, `/products`,
+`/stock`, `/deliveries`. Sixteen of those seventeen surfaces are carried through here.
+
+### Not touched, and why
 
 | Page | Why it is right as it is |
 |---|---|
+| `/stock` | a nested table of warehouses under items, with its own expanding rows: it is not a T3 register, and a lead would have to state one quantity across units it cannot add |
 | `/sales` (T2) | an analytical centre, not a register: it leads with its flow already |
 | `/inventory` (T2) | leads with its own drawing of ages, as `SYSTEM.md` asks |
-| `/stock` | a nested table of warehouses under items, with its own expanding rows: not a T3 register, and the lead would have to state a quantity across units it cannot add |
-| `/customers` segments view | a view of the same list and already one instrument |
+| `/products/:id`, its lead | the page already set one figure alone with the facts that qualify it beside it; only the four cards under it moved |
+| `/customers` segments view | a view of the same list, and already one instrument |
 | `CustomerProductsPanel` | the body of the activity part while its tab is on it; it carries no card of its own |
+
+### Registers of the same kind still to carry it through
+
+Named rather than claimed: `/subscriptions`, `/reorder`, `/abc`, and the rules pages of the
+commerce and supply centres. Each is a T3 register that this pass did not reach; the lead, the
+lenses and `RowLine` are what they want.
 
 ---
 
