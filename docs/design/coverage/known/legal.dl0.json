@@ -2,19 +2,144 @@
   "renamed": [],
   "reasons": [
     {
-      "page": "legal|frame",
-      "what": "ابحث في المركز|Search the cent|Search in the cent",
-      "why": "Every page of the centre carries one magnifier: it opens the map of the centre, and what it finds comes with the first letter typed. The tour types nothing into it, so what the old search field led to is not pressed from here."
+      "page": "legal(\\..*)?|frame",
+      "what": "بلاغات الضرر|الأطراف ذات العلاقة|مقارنة الكيانات|المنتجات والأسواق|الضوابط الإعدادات|التقويم التقويم والموافقات|Adverse events|Related parties|Entities compared",
+      "why": "Every page of the centre carries one magnifier in the command bar. It opens the map of the centre, and what it finds comes with the first letter typed; the tour types nothing into it, so what the search field led to is not opened from here. Each page it named is in the menu under its own group."
     },
     {
-      "page": "legal|frame",
-      "what": "بلاغات الضرر|الأطراف ذات العلاقة|مقارنة الكيانات|Adverse events|Harm reports|Related parties",
-      "why": "Every page of the centre carries one magnifier: it opens the map of the centre, and what it finds comes with the first letter typed. The tour types nothing into it, so what the old search field led to is not pressed from here. The pages it named are in the menu of their own group."
+      "page": "legal(\\..*)?|frame",
+      "what": "^10 \"الصفحات\"|^\\d+ \"(الصفحات|Pages)\"",
+      "why": "Every page of the centre carries one magnifier in the command bar. It opens the map of the centre, and what it finds comes with the first letter typed; the tour types nothing into it, so what the search field led to is not opened from here. The count of pages found stands with the words that were typed."
     },
     {
-      "page": "legal|frame",
-      "what": "by a press$|^(gone: )?(GET|PUT|POST|PATCH) .*(/search\\?|product|related-parties|intercompany-links|choices/view)",
-      "why": "Every page of the centre carries one magnifier: it opens the map of the centre, and what it finds comes with the first letter typed. The tour types nothing into it, so what the old search field led to is not pressed from here. The requests came from the pages it led to."
+      "page": "legal(\\..*)?|frame",
+      "what": "(GET) /legal/(search\\?|product|intercompany-links|choices/view|entities/\\d+/related-parties)",
+      "why": "Every page of the centre carries one magnifier in the command bar. It opens the map of the centre, and what it finds comes with the first letter typed; the tour types nothing into it, so what the search field led to is not opened from here. The questions were put by the pages it led to."
+    },
+    {
+      "page": "frame",
+      "what": "^لوحة بريمير$|^الامتثال$|^المعروض الآن: |^\\\"?system\\\"?",
+      "why": "The name of the product and of the centre stand in the menu and the command bar, the companies shown are named on the button of the view, and the ground is chosen between light, dark and as the machine has it in the menu of the account."
+    },
+    {
+      "page": "legal.cases",
+      "what": "^أي موعد$|^\\\"?الموعد التالي\\\"?",
+      "why": "The register has it as a lens over the rows, with its count, in place of a box among the filters; the address it writes is the same one."
+    },
+    {
+      "page": "legal.risks",
+      "what": "^أي موعد$|^\\\"?الموعد القانوني\\\"? \\(choice\\)",
+      "why": "The register has it as a lens over the rows, with its count, in place of a box among the filters; the address it writes is the same one."
+    },
+    {
+      "page": "legal.cases|legal.risks",
+      "what": "passed=1",
+      "why": "It is the lens of days passed over the rows, which keeps what the register is filtered to; a count of none is not offered as a way on."
+    },
+    {
+      "page": "legal.risks",
+      "what": "^اليوم الذي يحدّده القانون|^يمكن أيضاً حسابه لاحقاً|^ما قد تكلّفه فوق|^المستندات اللازمة لإغلاقها|\\(checkbox\\)|\\((date|text|long text)\\)|هل الغرامة معروفة",
+      "why": "The box nobody has to fill waits under one line of the form, More details, which names what is in it. Nothing about the box or what it sends is different."
+    },
+    {
+      "page": "legal.cases",
+      "what": "\\((date|text|long text|choice)\\)|^\\\"?(الطرف الآخر|الرقم المرجعي|آخر يوم للرد|الدولة|من سيتولّاها)",
+      "why": "The box nobody has to fill waits under one line of the form, More details, which names what is in it. Nothing about the box or what it sends is different."
+    },
+    {
+      "page": "legal.risks",
+      "what": "^مفروضة أو متفق عليها لا يُحتسب|^المعروف أنه يقع بين",
+      "why": "The same words are behind the mark beside the figure, and the range itself is written in full."
+    },
+    {
+      "page": "legal.risks|legal.risk",
+      "what": "انقضى",
+      "why": "The day and how far behind it lies are said together, in the colour of what has passed."
+    },
+    {
+      "page": "legal.calendar|legal.inbox|legal.inbox.everybody|legal.approvals",
+      "what": "(منذ|بعد|قبل) (يوماً|أيام)|^(منذ|بعد) (# يوماً|# أيام|يوم واحد|يومين)|^\\d+ \\\"(منذ|بعد)",
+      "why": "How far off a day is stands once with the day, over all that falls on it, and not again on each line under it."
+    },
+    {
+      "page": "legal.calendar",
+      "what": "^مُراجَع$|^ينتهي$",
+      "why": "The quiet line of an entry says both, joined with the entity, the place and who holds it."
+    },
+    {
+      "page": "legal.calendar",
+      "what": "مواعيد فاتت ولم تُسوَّ",
+      "why": "The count stands beside the lead, under the same name, as the way to those entries."
+    },
+    {
+      "page": "legal.inbox",
+      "what": "^# متأخرة$|^# موعدها خلال|^اثنان موعدهما|^لا شيء ينتظرك|^\\\"?الموعد\\\"? \\(choice\\)",
+      "why": "The counts are the lenses of the page now, each with its number and each a way to those rows, in place of a sentence and a box among the filters."
+    },
+    {
+      "page": "legal.inbox.everybody",
+      "what": "^# (متأخراً|متوقفة|موعدها|ليست لدى)|^\\d+ \\\"(متأخراً|متوقفة|موعدها)",
+      "why": "The counts are the lenses of the page now, each with its number and each a way to those rows."
+    },
+    {
+      "page": "legal.cases",
+      "what": "^\\\"من سيتولّاها\\\" does not offer",
+      "why": "The box asks for the people of the company the case is of, once that company is chosen; the server names who they are."
+    },
+    {
+      "page": "legal.case",
+      "what": "^صدر القرار في #",
+      "why": "The day of the decision is a stage of the proceeding, in the column of stages, with its own day."
+    },
+    {
+      "page": "legal.risk",
+      "what": "^عن هذه المخاطرة$",
+      "why": "What the closing of a risk asks for stands under its own name in the record; the words that led to it are not needed there."
+    },
+    {
+      "page": "legal.risk|legal.duty",
+      "what": "the column \\\"(البصمة|هل يُعتد به اليوم؟)\\\"",
+      "why": "It is in the row still: in the quiet line under the name of the paper, where it says more than the usual."
+    },
+    {
+      "page": "legal.risk",
+      "what": "^\\\"تحديث\\\" is",
+      "why": "The act names what it changes for whoever hears the page."
+    },
+    {
+      "page": "legal.officer",
+      "what": "the column \\\"ما أطلقها\\\"",
+      "why": "What set a run going is in the quiet line under its day, and said once under the list where every run shares it."
+    },
+    {
+      "page": "legal.review",
+      "what": "Cedarline Medical Supplies$",
+      "why": "The company is said once with the step, where every line under it is of the same one; the line itself is whole."
+    },
+    {
+      "page": "legal.legalHistory",
+      "what": "the column \\\"",
+      "why": "The history is an agenda of days: what happened, about what, in what state and by whom are one entry under its day."
+    },
+    {
+      "page": "legal.status",
+      "what": "^تظهر أولاً دائماً",
+      "why": "The words stand beside the tile without speaking of where the share is on the page."
+    },
+    {
+      "page": "legal.status",
+      "what": "^\\\"?مسح الاختيارات",
+      "why": "The same name is a button now, in the bar of the filters, and lets go of the same choices."
+    },
+    {
+      "page": "legal.status",
+      "what": "the table \\\"كل الكيانات\\\" had",
+      "why": "The entities with nothing to count are named together under the table, each a way to its own page."
+    },
+    {
+      "page": "legal.status",
+      "what": "^\\\"إدخال قائمة التزامات\\\"|the table \\\"الالتزامات\\\"|due=overdue",
+      "why": "The filter named due is a lens over the rows now, and what it narrows to is the same list at the same address."
     }
   ]
 }
