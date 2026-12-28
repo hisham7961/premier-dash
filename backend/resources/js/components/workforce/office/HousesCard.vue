@@ -25,6 +25,7 @@ const { t, locale } = useI18n();
 </template>
 
 <style scoped>
-.houses { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.houses__one { width: 100%; max-width: none; min-height: 44px; align-items: center; box-shadow: none; }
+.houses { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.houses__one { width: 100%; max-width: none; min-height: 44px; align-items: center; text-align: start; white-space: normal; border-radius: var(--corner-inner); box-shadow: none; }
+.houses__one :deep(.plate__name) { overflow: visible; line-height: var(--leading-head); }
 </style>
