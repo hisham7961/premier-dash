@@ -93,9 +93,9 @@ final readonly class SupplyGround implements TellsAGround
         }
 
         $figures = new FiguresOfTheGround($ask);
-        $told = $figures->totals(['store_article_sales', 'store_article_pieces'], ['article' => [(string) $thing]]);
+        $told = $figures->totals($names = ['store_article_sales', 'store_article_pieces', 'store_article_pieces_given_back'], ['article' => [(string) $thing]]);
 
-        return ['price' => $figures->present(Pooled::ratio($told['store_article_sales'], $told['store_article_pieces']), Unit::MONEY, 'store_article_sales', 'store_article_pieces')];
+        return ['price' => $figures->present(Pooled::pieceKept(...array_values($told)), Unit::MONEY, ...$names)];
     }
 
     /** @return array<string, array{name: string, values: array<string, Present>}> the last order at each supplier, with its price, number and days */

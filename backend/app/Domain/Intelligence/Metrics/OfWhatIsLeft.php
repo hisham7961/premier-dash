@@ -106,6 +106,9 @@ final class OfWhatIsLeft implements MetricsOfAnArea
             self::read('store_article_pieces_back', ['en' => 'Pieces of these orders that came back', 'ar' => 'القطع العائدة من هذه الطلبات'], [
                 'en' => 'Of the pieces sold in these days, those that came back until today.', 'ar' => 'ما عاد حتى اليوم من القطع المباعة في هذه الأيام.',
             ], $sold, ValueType::DECIMAL, 'coalesce(sum(f.pieces_back), 0)', ['higherIsBetter' => false]),
+            self::read('store_article_pieces_given_back', ['en' => 'Pieces of these orders whose money was given back', 'ar' => 'القطع التي أُعيد ثمنها من هذه الطلبات'], [
+                'en' => 'Of the pieces sold in these days, those that came back and whose money was given back until today. One that was exchanged, or whose money is still waited for, is not among them.', 'ar' => 'ما عاد من القطع المباعة في هذه الأيام وأُعيد ثمنه حتى اليوم. ولا يدخل فيه ما استُبدل ولا ما لم يُعد ثمنه بعد.',
+            ], $sold, ValueType::DECIMAL, 'coalesce(sum(f.pieces_out), 0)', ['higherIsBetter' => false]),
             self::ratio('store_article_back_rate', ['en' => 'Pieces that came back out of a hundred', 'ar' => 'القطع العائدة من كل مئة'], [
                 'en' => 'Of a hundred pieces sold in these days, how many came back until today.', 'ar' => 'كم عاد حتى اليوم من كل مئة قطعة بيعت في هذه الأيام.',
             ], $sold, ValueType::PERCENT, ['store_article_pieces_back', 'store_article_pieces'], ['higherIsBetter' => false]),

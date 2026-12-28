@@ -73,13 +73,13 @@ final readonly class Overview implements View
             ->block('look', self::say('look.title'), static fn (): Sentences => self::look($ask, $look['told'], $paid, $look['left']))
             ->block('spent', self::say('overview.spent'), static fn (): Figures => self::spent($ask, $figures, $filters))
             ->block('beside', self::say('overview.beside'), static fn (): Figures => self::beside($ask, $figures, $paid['elsewhere'] ?? []), P::ENTERPRISE_VIEW_COMMERCE)
-            ->block('left', self::say('overview.left'), static fn (): Steps => self::left($ask, $figures, $paid['elsewhere'] ?? []), P::ENTERPRISE_VIEW_COMMERCE, P::FINANCE_VIEW_PROFIT)
-            ->block('pays', self::say('overview.pays'), static fn (): Figures => self::pays($ask, $figures, $paid['elsewhere'] ?? []), P::ENTERPRISE_VIEW_COMMERCE, P::FINANCE_VIEW_PROFIT)
+            ->block('left', self::say('overview.left'), static fn (): Steps => self::left($figures, $paid['elsewhere'] ?? []), P::ENTERPRISE_VIEW_COMMERCE, P::FINANCE_VIEW_PROFIT)
+            ->block('pays', self::say('overview.pays'), static fn (): Figures => self::pays($figures, $paid['elsewhere'] ?? []), P::ENTERPRISE_VIEW_COMMERCE, P::FINANCE_VIEW_PROFIT)
             ->block('course', self::say('overview.course'), static fn (): Course => self::course($ask, $figures, $filters, $look['changed'], $mayCompare))
             ->block('accounts', self::say('overview.accounts'), fn (): Table => $this->byAccount($ask, $figures, $filters))
             ->block('ways', self::say('overview.ways'), static fn (): Leads => new Leads('ways', self::say('overview.ways'), array_map(static fn (string $one): array => ['key' => $one, 'title' => self::say($one.'.title'), 'says' => self::say($one.'.about'), 'link' => self::way($one)],
                 ['campaigns', 'budget', 'claims', 'creatives', 'funnel', 'customers', 'seasons', 'experiments'])))
-            ->answer($this->accounts->coverage($ask->companies, 'ad_days', ...($mayCompare ? ['orders'] : [])), array_column(self::elsewhere($paid), 'said'), self::say('overview.method', ['currency' => $figures->currency()]));
+            ->answer($this->accounts->coverage($ask->companies, 'ad_days', ...($mayCompare ? ['orders'] : [])), [...array_column(self::elsewhere($paid), 'said'), ...($mayCompare ? array_filter([$this->accounts->onAnotherClock($ask->companies)]) : [])], self::say('overview.method', ['currency' => $figures->currency()]));
     }
 
     /** With no account at all there is one thing to say, and no empty chart. */
@@ -153,36 +153,36 @@ final readonly class Overview implements View
     }
 
     /** @param  list<array{key: string, orders: Metric, sales: Metric}>  $elsewhere */
-    private static function left(Ask $ask, AdFigures $figures, array $elsewhere): Steps
+    private static function left(AdFigures $figures, array $elsewhere): Steps
     {
-        [$left, $told] = Leftover::of($ask, $figures);
+        $left = Leftover::of($figures)->after;
         $of = $left->sale->money();
 
         return new Steps('left', self::say('overview.left'), self::nameOf('store_sales_net'), $left->sale, array_map(static fn (Part $one): array => [
-            'key' => $one->key, 'title' => self::nameOf($one->key), 'value' => $one->amount === null ? ($one->why ?? Metric::unavailable('data_not_available')) : self::off($one->amount, $told[$one->key]),
+            'key' => Leftover::figureOf($one->key), 'title' => self::nameOf(Leftover::figureOf($one->key)), 'value' => $one->amount === null ? ($one->why ?? Metric::unavailable('data_not_available')) : self::off($one->amount, $one),
             'share' => $one->amount === null || $of === null || ! $of->isPositive() ? null : (string) $one->amount->amount->multipliedBy(100)->dividedBy($of->amount, 1, RoundingMode::HalfUp), 'link' => null,
         ], $left->parts), self::say('overview.after'), PaidElsewhere::told($left->amount, $elsewhere, true), self::say('overview.left_how'));
     }
 
     /** The return at which nothing is left, beside the return there is: both on net sales, so that they may be compared. @param  list<array{key: string, orders: Metric, sales: Metric}>  $elsewhere */
-    private static function pays(Ask $ask, AdFigures $figures, array $elsewhere): Figures
+    private static function pays(AdFigures $figures, array $elsewhere): Figures
     {
-        [, $told, $before] = Leftover::of($ask, $figures);
-        $orders = $figures->totals(['store_order_count'])['store_order_count'];
+        $its = Leftover::of($figures);
+        $told = $figures->totals(['store_order_count', 'ad_spend']);
 
         return new Figures('pays', self::say('overview.pays'), [
-            new Tile('margin', self::say('overview.margin'), Unit::on($before->share, Unit::PERCENT), says: self::say('overview.margin_how')),
-            new Tile('needed', self::say('overview.needed'), Unit::on(UnitEconomics::breakEvenReturn($before->share), Unit::TIMES), says: self::say('overview.needed_how')),
-            new Tile('there_is', self::say('overview.there_is'), Unit::on(PaidElsewhere::told(Pooled::ratio($before->sale, $told['ad_spend']), $elsewhere, true), Unit::TIMES), says: self::say('overview.there_is_how')),
-            new Tile('most', self::say('overview.most'), UnitEconomics::mostForAnOrder(Pooled::ratio($before->sale, $orders), $before->share), says: self::say('overview.most_how')),
+            new Tile('margin', self::say('overview.margin'), Unit::on($its->margin, Unit::PERCENT), says: self::say('overview.margin_how')),
+            new Tile('needed', self::say('overview.needed'), Unit::on(UnitEconomics::breakEvenReturn($its->margin), Unit::TIMES), says: self::say('overview.needed_how')),
+            new Tile('there_is', self::say('overview.there_is'), Unit::on(PaidElsewhere::told(Pooled::ratio($its->after->sale, $told['ad_spend']), $elsewhere, true), Unit::TIMES), says: self::say('overview.there_is_how')),
+            new Tile('most', self::say('overview.most'), UnitEconomics::mostForAnOrder(Pooled::ratio($its->after->sale, $told['store_order_count']), $its->margin), says: self::say('overview.most_how')),
         ], self::say('overview.pays_how'));
     }
 
-    private static function off(Money $amount, Metric $told): Metric
+    private static function off(Money $amount, Part $of): Metric
     {
         $off = Metric::ok($amount->negated());
 
-        return $told->isEstimated() ? $off->doubted((string) $told->basisIn('en'), (string) $told->basisIn('ar')) : $off;
+        return $of->basis === null ? $off : $off->doubted($of->basis, (string) $of->basisAr);
     }
 
     /**

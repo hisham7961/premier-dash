@@ -21,7 +21,7 @@ final readonly class SupplyWays implements ScenarioModel
 
     public function version(): int
     {
-        return 2;
+        return 3;
     }
 
     public function levers(): array

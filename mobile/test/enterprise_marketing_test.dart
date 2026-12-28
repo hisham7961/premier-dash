@@ -108,6 +108,35 @@ void main() {
     }
   });
 
+  testWidgets('one that was ended before its planned day says so', (tester) async {
+    for (final (planned, isEarly) in [('2026-05-31', true), ('2026-05-20', false)]) {
+      final its = {..._read, 'planned_until': planned};
+      final list = await openEnterprise(
+        tester,
+        page: (auth, filters) => ExperimentsScreen(auth: auth, filters: filters),
+        permissions: _reading,
+        answers: {
+          '$_at/experiments': {
+            'data': [its],
+            'meta': _meta,
+          },
+        },
+      );
+      expect(list.says('Ended before its planned day'), isEarly, reason: planned);
+
+      final screen = await openEnterprise(
+        tester,
+        page: (auth, filters) => ExperimentScreen(5, auth: auth, filters: filters),
+        permissions: _reading,
+        answers: {
+          '$_at/experiments/5': {'data': its},
+        },
+      );
+      expect(screen.says('can take an accident for a result'), isEarly, reason: planned);
+      expect(screen.says('Planned last day'), isEarly, reason: planned);
+    }
+  });
+
   testWidgets('what was counted goes out as two groups over what was seen', (tester) async {
     final screen = await openEnterprise(
       tester,

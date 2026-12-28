@@ -47,7 +47,7 @@ final class WordsOfThisRelease
         parcels_priced parcels_returned parcels_sent parcels_timed parcels_tries_told payment_failure_rate payment_fee_rate payment_fees payment_refunds payments_failed payments_not_settled
         payments_only_held payments_refunded payments_taken payments_tried payout_fees payout_parts payouts_coming payouts_held payouts_paid platform_roas received received_from_payouts
         service_calls service_cost service_error_rate service_errors service_seconds_up service_seconds_watched service_uptime service_use settled stock_with_others stock_with_others_damaged
-        stock_with_others_free stock_with_others_value store_article_back_rate store_article_cost store_article_margin store_article_pieces store_article_pieces_back store_article_profit
+        stock_with_others_free stock_with_others_value store_article_back_rate store_article_cost store_article_margin store_article_pieces store_article_pieces_back store_article_pieces_given_back store_article_profit
         store_article_sales store_article_sales_with_cost store_cancel_rate store_cost_of_goods store_customers store_delivery_cost store_given_back_of_orders store_goods_cost store_items_sold
         store_line_sales store_marketplace_fees store_new_customers store_order_count store_orders_cancelled store_orders_placed store_orders_unpaid store_orders_with_cost store_payment_fees
         store_reductions store_refunded store_return_rate store_returns store_sales store_sales_kept store_sales_net store_sales_unpaid store_shipping_charged store_tax store_way_back_cost

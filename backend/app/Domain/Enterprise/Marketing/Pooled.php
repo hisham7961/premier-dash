@@ -63,6 +63,18 @@ final class Pooled
         return Metric::ok($figure instanceof BigDecimal ? $figure->strippedOfTrailingZeros() : $figure)->asSureAs($of, $by);
     }
 
+    /** What a piece was sold for, of those whose money was not given back: the sales are told without what was. */
+    public static function pieceKept(Metric $sales, Metric $pieces, Metric $givenBack): Metric
+    {
+        foreach ([$pieces, $givenBack] as $one) {
+            if (! $one->isAvailable() || $one->value === null) {
+                return Metric::missingAs($one);
+            }
+        }
+
+        return self::ratio($sales, Metric::ok(BigDecimal::of((string) $pieces->decimal())->minus((string) $givenBack->decimal()))->asSureAs($pieces, $givenBack));
+    }
+
     /** By how many of a hundred the second differs from the first, to a tenth. Null where one of them is not known or the first is nought. */
     public static function moved(Metric $from, Metric $to): ?BigDecimal
     {

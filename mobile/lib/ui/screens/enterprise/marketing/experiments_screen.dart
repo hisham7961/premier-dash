@@ -64,6 +64,7 @@ class ExperimentsScreen extends StatelessWidget {
             chips: [experimentChip(strings, one)],
             lines: [
               if (one['verdict'] != null) t('verdicts.${one['verdict']}'),
+              if (hasEndedEarly(one)) t('endedBefore'),
               together(strings, [
                 daysOf(context, one),
                 t(

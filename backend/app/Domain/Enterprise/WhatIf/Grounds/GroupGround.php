@@ -81,18 +81,18 @@ final readonly class GroupGround implements TellsAGround
     /** @return array<string, Present> */
     private function sold(FiguresOfTheGround $all, int $company): array
     {
-        $told = $all->totals(['ad_spend', 'marketing_efficiency', 'store_sales_net', 'store_order_count', 'store_article_sales_with_cost', 'store_article_cost', 'store_delivery_cost', 'store_marketplace_fees', 'store_payment_fees', 'store_article_back_rate', 'service_cost'], [], $all->ofCompany($company));
-        $isAdvertised = $told['ad_spend']->money()?->isPositive() === true && $told['marketing_efficiency']->isAvailable();
+        $told = $all->totals(['ad_spend', 'store_sales_net', 'store_order_count', 'store_article_sales_with_cost', 'store_article_cost', 'store_delivery_cost', 'store_marketplace_fees', 'store_payment_fees', 'store_article_pieces', 'store_article_pieces_given_back', 'service_cost'], [], $all->ofCompany($company));
+        $isAdvertised = ($return = Pooled::ratio($told['store_sales_net'], $told['ad_spend']))->isAvailable();
 
         return [
             'spend' => $all->present($told['ad_spend'], Unit::MONEY, 'ad_spend'),
             // All that is sold stands over all that is spent, or beside it where nothing is: in either case it is counted once.
-            ...($isAdvertised ? ['return' => $all->present($told['marketing_efficiency'], Unit::TIMES, 'marketing_efficiency')] : ['other_sales' => $all->present($told['store_sales_net'], Unit::MONEY, 'store_sales_net')]),
+            ...($isAdvertised ? ['return' => $all->present($return, Unit::TIMES, 'store_sales_net', 'ad_spend')] : ['other_sales' => $all->present($told['store_sales_net'], Unit::MONEY, 'store_sales_net')]),
             'order_value' => $all->present(Pooled::ratio($told['store_sales_net'], $told['store_order_count']), Unit::MONEY, 'store_sales_net', 'store_order_count'),
             'goods' => $all->present(Pooled::ratio($told['store_article_cost'], $told['store_article_sales_with_cost'], 100), Unit::PERCENT, 'store_article_cost', 'store_article_sales_with_cost'),
             'delivery' => $all->present(Pooled::ratio($told['store_delivery_cost'], $told['store_order_count']), Unit::MONEY, 'store_delivery_cost', 'store_order_count'),
             'fees' => $all->present(Pooled::ratio(Pooled::sum([$told['store_marketplace_fees'], $told['store_payment_fees']]), $told['store_sales_net'], 100), Unit::PERCENT, 'store_marketplace_fees', 'store_payment_fees', 'store_sales_net'),
-            'returns' => $all->present($told['store_article_back_rate'], Unit::PERCENT, 'store_article_back_rate'), 'service_costs' => $all->present($told['service_cost'], Unit::MONEY, 'service_cost'),
+            'returns' => $all->present(Pooled::ratio($told['store_article_pieces_given_back'], $told['store_article_pieces'], 100), Unit::PERCENT, 'store_article_pieces_given_back', 'store_article_pieces'), 'service_costs' => $all->present($told['service_cost'], Unit::MONEY, 'service_cost'),
         ];
     }
 

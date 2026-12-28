@@ -224,4 +224,25 @@ final class WhatIsWrittenHereTest extends TestCase
         $told = $this->asks('POST', "experiments/{$id}/{$step}", $with)->assertStatus($status);
         $this->assertStringContainsString((string) trans('enterprise_marketing.problems.'.$why, locale: 'en'), (string) json_encode($told->json(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     }
+
+    /** Planned for three weeks and ended on the second day, because it looked good. */
+    #[Test]
+    public function an_experiment_ended_before_its_planned_day_says_so_in_its_record_the_list_and_the_question(): void
+    {
+        $told = [];
+
+        foreach (['2026-05-11', '2026-05-31'] as $last) {
+            $this->travelTo(CarbonImmutable::parse('2026-05-08 09:00', 'Asia/Kuwait'));
+            $id = $this->asks('POST', 'experiments', ['ends_on' => '2026-05-31'] + self::PLAN)->assertCreated()->assertJsonPath('data.planned_until', null)->json('data.id');
+            $this->travelTo(CarbonImmutable::parse($last.' 20:00', 'Asia/Kuwait'));
+            $this->asks('POST', "experiments/{$id}/begin", ['lock_version' => 1])->assertOk();
+            $this->asks('POST', "experiments/{$id}/end", ['lock_version' => 2, 'last_day' => $last])->assertOk()->assertJsonPath('data.ends_on', $last)->assertJsonPath('data.planned_until', '2026-05-31');
+            $question = $this->asks('POST', "experiments/{$id}/board", ['lock_version' => 3])->assertOk()->json('data.decision.id');
+            $asked = StrategyDecision::query()->withoutGlobalScopes()->findOrFail($question)->getRawOriginal('asked');
+            $row = array_column($this->page('experiments')['blocks']['experiments']['rows'], null, 'link')['/enterprise/marketing/experiments/'.$id.'?entity='.$this->ours->id];
+            $told[] = [str_contains(json_encode($row['cells']['result'], JSON_UNESCAPED_SLASHES), 'Ended before its planned last day, 31 May 2026'), str_contains($asked, '"last": "'.$last.'"') && str_contains($asked, '"planned": "2026-05-31"')];
+        }
+
+        $this->assertSame([[true, true], [false, false]], $told);
+    }
 }

@@ -24,7 +24,11 @@ final class CostsOfASale
     private const array NAMES = [
         Kind::GOODS => ['Cost of the goods', 'تكلفة البضاعة'], Kind::MARKETPLACE_FEE => ['Kept by the marketplace', 'ما احتجزه السوق'], Kind::PAYMENT_FEE => ['Payment fee', 'رسوم الدفع'],
         Kind::DELIVERY => ['Delivery', 'التوصيل'], Kind::WAY_BACK => ['Way back', 'طريق العودة'], self::ADVERTISING => ['Advertising', 'الإعلان'],
+        Kind::GIVEN_BACK => ['Given back', 'ما أُعيد للعملاء'],
     ];
+
+    /** What the figures of {@see self::ofOrdered} are asked by. */
+    public const array ORDERED = ['store_sales_kept', 'store_given_back_of_orders', ...self::FIGURES];
 
     /** @return array{en: string, ar: string} */
     public static function called(string $cost): array
@@ -48,5 +52,23 @@ final class CostsOfASale
         $sale = $figures['store_sales_kept'] ?? Metric::unavailable(Unavailable::NO_ACTIVITY);
 
         return Contribution::of($sale, array_map(static fn (string $cost): Part => self::part($cost, $figures[self::FIGURES[$cost]] ?? Metric::unavailable(Unavailable::NO_COST_BASIS)), array_keys(self::FIGURES)));
+    }
+
+    /**
+     * The same, begun from what was ordered: what was given back of these very orders is the first thing taken off. Its share
+     * may be held against sales that nothing was taken off yet, as those a budget or a customer brings.
+     *
+     * @param  array<string, Metric>  $figures  those of {@see self::ORDERED}, of the same orders
+     */
+    public static function ofOrdered(array $figures, Part ...$also): Left
+    {
+        [$kept, $back] = [$figures['store_sales_kept'] ?? Metric::unavailable(Unavailable::NO_ACTIVITY), $figures['store_given_back_of_orders'] ?? Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE)];
+        $known = $kept->money() !== null && $back->money() !== null;
+        $ordered = $known ? Metric::ok($kept->money()->plus($back->money()))->asSureAs($kept, $back) : $kept;
+
+        return Contribution::of($ordered, [
+            ...($known ? [self::part(Kind::GIVEN_BACK, $back)] : []),
+            ...array_map(static fn (string $cost): Part => self::part($cost, $figures[self::FIGURES[$cost]] ?? Metric::unavailable(Unavailable::NO_COST_BASIS)), array_keys(self::FIGURES)), ...array_values($also),
+        ]);
     }
 }

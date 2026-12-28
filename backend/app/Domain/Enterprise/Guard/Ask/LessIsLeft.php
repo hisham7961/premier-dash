@@ -114,7 +114,11 @@ final class LessIsLeft extends OverACompany
     private function of(LegalEntity $company, DateRange $days, string $currency): ?array
     {
         return ReadOnce::of("what is left of company {$company->id} {$days->key()} {$currency}", function () use ($company, $days, $currency): ?array {
-            $run = fn (array $query): array => $this->figures->run((int) $company->id, $query, $days->startDate(), $days->endDate(), $currency)->totals;
+            $numbers = function (string ...$names) use ($company, $days, $currency): array {
+                $its = $this->figures->run((int) $company->id, ['metrics' => $names], $days->startDate(), $days->endDate(), $currency)->totals;
+
+                return array_map(static fn (string $one): ?BigDecimal => self::number($its[$one] ?? null), $names);
+            };
             $told = array_find($this->figures->run((int) $company->id, ['metrics' => ['store_sales_kept', 'store_orders_with_cost', ...array_values(CostsOfASale::FIGURES)], 'dimensions' => ['cost_known'], 'totals' => false], $days->startDate(), $days->endDate(), $currency)->rows, static fn (ResultRow $one): bool => ($one->keys['cost_known'] ?? null) === 'known')?->metrics;
 
             if ($told === null) {
@@ -135,12 +139,12 @@ final class LessIsLeft extends OverACompany
                 $one->amount === null || $parts[$one->key] = $of(BigDecimal::of($one->amount->amount)->abs());
             }
 
-            // Advertising is spent on everything that was sold, so it is held against all of it.
-            $all = $run(['metrics' => ['ad_share_of_sales']])['ad_share_of_sales'] ?? null;
-            $ads = self::number($all);
-            $ads === null || $parts[CostsOfASale::ADVERTISING] = $ads;
-            $pieces = $run(['metrics' => ['store_article_pieces', 'store_article_sales_with_cost', 'store_article_cost']]);
-            [$many, $sold, $cost] = [self::number($pieces['store_article_pieces'] ?? null), self::number($pieces['store_article_sales_with_cost'] ?? null), self::number($pieces['store_article_cost'] ?? null)];
+            // Advertising is spent on everything that was sold, so it is held against all of it, on the basis of the other costs.
+            [$spent, $all] = $numbers('ad_spend', 'store_sales_kept');
+            $spent === null || $all === null || ! $all->isPositive() || $parts[CostsOfASale::ADVERTISING] = $spent->multipliedBy(100)->dividedBy($all, 6, RoundingMode::HalfUp);
+            [$many, $back, $sold, $cost] = $numbers('store_article_pieces', 'store_article_pieces_given_back', 'store_article_sales_with_cost', 'store_article_cost');
+            // What was given back is out of these sales, and so are the pieces it was given back for.
+            $many = $many === null || $back === null ? null : $many->minus($back);
 
             return [
                 'parts' => $parts, 'open' => array_values(array_map(static fn (Part $one): string => $one->key, $left->before)), 'orders' => (int) (string) (self::number($told['store_orders_with_cost'] ?? null) ?? 0),

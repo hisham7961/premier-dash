@@ -104,6 +104,13 @@ class _Experiment extends StatelessWidget {
               ),
               if (measured?['draw_held'] == false && measured?['why_observed'] != 'written_late')
                 ProseText(t('drawDidNotHold')),
+              if (hasEndedEarly(one))
+                ProseText(
+                  t('endedEarly', {
+                    'last': day(one['ends_on']),
+                    'planned': day(one['planned_until']),
+                  }),
+                ),
               if (compared) ...[
                 FactRow(
                   t('difference'),
@@ -161,6 +168,8 @@ class _Experiment extends StatelessWidget {
             FactRow(t('control'), value: t('controls.${one['control']}')),
             FactRow(t('firstDay'), value: day(one['starts_on'])),
             FactRow(t('lastDay'), value: day(one['ends_on'])),
+            if (one['planned_until'] != null && one['planned_until'] != one['ends_on'])
+              FactRow(t('plannedUntil'), value: day(one['planned_until'])),
           ],
         ),
         if (decision != null)

@@ -57,6 +57,20 @@ test('a plan that was written late or named no share says why chance is not told
     }
 });
 
+test('one that was ended before its planned day says so in the list and beside its result', async () => {
+    for (const [planned, isEarly] of [['2026-05-31', true], ['2026-05-20', false], [null, false]]) {
+        const its = { ...was, planned_until: planned };
+        const list = await open('/enterprise/marketing/experiments?entity=7', { [`${at}/experiments`]: { data: [its], meta: page1 } });
+        assert.equal(read(list).includes('Ended before its planned day'), isEarly, String(planned));
+        list.close();
+
+        const page = await open('/enterprise/marketing/experiments/5?entity=7', { [`${at}/experiments/5`]: { data: its } });
+        assert.equal(read(page).includes('can take an accident for a result'), isEarly, String(planned));
+        assert.equal(read(page).includes('Planned last day'), isEarly, String(planned));
+        page.close();
+    }
+});
+
 test('who may only read is offered no step', async () => {
     const page = await open('/enterprise/marketing/experiments/5?entity=7', { [`${at}/experiments/5`]: { data: one() } }, { permissions: ['enterprise.view', 'enterprise.view_marketing'] });
     assert.ok(!read(page).includes('It has begun'));
