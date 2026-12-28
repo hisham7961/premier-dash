@@ -292,7 +292,7 @@ watch(() => filters.query, () => { load(); if (mayOwe.value) crowd.load(); }, { 
             <Tile v-if="top.length" :title="t('current.top')" :period="t('customers.revenue')" :wide="5" tint="sky">
                 <ol class="tops"><li v-for="one in top" :key="one.key"><router-link :to="`/customers/${one.key}`" dir="auto">{{ one.name }}</router-link><i aria-hidden="true"><i :style="{ inlineSize: `${one.share * 100}%` }" /></i><b class="num">{{ short(one.value) }}</b></li></ol>
             </Tile>
-            <Tile v-if="countries.length" :title="t('current.byCountry')" :wide="4" tint="gold">
+            <Tile v-if="countries.length" :title="t('current.byCountry')" :wide="4" tint="amber">
                 <ul class="lands"><li v-for="one in countries" :key="one.key"><span>{{ one.name }}</span><small><b class="num">{{ short(one.paid) }}</b> / <b class="num">{{ short(one.left) }}</b></small><i aria-hidden="true"><i class="lands__paid" :style="{ inlineSize: `${one.paidShare * 100}%` }" /><i class="lands__left" :style="{ inlineSize: `${one.leftShare * 100}%` }" /></i></li></ul>
             </Tile>
             <Tile v-if="(gone.data.value?.meta?.total ?? null) !== null" class="still" rank="lead" :title="t('current.quietOnes')" :wide="3">
