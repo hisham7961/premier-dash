@@ -1383,7 +1383,10 @@ jobs:
         if: steps.before.outputs.cache-hit != 'true'
         env:
           PROOF_HOME: ${{ runner.temp }}/home
-        run: node tools/screens/prove.mjs '${{ matrix.center }}' --only='${{ matrix.only }}' --workers=4 $PHONE --before
+          TOUR_SERVER_LOG: ${{ runner.temp }}/server.log
+        run: |
+          node tools/screens/prove.mjs '${{ matrix.center }}' --only='${{ matrix.only }}' --workers=4 $PHONE --before || {
+            code=$?; grep -vE ' (Accepted|Closing|\[200\])' "$RUNNER_TEMP/server.log" | tail -40; sudo dmesg 2>/dev/null | grep -i php | tail -5; exit $code; }
 
       - name: Keep that for the next time
         if: steps.before.outputs.cache-hit != 'true'
