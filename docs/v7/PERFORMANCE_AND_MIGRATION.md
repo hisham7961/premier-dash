@@ -349,6 +349,8 @@ Files a person brought in and reports that were made lie with the stored files a
 
 `scripts/backup.sh` takes the whole database and every stored file, so nothing of the center needs a step of its own. The keys of the providers are in it, sealed with `APP_KEY`: without that key they are entered again, one by one.
 
+`scripts/restore.sh` lets the database look at its own tables before anybody asks: a dump does not carry what it had learned about them, and in a trial with 100,000 orders and none of that known, looking for what does not agree stood for more than twelve minutes where it otherwise takes about one.
+
 After a restore over the live database `premier:after-restore --write` puts away what belongs to the database that was replaced: work that waited, sign-ins, held places. A reading that was under way goes on by itself behind
 its last whole page. **What only a person knows:** a stop, an account that was ended or a right that was taken away after the backup was taken is not in it. The command says whether the center is on and how many stops stand.
 Look at the page of the accounts (`/enterprise/integrations`) before you start the workers.

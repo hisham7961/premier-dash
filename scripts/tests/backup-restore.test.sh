@@ -142,6 +142,11 @@ PREMIER_KEEP_RESTORE_CHECK=1 bash "${root}/scripts/restore.sh" "${archive}" \
 check "exits 0" 0 "${status}"
 check "keeps the scratch copy when asked to" \
       yes "$(database_exists "${scratch_db}_restore_check")"
+check "the copy knows what its tables hold before anybody asks" \
+      3 "$(psql -h "${PGHOST:-127.0.0.1}" -U "${PGUSER:-premier}" -d "${scratch_db}_restore_check" \
+           -At -c "SELECT count(*) FROM pg_stats WHERE tablename = 'ledger';")"
+check "says nothing of the tables that are not its own" \
+      no "$(grep -qi 'warning' "${work}/kept.log" && echo yes || echo no)"
 
 psql -h "${PGHOST:-127.0.0.1}" -U "${PGUSER:-premier}" -d postgres -q \
      -c "DROP DATABASE IF EXISTS \"${scratch_db}_restore_check\";"
