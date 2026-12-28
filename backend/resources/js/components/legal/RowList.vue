@@ -62,7 +62,7 @@ const lines = (row) => (row.about ?? []).filter(Boolean).map((line) => (typeof l
 .rows--bare { background: none; border: 0; border-radius: 0; }
 .rows--bare > .rows__row { padding-inline: 0; }
 .rows__row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2) var(--space-3); padding: var(--space-3) var(--space-5); }
-.rows__row + .rows__row { border-block-start: 1px solid var(--line); }
+/* No rule between rows: space and alignment hold them apart, and the head's hairline is the only one (SYSTEM.md, 28 Dec). */
 .rows__row[id] { scroll-margin-block: 80px; }
 .rows__row--marked { background: var(--up); }
 .rows__row--marked:first-child { border-start-start-radius: var(--corner-tile); border-start-end-radius: var(--corner-tile); }

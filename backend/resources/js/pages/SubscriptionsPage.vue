@@ -374,14 +374,18 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
             </template>
             <template v-else>
                 <!-- The answer first: what the book is worth now, and which way it went. -->
+                <!--
+                  The panel is named for what it holds and the figure leads; the sentence stands under the figure as
+                  a reading, never as the heading (SYSTEM.md, 28 December).
+                -->
                 <LeadArea
                     :label="t('subscriptions.closingLabel')"
-                    :finding="finding"
                     :metric="closing"
                     :facts="leadFacts"
                 >
-                    <template v-if="moved !== null && moved !== 0" #change>
-                        <span class="change">
+                    <template #change>
+                        <span v-if="finding" class="reading">{{ finding }}</span>
+                        <span v-if="moved !== null && moved !== 0" class="change">
                             {{ t('subscriptions.netChange') }}
                             <FigureText
                                 :value="String(moved)"
@@ -739,6 +743,7 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
     color: var(--text-muted);
 }
 
+.reading { font-size: var(--type-1); color: var(--text-2); }
 .change { display: inline-flex; align-items: baseline; gap: var(--space-2); font-size: var(--type-1); color: var(--text-muted); }
 
 .cover__head {

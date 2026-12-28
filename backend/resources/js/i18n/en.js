@@ -13632,7 +13632,7 @@ export default {
         cycleApproximate: 'Approximate in months',
         unnamedConnection: 'Unnamed connection',
         finding: { grew: 'The book grew over the window.', shrank: 'The book shrank over the window.', flat: 'The book did not move over the window.' },
-        closingLabel: 'What the book is worth at the end',
+        closingLabel: 'Recurring book',
         netChange: 'Moved by',
         growthTitle: 'What the book has been worth',
         growthSubtitle: 'One point for each date this platform looked. Odoo keeps no history of a subscription\u2019s worth, so the space between two observations holds no measurement and is left empty.',

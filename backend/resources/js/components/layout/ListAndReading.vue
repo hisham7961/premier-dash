@@ -96,8 +96,8 @@ function onKeydown(event) {
 .both { --table-inset: var(--space-5); --control-ground: var(--up); min-width: 0; background: var(--tile); border-radius: var(--corner-tile); overflow: clip; }
 .both__bar { padding: var(--space-3); border-block-end: 1px solid var(--line); }
 .both__rows { margin: 0; padding: 0; list-style: none; }
-.both__rows li + li { border-block-start: 1px solid var(--line); }
-.both__row { display: block; inline-size: 100%; min-height: 52px; padding: var(--space-2) var(--table-inset); border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; transition: background-color var(--time-quick) var(--spring); }
+/* Rows are held apart by space and alignment: the one hairline of a register is under its head (SYSTEM.md, 28 Dec). */
+.both__row { display: block; inline-size: 100%; min-height: 52px; padding: var(--space-3) var(--table-inset); border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; transition: background-color var(--time-quick) var(--spring); }
 .both__row:hover { background: var(--control); }
 .both__row:focus-visible { outline-offset: -2px; }
 .both__foot { padding: var(--space-3) var(--table-inset); border-block-start: 1px solid var(--line); }

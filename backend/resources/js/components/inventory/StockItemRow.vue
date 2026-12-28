@@ -105,8 +105,12 @@ const standing = computed(() => (props.item?.has_unplaced_stock ? [t('stock.some
 </template>
 
 <style scoped>
-.item { border-block-end: 1px solid var(--line); }
-.item:last-child { border-block-end: 0; }
+/*
+ * No rule under a row: the Control Room holds rows apart with space and alignment, and the register keeps the one
+ * hairline under its head (SYSTEM.md, 28 December). An open row takes a quiet ground instead, which says which of
+ * them is being read without drawing a box inside a box.
+ */
+.item[open] { background: var(--up); border-radius: var(--corner-inner); }
 
 .item__summary {
     display: flex;
@@ -122,6 +126,11 @@ const standing = computed(() => (props.item?.has_unplaced_stock ? [t('stock.some
 /* The one hover tint in this client: a row that opens is the same affordance as a row that leads somewhere. */
 .item__summary:hover { background: var(--up); }
 
-.item__unit { font-size: var(--type-0); color: var(--text-3); }
+/*
+ * The unit keeps a width of its own, so that the quantities of the rows line up at their point whatever they are
+ * counted in — "Kilograms" is three times the width of "Hours", and without this the digits stepped in and out of
+ * line down the register (SYSTEM.md: figures aligned at the point).
+ */
+.item__unit { min-inline-size: 4.75rem; font-size: var(--type-0); color: var(--text-3); }
 .item__free, .item__value, .item__places { white-space: nowrap; }
 </style>

@@ -49,6 +49,7 @@ import BarField from '../components/frame/BarField.vue';
 import { abc as api } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
+import { theUsual } from '../lib/sameForAll.js';
 import { useI18n } from '../i18n/index.js';
 import { formatPercent } from '../lib/money.js';
 
@@ -159,10 +160,18 @@ const addressOf = (entry) => {
  * contribution — and are passed rather than worked out from the bars, which would make them shares of the eight that
  * are drawn.
  */
+/*
+ * The class the drawn entities mostly belong to, which is not drawn under their names.
+ *
+ * The eight largest are nearly all in class A by what the classes mean, so printing the word under eight names in a
+ * row says nothing and hides the one that is not. It is said once, under the figure the panel leads with.
+ */
+const usualClass = computed(() => theUsual(entries.value.slice(0, 8).map((entry) => entry.class)));
+
 const bars = computed(() => entries.value.map((entry) => ({
     key: entry.rank,
     name: label(entry),
-    note: said(entry, 'class_label'),
+    note: entry.class === usualClass.value ? null : said(entry, 'class_label'),
     value: entry.contribution?.value ?? null,
     share: entry.share === null || entry.share === undefined ? null : Number(entry.share) / 100,
     to: addressOf(entry),
@@ -213,14 +222,19 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
         <StateBlock v-if="ranking.state.value !== 'ready' && ranking.state.value !== 'loading'" :state="ranking.state.value" page @retry="ranking.load()" />
 
         <template v-else>
+            <!--
+              The panel is named for what it holds and the figure leads; the sentence the answer allows stands under
+              the figure as a reading, never as the heading (SYSTEM.md, 28 December).
+            -->
             <LeadArea
                 :label="t('abc.leadLabel')"
-                :finding="finding"
                 :metric="leadMetric"
                 kind="percent"
                 :statement="data?.available === false ? t('abc.unavailableTitle') : null"
                 :facts="data?.available ? facts : []"
             >
+                <template v-if="finding" #change><span class="reading">{{ finding }}</span></template>
+
                 <Bars
                     v-if="data?.available"
                     :items="bars"
@@ -286,6 +300,8 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
 </template>
 
 <style scoped>
+/* What the figure means, under it: a reading, not a heading. */
+.reading { font-size: var(--type-1); color: var(--text-2); }
 .spread { display: grid; gap: var(--space-2); margin: 0; }
 .spread > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-4); }
 .spread dt { font-size: var(--type-1); color: var(--text-2); }
