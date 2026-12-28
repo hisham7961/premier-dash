@@ -2,11 +2,16 @@
 /*
  * One question about the business: what the facts say, what somebody moves, and the three cases beside each other as
  * the server worked them out. It can be kept as it was seen. Nothing here changes anything in the business.
+ *
+ * What came of it stands over the form once there is any, and the reader is taken to it; the form under it stays as it
+ * was filled, so that one figure is changed and tried again.
  */
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, nextTick, reactive, ref, watch } from 'vue';
 import LegalDialog from '../../legal/LegalDialog.vue';
 import LeverRows from './LeverRows.vue';
-import PageSection from '../../PageSection.vue';
+import NoteLine from '../../ui/NoteLine.vue';
+import Sheet from '../../layout/Sheet.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import RefusalNote from '../../legal/RefusalNote.vue';
 import ResourceState from '../../ResourceState.vue';
 import SegmentedTabs from '../../SegmentedTabs.vue';
@@ -57,6 +62,7 @@ const isBusy = ref(false);
 const refused = ref([]);
 const outcome = ref(null);
 const partName = ref('');
+const answer = ref(null);
 const dialog = useDialog((answer) => { if (answer?.data) emit('kept', answer.data); });
 
 watch(() => JSON.stringify([props.model, props.companies, asked.value]), () => question.load(), { immediate: true });
@@ -88,6 +94,8 @@ async function run() {
 
     try {
         outcome.value = { of: JSON.stringify(body), body, told: (await api.run(props.model, props.companies, body)).data };
+        await nextTick();
+        answer.value?.focus();
     } catch (error) {
         outcome.value = null;
         refused.value = refusalsOf(error, t, locale.value);
@@ -119,13 +127,22 @@ const keep = () => dialog.ask({
         </UiField>
       </div>
 
-      <PageSection v-if="told.takes_scenarios && areas.length > 0" :title="word('from')" :subtitle="word('fromHow')">
+      <section v-if="outcome" ref="answer" tabindex="-1" class="ask__result" :class="{ 'ask__result--old': isOld }" :aria-label="word('result')">
+        <header class="ask__head">
+          <h2>{{ word('result') }}</h2>
+          <span class="ask__added">{{ formatDateRange(outcome.told.starts_on, outcome.told.ends_on, locale) }}</span>
+          <UiButton v-if="!isOld" size="sm" @click="keep">{{ word('keep') }}</UiButton>
+        </header>
+        <ViewBlock v-for="block in outcome.told.blocks" :key="block.key" :block="block" />
+        <p class="ask__method">{{ said(outcome.told.method) }}</p>
+      </section>
+      <Sheet v-if="told.takes_scenarios && areas.length > 0" :title="word('from')" :notes="[word('fromHow')]"><SheetPart>
         <ul class="ask__areas">
           <li v-for="one in areas" :key="one.id"><label><input type="checkbox" :checked="about.from.includes(one.id)" @change="take(one.id, $event.target.checked)"> <span><bdi>{{ one.name }}</bdi> <small>{{ one.about }}</small></span></label></li>
         </ul>
-      </PageSection>
+      </SheetPart></Sheet>
 
-      <PageSection :title="word('levers')" :subtitle="word('leversHow')">
+      <Sheet :title="word('levers')" :notes="[word('leversHow')]"><SheetPart>
         <div class="ask__form">
           <LeverRows v-if="told.levers.length > 0" :levers="told.levers" :now="nowOfTheWhole" :middle="form.whole" :careful="hasOwnCases ? form.careful.whole : null" :hopeful="hasOwnCases ? form.hopeful.whole : null" :currency="told.currency" :missing="refused.length > 0 ? missing : []" :called="said(told.title)" />
           <section v-for="part in form.parts" :key="part.key" class="ask__part">
@@ -154,20 +171,9 @@ const keep = () => dialog.ask({
         </div>
         <RefusalNote :reasons="refused" class="ask__refused" />
         <div class="ask__acts"><UiButton variant="primary" :loading="isBusy" @click="run">{{ isBusy ? word('running') : word('run') }}</UiButton></div>
-      </PageSection>
+      </SheetPart></Sheet>
 
-      <section v-if="outcome" class="ask__result" :class="{ 'ask__result--old': isOld }" :aria-label="word('result')">
-        <header class="ask__head">
-          <h2>{{ word('result') }}</h2>
-          <span class="ask__added">{{ formatDateRange(outcome.told.starts_on, outcome.told.ends_on, locale) }}</span>
-          <UiButton v-if="!isOld" size="sm" @click="keep">{{ word('keep') }}</UiButton>
-        </header>
-        <ViewBlock v-for="block in outcome.told.blocks" :key="block.key" :block="block" />
-        <p class="ask__method">{{ said(outcome.told.method) }}</p>
-      </section>
-      <PageSection v-if="told.notes.length > 0 && !outcome" quiet :title="word('days')">
-        <p v-for="note in told.notes" :key="note.key" class="ask__method">{{ said(note) }}</p>
-      </PageSection>
+      <NoteLine v-if="told.notes.length > 0 && !outcome" :notes="[word('days'), ...told.notes.map(said)].map((one, at) => (at === 0 ? `${one}:` : one))" />
       <LegalDialog :dialog="dialog" />
     </div>
   </ResourceState>
@@ -176,9 +182,9 @@ const keep = () => dialog.ask({
 <style scoped>
 .ask { display: grid; gap: var(--space-4); }
 .ask__about, .ask__method { margin: 0; line-height: var(--leading-body); }
-.ask__method, .ask__added, .ask__areas small, .ask__own small { font-size: var(--type-1); color: var(--text-muted); }
-.ask__form { display: grid; gap: var(--space-4); container-type: inline-size; }
-.ask__part { padding-block-start: var(--space-4); border-block-start: 1px solid var(--border); }
+.ask__method, .ask__added, .ask__areas small, .ask__own small { font-size: var(--type-1); color: var(--text-3); }
+.ask__form { display: grid; gap: var(--space-6); container-type: inline-size; }
+.ask__part { display: grid; gap: var(--space-4); padding-block-start: var(--space-4); }
 .ask__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .ask__head h2, .ask__head h3 { margin: 0; }
 .ask__head h2 { font-size: var(--type-3); }
@@ -189,6 +195,6 @@ const keep = () => dialog.ask({
 .ask__areas label { display: flex; gap: var(--space-2); align-items: baseline; min-block-size: 28px; }
 .ask__acts { margin-block-start: var(--space-4); }
 .ask__refused { margin-block-start: var(--space-3); }
-.ask__result { display: grid; gap: var(--space-4); }
+.ask__result { display: grid; gap: var(--space-4); outline: none; scroll-margin-block-start: var(--space-8); }
 .ask__result--old { opacity: .55; }
 </style>

@@ -19,7 +19,10 @@
  */
 import { computed, onMounted, ref, watch } from 'vue';
 import Bars from './charts/Bars.vue';
-import UiCard from './UiCard.vue';
+import FilterBar from './legal/FilterBar.vue';
+import Tile from './layout/Tile.vue';
+import NoteLine from './ui/NoteLine.vue';
+import UiField from './UiField.vue';
 import UiIcon from './UiIcon.vue';
 import UiSelect from './UiSelect.vue';
 import ChangeBadge from './ChangeBadge.vue';
@@ -48,6 +51,8 @@ const props = defineProps({
     /** Where the reader's choice is remembered. */
     storageKey: { type: String, required: true },
     title: { type: String, default: null },
+    /** Of twelve columns. */
+    wide: { type: Number, default: 12 },
 });
 
 const { t, locale } = useI18n();
@@ -348,6 +353,14 @@ const currencyNote = computed(() => {
     });
 });
 
+/** What was ranked, what the figures are in, and what a press on a row does: one line, the rest of it a press away. */
+const said = computed(() => [
+    summary.value,
+    currencyNote.value,
+    canDrill.value ? t('ranking.drillHint', { group: dimensionLabel(NEXT[dimension.value]) }) : null,
+    !canDrill.value && opensRecord.value ? t('ranking.openHint') : null,
+]);
+
 /*
  * Taking the list away.
  *
@@ -413,31 +426,13 @@ onMounted(() => {
 </script>
 
 <template>
-    <UiCard :title="title ?? t('ranking.title')">
-        <template #actions>
-            <div class="controls">
-                <label class="controls__field">
-                    <span class="t-label controls__label">{{ t('ranking.group') }}</span>
-                    <UiSelect v-model="dimension" :options="dimensionOptions" />
-                </label>
-                <label class="controls__field">
-                    <span class="t-label controls__label">{{ t('ranking.by') }}</span>
-                    <UiSelect v-model="metric" :options="metricOptions" />
-                </label>
-                <label class="controls__field">
-                    <span class="t-label controls__label">{{ t('ranking.order') }}</span>
-                    <UiSelect v-model="order" :options="orderOptions" />
-                </label>
-                <label class="controls__field controls__field--narrow">
-                    <span class="t-label controls__label">{{ t('ranking.size') }}</span>
-                    <UiSelect
-                        :model-value="size"
-                        :options="sizeOptions"
-                        @update:model-value="size = Number($event)"
-                    />
-                </label>
-            </div>
-        </template>
+    <Tile class="ranking" :title="title ?? t('ranking.title')" :wide="wide">
+        <!-- What is asked stands over the answer, in the order it is thought: of whom, by what, from which end. -->
+        <FilterBar class="ranking__ask">
+            <UiField :label="t('ranking.group')"><UiSelect v-model="dimension" :options="dimensionOptions" /></UiField>
+            <UiField :label="t('ranking.by')"><UiSelect v-model="metric" :options="metricOptions" /></UiField>
+            <UiField :label="t('ranking.order')"><UiSelect v-model="order" :options="orderOptions" /></UiField>
+        </FilterBar>
 
         <nav v-if="trail.length" class="trail" :aria-label="t('ranking.trail')">
             <button type="button" class="trail__step" @click="backTo(0)">{{ t('ranking.everything') }}</button>
@@ -509,138 +504,78 @@ onMounted(() => {
 
             <RowNotes class="rank__notes" :figures="doubtful" :rows="rows" :name-of="label" missing />
 
-            <p v-if="summary" class="t-body-sm rank__summary">{{ summary }}</p>
-            <p v-if="currencyNote" class="t-body-sm rank__hint">{{ currencyNote }}</p>
-            <p v-if="canDrill" class="t-body-sm rank__hint">
-                {{ t('ranking.drillHint', { group: dimensionLabel(NEXT[dimension]) }) }}
-            </p>
-            <p v-else-if="opensRecord" class="t-body-sm rank__hint">
-                {{ t('ranking.openHint') }}
-            </p>
+            <NoteLine class="rank__said" :notes="said" />
+            <slot name="notes" />
 
-            <div v-if="mayExport && rows.length" class="rank__take">
-                <span class="t-label rank__takeLabel">{{ t('ranking.export') }}</span>
-                <button
-                    v-for="format in FORMATS"
-                    :key="format"
-                    type="button"
-                    class="rank__format"
-                    :disabled="Boolean(exporting)"
-                    :aria-busy="exporting === format"
-                    @click="take(format)"
-                >
-                    {{ exporting === format ? t('ranking.exporting') : format.toUpperCase() }}
-                </button>
-                <label v-if="hasMore" class="t-body-sm rank__scope">
-                    <input v-model="everything" type="checkbox" />
-                    <span>{{ t('ranking.exportAll', { total: formatNumber(total, { locale }) }) }}</span>
+            <!-- How many of them, and how they are taken away: asked after the list was read, so at its foot. -->
+            <div class="rank__foot">
+                <label class="rank__many">
+                    <span>{{ t('ranking.size') }}</span>
+                    <UiSelect :model-value="size" :options="sizeOptions" @update:model-value="size = Number($event)" />
                 </label>
+                <div v-if="mayExport" class="rank__take" role="group" :aria-label="t('ranking.export')">
+                    <span>{{ t('ranking.export') }}</span>
+                    <button
+                        v-for="format in FORMATS"
+                        :key="format"
+                        type="button"
+                        class="rank__format"
+                        :disabled="Boolean(exporting)"
+                        :aria-busy="exporting === format"
+                        @click="take(format)"
+                    >{{ exporting === format ? t('ranking.exporting') : format.toUpperCase() }}</button>
+                    <label v-if="hasMore" class="rank__scope">
+                        <input v-model="everything" type="checkbox" />
+                        <span>{{ t('ranking.exportAll', { total: formatNumber(total, { locale }) }) }}</span>
+                    </label>
+                </div>
             </div>
         </template>
-    </UiCard>
+    </Tile>
 </template>
 
 <style scoped>
-.controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    align-items: end;
-}
-.controls__field {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    min-width: 140px;
-}
-.controls__field--narrow {
-    min-width: 84px;
-}
-.controls__label {
-    color: var(--text-muted);
-}
+.ranking__ask { margin-block-end: var(--space-4); }
 .trail {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2);
-    margin-bottom: var(--space-2);
+    margin-block-end: var(--space-2);
 }
 .trail__step {
+    min-block-size: 44px;
+    padding: 0;
     border: 0;
     background: none;
-    padding: var(--space-1) var(--space-1);
-    border-radius: var(--radius-sm);
+    color: var(--text-2);
     font: inherit;
     font-size: var(--type-1);
-    color: var(--brand-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--edge);
+    text-underline-offset: 4px;
     cursor: pointer;
 }
-.trail__step:disabled {
-    color: var(--text);
-    cursor: default;
-    font-weight: 500;
-}
-.trail__divider {
-    color: var(--text-subtle);
-}
+.trail__step:disabled { color: var(--text); font-weight: 500; text-decoration: none; cursor: default; }
+.trail__divider { color: var(--text-3); }
+
 .rank__name { font-weight: 500; }
 button.rank__name { display: block; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-weight: 500; text-align: start; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; overflow-wrap: anywhere; cursor: pointer; }
-button.rank__name:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; border-radius: var(--corner-mark); }
-.rank__move { display: flex; justify-content: flex-end; min-block-size: 18px; font-size: var(--type-0); font-weight: 400; }
+button.rank__name:focus-visible, .trail__step:focus-visible, .rank__format:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; border-radius: var(--corner-mark); }
+/* The figure, and beside it in a column of its own how far it moved: each of the two is read down by itself. */
+.rank :deep(.bars__figure) { display: grid; grid-template-columns: minmax(0, 1fr) 6.5rem; align-items: baseline; column-gap: var(--space-4); }
+.rank__move { font-size: var(--type-0); font-weight: 400; text-align: var(--side-of-figures); }
 .rank__note { color: var(--text-3); }
-.rank__take {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-    margin-top: var(--space-3);
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--border);
+@container (max-width: 560px) {
+    .rank :deep(.bars__figure) { grid-template-columns: minmax(0, 1fr); }
 }
 
-.rank__takeLabel {
-    color: var(--text-muted);
-}
-
-.rank__format {
-    border: 1px solid var(--border);
-    border-radius: var(--corner-mark);
-    background: transparent;
-    color: var(--text);
-    font: inherit;
-    font-size: var(--type-0);
-    padding: var(--space-1) var(--space-2);
-    cursor: pointer;
-}
-
-.rank__format:hover:not(:disabled) {
-    border-color: var(--brand-500);
-    color: var(--brand-ink);
-}
-
-.rank__format:disabled {
-    opacity: 0.55;
-    cursor: progress;
-}
-
-.rank__scope {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    color: var(--text-muted);
-    margin-inline-start: var(--space-2);
-    cursor: pointer;
-}
-
-.rank__notes { margin-top: var(--space-3); }
-.rank__summary,
-.rank__hint {
-    margin: var(--space-2) 0 0;
-    color: var(--text-muted);
-}
-.rank__hint {
-    margin-top: var(--space-1);
-    color: var(--text-subtle);
-}
+.rank__notes, .rank__said { margin-block-start: var(--space-3); }
+.rank__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-5); margin-block-start: var(--space-4); padding-block-start: var(--space-3); border-block-start: 1px solid var(--line); color: var(--text-3); font-size: var(--type-1); }
+.rank__many, .rank__take, .rank__scope { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.rank__many :deep(.select) { inline-size: auto; }
+.rank__format { min-block-size: 44px; padding-inline: var(--space-3); border: 0; border-radius: var(--corner-pill); background: var(--control-ground, var(--up)); color: var(--text); font: inherit; font-size: var(--type-0); cursor: pointer; }
+.rank__format:hover:not(:disabled) { background: var(--control); }
+.rank__format:disabled { opacity: 0.55; cursor: progress; }
+.rank__scope { min-block-size: 44px; cursor: pointer; }
 </style>

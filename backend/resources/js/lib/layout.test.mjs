@@ -234,60 +234,27 @@ test('the tax settings screen is reachable: a route, a nav entry, and a label in
 
 test('a weekday bar is sized against its own track, not against its labels', () => {
     /*
-     * The seven weekday bars on /sales are drawn `height: N%`, and a percentage height
-     * resolves against the parent. The bar used to be a direct child of the fixed-height
-     * `.heat__profile-day` column, sharing it with the share label and the weekday label, so
-     * `height: 100%` asked for the whole 132px and flex-shrink cut it back to the 82px the two
-     * labels left over. Everything above 82/132 — 62.1% — therefore drew at exactly 82px:
-     * measured on /sales, shares of 23%, 17%, 16% and 15% all rendered the same length, which
-     * is the one thing this panel exists to show.
-     *
-     * The rule is structural, so it is read structurally: the bar lives inside a track that
-     * owns the leftover space, and nothing else in the column may take that space.
+     * The length of a bar is a share of what encloses it. Where that also holds the name and the figure, what they take
+     * is lost to the bar and the longest shares come out alike, which is the one thing this drawing is there to tell
+     * apart. So the shares of the weekdays are drawn by `Bars`, where a track is a column of its own that holds nothing
+     * but the bar, and one grid lays all rows out: the same share is the same length in each of them.
      */
-    const heatmap = readFileSync(
-        new URL('../components/CalendarHeatmap.vue', import.meta.url),
-        'utf8',
-    );
+    const source = (file) => readFileSync(new URL(`../components/${file}`, import.meta.url), 'utf8');
+    const heatmap = source('CalendarHeatmap.vue');
+    assert.match(heatmap, /<Bars [^>]*:items="weekdayProfile"/, 'the weekdays are not drawn by Bars');
+    assert.doesNotMatch(heatmap.slice(heatmap.indexOf('<style scoped>')), /\.bars__(track|bar|row)[^{]*\{[^}]*(inline-size|block-size|height|width|flex)/, 'the page changes the measure of the bars');
 
-    const column = heatmap.slice(
-        heatmap.indexOf('class="heat__profile-day"'),
-        heatmap.indexOf('</li>', heatmap.indexOf('class="heat__profile-day"')),
-    );
-    assert.notEqual(column.length, 0, 'CalendarHeatmap.vue has no weekday column');
-    assert.match(column, /heat__profile-bar/, 'the weekday column draws no bar');
+    const bars = source('charts/Bars.vue');
+    const track = bars.slice(bars.indexOf('class="bars__track"'), bars.indexOf('</span>', bars.indexOf('class="bars__track"')));
+    assert.match(track, /class="bars__bar"/, 'the track draws no bar');
+    assert.doesNotMatch(track, /bars__(name|figure)|<slot/, 'the track holds more than the bar');
 
-    // The element that encloses the bar, reading backwards from it, must be the track.
-    const beforeBar = column.slice(0, column.indexOf('heat__profile-bar'));
-    const enclosing = [...beforeBar.matchAll(/<span class="([^"]*)"/g)].at(-1)?.[1] ?? '';
-    assert.match(
-        enclosing,
-        /heat__profile-track/,
-        'the bar is a percentage-height sibling of the two labels inside the fixed-height column',
-    );
-
-    // And the track has to be able to shrink, or the clamp comes straight back: a flex item
-    // will not go below its content's size without `min-height: 0`.
-    const scoped = heatmap.slice(heatmap.indexOf('<style scoped>'));
-    const track = scoped.slice(
-        scoped.indexOf('.heat__profile-track {'),
-        scoped.indexOf('}', scoped.indexOf('.heat__profile-track {')),
-    );
-    assert.notEqual(track.length, 0, 'there is no .heat__profile-track rule');
-    assert.match(track, /flex:\s*1 1 auto/);
-    assert.match(track, /min-height:\s*0/);
-
-    // The two labels must not grow into the space the track is measured against.
-    for (const selector of ['.heat__profile-share', '.heat__profile-label']) {
-        const declarations = scoped.slice(
-            scoped.indexOf(`${selector} {`),
-            scoped.indexOf('}', scoped.indexOf(`${selector} {`)),
-        );
-        assert.ok(
-            !/flex(-grow)?:\s*[1-9]/.test(declarations),
-            `${selector} grows, so the bar's track is not the only flexible child`,
-        );
-    }
+    const scoped = bars.slice(bars.indexOf('<style scoped>'));
+    const rule = (selector) => scoped.slice(scoped.indexOf(`\n${selector} {`), scoped.indexOf('}', scoped.indexOf(`\n${selector} {`)));
+    assert.match(rule('.bars__track'), /grid-column:\s*track/);
+    assert.match(rule('.bars__track'), /position:\s*relative/);
+    assert.match(rule('.bars__row'), /grid-template-columns:\s*subgrid/);
+    assert.match(scoped, /\.bars__list \{ display: grid; grid-template-columns: [^;]*\[track\] minmax\(0, 1fr\)/);
 });
 
 test('a sentence with a figure in it is not forced left to right', () => {

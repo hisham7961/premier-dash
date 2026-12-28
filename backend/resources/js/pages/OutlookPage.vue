@@ -7,11 +7,11 @@
  * the history is long enough for against held-out buckets of that very series, and projects
  * with whichever was least wrong.
  *
- * The page is built around the part a forecast screen usually leaves out. The line is the
- * smallest thing on it: beside it sits the method that was chosen, how wrong that method has
- * been on this history, what the methods it beat scored, and a sentence saying what a
- * projection is not. An owner who cannot see those four things cannot tell a useful line
- * from a confident one.
+ * What leads is the figure of the first period to come, on the line it continues, and under it
+ * between what and what it may lie. Beside it stands how far it can be trusted: the method that
+ * was chosen, how wrong that method has been on this history, and a sentence saying what a
+ * projection is not. An owner who cannot see those cannot tell a useful line from a confident
+ * one. Then the periods that stood out, and what the methods it beat scored.
  */
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
@@ -21,15 +21,21 @@ import DateFilterSheet from '../components/DateFilterSheet.vue';
 import ForecastChart from '../components/ForecastChart.vue';
 import StateBlock from '../components/StateBlock.vue';
 import DataTable from '../components/DataTable.vue';
-import UiCard from '../components/UiCard.vue';
+import FilterBar from '../components/legal/FilterBar.vue';
+import LeadArea from '../components/layout/LeadArea.vue';
+import Sheet from '../components/layout/Sheet.vue';
+import SheetPart from '../components/layout/SheetPart.vue';
+import Tile from '../components/layout/Tile.vue';
+import NoteLine from '../components/ui/NoteLine.vue';
 import UiField from '../components/UiField.vue';
 import UiSelect from '../components/UiSelect.vue';
 import { intelligence } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
 import { metricLabel } from '../lib/analysis.js';
+import { figure, isolate } from '../components/figureText.js';
 import { formatDecimal } from '../lib/money.js';
-import { formatDate } from '../lib/format.js';
+import { formatBucket, formatDate } from '../lib/format.js';
 import { useI18n } from '../i18n/index.js';
 
 const { t, tn, locale } = useI18n();
@@ -138,8 +144,54 @@ function printed(value) {
         decimals: isMoney.value ? currencyDecimals.value : 0,
         locale: locale.value,
     });
-    return isMoney.value && currency.value ? `${amount} ${currency.value}` : amount;
+    return isMoney.value ? figure(amount, currency.value) : isolate(amount);
 }
+
+const said = (block, key) => (locale.value === 'ar' ? block?.[`${key}_ar`] : block?.[key]) ?? null;
+
+/** A bucket coarser than a week is no date. Naming it as one says that a whole month lands on its first day. */
+const nameOf = (bucket) => (['month', 'quarter', 'year'].includes(meta.value?.grain) ? formatBucket(bucket, meta.value.grain, locale.value, { long: true }) : formatDate(bucket, locale.value));
+
+/** The first period to come. It is not measured, and the word for that stands beside the figure. */
+const first = computed(() => (projection.value?.available ? projection.value.points?.[0] ?? null : null));
+const lead = computed(() => (first.value === null ? null : { state: 'ok', value: first.value.value, currency: isMoney.value ? currency.value : null, decimals: isMoney.value ? currencyDecimals.value : 0 }));
+/** Between what and what, where the server drew a band; without one, nothing is claimed. */
+const between = computed(() => (first.value?.lower != null && first.value?.upper != null
+    ? t('outlook.between', { low: printed(first.value.lower), high: printed(first.value.upper) })
+    : null));
+const period = computed(() => (first.value === null ? null : `${nameOf(first.value.bucket)} · ${t('outlook.projected')}`));
+
+const measured = computed(() => observations.value - (meta.value?.buckets_estimated ?? 0));
+const facts = computed(() => [
+    { key: 'mae', label: t('outlook.mae'), text: printed(projection.value?.accuracy?.mae) },
+    { key: 'measured', label: t('outlook.measuredBuckets'), text: isolate(String(measured.value)) },
+    ...(meta.value?.buckets_estimated ? [{ key: 'estimated', label: t('outlook.estimatedBuckets'), text: isolate(String(meta.value.buckets_estimated)) }] : []),
+    { key: 'folds', label: t('outlook.folds'), text: isolate(String(projection.value?.accuracy?.folds ?? 0)) },
+]);
+
+/*
+ * What is to be known of the line, in the order it narrows: what the window could not measure, which periods are
+ * estimates and why one has no figure, what has not finished yet, what did not fit on the page, which periods the fit
+ * was moved off, and why nothing is marked where nothing is.
+ */
+const lineNotes = computed(() => [
+    excluded.value,
+    meta.value?.buckets_not_measured ? tn('outlook.gaps', meta.value.buckets_not_measured) : null,
+    ...notes.value,
+    meta.value?.buckets_incomplete ? tn('outlook.incomplete', meta.value.buckets_incomplete) : null,
+    meta.value?.buckets_dropped ? tn('outlook.dropped', meta.value.buckets_dropped) : null,
+    noBaseline.value,
+]);
+
+/** How it was worked out, one matter a paragraph. A withheld error says why; a band that was not drawn says so. */
+const made = computed(() => [...new Set([
+    said(projection.value, 'methodology'),
+    accuracyBasis.value,
+    reasonOf(projection.value?.accuracy),
+    // Where the server says why no band was drawn, that is what is read, and the general line only without it.
+    said(projection.value, 'interval_basis') || t('outlook.noBand'),
+    projection.value?.accuracy?.buckets_without_percentage ? tn('outlook.noPercentage', projection.value.accuracy.buckets_without_percentage) : null,
+].filter(Boolean))]);
 
 async function run() {
     await answer.load({
@@ -209,9 +261,9 @@ const notes = computed(() =>
 /** The methods that were scored, worst-to-best left as the server ordered them. */
 const consideredColumns = computed(() => [
     { key: 'label', label: t('outlook.method'), align: 'start' },
-    { key: 'mae', label: t('outlook.mae'), align: 'end' },
-    { key: 'mape', label: t('outlook.mape'), align: 'end' },
-    { key: 'rmse', label: t('outlook.rmse'), align: 'end' },
+    { key: 'mae', label: t('outlook.mae'), numeric: true },
+    { key: 'mape', label: t('outlook.mape'), numeric: true },
+    { key: 'rmse', label: t('outlook.rmse'), numeric: true },
 ]);
 
 /*
@@ -247,15 +299,15 @@ const consideredRows = computed(() =>
 const anomalyColumns = computed(() => [
     { key: 'bucket', label: t('outlook.period'), align: 'start' },
     { key: 'direction', label: t('outlook.direction'), align: 'start' },
-    { key: 'observed', label: t('outlook.observed'), align: 'end' },
-    { key: 'expected', label: t('outlook.expected'), align: 'end' },
-    { key: 'deviation', label: t('outlook.gap'), align: 'end' },
+    { key: 'observed', label: t('outlook.observed'), numeric: true },
+    { key: 'expected', label: t('outlook.expected'), numeric: true },
+    { key: 'deviation', label: t('outlook.gap'), numeric: true },
 ]);
 
 const anomalyRows = computed(() =>
     anomalies.value.map((anomaly) => ({
         id: anomaly.bucket,
-        bucket: formatDate(anomaly.bucket, locale.value),
+        bucket: nameOf(anomaly.bucket),
         direction: t(`outlook.${anomaly.direction}`),
         observed: printed(anomaly.observed),
         expected: printed(anomaly.expected),
@@ -294,37 +346,35 @@ watch(
             </template>
         </PageHeader>
 
-        <UiCard>
-            <div class="outlook__controls">
-                <UiField :label="t('outlook.figure')" for-id="outlook-metric">
-                    <UiSelect id="outlook-metric" v-model="question.metric" :options="metricOptions" />
-                </UiField>
+        <FilterBar>
+            <UiField :label="t('outlook.figure')" for-id="outlook-metric">
+                <UiSelect id="outlook-metric" v-model="question.metric" :options="metricOptions" />
+            </UiField>
+            <UiField :label="t('outlook.bucket')" for-id="outlook-grain">
+                <UiSelect id="outlook-grain" v-model="question.grain" :options="grainOptions" />
+            </UiField>
+            <UiField :label="t('outlook.horizon')" for-id="outlook-horizon">
+                <UiSelect id="outlook-horizon" v-model="question.horizon" :options="horizonOptions" />
+            </UiField>
+            <UiField :label="t('outlook.method')" for-id="outlook-method">
+                <UiSelect id="outlook-method" v-model="question.method" :options="methodOptions" />
+            </UiField>
+        </FilterBar>
 
-                <UiField :label="t('outlook.bucket')" for-id="outlook-grain">
-                    <UiSelect id="outlook-grain" v-model="question.grain" :options="grainOptions" />
-                </UiField>
-
-                <UiField :label="t('outlook.horizon')" for-id="outlook-horizon">
-                    <UiSelect id="outlook-horizon" v-model="question.horizon" :options="horizonOptions" />
-                </UiField>
-
-                <UiField :label="t('outlook.method')" for-id="outlook-method">
-                    <UiSelect id="outlook-method" v-model="question.method" :options="methodOptions" />
-                </UiField>
-            </div>
-        </UiCard>
-
-        <StateBlock v-if="refused" :state="refused.state.value" @retry="begin" />
-        <StateBlock v-else-if="answer.blocked.value" :state="answer.state.value" @retry="run" />
-        <StateBlock v-else-if="(catalogue.isLoading.value || dimensionCatalogue.isLoading.value || answer.isLoading.value) && !data" state="loading" :rows="5" />
+        <StateBlock v-if="refused" :state="refused.state.value" page @retry="begin" />
+        <StateBlock v-else-if="answer.blocked.value" :state="answer.state.value" page @retry="run" />
+        <StateBlock v-else-if="(catalogue.isLoading.value || dimensionCatalogue.isLoading.value || answer.isLoading.value) && !data" state="loading" page :rows="5" />
 
         <template v-else-if="data">
-            <UiCard>
-                <!-- Said before the line, not after it. -->
-                <p v-if="!projection?.available" class="outlook__unavailable">
-                    {{ locale === 'ar' ? projection?.reason_ar : projection?.reason }}
-                </p>
-
+            <!-- Where nothing could be projected, that is the answer, and it stands where the figure would: before the line and not after it. -->
+            <LeadArea
+                :label="plotted"
+                :period="period"
+                :metric="lead"
+                :statement="projection?.available ? null : said(projection, 'reason')"
+                :finding="between"
+                :facts="projection?.available ? facts : []"
+            >
                 <ForecastChart
                     :history="history"
                     :points="projection?.points ?? []"
@@ -335,134 +385,37 @@ watch(
                     :anomalies="anomalies"
                     :height="320"
                 />
+                <NoteLine :notes="lineNotes" />
 
-                <!--
-                    Three sentences about one chart, and they are in this order because they
-                    narrow: what the window could not measure, what has not finished yet, and
-                    then what the fit was left with. The first two stay outside the
-                    projection's own card, where they have always been, because they are facts
-                    about the measured line rather than about the fit — the chart draws the
-                    history whether or not a projection was made, and where every bucket in the
-                    window was unmeasurable the history is empty and the first of them is the
-                    only account of why the chart is.
-                -->
-                <p v-if="meta?.buckets_not_measured" class="outlook__note">
-                    {{ tn('outlook.gaps', meta.buckets_not_measured) }}
-                </p>
+                <template v-if="projection?.available" #beside>
+                    <Tile class="made" :title="t('outlook.howItWasMade')" :wide="12">
+                        <p class="made__method">{{ said(projection, 'method_label') }}</p>
+                        <!-- The sentence the whole page exists to keep honest. -->
+                        <p class="made__caveat">{{ said(projection, 'caveat') }}</p>
+                        <p v-for="line in made" :key="line" class="made__line">{{ line }}</p>
+                    </Tile>
+                </template>
+            </LeadArea>
 
-                <!-- Which of these periods nobody measured, and why. The points are hollow in the chart. -->
-                <p v-for="note in notes" :key="note" class="outlook__note">{{ note }}</p>
+            <Sheet :title="t('outlook.anomalies')" :notes="anomalyRows.length ? [t('outlook.anomaliesNote')] : []">
+                <!-- Nothing unusual is an answer, and an empty-state panel would read as missing data. -->
+                <SheetPart v-if="!anomalyRows.length"><p class="quiet">{{ noBaseline ?? t('outlook.nothingUnusual') }}</p></SheetPart>
+                <SheetPart v-else flush><DataTable :columns="anomalyColumns" :rows="anomalyRows" /></SheetPart>
+            </Sheet>
 
-                <p v-if="meta?.buckets_incomplete" class="outlook__note">
-                    {{ tn('outlook.incomplete', meta.buckets_incomplete) }}
-                </p>
-
-                <p v-if="meta?.buckets_dropped" class="outlook__note">
-                    {{ tn('outlook.dropped', meta.buckets_dropped) }}
-                </p>
-
-                <!--
-                    The third is about the line itself and cannot wait for the methodology card
-                    below: a fit moved off five measured buckets because of a hole draws exactly
-                    like one that read all thirteen, so a reader who stops at the chart has
-                    still been told. The engine writes it in both languages, counts included —
-                    nothing is phrased here.
-                -->
-                <p v-if="excluded" class="outlook__note">{{ excluded }}</p>
-
-                <!--
-                    And the rings, or rather their absence. Last, because it is the narrowest of
-                    the five and the only one that explains something the chart does *not* draw.
-                -->
-                <p v-if="noBaseline" class="outlook__note">{{ noBaseline }}</p>
-            </UiCard>
-
-            <UiCard v-if="projection?.available" :title="t('outlook.howItWasMade')">
-                <dl class="outlook__facts">
-                    <div>
-                        <dt>{{ t('outlook.method') }}</dt>
-                        <dd>{{ locale === 'ar' ? projection.method_label_ar : projection.method_label }}</dd>
-                    </div>
-                    <div>
-                        <dt>{{ t('outlook.measuredBuckets') }}</dt>
-                        <dd><bdi>{{ observations - (meta?.buckets_estimated ?? 0) }}</bdi></dd>
-                    </div>
-                    <div v-if="meta?.buckets_estimated">
-                        <dt>{{ t('outlook.estimatedBuckets') }}</dt>
-                        <dd><bdi>{{ meta.buckets_estimated }}</bdi></dd>
-                    </div>
-                    <div>
-                        <dt>{{ t('outlook.mae') }}</dt>
-                        <dd><bdi>{{ printed(projection.accuracy?.mae) }}</bdi></dd>
-                    </div>
-                    <div>
-                        <dt>{{ t('outlook.folds') }}</dt>
-                        <dd><bdi>{{ projection.accuracy?.folds ?? 0 }}</bdi></dd>
-                    </div>
-                </dl>
-
-                <!-- What those error figures are errors in, where it is not one bucket. -->
-                <p v-if="accuracyBasis" class="outlook__note">{{ accuracyBasis }}</p>
-
-                <!--
-                    Why the error above is a dash, immediately under it. A method measured on a
-                    single held-out window and deliberately not published reads, with only the
-                    dash, as a method nobody checked — which is the opposite of what happened.
-                -->
-                <p v-if="reasonOf(projection.accuracy)" class="outlook__methodology">
-                    {{ reasonOf(projection.accuracy) }}
-                </p>
-
-                <p class="outlook__methodology">
-                    {{ locale === 'ar' ? projection.methodology_ar : projection.methodology }}
-                </p>
-
-                <p v-if="projection.interval_shown" class="outlook__methodology">
-                    {{ locale === 'ar' ? projection.interval_basis_ar : projection.interval_basis }}
-                </p>
-                <!-- Where the server says WHY no band was drawn, that sentence stands in for the
-                     generic line: on a sparse series it is the same sentence that explains the
-                     error figures above. -->
-                <p v-else class="outlook__methodology">
-                    {{ (locale === 'ar' ? projection.interval_basis_ar : projection.interval_basis) || t('outlook.noBand') }}
-                </p>
-
-                <p
-                    v-if="projection.accuracy?.buckets_without_percentage"
-                    class="outlook__note"
-                >
-                    {{ tn('outlook.noPercentage', projection.accuracy.buckets_without_percentage) }}
-                </p>
-
-                <!-- The sentence the whole page exists to keep honest. -->
-                <p class="outlook__caveat">{{ locale === 'ar' ? projection.caveat_ar : projection.caveat }}</p>
-            </UiCard>
-
-            <UiCard v-if="consideredRows.length > 1" :title="t('outlook.considered')">
-                <p class="outlook__note">{{ t('outlook.consideredNote') }}</p>
-                <!-- Beside the figures themselves, not only on the card above: these three
-                     columns are the error figures, and a column of errors in a window total
-                     labelled only "RMSE" is not a column a reader can act on. -->
-                <p v-if="accuracyBasis" class="outlook__note">{{ accuracyBasis }}</p>
-                <p v-if="sharedReason" class="outlook__note">{{ sharedReason }}</p>
-                <DataTable :columns="consideredColumns" :rows="consideredRows" :empty-text="t('table.noResults')">
-                    <template #cell-label="{ row }">
-                        <bdi>{{ row.label }}</bdi>
-                        <!-- A row whose three figures are dashes says which of the two reasons
-                             it has, rather than leaving the reader to guess at a blank. -->
-                        <span v-if="row.note" class="outlook__rowNote">{{ row.note }}</span>
-                    </template>
-                </DataTable>
-            </UiCard>
-
-            <UiCard :title="t('outlook.anomalies')">
-                <p class="outlook__note">{{ t('outlook.anomaliesNote') }}</p>
-
-                <!-- Said in a line rather than through an empty table: nothing unusual is an
-                     answer, and an empty-state panel would read as missing data. -->
-                <p v-if="!anomalyRows.length" class="outlook__quiet">{{ t('outlook.nothingUnusual') }}</p>
-                <DataTable v-else :columns="anomalyColumns" :rows="anomalyRows" />
-            </UiCard>
+            <!-- What the three errors are errors in stands over the table: a column of errors in the total of a window
+                 is not one a reader can act on without it. -->
+            <Sheet v-if="consideredRows.length > 1" :title="t('outlook.considered')" :notes="[sharedReason, accuracyBasis, t('outlook.consideredNote')]">
+                <SheetPart flush>
+                    <DataTable :columns="consideredColumns" :rows="consideredRows" :empty-text="t('table.noResults')">
+                        <template #cell-label="{ row }">
+                            <bdi>{{ row.label }}</bdi>
+                            <!-- A row whose three figures are dashes says which of the two reasons it has. -->
+                            <span v-if="row.note" class="why">{{ row.note }}</span>
+                        </template>
+                    </DataTable>
+                </SheetPart>
+            </Sheet>
         </template>
 
         <DateFilterSheet :open="filterOpen" @close="filterOpen = false" />
@@ -470,94 +423,11 @@ watch(
 </template>
 
 <style scoped>
-/*
- * Literal values from the scales in `docs/DESIGN_SYSTEM.md` — spacing on the 4px base,
- * `body-sm` at 13.5/20 and `label` at 12.5/16 — because the names this file used for them
- * (`--space-3`, `--space-4`, `--text-small`, `--text-label`, `--text-secondary`) are defined
- * nowhere: `resources/css/app.css` declares `--text`, `--text-muted`, `--text-subtle` and the
- * radii, and no spacing or type token at all. An unresolvable `var()` is not a fallback, it is
- * an invalid declaration, so every rule below that named one was being dropped — the three
- * sentences under the chart ran together with no margin between them, the labels in the facts
- * row were body-sized, and the caveat was full-strength text rather than a step down. This was
- * the only file in `resources/js` using any of the five.
- */
-.outlook__controls {
-    display: grid;
-    gap: var(--space-4);
-    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-}
-
-.outlook__facts {
-    display: grid;
-    gap: var(--space-4);
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-    margin: 0 0 var(--space-4);
-}
-
-.outlook__facts dt {
-    color: var(--text-muted);
-    font-size: var(--type-0);
-    font-weight: 500;
-    line-height: var(--leading-head);
-    margin-bottom: var(--space-1);
-}
-
-.outlook__facts dd {
-    margin: 0;
-    font-variant-numeric: tabular-nums;
-    font-weight: 500;
-}
-
-.outlook__methodology,
-.outlook__note {
-    color: var(--text-muted);
-    font-size: var(--type-1);
-    line-height: var(--leading-body);
-    margin: 0 0 var(--space-3);
-    max-width: 68ch;
-}
-
-/* The last sentence of a block carries no margin of its own; the card's padding ends it. */
-.outlook__methodology:last-child,
-.outlook__note:last-child {
-    margin-bottom: 0;
-}
-
-.outlook__caveat {
-    border-inline-start: 2px solid var(--border-strong);
-    color: var(--text);
-    font-size: var(--type-1);
-    line-height: var(--leading-body);
-    margin: var(--space-4) 0 0;
-    max-width: 68ch;
-    padding-inline-start: var(--space-3);
-}
-
-.outlook__quiet {
-    color: var(--text);
-    margin: 0;
-}
-
-/*
- * The sentence under a method's name in the table of candidates. A second line rather than a
- * second column: it is prose of forty words, and the three columns beside it hold figures that
- * have to stay comparable down the stack. Size and weight are stated because the method name
- * is the card's heading on a phone, where DataTable sets both on the cell.
- */
-.outlook__rowNote {
-    display: block;
-    color: var(--text-muted);
-    font-size: var(--type-1);
-    font-weight: 400;
-    line-height: var(--leading-head);
-    margin-block-start: var(--space-1);
-    max-width: 62ch;
-}
-
-/* The refusal. Not muted and not small: on a refused question it is the whole answer. */
-.outlook__unavailable {
-    color: var(--text);
-    margin: 0 0 var(--space-4);
-    max-width: 68ch;
-}
+.back { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--text-2); font-size: var(--type-1); text-underline-offset: 4px; }
+.made p { margin: 0; line-height: var(--leading-body); }
+.made__method { font-size: var(--type-3); }
+.made .made__caveat { margin-block-start: var(--space-3); color: var(--text); font-size: var(--type-1); }
+.made .made__line { margin-block-start: var(--space-3); color: var(--text-3); font-size: var(--type-1); }
+.quiet { margin: 0; color: var(--text-2); font-size: var(--type-1); }
+.why { display: block; max-width: 46ch; color: var(--text-3); font-size: var(--type-0); white-space: normal; }
 </style>

@@ -29,6 +29,8 @@ const props = defineProps({
     whole: { type: Boolean, default: false },
     /** The largest there may be, where the bars do not measure each other. */
     most: { type: [Number, String], default: null },
+    /** Falling below nought is no worse than standing above it: days before a date, for instance. */
+    plain: { type: Boolean, default: false },
     /** So many at first, and the others by a button. */
     first: { type: Number, default: null },
     height: { type: Number, default: 200 },
@@ -79,7 +81,7 @@ watch(lines, () => {
   <ChartFrame v-bind="frameOf(props)" :bare="bare" :legend="legend" :notes="notes" :table="table" :height="height" :state="state === 'ready' && items.length === 0 ? 'empty' : state">
     <div class="bars">
       <div v-if="strip.length > 1" class="bars__strip" aria-hidden="true"><i v-for="one in strip" :key="one.item.key" :class="{ 'is-unsure': one.item.isUnsure, 'is-away': at !== null && at !== one.item.key }" :style="{ flexGrow: one.share, '--of': one.colour }" /></div>
-      <ol ref="list" class="bars__list" :class="{ 'is-ranked': ranked, 'is-parts': whole }">
+      <ol ref="list" class="bars__list" :class="{ 'is-ranked': ranked, 'is-parts': whole, 'is-plain': plain }">
         <li v-for="one in shown" :key="one.item.key" class="bars__row" :class="{ 'is-at': at === one.item.key }" @pointerenter="at = one.item.key" @pointerleave="at = null">
           <span v-if="ranked || whole" class="bars__mark" aria-hidden="true"><i v-if="whole" :class="{ 'is-unsure': one.item.isUnsure }" :style="{ '--of': one.colour }" /><slot v-else name="mark" :item="one.item" :index="one.index">{{ one.index + 1 }}</slot></span>
           <span class="bars__name">
@@ -121,8 +123,10 @@ watch(lines, () => {
 :dir(rtl) > .bars__bar { border-radius: 11px 4px 4px 11px; }
 .bars__bar.is-below { border: 0; background: var(--out); border-radius: 11px 4px 4px 11px; }
 :dir(rtl) > .bars__bar.is-below { border-radius: 4px 11px 11px 4px; }
+.is-plain .bars__bar.is-below { background: var(--of, var(--body)); }
 .is-at:not(.is-parts .is-at) .bars__bar:not(.is-below) { background: var(--grooves-across), var(--bone); }
 .is-at .bars__bar.is-below { background: var(--grooves-across), var(--out); }
+.is-plain .is-at .bars__bar.is-below { background: var(--grooves-across), var(--bone); }
 .bars__bar.is-unsure, .bars__mark i.is-unsure, .bars__strip i.is-unsure { color: var(--of, var(--edge)); background: var(--hatching-own); box-shadow: inset 0 0 0 1.5px var(--of, var(--edge)); }
 .bars__none { position: absolute; inset: 0; border-radius: 11px; background: var(--hatching); opacity: 0.4; }
 .bars__nought { position: absolute; inset-block: -11px; inline-size: 1px; background: var(--edge); }

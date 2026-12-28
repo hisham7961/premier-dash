@@ -10,11 +10,10 @@
  * owner opening this page is usually asking one of two questions — what have we ordered that
  * has not arrived, and what do we owe — so neither is left to arithmetic.
  *
- * Of those two, what we owe is the one with a date on it, so it is the figure beside the name; what is ordered and not
- * arrived is the first part of the sheet under it, where its order counts can stand beside it. The rest is one sheet
- * ruled into parts — what we have put through them, what is still open, what is owed by age, what they have done
- * lately — instead of six tiles in a grid, a card of facts and three more cards under them. Every figure that was on
- * the page is still on it.
+ * The page leads with what we owe, standing on the columns of its ages, because it is the one with a date on it. Beside
+ * it is what waits: what was ordered and has not come, the oldest of what is owed, and what came and was never billed,
+ * each with the way to its papers. Then what passed in the days chosen above, from the order to the payment, and last
+ * the papers themselves, with who they are in the margin.
  */
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -25,23 +24,32 @@ import DateRangePill from '../components/DateRangePill.vue';
 import AskButton from '../components/AskButton.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
 import FigureText from '../components/ui/FigureText.vue';
-import LongValue from '../components/ui/LongValue.vue';
+import NoteLine from '../components/ui/NoteLine.vue';
+import Bars from '../components/charts/Bars.vue';
+import Columns from '../components/charts/Columns.vue';
+import OpenableLink from '../components/legal/OpenableLink.vue';
+import RecordFacts from '../components/records/RecordFacts.vue';
+import LeadArea from '../components/layout/LeadArea.vue';
+import NeedsYou from '../components/layout/NeedsYou.vue';
+import Tile from '../components/layout/Tile.vue';
+import TileGrid from '../components/layout/TileGrid.vue';
 import RecordHead from '../components/layout/RecordHead.vue';
 import Sheet from '../components/layout/Sheet.vue';
 import SheetPart from '../components/layout/SheetPart.vue';
 import StateBlock from '../components/StateBlock.vue';
 import SegmentedTabs from '../components/SegmentedTabs.vue';
 import DataTable from '../components/DataTable.vue';
-import StatusChip from '../components/StatusChip.vue';
-import MoneyText from '../components/MoneyText.vue';
 import { moneyDecimals } from '../lib/money.js';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
+import { useAges } from '../composables/useAges.js';
 import { useFilterStore } from '../stores/filters.js';
 import { tabShown, useWindowName } from '../composables/useWindowName.js';
 import { useI18n } from '../i18n/index.js';
-import { formatDate, formatFacts, formatList, formatNumber, sumDecimalStrings } from '../lib/format.js';
-import { isAvailable, unavailableText } from '../lib/metric.js';
+import { formatDate, formatFacts, formatList, formatNumber } from '../lib/format.js';
+import { periodSaid } from '../lib/periodSaid.js';
+import { theUsual } from '../lib/sameForAll.js';
+import { isAvailable } from '../lib/metric.js';
 
 const route = useRoute();
 const filters = useFilterStore();
@@ -55,6 +63,7 @@ const { data, state, error, load, blocked } = useResource((signal) =>
 );
 
 const supplier = computed(() => data.value?.data ?? null);
+const meta = computed(() => data.value?.meta ?? null);
 
 /*
  * The window is called after the record, not after the register: the heading that used to name it is gone from the
@@ -86,57 +95,45 @@ const sourceFacts = computed(() => {
 const lifetime = computed(() => supplier.value?.lifetime ?? {});
 const period = computed(() => supplier.value?.window ?? {});
 const open = computed(() => supplier.value?.open_commitments ?? {});
-const aging = computed(() => supplier.value?.aging ?? null);
-
-const AGING_KEYS = ['current', 'overdue_1_30', 'overdue_31_60', 'overdue_61_90', 'overdue_90_plus'];
-
-const agingRows = computed(() =>
-    AGING_KEYS.map((key) => ({ key, metric: aging.value?.[key] ?? null })).filter((row) => row.metric),
-);
-
-const agingTotal = computed(() => {
-    // Only summed when every bucket converted. A total built from four of five buckets reads
-    // as a smaller debt than the supplier actually owes them.
-    if (!aging.value || agingRows.value.some((row) => !isAvailable(row.metric))) return null;
-
-    // Summed in minor units, not with `+`: these are decimal strings for a reason, and a
-    // total that lands a thousandth away from the column it sits under is a support call.
-    return sumDecimalStrings(agingRows.value.map((row) => row.metric.value), agingDecimals.value);
-});
-
-/** The precision the server stated for these buckets; they share one currency. */
-const agingDecimals = computed(() => agingRows.value[0]?.metric?.decimals ?? 3);
-
-const agingCurrency = computed(() => agingRows.value[0]?.metric?.currency ?? null);
+const { columns: ageColumns, oldest, at: atAge, share: oldShare, currency: agingCurrency, decimals: agingDecimals } = useAges(() => supplier.value?.aging, () => supplier.value?.open_payable);
 
 const canSeePayables = computed(() => supplier.value?.payables_unavailable_reason === null);
 
-/*
- * The six tiles, as six lines of one part. Each keeps the figure it had and the words it had; what it loses is a box
- * of its own, so that the lifetime and the period stand under each other and can be read as the one sentence they are
- * meant to make. The open payable is not among them: it is the figure beside the name.
- */
-const trade = computed(() => [
-    { key: 'lifetime', label: t('suppliers.lifetimeCommitted'), metric: lifetime.value.committed ?? null },
-    { key: 'orders', label: t('suppliers.lifetimeOrders'), metric: { state: 'ok', value: String(lifetime.value.orders ?? 0) }, count: true },
-    { key: 'committed', label: t('suppliers.periodCommitted'), metric: period.value.committed ?? null, leads: true },
-    { key: 'billed', label: t('suppliers.periodBilled'), metric: period.value.billed ?? null },
-    { key: 'paid', label: t('suppliers.periodPaid'), metric: period.value.paid ?? null },
+/** Somebody who may not see what is owed to suppliers is shown what was ordered from this one, and nothing is said of its bills. */
+const facts = computed(() => [
+    ...(canSeePayables.value ? [{ key: 'lifetime', label: t('suppliers.lifetimeCommitted'), metric: lifetime.value.committed ?? null }] : []),
+    { key: 'orders', label: t('suppliers.lifetimeOrders'), metric: { state: 'ok', value: String(lifetime.value.orders ?? 0) }, kind: 'count' },
+    { key: 'last', label: t('suppliers.lastOrder'), text: formatDate(lifetime.value.last_order_at, locale.value) },
 ]);
 
-const pipeline = computed(() => [
-    {
-        key: 'receipt',
-        label: t('suppliers.awaitingReceipt'),
-        metric: open.value.awaiting_receipt ?? null,
-        count: open.value.orders_awaiting_receipt ?? 0,
-    },
-    {
-        key: 'bill',
-        label: t('suppliers.awaitingBill'),
-        metric: open.value.awaiting_bill ?? null,
-        count: open.value.orders_awaiting_bill ?? 0,
-    },
+const named = computed(() => encodeURIComponent(supplier.value.name));
+const orders = (count) => t('suppliers.ordersAwaiting', { count: formatNumber(count ?? 0, { locale: locale.value, decimals: 0 }) });
+/*
+ * What waits about this supplier: what was ordered and has not come, what came and was never billed, and the oldest of
+ * what is owed to them. The count of orders beside an amount is what makes it actionable: 400,000 across one order is a
+ * conversation with one supplier, across forty it is a process.
+ */
+const waiting = computed(() => [
+    (open.value.orders_awaiting_receipt ?? 0) > 0 ? { key: 'receipt', kind: t('suppliers.awaitingReceipt'), figure: { metric: open.value.awaiting_receipt }, title: orders(open.value.orders_awaiting_receipt), to: `/purchase-orders?search=${named.value}` } : null,
+    oldest.value ? { key: 'late', kind: `${t('suppliers.owed')} ${oldest.value.name}`, figure: { metric: oldest.value.metric }, to: `/invoices?move_type=in_invoice&overdue=1&search=${named.value}` } : null,
+    (open.value.orders_awaiting_bill ?? 0) > 0 ? { key: 'bill', kind: t('suppliers.awaitingBill'), figure: { metric: open.value.awaiting_bill }, title: orders(open.value.orders_awaiting_bill), to: `/purchase-orders?invoice_status=${encodeURIComponent('to invoice')}&search=${named.value}` } : null,
+].filter(Boolean));
+
+/** From the order to the payment, in the days chosen above. Each is the server's own figure, which can refuse to convert. */
+const passed = computed(() => [
+    { key: 'committed', name: t('suppliers.periodCommitted'), metric: period.value.committed },
+    { key: 'billed', name: t('suppliers.periodBilled'), metric: period.value.billed },
+    { key: 'paid', name: t('suppliers.periodPaid'), metric: period.value.paid },
+].filter(({ metric }) => metric).map((one) => ({ ...one, value: isAvailable(one.metric) ? one.metric.value : null })));
+const passedCurrency = computed(() => passed.value.find(({ metric }) => metric.currency)?.metric.currency ?? null);
+
+const whoTheyAre = computed(() => [
+    { key: 'email', label: t('suppliers.email'), value: supplier.value.email, isMark: true },
+    { key: 'phone', label: t('suppliers.phone'), value: supplier.value.phone, isMark: true },
+    { key: 'vat', label: t('suppliers.vat'), value: supplier.value.vat, isMark: true },
+    { key: 'contacts', label: t('suppliers.contacts'), value: formatNumber(supplier.value.contacts, { locale: locale.value, decimals: 0 }) },
+    ...sourceFacts.value,
+    { key: 'first', label: t('suppliers.firstOrder'), value: formatDate(lifetime.value.first_order_at, locale.value) },
 ]);
 
 const tabs = computed(() => {
@@ -148,10 +145,21 @@ const tabs = computed(() => {
     return list;
 });
 
+/** The word most of the papers carry is said once under them, and the column keeps to the ones that differ. */
+const receiptOf = (row) => t(`purchases.receiptStates.${row.receipt_status}`, {}, row.receipt_status ?? '—');
+const paidOf = (row) => t(`invoices.paymentStates.${row.payment_state}`, {}, row.payment_state);
+const usualReceipt = computed(() => theUsual((supplier.value?.recent_orders ?? []).map(receiptOf)));
+const usualPaid = computed(() => theUsual((supplier.value?.recent_bills ?? []).map(paidOf)));
+const usualSaid = computed(() => {
+    const state = { orders: usualReceipt.value, bills: usualPaid.value }[tab.value];
+
+    return state ? t('customers.usually', { state }) : null;
+});
+
 const orderColumns = computed(() => [
     { key: 'number', label: t('purchases.number'), mono: true, primary: true },
     { key: 'date', label: t('purchases.date'), nowrap: true },
-    { key: 'receipt_status', label: t('purchases.receiptStatus'), align: 'center' },
+    ...((supplier.value?.recent_orders ?? []).some((row) => receiptOf(row) !== usualReceipt.value) ? [{ key: 'receipt_status', label: t('purchases.receiptStatus') }] : []),
     { key: 'amount_total', label: t('purchases.amount'), align: 'end', numeric: true },
 ]);
 
@@ -159,7 +167,7 @@ const billColumns = computed(() => [
     { key: 'number', label: t('invoices.number'), mono: true, primary: true },
     { key: 'invoice_date', label: t('invoices.date'), nowrap: true },
     { key: 'due_date', label: t('invoices.dueDate'), nowrap: true },
-    { key: 'payment_state', label: t('invoices.paymentState'), align: 'center' },
+    ...((supplier.value?.recent_bills ?? []).some((row) => paidOf(row) !== usualPaid.value) ? [{ key: 'payment_state', label: t('invoices.paymentState') }] : []),
     { key: 'amount_total', label: t('invoices.total'), align: 'end', numeric: true },
     { key: 'amount_residual', label: t('invoices.outstanding'), align: 'end', numeric: true },
 ]);
@@ -169,9 +177,6 @@ const paymentColumns = computed(() => [
     { key: 'date', label: t('purchases.date'), nowrap: true },
     { key: 'amount', label: t('purchases.amount'), align: 'end', numeric: true },
 ]);
-
-const RECEIPT_TONES = { pending: 'warning', partial: 'info', full: 'positive' };
-const PAYMENT_TONES = { paid: 'positive', in_payment: 'info', partial: 'warning', not_paid: 'danger', reversed: 'neutral' };
 
 onMounted(load);
 watch(() => filters.query, () => load(), { deep: true });
@@ -198,84 +203,44 @@ watch(() => route.params.id, () => load());
                 :kind="t('suppliers.name')"
                 :name="supplier.name"
                 :under="formatFacts([supplier.city, supplier.country_name], locale) || null"
-                :figure-label="t('suppliers.openPayable')"
             >
-                <template v-if="isAvailable(supplier.open_payable)" #figure>
-                    <FigureText
-                        :value="supplier.open_payable.value"
-                        :currency="supplier.open_payable.currency"
-                        :decimals="supplier.open_payable.decimals ?? 3"
-                    />
-                </template>
                 <template #acts><AskButton kind="supplier" :id="supplier.id" :label="supplier.name" /></template>
             </RecordHead>
 
+            <LeadArea
+                :label="t(canSeePayables ? 'suppliers.openPayable' : 'suppliers.lifetimeCommitted')"
+                :metric="canSeePayables ? supplier.open_payable : lifetime.committed"
+                :finding="oldShare"
+                :facts="facts"
+            >
+                <Columns
+                    v-if="ageColumns.length"
+                    v-model:at="atAge"
+                    :items="ageColumns"
+                    :is-time="false"
+                    :zoom="false"
+                    :currency="agingCurrency"
+                    :decimals="agingDecimals"
+                    :label="t('suppliers.aging')"
+                    :height="220"
+                />
+                <template #beside>
+                    <NeedsYou :title="t('finance.needsYou')" :items="waiting" :nothing="t('suppliers.nothingWaits')">
+                        <template #acts="{ item }"><OpenableLink class="waits__act" :to="item.to">{{ t('sales.openThem') }}</OpenableLink></template>
+                    </NeedsYou>
+                </template>
+            </LeadArea>
+
+            <TileGrid>
+                <Tile :title="t('suppliers.inPeriod')" :period="periodSaid(period.range ?? meta?.range, t, locale)" :wide="12">
+                    <Bars :items="passed" :currency="passedCurrency" :decimals="meta?.currency_decimals ?? 3" :label="t('suppliers.inPeriod')" bare>
+                        <template #figure="{ item }"><FigureText :metric="item.metric" /></template>
+                    </Bars>
+                    <NoteLine :notes="[t('suppliers.committedNote')]" />
+                </Tile>
+            </TileGrid>
+
             <Sheet>
-                <!-- A figure would carry the amount alone. The order count beside it is what makes it actionable:
-                     400,000 across one order is a conversation with one supplier, across forty it is a process. -->
-                <SheetPart :title="t('suppliers.openCommitments')" :note="t('suppliers.committedNote')" beside>
-                    <dl class="lines">
-                        <div v-for="item in pipeline" :key="item.key">
-                            <dt>
-                                {{ item.label }}
-                                <span class="lines__aside">{{ t('suppliers.ordersAwaiting', { count: formatNumber(item.count, { locale, decimals: 0 }) }) }}</span>
-                            </dt>
-                            <dd class="figure-column">
-                                <FigureText
-                                    v-if="isAvailable(item.metric)"
-                                    :value="item.metric.value"
-                                    :currency="item.metric.currency"
-                                    :decimals="item.metric.decimals ?? 3"
-                                />
-                                <span v-else class="lines__none" :title="unavailableText(item.metric, t, locale)">{{ t('metric.unavailable') }}</span>
-                            </dd>
-                        </div>
-                    </dl>
-                </SheetPart>
-
-                <SheetPart :title="t('suppliers.trade')" beside>
-                    <dl class="lines">
-                        <div v-for="line in trade" :key="line.key" :class="{ 'lines--leads': line.leads }">
-                            <dt>{{ line.label }}</dt>
-                            <dd class="figure-column">
-                                <FigureText
-                                    v-if="isAvailable(line.metric)"
-                                    :value="line.metric.value"
-                                    :currency="line.count ? null : line.metric.currency"
-                                    :kind="line.count ? 'count' : 'money'"
-                                    :decimals="line.count ? 0 : (line.metric.decimals ?? 3)"
-                                />
-                                <span v-else class="lines__none" :title="unavailableText(line.metric, t, locale)">{{ t('metric.unavailable') }}</span>
-                            </dd>
-                        </div>
-                    </dl>
-                </SheetPart>
-
-                <!-- One currency across these bands, named once in the heading. Only the total named it before, so four
-                     of five figures stood bare and the reader had to look down to the fifth to learn what they were in. -->
-                <SheetPart v-if="aging" :title="agingCurrency ? t('app.inCurrency', { label: t('suppliers.aging'), currency: agingCurrency }) : t('suppliers.aging')" beside>
-                    <dl class="lines">
-                        <div v-for="row in agingRows" :key="row.key">
-                            <dt>{{ row.key === 'current' ? t('finance.ageingCurrent') : t(`finance.${row.key}`) }}</dt>
-                            <dd class="figure-column">
-                                <FigureText
-                                    v-if="isAvailable(row.metric)"
-                                    :value="row.metric.value"
-                                    :currency="row.metric.currency"
-                                    :decimals="row.metric.decimals ?? 3"
-                                    :show-currency="false"
-                                />
-                                <span v-else class="lines__none">{{ t('metric.unavailable') }}</span>
-                            </dd>
-                        </div>
-                        <!-- Only summed when every band converted; the server's own figures are never added up here otherwise. -->
-                        <div v-if="agingTotal !== null" class="lines--leads">
-                            <dt>{{ t('suppliers.agingTotal') }}</dt>
-                            <dd class="figure-column"><FigureText :value="agingTotal" :currency="agingCurrency" :decimals="agingDecimals" :show-currency="false" /></dd>
-                        </div>
-                    </dl>
-                </SheetPart>
-
                 <SheetPart :title="t('suppliers.documents')" flush>
                     <template #acts>
                         <SegmentedTabs v-model="tab" :options="tabs" :aria-label="t('suppliers.documents')" />
@@ -289,14 +254,9 @@ watch(() => route.params.id, () => load());
                     :row-to="(row) => `/purchase-orders/${row.id}`"
                 >
                     <template #cell-date="{ row }">{{ formatDate(row.date, locale) }}</template>
-                    <template #cell-receipt_status="{ row }">
-                        <StatusChip
-                            :tone="RECEIPT_TONES[row.receipt_status] ?? 'neutral'"
-                            :label="t(`purchases.receiptStates.${row.receipt_status}`, {}, row.receipt_status ?? '—')"
-                        />
-                    </template>
+                    <template #cell-receipt_status="{ row }">{{ receiptOf(row) === usualReceipt ? '' : receiptOf(row) }}</template>
                     <template #cell-amount_total="{ row }">
-                        <MoneyText :value="row.amount_total" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals)" />
+                        <FigureText :value="row.amount_total" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals)" />
                     </template>
                 </DataTable>
 
@@ -308,17 +268,12 @@ watch(() => route.params.id, () => load());
                 >
                     <template #cell-invoice_date="{ row }">{{ formatDate(row.invoice_date, locale) }}</template>
                     <template #cell-due_date="{ row }">{{ formatDate(row.due_date, locale) }}</template>
-                    <template #cell-payment_state="{ row }">
-                        <StatusChip
-                            :tone="PAYMENT_TONES[row.payment_state] ?? 'neutral'"
-                            :label="t(`invoices.paymentStates.${row.payment_state}`, {}, row.payment_state)"
-                        />
-                    </template>
+                    <template #cell-payment_state="{ row }">{{ paidOf(row) === usualPaid ? '' : paidOf(row) }}</template>
                     <template #cell-amount_total="{ row }">
-                        <MoneyText :value="row.amount_total" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals)" />
+                        <FigureText :value="row.amount_total" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals)" />
                     </template>
                     <template #cell-amount_residual="{ row }">
-                        <MoneyText :value="row.amount_residual" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals)" />
+                        <FigureText :value="row.amount_residual" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals)" />
                     </template>
                 </DataTable>
 
@@ -330,22 +285,13 @@ watch(() => route.params.id, () => load());
                 >
                     <template #cell-date="{ row }">{{ formatDate(row.date, locale) }}</template>
                     <template #cell-amount="{ row }">
-                        <MoneyText :value="row.amount" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals)" />
+                        <FigureText :value="row.amount" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals)" />
                     </template>
                 </DataTable>
+                <div v-if="usualSaid" class="papers__usual"><NoteLine :notes="[usualSaid]" /></div>
                 </SheetPart>
 
-                <template #margin>
-                    <dl class="facts">
-                        <div v-if="supplier.email"><dt>{{ t('suppliers.email') }}</dt><dd dir="ltr"><LongValue :value="supplier.email" /></dd></div>
-                        <div v-if="supplier.phone"><dt>{{ t('suppliers.phone') }}</dt><dd dir="ltr"><LongValue :value="supplier.phone" /></dd></div>
-                        <div v-if="supplier.vat"><dt>{{ t('suppliers.vat') }}</dt><dd dir="ltr"><LongValue :value="supplier.vat" /></dd></div>
-                        <div><dt>{{ t('suppliers.contacts') }}</dt><dd>{{ formatNumber(supplier.contacts, { locale, decimals: 0 }) }}</dd></div>
-                        <div v-for="fact in sourceFacts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div>
-                        <div><dt>{{ t('suppliers.firstOrder') }}</dt><dd>{{ formatDate(lifetime.first_order_at, locale) }}</dd></div>
-                        <div><dt>{{ t('suppliers.lastOrder') }}</dt><dd>{{ formatDate(lifetime.last_order_at, locale) }}</dd></div>
-                    </dl>
-                </template>
+                <template #margin><RecordFacts :facts="whoTheyAre" /></template>
             </Sheet>
 
             <DateFilterSheet :open="filterOpen" @close="filterOpen = false" />
@@ -354,34 +300,6 @@ watch(() => route.params.id, () => load());
 </template>
 
 <style scoped>
-.facts { display: grid; gap: var(--space-3); margin: 0; }
-.facts dt {
-    font-size: var(--type-0);
-    font-weight: 500;
-    color: var(--text-3);
-    margin-bottom: var(--space-1);
-}
-/* A value that is one long word breaks at its own separators, inside `LongValue`, and not in the middle of a word. */
-.facts dd {
-    margin: 0;
-    font-size: var(--type-1);
-    min-width: 0;
-}
-/* A money line of the sheet: the word at the start, the figure at the figures' edge, in both directions. */
-.lines { display: grid; margin: 0; gap: var(--space-2); }
-.lines > div {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: baseline;
-    gap: var(--space-4);
-    padding-bottom: var(--space-2);
-    border-bottom: 1px solid var(--line);
-}
-.lines > div:last-child { border-bottom: 0; padding-bottom: 0; }
-.lines dt { font-size: var(--type-1); color: var(--text-2); }
-/* The count of orders behind a figure, on the same line as the words that name it. */
-.lines__aside { color: var(--text-3); font-size: var(--type-0); margin-inline-start: var(--space-2); }
-.lines dd { margin: 0; font-size: var(--type-2); }
-.lines--leads dd { font-weight: 500; }
-.lines__none { font-size: var(--type-1); color: var(--text-3); }
+.waits__act { color: inherit; font-weight: 500; text-decoration-line: underline; text-underline-offset: 4px; }
+.papers__usual { padding: var(--space-3) var(--table-inset) var(--space-5); }
 </style>

@@ -22,6 +22,17 @@ Counted on 27 December 2026 at `eabc9b7b5`, over 1,621 Vue files and 1,041 Dart 
 | MoneyText, EstimateMark, FigureValue | 219, 220, 139 | 91, 14, 68 | |
 | RowList, FactList | 155, 154 | 241, 183 | |
 | LeadFigure | 77 | 82 | |
+| SortField | 3 | 3 | the order of a list that has no head of columns: by what, and which end first |
+| RecordFacts | 9 | 9 | the facts of a record, each a label over its value: a column in the margin, a grid under a part. A slot for each key |
+| planning/PlanPeriods | 1 | 1 | the periods of a plan, each against what was planned for it |
+
+A fact of `LeadArea` may carry a `change`, drawn under it as `ChangeBadge` draws it. `Bars` with `plain` goes below nought without a colour: for days from a date, where less than nought is no bad news.
+
+| Composable | What it answers |
+|---|---|
+| `useAges` | how old an amount that is owed is, as the columns of a drawing, the oldest late one, and the share older than ninety days |
+| `useCounted` | how many rows of another register wait, counted by that register's own filter; nothing is asked where the reader may not open it |
+| `lib/periodSaid` | the days an answer is about, in words |
 
 So **twelve files decide how nine pages in ten look**: `SideNav`, `TopBar`, `CenterNav`, `PageHeader`, `PageBody`, `UiButton`, `UiField` with its inputs, `StateBlock`, `StatusChip`, `PageSection`, `DataTable`, `app.css`. The page frames of the five centers (`LegalPage` 137, `StrategyPage` 73, `WorkforcePage` 70, `EnterprisePage` 66, `GroupPage` 14) are thin and all stand on `PageHeader` and `PageBody`.
 

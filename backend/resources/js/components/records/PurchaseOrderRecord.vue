@@ -17,6 +17,7 @@ import FigureText from '../ui/FigureText.vue';
 import NoteLine from '../ui/NoteLine.vue';
 import Progression from '../ui/Progression.vue';
 import Related from '../layout/Related.vue';
+import RecordFacts from './RecordFacts.vue';
 import RecordHead from '../layout/RecordHead.vue';
 import Sheet from '../layout/Sheet.vue';
 import SheetPart from '../layout/SheetPart.vue';
@@ -59,6 +60,16 @@ const sourceFacts = computed(() => {
 
     return rows;
 });
+
+const facts = computed(() => [
+    ...sourceFacts.value,
+    { key: 'date', label: t('purchases.date'), value: formatDate(props.order.date_order, locale.value) },
+    { key: 'approved', label: t('purchases.approved'), value: props.order.approved_at ? formatDate(props.order.approved_at, locale.value) : null },
+    { key: 'expected', label: t('purchases.expected'), value: formatDate(props.order.expected_date, locale.value) },
+    { key: 'buyer', label: t('purchases.buyer'), value: props.order.buyer ?? '—' },
+    { key: 'reference', label: t('purchases.reference'), value: props.order.supplier_reference },
+    { key: 'read', label: t('record.lastRead'), value: props.order.synced_at ? formatDate(props.order.synced_at, locale.value) : null },
+]);
 
 // Every line of one document is priced in the document's own currency, so the heading carries it once.
 const inCurrency = (label) => (props.order.currency ? t('app.inCurrency', { label, currency: props.order.currency }) : label);
@@ -176,17 +187,7 @@ const bills = computed(() => (props.order.bills?.documents ?? []).map((one) => (
         </Related>
       </SheetPart>
 
-      <template #margin>
-        <dl class="facts">
-          <div v-for="fact in sourceFacts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div>
-          <div><dt>{{ t('purchases.date') }}</dt><dd>{{ formatDate(order.date_order, locale) }}</dd></div>
-          <div v-if="order.approved_at"><dt>{{ t('purchases.approved') }}</dt><dd>{{ formatDate(order.approved_at, locale) }}</dd></div>
-          <div><dt>{{ t('purchases.expected') }}</dt><dd>{{ formatDate(order.expected_date, locale) }}</dd></div>
-          <div><dt>{{ t('purchases.buyer') }}</dt><dd><bdi>{{ order.buyer ?? '\u2014' }}</bdi></dd></div>
-          <div v-if="order.supplier_reference"><dt>{{ t('purchases.reference') }}</dt><dd><bdi>{{ order.supplier_reference }}</bdi></dd></div>
-          <div v-if="order.synced_at"><dt>{{ t('record.lastRead') }}</dt><dd>{{ formatDate(order.synced_at, locale) }}</dd></div>
-        </dl>
-      </template>
+      <template #margin><RecordFacts :facts="facts" /></template>
     </Sheet>
   </div>
 </template>
@@ -202,7 +203,4 @@ const bills = computed(() => (props.order.bills?.documents ?? []).map((one) => (
 .po__money--leads { padding-block-start: var(--space-2); border-block-start: 1px solid var(--line); }
 .po__money--leads dt { color: var(--text); }
 .po__money--leads dd { font-size: var(--type-3); }
-.facts { display: grid; gap: var(--space-3); margin: 0; }
-.facts dt { font-size: var(--type-0); color: var(--text-3); }
-.facts dd { margin: 0; font-size: var(--type-1); overflow-wrap: anywhere; }
 </style>

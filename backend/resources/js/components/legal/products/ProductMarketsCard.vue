@@ -8,7 +8,8 @@ import ProductQuantity from './ProductQuantity.vue';
 import ResourceState from '../../ResourceState.vue';
 import SoldWithoutAFile from './SoldWithoutAFile.vue';
 import StatusChip from '../../StatusChip.vue';
-import UiCard from '../../UiCard.vue';
+import Sheet from '../../layout/Sheet.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import { computed } from 'vue';
 import { productFiles as api } from '../../../api/endpoints.js';
 import { useCompanyResource } from '../../../composables/useLegalScope.js';
@@ -35,11 +36,11 @@ const columns = computed(() => [
 </script>
 
 <template>
-  <UiCard :title="t('legal.products.one.markets')" :padded="false">
-    <template #actions>
+  <Sheet :title="t('legal.products.one.markets')">
+    <template #acts>
       <router-link :to="`/legal/products/${productId}`" class="all">{{ t('legal.products.card.open') }}</router-link>
     </template>
-    <ResourceState :resource="product" :rows="2">
+    <SheetPart flush><ResourceState :resource="product" :rows="2">
       <SoldWithoutAFile :lines="trade.countries" class="sold" />
       <p v-if="files.length === 0" class="t-body-sm none">{{ t('legal.products.card.none') }}</p>
       <DataTable v-else :columns="columns" :rows="files" :row-to="(row) => `/legal/products/files/${row.id}`">
@@ -57,17 +58,15 @@ const columns = computed(() => [
           </span>
         </template>
       </DataTable>
-    </ResourceState>
-  </UiCard>
+    </ResourceState></SheetPart>
+  </Sheet>
 </template>
 
 <style scoped>
-.all { color: var(--brand-ink); font-weight: 500; font-size: var(--type-1); text-decoration-line: underline; }
-.all:hover { text-decoration: underline; }
-.market { color: var(--text); font-weight: 500; text-decoration: none; }
-.market:hover { text-decoration: underline; }
-.none { margin: 0; padding: 0 var(--space-5) var(--space-4); color: var(--text-muted); max-width: 65ch; }
-.sold { margin: 0 var(--space-4) var(--space-3); }
-.quiet { color: var(--text-muted); }
-.next { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); color: var(--text-muted); font-size: var(--type-1); }
+.all { color: inherit; font-size: var(--type-1); font-weight: 500; text-decoration-line: underline; text-underline-offset: 4px; }
+.market { color: var(--text); font-weight: 500; text-decoration-color: var(--edge); text-underline-offset: 4px; }
+.none { margin: 0; padding: 0 var(--table-inset) var(--space-5); color: var(--text-2); font-size: var(--type-1); max-width: 65ch; }
+.sold { margin: 0 var(--table-inset) var(--space-3); }
+.quiet { color: var(--text-3); }
+.next { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); color: var(--text-2); font-size: var(--type-1); }
 </style>

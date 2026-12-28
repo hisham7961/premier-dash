@@ -13,6 +13,7 @@
  * reading, `acts` in the head.
  */
 import { computed } from 'vue';
+import ChangeBadge from '../ChangeBadge.vue';
 import FigureText from '../ui/FigureText.vue';
 import Tile from './Tile.vue';
 import { isAvailable, isRange } from '../../lib/metric.js';
@@ -25,7 +26,7 @@ const props = defineProps({
     kind: { type: String, default: 'money' },
     /** Words where the answer is no figure. */
     statement: { type: String, default: null },
-    /** What stands beside the figure: { key, label, metric, kind } or { key, label, text }. Three or four. */
+    /** What stands beside the figure: { key, label, metric, kind } or { key, label, text }, each with a `change` where it moved: what `ChangeBadge` takes. Three or four. */
     facts: { type: Array, default: () => [] },
     to: { type: [String, Object], default: null },
 });
@@ -54,7 +55,7 @@ const isKnown = computed(() => props.statement === null && (isAvailable(props.me
                 carries that sentence, and where one hole in a chain stops three figures at once, three copies of the
                 same paragraph are the loudest thing on the page and say nothing the first did not.
             -->
-            <dd><template v-if="fact.text !== undefined">{{ fact.text }}</template><FigureText v-else :metric="fact.metric" :kind="fact.kind ?? 'money'" /></dd>
+            <dd><template v-if="fact.text !== undefined">{{ fact.text }}</template><FigureText v-else :metric="fact.metric" :kind="fact.kind ?? 'money'" /><ChangeBadge v-if="fact.change" class="area__moved" v-bind="fact.change" /></dd>
           </div>
         </dl>
       </div>
@@ -85,6 +86,8 @@ const isKnown = computed(() => props.statement === null && (isAvailable(props.me
 .area__facts > div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-3); }
 .area__facts dt { color: var(--text-2); }
 .area__facts dd { margin: 0; text-align: end; font-weight: 500; }
+/* How far a fact moved stands under it, so that the figures themselves keep one edge. */
+.area__moved { display: block; font-size: var(--type-0); font-weight: 400; }
 .area__drawing { margin-block-start: auto; padding-block-start: var(--space-5); }
 @container (min-width: 480px) { .area__figure:not(.area__figure--words) { font-size: var(--type-6); } }
 @container (min-width: 820px) { .area__figure:not(.area__figure--words) { font-size: var(--type-7); } }

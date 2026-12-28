@@ -9,15 +9,25 @@
  * between reads are far easier to scan on a screen somebody opens every week than rows that
  * reshuffle whenever a customer crosses a threshold.
  *
+ * What leads is how many customers there are in each, and beside it the segments that want somebody: the ones who used to
+ * buy and stopped. Pressing a segment puts its customers under the drawing, and until one is pressed they are the first
+ * of those that want somebody.
+ *
  * The thresholds and the full rule table are one disclosure away, not on a settings page.
  * A label like "At risk" with no visible rule is an opinion; the same label beside
  * "R 1–2 and F 3–5" is an argument the owner can disagree with.
  */
 import { computed, ref } from 'vue';
-import UiCard from './UiCard.vue';
+import Bars from './charts/Bars.vue';
+import LeadArea from './layout/LeadArea.vue';
+import NeedsYou from './layout/NeedsYou.vue';
+import Sheet from './layout/Sheet.vue';
+import SheetPart from './layout/SheetPart.vue';
+import NoteLine from './ui/NoteLine.vue';
+import UiButton from './UiButton.vue';
 import DataTable from './DataTable.vue';
 import StateBlock from './StateBlock.vue';
-import MoneyText from './MoneyText.vue';
+import FigureText from './ui/FigureText.vue';
 import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
 import { moneyDecimals } from '../lib/money.js';
@@ -43,7 +53,6 @@ const arabic = computed(() => locale.value === 'ar');
  */
 const terminology = useTerminologyStore();
 terminology.load();
-const chosen = ref(null);
 
 const segments = computed(() => props.data?.segments ?? []);
 const rules = computed(() => props.data?.rules ?? []);
@@ -58,15 +67,6 @@ const currency = computed(() => props.meta?.currency ?? coverage.value?.currency
 const places = computed(() => moneyDecimals(props.meta?.currency_decimals, coverage.value?.currency_decimals));
 const thresholds = computed(() => props.meta?.thresholds ?? null);
 
-/* The bar is scaled against the biggest segment, not the total: one dominant segment would
-   otherwise flatten the rest into nothing. The count is printed either way. */
-const widest = computed(() => segments.value.reduce((max, row) => Math.max(max, row.customers), 0));
-
-function share(row) {
-    if (widest.value <= 0 || row.customers <= 0) return 0;
-    return Math.max(2, Math.round((row.customers / widest.value) * 100));
-}
-
 function name(row) {
     return arabic.value ? row.label_ar : row.label;
 }
@@ -74,6 +74,35 @@ function name(row) {
 function description(row) {
     return arabic.value ? row.description_ar : row.description;
 }
+
+/** In the order they should be taken: the best who went quiet, those who used to order often, those who are getting old. */
+const WANTED = ['cannot_lose', 'at_risk', 'needs_attention'];
+const wanted = computed(() => WANTED.map((id) => segments.value.find((row) => row.id === id)).filter((row) => row?.customers > 0));
+const waiting = computed(() => wanted.value.map((row) => ({
+    key: row.id,
+    kind: name(row),
+    figure: { metric: { state: 'ok', value: String(row.customers) }, kind: 'count' },
+    title: description(row),
+})));
+
+/** Which segment's customers stand under the drawing: the one that was pressed, or the first that wants somebody. */
+const pressed = ref(null);
+const chosen = computed(() => pressed.value ?? wanted.value[0]?.id ?? segments.value.find((row) => row.customers > 0)?.id ?? null);
+const over = ref(null);
+/** The bar a finger is over, and where none is, the one that was chosen. */
+const at = computed({ get: () => over.value ?? chosen.value, set: (key) => { over.value = key; } });
+
+const bars = computed(() => segments.value.map((row) => ({ key: row.id, name: name(row), value: String(row.customers), row })));
+const scored = computed(() => (coverage.value ? { state: 'ok', value: String(coverage.value.customers_scored) } : null));
+const period = computed(() => (props.data?.window ? `${formatDate(props.data.window.start, locale.value)} \u2013 ${formatDate(props.data.window.end, locale.value)}` : null));
+const notes = computed(() => [
+    t('segments.notPeriod'),
+    t('segments.caveat'),
+    coverage.value ? t('segments.coverage', { scored: whole(coverage.value.customers_scored), withOrders: whole(coverage.value.customers_with_orders) }) : null,
+    coverage.value?.excluded_no_convertible_revenue ? tn('segments.excludedRevenue', coverage.value.excluded_no_convertible_revenue, { count: whole(coverage.value.excluded_no_convertible_revenue) }) : null,
+    coverage.value?.excluded_no_contact_record ? tn('segments.excludedContact', coverage.value.excluded_no_contact_record, { count: whole(coverage.value.excluded_no_contact_record) }) : null,
+]);
+const whole = (value) => formatNumber(value, { locale: locale.value, decimals: 0 });
 
 const members = computed(() => {
     if (!chosen.value) return [];
@@ -94,7 +123,7 @@ const columns = computed(() => [
     },
     // The three chips are meaningless without saying which is which, and a legend under the
     // table would be read after the chips rather than before them.
-    { key: 'scores', label: t('segments.scoresColumn'), align: 'end' },
+    { key: 'scores', label: t('segments.scoresColumn'), numeric: true },
 ]);
 
 /** A band written the way it reads: "up to 30", "1,000 to 5,000", "over 50,000". */
@@ -108,6 +137,25 @@ function band(bounds) {
 
     return t(bounds.from_exclusive ? 'segments.bandBetweenExclusive' : 'segments.bandBetween', { from, to });
 }
+
+/* How a segment is decided: five scores in three measures, and the rules read from the top. */
+const scoreColumns = computed(() => [
+    { key: 'score', label: t('segments.band', { score: '' }).trim(), primary: true },
+    { key: 'recency', label: `${t('segments.recency')} (${t('segments.recencyMeaning')})` },
+    { key: 'frequency', label: `${t('segments.frequency')} (${t('segments.frequencyMeaning')})` },
+    { key: 'monetary', label: currency.value ? t('app.inCurrency', { label: t('segments.monetary'), currency: currency.value }) : t('segments.monetary') },
+]);
+const ruleColumns = computed(() => [
+    { key: 'label', label: t('segments.segment'), primary: true },
+    { key: 'condition', label: t('segments.condition') },
+    { key: 'description', label: t('segments.description'), prose: true },
+]);
+const ruleRows = computed(() => rules.value.map((rule) => ({
+    id: rule.id,
+    label: arabic.value ? rule.label_ar : rule.label,
+    condition: arabic.value ? rule.condition_ar : rule.condition,
+    description: description(rule),
+})));
 
 const bandRows = computed(() => {
     const settings = thresholds.value;
@@ -153,133 +201,32 @@ function bandFor(cuts, score, descending) {
 
 <template>
     <div class="segments">
-        <!-- Not "Segments" again: the tab above already names the view. -->
-        <UiCard :title="t('segments.distribution')" padded>
-            <template v-if="loading && !segments.length">
-                <StateBlock state="loading" :rows="6" />
-            </template>
+        <StateBlock v-if="loading && !segments.length" state="loading" page :rows="6" />
+        <StateBlock v-else-if="blockedState" :state="blockedState" page @retry="$emit('retry')" />
+        <StateBlock v-else-if="data?.state === 'unavailable'" state="empty" page :title="t('segments.notPermitted')" />
+        <StateBlock v-else-if="!coverage?.customers_with_orders" state="empty" page :title="t('segments.empty')" />
 
-            <StateBlock v-else-if="blockedState" :state="blockedState" @retry="$emit('retry')" />
+        <template v-else>
+            <LeadArea :label="t('segments.scored')" :period="period" :metric="scored" kind="count">
+                <Bars v-model:at="at" :items="bars" :label="t('segments.distribution')" kind="number" bare>
+                    <template #name="{ item }">
+                        <button v-if="item.row.customers > 0" type="button" class="pick" :aria-pressed="item.key === chosen ? 'true' : 'false'" :title="description(item.row)" @click="pressed = item.key" @focus="over = item.key" @blur="over = null">{{ item.name }}</button>
+                        <span v-else class="pick--none" :title="description(item.row)">{{ item.name }}</span>
+                    </template>
+                    <template #figure="{ item }">
+                        <span class="sized"><span class="num">{{ whole(item.row.customers) }}</span><FigureText v-if="currency" class="sized__money" :value="item.row.revenue" :currency="currency" :decimals="places" /></span>
+                    </template>
+                </Bars>
+                <NoteLine :notes="notes" />
+                <template #beside>
+                    <NeedsYou :title="t('finance.needsYou')" :items="waiting" :nothing="t('segments.nothingWaits')">
+                        <template #acts="{ item }"><UiButton size="sm" @click="pressed = item.key">{{ t('segments.showThem') }}</UiButton></template>
+                    </NeedsYou>
+                </template>
+            </LeadArea>
 
-            <StateBlock
-                v-else-if="data?.state === 'unavailable'"
-                state="empty"
-                :title="t('segments.notPermitted')"
-            />
-
-            <StateBlock
-                v-else-if="!coverage?.customers_with_orders"
-                state="empty"
-                :title="t('segments.empty')"
-            />
-
-            <template v-else>
-                <p class="window">
-                    {{ t('segments.windowNote', { start: formatDate(data.window.start, locale), end: formatDate(data.window.end, locale) }) }}
-                </p>
-
-                <div class="bars__head" aria-hidden="true">
-                    <span>{{ t('segments.segment') }}</span>
-                    <span />
-                    <span>{{ t('customers.title') }}</span>
-                    <span>{{ currency }}</span>
-                </div>
-
-                <ul class="bars">
-                    <li v-for="row in segments" :key="row.id">
-                        <button
-                            type="button"
-                            class="bar"
-                            :class="{ 'bar--chosen': row.id === chosen, 'bar--empty': row.customers === 0 }"
-                            :aria-pressed="row.id === chosen ? 'true' : 'false'"
-                            :disabled="row.customers === 0"
-                            :title="description(row)"
-                            @click="chosen = row.id === chosen ? null : row.id"
-                        >
-                            <span class="bar__name">{{ name(row) }}</span>
-                            <span class="bar__track"><span class="bar__fill" :style="{ width: `${share(row)}%` }" /></span>
-                            <span class="bar__count">{{ formatNumber(row.customers, { locale, decimals: 0 }) }}</span>
-                            <MoneyText
-                                v-if="currency"
-                                class="bar__money"
-                                :value="row.revenue"
-                                :currency="currency"
-                                :decimals="places"
-                                :show-currency="false"
-                            />
-                        </button>
-                    </li>
-                </ul>
-
-                <p v-if="coverage" class="coverage">
-                    {{ t('segments.coverage', {
-                        scored: formatNumber(coverage.customers_scored, { locale, decimals: 0 }),
-                        withOrders: formatNumber(coverage.customers_with_orders, { locale, decimals: 0 }),
-                    }) }}
-                    <span v-if="coverage.excluded_no_convertible_revenue">
-                        {{ tn('segments.excludedRevenue', coverage.excluded_no_convertible_revenue, { count: coverage.excluded_no_convertible_revenue }) }}
-                    </span>
-                    <span v-if="coverage.excluded_no_contact_record">
-                        {{ tn('segments.excludedContact', coverage.excluded_no_contact_record, { count: coverage.excluded_no_contact_record }) }}
-                    </span>
-                </p>
-
-                <p class="caveat">{{ t('segments.caveat') }}</p>
-
-                <details class="how">
-                    <summary>{{ t('segments.howDecided') }}</summary>
-
-                    <p class="how__intro">{{ t('segments.thresholdsIntro') }}</p>
-                    <p class="how__state">
-                        {{ meta?.thresholds_are_default
-                            ? t('segments.thresholdsDefault')
-                            : t('segments.thresholdsCustom', { date: formatDate(thresholds?.updated_at, locale) }) }}
-                    </p>
-
-                    <table class="how__table">
-                        <thead>
-                            <tr>
-                                <th scope="col">{{ t('segments.band', { score: '' }).trim() }}</th>
-                                <th scope="col">{{ t('segments.recency') }}<small>{{ t('segments.recencyMeaning') }}</small></th>
-                                <th scope="col">{{ t('segments.frequency') }}<small>{{ t('segments.frequencyMeaning') }}</small></th>
-                                <th scope="col">{{ t('segments.monetary') }}<small>{{ currency }}</small></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr v-for="row in bandRows" :key="row.score">
-                                <th scope="row">{{ row.score }}</th>
-                                <td>{{ row.recency }}</td>
-                                <td>{{ row.frequency }}</td>
-                                <td>{{ row.monetary }}</td>
-                            </tr>
-                        </tbody>
-                    </table>
-
-                    <table class="how__table how__table--rules">
-                        <thead>
-                            <tr>
-                                <th scope="col">{{ t('segments.segment') }}</th>
-                                <th scope="col">{{ t('segments.condition') }}</th>
-                                <th scope="col">{{ t('segments.description') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr v-for="rule in rules" :key="rule.id">
-                                <th scope="row">{{ arabic ? rule.label_ar : rule.label }}</th>
-                                <td><code>{{ arabic ? rule.condition_ar : rule.condition }}</code></td>
-                                <td>{{ arabic ? rule.description_ar : rule.description }}</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </details>
-            </template>
-        </UiCard>
-
-        <UiCard
-            v-if="chosenSegment"
-            :title="t('segments.inSegment', { segment: name(chosenSegment) })"
-            :padded="false"
-        >
+            <Sheet v-if="chosenSegment" :title="t('segments.inSegment', { segment: name(chosenSegment) })" :notes="[description(chosenSegment)]">
+                <SheetPart flush>
             <DataTable
                 :columns="columns"
                 :rows="members"
@@ -297,154 +244,39 @@ function bandFor(cuts, score, descending) {
                     {{ formatNumber(row.orders, { locale, decimals: 0 }) }}
                 </template>
                 <template #cell-revenue="{ row }">
-                    <MoneyText :value="row.revenue" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals, places)" :show-currency="false" />
+                    <FigureText :value="row.revenue" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals, places)" :show-currency="false" />
                 </template>
                 <template #cell-scores="{ row }">
-                    <span class="scores">
-                        <span>{{ row.scores.recency }}</span>
-                        <span>{{ row.scores.frequency }}</span>
-                        <span>{{ row.scores.monetary }}</span>
-                    </span>
+                    <span class="scores num"><span v-for="(score, index) in [row.scores.recency, row.scores.frequency, row.scores.monetary]" :key="index">{{ score }}</span></span>
                 </template>
             </DataTable>
-        </UiCard>
+                </SheetPart>
+                <SheetPart>
+                    <details class="how">
+                        <summary>{{ t('segments.howDecided') }}</summary>
+                        <p class="how__intro">{{ t('segments.thresholdsIntro') }}
+                            {{ meta?.thresholds_are_default ? t('segments.thresholdsDefault') : t('segments.thresholdsCustom', { date: formatDate(thresholds?.updated_at, locale) }) }}.</p>
+                        <DataTable :columns="scoreColumns" :rows="bandRows" row-key="score" />
+                        <DataTable :columns="ruleColumns" :rows="ruleRows" />
+                    </details>
+                </SheetPart>
+            </Sheet>
+        </template>
     </div>
 </template>
 
 <style scoped>
-.segments { display: grid; gap: var(--space-4); }
-.window {
-    margin: 0 0 var(--space-3);
-    font-size: var(--type-0);
-    color: var(--text-muted);
-}
-.bars__head, .bar {
-    display: grid;
-    grid-template-columns: minmax(8rem, 1.3fr) minmax(4rem, 1fr) 4.5rem minmax(7rem, auto);
-    align-items: center;
-    column-gap: var(--space-3);
-}
-.bars__head {
-    padding: 0 var(--space-3) var(--space-2);
-    border-bottom: 1px solid var(--border);
-    font-size: var(--type-0);
-    color: var(--text-subtle);
-}
-.bars__head span:nth-child(3), .bars__head span:nth-child(4) { text-align: end; }
-.bars {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-}
-.bars li + li { border-top: 1px solid var(--border); }
-.bar {
-    width: 100%;
-    padding: var(--space-2) var(--space-3);
-    border: 0;
-    background: transparent;
-    font: inherit;
-    color: inherit;
-    text-align: start;
-    cursor: pointer;
-}
-.bar:hover:not(:disabled) { background: var(--surface-sunken); }
-.bar--chosen { background: var(--surface-sunken); }
-.bar--empty { cursor: default; color: var(--text-muted); }
-.bar__name {
-    font-weight: 500;
-    font-size: var(--type-1);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-.bar__count, .bar__money {
-    text-align: end;
-    font-size: var(--type-1);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-}
-.bar__money { color: var(--text-muted); }
-.bar__track {
-    display: block;
-    height: 6px;
-    border-radius: var(--corner-pill);
-    background: var(--surface-sunken);
-    overflow: hidden;
-}
-.bar--chosen .bar__track { background: var(--surface); }
-/* On a phone the bar goes, and the figure it draws stays whole. */
-@media (max-width: 639px) {
-    .bars__head, .bar { grid-template-columns: minmax(0, 1fr) auto auto; }
-    .bars__head span:nth-child(2), .bar__track { display: none; }
-}
-.bar__fill {
-    display: block;
-    height: 100%;
-    border-radius: var(--corner-pill);
-    background: var(--brand-600);
-}
-.coverage {
-    margin: var(--space-3) 0 0;
-    font-size: var(--type-0);
-    color: var(--text-muted);
-}
-.coverage span { display: block; }
-.caveat {
-    margin: var(--space-2) 0 0;
-    padding-inline-start: var(--space-3);
-    border-inline-start: 2px solid var(--border-strong);
-    font-size: var(--type-0);
-    color: var(--text-muted);
-}
-.how { margin-top: var(--space-3); }
-.how summary {
-    cursor: pointer;
-    font-size: var(--type-1);
-    font-weight: 500;
-    color: var(--text-muted);
-}
-.how__intro, .how__state {
-    margin: var(--space-2) 0 0;
-    font-size: var(--type-0);
-    color: var(--text-muted);
-}
-.how__table {
-    width: 100%;
-    margin-top: var(--space-3);
-    border-collapse: collapse;
-    font-size: var(--type-0);
-    font-variant-numeric: tabular-nums;
-}
-.how__table th, .how__table td {
-    padding: var(--space-2) var(--space-2);
-    text-align: start;
-    border-bottom: 1px solid var(--border);
-}
-.how__table thead th { color: var(--text-muted); font-weight: 500; }
-.how__table thead small {
-    display: block;
-    font-weight: 400;
-    font-size: var(--type-0);
-    color: var(--text-subtle);
-}
-.how__table tbody th { font-weight: 500; }
-.how__table--rules code {
-    font-size: var(--type-0);
-    color: var(--text-muted);
-}
+.segments { display: grid; gap: var(--space-4); min-width: 0; }
+.pick { min-block-size: 32px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-align: start; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; cursor: pointer; }
+.pick[aria-pressed='true'] { font-weight: 500; text-decoration-color: currentColor; }
+.pick:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; border-radius: var(--corner-mark); }
+.pick--none { color: var(--text-3); }
+/* How many, and beside it what they ordered: each read down by itself. */
+.sized { display: grid; grid-template-columns: 3rem minmax(0, 1fr); align-items: baseline; column-gap: var(--space-4); }
+.sized__money { justify-content: flex-start; color: var(--text-2); font-weight: 400; }
 .member { font-weight: 500; }
-.scores {
-    display: inline-flex;
-    gap: var(--space-1);
-    font-variant-numeric: tabular-nums;
-}
-.scores span {
-    min-width: 20px;
-    padding: var(--space-1) 0;
-    text-align: center;
-    border-radius: var(--corner-mark);
-    background: var(--surface-sunken);
-    font-size: var(--type-0);
-    font-weight: 500;
-}
+.scores { display: inline-grid; grid-auto-flow: column; gap: var(--space-4); }
+.how summary { min-block-size: 44px; align-content: center; color: var(--text-2); cursor: pointer; }
+.how summary:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; border-radius: var(--corner-mark); }
+.how__intro { margin: 0 0 var(--space-4); color: var(--text-2); font-size: var(--type-1); max-width: 44rem; }
 </style>

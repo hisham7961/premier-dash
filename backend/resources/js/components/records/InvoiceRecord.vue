@@ -21,6 +21,7 @@ import FigureText from '../ui/FigureText.vue';
 import NoteLine from '../ui/NoteLine.vue';
 import Progression from '../ui/Progression.vue';
 import Related from '../layout/Related.vue';
+import RecordFacts from './RecordFacts.vue';
 import RecordHead from '../layout/RecordHead.vue';
 import Sheet from '../layout/Sheet.vue';
 import SheetPart from '../layout/SheetPart.vue';
@@ -77,6 +78,14 @@ const sourceFacts = computed(() => {
 
     return rows;
 });
+
+const facts = computed(() => [
+    ...sourceFacts.value,
+    { key: 'date', label: t('invoices.date'), value: formatDate(props.invoice.invoice_date, locale.value) },
+    { key: 'due', label: t('invoices.dueDate'), value: formatDate(props.invoice.due_date, locale.value) },
+    { key: 'reference', label: t('orders.reference'), value: props.invoice.reference },
+    { key: 'read', label: t('record.lastRead'), value: props.invoice.synced_at ? formatDate(props.invoice.synced_at, locale.value) : null },
+]);
 
 const items = computed(() => props.invoice.items ?? []);
 
@@ -344,14 +353,8 @@ const raisedFrom = computed(() => (props.invoice.source_documents?.documents ?? 
       </SheetPart>
 
       <template #margin>
-        <dl class="facts">
-          <div v-for="fact in sourceFacts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div>
-          <div><dt>{{ t('invoices.date') }}</dt><dd>{{ formatDate(invoice.invoice_date, locale) }}</dd></div>
-          <div><dt>{{ t('invoices.dueDate') }}</dt><dd>{{ formatDate(invoice.due_date, locale) }}</dd></div>
-          <div v-if="invoice.reference"><dt>{{ t('orders.reference') }}</dt><dd><bdi>{{ invoice.reference }}</bdi></dd></div>
-          <div v-if="invoice.synced_at"><dt>{{ t('record.lastRead') }}</dt><dd>{{ formatDate(invoice.synced_at, locale) }}</dd></div>
-          <div v-if="invoice.is_credit_note" class="inv__kind"><StatusChip tone="info" :label="t('invoices.creditNote')" /></div>
-        </dl>
+        <RecordFacts :facts="facts" />
+        <StatusChip v-if="invoice.is_credit_note" tone="info" :label="t('invoices.creditNote')" />
         <CrossingLink v-if="auth.can('legal.view')" :invoice="invoice" />
       </template>
     </Sheet>
@@ -375,10 +378,6 @@ const raisedFrom = computed(() => (props.invoice.source_documents?.documents ?? 
 .inv__ledgerFoot > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-4); }
 .inv__ledgerFoot dt { font-size: var(--type-1); color: var(--text-2); }
 .inv__ledgerFoot dd { margin: 0; font-size: var(--type-2); }
-.facts { display: grid; gap: var(--space-3); margin: 0; }
-.facts dt { font-size: var(--type-0); color: var(--text-3); }
-.facts dd { margin: 0; font-size: var(--type-1); overflow-wrap: anywhere; }
-.inv__kind { margin-block-start: var(--space-1); }
 .line__sku, .line__was, .line__counts, .line__unit, .line__taxes { display: block; font-size: var(--type-0); color: var(--text-3); margin-top: var(--space-1); }
 .line__sku { font-family: var(--font-mono); }
 .line__unit--missing, .line__missing { color: var(--text-3); }

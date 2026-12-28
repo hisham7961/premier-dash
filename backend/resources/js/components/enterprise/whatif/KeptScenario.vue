@@ -4,6 +4,7 @@ import { computed, ref, watch } from 'vue';
 import LegalDialog from '../../legal/LegalDialog.vue';
 import NothingYet from '../../legal/NothingYet.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
+import RecordHead from '../../layout/RecordHead.vue';
 import ResourceState from '../../ResourceState.vue';
 import UiButton from '../../UiButton.vue';
 import ViewBlock from '../ViewBlock.vue';
@@ -30,6 +31,13 @@ const isForgetting = ref(false);
 watch(() => [props.id, props.companies], () => { answer.clear(); answer.load(); }, { immediate: true });
 const dialog = useDialog(() => (isForgetting.value ? emit('gone') : answer.load()));
 
+/** For which days it was asked, whose it is, and which one it goes on from. */
+const whose = computed(() => [
+    formatDateRange(one.value.starts_on, one.value.ends_on, locale.value),
+    one.value.is_mine ? word('mine') : word('of', { name: one.value.author ?? '' }),
+    one.value.follows ? word('followsOn', { name: one.value.follows.name }) : null,
+].filter(Boolean).join(' \u00b7 '));
+
 async function again() {
     isBusy.value = true;
     try {
@@ -54,20 +62,18 @@ const forget = () => { isForgetting.value = true; dialog.ask({ title: word('forg
     <UiButton variant="ghost" size="sm" @click="emit('back')">{{ word('back') }}</UiButton>
     <ResourceState :resource="answer" :rows="8">
       <template v-if="one">
-        <header class="kept__head">
-          <h2><bdi>{{ one.name }}</bdi></h2>
-          <p>{{ said(one.question) }} {{ formatDateRange(one.starts_on, one.ends_on, locale) }}. {{ one.is_mine ? word('mine') : word('of', { name: one.author ?? '' }) }}.<template v-if="one.follows"> {{ word('followsOn', { name: one.follows.name }) }}.</template></p>
-          <p v-if="one.description"><bdi>{{ one.description }}</bdi></p>
-        </header>
-        <NothingYet v-if="!one.is_open" :text="said(one.closed)" />
-        <template v-else>
-          <div class="kept__acts">
+        <RecordHead :level="2" :kind="said(one.question)" :name="one.name" :under="whose">
+          <template v-if="one.is_open" #acts>
             <UiButton @click="emit('another', one)">{{ word('another') }}</UiButton>
             <UiButton v-if="one.decisions.length === 0 && auth.can('strategy.view')" @click="ask">{{ word('board') }}</UiButton>
             <OpenableLink v-for="decision in one.decisions" :key="decision.id" :to="decision.link">{{ word('decision') }}</OpenableLink>
             <UiButton variant="ghost" :loading="isBusy" @click="again">{{ word('again') }}</UiButton>
             <UiButton v-if="one.is_mine" variant="ghost" @click="forget">{{ word('forget') }}</UiButton>
-          </div>
+          </template>
+        </RecordHead>
+        <p v-if="one.description" class="kept__for"><bdi>{{ one.description }}</bdi></p>
+        <NothingYet v-if="!one.is_open" :text="said(one.closed)" />
+        <template v-else>
           <ViewBlock v-for="block in [...one.came, ...one.blocks]" :key="block.key" :block="block" />
           <p class="kept__method">{{ said(one.method) }}</p>
         </template>
@@ -80,7 +86,6 @@ const forget = () => { isForgetting.value = true; dialog.ask({ title: word('forg
 <style scoped>
 .kept { display: grid; gap: var(--space-4); justify-items: stretch; }
 .kept > :first-child { justify-self: start; }
-.kept__head h2 { margin: 0; font-size: var(--type-4); }
-.kept__head p, .kept__method { margin: var(--space-1) 0 0; line-height: var(--leading-body); color: var(--text-muted); }
-.kept__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.kept__for, .kept__method { margin: 0; line-height: var(--leading-body); }
+.kept__method { color: var(--text-3); font-size: var(--type-1); }
 </style>

@@ -18,6 +18,7 @@ import FigureText from '../ui/FigureText.vue';
 import NoteLine from '../ui/NoteLine.vue';
 import Progression from '../ui/Progression.vue';
 import Related from '../layout/Related.vue';
+import RecordFacts from './RecordFacts.vue';
 import RecordHead from '../layout/RecordHead.vue';
 import Sheet from '../layout/Sheet.vue';
 import SheetPart from '../layout/SheetPart.vue';
@@ -72,6 +73,15 @@ const sourceFacts = computed(() => {
 
     return rows;
 });
+
+const facts = computed(() => [
+    ...sourceFacts.value,
+    { key: 'date', label: t('orders.date'), value: formatDate(props.order.date_order, locale.value) },
+    { key: 'delivery', label: t('orders.delivery'), value: props.order.commitment_date ? formatDate(props.order.commitment_date, locale.value) : null },
+    { key: 'salesperson', label: t('orders.salesperson'), value: props.order.salesperson ?? '—' },
+    { key: 'reference', label: t('orders.reference'), value: props.order.customer_reference },
+    { key: 'read', label: t('record.lastRead'), value: props.order.synced_at ? formatDate(props.order.synced_at, locale.value) : null },
+]);
 
 /*
  * Where it stands, out of three fields the server already states and this page used to drop: the order's own state,
@@ -233,16 +243,7 @@ const shipments = computed(() => (props.order.shipments?.documents ?? []).map((o
         <Related :title="t('orders.relatedShipments')" :told="order.shipments" :items="shipments" :nothing="t('orders.noShipments')" />
       </SheetPart>
 
-      <template #margin>
-        <dl class="facts">
-          <div v-for="fact in sourceFacts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div>
-          <div><dt>{{ t('orders.date') }}</dt><dd>{{ formatDate(order.date_order, locale) }}</dd></div>
-          <div v-if="order.commitment_date"><dt>{{ t('orders.delivery') }}</dt><dd>{{ formatDate(order.commitment_date, locale) }}</dd></div>
-          <div><dt>{{ t('orders.salesperson') }}</dt><dd><bdi>{{ order.salesperson ?? '—' }}</bdi></dd></div>
-          <div v-if="order.customer_reference"><dt>{{ t('orders.reference') }}</dt><dd><bdi>{{ order.customer_reference }}</bdi></dd></div>
-          <div v-if="order.synced_at"><dt>{{ t('record.lastRead') }}</dt><dd>{{ formatDate(order.synced_at, locale) }}</dd></div>
-        </dl>
-      </template>
+      <template #margin><RecordFacts :facts="facts" /></template>
     </Sheet>
   </div>
 </template>
@@ -259,7 +260,4 @@ const shipments = computed(() => (props.order.shipments?.documents ?? []).map((o
 .order__money--leads { padding-block-start: var(--space-2); border-block-start: 1px solid var(--line); }
 .order__money--leads dt { color: var(--text); }
 .order__money--leads dd { font-size: var(--type-3); }
-.facts { display: grid; gap: var(--space-3); margin: 0; }
-.facts dt { font-size: var(--type-0); color: var(--text-3); }
-.facts dd { margin: 0; font-size: var(--type-1); overflow-wrap: anywhere; }
 </style>

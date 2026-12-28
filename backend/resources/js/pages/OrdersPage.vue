@@ -33,6 +33,7 @@ import Register from '../components/layout/Register.vue';
 import RowLine from '../components/layout/RowLine.vue';
 import OrderRecord from '../components/records/OrderRecord.vue';
 import StateBlock from '../components/StateBlock.vue';
+import SortField from '../components/SortField.vue';
 import TablePager from '../components/TablePager.vue';
 import CompanyChip from '../components/CompanyChip.vue';
 import { records } from '../api/endpoints.js';
@@ -55,7 +56,7 @@ const { t, locale } = useI18n();
 const terminology = useTerminologyStore();
 terminology.load();
 
-const { query, params, setPage, setPerPage, setFilter } = useListQuery({
+const { query, params, setPage, setPerPage, setSort, setFilter } = useListQuery({
     defaults: { sort: 'date', direction: 'desc' },
     // Which row is open beside the list is the reading pane's word of the address, not a filter of the register.
     aside: ['open'],
@@ -119,6 +120,15 @@ function choose(key) {
 const stateOptions = computed(() => [
     { value: '', label: t('app.all') },
     ...['sale', 'done', 'draft', 'sent', 'cancel'].map((key) => ({ value: key, label: t(`orders.states.${key}`) })),
+]);
+
+/** The orders the endpoint takes. The rows are lines, so what was a heading to press stands in the bar. */
+const sorts = computed(() => [
+    { key: 'date', label: t('orders.date') },
+    { key: 'amount', label: t('orders.amount') },
+    { key: 'customer', label: terminology.term('customer', t('orders.customer')), first: 'asc' },
+    { key: 'number', label: terminology.term('order', t('orders.number')) },
+    { key: 'state', label: t('orders.state') },
 ]);
 
 /*
@@ -189,6 +199,7 @@ onMounted(() => {
                             @update:model-value="setFilter('state', $event)"
                         />
                     </UiField>
+                    <SortField :sort="query.sort" :direction="query.direction" :fields="sorts" @sort="setSort" />
                 </FilterBar>
             </template>
 

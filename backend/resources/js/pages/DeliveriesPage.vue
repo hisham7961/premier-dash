@@ -27,6 +27,7 @@ import Register from '../components/layout/Register.vue';
 import RowLine from '../components/layout/RowLine.vue';
 import DeliveryRecord from '../components/records/DeliveryRecord.vue';
 import StateBlock from '../components/StateBlock.vue';
+import SortField from '../components/SortField.vue';
 import TablePager from '../components/TablePager.vue';
 import CompanyChip from '../components/CompanyChip.vue';
 import { records } from '../api/endpoints.js';
@@ -41,7 +42,7 @@ import { formatDate } from '../lib/format.js';
 const auth = useAuthStore();
 const { t, tn, locale } = useI18n();
 
-const { query, params, setPage, setPerPage, setFilter } = useListQuery({
+const { query, params, setPage, setPerPage, setSort, setFilter } = useListQuery({
     defaults: { sort: 'scheduled', direction: 'desc' },
     aside: ['open'],
     onChange: () => load(),
@@ -100,6 +101,15 @@ const kindOptions = computed(() => {
     if (auth.can('inventory.view')) options.push({ value: 'internal', label: t('deliveries.kinds.internal') });
     return options.length > 1 ? [{ value: '', label: t('deliveries.allKinds') }, ...options] : options;
 });
+
+/** The orders the endpoint takes. The rows are lines, so what was a heading to press stands in the bar. */
+const sorts = computed(() => [
+    { key: 'scheduled', label: t('deliveries.scheduled') },
+    { key: 'completed', label: t('deliveries.completed') },
+    { key: 'partner', label: t('deliveries.partner'), first: 'asc' },
+    { key: 'number', label: t('deliveries.number') },
+    { key: 'state', label: t('deliveries.state') },
+]);
 
 const stateOptions = computed(() => [
     { value: '', label: t('deliveries.allStates') },
@@ -161,6 +171,7 @@ onMounted(() => {
                     <UiField :label="t('orders.date')">
                         <UiSelect :model-value="query.date_basis ?? 'scheduled'" :options="basisOptions" @update:model-value="setFilter('date_basis', $event)" />
                     </UiField>
+                    <SortField :sort="query.sort" :direction="query.direction" :fields="sorts" @sort="setSort" />
                 </FilterBar>
             </template>
 

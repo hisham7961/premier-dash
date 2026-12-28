@@ -1,39 +1,41 @@
 <script setup>
 /*
- * One product.
+ * One product: does it earn, who takes it, and is there any of it left?
  *
- * The page opens on how it has sold, not on what its SKU is: an owner who navigates to a
- * product already knows which product it is. The catalogue card is kept, at the foot,
- * because the unit and the list price are worth a glance and nowhere else carries them.
+ * The page leads with what it brought in, standing on the columns of its days, with how much moved, how often and to
+ * how many beside the figure. Next to it is what is left of it, by warehouse: on the signal where it sells and the
+ * shelf is empty. Then what remains of the revenue once cost and discount are taken off it, and who took it. The
+ * catalogue's own words close the page, because nobody opens a product to read its unit.
  *
- * The composition answers one question — is this product earning? — so revenue is set
- * large and alone, the three figures that qualify it sit beside it, and the margin figures
- * follow in a strip. Returns are a sentence, not three tiles of zeros: a product with no
- * returns should say so in six words and take six words of space.
+ * A figure that is an estimate carries that word wherever it stands, the sentence included, and what it rests on is
+ * said beneath. One that is not there says why, and is never printed as nought.
  *
- * A figure that is an estimate carries that word wherever it stands, the sentence included, and
- * what it rests on is said beneath. One that is not there says why, and is never printed as nought.
- *
- * Every figure comes from the Business Intelligence engine with one filter — this product —
- * so the revenue here and the same question in the Data Explorer are the same number. The
- * labels come with the figures, from the metric registry, so adding a metric to the page is
- * a server change and this file does not hold a second catalogue.
+ * Every figure comes from the Business Intelligence engine with one filter — this product — so the revenue here and
+ * the same question in the Data Explorer are the same number. The labels come with the figures, from the metric
+ * registry, so adding a metric to the page is a server change and this file does not hold a second catalogue.
  */
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import OpenableLink from '../components/legal/OpenableLink.vue';
 import PageBody from '../components/PageBody.vue';
-import PageHeader from '../components/PageHeader.vue';
 import AskButton from '../components/AskButton.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
-import Sheet from '../components/layout/Sheet.vue';
-import SheetPart from '../components/layout/SheetPart.vue';
+import InBar from '../components/frame/InBar.vue';
+import ScopePill from '../components/ScopePill.vue';
+import DateRangePill from '../components/DateRangePill.vue';
+import Bars from '../components/charts/Bars.vue';
+import Columns from '../components/charts/Columns.vue';
+import LeadArea from '../components/layout/LeadArea.vue';
+import RecordHead from '../components/layout/RecordHead.vue';
+import Tile from '../components/layout/Tile.vue';
+import TileGrid from '../components/layout/TileGrid.vue';
+import RecordFacts from '../components/records/RecordFacts.vue';
+import FigureText from '../components/ui/FigureText.vue';
+import NoteLine from '../components/ui/NoteLine.vue';
 import MoneyText from '../components/MoneyText.vue';
 import ChangeBadge from '../components/ChangeBadge.vue';
 import EstimateMark from '../components/EstimateMark.vue';
 import RowNotes from '../components/RowNotes.vue';
-import BarList from '../components/BarList.vue';
-import TrendChart from '../components/TrendChart.vue';
 import StateBlock from '../components/StateBlock.vue';
 import StatusChip from '../components/StatusChip.vue';
 import CompanyChip from '../components/CompanyChip.vue';
@@ -41,18 +43,25 @@ import ProductMarketsCard from '../components/legal/products/ProductMarketsCard.
 import { figure, isolate } from '../components/figureText.js';
 import { decimalSign, formatDecimal, formatPercent, moneyDecimals } from '../lib/money.js';
 import { records } from '../api/endpoints.js';
+import { useHighest } from '../composables/useHighest.js';
 import { useResource } from '../composables/useResource.js';
 import { useCompanyChips } from '../composables/companyChips.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useFilterStore } from '../stores/filters.js';
+import { useTerminologyStore } from '../stores/terminology.js';
+import { useWindowName } from '../composables/useWindowName.js';
+import { periodSaid } from '../lib/periodSaid.js';
 import { useI18n } from '../i18n/index.js';
-import { formatBucket, formatList, formatNumber, formatDate, quantityDecimals } from '../lib/format.js';
+import { formatBucket, formatFacts, formatList, formatNumber, formatDate, quantityDecimals } from '../lib/format.js';
 import { changeChannel, isAvailable, isEstimate } from '../lib/metric.js';
 
 const route = useRoute();
 const auth = useAuthStore();
 const filters = useFilterStore();
 const { t, tn, locale } = useI18n();
+
+const terminology = useTerminologyStore();
+terminology.load();
 
 const filterOpen = ref(false);
 
@@ -61,6 +70,8 @@ const { data, state, error, load, blocked } = useResource((signal) =>
 );
 
 const product = computed(() => data.value?.data ?? null);
+/** The window is called after the record: a row of windows all reading "Products" is a row nobody can tell apart. */
+useWindowName(() => [product.value?.name ?? null, terminology.term('product', t('products.name'))]);
 
 /*
  * Note 6's company label, in the header beside the brand and the active state.
@@ -302,20 +313,44 @@ const returns = computed(() => {
     };
 });
 
-/** Revenue by bucket, in the shape TrendChart reads. */
+/** What qualifies the figure that leads: how much moved, how often, to how many, each with how far it moved. */
+const facts = computed(() => qualifiers.value.map((fact) => ({
+    key: fact.id,
+    label: fact.label,
+    text: fact.reading === null ? t('metric.unavailable') : told(fact.metric, () => isolate([fact.reading.text, fact.reading.unit].filter(Boolean).join(' '))),
+    change: fact.change,
+})));
+
+/** What a quantity is counted in, where that is not one unit the product has always been counted in. */
+const unitNotes = computed(() => qualifiers.value.map(({ reading: read }) => {
+    if (read?.mixedUnits) return t('products.mixedUnits', { units: read.mixedUnits });
+    if (read?.convertedUnits) return t('products.convertedUnits', read.convertedUnits);
+
+    return read?.unitUnknown ? t('products.unitUnknown') : null;
+}));
+
+/** Revenue by bucket. One the period does not cover in full is drawn as running and named beneath. */
 const trend = computed(() =>
     (performance.value?.trend?.points ?? [])
         .filter((point) => isAvailable(point.revenue))
-        .map((point) => ({ bucket: point.bucket, value: point.revenue.value, count: point.qty_delivered?.value })),
+        .map((point) => ({ bucket: point.bucket, value: point.revenue.value })),
 );
+const COARSE = ['month', 'quarter', 'year'];
+const columns = computed(() => {
+    const grain = performance.value?.trend?.grain ?? 'day';
+
+    return trend.value.map(({ bucket, value }, index) => ({
+        key: bucket,
+        name: COARSE.includes(grain) ? formatBucket(bucket, grain, locale.value, { long: true }) : formatDate(bucket, locale.value),
+        short: formatBucket(bucket, grain, locale.value),
+        value,
+        ...(partialBuckets.value.includes(index) ? { kind: 'part' } : {}),
+    }));
+});
+/** The day that brought most is the one that is written out. */
+const atDay = useHighest(columns);
 
 const partialBuckets = computed(() => performance.value?.trend?.partial_buckets ?? []);
-
-/** The chart dashes its tail only when the tail itself is the short bucket. */
-const partialFrom = computed(() => {
-    const last = trend.value.length - 1;
-    return partialBuckets.value.includes(last) ? last : null;
-});
 
 const shortBucketNote = computed(() => {
     if (!partialBuckets.value.length || !trend.value.length) return null;
@@ -330,14 +365,18 @@ const shortBucketNote = computed(() => {
 });
 
 const buyers = computed(() =>
-    (performance.value?.customers?.rows ?? []).map((row) => ({
-        label: row.labels?.customer ?? '—',
-        value: row.metrics?.revenue?.value ?? null,
+    (performance.value?.customers?.rows ?? []).map((row, index) => ({
+        key: row.keys?.customer ?? `row-${index}`,
+        name: row.labels?.customer ?? '—',
+        value: isAvailable(row.metrics?.revenue) ? row.metrics.revenue.value : null,
         revenue: row.metrics?.revenue ?? null,
         count: row.metrics?.qty_delivered ?? null,
-        id: row.keys?.customer ?? null,
+        to: row.keys?.customer ? `/customers/${row.keys.customer}` : null,
     })),
 );
+/** How many of it they took, in words: a number of units only where the server could count them. */
+const taken = (row) => (isAvailable(row.count) ? told(row.count, (metric) => tn('products.unitsSold', Number(metric.value), { n: quantity(metric.value) })) : null);
+const buyersOf = computed(() => tn('products.ofCustomers', Number(performance.value?.customers?.total ?? 0), { count: formatNumber(performance.value?.customers?.total ?? 0, { locale: locale.value, decimals: 0 }) }));
 
 /** For the notes beneath the buyers: what each took, and what it came to. */
 const bought = computed(() => [
@@ -356,6 +395,26 @@ const held = computed(() => ['available_quantity', 'stock_quantity'].map((id) =>
 })));
 
 const warehouseName = (row) => row.labels?.warehouse ?? '—';
+
+/**
+ * It was asked for in these days and there is none of it to send: that wants somebody. A thing Odoo keeps no stock of,
+ * and one the reader may not see the stock of, says nothing here.
+ */
+const isOut = computed(() => product.value?.is_storable === true && onHand.value !== null && Number(onHand.value) <= 0
+    && isAvailable(period.value?.order_count) && Number(period.value.order_count.value) > 0);
+const inWarehouses = computed(() => (warehouses.value?.available ? warehouses.value.rows : []));
+
+/** What the catalogue says of it. A price and a cost each carry their own currency. */
+const money = (value, code, decimals) => (value === null || value === undefined ? '—' : figure(formatDecimal(value, { decimals, locale: locale.value }), code));
+const catalogue = computed(() => [
+    { key: 'sku', label: t('products.sku'), value: product.value.sku ?? '—', isMark: Boolean(product.value.sku) },
+    { key: 'unit', label: t('products.uom'), value: product.value.unit ?? '—' },
+    { key: 'brand', label: t('products.brand'), value: product.value.brand?.name },
+    { key: 'price', label: t('products.price'), value: money(product.value.list_price, product.value.currency, moneyDecimals(product.value.currency_decimals)) },
+    product.value.cost !== undefined ? { key: 'cost', label: t('products.cost'), value: money(product.value.cost, product.value.cost_currency ?? product.value.currency, moneyDecimals(product.value.cost_currency_decimals, product.value.currency_decimals)) } : null,
+    ...sourceFacts.value,
+    { key: 'read', label: t('freshness.lastUpdated'), value: product.value.synced_at ? formatDate(product.value.synced_at, locale.value) : null },
+].filter(Boolean));
 
 const comparisonDates = computed(() => {
     const range = performance.value?.comparison?.range;
@@ -380,108 +439,69 @@ watch(() => route.params.id, () => load());
         <StateBlock v-else-if="!product" state="loading" page :rows="5" />
 
         <template v-else>
-            <PageHeader :title="product.name" :subtitle="product.sku" show-range @open-filters="filterOpen = true">
-                <template #actions>
-                    <CompanyChip
-                        v-for="company in headerCompanies"
-                        :key="company.id"
-                        :company="company"
-                    />
+            <InBar place="scope">
+                <ScopePill />
+                <DateRangePill @open="filterOpen = true" />
+            </InBar>
+
+            <RecordHead
+                :kind="terminology.term('product', t('products.name'))"
+                :name="product.name"
+                :under="formatFacts([product.sku, product.brand?.name], locale) || null"
+            >
+                <template #acts>
+                    <CompanyChip v-for="company in headerCompanies" :key="company.id" :company="company" />
+                    <!-- That it is still sold is the ordinary case and carries no word. -->
+                    <StatusChip v-if="!product.active" tone="neutral" :label="t('products.inactive')" />
                     <AskButton kind="product" :id="product.id" :label="product.name" />
-                    <StatusChip v-if="product.brand" tone="brand" :label="product.brand.name" />
-                    <StatusChip
-                        :tone="product.active ? 'positive' : 'neutral'"
-                        :label="product.active ? t('products.active') : t('products.inactive')"
-                    />
                 </template>
-            </PageHeader>
+            </RecordHead>
 
-            <template v-if="available">
-                <!-- The answer to the page's question, set alone, with the three facts that
-                     qualify it beside it. -->
-                <section class="lede">
-                    <div class="lede__main">
-                        <p class="t-label lede__caption">{{ label('revenue') }}</p>
-                        <p class="lede__figure"><MoneyText :metric="period.revenue" /></p>
-                        <p v-if="change('revenue')" class="lede__change">
-                            <ChangeBadge
-                                :percent="change('revenue').percent"
-                                :points="change('revenue').points"
-                                :direction="change('revenue').direction"
-                                :favourable="change('revenue').favourable"
-                            />
-                            <span class="lede__against">
-                                {{ t('products.against', { period: modeLabel }) }}
-                                <bdi v-if="comparisonDates" class="lede__dates">{{ comparisonDates }}</bdi>
-                            </span>
-                        </p>
-                        <p v-else-if="!comparable" class="lede__change lede__change--muted">
-                            {{ t('products.notComparable') }}
-                        </p>
-                    </div>
+            <LeadArea v-if="available" :label="label('revenue')" :period="periodSaid(data?.meta?.range, t, locale)" :metric="period.revenue" :facts="facts">
+                <template #change>
+                    <template v-if="change('revenue')">
+                        <ChangeBadge v-bind="change('revenue')" />
+                        <span>{{ t('products.against', { period: modeLabel }) }} <bdi v-if="comparisonDates">{{ comparisonDates }}</bdi></span>
+                    </template>
+                    <span v-else-if="!comparable">{{ t('products.notComparable') }}</span>
+                </template>
 
-                    <dl class="lede__facts">
-                        <div v-for="fact in qualifiers" :key="fact.id" class="fact">
-                            <dt class="fact__label">{{ fact.label }}</dt>
-                            <dd class="fact__value">
-                                <span v-if="fact.reading" class="num">{{ fact.reading.text }}</span>
-                                <span v-else class="fact__none">{{ t('metric.unavailable') }}</span>
-                                <span v-if="fact.reading?.unit" class="fact__unit">{{ fact.reading.unit }}</span>
-                                <EstimateMark :metric="fact.metric" />
-                                <ChangeBadge
-                                    v-if="fact.change"
-                                    :percent="fact.change.percent"
-                                    :points="fact.change.points"
-                                    :direction="fact.change.direction"
-                                    :favourable="fact.change.favourable"
-                                />
-                            </dd>
-                            <dd v-if="fact.reading?.mixedUnits" class="fact__note">
-                                {{ t('products.mixedUnits', { units: fact.reading.mixedUnits }) }}
-                            </dd>
-                            <dd v-else-if="fact.reading?.convertedUnits" class="fact__note">
-                                {{
-                                    t('products.convertedUnits', {
-                                        to: fact.reading.convertedUnits.to,
-                                        from: fact.reading.convertedUnits.from,
-                                    })
-                                }}
-                            </dd>
-                            <dd v-else-if="fact.reading?.unitUnknown" class="fact__note">{{ t('products.unitUnknown') }}</dd>
-                        </div>
-                    </dl>
+                <Columns v-if="columns.length" v-model:at="atDay" :items="columns" :currency="currency" :decimals="reportingPlaces" :label="t('products.trend')" :height="220" />
+                <NoteLine :notes="[shortBucketNote, ...unitNotes]" />
+                <RowNotes :figures="noted(['revenue', ...QUALIFIERS])" missing />
 
-                    <RowNotes class="lede__why" :figures="noted(['revenue', ...QUALIFIERS])" missing />
-                </section>
-
-                <!-- What is left of it. One bounded region, hairline-separated: these four
-                     figures answer one question between them. -->
-                <section v-if="earns.length" class="strip">
-                    <h2 class="t-h3 strip__heading">{{ t('products.earns') }}</h2>
-                    <div class="strip__row">
-                        <div v-for="item in earns" :key="item.id" class="strip__cell">
-                            <p class="strip__label">{{ item.label }}</p>
-                            <p class="strip__value">
-                                <MoneyText v-if="item.money" :metric="item.metric" />
-                                <template v-else>
-                                    <span class="num">{{ item.reading?.text ?? '—' }}</span>
-                                    {{ ' ' }}<EstimateMark :metric="item.metric" />
-                                </template>
-                            </p>
-                            <ChangeBadge
-                                v-if="item.change"
-                                :percent="item.change.percent"
-                                :points="item.change.points"
-                                :direction="item.change.direction"
-                                :favourable="item.change.favourable"
-                            />
-                        </div>
-                    </div>
-                    <p v-if="costCoverage" class="strip__note">{{ costCoverage }}</p>
-                    <p v-if="returns.sentence" class="strip__note">{{ returns.sentence }}</p>
-                    <RowNotes class="strip__why" :figures="[...noted(EARNS), ...returns.notes]" missing />
-                </section>
-            </template>
+                <template v-if="onHand !== null || inWarehouses.length" #beside>
+                    <Tile class="left" :title="t('products.onHand')" :rank="isOut ? 'signal' : null" :wide="12">
+                        <p v-if="onHand !== null" class="left__figure"><FigureText :value="onHand" kind="quantity" /> <span v-if="product.unit" class="left__unit" dir="auto">{{ product.unit }}</span></p>
+                        <p v-if="isOut" class="left__says">{{ t('products.soldOut') }}</p>
+                        <table v-if="inWarehouses.length" class="left__places">
+                            <thead>
+                                <tr>
+                                    <th scope="col">{{ t('stock.warehouse') }}</th>
+                                    <th v-for="one in held" :key="one.id" scope="col">{{ one.label }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="row in inWarehouses" :key="row.keys.warehouse">
+                                    <th scope="row"><bdi>{{ warehouseName(row) }}</bdi></th>
+                                    <td v-for="one in held" :key="one.id"><FigureText :metric="one.of(row)" kind="quantity" /></td>
+                                </tr>
+                            </tbody>
+                            <tfoot v-if="warehouses.totals && inWarehouses.length > 1">
+                                <tr>
+                                    <th scope="row">{{ t('stock.allWarehouses') }}</th>
+                                    <td v-for="one in held" :key="one.id"><FigureText :metric="one.total" kind="quantity" /></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        <RowNotes v-if="inWarehouses.length" :figures="held" :rows="inWarehouses" :name-of="warehouseName" missing />
+                        <template #foot>
+                            <NoteLine v-if="inWarehouses.length" :notes="[locale === 'ar' ? warehouses.note_ar : warehouses.note]" />
+                            <OpenableLink :to="`/stock?product_id=${product.id}`" class="left__link">{{ t('products.seeByLocation') }}</OpenableLink>
+                        </template>
+                    </Tile>
+                </template>
+            </LeadArea>
 
             <StateBlock
                 v-else-if="performance?.reason === 'not_permitted'"
@@ -489,111 +509,33 @@ watch(() => route.params.id, () => load());
                 :title="t('products.performanceForbidden')"
             />
 
-            <Sheet>
-                <SheetPart v-if="available && trend.length" :title="t('products.trend')" :note="currency" flush>
-                <TrendChart
-                    :points="trend"
-                    :currency="currency"
-                    :decimals="reportingPlaces"
-                    :partial-from="partialFrom"
-                    :grain="performance?.trend?.grain"
-                    :label="label('revenue')"
-                />
-                <p v-if="shortBucketNote" class="note">{{ shortBucketNote }}</p>
-                </SheetPart>
-
-                <SheetPart
-                    v-if="available && performance.customers?.available"
-                    :title="t('products.buyers')"
-                    :note="t('app.inCurrency', {
-                        label: tn('products.ofCustomers', Number(performance.customers.total), { count: formatNumber(performance.customers.total, { locale, decimals: 0 }) }),
-                        currency,
-                    })"
-                    flush
-                >
-                <BarList
-                    :rows="buyers"
-                    :currency="currency"
-                    :decimals="reportingPlaces"
-                    count-key="count"
-                    count-label="products.unitsSold"
-                    :empty-text="t('products.noBuyers')"
-                />
-                <RowNotes class="card__why" :figures="bought" :rows="buyers" :name-of="(row) => row.label" missing />
-                </SheetPart>
-
-                <SheetPart v-if="warehouses?.available && warehouses.rows.length" :title="t('products.byWarehouse')" flush>
-                <table class="stock">
-                    <thead>
-                        <tr>
-                            <th scope="col">{{ t('stock.warehouse') }}</th>
-                            <th v-for="one in held" :key="one.id" scope="col" class="stock__figure">{{ one.label }}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr v-for="row in warehouses.rows" :key="row.keys.warehouse">
-                            <th scope="row"><bdi>{{ warehouseName(row) }}</bdi></th>
-                            <td v-for="one in held" :key="one.id" class="stock__figure" :class="{ stock__muted: one.id !== 'stock_quantity' }">
-                                <template v-if="!isAvailable(one.of(row))">{{ t('metric.unavailable') }}</template>
-                                <span v-else class="num">{{ quantity(one.of(row).value) }}</span>
-                                {{ ' ' }}<EstimateMark :metric="one.of(row)" />
-                            </td>
-                        </tr>
-                    </tbody>
-                    <tfoot v-if="warehouses.totals">
-                        <tr>
-                            <th scope="row">{{ t('stock.allWarehouses') }}</th>
-                            <td v-for="one in held" :key="one.id" class="stock__figure" :class="{ stock__muted: one.id !== 'stock_quantity' }">
-                                <template v-if="!isAvailable(one.total)">{{ t('metric.unavailable') }}</template>
-                                <span v-else class="num">{{ quantity(one.total.value) }}</span>
-                                {{ ' ' }}<EstimateMark :metric="one.total" />
-                            </td>
-                        </tr>
-                    </tfoot>
-                </table>
-                <RowNotes class="card__why" :figures="held" :rows="warehouses.rows" :name-of="warehouseName" missing />
-
-                <!-- The server's own sentence about what these quantities are, and the way to the same figures by
-                     location. It carries a link, so it is a line of the part rather than a note behind a mark. -->
-                <p class="note">
-                    {{ locale === 'ar' ? warehouses.note_ar : warehouses.note }}
-                    <OpenableLink :to="`/stock?product_id=${product.id}`" class="note__link">
-                        {{ t('products.seeByLocation') }}
-                    </OpenableLink>
-                </p>
-                </SheetPart>
-
-                <!-- Where it is filed: the catalogue's own words about the thing, beside the parts rather than under
-                     them, because nobody opens a product to read its unit of measure. -->
-                <template #margin>
-                    <p class="margin__title">{{ t('products.catalogue') }}</p>
-                    <dl class="facts">
-                    <div v-for="fact in sourceFacts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div>
-                    <div><dt>{{ t('products.sku') }}</dt><dd class="mono">{{ product.sku ?? '—' }}</dd></div>
-                    <div><dt>{{ t('products.uom') }}</dt><dd>{{ product.unit ?? '—' }}</dd></div>
-                    <div>
-                        <dt>{{ t('products.price') }}</dt>
-                        <dd><MoneyText :value="product.list_price" :currency="product.currency" :decimals="moneyDecimals(product.currency_decimals)" /></dd>
-                    </div>
-                    <div v-if="product.cost !== undefined">
-                        <dt>{{ t('products.cost') }}</dt>
-                        <dd><MoneyText
-                            :value="product.cost"
-                            :currency="product.cost_currency ?? product.currency"
-                            :decimals="moneyDecimals(product.cost_currency_decimals, product.currency_decimals)"
-                        /></dd>
-                    </div>
-                    <div v-if="onHand !== null">
-                        <dt>{{ t('products.onHand') }}</dt>
-                        <dd class="num">{{ quantity(onHand) }} {{ product.unit ?? '' }}</dd>
-                    </div>
-                        <div v-if="product.synced_at">
-                            <dt>{{ t('freshness.lastUpdated') }}</dt>
-                            <dd>{{ formatDate(product.synced_at, locale) }}</dd>
+            <TileGrid>
+                <Tile v-if="available && earns.length" :title="t('products.earns')" :wide="5">
+                    <dl class="earns">
+                        <div v-for="item in earns" :key="item.id">
+                            <dt>{{ item.label }}</dt>
+                            <dd class="figure-column">
+                                <MoneyText v-if="item.money" :metric="item.metric" />
+                                <template v-else><span class="num">{{ item.reading?.text ?? '—' }}</span>{{ ' ' }}<EstimateMark :metric="item.metric" /></template>
+                            </dd>
+                            <dd class="earns__moved"><ChangeBadge v-if="item.change" v-bind="item.change" /></dd>
                         </div>
                     </dl>
-                </template>
-            </Sheet>
+                    <NoteLine class="earns__notes" :notes="[returns.sentence, costCoverage]" />
+                    <RowNotes :figures="[...noted(EARNS), ...returns.notes]" missing />
+                </Tile>
+
+                <Tile v-if="available && performance.customers?.available" :title="t('products.buyers')" :period="buyersOf" :wide="earns.length ? 7 : 12">
+                    <Bars v-if="buyers.length" :items="buyers" :currency="currency" :decimals="reportingPlaces" :label="t('products.buyers')" ranked bare>
+                        <template #figure="{ item }"><FigureText :metric="item.revenue" /></template>
+                        <template #note="{ item }"><bdi>{{ taken(item) }}</bdi></template>
+                    </Bars>
+                    <p v-else class="none">{{ t('products.noBuyers') }}</p>
+                    <RowNotes :figures="bought" :rows="buyers" :name-of="(row) => row.name" missing />
+                </Tile>
+
+                <Tile :title="t('products.catalogue')" :wide="12"><RecordFacts :facts="catalogue" /></Tile>
+            </TileGrid>
 
             <ProductMarketsCard v-if="auth.can('legal.view')" :product-id="product.id" />
         </template>
@@ -603,144 +545,21 @@ watch(() => route.params.id, () => load());
 </template>
 
 <style scoped>
-/* The margin's own name, quieter than a part's: it heads facts, not figures. */
-.margin__title { margin: 0 0 var(--space-3); font-size: var(--type-0); font-weight: 500; color: var(--text-3); }
-/* The headline. A border and a change of surface, not a shadow: nothing here floats. */
-.lede {
-    display: grid;
-    gap: var(--space-4);
-    padding: var(--space-5);
-    background: var(--surface);
-    border-radius: var(--radius-xl);
-}
-@media (min-width: 900px) {
-    .lede {
-        grid-template-columns: minmax(0, 1fr) auto;
-        align-items: start;
-        gap: var(--space-6);
-        padding: var(--space-5) var(--space-6);
-    }
-}
-/* Beneath both halves, over the whole width. */
-.lede__why { grid-column: 1 / -1; }
-.lede__caption {
-    margin: 0 0 var(--space-1);
-    color: var(--text-muted);
-}
-.lede__figure {
-    margin: 0;
-    font-size: var(--type-6);
-    line-height: var(--leading-tight);
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-}
-.lede__change {
-    margin: var(--space-2) 0 0;
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-2);
-    flex-wrap: wrap;
-    font-size: var(--type-1);
-}
-.lede__change--muted { color: var(--text-muted); }
-.lede__against { color: var(--text-muted); }
-.lede__dates { margin-inline-start: var(--space-1); font-variant-numeric: tabular-nums; }
-
-.lede__facts {
-    margin: 0;
-    display: grid;
-    gap: var(--space-3);
-    padding-top: var(--space-1);
-}
-@media (min-width: 900px) {
-    .lede__facts {
-        grid-auto-flow: column;
-        grid-auto-columns: minmax(8.5rem, max-content);
-        gap: 0;
-        border-inline-start: 1px solid var(--border);
-    }
-    .lede__facts > .fact {
-        border-inline-start: 1px solid var(--border);
-        padding-inline: var(--space-5);
-    }
-    .lede__facts > .fact:first-child {
-        border-inline-start: 0;
-        padding-inline-start: var(--space-6);
-    }
-    .lede__facts > .fact:last-child { padding-inline-end: 0; }
-}
-.fact__label { font-size: var(--type-0); font-weight: 500; color: var(--text-muted); margin: 0 0 var(--space-1); }
-.fact__value {
-    margin: 0;
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-2);
-    font-size: var(--type-4);
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-}
-.fact__unit { font-size: var(--type-0); font-weight: 500; color: var(--text-muted); }
-.fact__none { font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
-.fact__note { margin: var(--space-1) 0 0; font-size: var(--type-0); color: var(--text-subtle); }
-
-/* The margin figures. One region, one heading, hairline between the columns. */
-.strip {
-    padding: var(--space-4) var(--space-5);
-    background: var(--surface);
-    border-radius: var(--radius-xl);
-}
-.strip__heading { margin: 0 0 var(--space-3); }
-.strip__row {
-    display: grid;
-    gap: var(--space-4);
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-}
-.strip__cell { border-inline-start: 1px solid var(--border); padding-inline-start: var(--space-4); }
-.strip__cell:first-child { border-inline-start: 0; padding-inline-start: 0; }
-.strip__label { margin: 0 0 var(--space-1); font-size: var(--type-0); font-weight: 500; color: var(--text-muted); }
-.strip__value {
-    margin: 0 0 var(--space-1);
-    font-size: var(--type-4);
-    line-height: var(--leading-head);
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-}
-.strip__note { margin: var(--space-3) 0 0; font-size: var(--type-0); color: var(--text-muted); }
-.strip__note + .strip__note { margin-top: var(--space-1); }
-.strip__why,
-.card__why { margin-top: var(--space-3); }
-
-.facts {
-    display: grid;
-    gap: var(--space-3);
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    margin: 0;
-}
-.facts dt { font-size: var(--type-0); font-weight: 500; color: var(--text-muted); margin-bottom: var(--space-1); }
-.facts dd { margin: 0; font-size: var(--type-2); }
-
-.stock { width: 100%; border-collapse: collapse; }
-.stock th,
-.stock td { padding: var(--space-2) 0; text-align: start; font-size: var(--type-1); }
-.stock thead th {
-    font-size: var(--type-0);
-    font-weight: 500;
-    color: var(--text-muted);
-    border-bottom: 1px solid var(--border);
-    padding-bottom: var(--space-2);
-}
-.stock tbody th { font-weight: 500; }
-.stock tbody tr + tr th,
-.stock tbody tr + tr td { border-top: 1px solid var(--border); }
-.stock tfoot th,
-.stock tfoot td {
-    border-top: 1px solid var(--border-strong);
-    font-weight: 500;
-    padding-top: var(--space-2);
-}
-.stock__figure { text-align: end; font-variant-numeric: tabular-nums; }
-.stock__muted { color: var(--text-muted); font-weight: 500; }
-
-.note { margin: 0; font-size: var(--type-0); color: var(--text-muted); }
-.note__link { color: var(--brand-ink); font-weight: 500; text-decoration: none; margin-inline-start: var(--space-2); }
+.left__figure { margin: 0; font-size: var(--type-6); font-weight: 300; line-height: var(--leading-tight); }
+.left__unit { color: var(--text-3); font-size: var(--type-1); font-weight: 400; }
+.left__says { margin: var(--space-2) 0 0; font-size: var(--type-1); }
+.left__places { inline-size: 100%; margin-block-start: var(--space-4); border-collapse: collapse; font-size: var(--type-1); }
+.left__places th { padding-block: var(--space-2); font-weight: 400; text-align: start; }
+.left__places thead th { color: var(--text-3); font-size: var(--type-0); border-block-end: 1px solid var(--line); }
+.left__places :is(td, thead th:not(:first-child)) { padding-inline-start: var(--space-3); text-align: var(--side-of-figures); }
+.left__places tfoot :is(th, td) { border-block-start: 1px solid var(--line); font-weight: 500; }
+.left__link { display: inline-flex; align-items: center; min-block-size: 44px; color: inherit; font-size: var(--type-1); text-decoration-line: underline; text-underline-offset: 4px; }
+/* A name, its figure and how far it moved: the figures under each other, and the movements too. */
+.earns { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; margin: 0; }
+.earns > div { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; column-gap: var(--space-4); padding-block: var(--space-3); }
+.earns dt { color: var(--text-2); font-size: var(--type-1); }
+.earns dd { margin: 0; font-weight: 500; text-align: var(--side-of-figures); }
+.earns .earns__moved { font-size: var(--type-0); font-weight: 400; }
+.earns__notes { margin-block-start: var(--space-3); }
+.none { margin: 0; color: var(--text-2); font-size: var(--type-1); }
 </style>
