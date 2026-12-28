@@ -234,7 +234,7 @@ html:not([dir='rtl']) .fold[aria-expanded='false'] > :first-child { rotate: -90d
 .statement .is-total .said__name { font-size: var(--type-2); }
 .statement .is-total td.figure--leading { font-size: var(--type-3); font-weight: var(--weight-lead); }
 .statement .is-total + .is-total > * { border-block-start: 6px solid var(--tile); background-clip: padding-box; }
-.statement .is-answer > * { background: var(--bone); color: var(--on-bone); }
+.statement tbody .is-answer > :is(th.name, td.bar, td.figure) { background: var(--bone); color: var(--on-bone); }
 .statement .is-answer .said__under, .statement .is-answer :deep(:is(.num, .num *)) { color: inherit; }
 .statement .is-memo > * { color: var(--text-3); }
 

@@ -318,7 +318,7 @@ watch(() => filters.query, () => { load(); if (mayOwe.value) crowd.load(); }, { 
             :label="t('customers.title')"
             :noun="t('customers.title')"
             :held="meta?.total ?? null"
-            :notes="[rankingRefused, t(`customers.viewNotes.${currentView}`)]"
+            :notes="[rankingRefused, lenses.some(({ key }) => key === currentView) ? t(`customers.viewNotes.${currentView}`) : null]"
             :exception="{ key: 'outstanding', label: t('customers.owing'), held: owingCount, lens: 'outstanding', hue: 'coral' }"
             :lenses="lenses"
             :on="currentView"

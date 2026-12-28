@@ -28,5 +28,5 @@ defineProps({
 .share__bed { display: block; direction: rtl; block-size: 7px; border-radius: var(--corner-pill); background: var(--ring-rest); }
 .share__bar { display: block; block-size: 100%; border-radius: var(--corner-pill); background: linear-gradient(90deg, var(--hue), var(--hue-lit)); }
 .share__bar--open { background: repeating-linear-gradient(135deg, var(--hue) 0 2px, transparent 2px 5px); box-shadow: inset 0 0 0 1px var(--hue); }
-@media (max-width: 640px) { .share { justify-items: end; min-inline-size: 0; } .share__bed { inline-size: 96px; } }
+@media (max-width: 640px) { .share { justify-items: end; inline-size: auto; min-inline-size: 0; } .share__bed { inline-size: 96px; } }
 </style>
