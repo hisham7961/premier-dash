@@ -136,27 +136,21 @@ const standing = computed(() => (props.item?.has_unplaced_stock ? [t('stock.some
 /* The mark that says which way the row turns is the product's own, on every `summary` (`app.css`). */
 .item__summary:hover { background: var(--up); }
 .item__name { min-width: 0; }
-.item__called { display: block; font-size: var(--type-2); font-weight: 500; overflow-wrap: anywhere; }
+.item__called { display: block; font-size: var(--type-2); font-weight: var(--weight-name); overflow-wrap: anywhere; }
 .item__under { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); min-width: 0; color: var(--text-3); font-size: var(--type-1); }
 .item__under > span { white-space: nowrap; }
 .item__standing { color: var(--text-2); }
 
 .item__shelf { display: grid; gap: var(--space-1); min-width: 0; }
 /* The whole shelf hatched is what is promised; what is free lies solid over its start. */
-.item__bar {
-    display: block;
-    block-size: 10px;
-    overflow: hidden;
-    border-radius: 2px var(--corner-pill) var(--corner-pill) 2px;
-    background: repeating-linear-gradient(135deg, var(--text-2) 0 1.5px, transparent 1.5px 4.5px);
-}
-[dir='rtl'] .item__bar { border-radius: var(--corner-pill) 2px 2px var(--corner-pill); }
-.item__free { display: block; block-size: 100%; background: var(--body); border-inline-end: 2px solid var(--text-3); }
+.item__bar { display: block; block-size: 12px; overflow: hidden; border-radius: var(--corner-pill); background: repeating-linear-gradient(135deg, var(--amber-hue) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 1px var(--amber-hue); }
+.item__free { display: block; block-size: 100%; border-radius: var(--corner-pill); background: linear-gradient(90deg, var(--amber-hue), var(--amber-lit)); }
+[dir='rtl'] .item__free { background: linear-gradient(270deg, var(--amber-hue), var(--amber-lit)); }
 
-.item__worth { text-align: var(--side-of-figures); font-size: var(--type-1); white-space: nowrap; }
+.item__worth { text-align: var(--side-of-figures); font-size: var(--type-2); white-space: nowrap; }
 .item__why { color: var(--text-3); white-space: normal; }
 .item__label { display: none; color: var(--text-3); }
-.item__amount { display: grid; grid-template-columns: minmax(0, 1fr) 4.75rem; align-items: baseline; gap: var(--space-2); font-size: var(--type-2); text-align: var(--side-of-figures); white-space: nowrap; }
+.item__amount { display: grid; grid-template-columns: minmax(0, 1fr) 4.75rem; align-items: baseline; gap: var(--space-2); font-size: var(--type-3); font-weight: var(--weight-name); text-align: var(--side-of-figures); white-space: nowrap; }
 /*
  * The unit keeps a width of its own, so that the quantities of the rows line up at their point whatever they are
  * counted in — "Kilograms" is three times the width of "Hours", and without this the digits stepped in and out of

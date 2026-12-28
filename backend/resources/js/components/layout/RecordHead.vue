@@ -20,6 +20,8 @@
 import { computed, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import Piece from './Piece.vue';
+import ChangeBadge from '../ChangeBadge.vue';
+import FigureText from '../ui/FigureText.vue';
 import RoundWay from './RoundWay.vue';
 import UiIcon from '../UiIcon.vue';
 import { formatNumber } from '../../lib/format.js';
@@ -38,13 +40,17 @@ const props = defineProps({
     hue: { type: String, default: 'graphite' },
     /** What the figure beside the name is. */
     figureLabel: { type: String, default: null },
-    /** Two or three things said of it in the head: `[{ key, label, value }]`. What the server did not send is left out. */
+    /** Two or three things said of it in the head: `[{ key, label, value }]`, or a figure `{ metric, kind, change }`. What the server did not send is left out. */
     told: { type: Array, default: () => [] },
     backTo: { type: [String, Object], default: null },
     backLabel: { type: String, default: null },
     /** Its own page, for a record that is read beside its list. */
     alone: { type: String, default: null },
     level: { type: Number, default: 1 },
+    /** How tall what stands in its corner is, on a wide page. */
+    stands: { type: Number, default: 134 },
+    /** The colour of that corner where it says something of its own: lime for what wants somebody. */
+    standsIn: { type: String, default: null },
 });
 
 const { t, locale } = useI18n();
@@ -52,7 +58,7 @@ const openable = useOpenable();
 const turns = useTurns();
 const back = computed(() => (props.backTo ? openable(props.backTo) : null));
 const opens = computed(() => (props.alone ? openable(props.alone) : null));
-const facts = computed(() => props.told.filter((fact) => fact && fact.value !== null && fact.value !== undefined && fact.value !== ''));
+const facts = computed(() => props.told.filter((fact) => fact && (fact.metric || !['', null, undefined].includes(fact.value))));
 const ways = computed(() => [
     { key: 'before', to: turns.value?.before, icon: 'up', label: t('records.before') },
     { key: 'after', to: turns.value?.after, icon: 'down', label: t('records.after') },
@@ -62,12 +68,12 @@ const host = ref(null);
 const isWide = useGripping(host);
 const BUTTON = [62, 62];
 /** Where it stands takes the corner of the head on a page of its own. */
-const CORNER = [560, 134];
+const corner = computed(() => [560, props.stands]);
 </script>
 
 <template>
   <header ref="host" class="rec" :class="{ 'is-wide': isWide, 'rec--stands': $slots.standing }">
-    <Piece class="rec__piece" :hue="hue" :cuts="opens ? { te: BUTTON } : {}" :grips="$slots.standing ? { be: CORNER } : {}">
+    <Piece class="rec__piece" :hue="hue" :cuts="opens ? { te: BUTTON } : {}" :grips="$slots.standing ? { be: corner } : {}">
       <p v-if="back" class="rec__back">
         <RouterLink :to="back"><UiIcon name="chevron" class="rec__mark" :size="16" />{{ backLabel }}</RouterLink>
       </p>
@@ -92,14 +98,15 @@ const CORNER = [560, 134];
         <div v-if="$slots.figure" class="rec__figure">
           <p v-if="figureLabel" class="rec__label">{{ figureLabel }}</p>
           <p class="rec__value"><slot name="figure" /></p>
+          <p v-if="$slots.says" class="rec__says"><slot name="says" /></p>
         </div>
         <dl v-if="facts.length" class="rec__told">
-          <div v-for="fact in facts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div>
+          <div v-for="fact in facts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><FigureText v-if="fact.metric" :metric="fact.metric" :kind="fact.kind ?? 'money'" /><bdi v-else>{{ fact.value }}</bdi> <ChangeBadge v-if="fact.change" class="rec__moved" v-bind="fact.change" /></dd></div>
         </dl>
       </div>
       <template v-if="opens" #cut><RoundWay :to="opens" :label="t('record.openAlone')" on /></template>
     </Piece>
-    <Piece v-if="$slots.standing" class="rec__standing"><slot name="standing" /></Piece>
+    <Piece v-if="$slots.standing" class="rec__standing" :hue="standsIn" :style="{ '--stands': `${stands - 10}px` }"><slot name="standing" /></Piece>
   </header>
 </template>
 
@@ -126,6 +133,8 @@ html:not([dir='rtl']) .rec__mark { transform: scaleX(-1); }
 .rec__label { margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-2); }
 .rec__value { margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); letter-spacing: -0.035em; line-height: var(--leading-tight); white-space: nowrap; }
 .rec__value :deep(.fig__after), .rec__value :deep(.fig__code) { font-size: 0.5em; letter-spacing: 0; }
+.rec__says { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); max-inline-size: 60ch; margin: var(--space-2) 0 0; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text); }
+.rec__moved { font-size: var(--type-0); }
 .rec__told { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0; }
 .rec__told dt { font-size: var(--type-0); color: var(--text-2); }
 .rec__told dd { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
@@ -133,7 +142,7 @@ html:not([dir='rtl']) .rec__mark { transform: scaleX(-1); }
 .is-wide .rec__piece { min-block-size: 256px; }
 .is-wide .rec__name { font-size: var(--figure-large); }
 .is-wide .rec__value { font-size: var(--figure-lead); }
-.is-wide.rec--stands .rec__standing { position: absolute; inset-block-end: 0; inset-inline-end: 0; inline-size: 550px; block-size: 124px; display: grid; align-content: center; }
+.is-wide.rec--stands .rec__standing { position: absolute; inset-block-end: 0; inset-inline-end: 0; inline-size: 550px; block-size: var(--stands); display: grid; align-content: center; }
 .is-wide.rec--stands .rec__foot { max-inline-size: calc(100% - 580px); }
 @media (max-width: 640px) {
     .rec__piece { gap: var(--space-3); padding: var(--space-4); }
@@ -142,4 +151,6 @@ html:not([dir='rtl']) .rec__mark { transform: scaleX(-1); }
     .rec__standing { padding: var(--space-4); }
     .rec__at { display: none; }
 }
+/* On black ground a black button has no edge: there it is of the block it belongs to. */
+html[data-theme='dark'] .rec :deep(.way--on) { --way-a: var(--fill-a); --way-b: var(--fill-b); --way-ink: var(--on); }
 </style>

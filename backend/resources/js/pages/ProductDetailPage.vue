@@ -25,7 +25,7 @@ import ScopePill from '../components/ScopePill.vue';
 import DateRangePill from '../components/DateRangePill.vue';
 import Bars from '../components/charts/Bars.vue';
 import Columns from '../components/charts/Columns.vue';
-import LeadArea from '../components/layout/LeadArea.vue';
+import Share from '../components/records/Share.vue';
 import RecordHead from '../components/layout/RecordHead.vue';
 import Tile from '../components/layout/Tile.vue';
 import TileGrid from '../components/layout/TileGrid.vue';
@@ -317,7 +317,7 @@ const returns = computed(() => {
 const facts = computed(() => qualifiers.value.map((fact) => ({
     key: fact.id,
     label: fact.label,
-    text: fact.reading === null ? t('metric.unavailable') : told(fact.metric, () => isolate([fact.reading.text, fact.reading.unit].filter(Boolean).join(' '))),
+    value: fact.reading === null ? t('metric.unavailable') : told(fact.metric, () => isolate([fact.reading.text, fact.reading.unit].filter(Boolean).join(' '))),
     change: fact.change,
 })));
 
@@ -402,6 +402,8 @@ const warehouseName = (row) => row.labels?.warehouse ?? '—';
  */
 const isOut = computed(() => product.value?.is_storable === true && onHand.value !== null && Number(onHand.value) <= 0
     && isAvailable(period.value?.order_count) && Number(period.value.order_count.value) > 0);
+/** How much of what is on hand nobody has asked for yet, where the server states both. */
+const freePart = computed(() => (isAvailable(held.value[0].total) && Number(onHand.value) > 0 ? Math.max(0, Number(held.value[0].total.value)) / Number(onHand.value) : null));
 const inWarehouses = computed(() => (warehouses.value?.available ? warehouses.value.rows : []));
 
 /** What the catalogue says of it. A price and a cost each carry their own currency. */
@@ -445,10 +447,28 @@ watch(() => route.params.id, () => load());
             </InBar>
 
             <RecordHead
+                hue="amber"
                 :kind="terminology.term('product', t('products.name'))"
                 :name="product.name"
                 :under="formatFacts([product.sku, product.brand?.name], locale) || null"
+                :figure-label="available ? formatFacts([label('revenue'), periodSaid(data?.meta?.range, t, locale)], locale) : null"
+                :told="available ? facts : []"
+                :stands-in="isOut ? 'lime' : null"
             >
+                <template v-if="available" #figure><FigureText :metric="period.revenue" reason /></template>
+                <template v-if="available" #says>
+                    <template v-if="change('revenue')"><ChangeBadge v-bind="change('revenue')" /> <span>{{ t('products.against', { period: modeLabel }) }} <bdi v-if="comparisonDates">{{ comparisonDates }}</bdi></span></template>
+                    <span v-else-if="!comparable">{{ t('products.notComparable') }}</span>
+                </template>
+                <template v-if="onHand !== null" #standing>
+                    <div class="left">
+                        <p class="left__name">{{ t('products.onHand') }}</p>
+                        <p class="left__figure"><FigureText :value="onHand" kind="quantity" /> <span v-if="product.unit" class="left__unit" dir="auto">{{ product.unit }}</span></p>
+                        <p v-if="isOut" class="left__says">{{ t('products.soldOut') }}</p>
+                        <Share v-else-if="freePart !== null" class="left__free" :of="freePart" hue="teal"><span class="left__unit">{{ t('stock.available') }} <FigureText :metric="held[0].total" kind="quantity" /></span></Share>
+                        <OpenableLink :to="`/stock?product_id=${product.id}`" class="left__link">{{ t('products.seeByLocation') }}</OpenableLink>
+                    </div>
+                </template>
                 <template #acts>
                     <CompanyChip v-for="company in headerCompanies" :key="company.id" :company="company" />
                     <!-- That it is still sold is the ordinary case and carries no word. -->
@@ -457,50 +477,13 @@ watch(() => route.params.id, () => load());
                 </template>
             </RecordHead>
 
-            <LeadArea v-if="available" :label="label('revenue')" :period="periodSaid(data?.meta?.range, t, locale)" :metric="period.revenue" :facts="facts">
-                <template #change>
-                    <template v-if="change('revenue')">
-                        <ChangeBadge v-bind="change('revenue')" />
-                        <span>{{ t('products.against', { period: modeLabel }) }} <bdi v-if="comparisonDates">{{ comparisonDates }}</bdi></span>
-                    </template>
-                    <span v-else-if="!comparable">{{ t('products.notComparable') }}</span>
-                </template>
-
-                <Columns v-if="columns.length" v-model:at="atDay" :items="columns" :currency="currency" :decimals="reportingPlaces" :label="t('products.trend')" :height="220" />
-                <NoteLine :notes="[shortBucketNote, ...unitNotes]" />
-                <RowNotes :figures="noted(['revenue', ...QUALIFIERS])" missing />
-
-                <template v-if="onHand !== null || inWarehouses.length || earns.length" #beside>
-                    <Tile v-if="onHand !== null || inWarehouses.length" class="left" :title="t('products.onHand')" :rank="isOut ? 'signal' : null" :wide="12">
-                        <p v-if="onHand !== null" class="left__figure"><FigureText :value="onHand" kind="quantity" /> <span v-if="product.unit" class="left__unit" dir="auto">{{ product.unit }}</span></p>
-                        <p v-if="isOut" class="left__says">{{ t('products.soldOut') }}</p>
-                        <table v-if="inWarehouses.length" class="left__places">
-                            <thead>
-                                <tr>
-                                    <th scope="col">{{ t('stock.warehouse') }}</th>
-                                    <th v-for="one in held" :key="one.id" scope="col">{{ one.label }}</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr v-for="row in inWarehouses" :key="row.keys.warehouse">
-                                    <th scope="row"><bdi>{{ warehouseName(row) }}</bdi></th>
-                                    <td v-for="one in held" :key="one.id"><FigureText :metric="one.of(row)" kind="quantity" /></td>
-                                </tr>
-                            </tbody>
-                            <tfoot v-if="warehouses.totals && inWarehouses.length > 1">
-                                <tr>
-                                    <th scope="row">{{ t('stock.allWarehouses') }}</th>
-                                    <td v-for="one in held" :key="one.id"><FigureText :metric="one.total" kind="quantity" /></td>
-                                </tr>
-                            </tfoot>
-                        </table>
-                        <RowNotes v-if="inWarehouses.length" :figures="held" :rows="inWarehouses" :name-of="warehouseName" missing />
-                        <template #foot>
-                            <NoteLine v-if="inWarehouses.length" :notes="[locale === 'ar' ? warehouses.note_ar : warehouses.note]" />
-                            <OpenableLink :to="`/stock?product_id=${product.id}`" class="left__link">{{ t('products.seeByLocation') }}</OpenableLink>
-                        </template>
-                    </Tile>
-                    <Tile v-if="earns.length" :title="t('products.earns')" :wide="12">
+            <TileGrid v-if="available">
+                <Tile v-if="columns.length" rank="lead" :title="t('products.trend')" :period="periodSaid(data?.meta?.range, t, locale)" :wide="earns.length ? 7 : 12">
+                    <Columns v-model:at="atDay" :items="columns" :currency="currency" :decimals="reportingPlaces" :label="t('products.trend')" :height="236" />
+                    <NoteLine :notes="[shortBucketNote, ...unitNotes]" />
+                    <RowNotes :figures="noted(['revenue', ...QUALIFIERS])" missing />
+                </Tile>
+                    <Tile v-if="earns.length" :title="t('products.earns')" :wide="columns.length ? 5 : 12">
                         <dl class="earns">
                             <div v-for="item in earns" :key="item.id">
                                 <dt>{{ item.label }}</dt>
@@ -514,8 +497,7 @@ watch(() => route.params.id, () => load());
                         <NoteLine class="earns__notes" :notes="[returns.sentence, costCoverage]" />
                         <RowNotes :figures="[...noted(EARNS), ...returns.notes]" missing />
                     </Tile>
-                </template>
-            </LeadArea>
+            </TileGrid>
 
             <StateBlock
                 v-else-if="performance?.reason === 'not_permitted'"
@@ -533,7 +515,34 @@ watch(() => route.params.id, () => load());
                     <RowNotes :figures="bought" :rows="buyers" :name-of="(row) => row.name" missing />
                 </Tile>
 
-                <Tile :title="t('products.catalogue')" :wide="available && performance.customers?.available ? 5 : 12"><RecordFacts :facts="catalogue" /></Tile>
+                <Tile v-if="inWarehouses.length" :title="t('stock.warehouse')" :wide="available && performance.customers?.available ? 5 : 6">
+                    <table class="left__places">
+                        <thead>
+                            <tr>
+                                <th scope="col">{{ t('stock.warehouse') }}</th>
+                                <th v-for="one in held" :key="one.id" scope="col">{{ one.label }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="row in inWarehouses" :key="row.keys.warehouse">
+                                <th scope="row"><bdi>{{ warehouseName(row) }}</bdi></th>
+                                <td v-for="one in held" :key="one.id"><FigureText :metric="one.of(row)" kind="quantity" /></td>
+                            </tr>
+                        </tbody>
+                        <tfoot v-if="warehouses.totals && inWarehouses.length > 1">
+                            <tr>
+                                <th scope="row">{{ t('stock.allWarehouses') }}</th>
+                                <td v-for="one in held" :key="one.id"><FigureText :metric="one.total" kind="quantity" /></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                    <RowNotes :figures="held" :rows="inWarehouses" :name-of="warehouseName" missing />
+                    <template #foot>
+                        <NoteLine :notes="[locale === 'ar' ? warehouses.note_ar : warehouses.note]" />
+                    </template>
+                </Tile>
+
+                <Tile :title="t('products.catalogue')" :wide="inWarehouses.length ? (available && performance.customers?.available ? 12 : 6) : (available && performance.customers?.available ? 5 : 12)"><RecordFacts :facts="catalogue" /></Tile>
             </TileGrid>
 
             <ProductMarketsCard v-if="auth.can('legal.view')" :product-id="product.id" />
@@ -544,15 +553,18 @@ watch(() => route.params.id, () => load());
 </template>
 
 <style scoped>
-.left__figure { margin: 0; font-size: var(--type-6); font-weight: 300; line-height: var(--leading-tight); }
-.left__unit { color: var(--text-3); font-size: var(--type-1); font-weight: 400; }
-.left__says { margin: var(--space-2) 0 0; font-size: var(--type-1); }
+.left { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 0 var(--space-6); }
+.left__name { grid-column: 1 / -1; margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
+.left__figure { margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); letter-spacing: -0.035em; line-height: var(--leading-tight); white-space: nowrap; }
+.left__unit { color: var(--text-2); font-size: var(--type-1); font-weight: var(--weight-word); letter-spacing: 0; }
+.left__free { max-inline-size: none; }
+.left__says { margin: 0; font-size: var(--type-1); }
 .left__places { inline-size: 100%; margin-block-start: var(--space-4); border-collapse: collapse; font-size: var(--type-1); }
 .left__places th { padding-block: var(--space-2); font-weight: 400; text-align: start; }
 .left__places thead th { color: var(--text-3); font-size: var(--type-0); border-block-end: 1px solid var(--line); }
 .left__places :is(td, thead th:not(:first-child)) { padding-inline-start: var(--space-3); text-align: var(--side-of-figures); }
 .left__places tfoot :is(th, td) { border-block-start: 1px solid var(--line); font-weight: 500; }
-.left__link { display: inline-flex; align-items: center; min-block-size: 44px; color: inherit; font-size: var(--type-1); text-decoration-line: underline; text-underline-offset: 4px; }
+.left__link { display: inline-flex; align-items: center; grid-column: 1 / -1; min-block-size: 36px; color: inherit; font-size: var(--type-1); text-decoration-line: underline; text-underline-offset: 4px; }
 /* A name, its figure and how far it moved: the figures under each other, and the movements too. */
 .earns { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; margin: 0; }
 .earns > div { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; column-gap: var(--space-4); padding-block: var(--space-3); }

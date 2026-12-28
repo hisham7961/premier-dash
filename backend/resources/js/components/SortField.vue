@@ -42,12 +42,13 @@ const turn = () => emit('sort', { sort: props.sort, direction: isUp.value ? 'des
 
 <style scoped>
 /* One pill: what the rows are sorted by, and at its end which way. */
-.order { display: flex; align-items: center; min-width: 0; max-width: 100%; padding-inline-start: var(--space-4); border-radius: var(--corner-tile); background: var(--control-ground, var(--tile)); }
+.order { display: flex; align-items: center; min-width: 0; max-width: 100%; padding-inline-start: var(--space-3); border-radius: var(--corner-tile); background: var(--control-ground, var(--tile)); }
 .order > :deep(.field) { display: flex; flex: 1 1 auto; flex-direction: row; align-items: center; gap: var(--space-2); min-width: 0; }
-.order > :deep(.field) > .field__label { flex: none; color: var(--text-3); font-size: var(--type-1); font-weight: 400; }
 .order > :deep(.field) > .select { inline-size: auto; min-inline-size: 0; padding-inline: var(--space-1) var(--space-2); border: 0; background-color: transparent; }
 .order__way { display: grid; flex: none; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: var(--corner-pill); background: none; color: var(--text-2); cursor: pointer; }
 .order__way:hover { color: var(--text); }
 .order > :deep(.field) > :focus-visible, .order__way:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: -2px; }
-@media (max-width: 640px) { .order { flex: 1 1 calc(50% - var(--space-2)); align-self: stretch; } .order > :deep(.field) > .field__label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); } }
+/* The mark at its end says that it is an order; its name is for whoever hears the page. */
+.order > :deep(.field) > .field__label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 640px) { .order { flex: 1 1 calc(50% - var(--space-2)); align-self: stretch; } }
 </style>

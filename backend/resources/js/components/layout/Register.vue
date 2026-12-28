@@ -42,10 +42,13 @@ const props = defineProps({
     /** What changes how the rows are read: the states included, what the amounts are in. */
     notes: { type: Array, default: () => [] },
     /**
-     * The rows that are not ordinary: `{ key, label, held, lens }`. `held` is the server's own count and is left out
-     * where there is none. A block of the signal while it holds anything.
+     * The rows that are not ordinary: `{ key, label, held, lens, hue }`. `held` is the server's own count and is left out
+     * where there is none. A block of the signal while it holds anything, or of its `hue` where the
+     * matter has one of its own: what is owed is coral.
      */
     exception: { type: Object, default: null },
+    /** The matter of the leading piece: black, unless a page has one block of colour lead (customers: orchid). */
+    hue: { type: String, default: 'ink' },
     /** What the drawing in the head is of: one line above it. */
     drawn: { type: String, default: null },
     /** The narrowings worth a press: `[{ key, label, held }]`. The first is the whole register. */
@@ -81,7 +84,7 @@ const BUTTON = [64, 64];
 <template>
   <section class="reg" :aria-label="label">
     <header ref="head" class="reg__head" :class="{ 'is-wide': isWide, 'reg__head--tall': isTall(), 'reg__head--grips': grips(), 'reg__head--waits': exception && isCounted }">
-      <Piece hue="ink" class="reg__lead" :grips="grips() ? { be: CORNER } : {}">
+      <Piece :hue="hue" class="reg__lead" :grips="grips() ? { be: CORNER } : {}">
         <div class="reg__held">
           <p class="reg__noun">{{ noun }}</p>
           <p class="reg__count">
@@ -106,7 +109,7 @@ const BUTTON = [64, 64];
         class="reg__wait" :class="{ 'reg__wait--press': presses }"
         @click="presses ? emit('lens', exception.lens) : null"
       >
-        <Piece :hue="leads ? 'lime' : null" class="reg__block" :cuts="presses && isTurned() ? { te: BUTTON } : {}">
+        <Piece :hue="leads ? exception.hue ?? 'lime' : null" class="reg__block" :cuts="presses && isTurned() ? { te: BUTTON } : {}">
           <span class="reg__noun">{{ exception.label }}</span>
           <span class="reg__count reg__count--wait"><FigureText :value="exception.held" kind="count" /></span>
           <span v-if="presses && !isTurned()" class="reg__on reg__on--in" aria-hidden="true"><UiIcon name="opens" class="mirror" :size="20" /></span>
@@ -151,6 +154,8 @@ const BUTTON = [64, 64];
 .is-wide .reg__block .reg__noun { padding-inline-end: var(--space-7); font-weight: var(--weight-name); color: inherit; }
 .reg__on { display: grid; place-items: center; border-radius: var(--corner-pill); background: var(--bone); color: var(--on-bone); transition: transform var(--time-quick) var(--spring); }
 .reg__on--in { inline-size: 44px; block-size: 44px; margin-inline-start: auto; }
+/* On black ground a black button has no edge: there it is of the block it belongs to. */
+html[data-theme='dark'] .is-wide .reg__on { background: linear-gradient(var(--fill-a), var(--fill-b)); color: var(--on); }
 @media (hover: hover) { .reg__wait--press:hover .reg__on { transform: scale(1.07); } }
 
 /* The leading piece with its drawing: what it holds at the start, the drawing in the middle, a second figure at the end. */

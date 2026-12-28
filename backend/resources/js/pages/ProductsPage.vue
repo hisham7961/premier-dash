@@ -13,29 +13,38 @@
  * somebody has to do something about, and a figure put there to fill the place would be the opposite of what the
  * signal is for.
  */
-import { computed, onMounted } from 'vue';
+import { computed, onMounted, watch } from 'vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import FilterBar from '../components/legal/FilterBar.vue';
 import UiField from '../components/UiField.vue';
 import UiInput from '../components/UiInput.vue';
 import Register from '../components/layout/Register.vue';
+import HeadFigure from '../components/records/HeadFigure.vue';
+import Lanes from '../components/records/Lanes.vue';
+import Party from '../components/records/Party.vue';
 import DataTable from '../components/DataTable.vue';
 import TablePager from '../components/TablePager.vue';
 import StatusChip from '../components/StatusChip.vue';
 import CompanyChip from '../components/CompanyChip.vue';
 import MoneyText from '../components/MoneyText.vue';
-import { moneyDecimals } from '../lib/money.js';
-import { records } from '../api/endpoints.js';
+import { formatDecimal, moneyDecimals } from '../lib/money.js';
+import { inView } from '../lib/share.js';
+import { analytics, records } from '../api/endpoints.js';
 import { sameForAll } from '../lib/sameForAll.js';
 import { useResource } from '../composables/useResource.js';
 import { useListQuery } from '../composables/useListQuery.js';
+import { useCounts } from '../composables/useCounts.js';
 import { useCompanyChips } from '../composables/companyChips.js';
+import { useAuthStore } from '../stores/auth.js';
+import { useFilterStore } from '../stores/filters.js';
 import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
 import { sharedCurrency } from '../lib/columns.js';
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
+const auth = useAuthStore();
+const filters = useFilterStore();
 
 /*
  * What this business calls what it sells — V3 §15. A services company sells Services, not
@@ -59,6 +68,23 @@ const { data, state, load, blocked } = useResource((signal) => records.products(
 const rows = computed(() => data.value?.data ?? []);
 const meta = computed(() => data.value?.meta ?? null);
 const costVisible = computed(() => Boolean(meta.value?.cost_visible));
+
+/*
+ * What sold most this year, drawn over the list for whoever may see the sales; each lane is the way to that product. How many of them are on
+ * the shelf stands beside it for whoever may see the stock, and in the corner how many carry no brand.
+ */
+const sold = useResource((signal) => analytics.sales({ ...filters.query, range: 'this_year' }, signal));
+const shelf = useResource((signal) => analytics.inventory({ ...filters.query, range: 'this_year' }, signal));
+const soldIn = computed(() => sold.data.value?.meta?.reporting_currency ?? sold.data.value?.data?.meta?.reporting_currency ?? '');
+const best = computed(() => (sold.data.value?.data?.top_products ?? []).filter((one) => one.state === 'ok' && one.kind === 'product').slice(0, 5).map((one) => ({ key: one.key, name: one.name, value: one.value, to: `/products/${one.key}` })));
+const inStock = computed(() => shelf.data.value?.data?.position?.products_in_stock ?? null);
+const { counts, load: count } = useCounts(records.products, { unbranded: { unbranded: 1 } });
+const short = (value) => formatDecimal(String(value), { compact: true, decimals: 0, locale: locale.value });
+const ask = () => {
+    if (auth.can('sales.view')) sold.load();
+    if (auth.can('inventory.view')) shelf.load();
+};
+const priced = computed(() => inView(rows.value, (row) => row.list_price, (row) => row.currency));
 
 // One currency across the page goes in the heading; a mixed page says it on every row.
 const pageCurrency = computed(() => sharedCurrency(rows.value));
@@ -91,11 +117,11 @@ const asText = (value) => (value === null || value === undefined || value === ''
 
 const allColumns = computed(() => {
     const list = [
+        { key: 'name', label: terminology.term('product', t('products.name')), sortable: true, primary: true, defaultDirection: 'asc' },
         { key: 'sku', label: t('products.sku'), sortable: true, mono: true, defaultDirection: 'asc' },
-        { key: 'name', label: terminology.term('product', t('products.name')), sortable: true, defaultDirection: 'asc' },
         { key: 'brand', label: t('products.brand') },
         { key: 'unit', label: t('products.uom') },
-        { key: 'price', label: inCurrency(t('products.price')), sortable: true, align: 'end', numeric: true },
+        { key: 'price', label: inCurrency(t('products.price')), sortable: true, align: 'end', numeric: true, share: priced.value, hue: 'amber' },
     ];
     if (costVisible.value) {
         list.push({ key: 'cost', label: inCurrency(t('products.cost')), sortable: true, align: 'end', numeric: true });
@@ -144,7 +170,12 @@ function choose(key) {
     Object.entries(lens.set).forEach(([field, value]) => setFilter(field, value));
 }
 
-onMounted(load);
+onMounted(() => {
+    load();
+    count();
+    ask();
+});
+watch(() => filters.query, ask, { deep: true });
 </script>
 
 <template>
@@ -158,8 +189,12 @@ onMounted(load);
             :notes="shared.forAll"
             :lenses="lenses"
             :on="on"
+            :exception="{ key: 'unbranded', label: t('products.lenses.unbranded'), held: counts.unbranded, lens: 'unbranded' }"
+            :drawn="best.length ? t('records.soldMost', { currency: soldIn }) : null"
             @lens="choose"
         >
+            <template v-if="best.length" #drawing><Lanes :label="t('records.soldMost', { currency: soldIn })" :items="best" :say="short" hue="amber" /></template>
+            <template v-if="best.length && inStock" #second><HeadFigure :label="t('records.onTheShelf')" :metric="inStock" kind="count" /></template>
             <template #bar>
                 <FilterBar>
                     <UiField :label="t('app.search')">
@@ -187,7 +222,7 @@ onMounted(load);
             >
                 <template #cell-name="{ row }">
                     <span class="product">
-                        <bdi>{{ row.name ?? '—' }}</bdi>
+                        <Party :name="row.name ?? '—'" hue="amber" icon="products" />
                         <!-- `labelled` left on: unlike the other lists this chip has no column
                              heading above it, so it has to name itself to a screen reader. -->
                         <CompanyChip v-if="showCompanyChips && row.company_id" :company-id="row.company_id" size="sm" />

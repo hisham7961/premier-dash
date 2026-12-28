@@ -82,7 +82,7 @@ onBeforeUnmount(() => document.removeEventListener?.('pointerdown', beside));
 .filters > :deep(.field) > :focus-visible { outline: none; }
 .filters > :deep(.field) > :is(.field__error, .field__hint) { flex-basis: 100%; padding-block-end: var(--space-2); }
 /* What is typed comes first and takes the room that is left. Its mark says what it is. */
-.filters > :deep(.field:has(> [type='search'])) { flex: 1 1 280px; }
+.filters > :deep(.field:has(> [type='search'])) { flex: 1 1 180px; }
 .filters > :deep(.field:has(> [type='search'])) > .field__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .filters > :deep(.field:has(> [type='search']))::before {
     content: '';
@@ -94,7 +94,7 @@ onBeforeUnmount(() => document.removeEventListener?.('pointerdown', beside));
 }
 /* One that stands there without a name. */
 .filters > :deep(:is(.select, .input)) { width: auto; min-width: 0; padding-inline: var(--space-4); border: 0; border-radius: var(--corner-tile); background-color: var(--control-ground, var(--tile)); }
-.filters > :deep(.input) { flex: 1 1 280px; }
+.filters > :deep(.input) { flex: 1 1 180px; }
 .filters > :deep(.select) { flex: 0 1 auto; max-width: 280px; }
 .filters > :deep(.switch) { min-height: 44px; padding-inline: var(--space-4); border-radius: var(--corner-tile); background: var(--control-ground, var(--tile)); }
 

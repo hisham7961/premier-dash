@@ -7,7 +7,7 @@
  * emits the field and lets the page re-query.
  *
  * Columns are declared by the page as
- *   { key, label, sortable, align, width, mono, numeric, sentence, prose, pick, nothing }
+ *   { key, label, sortable, align, width, mono, numeric, sentence, prose, pick, nothing, share, hue }
  *
  * `numeric` says a column holds figures: it right-aligns, stops the cell wrapping, and
  * gives it lining digits through `.num`. `.num` also forces the run left to right, which is
@@ -22,15 +22,21 @@
  * `nothing` says of a row that the column does not apply to it or was left empty, `(row) => boolean`:
  * its card on a phone leaves the line out. What is not known is not nothing, and stays.
  *
+ * `share` draws a bar under a figure, `(row) => 0…1`, or null where there is nothing to measure; `hue` is its colour. The page measures it
+ * on the rows in view and in one currency only: `inView(rows, (row) => …)` of `lib/share.js`.
+ *
  * and the row cell is rendered by a named slot `cell-<key>` when the page needs more than
  * plain text.
  */
-import { computed, inject, reactive, unref } from 'vue';
+import { computed, inject, onBeforeUnmount, onMounted, reactive, ref, unref, watch } from 'vue';
+import { useCloseRows } from '../composables/useCloseRows.js';
+import { rememberList } from '../composables/useTurns.js';
 import { useNarrow } from '../composables/useNarrow.js';
 import { useNarrowing } from '../composables/useNarrowing.js';
 import { useOpenable } from '../composables/useOpenable.js';
 import { useI18n } from '../i18n/index.js';
 import MoreRows from './MoreRows.vue';
+import Share from './records/Share.vue';
 import StateBlock from './StateBlock.vue';
 import { useFirstFew } from '../composables/useFirstFew.js';
 import UiButton from './UiButton.vue';
@@ -79,6 +85,8 @@ const props = defineProps({
     framed: { type: Boolean, default: false },
 });
 const emit = defineEmits(['sort', 'retry']);
+/** What stands round a cell that has no bar: nothing. */
+const Plain = (_, { slots }) => slots.default?.();
 
 const { t } = useI18n();
 /** What a screen reader calls the table by: the heading of its section, or else the page. */
@@ -87,6 +95,28 @@ const opens = useOpenable();
 /** Where a row leads its reader, or null: a record whose page is not theirs is a line of text. */
 const leads = (row) => (props.rowTo ? opens(props.rowTo(row)) : null);
 const { shown, isLong, all, toggle } = useFirstFew(() => props.rows, () => props.most);
+
+const { isClose } = useCloseRows();
+
+/** The records these rows lead to are each other's neighbours, for whoever opens one of them. */
+watch(() => props.rows.map(leads), (addresses) => rememberList(addresses.filter((to) => typeof to === 'string').map((to) => to.split('?')[0].split('/').pop())), { immediate: true });
+
+/*
+ * A table that fits its place is not a window within the page: its head then stays at the top of the page while the rows run under it.
+ * One that is wider runs sideways in its own place, and there the column that names the row stays.
+ */
+const wrap = ref(null);
+const runs = ref(false);
+let watching = null;
+onMounted(() => {
+    if (typeof ResizeObserver === 'undefined' || !wrap.value) return;
+    watching = new ResizeObserver(() => {
+        const table = wrap.value?.querySelector('table');
+        runs.value = Boolean(table) && table.scrollWidth > wrap.value.clientWidth + 1;
+    });
+    watching.observe(wrap.value);
+});
+onBeforeUnmount(() => watching?.disconnect());
 
 /** A row that opens at a press opens by a key as well. Where a cell holds a link of its own, that link is the way in. */
 function withinReach(row) {
@@ -148,7 +178,7 @@ function ariaSort(column) {
 </script>
 
 <template>
-    <div class="table-wrap" :class="{ 'table-wrap--framed': framed }">
+    <div ref="wrap" class="table-wrap" :class="{ 'table-wrap--framed': framed, 'table-wrap--runs': runs, 'table-wrap--close': isClose }">
         <StateBlock v-if="loading" state="loading" :rows="6" />
         <!-- `:retryable` follows the state: there is nothing to try again for a permission
              the reader has not been granted, and offering it is how a refusal reads as a
@@ -217,7 +247,7 @@ function ariaSort(column) {
                             places[column.key] ? `td--${places[column.key]}` : null,
                         ]"
                     >
-                        <slot :name="`cell-${column.key}`" :row="row" :value="row[column.key]">
+                        <component :is="column.share && !addsUp?.(row) ? Share : Plain" v-bind="column.share && !addsUp?.(row) ? { of: column.share(row), hue: column.hue ?? 'violet' } : {}"><slot :name="`cell-${column.key}`" :row="row" :value="row[column.key]">
                             <!--
                                 A cell with nothing in it is left empty. A dash printed in its place is read as a
                                 value — in a column of money as a minus sign — and eighteen of them down one table
@@ -226,7 +256,7 @@ function ariaSort(column) {
                                 bdi, because a cell often holds a name in the other script.
                             -->
                             <bdi v-if="row[column.key] !== null && row[column.key] !== undefined">{{ row[column.key] }}</bdi>
-                        </slot>
+                        </slot></component>
                         <button
                             v-if="isFolded && column.key === primaryKey"
                             type="button"
@@ -270,18 +300,22 @@ function ariaSort(column) {
 
 <style scoped>
 /*
- * A panel's table: one ground, no ruling between the rows. Space and alignment hold them apart — one hairline under the
- * head, which stays while the rows run under it; the head is quieter than the rows; a total stands under a stronger line;
- * the row under the pointer is lifted. Where the panel is wider than its place it scrolls within it, and a shade at the
- * edge says that there is more. What stands round a table says how far its text keeps from the edge (`--table-inset`) and
- * on which ground it lies (`--table-ground`).
+ * A panel's table: one ground, no ruling between the rows. Space and alignment hold them apart, and the row under the pointer is a block of
+ * its own with the corners of what lies inside a piece. The head is quieter than the rows and stays while they run under it; a total stands
+ * under a stronger line. Where the table is wider than its place it runs sideways within it, the naming column stays, and a shade at the
+ * edge says that there is more. What stands round a table says how far its text keeps from the edge (`--table-inset`) and on which ground
+ * it lies (`--table-ground`).
  */
 .table-wrap {
     --inset: var(--table-inset, var(--space-4));
     --ground: var(--table-ground, var(--surface));
     width: 100%;
-    overflow-x: auto;
+    overflow-x: clip;
     border-radius: var(--corner-tile);
+    background: var(--ground);
+}
+.table-wrap--runs {
+    overflow-x: auto;
     background:
         linear-gradient(to right, var(--ground) 30%, transparent) left / 32px 100% no-repeat local,
         linear-gradient(to left, var(--ground) 30%, transparent) right / 32px 100% no-repeat local,
@@ -292,14 +326,16 @@ function ariaSort(column) {
 .table-wrap--framed { --inset: var(--space-5); }
 .table {
     width: 100%;
-    border-collapse: collapse;
+    border-collapse: separate;
+    border-spacing: 0;
     font-size: var(--type-1);
+    line-height: var(--leading-head);
 }
 .table th {
-    padding: var(--space-3) var(--space-3) var(--space-2);
+    padding: var(--space-4) var(--space-3) var(--space-3);
     border-block-end: 1px solid var(--line);
-    font-size: var(--type-0);
-    font-weight: 400;
+    font-size: var(--type-1);
+    font-weight: var(--weight-text);
     text-align: start;
     vertical-align: bottom;
     color: var(--text-3);
@@ -321,16 +357,19 @@ function ariaSort(column) {
      * Deeper than it is wide: a row of two lines has to read as one thing, so the room above and below it is plainly
      * greater than the room between its own lines, which is what a rule used to do and now nothing has to.
      */
-    padding: 10px var(--space-3);
+    height: 60px;
+    padding: 9px var(--space-3);
     border-block: 0;
     color: var(--text);
     vertical-align: middle;
 }
+.table td.td--primary { font-size: var(--type-2); font-weight: var(--weight-name); }
+.table-wrap--close .table td { height: 40px; padding-block: 4px; }
 .table tfoot td,
 .table .tr--total td {
     border-block-start: 1px solid var(--edge);
     border-block-end: 0;
-    font-weight: 500;
+    font-weight: var(--weight-name);
 }
 /* A date is a unit; breaking "Dec 13, 2026" over three lines doubles the row height. */
 .table td.td--nowrap { white-space: nowrap; }
@@ -377,10 +416,20 @@ function ariaSort(column) {
 }
 .th__button:hover,
 .th--sortable[aria-sort$='ending'] { color: var(--text); }
-.th__arrow { font-size: var(--type-0); }
+.th__arrow { display: grid; place-items: center; inline-size: 20px; block-size: 20px; border-radius: var(--corner-pill); background: var(--now); color: var(--on-now); }
+.th--sortable[aria-sort$='ending'] { font-weight: var(--weight-name); }
 
 @media (min-width: 641px) {
-    .tr--link:hover td { background: var(--up); }
+    .table thead th { position: sticky; inset-block-start: 0; z-index: 2; background: var(--ground); }
+    .table thead th:first-child { border-start-start-radius: var(--corner-tile); }
+    .table thead th:last-child { border-start-end-radius: var(--corner-tile); }
+    .table-wrap--runs .table tr > :first-child { position: sticky; inset-inline-start: 0; z-index: 1; background: var(--ground); }
+    .table-wrap--runs .table thead tr > :first-child { z-index: 3; }
+    .table tbody tr:hover > td { background: var(--up); }
+    .table tbody tr:hover > :first-child { border-start-start-radius: var(--corner-inner); border-end-start-radius: var(--corner-inner); }
+    .table tbody tr:hover > :last-child { border-start-end-radius: var(--corner-inner); border-end-end-radius: var(--corner-inner); }
+    .table tbody tr:last-child > :first-child { border-end-start-radius: var(--corner-tile); }
+    .table tbody tr:last-child > :last-child { border-end-end-radius: var(--corner-tile); }
     .table tr > :first-child { padding-inline-start: var(--inset); }
     .table tr > :last-child { padding-inline-end: var(--inset); }
     /* A cell of figures runs left to right in Arabic too, so its own start is the wrong edge there. */
@@ -399,6 +448,8 @@ function ariaSort(column) {
  */
 @media (max-width: 640px) {
     .table-wrap { overflow-x: visible; background: none; }
+    .table { line-height: var(--leading-text, 1.5); }
+    .table-wrap--close .table td { height: auto; }
     .table,
     .table tbody,
     .table tfoot { display: block; }
@@ -425,6 +476,7 @@ function ariaSort(column) {
     .table tbody:last-child tr:last-child,
     .table tfoot tr { border-end-start-radius: var(--corner-tile); border-end-end-radius: var(--corner-tile); }
     .table td {
+        height: auto;
         display: flex;
         align-items: baseline;
         justify-content: space-between;

@@ -28,11 +28,17 @@ import FilterBar from '../components/legal/FilterBar.vue';
 import Register from '../components/layout/Register.vue';
 import UiField from '../components/UiField.vue';
 import UiInput from '../components/UiInput.vue';
+import HeadFigure from '../components/records/HeadFigure.vue';
+import Lanes from '../components/records/Lanes.vue';
+import Party from '../components/records/Party.vue';
+import Tally from '../components/records/Tally.vue';
 import DataTable from '../components/DataTable.vue';
 import TablePager from '../components/TablePager.vue';
 import MoneyText from '../components/MoneyText.vue';
 import CompanyChip from '../components/CompanyChip.vue';
-import { records } from '../api/endpoints.js';
+import { analytics, records } from '../api/endpoints.js';
+import { formatDecimal } from '../lib/money.js';
+import { inView } from '../lib/share.js';
 import { useCounted } from '../composables/useCounted.js';
 import { useOpenable } from '../composables/useOpenable.js';
 import { useResource } from '../composables/useResource.js';
@@ -72,6 +78,23 @@ const inCurrency = (label) => (meta.value?.currency
     : label);
 
 /*
+ * Who most is ordered from in this period, drawn over the list, and beside it what is owed to all of them for whoever may see it. Both are
+ * the server's own: the first of the list as it is sorted by what was committed, and the total of the finance page.
+ */
+const first = useResource((signal) => records.suppliers({ ...filters.query, sort: 'committed', direction: 'desc', per_page: 5 }, signal));
+const most = computed(() => (first.data.value?.data ?? []).filter((row) => isAvailable(row.committed)).map((row) => ({ key: row.id, name: row.name, value: row.committed.value, to: `/suppliers/${row.id}` })));
+const money = useResource((signal) => analytics.finance({ ...filters.query, range: 'this_year' }, signal));
+const owed = computed(() => (auth.can('finance.view_payables') ? money.data.value?.data?.working_capital?.payables ?? null : null));
+const short = (value) => formatDecimal(String(value), { compact: true, decimals: 0, locale: locale.value });
+const amountOf = (key) => (row) => (isAvailable(row[key]) ? row[key].value : null);
+const committed = computed(() => inView(rows.value, amountOf('committed')));
+const payable = computed(() => inView(rows.value, amountOf('open_payable')));
+const askOver = () => {
+    first.load();
+    if (auth.can('finance.view_payables')) money.load();
+};
+
+/*
  * Note 6's company label, on a list of identities rather than of documents.
  *
  * A supplier is not a row: it is `(Odoo account, commercial partner)`, and the endpoint sends
@@ -93,13 +116,13 @@ const columns = computed(() => {
         ...(showCompanyChips.value ? [{ key: 'company', label: t('recordSource.companies') }] : []),
         { key: 'city', label: t('suppliers.city') },
         { key: 'orders', label: t('suppliers.orders'), sortable: true, align: 'end', numeric: true },
-        { key: 'committed', label: inCurrency(t('suppliers.committed')), sortable: true, align: 'end', numeric: true },
+        { key: 'committed', label: inCurrency(t('suppliers.committed')), sortable: true, align: 'end', numeric: true, share: committed.value, hue: 'amber' },
     ];
 
     // Absent rather than empty without the permission: a column of dashes invites the owner
     // to ask why it is broken.
     if (auth.can('finance.view_payables')) {
-        list.push({ key: 'payable', label: inCurrency(t('suppliers.openPayable')), sortable: true, align: 'end', numeric: true });
+        list.push({ key: 'payable', label: inCurrency(t('suppliers.openPayable')), sortable: true, align: 'end', numeric: true, share: payable.value, hue: 'coral' });
     }
 
     list.push({ key: 'last_order', label: t('suppliers.lastOrder'), sortable: true, nowrap: true });
@@ -121,8 +144,9 @@ const lateIn = computed(() => (counts.of('late') === null ? null : { key: 'late'
 onMounted(() => {
     load();
     counts.load();
+    askOver();
 });
-watch(() => filters.query, () => load(), { deep: true });
+watch(() => filters.query, () => { load(); askOver(); }, { deep: true });
 </script>
 
 <template>
@@ -135,8 +159,12 @@ watch(() => filters.query, () => load(), { deep: true });
             :held="meta?.total ?? null"
             :notes="[t('suppliers.scopeNote'), t('suppliers.committedNote')]"
             :exception="lateIn"
+            :drawn="most.length ? inCurrency(t('records.orderedMost')) : null"
             @lens="router.push(openable(LATE))"
         >
+            <template v-if="most.length" #drawing><Lanes :label="inCurrency(t('records.orderedMost'))" :items="most" :say="short" hue="amber" /></template>
+            <template v-if="most.length && owed" #second><HeadFigure :label="t('records.weOwe')" :metric="owed" /></template>
+
             <template #bar>
                 <FilterBar>
                     <UiField :label="t('app.search')">
@@ -165,8 +193,7 @@ watch(() => filters.query, () => load(), { deep: true });
                 <template #cell-name="{ row }">
                     <!-- dir="auto" because a Latin company name in an Arabic table otherwise
                          has its trailing punctuation moved to the other end. -->
-                    <span class="name" dir="auto">{{ row.name }}</span>
-                    <span v-if="!row.is_company" class="name__kind">{{ t('suppliers.individual') }}</span>
+                    <Party :name="row.name" hue="amber" :round="!row.is_company" :under="row.is_company ? null : t('suppliers.individual')" />
                 </template>
                 <template #cell-company="{ row }">
                     <span class="companies">
@@ -180,7 +207,7 @@ watch(() => filters.query, () => load(), { deep: true });
                     </span>
                 </template>
                 <template #cell-city="{ row }">{{ row.city ?? row.country ?? '—' }}</template>
-                <template #cell-orders="{ row }">{{ formatNumber(row.orders, { locale, decimals: 0 }) }}</template>
+                <template #cell-orders="{ row }"><Tally :count="row.orders" hue="amber" /></template>
                 <template #cell-committed="{ row }">
                     <MoneyText
                         v-if="isAvailable(row.committed)"
@@ -220,12 +247,6 @@ watch(() => filters.query, () => load(), { deep: true });
     display: inline-flex;
     flex-wrap: wrap;
     gap: var(--space-1);
-}
-.name { font-weight: 500; }
-.name__kind {
-    margin-inline-start: var(--space-2);
-    font-size: var(--type-0);
-    color: var(--text-muted);
 }
 .unavailable {
     color: var(--text-muted);

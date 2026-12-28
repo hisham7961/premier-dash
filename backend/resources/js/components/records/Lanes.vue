@@ -19,6 +19,8 @@ const props = defineProps({
     say: { type: Function, required: true },
     hue: { type: String, default: 'violet' },
     picks: { type: Boolean, default: false },
+    /** Lower lanes, for a corner of a head. */
+    thin: { type: Boolean, default: false },
 });
 const chosen = defineModel({ type: String, default: null });
 const openable = useOpenable();
@@ -29,12 +31,12 @@ const more = (one) => (one.way ? { to: one.way } : props.picks ? { type: 'button
 </script>
 
 <template>
-  <ul class="lanes" :aria-label="label" :class="{ 'lanes--chosen': chosen !== null }">
+  <ul class="lanes" :aria-label="label" :class="{ 'lanes--thin': thin, 'lanes--chosen': chosen !== null }">
     <li v-for="(one, n) in drawn" :key="one.key" :class="`hue-${one.hue ?? hue}`" :style="{ '--n': n }">
       <component :is="kind(one)" class="lanes__way" :class="{ 'is-lit': chosen === one.key }" v-bind="more(one)">
         <span class="lanes__name"><bdi>{{ one.name }}</bdi></span>
         <span class="lanes__bed" aria-hidden="true"><i v-if="one.long !== null" class="lanes__mark" :class="{ 'is-short': one.long < 0.1 }" :style="{ inlineSize: `${Math.max(1.5, one.long * 100)}%` }"><i v-if="one.part" class="lanes__part" :style="{ inlineSize: `${one.part * 100}%` }" /></i></span>
-        <strong class="lanes__say num">{{ say(one.value) }}</strong>
+        <strong class="lanes__say num"><slot name="say" :item="one">{{ say(one.value) }}</slot></strong>
       </component>
     </li>
   </ul>
@@ -58,7 +60,15 @@ html[dir='rtl'] .lanes__mark { background: linear-gradient(270deg, var(--hue-lit
 .is-lit .lanes__name { color: var(--text); font-weight: var(--weight-name); }
 .lanes__say { min-inline-size: 5.4ch; font-size: var(--type-2); font-weight: var(--weight-figure); text-align: end; }
 .lanes--chosen .lanes__way:not(.is-lit, :hover) .lanes__bed { opacity: 0.5; }
+/* The three figures end under each other, and so do their lanes. */
+.lanes--thin { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--space-3); padding: 0; }
+.lanes--thin li, .lanes--thin .lanes__way { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
+.lanes--thin .lanes__way { min-block-size: 28px; }
+.lanes--thin .lanes__name { color: var(--text); }
+.lanes--thin .lanes__bed { block-size: 18px; border-radius: var(--corner-pill); }
+.lanes--thin .lanes__mark { border-radius: var(--corner-pill); }
+.lanes--thin .lanes__mark::after { display: none; }
 @media (hover: hover) { :is(a, button).lanes__way:hover .lanes__name { color: var(--text); text-decoration: underline; text-underline-offset: 4px; } }
-@media (max-width: 640px) { .lanes__way { grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--space-3); min-block-size: 0; } .lanes__bed { grid-column: 1 / -1; grid-row: 2; block-size: 18px; } .lanes__mark::after { display: none; } }
+@media (max-width: 640px) { .lanes__way, .lanes--thin .lanes__way { grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--space-3); min-block-size: 0; } .lanes__bed { grid-column: 1 / -1; grid-row: 2; block-size: 18px; } .lanes__mark::after { display: none; } }
 @media (prefers-reduced-motion: no-preference) { .lanes li { animation: mark-appear var(--time-slow) var(--spring) calc(var(--n) * 40ms) both; } }
 </style>
