@@ -38,6 +38,7 @@ import 'legal/legal_links.dart';
 import 'legal/legal_payments.dart';
 import 'legal/tax_payments.dart';
 import 'planned_cash.dart';
+import '../kit/mark.dart';
 
 class CashFlowScreen extends StatefulWidget {
   const CashFlowScreen({super.key, required this.auth, required this.filters, this.legalScenario});
@@ -334,22 +335,19 @@ class _Body extends StatelessWidget {
           spacing: 8,
           runSpacing: 6,
           children: [
-            StatusChip(
+            NewsMark(
               plan.firstShortfall != null
                   ? _whenOf(strings, formats, plan.firstShortfall, const {
                       'week': 'cashFlow.shortfallInWeek',
                       'month': 'cashFlow.shortfallInMonth',
                     }, 'cashFlow.shortfallOn')
                   : strings('cashFlow.noShortfall'),
-              tone: plan.hasShortfall
-                  ? PremierColors.of(context).negative
-                  : PremierColors.of(context).positive,
+              // Nothing to report is the usual answer and wears no colour; a week that closes under
+              // nothing is the one a reader has to see.
+              news: plan.hasShortfall ? News.critical : News.calm,
             ),
             if (plan.shortfallOnlyWithAssumptions)
-              StatusChip(
-                strings('cashFlow.onlyWithAssumptions'),
-                tone: PremierColors.of(context).warning,
-              ),
+              NewsMark(strings('cashFlow.onlyWithAssumptions'), news: News.watch),
           ],
         ),
 
@@ -526,8 +524,7 @@ class _BucketRow extends StatelessWidget {
                 children: [
                   Text(formats.date(bucket.bucket), style: theme.textTheme.bodyMedium),
                   // A period that closes under nothing is named as well as coloured.
-                  if (short)
-                    StatusChip(strings('cashFlow.short'), tone: PremierColors.of(context).negative),
+                  if (short) NewsMark(strings('cashFlow.short'), news: News.critical),
                 ],
               ),
             ),

@@ -178,6 +178,19 @@ Future<void> _pump(
   }
 }
 
+/// Which of the three questions the stock screen answers is one pick on the register's own line, and its choices
+/// are in the sheet that pick opens.
+Future<void> _chooseBatches(WidgetTester tester) async {
+  await tester.tap(find.text('By item'));
+  for (var i = 0; i < 8; i++) {
+    await tester.pump(const Duration(milliseconds: 120));
+  }
+  await tester.tap(find.text('Batches').last);
+  for (var i = 0; i < 8; i++) {
+    await tester.pump(const Duration(milliseconds: 120));
+  }
+}
+
 void main() {
   group('Target', () {
     test('reads a target with everything the card needs to explain it', () {
@@ -446,10 +459,7 @@ void main() {
       expect(client.calls.any((call) => call.$2.path.endsWith('/inventory/by-item')), isTrue);
       expect(client.calls.any((call) => call.$2.path.endsWith('/inventory/lots')), isFalse);
 
-      await tester.tap(find.text('Batches'));
-      for (var i = 0; i < 8; i++) {
-        await tester.pump(const Duration(milliseconds: 120));
-      }
+      await _chooseBatches(tester);
 
       final lots = client.calls.where((call) => call.$2.path.endsWith('/inventory/lots'));
       expect(lots, isNotEmpty);
@@ -463,10 +473,7 @@ void main() {
       final (auth, _) = await _session(client);
 
       await _pump(tester, StockScreen(auth: auth));
-      await tester.tap(find.text('Batches'));
-      for (var i = 0; i < 8; i++) {
-        await tester.pump(const Duration(milliseconds: 120));
-      }
+      await _chooseBatches(tester);
 
       final expired = (_fixture('inventory-lots')['data'] as List)
           .whereType<Map>()
@@ -489,10 +496,7 @@ void main() {
       final (auth, _) = await _session(client);
 
       await _pump(tester, StockScreen(auth: auth));
-      await tester.tap(find.text('Batches'));
-      for (var i = 0; i < 8; i++) {
-        await tester.pump(const Duration(milliseconds: 120));
-      }
+      await _chooseBatches(tester);
 
       // An expiry belongs to the batch, not to the shelf it stands on. Carrying the choice
       // over would show a warehouse in the filter and every warehouse in the list.
