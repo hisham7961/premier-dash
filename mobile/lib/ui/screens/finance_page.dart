@@ -76,8 +76,8 @@ class FinancePage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: Space.two,
               children: [
-                _Owed(working: working),
                 if (ageing.isNotEmpty) _Ages(ages: ageing),
+                _Owed(working: working),
               ],
             ),
             isNamed: false,
@@ -155,6 +155,21 @@ class _Earned extends StatelessWidget {
     ];
   }
 
+  /// The figure over the way to it, gripping into each other where the words are not too large for half a line.
+  static Widget _gripping(
+    BuildContext context,
+    Widget Function(Cuts? grip) lead,
+    Widget Function(Cuts? grip)? below,
+  ) => below == null
+      ? lead(null)
+      : Gripping.isFor(context)
+      ? Gripping(above: lead, below: below)
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [lead(null), below(null)],
+        );
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -172,22 +187,38 @@ class _Earned extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        LeadTile(
-          name: strings('kpi.net_profit'),
-          about: Formats(strings.locale.languageCode).range(meta.start, meta.end),
-          hint: const MetricHint(metricKey: 'net_profit', size: 18),
-          metric: net,
-          moved: before['net_profit'] == null
+        _gripping(
+          context,
+          (grip) => LeadTile(
+            name: strings('kpi.net_profit'),
+            about: Formats(strings.locale.languageCode).range(meta.start, meta.end),
+            hint: const MetricHint(metricKey: 'net_profit', size: 18),
+            metric: net,
+            grip: grip,
+            moved: before['net_profit'] == null
+                ? null
+                : Moved(MetricSeries.from(before['net_profit'])),
+          ),
+          falls.length < 3
               ? null
-              : Moved(MetricSeries.from(before['net_profit'])),
-          foot: falls.length < 3
-              ? null
-              : Falls(
-                  falls,
-                  says: strings('finance.toProfit'),
-                  measure: Measure(
-                    currency: net.currency ?? meta.reportingCurrency,
-                    decimals: net.displayDecimals ?? 3,
+              : (grip) => Tile(
+                  grip: grip,
+                  matter: (hues) => hues.violet,
+                  padding: Tile.room.copyWith(top: grip == null ? null : 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: Space.three,
+                    children: [
+                      BesideGrip(grip, child: Headline(strings('finance.toProfit'))),
+                      Falls(
+                        falls,
+                        says: strings('finance.toProfit'),
+                        measure: Measure(
+                          currency: net.currency ?? meta.reportingCurrency,
+                          decimals: net.displayDecimals ?? 3,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
         ),
@@ -257,6 +288,7 @@ class _Cash extends StatelessWidget {
         metric.refusalText(strings.isArabic, strings.or, strings('metric.unavailable'));
 
     return Tile(
+      block: (hues) => hues.azure,
       title: strings('kpi.cash_position'),
       beside: const MetricHint(metricKey: 'cash_position', size: 18),
       openSays: strings('cashFlow.title'),
@@ -281,7 +313,6 @@ class _Cash extends StatelessWidget {
             const SizedBox(height: Space.two),
             for (final MapEntry(:key, :value) in cash.entries)
               if (key != 'cash_position') ...[
-                const Divider(),
                 EntryRow(
                   name: strings('kpi.$key'),
                   mark: MetricHint(metricKey: key),
@@ -311,7 +342,7 @@ class _Ahead extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final formats = Formats(strings.locale.languageCode);
-    final quiet = context.type.bodySmall?.copyWith(color: context.shades.text3);
+    final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
 
     /// Nothing is known to have happened on the first day of a week or a month: it is said of the whole of it.
     String when(String? first, String onDay, String inWeek, String inMonth) => strings(
@@ -415,6 +446,7 @@ class _Owed extends StatelessWidget {
                 metric.isAvailable ? metric.decimal : null,
                 mark: MetricHint(metricKey: key),
                 isNotYet: metric.isEstimate,
+                news: key == 'receivables' ? context.shades.outflow : context.shades.text3,
                 about: metric.refusalText(
                   strings.isArabic,
                   strings.or,
@@ -429,7 +461,8 @@ class _Owed extends StatelessWidget {
   }
 }
 
-/// What is owed to the business by how long it has been due, the oldest in the colour of what is past its day.
+/// What is owed to the business by how long it has been due: a block in the colour of what is late, the oldest the
+/// strongest on it.
 class _Ages extends StatelessWidget {
   const _Ages({required this.ages});
 
@@ -438,44 +471,56 @@ class _Ages extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final shades = context.shades;
     final total = Metric.from(ages['total']);
     final parts = [
       for (final MapEntry(:key, :value) in ages.entries)
         if (key != 'total') (key, Metric.from(value)),
     ];
-    final known = parts.map((one) => one.$2).where((one) => one.isAvailable).firstOrNull;
-
     return Tile(
+      block: (hues) => hues.coral,
       title: strings('finance.ageing'),
       beside: const MetricHint(metricKey: 'receivables_ageing', size: 18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Bars([
-            for (final (key, metric) in parts)
-              Bar(
-                strings.or('aging.$key', key),
-                metric.isAvailable ? metric.decimal : null,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (ages['total'] != null)
+              Semantics(
+                label: strings('kpi.total'),
+                child: Figure(total, size: FigureSize.high),
+              ),
+            const SizedBox(height: Space.three),
+            Pillars(
+              [
+                for (final (key, metric) in parts)
+                  Pillar(
+                    strings.or('aging.$key', key),
+                    metric.isAvailable ? metric.decimal : null,
+                    (hues) => switch (key) {
+                      'current' => hues.sky,
+                      'overdue_90_plus' => hues.lime,
+                      _ => hues.violet,
+                    },
+                  ),
+              ],
+              says: strings('finance.ageing'),
+              unknown: strings('metric.unavailable'),
+              high: 120,
+            ),
+            const SizedBox(height: Space.two),
+            for (final (at, (key, metric)) in parts.indexed) ...[
+              if (at > 0) const SizedBox(height: Space.one),
+              EntryRow(
+                name: strings.or('aging.$key', key),
                 about: switch (metric.meta['records']) {
                   final int count => strings.plural('finance.invoiceCount', count),
                   _ => null,
                 },
-                // A bar is what is owed. What was paid beyond it is told by its figure.
-                length: (metric.decimal?.negative ?? false) ? 0 : null,
-                news: switch (key) {
-                  'current' => null,
-                  'overdue_90_plus' => shades.critical,
-                  _ => shades.watch,
-                },
+                figure: Figure(metric),
               ),
-          ], measure: Measure(currency: known?.currency, decimals: known?.displayDecimals ?? 3)),
-          if (ages['total'] != null) ...[
-            const SizedBox(height: Space.two),
-            const Divider(),
-            EntryRow(name: strings('kpi.total'), figure: Figure(total)),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

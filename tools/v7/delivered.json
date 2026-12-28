@@ -174,6 +174,40 @@
   ],
   "commit": "a8e50487"
  },
+ "O6.1": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "Every piece ran its own tests while it was built and quick checks at every join; the complete regression ran on GitHub over edf6ab75e (run 52390580633 of .github/workflows/ci.yml): docs/IMPLEMENTATION_TRACKER.md, 13.3. Every page was opened in a browser and every screen of the app walked through, docs/v7/TEST_EVIDENCE.md, part 6, by tools/screens/tour.mjs and tools/screens/tour-phone.mjs, and what that showed was mended",
+  "tests": [
+   "what_a_document_of_the_center_names_is_there"
+  ],
+  "remaining": "An app for iOS was not built and no phone was held: that takes a Mac, a developer account and a device. The screens are one program for both, and were looked at without either.",
+  "commit": "9ccee1fc"
+ },
+ "O7.1": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "docs/v7/OWNER_DECISIONS.md with sixteen questions that block nothing and what holds until each is decided; docs/v7/IMPLEMENTATION_TRACKER.md day by day and docs/IMPLEMENTATION_TRACKER.md section 13 with the result of every gate; docs/v7/RESUME_HERE.md for whoever goes on; every milestone committed and pushed to the branch of V7",
+  "tests": [
+   "what_a_document_of_the_center_names_is_there"
+  ],
+  "commit": "9ccee1fc"
+ },
+ "O7.2": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "Nothing went into main and nothing onto a server until the owner spoke. On 28 December 2026 the owner gave the word for main, for when V7 has no faults and is complete: docs/v7/OWNER_DECISIONS.md holds it word for word. No server was given a word and none was touched. The report in Arabic is docs/v7/FINAL_OWNER_REPORT_AR.md",
+  "tests": [
+   "the_report_to_the_owner_answers_what_was_asked_and_tells_the_figures_on_record"
+  ],
+  "commit": "9ccee1fc"
+ },
  "S2.1": {
   "state": "TESTED",
   "flags": [],
@@ -5885,12 +5919,12 @@
   "flags": [
    "fixture"
   ],
-  "evidence": "The 500 migrations of the release only add, can be run again without harm, and were tried from the release before in containers: the rehearsal over e956c31f8 brought a V6 database of 1,380 records in 541 tables up with 65 migrations and a V5 one of 1,239 records in 478 tables with 107, and after each of three ways back and forward again every record stood as before, with no error (docs/v7/PERFORMANCE_AND_MIGRATION.md). UpgradeNeedsTest holds that every extension a migration installs is asked for first and that the containers upgrade with the command that asks. Every part of the centre can be switched off by its feature switch, and no way back destroys what was kept",
+  "evidence": "The 501 migrations of the release only add, can be run again without harm, and were tried from both older releases in containers over the last of them (run 52353187180 of .github/workflows/ci.yml over fe5459e58): a V6 database of 1,380 records in 541 tables went up with 66 migrations and a V5 one of 1,240 records in 478 tables with 108, and after each of three ways back and forward again every record stood as before, with no error (docs/v7/PERFORMANCE_AND_MIGRATION.md, part 4). UpgradeNeedsTest holds that every extension a migration installs is asked for first and that the containers upgrade with the command that asks. Every part of the centre can be switched off by its feature switch, and no way back destroys what was kept",
   "tests": [
    "every_extension_a_migration_installs_is_asked_for_first",
    "the_containers_upgrade_with_the_command_that_asks"
   ],
-  "commit": "a8e50487"
+  "commit": "9ccee1fc"
  },
  "S15.2.6": {
   "state": "TESTED",
@@ -6179,14 +6213,27 @@
   "flags": [
    "fixture"
   ],
-  "evidence": "The rest of the connectors are either built or their obstacle is named in docs/v7/CONNECTORS.md, provider by provider, with what the owner must ask for and what is read by file until then: 78 connectors and kinds of file in all, of which 10 wait on something only the owner can obtain (five banks and gateways, five carriers) and 9 answer in part, each with the sentence that says why. Every page of the centre stands on the web and on the phone alike, and every word of them is in Arabic and in English, which FiguresSpeakBothLanguagesTest, RefusalsSpeakBothLanguagesTest, EveryStateHasWordsTest and the phone's own frame tests hold",
-  "remaining": "10 connectors blocked outside and 9 partial, each named with what is needed in docs/v7/CONNECTORS.md",
+  "evidence": "The rest of the connectors are either built or their obstacle is named in docs/v7/CONNECTORS.md, provider by provider, with what the owner must ask for and what is read by file until then: 73 rows of connectors and kinds of file in all, of which 10 wait on something only the owner can obtain and 7 answer in part, each with the sentence that says why. Every page of the centre stands on the web and on the phone alike, and every word of them is in Arabic and in English, which FiguresSpeakBothLanguagesTest, RefusalsSpeakBothLanguagesTest, EveryStateHasWordsTest and the phone's own frame tests hold",
   "tests": [
    "a_figure_given_its_reason_in_english_is_given_it_in_arabic",
    "every_state_the_database_allows_is_said_in_both_languages",
    "a_refusal_written_out_in_english_has_its_arabic_beside_it"
   ],
-  "commit": "0cac691f"
+  "remaining": "10 connectors blocked outside and 7 in part, each named with what is needed in docs/v7/CONNECTORS.md",
+  "commit": "9ccee1fc"
+ },
+ "P8": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "The complete regression over edf6ab75e (run 52390580633) and the way from V6 and V5 and back in containers over fe5459e58 (run 52353187180): docs/IMPLEMENTATION_TRACKER.md, 13.3. One independent review by seven specialities: docs/v7/INDEPENDENT_REVIEW.md. Speed over 1,049,865 orders and what is left when something is taken away: docs/v7/PERFORMANCE_AND_MIGRATION.md. The report with its classification: docs/v7/FINAL_OWNER_REPORT_AR.md",
+  "tests": [
+   "the_report_to_the_owner_answers_what_was_asked_and_tells_the_figures_on_record",
+   "what_a_document_of_the_center_names_is_there"
+  ],
+  "remaining": "Nothing was tried on an account of the owner, on the machine it will run on or in a hand.",
+  "commit": "9ccee1fc"
  },
  "T01": {
   "state": "TESTED",
@@ -6684,7 +6731,7 @@
   "flags": [
    "fixture"
   ],
-  "evidence": "tools/upgrade/rehearse.sh from fe8ed395 (V6) and d52fdb57 (V5), and from a restored V6 in use: 839 addresses with their records answer word for word as before the upgrade and on the way back. backend/app/Domain/Platform/Upgrade/MattersInOlderWords.php, WordsOfThisRelease.php, WorkSetAside.php; docs/v7/PERFORMANCE_AND_MIGRATION.md parts 2 to 4, docs/UPGRADE.md, docs/v7/RUNBOOKS.md. In containers from both releases: run 52196322078 of ci.yml over e956c31f8",
+  "evidence": "tools/upgrade/rehearse.sh from fe8ed395 (V6) and d52fdb57 (V5), and from a restored V6 in use: 839 addresses with their records answer word for word as before the upgrade and on the way back. backend/app/Domain/Platform/Upgrade/MattersInOlderWords.php, WordsOfThisRelease.php, WorkSetAside.php; docs/v7/PERFORMANCE_AND_MIGRATION.md parts 2 to 4, docs/UPGRADE.md, docs/v7/RUNBOOKS.md. In containers from both releases: run 52353187180 of ci.yml over fe5459e58",
   "tests": [
    "nothing_of_the_center_stands_in_a_table_the_older_release_reads_and_all_of_it_comes_back",
    "every_record_of_the_release_before_stays_as_it_was_on_the_way_back_and_forward_again",
@@ -6692,7 +6739,7 @@
    "test_the_release_before_reads_the_part_of_its_own_guardian_and_afterwards_both_are_there"
   ],
   "remaining": "",
-  "commit": "e956c31f"
+  "commit": "9ccee1fc"
  },
  "S18.1": {
   "state": "TESTED",
@@ -6712,12 +6759,12 @@
   "flags": [
    "fixture"
   ],
-  "evidence": "docs/v7/ARCHITECTURE_AND_REUSE.md, part 14: the three modules with their areas and 934 files, the 117 tables of 500 migrations, the 294 addresses of the center behind their three doors and the one door for messages, the pages of web and phone with the 102 views over nine areas, the chain from an account to a screen, and where what was built differs from the design. Held to the code by backend/tests/Architecture/DocumentsOfV7Test.php, which reads this page now; module boundaries by backend/tests/Architecture/EnterpriseBoundaryTest.php",
+  "evidence": "docs/v7/ARCHITECTURE_AND_REUSE.md, part 14: the three modules with their areas and files, the 117 tables, the 294 addresses of the center behind their three doors and the one door for messages, the pages of web and phone with the 102 views over nine areas, the chain from an account to a screen, and where what was built differs from the design. Held to the code by backend/tests/Architecture/DocumentsOfV7Test.php; module boundaries by backend/tests/Architecture/EnterpriseBoundaryTest.php",
   "tests": [
    "what_a_document_of_the_center_names_is_there",
    "a_module_uses_what_it_may_and_is_named_by_whom_it_may"
   ],
-  "commit": "f8422485"
+  "commit": "9ccee1fc"
  },
  "S18.3": {
   "state": "TESTED",
@@ -6783,16 +6830,75 @@
   ],
   "commit": "f8422485"
  },
+ "S18.8": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "docs/v7/USER_GUIDE.md: from an empty center to a first figure, how any page is read, the nine areas, what a person does here, what to do when something looks wrong, how it is used without a mouse and in Arabic, a summary in Arabic, and pictures of the pages of two invented companies in docs/v7/pictures",
+  "tests": [
+   "what_a_document_of_the_center_names_is_there",
+   "every_picture_a_document_shows_is_there_and_is_shown"
+  ],
+  "remaining": "The pictures show the pages as they look in V7. The redesign that goes on by itself brings its own.",
+  "commit": "9ccee1fc"
+ },
  "S18.9": {
   "state": "TESTED",
   "flags": [
    "fixture"
   ],
-  "evidence": "docs/v7/TEST_EVIDENCE.md: invented and real evidence kept apart with the four flags and how many rows carry each, what was run with the command that counted it (19,065 cases of the server by --list-tests, 268 files of the web, 232 of the phone, 420 rows by matrix.py --all), how speed was measured and what is not measured, fifteen faults with how grave each was and what holds now, the 212 recorded findings of the readings, and the risks that remain. docs/v7/TEST_FAMILIES.md maps the twenty families, docs/v7/PERFORMANCE_AND_MIGRATION.md part 4 the upgrade measured by checksum",
+  "evidence": "docs/v7/TEST_EVIDENCE.md: invented and real evidence kept apart with the four flags and how many rows carry each, what was run with the command that counted it, how speed was measured and what is not measured, the faults with how grave each was and what holds now, the 212 recorded findings of the readings, every page in a browser, and the risks that remain. docs/v7/INDEPENDENT_REVIEW.md holds the 37 findings of the last review, docs/v7/TEST_FAMILIES.md maps the twenty families, docs/v7/PERFORMANCE_AND_MIGRATION.md has the speed over a million orders and the upgrade measured by checksum",
   "tests": [
    "what_a_document_of_the_center_names_is_there"
   ],
-  "remaining": "Part 1 of PERFORMANCE_AND_MIGRATION.md is empty: no page of the center was measured on a machine like the one it will run on, and the piece that was to measure it was not built. No page was opened in a browser.",
-  "commit": "f8422485"
+  "remaining": "No evidence is live: no account of a provider was used, and nothing was measured on the machine it will run on.",
+  "commit": "9ccee1fc"
+ },
+ "S18.10": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "docs/v7/FINAL_OWNER_REPORT_AR.md, for the owner and in Arabic, with docs/IMPLEMENTATION_TRACKER.md section 13 as the record beside it: branch, commit, pull request, runs, totals passed, failed and skipped, how many requirements stand and which do not, the connectors and what each waits for, the limits, the way up and back, and the sixteen questions to the owner",
+  "tests": [
+   "the_report_to_the_owner_answers_what_was_asked_and_tells_the_figures_on_record"
+  ],
+  "commit": "9ccee1fc"
+ },
+ "S19.1": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "docs/v7/INDEPENDENT_REVIEW.md: seven readers who had built none of V7, one for each speciality of section 19; 37 findings, each with how grave it is, the requirement it broke, what holds now and the test that holds it. All of them are mended, and the complete regression ran over the result (run 52390580633)",
+  "tests": [
+   "what_a_document_of_the_center_names_is_there",
+   "a_consignment_that_was_called_off_is_listed_with_its_bill_and_is_in_no_sum",
+   "an_article_sold_as_before_leaves_what_it_left_where_some_came_back"
+  ],
+  "commit": "9ccee1fc"
+ },
+ "S19.2": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "docs/v7/FINAL_OWNER_REPORT_AR.md says at its head that this is a conditional go for the code on invented records, one of the four classes of section 19, and tells 436 of 454 requirements by name of state and no percentage",
+  "tests": [
+   "the_report_to_the_owner_answers_what_was_asked_and_tells_the_figures_on_record"
+  ],
+  "commit": "9ccee1fc"
+ },
+ "S20.1": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "The work stopped at the reviewed candidate. It was joined into main on the owner's own word of 28 December 2026 (docs/v7/OWNER_DECISIONS.md) and by nobody's judgement. Nothing was deployed, and .github/workflows/ci.yml deploys nothing. V8 has not begun",
+  "tests": [
+   "the_report_to_the_owner_answers_what_was_asked_and_tells_the_figures_on_record"
+  ],
+  "commit": "9ccee1fc"
  }
 }

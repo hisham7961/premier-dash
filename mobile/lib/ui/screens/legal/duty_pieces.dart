@@ -59,45 +59,51 @@ class ConfirmedFindings extends StatelessWidget {
     if (count == 0) return const SizedBox.shrink();
 
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final color = PremierColors.of(context).negative;
     final items = rowsOf(found['items']);
 
+    // What is known to be wrong is the block of coral of the page. Where nothing is, there is none.
     return Tile(
       padding: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+      block: (hues) => hues.coral,
+      child: Builder(builder: (context) => _within(context, strings, items, count)),
+    );
+  }
+
+  Widget _within(BuildContext context, Strings strings, List<Json> items, int count) {
+    final theme = Theme.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 3,
+            children: [
+              Row(
+                spacing: Space.two,
+                children: [
+                  const Icon(Signs.alert, size: 20),
+                  Expanded(child: Headline(strings('legal.duty.confirmed'))),
+                ],
+              ),
+              Text(strings('legal.duty.confirmedNote'), style: theme.textTheme.bodySmall),
+            ],
+          ),
+        ),
+        for (final item in items) _line(context, strings, item),
+        if (count > items.length) ...[
+          const Divider(),
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 3,
-              children: [
-                Row(
-                  spacing: Space.two,
-                  children: [
-                    Icon(Signs.alert, size: 18, color: color),
-                    Expanded(child: Headline(strings('legal.duty.confirmed'))),
-                  ],
-                ),
-                Text(strings('legal.duty.confirmedNote'), style: theme.textTheme.bodySmall),
-              ],
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+            child: Text(
+              strings.plural('legal.duty.confirmedMore', count - items.length),
+              style: theme.textTheme.bodySmall,
             ),
           ),
-          for (final item in items) ...[const Divider(), _line(context, strings, item)],
-          if (count > items.length) ...[
-            const Divider(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-              child: Text(
-                strings.plural('legal.duty.confirmedMore', count - items.length),
-                style: theme.textTheme.bodySmall,
-              ),
-            ),
-          ],
         ],
-      ),
+      ],
     );
   }
 

@@ -19,6 +19,7 @@ import '../../widgets/figure_text.dart';
 import '../act.dart';
 import '../figure.dart';
 import '../hatch.dart';
+import '../light.dart';
 import '../said.dart';
 import '../signs.dart';
 import '../touch.dart';
@@ -41,7 +42,8 @@ class Measure {
         );
 
   /// Rounded to what fits at a mark: 1.74M.
-  String brief(Decimal value) => '${const MoneyFormat().compact(value)}$unit';
+  String brief(Decimal value) =>
+      value.isZero ? '0$unit' : '${const MoneyFormat().compact(value)}$unit';
 
   Widget digits(Decimal? value, {FigureSize size = FigureSize.head, bool signed = false}) =>
       Builder(
@@ -309,10 +311,16 @@ class Finger extends StatelessWidget {
 abstract class Painted extends CustomPainter {
   Painted(BuildContext context)
     : shades = context.shades,
+      hues = context.hues,
+      own = InHue.of(context),
       type = context.type.labelSmall!.copyWith(fontSize: TypeStep.zero, height: 1.2),
       scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.4);
 
   final Shades shades;
+  final Spectrum hues;
+
+  /// The hue of the matter that is drawn: of every mark that has none of its own.
+  final HueStep own;
   final TextStyle type;
   final TextScaler scaler;
 
@@ -340,7 +348,7 @@ abstract class Painted extends CustomPainter {
         text: text,
         style: type.copyWith(
           color: color ?? shades.text2,
-          fontWeight: isStrong ? FontWeight.w500 : FontWeight.w400,
+          fontWeight: isStrong ? FontWeight.w700 : FontWeight.w400,
         ),
       ),
       textDirection: Bidi.detectRtlDirectionality(text) ? TextDirection.rtl : TextDirection.ltr,
@@ -369,6 +377,40 @@ abstract class Painted extends CustomPainter {
     return width;
   }
 
+  /// The figure of the mark that stands out, on a pill whose point is [at], kept inside a drawing [widest] wide.
+  void bubble(Canvas canvas, String text, Offset at, {required double widest}) {
+    final line = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: type.copyWith(
+          color: hues.block == null ? shades.onSignal : shades.onBone,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+      maxLines: 1,
+    )..layout();
+    final (wide, high) = (line.width + 18, line.height + 6);
+    final left = (at.dx - wide / 2).clamp(0.0, math.max(0.0, widest - wide)).toDouble();
+    final plate = Rect.fromLTWH(left, at.dy - 5 - high, wide, high);
+    final ground = Paint()..color = shades.signal;
+    final tip = at.dx.clamp(left + 9, left + wide - 9).toDouble();
+    canvas
+      ..drawRRect(RRect.fromRectAndRadius(plate, Radius.circular(high / 2)), ground)
+      ..drawPath(
+        Path()
+          ..moveTo(tip - 6, plate.bottom - 1)
+          ..lineTo(tip + 6, plate.bottom - 1)
+          ..lineTo(at.dx.clamp(left + 4, left + wide - 4).toDouble(), at.dy)
+          ..close(),
+        ground,
+      );
+    line
+      ..paint(canvas, Offset(left + 9, plate.top + 3))
+      ..dispose();
+  }
+
   double widthOf(String text) {
     final line = TextPainter(
       text: TextSpan(text: text, style: type),
@@ -381,26 +423,75 @@ abstract class Painted extends CustomPainter {
     return width;
   }
 
-  /// A body with a cap along its end, which carries the contrast.
-  void column(Canvas canvas, RRect area, {Color? body, Color? cap}) {
-    canvas.drawRRect(area, Paint()..color = cap ?? shades.text3);
-    canvas.save();
-    canvas.clipRRect(area);
-    canvas.drawRRect(area.shift(const Offset(0, 2)), Paint()..color = body ?? shades.body);
-    canvas.restore();
+  /// A mark that stands up, lit at its cap. Wide enough, it carries a bead there.
+  void column(
+    Canvas canvas,
+    RRect area, {
+    HueStep? hue,
+    bool isDown = false,
+    double strength = 1,
+    bool hasBead = true,
+  }) {
+    final of = (hue ?? own).behind(shades.tile, strength);
+    canvas.drawRRect(
+      area,
+      Paint()
+        ..shader = (isDown ? of.run(Alignment.bottomCenter, Alignment.topCenter) : of.run())
+            .createShader(area.outerRect),
+    );
+    if (hasBead) _bead(canvas, area, of.lit, isDown: isDown);
   }
 
-  /// The chosen one: bone, with a groove every five points.
-  void bone(Canvas canvas, RRect area) {
-    canvas.drawRRect(area, Paint()..color = shades.bone);
-    final groove = Paint()..color = shades.onBone.withValues(alpha: 0.28);
-    canvas.save();
-    canvas.clipRRect(area);
-    for (var y = area.bottom - 5; y > area.top + 8; y -= 5) {
-      canvas.drawRect(Rect.fromLTWH(area.left, y, area.width, 1), groove);
-    }
-    canvas.restore();
+  /// The groove in the cap and the bead that lies in it.
+  void _bead(Canvas canvas, RRect area, Color color, {bool isDown = false}) {
+    if (area.width < 13 || area.height < area.width * 0.8) return;
+    final r = math.min(area.width * 0.24, 7.0);
+    final at = Offset(area.center.dx, isDown ? area.bottom - r * 0.55 : area.top + r * 0.55);
+    canvas
+      ..drawCircle(at, r * 1.75, Paint()..color = shades.tile)
+      ..drawCircle(at, r, Paint()..color = color);
   }
+
+  /// The chosen one, and what stands now: the mark of now with the wave running up in it.
+  void bone(Canvas canvas, RRect area, {bool hasBead = true}) {
+    canvas.drawRRect(area, Paint()..color = shades.now);
+    if (area.width >= 9 && area.height >= 16) {
+      final isBlack = shades.now.computeLuminance() < 0.2;
+      final wave = Paint()
+        ..color = isBlack ? shades.signal : shades.onSignal.withValues(alpha: 0.42)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.7;
+      canvas
+        ..save()
+        ..clipRRect(area.deflate(isBlack ? 1.5 : 0));
+      final (left, right, half) = (area.left, area.right, area.width / 2);
+      for (var y = area.bottom - 4; y > area.top + 5; y -= 7) {
+        canvas.drawPath(
+          Path()
+            ..moveTo(left, y)
+            ..quadraticBezierTo(left + half / 2, y - 5, left + half, y)
+            ..quadraticBezierTo(right - half / 2, y + 5, right, y),
+          wave,
+        );
+      }
+      canvas.restore();
+    }
+    if (hasBead) _bead(canvas, area, shades.now);
+  }
+
+  /// A mark that lies: lit where it ends, deep where it begins.
+  void lying(Canvas canvas, RRect area, HueStep hue, {required bool isStart}) => canvas.drawRRect(
+    area,
+    Paint()
+      ..shader =
+          (isStart
+                  ? hue.run(Alignment.centerRight, Alignment.centerLeft)
+                  : hue.run(Alignment.centerLeft, Alignment.centerRight))
+              .createShader(area.outerRect),
+  );
+
+  /// The hue a colour with a meaning is drawn in.
+  HueStep hueOf(Color color) => hueFor(shades, hues, color, own);
 
   void dashes(Canvas canvas, Offset from, Offset to, Color color, {double wide = 1}) {
     final (whole, paint) = (
@@ -490,24 +581,48 @@ class _KeyMark extends Painted {
   void paint(Canvas canvas, Size size) {
     final area = RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(Corner.mark));
     if (color case final color?) {
-      canvas.drawRRect(area, Paint()..color = color);
+      lying(canvas, area, hueOf(color), isStart: true);
     } else {
       notYet(canvas, area);
     }
   }
 }
 
+/// The hue a colour with a meaning is drawn in: better, worse, to be watched, harmful, chosen.
+HueStep hueFor(Shades shades, Spectrum hues, Color color, HueStep own) {
+  if (color == shades.outflow || color == shades.critical) return hues.coral;
+  if (color == shades.signal || color == shades.accent || color == shades.signalInk) {
+    return hues.lime;
+  }
+  if (color == shades.watch || color == shades.fourth) return hues.amber;
+  if (color == shades.good || color == shades.inflow) return hues.teal;
+  if (color == shades.third) return hues.violet;
+  if (color == shades.bone || color == shades.text) return own;
+  if (color == shades.text3 || color == shades.body || color == shades.text2) return hues.mute;
+
+  return HueStep(
+    Color.lerp(color, Colors.white, 0.25)!,
+    color,
+    Color.lerp(color, Colors.black, 0.25)!,
+    color,
+    from: color,
+    to: color,
+    on: shades.onBone,
+  );
+}
+
 extension Hatching on Painted {
   /// What did not happen: slanted lines inside an edge.
   void notYet(Canvas canvas, RRect area, {Color? color}) {
-    final ink = color ?? shades.edge;
+    final ink = color ?? hues.hatch;
+    canvas.drawRRect(area, Paint()..color = ink.withValues(alpha: 0.10));
     hatch(canvas, area, color: ink, step: 6);
     canvas.drawRRect(
       area.deflate(0.5),
       Paint()
         ..color = ink
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1,
+        ..strokeWidth = 1.3,
     );
   }
 }

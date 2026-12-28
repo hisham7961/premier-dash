@@ -8,6 +8,8 @@
 /// the owner reads.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/formats.dart';
@@ -517,6 +519,10 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
                 for (final line in items.whereType<Map>())
                   _Line(
                     line: line.cast<String, dynamic>(),
+                    most: items
+                        .whereType<Map>()
+                        .map((one) => _Line.amountOf(one)?.abs() ?? 0)
+                        .fold(0.0, math.max),
                     currency: currency,
                     decimals: data['currency_decimals'] as int?,
                   ),
@@ -1081,8 +1087,6 @@ class _Allocation extends StatelessWidget {
                         number,
                         textAlign: readersEdge(context),
                         textDirection: directionOf(number),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodyLarge?.copyWith(fontSize: TypeStep.one),
                       ),
                     ),
@@ -1289,9 +1293,15 @@ class _LedgerLine extends StatelessWidget {
 /// not derive, and taxes it never read. A dash is an answer. A zero is a different answer, and
 /// the wrong one.
 class _Line extends StatelessWidget {
-  const _Line({required this.line, this.currency, this.decimals});
+  const _Line({required this.line, this.currency, this.decimals, this.most = 0});
 
   final Map<String, dynamic> line;
+
+  /// The largest amount among the lines of the same document, against which the length of this one is drawn.
+  final double most;
+
+  static double? amountOf(Map<dynamic, dynamic> line) =>
+      double.tryParse('${line['total'] ?? line['subtotal']}');
   final String? currency;
 
   /// The document's precision, for a line that does not carry its own.
@@ -1387,7 +1397,7 @@ class _Line extends StatelessWidget {
                         // Forty boxes is not forty pieces. The unit carries its own direction:
                         // the figures around it are left-to-right and its name may not be.
                         //
-                        // `Flexible` with an ellipsis, because a unit is a name an administrator
+                        // `Flexible`, and it goes on in a second line, because a unit is a name an administrator
                         // typed and some of them are sentences — "Cartons of 12" against a
                         // five-figure quantity overflowed this row by 44 pixels on a handset, and
                         // an overflow is content a reader cannot see. The quantity keeps its
@@ -1399,7 +1409,6 @@ class _Line extends StatelessWidget {
                               child: Text(
                                 unit,
                                 textDirection: directionOf(unit),
-                                overflow: TextOverflow.ellipsis,
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   fontSize: TypeStep.zero,
                                   color: PremierColors.of(context).subtle,
@@ -1445,6 +1454,11 @@ class _Line extends StatelessWidget {
                 ],
               ),
             ),
+            if (amountOf(line) case final amount? when most > 0)
+              Padding(
+                padding: const EdgeInsets.only(top: Space.two, bottom: Space.one),
+                child: ProgressBar(percent: amount.abs() / most * 100, height: 8),
+              ),
             // The discount is the whole explanation of a line that looks wrong, so it is drawn
             // only where there is one — a column of "0%" on a phone is noise, and the price
             // above already is the price after it.

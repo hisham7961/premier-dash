@@ -62,6 +62,7 @@ export const MOTIONS = ['still', 'calm', 'full'];
  * @property {(light: 'light'|'dark') => void} setLight
  * @property {(motion: 'full'|'calm'|'still') => void} setMotion
  * @property {(quality: 'low'|'middle'|'high'|'auto') => void} setQuality
+ * @property {(rims: {top?: number, right?: number, bottom?: number, left?: number}) => void} setRims   so many CSS pixels of the picture lie under panels of the page: the house stands in what is left, sky and ground go on beneath them; `options.rims` says it at the beginning
  * @property {(hour: number|null) => void} setHour             the hour in the office, 0 to 24: where the sun stands within the light that was chosen
  * @property {(id: string, voice: Voice|null) => void} setVoice   moves the lips of somebody while a sound that the page plays can be heard
  * @property {{home: () => void, fit: () => void, zoomBy: (n: number) => void, turnBy: (degrees: number) => void, moveBy: (x: number, z: number) => void, goTo: (what: {building?: true, floor?: string, room?: string, figure?: string}) => void, follow: (id: string|null) => void, floor: () => string}} view
@@ -179,6 +180,7 @@ export const MOTIONS = ['still', 'calm', 'full'];
  * @property {(offices: TableOffice[]) => void} setOffices      the whole list each time; a house that stays only changes its light
  * @property {(light: 'light'|'dark') => void} setLight
  * @property {(motion: 'full'|'calm'|'still') => void} setMotion
+ * @property {(rims: {top?: number, right?: number, bottom?: number, left?: number}) => void} setRims   as `setRims` of the engine: the houses stand in what the panels of the page leave free
  * @property {(quality: 'low'|'middle'|'high'|'auto') => void} setQuality
  * @property {(id: string|null) => void} select                 lit from below
  * @property {{home: () => void, zoomBy: (n: number) => void, turnBy: (degrees: number, tilt?: number) => void, goTo: (id: string) => void}} view

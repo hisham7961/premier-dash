@@ -94,7 +94,9 @@ for (const path of paths) {
 
 test('a list begins again from its first page, and out of a warehouse of the company that was left', async () => {
     const page = await openPage('/stock?page=3&warehouse_id=7', { companies, selected: [1], otherwise: { data: [], meta } });
-    const last = () => page.asked.findLast((one) => one.path === '/inventory/by-item').query;
+    // The list itself; what is asked for one row only is asked for its count.
+    const isList = (one) => one.path === '/inventory/by-item' && one.query.get('per_page') !== '1';
+    const last = () => page.asked.findLast(isList).query;
     assert.equal(last().get('page'), '3');
     assert.equal(last().get('warehouse_id'), '7');
     const soFar = page.asked.length;
@@ -103,7 +105,7 @@ test('a list begins again from its first page, and out of a warehouse of the com
 
     assert.equal(last().get('page'), '1');
     assert.equal(last().get('warehouse_id'), null);
-    assert.equal(page.asked.slice(soFar).filter((one) => one.path === '/inventory/by-item').length, 1, 'asked once');
+    assert.equal(page.asked.slice(soFar).filter(isList).length, 1, 'asked once');
     page.close();
 });
 

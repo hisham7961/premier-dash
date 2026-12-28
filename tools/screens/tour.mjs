@@ -48,7 +48,7 @@ import { fileName, keptBefore, toldIn } from './tour/kept.mjs';
 import { Lane, SIZES, opener } from './tour/opening.mjs';
 import { filesByMark, firstAddresses, plainAddresses, theRouter, theServer } from './tour/pages.mjs';
 import { write } from './tour/report.mjs';
-import { served } from './tour/server.mjs';
+import { answered, served } from './tour/server.mjs';
 import { AGAIN, MOST } from './tour/telling.mjs';
 import { vocabulary } from './tour/words.mjs';
 
@@ -107,7 +107,7 @@ const began = Date.now();
 const minutes = () => Math.round((Date.now() - began) / 6000) / 10;
 const me = async (reader) => {
     if (reader === 'guest') return null;
-    const answer = await fetch(`${BASE}/api/v1/auth/me`, { headers: { Accept: 'application/json', Authorization: `Bearer ${tokens[reader]}` } });
+    const answer = await answered(`${BASE}/api/v1/auth/me`, { headers: { Accept: 'application/json', Authorization: `Bearer ${tokens[reader]}` } });
 
     return answer.ok ? (await answer.json()).user : null;
 };

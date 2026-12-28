@@ -13,15 +13,16 @@
  * from", which is most of why an invoice is opened at all.
  */
 import { computed } from 'vue';
-import { RouterLink } from 'vue-router';
 import AskButton from '../AskButton.vue';
 import CrossingLink from '../legal/crossBorder/CrossingLink.vue';
 import DataTable from '../DataTable.vue';
 import FigureText from '../ui/FigureText.vue';
 import NoteLine from '../ui/NoteLine.vue';
-import Progression from '../ui/Progression.vue';
 import Related from '../layout/Related.vue';
 import RecordFacts from './RecordFacts.vue';
+import Share from './Share.vue';
+import Sums from './Sums.vue';
+import Way from './Way.vue';
 import RecordHead from '../layout/RecordHead.vue';
 import Sheet from '../layout/Sheet.vue';
 import SheetPart from '../layout/SheetPart.vue';
@@ -31,7 +32,6 @@ import { saidIn } from '../../lib/bilingual.js';
 import { moneyDecimals, formatPercent } from '../../lib/money.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useTerminologyStore } from '../../stores/terminology.js';
-import { useOpenable } from '../../composables/useOpenable.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDate, formatList, formatNumber } from '../../lib/format.js';
 
@@ -42,13 +42,6 @@ const props = defineProps({
 
 const auth = useAuthStore();
 const { t, tn, locale } = useI18n();
-
-/*
- * Where this record is beside its register, the way to its own address is a link like any other: it is drawn only for
- * a reader whose places include that page, and is a line of text for anybody else.
- */
-const opens = useOpenable();
-const alone = computed(() => opens(`/invoices/${props.invoice.id}`));
 
 /* What this business calls what a line bills for — V3 §15. The same word the products list is headed with. */
 const terminology = useTerminologyStore();
@@ -79,10 +72,14 @@ const sourceFacts = computed(() => {
     return rows;
 });
 
-const facts = computed(() => [
-    ...sourceFacts.value,
+/** Said in the head: what the document comes to, the day it bears and the day it is due. */
+const told = computed(() => [
     { key: 'date', label: t('invoices.date'), value: formatDate(props.invoice.invoice_date, locale.value) },
     { key: 'due', label: t('invoices.dueDate'), value: formatDate(props.invoice.due_date, locale.value) },
+]);
+
+const facts = computed(() => [
+    ...sourceFacts.value,
     { key: 'reference', label: t('orders.reference'), value: props.invoice.reference },
     { key: 'read', label: t('record.lastRead'), value: props.invoice.synced_at ? formatDate(props.invoice.synced_at, locale.value) : null },
 ]);
@@ -110,13 +107,14 @@ const steps = computed(() => {
     const invoice = props.invoice;
 
     return [
-        { key: 'state', label: t(`invoices.states.${invoice.state}`, {}, t(`invoices.types.${invoice.move_type}`, {}, invoice.move_type)), at: invoice.state === 'cancel' ? 'off' : 'done' },
+        { key: 'state', icon: 'invoices', label: t(`invoices.states.${invoice.state}`, {}, t(`invoices.types.${invoice.move_type}`, {}, invoice.move_type)), at: invoice.state === 'cancel' ? 'off' : 'done' },
         {
             key: 'due',
+            icon: 'calendar',
             label: invoice.days_overdue ? tn('invoices.daysOverdue', invoice.days_overdue) : t('invoices.dueOn', { when: formatDate(invoice.due_date, locale.value) }),
             at: invoice.days_overdue ? 'none' : 'done',
         },
-        { key: 'settled', label: t(`invoices.paymentStates.${invoice.payment_state}`, {}, invoice.payment_state ?? '—'), at: SETTLED_AT[invoice.payment_state] ?? 'none' },
+        { key: 'settled', icon: 'payments', label: t(`invoices.paymentStates.${invoice.payment_state}`, {}, invoice.payment_state ?? '—'), at: SETTLED_AT[invoice.payment_state] ?? 'none' },
     ];
 });
 
@@ -160,11 +158,25 @@ const taxLabel = (tax) => {
     return name.includes(rate) ? name : t('invoices.taxNamedAtRate', { name, rate });
 };
 
+/** The largest line of this document, which the bars of the column are measured against. */
+const largest = computed(() => Math.max(0, ...items.value.map((item) => Math.abs(Number(item.total ?? 0)))));
+const shareOf = (row) => (largest.value > 0 && row.total !== null && row.total !== undefined ? Math.abs(Number(row.total)) / largest.value : null);
+
+/*
+ * The colour of its matter: what is owed is coral, and what has been collected, or owes nothing, is money in hand. A credit note is no debt
+ * of anybody's, whatever its residual says.
+ */
+const isOwed = computed(() => !props.invoice.is_credit_note && Number(props.invoice.amount_outstanding ?? 0) !== 0);
+const hue = computed(() => (isOwed.value ? 'coral' : 'azure'));
+
 /* What the lines come to, as the server stated each. Never added up here. */
 const money = computed(() => [
     { key: 'untaxed', label: t('sales.excluding_tax'), value: props.invoice.amount_untaxed },
     { key: 'tax', label: t('sales.tax'), value: props.invoice.amount_tax },
     { key: 'total', label: t('invoices.total'), value: props.invoice.amount_total, leads: true },
+    { key: 'outstanding', label: t('invoices.outstanding'), value: props.invoice.amount_outstanding, leads: true, hue: isOwed.value ? 'coral' : null, isOpen: true },
+    // Odoo's own conversion into the company's currency, with the sign that lets credit notes subtract: other money, and its line says so.
+    ...(twoCurrencies.value ? [{ key: 'signed', label: t('invoices.signedTotal'), value: props.invoice.amount_total_signed_company, currency: props.invoice.company_currency, decimals: companyPlaces.value, isOther: true }] : []),
 ]);
 
 /* The two currencies only need calling out when they actually differ. */
@@ -211,6 +223,7 @@ const reversedBy = computed(() => {
         to: `/invoices/${one.id}`,
         amount: one.amount_total,
         currency: one.currency,
+        decimals: moneyDecimals(one.currency_decimals, one.currency === props.invoice.currency ? places.value : undefined),
     }));
 });
 
@@ -222,6 +235,8 @@ const raisedFrom = computed(() => (props.invoice.source_documents?.documents ?? 
     to: one.kind === 'sales_order' ? `/orders/${one.id}` : (one.kind === 'purchase_order' ? `/purchase-orders/${one.id}` : null),
     amount: one.amount_total,
     currency: one.currency,
+    // In this document's own places where the two are in one currency, and the platform's stated fallback otherwise.
+    decimals: moneyDecimals(one.currency_decimals, one.currency === props.invoice.currency ? places.value : undefined),
 })));
 </script>
 
@@ -233,16 +248,16 @@ const raisedFrom = computed(() => (props.invoice.source_documents?.documents ?? 
       :under="invoice.customer?.name ?? null"
       :figure-label="inCurrency(t('invoices.outstanding'))"
       :level="inList ? 2 : 1"
+      :alone="inList ? `/invoices/${invoice.id}` : null"
+      :told="told"
+      :hue="hue"
     >
       <template #figure><FigureText :value="invoice.amount_outstanding" :currency="invoice.currency" :decimals="places" :show-currency="false" /></template>
-      <template #standing><Progression :label="t('record.standing')" :steps="steps" /></template>
-      <template #acts>
-        <AskButton kind="invoice" :id="invoice.id" :label="invoice.number" />
-        <RouterLink v-if="inList && alone" class="inv__alone" :to="alone">{{ t('record.openAlone') }}</RouterLink>
-      </template>
+      <template #standing><Way :label="t('record.standing')" :steps="steps" :hue="hue" /></template>
+      <template #acts><AskButton kind="invoice" :id="invoice.id" :label="invoice.number" /></template>
     </RecordHead>
 
-    <Sheet :level="inList ? 3 : 2">
+    <Sheet apart :level="inList ? 3 : 2">
       <SheetPart :title="t('orders.lines')" :level="inList ? 4 : 3" flush>
         <DataTable v-if="items.length" :columns="columns" :rows="items" :empty-text="t('table.noResults')">
           <template #cell-description="{ row }">
@@ -275,55 +290,34 @@ const raisedFrom = computed(() => (props.invoice.source_documents?.documents ?? 
             <span v-else-if="row.taxes.length" class="line__taxes"><bdi>{{ formatList(row.taxes.map(taxLabel), locale) }}</bdi></span>
           </template>
           <template #cell-total="{ row }">
-            <FigureText :value="row.total" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals, places)" :show-currency="false" />
+            <Share :of="shareOf(row)" hue="violet"><FigureText :value="row.total" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals, places)" :show-currency="false" /></Share>
           </template>
         </DataTable>
         <div v-else class="inv__none"><StateBlock state="empty" :body="t('table.noResults')" :retryable="false" /></div>
         <div v-if="remarks.length" class="inv__remarks"><NoteLine :notes="remarks" /></div>
       </SheetPart>
 
-      <SheetPart :title="inCurrency(t('record.money'))" :level="inList ? 4 : 3" beside>
-        <dl class="inv__money">
-          <div v-for="line in money" :key="line.key" :class="{ 'inv__money--leads': line.leads }">
-            <dt>{{ line.label }}</dt>
-            <dd class="figure-column"><FigureText :value="line.value" :currency="invoice.currency" :decimals="places" :show-currency="false" /></dd>
-          </div>
-          <div class="inv__money--leads">
-            <dt>{{ t('invoices.outstanding') }}</dt>
-            <dd class="figure-column"><FigureText :value="invoice.amount_outstanding" :currency="invoice.currency" :decimals="places" :show-currency="false" /></dd>
-          </div>
-          <!--
-              Odoo's own conversion into the company's currency, with the sign that makes credit notes subtract. It is
-              a line of the same statement and no longer a card with a banner over it: what has to be said about it is
-              that it is other money, and one line says that where the reader meets the figure.
-          -->
-          <div v-if="twoCurrencies" class="inv__other">
-            <dt>{{ t('invoices.signedTotal') }} <bdi>({{ invoice.company_currency }})</bdi></dt>
-            <dd class="figure-column"><FigureText :value="invoice.amount_total_signed_company" :currency="invoice.company_currency" :decimals="companyPlaces" :show-currency="false" /></dd>
-          </div>
-        </dl>
-        <NoteLine v-if="twoCurrencies" class="inv__note" :notes="[t('invoices.signedNote')]" />
-      </SheetPart>
-
+      <div class="papers">
       <SheetPart :title="t('invoices.settledBy')" :level="inList ? 4 : 3">
-        <Related :title="t('invoices.settledBy')" :told="invoice.settlements" :items="settlements" :nothing="t('invoices.noSettlement')">
+        <Related :title="t('invoices.settledBy')" :told="invoice.settlements" :items="settlements" :nothing="t('invoices.noSettlement')" icon="payments" hue="azure">
           <template #figure="{ item }"><FigureText :value="item.amount" :currency="item.currency" :decimals="companyPlaces" :show-currency="false" /></template>
         </Related>
       </SheetPart>
 
       <SheetPart :title="t('invoices.reversedBy')" :level="inList ? 4 : 3">
-        <Related :title="t('invoices.reversedBy')" :told="reversals" :items="reversedBy" :nothing="t('invoices.noReversal')">
-          <template #figure="{ item }"><FigureText :value="item.amount" :currency="item.currency" :show-currency="false" /></template>
+        <Related :title="t('invoices.reversedBy')" :told="reversals" :items="reversedBy" :nothing="t('invoices.noReversal')" hue="coral">
+          <template #figure="{ item }"><FigureText :value="item.amount" :currency="item.currency" :decimals="item.decimals" :show-currency="false" /></template>
         </Related>
         <!-- A related document of the other direction is withheld and counted rather than dropped, so a figure is never quietly short. -->
         <NoteLine v-if="(reversals?.withheld ?? 0) > 0" :notes="[t('invoices.withheldReversals', { n: reversals.withheld })]" />
       </SheetPart>
 
       <SheetPart :title="t('invoices.raisedFrom')" :level="inList ? 4 : 3">
-        <Related :title="t('invoices.raisedFrom')" :told="invoice.source_documents" :items="raisedFrom" :nothing="t('invoices.noSource')">
-          <template #figure="{ item }"><FigureText :value="item.amount" :currency="item.currency" :show-currency="false" /></template>
+        <Related :title="t('invoices.raisedFrom')" :told="invoice.source_documents" :items="raisedFrom" :nothing="t('invoices.noSource')" icon="orders" hue="violet">
+          <template #figure="{ item }"><FigureText :value="item.amount" :currency="item.currency" :decimals="item.decimals" :show-currency="false" /></template>
         </Related>
       </SheetPart>
+      </div>
 
       <SheetPart v-if="ledger" :title="t('ledger.items')" :note="t('ledger.note')" :level="inList ? 4 : 3" flush>
         <div v-if="ledger.state !== 'ok'" class="inv__none">
@@ -353,26 +347,23 @@ const raisedFrom = computed(() => (props.invoice.source_documents?.documents ?? 
       </SheetPart>
 
       <template #margin>
-        <RecordFacts :facts="facts" />
-        <StatusChip v-if="invoice.is_credit_note" tone="info" :label="t('invoices.creditNote')" />
-        <CrossingLink v-if="auth.can('legal.view')" :invoice="invoice" />
+        <SheetPart :title="inCurrency(t('record.money'))" :level="inList ? 4 : 3">
+          <Sums :lines="money" :parts="isOwed ? [{ key: 'owed', value: invoice.amount_outstanding, hue: 'coral', isOpen: true }] : []" :whole="invoice.amount_total" rest-hue="azure" :currency="invoice.currency" :decimals="places" />
+          <NoteLine v-if="twoCurrencies" class="inv__note" :notes="[t('invoices.signedNote')]" />
+        </SheetPart>
+        <SheetPart :title="t('record.filing')" :level="inList ? 4 : 3">
+          <RecordFacts :facts="facts" />
+          <StatusChip v-if="invoice.is_credit_note" tone="info" :label="t('invoices.creditNote')" />
+          <CrossingLink v-if="auth.can('legal.view')" :invoice="invoice" />
+        </SheetPart>
       </template>
     </Sheet>
   </div>
 </template>
 
 <style scoped>
-.inv { display: grid; gap: var(--space-4); min-width: 0; }
-.inv__alone { font-size: var(--type-1); }
-.inv__none, .inv__remarks { padding: var(--space-4) var(--table-inset) 0; }
-.inv__money { display: grid; gap: var(--space-2); margin: 0; }
-.inv__money > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-4); }
-.inv__money dt { font-size: var(--type-1); color: var(--text-2); }
-.inv__money dd { margin: 0; font-size: var(--type-2); }
-.inv__money--leads { padding-block-start: var(--space-2); border-block-start: 1px solid var(--line); }
-.inv__money--leads dt { color: var(--text); }
-.inv__money--leads dd { font-size: var(--type-3); }
-.inv__other { padding-block-start: var(--space-2); border-block-start: 1px solid var(--line); color: var(--text-2); }
+.inv { display: grid; gap: var(--frame-gap); min-width: 0; }
+.inv__none, .inv__remarks { padding: var(--space-4) var(--table-inset); }
 .inv__note { margin-block-start: var(--space-2); }
 .inv__ledgerFoot { display: grid; gap: var(--space-2); margin: 0; padding: var(--space-4) var(--table-inset); border-block-start: 1px solid var(--line); }
 .inv__ledgerFoot > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-4); }

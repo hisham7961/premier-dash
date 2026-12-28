@@ -22,7 +22,7 @@ import 'mark.dart';
 /// What a metric counts, which decides how it is written.
 enum MetricKind { money, count, percent }
 
-/// How large a figure stands. Lead and hero are 300 and quiet after the point.
+/// How large a figure stands. From high on it is quiet after the point.
 enum FigureSize {
   small(TypeStep.zero),
   dense(TypeStep.one),
@@ -42,7 +42,7 @@ enum FigureSize {
     small => context.type.labelMedium!,
     dense => context.type.labelLarge!,
     row => context.type.titleSmall!,
-    head => context.type.titleLarge!.copyWith(fontWeight: FontWeight.w400),
+    head => context.type.titleLarge!,
     high => context.type.headlineMedium!,
     lead => context.type.displaySmall!,
     hero => context.type.displayLarge!,

@@ -267,6 +267,13 @@ function bandFor(cuts, score, descending) {
 
 <style scoped>
 .segments { display: grid; gap: var(--space-4); min-width: 0; }
+/* What wants somebody ends on the line of the drawing beside it, and its figure is as large as that room. */
+.segments :deep(.gripping__beside > .needs) { flex: 1 1 auto; }
+.segments :deep(.needs__rest) { flex: 0.7 1 auto; }
+/* One of them is always chosen, so the others keep their words and only their bars step back. */
+.segments :deep(.bars__row.is-away) { opacity: 1; }
+.segments :deep(.bars__row.is-away .bars__bar) { opacity: 0.5; }
+.segments :deep(.needs__figure) { font-size: var(--figure-great); line-height: var(--leading-tight); }
 .pick { min-block-size: 32px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-align: start; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; cursor: pointer; }
 .pick[aria-pressed='true'] { font-weight: 500; text-decoration-color: currentColor; }
 .pick:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; border-radius: var(--corner-mark); }

@@ -6,11 +6,14 @@
 /// What needs the reader is asked for beside it, over the same scope, by whoever may open that page.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/formats.dart';
 import '../../core/money.dart';
 import '../../l10n/strings.dart';
+import '../../models/analysis.dart';
 import '../../models/ask_about.dart';
 import '../../models/freshness.dart';
 import '../../models/insights.dart';
@@ -28,6 +31,7 @@ import 'ask_sheet.dart';
 import 'assistant_screen.dart';
 import 'filter_sheet.dart';
 import 'insights_screen.dart';
+import 'legal/company_words.dart' show countryIn;
 import 'list_screens.dart';
 import 'search_screen.dart';
 
@@ -65,6 +69,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Scaffold(
       appBar: HeadBar(
         title: ScreenTitle(strings('dashboard.title')),
+        isNamedByOwner: true,
         actions: [
           SearchButton(auth: widget.auth, filters: widget.filters),
           FilterButton(filters: widget.filters),
@@ -97,34 +102,64 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     return PageBody(
       cautions: FreshnessBanners.cautionsOf(strings, meta.freshness),
+      hasSides: true,
       pieces: [
         if (state == LoadState.offline)
           StateBlock(state: LoadState.offline, onRetry: () async => _reload()),
-        Sides([
-          _Lead(data: data, meta: meta, auth: widget.auth, filters: widget.filters),
-          if (widget.auth.opensPage('insights'))
-            Aside(_Waiting(answer: data, auth: widget.auth, filters: widget.filters)),
-          if (target != null) Aside(_Targets(target: target)),
-          _Earned(headline: headline, margin: mapOf(data['margin'])),
-          Bento([
-            for (final (key, kind) in const [
-              ('order_count', MetricKind.count),
-              ('average_order_value', MetricKind.money),
-            ])
-              if (headline[key] != null)
-                Span(
-                  Wide.pair,
-                  child: _Beside(
-                    metricKey: key,
-                    kind: kind,
-                    series: MetricSeries.from(headline[key]),
-                  ),
-                ),
-          ]),
-          Aside(_Position(position: mapOf(data['position']))),
-          if (customers.isNotEmpty || headline['active_customers'] != null)
-            _Customers(customers: customers, active: headline['active_customers']),
-        ]),
+        LayoutBuilder(
+          builder: (context, room) {
+            final seesFindings = widget.auth.opensPage('insights');
+            Widget lead([Cuts? grip]) => _Lead(
+              data: data,
+              meta: meta,
+              auth: widget.auth,
+              filters: widget.filters,
+              grip: grip,
+            );
+            Widget waiting([Cuts? grip]) =>
+                _Waiting(answer: data, auth: widget.auth, filters: widget.filters, grip: grip);
+            final large = MediaQuery.textScalerOf(context).scale(10) / 10;
+            // Under each other they grip; beside each other each is whole.
+            final grips = seesFindings && room.maxWidth < Sides.from && large <= 1.3;
+
+            return Sides([
+              if (grips)
+                Gripping(above: lead, below: waiting, deep: 68 * math.max(1, large))
+              else ...[
+                lead(),
+                if (seesFindings) Aside(waiting()),
+              ],
+              _Kept(
+                answer: data,
+                headline: headline,
+                margin: mapOf(data['margin']),
+                grain: mapOf(data['trend'])['granularity']?.toString() ?? 'day',
+                auth: widget.auth,
+                filters: widget.filters,
+              ),
+              _Flow(answer: data, headline: headline, auth: widget.auth, filters: widget.filters),
+              Bento([
+                for (final (key, kind) in const [
+                  ('order_count', MetricKind.count),
+                  ('average_order_value', MetricKind.money),
+                ])
+                  if (headline[key] != null)
+                    Span(
+                      Wide.pair,
+                      child: _Beside(
+                        metricKey: key,
+                        kind: kind,
+                        series: MetricSeries.from(headline[key]),
+                      ),
+                    ),
+              ]),
+              if (target != null) Aside(_Targets(target: target)),
+              Aside(_Position(position: mapOf(data['position']))),
+              if (customers.isNotEmpty || headline['active_customers'] != null)
+                Aside(_Customers(customers: customers, active: headline['active_customers'])),
+            ]);
+          },
+        ),
         _Footnote(meta: meta),
       ],
     );
@@ -133,8 +168,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
 /// The one figure the owner came to see over the days that make it up, how old it is, and whose it is.
 class _Lead extends StatelessWidget {
-  const _Lead({required this.data, required this.meta, required this.auth, required this.filters});
+  const _Lead({
+    required this.data,
+    required this.meta,
+    required this.auth,
+    required this.filters,
+    this.grip,
+  });
 
+  final Cuts? grip;
   final Map<String, dynamic> data;
   final AnalyticsMeta meta;
   final AuthController auth;
@@ -165,6 +207,10 @@ class _Lead extends StatelessWidget {
 
     return LeadTile(
       name: strings('kpi.confirmed_orders'),
+      grip: grip,
+      matter: (hues) => hues.violet,
+      runsUpToNow: true,
+      high: 150,
       // Through Formats, and as one isolated run: two bare ISO dates around an arrow swap their ends in an
       // Arabic paragraph.
       about: Formats(strings.locale.languageCode).range(meta.start, meta.end),
@@ -183,36 +229,29 @@ class _Lead extends StatelessWidget {
           ? (tile) => growPage<void>(tile, OrdersScreen(auth: auth, filters: filters))
           : null,
       openSays: strings('orders.title'),
+      // The dashboard's own question, at the figure it is about.
+      beside: AskAboutButton(
+        auth: auth,
+        filters: filters,
+        compact: grip != null,
+        subject: AskSubject(kind: AskSubject.dashboard, label: strings('dashboard.title')),
+      ),
       foot: Builder(
-        builder: (context) => Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: Space.three,
-          runSpacing: Space.two,
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          spacing: Space.one + 1,
           children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              spacing: Space.one + 1,
-              children: [
-                FactsLine([
-                  strings('freshness.asOf', {
-                    'age': FreshnessBanners.ageLabel(strings, meta.freshness.ageSeconds),
-                  }),
-                  // Over several accounts it is the age of the oldest, and says so.
-                  if (meta.freshness.accounts.length > 1)
-                    strings.plural('freshness.oldestOf', meta.freshness.accounts.length),
-                ], style: context.type.bodySmall?.copyWith(color: context.shades.text3)),
-                if (_covered() case final covered when covered.isNotEmpty)
-                  Wrap(spacing: Space.three, runSpacing: Space.one, children: covered),
-              ],
-            ),
-            // The dashboard's own question, under the figure it is about.
-            AskAboutButton(
-              auth: auth,
-              filters: filters,
-              subject: AskSubject(kind: AskSubject.dashboard, label: strings('dashboard.title')),
-            ),
+            FactsLine([
+              strings('freshness.asOf', {
+                'age': FreshnessBanners.ageLabel(strings, meta.freshness.ageSeconds),
+              }),
+              // Over several accounts it is the age of the oldest, and says so.
+              if (meta.freshness.accounts.length > 1)
+                strings.plural('freshness.oldestOf', meta.freshness.accounts.length),
+            ], style: context.type.bodySmall?.copyWith(color: context.shades.text3)),
+            if (_covered() case final covered when covered.isNotEmpty)
+              Wrap(spacing: Space.three, runSpacing: Space.one, children: covered),
           ],
         ),
       ),
@@ -223,7 +262,9 @@ class _Lead extends StatelessWidget {
 /// What the checks found and nobody has answered yet: the first in full, to be put off or put away with the
 /// finger, and the way to the rest.
 class _Waiting extends StatelessWidget {
-  const _Waiting({required this.answer, required this.auth, required this.filters});
+  const _Waiting({required this.answer, required this.auth, required this.filters, this.grip});
+
+  final Cuts? grip;
 
   /// The figures it stands beside. Others ask it again.
   final Object answer;
@@ -233,10 +274,10 @@ class _Waiting extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AsyncSection<InsightsAnswer>(
     beside: answer,
-    shape: const _ShapeOfWaiting(),
+    shape: _ShapeOfWaiting(grip: grip),
     load: () => auth.intelligence.insights(filters.analyticsQuery),
     builder: (context, found) {
-      if (found.noCompanies) return const SizedBox.shrink();
+      if (found.noCompanies) return SizedBox(height: grip?.topStart?.height ?? 0);
       final strings = Strings.of(context);
       final left = [
         for (final one in found.insights)
@@ -247,6 +288,7 @@ class _Waiting extends StatelessWidget {
       return Matters(
         [for (final one in left) _matter(context, one, all)],
         title: strings('insights.title'),
+        grip: grip,
         onAll: all,
         // Looked and found nothing, looked at a part and found nothing in it, and answered all of it are three
         // different sentences.
@@ -285,7 +327,31 @@ class _Waiting extends StatelessWidget {
       why: prose(one.body),
       yes: mayAnswer ? answer('follow_up', Signs.clock) : null,
       no: mayAnswer ? answer('dismissed', Signs.close) : null,
+      figure: _compared(strings, one),
       onOpen: all,
+    );
+  }
+
+  static final _amount = RegExp(r'^(-?[\d,]+(?:\.\d+)?) [A-Z]{3}$');
+
+  /// The two amounts a finding compares, where it compares two of one currency.
+  Widget? _compared(Strings strings, Insight one) {
+    Decimal? amount(String key) {
+      final text = one.figures.where((own) => own.key == key).firstOrNull?.value ?? '';
+      final found = _amount.firstMatch(text)?.group(1);
+
+      return found == null ? null : Decimal.tryParse(found.replaceAll(',', ''));
+    }
+
+    final (now, was) = (amount('current'), amount('previous'));
+    if (now == null || was == null || now.negative || was.negative) return null;
+
+    return WasNow(
+      now: double.parse('$now'),
+      was: double.parse('$was'),
+      nowSays: const MoneyFormat().compact(now),
+      wasSays: const MoneyFormat().compact(was),
+      names: (strings('current.now'), strings('current.was')),
     );
   }
 }
@@ -358,6 +424,7 @@ class _OneTarget extends StatelessWidget {
     final isPast = remaining.isAvailable && at(remaining) < 0;
 
     return Tile(
+      matter: (hues) => hues.teal,
       title: figure == null
           ? strings('dashboard.target')
           : '${strings('dashboard.target')}: $figure',
@@ -386,12 +453,12 @@ class _OneTarget extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: Space.three),
-              Bullet(
-                value: at(achieved),
-                of: [at(goal), at(achieved)].reduce((a, b) => a > b ? a : b),
-                goal: isReached ? at(goal) : double.tryParse('$expected'),
-                color: isReached ? shades.good : shades.bone,
-                high: 14,
+              Capsules(
+                double.parse('${percent.decimal}'),
+                says: '${percent.decimal!.roundTo(2)}%',
+                pace: at(goal) > 0 && expected != null
+                    ? double.parse('$expected') / at(goal) * 100
+                    : null,
               ),
               if (!isReached && expected != null) ...[
                 const SizedBox(height: Space.two),
@@ -412,7 +479,7 @@ class _OneTarget extends StatelessWidget {
               (strings(isPast ? 'target.past' : 'target.remaining'), remaining),
               if (goal.isAvailable) (strings('dashboard.target'), goal),
             ].indexed) ...[
-              if (at > 0) const Divider(),
+              if (at > 0) const SizedBox(height: Space.one),
               EntryRow(
                 name: name,
                 figure: isPast && identical(metric, remaining)
@@ -439,63 +506,292 @@ class _OneTarget extends StatelessWidget {
   }
 }
 
-/// What was invoiced, and how much of it was kept and has come in: all on one scale.
-class _Earned extends StatelessWidget {
-  const _Earned({required this.headline, required this.margin});
+/// What was kept of it and what has come in: two blocks of colour, each with its own small drawing.
+class _Kept extends StatelessWidget {
+  const _Kept({
+    required this.answer,
+    required this.headline,
+    required this.margin,
+    required this.grain,
+    required this.auth,
+    required this.filters,
+  });
 
+  final Object answer;
   final Map<String, dynamic> headline;
   final Map<String, dynamic> margin;
+  final String grain;
+  final AuthController auth;
+  final FiltersController filters;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final share = Metric.from(margin['gross_margin_percent']);
-    final all = [
-      for (final key in const ['net_invoiced_sales', 'gross_profit', 'net_profit', 'collections'])
-        if (headline[key] != null) (key, strings('kpi.$key'), MetricSeries.from(headline[key])),
+    final hasShare = margin['gross_margin_percent'] != null;
+
+    return Bento([
+      if (headline['net_profit'] != null)
+        Span(
+          Wide.pair,
+          child: Block(
+            name: strings('kpi.net_profit'),
+            series: MetricSeries.from(headline['net_profit']),
+            hint: const MetricHint(metricKey: 'net_profit'),
+            block: (hues) => hues.violet,
+            drawing: hasShare && share.isAvailable
+                ? ShareDots(
+                    double.parse('${share.decimal}'),
+                    isEstimate: share.isEstimate,
+                    says: strings('kpi.gross_margin_percent'),
+                  )
+                : null,
+            foot: hasShare
+                ? (context) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 2,
+                    children: [
+                      Figure(share, kind: MetricKind.percent, marked: false),
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              strings('kpi.gross_margin_percent'),
+                              style: context.type.bodySmall,
+                            ),
+                          ),
+                          const MetricHint(metricKey: 'gross_margin_percent'),
+                        ],
+                      ),
+                    ],
+                  )
+                : null,
+          ),
+        ),
+      if (headline['collections'] != null)
+        Span(
+          Wide.pair,
+          child: Block(
+            name: strings('kpi.collections'),
+            series: MetricSeries.from(headline['collections']),
+            hint: const MetricHint(metricKey: 'collections'),
+            block: (hues) => hues.azure,
+            drawing: Later<AnalysisResult>(
+              beside: answer,
+              load: () => auth.intelligence.query({
+                ...filters.analyticsQuery,
+                'metrics': ['collections'],
+                'grain': grain,
+                'limit': 60,
+              }),
+              builder: (context, found) {
+                final plots = [
+                  for (final row in found?.rows ?? const <AnalysisRow>[])
+                    Plot(
+                      row.bucket ?? '',
+                      row.metrics['collections']?.isAvailable ?? false
+                          ? row.metrics['collections']!.decimal
+                          : null,
+                    ),
+                ];
+
+                return SizedBox(
+                  height: 92,
+                  child: plots.length < 2
+                      ? null
+                      : Course(plots, says: strings('kpi.collections'), high: 92),
+                );
+              },
+            ),
+          ),
+        ),
+    ]);
+  }
+}
+
+/// The current of the money: what was invoiced comes in by country, the cost and the expenses leave it, and what is
+/// left arrives. All of it is the server's. Where the invoices and the ledger differ the difference is a thread with
+/// its name, and no figure is made up for it. Under it the same figures as they are written, and how each moved.
+class _Flow extends StatelessWidget {
+  const _Flow({
+    required this.answer,
+    required this.headline,
+    required this.auth,
+    required this.filters,
+  });
+
+  final Object answer;
+  final Map<String, dynamic> headline;
+  final AuthController auth;
+  final FiltersController filters;
+
+  static double _at(Object? value) => double.tryParse('$value') ?? 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    MetricSeries? of(String key) => headline[key] == null ? null : MetricSeries.from(headline[key]);
+    final (invoiced, gross, net) = (of('net_invoiced_sales'), of('gross_profit'), of('net_profit'));
+    final rows = [
+      if (invoiced != null) ('net_invoiced_sales', strings('kpi.net_invoiced_sales'), invoiced),
+      if (gross != null) ('gross_profit', strings('kpi.gross_profit'), gross),
     ];
-    if (all.isEmpty) return const SizedBox.shrink();
-    final known = all.map((one) => one.$3.current).where((one) => one.isAvailable).firstOrNull;
+    if (rows.isEmpty) return const SizedBox.shrink();
+    final isKnown = [invoiced, gross, net].every((one) => one?.current.isAvailable ?? false);
+    final total = isKnown ? _at(invoiced!.current.raw) : 0.0;
+    final left = isKnown ? _at(net!.current.raw) : 0.0;
+    final gap = isKnown ? total - _at(gross!.current.meta['revenue'] ?? total) : 0.0;
 
     return Tile(
-      title: strings('dashboard.earned'),
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Bars([
-            for (final (key, name, series) in all)
-              Bar(
-                name,
-                series.current.isAvailable ? series.current.decimal : null,
-                mark: MetricHint(metricKey: key),
-                onTap: null,
-                isNotYet: series.current.isEstimate,
-                about: series.current.refusalText(
-                  strings.isArabic,
-                  strings.or,
-                  strings('metric.unavailable'),
-                ),
-                moved: series.movement == null ? null : Moved(series, isPreviousShown: false),
-              ),
-          ], measure: Measure(currency: known?.currency, decimals: known?.displayDecimals ?? 3)),
-          if (margin['gross_margin_percent'] != null) ...[
-            const Padding(
-              padding: EdgeInsets.only(top: Space.two),
-              child: Divider(),
+          Padding(
+            padding: Tile.room.copyWith(bottom: Space.three),
+            child: Headline(strings('current.flow'), about: strings('current.flowLabel')),
+          ),
+          if (isKnown && left > 0 && gap >= -1)
+            Later<AnalysisResult>(
+              beside: answer,
+              load: () => auth.intelligence.query({
+                ...filters.analyticsQuery,
+                'metrics': ['invoiced_total'],
+                'dimensions': ['country'],
+                'limit': 6,
+              }),
+              builder: (context, found) =>
+                  _river(context, found, total: total, gap: gap, left: left),
             ),
-            EntryRow(
-              name: strings('kpi.gross_margin_percent'),
-              mark: const MetricHint(metricKey: 'gross_margin_percent'),
-              onTap: explains(context, 'gross_margin_percent'),
-              about: share.refusalText(strings.isArabic, strings.or, strings('metric.unavailable')),
-              figure: Figure(share, kind: MetricKind.percent, marked: false),
+          Padding(
+            padding: Tile.room.copyWith(top: Space.two, bottom: Space.three),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (at, (key, name, series)) in rows.indexed) ...[
+                  if (at > 0) const SizedBox(height: Space.one),
+                  EntryRow(
+                    name: name,
+                    mark: MetricHint(metricKey: key),
+                    onTap: explains(context, key),
+                    about: series.current.refusalText(
+                      strings.isArabic,
+                      strings.or,
+                      strings('metric.unavailable'),
+                    ),
+                    figure: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Figure(series.current, marked: false),
+                        if (series.movement != null) Moved(series, isPreviousShown: false),
+                      ],
+                    ),
+                  ),
+                ],
+                Basis([
+                  for (final (_, name, series) in rows) (name, series.current),
+                  if (net != null) (strings('kpi.net_profit'), net.current),
+                ]),
+              ],
             ),
-          ],
-          Basis([
-            for (final (_, name, series) in all) (name, series.current),
-            (strings('kpi.gross_margin_percent'), share),
-          ]),
+          ),
         ],
+      ),
+    );
+  }
+
+  Widget _river(
+    BuildContext context,
+    AnalysisResult? found, {
+    required double total,
+    required double gap,
+    required double left,
+  }) {
+    final strings = Strings.of(context);
+    String brief(Object? value) =>
+        value == null ? '' : const MoneyFormat().compact(Decimal.tryParse('$value')!);
+    String share(double part) => '${(part / total * 100).toStringAsFixed(1)}%';
+    final (gross, net) = (
+      MetricSeries.from(headline['gross_profit']).current,
+      MetricSeries.from(headline['net_profit']).current,
+    );
+    final raw = MetricSeries.from(headline['net_invoiced_sales']).current.raw;
+    final (cost, operating, open) = (
+      gross.meta['cost_of_sales'],
+      net.meta['operating_expenses'],
+      net.meta['unclassified_expenses'],
+    );
+    final hues = context.hues;
+    final by = [hues.violet, hues.orchid, hues.azure, hues.sky, hues.teal, hues.mute];
+    final lands =
+        [
+          for (final row in found?.rows ?? const <AnalysisRow>[])
+            if (_at(row.metrics['invoiced_total']?.raw) > 0) row,
+        ]..sort((a, b) {
+          if ((a.keys['country'] == null) != (b.keys['country'] == null)) {
+            return a.keys['country'] == null ? 1 : -1;
+          }
+
+          return _at(b.metrics['invoiced_total']!.raw)
+              .compareTo(_at(a.metrics['invoiced_total']!.raw));
+        });
+    final whole = lands.fold(0.0, (sum, row) => sum + _at(row.metrics['invoiced_total']!.raw));
+
+    return River(
+      says: strings('current.flowLabel'),
+      whole: total,
+      left: left,
+      sources: (whole - total).abs() > 1 || lands.isEmpty
+          // By country it does not add up to the whole, or it is not known: then the whole alone is drawn.
+          ? [Water(strings('current.invoiced'), total, brief(raw), hue: hues.violet)]
+          : [
+              for (final (at, row) in lands.indexed)
+                Water(
+                  row.keys['country'] == null
+                      ? strings('current.noCountry')
+                      : countryIn(strings, row.keys['country']),
+                  _at(row.metrics['invoiced_total']!.raw),
+                  brief(row.metrics['invoiced_total']!.raw),
+                  hue: by[math.min(at, by.length - 1)],
+                  isUnsure: row.keys['country'] == null,
+                ),
+            ],
+      leaves: [
+        if (gap > 1) Water(strings('current.gap'), gap, strings('current.gapSay'), isUnsure: true),
+        if (cost != null) Water(strings('current.cost'), _at(cost), brief(cost), hue: hues.amber),
+        if (operating != null)
+          Water(strings('current.operating'), _at(operating), brief(operating), hue: hues.coral),
+        if (_at(open) > 0)
+          Water(strings('current.unclassified'), _at(open), brief(open), isUnsure: true),
+      ],
+      pool: (context, chosen) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+        child: Theme(
+          data: AppTheme.block(context.hues.lime),
+          child: Builder(
+            builder: (context) => Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              spacing: Space.three,
+              children: [
+                FittedBox(
+                  child: Text(
+                    share(chosen?.amount ?? left),
+                    textDirection: TextDirection.ltr,
+                    style: context.type.displaySmall?.copyWith(height: 1.1),
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    chosen == null
+                        ? strings('current.leftOf', {'left': brief(net.raw), 'whole': brief(raw)})
+                        : '${chosen.name} · ${chosen.said}',
+                    style: context.type.titleSmall,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -577,23 +873,53 @@ class _Position extends StatelessWidget {
     ];
     if (named.isEmpty) return const SizedBox.shrink();
 
-    return RowSheet(
+    return Tile(
       title: strings('dashboard.position'),
-      foot: named.any((one) => one.$3.isEstimate)
-          ? Basis([for (final (_, name, metric) in named) (name, metric)])
-          : null,
-      children: [
-        for (final (key, name, metric) in named)
-          EntryRow(
-            name: name,
-            mark: MetricHint(metricKey: key),
-            onTap: explains(context, key),
-            about: metric.refusalText(strings.isArabic, strings.or, strings('metric.unavailable')),
-            figure: Figure(metric),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Pillars(
+            [
+              for (final (key, name, metric) in named)
+                Pillar(
+                  name,
+                  metric.isAvailable ? metric.decimal : null,
+                  _hue(key),
+                  isBelow: key == 'payables',
+                  isNotYet: metric.isEstimate,
+                ),
+            ],
+            says: strings('dashboard.position'),
+            unknown: strings('metric.unavailable'),
           ),
-      ],
+          const SizedBox(height: Space.two),
+          for (final (at, (key, name, metric)) in named.indexed) ...[
+            if (at > 0) const SizedBox(height: Space.one),
+            EntryRow(
+              name: name,
+              lead: HueMark(_hue(key)),
+              mark: MetricHint(metricKey: key),
+              onTap: explains(context, key),
+              about: metric.refusalText(
+                strings.isArabic,
+                strings.or,
+                strings('metric.unavailable'),
+              ),
+              figure: Figure(metric),
+            ),
+          ],
+          Basis([for (final (_, name, metric) in named) (name, metric)]),
+        ],
+      ),
     );
   }
+
+  static HueStep Function(Spectrum hues) _hue(String key) => switch (key) {
+    'cash_position' => (hues) => hues.azure,
+    'stock_value' => (hues) => hues.amber,
+    'receivables' => (hues) => hues.coral,
+    _ => (hues) => hues.mute,
+  };
 }
 
 /// How many customers bought, and how many of them for the first time.
@@ -606,14 +932,21 @@ class _Customers extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final shades = context.shades;
     final series = MetricSeries.from(active);
     final total = Metric.from(customers['total']);
     final parts = [
-      for (final (key, color) in [('returning', null), ('new', shades.bone)])
-        if (customers[key] != null)
-          (strings('kpi.$key'), Metric.from(customers[key]).decimal, color),
+      for (final (key, hue) in <(String, HueStep Function(Spectrum hues))>[
+        ('new', (hues) => hues.lime),
+        ('returning', (hues) => hues.orchid),
+      ])
+        if (customers[key] != null) (strings('kpi.$key'), Metric.from(customers[key]), hue),
     ];
+    final counted = [
+      for (final (name, metric, hue) in parts)
+        if (metric.decimal case final many? when metric.isAvailable)
+          (name, double.parse('$many').round(), hue),
+    ];
+    final all = counted.fold(0, (sum, one) => sum + one.$2);
 
     return Tile(
       title: strings('dashboard.customers'),
@@ -644,21 +977,50 @@ class _Customers extends StatelessWidget {
                 ],
               ),
             ),
-          if (parts.isNotEmpty) ...[
-            const SizedBox(height: Space.two),
-            Parts(parts, says: strings('dashboard.customers')),
+          if (counted.length == parts.length && all > 0) ...[
+            const SizedBox(height: Space.three),
+            all > CountDots.most
+                ? Parts([
+                    for (final (name, metric, hue) in parts)
+                      (name, metric.decimal, hue(context.hues).hue),
+                  ], says: strings('dashboard.customers'))
+                : CountDots(counted, says: strings('dashboard.customers')),
+            const SizedBox(height: Space.three),
           ],
-          if (customers['total'] != null) ...[
-            const Divider(),
-            EntryRow(
-              name: strings('kpi.total'),
-              figure: Figure(total, kind: MetricKind.count),
-            ),
-          ],
+          Wrap(
+            spacing: Space.five,
+            runSpacing: Space.two,
+            children: [
+              for (final (name, metric, hue) in parts) _Count(name, metric, hue: hue),
+              if (customers['total'] != null) _Count(strings('kpi.total'), total),
+            ],
+          ),
         ],
       ),
     );
   }
+}
+
+/// A count of one kind beside its hue.
+class _Count extends StatelessWidget {
+  const _Count(this.name, this.metric, {this.hue});
+
+  final String name;
+  final Metric metric;
+  final HueStep Function(Spectrum hues)? hue;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 7,
+      children: [
+        if (hue != null) HueMark(hue!),
+        Figure(metric, kind: MetricKind.count, size: FigureSize.head),
+        Text(name, style: context.type.bodySmall),
+      ],
+    ),
+  );
 }
 
 /// What the figures above were measured in. Not decoration — a page of amounts with no
@@ -703,11 +1065,15 @@ class _DashboardShape extends StatelessWidget {
 }
 
 class _ShapeOfWaiting extends StatelessWidget {
-  const _ShapeOfWaiting();
+  const _ShapeOfWaiting({this.grip});
+
+  final Cuts? grip;
 
   @override
-  Widget build(BuildContext context) => const Tile(
-    child: Column(
+  Widget build(BuildContext context) => Tile(
+    grip: grip,
+    padding: Tile.room.copyWith(top: Tile.room.top + (grip?.topStart?.height ?? 0)),
+    child: const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: Space.three,
       children: [

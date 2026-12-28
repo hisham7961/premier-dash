@@ -6,7 +6,7 @@
  * to the page someone was reading rather than to page 1.
  */
 
-import { reactive, watch } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { adoptQuery } from '../lib/listState.js';
 import { useFilterStore } from '../stores/filters.js';
@@ -64,6 +64,14 @@ export function useListQuery({ defaults = {}, onChange = null, aside = [] } = {}
         push();
     }
 
+    /** Whether anything but the page and the order says which rows are here, and how to let them all in again. */
+    const narrows = (key) => !['page', 'per_page', 'sort', 'direction'].includes(key) && !aside.includes(key) && (query[key] ?? '') !== '' && query[key] !== base[key];
+    const isNarrowed = computed(() => Object.keys(query).some(narrows));
+    function letAll() {
+        Object.keys(query).filter(narrows).forEach((key) => { query[key] = base[key] ?? null; });
+        setPage(1);
+    }
+
     /** What the API should be called with: nulls dropped. */
     function params(extra = {}) {
         const out = { ...extra };
@@ -88,5 +96,5 @@ export function useListQuery({ defaults = {}, onChange = null, aside = [] } = {}
         watch(() => ({ ...query }), onChange, { deep: true });
     }
 
-    return { query, params, setPage, setPerPage, setSort, setFilter };
+    return { query, params, setPage, setPerPage, setSort, setFilter, isNarrowed, letAll };
 }

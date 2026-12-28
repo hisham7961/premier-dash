@@ -513,24 +513,34 @@ class Hues {
 enum HouseCenter {
   /// Lines of water.
   overview('violet', 'lime', 'current'),
+
   /// Water that falls.
   finance('azure', 'violet', 'falls'),
+
   /// Columns that rise.
   sales('violet', 'orchid', 'columns'),
+
   /// A cloth.
   customers('orchid', 'azure', 'weave'),
+
   /// Crates on a floor.
   stock('amber', 'teal', 'crates'),
+
   /// Threads that cross.
   strategy('teal', 'violet', 'threads'),
+
   /// The rings of a seal; coral only on what is late.
   legal('graphite', 'sky', 'seal'),
+
   /// Lines from system to system.
   enterprise('teal', 'azure', 'circuit'),
+
   /// Points in rows.
   workforce('sky', 'lime', 'swarm'),
+
   /// One line that becomes several.
   plans('violet', 'amber', 'branches'),
+
   /// A fine grid.
   tools('graphite', 'teal', 'grid');
 

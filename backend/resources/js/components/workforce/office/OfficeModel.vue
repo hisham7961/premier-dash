@@ -26,6 +26,8 @@ const props = defineProps({
     names: { type: Boolean, default: false },
     /** Rooms the page is narrowed to: the names of the others step back. */
     narrowed: { type: Array, default: null },
+    /** What lies over the picture at its edges, in pixels. */
+    rims: { type: Object, default: () => ({}) },
 });
 const emit = defineEmits(['pick', 'place', 'trouble', 'ready', 'slow', 'touched']);
 
@@ -69,27 +71,31 @@ const keep = (id) => (plate) => { const one = plate?.$el ?? plate; if (one) plat
 /** Lays the words where the engine says that things are. Written past Vue: it happens with every picture. */
 function lay() {
     if (!spots || !root.value) return;
-    const box = { width: root.value.clientWidth, height: root.value.clientHeight };
+    // The words keep to the part of the picture that is free, and are laid as if there were no other.
+    const { left = 0, right = 0, top = 0, bottom = 0 } = props.rims;
+    const box = { width: root.value.clientWidth - left - right, height: root.value.clientHeight - top - bottom };
+    const inFree = (one) => ({ ...one, x: one.x - left, y: one.y - top });
     const shown = new Map();
     if (place.value.building) {
-        const beside = besideTheHouse(spots.floors.filter(({ id }) => plates.has(`floor:${id}`)), (id) => sizeOf(`floor:${id}`), box);
+        const beside = besideTheHouse(spots.floors.filter(({ id }) => plates.has(`floor:${id}`)).map(inFree), (id) => sizeOf(`floor:${id}`), box);
         beside.forEach((one) => shown.set(`floor:${one.id}`, one));
-        lines.value = beside.filter(({ line }) => line !== null).map(({ id, line }) => ({ id, points: line, chosen: id === hovered.value }));
+        lines.value = beside.filter(({ line }) => line !== null).map(({ id, line }) => ({ id, points: line.map(([x, y]) => [x + left, y + top]), chosen: id === hovered.value }));
     } else {
         if (lines.value.length > 0) lines.value = [];
-        const at = new Map(spots.figures.map((one) => [one.id, one]));
+        const figures = spots.figures.map(inFree);
+        const at = new Map(figures.map((one) => [one.id, one]));
         const people = named.value.map(({ id }) => at.get(id)).filter(Boolean).map((one) => ({ ...one, y: one.y - 28 }));
         const chosen = withoutCovering(people.filter(({ id }) => id === props.picked), (id) => sizeOf(`who:${id}`), box);
         const own = new Map(shownRooms.value.map((room, index) => [room.id, index]));
-        const rooms = spots.rooms.filter(({ id }) => own.has(id)).map(({ id, wall }) => ({ ...wall, id })).sort((a, b) => Number(b.id === props.picked) - Number(a.id === props.picked) || Number(props.picture.counts.rooms[b.id]?.of ?? 0) - Number(props.picture.counts.rooms[a.id]?.of ?? 0));
-        const laid = withoutCovering(rooms, (id) => sizeOf(`room:${id}`), box, chosen, 44, { free: signs(spots.figures), last });
+        const rooms = spots.rooms.filter(({ id }) => own.has(id)).map(({ id, wall }) => ({ ...inFree(wall), id })).sort((a, b) => Number(b.id === props.picked) - Number(a.id === props.picked) || Number(props.picture.counts.rooms[b.id]?.of ?? 0) - Number(props.picture.counts.rooms[a.id]?.of ?? 0));
+        const laid = withoutCovering(rooms, (id) => sizeOf(`room:${id}`), box, chosen, 44, { free: signs(figures), last });
         laid.forEach((one) => shown.set(`room:${one.id}`, one));
         [...chosen, ...withoutCovering(people.filter(({ id }) => id !== props.picked), (id) => sizeOf(`who:${id}`), box, [...chosen, ...laid], 10)].forEach((one) => shown.set(`who:${one.id}`, one));
     }
     for (const [id, plate] of plates) {
         const at = shown.get(id);
         plate.style.visibility = at ? 'visible' : 'hidden';
-        if (at) plate.style.transform = `translate(${at.x}px, ${at.y}px)`;
+        if (at) plate.style.transform = `translate(${at.x + left}px, ${at.y + top}px)`;
     }
 }
 
@@ -108,7 +114,7 @@ async function open() {
         if (isGone) return;
         const style = getComputedStyle(root.value);
         office = openOffice(canvas.value, {
-            light: ui.resolvedTheme, motion: motionAllowed() ? 'full' : 'still', quality: 'auto', start: props.start,
+            light: ui.resolvedTheme, motion: motionAllowed() ? 'full' : 'still', quality: 'auto', start: props.start, rims: props.rims,
             sign: { name: inLocale(props.picture.office, 'name', locale.value) ?? '', font: style.fontFamily },
             marks: Object.fromEntries(['busy', 'waits', 'review', 'stopped', 'failed', 'done', 'old', 'off'].map((name) => [name, colourOf(style, name)])),
             onPick: (what) => { emit('touched'); emit('pick', what); },
@@ -151,6 +157,7 @@ watch(() => ui.resolvedTheme, (light) => office?.setLight(light));
 watch(() => props.picked, (id) => { office?.select(id); nextTick(lay); });
 watch([named, locale, () => props.narrowed], () => nextTick(lay));
 watch(hovered, () => nextTick(lay));
+watch(() => props.rims, (rims) => { office?.setRims(rims); nextTick(lay); });
 
 defineExpose({
     goTo: (where) => office?.view.goTo(where),
@@ -192,9 +199,9 @@ defineExpose({
 
 <style scoped>
 .model { position: relative; height: 100%; overflow: hidden; background: var(--hq-paper); }
-.model__canvas { display: block; width: 100%; height: 100%; opacity: 0; touch-action: none; transition: opacity 500ms var(--enter); }
+.model__canvas { display: block; width: 100%; height: 100%; opacity: 0; touch-action: none; transition: opacity var(--time-slow) var(--spring); }
 .model--ready .model__canvas { opacity: 1; }
-.model__canvas:focus-visible { outline: 2px solid var(--hq-teal-ink); outline-offset: -3px; border-radius: 14px; }
+.model__canvas:focus-visible { outline: 2px solid var(--hq-lead); outline-offset: -3px; border-radius: var(--corner-inner); }
 /* The picture is not mirrored, so its words are placed from its left edge in both languages. */
 .model__plates { position: absolute; inset: 0; pointer-events: none; direction: ltr; }
 /* From the same corner whichever way its own words run. */
@@ -202,21 +209,22 @@ defineExpose({
 .who {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding-block: 2px;
-    padding-inline: 4px 9px;
-    font-size: 12px;
-    line-height: 18px;
-    font-weight: 600;
+    gap: var(--space-1);
+    padding-block: var(--space-1);
+    padding-inline: var(--space-1) var(--space-2);
+    font-size: var(--type-0);
+    line-height: var(--leading-body);
+    font-weight: var(--weight-name);
     white-space: nowrap;
     color: var(--hq-ink);
     background: var(--hq-card);
-    border-radius: 12px;
-    box-shadow: var(--e2);
+    border-radius: var(--corner-small);
+    box-shadow: 0 4px 12px rgb(6 30 40 / 0.25);
 }
 .who__state { font-weight: 500; color: var(--hq-muted); }
-.who--chosen { color: var(--hq-on-teal); background: var(--hq-teal); }
+.who--chosen { color: var(--hq-on-chosen); background: var(--hq-chosen); }
 .who--chosen .who__state { color: inherit; opacity: 0.86; }
-.model__opening { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 12px; font-size: 14px; color: var(--hq-muted); }
-.model__opening > :last-child { width: 180px; }
+.model__opening { position: absolute; z-index: 2; inset-block-end: calc(var(--space-4) + v-bind("`${rims.bottom ?? 0}px`")); inset-inline: 0; display: grid; justify-items: center; gap: var(--space-2); pointer-events: none; }
+.model__opening > :last-child { width: 160px; }
+.model__opening p { margin: 0; padding: var(--space-2) var(--space-4); font-size: var(--type-1); font-weight: var(--weight-name); color: var(--hq-ink); background: var(--hq-glass); border-radius: var(--corner-pill); box-shadow: var(--hq-glass-shade); }
 </style>

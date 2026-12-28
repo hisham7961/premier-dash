@@ -296,6 +296,22 @@ final class WhatArrivedIsCountedOnceTest extends TestCase
     }
 
     #[Test]
+    public function what_is_asked_of_an_amount_and_a_day_stays_asked_whichever_days_are_looked_at(): void
+    {
+        // 1001 is asked about with the payment that names it, so of the two orders of 60 it is the other one that p-2 may belong to.
+        $this->ordered($this->at['store'], '1001', '60', '2026-05-09');
+        $this->charged($this->at['gateway'], 'p-1', '45', '2026-05-20', ['order_number' => '1001', 'currency' => 'SAR']);
+        $this->ordered($this->at['store'], '1002', '60', '2026-05-10');
+        $this->charged($this->at['gateway'], 'p-2', '60', '2026-05-10');
+        $asked = ['order 1001 > charge p-1 | - | proposed', 'order 1002 > charge p-2 | 60 KWD | proposed'];
+
+        foreach ([['2026-05-01', '2026-05-25'], ['2026-05-10', '2026-05-10'], ['2026-05-20', '2026-05-20'], ['2026-05-09', '2026-05-11'], ['2026-05-01', '2026-05-25']] as [$from, $to]) {
+            $this->all($from, $to);
+            $this->assertSame([$asked, 2], [$this->ties($this->ours), $this->countTies($this->ours)], $from.' '.$to);
+        }
+    }
+
+    #[Test]
     public function an_equal_number_of_another_source_is_a_question_unless_amount_currency_and_days_go_with_it(): void
     {
         $this->ordered($this->at['store'], '1001', '900', '2024-01-10');

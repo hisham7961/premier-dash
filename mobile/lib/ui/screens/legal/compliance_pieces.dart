@@ -450,7 +450,15 @@ class RowsCard extends StatelessWidget {
     this.foot = const [],
     this.empty,
     this.most,
+    this.rank = Rank.usual,
+    this.block,
   });
+
+  /// [Rank.signal] for the one of the page that needs somebody.
+  final Rank rank;
+
+  /// Makes a block of colour of it.
+  final HueStep Function(Spectrum hues)? block;
 
   /// Null inside a frame that has said it already.
   final String? title;
@@ -473,64 +481,71 @@ class RowsCard extends StatelessWidget {
   final int? most;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Tile(
+    padding: EdgeInsets.zero,
+    rank: rank,
+    block: block,
+    child: Builder(builder: _within),
+  );
+
+  Widget _within(BuildContext context) {
     final theme = Theme.of(context);
     final small = theme.textTheme.bodySmall;
     final clear = MediaQuery.textScalerOf(context).scale(14);
 
-    return Tile(
-      padding: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(18, 14, 10, 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (title case final title?)
+                Row(
+                  children: [
+                    Expanded(child: Headline(title)),
+                    if (action case (final words, final onTap)?) _EndButton(words, onTap),
+                  ],
+                ),
+              if (note case final words? when words.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(top: 2, end: 8),
+                  child: ProseText(words, style: small),
+                ),
+              for (final (at, part) in head.indexed)
+                Padding(
+                  // A field's name stands on its top edge, so the first keeps clear of the words above.
+                  padding: EdgeInsetsDirectional.only(top: at == 0 ? clear : 10, end: 8),
+                  child: part,
+                ),
+              if (empty case final words? when rows.isEmpty)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(top: 6, end: 8, bottom: 2),
+                  child: ProseText(words, style: theme.textTheme.bodyMedium),
+                ),
+            ],
+          ),
+        ),
+        if (most case final few?)
+          FewRows(rows, most: few)
+        else
+          for (final (at, row) in rows.indexed) ...[
+            at == 0 && title != null ? const RowLine() : const SizedBox(height: Space.one),
+            row,
+          ],
+        if (foot.isNotEmpty) ...[
+          const RowLine(),
           Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(18, 14, 10, 10),
+            padding: const EdgeInsets.fromLTRB(18, 10, 18, 14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (title case final title?)
-                  Row(
-                    children: [
-                      Expanded(child: Headline(title)),
-                      if (action case (final words, final onTap)?) _EndButton(words, onTap),
-                    ],
-                  ),
-                if (note case final words? when words.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(top: 2, end: 8),
-                    child: ProseText(words, style: small),
-                  ),
-                for (final (at, part) in head.indexed)
-                  Padding(
-                    // A field's name stands on its top edge, so the first keeps clear of the words above.
-                    padding: EdgeInsetsDirectional.only(top: at == 0 ? clear : 10, end: 8),
-                    child: part,
-                  ),
-                if (empty case final words? when rows.isEmpty)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(top: 6, end: 8, bottom: 2),
-                    child: ProseText(words, style: theme.textTheme.bodyMedium),
-                  ),
-              ],
+              spacing: 6,
+              children: foot,
             ),
           ),
-          if (most case final few?)
-            FewRows(rows, most: few)
-          else
-            for (final row in rows) ...[const RowLine(), row],
-          if (foot.isNotEmpty) ...[
-            const RowLine(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 10, 18, 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 6,
-                children: foot,
-              ),
-            ),
-          ],
         ],
-      ),
+      ],
     );
   }
 }
@@ -855,7 +870,10 @@ class FewRows extends StatelessWidget {
     builder: (context, shown, more) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final row in rows.take(shown)) ...[const RowLine(), row],
+        for (final (at, row) in rows.take(shown).indexed) ...[
+          at == 0 ? const RowLine() : const SizedBox(height: Space.one),
+          row,
+        ],
         if (more.isNotEmpty) ...[
           const RowLine(),
           Padding(padding: const EdgeInsets.fromLTRB(10, 2, 10, 6), child: more.single),

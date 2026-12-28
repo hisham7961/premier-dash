@@ -98,20 +98,20 @@ const about = (entry) => [entry.counterparty, inLocale(entry, 'journal', locale.
 .ledger th, .ledger td { padding: var(--space-3); vertical-align: baseline; color: var(--text); }
 .ledger :is(th, td):first-child { padding-inline-start: var(--space-4); }
 .ledger :is(th, td):last-child { padding-inline-end: var(--space-4); }
-.ledger thead th { font-size: var(--type-0); font-weight: 500; color: var(--text-muted); background: var(--surface-sunken); border-block-end: 1px solid var(--border); }
+.ledger thead th { font-size: var(--type-0); font-weight: var(--weight-text); color: var(--text-3); border-block-end: 1px solid var(--line); }
 .ledger .figure { text-align: var(--side-of-figures); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.ledger .date { white-space: nowrap; color: var(--text-muted); }
+.ledger .date { white-space: nowrap; color: var(--text-3); }
 .ledger .what { overflow-wrap: anywhere; }
 
-.owner { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-4); font-size: var(--type-2); font-weight: 500; }
-.owner__currency { font-size: var(--type-1); color: var(--text-muted); }
+.owner { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-4); font-size: var(--type-3); font-weight: var(--weight-lead); }
+.owner__currency { font-size: var(--type-1); color: var(--text-3); }
 .ledger .is-owner th { padding-block: var(--space-4) var(--space-2); }
-.ledger tbody + tbody .is-owner th { border-block-start: 1px solid var(--border-strong); }
-.ledger .is-account th { padding-block: var(--space-4) var(--space-2); font-weight: 500; }
-.code { margin-inline-end: var(--space-2); color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.under { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.ledger tbody + tbody .is-owner th { border-block-start: 1px solid var(--edge); }
+.ledger .is-account th { padding-block: var(--space-4) var(--space-2); font-size: var(--type-2); font-weight: var(--weight-name); }
+.code { margin-inline-end: var(--space-2); color: var(--text-3); font-variant-numeric: tabular-nums; }
+.under { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-3); }
 .under--facts { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); }
-.under a { color: var(--brand-ink); text-decoration-line: underline; }
+.under a { color: inherit; text-decoration-line: underline; }
 .under a:hover { text-decoration: underline; }
 
 /* On a phone an entry is its date, what it was for, then the side it stands on and the balance. */
@@ -125,7 +125,7 @@ const about = (entry) => [entry.counterparty, inLocale(entry, 'journal', locale.
     .ledger :is(th, td), .ledger :is(th, td):is(:first-child, :last-child), .ledger .is-owner th, .ledger .is-account th { padding: 0; }
     .ledger .date { font-size: var(--type-0); }
     .ledger .figure { display: flex; justify-content: space-between; gap: var(--space-3); }
-    .ledger .figure::before { content: attr(data-label); font-size: var(--type-1); color: var(--text-muted); }
+    .ledger .figure::before { content: attr(data-label); font-size: var(--type-1); color: var(--text-3); }
     .ledger .figure--none { display: none; }
 }
 </style>

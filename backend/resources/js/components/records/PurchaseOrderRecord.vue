@@ -11,18 +11,18 @@
  * "have we been billed for it" are most of why a purchase order is opened.
  */
 import { computed } from 'vue';
-import { RouterLink } from 'vue-router';
 import DataTable from '../DataTable.vue';
 import FigureText from '../ui/FigureText.vue';
 import NoteLine from '../ui/NoteLine.vue';
-import Progression from '../ui/Progression.vue';
 import Related from '../layout/Related.vue';
 import RecordFacts from './RecordFacts.vue';
+import Share from './Share.vue';
+import Sums from './Sums.vue';
+import Way from './Way.vue';
 import RecordHead from '../layout/RecordHead.vue';
 import Sheet from '../layout/Sheet.vue';
 import SheetPart from '../layout/SheetPart.vue';
 import { moneyDecimals } from '../../lib/money.js';
-import { useOpenable } from '../../composables/useOpenable.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDate, formatList, formatNumber } from '../../lib/format.js';
 
@@ -32,13 +32,6 @@ const props = defineProps({
 });
 
 const { t, locale } = useI18n();
-
-/*
- * Where this record is beside its register, the way to its own address is a link like any other: it is drawn only for
- * a reader whose places include that page, and is a line of text for anybody else.
- */
-const opens = useOpenable();
-const alone = computed(() => opens(`/purchase-orders/${props.order.id}`));
 
 const places = computed(() => moneyDecimals(props.order.currency_decimals));
 const items = computed(() => props.order.items ?? []);
@@ -61,11 +54,19 @@ const sourceFacts = computed(() => {
     return rows;
 });
 
+const told = computed(() => [
+    { key: 'date', label: t('purchases.date'), value: formatDate(props.order.date_order, locale.value) },
+    { key: 'expected', label: t('purchases.expected'), value: formatDate(props.order.expected_date, locale.value) },
+]);
+
+/** The bars of the two columns: a line against the largest line, and what has arrived of it against what was ordered. */
+const largest = computed(() => Math.max(0, ...items.value.map((item) => Number(item.subtotal ?? 0))));
+const shareOf = (row) => (largest.value > 0 && row.subtotal !== null && row.subtotal !== undefined ? Math.max(0, Number(row.subtotal)) / largest.value : null);
+const partOf = (some, row) => (some === null || some === undefined || !(Number(row.quantity) > 0) ? null : Number(some) / Number(row.quantity));
+
 const facts = computed(() => [
     ...sourceFacts.value,
-    { key: 'date', label: t('purchases.date'), value: formatDate(props.order.date_order, locale.value) },
     { key: 'approved', label: t('purchases.approved'), value: props.order.approved_at ? formatDate(props.order.approved_at, locale.value) : null },
-    { key: 'expected', label: t('purchases.expected'), value: formatDate(props.order.expected_date, locale.value) },
     { key: 'buyer', label: t('purchases.buyer'), value: props.order.buyer ?? '—' },
     { key: 'reference', label: t('purchases.reference'), value: props.order.supplier_reference },
     { key: 'read', label: t('record.lastRead'), value: props.order.synced_at ? formatDate(props.order.synced_at, locale.value) : null },
@@ -82,9 +83,9 @@ const steps = computed(() => {
     const order = props.order;
 
     return [
-        { key: 'state', label: t(`purchases.states.${order.state}`, {}, order.state), at: ['purchase', 'done'].includes(order.state) ? 'done' : (order.state === 'cancel' ? 'off' : 'none') },
-        { key: 'receipt', label: t(`purchases.receiptStates.${order.receipt_status}`, {}, order.receipt_status ?? '—'), at: RECEIPT_AT[order.receipt_status] ?? 'none' },
-        { key: 'billing', label: t(`purchases.invoiceStates.${order.invoice_status}`, {}, order.invoice_status ?? '—'), at: BILLING_AT[order.invoice_status] ?? 'none' },
+        { key: 'state', icon: 'purchases', label: t(`purchases.states.${order.state}`, {}, order.state), at: ['purchase', 'done'].includes(order.state) ? 'done' : (order.state === 'cancel' ? 'off' : 'none') },
+        { key: 'receipt', icon: 'deliveries', label: t(`purchases.receiptStates.${order.receipt_status}`, {}, order.receipt_status ?? '—'), at: RECEIPT_AT[order.receipt_status] ?? 'none' },
+        { key: 'billing', icon: 'invoices', label: t(`purchases.invoiceStates.${order.invoice_status}`, {}, order.invoice_status ?? '—'), at: BILLING_AT[order.invoice_status] ?? 'none' },
     ];
 });
 
@@ -142,65 +143,55 @@ const bills = computed(() => (props.order.bills?.documents ?? []).map((one) => (
       :under="order.supplier?.name ?? null"
       :figure-label="showsPricing ? inCurrency(t('purchases.amount')) : null"
       :level="inList ? 2 : 1"
+      :alone="inList ? `/purchase-orders/${order.id}` : null"
+      :told="told"
+      hue="amber"
     >
       <template v-if="showsPricing" #figure><FigureText :value="order.amount_total" :currency="order.currency" :decimals="places" :show-currency="false" /></template>
-      <template #standing><Progression :label="t('record.standing')" :steps="steps" /></template>
-      <template #acts>
-        <RouterLink v-if="inList && alone" class="po__alone" :to="alone">{{ t('record.openAlone') }}</RouterLink>
-      </template>
+      <template #standing><Way :label="t('record.standing')" :steps="steps" hue="amber" /></template>
     </RecordHead>
 
-    <Sheet :level="inList ? 3 : 2" :notes="[t('purchases.basisNote')]">
+    <Sheet apart :level="inList ? 3 : 2" :notes="[t('purchases.basisNote')]">
       <SheetPart :title="t('purchases.lines')" :level="inList ? 4 : 3" flush>
         <DataTable :columns="columns" :rows="items" :empty-text="t('table.noResults')">
           <template #cell-description="{ row }"><bdi>{{ row.description || '\u2014' }}</bdi></template>
           <template #cell-quantity="{ row }">{{ formatNumber(row.quantity, { locale, decimals: 2 }) }}</template>
-          <template #cell-received="{ row }">{{ formatNumber(row.received, { locale, decimals: 2 }) }}</template>
+          <template #cell-received="{ row }"><Share :of="partOf(row.received, row)" hue="teal">{{ formatNumber(row.received, { locale, decimals: 2 }) }}</Share></template>
           <template #cell-billed="{ row }">{{ formatNumber(row.billed, { locale, decimals: 2 }) }}</template>
           <template #cell-unit_price="{ row }">
             <FigureText :value="row.unit_price" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals, places)" :show-currency="false" />
           </template>
           <template #cell-subtotal="{ row }">
-            <FigureText :value="row.subtotal" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals, places)" :show-currency="false" />
+            <Share :of="shareOf(row)" hue="amber"><FigureText :value="row.subtotal" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals, places)" :show-currency="false" /></Share>
           </template>
         </DataTable>
         <!-- A role without supplier pricing gets the lines without the money, and is told that is why, rather than a shorter table it cannot account for. -->
         <div v-if="!showsPricing" class="po__withheld"><NoteLine :notes="[t('purchases.pricingForbidden')]" /></div>
       </SheetPart>
 
-      <SheetPart v-if="showsPricing" :title="inCurrency(t('record.money'))" :level="inList ? 4 : 3" beside>
-        <dl class="po__money">
-          <div v-for="line in money" :key="line.key" :class="{ 'po__money--leads': line.leads }">
-            <dt>{{ line.label }}</dt>
-            <dd class="figure-column"><FigureText :value="line.value" :currency="order.currency" :decimals="places" :show-currency="false" /></dd>
-          </div>
-        </dl>
-      </SheetPart>
-
+      <div class="papers">
       <SheetPart :title="t('purchases.relatedReceipts')" :level="inList ? 4 : 3">
-        <Related :title="t('purchases.relatedReceipts')" :told="order.receipts" :items="receipts" :nothing="t('purchases.noReceipts')" />
+        <Related :title="t('purchases.relatedReceipts')" :told="order.receipts" :items="receipts" :nothing="t('purchases.noReceipts')" icon="deliveries" hue="teal" />
       </SheetPart>
 
       <SheetPart :title="t('purchases.relatedBills')" :level="inList ? 4 : 3">
-        <Related :title="t('purchases.relatedBills')" :told="order.bills" :items="bills" :nothing="t('purchases.noBills')">
+        <Related :title="t('purchases.relatedBills')" :told="order.bills" :items="bills" :nothing="t('purchases.noBills')" icon="invoices" hue="coral">
           <template #figure="{ item }"><FigureText :value="item.amount" :currency="item.currency" :decimals="moneyDecimals(item.decimals)" :show-currency="item.currency !== order.currency" /></template>
         </Related>
       </SheetPart>
+      </div>
 
-      <template #margin><RecordFacts :facts="facts" /></template>
+      <template #margin>
+        <SheetPart v-if="showsPricing" :title="inCurrency(t('record.money'))" :level="inList ? 4 : 3">
+          <Sums :lines="money" :parts="[{ key: 'tax', value: order.amount_tax, hue: 'graphite' }]" :whole="order.amount_total" rest-hue="amber" :currency="order.currency" :decimals="places" />
+        </SheetPart>
+        <SheetPart :title="t('record.filing')" :level="inList ? 4 : 3"><RecordFacts :facts="facts" /></SheetPart>
+      </template>
     </Sheet>
   </div>
 </template>
 
 <style scoped>
-.po { display: grid; gap: var(--space-4); min-width: 0; }
-.po__alone { font-size: var(--type-1); }
-.po__withheld { padding: var(--space-4) var(--table-inset) 0; }
-.po__money { display: grid; gap: var(--space-2); margin: 0; }
-.po__money > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-4); }
-.po__money dt { font-size: var(--type-1); color: var(--text-2); }
-.po__money dd { margin: 0; font-size: var(--type-2); }
-.po__money--leads { padding-block-start: var(--space-2); border-block-start: 1px solid var(--line); }
-.po__money--leads dt { color: var(--text); }
-.po__money--leads dd { font-size: var(--type-3); }
+.po { display: grid; gap: var(--frame-gap); min-width: 0; }
+.po__withheld { padding: var(--space-4) var(--table-inset); }
 </style>

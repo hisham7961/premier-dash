@@ -15,13 +15,14 @@
  * the Data Explorer use, so the figure is rendered by one piece of code wherever it appears.
  * A record report is a table of declared columns.
  */
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import ClosedPart from '../components/ClosedPart.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import AskButton from '../components/AskButton.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
+import FilterBar from '../components/legal/FilterBar.vue';
 import FileNeeds from '../components/FileNeeds.vue';
 import AnalysisView from '../components/AnalysisView.vue';
 import AlertBanner from '../components/AlertBanner.vue';
@@ -30,6 +31,12 @@ import LedgerTable from '../components/LedgerTable.vue';
 import MoneyText from '../components/MoneyText.vue';
 import StateBlock from '../components/StateBlock.vue';
 import NoteLine from '../components/ui/NoteLine.vue';
+import Against from '../components/records/Against.vue';
+import Lanes from '../components/records/Lanes.vue';
+import Party from '../components/records/Party.vue';
+import ReportHead from '../components/reports/ReportHead.vue';
+import { formatDecimal } from '../lib/money.js';
+import { inView } from '../lib/share.js';
 import StatementTable from '../components/StatementTable.vue';
 import StatusChip from '../components/StatusChip.vue';
 import TablePager from '../components/TablePager.vue';
@@ -177,6 +184,8 @@ const tableColumns = computed(() =>
         sortKey: column.sort,
         align: isNumeric(column) ? 'end' : 'start',
         numeric: isNumeric(column),
+        share: column === moneyColumn.value ? inView(rows.value, (row) => row[column.id], (row) => currencyOf(row, column)) : undefined,
+        hue: column === moneyColumn.value ? 'azure' : undefined,
         // A date is one value. Broken over two lines it doubles the row height and reads as
         // two values, which on a phone is most of what a reader can see.
         nowrap: column.type === 'date' || column.type === 'status',
@@ -187,6 +196,45 @@ const tableColumns = computed(() =>
         mono: column.type === 'text' && /number|sku|document|reference/.test(column.id),
     })),
 );
+
+/*
+ * The answers of a statement, drawn in its head: its own totals of this period with those of the one before. One owner's books in one
+ * currency only, and only where there are few enough to be read as one picture.
+ */
+const answers = computed(() => {
+    const totals = shape.value === STATEMENT ? rows.value.filter((row) => row.level === 'total' && row.amount != null) : [];
+    const isOne = new Set(totals.map((row) => JSON.stringify([row.company, row.currency]))).size === 1;
+
+    return isOne && totals.length >= 2 && totals.length <= 7
+        ? totals.map((row) => ({ key: row.id, name: inLocale(row, 'line'), now: row.amount, before: row.prior ?? null, currency: row.currency }))
+        : [];
+});
+const columnName = (id) => inLocale(columns.value.find((column) => column.id === id), 'label');
+
+/*
+ * The largest of what a register of records lists, asked of the same report by the order it already takes. Drawn only where the report has one
+ * column of money and the five stand in one currency.
+ */
+const moneyColumn = computed(() => { const all = columns.value.filter(({ type }) => type === 'money'); return shape.value === RECORDS && all.length === 1 && all[0].sort ? all[0] : null; });
+const largest = useResource((signal) => reportsApi.run(chosen.value, { ...options(), page: 1, per_page: 5, sort: moneyColumn.value.sort, direction: 'desc' }, signal));
+const most = computed(() => {
+    const top = isRecords.value && moneyColumn.value && largest.data.value?.meta?.report === chosen.value ? largest.data.value?.data?.rows ?? [] : [];
+    const [first, second] = columns.value.filter(({ type, id }) => type === 'text' && !['currency', 'company'].includes(id));
+    if (top.length < 3 || !first || new Set(top.map((row) => currencyOf(row, moneyColumn.value))).size !== 1) return null;
+
+    return { currency: currencyOf(top[0], moneyColumn.value), items: top.map((row, n) => ({ key: `${n}`, name: [second, first].filter(Boolean).map(({ id }) => row[id]).filter(Boolean).join(' '), value: row[moneyColumn.value.id], to: documentOf(row) })) };
+});
+watch([moneyColumn, () => answer.data.value], () => { if (moneyColumn.value && isRecords.value && answerable.value) largest.load(); });
+const short = (value) => formatDecimal(String(value), { compact: true, decimals: 1, locale: locale.value });
+/** The chosen one is in view in the list as well, without moving the page. */
+const rail = ref(null);
+watch([chosen, categories], async () => {
+    await nextTick();
+    const [list, one] = [rail.value, rail.value?.querySelector('[aria-current]')];
+    if (one && (one.offsetTop < list.scrollTop || one.offsetTop > list.scrollTop + list.clientHeight - 60)) list.scrollTop = one.offsetTop - list.clientHeight / 2;
+});
+/** Whose name a column holds, by the hue of whoever it is. */
+const WHO = { customer: 'orchid', supplier: 'amber', partner: 'orchid', product: 'amber' };
 
 /** The caveats the visible columns carry, which is not the same as the report's own. */
 const columnNotes = computed(() =>
@@ -638,7 +686,7 @@ watch(() => filters.analyticsQuery, () => {
 
         <div v-else class="layout">
             <!-- The catalogue. A list, not a grid of cards: twenty reports in one glance. -->
-            <nav class="rail" :aria-label="t('reports.catalogue')">
+            <nav ref="rail" class="rail" :aria-label="t('reports.catalogue')">
                 <!--
                   Saved setups sit at the top of the same list as the reports, because from
                   where the reader stands that is what they are: a report, already set up.
@@ -724,8 +772,10 @@ watch(() => filters.analyticsQuery, () => {
                   re-running the same report refreshes its figures without replaying this.
                 -->
                 <div v-else :key="chosen" class="report reveal">
-                    <UiCard :title="label(report)" :subtitle="inLocale(report, 'description')">
-                        <template #actions>
+                    <ReportHead :name="label(report)" :says="inLocale(report, 'description')" :drawn="answers.length ? t('records.answers', { currency: answers[0].currency }) : most ? t('records.largest', { currency: most.currency }) : null">
+                        <template v-if="answers.length" #drawing><Against :label="label(report)" :items="answers" :now-name="columnName('amount')" :before-name="answers.some(({ before }) => before !== null) ? columnName('prior') : null" /></template>
+                        <template v-else-if="most" #drawing><Lanes :label="t('records.largest', { currency: most.currency })" :items="most.items" :say="short" hue="azure" /></template>
+                        <template #acts>
                             <!--
                               Asked about the report that is open, not about the page. A report
                               with no data behind it here is not worth asking about, so the
@@ -738,7 +788,7 @@ watch(() => filters.analyticsQuery, () => {
                                 :label="label(report)"
                             />
                             <UiButton
-                                variant="ghost"
+                                variant="secondary"
                                 size="sm"
                                 :disabled="meta?.available === false"
                                 @click="saveOpen = true"
@@ -747,7 +797,7 @@ watch(() => filters.analyticsQuery, () => {
                             </UiButton>
                             <UiButton
                                 v-if="mayTake"
-                                variant="ghost"
+                                variant="secondary"
                                 size="sm"
                                 :disabled="meta?.available === false"
                                 @click="openSchedule()"
@@ -764,7 +814,7 @@ watch(() => filters.analyticsQuery, () => {
                                 <UiButton
                                     v-for="format in (meta?.formats ?? [])"
                                     :key="format"
-                                    variant="ghost"
+                                    variant="secondary"
                                     size="sm"
                                     :disabled="!mayTake || meta?.available === false"
                                     :loading="exporting === format"
@@ -783,29 +833,6 @@ watch(() => filters.analyticsQuery, () => {
                             :body="unavailableReason"
                         />
 
-                        <div v-if="groupingOptions.length || grainOptions.length || report?.responds_to_tax || viewOptions.length > 1" class="controls">
-                            <UiField v-if="groupingOptions.length" :label="t('reports.grouping')">
-                                <UiSelect
-                                    :model-value="grouping ?? ''"
-                                    :options="groupingOptions"
-                                    @update:model-value="grouping = $event || null; page = 1; run()"
-                                />
-                            </UiField>
-                            <UiField v-if="grainOptions.length" :label="t('reports.bucket')">
-                                <UiSelect
-                                    :model-value="grain ?? (meta?.grain ?? '')"
-                                    :options="grainOptions"
-                                    @update:model-value="grain = $event || null; page = 1; run()"
-                                />
-                            </UiField>
-                            <UiField v-if="report?.responds_to_tax" :label="t('reports.tax')">
-                                <UiSelect :model-value="filters.tax" :options="taxOptions" @update:model-value="filters.setTax($event)" />
-                            </UiField>
-                            <UiField v-if="viewOptions.length > 1" :label="t('reports.viewLabel')">
-                                <UiSelect v-model="view" :options="viewOptions" />
-                            </UiField>
-                        </div>
-
                         <!--
                             Everything that says how to read this report: what the engine remarked, how it was
                             measured, which breakdown is withheld and what a column means. They were four stacks of
@@ -816,7 +843,29 @@ watch(() => filters.analyticsQuery, () => {
                             :notes="[...remarks, methodology, ...withheldDimensions.map((entry) => entry.text), ...columnNotes]"
                             marked
                         />
-                    </UiCard>
+                    </ReportHead>
+                    <FilterBar v-if="groupingOptions.length || grainOptions.length || report?.responds_to_tax || viewOptions.length > 1">
+                        <UiField v-if="groupingOptions.length" :label="t('reports.grouping')">
+                            <UiSelect
+                                :model-value="grouping ?? ''"
+                                :options="groupingOptions"
+                                @update:model-value="grouping = $event || null; page = 1; run()"
+                            />
+                        </UiField>
+                        <UiField v-if="grainOptions.length" :label="t('reports.bucket')">
+                            <UiSelect
+                                :model-value="grain ?? (meta?.grain ?? '')"
+                                :options="grainOptions"
+                                @update:model-value="grain = $event || null; page = 1; run()"
+                            />
+                        </UiField>
+                        <UiField v-if="report?.responds_to_tax" :label="t('reports.tax')">
+                            <UiSelect :model-value="filters.tax" :options="taxOptions" @update:model-value="filters.setTax($event)" />
+                        </UiField>
+                        <UiField v-if="viewOptions.length > 1" :label="t('reports.viewLabel')">
+                            <UiSelect v-model="view" :options="viewOptions" />
+                        </UiField>
+                    </FilterBar>
 
                     <!--
                       A report its sources cannot answer shows the banner above and nothing
@@ -858,12 +907,13 @@ watch(() => filters.analyticsQuery, () => {
                                 />
                                 <span v-else-if="column.type === 'date'">{{ formatDate(row[column.id], locale) }}</span>
                                 <bdi v-else-if="column.localised">{{ inLocale(row, column.id) ?? row[column.id] ?? '—' }}</bdi>
+                                <Party v-else-if="WHO[column.id] && row[column.id]" :name="String(row[column.id])" :hue="WHO[column.id]" :icon="column.id === 'product' ? 'products' : null" />
                                 <bdi v-else>{{ row[column.id] ?? '—' }}</bdi>
                             </template>
                         </DataTable>
 
                         <template v-if="rows.length && (shape !== STATEMENT || meta.total > rows.length)" #footer>
-                            <TablePager :meta="meta" @page="setPage" @per-page="setPerPage" />
+                            <TablePager rows :meta="meta" @page="setPage" @per-page="setPerPage" />
                         </template>
                     </UiCard>
 
@@ -883,7 +933,7 @@ watch(() => filters.analyticsQuery, () => {
                         />
 
                         <template #footer>
-                            <TablePager :meta="meta" @page="setPage" @per-page="setPerPage" />
+                            <TablePager rows :meta="meta" @page="setPage" @per-page="setPerPage" />
                         </template>
                     </UiCard>
 
@@ -987,13 +1037,13 @@ watch(() => filters.analyticsQuery, () => {
 
 .layout {
     display: grid;
-    gap: var(--space-4);
-    grid-template-columns: 1fr;
+    gap: var(--frame-gap);
+    grid-template-columns: minmax(0, 1fr);
     align-items: start;
 }
 @media (min-width: 1040px) {
     .layout { grid-template-columns: 248px minmax(0, 1fr); }
-    .rail { position: sticky; top: 12px; }
+    .layout > .rail { position: sticky; top: 12px; }
 }
 
 /*
@@ -1001,9 +1051,11 @@ watch(() => filters.analyticsQuery, () => {
  * twenty cards is five screens of scrolling to find the one you wanted.
  */
 .rail {
-    border-radius: var(--radius-md);
-    background: var(--surface);
-    padding: var(--space-2);
+    border-radius: var(--corner-tile);
+    background: var(--tile);
+    box-shadow: var(--sheet-shade);
+    position: relative;
+    padding: var(--space-3);
     max-height: calc(100vh - 32px);
     overflow-y: auto;
 }
@@ -1016,10 +1068,10 @@ watch(() => filters.analyticsQuery, () => {
  */
 @media (max-width: 1039px) {
     .rail {
-        max-height: 42vh;
+        max-height: 28vh;
     }
 }
-.rail__group + .rail__group { margin-top: var(--space-1); border-top: 1px solid var(--border); padding-top: var(--space-1); }
+.rail__group + .rail__group { margin-top: var(--space-1); border-top: 1px solid var(--line); padding-top: var(--space-1); }
 .rail__heading {
     color: var(--text-muted);
     padding: var(--space-2) var(--space-3) var(--space-1);
@@ -1035,7 +1087,7 @@ watch(() => filters.analyticsQuery, () => {
     width: 100%;
     padding: var(--space-2) var(--space-3);
     border: 0;
-    border-radius: var(--radius-sm);
+    border-radius: var(--corner-small);
     background: transparent;
     color: var(--text);
     font: inherit;
@@ -1044,11 +1096,7 @@ watch(() => filters.analyticsQuery, () => {
 }
 .rail__item:hover { background: var(--surface-sunken); }
 .rail__item:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: -2px; }
-.rail__item--on {
-    background: var(--brand-100);
-    color: var(--brand-800);
-    font-weight: 500;
-}
+.rail__item--on, .rail__item--on:hover { background: var(--bone); color: var(--on-bone); font-weight: var(--weight-name); }
 .rail__item--off:not(.rail__item--on) .rail__name { color: var(--text-muted); }
 .rail__closed { margin: 0; padding: 0 var(--space-3); }
 .rail__closed dt { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) 0; color: var(--text-muted); }
@@ -1062,19 +1110,9 @@ watch(() => filters.analyticsQuery, () => {
 /* On the ground of the chosen one the quieter ink is too faint. */
 .rail__item--on .rail__flag { color: inherit; }
 
-.main { display: grid; gap: var(--space-4); }
+.main { display: grid; gap: var(--frame-gap); min-width: 0; }
 /* The chosen report's own stack, so wrapping it for the reveal changes no geometry. */
-.report { display: grid; gap: var(--space-4); }
-
-.controls {
-    display: grid;
-    gap: var(--space-2);
-    grid-template-columns: 1fr;
-    margin-top: var(--space-3);
-}
-@media (min-width: 720px) {
-    .controls { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
-}
+.report { display: grid; gap: var(--frame-gap); min-width: 0; }
 
 .note {
     color: var(--text-muted);
@@ -1084,6 +1122,7 @@ watch(() => filters.analyticsQuery, () => {
 .stamp { color: var(--text-muted); margin: 0; }
 .opens { color: var(--brand-ink); text-decoration-line: underline; }
 .opens:hover { text-decoration: underline; }
+.report :deep(.pager) { padding: var(--space-3) 0 0; }
 .export-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
 .export-label { color: var(--text-muted); align-self: center; margin-inline-end: var(--space-1); }
 

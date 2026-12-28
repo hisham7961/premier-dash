@@ -120,8 +120,8 @@ into the line: `premier:things-match` 0.5 s and `premier:ties-work` 0.6 s (7 com
 `premier:hub-clear` 0.9 s, `premier:connect-due` 1.7 s (3 streams late). What the line then holds is the work itself.
 
 The heaviest of that work is the tying of what belongs together. A month of one company with 100,000 invented orders, their payments,
-280 payouts and the movements of the bank was gone over twice beside other work on the same machine (load 10, one run each): its ties took
-26 seconds the first time and 56 when all of them stood already, its cases 61 and 92. `ManyAtOnceTest` holds each of the two rounds,
+280 payouts and the movements of the bank was gone over twice beside other work on the same machine (load 9, one run each): its ties took
+32 seconds the first time and 19 when all of them stood already, its cases 19 and 17. `ManyAtOnceTest` holds each of the two rounds,
 ties and cases together, under two minutes in every build.
 
 ### What survives when something is taken away
@@ -348,6 +348,8 @@ Files a person brought in and reports that were made lie with the stored files a
 ### A backup, and what a restore leaves
 
 `scripts/backup.sh` takes the whole database and every stored file, so nothing of the center needs a step of its own. The keys of the providers are in it, sealed with `APP_KEY`: without that key they are entered again, one by one.
+
+`scripts/restore.sh` lets the database look at its own tables before anybody asks: a dump does not carry what it had learned about them, and in a trial with 100,000 orders and none of that known, looking for what does not agree stood for more than twelve minutes where it otherwise takes about one.
 
 After a restore over the live database `premier:after-restore --write` puts away what belongs to the database that was replaced: work that waited, sign-ins, held places. A reading that was under way goes on by itself behind
 its last whole page. **What only a person knows:** a stop, an account that was ended or a right that was taken away after the backup was taken is not in it. The command says whether the center is on and how many stops stand.

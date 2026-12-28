@@ -86,7 +86,7 @@ export function firstLook(models, aspect) {
 /**
  * @param {HTMLCanvasElement} canvas
  * @param {{offices: {id: string, floors: number, character?: object, lit?: number[]}[], light?: 'light'|'dark', motion?: 'full'|'calm'|'still', quality?: string,
- *   onPick?: Function, onHover?: Function, onSpots?: Function, onReady?: Function, onTrouble?: Function}} options
+ *   rims?: {top?: number, right?: number, bottom?: number, left?: number}, onPick?: Function, onHover?: Function, onSpots?: Function, onReady?: Function, onTrouble?: Function}} options
  */
 export function openTable(canvas, options = {}) {
     let renderer;
@@ -102,6 +102,13 @@ export function openTable(canvas, options = {}) {
     let step = asked === 'auto' ? firstStep({ small: Math.min(screen.width, screen.height) < 600, cores: navigator.hardwareConcurrency, memory: navigator.deviceMemory, processor: drawsByItself(renderer.getContext()) }) : asked;
     let [frame, last, closed, asleep, lost, ready, chosen, hovered] = [0, 0, false, false, false, false, null, null];
     let aspect = 1.6;
+    let rims = { top: 0, right: 0, bottom: 0, left: 0, ...options.rims }; // so much of the picture lies under the panels of the page: the houses stand in what is left, the table goes on beneath them
+    /** What is left of the picture, in CSS pixels: never less than a third of it. */
+    const open = () => {
+        const [w, h] = [canvas.clientWidth || 16, canvas.clientHeight || 9];
+        const [wide, high] = [Math.min(1, (w * 0.67) / Math.max(1, rims.left + rims.right)), Math.min(1, (h * 0.67) / Math.max(1, rims.top + rims.bottom))];
+        return { x: rims.left * wide, y: rims.top * high, w: w - (rims.left + rims.right) * wide, h: h - (rims.top + rims.bottom) * high };
+    };
     const home = { x: 0, y: 4, z: 0, far: 200, turn: 18, tilt: 20, lens: LENS };
     const want = { ...home };
     const now = { ...home };
@@ -191,8 +198,10 @@ export function openTable(canvas, options = {}) {
         if (!w || !h) return;
         renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio ?? 1, DENSE[step]));
         renderer.setSize(w, h, false);
-        const changed = Math.abs(aspect - w / h) > 1e-3;
-        aspect = w / h;
+        const left = open();
+        const changed = Math.abs(aspect - left.w / left.h) > 1e-3;
+        aspect = left.w / left.h;
+        if (left.w === w && left.h === h) camera.clearViewOffset(); else camera.setViewOffset(left.w, left.h, -left.x, -left.y, w, h);
         if (changed && models.length) place();
         invalidate();
     }
@@ -219,10 +228,10 @@ export function openTable(canvas, options = {}) {
         camera.updateProjectionMatrix(); camera.updateMatrixWorld();
         renderer.info.reset();
         renderer.render(scene, camera);
-        const [w, h] = [canvas.clientWidth, canvas.clientHeight];
+        const { x, y, w, h } = open();
         options.onSpots?.(models.map((m) => {
             const at = inPicture({ x: m.at.x + (BOARD.x1 + BOARD.x2) / 2, y: 0.4, z: m.at.z + BOARD.z2 }, now, aspect);
-            return { id: m.id, x: ((at.x + 1) / 2) * w, y: ((1 - at.y) / 2) * h, seen: Math.abs(at.x) <= 1 && Math.abs(at.y) <= 1, far: at.deep };
+            return { id: m.id, x: x + ((at.x + 1) / 2) * w, y: y + ((1 - at.y) / 2) * h, seen: Math.abs(at.x) <= 1 && Math.abs(at.y) <= 1, far: at.deep };
         }));
         last = rests ? 0 : time;
         if (!rests) invalidate();
@@ -302,8 +311,9 @@ export function openTable(canvas, options = {}) {
             if (!same) place();
             invalidate();
         },
-        setLight(name) { light = name; for (const l of [table, ...models.map((m) => m.look)]) l.hour(name); invalidate(); },
+        setLight(name) { light = name; for (const l of [table, ...models.map((m) => m.look)]) l.hour(name, name === 'dark' ? 23 : null); invalidate(); }, // the night of the one house, not the last light of its evening
         setMotion(motion) { still = motion === 'still'; invalidate(); },
+        setRims(next) { rims = { ...rims, ...next }; size(); },
         setQuality(quality) { asked = quality; step = quality === 'auto' ? step : quality; watch.restart(step); size(); },
         select(id) { chosen = id; invalidate(); },
         view, pick,

@@ -253,9 +253,9 @@ class _RankingPanelState extends State<RankingPanel> with FollowsReading<Ranking
                 ),
               ),
             for (final format in const ['csv', 'xlsx', 'pdf'])
-              ListTile(
-                title: Text(format.toUpperCase()),
-                trailing: const Icon(Signs.download),
+              EntryRow(
+                name: format.toUpperCase(),
+                lead: const SignMark(Signs.download),
                 onTap: () => Navigator.of(sheetContext).pop(format),
               ),
             const SizedBox(height: 8),
@@ -726,7 +726,7 @@ class _RankedRow extends StatelessWidget {
     return EntryRow(
       name: label,
       lead: SizedBox(
-        width: 18,
+        width: MediaQuery.textScalerOf(context).scale(18),
         child: Text(
           '$index',
           style: context.type.labelSmall?.copyWith(
@@ -756,7 +756,7 @@ class _RankedRow extends StatelessWidget {
               strings('ranking.new'),
               style: context.type.labelSmall?.copyWith(color: context.shades.text3),
             ),
-          ProgressBar(percent: share, height: 4),
+          ProgressBar(percent: share, height: 8),
         ],
       ),
     );

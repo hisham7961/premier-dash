@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/money.dart';
 import '../../../l10n/strings.dart';
+import '../../../theme/app_theme.dart';
 import '../touch.dart';
 import 'drawing.dart';
 
@@ -218,7 +219,7 @@ class _Flow extends Painted {
           ..clipPath(path);
         final box = path.getBounds();
         final ink = Paint()
-          ..color = isChosen ? shades.bone : shades.edge
+          ..color = isChosen ? shades.accentInk : hues.hatch
           ..strokeWidth = 1.4;
         for (var x = box.left - box.height; x < box.right; x += 7) {
           canvas.drawLine(Offset(x, box.bottom), Offset(x + box.height, box.top), ink);
@@ -228,9 +229,9 @@ class _Flow extends Painted {
         canvas.drawPath(
           path,
           Paint()
-            ..color = isChosen
-                ? shades.bone
-                : shades.body.withValues(alpha: chosen == null ? 0.85 : 0.4),
+            ..shader = (isChosen ? hues.lime : own.behind(shades.tile, chosen == null ? 0.9 : 0.35))
+                .run()
+                .createShader(path.getBounds()),
         );
       }
     }

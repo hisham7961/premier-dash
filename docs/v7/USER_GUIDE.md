@@ -2,6 +2,8 @@
 
 The same pages are on the web and on the phone, in English and Arabic. Everything here reads. Nothing you press changes a shop, an advertisement, a payment or a record in Odoo.
 
+Every picture here shows an invented company with invented records. The look of the whole product is being worked on, so a page may look different from its picture. What it says is the same.
+
 ملخّص بالعربية في آخر الصفحة.
 
 ## 1. Before there is anything to see
@@ -16,6 +18,14 @@ The center is off after an update. The owner turns it on for the installation an
 | 4. Give it the right to read. The page names the scopes to choose at the provider, and refuses or warns about a key that could do more | the account's own page | `enterprise.connect`, with the password asked again |
 | 5. Say which company each store, account or bank belongs to. Nothing is read before | the account's own page | `enterprise.assign_sources` |
 | 6. Try it on one day, look at what came, and turn reading on | the account's own page | `enterprise.connect` |
+
+![The list of systems that can be connected](pictures/catalogue-en.webp)
+
+*The catalogue. Each system says what it tells, what it asks of you and how far its connection is proven. "Tried on invented answers" means that no real account has been read yet.*
+
+![The page of one system before it is connected](pictures/connector-en.webp)
+
+*One system before it is connected: what it can tell, what it does not tell, and the rights to choose at the provider.*
 
 A system that gives no way to read it can still be brought in as a file (`/enterprise/integrations/files`): a statement of a bank, a settlement of a payer, a table. The page shows what it understood before anything is kept, and a file can be taken back whole.
 
@@ -44,6 +54,42 @@ A system that gives no way to read it can still be brought in as a file (`/enter
 | **Technology** `/enterprise/technology` | What does each project bring and cost? Do the services run? What is paid and not used? | Time nobody watched is neither up nor down |
 | **Excellence** `/enterprise/excellence` | Where does work wait? What was agreed? What could be better, and what did it bring? | It speaks of work and never of how good a person is |
 
+![The control tower on the page of what matters today](pictures/tower-en.webp)
+
+*The control tower. The line above the table says how sure the page is and from when it is. Under it stands what comes first, each with why it is there, how sure it is and who has it.*
+
+![The connected systems at a glance](pictures/integrations-en.webp)
+
+*Integrations. What needs you comes first, then what is read well, what has gaps and what is not read.*
+
+![What the figures of the center mean](pictures/data-en.webp)
+
+*Data and trust. Every figure of the center with what it is, what it is not and how it is worked out.*
+
+![What advertising brought, with what to look at first](pictures/marketing-en.webp)
+
+*Marketing. "Partly there" says that something is missing before any figure is read. Open the line to see what.*
+
+![Commerce on the page of missing money](pictures/commerce-en.webp)
+
+*Commerce. It opens with what was sold and not billed or not paid. The orders, prices, returns and customers are beside it.*
+
+![Treasury on the page of missing money](pictures/treasury-en.webp)
+
+*Treasury. "Out of date" names a source that has not been read lately. The amounts stand with their currency and are never added where one sale could be in two of them.*
+
+![The way of goods today](pictures/supply-en.webp)
+
+*Supply. What is ordered, late, on its way and in customs, and which articles will be gone soon.*
+
+![The projects of a software company at a glance](pictures/technology-en.webp)
+
+*Technology, for a software company: what subscriptions bring in a month, who holds one, and what the services cost.*
+
+![Improvements and where they stand](pictures/excellence-en.webp)
+
+*Operational excellence. Each improvement from its discovery to what it was worth.*
+
 ## 4. What you do here
 
 | You want to | Go to | What happens |
@@ -58,6 +104,18 @@ A system that gives no way to read it can still be brought in as a file (`/enter
 | Write down what a contract promises | Agreements (`/enterprise/agreements`) | One enters it, another verifies it. Then the areas say what happened beside it |
 | Write down how something is done here | How things are done here, in Excellence | One version holds at a time. Work begun by an older one ends by it |
 | Prepare for a service that fails | When something is gone, in Excellence | What hangs on it, who can take over, and which plan was tried when |
+
+![One case in which both sides agree](pictures/case-en.webp)
+
+*A case. What was expected and what was seen, the difference, the payout and the movement at the bank that were tied, and why.*
+
+![How much of what was sold hangs together](pictures/money-en.webp)
+
+*The way of the money. How much of the orders, payments and refunds is tied to the bank, and why the rest is not.*
+
+![The page on which an assumption is tried](pictures/what-if-en.webp)
+
+*What if. Choose what to change and see what it would do. Nothing outside this page changes.*
 
 ## 5. Being told
 
@@ -78,6 +136,12 @@ Turn the guardians of the areas on under Guardians (`/strategy/guardians`): each
 
 Every page can be used with the keyboard alone and is read out in order. No state is told by colour only. Letters can be made twice as large, and movement stops where your device asks for that. In Arabic the pages run from right to left while amounts, codes and dates stay readable the way they are written. Dates are those of the office; the times of a source also say their own zone.
 
+| | | |
+|---|---|---|
+| ![The control tower on a phone, in English](pictures/tower-en-phone.webp) | ![The control tower on a phone, in Arabic](pictures/tower-ar-phone.webp) | ![Treasury on a phone, in Arabic](pictures/treasury-ar-phone.webp) |
+
+*The same pages on a narrow window. What is a table on a desk is a list here.*
+
 ## 8. ملخّص بالعربية
 
 - **ما هو؟** مركز يقرأ المتاجر والإعلانات وشركات الدفع والبنوك والشحن والخدمات السحابية إلى جانب Odoo، ويضعها أمامك في تسعة أقسام. وهو يقرأ فقط: لا يدفع ولا يعلن ولا يغيّر شيئاً في أي نظام خارجي ولا في Odoo.
@@ -88,3 +152,15 @@ Every page can be used with the keyboard alone and is read out in order. No stat
 - **ما يحتاج قراراً يمرّ بشخصين:** من يُعتمد قوله، والفروق الكبيرة، والميزانيات، وبنود العقود، وقيمة التحسينات.
 - **الحرّاس** مغلقون حتى تشغّلهم، وينبّهون ولا ينفّذون شيئاً.
 - **للإيقاف الفوري:** صفحة الإيقاف في إعدادات المركز توقف القراءة من حساب أو مزوّد أو من الجميع، ويبقى المسجَّل متاحاً للقراءة.
+
+![برج المراقبة: ما يهم اليوم](pictures/tower-ar.webp)
+
+*برج المراقبة. السطر الأول يقول مدى اكتمال ما تراه وتاريخه، ثم يأتي ما يحتاج أحدًا أولًا وسبب ظهوره. الشركة والسجلات في كل الصور مُختلَقة.*
+
+![الخزينة: الأموال الناقصة](pictures/treasury-ar.webp)
+
+*الخزينة. «قديم» تعني أن مصدرًا لم يُقرأ منذ مدة، وتقول الصفحة أيّها.*
+
+![التجارة: الأموال الناقصة](pictures/commerce-ar.webp)
+
+*التجارة. تبدأ بما بيع ولم يُفوتر أو لم يُدفع، وبجانبه الطلبات والأسعار والمرتجعات.*

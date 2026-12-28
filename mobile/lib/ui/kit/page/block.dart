@@ -1,0 +1,149 @@
+/// A figure on a block of colour, and what is asked for after the page is there.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../l10n/strings.dart';
+import '../../../models/metric.dart';
+import '../../../theme/app_theme.dart';
+import '../figure.dart';
+import '../tile.dart';
+import 'known.dart';
+
+/// One figure on a block of colour: its name, how it moved, a small drawing, and what stands under that.
+class Block extends StatelessWidget {
+  const Block({
+    super.key,
+    required this.name,
+    required this.series,
+    required this.block,
+    this.kind = MetricKind.money,
+    this.hint,
+    this.drawing,
+    this.foot,
+    this.onOpen,
+    this.openSays,
+  });
+
+  final String name;
+  final MetricSeries series;
+  final MetricKind kind;
+
+  /// The hue of its matter.
+  final HueStep Function(Spectrum hues) block;
+
+  /// Behind the name: the way to what it means.
+  final Widget? hint;
+  final Widget? drawing;
+
+  /// Under the drawing. It is given the context on the block, whose ink it takes.
+  final WidgetBuilder? foot;
+  final void Function(BuildContext tile)? onOpen;
+  final String? openSays;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final why = series.current.refusalText(
+      strings.isArabic,
+      strings.or,
+      strings('metric.unavailable'),
+    );
+
+    return Tile(
+      block: block,
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
+      onOpen: onOpen,
+      openSays: openSays ?? name,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: EdgeInsetsDirectional.only(end: onOpen == null ? 0 : 42),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: Text(name, style: context.type.titleSmall)),
+                  ?hint,
+                ],
+              ),
+            ),
+            const SizedBox(height: Space.two),
+            Figure(series.current, kind: kind, size: FigureSize.high, marked: false),
+            if (why != null) Text(why, style: context.type.bodySmall),
+            if (series.movement != null) Moved(series, isPreviousShown: false),
+            if (drawing != null) ...[const SizedBox(height: Space.four), drawing!],
+            if (foot != null) ...[const SizedBox(height: Space.three), foot!(context)],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The hue of a mark beside its name.
+class HueMark extends StatelessWidget {
+  const HueMark(this.hue, {super.key, this.size = 13});
+
+  final HueStep Function(Spectrum hues) hue;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: size,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: hue(context.hues).run(),
+        borderRadius: BorderRadius.circular(size * 0.34),
+      ),
+    ),
+  );
+}
+
+/// A drawing that is asked for after the page is there: nothing stands still for it, and where it cannot be had the
+/// figure beside it says what there is to say. [builder] is given null until the answer is here.
+class Later<T> extends StatefulWidget {
+  const Later({super.key, required this.load, required this.beside, required this.builder});
+
+  final Future<T> Function() load;
+
+  /// The answer it stands beside. Another one is asked for with it, and what belonged to the old one goes.
+  final Object? beside;
+  final Widget Function(BuildContext context, T? found) builder;
+
+  @override
+  State<Later<T>> createState() => _LaterState<T>();
+}
+
+class _LaterState<T> extends State<Later<T>> {
+  T? _found;
+  int _asked = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _ask();
+  }
+
+  @override
+  void didUpdateWidget(Later<T> old) {
+    super.didUpdateWidget(old);
+    if (identical(old.beside, widget.beside)) return;
+    _found = null;
+    _ask();
+  }
+
+  Future<void> _ask() async {
+    final own = ++_asked;
+    try {
+      final found = await widget.load();
+      if (mounted && own == _asked) setState(() => _found = found);
+    } on Exception {
+      // The figure it belongs to stands without its drawing.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, _found);
+}

@@ -1,53 +1,116 @@
-/* The virtual office, its building and the rooms that are arranged in it keep the design they had before this one, by the owner's word of
-   28 December 2026: the frame around them is the new one, and inside it every name has the value the office was drawn with. */
-.as-it-was {
-    --bg: #f8fafc;
-    --surface: #ffffff;
-    --surface-sunken: #f1f5f9;
-    --border: #e2e8f0;
-    --border-strong: #cbd5e1;
-    --text: #111827;
-    --text-muted: #5c6a7e;
-    --text-subtle: #647084;
-    --text-on-brand: #ffffff;
-    --border-control: #7d8ca0;
-    --brand-ink: #4f46e5;
-    --danger-fill: #c62222;
-    --positive-tint: #ecfdf5;
-    --warning: #f59e0b;
-    --warning-tint: #fffbeb;
-    --danger: #ef4444;
-    --danger-text: #b91c1c;
-    --danger-tint: #fef2f2;
-    --e2: 0 4px 8px -2px rgba(16, 24, 40, 0.06), 0 2px 4px -2px rgba(16, 24, 40, 0.04);
-    --e3: 0 12px 24px -6px rgba(16, 24, 40, 0.1), 0 4px 8px -4px rgba(16, 24, 40, 0.06);
-    --enter: cubic-bezier(0.2, 0, 0, 1);
-    --radius-sm: 8px;
-    --radius-md: 12px;
-    --radius-lg: 16px;
-    color: var(--text);
-    font-family: 'Inter', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
+/*
+ * The Virtual Office. The house keeps its own light and its own matter, warm wood under a clear sky by day and lit from within in the
+ * evening; what stands round it and over it is of the product: white or charcoal pieces, one block of lime for whoever needs somebody,
+ * the sky of the center. `paper` is the ground the model stands on, as `office/stage/light.js` draws it. `lib/workforce/office.test.mjs`
+ * holds what is read on what.
+ */
+:root {
+    /* The Virtual Office by day. */
+    --hq-paper: #dfe9ee;
+    --hq-card: #ffffff;
+    --hq-plate: #ffffff;
+    --hq-plate-edge: #cfdbe1;
+    --hq-ink: #0c1316;
+    --hq-muted: #4a585f;
+    --hq-line: #dde4e8;
+    --hq-edge: #62727a;
+    --hq-chosen: #0b0c0e;
+    --hq-on-chosen: #ffffff;
+    --hq-lead: #0a6660;
+    --hq-tint: #e9f0f2;
+    --hq-brass: #8a6630;
+    --hq-glass: rgb(255 255 255 / 0.86);
+    --hq-glass-rim: rgb(255 255 255 / 0.95);
+    --hq-glass-shade: 0 14px 34px -10px rgb(8 48 62 / 0.28), 0 2px 6px rgb(8 48 62 / 0.10);
+    --hq-need-a: #e2ff62;
+    --hq-need-b: #c3f00e;
+    --hq-on-need: #0d1105;
+    --hq-day-a: #a6dcff;
+    --hq-day-b: #62b5f3;
+    --hq-on-day: #04141d;
+
+    /* The drawn plan: wood, stone and glass, the light over them and the shade they throw. */
+    --hq-plan-ground: #cbdbe3;
+    --hq-plan-ground-lit: #f4f9fb;
+    --hq-plan-floor: #d8b68d;
+    --hq-plan-board: #c9a477;
+    --hq-plan-room: #f4e8d7;
+    --hq-plan-lit: #fff6e2;
+    --hq-plan-meet: #f8eedf;
+    --hq-plan-rest: #f3ebe0;
+    --hq-plan-held: #ffe2a4;
+    --hq-plan-wall: #5d4736;
+    --hq-plan-wall-top: #6d523e;
+    --hq-plan-wall-side: #dcc3a2;
+    --hq-plan-glass: #6fa3ad;
+    --hq-plan-pane: #a9d6de;
+    --hq-plan-wood: #a87a55;
+    --hq-plan-wood-lit: #c4966d;
+    --hq-plan-wood-side: #7c563a;
+    --hq-plan-line: #bfa587;
+    --hq-plan-rug: #e8dac6;
+    --hq-plan-soft: #dccab4;
+    --hq-plan-chair: #4b3f37;
+    --hq-plan-plant: #6f9a5c;
+    --hq-plan-leaf: #3f6236;
+    --hq-plan-lamp: #ffc34d;
+    --hq-plan-slab: #a98866;
+    --hq-plan-shade: #1f4a5a;
+
+    /* The signs over the heads, the same in both lights: `office/stage/marks.js` draws them in the model. */
+    --hq-sign-paper: #ffffff;
+    --hq-sign-busy: #0f766e;
+    --hq-sign-waits: #b7791f;
+    --hq-sign-review: #4263c0;
+    --hq-sign-stopped: #6f7888;
+    --hq-sign-failed: #b93838;
+    --hq-sign-done: #2f7d46;
+    --hq-sign-old: #8a8275;
+    --hq-sign-off: #6f7683;
 }
 
-html[lang^='ar'] .as-it-was {
-    font-family: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', 'Inter', ui-sans-serif, sans-serif;
-}
-
-:root[data-theme='dark'] .as-it-was {
-    --bg: #0b1120;
-    --surface: #111a2e;
-    --surface-sunken: #0e1627;
-    --border: #1e293b;
-    --border-strong: #334155;
-    --text: #f1f5f9;
-    --text-muted: #94a3b8;
-    --text-subtle: #94a3b8;
-    --border-control: #6b7a90;
-    --brand-ink: #818cf8;
-    --danger-text: #f87171;
-    --positive-tint: rgba(16, 185, 129, 0.14);
-    --warning-tint: rgba(245, 158, 11, 0.14);
-    --danger-tint: rgba(239, 68, 68, 0.14);
-    --e2: 0 4px 10px -2px rgba(0, 0, 0, 0.5);
-    --e3: 0 12px 28px -6px rgba(0, 0, 0, 0.6);
+:root[data-theme='dark'] {
+    /* The Virtual Office in the evening. */
+    --hq-paper: #061a22;
+    --hq-card: #17181b;
+    --hq-plate: #101a1f;
+    --hq-plate-edge: #33474f;
+    --hq-ink: #f6f7f8;
+    --hq-muted: #aab3b8;
+    --hq-line: #2a2e33;
+    --hq-edge: #7a868d;
+    --hq-chosen: #ffffff;
+    --hq-on-chosen: #0b0c0e;
+    --hq-lead: #7fe0d4;
+    --hq-tint: #23272b;
+    --hq-brass: #d3a765;
+    --hq-glass: rgb(9 20 26 / 0.80);
+    --hq-glass-rim: rgb(200 240 248 / 0.20);
+    --hq-glass-shade: 0 18px 40px -10px rgb(0 0 0 / 0.6);
+    --hq-plan-ground: #030b0f;
+    --hq-plan-ground-lit: #113a49;
+    --hq-plan-floor: #6a4c35;
+    --hq-plan-board: #5a3f2b;
+    --hq-plan-room: #7a5d45;
+    --hq-plan-lit: #a47e58;
+    --hq-plan-meet: #86684e;
+    --hq-plan-rest: #705845;
+    --hq-plan-held: #c08d42;
+    --hq-plan-wall: #2c1f17;
+    --hq-plan-wall-top: #d3b795;
+    --hq-plan-wall-side: #8a6a4e;
+    --hq-plan-glass: #7fb4be;
+    --hq-plan-pane: #4f8794;
+    --hq-plan-wood: #55392a;
+    --hq-plan-wood-lit: #9c724f;
+    --hq-plan-wood-side: #452d1e;
+    --hq-plan-line: #9d8266;
+    --hq-plan-rug: #8d7257;
+    --hq-plan-soft: #b39a80;
+    --hq-plan-chair: #1c1511;
+    --hq-plan-plant: #4f7a49;
+    --hq-plan-leaf: #9cc487;
+    --hq-plan-lamp: #ffcf78;
+    --hq-plan-slab: #3a291c;
+    --hq-plan-shade: #000406;
 }

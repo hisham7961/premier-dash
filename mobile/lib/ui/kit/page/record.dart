@@ -13,6 +13,7 @@ import '../mark.dart';
 import '../rows.dart';
 import '../sheet.dart';
 import '../signs.dart';
+import '../tile.dart';
 
 /// What the page is about, on the page itself: its kind and number small, its name large, its state, and the figure
 /// that belongs to it.
@@ -49,63 +50,66 @@ class SubjectHead extends StatelessWidget {
   final Widget? lead;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: Space.two),
+    child: Tile(
+      rank: Rank.lead,
+      child: Builder(builder: _body),
+    ),
+  );
+
+  /// On the piece that leads, black in both themes.
+  Widget _body(BuildContext context) {
     final quiet = context.type.bodyMedium?.copyWith(color: context.shades.text2);
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(6, Space.one, 6, Space.three),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (lead != null) ...[lead!, const SizedBox(width: Space.three)],
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (kind case final kind?) Text(kind, style: quiet),
-                    Semantics(
-                      header: true,
-                      child: NameText(name, style: context.type.headlineSmall),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          if (states.isNotEmpty || about != null)
-            Padding(
-              padding: const EdgeInsets.only(top: Space.two),
-              child: Wrap(
-                spacing: Space.three,
-                runSpacing: Space.one,
-                crossAxisAlignment: WrapCrossAlignment.center,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (lead != null) ...[lead!, const SizedBox(width: Space.three)],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  ...states,
-                  if (about case final words?)
-                    Text(
-                      Directionality.of(context) == TextDirection.rtl
-                          ? isolateFiguresInProse(words)
-                          : words,
-                      style: quiet,
-                    ),
+                  if (kind case final kind?) Text(kind, style: quiet),
+                  Semantics(header: true, child: NameText(name, style: context.type.headlineSmall)),
                 ],
               ),
             ),
-          if (figure != null)
-            Padding(
-              padding: const EdgeInsets.only(top: Space.three),
-              child: Align(alignment: AlignmentDirectional.centerStart, child: figure),
+          ],
+        ),
+        if (states.isNotEmpty || about != null)
+          Padding(
+            padding: const EdgeInsets.only(top: Space.two),
+            child: Wrap(
+              spacing: Space.three,
+              runSpacing: Space.one,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                ...states,
+                if (about case final words?)
+                  Text(
+                    Directionality.of(context) == TextDirection.rtl
+                        ? isolateFiguresInProse(words)
+                        : words,
+                    style: quiet,
+                  ),
+              ],
             ),
-          if (reading case final said?)
-            Padding(
-              padding: const EdgeInsets.only(top: Space.one),
-              child: Text(said, style: quiet),
-            ),
-        ],
-      ),
+          ),
+        if (figure != null)
+          Padding(
+            padding: const EdgeInsets.only(top: Space.three),
+            child: Align(alignment: AlignmentDirectional.centerStart, child: figure),
+          ),
+        if (reading case final said?)
+          Padding(
+            padding: const EdgeInsets.only(top: Space.one),
+            child: Text(said, style: quiet),
+          ),
+      ],
     );
   }
 }

@@ -16,7 +16,7 @@ import UiButton from '../../../components/UiButton.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
-import { formatDate, formatDateTime } from '../../../lib/format.js';
+import { formatDate, formatDateTime, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { namesIn } from '../../../lib/workforce/arrange.js';
 import { useAct } from '../../../composables/useAct.js';
@@ -51,23 +51,35 @@ const arrange = () => run(async () => {
 </script>
 
 <template>
-  <WorkforcePage class="as-it-was" :title="t('workforce.arrange.pages.rooms')" :subtitle="word('subtitle')">
+  <WorkforcePage :title="t('workforce.arrange.pages.rooms')" :subtitle="word('subtitle')">
     <template v-if="house?.layout && mayArrange" #actions>
       <OpenableLink class="way" to="/workforce/rooms/versions">{{ t('workforce.arrange.pages.versions') }}</OpenableLink>
-      <UiButton variant="primary" :loading="busy" @click="arrange">{{ word(house.draft ? 'goOn' : 'arrange') }}</UiButton>
     </template>
     <RefusalNote :reasons="refusals" />
     <StateBlock v-if="house && !mayArrange" state="forbidden" :title="word('notYours')" :body="word('notYoursBody')" />
     <template v-else>
-      <WorkforceRegion :title="word('stands')" :resource="read" :rows="6" :is-empty="() => !house?.layout" :empty="word('none')">
+      <WorkforceRegion v-if="!house?.layout" :title="word('stands')" :resource="read" :rows="6" :is-empty="() => !house?.layout" :empty="word('none')">
         <template #empty><UiButton size="sm" @click="read.load()">{{ word('again') }}</UiButton></template>
-        <div v-if="house?.layout" class="stands">
-          <p class="stands__version">{{ isolateFigures(`${versionSays(house.version)} ${sizeOf(house.version)}`) }}<q v-if="house.version.note"><bdi>{{ house.version.note }}</bdi></q></p>
-          <p v-if="house.draft" class="stands__draft" role="note">{{ isolateFigures(word('draft', { when: formatDateTime(house.draft.updated_at, locale) })) }}</p>
-          <ul v-if="notes.length > 0" class="stands__notes"><li v-for="(one, n) in notes" :key="n">{{ isolateFigures(one.text) }} <small v-if="one.at">{{ isolateFigures(one.at) }}</small></li></ul>
+      </WorkforceRegion>
+      <section v-else class="stands" :aria-label="word('stands')">
+        <div class="stands__house">
+          <h2>{{ word('stands') }}</h2>
           <HousePlan :layout="house.layout" :seats="house.seats" :label="word('stands')" />
         </div>
-      </WorkforceRegion>
+        <div class="stands__side">
+          <div class="stands__version">
+            <p>{{ isolateFigures(versionSays(house.version)) }}</p>
+            <p class="stands__size">{{ isolateFigures(sizeOf(house.version)) }}</p>
+            <q v-if="house.version.note"><bdi>{{ house.version.note }}</bdi></q>
+            <ul v-if="notes.length > 0"><li v-for="(one, n) in notes" :key="n">{{ isolateFigures(one.text) }} <small v-if="one.at">{{ isolateFigures(one.at) }}</small></li></ul>
+            <span class="stands__number num" aria-hidden="true">{{ formatNumber(house.version.number) }}</span>
+          </div>
+          <div class="stands__draft" :class="{ 'stands__draft--open': house.draft }">
+            <p v-if="house.draft" role="note">{{ isolateFigures(word('draft', { when: formatDateTime(house.draft.updated_at, locale) })) }}</p>
+            <button v-if="mayArrange" type="button" class="stands__go" :disabled="busy" @click="arrange">{{ word(house.draft ? 'goOn' : 'arrange') }}</button>
+          </div>
+        </div>
+      </section>
       <template v-if="house?.layout">
         <SeatsPart :house="house" :names="names" @changed="changed" />
         <ModesPart :house="house" :names="names" @changed="changed" />
@@ -79,12 +91,28 @@ const arrange = () => run(async () => {
 </template>
 
 <style scoped>
-.way { align-self: center; font-size: 14px; font-weight: 600; }
-.stands { display: grid; gap: 14px; }
-.stands p { margin: 0; font-size: 14px; line-height: 1.7; }
-.stands__version { color: var(--text-muted); }
-.stands__version q { display: block; color: var(--text); quotes: none; }
-.stands__draft { padding: 9px 12px; border-inline-start: 3px solid var(--warning); background: var(--warning-tint); }
-.stands__notes { margin: 0; padding-inline-start: 18px; font-size: 13.5px; line-height: 1.8; }
-.stands__notes small { color: var(--text-muted); }
+.way { display: inline-flex; align-items: center; min-height: 40px; padding: var(--space-1) var(--space-4); font-size: var(--type-2); font-weight: var(--weight-name); text-decoration: none; color: var(--text); background: var(--surface); border-radius: var(--corner-pill); }
+.way:hover { color: var(--on-bone); background: var(--bone); }
+/* The house as it stands is the page, and what is said of it stands beside it: which version it is, and whether another is being made. */
+.stands {
+    --tall: max(380px, calc(100dvh - 428px));
+    display: grid; grid-template-columns: minmax(0, 1fr) 316px; gap: var(--space-2); }
+.stands__house { min-width: 0; padding: var(--space-5) var(--space-5) var(--space-6); border-radius: var(--corner-tile); background: radial-gradient(75% 70% at 50% 45%, var(--hq-plan-ground-lit), var(--hq-plan-ground)); color: var(--hq-ink); }
+.stands__house h2 { margin: 0 0 var(--space-3); font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-lead); }
+.stands__side { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.stands__side p { margin: 0; overflow-wrap: anywhere; }
+.stands__version { flex: 1; display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); border-radius: var(--corner-tile); font-size: var(--type-2); line-height: var(--leading-read); font-weight: var(--weight-name); background: linear-gradient(165deg, var(--hq-day-a), var(--hq-day-b)); color: var(--hq-on-day); }
+.stands__size { font-size: var(--type-1); font-weight: 500; }
+.stands__version q { padding-block-start: var(--space-3); border-block-start: 1px solid currentColor; font-weight: 500; quotes: none; overflow-wrap: anywhere; }
+.stands__version ul { display: grid; gap: var(--space-2); margin: 0; padding-inline-start: var(--space-4); font-size: var(--type-1); font-weight: 500; }
+/* The number of the version, as large as the block has room. */
+.stands__number { margin-block: auto calc(-1 * var(--space-4)); padding-block-start: var(--space-3); font-size: calc(var(--type-7) * 1.9); line-height: var(--leading-tight); font-weight: var(--weight-lead); }
+.stands__draft { display: grid; gap: var(--space-3); }
+.stands__draft--open { padding: var(--space-5); border-radius: var(--corner-tile); font-size: var(--type-2); line-height: var(--leading-read); font-weight: var(--weight-name); background: linear-gradient(165deg, var(--hq-need-a), var(--hq-need-b)); color: var(--hq-on-need); }
+.stands__go { min-height: 48px; padding: var(--space-2) var(--space-5); font: inherit; font-size: var(--type-2); font-weight: var(--weight-lead); border: 0; border-radius: var(--corner-pill); cursor: pointer; color: var(--hq-on-need); background: linear-gradient(165deg, var(--hq-need-a), var(--hq-need-b)); transition: scale var(--time-quick); }
+.stands__draft--open .stands__go { color: var(--hq-need-a); background: var(--hq-on-need); }
+.stands__go:hover { scale: 1.02; }
+.stands__go:focus-visible { outline: 3px solid var(--hq-ink); outline-offset: 2px; }
+.stands__go:disabled { cursor: progress; opacity: 0.7; }
+@media (max-width: 1099px) { .stands__number { display: none; } .stands { --tall: 4000px; grid-template-columns: minmax(0, 1fr); } .stands__house { padding: var(--space-4) var(--space-4) var(--space-5); } .stands__side { order: -1; flex-direction: row; flex-wrap: wrap; } .stands__side > * { flex: 1 1 280px; } }
 </style>

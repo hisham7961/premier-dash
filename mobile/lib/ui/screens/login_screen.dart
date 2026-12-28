@@ -5,11 +5,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/strings.dart';
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/signs.dart';
 import 'access_pieces.dart';
-import 'legal/act_sheet.dart' show openPage;
 import 'way_back_screens.dart';
+import '../kit/kit.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, required this.auth});
@@ -68,156 +66,189 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
     final auth = widget.auth;
 
-    // A front door rather than a form floating in the middle of an empty screen: the brand
-    // band states whose system this is before anyone is asked for a password, and the form
-    // sits under it on the page's own surface. The web dashboard opens the same way.
+    return _Door(
+      title: strings('app.name'),
+      about: strings('auth.lead'),
+      below: [
+        Text(strings('auth.private')),
+        // An address runs from left to right in either language, and stands after its name.
+        Text('${strings('settings.server')}: \u2066${auth.serverBase ?? '—'}\u2069'),
+      ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(strings('auth.signIn'), style: context.type.titleLarge),
+          const SizedBox(height: Space.four),
+          // The identifier, which since note ٤ is a username as often as an
+          // address: the owner creates the accounts by hand and hands them over
+          // in person, so an e-mail address is optional and most of them have
+          // none. Two things here were about an address and had to stop being:
+          //
+          //  - `TextInputType.emailAddress` puts an iOS and Android keyboard
+          //    into its address layout, which is a keyboard with an `@` and a
+          //    `.com` and — on iOS — no space bar. It does not refuse a bare
+          //    username the way the web's `type="email"` did, but it tells the
+          //    person they are in the wrong box, which on the one screen that
+          //    stands between them and the app is reason enough.
+          //  - The label said "Email". A field that takes either and names one
+          //    of them is how somebody concludes their username is not accepted
+          //    and stops.
+          //
+          // `AutofillHints.username` was already right and stays: it is the hint
+          // for a sign-in identifier of either kind, and the password manager
+          // pairing below it depends on it.
+          //
+          // What did NOT change is the controller's name or the payload key. The
+          // field goes on the wire as `email`, carrying either identifier,
+          // because the server's login rate limiter buckets per account by
+          // reading `email` off the request — renaming it would drop every
+          // request into one shared bucket. `LoginController`'s docblock is the
+          // authority on that and `test/auth_payload_test.dart` pins it.
+          TextField(
+            controller: _email,
+            keyboardType: TextInputType.text,
+            autofillHints: const [AutofillHints.username],
+            autocorrect: false,
+            textDirection: TextDirection.ltr,
+            decoration: InputDecoration(
+              labelText: strings('auth.signInName'),
+              floatingLabelBehavior: nameGoes(context),
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _password,
+            obscureText: _obscure,
+            autofillHints: const [AutofillHints.password],
+            decoration: InputDecoration(
+              labelText: strings('auth.password'),
+              suffixIcon: IconButton(
+                tooltip: strings(_obscure ? 'auth.showPassword' : 'auth.hidePassword'),
+                onPressed: () => setState(() => _obscure = !_obscure),
+                icon: Icon(_obscure ? Signs.eye : Signs.eyeOff),
+              ),
+            ),
+            onSubmitted: (_) => _submit(),
+          ),
+          if (auth.lastError != null) ...[
+            const SizedBox(height: 12),
+            Text(
+              authErrorText(strings.call, auth.lastError),
+              style: TextStyle(
+                color: PremierColors.of(context).negative,
+                fontSize: TypeStep.one,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+          if (auth.lastError == 'inRecovery') InRecovery(auth: auth, name: _email.text.trim()),
+          const SizedBox(height: 18),
+          FilledButton(
+            onPressed: auth.busy ? null : _submit,
+            child: auth.busy
+                ? const SizedBox(
+                    height: 18,
+                    width: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Text(strings('auth.signIn')),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The front door: whose house this is before anybody is asked for a word. The water of the house stands over the form,
+/// black in both themes, and the form grips into it.
+class _Door extends StatelessWidget {
+  const _Door({
+    required this.title,
+    required this.about,
+    required this.child,
+    this.sign = Signs.insight,
+    this.below = const [],
+  });
+
+  final String title;
+  final String about;
+  final IconData sign;
+  final Widget child;
+
+  /// Quiet, under the form.
+  final List<Widget> below;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget over(Cuts? grip) => Tile(
+      rank: Rank.lead,
+      grip: grip,
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
+            child: Builder(
+              builder: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: Space.two,
+                children: [
+                  Container(
+                    height: 50,
+                    width: 50,
+                    margin: const EdgeInsets.only(bottom: Space.two),
+                    decoration: BoxDecoration(color: context.shades.signal, shape: BoxShape.circle),
+                    child: Icon(sign, color: context.shades.onSignal, size: 25),
+                  ),
+                  Text(title, style: context.type.headlineSmall),
+                  Text(
+                    about,
+                    style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const BrandWater(),
+        ],
+      ),
+    );
+
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(
-                margin: const EdgeInsets.fromLTRB(Space.three, Space.three, Space.three, 0),
-                padding: const EdgeInsets.fromLTRB(Space.five, Space.six, Space.five, Space.five),
-                decoration: BoxDecoration(
-                  color: Shades.dark.tile,
-                  borderRadius: BorderRadius.circular(Corner.tile),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      height: 48,
-                      width: 48,
-                      decoration: BoxDecoration(color: Shades.dark.signal, shape: BoxShape.circle),
-                      child: Icon(Signs.insight, color: Shades.dark.onSignal, size: 24),
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(Space.three, Space.three, Space.three, Space.six),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 460),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.two,
+                children: [
+                  over(null),
+                  Tile(padding: const EdgeInsets.fromLTRB(20, 22, 20, 20), child: child),
+                  if (below.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: Space.four,
+                        vertical: Space.two,
+                      ),
+                      child: DefaultTextStyle.merge(
+                        style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: Space.two,
+                          children: below,
+                        ),
+                      ),
                     ),
-                    const SizedBox(height: 18),
-                    Text(
-                      strings('app.name'),
-                      style: Theme.of(context).textTheme.headlineSmall
-                          ?.copyWith(color: Shades.dark.text),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      strings('auth.lead'),
-                      style: Theme.of(context).textTheme.bodyMedium
-                          ?.copyWith(color: Shades.dark.text2),
-                    ),
-                  ],
-                ),
+                ],
               ),
-              Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 420),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 28, 24, 32),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(strings('auth.signIn'), style: Theme.of(context).textTheme.titleLarge),
-                        const SizedBox(height: 18),
-                        // The identifier, which since note ٤ is a username as often as an
-                        // address: the owner creates the accounts by hand and hands them over
-                        // in person, so an e-mail address is optional and most of them have
-                        // none. Two things here were about an address and had to stop being:
-                        //
-                        //  - `TextInputType.emailAddress` puts an iOS and Android keyboard
-                        //    into its address layout, which is a keyboard with an `@` and a
-                        //    `.com` and — on iOS — no space bar. It does not refuse a bare
-                        //    username the way the web's `type="email"` did, but it tells the
-                        //    person they are in the wrong box, which on the one screen that
-                        //    stands between them and the app is reason enough.
-                        //  - The label said "Email". A field that takes either and names one
-                        //    of them is how somebody concludes their username is not accepted
-                        //    and stops.
-                        //
-                        // `AutofillHints.username` was already right and stays: it is the hint
-                        // for a sign-in identifier of either kind, and the password manager
-                        // pairing below it depends on it.
-                        //
-                        // What did NOT change is the controller's name or the payload key. The
-                        // field goes on the wire as `email`, carrying either identifier,
-                        // because the server's login rate limiter buckets per account by
-                        // reading `email` off the request — renaming it would drop every
-                        // request into one shared bucket. `LoginController`'s docblock is the
-                        // authority on that and `test/auth_payload_test.dart` pins it.
-                        TextField(
-                          controller: _email,
-                          keyboardType: TextInputType.text,
-                          autofillHints: const [AutofillHints.username],
-                          autocorrect: false,
-                          textDirection: TextDirection.ltr,
-                          decoration: InputDecoration(
-                            labelText: strings('auth.signInName'),
-                            floatingLabelBehavior: nameGoes(context),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        TextField(
-                          controller: _password,
-                          obscureText: _obscure,
-                          autofillHints: const [AutofillHints.password],
-                          decoration: InputDecoration(
-                            labelText: strings('auth.password'),
-                            suffixIcon: IconButton(
-                              tooltip: strings(
-                                _obscure ? 'auth.showPassword' : 'auth.hidePassword',
-                              ),
-                              onPressed: () => setState(() => _obscure = !_obscure),
-                              icon: Icon(_obscure ? Signs.eye : Signs.eyeOff),
-                            ),
-                          ),
-                          onSubmitted: (_) => _submit(),
-                        ),
-                        if (auth.lastError != null) ...[
-                          const SizedBox(height: 12),
-                          Text(
-                            authErrorText(strings.call, auth.lastError),
-                            style: TextStyle(
-                              color: PremierColors.of(context).negative,
-                              fontSize: TypeStep.one,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                        if (auth.lastError == 'inRecovery')
-                          InRecovery(auth: auth, name: _email.text.trim()),
-                        const SizedBox(height: 18),
-                        FilledButton(
-                          onPressed: auth.busy ? null : _submit,
-                          child: auth.busy
-                              ? const SizedBox(
-                                  height: 18,
-                                  width: 18,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
-                                )
-                              : Text(strings('auth.signIn')),
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          strings('auth.private'),
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: colors.subtle),
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          // An address runs from left to right in either language, and stands after its name.
-                          '${strings('settings.server')}: \u2066${auth.serverBase ?? '—'}\u2069',
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: colors.subtle, fontSize: TypeStep.zero),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -258,83 +289,63 @@ class _TwoFactorScreenState extends State<TwoFactorScreen> {
     final strings = Strings.of(context);
     final auth = widget.auth;
 
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Signs.shield, size: 34, color: PremierColors.of(context).brand),
-                  const SizedBox(height: 16),
-                  Text(strings('auth.twoFactor'), style: Theme.of(context).textTheme.headlineSmall),
-                  const SizedBox(height: 8),
-                  Text(
-                    _recovery ? strings('auth.recoveryCode') : strings('auth.twoFactorBody'),
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                  const SizedBox(height: 20),
-                  TextField(
-                    controller: _code,
-                    keyboardType: _recovery ? TextInputType.text : TextInputType.number,
-                    autocorrect: false,
-                    textDirection: TextDirection.ltr,
-                    decoration: InputDecoration(
-                      labelText: _recovery
-                          ? strings('auth.recoveryCode')
-                          : strings('auth.twoFactor'),
-                    ),
-                    onSubmitted: (_) => _submit(),
-                  ),
-                  if (auth.lastError != null) ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      authErrorText(strings.call, auth.lastError),
-                      style: TextStyle(
-                        color: PremierColors.of(context).negative,
-                        fontSize: TypeStep.one,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 18),
-                  FilledButton(
-                    onPressed: auth.busy ? null : _submit,
-                    child: auth.busy
-                        ? const SizedBox(
-                            height: 18,
-                            width: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Text(strings('auth.verify')),
-                  ),
-                  const SizedBox(height: 10),
-                  TextButton(
-                    onPressed: () => setState(() {
-                      _recovery = !_recovery;
-                      _code.clear();
-                    }),
-                    child: Text(
-                      _recovery ? strings('auth.usePassword') : strings('auth.useRecovery'),
-                    ),
-                  ),
-                  auth.lastError == 'inRecovery' ? InRecovery(auth: auth) : LostBoth(auth: auth),
-                  // The way out. This screen is the app's whole `home:`, so there is no
-                  // AppBar to carry a back arrow and system back closes the app; and on a
-                  // deactivated or locked account verifying cannot succeed, so without this
-                  // there is no exit at all.
-                  TextButton(
-                    onPressed: auth.busy ? null : auth.cancelTwoFactor,
-                    child: Text(strings('auth.backToSignIn')),
-                  ),
-                ],
+    return _Door(
+      title: strings('auth.twoFactor'),
+      about: _recovery ? strings('auth.recoveryCode') : strings('auth.twoFactorBody'),
+      sign: Signs.shield,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            controller: _code,
+            keyboardType: _recovery ? TextInputType.text : TextInputType.number,
+            autocorrect: false,
+            textDirection: TextDirection.ltr,
+            decoration: InputDecoration(
+              labelText: _recovery ? strings('auth.recoveryCode') : strings('auth.twoFactor'),
+            ),
+            onSubmitted: (_) => _submit(),
+          ),
+          if (auth.lastError != null) ...[
+            const SizedBox(height: 12),
+            Text(
+              authErrorText(strings.call, auth.lastError),
+              style: TextStyle(
+                color: PremierColors.of(context).negative,
+                fontSize: TypeStep.one,
+                fontWeight: FontWeight.w500,
               ),
             ),
+          ],
+          const SizedBox(height: 18),
+          FilledButton(
+            onPressed: auth.busy ? null : _submit,
+            child: auth.busy
+                ? const SizedBox(
+                    height: 18,
+                    width: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Text(strings('auth.verify')),
           ),
-        ),
+          const SizedBox(height: 10),
+          TextButton(
+            onPressed: () => setState(() {
+              _recovery = !_recovery;
+              _code.clear();
+            }),
+            child: Text(_recovery ? strings('auth.usePassword') : strings('auth.useRecovery')),
+          ),
+          auth.lastError == 'inRecovery' ? InRecovery(auth: auth) : LostBoth(auth: auth),
+          // The way out. This screen is the app's whole `home:`, so there is no
+          // AppBar to carry a back arrow and system back closes the app; and on a
+          // deactivated or locked account verifying cannot succeed, so without this
+          // there is no exit at all.
+          TextButton(
+            onPressed: auth.busy ? null : auth.cancelTwoFactor,
+            child: Text(strings('auth.backToSignIn')),
+          ),
+        ],
       ),
     );
   }

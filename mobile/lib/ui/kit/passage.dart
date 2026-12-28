@@ -11,6 +11,7 @@ import 'package:cupertino_ui/cupertino_ui.dart'
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_theme.dart';
+import 'light.dart';
 import 'panes.dart';
 
 const passages = PageTransitionsTheme(
@@ -19,18 +20,31 @@ const passages = PageTransitionsTheme(
     TargetPlatform.fuchsia: _AlongTheLine(),
     TargetPlatform.linux: _AlongTheLine(),
     TargetPlatform.windows: _AlongTheLine(),
-    TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-    TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+    TargetPlatform.iOS: _AsAnIPhone(),
+    TargetPlatform.macOS: _AsAnIPhone(),
   },
 );
 
 /// Opens [page] over the one [context] stands in, or beside it where the window has room for both.
-Future<T?> openPage<T>(BuildContext context, Widget page) =>
-    Panes.open<T>(context, page) ??
-    Navigator.of(context).push<T>(MaterialPageRoute<T>(builder: (_) => page));
+///
+/// What is opened out of a center stands in the light of that center.
+Future<T?> openPage<T>(BuildContext context, Widget page) {
+  final lit = _litAs(context, page);
+
+  return Panes.open<T>(context, lit) ??
+      Navigator.of(context).push<T>(MaterialPageRoute<T>(builder: (_) => lit));
+}
+
+Widget _litAs(BuildContext context, Widget page) => page is CenterLight
+    ? page
+    : CenterLight(
+        context.getInheritedWidgetOfExactType<CenterLight>()?.center ?? HouseCenter.overview,
+        child: page,
+      );
 
 /// Opens [page] out of the part of the screen [context] is: the tile that was pressed.
-Future<T?> growPage<T>(BuildContext context, Widget page) {
+Future<T?> growPage<T>(BuildContext context, Widget opened) {
+  final page = _litAs(context, opened);
   if (Panes.open<T>(context, page) case final beside?) return beside;
   final box = context.findRenderObject();
   final navigator = Navigator.of(context);
@@ -57,6 +71,7 @@ class _AlongTheLine extends PageTransitionsBuilder {
     Widget child,
   ) {
     final drawn = route.popGestureInProgress;
+    final page = CenterLight(HouseCenter.overview, child: child);
 
     // The platform's own builder holds what follows a finger, and moves nothing without one.
     return const PredictiveBackPageTransitionsBuilder().buildTransitions(
@@ -65,10 +80,30 @@ class _AlongTheLine extends PageTransitionsBuilder {
       drawn ? animation : kAlwaysCompleteAnimation,
       drawn ? secondaryAnimation : kAlwaysDismissedAnimation,
       drawn || MediaQuery.disableAnimationsOf(context)
-          ? child
-          : _Along(coming: animation, going: secondaryAnimation, child: child),
+          ? page
+          : _Along(coming: animation, going: secondaryAnimation, child: page),
     );
   }
+}
+
+/// The movement of the platform itself, over the ground of ours.
+class _AsAnIPhone extends CupertinoPageTransitionsBuilder {
+  const _AsAnIPhone();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => super.buildTransitions<T>(
+    route,
+    context,
+    animation,
+    secondaryAnimation,
+    CenterLight(HouseCenter.overview, child: child),
+  );
 }
 
 /// Thirty points along the line, and gone before the next one is there.

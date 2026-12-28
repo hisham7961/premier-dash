@@ -42,11 +42,17 @@ const acts = computed(() => [
 </template>
 
 <style scoped>
-.tools { display: flex; align-items: center; gap: 2px; width: fit-content; padding: 4px; background: var(--hq-card); border: 1px solid var(--hq-line); border-radius: 14px; box-shadow: var(--e2); }
-.tools__one { display: grid; place-items: center; width: 40px; height: 40px; color: var(--hq-ink); background: none; border: 0; border-radius: 10px; cursor: pointer; }
+.tools { display: flex; align-items: center; gap: var(--space-1); width: fit-content; padding: var(--space-1); color: var(--hq-ink); background: var(--hq-glass); border-radius: var(--corner-tile); box-shadow: inset 0 0 0 1px var(--hq-glass-rim), var(--hq-glass-shade); }
+.tools__one { display: grid; place-items: center; width: 42px; height: 42px; color: inherit; background: none; border: 0; border-radius: var(--corner-pill); cursor: pointer; }
 .tools__one:hover { background: var(--hq-tint); }
-.tools__one--on, .tools__one--on:hover { color: var(--hq-on-teal); background: var(--hq-teal); }
-.tools__one:focus-visible { outline: 2px solid var(--hq-teal-ink); outline-offset: -2px; }
-.tools__draw { flex: none; margin-inline-start: 6px; }
-@media (max-width: 480px) { .tools { max-width: calc(100% - 12px); } .tools__one { flex: 0 1 36px; min-width: 28px; } .tools__draw { margin-inline-start: 2px; } }
+.tools__one--on, .tools__one--on:hover { color: var(--hq-on-chosen); background: var(--hq-chosen); }
+.tools__one:focus-visible { outline: 2px solid var(--hq-lead); outline-offset: -2px; }
+.tools__draw { flex: none; margin-inline-start: var(--space-2); }
+@media (max-width: 480px) { .tools { max-width: calc(100% - 12px); } .tools__one { flex: 0 1 36px; min-width: 28px; } .tools__draw { margin-inline-start: var(--space-1); } }
+@media (min-width: 1000px) {
+    .tools { flex-direction: column; }
+    .tools__draw { order: -1; flex-direction: column; width: 100%; margin: 0 0 var(--space-1); padding: var(--space-1); border-radius: var(--corner-tile); }
+    .tools__draw :deep(button) { min-height: 40px; padding: 0 var(--space-1); font-size: var(--type-0); font-weight: var(--weight-name); }
+}
+@media (min-width: 1000px) and (max-height: 859px) { .tools { gap: 0; } .tools__one { height: 36px; } .tools__draw :deep(button) { min-height: 34px; } }
 </style>

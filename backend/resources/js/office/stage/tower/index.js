@@ -40,6 +40,7 @@ export function createTower({ scene, surfaces, rooms, furniture, paper, sign: sa
     let line = [];
     let built = [];
     let light = 'light';
+    let hour = null;
     let aspect = 1.6;
     let into = 0; // the floor one goes to or comes from
     let p = 1; // 0 in the street, 1 on the floor
@@ -184,7 +185,7 @@ export function createTower({ scene, surfaces, rooms, furniture, paper, sign: sa
         stood() { if (tower.on() || dressed) dress(true); },
         setLight(name) {
             light = name;
-            look.hour(name);
+            look.hour(name, hour);
             if (dressed) for (const n of nightly) { n.was.copy(n.colour); n.colour.set(n.own); }
             const h = HOURS[name] ?? HOURS.light;
             inside.uStack.value.y = 1;
@@ -194,7 +195,10 @@ export function createTower({ scene, surfaces, rooms, furniture, paper, sign: sa
             return h;
         },
         light: () => light,
-        size(w, h) { aspect = w / h; street?.over(null, aspect); dots.over(w, h, w < 600); },
+        /** The hour in the office: from where the sun stands, and what colour the sky has. */
+        hour(n) { hour = n; if (world) invalidate(); tower.setLight(light); },
+        /** `open`: what of the picture is left beside the panels of the page. */
+        size(open, w, h) { aspect = open.w / open.h; street?.over(null, aspect); dots.over(w, h, w < 600); },
         work(seat, yes) { if (yes) working.add(seat); else working.delete(seat); stale = true; },
         meeting(room, yes) { if (yes) meetings.add(room); else meetings.delete(room); stale = true; },
         mark(id, mark) { if (mark && mark !== 'none') marks.set(id, mark); else marks.delete(id); },
@@ -232,12 +236,12 @@ export function createTower({ scene, surfaces, rooms, furniture, paper, sign: sa
         /** The point of the front a ray meets, for whoever goes nearer to it. */
         front(ray) { const t = (house.depth - ray.origin.z) / ray.direction.z; return t > 0 && t < 1e4 ? { x: ray.origin.x + ray.direction.x * t, y: ray.origin.y + ray.direction.y * t } : null; },
         /** Where the lines to the plates of the floors begin, on a canvas so large. */
-        spots(w, h) {
+        spots({ x: left, y: top, w, h }) {
             const pose = street.now;
             const from = standpoint(pose);
             return world.floors.map((f, k) => {
                 const { at, x, y, z } = plateOf(line, k, pose, aspect);
-                return { id: f.id, x: ((at.x + 1) / 2) * w, y: ((1 - at.y) / 2) * h, seen: goal === 0 && p < 0.02 && Math.abs(at.x) <= 1.02 && Math.abs(at.y) <= 1, far: eye.set(x - from.x, y - from.y, z - from.z).length() };
+                return { id: f.id, x: left + ((at.x + 1) / 2) * w, y: top + ((1 - at.y) / 2) * h, seen: goal === 0 && p < 0.02 && Math.abs(at.x) <= 1.02 && Math.abs(at.y) <= 1, far: eye.set(x - from.x, y - from.y, z - from.z).length() };
             });
         },
         stale: () => stale,

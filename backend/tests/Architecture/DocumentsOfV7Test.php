@@ -22,7 +22,7 @@ final class DocumentsOfV7Test extends TestCase
     private const STATES = 'NOT_STARTED|PARTIAL|IMPLEMENTED|TESTED|VERIFIED|EXTERNAL_BLOCKED';
 
     /** Those that name only what stands. The design and the briefs name what is to come, and are added here when it is there. */
-    private const NAMES_WHAT_STANDS = ['READINESS_BEFORE_V7', 'IMPLEMENTATION_TRACKER', 'RESUME_HERE', 'OWNER_DECISIONS', 'SECURITY_AND_PRIVACY', 'RUNBOOKS', 'PERFORMANCE_AND_MIGRATION', 'TEST_FAMILIES', 'ARCHITECTURE_AND_REUSE', 'WORKFORCE_AND_AUTONOMY', 'TEST_EVIDENCE'];
+    private const NAMES_WHAT_STANDS = ['READINESS_BEFORE_V7', 'IMPLEMENTATION_TRACKER', 'RESUME_HERE', 'OWNER_DECISIONS', 'SECURITY_AND_PRIVACY', 'RUNBOOKS', 'PERFORMANCE_AND_MIGRATION', 'TEST_FAMILIES', 'ARCHITECTURE_AND_REUSE', 'WORKFORCE_AND_AUTONOMY', 'TEST_EVIDENCE', 'INDEPENDENT_REVIEW'];
 
     /** @return array<string, array{string}> */
     public static function documents(): array
@@ -79,12 +79,65 @@ final class DocumentsOfV7Test extends TestCase
         $this->artisan('premier:connectors-doc --check')->assertSuccessful();
     }
 
+    /**
+     * What section 18 asks of the last report, and one of the four classes of section 19. How much is done, on which commit it
+     * was tried and in which run are those on record.
+     */
+    #[Test]
+    public function the_report_to_the_owner_answers_what_was_asked_and_tells_the_figures_on_record(): void
+    {
+        $report = self::read('docs/v7/FINAL_OWNER_REPORT_AR.md');
+        self::assertDoesNotMatchRegularExpression('/\{[A-Z0-9]+\}/', $report, 'a place waits to be filled in');
+        self::assertStringContainsString('`CONDITIONAL GO — CODE / FIXTURE ACCEPTANCE ONLY`', explode("\n## 1. ", $report)[0]);
+
+        foreach (range(1, 18) as $part) {
+            self::assertGreaterThan(30, count((array) preg_split('/\s+/', self::partOf($report, $part), flags: PREG_SPLIT_NO_EMPTY)), "part {$part}");
+        }
+
+        foreach (range(1, 11) as $decision) {
+            self::assertStringContainsString(sprintf('D%02d', $decision), self::partOf($report, 4));
+        }
+
+        $states = array_count_values(array_column(json_decode(self::read('tools/v7/delivered.json'), true, 512, JSON_THROW_ON_ERROR), 'state'));
+        self::assertSame(1, preg_match('/(\d+) متطلبًا من (\d+) مكتمل ومختبَر\. الباقي (\d+): (\d+) [^،]+، و(\d+) /u', self::partOf($report, 1), $told));
+        self::assertSame([$states['TESTED'], preg_match_all('/^[A-Z][A-Za-z0-9.-]* \| /m', self::read('tools/v7/requirements.txt')), $states['PARTIAL'] + $states['EXTERNAL_BLOCKED'], $states['PARTIAL'], $states['EXTERNAL_BLOCKED']], array_map(intval(...), array_slice($told, 1)));
+
+        // The questions to the owner are those that are open.
+        preg_match_all('/^\| (\d+) \| /m', self::read('docs/v7/OWNER_DECISIONS.md'), $open);
+        preg_match_all('/^\| (\d+) \| /m', self::partOf($report, 15), $asked);
+        self::assertSame($open[1], $asked[1]);
+
+        $results = explode('### 13.4', explode('### 13.3', self::read('docs/IMPLEMENTATION_TRACKER.md'))[1])[0];
+
+        foreach (['/`([0-9a-f]{8,40})`/', '/\b(\d{11})\b/'] as $pattern) {
+            self::assertSame(1, preg_match($pattern, explode("\n## 1. ", $report)[0], $named), $pattern);
+            self::assertStringContainsString($named[1], $results);
+        }
+    }
+
+    /** No document points at a picture that is not there, and none lies there that nobody sees. */
+    #[Test]
+    public function every_picture_a_document_shows_is_there_and_is_shown(): void
+    {
+        preg_match_all('/!\[[^\]\n]+\]\((pictures\/[\w.-]+)\)/', self::read('docs/v7/USER_GUIDE.md'), $shown);
+        $there = array_map(static fn (string $path): string => 'pictures/'.basename($path), glob(base_path('../docs/v7/pictures/*')) ?: []);
+        self::assertNotSame([], $there);
+        self::assertEqualsCanonicalizing($there, array_values(array_unique($shown[1])));
+    }
+
     #[Test]
     public function what_is_not_there_is_found(): void
     {
         foreach (['NoSuchClass', 'Fabric\Contracts\Row::noSuchThing()', 'docs/no-such.md', 'premier:no-such', '/enterprise/no-such'] as $one) {
             self::assertFalse($this->isThere($one), $one);
         }
+    }
+
+    private static function partOf(string $report, int $part): string
+    {
+        self::assertSame(1, preg_match("/^## {$part}\\. [^\n]+\n(.*?)(?=^## |\\z)/msu", $report, $found), "there is no part {$part}");
+
+        return $found[1];
     }
 
     private static function read(string $path): string

@@ -19,6 +19,7 @@ import '../parts/facts.dart';
 import '../parts/figures.dart' show daysNamed;
 import '../parts/listing.dart';
 import '../parts/said.dart';
+import '../parts/standing_dots.dart';
 import '../parts/standing_of.dart' show TowerTile;
 import '../parts/words.dart' show PartsBelow;
 import '../strategy_links.dart';
@@ -162,6 +163,9 @@ class _TowerState extends State<_Tower> {
       title: sentence(context, one['name']) ?? '',
       empty: cards.isEmpty ? say(context, 'tower.nothing') : null,
       most: _firstFew,
+      head: [
+        if (cards.length > 1) StandingDots([for (final card in cards) '${card['state']}']),
+      ],
       rows: [
         for (final card in cards)
           if (card['state'] != 'unknown')

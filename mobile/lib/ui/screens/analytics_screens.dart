@@ -11,9 +11,8 @@ import '../../l10n/strings.dart';
 import '../../models/freshness.dart';
 import '../../models/metric.dart';
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/head.dart';
-import '../kit/panes.dart';
+import '../../models/json.dart';
+import '../kit/kit.dart';
 import '../widgets/calendar.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/metric_hint.dart';
@@ -126,83 +125,133 @@ class _SalesState extends _AnalyticsState<SalesScreen> {
   Future<Map<String, dynamic>> fetch() => widget.auth.analytics.sales(widget.filters.query);
 
   @override
-  List<Widget> blocks(BuildContext context, Map<String, dynamic> data, AnalyticsMeta meta) {
+  Widget page(
+    BuildContext context,
+    Map<String, dynamic> data,
+    AnalyticsMeta meta,
+    LoadState state,
+  ) {
     final strings = Strings.of(context);
-    final totals = (data['totals'] as Map?)?.cast<String, dynamic>() ?? const {};
-    final comparison = (data['comparison'] as Map?)?.cast<String, dynamic>() ?? const {};
-    final trend = (data['trend'] as Map?)?.cast<String, dynamic>() ?? const {};
-
-    return [
-      MetricGrid(
-        children: [
-          for (final entry in comparison.entries)
-            Builder(
-              builder: (context) {
-                final series = MetricSeries.from(entry.value);
-                return MetricTile(
-                  label: strings('kpi.${entry.key}'),
-                  metricKey: entry.key,
-                  metric: series.current,
-                  change: series,
-                  previous: series.previous,
-                  dense: true,
-                );
-              },
-            ),
-          for (final entry in totals.entries)
-            if (!comparison.containsKey(entry.key))
-              MetricTile(
-                // Each figure by its own name. This said "Excluding tax" over every tile
-                // but one, so the order count, the average order, the open quotations and
-                // the units sold were all labelled as a money total.
-                label: strings('kpi.${entry.key}'),
-                metricKey: entry.key,
-                metric: Metric.from(entry.value),
-                dense: true,
-              ),
-        ],
-      ),
-      if ((trend['points'] as List?)?.isNotEmpty ?? false) ...[
-        const SizedBox(height: 14),
-        SectionCard(
-          title: strings('dashboard.trend'),
-          child: TrendChart(
-            points: (trend['points'] as List)
-                .whereType<Map>()
-                .map((p) => p.cast<String, dynamic>())
-                .toList(),
-            currency: meta.reportingCurrency,
-            decimals: meta.reportingCurrencyDecimals,
-            grain: trend['granularity']?.toString(),
-          ),
-        ),
-      ],
-      /*
-       * One ranking panel in place of the five fixed lists this screen used to carry.
-       *
-       * Those were the top five by revenue, by company, salesperson, brand, product and
-       * customer, and nothing else: they could not be re-sorted, lengthened, ranked by
-       * anything but revenue, or opened. Section 16 asks for rankings, drilldowns and
-       * heatmaps on the existing screens rather than new modules, and section 9 for a
-       * ranking by any of the headline figures over any business dimension. The panel
-       * answers all of that from the same door the web asks, so the two clients rank
-       * identically.
-       */
-      const SizedBox(height: 14),
-      if (widget.auth.user?.closedPart('sales', 'analysis') != null)
-        ClosedSection(auth: widget.auth, page: 'sales', part: 'analysis')
-      else ...[
-        RankingPanel(
-          auth: widget.auth,
-          filters: widget.filters,
-          dimensions: _groupings,
-          metrics: _rankable,
-          storageKey: 'premier.sales.ranking',
-        ),
-        const SizedBox(height: 14),
-        TradingCalendar(auth: widget.auth, filters: widget.filters),
-      ],
+    final totals = mapOf(data['totals']);
+    final comparison = mapOf(data['comparison']);
+    final trend = mapOf(data['trend']);
+    // The figure the days below add up to leads. What stands in it is not written a second time.
+    final leads = comparison.containsKey('confirmed_orders')
+        ? 'confirmed_orders'
+        : comparison.keys.firstOrNull;
+    final series = leads == null ? null : MetricSeries.from(comparison[leads]);
+    final rest = [
+      for (final MapEntry(:key, :value) in comparison.entries)
+        if (key != leads) (key, MetricSeries.from(value).current, MetricSeries.from(value)),
+      for (final MapEntry(:key, :value) in totals.entries)
+        if (!comparison.containsKey(key)) (key, Metric.from(value), null as MetricSeries?),
     ];
+    final counted = [
+      for (final one in rest)
+        if (const ['order_count', 'average_order_value'].contains(one.$1)) one,
+    ];
+    final written = [
+      for (final one in rest)
+        if (!counted.contains(one)) one,
+    ];
+
+    return PageBody(
+      cautions: FreshnessBanners.cautionsOf(strings, meta.freshness),
+      pieces: [
+        if (state == LoadState.offline)
+          StateBlock(state: LoadState.offline, onRetry: () async => reload()),
+        Sides([
+          if (leads != null)
+            LeadTile(
+              name: strings('kpi.$leads'),
+              about: Formats(strings.locale.languageCode).range(meta.start, meta.end),
+              hint: MetricHint(metricKey: leads, size: 18),
+              metric: series!.current,
+              moved: Moved(series),
+              matter: (hues) => hues.violet,
+              runsUpToNow: true,
+              high: 172,
+              says: strings('dashboard.trend'),
+              plots: plotsOf(
+                strings,
+                trend['points'] as List? ?? const [],
+                grain: trend['granularity']?.toString(),
+              ),
+            ),
+          if (counted.isNotEmpty)
+            Aside(
+              Bento([
+                for (final (at, (key, metric, moved)) in counted.indexed)
+                  Span(
+                    counted.length == 1 ? Wide.whole : Wide.pair,
+                    child: Block(
+                      name: strings('kpi.$key'),
+                      series:
+                          moved ??
+                          MetricSeries(
+                            current: metric,
+                            previous: Metric.missing,
+                            change: Metric.missing,
+                            percent: Metric.missing,
+                          ),
+                      kind: key == 'order_count' ? MetricKind.count : MetricKind.money,
+                      hint: MetricHint(metricKey: key),
+                      block: at == 0 ? (hues) => hues.violet : (hues) => hues.orchid,
+                    ),
+                  ),
+              ]),
+            ),
+          if (written.isNotEmpty)
+            Aside(
+              RowSheet(
+                foot: Basis([
+                  for (final (key, metric, _) in written) (strings('kpi.$key'), metric),
+                ]),
+                children: [
+                  for (final (key, metric, moved) in written)
+                    EntryRow(
+                      // Each figure by its own name, and by what it counts.
+                      name: strings('kpi.$key'),
+                      mark: MetricHint(metricKey: key),
+                      onTap: explains(context, key),
+                      about: metric.refusalText(
+                        strings.isArabic,
+                        strings.or,
+                        strings('metric.unavailable'),
+                      ),
+                      figure: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Figure(
+                            metric,
+                            kind: metric.count != null ? MetricKind.count : MetricKind.money,
+                          ),
+                          if (moved?.movement != null) Moved(moved!, isPreviousShown: false),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          /*
+           * One ranking in place of five fixed lists: by any of the headline figures over any business dimension, from
+           * the same door the web asks, so that the two clients rank identically.
+           */
+          if (widget.auth.user?.closedPart('sales', 'analysis') != null)
+            ClosedSection(auth: widget.auth, page: 'sales', part: 'analysis')
+          else ...[
+            RankingPanel(
+              auth: widget.auth,
+              filters: widget.filters,
+              dimensions: _groupings,
+              metrics: _rankable,
+              storageKey: 'premier.sales.ranking',
+            ),
+            Aside(TradingCalendar(auth: widget.auth, filters: widget.filters)),
+          ],
+        ]),
+      ],
+    );
   }
 
   /// What a ranking on this screen may be grouped by and ranked on. Both lists are filtered
@@ -283,231 +332,242 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
   Future<Map<String, dynamic>> fetch() => widget.auth.analytics.inventory(widget.filters.query);
 
   @override
-  List<Widget> blocks(BuildContext context, Map<String, dynamic> data, AnalyticsMeta meta) {
+  Widget page(
+    BuildContext context,
+    Map<String, dynamic> data,
+    AnalyticsMeta meta,
+    LoadState state,
+  ) {
     final strings = Strings.of(context);
     final formats = Formats(Localizations.localeOf(context).languageCode);
-    final position = (data['position'] as Map?)?.cast<String, dynamic>() ?? const {};
-    final attention = (data['attention'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final position = mapOf(data['position']);
+    final attention = mapOf(data['attention']);
+    final lowStock = ((attention['low_stock'] as List?) ?? const []).whereType<Map>().toList();
+    final lots = ((attention['expiring_lots'] as List?) ?? const []).whereType<Map>().toList();
+    final unset = mapOf(attention['thresholds_not_set']);
+    final unwatched = unset['count'] as int? ?? 0;
+    final watched = unset['covered'] as int?;
+    final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
 
-    final lowStock = (attention['low_stock'] as List?) ?? const [];
-    final lots = (attention['expiring_lots'] as List?) ?? const [];
-    final unset = (attention['thresholds_not_set'] as Map?)?.cast<String, dynamic>();
+    String until(int days) => days < 0
+        ? strings.plural('stock.expiredDaysAgo', -days)
+        : days == 0
+        ? strings('stock.expiresToday')
+        : strings.plural('stock.daysLeft', days);
 
-    return [
-      MetricGrid(
+    // What the stock is worth leads; what is counted and not worth anything stands under it.
+    final leads = position.containsKey('stock_value') ? 'stock_value' : position.keys.firstOrNull;
+    final rest = [
+      for (final MapEntry(:key, :value) in position.entries)
+        if (key != leads) (key, Metric.from(value)),
+    ];
+
+    Widget lead(Cuts? grip) => LeadTile(
+      name: strings('kpi.$leads'),
+      hint: MetricHint(metricKey: leads!, size: 18),
+      metric: Metric.from(position[leads]),
+      grip: grip,
+      matter: (hues) => hues.amber,
+    );
+
+    /// What runs out: each by the days it has, then by its name.
+    Widget expiring(Cuts? grip) => Tile(
+      grip: grip,
+      matter: (hues) => hues.amber,
+      padding: Tile.room.copyWith(top: grip == null ? null : 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
         children: [
-          for (final entry in position.entries)
-            MetricTile(
-              label: strings('kpi.${entry.key}'),
-              metricKey: entry.key,
-              metric: Metric.from(entry.value),
-              dense: true,
+          BesideGrip(
+            grip,
+            child: Row(
+              children: [
+                Expanded(child: Headline(strings('inventory.expiring'))),
+                Text(formats.count(lots.length), style: FigureSize.high.style(context)),
+              ],
             ),
-        ],
-      ),
-
-      /*
-       * What the first tile actually counts — the owner's second complaint, on the screen that
-       * produced it: *"الكمية المتوفرة شو هي؟"*
-       *
-       * Three things answer it. The label itself is corrected (it read «الكمية المتوفرة» for a
-       * figure that is stock ON HAND, before reservations, while «متوفر» reads as
-       * available-to-use — a different figure the same module publishes). This card says in
-       * one line what the figure covers. And the marker in its heading opens the registry's own
-       * definitions of all three quantities, so a reader who is not sure which of the three
-       * they are looking at can read all three in one place.
-       *
-       * The scope is nested rather than replacing the screen's own, and loads the OTHER half of
-       * the dictionary: `stock_quantity`, `reserved_quantity` and `available_quantity` are
-       * registry ids and `GET /kpis/definitions` — which the scope above installs for the tiles
-       * — carries none of the three. Nesting it here leaves the tiles reading the dashboard's
-       * definitions, which is where their own keys live. The two halves are never merged; see
-       * `models/metric_registry.dart`.
-       */
-      const SizedBox(height: 14),
-      MetricDictionaryScope(
-        load: () => widget.auth.intelligence.metricCatalogue(widget.filters.analyticsQuery),
-        reader: '${widget.auth.user?.id}',
-        child: SectionCard(
-          title: strings('stock.whatTheseMean'),
-          metrics: const ['stock_quantity', 'reserved_quantity', 'available_quantity'],
-          child: Text(
-            strings('inventory.onHandNote'),
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.6),
           ),
-        ),
-      ),
-
-      // Products with no threshold are stated plainly rather than folded into "healthy".
-      // Treating an unmonitored product as healthy is the quiet version of a stockout.
-      if (unset != null && (unset['count'] as int? ?? 0) > 0) ...[
-        const SizedBox(height: 14),
-        SectionCard(
-          title: strings('inventory.noThreshold'),
-          trailing: StatusChip('${unset['count']}', tone: PremierColors.of(context).warning),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                strings('inventory.noThresholdBody', {'n': unset['count']}),
-                style: Theme.of(context).textTheme.bodyMedium,
+          DaysAround([
+            for (final row in lots.take(12))
+              DayOf(
+                '${row['product']}',
+                row['days_remaining'] as int? ?? 0,
+                says: until(row['days_remaining'] as int? ?? 0),
               ),
-              if (unset['covered'] != null) ...[
-                const SizedBox(height: 8),
-                Text(
-                  strings('inventory.coverage', {
-                    'covered': unset['covered'],
-                    'total': (unset['covered'] as int) + (unset['count'] as int),
-                  }),
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: PremierColors.of(context).subtle),
+          ], says: strings('inventory.expiring')),
+          Column(
+            children: [
+              for (final (at, row) in lots.take(12).indexed) ...[
+                if (at > 0) const SizedBox(height: Space.one),
+                EntryRow(
+                  name: '${row['product']}',
+                  about: formats.facts(['${row['lot']}', formats.date('${row['expiry_date']}')]),
+                  state: NewsMark(
+                    until(row['days_remaining'] as int? ?? 0),
+                    news: (row['days_remaining'] as int? ?? 0) < 0 ? News.critical : News.watch,
+                  ),
                 ),
               ],
             ],
           ),
-        ),
-      ],
+        ],
+      ),
+    );
 
-      if (lowStock.isNotEmpty) ...[
-        const SizedBox(height: 14),
-        SectionCard(
-          title: strings('inventory.lowStock'),
-          trailing: StatusChip('${lowStock.length}', tone: PremierColors.of(context).negative),
-          child: Column(
-            children: [
-              for (final row in lowStock.whereType<Map>().take(12))
-                _AttentionRow(
-                  title: '${row['name']}',
-                  subtitle: '${row['sku'] ?? ''}',
-                  // Which company is short of it. These rows are keyed by product AND company
-                  // and printed only the product, so two companies short of the same item read
-                  // as the same line twice — and a reader cannot tell which business has to
-                  // order. The chip is drawn only where more than one company is in view; with
-                  // one, it would repeat the page heading on every row.
-                  companyId: (row['company_id'] as num?)?.toInt(),
-                  filters: widget.filters,
-                  value:
-                      '${formats.count(double.tryParse('${row['quantity']}'))}'
-                      ' / ${formats.count(double.tryParse('${row['threshold']}'))}',
-                  tone: (double.tryParse('${row['quantity']}') ?? 0) <= 0
-                      ? PremierColors.of(context).negative
-                      : PremierColors.of(context).warning,
+    return PageBody(
+      cautions: FreshnessBanners.cautionsOf(strings, meta.freshness),
+      pieces: [
+        if (state == LoadState.offline)
+          StateBlock(state: LoadState.offline, onRetry: () async => reload()),
+        Sides([
+          if (leads != null && lots.isNotEmpty && Gripping.isFor(context))
+            Gripping(above: lead, below: expiring)
+          else ...[
+            if (leads != null) lead(null),
+            if (lots.isNotEmpty) expiring(null),
+          ],
+          if (lowStock.isNotEmpty)
+            Tile(
+              block: (hues) => hues.coral,
+              title: strings('inventory.lowStock'),
+              beside: Builder(
+                builder: (context) =>
+                    Text(formats.count(lowStock.length), style: FigureSize.head.style(context)),
+              ),
+              child: Column(
+                children: [
+                  for (final (at, row) in lowStock.take(12).indexed) ...[
+                    if (at > 0) const SizedBox(height: Space.one),
+                    _LowRow(row, filters: widget.filters),
+                  ],
+                ],
+              ),
+            ),
+          if (rest.isNotEmpty)
+            Aside(
+              RowSheet(
+                foot: Basis([for (final (key, metric) in rest) (strings('kpi.$key'), metric)]),
+                children: [
+                  for (final (key, metric) in rest)
+                    EntryRow(
+                      name: strings('kpi.$key'),
+                      mark: MetricHint(metricKey: key),
+                      onTap: explains(context, key),
+                      about: metric.refusalText(
+                        strings.isArabic,
+                        strings.or,
+                        strings('metric.unavailable'),
+                      ),
+                      figure: Figure(
+                        metric,
+                        kind: metric.count != null ? MetricKind.count : MetricKind.money,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          // A product without a least quantity is said to be so, and is never counted among the healthy: taking what
+          // nobody watches for healthy is how a stock runs out unseen.
+          if (unwatched > 0)
+            Aside(
+              Tile(
+                block: (hues) => hues.teal,
+                title: strings('inventory.noThreshold'),
+                child: Builder(
+                  builder: (context) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: Space.three,
+                    children: [
+                      Text(formats.count(unwatched), style: FigureSize.high.style(context)),
+                      if (watched != null)
+                        CountDots(
+                          [
+                            (strings('inventory.coverage'), watched, (hues) => hues.lime),
+                            (strings('inventory.noThreshold'), unwatched, (hues) => hues.mute),
+                          ],
+                          says: strings('inventory.coverage', {
+                            'covered': watched,
+                            'total': watched + unwatched,
+                          }),
+                        ),
+                      if (watched != null)
+                        Text(
+                          strings('inventory.coverage', {
+                            'covered': watched,
+                            'total': watched + unwatched,
+                          }),
+                          style: context.type.titleSmall,
+                        ),
+                      Text(
+                        strings('inventory.noThresholdBody', {'n': unwatched}),
+                        style: context.type.bodySmall,
+                      ),
+                    ],
+                  ),
                 ),
-            ],
+              ),
+            ),
+          /*
+           * What the count of what is there covers, and behind its mark the three quantities one could take for each
+           * other. They are of the registry of the figures and not of the definitions of the page, so the dictionary
+           * they are read from is another one and holds only here.
+           */
+          Aside(
+            MetricDictionaryScope(
+              load: () => widget.auth.intelligence.metricCatalogue(widget.filters.analyticsQuery),
+              reader: '${widget.auth.user?.id}',
+              child: SectionCard(
+                title: strings('stock.whatTheseMean'),
+                metrics: const ['stock_quantity', 'reserved_quantity', 'available_quantity'],
+                child: Text(strings('inventory.onHandNote'), style: quiet),
+              ),
+            ),
           ),
-        ),
+        ]),
       ],
-
-      if (lots.isNotEmpty) ...[
-        const SizedBox(height: 14),
-        SectionCard(
-          title: strings('inventory.expiring'),
-          trailing: StatusChip('${lots.length}', tone: PremierColors.of(context).warning),
-          child: Column(
-            children: [
-              for (final row in lots.whereType<Map>().take(12))
-                _AttentionRow(
-                  title: '${row['product']}',
-                  subtitle: formats.facts(['${row['lot']}', formats.date('${row['expiry_date']}')]),
-                  value: '${row['days_remaining']}',
-                  tone: (row['days_remaining'] as int? ?? 0) < 0
-                      ? PremierColors.of(context).negative
-                      : PremierColors.of(context).warning,
-                ),
-            ],
-          ),
-        ),
-      ],
-    ];
+    );
   }
 }
 
-class _AttentionRow extends StatelessWidget {
-  const _AttentionRow({
-    required this.title,
-    required this.subtitle,
-    required this.value,
-    required this.tone,
-    this.companyId,
-    this.filters,
-  });
+/// A product there is too little of: how much there is against the least there should be, and whose it is.
+class _LowRow extends StatelessWidget {
+  const _LowRow(this.row, {required this.filters});
 
-  final String title;
-  final String subtitle;
-  final String value;
-  final Color tone;
-
-  /// Whose row this is, where the list names a company. Null for the rows that do not — a
-  /// batch's expiry belongs to the batch and the endpoint names no company on it — and the
-  /// label is then simply absent rather than guessed from the scope.
-  final int? companyId;
-
-  /// The reader's grant and selection, which is what decides whether the label is drawn at
-  /// all. `companyRowChip` asks that question once for every list in this app.
-  final FiltersController? filters;
+  final Map<dynamic, dynamic> row;
+  final FiltersController filters;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 7),
-    child: Row(
-      children: [
-        Container(width: 3, height: 30, color: tone),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                // A product's name is the business's own text; it is laid out the way it
-                // was typed, so an English name in an Arabic list is not trimmed from the
-                // wrong end.
-                textDirection: directionOf(title),
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: TypeStep.one),
-                // Three lines, not one. A product name is how the reader knows which
-                // product is short, and on a 390-point handset one line held about 200
-                // points while these names need 380 to 490 — so every one of the twelve in
-                // the low-stock card lost its tail, silently, because `ellipsis` throws
-                // nothing and the only test looking at this screen asserted
-                // `takeException() == null`, which is true of a clipped label.
-                //
-                // Three fits every name in the captured fixture at the ordinary text size.
-                // At one and a half times the longest two still ellipsise; fixing those
-                // needs a middle ellipsis — "Crescent Colla…30 Sachets" — so that the
-                // distinguishing tail survives, which Flutter has no built-in for.
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-              ),
-              if (filters case final controller? when companyId != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 2, bottom: 1),
-                  child: Row(children: companyRowChip(controller, companyId)),
-                ),
-              Text(
-                subtitle,
-                textAlign: readersEdge(context),
-                textDirection: directionOf(subtitle),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: TypeStep.zero),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = Formats(strings.locale.languageCode);
+    final has = double.tryParse('${row['quantity']}');
+    final least = double.tryParse('${row['threshold']}');
+
+    return EntryRow(
+      name: '${row['name']}',
+      about: '${row['sku'] ?? ''}',
+      state: switch ((has ?? 0) <= 0) {
+        true => NewsMark(strings('stock.out'), news: News.critical),
+        false => null,
+      },
+      figure: Directionality(
+        textDirection: TextDirection.ltr,
+        child: Text(
+          '${formats.count(has)} / ${formats.count(least)}',
+          style: EntryRow.figureStyle(context),
         ),
-        const SizedBox(width: 10),
-        Directionality(
-          textDirection: TextDirection.ltr,
-          child: Text(
-            value,
-            style: TextStyle(
-              color: tone,
-              fontSize: TypeStep.one,
-              fontWeight: FontWeight.w500,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
+      ),
+      beneath: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.one,
+        children: [
+          // The rows are of a product AND a company. Whose it is stands where more than one is in view.
+          Row(children: companyRowChip(filters, (row['company_id'] as num?)?.toInt())),
+          if (has != null && least != null && least > 0)
+            ProgressBar(percent: has / least * 100, height: 8),
+        ],
+      ),
+    );
+  }
 }

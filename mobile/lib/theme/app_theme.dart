@@ -12,12 +12,20 @@ import 'package:material_ui/material_ui.dart';
 
 import '../ui/kit/passage.dart';
 import '../ui/kit/signs.dart';
+import 'hues.dart';
 import 'tokens.dart';
 
+export 'hues.dart';
 export 'tokens.dart';
 
-/// The one typeface, for both scripts.
-const face = 'Alexandria';
+/// Latin letters and every figure. It has no Arabic, which is drawn in [arabicFace].
+const face = 'Geist';
+
+/// Arabic letters.
+const arabicFace = 'Alexandria';
+
+/// What is asked, one after the other, for a letter [face] does not have.
+const otherFaces = [arabicFace, 'SF Pro Text', 'Roboto', 'Noto Sans Arabic', 'Arial'];
 
 /// Digits of one width, so that a column of figures stands still.
 const tabular = [FontFeature.tabularFigures()];
@@ -72,6 +80,10 @@ class Look extends ThemeExtension<Look> {
         watch: mix((of) => of.watch),
         critical: mix((of) => of.critical),
         scrim: mix((of) => of.scrim),
+        accent: mix((of) => of.accent),
+        onAccent: mix((of) => of.onAccent),
+        accentInk: mix((of) => of.accentInk),
+        now: mix((of) => of.now),
       ),
     );
   }
@@ -97,7 +109,18 @@ class AppTheme {
   static ThemeData ink(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark ? Theme.of(context) : _dark;
 
-  static ThemeData _build(Brightness brightness, Shades of) {
+  static final _blocks = <HueStep, ThemeData>{};
+
+  /// What stands on a block of colour: one ink on it, light or dark as the colour asks.
+  static ThemeData block(HueStep of) => _blocks[of] ??= _build(
+    ThemeData.estimateBrightnessForColor(of.on) == Brightness.light
+        ? Brightness.dark
+        : Brightness.light,
+    shadesOn(of),
+    Spectrum.on(of),
+  );
+
+  static ThemeData _build(Brightness brightness, Shades of, [Spectrum? hues]) {
     final type = _type(of);
     final scheme = ColorScheme(
       brightness: brightness,
@@ -186,9 +209,10 @@ class AppTheme {
       brightness: brightness,
       colorScheme: scheme,
       fontFamily: face,
-      fontFamilyFallback: const ['SF Pro Text', 'Roboto', 'Noto Sans Arabic', 'Arial'],
+      fontFamilyFallback: otherFaces,
       textTheme: type,
-      scaffoldBackgroundColor: of.page,
+      // The page lies on the light its route paints (`kit/light.dart`), which a scaffold lets through.
+      scaffoldBackgroundColor: const Color(0x00000000),
       canvasColor: of.floating,
       dividerColor: of.line,
       splashFactory: NoSplash.splashFactory,
@@ -202,7 +226,7 @@ class AppTheme {
         closeButtonIconBuilder: (_) => const Icon(Signs.close),
       ),
       appBarTheme: AppBarThemeData(
-        backgroundColor: of.page,
+        backgroundColor: const Color(0x00000000),
         foregroundColor: of.text,
         surfaceTintColor: const Color(0x00000000),
         elevation: 0,
@@ -213,7 +237,7 @@ class AppTheme {
         actionsIconTheme: IconThemeData(color: of.text, size: 22),
         titleTextStyle: type.titleLarge?.copyWith(
           fontSize: TypeStep.four,
-          fontWeight: FontWeight.w400,
+          fontWeight: FontWeight.w700,
         ),
         systemOverlayStyle: brightness == Brightness.dark
             ? SystemUiOverlayStyle.light
@@ -450,11 +474,16 @@ class AppTheme {
         radius: const Radius.circular(Corner.pill),
         thickness: const WidgetStatePropertyAll(3),
       ),
-      extensions: [Look(of), PremierColors.from(of)],
+      extensions: [
+        Look(of),
+        hues ?? (brightness == Brightness.dark ? Spectrum.dark : Spectrum.light),
+        PremierColors.from(of),
+      ],
     );
   }
 
-  /// Eight sizes and three weights: 300 for a figure that leads, 400 to read, 500 for a name.
+  /// Eight sizes and three weights: 700 for a figure that leads and a heading, 600 for a name, 400 to read. Large type
+  /// is set tight, as the figures of the web are.
   static TextTheme _type(Shades of) {
     TextStyle set(
       double size,
@@ -464,6 +493,7 @@ class AppTheme {
       double tight = 0,
     }) => TextStyle(
       fontFamily: face,
+      fontFamilyFallback: otherFaces,
       color: color ?? of.text,
       fontSize: size,
       fontWeight: weight,
@@ -474,20 +504,20 @@ class AppTheme {
     );
 
     return TextTheme(
-      displayLarge: set(TypeStep.seven, FontWeight.w300, 1.05, tight: -0.025),
-      displayMedium: set(TypeStep.six, FontWeight.w300, 1.1, tight: -0.02),
-      displaySmall: set(TypeStep.six, FontWeight.w300, 1.1, tight: -0.02),
-      headlineLarge: set(TypeStep.five, FontWeight.w300, 1.2, tight: -0.01),
-      headlineMedium: set(TypeStep.five, FontWeight.w300, 1.2, tight: -0.01),
-      headlineSmall: set(TypeStep.four, FontWeight.w500, 1.4),
-      titleLarge: set(TypeStep.four, FontWeight.w500, 1.4),
-      titleMedium: set(TypeStep.two, FontWeight.w500, 1.4),
-      titleSmall: set(TypeStep.two, FontWeight.w500, 1.4),
+      displayLarge: set(TypeStep.seven, FontWeight.w700, 1, tight: -0.05),
+      displayMedium: set(TypeStep.six, FontWeight.w700, 1.05, tight: -0.045),
+      displaySmall: set(TypeStep.six, FontWeight.w700, 1.05, tight: -0.045),
+      headlineLarge: set(TypeStep.five, FontWeight.w700, 1.2, tight: -0.035),
+      headlineMedium: set(TypeStep.five, FontWeight.w700, 1.2, tight: -0.035),
+      headlineSmall: set(TypeStep.four, FontWeight.w700, 1.35, tight: -0.01),
+      titleLarge: set(TypeStep.four, FontWeight.w700, 1.35, tight: -0.01),
+      titleMedium: set(TypeStep.three, FontWeight.w600, 1.35),
+      titleSmall: set(TypeStep.two, FontWeight.w600, 1.4),
       bodyLarge: set(TypeStep.two, FontWeight.w400, 1.5),
       bodyMedium: set(TypeStep.one, FontWeight.w400, 1.6, color: of.text2),
       bodySmall: set(TypeStep.zero, FontWeight.w400, 1.55, color: of.text2),
-      labelLarge: set(TypeStep.one, FontWeight.w500, 1.35),
-      labelMedium: set(TypeStep.zero, FontWeight.w500, 1.35),
+      labelLarge: set(TypeStep.one, FontWeight.w600, 1.35),
+      labelMedium: set(TypeStep.zero, FontWeight.w600, 1.35),
       labelSmall: set(TypeStep.zero, FontWeight.w500, 1.35, color: of.text2),
     );
   }
@@ -525,7 +555,7 @@ class PremierColors extends ThemeExtension<PremierColors> {
         chartTooltipBackground: of.bone,
         chartTooltipText: of.onBone,
         heat: [
-          for (final much in const [0.12, 0.3, 0.6, 0.94]) Color.lerp(of.tile, of.bone, much)!,
+          for (final much in const [0.12, 0.3, 0.6, 0.94]) Color.lerp(of.tile, of.third, much)!,
         ],
       );
 

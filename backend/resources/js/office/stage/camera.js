@@ -95,6 +95,8 @@ export function createRig() {
     let home = whole(floor, aspect);
     let atHome = true;
     let pace = 1;
+    let begun = 1; // a walk to another place sets out softly and arrives softly; the hand is followed at once
+    const setOut = () => { begun = 0.1; };
     let least = 0; // so steeply one looks at least, for as long as somebody is looked at behind a wall
     const keep = () => { if (least > want.tilt) want.tilt = least; least = 0; }; // a hand takes the look over as it is; turned about somebody, the stage says anew how steeply
     let lean = null; // the usual side and slope for as long as somebody arranges
@@ -110,7 +112,7 @@ export function createRig() {
         want.x = reach(want.x, mx, mx, home.x);
         want.z = reach(want.z, mz, mz, home.z);
     };
-    const move = (next, own = true) => { Object.assign(want, next); if (own) atHome = false; bound(); };
+    const move = (next, own = true) => { begun = 1; Object.assign(want, next); if (own) atHome = false; bound(); };
 
     return {
         now, want,
@@ -129,7 +131,7 @@ export function createRig() {
             const round = Math.round((want.turn - home.turn) / 360) * 360;
             if (atHome) Object.assign(want, home, { turn: home.turn + round }); else { Object.assign(want, { turn: home.turn + round, tilt: home.tilt }); bound(); }
         },
-        home() { atHome = true; least = 0; const round = Math.round((now.turn - home.turn) / 360) * 360; Object.assign(want, home, { turn: home.turn + round }); },
+        home() { setOut(); atHome = true; least = 0; const round = Math.round((now.turn - home.turn) / 360) * 360; Object.assign(want, home, { turn: home.turn + round }); },
         fit() { atHome = false; Object.assign(want, whole(floor, aspect, want.turn), { tilt: want.tilt, turn: want.turn }); bound(); },
         zoomBy(n, point = null) {
             const before = want.far;
@@ -147,14 +149,16 @@ export function createRig() {
             least = 0;
             const seen = frame(box, want.turn, tilt ?? want.tilt, aspect, { x: 0.03, top: 0.05, bottom: 0.05 });
             move({ x: seen.x, z: seen.z, far: seen.far, y: 0, tilt: tilt ?? want.tilt });
+            setOut();
         },
-        near(point, far) { move({ x: point.x, y: 0.7, z: point.z, ...(far ? { far } : {}) }); },
+        near(point, far) { move({ x: point.x, y: 0.7, z: point.z, ...(far ? { far } : {}) }); if (far) setOut(); },
         jump() { Object.assign(now, want, { tilt: Math.max(want.tilt, least) }); },
         pace(n) { pace = n; },
         /** One step of time nearer to what is wanted. Gives back whether anything still moves. */
         step(dt) {
             let still = true;
-            const part = pace === 0 ? 1 : 1 - Math.exp(-dt * 7.5 * pace);
+            const part = pace === 0 ? 1 : 1 - Math.exp(-dt * 7.5 * pace * begun);
+            begun = Math.min(1, begun + dt * 1.1 * pace);
             for (const key of ['x', 'y', 'z', 'far', 'turn', 'tilt']) {
                 const to = key === 'tilt' ? Math.max(want.tilt, least) : want[key];
                 const left = to - now[key];

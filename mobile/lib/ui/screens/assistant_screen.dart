@@ -30,6 +30,7 @@ import '../../models/assistant.dart';
 import '../../models/papers.dart' show inLanguage, named;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/bar.dart' show HeadOfPlaces;
 import '../kit/head.dart';
 import '../kit/panes.dart';
 import '../kit/passage.dart';
@@ -2151,6 +2152,8 @@ class AskButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!(auth.user?.opens('assistant') ?? false)) return const SizedBox.shrink();
+    // The round button beside the places asks from every one of them.
+    if (HeadOfPlaces.maybeOf(context)?.hasAsk ?? false) return const SizedBox.shrink();
 
     final strings = Strings.of(context);
 

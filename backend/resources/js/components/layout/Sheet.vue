@@ -10,6 +10,8 @@
  *     </Sheet>
  *
  * `margin` is the column beside a paper: who signed, what it stands on, the days that count. On a phone it follows the paper.
+ * `apart` lets each part lie on a piece of its own, for a record: the parts are then many small papers beside the one that is long, and
+ * the margin holds what it comes to, what belongs to it and where it is filed.
  * `reads` sets the text of a paper that is read and not looked up. `foot` stands under an edge line.
  */
 import { provide, useId } from 'vue';
@@ -24,6 +26,8 @@ defineProps({
     reads: { type: Boolean, default: false },
     /** What stands right above says the name already: it is then only read aloud. */
     quiet: { type: Boolean, default: false },
+    /** Each part on a piece of its own. */
+    apart: { type: Boolean, default: false },
 });
 
 const heading = useId();
@@ -31,7 +35,7 @@ provide('table.named', { 'aria-labelledby': heading });
 </script>
 
 <template>
-  <section class="sheet" :class="{ 'sheet--margin': $slots.margin, 'sheet--reads': reads }" :aria-labelledby="title ? heading : null">
+  <section class="sheet" :class="{ 'sheet--margin': $slots.margin, 'sheet--reads': reads, 'sheet--apart': apart }" :aria-labelledby="title ? heading : null">
     <component :is="`h${level}`" v-if="title && quiet" :id="heading" class="sr-only">{{ title }}</component>
     <header v-if="(title && !quiet) || notes.length > 0 || $slots.acts" class="sheet__head">
       <div class="sheet__names">
@@ -60,14 +64,14 @@ provide('table.named', { 'aria-labelledby': heading });
     container-type: inline-size;
     min-width: 0;
     overflow: clip;
-    background: linear-gradient(165deg, var(--tile-a), var(--tile-b));
+    background: linear-gradient(165deg, var(--fill-a), var(--fill-b));
     border-radius: var(--corner-tile);
-    box-shadow: inset 0 0 0 1px var(--rim-b), inset 0 1px 0 var(--rim-a), var(--tile-shade);
+    box-shadow: inset 0 0 0 1px var(--lit-b), var(--sheet-shade);
     color: var(--text);
 }
 .sheet__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-5) var(--table-inset) var(--space-3); }
 .sheet__names { flex: 1 1 14rem; min-width: 0; }
-.sheet__title { margin: 0; font-size: var(--type-2); line-height: var(--leading-head); font-weight: var(--weight-figure); overflow-wrap: anywhere; }
+.sheet__title { margin: 0; font-size: var(--type-2); line-height: var(--leading-head); font-weight: var(--weight-name); overflow-wrap: anywhere; }
 .sheet__period { color: var(--text-3); font-weight: 400; }
 .sheet__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .sheet__open, .sheet__body, .sheet__margin { min-width: 0; }
@@ -80,6 +84,15 @@ provide('table.named', { 'aria-labelledby': heading });
     .sheet--margin .sheet__open { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; border-block-start: 1px solid var(--line); }
     .sheet--margin .sheet__margin { border-block-start: 0; border-inline-start: 1px solid var(--line); }
 }
+.sheet--apart { overflow: visible; border-radius: 0; background: none; box-shadow: none; }
+.sheet--apart > .sheet__head { padding: 0 var(--space-3) var(--space-3); }
+.sheet--apart .sheet__open { border: 0; }
+.sheet--apart .sheet__open, .sheet--apart .sheet__body, .sheet--apart .sheet__margin { display: grid; align-content: start; gap: var(--frame-gap); }
+.sheet--apart .sheet__margin { grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); padding: 0; border: 0; color: inherit; }
+/* Several short papers of one record stand beside each other: `<div class="papers">` round their parts. */
+.sheet--apart :deep(.papers) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--frame-gap); }
+.sheet--apart :deep(.part) { overflow: clip; border: 0; border-radius: var(--corner-tile); background: linear-gradient(165deg, var(--fill-a), var(--fill-b)); box-shadow: inset 0 0 0 1px var(--lit-b), var(--sheet-shade); }
+@container (min-width: 60rem) { .sheet--apart.sheet--margin .sheet__open { grid-template-columns: minmax(0, 1fr) 24rem; border: 0; } .sheet--apart.sheet--margin .sheet__margin { grid-template-columns: minmax(0, 1fr); border: 0; } }
 /* A table in it lies on the same ground. */
 :deep(.table-wrap:not(.table-wrap--framed)) { background: none; }
 </style>

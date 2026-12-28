@@ -52,9 +52,9 @@ async function send() {
 </template>
 
 <style scoped>
-.dress { display: grid; grid-template-columns: minmax(260px, 400px) minmax(0, 1fr); gap: 28px; align-items: start; }
-.dress__choice { display: grid; gap: 16px; min-width: 0; }
-.dress__note { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.dress__acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.dress { display: grid; grid-template-columns: minmax(260px, 400px) minmax(0, 1fr); gap: var(--space-2); align-items: stretch; }
+.dress__choice { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; padding: var(--space-5); background: var(--surface); border-radius: var(--corner-tile); }
+.dress__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.dress__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: auto; }
 @media (max-width: 860px) { .dress { grid-template-columns: minmax(0, 1fr); } }
 </style>

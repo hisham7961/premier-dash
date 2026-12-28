@@ -19,10 +19,11 @@ void main() {
   });
 
   test(
-    'the licences of the app hold those the typeface and the icons ask to go with them',
+    'the licences of the app hold those the typefaces and the icons ask to go with them',
     () async {
       for (final (whose, said) in [
         ('Alexandria', 'SIL OPEN FONT LICENSE Version 1.1'),
+        ('Geist', 'SIL OPEN FONT LICENSE Version 1.1'),
         ('Lucide', 'Lucide Icons and Contributors'),
       ]) {
         final ours = await LicenseRegistry.licenses

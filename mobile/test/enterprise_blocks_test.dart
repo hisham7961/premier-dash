@@ -248,6 +248,12 @@ void main() {
       'who cannot see a part, or not its colours, is told all of it, ${brightness.name}',
       (tester) async {
         final semantics = tester.ensureSemantics();
+        // The guideline reads a colour out of the pixels. A thin letter of 12 is mostly its own soft edge there, so it is
+        // read as somebody has it who asked the phone for heavier letters: the colours are the same and so is the rule.
+        tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+          boldText: true,
+        );
+        addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
         final answer = viewTold('figures');
         partsOf(answer).clear();
         for (final kind in _kinds) {

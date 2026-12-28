@@ -41,7 +41,7 @@ export function fallsOf({ sources, drops, total }, { width, height, start = 150,
     let at = 0;
     const inlets = sources.map((one) => { const thick = amount(one) * k; const inlet = { ...one, y: head + at, thick }; at += thick; return inlet; });
     const streams = [];
-    const run = (y, x, y2, to, key) => { const q = bend + y2 - y; return { key, to, d: `M${r(x0)} ${r(y)}H${r(x)}A${r(q)} ${r(q)} 0 0 1 ${r(x + q)} ${r(y + q)}V${r(yFoot)}` }; };
+    const run = (y, x, y2, to, key) => { const q = bend + y2 - y; return { key, to, d: `M${r(x0)} ${r(y)}H${r(x)}A${r(q)} ${r(q)} 0 0 1 ${r(x + q)} ${r(y + q)}V${r(to === 'left' ? yFoot - 30 : yFoot)}` }; };
     for (let d = step / 2; d < whole * k; d += step) {
         const lane = lanes.find((one) => d >= one.port && d <= one.port + amount(one) * k);
         streams.push(lane ? run(head + d, lane.x, lane.y2, lane.key, d) : run(head + d, xNet, head + left, 'left', d));
