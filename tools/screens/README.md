@@ -230,9 +230,12 @@ used. For two runs to say the same, they need the same world, the same clock (`-
 
 - **Whether it finds what is missing.** `prove.mjs --self-test` opens some pages, takes one figure, button, link, column,
   word, note, choice and field after the other off them, and asks that each is found, and nothing on the page as it is.
-- **Going on.** With `--go-on` a run leaves out what it has, so it can be stopped at any time and taken up again.
+- **Going on.** With `--go-on` a run leaves out what it has, so it can be stopped at any time and taken up again. A page that
+  was only looked at (without `--press`, in the app `--press=none`) is taken down once more by a run that presses.
 - **A press on a page** is made on the page as it was found: what the one before it changed is put back first. A form that many
   pages share is gone through on one of them, and a page that a press leads to is told under its own name.
+- **Rows.** What each row of a list offers under its record's name is pressed in the first two of them.
+- **Nothing is written.** What a press would write is held back in the browser, and the server that the tour starts refuses it as well.
 - **Limits.** A page is pressed 90 times or for four minutes, a second record of a kind 30 times or for two, and in the app 90
   times or for six minutes and 8 times. What was left is counted in the record and said in `whole.md`.
 - **The clock of the app** is the machine's. With `libfaketime` on the machine it is set to `--now`; without it the days on

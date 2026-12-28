@@ -6,7 +6,7 @@
  *   node tools/screens/prove.mjs sales --quick                one window and no states, for whoever is still at work
  *   node tools/screens/prove.mjs sales --before               only what the release before still lacks
  *   node tools/screens/prove.mjs sales --phone                the same of the app; `--phone --before` walks all of it as it was
- *   node tools/screens/prove.mjs --keep                     writes what the release before said into `docs/design/coverage/before`
+ *   node tools/screens/prove.mjs --keep                       writes what the release before said into `docs/design/coverage/before`; `--phone` the app's
  *   node tools/screens/prove.mjs --self-test                  whether what is taken off a page is found
  *
  *   --steps=pressed,windows,states,readers   these alone      --go-on       keep what a run that was stopped has already
