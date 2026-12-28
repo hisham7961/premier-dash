@@ -450,6 +450,9 @@ class Gripping extends StatelessWidget {
   final Widget Function(Cuts cuts) above;
   final Widget Function(Cuts cuts) below;
 
+  /// Whether there is room for it: under each other, and with words that stand in half a line.
+  static bool isFor(BuildContext context) => MediaQuery.textScalerOf(context).scale(10) <= 13;
+
   /// How much of the width the foot of the upper one keeps.
   final double share;
 
@@ -471,6 +474,25 @@ class Gripping extends StatelessWidget {
       );
     },
   );
+}
+
+/// What stands in the head of a lower piece beside the foot that grips into it.
+class BesideGrip extends StatelessWidget {
+  const BesideGrip(this.grip, {super.key, required this.child});
+
+  final Cuts? grip;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => switch (grip?.topStart) {
+    null => child,
+    final notch => Container(
+      constraints: BoxConstraints(minHeight: notch.height),
+      alignment: AlignmentDirectional.topStart,
+      padding: EdgeInsetsDirectional.only(top: 15, start: notch.width - Tile.room.left + 14),
+      child: child,
+    ),
+  };
 }
 
 class _Hooked extends MultiChildRenderObjectWidget {

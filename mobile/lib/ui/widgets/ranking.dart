@@ -756,7 +756,7 @@ class _RankedRow extends StatelessWidget {
               strings('ranking.new'),
               style: context.type.labelSmall?.copyWith(color: context.shades.text3),
             ),
-          ProgressBar(percent: share, height: 4),
+          ProgressBar(percent: share, height: 8),
         ],
       ),
     );

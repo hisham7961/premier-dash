@@ -379,9 +379,9 @@ class _FallBar extends Painted {
       case FallKind.net:
         lying(canvas, area, hues.lime, isStart: isStart);
       case FallKind.total:
-        lying(canvas, area, hues.teal, isStart: isStart);
+        lying(canvas, area, own, isStart: isStart);
       case FallKind.step:
-        lying(canvas, area, ends.$2 < ends.$1 ? hues.coral : hues.aqua, isStart: isStart);
+        lying(canvas, area, ends.$2 < ends.$1 ? hues.coral : hues.teal, isStart: isStart);
     }
   }
 }

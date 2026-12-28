@@ -373,6 +373,7 @@ class _FirstState extends State<_First> {
     return Tile(
       rank: Rank.signal,
       grip: widget.grip,
+      padding: Tile.room.copyWith(top: notch == null ? null : 0),
       child: Builder(
         builder: (context) {
           final quiet = context.type.bodySmall;
@@ -396,15 +397,7 @@ class _FirstState extends State<_First> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // Beside the foot of what grips into it there is half a line.
-                if (notch == null)
-                  head
-                else
-                  Container(
-                    constraints: BoxConstraints(minHeight: notch.height - Tile.room.top),
-                    alignment: AlignmentDirectional.topStart,
-                    padding: EdgeInsetsDirectional.only(start: notch.width - Tile.room.left + 14),
-                    child: head,
-                  ),
+                if (notch == null) head else BesideGrip(widget.grip, child: head),
                 const SizedBox(height: Space.three),
                 InkWell(
                   onTap: matter.onOpen,

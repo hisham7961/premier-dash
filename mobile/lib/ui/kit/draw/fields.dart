@@ -5,6 +5,7 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:intl/intl.dart' show Bidi;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/money.dart';
@@ -587,3 +588,175 @@ class _Capsules extends Painted {
     }
   }
 }
+
+/// One thing with a day of its own, as days from today: below nought where the day has passed.
+class DayOf {
+  const DayOf(this.name, this.days, {required this.says});
+
+  final String name;
+  final int days;
+
+  /// How far it is, in words.
+  final String says;
+}
+
+/// What runs out, each on a line of its own from today to its day: to the left of today what is over, to the right
+/// what is still to come. Today is the lime line.
+class DaysAround extends StatelessWidget {
+  const DaysAround(this.each, {super.key, required this.says});
+
+  final List<DayOf> each;
+  final String says;
+
+  static const _line = 19.0;
+
+  @override
+  Widget build(BuildContext context) => _Drawn(
+    high: each.length * _line + 14,
+    says: '$says. ${each.map((one) => '${one.name}: ${one.says}').join('. ')}',
+    painter: (context, done) => _DaysAround(context, each, done),
+  );
+}
+
+class _DaysAround extends Painted {
+  _DaysAround(super.context, this.each, this.done);
+
+  final List<DayOf> each;
+  final double done;
+
+  @override
+  List<Object?> get drawn => [
+    for (final one in each) ...[one.name, one.days],
+    done,
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (each.isEmpty) return;
+    const figure = 38.0;
+    final past = each.fold(0, (most, one) => math.max(most, -one.days));
+    final ahead = each.fold(0, (most, one) => math.max(most, one.days));
+    final room = size.width - (past > 0 ? figure : 5) - (ahead > 0 ? figure : 5);
+    final a = past + ahead == 0 ? 0.0 : room / (past + ahead);
+    final today = (past > 0 ? figure : 5) + past * a;
+    final high = (size.height - 14) / each.length;
+
+    for (final (at, one) in each.indexed) {
+      final y = 7 + (at + 0.5) * high;
+      final isOver = one.days < 0;
+      final hue = isOver ? hues.coral : hues.amber;
+      final end = today + one.days * a * done;
+      final area = RRect.fromRectAndRadius(
+        Rect.fromLTRB(math.min(today, end), y - 5, math.max(today, end), y + 5),
+        const Radius.circular(5),
+      );
+      if (one.days != 0) {
+        canvas.drawRRect(
+          area,
+          Paint()
+            ..shader = LinearGradient(
+              begin: isOver ? Alignment.centerRight : Alignment.centerLeft,
+              end: isOver ? Alignment.centerLeft : Alignment.centerRight,
+              colors: [hue.deep.withValues(alpha: 0.35), hue.hue],
+            ).createShader(area.outerRect),
+        );
+      }
+      canvas.drawCircle(Offset(end, y), 6.5, Paint()..color = hue.lit);
+      final words = _line(
+        this,
+        '${one.days}',
+        step: TypeStep.zero,
+        heft: FontWeight.w600,
+        color: shades.text,
+      );
+      words.paint(canvas, Offset(isOver ? end - words.width - 11 : end + 11, y - words.height / 2));
+    }
+    canvas.drawLine(
+      Offset(today, 1),
+      Offset(today, size.height - 1),
+      Paint()
+        ..color = hues.lime.hue
+        ..strokeWidth = 3
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+}
+
+/// The days of a week by how much of the whole fell on each, the strongest in the full colour of its matter.
+class WeekShares extends StatelessWidget {
+  const WeekShares(this.days, {super.key, required this.says});
+
+  /// The name, its share as it is written, and how high it stands from nought to one.
+  final List<(String, String, double)> days;
+  final String says;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = MediaQuery.textScalerOf(context).scale(TypeStep.zero);
+    return _Drawn(
+      high: 96 + 3.4 * text,
+      says: '$says. ${days.map((one) => '${one.$1} ${one.$2}').join('. ')}',
+      painter: (context, done) => _WeekShares(context, days, done),
+    );
+  }
+}
+
+class _WeekShares extends Painted {
+  _WeekShares(super.context, this.days, this.done);
+
+  final List<(String, String, double)> days;
+  final double done;
+
+  @override
+  List<Object?> get drawn => [
+    for (final (name, share, high) in days) ...[name, share, high],
+    done,
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final wide = size.width / days.length;
+    final most = days.fold(0.0, (most, one) => math.max(most, one.$3));
+    for (final (at, (name, share, high)) in days.indexed) {
+      final x = (at + 0.5) * wide;
+      // Seven names in a row: one that is too long for its place is set smaller, never cut.
+      var under = _line(this, name, step: TypeStep.zero, color: shades.text2);
+      if (under.width > wide - 3) {
+        under = _line(
+          this,
+          name,
+          step: TypeStep.zero * (wide - 3) / under.width,
+          color: shades.text2,
+        );
+      }
+      final over = _line(
+        this,
+        share,
+        step: TypeStep.zero,
+        heft: FontWeight.w600,
+        color: high == most ? shades.text : shades.text2,
+      );
+      final foot = size.height - under.height - 6;
+      final top = over.height + 5;
+      final tall = math.max(6.0, (foot - top) * high * done);
+      final area = Rect.fromLTRB(x - wide * 0.36, foot - tall, x + wide * 0.36, foot);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(area, Radius.circular(math.min(11, tall / 2))),
+        Paint()..shader = (high == most ? own : hues.mute).run().createShader(area),
+      );
+      over.paint(canvas, Offset(x - over.width / 2, foot - tall - over.height - 4));
+      under.paint(canvas, Offset(x - under.width / 2, foot + 6));
+    }
+  }
+}
+
+TextPainter _line(Painted of, String text, {double? step, FontWeight? heft, Color? color}) =>
+    TextPainter(
+      text: TextSpan(
+        text: text,
+        style: of.type.copyWith(fontSize: step, fontWeight: heft, color: color ?? of.shades.text2),
+      ),
+      textDirection: Bidi.detectRtlDirectionality(text) ? TextDirection.rtl : TextDirection.ltr,
+      textScaler: of.scaler,
+      maxLines: 1,
+    )..layout();

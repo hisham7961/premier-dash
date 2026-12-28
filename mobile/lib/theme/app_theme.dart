@@ -555,7 +555,7 @@ class PremierColors extends ThemeExtension<PremierColors> {
         chartTooltipBackground: of.bone,
         chartTooltipText: of.onBone,
         heat: [
-          for (final much in const [0.12, 0.3, 0.6, 0.94]) Color.lerp(of.tile, of.bone, much)!,
+          for (final much in const [0.12, 0.3, 0.6, 0.94]) Color.lerp(of.tile, of.third, much)!,
         ],
       );
 

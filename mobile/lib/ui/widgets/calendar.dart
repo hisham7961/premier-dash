@@ -26,7 +26,7 @@ import '../../l10n/strings.dart';
 import '../../models/analysis.dart';
 import '../../models/metric.dart';
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
+import '../kit/kit.dart';
 import 'primitives.dart';
 import 'reading.dart';
 import 'states.dart';
@@ -219,13 +219,19 @@ class _TradingCalendarState extends State<TradingCalendar> with FollowsReading<T
     ];
   }
 
-  Color? _colour(int level, PremierColors colors) {
+  /// From the ground up to the colour of what is counted.
+  Color? _colour(BuildContext context, int level) {
     // A day with no trade is drawn as an empty outline rather than a filled square. Any
     // fill has to be quieter than the quietest step of the scale in both themes, and a grey
     // that manages it on white is lighter than a dark indigo on black — which would say a
     // day of no trade was busier than a day of some.
     if (level <= 0) return null;
-    return colors.heat[(level - 1).clamp(0, colors.heat.length - 1)];
+    const steps = [0.22, 0.46, 0.74, 1.0];
+    return Color.lerp(
+      context.shades.tile,
+      InHue.of(context).hue,
+      steps[(level - 1).clamp(0, steps.length - 1)],
+    );
   }
 
   @override
@@ -300,6 +306,8 @@ class _TradingCalendarState extends State<TradingCalendar> with FollowsReading<T
             textDirection: TextDirection.ltr,
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
+              // The days that were are reached with the finger; the last of them is seen first.
+              reverse: true,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -334,7 +342,7 @@ class _TradingCalendarState extends State<TradingCalendar> with FollowsReading<T
                                           size: cell,
                                           colour: weeks[w][d] == null
                                               ? null
-                                              : _colour(_level(weeks[w][d]!, steps), colors),
+                                              : _colour(context, _level(weeks[w][d]!, steps)),
                                           outlined:
                                               weeks[w][d] != null &&
                                               _level(weeks[w][d]!, steps) <= 0,
@@ -371,7 +379,7 @@ class _TradingCalendarState extends State<TradingCalendar> with FollowsReading<T
                     padding: const EdgeInsets.only(right: 3),
                     child: _Cell(
                       size: 12,
-                      colour: _colour(level, colors),
+                      colour: _colour(context, level),
                       outlined: level == 0,
                       border: colors.subtle.withValues(alpha: 0.35),
                     ),
@@ -405,7 +413,15 @@ class _TradingCalendarState extends State<TradingCalendar> with FollowsReading<T
               style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
             ),
             const SizedBox(height: 8),
-            _WeekdayShares(profile: profile, names: weekdayNames, arabic: arabic),
+            WeekShares([
+              for (final day in profile)
+                (
+                  weekdayNames[day.index],
+                  // One numeral system to a screen: every figure in this app is written in Latin digits.
+                  (NumberFormat.percentPattern('en')..maximumFractionDigits = 0).format(day.share),
+                  day.height,
+                ),
+            ], says: strings('heatmap.byWeekday')),
           ],
           if (_result?.conditions.currency != null) ...[
             const SizedBox(height: 12),
@@ -572,99 +588,9 @@ class _Reading extends StatelessWidget {
   final Metric? metric;
 
   @override
-  Widget build(BuildContext context) {
-    final colors = PremierColors.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted)),
-          const SizedBox(height: 2),
-          Wrap(
-            children: [
-              Text(
-                date,
-                style: Theme.of(context).textTheme.bodyLarge
-                    ?.copyWith(fontSize: TypeStep.two, fontWeight: FontWeight.w500),
-              ),
-              if (metric != null) ...[
-                const SizedBox(width: 10),
-                MoneyText(
-                  metric!.raw,
-                  currency: metric!.currency,
-                  decimals: metric!.displayDecimals ?? 3,
-                  style: Theme.of(context).textTheme.bodyLarge
-                      ?.copyWith(fontSize: TypeStep.two, fontWeight: FontWeight.w500),
-                ),
-              ],
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Seven columns, one per weekday, drawn against the busiest. The share is written above
-/// each so the drawing is never the only way to read it.
-class _WeekdayShares extends StatelessWidget {
-  const _WeekdayShares({required this.profile, required this.names, required this.arabic});
-
-  final List<({int index, double share, double height})> profile;
-  final List<String> names;
-  final bool arabic;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = PremierColors.of(context);
-    // One numeral system to a screen: every figure in this app is written in Latin digits,
-    // so the share is formatted in English whichever language the interface is in.
-    final percent = NumberFormat.percentPattern('en')..maximumFractionDigits = 0;
-
-    return Directionality(
-      textDirection: TextDirection.ltr,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          for (final day in profile)
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 3),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      percent.format(day.share),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        fontSize: TypeStep.zero,
-                        fontWeight: FontWeight.w500,
-                        color: colors.muted,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Container(
-                      height: (day.height * 54).clamp(2.0, 54.0),
-                      decoration: BoxDecoration(
-                        color: context.shades.text3,
-                        borderRadius: const BorderRadius.vertical(top: Radius.circular(3)),
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      names[day.index],
-                      maxLines: 1,
-                      overflow: TextOverflow.clip,
-                      softWrap: false,
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(fontSize: TypeStep.zero, color: colors.subtle),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => EntryRow(
+    name: label,
+    about: metric == null ? null : date,
+    figure: metric == null ? Text(date, style: EntryRow.figureStyle(context)) : Figure(metric!),
+  );
 }
