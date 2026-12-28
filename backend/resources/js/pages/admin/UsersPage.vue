@@ -168,7 +168,8 @@ function startCreate() {
         email: '',
         password: '',
         must_change_password: false,
-        role_id: roles.value[0]?.id ?? '',
+        // Chosen by hand: the first of the roles is the one that may do everything.
+        role_id: '',
         company_ids: companies.value.map((c) => c.id),
     };
     writing.value = true;
@@ -382,7 +383,7 @@ onMounted(load);
 
                 <!-- What they may do and where, before how they sign in: that is what the account is made for. -->
                 <UiField :label="t('admin.users.role')" :error="errors.role_id" required>
-                    <UiSelect v-model="form.role_id" :options="roleOptions" />
+                    <UiSelect v-model="form.role_id" :options="roleOptions" :placeholder="editing ? null : t('admin.users.chooseRole')" />
                 </UiField>
 
                 <UiField :label="t('admin.users.companies')" :error="errors.company_ids" :hint="companyHint">

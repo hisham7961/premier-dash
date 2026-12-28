@@ -723,7 +723,7 @@ onMounted(async () => {
                 :notes="[t('admin.odoo.readOnlyNote'), t('admin.odoo.accountsHint')]"
                 :exception="data && expiring.length > 0 ? { key: 'keys', label: t('admin.odoo.keysAttentionTitle'), held: expiring.length } : null"
             >
-                <template #acts><UiButton variant="primary" :disabled="busy" @click="addOpen = true">{{ t('admin.odoo.addAccount') }}</UiButton></template>
+                <template #acts><UiButton :variant="accounts.length ? 'secondary' : 'primary'" :disabled="busy" @click="addOpen = true">{{ t('admin.odoo.addAccount') }}</UiButton></template>
 
                 <StateBlock v-if="!data" state="loading" :rows="4" />
                 <ListAndReading v-else :chosen="chosen" :items="accounts" :label="t('admin.odoo.accounts')" :name-of="(one) => one.name" @update:chosen="choose">
@@ -731,7 +731,7 @@ onMounted(async () => {
                         <StateBlock state="empty" :title="t('admin.odoo.noAccounts')" :body="t('admin.odoo.noAccountsBody')" :retryable="false" />
                     </template>
                     <template #item="{ item }">
-                        <RowLine :name="item.name" :mark="item.base_url" :standing="standingOf(item)">
+                        <RowLine :name="item.name" :mark="hostWithPort(item.host) ?? item.base_url?.replace(/^https?:\/\//, '')" :standing="standingOf(item)">
                             <span class="quiet">{{ tn('admin.odoo.companyCount', item.companies?.length ?? 0) }}</span>
                         </RowLine>
                     </template>

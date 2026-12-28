@@ -8,10 +8,10 @@
  */
 import { computed, watch } from 'vue';
 import LegalDialog from '../legal/LegalDialog.vue';
-import NothingYet from '../legal/NothingYet.vue';
-import PageSection from '../PageSection.vue';
 import ResourceState from '../ResourceState.vue';
 import RowList from '../legal/RowList.vue';
+import Sheet from '../layout/Sheet.vue';
+import SheetPart from '../layout/SheetPart.vue';
 import UiButton from '../UiButton.vue';
 import { admin as api } from '../../api/endpoints.js';
 import { inLocale } from '../../lib/bilingual.js';
@@ -69,11 +69,12 @@ const give = () => ({
 
 <template>
   <ResourceState :resource="list" :rows="2">
-    <PageSection v-if="isGivenHere" :title="word('title')" :subtitle="word('note')">
-      <template v-if="offers.length > 0" #actions><UiButton size="sm" @click="dialog.ask(give())">{{ word('give') }}</UiButton></template>
+    <Sheet v-if="isGivenHere" :title="word('title')" :notes="[word('note')]">
+      <template v-if="offers.length > 0" #acts><UiButton size="sm" @click="dialog.ask(give())">{{ word('give') }}</UiButton></template>
 
-      <NothingYet v-if="given.length === 0" :text="word('none')" />
-      <RowList v-else :rows="given">
+      <SheetPart>
+      <p v-if="given.length === 0" class="others">{{ word('none') }}</p>
+      <RowList v-else bare :rows="given">
         <template v-if="may" #acts="{ row: { grant } }">
           <UiButton variant="secondary" size="sm" @click="dialog.ask(takeBack(grant, holder))">{{ shared('takeBack') }}</UiButton>
         </template>
@@ -81,15 +82,17 @@ const give = () => ({
       <p v-if="others > 0" class="others">{{ tn('permissions.otherGrants', others) }}</p>
       <details v-if="over.length > 0" class="over">
         <summary>{{ tn('legal.closing.people.over', over.length) }}</summary>
-        <RowList :rows="over" />
+        <RowList bare :rows="over" />
       </details>
-    </PageSection>
+      </SheetPart>
+    </Sheet>
     <LegalDialog :dialog="dialog" />
   </ResourceState>
 </template>
 
 <style scoped>
-.others { margin: var(--space-3) 0 0; font-size: var(--type-1); color: var(--text-muted); }
+.others { margin: 0; font-size: var(--type-1); color: var(--text-3); }
+.others:not(:first-child) { margin-block-start: var(--space-3); }
 .over { margin-block-start: var(--space-3); }
 .over summary { width: fit-content; margin-block-end: var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); cursor: pointer; }
 .over summary:hover { color: var(--text); }

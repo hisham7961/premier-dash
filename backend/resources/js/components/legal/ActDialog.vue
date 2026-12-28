@@ -43,6 +43,8 @@ const does = useId();
     <template #footer="{ goAway }">
       <p v-if="body" :id="does" class="act__does">{{ body }}</p>
       <slot name="aside" />
+      <!-- The two ways out stay on one line, whatever stands beside them. -->
+      <div class="act__ways">
       <UiButton variant="secondary" @click="goAway">{{ t('app.cancel') }}</UiButton>
       <UiButton
         type="submit"
@@ -53,6 +55,7 @@ const does = useId();
         :disabled="disabled"
         @click.prevent="emit('done')"
       >{{ action }}</UiButton>
+      </div>
     </template>
   </UiModal>
 </template>
@@ -60,5 +63,6 @@ const does = useId();
 <style scoped>
 .act { display: grid; gap: var(--space-3); }
 .act:not(:has(*)) { display: none; }
+.act__ways { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); margin-inline-start: auto; }
 .act__does { flex: 1 1 18rem; min-width: 0; margin: 0; align-self: center; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 </style>

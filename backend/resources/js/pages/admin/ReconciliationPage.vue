@@ -371,7 +371,7 @@ onBeforeUnmount(() => {
             <template v-else>
                 <div class="first">
                     <Tile :title="t('reconciliation.headline')" :rank="differing.length ? 'signal' : null" :wide="5">
-                        <p class="lead lead--figure num"><bdi>{{ number(summary.differs) }}</bdi><span class="lead__of">{{ t('reconciliation.ofComparisons', { n: number(rows.length) }) }}</span></p>
+                        <p class="lead lead--figure"><bdi>{{ number(summary.differs) }}</bdi><span class="lead__of">{{ t('reconciliation.ofComparisons', { n: number(rows.length) }) }}</span></p>
                         <p v-if="outcomes" class="says">{{ outcomes }}</p>
                         <p v-if="differing.length" class="says">{{ t('reconciliation.differBody') }}</p>
                         <template v-if="run.state === 'running'">

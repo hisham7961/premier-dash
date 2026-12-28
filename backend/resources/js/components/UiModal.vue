@@ -174,10 +174,14 @@ onBeforeUnmount(() => {
     z-index: 1;
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: flex-end;
     gap: var(--space-2);
     padding: var(--space-3) var(--space-5) max(var(--space-4), env(safe-area-inset-bottom));
     background: var(--float);
     border-block-start: 1px solid var(--line);
 }
+/* A question that asks for nothing to be filled in is its name, what follows and the two ways out. */
+.panel__body:has(> form:empty:only-child) { display: none; }
+.panel__body:has(> form:empty:only-child) + .panel__footer { padding-block-start: 0; border-block-start: 0; }
 </style>

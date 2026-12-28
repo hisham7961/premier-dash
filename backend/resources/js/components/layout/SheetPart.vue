@@ -41,6 +41,8 @@ const heading = useId();
 .part__body { min-width: 0; }
 .part:not(.part--flush) .part__body { --table-inset: 0px; }
 .part--beside .part__body { display: grid; gap: var(--space-4); }
+/* A button is as wide as its words, wherever it stands. */
+.part--beside .part__body > :deep(:is(button, a)) { justify-self: start; }
 .part--flush { padding-inline: 0; padding-block-end: 0; }
 .part--flush .part__head { padding-inline: var(--table-inset); }
 /* The sheet's own width, not the window's: the same part stands on a page and beside a register. */

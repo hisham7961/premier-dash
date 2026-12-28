@@ -265,22 +265,21 @@ onMounted(() => {
         <template v-else>
             <div class="first">
                 <Tile :title="t('benchmarks.tab.runs')" :wide="corpus && !corpus.exported ? 4 : 7">
-                    <p class="lead num"><bdi>{{ count(runs.length) }}</bdi></p>
+                    <p class="lead"><bdi>{{ count(runs.length) }}</bdi></p>
                     <p v-if="running" role="status">{{ t('benchmarks.running', { n: count(running) }) }}</p>
-                    <p v-else-if="!runs.length">{{ t('benchmarks.noRunsTitle') }}</p>
+                    <p v-else-if="!runs.length">{{ t('benchmarks.noRunsTitle') }}. {{ t('benchmarks.noRunsBody') }}</p>
                     <p v-if="agreement" class="quiet">{{ t('benchmarks.agreementTitle') }}. {{ text(agreement) }}</p>
                 </Tile>
                 <Tile v-if="corpus && !corpus.exported" rank="signal" :title="t('benchmarks.noCorpusTitle')" :wide="4"><p>{{ t('benchmarks.noCorpusBody') }}</p></Tile>
                 <Tile :title="t('benchmarks.cases')" :wide="corpus && !corpus.exported ? 4 : 5">
-                    <p class="lead num"><bdi>{{ count(corpus?.cases) }}</bdi></p>
+                    <p class="lead"><bdi>{{ count(corpus?.cases) }}</bdi></p>
                     <FactList :facts="versionsOf" />
                 </Tile>
             </div>
 
-            <Sheet :title="t('benchmarks.tab.runs')" :notes="[t('benchmarks.promoteNote'), t('benchmarks.versionNote')]">
+            <Sheet v-if="runs.length || history.state.value !== 'ready'" :title="t('benchmarks.tab.runs')" :notes="[t('benchmarks.promoteNote'), t('benchmarks.versionNote')]">
                 <StateBlock v-if="history.state.value !== 'ready'" :state="history.state.value" :rows="4" @retry="history.load()" />
                 <ListAndReading v-else v-model:chosen="openRun" :items="runs" :label="t('benchmarks.tab.runs')" :name-of="modelOf">
-                    <template #nothing><StateBlock state="empty" depth="line" :body="`${t('benchmarks.noRunsTitle')}. ${t('benchmarks.noRunsBody')}`" /></template>
                     <template #item="{ item: run }">
                         <RowLine :name="modelOf(run)" :when="at(run.started_at)" :standing="standingOf(run)" :figure-label="t('benchmarks.passed')">
                             <span>{{ count(run.progress?.passed) }}</span>
@@ -306,7 +305,7 @@ onMounted(() => {
             </Sheet>
 
             <!-- Everything about spending money is in one place, and nothing about it is pre-ticked. -->
-            <Sheet :title="t('benchmarks.startTitle')">
+            <Sheet :title="t('benchmarks.startTitle')" :notes="runs.length ? [] : [t('benchmarks.promoteNote'), t('benchmarks.versionNote')]">
                 <StateBlock v-if="!models.length" state="empty" depth="line" :body="`${t('benchmarks.noModelsTitle')}. ${t('benchmarks.noModelsBody')}`" />
                 <template v-else>
                     <SheetPart beside :title="t('benchmarks.tab.models')" :note="t('benchmarks.pickFirst')">

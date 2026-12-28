@@ -40,6 +40,7 @@ import NoteLine from '../../components/ui/NoteLine.vue';
 import NoteMark from '../../components/ui/NoteMark.vue';
 import SegmentedTabs from '../../components/SegmentedTabs.vue';
 import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
@@ -299,7 +300,7 @@ async function save() {
                         @update:model-value="asked = $event"
                     />
                     <template v-if="counts && sheet.state.value === 'ready'">
-                        <p class="held num"><bdi>{{ n(counts.held) }}</bdi><span class="held__of">{{ isolateFigures(t('permissions.ofAll', { total: n(counts.total) })) }}</span></p>
+                        <p class="held"><bdi>{{ n(counts.held) }}</bdi><span class="held__of">{{ isolateFigures(t('permissions.ofAll', { total: n(counts.total) })) }}</span></p>
                         <p class="quiet">{{ t('permissions.heldSays') }}</p>
                         <dl class="beside">
                             <div><dt>{{ t('permissions.tally.sensitive') }}</dt><dd class="num">{{ n(counts.sensitive) }}</dd></div>
@@ -333,12 +334,13 @@ async function save() {
                 <Sheet :title="t('admin.roles.permissions')">
                     <template #acts><SegmentedTabs v-model="filter" :options="filterOptions" :aria-label="t('permissions.filterLabel')" /></template>
 
+                    <SheetPart>
                     <!-- Closed with their count while everything is asked for. What was changed here and not saved stays open. -->
                     <details v-for="block in grouped" :key="`${filter}:${block.group}`" class="block" :open="filter !== ALL || block.items.some(changed)">
                         <summary>
                             <h3 class="block__title">{{ groupLabel(block.group) }}</h3>
                             <span v-if="decidedIn(block.items) > 0" class="block__decided">{{ tn('permissions.decidedHere', decidedIn(block.items)) }}</span>
-                            <span class="block__held num">{{ isolateFigures(t('permissions.heldOf', heldOf(block.items))) }}</span>
+                            <span class="block__held">{{ isolateFigures(t('permissions.heldOf', heldOf(block.items))) }}</span>
                         </summary>
 
                         <ul class="perms">
@@ -369,6 +371,7 @@ async function save() {
                     </details>
 
                     <p v-if="grouped.length === 0" class="quiet">{{ t('permissions.filterEmpty') }}</p>
+                    </SheetPart>
                 </Sheet>
 
                 <CompanyGrants :person="chosen" :may="!readOnly" @changed="reload()" />

@@ -176,7 +176,7 @@ onMounted(load);
             <ListAndReading v-else v-model:chosen="chosen" :items="roles" :label="t('admin.roles.title')" :name-of="(one) => nameOf(one.key, one)">
                 <template #item="{ item }">
                     <RowLine :name="nameOf(item.key, item)" :figure-label="t('admin.roles.members')">
-                        <span class="num">{{ tn('admin.roles.people', item.user_count) }}</span>
+                        <span>{{ tn('admin.roles.people', item.user_count) }}</span>
                     </RowLine>
                 </template>
                 <template #reading="{ item }">

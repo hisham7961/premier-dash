@@ -14623,6 +14623,7 @@ export default {
             emailOptional: 'Email address — optional',
             identifierHint: 'A username or an email address. Either one is enough to sign in with.',
             identifierRequired: 'Give a username or an email address.',
+            chooseRole: 'Choose a role',
             mustChange: 'Ask for a new password at first sign-in',
             mustChangeHint: 'Leave this off to hand the password over as it is. With it on, the person chooses their own and you will no longer know it.',
             password: 'Password',
@@ -15176,6 +15177,7 @@ export default {
             truncated: 'Stopped early',
             ofAll: 'of {total}',
             onTime: 'data sets have arrived on time',
+            lateFirst: 'sets of data. They stand first in the list.',
             newest: 'Last arrival: {age}',
             readsOnly: 'Access in Odoo',
             openErrors: { one: '1 error not dealt with', other: '{n} errors not dealt with' },
@@ -15488,7 +15490,8 @@ export default {
             noteHint: 'Kept with the fault and shown to whoever opens it next.',
             notePlaceholder: 'Why this is being acknowledged, resolved or set aside',
             loadingFault: 'Opening the fault',
-            occurrencesHeading: 'The last {count} occurrences',
+            occurrencesHeading: { one: 'The last time', other: 'The last {count} times' },
+            whole: 'The whole message',
             states: {
                 open_ish: 'Open or acknowledged',
                 any: 'Any state',
@@ -15521,6 +15524,7 @@ export default {
             title: 'Outside services',
             turnedOn: 'In use',
             noneOn: 'Nothing leaves this platform for another service.',
+            noneSet: 'None of them is set up.',
             standing: 'State',
             neverChecked: 'Nobody has proven that the key works. Send a test event to know.',
             lastChecked: 'Last check',
@@ -17494,6 +17498,13 @@ export default {
     },
 
     quality: {
+        together: {
+            stale_records: { one: '1 set of data', other: '{n} sets of data' },
+            missing_optional_fields: { one: '1 model does not expose every optional field', other: '{n} models do not expose every optional field' },
+            missing_fields: { one: '1 model lacks fields it cannot be copied without', other: '{n} models lack fields they cannot be copied without' },
+            any: { one: '1 finding', other: '{n} findings' },
+            which: 'Which ones',
+        },
         title: 'Data quality',
         checksRun: 'Checks run',
         seenBy: 'What was found',
@@ -18061,10 +18072,12 @@ export default {
             owners: 'Every owner holds them all: {names}.',
             nobody: 'Nobody but an owner.',
             from: {
-                role: '{name}, with their role',
-                override: '{name}, given to them by name',
                 companies: '{name}, only for {companies}',
-                engagement: '{name}, through an engagement',
+            },
+            through: {
+                role: 'With their role: {names}.',
+                override: 'Given to them by name: {names}.',
+                engagement: 'Through an engagement: {names}.',
             },
         },
         // Named on a page that stays closed for want of one, in the server's words.

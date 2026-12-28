@@ -149,11 +149,7 @@ async function end() {
 
 <template>
   <PageBody>
-    <PageHeader :title="recovery ? t('recovery.one.title', { name }) : t('recovery.title')">
-      <template #actions>
-        <UiButton v-if="recovery?.is_open" variant="ghost" :loading="resource.isLoading.value" @click="resource.load()">{{ t('app.refresh') }}</UiButton>
-      </template>
-    </PageHeader>
+    <PageHeader :title="recovery ? t('recovery.one.title', { name }) : t('recovery.title')" />
 
     <StateBlock v-if="resource.error.value?.status === 404" state="empty" :title="t('recovery.one.notHere')" :body="t('recovery.one.notHereBody')" :retryable="false">
       <router-link to="/admin/recoveries">{{ t('recovery.one.back') }}</router-link>
@@ -162,6 +158,7 @@ async function end() {
       <section class="now">
         <RecordHead :level="2" :kind="t('recovery.title')" :name="recovery.account.name" :under="recovery.account.signs_in_as" back-to="/admin/recoveries" :back-label="t('recovery.one.back')">
           <template #standing><StatusChip :tone="toneOf(recovery.state)" :label="said(recovery.state)" /></template>
+          <template v-if="recovery.is_open" #acts><UiButton variant="ghost" :loading="resource.isLoading.value" @click="resource.load()">{{ t('app.refresh') }}</UiButton></template>
         </RecordHead>
         <div class="now__next"><p v-for="line in next.filter(Boolean)" :key="line">{{ isolateFigures(line) }}</p></div>
         <AskedOfYou v-if="recovery.person_told?.ask" :title="t('recovery.one.tellThem')" :lines="[said(recovery.person_told.ask)]" />

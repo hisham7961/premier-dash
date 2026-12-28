@@ -196,6 +196,8 @@ function leaves(provider) {
 
 /* ── What leads ─────────────────────────────────────────────────────────────────────────── */
 
+/** Where all of them agree on that, it is said once and not of each. */
+const noneSet = computed(() => providers.value.length > 0 && providers.value.every((provider) => !provider.is_configured));
 const on = computed(() => providers.value.filter((provider) => provider.is_enabled));
 const waits = computed(() => providers.value.find(isWrong) ?? null);
 
@@ -220,8 +222,8 @@ const problemSaid = computed(() => {
         <template v-else>
             <div class="first">
                 <Tile :title="t('admin.integrations.turnedOn')" :wide="waits ? 7 : 12">
-                    <p class="lead num"><bdi>{{ formatNumber(on.length, { locale }) }}</bdi><span class="lead__of">{{ t('admin.sync.ofAll', { total: formatNumber(providers.length, { locale }) }) }}</span></p>
-                    <p>{{ on.length ? formatList(on.map((provider) => label(provider, 'label')), locale) : t('admin.integrations.noneOn') }}</p>
+                    <p class="lead"><bdi>{{ formatNumber(on.length, { locale }) }}</bdi><span class="lead__of">{{ t('admin.sync.ofAll', { total: formatNumber(providers.length, { locale }) }) }}</span></p>
+                    <p>{{ on.length ? formatList(on.map((provider) => label(provider, 'label')), locale) : t('admin.integrations.noneOn') }}<template v-if="noneSet"> {{ t('admin.integrations.noneSet') }}</template></p>
                 </Tile>
                 <Tile v-if="waits" rank="signal" :title="label(waits, 'label')" :wide="5">
                     <p class="wrong">{{ waits.last_error_code ? failure(waits) : t('admin.integrations.onUnverified') }}</p>
@@ -230,8 +232,16 @@ const problemSaid = computed(() => {
             </div>
 
             <Sheet :title="t('admin.integrations.title')" :notes="[note]">
-                <SheetPart v-for="provider in providers" :key="provider.provider" beside :title="label(provider, 'label')" :note="label(provider, 'what_it_does')">
-                    <FactList :facts="factsOf(provider)" />
+                <SheetPart v-for="provider in providers" :key="provider.provider" :beside="provider.is_configured" :title="label(provider, 'label')" :note="provider.is_configured ? label(provider, 'what_it_does') : null">
+                    <!-- One that is not set up says what it would do and holds its one act at the end of its line. -->
+                    <template v-if="!provider.is_configured" #acts>
+                        <UiButton :aria-label="`${t('admin.integrations.setUp')}: ${label(provider, 'label')}`" @click="write(provider)">{{ t('admin.integrations.setUp') }}</UiButton>
+                    </template>
+                    <template v-if="!provider.is_configured">
+                        <p class="does">{{ label(provider, 'what_it_does') }}</p>
+                        <p v-if="!noneSet" class="quiet">{{ standing(provider) }}</p>
+                    </template>
+                    <FactList v-else :facts="factsOf(provider)" />
 
                     <p v-if="provider.last_error_code" class="wrong-line" role="alert">{{ failure(provider) }} <bdi v-if="provider.last_error_detail">{{ provider.last_error_detail }}</bdi></p>
                     <p v-if="problemSaid && problemAt === provider.provider && !writing" class="wrong-line" role="alert">{{ problemSaid }}</p>
@@ -239,16 +249,15 @@ const problemSaid = computed(() => {
                         {{ (locale === 'ar' ? verified[provider.provider].detail_ar : verified[provider.provider].detail) ?? '' }}
                     </p>
 
-                    <div class="acts">
+                    <div v-if="provider.is_configured" class="acts">
                         <UiSwitch
-                            v-if="provider.is_configured"
                             :model-value="provider.is_enabled"
                             :label="t(takesReports(provider) ? 'admin.integrations.enabled' : 'admin.integrations.signInEnabled')"
                             :disabled="busy === `${provider.provider}:enabled`"
                             @update:model-value="toggleEnabled(provider, $event)"
                         />
-                        <UiButton :aria-label="`${t(provider.is_configured ? 'app.edit' : 'admin.integrations.setUp')}: ${label(provider, 'label')}`" @click="write(provider)">{{ t(provider.is_configured ? 'app.edit' : 'admin.integrations.setUp') }}</UiButton>
-                        <UiButton v-if="provider.is_configured && takesReports(provider)" :loading="busy === `${provider.provider}:verify`" @click="verify(provider)">{{ t('admin.integrations.verify') }}</UiButton>
+                        <UiButton :aria-label="`${t('app.edit')}: ${label(provider, 'label')}`" @click="write(provider)">{{ t('app.edit') }}</UiButton>
+                        <UiButton v-if="takesReports(provider)" :loading="busy === `${provider.provider}:verify`" @click="verify(provider)">{{ t('admin.integrations.verify') }}</UiButton>
                     </div>
                     <!-- Said before it is pressed: the only way to prove an address is to send something to it. -->
                     <p v-if="provider.is_configured" class="quiet">{{ takesReports(provider) ? t('admin.integrations.verifySends') : t('admin.integrations.errors.needs_a_real_sign_in') }}</p>
@@ -318,6 +327,7 @@ const problemSaid = computed(() => {
 .first .wrong { font-size: var(--type-3); font-weight: 500; line-height: var(--leading-head); }
 .wrong-line { margin: var(--space-3) 0 0; color: var(--critical); line-height: var(--leading-body); }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-block-start: var(--space-4); }
+.does { margin: 0; max-width: 46rem; line-height: var(--leading-body); color: var(--text-2); }
 .quiet { margin: var(--space-2) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .form { display: grid; gap: var(--space-4); }
 .switches { display: grid; gap: var(--space-4); margin: var(--space-4) 0 0; padding: 0; list-style: none; }

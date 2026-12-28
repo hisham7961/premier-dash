@@ -44,7 +44,7 @@ const sessionRows = computed(() => sessions.data.value?.data ?? []);
 const profile = computed(() => [
     { key: 'email', label: t('settings.email'), value: auth.user?.email },
     { key: 'role', label: t('settings.role'), value: locale.value === 'ar' ? auth.user?.role?.name_ar : auth.user?.role?.name },
-    ...(auth.isFromOutside ? [] : [{ key: 'companies', label: t('filters.companies'), value: formatList(auth.companies.map((c) => asWritten(c.name)), locale.value) }]),
+    ...(auth.isFromOutside ? [] : [{ key: 'companies', label: t('filters.companies'), value: formatList(auth.companies.map((c) => asWritten(c.name)), locale.value), sentence: true }]),
     { key: 'timezone', label: t('settings.timezone'), value: auth.user?.preferences?.timezone },
     ...(auth.isFromOutside ? [] : [{ key: 'currency', label: t('settings.reportingCurrency'), value: auth.reportingCurrency }]),
 ]);
