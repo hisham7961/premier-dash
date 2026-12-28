@@ -59,5 +59,6 @@ Under `/api/v1/enterprise/views/what-if`: `GET` the questions and what was kept;
 - One company apart from the other, and who may open a kept one: `LegalEntityIsolationTest::what_belongs_to_somebody_else_changes_nothing_a_reader_is_told`, `AQuestionIsTriedAndKeptTest::it_is_there_only_for_who_reaches_every_company_in_it_and_never_in_the_older_list`, `AQuestionIsTriedAndKeptTest::a_reader_without_the_right_to_a_part_of_the_ground_reads_only_that_it_is_there`.
 - A kept one never changes: `AQuestionIsTriedAndKeptTest::the_database_itself_lets_nobody_change_one_that_was_kept`.
 - Nothing real is changed, and no amount is counted twice: `EveryQuestionStandsOnItsGroundTest::trying_and_keeping_writes_nowhere_else`, `EveryQuestionStandsOnItsGroundTest::two_areas_that_speak_of_the_same_money_are_counted_once_in_the_group`.
+- A trial with nothing changed comes to what was, also where prices bear a tax and where some came back: `ATrialWithNothingChangedTest`.
 - Each sale once, over campaigns, weeks and areas, and what counts afterwards: `EachSaleIsCountedOnceTest`; the bills of the services once: `FromAreasTest::the_bills_of_the_services_are_in_the_costs_of_the_books_and_count_once`.
 - What was foretold and what came: `WhatMayComeIsToldAndLookedAtTest::the_first_word_of_a_week_stands_and_what_came_is_put_beside_it`.

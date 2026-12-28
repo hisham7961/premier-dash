@@ -55,9 +55,15 @@ class EnterpriseExperiment extends Model
     protected function casts(): array
     {
         return [
-            'starts_on' => 'immutable_date', 'ends_on' => 'immutable_date', 'left_out_percent' => 'integer', 'groups' => 'array', 'measured' => 'array', 'decision_id' => 'integer', 'written_by' => 'integer', 'read_by' => 'integer',
+            'starts_on' => 'immutable_date', 'ends_on' => 'immutable_date', 'planned_until' => 'immutable_date', 'left_out_percent' => 'integer', 'groups' => 'array', 'measured' => 'array', 'decision_id' => 'integer', 'written_by' => 'integer', 'read_by' => 'integer',
             'read_at' => 'immutable_datetime', 'planned_at' => 'immutable_datetime', 'lock_version' => 'integer',
         ];
+    }
+
+    /** Whether it was ended before the last day that was planned. */
+    public function hasEndedEarly(): bool
+    {
+        return $this->planned_until !== null && $this->ends_on !== null && $this->ends_on->lessThan($this->planned_until);
     }
 
     /** @return BelongsTo<StrategyDecision, $this> */

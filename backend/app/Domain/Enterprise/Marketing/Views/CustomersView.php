@@ -61,7 +61,7 @@ final readonly class CustomersView implements View
 
         return Building::for($ask)
             ->block('who', self::say('customers.who'), static fn (): Figures => self::who($who, $figures))
-            ->block('pays_back', self::say('customers.pays_back'), static fn (): Figures => self::paysBack($ask, $figures, $began), P::FINANCE_VIEW_PROFIT)
+            ->block('pays_back', self::say('customers.pays_back'), static fn (): Figures => self::paysBack($figures, $began), P::FINANCE_VIEW_PROFIT)
             ->block('worth', self::say('customers.worth'), static fn (): ?Cohorts => $widest === 0 ? null : new Cohorts('worth', self::say('customers.worth'), 'month', array_map(strval(...), range(0, $widest - 1)), array_map(static fn (array $one): array => [
                 'began' => $one['began'], 'number' => $one['number'], 'values' => array_pad($one['value'], $widest, null),
             ], $months), self::say('customers.worth_how')))
@@ -99,11 +99,10 @@ final readonly class CustomersView implements View
      *
      * @param  array{monthly: Metric, first: Metric, who: array{new: int, again: int, unknown: int, unnamed: int}}  $began
      */
-    private static function paysBack(Ask $ask, AdFigures $figures, array $began): Figures
+    private static function paysBack(AdFigures $figures, array $began): Figures
     {
-        [,, $before] = Leftover::of($ask, $figures);
         $cost = self::cost(CustomersBegan::inGroups($began['who'])['new'], $figures->totals(['store_new_customers', 'ad_cost_per_new_customer']), $figures);
-        $margin = $before->share;
+        $margin = Leftover::margin($figures);
         $left = static fn (Metric $ordered): Metric => UnitEconomics::mostForAnOrder($ordered, $margin);
         [$first, $monthly] = [$left($began['first']), $left($began['monthly'])];
         $open = $cost->isAvailable() && $first->isAvailable() ? Metric::ok($cost->money()->minus($first->money()))->asSureAs($cost, $first) : ($cost->isAvailable() ? Metric::missingAs($first) : Metric::missingAs($cost));

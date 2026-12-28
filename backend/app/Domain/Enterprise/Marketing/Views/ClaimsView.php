@@ -56,6 +56,7 @@ final readonly class ClaimsView implements View
 
         $figures = AdFigures::for($ask);
         $rows = $figures->rows(['attributed_revenue', 'attributed_orders', 'platform_roas'], ['source'], self::filters($ask));
+        $mayCompare = $ask->has(P::ENTERPRISE_VIEW_COMMERCE);
 
         return Building::for($ask)
             ->block('beside', self::say('claims.beside'), static fn (): Figures => self::beside(self::claimed($rows, $figures), $figures, self::filters($ask) !== []), P::ENTERPRISE_VIEW_COMMERCE)
@@ -65,7 +66,7 @@ final readonly class ClaimsView implements View
             ], array_map(static fn (ResultRow $one): array => self::row('account-'.$one->keys['source'], ['name' => (string) $one->labels['source'], ...self::cells($one->metrics, ['attributed_orders', 'attributed_revenue', 'platform_roas'])]), $rows), all: count($rows), says: self::say('claims.platforms_how')))
             ->block('windows', self::say('claims.windows'), fn (): ?Table => $this->windows($ask))
             ->block('observed', self::say('claims.observed'), fn (): ?Table => $this->observed($ask, $figures), P::ENTERPRISE_VIEW_COMMERCE)
-            ->answer($this->accounts->coverage($ask->companies, 'ad_days', ...($ask->has(P::ENTERPRISE_VIEW_COMMERCE) ? ['orders'] : [])), method: self::say('claims.method'));
+            ->answer($this->accounts->coverage($ask->companies, 'ad_days', ...($mayCompare ? ['orders'] : [])), $mayCompare ? array_values(array_filter([$this->accounts->onAnotherClock($ask->companies)])) : [], method: self::say('claims.method'));
     }
 
     /**

@@ -19,6 +19,7 @@ const Map<String, String> marketingEn = {
   'enterprise.marketing.place': 'Where',
   'enterprise.marketing.firstDay': 'First day',
   'enterprise.marketing.lastDay': 'Last day',
+  'enterprise.marketing.plannedUntil': 'Planned last day',
   'enterprise.marketing.control': 'Who is left out',
   'enterprise.marketing.controlHint':
       'Only where chance decides, a difference can be put down to what was changed.',
@@ -55,6 +56,8 @@ const Map<String, String> marketingEn = {
   'enterprise.marketing.verdicts.too_little': 'Too few to say',
   'enterprise.marketing.verdicts.not_compared': 'Nobody to compare with',
   'enterprise.marketing.drawDidNotHold': 'The groups came out of another size than was drawn, more than chance explains, so it is told as observed.',
+  'enterprise.marketing.endedBefore': 'Ended before its planned day',
+  'enterprise.marketing.endedEarly': 'It was ended on {last}, before its planned last day, {planned}. Whoever stops as soon as a difference shows can take an accident for a result.',
   'enterprise.marketing.writtenLate':
       'The plan was written or changed after its first day, so it is told as observed.',
   'enterprise.marketing.noShare': 'Nobody said before how many were to be left out, so it cannot be checked whether chance decided. It is told as observed.',
@@ -168,6 +171,7 @@ const Map<String, String> marketingAr = {
   'enterprise.marketing.place': 'المكان',
   'enterprise.marketing.firstDay': 'اليوم الأول',
   'enterprise.marketing.lastDay': 'اليوم الأخير',
+  'enterprise.marketing.plannedUntil': 'اليوم الأخير المخطط',
   'enterprise.marketing.control': 'من يُستبعد',
   'enterprise.marketing.controlHint':
       'لا يُنسب الفرق إلى ما تغيّر إلا إذا حددت المصادفة من يُستبعد.',
@@ -206,6 +210,8 @@ const Map<String, String> marketingAr = {
   'enterprise.marketing.verdicts.too_little': 'العدد لا يكفي للحكم',
   'enterprise.marketing.verdicts.not_compared': 'لا توجد مجموعة للمقارنة',
   'enterprise.marketing.drawDidNotHold': 'خرجت المجموعتان بحجم يختلف عن القرعة أكثر مما تفسّره المصادفة، لذلك تُذكر النتيجة على أنها مشاهدة.',
+  'enterprise.marketing.endedBefore': 'أُنهيت قبل يومها المخطط',
+  'enterprise.marketing.endedEarly': 'أُنهيت في {last} قبل يومها الأخير المخطط {planned}. ومن يوقف التجربة حين يظهر فرق قد يحسب المصادفة نتيجة.',
   'enterprise.marketing.writtenLate':
       'كُتبت الخطة أو عُدّلت بعد يومها الأول، لذلك تُذكر النتيجة على أنها مشاهدة.',
   'enterprise.marketing.noShare': 'لم يُذكر مسبقاً كم نسبة من يُستبعد، فلا يمكن التحقق من أن المصادفة هي التي حددت. لذلك تُذكر النتيجة على أنها مشاهدة.',

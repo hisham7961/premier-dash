@@ -7,6 +7,7 @@ namespace App\Domain\Enterprise\WhatIf\Grounds;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Enterprise\Marketing\Leftover;
 use App\Domain\Enterprise\Marketing\Pooled;
 use App\Domain\Enterprise\WhatIf\Asked;
 use App\Domain\Enterprise\WhatIf\FiguresOfTheGround;
@@ -65,12 +66,12 @@ final readonly class MarketingGround implements TellsAGround
         $days = self::wholeWeeks($ask->days);
         $weeks = intdiv($days->days(), 7);
         $figures = new FiguresOfTheGround($ask->over($days));
-        $told = $figures->totals(['store_sales_net', 'store_order_count', 'store_new_customers', 'marketing_efficiency']);
+        $told = $figures->totals(['store_sales_net', 'store_order_count', 'store_new_customers', 'ad_spend']);
         $rows = array_values(array_filter($figures->figures->rows(['ad_spend'], [$by]), static fn (ResultRow $one): bool => $one->metrics['ad_spend']->money()?->isPositive() === true));
         usort($rows, static fn (ResultRow $one, ResultRow $other): int => $other->metrics['ad_spend']->money()?->compareTo($one->metrics['ad_spend']->money()) ?? 0);
         $rest = array_slice($rows, self::MOST);
         $rows = array_slice($rows, 0, self::MOST);
-        $return = $figures->present($told['marketing_efficiency'], Unit::TIMES, 'marketing_efficiency');
+        $return = $figures->present(Pooled::ratio($told['store_sales_net'], $told['ad_spend']), Unit::TIMES, 'store_sales_net', 'ad_spend');
         // What came is what the shops sold beside the spend, and not what was learned of it.
         $learned = isset($ask->of['came']) ? [] : $this->weeks->learnedOf($ask, $by, array_map(static fn (ResultRow $one): string => (string) $one->keys[$by], $rows));
         $shared = self::shared($told['store_sales_net'], $rows, $rest, $learned, $by, $weeks);
@@ -90,11 +91,8 @@ final readonly class MarketingGround implements TellsAGround
             ]];
         }
 
-        $kept = $ask->has(P::FINANCE_VIEW_PROFIT) ? $figures->totals(['store_sales_kept', ...array_values(CostsOfASale::FIGURES)], ['cost_known' => ['known']]) : null;
-        $left = $kept === null ? null : CostsOfASale::left($kept);
-
         return new GroundTold([
-            'margin' => $left === null ? Present::withheld(P::FINANCE_VIEW_PROFIT) : Present::of($left->before === [] || $kept['store_goods_cost']->isAvailable() ? $left->share : $kept['store_goods_cost'], Unit::PERCENT, $days, ...FiguresOfTheGround::needsOf('store_sales_kept', ...array_values(CostsOfASale::FIGURES))),
+            'margin' => $ask->has(P::FINANCE_VIEW_PROFIT) ? $figures->present(Leftover::margin($figures->figures), Unit::PERCENT, ...array_values(CostsOfASale::ORDERED)) : Present::withheld(P::FINANCE_VIEW_PROFIT),
             'order_value' => $figures->present(Pooled::ratio($told['store_sales_net'], $told['store_order_count']), Unit::MONEY, 'store_sales_net', 'store_order_count'),
             'new_share' => $figures->present(Pooled::ratio($told['store_new_customers'], $told['store_order_count'], 100), Unit::PERCENT, 'store_new_customers', 'store_order_count'),
             'weeks' => Present::told((string) $weeks, null, $days), 'anyway' => $shared['anyway'], 'beside' => $rest === [] ? Present::told('0') : $figures->present(Pooled::sum(array_map(static fn (ResultRow $one): Metric => $one->metrics['ad_spend'], $rest)), Unit::MONEY, 'ad_spend'),

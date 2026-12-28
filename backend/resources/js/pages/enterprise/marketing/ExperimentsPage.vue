@@ -14,7 +14,7 @@ import TablePager from '../../../components/TablePager.vue';
 import UiButton from '../../../components/UiButton.vue';
 import UiField from '../../../components/UiField.vue';
 import UiSelect from '../../../components/UiSelect.vue';
-import { STATES, STATE_TONES } from '../../../lib/enterprise/experiments.js';
+import { STATES, STATE_TONES, hasEndedEarly } from '../../../lib/enterprise/experiments.js';
 import { entityOf } from '../../../lib/enterprise/money.js';
 import { formatDate } from '../../../lib/format.js';
 import { listOver } from '../../../composables/centerList.js';
@@ -49,7 +49,7 @@ const daysOf = ({ starts_on: from, ends_on: to }) => (from === null ? word('noDa
           <template #cell-state="{ row }"><StatusChip :label="word(`states.${row.state}`)" :tone="STATE_TONES[row.state]" /></template>
           <template #cell-days="{ row }">{{ daysOf(row) }}</template>
           <template #cell-how="{ row }">{{ word(row.result ? `results.${row.result}` : `controls.${row.control}`) }}</template>
-          <template #cell-verdict="{ row }"><span :class="{ none: !row.verdict }">{{ word(row.verdict ? `verdicts.${row.verdict}` : 'notRead') }}</span></template>
+          <template #cell-verdict="{ row }"><span :class="{ none: !row.verdict }">{{ word(row.verdict ? `verdicts.${row.verdict}` : 'notRead') }}</span><span v-if="hasEndedEarly(row)" class="early">{{ word('endedBefore') }}</span></template>
         </DataTable>
         <TablePager v-if="meta && meta.last_page > 1" :meta="meta" @page="(page) => set({ page })" />
         <p class="note">{{ word('chanceOnly') }}</p>
@@ -63,4 +63,5 @@ const daysOf = ({ starts_on: from, ends_on: to }) => (from === null ? word('noDa
 .name { display: inline-flex; align-items: center; min-height: 32px; color: var(--brand-ink); font-weight: 600; overflow-wrap: anywhere; }
 .none, .note { font-size: 13px; line-height: 1.7; color: var(--text-muted); }
 .note { margin: 12px 0 0; }
+.early { display: block; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
 </style>

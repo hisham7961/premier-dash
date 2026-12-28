@@ -71,7 +71,7 @@ final readonly class ExperimentDesk
             $lastDay < $its->starts_on->toDateString() && throw new DecisionRefused('ends_before_it_starts');
             $lastDay > BusinessTime::today()->toDateString() && throw new DecisionRefused('ends_in_the_future');
 
-            return ['state' => EnterpriseExperiment::ENDED, 'ends_on' => $lastDay];
+            return ['state' => EnterpriseExperiment::ENDED, 'ends_on' => $lastDay, 'planned_until' => $its->ends_on?->toDateString()];
         });
     }
 
@@ -112,8 +112,15 @@ final readonly class ExperimentDesk
         }
 
         return $this->move($experiment, [EnterpriseExperiment::ENDED, EnterpriseExperiment::READ], $seen, 'enterprise.experiment.asked', $by, fn (EnterpriseExperiment $its): array => ['decision_id' => $this->board->propose($this->knowledge->of($company), new Proposal(
-            'other', Said::of('enterprise_marketing.board.asked', ['title' => $its->title]), Severity::MEDIUM, 'enterprise.experiment:'.$its->id, '/enterprise/marketing/experiments/'.$its->id.'?entity='.$company->id, needs: [Permissions::ENTERPRISE_VIEW_MARKETING],
+            'other', self::question($its), Severity::MEDIUM, 'enterprise.experiment:'.$its->id, '/enterprise/marketing/experiments/'.$its->id.'?entity='.$company->id, needs: [Permissions::ENTERPRISE_VIEW_MARKETING],
         ), $by)]);
+    }
+
+    private static function question(EnterpriseExperiment $its): Said
+    {
+        return $its->hasEndedEarly()
+            ? Said::of('enterprise_marketing.board.asked_early', ['title' => $its->title, 'last' => $its->ends_on->toDateString(), 'planned' => $its->planned_until->toDateString()])
+            : Said::of('enterprise_marketing.board.asked', ['title' => $its->title]);
     }
 
     /**

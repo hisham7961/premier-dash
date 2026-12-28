@@ -148,7 +148,8 @@ final class WhatElse
     }
 
     /**
-     * Articles that sold in the first span and stood at nought on a day of the second. Null where nobody counts stock.
+     * Articles that sold in the first span and stood at nought on a day of the second, each store with its last count up to
+     * that day. Null where nobody counts stock.
      *
      * @param  list<int>  $companies
      */
@@ -162,12 +163,18 @@ final class WhatElse
             with sold as (
                 select distinct l.legal_entity_id, lower(btrim(l.sku)) as sku from fabric_order_lines l join fabric_orders o on o.id = l.parent_id
                 where o.legal_entity_id = any(?) and o.on_day between ? and ? and o.gone_at is null and l.sku is not null
+            ), counts as materialized (
+                select distinct legal_entity_id, connect_source_id, place_key, on_day from fabric_stock where legal_entity_id = any(?) and on_day <= ? and gone_at is null
+            ), standing as (
+                select on_a.legal_entity_id, on_a.on_day as day, c.connect_source_id, c.place_key, max(c.on_day) as on_day
+                from (select distinct legal_entity_id, on_day from counts where on_day >= ?) as on_a join counts c on c.legal_entity_id = on_a.legal_entity_id and c.on_day <= on_a.on_day group by 1, 2, 3, 4
             ), counted as (
-                select s.legal_entity_id, lower(btrim(s.sku)) as sku, s.on_day, sum(coalesce(s.free, s.on_hand)) as free from fabric_stock s
-                where s.legal_entity_id = any(?) and s.on_day between ? and ? and s.gone_at is null and s.sku is not null group by 1, 2, 3
+                select t.legal_entity_id, lower(btrim(s.sku)) as sku, t.day, sum(coalesce(s.free, s.on_hand)) as free
+                from standing t join fabric_stock s on s.legal_entity_id = t.legal_entity_id and s.connect_source_id = t.connect_source_id and s.place_key = t.place_key and s.on_day = t.on_day
+                where s.gone_at is null and s.sku is not null group by 1, 2, 3
             )
             select count(distinct (c.legal_entity_id, c.sku)) from counted c join sold using (legal_entity_id, sku) where c.free <= 0
-            SQL, [$ids = '{'.implode(',', $companies).'}', ...$before, $ids, ...$since]);
+            SQL, [$ids = '{'.implode(',', $companies).'}', ...$before, $ids, $since[1], $since[0]]);
     }
 
     /**

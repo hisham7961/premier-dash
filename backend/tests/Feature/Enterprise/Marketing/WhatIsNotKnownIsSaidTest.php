@@ -12,9 +12,11 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Enterprise\Marketing\Watch\Questions;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Unavailable;
+use App\Models\Jurisdiction;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\AdvertisingOfTheWorld;
@@ -256,5 +258,56 @@ final class WhatIsNotKnownIsSaidTest extends TestCase
         $this->actingAs($by);
 
         return app(LegalEntityContext::class)->runOverThese($by, [(int) $this->ours->id], fn (): mixed => Questions::detector($key)->detect(MetricContext::from(app(CompanyContext::class), DateRange::of('2026-05-01', '2026-05-31', 'custom'), 'KWD'), $by));
+    }
+
+    /** One store was counted on the eighth and holds 40, the other on the twentieth and holds none: the article was never gone. */
+    #[Test]
+    public function an_article_that_lies_in_one_store_was_not_gone_because_another_was_counted_empty(): void
+    {
+        $at = $this->sources($this->ours);
+        $this->campaign($at['ads'], 'c-1', 'Spring', '2026-04-05', ['budget_day' => '100']);
+        $this->campaign($at['ads'], 'c-1', 'Spring', '2026-05-06', ['budget_day' => '200']);
+        $this->advertised($at['ads'], 'c-1', '2026-04-08', '2026-05-05', ['orders' => 10, 'value' => '400']);
+        $this->advertised($at['ads'], 'c-1', '2026-05-06', '2026-05-31', ['spend' => '200', 'orders' => 5, 'value' => '200']);
+        $this->sold($at['store'], '2026-04-01', '2026-05-31', 2, '40', ['children' => ['order_lines' => [['key' => 'a', 'sku' => 'BOX', 'quantity' => 1, 'unit_price' => '40', 'total' => '40']]]]);
+        $count = fn (string $in, string $day, string $free) => $this->takeIn($at[$in], 'stock', [['key' => 'BOX/'.$day, 'on_day' => $day, 'place_key' => 'here', 'sku' => 'BOX', 'on_hand' => $free, 'free' => $free]]);
+        $said = fn (): array => array_intersect(['enterprise_marketing.else.found.stock'], self::keys($this->page('budget', by: $this->owner)['blocks']['else']));
+
+        $count('store', '2026-05-08', '40');
+        $count('storeTwo', '2026-05-20', '0');
+        $this->assertSame([], $said());
+
+        $count('store', '2026-05-20', '0');
+        $this->readAgain();
+        $this->assertCount(1, $said());
+    }
+
+    /** The account counts its days in Los Angeles, the company in Kuwait. Another name for the hours of Kuwait is no other day. */
+    #[Test]
+    public function an_account_whose_days_begin_at_another_hour_is_named_where_its_days_meet_those_of_the_company(): void
+    {
+        $at = $this->sources($this->ours);
+        $place = Jurisdiction::query()->create(['code' => 'ZZ', 'country_code' => 'ZZ', 'level' => 'country', 'name' => 'Invented place']);
+        $place->forceFill(['timezone' => 'Asia/Kuwait'])->save();
+        $this->ours->forceFill(['jurisdiction_id' => $place->id])->save();
+        $this->advertised($at['ads'], 'c-1', '2026-05-01', '2026-05-31', ['orders' => 2, 'value' => '100']);
+        $this->sold($at['store'], '2026-05-01', '2026-05-31', 9, '100');
+        $told = fn (string $page, mixed $by = null): string => json_encode($this->page($page, by: $by)['gaps']);
+        DB::table('connect_sources')->where('id', $at['ads']->id)->update(['zone' => 'Asia/Riyadh']);
+        $this->assertStringNotContainsString('begin at another hour', $told('overview').$told('claims'));
+
+        DB::table('connect_sources')->where('id', $at['ads']->id)->update(['zone' => 'America/Los_Angeles']);
+        $this->readAgain();
+        $this->assertStringContainsString("The days of {$at['ads']->name} begin at another hour", $told('overview'));
+        $this->assertStringContainsString("The days of {$at['ads']->name} begin at another hour", $told('claims'));
+        $few = $this->userWith([P::STRATEGY_VIEW, P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_MARKETING], [$this->books['ours']->id]);
+        $this->assertStringNotContainsString('begin at another hour', $told('overview', $few), 'who reads no orders holds nothing against them');
+    }
+
+    /** As after some minutes: nothing that was told before is told from memory. */
+    private function readAgain(): void
+    {
+        $this->app->forgetScopedInstances();
+        Cache::flush();
     }
 }
