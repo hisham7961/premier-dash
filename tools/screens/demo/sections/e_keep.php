@@ -47,14 +47,15 @@ return static function (LegalDemoWorld $world): void {
                 return;
             }
 
-            $its = $center->say('chief', 'POST', $company, 'continuity/things', [
+            $center->say('chief', 'POST', $company, 'continuity/things', [
                 'kind' => $kind, 'name' => $name, 'weight' => $weight, 'bears_minutes' => $bears,
             ] + ($share === null ? [] : ['share' => $share, 'share_of' => $of]) + ($note === null ? [] : ['note' => $note]));
-            $center->kept['keep.things'][$company][$name] = (int) $its['id'];
         });
     }
 
     // ── What is done the day one of them is gone ────────────────────────────────────────────────
+    // A plan stands on a thing, so it is written on the rung that thing was written on or a later one. On one rung
+    // the things are written first, because the register of things above is run before this one.
     /** @var list<array{0: string, 1: int, 2: string, 3: string, 4: string, 5: int, 6: int, 7: list<array{0: string, 1: string, 2: int}>, 8: string}> */
     $plans = [
         // company, rung, the thing it is for, name, why it was written, back within, loses at most, its steps, how far it got
@@ -64,7 +65,7 @@ return static function (LegalDemoWorld $world): void {
             [['Stop promising delivery the next day in the shop.', 'Head of connections', 30], ['Hand the parcels of today to the courier instead.', 'Warehouse', 180], ['Tell everyone who is waiting, in one message.', 'Head of connections', 240]], 'holds'],
         ['trading', 3, 'Sahab Cloud example, where the shop and its pictures stand', 'The day the shop cannot be opened', 'Nothing was written down for this, and it is the one thing the whole company rests on.', 180, 30,
             [['Put the page that says the shop is resting in front of it.', 'Head of connections', 10], ['Read what the monitoring says and write the hour it began.', 'Head of connections', 20], ['Open a case with the provider of the cloud.', 'Head of connections', 45], ['Count what was not sold, hour by hour, once it is back.', 'Treasurer', 2880]], 'holds'],
-        ['trading', 4, 'The reading of the bank, on which every figure of the treasury rests', 'The day the bank answers nothing', 'A reading was refused for three days and every figure of the treasury went stale without saying so.', 1440, 1440,
+        ['trading', 3, 'The reading of the bank, on which every figure of the treasury rests', 'The day the bank answers nothing', 'A reading was refused for three days and every figure of the treasury went stale without saying so.', 1440, 1440,
             [['Download the statement of the bank and bring it in as a file.', 'Treasurer', 120], ['Say on the page of the account that the figures come from a file.', 'Treasurer', 180]], 'waiting'],
         ['trading', 5, 'Hawdaj Wholesale example, from whom the dressings come', 'The day the wholesale cannot deliver', 'Half of what is bought comes from one house, and there is no second price anywhere.', 20160, 10080,
             [['Ask the two other houses for a price for the dressings.', 'Buyer', 2880], ['Say in the shop what is out of stock, rather than let it be ordered.', 'Head of connections', 1440]], 'draft'],
@@ -72,7 +73,7 @@ return static function (LegalDemoWorld $world): void {
             [['Tell everyone who pays, before they tell us.', 'Whoever answers at night', 20], ['Bring the service up in the second place.', 'Whoever answers at night', 60], ['Write what was lost and what was promised.', 'Whoever answers at night', 1440]], 'holds'],
         ['service', 3, 'Ishtirak Billing example, which says who owes what', 'The day nobody can be billed', 'A month of bills went out four days late and nobody could say what was owed.', 2880, 1440,
             [['Hold the bills rather than send a wrong one.', 'Treasurer', 120], ['Say which month is late, in one message to all.', 'Treasurer', 720]], 'holds'],
-        ['service', 4, 'Dawam in the app store example', 'The day the application is taken out of the store', 'The store can take it out without a word, and then nobody new can have it.', 10080, 10080,
+        ['service', 3, 'Dawam in the app store example', 'The day the application is taken out of the store', 'The store can take it out without a word, and then nobody new can have it.', 10080, 10080,
             [['Read what the store says and write it down word for word.', 'Whoever answers at night', 240], ['Send whoever asks to the page of the service instead.', 'Whoever answers at night', 1440]], 'holds'],
     ];
 
@@ -84,7 +85,12 @@ return static function (LegalDemoWorld $world): void {
                 return;
             }
 
-            $for = $center->kept['keep.things'][$company][$thing] ?? (int) DB::table('enterprise_essentials')->where('legal_entity_id', $of)->where('name', $thing)->value('id');
+            $for = (int) DB::table('enterprise_essentials')->where(['legal_entity_id' => $of, 'name' => $thing])->value('id');
+
+            if ($for === 0) {
+                return;
+            }
+
             $its = $center->say('chief', 'POST', $company, 'continuity/plans', [
                 'name' => $name, 'essential_id' => $for, 'owner_id' => (int) $center->people['chief']->id, 'because' => $because,
                 'says' => 'What is kept going, what is given up, and who says which.', 'back_within_minutes' => $back, 'loses_at_most_minutes' => $loses,
@@ -110,7 +116,7 @@ return static function (LegalDemoWorld $world): void {
         ['trading', 0, 'procedure', 'treasury', 'payouts', ['enterprise.view_treasury'], 'How a payout of the marketplace is checked against the bank',
             'Written after the payouts of the marketplace were short twice in one month.',
             ['Open the payout in the center and read what it says was paid.', 'Find the movement of the bank for the same day and amount.', 'Where the two differ by more than a fils, open an improvement and name the payout in it.'], 'holds'],
-        ['trading', 0, 'policy', 'integrations', null, ['enterprise.connect'], 'Who may give a provider a right to be read, and who may never',
+        ['trading', 0, 'policy', 'integrations', null, ['enterprise.view_technology'], 'Who may give a provider a right to be read, and who may never',
             'A right was once given by somebody who could not say what it let through.',
             ['Only the head of connections asks a provider for a right.', 'A right that may write anything is refused, whatever the provider says.', 'Every right is read once a quarter and whoever gave it says it is still needed.'], 'holds'],
         ['trading', 1, 'rule', 'commerce', 'returns', ['enterprise.view_commerce'], 'A return is counted on the day the warehouse has it, not the day it was asked for',

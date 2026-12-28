@@ -60,14 +60,14 @@ return static function (LegalDemoWorld $world): void {
                 ['PO-3002', '@96', 'Bahar Laboratories example', 'received', '@72', '@70', 'USD', '7250.00', '45'],
                 ['PO-3003', '@72', 'Tilal Instruments example', 'received', '@52', '@48', 'USD', '31900.00', '30'],
                 ['PO-3004', '@48', 'Hawdaj Wholesale example', 'ordered', '@24', '', 'USD', '12600.00', '30'],
-            ], 'taken', 'number'],
+            ], 'undone', 'number'],
         ['trading', 3, 'carrier', 'Sahra Cargo example, the cash it collected, by statement', 'KWD', 'cod_statement', 'cash-collected-in-the-month.csv',
             ['reference', 'made_on', 'expected_on', 'amount', 'gross', 'fees', 'currency', 'state'],
             [
                 ['CS-7001', '@30', '@23', '4180.250', '4420.000', '239.750', 'KWD', 'paid'],
                 ['CS-7002', '@23', '@16', '3905.500', '4130.000', '224.500', 'KWD', 'paid'],
             ], 'looked'],
-        ['trading', 4, 'system', 'Hawdaj Wholesale example, the price list it sent', 'USD', 'supplier_prices', 'price-list-of-the-wholesale.csv',
+        ['trading', 4, 'table', 'Hawdaj Wholesale example, the price list it sent', 'USD', 'supplier_prices', 'price-list-of-the-wholesale.csv',
             ['product_key', 'sku', 'name', 'price', 'currency', 'stock'],
             [
                 ['DRS-100', 'DRS-100', 'Dressing pack, small example', '3.400', 'USD', '4000'],
@@ -75,7 +75,7 @@ return static function (LegalDemoWorld $world): void {
                 ['GLV-050', 'GLV-050', 'Examination gloves example', '0.085', 'USD', '96000'],
                 ['SYR-010', 'SYR-010', 'Syringe, ten millilitre example', '0.042', 'USD', '240000'],
                 ['THR-002', 'THR-002', 'Suture thread example', '18.900', 'USD', '600'],
-            ], 'undone'],
+            ], 'taken'],
 
         ['service', 1, 'bank_account', 'Rimal Bank example, the account the service is paid into, by statement', 'USD', 'bank', 'statement-of-the-service-account.csv',
             ['booked_on', 'value_on', 'about', 'reference', 'amount', 'currency', 'balance_after', 'state'],
@@ -86,7 +86,7 @@ return static function (LegalDemoWorld $world): void {
                 ['@22', '@22', 'Fee of the payment provider example', 'RS-4004', '-1240.00', 'USD', '136310.00', 'booked'],
                 ['@11', '@11', 'Whoever answers at night example', 'RS-4005', '-6400.00', 'USD', '129910.00', 'booked'],
             ], 'taken'],
-        ['service', 3, 'system', 'Ishtirak Billing example, the bills of one month by file', 'USD', 'supplier_prices', 'what-each-plan-costs.csv',
+        ['service', 3, 'table', 'Ishtirak Billing example, what each plan costs, by file', 'USD', 'supplier_prices', 'what-each-plan-costs.csv',
             ['product_key', 'sku', 'name', 'price', 'currency', 'stock'],
             [
                 ['PLAN-M', 'PLAN-M', 'The monthly plan example', '39.00', 'USD', '0'],
@@ -137,7 +137,7 @@ return static function (LegalDemoWorld $world): void {
             $center->say('chief', 'POST', $company, $at.'/take', ['digest' => $said['digest'], 'acknowledged' => array_column($said['findings'] ?? [], 'code')]);
 
             if ($far === 'undone') {
-                $center->say('chief', 'POST', $company, $at.'/undo', ['because' => 'The price list was the one of the year before; the wholesale sent the right one afterwards.']);
+                $center->say('chief', 'POST', $company, $at.'/undo', ['because' => 'The wholesale sent the orders of the week before by mistake, and the right file came the day after.']);
             }
         });
     }

@@ -65,7 +65,7 @@ final class EnterpriseCenter
     private const OF_THE_CLOCK = ['premier:things-match', 'premier:ties-work --all', 'premier:trust-look'];
 
     /**
-     * The days the registers are written on, as shares of how far the world reaches back: six rungs over its months.
+     * The days the registers are written on, as shares of how far the world reaches back: four rungs over its months.
      * At the end of each day of a world the clock does its work, which costs minutes in a large one, so a register
      * that wants its rows spread over months takes a rung and not a day of its own. What a row is *about* is free.
      */
@@ -180,7 +180,7 @@ final class EnterpriseCenter
         return max(1, (int) round($this->spans() * (1.0 - $share)));
     }
 
-    /** One of the six rungs the registers are written on, by its number; see `RUNGS`. */
+    /** One of the rungs the registers are written on, by its number, which goes round the ladder; see `RUNGS`. */
     public function rung(int $which): int
     {
         return $this->partWayBack(self::RUNGS[$which % count(self::RUNGS)]);

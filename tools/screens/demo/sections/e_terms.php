@@ -5,7 +5,11 @@ declare(strict_types=1);
 /*
  * What was agreed with whom, read out of the contracts that already stand in the world: a term of every kind the
  * register knows, each written at a sentence of a paper that a person read. Most of them speak; one was asked for
- * and waits, one was dropped, and one holds what was claimed under it. Two currencies, and dates over months.
+ * and waits, one was dropped, and two hold what was claimed under them. Two currencies, and dates over months.
+ *
+ * All of them belong to the trading company, because a term is read out of a paper and that is the company whose
+ * papers this world holds. A company without contracts holds no terms, and its page says so rather than inventing
+ * an agreement nobody signed.
  */
 
 use Illuminate\Support\Facades\DB;
@@ -32,24 +36,25 @@ return static function (LegalDemoWorld $world): void {
         ['trading', 2, 'credit', ['for' => 'late_delivery', 'percent' => '1.5', 'per' => 'week', 'is_begun' => false, 'most_percent' => '10'],
             ['owes' => 'they', 'notice_days' => 60, 'claim_days' => 45], 'speaks', ['amount' => '915.500000', 'currency' => 'USD', 'number' => 'CN-2317']],
         ['trading', 3, 'bonus', ['steps' => [['from' => '1000', 'each' => '0.25'], ['from' => '5000', 'each' => '0.40', 'is_over' => true]], 'on' => 'whole',
-            'measure' => 'pieces', 'by' => 'quarter', 'counts' => 'received'],
+            'measure' => 'pieces', 'by' => 'quarter', 'counts' => 'received', 'currency' => 'USD'],
             ['owes' => 'they', 'notice_days' => 45, 'claim_days' => 30], 'waiting', null],
         ['trading', 4, 'exclusive', ['countries' => ['KW'], 'articles' => []],
             ['partner' => 'Hawdaj Wholesale example', 'owes' => 'they', 'notice_days' => 180, 'claim_days' => 60], 'speaks', null],
         ['trading', 5, 'fee', ['per' => 'parcel', 'fixed' => '0.750', 'least_each' => '0.500', 'most_each' => '2.000', 'currency' => 'KWD', 'tax' => 'net'],
             ['partner' => 'Qafila Express example', 'owes' => 'we', 'notice_days' => 30, 'claim_days' => 14], 'dropped', null],
 
-        ['service', 1, 'commission', ['percent' => '2.9', 'fixed' => '0.30', 'currency' => 'USD', 'tax' => 'net'],
+        ['trading', 4, 'commission', ['percent' => '2.9', 'fixed' => '0.30', 'currency' => 'KWD', 'tax' => 'net'],
             ['partner' => 'Tadfuq Pay example', 'owes' => 'we', 'notice_days' => 60, 'claim_days' => 30], 'speaks', null],
-        ['service', 2, 'service_level', ['percent' => '99.5', 'windows' => [], 'levels' => []],
-            ['partner' => 'Sahab Cloud example', 'owes' => 'they', 'notice_days' => 90, 'claim_days' => 30], 'speaks', ['amount' => '2400.000000', 'currency' => 'USD', 'number' => 'SLA-0071']],
-        ['service', 4, 'payment', ['days' => 45, 'from' => 'month_end'],
-            ['owes' => 'they', 'notice_days' => 60, 'claim_days' => 30], 'speaks', null],
+        ['trading', 5, 'service_level', ['percent' => '99.5'],
+            ['partner' => 'Sahab Cloud example', 'owes' => 'they', 'notice_days' => 90, 'claim_days' => 30], 'speaks', null],
     ];
 
-    foreach ($all as [$company, $rung, $kind, $body, $about, $far, $claim]) {
+    foreach ($all as $which => [$company, $rung, $kind, $body, $about, $far, $claim]) {
         $today = $center->rung($rung);
-        $center->on($today, static function () use ($center, $today, $company, $kind, $body, $about, $far, $claim): void {
+        // What a term holds from begins before the day somebody read it, and no two of them run for the same stretch.
+        $from = min($center->spans(), $today + 20 + 9 * ($which % 6));
+        $until = -(270 + 120 * ($which % 5));
+        $center->on($today, static function () use ($center, $today, $from, $until, $company, $kind, $body, $about, $far, $claim): void {
             $of = (int) $center->companies[$company]->id;
 
             if (DB::table('enterprise_terms')->where(['legal_entity_id' => $of, 'kind' => $kind])->exists()) {
@@ -78,9 +83,17 @@ return static function (LegalDemoWorld $world): void {
             }
 
             $its = $center->say('chief', 'POST', $company, 'terms/papers/'.$paper.'/write', ['at' => $at, 'kind' => $kind]);
+            // A price list speaks for the prices of a table that was brought in, and says nothing without one.
+            $table = $kind !== 'price_list' ? [] : ['table' => (int) DB::table('connect_sources')->where(['legal_entity_id' => $of, 'kind' => 'table', 'state' => 'given'])
+                ->whereIn('id', DB::table('fabric_listings')->where('legal_entity_id', $of)->whereNull('gone_at')->whereNotNull('price')->distinct()->pluck('connect_source_id'))->orderByDesc('id')->value('id')];
+
+            if (($table['table'] ?? 1) === 0) {
+                return;
+            }
+
             $said = $center->say('chief', 'PUT', $company, 'terms/'.$its['id'], [
-                'version' => (int) $its['version'], 'body' => $body, 'from' => $center->day($center->spans()), 'to' => $center->day(-540),
-            ] + $about + (isset($about['partner']) ? [] : ['supplier' => (int) DB::table('fabric_entities')->where(['legal_entity_id' => $of, 'kind' => 'supplier'])->orderBy('id')->value('id')]));
+                'version' => (int) $its['version'], 'body' => $body, 'from' => $center->day($from), 'to' => $center->day($until),
+            ] + $table + $about + (isset($about['partner']) ? [] : ['supplier' => (int) DB::table('fabric_entities')->where(['legal_entity_id' => $of, 'kind' => 'supplier'])->orderBy('id')->value('id')]));
 
             if ($far === 'dropped') {
                 $center->say('chief', 'POST', $company, 'terms/'.$its['id'].'/drop', ['version' => (int) $said['version']]);

@@ -25,21 +25,21 @@ return static function (LegalDemoWorld $world): void {
         ['trading', 1, ['measure' => 'ad_spend', 'scope' => 'company', 'period_type' => 'month', 'currency' => 'KWD', 'spread' => 'by_hand',
             'amounts' => ['1800', '1800', '2600', '2600', '3400', '2200', '1500', '1500', '2100', '2800', '3900', '2400'],
             'why' => 'Advertising follows the seasons of the clinics, so it is said month by month and not spread evenly.', 'alert_at_percent' => 80], 'holds', null],
-        ['trading', 2, ['measure' => 'revenue', 'scope' => 'company', 'period_type' => 'quarter', 'currency' => 'KWD', 'spread' => 'even', 'total' => '52000',
-            'why' => 'A quarter of its own for the half-year that is left, after the marketplace fell silent.', 'alert_at_percent' => 70], 'waiting', null],
+        ['trading', 2, ['measure' => 'gross_profit', 'scope' => 'company', 'period_type' => 'quarter', 'currency' => 'KWD', 'spread' => 'even', 'total' => '52000',
+            'why' => 'What is left after the goods are paid for, by the quarter, which no month of this year was planned against.', 'alert_at_percent' => 70], 'waiting', null],
         // The one very large figure, and the one in a currency the company does not keep its books in.
         ['trading', 3, ['measure' => 'purchase_cost', 'scope' => 'company', 'period_type' => 'year', 'currency' => 'USD', 'spread' => 'even', 'total' => '2480000',
             'why' => 'Everything that is bought is bought in dollars, so it is planned in dollars and turned at the day of the rate.', 'alert_at_percent' => 95], 'holds', null],
         ['trading', 4, ['measure' => 'operating_expenses', 'scope' => 'company', 'period_type' => 'month', 'currency' => 'KWD', 'spread' => 'even', 'total' => '104000',
             'why' => 'A draft for the coming year, which nobody has yet been asked to say yes to.'], 'draft', null],
 
-        ['service', 1, ['measure' => 'revenue', 'scope' => 'company', 'period_type' => 'month', 'currency' => 'USD', 'spread' => 'even', 'total' => '420000',
-            'why' => 'What the subscriptions are meant to bring in over the year.', 'alert_at_percent' => 85], 'holds', ['402000', '409000', '415500']],
-        ['service', 2, ['measure' => 'operating_expenses', 'scope' => 'company', 'period_type' => 'month', 'currency' => 'USD', 'spread' => 'even', 'total' => '268000',
+        ['service', 1, ['measure' => 'captured', 'scope' => 'company', 'period_type' => 'month', 'currency' => 'USD', 'spread' => 'even', 'total' => '420000',
+            'why' => 'What the subscriptions are meant to be taken on cards for over the year.', 'alert_at_percent' => 85], 'holds', ['402000', '409000', '415500']],
+        ['service', 2, ['measure' => 'service_cost', 'scope' => 'company', 'period_type' => 'month', 'currency' => 'USD', 'spread' => 'even', 'total' => '268000',
             'why' => 'The machines, the models and whoever answers at night.', 'alert_at_percent' => 88], 'holds', null],
         ['service', 3, ['measure' => 'ad_spend', 'scope' => 'company', 'period_type' => 'quarter', 'currency' => 'USD', 'spread' => 'even', 'total' => '36000',
             'why' => 'Advertising is bought by the quarter here and not by the month.'], 'holds', null],
-        ['service', 5, ['measure' => 'revenue', 'scope' => 'company', 'period_type' => 'month', 'currency' => 'AED', 'spread' => 'even', 'total' => '96000',
+        ['service', 5, ['measure' => 'received', 'scope' => 'company', 'period_type' => 'month', 'currency' => 'AED', 'spread' => 'even', 'total' => '96000',
             'why' => 'What the clinics of the emirates are meant to bring in, planned in the currency they pay in.', 'alert_at_percent' => 75], 'waiting', null],
     ];
 
