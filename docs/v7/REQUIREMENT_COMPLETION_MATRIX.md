@@ -6,17 +6,17 @@ its test families, A to H its scenarios, O `docs/v7/OWNER_DIRECTIVE.md`. What ea
 
 | State | Rows |
 |---|---:|
-| NOT_STARTED | 34 |
+| NOT_STARTED | 28 |
 | PARTIAL | 9 |
 | IMPLEMENTED | 0 |
-| TESTED | 401 |
+| TESTED | 407 |
 | VERIFIED | 0 |
 | EXTERNAL_BLOCKED | 10 |
 | **all** | **454** |
 
 | Tried on | Rows |
 |---|---:|
-| invented records (`fixture`) | 404 |
+| invented records (`fixture`) | 410 |
 | a trial system of a provider (`sandbox`) | 0 |
 | an account of the owner (`live`) | 0 |
 | and by somebody who did not build it (`independent`) | 0 |
@@ -645,15 +645,15 @@ shown of it is a row of its own too, under the test family, the worked example o
 
 | Row | Asked | State | Tried on | What proves it | Missing or limited | Commit and reader |
 |---|---|---|---|---|---|---|
-| S18.1 | Register of every requirement with evidence, 141 of D03 to D10 beside D01, D02 and D11 | NOT_STARTED |  |  |  |  |
-| S18.2 | Architecture and reuse: places in the code, tables, scope, flow, addresses, pages | NOT_STARTED |  |  |  |  |
+| S18.1 | Register of every requirement with evidence, 141 of D03 to D10 beside D01, D02 and D11 | TESTED | fixture | docs/v7/REQUIREMENT_COMPLETION_MATRIX.md tools/v7/requirements.txt tools/v7/delivered.json tools/v7/matrix.py. The page counts its own rows by what they are: 141 enumerated capabilities of D03 to D10, 32 of D01 and D02, 26 of D11, and the acceptance cases apart from them as 12 worked examples, 20 test families and 8 scenarios from end to end, beside 78 connectors and kinds of file. python3 tools/v7/matrix.py --all answers: 420 rows, nothing wrong<br>Tests: `every_requirement_has_one_row_and_what_was_asked_for_stands_beside_it`, `every_piece_with_rows_has_a_brief` | No row carries the flag independent or live: nobody outside the work has tried a row again, and no account of the owner was used. | `f8422485` |
+| S18.2 | Architecture and reuse: places in the code, tables, scope, flow, addresses, pages | TESTED | fixture | docs/v7/ARCHITECTURE_AND_REUSE.md, part 14: the three modules with their areas and 934 files, the 117 tables of 500 migrations, the 294 addresses of the center behind their three doors and the one door for messages, the pages of web and phone with the 102 views over nine areas, the chain from an account to a screen, and where what was built differs from the design. Held to the code by backend/tests/Architecture/DocumentsOfV7Test.php, which reads this page now; module boundaries by backend/tests/Architecture/EnterpriseBoundaryTest.php<br>Tests: `what_a_document_of_the_center_names_is_there`, `a_module_uses_what_it_may_and_is_named_by_whom_it_may` |  | `f8422485` |
 | S18.3 | Catalogue of connectors with a guide for each provider: what is needed, scopes, limits, coverage, files, health | TESTED | fixture | docs/v7/CONNECTORS.md docs/v7/OWN_SYSTEMS_CONTRACT.md backend/app/Console/Commands/GenerateConnectorsDoc.php<br>Tests: `the_page_about_the_connectors_is_the_one_their_manifests_write` |  | `8667e429` |
 | S18.4 | Dictionary of figures, authority of sources, reconciliation and trust, method of scenarios and forecasts | TESTED | fixture | docs/v7/FIGURES_AND_TRUST.md docs/v2/METRIC_REGISTRY.md docs/v7/data/metrics.md docs/v7/data/trust.md docs/v7/data/ties.md docs/v7/data/whatif.md<br>Tests: `what_a_document_of_the_center_names_is_there` |  | `8667e429` |
-| S18.5 | Threats, privacy, keeping, redaction, hosts, stops, trail; how scope is tried | NOT_STARTED |  |  |  |  |
-| S18.6 | Tools, roles and costs of the workforce, autonomy, approval, procedures, outcomes | NOT_STARTED |  |  |  |  |
-| S18.7 | Handbooks: failed reading, new right, drift, replay, set aside, mismatch, stale, leak, backup, switch, way back, escalation | NOT_STARTED |  |  |  |  |
+| S18.5 | Threats, privacy, keeping, redaction, hosts, stops, trail; how scope is tried | TESTED | fixture | docs/v7/SECURITY_AND_PRIVACY.md: nothing outside is changed, who may do what, what another company is told, what is kept and how long, what leaves and to whom, redaction and digests by company, the stops, the trail, where the thirteen threats and their tests stand, and how the walls between companies are tried: what each walk reads out of its register, how many stand there now, and the four people who ask. docs/v4/SECURITY_TEST_MATRIX.md part 18 holds fifteen rows of it to their tests<br>Tests: `what_a_document_of_the_center_names_is_there`, `the_number_of_another_company_is_answered_as_one_that_never_was`, `every_address_about_a_company_has_the_same_answer_for` | Nobody from outside has tried to break in. That a provider changes nothing when it is asked a reading is the word of its documentation. | `f8422485` |
+| S18.6 | Tools, roles and costs of the workforce, autonomy, approval, procedures, outcomes | TESTED | fixture | docs/v7/WORKFORCE_AND_AUTONOMY.md: the nine reading tools with the right each asks and what each costs, the fourteen skills and the seventeen of the 53 roles that hold them, what is counted by backend/app/Domain/Workforce/Costs/OfficeLedger.php and refused by backend/app/Domain/Connect/Life/Spending.php, the four levels with the twenty acts of backend/app/Domain/Workforce/Governance/Acts.php and the eighteen nobody here does, the seventeen approvals of the center, how a procedure lives in its five states, and how what came of a decision is measured and learned from. docs/v7/data/crew.md is the piece's own page<br>Tests: `what_a_document_of_the_center_names_is_there`, `each_role_sees_its_own_part_and_no_other`, `what_is_never_done_is_done_by_nobody_at_any_level_with_anything_lent_or_approved` | No employee of this release has worked over an account of the owner, and no month of it has been billed. | `f8422485` |
+| S18.7 | Handbooks: failed reading, new right, drift, replay, set aside, mismatch, stale, leak, backup, switch, way back, escalation | TESTED | fixture | docs/v7/RUNBOOKS.md, thirteen parts: a reading that fails, a right that ends, another shape at a provider, playing again, what was set aside, two sides that do not agree, a report that is old, something that may have got out, the switch, a backup and an upgrade, going back to the release before, whom to call, and the employees of the center. Each names the test that does it; backend/tests/Architecture/RunbookCommandTest.php now holds its commands to the ones this application registers<br>Tests: `what_a_document_of_the_center_names_is_there`, `every_artisan_command_a_runbook_names_is_one_the_application_registers`, `test_a_reading_that_fails`, `what_is_taken_away_while_it_waits_or_between_two_steps_is_not_read_any_more` |  | `f8422485` |
 | S18.8 | Guide for people in English with an Arabic summary and pictures of invented records | NOT_STARTED |  |  |  |  |
-| S18.9 | Evidence of tests, method of measuring, list of faults, remaining risks; invented and real evidence apart | NOT_STARTED |  |  |  |  |
+| S18.9 | Evidence of tests, method of measuring, list of faults, remaining risks; invented and real evidence apart | TESTED | fixture | docs/v7/TEST_EVIDENCE.md: invented and real evidence kept apart with the four flags and how many rows carry each, what was run with the command that counted it (19,065 cases of the server by --list-tests, 268 files of the web, 232 of the phone, 420 rows by matrix.py --all), how speed was measured and what is not measured, fifteen faults with how grave each was and what holds now, the 212 recorded findings of the readings, and the risks that remain. docs/v7/TEST_FAMILIES.md maps the twenty families, docs/v7/PERFORMANCE_AND_MIGRATION.md part 4 the upgrade measured by checksum<br>Tests: `what_a_document_of_the_center_names_is_there` | Part 1 of PERFORMANCE_AND_MIGRATION.md is empty: no page of the center was measured on a machine like the one it will run on, and the piece that was to measure it was not built. No page was opened in a browser. | `f8422485` |
 | S18.10 | Final report with branch, commit, pull request, pipeline, totals, connectors, limits, decisions | NOT_STARTED |  |  |  |  |
 | S19.1 | One bounded independent review by speciality, findings mended and tried again | NOT_STARTED |  |  |  |  |
 | S19.2 | One of four classes, and never a percentage from counting tasks | NOT_STARTED |  |  |  |  |
