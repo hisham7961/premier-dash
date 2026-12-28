@@ -133,8 +133,9 @@ const SUBSTITUTED = {
     }],
     'customers.name': ['customer', {
         'components/CustomerSegments.vue': 1,
-        // What the record says it is, over the name: the same word the register heads its own column with.
-        'pages/CustomerDetailPage.vue': 1,
+        // What the record says it is, over the name, and what the window it stands in is called: the same word the
+        // register heads its own column with, so a row of open windows reads as the register does.
+        'pages/CustomerDetailPage.vue': 2,
         'pages/CustomersPage.vue': 1,
         'pages/FinancePage.vue': 1,
     }],

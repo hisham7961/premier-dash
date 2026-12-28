@@ -188,7 +188,7 @@ word with it — `orders.title` is "Orders" / "الطلبات", while `dashboard
 | `orders.number` | Order / الطلب | `order` | the order record's heading, the window's name at its address, a customer's orders table |
 | `orders.customer` | Customer / العميل | `customer` | what the name on a row of the Orders register is, said to a screen reader where a column heading used to say it |
 | `invoices.customer` | Customer / العميل | `customer` | what the name on a row of the Invoices register is, and the direction picker above it |
-| `customers.name` | Customer / العميل | `customer` | Customers table, a customer record's heading, a segment's member list, the payment-behaviour table on Finance |
+| `customers.name` | Customer / العميل | `customer` | Customers table, a customer record's heading and the name of the window it stands in, a segment's member list, the payment-behaviour table on Finance |
 | `subscriptions.column.customer` | Customer / العميل | `customer` | the renewals table on Subscriptions |
 | `nav.products` | Products / المنتجات | `products` | side navigation |
 | `products.title` | Products / المنتجات | `products` | the Products register: its page heading, the name it answers to, the word over its count; and a customer's products tab |

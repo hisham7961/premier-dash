@@ -296,7 +296,15 @@ line of text for anybody else.
 | the open balance as the fifth of six tiles | the figure the record leads with, beside the name |
 | the aging bands as a card with a progress bar | a part of the sheet; a band in credit keeps its sign and its colour |
 
-### `/suppliers` and `/products`
+### `/products/:id`
+
+| It was | It is now |
+|---|---|
+| the lead figure with its three facts, and what it earns | **unchanged**: the page already led with one figure set alone, with the facts that qualify it beside it |
+| four cards under it — the trend, who buys it, stock by warehouse, the catalogue | one sheet of three parts, with the catalogue in the margin: nobody opens a product to read its unit of measure |
+| the server's sentence about what the warehouse quantities are, in a card's footer | a line of that part, because it carries the way to the same figures by location |
+
+### `/suppliers`, `/suppliers/:id` and `/products`
 
 | It was | It is now |
 |---|---|
@@ -304,6 +312,10 @@ line of text for anybody else.
 | the suppliers table | **unchanged**, and **no exception and no lenses**: the endpoint offers neither a view nor a filter that would make one honestly. Where the server grows one, it belongs here. |
 | two switches labelled with the thing they filter | four lenses that say what they do |
 | an "Active" column reading "Yes" on every row | drawn only while archived products are in the list |
+| a supplier's card of facts, six tiles in a grid and three more cards | one sheet: what is open, what we have put through them, what is owed by age, what they have done lately — and where it is filed in the margin |
+| the open payable as the fifth of six tiles | the figure the record leads with, beside the name: of the two questions an owner opens a supplier for, it is the one with a date on it |
+| the two open-commitment figures, each under a label | the same two, with the count of orders behind each on the same line |
+| the company marks in the header | the margin's own line, which names the same companies in words beside the Odoo account |
 
 ---
 
@@ -331,3 +343,26 @@ line of text for anybody else.
 | `composables/useOpened` | which row of a register is open, the record behind it, and the address that holds it |
 | `useListQuery({ aside })` | the words of the address that are not filters |
 | `components/records/*` | one record part per kind, drawn at its own address and beside its register |
+
+---
+
+## 6. What a record puts in the frame
+
+A record draws its own name on the page, so it leaves the command bar to say which register it
+belongs to — the frame's own fallback, and the way back. A head with no name claimed that slot
+with an empty heading, which both hid the register's name and left an empty top-level heading on
+the page for a screen reader to read.
+
+The window, though, is named after the record and what kind of thing it is
+(`composables/useWindowName`): among a row of open windows "Medora Labs, Supplier" is findable and
+"Suppliers" five times is not. A movement of goods takes Odoo's own word for its kind rather than
+"Reference", which says only that the mark is a mark.
+
+| Page | The bar says | The window is called |
+|---|---|---|
+| `/orders/:id` | Orders | `S/A/0001`, Order |
+| `/invoices/:id` | Invoices | `INV/2026/00665`, Invoice |
+| `/deliveries/:id` | Deliveries | `OUT01/00143`, Delivery / Receipt / Internal transfer |
+| `/customers/:id` | Customers | the customer's name, Customer |
+| `/suppliers/:id` | Suppliers | the supplier's name, Supplier |
+| `/products/:id` | the product's name | the product's name |

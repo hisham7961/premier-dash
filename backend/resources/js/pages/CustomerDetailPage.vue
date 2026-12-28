@@ -18,7 +18,9 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import PageBody from '../components/PageBody.vue';
-import PageHeader from '../components/PageHeader.vue';
+import InBar from '../components/frame/InBar.vue';
+import ScopePill from '../components/ScopePill.vue';
+import DateRangePill from '../components/DateRangePill.vue';
 import AskButton from '../components/AskButton.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
 import FigureText from '../components/ui/FigureText.vue';
@@ -37,6 +39,7 @@ import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useTerminologyStore } from '../stores/terminology.js';
+import { tabShown, useWindowName } from '../composables/useWindowName.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate, formatFacts, formatList, formatNumber, sumDecimalStrings } from '../lib/format.js';
 import { isAvailable, unavailableText } from '../lib/metric.js';
@@ -61,6 +64,13 @@ const { data, state, error, load, blocked } = useResource((signal) =>
 );
 
 const customer = computed(() => data.value?.data ?? null);
+
+/*
+ * The window is called after the record, not after the register: the heading that used to name it is gone from the
+ * frame, and a row of windows all reading "Customers" is a row nobody can tell apart.
+ */
+useWindowName(() => [tabShown.value, customer.value?.name ?? null, terminology.term('customer', t('customers.name'))]);
+
 // The envelope's own meta: the reporting currency's precision, the range, and the note
 // saying which figures the range is not about.
 const meta = computed(() => data.value?.meta ?? null);
@@ -207,7 +217,15 @@ watch(() => route.params.id, () => load());
         <StateBlock v-else-if="!customer" state="loading" page :rows="6" />
 
         <template v-else>
-            <PageHeader show-range @open-filters="filterOpen = true" />
+            <!--
+                The record's own name is on the page, under what kind of thing it is, so the bar is left to say which
+                register this record belongs to — which is what the frame falls back to when no page claims the slot.
+                A head with no name would claim it with an empty heading, and the way back would go unsaid.
+            -->
+            <InBar place="scope">
+                <ScopePill />
+                <DateRangePill @open="filterOpen = true" />
+            </InBar>
 
             <RecordHead
                 :kind="terminology.term('customer', t('customers.name'))"

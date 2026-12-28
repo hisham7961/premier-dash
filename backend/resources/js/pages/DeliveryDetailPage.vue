@@ -23,7 +23,15 @@ const { t } = useI18n();
 const { data, state, error, load, blocked } = useResource(() => records.delivery(route.params.id));
 const shipment = computed(() => data.value?.data ?? null);
 
-useWindowName(() => [tabShown.value, shipment.value?.number ?? null, t('deliveries.number')]);
+/*
+ * What kind of movement it is, not "Reference": among open windows "OUT01/00143, Reference" says only that the mark is
+ * a mark. Odoo's own word for the kind is on the record already, so the window and the page agree.
+ */
+useWindowName(() => [
+    tabShown.value,
+    shipment.value?.number ?? null,
+    shipment.value?.kind ? t(`deliveries.kinds.${shipment.value.kind}`, {}, t('deliveries.number')) : t('deliveries.number'),
+]);
 
 onMounted(load);
 watch(() => route.params.id, () => load());
