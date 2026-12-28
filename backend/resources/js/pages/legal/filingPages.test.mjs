@@ -507,6 +507,6 @@ test('somebody whose role does not open the figures is told so, and still sees w
 test('a filing of a company the reader is not looking at is not here', async () => {
     const gone = () => new Response(JSON.stringify({ message: 'Not found' }), { status: 404, headers: { 'Content-Type': 'application/json' } });
     const text = await visit('/legal/filings/9', { '/legal/filings/9': gone });
-    assert.match(text, /^Filing\n[\s\S]*\nGovernment filings\nThis filing is not here/);
+    assert.match(text, /^Filing\n(?:[\s\S]*\n)?Government filings\nThis filing is not here/);
     inOrder(text, 'This filing is not here', 'It belongs to a company you are not looking at');
 });

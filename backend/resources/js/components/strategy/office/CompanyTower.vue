@@ -60,8 +60,8 @@ const questions = computed(() => tower.value.questions.map(({ key, name, cards }
 provideUsual(() => (tower.value?.questions ?? []).flatMap(({ cards }) => cards.map((card) => ({ as_of: card.as_of }))), () => tower.value?.days.to ?? null);
 
 /* The tower as threads: a card a thread, from the question it answers to how it stands. */
-const ASKED = { inside: 'teal', outside: 'sky', next: 'gold', todo: 'coral' };
-const STANDS = [['act', 'ember'], ['watch', 'gold'], ['plain', 'sky'], ['good', 'teal'], ['unknown', 'mute']];
+const ASKED = { inside: 'teal', outside: 'sky', next: 'amber', todo: 'coral' };
+const STANDS = [['act', 'coral'], ['watch', 'amber'], ['plain', 'sky'], ['good', 'teal'], ['unknown', 'graphite']];
 const states = computed(() => STANDS.map(([key, hue]) => ({ key, hue, name: t(`current.states.${key}`), isUnsure: key === 'unknown' })));
 const groups = computed(() => (tower.value?.questions ?? []).map(({ key, name, cards }) => ({
     key, name: sentenceOf(name, locale.value), hue: ASKED[key] ?? 'petrol',
@@ -130,13 +130,13 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
             </ul>
           </div>
         </Tile>
-        <Tile v-else-if="health.isLoading.value" :title="t('current.score')" :wide="5" aria-busy="true"><i class="skeleton asked" /></Tile>
+        <Tile v-else-if="health.isLoading.value" :title="t('current.score')" :wide="5" loading />
         <Tile v-if="allCases > 0" :title="t('current.openCases')" :wide="3" tint="coral" to="/strategy/incidents">
           <p class="say"><strong class="num">{{ formatNumber(allCases, { locale }) }}</strong></p>
           <div class="pile" aria-hidden="true"><template v-for="one in cases" :key="one.key"><i v-for="n in Math.min(120, one.value)" :key="n" :style="{ '--a': `var(--${one.hue}-a)`, '--b': `var(--${one.hue}-b)` }" /></template></div>
-          <Legend class="grave" :items="cases" :decimals="0" :compact="false" />
+          <Legend class="grave" :items="cases" :compact="false" />
         </Tile>
-        <Tile v-else-if="guard.isLoading.value" :title="t('current.openCases')" :wide="3" aria-busy="true"><i class="skeleton asked" /></Tile>
+        <Tile v-else-if="guard.isLoading.value" :title="t('current.openCases')" :wide="3" loading />
         <Tile v-if="lines.length" :title="t('current.reached')" :wide="4" tint="lime" to="/strategy/objectives">
           <ul class="aims">
             <li v-for="one in lines" :key="one.key">
@@ -145,7 +145,7 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
             </li>
           </ul>
         </Tile>
-        <Tile v-else-if="aims.isLoading.value" :title="t('current.reached')" :wide="4" aria-busy="true"><i class="skeleton asked" /></Tile>
+        <Tile v-else-if="aims.isLoading.value" :title="t('current.reached')" :wide="4" loading />
       </TileGrid>
 
       <TileGrid>
@@ -157,7 +157,7 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
         <Tile v-if="stages.length" :title="t('current.stages')" :wide="3" tint="aqua" to="/strategy/pipeline">
           <ul class="steps"><li v-for="(one, n) in stages" :key="one.key"><i :style="{ inlineSize: `${Math.max(16, one.share * 100)}%`}"><b class="num">{{ formatNumber(one.total, { locale }) }}</b></i><span>{{ one.name }}</span></li></ul>
         </Tile>
-        <Tile v-if="decisions.length" :title="t('current.decisions')" :wide="4" tint="gold" to="/strategy/decisions">
+        <Tile v-if="decisions.length" :title="t('current.decisions')" :wide="4" tint="amber" to="/strategy/decisions">
           <ol class="decide">
             <li v-for="one in decisions" :key="one.key" :style="{ '--a': `var(--${one.hue}-a)`, '--b': `var(--${one.hue}-b)` }"><component :is="opens(one.to) ? 'router-link' : 'span'" :to="opens(one.to) ?? undefined" dir="auto">{{ one.title }}</component><small>{{ one.state }}<bdi :class="{ 'is-dated': one.isDated }">{{ one.when }}</bdi></small></li>
           </ol>
@@ -192,7 +192,6 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
 .great__tells { margin: -6px 0 14px; font-size: 23px; line-height: 1.25; font-weight: 700; letter-spacing: -0.015em; }
 .great__way { overflow-x: auto; overflow-y: clip; }
 @media (min-width: 900px) { .great__way { overflow: visible; } }
-.asked { display: block; block-size: 200px; border-radius: 16px; }
 .rosy { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
 .rosy__score { font-size: 25px; font-weight: 750; letter-spacing: -0.03em; }
 .rosy small { font-size: 11px; color: var(--text-3); }
@@ -216,7 +215,7 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
 .aims__way i { display: block; block-size: 100%; border-radius: 7px; background: linear-gradient(180deg, var(--a), var(--b)); box-shadow: inset 0 2px 0 -0.5px var(--shine); }
 .steps { gap: 5px; }
 .steps li { display: flex; align-items: center; gap: 9px; white-space: nowrap; }
-.steps i { display: flex; align-items: center; justify-content: center; min-inline-size: 30px; max-inline-size: 66%; block-size: 26px; border-radius: 13px 5px 5px 13px; background: linear-gradient(180deg, var(--aqua-a), var(--teal-b)); color: #04222a; font-style: normal; box-shadow: inset 0 2px 0 -0.5px var(--shine); }
+.steps i { display: flex; align-items: center; justify-content: center; min-inline-size: 30px; max-inline-size: 66%; block-size: 26px; border-radius: 13px 5px 5px 13px; background: linear-gradient(180deg, var(--aqua-a), var(--teal-b)); color: var(--teal-on); font-style: normal; box-shadow: inset 0 2px 0 -0.5px var(--shine); }
 .steps i b { font-size: var(--type-1); }
 .decide { gap: 0; }
 .decide li { position: relative; display: grid; gap: 2px; padding-block: 7px; padding-inline-start: 20px; }

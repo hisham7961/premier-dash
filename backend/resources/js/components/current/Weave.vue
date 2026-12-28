@@ -91,7 +91,7 @@ const pairs = computed(() => { const seen = new Map(); woven.value.paths.forEach
       </ul>
     </section>
     <span v-for="gate in woven.gates" :key="gate.key" class="weave__gate" :style="{ inlineSize: `${end - 12}px`, insetBlockStart: `${gate.mid}px`, '--of': `var(--${gate.hue}-ink)` }" @pointerenter="near = null; nearState = gate.key"><b class="num">{{ gate.held.length }}</b><span>{{ gate.name }}</span></span>
-    <p v-if="lit" class="weave__says says" :style="{ insetBlockStart: `${Math.min(woven.height - 30, Math.max(18, lit.y))}px`, insetInlineStart: `${woven.xa + 26}px`, maxInlineSize: `${woven.xb - woven.xa - 60}px` }">{{ lit.says }}</p>
+    <p v-if="lit" class="weave__says mk-says" :style="{ insetBlockStart: `${Math.min(woven.height - 30, Math.max(18, lit.y))}px`, insetInlineStart: `${woven.xa + 26}px`, maxInlineSize: `${woven.xb - woven.xa - 60}px` }">{{ lit.says }}</p>
   </figure>
 </template>
 

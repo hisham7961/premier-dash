@@ -53,7 +53,7 @@ const isMirrored = () => !props.isTime && field.value !== null && globalThis.get
  * rule can only ask what language the page is in, and the answer to that is the page and not the drawing.
  */
 const way = computed(() => (props.isTime || direction.value !== 'rtl' ? 1 : -1));
-const { at: found, near, on } = usePointer({
+const { at: found, near, hasChosen, on } = usePointer({
     count: () => props.count,
     chosen: at,
     to: (index) => props.to(index),
@@ -68,8 +68,8 @@ const { at: found, near, on } = usePointer({
 const isAsked = ref(false);
 const shown = computed(() => (props.stays || near.value !== null || isAsked.value ? found.value : null));
 const reading = computed(() => (shown.value === null ? null : props.read(shown.value)));
-/** Somebody points at one, or chose it: the others step back. */
-const asked = computed(() => near.value !== null || isAsked.value || (at.value !== null && !props.rests));
+/** The reader points at one, or chose it: the others step back. Before that nothing does, also where the page opens with one of them read. */
+const asked = computed(() => near.value !== null || isAsked.value || (at.value !== null && hasChosen.value && !props.rests));
 /** While nobody asks, the name under the mark is enough and the figure is as short as it may be. */
 const isBrief = computed(() => !asked.value && Boolean(reading.value?.brief) && !props.noNames);
 const wordsOf = ({ name, note, lines }) => [name, lines[0]?.text, lines[1]?.text, note].filter(Boolean).join(' ').length * 7.2 + 30;
@@ -114,7 +114,7 @@ defineExpose({ found, width });
       <!-- One figure stands over its mark. Several float beside the finger, on the side that has the room. -->
       <div v-if="reading" class="plot__reading" :class="head > 0 ? 'plot__reading--mark' : ['plot__reading--beside', { 'plot__reading--back': middle(shown) > 0.5 }]" :style="{ '--x': middle(shown), '--y': rise }" aria-hidden="true">
         <p v-if="head > 0" class="plot__pill" :class="{ 'is-brief': isBrief }" :dir="direction"><span v-if="reading.name && !isBrief">{{ isolateFigures(reading.name) }}</span><strong>{{ isBrief ? reading.brief : reading.lines[0]?.text }}</strong><strong v-if="reading.lines[1] && !isBrief" class="plot__second"><i :style="toneOf(reading.lines[1].colour)" />{{ reading.lines[1].text }}</strong><em v-if="reading.note && (!isBrief || reading.stays)">{{ isolateFigures(reading.note) }}</em></p>
-        <div v-else class="plot__panel says" :dir="direction">
+        <div v-else class="plot__panel mk-says" :dir="direction">
           <p><b>{{ isolateFigures(reading.name) }}</b><em v-if="reading.note">{{ ' ' }}{{ isolateFigures(reading.note) }}</em></p>
           <dl><div v-for="line in reading.lines" :key="line.key"><dt><i v-if="line.look" class="drawn__key" :class="`is-${line.look}`" :style="line.colour ? { '--of': line.colour, ...toneOf(line.colour) } : null" />{{ isolateFigures(line.name) }}</dt><dd>{{ line.text }}</dd></div></dl>
         </div>

@@ -3,9 +3,12 @@
  * So many things, each a dot: what waits is seen before it is read. Where there are more than have room a dot stands for several,
  * and it is said how many. The figure itself is written by whoever puts this under it.
  *
+ * `across` is how many stand in a row where the place is narrow; in a wide one more do, because a dot stays a dot.
+ *
  *     <DotCount :count="134" :across="24" />        takes the ink of what it stands on; `hue` for a matter of its own
  */
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
+import { useWidth } from '../charts/width.js';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
@@ -15,14 +18,18 @@ const props = defineProps({
     hue: { type: String, default: 'chalk' },
 });
 const { t } = useI18n();
+const host = ref(null);
+const WIDEST = 38;
+const width = useWidth(host, 0);
+const row = computed(() => Math.max(props.across, Math.ceil(width.value / WIDEST)));
 const each = computed(() => Math.max(1, Math.ceil(props.count / props.most)));
-const dots = computed(() => Array.from({ length: Math.round(props.count / each.value) }, (_, i) => ({ i, x: (i % props.across) + 0.5, y: Math.floor(i / props.across) + 0.5 })));
-const rows = computed(() => Math.max(1, Math.ceil(dots.value.length / props.across)));
+const dots = computed(() => Array.from({ length: Math.round(props.count / each.value) }, (_, i) => ({ i, x: (i % row.value) + 0.5, y: Math.floor(i / row.value) + 0.5 })));
+const rows = computed(() => Math.max(1, Math.ceil(dots.value.length / row.value)));
 </script>
 
 <template>
-  <figure v-if="count > 0" class="dots" :class="`hue-${hue}`" aria-hidden="true">
-    <svg :viewBox="`0 0 ${across} ${rows}`"><circle v-for="dot in dots" :key="dot.i" :cx="dot.x" :cy="dot.y" r="0.36" :style="{ '--i': dot.i }" /></svg>
+  <figure v-if="count > 0" ref="host" class="dots" :class="`hue-${hue}`" aria-hidden="true">
+    <svg :viewBox="`0 0 ${row} ${rows}`"><circle v-for="dot in dots" :key="dot.i" :cx="dot.x" :cy="dot.y" r="0.36" :style="{ '--i': dot.i }" /></svg>
     <figcaption v-if="each > 1">{{ t('look.dot', { n: each }) }}</figcaption>
   </figure>
 </template>

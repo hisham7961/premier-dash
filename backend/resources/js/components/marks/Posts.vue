@@ -2,7 +2,7 @@
 /*
  * Columns as thick as a finger, each with a bead in its cap; the one that stands now carries the wave and says its figure over it.
  *
- *     <Posts :items="[{ key, name, value, more }]" hue="violet" currency="KWD" :decimals="3" :label="…" :height="230" />
+ *     <Posts :items="[{ key, name, value, more }]" hue="violet" currency="KWD" :label="…" :height="230" />
  *
  * Nought is the floor. What is not known is a hatched post without a height of its own. `more` is a second line of the bubble.
  * `line` is a second row of values drawn as a course of dots on the same scale: { name, values }.
