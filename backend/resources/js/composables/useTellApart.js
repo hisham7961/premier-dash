@@ -5,6 +5,8 @@
  *     const grid = useTellApart(columns, rows, { keep: ['title'], of: (row, key) => row[key] });
  *     <CenterRegister :notes="grid.notes" …><DataTable :columns="grid.columns" …>
  *         <template #cell-holder="{ row }"><span :class="{ 'sr-only': grid.isQuiet(row, 'holder') }">…</span></template>
+ *
+ * On a phone, where a row is a card, the line of a quiet cell is left out: a name with nothing beside it asks a question.
  */
 import { computed, reactive, unref } from 'vue';
 import { isolateFigures } from '../components/figureText.js';
@@ -20,9 +22,11 @@ export function useTellApart(columns, rows, { keep = [], of = (row, key) => row[
         keep: ({ key }) => keep.includes(key),
     }));
 
+    const isQuiet = (row, key) => isUsual(of(row, key), grid.value.usual[key]);
+
     return reactive({
-        columns: computed(() => grid.value.columns),
+        columns: computed(() => grid.value.columns.map((column) => ({ ...column, nothing: (row) => isQuiet(row, column.key) || Boolean(column.nothing?.(row)) }))),
         notes: computed(() => grid.value.forAll),
-        isQuiet: (row, key) => isUsual(of(row, key), grid.value.usual[key]),
+        isQuiet,
     });
 }

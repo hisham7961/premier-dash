@@ -13,7 +13,7 @@
     },
     {
       "page": "strategy\\.(tower|officer|workspace|office|briefings?|brief|warRoom|boardSession|decisions?|request|plans?|objectives|health|settings|onboarding)",
-      "what": "(أعمالنا وعلاماتنا|معرفة السوق|الفرص والاستراتيجية|المتابعة الآلية للأعمال|الإدارة التنفيذية|نظرة عامة|الذكاء الاصطناعي والإدارة)\" (to /strategy/|is \"|and is \")|^\"[^\"]* (مؤكد|مقترح|متابَع)\" is \"",
+      "what": "(Our business and brands|Knowing the market|Opportunities and strategy|Watching the business|Executive management|Overview|AI and administration|أعمالنا وعلاماتنا|معرفة السوق|الفرص والاستراتيجية|المتابعة الآلية للأعمال|الإدارة التنفيذية|نظرة عامة|الذكاء الاصطناعي والإدارة)\" (to /strategy/|is \"|and is \")|^\"[^\"]* (مؤكد|مقترح|متابَع)\" is \"",
       "why": "In the map of the centre the group stands over its pages, and is not said again beside each of them."
     },
     {
@@ -33,12 +33,12 @@
     },
     {
       "page": "strategy\\.decisions",
-      "what": "^\".*\" to /strategy/|^a row|^the link to /strategy/|^\"(اطّلعت عليه|تأجيل|تحويله إلى سؤال|العودة إليه الآن|رأيته|Seen|Put off|Make it a question|Bring it back): ",
+      "what": "^\".*\" to /strategy/|^a row|^the link to /strategy/|^\"(اطّلعت عليه|تأجيل|تحويله إلى سؤال|العودة إليه الآن|رأيته|Seen|Put off|Put it off|Make it a question|Bring it back)|^\"(أتولاه|Take it)\"|/guard/incidents/\\d+/take|^\"(نوعه|Kind|What kind)\"",
       "why": "A row opens the matter beside the list. What can be done with it (seen, put off, made a question, brought back) and the way to its page stand there, once for the matter that is open and no more on every row. The five narrowings are presses that write the same address."
     },
     {
       "page": "strategy\\.decisions",
-      "what": "^[\\d.,-]+%?( KWD)? \"|أمور تجاوزت موعدها|After the call on Thursday|الأمر نفسه",
+      "what": "^[\\d.,-]+%?( KWD)? \"|^\\d\\d:\\d\\d \"|أمور تجاوزت موعدها|are past their day|is past its day|^\"مهمة لم تُسند|^\"Nobody holds|After the call on Thursday|الأمر نفسه",
       "why": "The list holds the same rows in the same order; what a row says beyond its name, its day and how grave it is stands in the reading, which shows the one that is open. What is past its day is counted at the head of the register."
     },
     {
@@ -53,7 +53,7 @@
     },
     {
       "page": "strategy\\.(decision|boardSession)",
-      "what": "^(أين|هل يمكن تنفيذه|رد فعل السوق|ما هو)|الخيارات جنباً إلى جنب",
+      "what": "^(أين|هل يمكن تنفيذه|رد فعل السوق|ما هو)|الخيارات جنباً إلى جنب|^(Where|Can it be done|What the market may do|What it is|As today)$|The options beside one another|حُسب على أشهر في بنود|Worked out over months in lines",
       "why": "What nobody knows of any option is named in one sentence under the options, and what is the same for all of them is said once there."
     },
     {
@@ -63,7 +63,7 @@
     },
     {
       "page": "strategy\\.(plan|objectives)",
-      "what": "^باختصار|the column \"النتيجة الرئيسية\"",
+      "what": "^باختصار|the column \"(النتيجة الرئيسية|Key result)\"|^In short",
       "why": "What the plan is for leads its page without a label, and a key result is a line with its own way and no row of a table."
     },
     {
@@ -73,7 +73,7 @@
     },
     {
       "page": "strategy\\.boardSession",
-      "what": "الخيارات والمعايير",
+      "what": "الخيارات والمعايير|Options and criteria",
       "why": "What is the same for every option is said once under the table, and the option to leave things as they are says it in one sentence; what is left are the lines that tell the options apart."
     },
     {
@@ -92,13 +92,23 @@
       "why": "Which plan it takes the place of is folded at the end of the form, since most plans begin anew. Where it is chosen it is sent as before."
     },
     {
+      "page": "strategy\\.decision",
+      "what": "^قال .*: |^.* said: ",
+      "why": "Who said it stands over the words, and the words stand by themselves under it, larger."
+    },
+    {
+      "page": "strategy\\.(boardSession|decision)",
+      "what": "^[-\\d.]+% \"(إذا تغير|If this changes)\"",
+      "why": "In a narrow window the columns of the table are the names before its cells: each change stands before what it leads to and no more in a row of heads."
+    },
+    {
       "page": "strategy\\.warRoom",
-      "what": "الجلسة|سبب الدعوة",
+      "what": "الجلسة|سبب الدعوة|\"Meeting\"|\"Why it was called\"",
       "why": "How most sittings stand and why they were called is the same for all of them and is said once over the list; one that differs says it on its row."
     },
     {
       "page": "strategy\\.briefing",
-      "what": "\"من إلى\"|إن تُرك فارغًا|^من # إلى #|^لا أحد$|لا تبلغني بشيء حتى|من يُسأل إن لم أستجب|بعد كم ساعة|office/settings",
+      "what": "\"من إلى\"|from to\"|Left empty|إن تُرك فارغًا|^من # إلى #|^لا أحد$|لا تبلغني بشيء حتى|من يُسأل إن لم أستجب|بعد كم ساعة|^Nobody$|Tell me nothing until|Who is asked|After how many hours|office/settings",
       "why": "Three fields that hardly anybody fills are folded at the end of the form under a line that names them, with their hints. What is typed into them is sent as before."
     },
     {
@@ -138,7 +148,7 @@
     },
     {
       "page": "strategy\\.officer",
-      "what": "\"الدقائق\"",
+      "what": "\"الدقائق\"|\"Minutes\"",
       "why": "The minutes are the same on every day shown and are said once under the table."
     }
   ]
