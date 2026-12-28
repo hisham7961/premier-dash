@@ -1,9 +1,9 @@
 /*
  * What a tour wrote down of the pages, and under which name.
  */
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { gunzipSync } from 'node:zlib';
+import { brotliCompressSync, brotliDecompressSync, constants } from 'node:zlib';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -29,7 +29,45 @@ export function toldIn(folder) {
 /** Where the repository keeps what the release before the redesign said (`docs/design/coverage/before`). */
 export const BEFORE = fileURLToPath(new URL('../../../docs/design/coverage/before', import.meta.url));
 
+const windowOf = ({ reader, language, width }) => `${reader} ${language} ${width}`;
+const isFrame = ({ part }) => part === 'frame';
+const alike = (one) => [one.kind, one.v ?? one.to ?? one.role ?? one.type ?? '', one.n].join(' ');
+
+/**
+ * What a run took down, made small enough for the repository: what was said, asked and brought by a press, without
+ * what only that run needs. What stands round every page is kept once for each reader and window.
+ */
+export function packed(records) {
+    const frames = {};
+    const pages = records.filter(({ things }) => things).map((record) => {
+        const { address, page, name, reader, language, width, asks, things, presses, rounds, left, stop, from } = record;
+        const round = frames[windowOf(record)] ??= [];
+        for (const { round: at, also, ...one } of things.filter(isFrame)) if (!round.some((other) => alike(other) === alike(one))) round.push(one);
+
+        return { address, page, name, reader, language, width, asks, things: things.filter((one) => !isFrame(one)), presses, rounds, left, ...(stop ? { stop } : {}), ...(from ? { from } : {}) };
+    });
+
+    return { frames, pages };
+}
+
+/** The same as a run hands it back. */
+export const unpacked = ({ frames, pages }) => pages.map((page) => ({ ...page, things: [...page.things, ...(frames[windowOf(page)] ?? [])] }));
+
+/** Writes what a run says into the repository, a file for each center. */
+export function keep(records, part, centerOf, folder = BEFORE) {
+    mkdirSync(folder, { recursive: true });
+    for (const name of readdirSync(folder)) if (name.startsWith(`${part}-`) && name.endsWith('.json.br')) rmSync(join(folder, name));
+    let size = 0;
+    for (const [center, mine] of Map.groupBy(records, centerOf)) {
+        const bytes = brotliCompressSync(JSON.stringify(packed(mine)), { params: { [constants.BROTLI_PARAM_QUALITY]: 11, [constants.BROTLI_PARAM_LGWIN]: 24, [constants.BROTLI_PARAM_MODE]: constants.BROTLI_MODE_TEXT } });
+        writeFileSync(join(folder, `${part}-${center}.json.br`), bytes);
+        size += bytes.length;
+    }
+
+    return size;
+}
+
 /** What the release before said, as the repository keeps it: one packed file for each center. */
-export function keptBefore(part = 'web') {
-    return readdirSync(BEFORE).filter((name) => name.startsWith(`${part}-`) && name.endsWith('.json.gz')).flatMap((name) => JSON.parse(gunzipSync(readFileSync(join(BEFORE, name)))));
+export function keptBefore(part = 'web', folder = BEFORE) {
+    return readdirSync(folder).filter((name) => name.startsWith(`${part}-`) && name.endsWith('.json.br')).flatMap((name) => unpacked(JSON.parse(brotliDecompressSync(readFileSync(join(folder, name))))));
 }

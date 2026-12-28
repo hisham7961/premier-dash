@@ -44,7 +44,7 @@ import { join } from 'node:path';
 import { asked as askedFor, stop } from './tour/asked.mjs';
 import { dressed } from './tour/clothes.mjs';
 import { letters } from './tour/letters.mjs';
-import { fileName, toldIn } from './tour/kept.mjs';
+import { fileName, keptBefore, toldIn } from './tour/kept.mjs';
 import { Lane, SIZES, opener } from './tour/opening.mjs';
 import { filesByMark, firstAddresses, plainAddresses, theRouter, theServer } from './tour/pages.mjs';
 import { write } from './tour/report.mjs';
@@ -64,7 +64,7 @@ let ended = null;
 const SAYS = flags.says ? join(OUT, 'says') : null;
 const HELD = join(OUT, 'held'); // With its answers held back a page is a picture, and what it says is not compared.
 if (SAYS) for (const folder of [SAYS, HELD]) mkdirSync(folder, { recursive: true });
-const LIKE = typeof flags.like === 'string' ? toldIn(flags.like) : null;
+const LIKE = flags.like === 'kept' ? keptBefore() : typeof flags.like === 'string' ? toldIn(flags.like) : null;
 const NOW = typeof flags.now === 'string' ? flags.now : null;
 if (NOW) process.env.TOUR_NOW = NOW; // For the server, where this starts one.
 
@@ -133,7 +133,8 @@ const met = new Set();
 async function visit(lane, view, options) {
     const isHeld = (view.state ?? 'ordinary') !== 'ordinary';
     const kept = SAYS ? join(isHeld ? HELD : SAYS, `${fileName(view)}.json`) : null;
-    const isThere = Boolean(flags['go-on']) && kept !== null && existsSync(kept);
+    // A page that was only looked at is still to be pressed.
+    const isThere = Boolean(flags['go-on']) && kept !== null && existsSync(kept) && !(flags.press && !isHeld && JSON.parse(readFileSync(kept, 'utf8')).look);
     const kind = [view.reader, view.language, view.width, view.page].join(' ');
     const most = !SAYS ? undefined : { ...(view.most ?? (met.has(kind) ? AGAIN : MOST)), ...(flags.presses ? { presses: Number(flags.presses) } : {}) };
     met.add(kind);
@@ -141,7 +142,7 @@ async function visit(lane, view, options) {
     const { told, asked: paths, ...opening } = result;
     // What was cut off is taken down by the next run, and whoever goes on has to find nothing of it.
     if (kept && !isThere && (told || (isHeld && opening.opened)) && ended === null) {
-        writeFileSync(kept, JSON.stringify({ address: view.address, page: view.page, name: view.name, reader: view.reader, language: view.language, width: view.width, ...(isHeld ? { state: view.state } : {}), from: view.found ?? null, most, ...told, opening: { ...opening, asked: [...paths], faults: found } }));
+        writeFileSync(kept, JSON.stringify({ address: view.address, page: view.page, name: view.name, reader: view.reader, language: view.language, width: view.width, ...(isHeld ? { state: view.state } : {}), from: view.found ?? null, most, ...(flags.press || isHeld ? {} : { look: true }), ...told, opening: { ...opening, asked: [...paths], faults: found } }));
     }
     const { reader, address, page, name, language, width, themes, found: from = null, state = 'ordinary' } = view;
     // An address out of the list of records that no page of this reader's led to: that it is refused

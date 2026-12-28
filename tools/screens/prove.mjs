@@ -6,6 +6,7 @@
  *   node tools/screens/prove.mjs sales --quick                one window and no states, for whoever is still at work
  *   node tools/screens/prove.mjs sales --before               only what the release before still lacks
  *   node tools/screens/prove.mjs sales --phone                the same of the app; `--phone --before` walks all of it as it was
+ *   node tools/screens/prove.mjs --keep                     writes what the release before said into `docs/design/coverage/before`
  *   node tools/screens/prove.mjs --self-test                  whether what is taken off a page is found
  *
  *   --steps=pressed,windows,states,readers   these alone      --go-on       keep what a run that was stopped has already
@@ -32,14 +33,14 @@ import { hashes, register, takeIn } from '../../docs/design/coverage.mjs';
 import { CENTERS } from '../../docs/design/surfaces.mjs';
 import { comparedAll, knownIn, written } from './compare.mjs';
 import { lost } from './tour/compared.mjs';
-import { fileName, toldIn } from './tour/kept.mjs';
+import { fileName, keep, keptBefore, toldIn } from './tour/kept.mjs';
 import { draw, paired, sizeIn } from './tour/sheets.mjs';
 
 const OWN = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const flags = Object.fromEntries(process.argv.slice(2).filter((one) => one.startsWith('--')).map((one) => { const [key, ...rest] = one.slice(2).split('='); return [key, rest.length > 0 ? rest.join('=') : true]; }));
 const center = process.argv.slice(2).find((one) => !one.startsWith('--')) ?? null;
 const stop = (why) => { console.error(why); process.exit(2); };
-if (!flags['self-test'] && !CENTERS.some(([key]) => key === center)) stop(`Which center: ${CENTERS.map(([key]) => key).join(', ')}`);
+if (!flags['self-test'] && !flags.keep && !CENTERS.some(([key]) => key === center)) stop(`Which center: ${CENTERS.map(([key]) => key).join(', ')}`);
 
 const HOME = resolve(String(flags.home ?? process.env.PROOF_HOME ?? stop('Where is proof.json? Say it with --home or PROOF_HOME.')));
 const set = JSON.parse(readFileSync(join(HOME, 'proof.json'), 'utf8'));
@@ -107,6 +108,12 @@ if (flags['self-test']) { const { selfTest } = await import('./tour/taken-out.mj
 /* ── Which pages, and what both releases say of them ─────────────────────────────────────── */
 
 const lines = await register(OWN);
+if (flags.keep) {
+    const whose = new Map(lines.filter(({ kind }) => kind === IT.kind).map(({ name, center: of }) => [name, of]));
+    const records = toldIn(join(HOME, `before${IT.folder}`)).filter(({ things }) => things);
+    console.log(`${records.length} openings are kept in ${Math.round(keep(records, PHONE ? 'phone' : 'web', ({ name }) => whose.get(name) ?? 'entrance') / 1024)} KB.`);
+    process.exit(0);
+}
 const wanted = typeof flags.only === 'string' ? new RegExp(flags.only) : null;
 const mine = lines.filter((line) => line.kind === IT.kind && !line.gone && line.center === center && (!wanted || wanted.test(line.name)));
 if (mine.length === 0) stop('No page of this center is called so.');
@@ -118,7 +125,9 @@ const BEFORE = join(HOME, `before${IT.folder}`);
 const AFTER = join(HOME, `after-${NAME}${IT.folder}`, center);
 /** What a tour is asked to open: pages by their names, and those of the app by the addresses and the rows of the menu that led to them. */
 const waysTo = (records) => (PHONE ? anyOf(records.flatMap(({ stop: way, from }) => [way, from].filter(Boolean))) : anyOf(records.map(({ name }) => name)));
-if (!flags.after) {
+/** Without the release before at hand, what the repository keeps of it is held against. */
+const HAS_BEFORE = Boolean(set.before) && existsSync(set.before);
+if (!flags.after && HAS_BEFORE) {
     const base = copyOf(set.world_before ?? `${set.world}_before`);
     for (const one of steps) {
         // Which addresses lead to a page of the app is known once all of it was walked through.
@@ -129,13 +138,14 @@ if (!flags.after) {
 }
 if (flags.before) process.exit(0);
 
+const LIKE = existsSync(join(BEFORE, 'says')) ? BEFORE : 'kept';
 const inCenter = (one) => names.has(one.name);
-const before = toldIn(BEFORE).filter(inCenter);
+const before = (HAS_BEFORE || existsSync(join(BEFORE, 'says')) ? toldIn(BEFORE) : keptBefore(PHONE ? 'phone' : 'web')).filter(inCenter);
 if (!flags['go-on'] && !flags.compare) for (const folder of ['says', 'held', 'pictures']) for (const file of existsSync(join(AFTER, folder)) ? readdirSync(join(AFTER, folder)) : []) if (!wanted || before.some((one) => file.startsWith(`${fileName(one).split('.').slice(0, 2).join('.')}.`))) rmSync(join(AFTER, folder, file));
 if (!flags.compare) {
     const copy = copyOf(`${set.world}_${NAME.replace(/\W/g, '_')}_${center}`);
     copies.add(copy);
-    const extra = PHONE ? [`--like=${BEFORE}`] : [`--like=${BEFORE}`, '--clothes', '--round'];
+    const extra = PHONE ? [`--like=${LIKE}`] : [`--like=${LIKE}`, '--clothes', '--round'];
     for (const one of steps) await tour(AFTER, TREE, copy, PHONE ? waysTo(before) : anyOf(names), STEPS[one], [...extra, ...(one === 'windows' && !PHONE ? ['--judged'] : [])]);
     if (!flags.quick) {
         // What stood there at first sight may lie behind a press now. A window where something is not found is pressed through as well.

@@ -40,7 +40,7 @@ import { delimiter, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { asked, stop } from './tour/asked.mjs';
 import { failure, heldBack } from './tour/opening.mjs';
-import { fileName, toldIn } from './tour/kept.mjs';
+import { fileName, keptBefore, toldIn } from './tour/kept.mjs';
 import { BACKEND, firstAddresses, theRouter, theServer } from './tour/pages.mjs';
 import { recordOf } from './tour/phone-says.mjs';
 import { alike, write } from './tour/report.mjs';
@@ -260,7 +260,7 @@ function take(job) {
             if (existsSync(join(job.folder, picture))) renameSync(join(job.folder, picture), kept);
         }
         for (const { state, layer, said, waits, asks } of told.sights.filter((one) => (one.state ?? 'ordinary') !== 'ordinary')) writeFileSync(join(out, 'held', `${fileName({ ...record, state })}.json`), JSON.stringify({ name: record.name, address: record.address, reader: record.reader, language: record.language, width, state, layer, waits, asked: asks.length, says: said.map(({ state: which, words }) => ({ state: which, words })) }));
-        if (!told.led) writeFileSync(join(out, 'says', `${fileName(record)}.json`), JSON.stringify({ ...record, file: name }));
+        if (!told.led) writeFileSync(join(out, 'says', `${fileName(record)}.json`), JSON.stringify({ ...record, file: name, ...(flags.press === 'none' ? { look: true } : {}) }));
         else writeFileSync(join(out, 'says', `${fileName({ ...record, address: `menu ${told.name}` })}.json`), JSON.stringify({ stop: told.name, led: record.page, reader: record.reader, language: record.language, width }));
         rmSync(join(job.folder, file));
         views.push({ address: record.address, page: record.name, name: record.name, reader: record.reader, language: record.language, width, themes: job.themes, state: 'ordinary', from: null, opened: true, classes: told.sights.flatMap(({ classes }) => classes ?? []), faults: 0 });
@@ -321,8 +321,9 @@ async function tour() {
 
     mkdirSync(LOOKS, { recursive: true });
     if (SAYS) for (const folder of ['says', 'held']) mkdirSync(join(out, folder), { recursive: true });
-    const like = typeof flags.like === 'string' ? toldIn(flags.like) : [];
-    const before = SAYS && flags['go-on'] ? toldIn(out) : [];
+    const like = flags.like === 'kept' ? keptBefore('phone') : typeof flags.like === 'string' ? toldIn(flags.like) : [];
+    // A page that was only looked at is still to be pressed.
+    const before = SAYS && flags['go-on'] ? toldIn(out).filter(({ look }) => !look || flags.press === 'none') : [];
     const wordsOf = (language) => join(LOOKS, `words-${language}.json`);
     for (const [language, words] of Object.entries(ownWords)) writeFileSync(wordsOf(language), JSON.stringify([...new Set(Object.values(words))]));
 
