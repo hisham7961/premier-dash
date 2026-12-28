@@ -677,7 +677,7 @@ watch(() => filters.companies, () => {
           </ul>
           <p class="about">{{ t('assistant.openerBody') }}</p>
         </template>
-        <p class="about">{{ t('assistant.caution') }}<template v-if="voiceBlocker"> {{ voiceBlocker }}</template></p>
+        <p class="about">{{ t('assistant.caution') }}{{ voiceBlocker ? ` ${voiceBlocker}` : '' }}</p>
         <p v-if="!isReading" class="about"><OpenableLink to="/strategy/workspace" class="way">{{ t('strategy.cso.fromAssistant') }}</OpenableLink></p>
       </section>
 

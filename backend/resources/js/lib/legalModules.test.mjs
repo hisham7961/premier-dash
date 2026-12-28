@@ -134,7 +134,7 @@ test('the server calls every part what the menu calls it', () => {
 
 test('the main navigation has one way in, and no second place for tax or audit work', () => {
     // The administrator's audit log is who did what in this application, not an audit of the books.
-    const sideNav = readFileSync(new URL('../components/SideNav.vue', import.meta.url), 'utf8');
+    const sideNav = readFileSync(new URL('./menu.js', import.meta.url), 'utf8');
     const entries = [...sideNav.matchAll(/\{ to: '([^']+)'/g)].map((m) => m[1]);
 
     assert.ok(entries.length > 20, 'the list was found');
@@ -146,7 +146,7 @@ test('the main navigation has one way in, and no second place for tax or audit w
 });
 
 test('the main navigation has one assistant, and the legal one is a page inside the center', () => {
-    const sideNav = readFileSync(new URL('../components/SideNav.vue', import.meta.url), 'utf8');
+    const sideNav = readFileSync(new URL('./menu.js', import.meta.url), 'utf8');
     const entries = [...sideNav.matchAll(/\{ to: '([^']+)'/g)].map((m) => m[1]);
 
     assert.deepEqual(entries.filter((to) => /assist|workspace|\/ask|\/ai$|chat|review/.test(to)), ['/assistant', '/admin/ai']);

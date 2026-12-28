@@ -197,7 +197,7 @@ test('the tax settings screen is reachable: a route, a nav entry, and a label in
      * tax entry is gone from the administration group because it is reached from inside the
      * center now; a second legal link in the sidebar is the thing §3 forbids by name.
      */
-    const nav = readFileSync(new URL('../components/SideNav.vue', import.meta.url), 'utf8');
+    const nav = readFileSync(new URL('./menu.js', import.meta.url), 'utf8');
     assert.ok(!nav.includes("to: '/admin/tax'"), 'the administration group still links to the tax screen');
     assert.match(nav, /to: '\/legal', label: t\('nav\.legal'\)/);
     assert.deepEqual(asksOf('legal.overview'), ['legal.view']);
@@ -247,7 +247,7 @@ test('a weekday bar is sized against its own track, not against its labels', () 
 
     const bars = source('charts/Bars.vue');
     const track = bars.slice(bars.indexOf('class="bars__track"'), bars.indexOf('</span>', bars.indexOf('class="bars__track"')));
-    assert.match(track, /class="bars__bar"/, 'the track draws no bar');
+    assert.match(track, /class="bars__bar[ "]/, 'the track draws no bar');
     assert.doesNotMatch(track, /bars__(name|figure)|<slot/, 'the track holds more than the bar');
 
     const scoped = bars.slice(bars.indexOf('<style scoped>'));
@@ -296,7 +296,10 @@ test('a sentence with a figure in it is not forced left to right', () => {
                 const body = lines.slice(index, index + 3).join('\n');
                 const own = body.slice(classes.index);
                 const nested = own.indexOf('<span');
-                const mine = nested === -1 ? own : own.slice(0, own.indexOf('<span', own.indexOf('>')));
+                const inner = nested === -1 ? own : own.slice(0, own.indexOf('<span', own.indexOf('>')));
+                // What stands after the element is closed is not in it.
+                const tag = /<([\w-]+)[^<]*$/.exec(line.slice(0, classes.index))?.[1];
+                const mine = tag && inner.includes(`</${tag}>`) ? inner.slice(0, inner.indexOf(`</${tag}>`)) : inner;
 
                 for (const [, expression] of mine.matchAll(/\{\{(.*?)\}\}/gs)) {
                     if (!/\bt\(|\btn\(/.test(expression)) continue;
@@ -413,7 +416,7 @@ test('no stylesheet is written for one direction only', () => {
 
     // A block of code runs left to right in either language. So do digits, and the side a column of them keeps to is
     // written once, in app.css.
-    const deliberate = { 'pages/admin/AuditLogPage.vue': 1 };
+    const deliberate = {};
 
     const found = components().map(({ name, styles }) => [name, (styles.match(physical) ?? []).length]).filter(([, count]) => count > 0);
 

@@ -72,7 +72,7 @@ test('a page asks behind the door of the office in view, with the filters it tak
 });
 
 test('the main menu has one entry for the center, and five groups stand behind it', () => {
-    const entries = [...readFileSync(new URL('../../components/SideNav.vue', import.meta.url), 'utf8').matchAll(/\bto: '([^']+)'/g)].map(([, to]) => to);
+    const entries = [...readFileSync(new URL('../../lib/menu.js', import.meta.url), 'utf8').matchAll(/\bto: '([^']+)'/g)].map(([, to]) => to);
 
     assert.deepEqual(entries.filter((to) => to.startsWith('/workforce')), ['/workforce']);
     assert.ok(['/legal', '/strategy', '/sales', '/finance'].every((to) => entries.includes(to)), 'and those that were there stay');
