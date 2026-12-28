@@ -121,7 +121,12 @@ function draw() {
 }
 
 const isNear = (line) => near.value !== null && [line.from, line.to].includes(near.value);
-const table = computed(() => props.table ?? { head: [t('chart.kit.from'), t('chart.kit.to'), t('chart.kit.carries')], rows: props.links.map((link) => ({ key: `${link.from}>${link.to}`, cells: [name.value.get(link.from) ?? String(link.from), name.value.get(link.to) ?? String(link.to), known(link.count) === null ? '' : say.full(link.count)] })) });
+/** Ways that carry nothing countable have no column for it; one whose load is not known says so. */
+const isCounted = computed(() => props.links.some(({ count }) => count !== undefined));
+const table = computed(() => props.table ?? {
+    head: [t('chart.kit.from'), t('chart.kit.to'), ...(isCounted.value ? [t('chart.kit.carries')] : [])],
+    rows: props.links.map((link) => ({ key: `${link.from}>${link.to}`, cells: [name.value.get(link.from) ?? String(link.from), name.value.get(link.to) ?? String(link.to), ...(isCounted.value ? [link.count === undefined ? '' : say.full(link.count)] : [])] })),
+});
 
 onMounted(() => {
     measure();

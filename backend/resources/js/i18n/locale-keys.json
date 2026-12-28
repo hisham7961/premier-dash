@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 33927,
-    "web_count": 31315,
+    "count": 33929,
+    "web_count": 31317,
     "handset_count": 22457,
     "keys": [
         "abc.bandCount",
@@ -3167,6 +3167,8 @@
         "chart.kit.records",
         "chart.kit.running",
         "chart.kit.share",
+        "chart.kit.showAll",
+        "chart.kit.showFewer",
         "chart.kit.stretch",
         "chart.kit.to",
         "chart.kit.today",

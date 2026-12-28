@@ -1,0 +1,149 @@
+/*
+ * What every drawing of the kit owes its reader, whatever it draws: the same figures as a table for whoever does not see
+ * it, a place the arrow keys move in that says what it stands on, a gap where nothing was measured, words where there is
+ * nothing to draw, and both languages.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { show } from '../../testing/drawings.mjs';
+
+const part = async (name) => (await import(`./${name}.vue`)).default;
+const months = ['January', 'February', 'March', 'April'].map((name, at) => ({ key: `m${at}`, name: `${name} 2026`, short: name.slice(0, 3) }));
+const values = ['120400.250', '98000.000', null, '131250.500'];
+const items = months.map((month, at) => ({ ...month, value: values[at] }));
+const things = [['a', 'Rosalie', '300.000'], ['b', 'متجر نخيل', '180.000'], ['c', 'Marsa', null]].map(([key, name, value]) => ({ key, name, value }));
+const nodes = ['shop', 'revenue', 'cost', 'left'].map((key) => ({ key, name: `The ${key}` }));
+const links = [['shop', 'revenue', '100'], ['revenue', 'cost', '70'], ['revenue', 'left', '30'], ['shop', 'left', null]].map(([from, to, value]) => ({ from, to, value, count: value }));
+
+/** Each with the least a page would give it, and one figure that is not there. */
+const DRAWINGS = {
+    Columns: { items }, Course: { steps: months, lines: [{ key: 'x', name: 'Sales', values }] },
+    CashRiver: { days: months.map((month, at) => ({ ...month, balance: values[at], in: '10', out: '-5' })) },
+    Stacks: { steps: months, parts: [{ key: 'a', name: 'Rosalie', values }, { key: 'b', name: 'Marsa', values: ['1', '2', '3', '4'] }] },
+    Waterfall: { steps: [{ key: 'a', name: 'Revenue', value: '100', sign: 0 }, { key: 'b', name: 'Cost', value: null, sign: -1 }, { key: 'c', name: 'Net', value: '40', sign: 0 }] },
+    Statement: { rows: [{ key: 'a', name: 'Revenue', value: '100', sign: 0 }, { key: 'b', name: 'Cost', value: null, sign: -1 }, { key: 'c', name: 'Net', value: '40', sign: 0 }] },
+    Flow: { nodes, links }, Network: { nodes, links }, Bars: { items: things }, Funnel: { steps: things }, Treemap: { items: things },
+    Bullet: { items: things.map((one) => ({ ...one, plan: '200' })) }, Gauge: { name: 'Quality', value: null, goal: 95, low: 80, high: 100, kind: 'percent' },
+    Dots: { name: 'Tasks', done: null, all: 20 },
+    HeatCalendar: { days: [{ date: '2026-12-01', value: '10' }, { date: '2026-12-02', value: null }, { date: '2026-12-03', value: '0' }] },
+    HeatGrid: { rows: things, columns: months, values: [values, values, values] },
+    Radar: { measures: ['Speed', 'Care', 'Price'].map((name) => ({ key: name, name })), lines: [{ key: 'a', name: 'Rosalie', values: ['80', null, '60'] }], low: 0, high: 100 },
+    Range: { rows: [{ key: 'a', name: 'As now', low: '1', middle: '2', high: '3' }, { key: 'b', name: 'With more', low: null, middle: null, high: null }] },
+    Points: { items: [{ key: 'a', name: 'Rosalie', across: '4', up: '9' }, { key: 'b', name: 'Marsa', across: '4', up: null }], across: { name: 'Orders' }, up: { name: 'Margin' } },
+    Timeline: { items: [{ key: 'a', name: 'Open the shop', start: '2026-09-01', end: '2027-02-15', done: 0.4 }, { key: 'b', name: 'No date' }], today: '2026-12-22' },
+    SmallMultiples: { steps: months, items: [{ key: 'a', name: 'Rosalie', values }] },
+};
+/** Not a drawing of its own: the frame, its field, its strip, its button row, the key of the heat, and the line in a word. */
+const HELPERS = ['ChartFrame', 'FrameActs', 'HeatScale', 'Plot', 'RangeStrip', 'Spark'];
+
+test('every drawing is held here', () => {
+    const files = readdirSync(new URL('.', import.meta.url)).filter((name) => name.endsWith('.vue')).map((name) => name.slice(0, -4));
+    assert.deepEqual(files.filter((name) => !HELPERS.includes(name)).sort(), Object.keys(DRAWINGS).sort());
+});
+
+for (const [name, props] of Object.entries(DRAWINGS)) {
+    test(`${name}: a table with everything in it, a figure that is not there said in words, and nothing else to read`, async () => {
+        for (const [locale, missing] of [['en', /Not available|—/], ['ar', /غير متاح|—/]]) {
+            const page = await show(await part(name), { ...props, title: 'What happened', currency: name === 'Gauge' || name === 'Dots' ? null : 'KWD', decimals: 3 }, { locale });
+            const [table, ...more] = page.tables();
+            assert.ok(table, 'it has no table');
+            assert.equal(more.length, 0, 'the same figures are read out twice');
+            assert.ok(table.length >= 2, 'its table is empty');
+            assert.match(table.flat().join(' | '), missing, 'a figure that is not there is not said');
+            assert.equal(page.all('table')[0].all('caption').length, 1, 'the table has no name');
+            assert.deepEqual(page.driftingFigures(), [], 'a figure would change its order in an Arabic line');
+            assert.match(page.plain(), /What happened/);
+            page.close();
+        }
+    });
+
+    test(`${name}: words where there is nothing, while it waits, and where it failed`, async () => {
+        const page = async (more) => { const one = await show(await part(name), { ...props, title: 'What happened', ...more }); const said = [one.plain(), one.all('table').length, one.all('div').filter((piece) => piece.props.role === 'status').length]; one.close(); return said; };
+        assert.deepEqual((await page({ state: 'empty', words: 'It begins with the first invoice.' })).slice(0, 2), ['What happened It begins with the first invoice.', 0]);
+        assert.equal((await page({ state: 'loading' }))[2], 1);
+        assert.match((await page({ state: 'wrong', words: 'The server did not answer.' }))[0], /The server did not answer\./);
+    });
+}
+
+test('the arrow keys move from period to period, and each says its name and its figure', async () => {
+    const page = await show(await part('Columns'), { items, title: 'Sales', currency: 'KWD', decimals: 3 });
+    const said = () => page.slider().props['aria-valuetext'].replace(/[\u2060\u2066-\u2069]/g, '');
+    assert.match(said(), /April 2026.*131,250\.500 KWD/, 'it begins at the last one with a figure');
+    await page.press('ArrowLeft');
+    assert.match(said(), /March 2026.*Not available/);
+    await page.press('Home');
+    assert.match(said(), /January 2026.*120,400\.250 KWD/);
+    assert.equal(page.slider().props['aria-valuenow'], 1);
+    page.close();
+});
+
+test('time runs from left to right in Arabic too, and things that are no time follow the reading direction', async () => {
+    const time = await show(await part('Columns'), { items, title: 'Sales' }, { locale: 'ar' });
+    assert.equal(time.marks('plot')[0].props.dir, 'ltr');
+    time.close();
+    const kinds = await show(await part('Columns'), { items: things, title: 'Sales', isTime: false }, { locale: 'ar' });
+    assert.equal(kinds.marks('plot')[0].props.dir, undefined);
+    kinds.close();
+});
+
+test('a period without a figure has no column, and a nought has one', async () => {
+    const page = await show(await part('Columns'), { items: [{ ...items[0], value: '0.000' }, { ...items[1], value: null }, items[3]], title: 'Sales' });
+    assert.equal(page.marks('col').length, 3);
+    assert.deepEqual(page.marks('col__bar').map((bar) => bar.props['data-at']), [0, 2]);
+    assert.notEqual(parseFloat(page.marks('col__bar')[0].style.blockSize), 0, 'a nought is drawn as a line that can be seen');
+    page.close();
+});
+
+test('the table comes by a button for everybody, and stands for a screen reader without it', async () => {
+    const page = await show(await part('Bars'), { items: things, title: 'Customers', currency: 'KWD', decimals: 3 });
+    const holder = () => page.all('table')[0].parent.props.class;
+    assert.equal(holder(), 'sr-only');
+    await page.click('Show as a table');
+    assert.equal(holder(), 'drawn__table');
+    page.close();
+});
+
+test('a record that may not be opened is no link, and one that may leads there', async () => {
+    const page = await show(await part('Bars'), { items: things.map((one, at) => ({ ...one, to: at === 0 ? '/customers/4' : null })), title: 'Customers' });
+    assert.deepEqual(page.all('a').map((link) => link.props.href), ['/customers/4']);
+    page.close();
+});
+
+test('a row of a statement opens on its parts and closes again', async () => {
+    const rows = DRAWINGS.Statement.rows.map((row) => (row.key === 'a' ? { ...row, parts: [{ key: 'p', name: 'Rosalie', value: '60' }] } : row));
+    const page = await show(await part('Statement'), { rows, title: 'Profit and loss' });
+    assert.doesNotMatch(page.plain(), /Rosalie/);
+    await page.click('Revenue');
+    assert.match(page.plain(), /Rosalie/);
+    assert.equal(page.all('button').find((one) => one.text() === 'Revenue').props['aria-expanded'], true);
+    await page.click('Revenue');
+    assert.doesNotMatch(page.plain(), /Rosalie/);
+    page.close();
+});
+
+test('a waterfall says by how much its second half is magnified, and what its steps come to where that is not the total', async () => {
+    const steps = [['Revenue', '1000', 0], ['Cost', '900', -1], ['Gross', '100', 0], ['Rent', '60', -1], ['Net', '30', 0]].map(([name, value, sign]) => ({ key: name, name, value, sign }));
+    const page = await show(await part('Waterfall'), { steps, title: 'Of a thousand', currency: 'KWD', decimals: 0 });
+    assert.match(page.plain(), /The steps come to 40 KWD/);
+    page.close();
+});
+
+test('a radar of too few or too many measures is bars, because its shape would say nothing', async () => {
+    const few = await show(await part('Radar'), { ...DRAWINGS.Radar, measures: DRAWINGS.Radar.measures.slice(0, 2), title: 'Two' });
+    assert.equal(few.marks('bars').length > 0 || few.marks('bars__row').length > 0, true);
+    few.close();
+});
+
+test('colours are names of the stylesheet, sizes are its sizes, and nothing moves without end', () => {
+    for (const folder of ['.', '../motion']) {
+        const at = new URL(`${folder}/`, import.meta.url);
+        for (const name of readdirSync(at).filter((file) => /\.(vue|js)$/.test(file))) {
+            const text = readFileSync(new URL(name, at), 'utf8');
+            assert.doesNotMatch(text, /#[0-9a-f]{3,8}\b(?=[;\s,')])|rgba?\(/i, `${name} writes a colour of its own`);
+            assert.doesNotMatch(text, /animation[^;]*infinite|setInterval\(/, `${name} moves without end`);
+            assert.doesNotMatch(text, /from 'echarts|import\('echarts/, `${name} asks for a library`);
+            assert.doesNotMatch(text, /transition:[^;]*\b(?:width|height|top|left|inset|margin|padding|inline-size|block-size)\b/, `${name} lays the page out again in every frame`);
+        }
+    }
+});

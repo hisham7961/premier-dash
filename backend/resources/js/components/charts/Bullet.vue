@@ -76,8 +76,8 @@ a.goals__name { text-decoration: underline; text-decoration-color: var(--edge); 
 .goals__plan { inset-block: 0; inset-inline-start: 0; border-radius: 13px; background: var(--hatching); box-shadow: inset 0 0 0 1px var(--edge); }
 .goals__bar { inset-block: 5px; inset-inline-start: 5px; margin-inline-end: 5px; max-inline-size: calc(100% - 5px); border-radius: 8px; background: var(--text); }
 .is-short .goals__bar { background: var(--out); }
-.goals__bar.is-on { border-start-end-radius: 0; border-end-end-radius: 0; mask-image: linear-gradient(to right, #000 88%, transparent); }
-:dir(rtl) > .goals__bar.is-on { mask-image: linear-gradient(to left, #000 88%, transparent); }
+.goals__bar.is-on { border-start-end-radius: 0; border-end-end-radius: 0; mask-image: linear-gradient(to right, black 88%, transparent); }
+:dir(rtl) > .goals__bar.is-on { mask-image: linear-gradient(to left, black 88%, transparent); }
 .goals__mark { inset-block: -4px; inline-size: 3px; margin-inline-start: -2px; border-radius: 2px; background: var(--text); box-shadow: 0 0 0 2px var(--behind); }
 .goals__ahead { inset-block: 1px; border-inline-start: 2px dashed var(--text-2); }
 .goals__none { inset: 5px; border-radius: 8px; background: var(--hatching); opacity: 0.4; }

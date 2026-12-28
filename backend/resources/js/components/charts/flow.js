@@ -6,24 +6,27 @@
  */
 import { known } from './scale.js';
 
-/** The column of every node: as far along as the longest way to it. A way that leads back is no way forward. */
+/**
+ * The column of every node: as far along as the longest way to it. Where ways lead round in a circle, the one that goes
+ * from a later node of the page back to an earlier one is no way forward: the page says by its order what comes first.
+ */
 export function columnsOf(nodes, links) {
+    const order = new Map(nodes.map(({ key }, index) => [key, index]));
     const next = new Map(nodes.map(({ key }) => [key, []]));
     links.forEach(({ from, to }) => next.get(from)?.push(to));
-    const back = new Set();
-    const state = new Map();
-    const visit = (key) => {
-        state.set(key, 'open');
-        next.get(key).forEach((other) => {
-            if (!next.has(other)) return;
-            if (state.get(other) === 'open') back.add(`${key}>${other}`);
-            else if (!state.has(other)) visit(other);
-        });
-        state.set(key, 'done');
+    const leads = (from, to) => {
+        const [seen, open] = [new Set(), [from]];
+        while (open.length > 0) {
+            const key = open.pop();
+            if (key === to) return true;
+            if (seen.has(key)) continue;
+            seen.add(key);
+            open.push(...(next.get(key) ?? []));
+        }
+
+        return false;
     };
-    // Whoever receives nothing comes first, so that a circle is cut where it closes and not where it begins.
-    const receives = new Set(links.map(({ to }) => to));
-    [...nodes].sort((a, b) => Number(receives.has(a.key)) - Number(receives.has(b.key))).forEach(({ key }) => { if (!state.has(key)) visit(key); });
+    const back = new Set(links.filter(({ from, to }) => order.get(from) >= order.get(to) && leads(to, from)).map(({ from, to }) => `${from}>${to}`));
 
     const column = new Map(nodes.map(({ key, column: given }) => [key, given ?? 0]));
     for (let round = 0; round < nodes.length; round += 1) {
