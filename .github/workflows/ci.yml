@@ -12,8 +12,10 @@
 # web-facing containers and a front end frozen at release 1 both survived to be found by
 # reading rather than by a red build.
 #
-# A ninth, `upgrade`, runs only when it is asked for by itself: the way from the release before to this
-# one in containers, and back. It is true of one pair of releases and is asked before that release.
+# Two more run only when they are asked for by themselves. `upgrade` is the way from the release before to
+# this one in containers, and back: it is true of one pair of releases and is asked before that release.
+# `proof` opens the pages as they were and as they are and lays them beside each other, a center or all of
+# them at a time (`docs/design/COVERAGE.md`), and is the one job that leaves files behind, for some days.
 
 name: CI
 
@@ -37,7 +39,11 @@ on:
         description: 'Everything, or one job by itself'
         type: choice
         default: everything
-        options: [everything, backend, backend-tests, frontend, mobile, android, secrets, dependencies, deployment, upgrade]
+        options: [everything, backend, backend-tests, frontend, mobile, android, secrets, dependencies, deployment, upgrade, proof]
+      pages:
+        description: 'With "proof": which pages, as "sales customers", "legal:^legal\.risk" or "everything"'
+        type: string
+        default: ''
       clock:
         description: 'Run the tests as if it were this moment, in UTC ("2027-02-28 22:30"), to find one that holds only today'
         type: string
@@ -45,8 +51,8 @@ on:
 
 concurrency:
   # A second push to the same branch makes the first run's answer irrelevant. One job asked for by
-  # itself ends no run of everything, nor does a run by another clock.
-  group: ci-${{ github.head_ref || github.ref }}-${{ inputs.only }}-${{ inputs.clock }}
+  # itself ends no run of everything, nor does a run by another clock, nor one proof that of other pages.
+  group: ci-${{ github.head_ref || github.ref }}-${{ inputs.only }}-${{ inputs.clock }}-${{ inputs.pages }}
   cancel-in-progress: true
 
 permissions:
@@ -1170,3 +1176,220 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq age
           bash tools/upgrade/containers.sh ${{ matrix.commit }}
+
+  # ─── The pages as they were and as they are ─────────────────────────────────────────────
+  #
+  # `prove.mjs` opens every page of a center in both languages, both themes and two widths, held back, pressed and as
+  # somebody else, in the release before and in this one, and says what is gone, changed or broken. For all pages that is
+  # a day on one machine. Here the pages are dealt out to as many as there are. Everything in it is invented: the world
+  # is made by `tools/screens/proof/world.sh` and nothing of anybody's is in it.
+  #
+  #   gh workflow run ci.yml --ref BRANCH -f only=proof -f pages='sales customers'
+  proof-world:
+    name: Proof — the invented world, and which pages where
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    if: github.event_name == 'workflow_dispatch' && inputs.only == 'proof'
+    outputs:
+      parts: ${{ steps.parts.outputs.parts }}
+      world: ${{ steps.name.outputs.world }}
+    env:
+      REDIS_PASSWORD: ''
+
+    services: &world-services
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          # The letters sort as they do where the pictures before were made.
+          POSTGRES_INITDB_ARGS: --locale=C.UTF-8
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+
+      # What some pages say of the platform is asked of it.
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Which pages in which part
+        id: parts
+        env:
+          PAGES: ${{ inputs.pages }}
+        run: |
+          parts=$(node tools/screens/proof/parts.mjs "$PAGES")
+          echo "parts=$parts" >> "$GITHUB_OUTPUT"
+          echo "$parts" | jq -r '.[] | "\(.name): \(.pages) pages"'
+
+      - name: What this world is called
+        id: name
+        run: echo "world=proof-world-${{ hashFiles('tools/screens/demo/**', 'tools/v7/world/**', 'tools/screens/proof/world.sh', 'backend/database/**') }}" >> "$GITHUB_OUTPUT"
+
+      - name: Is it made already
+        id: made
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/world
+          key: ${{ steps.name.outputs.world }}
+          lookup-only: true
+
+      - name: Set up PHP
+        if: steps.made.outputs.cache-hit != 'true'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_pgsql, mbstring, intl, zip, redis, bcmath, pcntl
+          coverage: none
+
+      - name: Cache Composer packages
+        if: steps.made.outputs.cache-hit != 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache
+          key: composer-${{ hashFiles('backend/composer.lock') }}
+          restore-keys: composer-
+
+      - name: Make it
+        if: steps.made.outputs.cache-hit != 'true'
+        env:
+          DATABASE: ${{ job.services.postgres.id }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends poppler-utils > /dev/null
+          tools/screens/proof/database.sh
+          tools/screens/proof/tree.sh .
+          tools/screens/proof/world.sh "$RUNNER_TEMP/world"
+
+      - name: Keep it for the next time
+        if: steps.made.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/world
+          key: ${{ steps.name.outputs.world }}
+
+  proof:
+    name: Proof — ${{ matrix.name }}
+    needs: proof-world
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      # What is wrong with some pages says nothing about the others.
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.proof-world.outputs.parts) }}
+    env:
+      # The release the pages are held against: what V7 ended with.
+      BEFORE: 954a9be3a024ac0c39b7da665e3a86cca5a7ad68
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_USERNAME: premier
+      DB_PASSWORD: premier
+      REDIS_PASSWORD: ''
+
+    services: *world-services
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/world
+          key: ${{ needs.proof-world.outputs.world }}
+          fail-on-cache-miss: true
+
+      - name: What was said and seen of these pages before
+        id: before
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/home/before
+          key: proof-before-${{ env.BEFORE }}-${{ matrix.key }}-${{ hashFiles('tools/screens/proof/**', 'tools/screens/tour/**', 'tools/screens/tour.mjs') }}-${{ needs.proof-world.outputs.world }}
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_pgsql, mbstring, intl, zip, redis, bcmath, pcntl
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache
+          key: composer-${{ hashFiles('backend/composer.lock') }}
+          restore-keys: composer-
+
+      - name: Make both releases and the world ready
+        env:
+          DATABASE: ${{ job.services.postgres.id }}
+          KNOWN: ${{ steps.before.outputs.cache-hit }}
+        run: |
+          tools/screens/proof/database.sh
+          tools/screens/proof/tree.sh . "$RUNNER_TEMP/world" & here=$!
+          tools/screens/proof/prepare.sh "$RUNNER_TEMP/home" "$RUNNER_TEMP/world" "$RUNNER_TEMP/before" & home=$!
+          if [ "$KNOWN" != true ]; then
+            git fetch -q --depth 1 origin "$BEFORE"
+            git worktree add -q "$RUNNER_TEMP/before" FETCH_HEAD
+            tools/screens/proof/tree.sh "$RUNNER_TEMP/before" "$RUNNER_TEMP/world"
+          fi
+          wait "$here"; wait "$home"
+
+      - name: The pages as they were
+        if: steps.before.outputs.cache-hit != 'true'
+        env:
+          PROOF_HOME: ${{ runner.temp }}/home
+        run: node tools/screens/prove.mjs '${{ matrix.center }}' --only='${{ matrix.only }}' --workers=4 --before
+
+      - name: Keep that for the next time
+        if: steps.before.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/home/before
+          key: ${{ steps.before.outputs.cache-primary-key }}
+
+      - name: The pages as they are, held against that
+        env:
+          PROOF_HOME: ${{ runner.temp }}/home
+        # 1 says that something is gone or broken, which is for whoever designs the page. Only 2 says that there is no proof.
+        run: node tools/screens/prove.mjs '${{ matrix.center }}' --only='${{ matrix.only }}' --workers=4 --after --dry || test $? = 1
+
+      - name: What was found
+        env:
+          CENTER: ${{ matrix.center }}
+        run: |
+          cd "$RUNNER_TEMP/home"
+          mv after-* after && mv sheets/*/"$CENTER" found && rm -rf sheets
+          for one in whole faults clothes; do echo "::group::$one.md"; head -c 60000 "found/$one.md"; echo; echo "::endgroup::"; done
+
+      - name: Hand over what was said
+        uses: actions/upload-artifact@v4
+        with:
+          name: told-${{ matrix.key }}
+          path: |
+            ${{ runner.temp }}/home/before/says
+            ${{ runner.temp }}/home/before/held
+            ${{ runner.temp }}/home/after/*/says
+            ${{ runner.temp }}/home/after/*/held
+            ${{ runner.temp }}/home/found/*.md
+          retention-days: 5
+
+      - name: Hand over the pictures
+        uses: actions/upload-artifact@v4
+        with:
+          name: seen-${{ matrix.key }}
+          path: |
+            ${{ runner.temp }}/home/before/pictures
+            ${{ runner.temp }}/home/after/*/pictures
+            ${{ runner.temp }}/home/found/*.jpg
+          compression-level: 0
+          retention-days: 5

@@ -14,6 +14,7 @@ import test from 'node:test';
 import { keepFound, needs, repeated, takeIn, together } from '../../../../docs/design/coverage.mjs';
 import { closes, keysIn, phone, phoneNames } from '../../../../docs/design/surfaces.mjs';
 import { comparedAll, written } from '../../../../tools/screens/compare.mjs';
+import { parts } from '../../../../tools/screens/proof/parts.mjs';
 import { compared, explained, flat, lost } from '../../../../tools/screens/tour/compared.mjs';
 import { fileName, keep, keptBefore } from '../../../../tools/screens/tour/kept.mjs';
 import { recordOf, saysOf } from '../../../../tools/screens/tour/phone-says.mjs';
@@ -340,4 +341,13 @@ test('a row that is pressed as a whole may say its words in another order, and w
     assert.deepEqual([changed.length, gone.length], [1, 0]);
     assert.match(changed[0].what, /without "received"/);
     assert.equal(compared(before, row('Zenith Clinics INV/0260, 24 November 2026, paid out, 11.000 SAR')).gone.length, 1);
+});
+
+test('pages that are proven on many machines are dealt out once each, and what nobody has is said', () => {
+    const register = [...Array.from({ length: 23 }, (_, at) => ({ kind: 'page', name: `legal.page-${at}`, center: 'legal' })), { kind: 'page', name: 'sales', center: 'sales' }, { kind: 'page', name: 'legal.old', center: 'legal', gone: true }, { kind: 'dialog', name: 'legal.new', center: 'legal' }];
+    const all = parts('everything', register, 10);
+    assert.deepEqual(all.map(({ name, pages }) => [name, pages]), [['legal 1 of 3', 8], ['legal 2 of 3', 8], ['legal 3 of 3', 7], ['sales', 1]]);
+    for (const { kind, name, center, gone } of register) assert.equal(all.filter((one) => one.center === center && new RegExp(one.only).test(name)).length, kind === 'page' && !gone ? 1 : 0, name);
+    assert.deepEqual(parts('legal:page-1$ sales', register).map(({ center, pages }) => [center, pages]), [['legal', 1], ['sales', 1]]);
+    for (const asked of ['', 'nowhere', 'sales:legal']) assert.throws(() => parts(asked, register));
 });

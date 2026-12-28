@@ -365,8 +365,12 @@ $world = new LegalDemoWorld;
 $part = (string) getenv('DEMO_PART');
 $part === '' ? $world->build() : $world->again();
 
-foreach (array_unique(array_merge(...array_map(static fn (string $one): array => glob(__DIR__.'/sections/'.$one.'*.php') ?: [], explode(',', $part)))) as $file) {
-    $world->section(basename($file, '.php'));
+$files = array_unique(array_merge(...array_map(static fn (string $one): array => glob(__DIR__.'/sections/'.$one.'*.php') ?: [], explode(',', $part))));
+foreach ($files as $file) {
+    // The connected companies stand on what every other section wrote: `../../v7/world/Make.php` makes them over it.
+    if ($part !== '' || ! str_starts_with(basename($file), 'e_')) {
+        $world->section(basename($file, '.php'));
+    }
 }
 
 foreach ($world->afterwards as $rest) {
