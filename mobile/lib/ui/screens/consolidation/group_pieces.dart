@@ -16,6 +16,7 @@ import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/head.dart';
 import '../../kit/signs.dart';
 import '../../widgets/figure_text.dart';
 import '../../widgets/metrics.dart';
@@ -140,7 +141,7 @@ class GroupPage extends StatelessWidget {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: ScreenTitle(title)),
+      appBar: HeadBar(title: ScreenTitle(title)),
       bottomNavigationBar: bar,
       body: SectionedPage(
         key: page,

@@ -10,6 +10,7 @@ import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/panes.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
@@ -407,7 +408,7 @@ class _Rows extends StatelessWidget {
 
     if (hiddenIn(answer) > 0) {
       return Padding(
-        padding: const EdgeInsets.fromLTRB(16, 20, 16, 28),
+        padding: pageRoom(context),
         child: HiddenByOpening(
           hiddenIn(answer),
           opensWith: strings('legal.risk.show.open'),
@@ -418,7 +419,7 @@ class _Rows extends StatelessWidget {
 
     if (rowsOf(answer['data']).isEmpty) {
       return Padding(
-        padding: const EdgeInsets.fromLTRB(16, 20, 16, 28),
+        padding: pageRoom(context),
         child: StateBlock(
           state: LoadState.empty,
           body: strings(

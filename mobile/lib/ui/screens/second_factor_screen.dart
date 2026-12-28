@@ -13,6 +13,7 @@ import '../../models/json.dart';
 import '../../models/papers.dart' show Json, Urgency, named, rowsOf;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'access_pieces.dart';
@@ -79,7 +80,7 @@ class _SecondFactorScreenState extends State<SecondFactorScreen> with Acts {
       if (!popped) setState(() => _warned = true);
     },
     child: Scaffold(
-      appBar: AppBar(title: ScreenTitle(Strings.of(context)('secondFactor.title'))),
+      appBar: HeadBar(title: ScreenTitle(Strings.of(context)('secondFactor.title'))),
       body: SectionedPage(
         child: ListenableBuilder(
           listenable: widget.auth,

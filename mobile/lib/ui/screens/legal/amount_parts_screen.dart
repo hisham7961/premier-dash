@@ -15,6 +15,7 @@ import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../models/tower.dart';
 import '../../../state/app_state.dart';
+import '../../kit/head.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
@@ -56,7 +57,7 @@ class AmountPartsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: ScreenTitle(openingWords(Strings.of(context), amount))),
+    appBar: HeadBar(title: ScreenTitle(openingWords(Strings.of(context), amount))),
     body: SectionedPage(
       child: AsyncSection<Json>(
         rows: 5,

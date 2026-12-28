@@ -21,6 +21,8 @@ import '../../models/analysis.dart';
 import '../../models/forecast.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
 import '../kit/signs.dart';
 import '../widgets/forecast.dart';
 import '../widgets/primitives.dart';
@@ -96,7 +98,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: ScreenTitle(strings('outlook.title')),
         actions: [FilterButton(filters: widget.filters)],
       ),
@@ -206,7 +208,7 @@ class _Body extends StatelessWidget {
     final small = Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted);
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+      padding: pageRoom(context),
       children: [
         Text(strings('outlook.intro'), style: small),
         const SizedBox(height: 14),

@@ -17,6 +17,8 @@ import '../../l10n/strings.dart';
 import '../../models/analysis.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
 import '../kit/signs.dart';
 import '../widgets/analysis.dart';
 import '../widgets/primitives.dart';
@@ -468,7 +470,7 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
     final colors = PremierColors.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: ScreenTitle(strings('explorer.title')),
         actions: [
           IconButton(
@@ -492,7 +494,7 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
           final chosenDimensions = vocabulary.dimensions.where((d) => _dimensions.contains(d.id));
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+            padding: pageRoom(context),
             children: [
               Text(
                 strings('explorer.intro'),

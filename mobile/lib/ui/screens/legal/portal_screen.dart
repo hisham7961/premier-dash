@@ -13,6 +13,8 @@ import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../models/records.dart';
 import '../../../state/app_state.dart';
+import '../../kit/head.dart';
+import '../../kit/scope.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -24,7 +26,6 @@ import 'compliance_pieces.dart';
 import 'compliance_reports.dart';
 import 'document_screen.dart';
 import 'legal_modules.dart';
-import 'legal_view.dart' show ChoiceCell;
 import 'main_button.dart';
 import 'paper_pieces.dart';
 import 'portal_acts.dart';
@@ -134,21 +135,20 @@ class _PortalScreenState extends State<PortalScreen> {
     return ListenableBuilder(
       listenable: widget.auth,
       builder: (context, _) => Scaffold(
-        appBar: AppBar(title: ScreenTitle(strings('legal.portal.title'))),
+        appBar: HeadBar(title: ScreenTitle(strings('legal.portal.title'))),
         body: SectionedPage(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 14,
             children: [
               if ((_reader?.engagements.length ?? 0) > 1)
-                Card(
-                  clipBehavior: Clip.antiAlias,
-                  child: ChoiceCell(
+                ScopeLine([
+                  ScopePick(
                     label: strings('legal.portal.which'),
                     value: isolated(nameOf(strings, _engagement['entity']) ?? ''),
                     onTap: () => _choose(strings),
                   ),
-                ),
+                ]),
               // Named by whose engagement it is, so that nothing of one business stands under the
               // name of another while the next answer is on its way.
               AsyncSection<Json>(
@@ -359,7 +359,7 @@ class PortalReportsScreen extends StatelessWidget {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: ScreenTitle(strings('legal.portal.tabs.reports'))),
+      appBar: HeadBar(title: ScreenTitle(strings('legal.portal.tabs.reports'))),
       body: SectionedPage(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -448,7 +448,7 @@ class _PortalPartScreenState extends State<PortalPartScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: ScreenTitle(strings('legal.portal.tabs.${_part.name}'))),
+      appBar: HeadBar(title: ScreenTitle(strings('legal.portal.tabs.${_part.name}'))),
       floatingActionButton: switch (_add) {
         (final words, final sheet)? => MainButton(
           strings(words),

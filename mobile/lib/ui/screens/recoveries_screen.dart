@@ -15,6 +15,7 @@ import '../../models/papers.dart';
 import '../../models/records.dart' show SessionUser;
 import '../../models/recovery.dart';
 import '../../state/app_state.dart';
+import '../kit/head.dart';
 import '../kit/signs.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
@@ -107,7 +108,7 @@ class _RecoveriesScreenState extends State<RecoveriesScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: ScreenTitle(strings('recovery.title'))),
+      appBar: HeadBar(title: ScreenTitle(strings('recovery.title'))),
       floatingActionButton: ValueListenableBuilder(
         valueListenable: _meta,
         builder: (context, meta, _) => _mayOpen(meta)

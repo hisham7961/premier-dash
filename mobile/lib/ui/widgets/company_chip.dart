@@ -43,6 +43,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/strings.dart';
 import '../../models/records.dart' show Company;
 import '../../state/app_state.dart' show FiltersController;
+import '../../theme/tokens.dart';
 import 'primitives.dart' show isolated;
 
 /// An owner-chosen accent, in exactly the shape `CompanyAdminController` validates before
@@ -50,25 +51,16 @@ import 'primitives.dart' show isolated;
 /// typed by hand — is treated as no colour at all rather than guessed at.
 final RegExp _hex = RegExp(r'^#[0-9a-fA-F]{6}$');
 
-/// The surfaces a chip can be drawn on, per theme, as `theme/app_theme.dart` declares them.
-///
-/// The light theme has the scaffold (`#F8FAFC`) and the card (`#FFFFFF`); the dark one has the
-/// scaffold (`#0B1220`), the card (`#111A2B`), the raised card and bottom sheet (`#16213A`) and
-/// a field's fill (`#0E1627`). The ink below is checked against every one of them rather than
-/// against "the" surface, because the same chip appears in a list row, in a detail card, in the
-/// app bar and inside the filter sheet, and a ratio that holds on one of those is not a ratio
-/// that holds on the others.
-///
-/// These are copies, and `test/company_chip_test.dart` asserts they are still what the theme
-/// says. They cannot be read from the theme here: the derivation runs for a company, not for a
-/// `BuildContext`, and the test that measures it builds no widgets.
-///
-/// Deliberately NOT the web's list. `CHIP_SURFACES` in `companyChips.js` names `#f1f5f9` and
-/// `#111a2e`, which are that client's tokens; this app's are a shade apart. Copying the web's
-/// numbers would have measured the contrast of a pair that never renders on a phone.
-const Map<Brightness, List<Color>> chipSurfaces = {
-  Brightness.light: [Color(0xFFFFFFFF), Color(0xFFF8FAFC)],
-  Brightness.dark: [Color(0xFF111A2B), Color(0xFF16213A), Color(0xFF0E1627), Color(0xFF0B1220)],
+/// The surfaces a company can be named on, per theme: the page, a tile, what stands on a tile and what
+/// floats over the page. The ink below is checked against every one of them rather than against "the"
+/// surface, because the same name appears in a list row, in a detail, in the head of a page and inside
+/// a sheet, and a ratio that holds on one of those is not a ratio that holds on the others.
+final Map<Brightness, List<Color>> chipSurfaces = {
+  for (final (brightness, shades) in const [
+    (Brightness.light, Shades.light),
+    (Brightness.dark, Shades.dark),
+  ])
+    brightness: [shades.page, shades.tile, shades.up, shades.floating],
 };
 
 /// How much of the chip's background is the company's colour.

@@ -26,6 +26,7 @@ import '../../models/analysis.dart';
 import '../../models/metric.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/passage.dart';
 import '../kit/signs.dart';
 import '../screens/customers_screen.dart';
 import '../screens/record_detail_screens.dart';
@@ -395,14 +396,13 @@ class _RankingPanelState extends State<RankingPanel> with FollowsReading<Ranking
         final id = key is int ? key : int.tryParse('$key');
         if (id == null) return;
 
-        Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => RecordDetailScreen.product(
-              auth: widget.auth,
-              id: id,
-              title: label,
-              filters: widget.filters,
-            ),
+        openPage<void>(
+          context,
+          RecordDetailScreen.product(
+            auth: widget.auth,
+            id: id,
+            title: label,
+            filters: widget.filters,
           ),
         );
         return;
@@ -411,14 +411,13 @@ class _RankingPanelState extends State<RankingPanel> with FollowsReading<Ranking
       final identity = key == null ? '' : '$key';
       if (identity.isEmpty) return;
 
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => CustomerDetailScreen(
-            auth: widget.auth,
-            filters: widget.filters,
-            id: identity,
-            title: label,
-          ),
+      openPage<void>(
+        context,
+        CustomerDetailScreen(
+          auth: widget.auth,
+          filters: widget.filters,
+          id: identity,
+          title: label,
         ),
       );
       return;

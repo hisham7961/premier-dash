@@ -18,6 +18,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/api_client.dart';
 import '../../l10n/strings.dart';
 import '../../theme/app_theme.dart';
+import '../kit/panes.dart';
 import '../kit/signs.dart';
 import 'primitives.dart' show UprightIcon;
 import 'reading.dart';
@@ -276,12 +277,12 @@ class AsyncViewState<T> extends State<AsyncView<T>>
 /// A plain column and not a lazy list: a region scrolled out of a lazy list is thrown away, and
 /// it would ask its question again each time the reader scrolled back to it.
 class SectionedPage extends StatefulWidget {
-  const SectionedPage({super.key, required this.child, this.padding = pagePadding});
-
-  static const pagePadding = EdgeInsets.fromLTRB(16, 12, 16, 28);
+  const SectionedPage({super.key, required this.child, this.padding});
 
   final Widget child;
-  final EdgeInsetsGeometry padding;
+
+  /// The room of a page, unless something else is said.
+  final EdgeInsetsGeometry? padding;
 
   /// Asks every region of the page around [context] again, after something on it was changed.
   static Future<void> refresh(BuildContext context) async =>
@@ -304,7 +305,7 @@ class SectionedPageState extends State<SectionedPage> {
     child: SingleChildScrollView(
       // A page shorter than the screen can still be pulled down.
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: widget.padding,
+      padding: widget.padding ?? pageRoom(context),
       child: SizedBox(width: double.infinity, child: widget.child),
     ),
   );
@@ -598,7 +599,7 @@ class PanelSkeleton extends StatelessWidget {
       );
     }
 
-    return ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 28), children: children);
+    return ListView(padding: pageRoom(context), children: children);
   }
 }
 

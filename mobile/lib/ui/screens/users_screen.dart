@@ -43,6 +43,8 @@ import '../../models/records.dart' show SessionUser;
 import '../../models/user_admin.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/passage.dart';
 import '../kit/signs.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
@@ -152,7 +154,7 @@ class _UsersScreenState extends State<UsersScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: ScreenTitle(strings('users.title')),
         actions: [
           IconButton(
@@ -259,37 +261,28 @@ class _UsersScreenState extends State<UsersScreen> {
       return;
     }
 
-    final saved = await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(
-        builder: (_) => UserFormScreen(auth: widget.auth, options: resolved, existing: user),
-      ),
+    final saved = await openPage<bool>(
+      context,
+      UserFormScreen(auth: widget.auth, options: resolved, existing: user),
     );
 
     if (saved == true) _reload();
   }
 
   Future<void> _openPassword(AdminUser user, UserAdminOptions options) async {
-    final changed = await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(
-        builder: (_) =>
-            SetPasswordScreen(auth: widget.auth, user: user, policy: options.passwordPolicy),
-      ),
+    final changed = await openPage<bool>(
+      context,
+      SetPasswordScreen(auth: widget.auth, user: user, policy: options.passwordPolicy),
     );
 
     if (changed == true) _reload();
   }
 
-  Future<void> _openPermissions(AdminUser user) => Navigator.of(context).push<void>(
-    MaterialPageRoute<void>(
-      builder: (_) => PersonPermissionsScreen(auth: widget.auth, person: user),
-    ),
-  );
+  Future<void> _openPermissions(AdminUser user) =>
+      openPage<void>(context, PersonPermissionsScreen(auth: widget.auth, person: user));
 
-  Future<void> _openRecovery(AdminUser user) => Navigator.of(context).push<void>(
-    MaterialPageRoute<void>(
-      builder: (_) => RecoveriesScreen(auth: widget.auth, person: user.id),
-    ),
-  );
+  Future<void> _openRecovery(AdminUser user) =>
+      openPage<void>(context, RecoveriesScreen(auth: widget.auth, person: user.id));
 }
 
 class _UserRow extends StatelessWidget {

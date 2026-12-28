@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/strings.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
 
 class ForcePasswordScreen extends StatefulWidget {
   const ForcePasswordScreen({super.key, required this.auth});
@@ -47,7 +48,7 @@ class _ForcePasswordScreenState extends State<ForcePasswordScreen> {
     final auth = widget.auth;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: Text(strings('auth.mustChange')),
         actions: [TextButton(onPressed: () => auth.signOut(), child: Text(strings('app.signOut')))],
       ),

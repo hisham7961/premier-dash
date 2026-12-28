@@ -27,6 +27,7 @@ import 'package:premier_dashboard/core/secure_store.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/bar.dart';
 import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/assistant_screen.dart';
 import 'package:premier_dashboard/ui/screens/files_set_aside_screen.dart';
@@ -185,7 +186,7 @@ void main() {
     testWidgets('offers four places and a way to everything else', (tester) async {
       await open(tester);
 
-      expect(find.byType(NavigationDestination), findsNWidgets(5));
+      expect(find.byType(PlaceKey), findsNWidgets(5));
       for (final label in ['Home', 'Sales', 'Finance', 'Inventory', 'More']) {
         expect(find.text(label), findsWidgets, reason: '$label is not on the bar');
       }
@@ -200,24 +201,27 @@ void main() {
     });
 
     for (final locale in ['en', 'ar']) {
-      testWidgets('reads all five labels whole at one and a half times the text size ($locale)', (
-        tester,
-      ) async {
-        // A finance app is read by people who have turned the text up. This used to assert
-        // that five destinations exist and that each label's text is somewhere in the tree,
-        // and `takeException()` is null — all three of which hold while the label renders as
-        // "Financ…". `TextOverflow.ellipsis` is set on these labels, so the overflow is
-        // silent by construction and nothing throws. The question is whether the label FITS,
-        // and only the paragraph it was laid out into can answer that.
+      testWidgets('cuts no label at one and a half times the text size ($locale)', (tester) async {
+        // A finance app is read by people who have turned the text up, and a label that runs out of
+        // the bar throws nothing: whether it fits is a question to the paragraph it was laid out
+        // into. Where all five do not fit, the chosen place shows its own and every place still
+        // says its name.
         await open(tester, locale: locale, textScale: 1.5);
 
-        expect(find.byType(NavigationDestination), findsNWidgets(5));
-
-        final clipped = clippedIn(tester, find.byType(NavigationBar));
+        expect(find.byType(PlaceKey), findsNWidgets(5));
+        final clipped = clippedIn(tester, find.byType(PlaceBar));
         expect(
           clipped,
           isEmpty,
-          reason: 'these bottom-bar labels do not fit at 1.5×: ${clipped.join(', ')}',
+          reason: 'these labels do not fit in the bar at 1.5×: ${clipped.join(', ')}',
+        );
+        final strings = Strings(Locale(locale));
+        for (final name in ['home', 'sales', 'finance', 'inventory', 'more']) {
+          expect(find.bySemanticsLabel(RegExp('^${strings('nav.$name')}\n')), findsOneWidget);
+        }
+        expect(
+          find.descendant(of: find.byType(PlaceBar), matching: find.text(strings('nav.home'))),
+          findsOneWidget,
         );
       });
     }

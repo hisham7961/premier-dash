@@ -34,6 +34,8 @@ import '../../l10n/strings.dart';
 import '../../models/platform_errors.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'legal/work_health.dart';
@@ -77,7 +79,7 @@ class _ErrorsScreenState extends State<ErrorsScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: ScreenTitle(strings('errors.title'))),
+      appBar: HeadBar(title: ScreenTitle(strings('errors.title'))),
       body: AsyncView<PlatformErrorList>(
         key: _view,
         load: _load,
@@ -87,7 +89,7 @@ class _ErrorsScreenState extends State<ErrorsScreen> {
             await _view.currentState?.refresh();
           },
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(14, 10, 14, 28),
+            padding: pageRoom(context),
             children: [
               _Counts(list: list),
               const SizedBox(height: 12),

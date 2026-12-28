@@ -59,7 +59,7 @@ typedef Questions = ({
 
 /// Opens the questions over [page], and reads that again once they are put away.
 Future<void> askInSteps(BuildContext page, Widget questions) async {
-  await Navigator.of(page).push(MaterialPageRoute<void>(builder: (_) => questions));
+  await openPage<void>(page, questions);
   if (page.mounted) await SectionedPage.refresh(page);
 }
 

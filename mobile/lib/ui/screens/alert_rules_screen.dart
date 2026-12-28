@@ -11,6 +11,7 @@ import '../../models/json.dart';
 import '../../models/papers.dart';
 import '../../models/sources.dart' show plainNumber;
 import '../../state/app_state.dart';
+import '../kit/head.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'legal/act_sheet.dart';
@@ -26,7 +27,7 @@ class AlertRulesScreen extends StatelessWidget {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(strings('notifications.rules'))),
+      appBar: HeadBar(title: Text(strings('notifications.rules'))),
       body: SectionedPage(
         child: AsyncSection<Json>(
           load: auth.notifications.rules,

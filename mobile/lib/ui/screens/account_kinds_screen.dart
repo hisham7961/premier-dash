@@ -13,6 +13,8 @@ import '../../models/json.dart';
 import '../../models/papers.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
@@ -49,7 +51,7 @@ class _AccountKindsScreenState extends State<AccountKindsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: ScreenTitle(Strings.of(context)('accountKinds.title'))),
+    appBar: HeadBar(title: ScreenTitle(Strings.of(context)('accountKinds.title'))),
     body: AsyncView<Json>(
       key: _view,
       load: widget.auth.planning.accountKinds,
@@ -81,7 +83,7 @@ class _AccountKindsScreenState extends State<AccountKindsScreen> {
 
     if (accounts.isEmpty && parts.isEmpty) {
       return ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+        padding: pageRoom(context),
         children: [
           StateBlock(
             state: LoadState.empty,
@@ -93,7 +95,7 @@ class _AccountKindsScreenState extends State<AccountKindsScreen> {
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+      padding: pageRoom(context),
       children: [
         ProseText(strings('accountKinds.subtitle'), style: Theme.of(context).textTheme.bodyMedium),
         const SizedBox(height: 14),

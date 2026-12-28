@@ -15,6 +15,7 @@ import '../../models/json.dart';
 import '../../models/papers.dart';
 import '../../models/user_admin.dart';
 import '../../state/app_state.dart';
+import '../kit/head.dart';
 import '../widgets/figures.dart';
 import '../widgets/metrics.dart' show MetricKind;
 import '../widgets/primitives.dart';
@@ -35,7 +36,7 @@ class PersonPermissionsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: ScreenTitle(Strings.of(context)('users.role'))),
+    appBar: HeadBar(title: ScreenTitle(Strings.of(context)('users.role'))),
     body: SectionedPage(
       child: AsyncSection<Json>(
         load: () => UserAdminRepository(auth.api).effectivePermissions(person.id),

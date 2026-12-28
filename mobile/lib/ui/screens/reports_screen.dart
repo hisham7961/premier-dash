@@ -28,6 +28,9 @@ import '../../models/papers.dart' show Json, inLanguage, rowsOf;
 import '../../models/reports.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
+import '../kit/passage.dart';
 import '../kit/signs.dart';
 import '../widgets/analysis.dart';
 import '../widgets/choice_menu.dart';
@@ -241,14 +244,13 @@ class _ReportsScreenState extends State<ReportsScreen> {
       return null;
     }
 
-    return () => Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => RecordDetailScreen.invoice(
-          auth: widget.auth,
-          id: source['id'] as int,
-          title: '${row['entry'] ?? row['document'] ?? row['line'] ?? ''}',
-          filters: widget.filters,
-        ),
+    return () => openPage<void>(
+      context,
+      RecordDetailScreen.invoice(
+        auth: widget.auth,
+        id: source['id'] as int,
+        title: '${row['entry'] ?? row['document'] ?? row['line'] ?? ''}',
+        filters: widget.filters,
       ),
     );
   }
@@ -803,7 +805,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     final formats = Formats(strings.locale.languageCode);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: ScreenTitle(strings('reports.title')),
         actions: [
           IconButton(
@@ -833,7 +835,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
           final answer = _answer;
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+            padding: pageRoom(context),
             children: [
               Row(
                 children: [

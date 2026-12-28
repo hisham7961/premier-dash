@@ -30,6 +30,9 @@ import '../../models/assistant.dart';
 import '../../models/papers.dart' show inLanguage, named;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
+import '../kit/passage.dart';
 import '../kit/signs.dart';
 import '../widgets/choice_menu.dart';
 import '../widgets/file_needs.dart';
@@ -73,7 +76,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(strings('assistant.title'))),
+      appBar: HeadBar(title: Text(strings('assistant.title'))),
       body: AsyncView<_Opening>(
         key: _view,
         load: () async {
@@ -83,7 +86,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
           return (status: status, conversations: conversations);
         },
         builder: (context, opening, state) => ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+          padding: pageRoom(context),
           children: [
             if (!opening.status.ready)
               SectionCard(
@@ -155,11 +158,9 @@ class _AssistantScreenState extends State<AssistantScreen> {
   }
 
   Future<void> _open(int? id) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) =>
-            ConversationScreen(auth: widget.auth, filters: widget.filters, conversation: id),
-      ),
+    await openPage<void>(
+      context,
+      ConversationScreen(auth: widget.auth, filters: widget.filters, conversation: id),
     );
     if (!mounted) return;
     _view.currentState?.refresh();
@@ -1034,7 +1035,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
     final colors = PremierColors.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: ScreenTitle(widget.about?.title ?? strings('assistant.title')),
         actions: [
           // Only once there is something to delete. A conversation is the reader's own
@@ -1903,11 +1904,9 @@ class _ReportCardState extends State<_ReportCard> {
     // screen that cannot load.
     if (filters == null) return;
 
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) =>
-            ReportsScreen(auth: widget.auth, filters: filters, opening: widget.report.key),
-      ),
+    openPage<void>(
+      context,
+      ReportsScreen(auth: widget.auth, filters: filters, opening: widget.report.key),
     );
   }
 
@@ -2132,7 +2131,7 @@ class _SourceChip extends StatelessWidget {
   }
 
   void _push(BuildContext context, Widget screen) {
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+    openPage<void>(context, screen);
   }
 }
 
@@ -2157,11 +2156,7 @@ class AskButton extends StatelessWidget {
     return IconButton(
       icon: const Icon(Signs.sparkle),
       tooltip: strings('nav.assistant'),
-      onPressed: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => AssistantScreen(auth: auth, filters: filters),
-        ),
-      ),
+      onPressed: () => openPage<void>(context, AssistantScreen(auth: auth, filters: filters)),
     );
   }
 }

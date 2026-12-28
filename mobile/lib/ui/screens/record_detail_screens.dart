@@ -19,6 +19,8 @@ import '../../models/metric.dart';
 import '../../models/records.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
 import '../widgets/metrics.dart';
 import '../widgets/own_page.dart';
 import '../widgets/performance.dart';
@@ -164,7 +166,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
       auth: widget.auth,
       page: widget.kind.name,
       child: Scaffold(
-        appBar: AppBar(
+        appBar: HeadBar(
           title: ScreenTitle(widget.title),
           actions: [
             if (widget.filters != null && widget.askKind != null)
@@ -193,7 +195,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
             }
 
             return ListView(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+              padding: pageRoom(context),
               children: switch (kind) {
                 RecordKind.order => _order(context, data),
                 RecordKind.invoice => _invoice(context, data),

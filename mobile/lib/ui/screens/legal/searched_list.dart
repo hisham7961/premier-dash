@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../kit/panes.dart';
 import '../../kit/signs.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
@@ -548,7 +549,7 @@ class PagedRowsState extends State<PagedRows> with Acts {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       if (widget.empty case final said? when _rows.isEmpty)
-        Padding(padding: const EdgeInsets.fromLTRB(16, 20, 16, 28), child: said),
+        Padding(padding: pageRoom(context), child: said),
       if (_rows.isNotEmpty) ?widget.head?.call(_rows),
       if (_rows.isEmpty ? null : widget.together?.call(_rows) case final drawn?)
         drawn

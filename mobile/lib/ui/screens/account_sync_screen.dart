@@ -20,6 +20,7 @@ import '../../models/odoo_admin.dart';
 import '../../models/papers.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'account_pieces.dart';
@@ -87,7 +88,7 @@ class _AccountSyncScreenState extends State<AccountSyncScreen> with Acts {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: ScreenTitle(Strings.of(context)('nav.synchronisation'))),
+    appBar: HeadBar(title: ScreenTitle(Strings.of(context)('nav.synchronisation'))),
     body: SectionedPage(
       key: _page,
       child: AsyncSection<Json>(key: ValueKey(_account), load: _load, rows: 6, builder: _answer),

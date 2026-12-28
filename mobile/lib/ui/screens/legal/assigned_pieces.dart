@@ -11,6 +11,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/compliance.dart' show Signal;
 import '../../../models/papers.dart';
+import '../../kit/head.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -303,7 +304,7 @@ class PortalRoomScreen extends StatelessWidget {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: ScreenTitle(strings('legal.portal.tabs.room'))),
+      appBar: HeadBar(title: ScreenTitle(strings('legal.portal.tabs.room'))),
       body: SectionedPage(
         child: AsyncSection<Json>(
           load: () => portalOf(desk).room(id),

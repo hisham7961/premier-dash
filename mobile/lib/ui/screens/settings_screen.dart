@@ -13,6 +13,9 @@ import '../../data/repositories.dart' show AuthRepository;
 import '../../models/platform_errors.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
+import '../kit/passage.dart';
 import '../kit/signs.dart';
 import '../widgets/own_page.dart';
 import '../widgets/primitives.dart';
@@ -170,8 +173,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _openSecondFactor() async {
-    await Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => SecondFactorScreen(auth: widget.auth)));
+    await openPage<void>(context, SecondFactorScreen(auth: widget.auth));
     if (mounted) setState(() {});
   }
 
@@ -182,11 +184,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final user = widget.auth.user;
 
     return Scaffold(
-      appBar: AppBar(title: Text(strings('settings.title'))),
+      appBar: HeadBar(title: Text(strings('settings.title'))),
       body: ListenableBuilder(
         listenable: settings,
         builder: (context, _) => ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+          padding: pageRoom(context),
           children: [
             if (user != null)
               SectionCard(
@@ -244,9 +246,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         title: Text(strings(name)),
                         subtitle: Text(strings(body)),
                         trailing: Icon(icon, size: 18),
-                        onTap: () =>
-                            Navigator.of(context)
-                                .push(MaterialPageRoute<void>(builder: (_) => page())),
+                        onTap: () => openPage<void>(context, page()),
                       ),
                   ],
                 ),

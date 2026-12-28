@@ -17,6 +17,8 @@ import '../../l10n/strings.dart';
 import '../../models/definitions.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
 import '../kit/signs.dart';
 import '../widgets/metric_hint.dart';
 import '../widgets/primitives.dart';
@@ -50,7 +52,7 @@ class _DefinitionsScreenState extends State<DefinitionsScreen> {
     final colors = PremierColors.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(strings('definitions.title'))),
+      appBar: HeadBar(title: Text(strings('definitions.title'))),
       body: AsyncView<DefinitionsAnswer>(
         key: _view,
         load: widget.auth.analytics.definitionCatalogue,
@@ -62,7 +64,7 @@ class _DefinitionsScreenState extends State<DefinitionsScreen> {
           return RefreshIndicator(
             onRefresh: () async => _view.currentState?.refresh(),
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+              padding: pageRoom(context),
               children: [
                 Text(
                   strings('definitions.intro'),

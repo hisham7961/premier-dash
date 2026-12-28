@@ -14,6 +14,9 @@ import '../../models/analysis.dart';
 import '../../models/ask_about.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
+import '../kit/passage.dart';
 import '../kit/signs.dart';
 import '../widgets/analysis.dart';
 import '../widgets/primitives.dart';
@@ -108,7 +111,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     final formats = Formats(Localizations.localeOf(context).languageCode);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: ScreenTitle(strings('statistics.title')),
         actions: [
           AskAboutButton(
@@ -146,7 +149,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           );
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 32),
+            padding: pageRoom(context),
             children: [
               if (state == LoadState.offline)
                 Padding(
@@ -194,10 +197,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                     ),
                   ),
                   TextButton.icon(
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => ExplorerScreen(auth: widget.auth, filters: widget.filters),
-                      ),
+                    onPressed: () => openPage(
+                      context,
+                      ExplorerScreen(auth: widget.auth, filters: widget.filters),
                     ),
                     icon: const Icon(Signs.insight, size: 16),
                     label: Text(
@@ -332,14 +334,9 @@ class _StatisticsPanelCardState extends State<StatisticsPanelCard> {
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: TextButton(
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => PanelScreen(
-                          auth: widget.auth,
-                          filters: widget.filters,
-                          panel: widget.panel,
-                        ),
-                      ),
+                    onPressed: () => openPage(
+                      context,
+                      PanelScreen(auth: widget.auth, filters: widget.filters, panel: widget.panel),
                     ),
                     child: Text(
                       strings.plural('statistics.showAll', result.totalGroups),
@@ -411,7 +408,7 @@ class _PanelScreenState extends State<PanelScreen> {
     final arabic = strings.isArabic;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: ScreenTitle(widget.panel.name(arabic)),
         actions: [FilterButton(filters: widget.filters)],
       ),
@@ -419,7 +416,7 @@ class _PanelScreenState extends State<PanelScreen> {
         key: _view,
         load: () => widget.auth.intelligence.panel(widget.panel.id, _query),
         builder: (context, result, state) => ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+          padding: pageRoom(context),
           children: [
             Text(
               widget.panel.about(arabic),

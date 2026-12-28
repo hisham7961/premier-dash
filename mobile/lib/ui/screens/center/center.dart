@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/records.dart' show SessionUser;
 import '../../../state/app_state.dart';
+import '../../kit/passage.dart';
 import '../named_pages.dart';
 
 /// One page of a center.
@@ -160,9 +161,7 @@ class PagesCenter<G extends Enum, P extends CenterPage<G>> {
             strings,
             [page.label],
             within: inside ? [labelOf(group), entry] : [entry, labelOf(group)],
-            open: (context) =>
-                Navigator.of(context)
-                    .push(MaterialPageRoute<void>(builder: (_) => page.screen(auth, filters))),
+            open: (context) => openPage<void>(context, page.screen(auth, filters)),
           ),
           for (final MapEntry(key: address, value: names) in behind.entries)
             if (at(address) == page)

@@ -20,6 +20,8 @@ import '../../models/records.dart' hide Page;
 import '../../models/stock_items.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/passage.dart';
 import '../kit/signs.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/inventory/stock_item_row.dart';
@@ -117,7 +119,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
     final formats = Formats(Localizations.localeOf(context).languageCode);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: Text(strings('payments.title')),
         actions: [
           IconButton(
@@ -234,14 +236,9 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                 ],
               ),
             ),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => RecordDetailScreen.payment(
-                  auth: widget.auth,
-                  id: payment.id,
-                  title: payment.name,
-                ),
-              ),
+            onTap: () => openPage(
+              context,
+              RecordDetailScreen.payment(auth: widget.auth, id: payment.id, title: payment.name),
             ),
           ),
         ),
@@ -283,7 +280,7 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> {
     final offered = _kinds.where(_allows).toList();
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: Text(strings('deliveries.title')),
         actions: [
           IconButton(
@@ -397,14 +394,9 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> {
                 ],
               ),
             ),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => RecordDetailScreen.delivery(
-                  auth: widget.auth,
-                  id: delivery.id,
-                  title: delivery.name,
-                ),
-              ),
+            onTap: () => openPage(
+              context,
+              RecordDetailScreen.delivery(auth: widget.auth, id: delivery.id, title: delivery.name),
             ),
           ),
         ),
@@ -596,7 +588,7 @@ class _StockScreenState extends State<StockScreen> {
     final lots = _view == _StockView.lots;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         // The heading names the screen and the tabs name the questions. `stock.title` reads
         // "Stock by location", which was this whole screen and is now one of its three views.
         title: Text(strings('stock.pageTitle')),

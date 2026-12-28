@@ -25,6 +25,7 @@ import '../../models/ask_about.dart';
 import '../../models/assistant.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/passage.dart';
 import '../kit/signs.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
@@ -458,10 +459,9 @@ class _AskSheetState extends State<_AskSheet> {
                 label: Text(strings('ask.openFull')),
                 onPressed: () {
                   Navigator.of(context).pop();
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => AssistantScreen(auth: widget.auth, filters: widget.filters),
-                    ),
+                  openPage<void>(
+                    context,
+                    AssistantScreen(auth: widget.auth, filters: widget.filters),
                   );
                 },
               ),

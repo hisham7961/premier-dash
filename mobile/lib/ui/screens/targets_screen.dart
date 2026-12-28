@@ -26,6 +26,8 @@ import '../../models/sources.dart' show plainNumber;
 import '../../models/targets.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
 import '../kit/signs.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
@@ -50,14 +52,14 @@ class _TargetsScreenState extends State<TargetsScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(strings('targets.title'))),
+      appBar: HeadBar(title: Text(strings('targets.title'))),
       body: AsyncView<TargetsAnswer>(
         key: _view,
         load: widget.auth.targets.list,
         builder: (context, answer, state) => RefreshIndicator(
           onRefresh: () async => _view.currentState?.refresh(),
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+            padding: pageRoom(context, below: 96),
             children: [
               if (answer.noteIn(strings.locale.languageCode) case final note?)
                 Padding(

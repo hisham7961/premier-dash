@@ -17,6 +17,8 @@ import '../../widgets/figure_text.dart';
 import '../../widgets/office_time.dart';
 import '../../widgets/primitives.dart';
 
+export '../../kit/passage.dart' show openPage;
+
 Formats formatsOf(BuildContext context) =>
     Formats(Localizations.localeOf(context).languageCode, clock: OfficeTime.of(context));
 
@@ -27,10 +29,6 @@ String? besides(BuildContext context, Object? detail) => switch (detail) {
   ).date(day),
   _ => detail as String?,
 };
-
-/// Opens a record as a page of its own, over the one it was opened from.
-Future<T?> openPage<T>(BuildContext context, Widget page) =>
-    Navigator.of(context).push<T>(MaterialPageRoute<T>(builder: (_) => page));
 
 void sayDone(BuildContext context, String words) =>
     // What an act before this one said is over: its words would hold these back for as long as they stand.

@@ -34,15 +34,12 @@ class IndustryCoverageScreen extends StatelessWidget {
   Widget build(BuildContext context) => PlainPage(
     title: Strings.of(context)('legal.industries.tabs.coverage'),
     regions: (context) => [
-      Card(
-        clipBehavior: Clip.antiAlias,
-        child: ListenableBuilder(
-          listenable: filters.legal,
-          builder: (context, _) => ViewPicker(
-            auth: auth,
-            filters: filters,
-            follows: const {ViewPart.place, ViewPart.activity, ViewPart.day},
-          ),
+      ListenableBuilder(
+        listenable: filters.legal,
+        builder: (context, _) => ViewPicker(
+          auth: auth,
+          filters: filters,
+          follows: const {ViewPart.place, ViewPart.activity, ViewPart.day},
         ),
       ),
       ListenableBuilder(

@@ -18,6 +18,7 @@ import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../kit/head.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
@@ -434,7 +435,7 @@ class DealingRecordsScreen extends StatelessWidget {
     String said(String key) => strings('legal.crossBorder.dealing.$key');
 
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: HeadBar(title: Text(title)),
       body: SectionedPage(
         child: FindList(
           segments: of.length > 1

@@ -13,6 +13,7 @@ import '../../models/json.dart';
 import '../../models/papers.dart';
 import '../../models/records.dart' show SessionUser;
 import '../../state/app_state.dart';
+import '../kit/head.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'legal/act_sheet.dart';
@@ -52,7 +53,7 @@ class _FilesSetAsideScreenState extends State<FilesSetAsideScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: ScreenTitle(_w('title'))),
+    appBar: HeadBar(title: ScreenTitle(_w('title'))),
     body: SectionedPage(
       child: AsyncSection<Json>(key: _list, load: _api.list, rows: 5, builder: _page),
     ),

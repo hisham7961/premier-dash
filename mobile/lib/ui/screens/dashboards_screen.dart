@@ -24,6 +24,9 @@ import '../../models/analysis.dart';
 import '../../models/dashboards.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
+import '../kit/passage.dart';
 import '../kit/signs.dart';
 import '../widgets/analysis.dart';
 import '../widgets/metrics.dart';
@@ -149,7 +152,7 @@ class _DashboardsScreenState extends State<DashboardsScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: ScreenTitle(strings('builder.title')),
         actions: [FilterButton(filters: widget.filters)],
       ),
@@ -234,7 +237,7 @@ class _Page extends StatelessWidget {
     final dashboard = rendered.dashboard;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 36),
+      padding: pageRoom(context),
       children: [
         // Which dashboard, who shared it, and how much of it this reader is being shown.
         Row(
@@ -832,8 +835,7 @@ class WidgetCard extends StatelessWidget {
               )
             else if (screen != null)
               TextButton(
-                onPressed: () =>
-                    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen)),
+                onPressed: () => openPage<void>(context, screen),
                 child: Text(strings('builder.openPanel', {'name': heading})),
               )
             else

@@ -12,6 +12,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/head.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -80,7 +81,7 @@ class _CompanyDayScreenState extends State<CompanyDayScreen> {
     final isToCome = day != null && day.compareTo(todayHere()) > 0;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: ScreenTitle(
           day == null
               ? strings('legal.onADay.link')

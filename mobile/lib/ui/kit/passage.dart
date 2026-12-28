@@ -11,6 +11,7 @@ import 'package:cupertino_ui/cupertino_ui.dart'
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_theme.dart';
+import 'panes.dart';
 
 const passages = PageTransitionsTheme(
   builders: {
@@ -23,12 +24,14 @@ const passages = PageTransitionsTheme(
   },
 );
 
-/// Opens [page] over the one [context] stands in.
+/// Opens [page] over the one [context] stands in, or beside it where the window has room for both.
 Future<T?> openPage<T>(BuildContext context, Widget page) =>
+    Panes.open<T>(context, page) ??
     Navigator.of(context).push<T>(MaterialPageRoute<T>(builder: (_) => page));
 
 /// Opens [page] out of the part of the screen [context] is: the tile that was pressed.
 Future<T?> growPage<T>(BuildContext context, Widget page) {
+  if (Panes.open<T>(context, page) case final beside?) return beside;
   final box = context.findRenderObject();
   final navigator = Navigator.of(context);
   if (box is! RenderBox || !box.hasSize) return openPage<T>(context, page);

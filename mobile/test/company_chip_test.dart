@@ -172,9 +172,8 @@ void main() {
 
     test('is the accent itself when the accent is already readable', () {
       // Two colours the owner could plausibly have chosen, one per theme, each measured and
-      // found to pass unchanged. The web client holds the same two for the same reason, so a
-      // company coloured #1D4ED8 is that exact colour on both clients in the light theme.
-      expect(companyChipInk(const Color(0xFF1D4ED8), Brightness.light), const Color(0xFF1D4ED8));
+      // found to pass unchanged.
+      expect(companyChipInk(const Color(0xFF1E40AF), Brightness.light), const Color(0xFF1E40AF));
       expect(companyChipInk(const Color(0xFF06B6D4), Brightness.dark), const Color(0xFF06B6D4));
     });
 

@@ -12,6 +12,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/guardrails.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../kit/head.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -115,7 +116,7 @@ class _GuardrailPolicyFormState extends State<GuardrailPolicyForm> with Acts {
   Widget build(BuildContext context) => AsksBeforeLeaving(
     changed: _changed,
     child: Scaffold(
-      appBar: AppBar(title: ScreenTitle(_t(widget.id == null ? 'write' : 'change'))),
+      appBar: HeadBar(title: ScreenTitle(_t(widget.id == null ? 'write' : 'change'))),
       bottomNavigationBar: switch (_draft) {
         final draft? => _foot(context, draft),
         null => null,

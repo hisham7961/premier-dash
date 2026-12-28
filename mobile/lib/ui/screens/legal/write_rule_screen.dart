@@ -15,6 +15,8 @@ import '../../../models/papers.dart';
 import '../../../models/rule_writing.dart';
 import '../../../models/sources.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/head.dart';
+import '../../kit/panes.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -175,9 +177,9 @@ class _WriteRuleScreenState extends State<WriteRuleScreen> with Acts {
 
     if (draft == null) {
       return Scaffold(
-        appBar: AppBar(title: ScreenTitle(title)),
+        appBar: HeadBar(title: ScreenTitle(title)),
         body: SingleChildScrollView(
-          padding: SectionedPage.pagePadding,
+          padding: pageRoom(context),
           child: AsyncSection<void>(
             load: _load,
             rows: 6,
@@ -190,12 +192,12 @@ class _WriteRuleScreenState extends State<WriteRuleScreen> with Acts {
     return AsksBeforeLeaving(
       changed: _changed,
       child: Scaffold(
-        appBar: AppBar(title: ScreenTitle(title)),
+        appBar: HeadBar(title: ScreenTitle(title)),
         bottomNavigationBar: ReachBar(child: _bar(strings)),
         body: SingleChildScrollView(
           // Each step is read from its top.
           key: ValueKey(_step),
-          padding: SectionedPage.pagePadding,
+          padding: pageRoom(context),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 14,

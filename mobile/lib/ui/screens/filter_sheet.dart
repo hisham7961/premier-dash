@@ -13,7 +13,8 @@ import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../kit/signs.dart';
 import '../widgets/company_chip.dart';
-import '../widgets/primitives.dart' show UprightIcon, isolated;
+import '../widgets/company_switch.dart' show CompaniesAtHand;
+import '../widgets/primitives.dart' show isolated;
 
 /// Which of the sheet's sections the reader asked for.
 ///
@@ -30,36 +31,10 @@ enum FilterSection { period, companies }
 /// coming from. … And of course the right to change which companies are shown from anywhere,
 /// not only on the home page."
 ///
-/// ## Where it is put, and why that is not where the web puts it
-///
-/// The web twin, `components/ScopePill.vue`, is placed once in `PageHeader.vue` and reaches all
-/// thirty-eight reporting screens through it, stating the scope in words beside the date pill.
-/// This app has no such shared header — every screen builds its own `Scaffold` and its own
-/// `AppBar`, and the shell beneath them is an `IndexedStack` with a navigation bar and no bar of
-/// its own, so a shell-level bar would be a second bar stacked above each screen's. What this
-/// app does have is [FilterButton], already in the `actions` of twenty-one reporting screens
-/// across eleven files, most of which belong to other hands. So the control rides with it: a
-/// screen that can already change the period can now say and change the companies, with no edit
-/// on those screens and no copy of the visibility rule in their widget trees. The two record
-/// lists that carried no filter button at all — invoices and products — were given this control
-/// directly, which is the same change the web made when it stopped gating its pill on
-/// `showRange`.
-///
-/// ## Why [compact] exists, which the web needs no equivalent of
-///
-/// It was measured. A toolbar is a fixed 56 points high and as wide as the phone, and this
-/// product's main screens already put three controls in it. At one and a half times the text
-/// size — the configuration that once cut "Dashboard" down to "Dashbo…", see [ScreenTitle] —
-/// the period control alone is 169 points wide and this one in full is 148, which with two icon
-/// buttons overflows a 390-point bar by 23 points. The web header wraps onto a second line and
-/// has no such ceiling.
-///
-/// So where the period is already present this states the scope as a count beside the glyph, and
-/// says it in full in its tooltip and to a screen reader; where there is room it states it in
-/// words, and in the company's own colour when the scope is a single company. What is NOT given
-/// up is the naming: the companies behind the figures are named in full on every record row and,
-/// on the home screen, under the headline figure — see `_scopeChips` in `dashboard_screen.dart`.
-/// A count in a toolbar is a control; the names are on the screen below it.
+/// On a tab the companies stand under the thumb, beside the bar ([CompaniesAtHand]), and this draws
+/// nothing. Everywhere else it stands in the head of the page: beside the period as a count, which is
+/// said in full in its tooltip and to a screen reader, and alone in words. The companies behind the
+/// figures are named in full on every record row.
 ///
 /// It draws nothing for a reader with one company: they have nothing to choose between, and a
 /// control with one option is not a control. [configuration] suppresses it on a screen that
@@ -89,7 +64,9 @@ class ScopePill extends StatelessWidget {
     return ListenableBuilder(
       listenable: filters,
       builder: (context, _) {
-        if (configuration || !companyScopeControlVisible(filters.available)) {
+        if (configuration ||
+            CompaniesAtHand.of(context) ||
+            !companyScopeControlVisible(filters.available)) {
           return const SizedBox.shrink();
         }
 
@@ -112,54 +89,26 @@ class ScopePill extends StatelessWidget {
 
         final spoken = '${strings('scope.companiesShown')}: ${_spoken(strings, scope, named)}';
 
-        return Tooltip(
-          // The full statement, for the compact form where the words are a count — and harmless
-          // where they are not, since it repeats what is on screen.
-          message: spoken,
-          child: TextButton.icon(
-            onPressed: () => showFilterSheet(context, filters, section: FilterSection.companies),
-            // Upright: the glyph depicts a building, and a mirrored building is a different
-            // drawing rather than the same one read from the other side.
-            icon: const UprightIcon(Signs.building, size: 18),
-            style: TextButton.styleFrom(
-              padding: EdgeInsetsDirectional.symmetric(horizontal: compact ? 6 : 8),
-              visualDensity: const VisualDensity(horizontal: -2, vertical: -1),
-            ),
-            // No node of its own: the button is what has to say it.
-            label: Semantics(
-              label: spoken,
-              child: ExcludeSemantics(
-                child: ConstrainedBox(
-                  // A ceiling rather than a width: the title still has to fit beside it. 150
-                  // is what "2 companies" measures at one and a half times the text size, so
-                  // the statement is never cut at the sizes this product's readers use; a long
-                  // company name is cut, and spelled out in full inside the sheet this opens.
-                  constraints: BoxConstraints(maxWidth: compact ? 36 : 150),
-                  child: named
-                      // One company is drawn as its own chip, so the colour the owner chose for
-                      // it is carried by the control that names it as well as by the rows
-                      // underneath. The chip is inside this widget's own semantics label, so it
-                      // adds none of its own.
-                      ? CompanyChip(
-                          companyId: scope.id,
-                          companies: filters.available,
-                          dense: true,
-                          labelled: false,
-                        )
-                      : Text(
-                          compact ? _counted(strings, scope) : _written(strings, scope),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
-                            height: 1.15,
-                          ),
-                        ),
+        return _HeadPill(
+          // The full statement, for the compact form where the words are a count.
+          says: spoken,
+          sign: Signs.building,
+          onPressed: () => showFilterSheet(context, filters, section: FilterSection.companies),
+          widest: compact ? 40 : 150,
+          child: named
+              // One company is drawn as its own chip, so the colour the owner chose for it is
+              // carried by the control that names it as well as by the rows underneath.
+              ? CompanyChip(
+                  companyId: scope.id,
+                  companies: filters.available,
+                  dense: true,
+                  labelled: false,
+                )
+              : Text(
+                  compact ? _counted(strings, scope) : _written(strings, scope),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-              ),
-            ),
-          ),
         );
       },
     );
@@ -205,10 +154,10 @@ class FilterButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
+    spacing: 6,
     children: [
-      // Compact, because the period beside it is already 169 points wide at one and a half
-      // times the text size and the title still has to fit. See [ScopePill].
-      ScopePill(filters: filters, configuration: configuration, compact: true),
+      if (!configuration && !CompaniesAtHand.of(context))
+        ScopePill(filters: filters, compact: true),
       _PeriodButton(filters: filters),
     ],
   );
@@ -226,64 +175,117 @@ class _PeriodButton extends StatelessWidget {
     return ListenableBuilder(
       listenable: filters,
       builder: (context, _) {
-        final period = Text(
-          strings('range.${filters.preset}'),
-          textWidthBasis: TextWidthBasis.longestLine,
-          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, height: 1.15),
-        );
+        final period = strings('range.${filters.preset}');
 
         /*
          * Whose figures these are — V3 §7's "display company and source connection labels
-         * wherever ambiguity is possible", on the one control that is in every app bar.
+         * wherever ambiguity is possible", on the one control that is in every head.
          *
          * Only for a reader who holds companies in more than one connected Odoo account, and
          * only where the selection sits inside one of them; `activeAccountName` is null
-         * otherwise, and the button is then the single line it has always been. So nothing
-         * changes for the common case of one account.
+         * otherwise, and the pill then has the single line it has for everybody else.
          */
         final account = filters.activeAccountName;
 
-        return TextButton.icon(
+        return _HeadPill(
+          says: account == null ? period : '$period, ${isolated(account)}',
+          sign: Signs.period,
           onPressed: () => showFilterSheet(context, filters),
-          icon: const Icon(Signs.tune, size: 18),
-          label: account == null
+          widest: 116,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               // A long one goes on two lines, so that the title beside it can still be read.
-              ? FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 108),
-                    child: period,
-                  ),
-                )
-              : ConstrainedBox(
-                  // An account name can be long and the period is the button's first duty, so
-                  // the name is what gives way.
-                  constraints: const BoxConstraints(maxWidth: 124),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      period,
-                      Text(
-                        // A name typed in either script keeps its own direction inside a bar
-                        // laid out in the other, without dragging the line's alignment with it.
-                        isolated(account),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w500,
-                          height: 1.1,
-                          color: PremierColors.of(context).muted,
-                        ),
-                      ),
-                    ],
+              Text(period, textWidthBasis: TextWidthBasis.longestLine),
+              if (account != null)
+                Text(
+                  // A name typed in either script keeps its own direction inside a bar laid out in
+                  // the other, without dragging the line's alignment with it.
+                  isolated(account),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.type.bodySmall?.copyWith(
+                    fontSize: TypeStep.zero,
+                    height: 1.2,
+                    color: context.shades.text2,
                   ),
                 ),
+            ],
+          ),
         );
       },
     );
   }
+}
+
+/// A choice in the head of a page: a pill 44 high, as round as the buttons beside it.
+class _HeadPill extends StatelessWidget {
+  const _HeadPill({
+    required this.says,
+    required this.sign,
+    required this.onPressed,
+    required this.widest,
+    required this.child,
+  });
+
+  final String says;
+  final IconData sign;
+  final VoidCallback onPressed;
+
+  /// A ceiling for the words: the title still has to fit beside them.
+  final double widest;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: says,
+    excludeFromSemantics: true,
+    child: Semantics(
+      container: true,
+      button: true,
+      label: says,
+      onTap: onPressed,
+      child: Material(
+        color: context.shades.tile,
+        borderRadius: BorderRadius.circular(22),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onPressed,
+          excludeFromSemantics: true,
+          child: ExcludeSemantics(
+            child: SizedBox(
+              height: 44,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 7,
+                  children: [
+                    Icon(sign, size: 18, color: context.shades.text2),
+                    // At the largest text sizes the words shrink to the pill rather than leave it.
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: widest),
+                        child: DefaultTextStyle.merge(
+                          style: context.type.labelLarge?.copyWith(
+                            fontSize: TypeStep.one,
+                            height: 1.2,
+                          ),
+                          child: child,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 Future<void> showFilterSheet(

@@ -10,6 +10,7 @@ import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../kit/head.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -75,7 +76,7 @@ class ExpansionSubjectScreen extends StatelessWidget {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: ScreenTitle(strings('legal.expansion.title'))),
+      appBar: HeadBar(title: ScreenTitle(strings('legal.expansion.title'))),
       body: SectionedPage(
         child: AsyncSection<Json>(
           initial: first,

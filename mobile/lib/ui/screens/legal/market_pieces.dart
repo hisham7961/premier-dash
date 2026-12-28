@@ -12,6 +12,8 @@ import '../../../models/legal_products.dart' show plainDecimal;
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/head.dart';
+import '../../kit/panes.dart';
 import '../../kit/signs.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -62,7 +64,7 @@ class _PlainPageState extends State<PlainPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: ScreenTitle(widget.title)),
+    appBar: HeadBar(title: ScreenTitle(widget.title)),
     floatingActionButton: switch (widget.adding) {
       final adding? => FloatingActionButton.extended(
         onPressed: () => _add(adding),
@@ -74,7 +76,7 @@ class _PlainPageState extends State<PlainPage> {
     body: SectionedPage(
       key: _page,
       // The last row stays clear of the button that floats over the page.
-      padding: SectionedPage.pagePadding.copyWith(bottom: widget.adding == null ? null : 92),
+      padding: pageRoom(context, below: widget.adding == null ? 28 : 92),
       child: Builder(
         builder: (context) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

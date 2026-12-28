@@ -10,6 +10,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../state/app_state.dart';
+import '../../kit/passage.dart';
 import 'workforce_modules.dart';
 
 /// Opens the page an address leads to, and is done when the reader has come back from it. Null where this
@@ -42,10 +43,6 @@ Future<void> Function()? workforceLink(
       for (final name in const ['range', 'start', 'end']) name: ?said[name],
     });
 
-    return Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => found.module.opens(auth, filters, {...said, ...found.at}),
-      ),
-    );
+    return openPage<void>(context, found.module.opens(auth, filters, {...said, ...found.at}));
   };
 }

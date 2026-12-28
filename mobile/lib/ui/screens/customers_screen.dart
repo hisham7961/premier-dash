@@ -26,6 +26,9 @@ import '../../models/segmentation.dart';
 import '../../models/ask_about.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
+import '../kit/passage.dart';
 import '../kit/signs.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/customer/customer_products_panel.dart';
@@ -98,7 +101,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: ScreenTitle(strings('customers.title')),
         actions: [if (_view == 'list') FilterButton(filters: widget.filters)],
       ),
@@ -153,7 +156,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
             .firstOrNull;
 
         return ListView(
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 28),
+          padding: pageRoom(context),
           children: [
             SectionCard(
               // Not "Segments" again: the chip above already says which view this is, and
@@ -179,14 +182,13 @@ class _CustomersScreenState extends State<CustomersScreen> {
                   children: [
                     for (final member in members)
                       InkWell(
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => CustomerDetailScreen(
-                              auth: widget.auth,
-                              filters: widget.filters,
-                              id: member.id,
-                              title: member.name ?? '',
-                            ),
+                        onTap: () => openPage(
+                          context,
+                          CustomerDetailScreen(
+                            auth: widget.auth,
+                            filters: widget.filters,
+                            id: member.id,
+                            title: member.name ?? '',
                           ),
                         ),
                         child: Padding(
@@ -362,14 +364,13 @@ class _CustomersScreenState extends State<CustomersScreen> {
               ],
             ),
           ),
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => CustomerDetailScreen(
-                auth: widget.auth,
-                filters: widget.filters,
-                id: customer.id,
-                title: customer.name,
-              ),
+          onTap: () => openPage(
+            context,
+            CustomerDetailScreen(
+              auth: widget.auth,
+              filters: widget.filters,
+              id: customer.id,
+              title: customer.name,
             ),
           ),
         ),
@@ -454,22 +455,21 @@ class CustomerDetailScreen extends StatelessWidget {
       final recordId = row['id'];
       if (recordId is! int) return;
 
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => kind == RecordKind.invoice
-              ? RecordDetailScreen.invoice(
-                  auth: auth,
-                  id: recordId,
-                  title: '${row['number'] ?? ''}',
-                  filters: filters,
-                )
-              : RecordDetailScreen.order(
-                  auth: auth,
-                  id: recordId,
-                  title: '${row['number'] ?? ''}',
-                  filters: filters,
-                ),
-        ),
+      openPage(
+        context,
+        kind == RecordKind.invoice
+            ? RecordDetailScreen.invoice(
+                auth: auth,
+                id: recordId,
+                title: '${row['number'] ?? ''}',
+                filters: filters,
+              )
+            : RecordDetailScreen.order(
+                auth: auth,
+                id: recordId,
+                title: '${row['number'] ?? ''}',
+                filters: filters,
+              ),
       );
     };
   }
@@ -482,7 +482,7 @@ class CustomerDetailScreen extends StatelessWidget {
       auth: auth,
       page: 'customer',
       child: Scaffold(
-        appBar: AppBar(
+        appBar: HeadBar(
           title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
           actions: [
             AskAboutButton(
@@ -506,7 +506,7 @@ class CustomerDetailScreen extends StatelessWidget {
             final formats = Formats(Localizations.localeOf(context).languageCode);
 
             return ListView(
-              padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
+              padding: pageRoom(context),
               children: [
                 _Facts(data: data, lifetime: lifetime),
                 const SizedBox(height: 12),

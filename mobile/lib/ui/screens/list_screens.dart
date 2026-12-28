@@ -15,6 +15,9 @@ import '../../models/records.dart' hide Page;
 import '../../models/records.dart' as api show Page;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
+import '../kit/passage.dart';
 import '../kit/signs.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/primitives.dart';
@@ -259,7 +262,7 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
       onRefresh: refresh,
       child: ListView.separated(
         controller: _controller,
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+        padding: pageRoom(context),
         itemCount: _items.length + 2,
         separatorBuilder: (_, index) => SizedBox(height: index == 0 ? 0 : 10),
         itemBuilder: (context, index) {
@@ -365,7 +368,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
     final formats = Formats(Localizations.localeOf(context).languageCode);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: Text(
           widget.auth.terminology.term('orders', strings('orders.title'), arabic: strings.isArabic),
         ),
@@ -451,14 +454,13 @@ class _OrdersScreenState extends State<OrdersScreen> {
                 ],
               ),
             ),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => RecordDetailScreen.order(
-                  auth: widget.auth,
-                  id: order.id,
-                  title: order.name,
-                  filters: widget.filters,
-                ),
+            onTap: () => openPage(
+              context,
+              RecordDetailScreen.order(
+                auth: widget.auth,
+                id: order.id,
+                title: order.name,
+                filters: widget.filters,
               ),
             ),
           ),
@@ -526,7 +528,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
     final formats = Formats(Localizations.localeOf(context).languageCode);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: Text(strings('invoices.title')),
         actions: [
           // Note 1: which companies these invoices are from, said and changeable, on a screen
@@ -663,14 +665,13 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                 ],
               ),
             ),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => RecordDetailScreen.invoice(
-                  auth: widget.auth,
-                  id: invoice.id,
-                  title: invoice.name,
-                  filters: widget.filters,
-                ),
+            onTap: () => openPage(
+              context,
+              RecordDetailScreen.invoice(
+                auth: widget.auth,
+                id: invoice.id,
+                title: invoice.name,
+                filters: widget.filters,
               ),
             ),
           ),
@@ -733,7 +734,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: Text(
           widget.auth.terminology.term(
             'products',
@@ -816,14 +817,13 @@ class _ProductsScreenState extends State<ProductsScreen> {
                       ],
                     ),
                   ),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => RecordDetailScreen.product(
-                        auth: widget.auth,
-                        id: product.id,
-                        title: product.name,
-                        filters: widget.filters,
-                      ),
+                  onTap: () => openPage(
+                    context,
+                    RecordDetailScreen.product(
+                      auth: widget.auth,
+                      id: product.id,
+                      title: product.name,
+                      filters: widget.filters,
                     ),
                   ),
                 ),

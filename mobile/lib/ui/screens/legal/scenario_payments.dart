@@ -12,6 +12,7 @@ import '../../../core/api_client.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
+import '../../kit/panes.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
@@ -189,7 +190,7 @@ class ScenarioNotLaidIn extends StatelessWidget {
     final strings = Strings.of(context);
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+      padding: pageRoom(context),
       children: [
         NoteBox(
           tone: Urgency.warning,

@@ -31,11 +31,7 @@ Future<void> callMeeting(
   required AuthController auth,
   required FiltersController filters,
 }) async {
-  await Navigator.of(page).push(
-    MaterialPageRoute<void>(
-      builder: (_) => CallMeetingScreen(auth: auth, filters: filters),
-    ),
-  );
+  await openPage<void>(page, CallMeetingScreen(auth: auth, filters: filters));
   if (page.mounted) await SectionedPage.refresh(page);
 }
 

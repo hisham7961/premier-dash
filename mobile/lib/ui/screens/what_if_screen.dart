@@ -25,6 +25,8 @@ import '../../models/metric.dart';
 import '../../models/what_if.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
 import '../kit/signs.dart';
 import '../widgets/metrics.dart';
 import '../widgets/motion.dart';
@@ -196,7 +198,7 @@ class _WhatIfScreenState extends State<WhatIfScreen> {
     final catalogue = _catalogue;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: Text(strings('whatIf.title')),
         actions: [FilterButton(filters: widget.filters)],
       ),
@@ -274,7 +276,7 @@ class _Body extends StatelessWidget {
     final small = theme.textTheme.bodySmall?.copyWith(color: colors.muted);
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+      padding: pageRoom(context),
       children: [
         business,
         Text(strings('whatIf.subtitle'), style: small),

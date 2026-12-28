@@ -11,6 +11,7 @@ import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../../state/workforce_view.dart';
+import '../../../kit/passage.dart';
 import '../../../kit/signs.dart';
 import '../../../widgets/choice_menu.dart' show legalEntityName;
 import '../../../widgets/primitives.dart';
@@ -268,9 +269,7 @@ class OfficeSettingsScreen extends StatelessWidget {
       child: ListTile(
         title: Text(t('links.users')),
         trailing: const Icon(Signs.onward),
-        onTap: () =>
-            Navigator.of(context)
-                .push(MaterialPageRoute<void>(builder: (_) => UsersScreen(auth: auth))),
+        onTap: () => openPage<void>(context, UsersScreen(auth: auth)),
       ),
     );
   }

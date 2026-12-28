@@ -19,6 +19,7 @@ import '../../../models/papers.dart';
 import '../../../models/records.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/head.dart';
 import '../../kit/signs.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/figure_text.dart';
@@ -233,7 +234,7 @@ class RecordPageState<W> extends State<RecordPage<W>> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: ScreenTitle(widget.title)),
+    appBar: HeadBar(title: ScreenTitle(widget.title)),
     bottomNavigationBar: widget.next == null
         ? null
         : ValueListenableBuilder(

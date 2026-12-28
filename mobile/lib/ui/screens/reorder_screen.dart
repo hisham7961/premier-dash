@@ -24,6 +24,8 @@ import '../../l10n/strings.dart';
 import '../../models/planning.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
 import '../kit/signs.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/metric_hint.dart';
@@ -73,7 +75,7 @@ class _ReorderScreenState extends State<ReorderScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: ScreenTitle(strings('reorder.title')),
         actions: [FilterButton(filters: widget.filters)],
       ),
@@ -158,7 +160,7 @@ class _Body extends StatelessWidget {
     final small = theme.textTheme.bodySmall?.copyWith(color: colors.muted);
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+      padding: pageRoom(context),
       children: [
         Text(strings('reorder.watchListNote'), style: small),
         const SizedBox(height: 12),

@@ -5,6 +5,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../state/app_state.dart';
+import '../../kit/head.dart';
 import '../../widgets/own_page.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -49,7 +50,7 @@ class CenterFrame extends StatelessWidget {
     final isOpen = auth.user?.opens(page) ?? false;
 
     return Scaffold(
-      appBar: AppBar(title: ScreenTitle(title), actions: [if (isOpen) ...actions, ?scope]),
+      appBar: HeadBar(title: ScreenTitle(title), actions: [if (isOpen) ...actions, ?scope]),
       floatingActionButton: isOpen ? floatingAction : null,
       bottomNavigationBar: isOpen ? foot : null,
       body: SectionedPage(

@@ -14,6 +14,8 @@ import '../../models/freshness.dart';
 import '../../models/metric.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/metric_hint.dart';
 import '../widgets/metrics.dart';
@@ -56,7 +58,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: ScreenTitle(strings('dashboard.title')),
         actions: [
           SearchButton(auth: widget.auth, filters: widget.filters),
@@ -124,7 +126,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final primary = MetricSeries.from(headline['confirmed_orders']);
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+      padding: pageRoom(context),
       children: [
         if (state == LoadState.offline)
           Padding(

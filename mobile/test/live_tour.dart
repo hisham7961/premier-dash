@@ -44,6 +44,7 @@ import 'package:premier_dashboard/app.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/bar.dart' show PlaceKey;
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/list_screens.dart' show PagedListState;
 import 'package:premier_dashboard/ui/screens/notice_pieces.dart';
@@ -295,7 +296,7 @@ class _Tour {
   /// Every tab, every row of the menu, and every address that is known: the app says itself which
   /// of them it has a page for.
   Future<List<_Stop>> _stops() async {
-    final tabs = _drawn(find.byType(NavigationDestination)).map(_wordsIn).toList();
+    final tabs = _drawn(find.byType(PlaceKey)).map(_wordsIn).toList();
     final menu = tabs.isEmpty ? const <String>[] : await _menu(close: true);
     final addresses = {
       ...switch (_env['TOUR_ADDRESSES']) {
@@ -322,11 +323,7 @@ class _Tour {
             ),
       ] else ...[
         for (final (at, name) in tabs.take(tabs.length - 1).indexed)
-          (
-            name: name,
-            address: null,
-            open: () => _press(find.byType(NavigationDestination).at(at)),
-          ),
+          (name: name, address: null, open: () => _press(find.byType(PlaceKey).at(at))),
         for (final (at, name) in menu.indexed)
           (
             name: name,
@@ -367,7 +364,7 @@ class _Tour {
   /// Opens the menu, and says what is in it.
   Future<List<String>> _menu({required bool close}) async {
     await _dress(height: 5000);
-    await _press(find.byType(NavigationDestination).last);
+    await _press(find.byType(PlaceKey).last);
     final rows = _drawn(find.byType(ListTile)).map(_wordsIn).toList();
     if (close) await _back(1);
 
@@ -1110,7 +1107,6 @@ class _Tour {
         final InputDecorator field => !field.decoration.enabled,
         final RawChip chip => !chip.isEnabled,
         final PopupMenuItem<dynamic> item => !item.enabled,
-        final NavigationDestination tab => !tab.enabled,
         final Semantics said => said.properties.enabled == false,
         _ => false,
       };

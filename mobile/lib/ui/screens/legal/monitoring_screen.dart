@@ -14,6 +14,7 @@ import '../../../models/looks.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/head.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
@@ -480,7 +481,7 @@ class _LookScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: ScreenTitle(Strings.of(context)('legal.modules.monitoring'))),
+    appBar: HeadBar(title: ScreenTitle(Strings.of(context)('legal.modules.monitoring'))),
     body: SectionedPage(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

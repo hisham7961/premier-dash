@@ -10,6 +10,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../state/app_state.dart';
+import '../../kit/passage.dart';
 import '../../widgets/states.dart' show SectionedPage;
 import '../legal/legal_links.dart';
 import 'strategy_modules.dart';
@@ -43,11 +44,9 @@ Future<void> Function()? strategyLink(
     view.readAddress(address);
     _takeWhatIsTheApps(filters, address.queryParameters);
 
-    return Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) =>
-            found.module.opens(auth, filters, {...address.queryParameters, ...found.at}),
-      ),
+    return openPage<void>(
+      context,
+      found.module.opens(auth, filters, {...address.queryParameters, ...found.at}),
     );
   }
 

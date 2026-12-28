@@ -41,6 +41,7 @@ import '../../models/papers.dart' show named;
 import '../../models/user_admin.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
 import '../kit/signs.dart';
 import '../widgets/primitives.dart';
 
@@ -194,7 +195,7 @@ class _UserFormScreenState extends State<UserFormScreen> {
     final existing = widget.existing;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: ScreenTitle(_isEdit ? strings('users.editTitle') : strings('users.addTitle')),
       ),
       body: SafeArea(
@@ -550,7 +551,7 @@ class _SetPasswordScreenState extends State<SetPasswordScreen> {
     final policy = widget.policy;
 
     return Scaffold(
-      appBar: AppBar(title: ScreenTitle(strings('users.setPassword'))),
+      appBar: HeadBar(title: ScreenTitle(strings('users.setPassword'))),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),

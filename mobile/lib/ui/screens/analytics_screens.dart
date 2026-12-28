@@ -14,6 +14,9 @@ import '../../models/metric.dart';
 import '../../models/segmentation.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
+import '../kit/passage.dart';
 import '../widgets/calendar.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/metric_hint.dart';
@@ -69,7 +72,7 @@ abstract class _AnalyticsState<T extends _AnalyticsScreen> extends State<T> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: ScreenTitle(strings(titleKey)),
         actions: [
           SearchButton(auth: widget.auth, filters: widget.filters),
@@ -90,7 +93,7 @@ abstract class _AnalyticsState<T extends _AnalyticsScreen> extends State<T> {
           builder: (context, data, state) {
             final meta = AnalyticsMeta.from(data['meta']);
             return ListView(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+              padding: pageRoom(context),
               children: [
                 if (state == LoadState.offline)
                   Padding(
@@ -444,11 +447,9 @@ class _SlowPayerRow extends StatelessWidget {
 
     return InkWell(
       onTap: auth.opensPage('customer')
-          ? () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) =>
-                    CustomerDetailScreen(auth: auth, filters: filters, id: payer.id, title: name),
-              ),
+          ? () => openPage(
+              context,
+              CustomerDetailScreen(auth: auth, filters: filters, id: payer.id, title: name),
             )
           : null,
       child: Padding(

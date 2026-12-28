@@ -32,6 +32,7 @@ import 'package:premier_dashboard/app.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/bar.dart' show PlaceKey;
 import 'package:premier_dashboard/ui/screens/notice_pieces.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -130,9 +131,9 @@ void main() {
         await settle();
         if (name.startsWith('tab:')) {
           final at = int.parse(name.substring(4));
-          if (at > 0) await press(find.byType(NavigationDestination).at(at));
+          if (at > 0) await press(find.byType(PlaceKey).at(at));
         } else if (name.startsWith('menu:')) {
-          await press(find.byType(NavigationDestination).last);
+          await press(find.byType(PlaceKey).last);
           await press(find.text(name.substring(5)));
         } else if (name.startsWith('/')) {
           final follow = followNotice(

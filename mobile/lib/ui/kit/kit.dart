@@ -3,13 +3,18 @@ library;
 
 export '../../theme/app_theme.dart';
 export 'act.dart';
+export 'bar.dart';
 export 'field.dart';
 export 'figure.dart';
 export 'hatch.dart';
+export 'head.dart';
 export 'mark.dart';
+export 'panes.dart';
 export 'passage.dart';
+export 'places.dart';
 export 'rows.dart';
 export 'said.dart';
+export 'scope.dart';
 export 'segments.dart';
 export 'sheet.dart';
 export 'signs.dart';

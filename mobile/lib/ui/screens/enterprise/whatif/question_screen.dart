@@ -11,6 +11,8 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart' show Json, rowsOf;
 import '../../../../state/app_state.dart';
+import '../../../kit/head.dart';
+import '../../../kit/panes.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../filter_sheet.dart';
@@ -175,7 +177,7 @@ class _QuestionScreenState extends State<QuestionScreen> with Acts {
     final question = _question;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: Text(strings('whatIf.title')),
         actions: [if (widget.follows == null) FilterButton(filters: widget.filters)],
       ),
@@ -203,7 +205,7 @@ class _QuestionScreenState extends State<QuestionScreen> with Acts {
     void changed() => setState(() {});
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+      padding: pageRoom(context),
       children: [
         ProseText(saidIn(strings, told['title']), style: theme.textTheme.titleLarge),
         const SizedBox(height: 4),

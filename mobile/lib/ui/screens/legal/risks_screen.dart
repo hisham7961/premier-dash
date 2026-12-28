@@ -15,6 +15,7 @@ import '../../../models/legal_view.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../kit/panes.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
@@ -695,7 +696,7 @@ class _RowsState extends State<_Rows> {
 
     if (hiddenIn(widget.answer) > 0) {
       return Padding(
-        padding: const EdgeInsets.fromLTRB(16, 20, 16, 28),
+        padding: pageRoom(context),
         child: HiddenByOpening(
           hiddenIn(widget.answer),
           opensWith: strings('legal.risk.show.open'),
@@ -706,7 +707,7 @@ class _RowsState extends State<_Rows> {
 
     if (rows.isEmpty) {
       return Padding(
-        padding: const EdgeInsets.fromLTRB(16, 20, 16, 28),
+        padding: pageRoom(context),
         child: StateBlock(
           state: LoadState.empty,
           body: strings(

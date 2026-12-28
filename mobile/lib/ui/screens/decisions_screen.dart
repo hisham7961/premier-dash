@@ -18,6 +18,8 @@ import '../../l10n/strings.dart';
 import '../../models/decisions.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
 import '../kit/signs.dart';
 import '../widgets/motion.dart';
 import '../widgets/primitives.dart';
@@ -59,7 +61,7 @@ class _DecisionsScreenState extends State<DecisionsScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(strings('decisions.title'))),
+      appBar: HeadBar(title: Text(strings('decisions.title'))),
       body: AsyncView<DecisionBook>(
         key: _view,
         load: widget.auth.intelligence.decisions,
@@ -106,7 +108,7 @@ class _Body extends StatelessWidget {
     final saved = book.saved;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+      padding: pageRoom(context),
       children: [
         Text(strings('decisions.subtitle'), style: small),
 

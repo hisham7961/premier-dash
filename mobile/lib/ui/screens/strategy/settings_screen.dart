@@ -9,6 +9,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show Signal;
 import '../../../models/papers.dart' show inLanguage;
 import '../../../state/app_state.dart';
+import '../../kit/passage.dart';
 import '../../kit/signs.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -102,8 +103,7 @@ class _StrategySettingsScreenState extends State<StrategySettingsScreen> {
         (
           'users',
           () {
-            Navigator.of(context)
-                .push(MaterialPageRoute<void>(builder: (_) => UsersScreen(auth: widget.auth)));
+            openPage<void>(context, UsersScreen(auth: widget.auth));
           } as VoidCallback,
         ),
       if (link('/legal') case final open?) ('legal', open),

@@ -40,11 +40,7 @@ Future<void> giveWork(
   String? to,
   Json about = const {},
 }) async {
-  await Navigator.of(page).push(
-    MaterialPageRoute<void>(
-      builder: (_) => GiveWorkScreen(auth: auth, filters: filters, to: to, about: about),
-    ),
-  );
+  await openPage<void>(page, GiveWorkScreen(auth: auth, filters: filters, to: to, about: about));
   if (page.mounted) await SectionedPage.refresh(page);
 }
 

@@ -39,6 +39,8 @@ import '../../l10n/strings.dart';
 import '../../models/json.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
 import '../kit/signs.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
@@ -169,7 +171,7 @@ class _DataQualityScreenState extends State<DataQualityScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: Text(strings('quality.title')),
         actions: [
           IconButton(
@@ -280,7 +282,7 @@ class _Body extends StatelessWidget {
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+      padding: pageRoom(context),
       children: [
         // The headline: a count of conditions needing attention, and the sentence under it
         // saying why it is not a percentage.

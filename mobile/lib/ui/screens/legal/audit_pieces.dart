@@ -18,6 +18,7 @@ import '../../../models/metric.dart';
 import '../../../models/papers.dart' show titleOf;
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/head.dart';
 import '../../kit/signs.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
@@ -33,6 +34,8 @@ import 'market_pieces.dart' show Rights;
 import 'paper_pieces.dart' show ActRow, Desk, LinkText;
 import 'product_markets_screen.dart';
 import 'work_pieces.dart';
+
+export '../../kit/passage.dart' show openPage;
 
 export 'act_sheet.dart' show ActSheet, Acts, DayField, RefusalNote, formatsOf;
 
@@ -61,10 +64,6 @@ class AuditBooks {
       AuditBooks(auth: auth, filters: filters, entityId: entityId, companyId: companyId);
 }
 
-/// Opens a record as a page of its own, over the one it was opened from.
-Future<T?> openPage<T>(BuildContext context, Widget page) =>
-    Navigator.of(context).push<T>(MaterialPageRoute<T>(builder: (_) => page));
-
 void sayDone(BuildContext context, String words) =>
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(words)));
 
@@ -81,7 +80,7 @@ class AuditPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: ScreenTitle(title)),
+    appBar: HeadBar(title: ScreenTitle(title)),
     body: SectionedPage(child: child),
   );
 }

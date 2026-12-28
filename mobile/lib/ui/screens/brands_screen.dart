@@ -26,6 +26,8 @@ import '../../models/brands.dart';
 import '../../models/sources.dart' show plainNumber;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
 import '../kit/signs.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
@@ -49,7 +51,7 @@ class _BrandsScreenState extends State<BrandsScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(strings('brands.title'))),
+      appBar: HeadBar(title: Text(strings('brands.title'))),
       floatingActionButton: _canManage
           ? FloatingActionButton.extended(
               onPressed: _create,
@@ -63,7 +65,7 @@ class _BrandsScreenState extends State<BrandsScreen> {
         builder: (context, book, state) => RefreshIndicator(
           onRefresh: () async => _view.currentState?.refresh(),
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+            padding: pageRoom(context, below: 96),
             children: [
               Padding(
                 padding: const EdgeInsetsDirectional.only(bottom: 12),

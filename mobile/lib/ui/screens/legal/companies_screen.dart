@@ -113,7 +113,7 @@ class _CompaniesFoundState extends State<CompaniesFound> {
           value: _search,
           onChanged: (words) => setState(() => _search = words),
         ),
-        Card(clipBehavior: Clip.antiAlias, child: picker),
+        picker,
         // Named by what was asked, so that no company stands under a country it is not in.
         AsyncSection<Json>(
           key: ValueKey('$view $_search'),

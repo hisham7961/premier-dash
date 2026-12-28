@@ -28,6 +28,8 @@ import '../../l10n/strings.dart';
 import '../../models/subscriptions.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
 import '../kit/signs.dart';
 import '../widgets/metrics.dart';
 import '../widgets/primitives.dart';
@@ -133,7 +135,7 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: ScreenTitle(strings('subscriptions.title')),
         actions: [FilterButton(filters: widget.filters)],
       ),
@@ -187,7 +189,7 @@ class _Body extends StatelessWidget {
     final small = Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted);
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+      padding: pageRoom(context),
       children: [
         // Coverage first, and only when it is less than whole: a reader who does not know the
         // window was narrowed cannot judge anything below it.

@@ -22,6 +22,9 @@ import '../../models/records.dart' hide Page;
 import '../../models/ask_about.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
+import '../kit/passage.dart';
 import '../kit/signs.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/metrics.dart';
@@ -79,7 +82,7 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
     final canSeePayables = widget.auth.user?.can('finance.view_payables') ?? false;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: ScreenTitle(strings('suppliers.title')),
         actions: [FilterButton(filters: widget.filters)],
       ),
@@ -195,14 +198,13 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
                 ],
               ),
             ),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => SupplierDetailScreen(
-                  auth: widget.auth,
-                  filters: widget.filters,
-                  id: supplier.id,
-                  title: supplier.name,
-                ),
+            onTap: () => openPage(
+              context,
+              SupplierDetailScreen(
+                auth: widget.auth,
+                filters: widget.filters,
+                id: supplier.id,
+                title: supplier.name,
               ),
             ),
           ),
@@ -247,7 +249,7 @@ class SupplierDetailScreen extends StatelessWidget {
       auth: auth,
       page: 'supplier',
       child: Scaffold(
-        appBar: AppBar(
+        appBar: HeadBar(
           title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
           actions: [
             AskAboutButton(
@@ -272,7 +274,7 @@ class SupplierDetailScreen extends StatelessWidget {
             final formats = Formats(Localizations.localeOf(context).languageCode);
 
             return ListView(
-              padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
+              padding: pageRoom(context),
               children: [
                 _Facts(data: data, lifetime: lifetime, filters: filters),
                 const SizedBox(height: 12),
@@ -365,15 +367,14 @@ class SupplierDetailScreen extends StatelessWidget {
                   currency: (row) => row['currency'] as String?,
                   caption: (row) => formats.date(row['date'] as String?),
                   onTap: (row) => row['id'] is int
-                      ? () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => PurchaseOrderDetailScreen(
-                              auth: auth,
-                              id: row['id'] as int,
-                              title: '${row['number'] ?? ''}',
-                              // Only so the header knows whether a company label earns its place.
-                              filters: filters,
-                            ),
+                      ? () => openPage(
+                          context,
+                          PurchaseOrderDetailScreen(
+                            auth: auth,
+                            id: row['id'] as int,
+                            title: '${row['number'] ?? ''}',
+                            // Only so the header knows whether a company label earns its place.
+                            filters: filters,
                           ),
                         )
                       : null,

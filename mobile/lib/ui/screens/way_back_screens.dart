@@ -25,6 +25,7 @@ import '../../models/papers.dart';
 import '../../models/recovery.dart';
 import '../../models/user_admin.dart' show PasswordPolicy;
 import '../../state/app_state.dart';
+import '../kit/head.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'access_pieces.dart';
@@ -651,7 +652,7 @@ class _Page extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: ScreenTitle(title)),
+    appBar: HeadBar(title: ScreenTitle(title)),
     body: SafeArea(
       child: Align(
         alignment: Alignment.topCenter,

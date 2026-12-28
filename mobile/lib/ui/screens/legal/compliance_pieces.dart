@@ -15,6 +15,7 @@ import '../../../models/compliance_forms.dart';
 import '../../../models/json.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/head.dart';
 import '../../kit/signs.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
@@ -386,7 +387,7 @@ class _ComplianceRecordPageState extends State<ComplianceRecordPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: ScreenTitle(_title)),
+    appBar: HeadBar(title: ScreenTitle(_title)),
     body: SectionedPage(
       child: AsyncSection<({Json? answer})>(
         load: _ask,

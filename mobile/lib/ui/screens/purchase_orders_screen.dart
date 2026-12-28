@@ -22,6 +22,9 @@ import '../../l10n/strings.dart';
 import '../../models/records.dart' hide Page;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
+import '../kit/passage.dart';
 import '../kit/signs.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/own_page.dart';
@@ -101,7 +104,7 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
     final colors = PremierColors.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeadBar(
         title: ScreenTitle(strings('purchases.title')),
         actions: [
           IconButton(
@@ -246,15 +249,14 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
                 ],
               ),
             ),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => PurchaseOrderDetailScreen(
-                  auth: widget.auth,
-                  id: order.id,
-                  title: order.name,
-                  // Only so the header knows whether a company label earns its place.
-                  filters: widget.filters,
-                ),
+            onTap: () => openPage(
+              context,
+              PurchaseOrderDetailScreen(
+                auth: widget.auth,
+                id: order.id,
+                title: order.name,
+                // Only so the header knows whether a company label earns its place.
+                filters: widget.filters,
               ),
             ),
           ),
@@ -296,7 +298,7 @@ class PurchaseOrderDetailScreen extends StatelessWidget {
       auth: auth,
       page: 'purchase-order',
       child: Scaffold(
-        appBar: AppBar(title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis)),
+        appBar: HeadBar(title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis)),
         body: AsyncView<Map<String, dynamic>>(
           load: () => auth.records.purchaseOrder(id),
           builder: (context, data, state) {
@@ -328,7 +330,7 @@ class PurchaseOrderDetailScreen extends StatelessWidget {
             ].where((fact) => fact.$2 != null && fact.$2!.isNotEmpty).toList();
 
             return ListView(
-              padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
+              padding: pageRoom(context),
               children: [
                 SectionCard(
                   // Not the order number: the screen is already titled with it.

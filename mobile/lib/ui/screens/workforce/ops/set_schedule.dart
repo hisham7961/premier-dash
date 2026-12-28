@@ -37,10 +37,9 @@ Future<void> setSchedule(
   Json? fit,
   Json? schedule,
 }) async {
-  await Navigator.of(page).push(
-    MaterialPageRoute<void>(
-      builder: (_) => SetScheduleScreen(auth: auth, filters: filters, fit: fit, schedule: schedule),
-    ),
+  await openPage<void>(
+    page,
+    SetScheduleScreen(auth: auth, filters: filters, fit: fit, schedule: schedule),
   );
   if (page.mounted) await SectionedPage.refresh(page);
 }

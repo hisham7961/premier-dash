@@ -61,6 +61,8 @@ import '../../models/json.dart';
 import '../../models/odoo_admin.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../kit/head.dart';
+import '../kit/panes.dart';
 import '../kit/signs.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/primitives.dart';
@@ -219,7 +221,7 @@ class _OdooAccountsScreenState extends State<OdooAccountsScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: ScreenTitle(strings('odoo.title'))),
+      appBar: HeadBar(title: ScreenTitle(strings('odoo.title'))),
       body: AsyncView<List<OdooAccount>>(
         key: _view,
         load: _repository.accounts,
@@ -254,7 +256,7 @@ class _OdooAccountsScreenState extends State<OdooAccountsScreen> {
     final attention = keysNeedingAttention(accounts);
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 32),
+      padding: pageRoom(context),
       children: [
         Text(
           strings.plural('odoo.nAccounts', accounts.length),

@@ -333,14 +333,13 @@ class _ProjectScreenState extends State<ProjectScreen> {
         for (final one in rowsOf(project['plans']))
           RowTile(
             title: t('version', {'n': one['number']}),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => PlanVersionScreen(
-                  widget.project,
-                  idOf(one['number']),
-                  auth: widget.auth,
-                  filters: widget.filters,
-                ),
+            onTap: () => openPage<void>(
+              context,
+              PlanVersionScreen(
+                widget.project,
+                idOf(one['number']),
+                auth: widget.auth,
+                filters: widget.filters,
               ),
             ),
             chips: [StateMark(StateOf.plan, one['state'])],
