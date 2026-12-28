@@ -5944,16 +5944,21 @@
   "commit": "89bbbda7"
  },
  "T01": {
-  "state": "PARTIAL",
+  "state": "TESTED",
   "flags": [
    "fixture"
   ],
-  "evidence": "Tests by another clock (tools/v5/lead/server-by-another-clock.sh): 79 files begun minutes before midnight in Kuwait, 42 of them also at the end of a month and a year, on 29 February and as Europe moves its clocks. None failed.",
+  "evidence": "backend/tests/Feature/Intelligence/EveryOlderFigureIsWhatItWasTest.php backend/tests/Architecture/ReleaseBeforeTest.php backend/tests/Feature/Enterprise/OffCostsNothingTest.php backend/tests/Feature/Platform/EachStepThereAndBackTest.php backend/tests/Feature/Enterprise/Fabric/TheTablesGoAndComeBackTest.php backend/resources/js/pages/pagesLoad.test.mjs docs/v7/TEST_FAMILIES.md",
   "tests": [
-   "every_record_of_the_release_before_stays_as_it_was_on_the_way_back_and_forward_again"
+   "to_the_last_digit",
+   "what_it_offered_is_offered_still",
+   "turned_off_with_sources_in_it_no_page_asks_for_anything_of_it",
+   "every_record_of_the_release_before_stays_as_it_was_on_the_way_back_and_forward_again",
+   "with_rows_in_them_the_tables_go_and_come_back_as_they_were_and_the_sources_stay",
+   "every page the router can reach loads without throwing"
   ],
-  "remaining": "Only the part about time and the way there and back. The whole of the older tests is run at the gate.",
-  "commit": "e956c31f"
+  "remaining": "The whole of the older suites is run at the gate, not by a line here.",
+  "commit": "4ea6d3f2"
  },
  "T02": {
   "state": "TESTED",
@@ -5986,6 +5991,330 @@
   "remaining": "Tried with invented answers. That a provider changes nothing when it is asked a reading is the word of its documentation.",
   "commit": "dcce526b"
  },
+ "T04": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Enterprise/Connect/TheRightToReadTest.php backend/tests/Feature/Enterprise/Life/ARightThatEndsAndComesBackTest.php backend/tests/Feature/Enterprise/Connect/TheReaderTest.php backend/tests/Feature/Enterprise/Connect/WhileThePagesAreTurnedTest.php backend/tests/Feature/Enterprise/Connect/TheOneWayOutTest.php backend/tests/Feature/Enterprise/Connect/EveryConnectorKeepsTheContractTest.php backend/tests/Feature/Enterprise/Runs/AReadingGoesOnWhereItWasTest.php backend/tests/Feature/Enterprise/Trust/WhatStandsInTheWayOfAFigureTest.php backend/tests/Feature/Enterprise/Life/WhoeverHelpsTest.php backend/tests/Feature/Enterprise/Connect/TheDeskOfAnAccountTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "a_short_right_that_is_refused_is_exchanged_once_more_and_not_for_ever",
+   "a_token_that_ends_between_two_pages_stops_all_of_it_and_a_new_one_restores_it_without_doubles",
+   "an_end_nobody_told_is_no_end",
+   "every_order_comes_in_while_another_one_changes",
+   "the_wait_a_provider_asks_for_is_kept_by_every_worker_and_not_taken_for_a_failure",
+   "what_is_no_answer_is_never_data",
+   "an_error_inside_a_success_is_an_error",
+   "what_breaks_off_is_partial_the_spans_before_it_count_and_its_hole_is_told_and_read_again",
+   "a_worker_that_is_killed_leaves_nothing_half_done_and_another_goes_on_from_the_last_page",
+   "a_field_that_vanished_lowers_what_uses_it_and_nothing_else",
+   "a_new_word_of_a_connector_written_here_becomes_a_proposal_and_changes_nothing_by_itself",
+   "a_long_span_of_days_is_asked_in_parts_and_each_part_to_its_end",
+   "a_right_that_reaches_too_far_stops_the_account"
+  ],
+  "remaining": "",
+  "commit": "4ea6d3f2"
+ },
+ "T05": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Enterprise/Hub/TheDoorForMessagesTest.php backend/tests/Feature/Enterprise/Hub/OneChangeIsOneEventTest.php backend/tests/Feature/Enterprise/Hub/WhoHearsTest.php backend/tests/Feature/Enterprise/Guard/HowLoudTheGuardiansAreTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "whatever_is_wrong_is_answered_like_a_door_that_is_not_there",
+   "the_same_message_twice_is_one_and_a_new_number_on_the_same_words_brings_no_second_look",
+   "a_message_that_says_when_it_was_sent_is_good_for_minutes_and_a_clock_that_is_wrong_is_told_of",
+   "whole_rows_that_overtake_each_other_leave_the_newest",
+   "one_that_breaks_the_worker_holds_up_no_other",
+   "a_source_that_is_taken_away_between_the_message_and_the_work_is_not_read",
+   "a_shop_that_is_down_is_asked_again_at_growing_distances_and_then_set_aside_until_somebody_says_so",
+   "by_message_by_reading_and_by_replay_in_every_order_a_change_is_one_fact_and_one_event",
+   "played_again_each_effect_is_there_once_and_everybody_was_told_before",
+   "test_a_hundred_events_in_a_minute_are_one_look_and_a_company_or_a_guardian_that_is_off_is_left_alone"
+  ],
+  "remaining": "",
+  "commit": "4ea6d3f2"
+ },
+ "T06": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Enterprise/Identity/WhichThingsAreOneTest.php backend/tests/Feature/Enterprise/Identity/WhatPeopleDecideTest.php backend/tests/Feature/Enterprise/Trust/WhoIsBelievedTest.php backend/tests/Feature/Enterprise/Trust/HowFarItCanBeTrustedTest.php backend/tests/Feature/Enterprise/Trust/TwoThatContradictTest.php backend/tests/Feature/Enterprise/Trust/WhereAFigureComesFromTest.php backend/tests/Feature/Enterprise/Fabric/TheSameIsTakenInOnceTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "a_bar_code_joins_only_where_its_check_digit_is_right_and_nothing_speaks_against_it",
+   "a_name_is_a_question_and_says_what_speaks_against_it",
+   "an_order_an_article_and_a_customer_that_are_equal_in_two_companies_are_two_of_each",
+   "yes_brings_everything_of_the_other_along_and_taking_it_back_brings_back_what_was",
+   "a_change_in_the_middle_of_a_month_counts_from_its_day_on",
+   "every_state_is_reached_and_told",
+   "one_source_that_says_two_things_for_one_moment_is_kept_with_both",
+   "a_figure_leads_to_its_rule_its_sources_and_its_records",
+   "in_whatever_order_the_pages_come_the_newest_state_stands_and_each_state_is_kept_once",
+   "a_report_stays_as_it_was_and_says_what_it_would_be_after_a_replay"
+  ],
+  "remaining": "",
+  "commit": "4ea6d3f2"
+ },
+ "T07": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Enterprise/Reconcile/OneSaleIsOneTest.php backend/tests/Feature/Enterprise/Metrics/WhatWasSoldIsCountedOnceTest.php backend/tests/Feature/Sync/CommercialInvoiceLinesTest.php backend/tests/Feature/Intelligence/CommercialQuantityTest.php backend/tests/Feature/Enterprise/Reconcile/WhatFollowsFromWhatTest.php backend/tests/Feature/Enterprise/Treasury/WhatMovedAndWhatItCostTest.php backend/tests/Feature/Enterprise/Reconcile/WhatArrivedIsCountedOnceTest.php backend/tests/Feature/Enterprise/Metrics/FiguresAgainstATableTest.php backend/tests/Feature/Enterprise/Fabric/ARowIsReadStrictlyTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "an_order_an_invoice_a_payment_and_a_claim_of_300_are_one_sale_of_300",
+   "an_order_its_payment_and_its_claim_are_three_figures_and_no_sum",
+   "the_cost_of_goods_sold_entry_is_not_a_second_sale_of_the_same_goods",
+   "the_invoiced_quantity_counts_the_goods_and_not_the_cost_of_them",
+   "one_order_is_paid_in_parts_one_payment_given_back_in_parts_and_two_stores_of_one_sale_are_no_doubt",
+   "a_fee_told_with_the_payment_and_with_its_payout_is_counted_once",
+   "what_arrives_in_another_currency_is_worth_the_rate_of_the_day_and_without_one_it_settles_nothing",
+   "tax_inside_outside_and_not_told",
+   "what_was_not_told_is_not_a_nought",
+   "an_unknown_on_one_side_leaves_no_share_and_no_nought",
+   "an_amount_is_kept_as_it_was_told_to_its_last_digit",
+   "three_currencies_with_three_decimals_two_and_none",
+   "the_edge_of_a_month_is_that_of_kuwait"
+  ],
+  "remaining": "",
+  "commit": "4ea6d3f2"
+ },
+ "T08": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Enterprise/Marketing/WhatAdvertisingBroughtTest.php backend/tests/Unit/Enterprise/Marketing/BudgetsAndTirednessTest.php backend/tests/Feature/Enterprise/Marketing/OneCompanyApartFromTheOtherTest.php backend/tests/Feature/Enterprise/Guard/HowLoudTheGuardiansAreTest.php backend/tests/Feature/Enterprise/Marketing/WhatIsWrittenHereTest.php backend/tests/Unit/Intelligence/WhatIf/ScenarioModelsTest.php backend/tests/Feature/Enterprise/Connect/WhatAdvertisingSaysTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "an_order_two_platforms_claim_is_two_claims_and_one_sale",
+   "a_share_of_several_comes_from_their_sums_and_nothing_is_divided_by_nought",
+   "three_currencies_stand_each_for_itself",
+   "a_budget_that_was_halved_and_set_back_is_compared_and_no_cause_is_named",
+   "test_a_budget_that_moved_while_a_feast_came_and_the_stock_ended_is_one_matter_with_what_else_could_explain_it",
+   "money_whose_creative_or_format_nobody_told_stands_apart_and_the_page_says_so",
+   "a_creative_that_ran_two_days_is_not_compared",
+   "fifty_thousand_at_a_return_of_four_and_a_margin_of_45_leave_forty_thousand",
+   "no_right_to_change_a_campaign_is_asked_for_in_silence"
+  ],
+  "remaining": "",
+  "commit": "4ea6d3f2"
+ },
+ "T09": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Enterprise/Commerce/WhereAndWhatIsSoldTest.php backend/tests/Feature/Enterprise/Identity/WhatALinkRestsOnTest.php backend/tests/Feature/Enterprise/Commerce/PricesAndWhoComesBackTest.php backend/tests/Feature/Enterprise/Commerce/WhatEachOrderLeftTest.php backend/tests/Feature/Enterprise/Commerce/WhatIsNotToldIsNotNoughtTest.php backend/tests/Feature/Enterprise/Operations/WhatIsKnownOfWorkTest.php backend/tests/Feature/Enterprise/Commerce/TheAuditOfSellingTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "one_article_with_three_numbers_in_three_stores_is_one_line",
+   "what_a_store_has_of_each_variant_stands_with_that_variant_and_its_code_still_joins_the_other_store",
+   "a_code_says_what_it_gave_away_once_and_a_bundle_that_nobody_can_measure_says_so",
+   "what_came_back_three_weeks_later_is_taken_off_its_order_and_stands_in_its_own_month_too",
+   "an_order_that_is_sent_in_two_parcels_is_one_sale_that_bears_the_way_of_both",
+   "test_an_order_is_paid_with_its_last_part_and_delivered_with_its_last_parcel",
+   "a_fee_told_for_one_order_of_four_is_named_as_not_told_for_the_other_three",
+   "the_example_of_the_specification_comes_out_to_the_last_place",
+   "channels_stand_beside_each_other_on_one_basis_and_each_with_its_own_costs",
+   "an_article_sold_under_its_cost_is_found_after_three_orders_and_not_before",
+   "an_order_whose_goods_have_no_cost_is_in_no_sum_of_what_is_left_and_makes_no_margin_of_a_hundred"
+  ],
+  "remaining": "",
+  "commit": "4ea6d3f2"
+ },
+ "T10": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Enterprise/Files/StatementsAreTakenInOnceTest.php backend/tests/Feature/Enterprise/Treasury/WhatIsCountedOfMoneyTest.php backend/tests/Feature/Enterprise/Reconcile/WhatFollowsFromWhatTest.php backend/tests/Feature/Enterprise/Treasury/WhatMovedAndWhatItCostTest.php backend/tests/Feature/Enterprise/Reconcile/WhatDoesNotAgreeTest.php backend/tests/Feature/Enterprise/Treasury/WhatIsThereAndMayBeUsedTest.php backend/tests/Feature/Enterprise/Treasury/WhatPayersOweAndSentTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "two_statements_that_share_a_week_bring_each_movement_once_whichever_comes_first",
+   "what_is_pending_and_goes_out_is_not_free_and_all_of_it_is_added_up",
+   "a_payout_comes_in_two_parts_one_movement_brings_two_payouts_and_a_reference_inside_another_is_none",
+   "a_dispute_that_wants_an_answer_is_told_before_its_day_and_a_refund_that_waits_by_its_age",
+   "cash_of_a_carrier_is_followed_from_the_door_to_the_bank_less_its_fee",
+   "a_payout_is_followed_from_its_payments_over_fees_refunds_a_dispute_and_what_is_held",
+   "what_is_restricted_is_taken_off_once_and_told_with_its_reason",
+   "a_payout_in_dollars_for_sales_in_three_currencies_stays_in_dollars",
+   "three_hundred_taken_less_six_is_expected_as_two_hundred_and_ninety_four_until_the_bank_shows_it"
+  ],
+  "remaining": "",
+  "commit": "4ea6d3f2"
+ },
+ "T11": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Unit/Enterprise/Supply/WhatAConsignmentComesToTest.php backend/tests/Feature/Enterprise/Supply/WhoSuppliesCarriesAndTakesBackTest.php backend/tests/Feature/Enterprise/Supply/WhereGoodsStandTest.php backend/tests/Feature/Enterprise/Supply/WhatACountSaysTest.php backend/tests/Unit/Enterprise/Supply/WhatIsSaidOfLotsStoresAndCarriersTest.php backend/tests/Feature/Enterprise/Connect/WhatIsMadeOfACarriersWordsTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "two_articles_share_a_bill_by_weight_and_by_value_to_the_last_digit",
+   "a_tax_that_comes_back_is_no_cost_and_one_nobody_said_it_of_is_named",
+   "an_order_that_came_in_part_is_late_once",
+   "a_lot_that_will_not_be_sold_in_time_says_how_many_pieces_are_left",
+   "goods_under_doubt_or_over_their_day_are_never_moved_and_never_free_to_sell",
+   "the_lot_that_ends_first_goes_first_and_what_the_days_do_not_carry_is_left",
+   "a_faulty_lot_is_held_says_where_its_pieces_can_have_gone_and_leads_to_a_case_nobody_opened_yet",
+   "what_became_of_a_parcel_follows_from_its_whole_course"
+  ],
+  "remaining": "",
+  "commit": "4ea6d3f2"
+ },
+ "T12": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Enterprise/Technology/WhatAProjectBringsAndCostsTest.php backend/tests/Unit/Enterprise/Technology/WhatIsSubscribedByTheMonthTest.php backend/tests/Feature/Enterprise/Technology/WhatServicesCostAndHowTheyHoldTest.php backend/tests/Feature/Enterprise/Technology/WhatPeopleSayOfProjectsTest.php backend/tests/Architecture/ConnectReachesOnlyThroughTheGateTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "what_was_billed_collected_and_credited_stands_beside_it_and_never_in_it",
+   "who_holds_two_and_ends_one_pays_less_and_is_still_there",
+   "those_who_began_together_are_followed_month_by_month",
+   "who_began_in_a_month_is_followed_by_the_days_of_the_company",
+   "costs_find_their_project_by_an_approved_label_and_shared_ones_by_an_approved_driver_and_the_rest_stays_with_nobody",
+   "a_service_watched_for_a_fifth_of_a_day_kept_no_promise_and_one_down_too_long_broke_it",
+   "progress_is_told_against_the_plan_a_second_person_approved_and_never_from_changes_alone",
+   "what_changes_something_is_nowhere_in_the_words_of_the_connectors"
+  ],
+  "remaining": "",
+  "commit": "4ea6d3f2"
+ },
+ "T13": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Enterprise/Operations/ALongLogIsReadInTheBackgroundTest.php backend/tests/Feature/Enterprise/Operations/WhatIsKnownOfWorkTest.php backend/tests/Feature/Enterprise/Operations/HowWorkRunsTest.php backend/tests/Feature/Enterprise/Keep/HowOftenItIsFollowedTest.php backend/tests/Feature/Enterprise/Value/AnImprovementIsFollowedTest.php backend/tests/Feature/Enterprise/Tower/ThePagesThatLeadOnTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "test_steps_in_two_zones_doubled_and_out_of_order_are_one_way",
+   "test_a_case_is_cut_off_by_the_first_day_of_its_own_log",
+   "test_what_holds_things_up_is_told_by_the_time_that_passes_and_not_as_a_cause",
+   "a_case_is_as_written_or_left_a_step_out_or_took_another_order_and_an_open_one_is_none_of_these",
+   "test_it_goes_from_what_was_seen_to_what_was_learned_and_each_word_stands_for_itself",
+   "test_an_improvement_names_the_finding_and_the_chance_it_comes_from",
+   "test_a_saving_that_two_saw_is_approved_once_and_its_loss_is_kept",
+   "test_what_three_saw_is_one"
+  ],
+  "remaining": "",
+  "commit": "4ea6d3f2"
+ },
+ "T14": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Enterprise/Tower/HowTheCompanyDoesTest.php backend/tests/Feature/Enterprise/Tower/SeveralCompaniesTogetherTest.php backend/tests/Feature/Enterprise/Tower/EachCauseIsToldOnceTest.php backend/resources/js/pages/enterprise/tower/tower.test.mjs backend/tests/Feature/Enterprise/Views/AViewIsAskedTest.php backend/tests/Feature/Enterprise/Tower/TheOlderPagesKnowOfItTest.php backend/tests/Feature/Enterprise/Views/AFileOfAViewTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "test_a_company_without_odoo_is_scored_by_what_is_known_and_the_rest_is_named",
+   "test_a_company_of_unknown_business_gets_no_score_and_a_holding_gets_its_own",
+   "test_three_companies_and_two_currencies_are_added_at_the_rate_that_is_named",
+   "test_whoever_has_one_company_sees_that_one",
+   "test_one_cause_that_four_see_is_one_line_with_four_reasons",
+   "test_an_open_critical_one_is_never_behind_the_others_and_never_out_of_sight",
+   "all who saw it stand under one title, with why it is first and what is not known of it",
+   "test_what_is_told_of_several_leads_to_the_same_several",
+   "the_kind_of_business_decides_what_is_offered_and_never_what_may_be_seen",
+   "test_a_dashboard_can_begin_with_the_day_of_its_business",
+   "test_the_report_is_a_file_of_every_page_and_is_planned_by_what_plans_reports",
+   "the_right_to_a_file_is_asked_when_it_is_made_and_when_it_is_taken"
+  ],
+  "remaining": "",
+  "commit": "4ea6d3f2"
+ },
+ "T15": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Workforce/Governance/WhatAnEmployeeMayDoTest.php backend/tests/Feature/Enterprise/Crew/WhoHasWhichPartOfTheCenterTest.php backend/tests/Feature/Enterprise/Crew/EnterpriseToolsTest.php backend/tests/Feature/Workforce/Governance/PoliciesAndGrantsTest.php backend/tests/Feature/Workforce/Orders/GivingWorkTest.php backend/tests/Feature/Workforce/Costs/WhatAnOfficeMaySpendTest.php backend/tests/Feature/Workforce/Work/TakenAwayInTheMiddleTest.php backend/tests/Feature/Workforce/Governance/PausesAndStopsTest.php backend/tests/Feature/Enterprise/Crew/WhatIsTakenAwayEndsTheReadingTest.php backend/tests/Feature/Enterprise/Crew/NothingKeptOutlivesItsRightTest.php backend/tests/Feature/Workforce/Quality/IndependenceTest.php backend/tests/Feature/Workforce/Isolation/WhateverTheWordsSayTest.php backend/tests/Feature/Enterprise/Crew/NoTextOutsideCommandsAnEmployeeTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "the_narrowest_decides",
+   "each_role_sees_its_own_part_and_no_other",
+   "each_only_reads_and_can_be_told_nothing_that_reaches_outside",
+   "a_right_is_asked_of_the_person_and_of_the_employee_both",
+   "nobody_gives_what_they_do_not_hold_and_nothing_an_employee_never_holds",
+   "an_employee_gives_only_what_belongs_to_its_own_work_and_what_it_may",
+   "what_was_lent_widens_the_terms_for_its_work_and_its_act_and_never_the_person",
+   "the_limits_of_the_office_the_employee_and_the_piece_of_work_hold_together",
+   "taken_away_in_the_middle_the_next_step_is_not_begun_and_nothing_is_handed_over",
+   "a_stop_is_asked_first_and_confirmed_when_the_last_work_has_come_to_rest",
+   "what_is_taken_away_while_it_waits_or_between_two_steps_is_not_read_any_more",
+   "what_was_made_of_a_rent_closes_with_the_right_to_see_expenses",
+   "no_employee_reviews_itself_its_manager_its_team_or_whoever_reviews_it",
+   "every_act_there_is_is_allowed_and_refused_by_the_rules_and_by_no_sentence",
+   "a_contract_a_procedure_and_a_readme_that_give_orders_are_material",
+   "what_a_persuaded_employee_would_call_does_not_exist",
+   "what_is_never_done_is_done_by_nobody_at_any_level_with_anything_lent_or_approved"
+  ],
+  "remaining": "",
+  "commit": "4ea6d3f2"
+ },
+ "T16": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Enterprise/Assurance/MoneyThatSeemsToBeMissingTest.php backend/tests/Feature/Enterprise/Terms/WhatHappensBesideWhatWasAgreedTest.php backend/tests/Feature/Enterprise/Planning/ABudgetHasVersionsTest.php backend/tests/Feature/Enterprise/Hub/WhoHearsTest.php backend/tests/Feature/Enterprise/Trust/WhatStandsInTheWayOfAFigureTest.php backend/tests/Feature/Enterprise/Keep/WhenSomethingIsGoneTest.php backend/tests/Feature/Enterprise/Keep/HowThingsAreDoneTest.php backend/tests/Feature/Enterprise/Life/FromOneVersionToTheNextTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "test_an_order_is_suspected_only_where_nothing_makes_it_right",
+   "a_newer_version_takes_over_in_the_middle_of_a_year_and_each_counts_its_own_days",
+   "a_revision_of_june_leaves_what_may_was_measured_against",
+   "played_again_each_effect_is_there_once_and_everybody_was_told_before",
+   "a_changed_shape_is_told_once_to_whoever_may_see_it",
+   "watching_that_ended_is_no_outage",
+   "a_replaced_one_rules_nothing_today_and_is_found_for_a_case_of_last_year",
+   "a_version_that_would_change_what_was_read_says_so_first_and_can_be_gone_back_from"
+  ],
+  "remaining": "",
+  "commit": "4ea6d3f2"
+ },
+ "T17": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Unit/Intelligence/Response/ResponseTest.php backend/tests/Unit/Intelligence/Forecast/AheadTest.php backend/tests/Feature/Enterprise/WhatIf/WhatMayComeIsToldAndLookedAtTest.php backend/tests/Unit/Intelligence/ForecastEngineTest.php backend/tests/Unit/Intelligence/AMethodHasItsVersionTest.php backend/tests/Unit/Intelligence/WhatIf/ScenarioModelsTest.php backend/tests/Feature/Enterprise/WhatIf/EveryQuestionStandsOnItsGroundTest.php backend/tests/Feature/Enterprise/WhatIf/AQuestionIsTriedAndKeptTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "a_series_that_knows_its_future_is_not_believed",
+   "a_week_that_goes_on_and_a_day_to_come_are_not_in_it",
+   "too_short_a_history_says_how_much_it_takes",
+   "the_first_word_of_a_week_stands_and_what_came_is_put_beside_it",
+   "the_method_is_chosen_by_backtest_not_by_preference",
+   "a_line_is_seen_ahead_and_told_with_its_range_and_its_miss",
+   "one_that_misses_often_is_put_to_a_person_before_it_is_told_as_less_sure",
+   "every_method_has_a_version_and_that_version_says_what_it_said",
+   "the_same_levers_give_the_same_figures_to_the_digit_from_what_was_kept",
+   "trying_and_keeping_writes_nowhere_else",
+   "the_database_itself_lets_nobody_change_one_that_was_kept"
+  ],
+  "remaining": "",
+  "commit": "4ea6d3f2"
+ },
+ "T18": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/js/components/enterprise/blocks.test.mjs backend/resources/js/i18n/i18n.test.mjs backend/resources/js/components/enterprise/sharedParts.test.mjs backend/resources/js/lib/contrast.test.mjs mobile/test/enterprise_frame_test.dart mobile/test/enterprise_blocks_test.dart mobile/test/enterprise_views_test.dart mobile/test/enterprise_tower_test.dart docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "every kind of block and every state has its answer, and each is drawn in both languages",
+   "every English key has an Arabic one",
+   "nothing stands on a side: what is at the beginning in one language is at the end in the other",
+   "where there is little room the choices stand behind one line that says what is set, and the file at the end",
+   "nothing there, nothing connected, partly there and old are four things",
+   "a closed view says so and is no error, one that broke can be asked again, and one being read is a skeleton",
+   "what is pressed can be reached and pressed with the keyboard, and shows that it was reached",
+   "ordinary and muted text are readable on every surface, in both themes",
+   "the tower in Arabic and in large text says everything and nothing runs over",
+   "a state that is not known is named as such, and hides nothing",
+   "nothing is left of a page whose right was taken away",
+   "all who saw it stand under one title, and whoever may only read presses nothing"
+  ],
+  "remaining": "Screens are held by tests of the web and of Flutter; no phone and no browser of a person was used.",
+  "commit": "4ea6d3f2"
+ },
  "T19": {
   "state": "PARTIAL",
   "flags": [
@@ -6015,6 +6344,95 @@
   ],
   "remaining": "Nobody from outside has tried to break in.",
   "commit": "dcce526b"
+ },
+ "A": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Enterprise/Scenarios/ATest.php backend/tests/Feature/Enterprise/Scenarios/AByAnEmployeeTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "one_order_that_a_shop_the_books_a_payer_a_bank_and_two_platforms_know_is_one_sale",
+   "the_other_owner_tries_every_way_with_the_numbers_of_the_first",
+   "one_employee_in_two_offices_reads_in_each_what_is_of_its_company"
+  ],
+  "remaining": "All of it is invented data. No agent of a person's own chat reads the center: only employees of an office do.",
+  "commit": "4ea6d3f2"
+ },
+ "B": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Enterprise/Scenarios/BTest.php backend/tests/Feature/Enterprise/Crew/TheWorkOfSeveralOverTheCenterTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "a_budget_that_was_raised_is_one_finding_four_people_read_and_one_of_them_answers",
+   "a_campaign_in_question_ends_in_a_recommendation_and_in_no_act"
+  ],
+  "remaining": "In the scene four people read and answer; the same way done by employees is held by TheWorkOfSeveralOverTheCenterTest.",
+  "commit": "4ea6d3f2"
+ },
+ "C": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Enterprise/Scenarios/CTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "what_is_expected_stands_beside_what_came_and_goods_cost_their_way_once"
+  ],
+  "remaining": "Invented data; no payer, bank or carrier was asked.",
+  "commit": "4ea6d3f2"
+ },
+ "D": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Enterprise/Scenarios/DTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "subscriptions_bills_and_a_file_tell_a_company_without_odoo_and_no_book_is_made_up"
+  ],
+  "remaining": "Invented data; no payer of subscriptions and no cloud was asked. Statements of accounts are told as unavailable, as they should be.",
+  "commit": "4ea6d3f2"
+ },
+ "E": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Enterprise/Scenarios/ETest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "a_right_that_ends_is_one_event_and_one_task_and_a_silence_is_no_outage"
+  ],
+  "remaining": "Services count as told for three days after the last word of who watches them, so a silence is named on the fourth day and not at once.",
+  "commit": "4ea6d3f2"
+ },
+ "F": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Enterprise/Scenarios/FTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "an_order_that_came_in_with_the_facts_is_read_and_moves_nothing",
+   "what_is_taken_away_or_stands_still_is_read_by_nobody_and_goes_on_by_the_rights_of_that_moment",
+   "when_the_money_ends_what_costs_stops_and_what_is_free_goes_on"
+  ],
+  "remaining": "The order stands in the name of a campaign; one in a contract, a procedure or a readme is held by NoTextOutsideCommandsAnEmployeeTest.",
+  "commit": "4ea6d3f2"
+ },
+ "G": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Enterprise/Scenarios/GTest.php docs/v7/TEST_FAMILIES.md",
+  "tests": [
+   "one_saving_that_two_saw_is_approved_once_and_what_it_really_came_to_stays"
+  ],
+  "remaining": "Invented data; what a saving really came to is written by a person.",
+  "commit": "4ea6d3f2"
  },
  "H": {
   "state": "TESTED",
