@@ -10,6 +10,7 @@ import { useRoute } from 'vue-router';
 import CenterNavSheet from './CenterNavSheet.vue';
 import PagesRow from '../frame/PagesRow.vue';
 import UiIcon from '../UiIcon.vue';
+import { useNarrow } from '../../composables/useNarrow.js';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
@@ -28,6 +29,7 @@ const props = defineProps({
 const route = useRoute();
 const { t } = useI18n();
 
+const narrow = useNarrow();
 const open = ref(false);
 const sheet = ref(null);
 
@@ -46,21 +48,23 @@ watch(() => route.path, () => { open.value = false; });
 </script>
 
 <template>
-  <div v-if="pageCount > (evenOne ? 0 : 1)" class="cnav">
-    <PagesRow :key="current?.key" :pages="pages.length > 1 ? pages : []" :label="current ? groupName(current) : t(center.title)">
-      <template #lead>
-        <button type="button" class="cnav__all" aria-haspopup="dialog" :aria-expanded="open" :title="t('nav.ofCenter')" @click="open = true">
-          <span>{{ current ? groupName(current) : t('legal.frame.sections') }}</span>
-          <UiIcon class="cnav__caret" name="down" :size="14" />
-        </button>
-      </template>
-      <template v-if="ask" #end>
-        <button type="button" class="cnav__look" aria-haspopup="dialog" :aria-label="t(center.search.label)" :title="t(center.search.label)" @click="look"><UiIcon name="search" :size="18" /></button>
-      </template>
-    </PagesRow>
+  <Teleport defer to="#row-pages" :disabled="!narrow">
+    <div v-if="pageCount > (evenOne ? 0 : 1)" class="cnav">
+      <PagesRow :key="current?.key" :pages="pages.length > 1 ? pages : []" :label="current ? groupName(current) : t(center.title)">
+        <template #lead>
+          <button type="button" class="cnav__all" aria-haspopup="dialog" :aria-expanded="open" :title="t('nav.ofCenter')" @click="open = true">
+            <span>{{ current ? groupName(current) : t('legal.frame.sections') }}</span>
+            <UiIcon class="cnav__caret" name="down" :size="14" />
+          </button>
+        </template>
+        <template v-if="ask" #end>
+          <button type="button" class="cnav__look" aria-haspopup="dialog" :aria-label="t(center.search.label)" :title="t(center.search.label)" @click="look"><UiIcon name="search" :size="18" /></button>
+        </template>
+      </PagesRow>
 
-    <CenterNavSheet ref="sheet" :open="open" :center="center" :groups="groups" :ask="ask" :named="named" @close="open = false" />
-  </div>
+      <CenterNavSheet ref="sheet" :open="open" :center="center" :groups="groups" :ask="ask" :named="named" @close="open = false" />
+    </div>
+  </Teleport>
 </template>
 
 <style scoped>
@@ -84,7 +88,7 @@ watch(() => route.path, () => { open.value = false; });
     cursor: pointer;
 }
 .cnav__all:hover, .cnav__look:hover { background: var(--up); }
-.cnav__all { min-width: 0; }
+.cnav__all { flex: 0 1 auto; min-width: 0; }
 .cnav__all > span { overflow: hidden; text-overflow: ellipsis; }
 .cnav__caret { color: var(--text-3); }
 .cnav__look { width: 40px; margin-inline-start: auto; padding: 0; }

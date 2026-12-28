@@ -92,7 +92,7 @@ const basis = computed(() => {
     text-decoration: none;
     color: inherit;
 }
-@media (max-width: 640px) { .tile { padding-inline: var(--space-4); } }
+@media (max-width: 640px) { .tile { padding-inline: var(--space-4); } .tile .tile__value { font-size: var(--type-4); font-weight: 400; } }
 .tile--link { position: relative; transition: background-color var(--time-quick) var(--spring); }
 /* The whole tile opens, and what is asked about it stays its own. */
 .tile__label a { color: inherit; text-decoration: none; }

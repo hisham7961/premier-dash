@@ -49,6 +49,7 @@ function along(event) {
     position: relative;
     display: inline-flex;
     justify-self: start;
+    width: fit-content;
     max-width: 100%;
     padding: var(--space-1);
     overflow-x: auto;

@@ -203,7 +203,7 @@ watch(() => filters.query, () => load(), { deep: true });
 }
 .lede__figure {
     margin: var(--space-1) 0 0;
-    font-size: var(--type-6);
+    font-size: clamp(var(--type-5), 7vw, var(--type-6));
     line-height: var(--leading-tight);
     font-weight: 500;
     color: var(--text);

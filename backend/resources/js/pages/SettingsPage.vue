@@ -21,7 +21,7 @@ import { useAuthStore } from '../stores/auth.js';
 import { useUiStore } from '../stores/ui.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDateTime, formatList } from '../lib/format.js';
-import { inLocale } from '../lib/bilingual.js';
+import { asWritten, inLocale } from '../lib/bilingual.js';
 
 const auth = useAuthStore();
 const ui = useUiStore();
@@ -125,7 +125,7 @@ if (!auth.isFromOutside) onMounted(identities.load);
                 <div v-if="!auth.isFromOutside"><dt>{{ t('settings.reportingCurrency') }}</dt><dd>{{ auth.reportingCurrency }}</dd></div>
                 <div v-if="!auth.isFromOutside">
                     <dt>{{ t('filters.companies') }}</dt>
-                    <dd dir="auto">{{ formatList(auth.companies.map((c) => c.name), locale) }}</dd>
+                    <dd>{{ formatList(auth.companies.map((c) => asWritten(c.name)), locale) }}</dd>
                 </div>
             </dl>
         </UiCard>

@@ -113,8 +113,8 @@ const value = computed(() => props.item?.value ?? null);
 
 .item__summary {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-2) var(--space-4);
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-2) var(--space-3);
     align-items: center;
     padding: var(--space-3) var(--space-5);
     cursor: pointer;
@@ -124,8 +124,9 @@ const value = computed(() => props.item?.value ?? null);
    that opens is the same affordance. */
 .item__summary:hover { background: var(--surface-sunken); }
 
+@media (max-width: 899px) { .item__summary > :not(.item__identity) { grid-column: 2; } .item__where { justify-content: flex-start; } }
 @media (min-width: 900px) {
-    .item__summary { grid-template-columns: minmax(0, 2fr) auto auto; }
+    .item__summary { grid-template-columns: auto minmax(0, 1fr) auto 6rem; }
 }
 
 .item__identity {
@@ -191,5 +192,10 @@ const value = computed(() => props.item?.value ?? null);
     font-size: var(--type-0);
     color: var(--text-subtle);
     white-space: nowrap;
+}
+/* What is counted stands under what is counted. */
+@media (min-width: 900px) {
+    .item__figures { display: grid; grid-template-columns: 7rem 8rem 5rem 9rem; }
+    .item__value { text-align: end; }
 }
 </style>

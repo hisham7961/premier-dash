@@ -4,7 +4,7 @@
  *
  *     <InBar place="scope"><ScopePill /></InBar>
  *
- * The page goes on owning it. In a small window only the name goes up, and the rest stands where the page wrote it.
+ * The page goes on owning it. In a small window whose figures they are and over which days stands in the row beneath the pages of the area.
  */
 import { computed } from 'vue';
 import { useNarrow } from '../../composables/useNarrow.js';
@@ -14,9 +14,9 @@ const props = defineProps({
 });
 
 const narrow = useNarrow();
-const stays = computed(() => narrow.value && props.place !== 'name');
+const to = computed(() => (narrow.value && props.place === 'scope' ? '#row-scope' : `#bar-${props.place}`));
 </script>
 
 <template>
-  <Teleport defer :to="`#bar-${place}`" :disabled="stays"><slot /></Teleport>
+  <Teleport defer :to="to"><slot /></Teleport>
 </template>

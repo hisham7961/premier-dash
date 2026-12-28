@@ -315,6 +315,15 @@ a:hover { text-decoration-color: currentColor; }
 }
 
 /*
+ * Digits run left to right and a name runs the way its letters do, but where they begin is the edge of the page: a figure under
+ * its label, a Latin name in an Arabic list. Weightless, so that a part that places its own figures does.
+ */
+:where(html[dir='rtl'] .num),
+:where(html[dir='rtl'] :is(p, dd)[dir='ltr']),
+:where(html[dir='rtl'] [dir='auto']:not(p, input, textarea, blockquote, pre, article)) { text-align: right; }
+:where(html[dir='ltr'] [dir='auto']:not(p, input, textarea, blockquote, pre, article)) { text-align: left; }
+
+/*
  * A formatted date or time, which is not a number.
  *
  * `.num` forces left-to-right, which is right for a figure and wrong for "13 ديسمبر 2026،

@@ -88,6 +88,13 @@ function weight({ metric, tone }) {
     border-inline-start: 1px solid var(--border);
 }
 .strip__figure:last-child:nth-child(odd) { grid-column: 1 / -1; }
+/* In a narrow place each figure has a line of its own, and all of them end at one edge. */
+@container (max-width: 27.99rem) {
+    .strip__figures { grid-template-columns: minmax(0, 1fr); }
+    .strip__figure { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: var(--space-4); padding-block: var(--space-3); }
+    .strip__figure .strip__value { margin: 0; font-size: var(--type-2); font-weight: 500; }
+    .strip__note { grid-column: 1 / -1; }
+}
 .strip__label {
     font-size: var(--type-1);
     line-height: var(--leading-head);

@@ -8,9 +8,10 @@
  * eyes for the row finds all of them. A page with words in `apart` stands under "more" in any case, below those words. A `key`
  * is only needed where `to` is no string. `lead` and `end` hold what stands before and after the row.
  */
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useSlots, watch } from 'vue';
 import DropMenu from '../ui/DropMenu.vue';
 import UiIcon from '../UiIcon.vue';
+import { useNarrow } from '../../composables/useNarrow.js';
 import { useSlidingMark } from '../../composables/useSlidingMark.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -35,17 +36,33 @@ const current = computed(() => props.pages.findIndex((page) => page.current));
 const { place, ready } = useSlidingMark(row, mark, () => (current.value < 0 ? null : keyOf(props.pages[current.value])), '[aria-current="page"]');
 
 const MORE = 104;
-const GAP = 4;
+
+/** What a link takes with its name in full, also where it stands shortened. */
+function widthOf(link) {
+    const name = link.querySelector?.('.pages__name');
+
+    return link.offsetWidth + (name ? Math.max(0, name.scrollWidth - name.clientWidth) : 0);
+}
+
+/**
+ * A small window has no room for the area, the pages beside this one and a way to the rest: there the page being read is the
+ * button that opens the others.
+ */
+const narrow = useNarrow();
+const slots = useSlots();
+const isOneButton = computed(() => narrow.value && Boolean(slots.lead) && current.value >= 0 && under.value.length > 0);
+const listed = computed(() => (isOneButton.value ? props.pages.map((_, index) => index) : under.value));
 
 function fit() {
     const all = [...row.value?.querySelectorAll?.('a') ?? []];
     const wide = outer.value?.clientWidth ?? 0;
     if (wide === 0 || all.length === 0) { under.value = apart(); return; }
 
+    const gap = Number.parseFloat(globalThis.getComputedStyle?.(row.value)?.columnGap) || 4;
     const beside = [...outer.value.children].filter((one) => one !== row.value && one.dataset?.more === undefined)
-        .reduce((sum, one) => sum + one.offsetWidth + GAP * 2, 0);
-    const widths = all.map((one) => one.offsetWidth + GAP);
-    const room = wide - beside - GAP * 2;
+        .reduce((sum, one) => sum + one.offsetWidth + 8, 0);
+    const widths = all.map((one) => widthOf(one) + gap);
+    const room = wide - beside - 8;
     if (!isApart.value.includes(true) && widths.reduce((sum, one) => sum + one, 0) <= room) { under.value = []; return; }
 
     // What is being read has its place first, and the others take what is left in their order.
@@ -73,7 +90,7 @@ watch(() => props.pages, async () => { await nextTick(); fit(); }, { deep: true 
 </script>
 
 <template>
-  <div ref="outer" class="pages" :class="`pages--${look}`">
+  <div ref="outer" class="pages" :class="[`pages--${look}`, { 'pages--one': isOneButton }]">
     <slot name="lead" />
     <nav v-if="pages.length > 0" ref="row" class="pages__row" :aria-label="label">
       <span v-show="ready" ref="mark" class="pages__mark" :style="place" aria-hidden="true" />
@@ -84,12 +101,12 @@ watch(() => props.pages, async () => { await nextTick(); fit(); }, { deep: true 
       ><span class="pages__name">{{ page.label }}</span><span v-if="page.rests" class="pages__rests">{{ t('legal.atRest.off') }}</span></router-link>
     </nav>
     <span v-if="under.length > 0" data-more class="pages__more">
-      <DropMenu side="end">
-        <template #opener>{{ t('nav.more') }}<UiIcon name="down" :size="14" /></template>
+      <DropMenu side="end" :look="isOneButton ? 'chosen' : 'quiet'">
+        <template #opener><span class="pages__name">{{ isOneButton ? pages[current].label : t('nav.more') }}</span><UiIcon name="down" :size="14" /></template>
         <template #default="{ close }">
-          <template v-for="(index, nth) in under" :key="keyOf(pages[index])">
-            <span v-if="pages[index].apart && !pages[under[nth - 1]]?.apart" class="pages__apart">{{ pages[index].apart }}</span>
-            <router-link :to="pages[index].to" @click="close()">{{ pages[index].label }}<span v-if="pages[index].rests" class="pages__rests">{{ t('legal.atRest.off') }}</span></router-link>
+          <template v-for="(index, nth) in listed" :key="keyOf(pages[index])">
+            <span v-if="pages[index].apart && !pages[listed[nth - 1]]?.apart" class="pages__apart">{{ pages[index].apart }}</span>
+            <router-link :to="pages[index].to" :aria-current="pages[index].current ? 'page' : undefined" @click="close()">{{ pages[index].label }}<span v-if="pages[index].rests" class="pages__rests">{{ t('legal.atRest.off') }}</span></router-link>
           </template>
         </template>
       </DropMenu>
@@ -100,6 +117,7 @@ watch(() => props.pages, async () => { await nextTick(); fit(); }, { deep: true 
 
 <style scoped>
 .pages {
+    position: relative;
     display: flex;
     align-items: center;
     gap: var(--space-2);
@@ -138,6 +156,9 @@ watch(() => props.pages, async () => { await nextTick(); fit(); }, { deep: true 
 .pages__page--under { position: absolute; visibility: hidden; }
 .pages__mark { position: absolute; z-index: 0; border-radius: var(--corner-pill); background: var(--bone); transform-origin: 0 0; }
 .pages__more { flex: none; }
+.pages--one .pages__row { position: absolute; inset-inline: 0; visibility: hidden; }
+.pages--one .pages__more { flex: 0 1 auto; min-width: 0; }
+.pages--one .pages__more :deep(.drop) { max-width: 100%; }
 .pages__apart { padding: var(--space-3) var(--space-3) var(--space-1); font-size: var(--type-0); color: var(--text-3); }
 .pages__rests { font-size: var(--type-0); color: var(--text-3); }
 

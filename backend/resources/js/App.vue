@@ -73,6 +73,9 @@ onBeforeUnmount(() => stopSessionWatch?.());
         <div class="shell__main">
             <TopBar v-if="!bare" />
             <PagesRow v-if="!bare && beside" :key="beside.key" class="shell__pages" :pages="beside.pages" :label="beside.name" />
+            <div v-if="!bare" id="row-pages" />
+            <!-- In a small window: whose figures and over which days. One row, in the same place on every page. -->
+            <div v-if="!bare" class="shell__scope"><div id="row-scope" /></div>
 
             <AlertBanner
                 v-if="!ui.online"
@@ -126,6 +129,9 @@ onBeforeUnmount(() => stopSessionWatch?.());
 .shell__main { display: flex; flex-direction: column; min-width: 0; min-height: 100vh; }
 .shell__content { flex: 1; min-width: 0; outline: none; }
 .shell__pages { margin-block-end: var(--space-2); padding-inline: var(--space-3); }
+.shell__scope { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: 0 var(--space-3) var(--space-2); }
+.shell__scope:not(:has(> * > *)) { display: none; }
+.shell__scope > * { display: contents; }
 .shell__skip {
     position: fixed;
     inset-block-start: var(--space-2);

@@ -92,7 +92,7 @@ export const wideAs = (text, each = 7.2) => String(text ?? '').length * each;
 export function thinned(names, width, { room = 14, least = 1 } = {}) {
     const count = names.length;
     if (count === 0) return new Set();
-    const need = Math.max(...names.map((name) => wideAs(name))) + room;
+    const need = Math.max(...names.map((name) => wideAs(name))) * 1.5 + room;
     const step = Math.max(least, Math.ceil((need * count) / Math.max(width, 1)));
     const nice = [1, 2, 3, 4, 5, 6, 7, 10, 12, 14, 15, 20, 24, 28, 30, 50, 60, 100].find((one) => one >= step) ?? step;
     const shown = new Set();

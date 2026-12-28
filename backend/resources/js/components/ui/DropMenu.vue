@@ -8,10 +8,10 @@
  */
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 
-defineProps({
+const props = defineProps({
     /** Said of the button where its own words do not say it. */
     label: { type: String, default: null },
-    /** The look of the button: `quiet` is a word, `round` a mark by itself. */
+    /** The look of the button: `quiet` is a word, `round` a mark by itself, `chosen` the place somebody is in. */
     look: { type: String, default: 'quiet' },
     /** The side of the button the panel begins at: `start` or `end`. */
     side: { type: String, default: 'end' },
@@ -23,10 +23,22 @@ const open = ref(false);
 
 const choices = () => [...panel.value?.querySelectorAll('a[href], button:not([disabled]), input') ?? []];
 
+/** How far the panel is moved so that it stands in the window as a whole. */
+const moved = ref(0);
+function keepInWindow() {
+    const [box, wide] = [root.value?.getBoundingClientRect?.(), panel.value?.offsetWidth ?? 0];
+    if (!box || wide === 0) return;
+    const endsWithButton = (props.side === 'end') !== (document.documentElement.dir === 'rtl');
+    const left = endsWithButton ? box.right - wide : box.left;
+    const room = document.documentElement.clientWidth - 12 - wide;
+    moved.value = Math.max(12, Math.min(left, room)) - left;
+}
+
 async function toggle() {
     open.value = !open.value;
     if (!open.value) return;
     await nextTick();
+    keepInWindow();
     choices()[0]?.focus?.({ preventScroll: true });
 }
 
@@ -69,7 +81,7 @@ defineExpose({ close });
   <span ref="root" class="drop" @keydown="onKeydown">
     <button type="button" class="drop__opener" :class="`drop__opener--${look}`" :aria-expanded="open" :aria-label="label ?? undefined" :title="look === 'round' ? label : null" @click="toggle"><slot name="opener" :open="open" /></button>
     <Transition name="opens">
-      <span v-if="open" ref="panel" class="drop__panel" :class="`drop__panel--${side}`"><slot :close="close" /></span>
+      <span v-if="open" ref="panel" class="drop__panel" :class="`drop__panel--${side}`" :style="{ translate: `${moved}px` }"><slot :close="close" /></span>
     </Transition>
   </span>
 </template>
@@ -95,6 +107,7 @@ defineExpose({ close });
 }
 .drop__opener:hover { color: var(--text); }
 .drop__opener[aria-expanded='true'] { background: var(--up); color: var(--text); }
+.drop__opener--chosen, .drop__opener--chosen:is(:hover, [aria-expanded='true']) { min-width: 0; max-width: 100%; background: var(--bone); color: var(--on-bone); }
 .drop__opener--round { width: 48px; height: 48px; padding: 0; background: var(--tile); color: var(--text); }
 .drop__opener--round:hover { background: var(--bone); color: var(--on-bone); }
 .drop__panel {

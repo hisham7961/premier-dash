@@ -380,4 +380,10 @@ watch(() => filters.query, () => load(), { deep: true });
     padding-top: var(--space-3);
 }
 .ageing__value--total { font-weight: 500; }
+@media (max-width: 640px) {
+    .ageing tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+    .ageing :is(th, td) { padding-block: var(--space-1); }
+    .ageing__bar { order: 1; grid-column: 1 / -1; width: auto; }
+    .ageing td:empty { display: none; }
+}
 </style>

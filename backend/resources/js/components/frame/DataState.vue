@@ -45,7 +45,7 @@ const isOld = computed(() => quiet.value.some(({ kind }) => kind !== 'demo'));
 <template>
   <InBar place="state">
     <DropMenu class="state" :class="{ 'state--old': isOld }">
-      <template #opener><UiIcon :name="isOld ? 'alert' : 'sync'" :size="16" /><span>{{ t('freshness.lastUpdated') }} {{ age }}</span></template>
+      <template #opener><UiIcon :name="isOld ? 'alert' : 'sync'" :size="16" /><span class="state__words">{{ t('freshness.lastUpdated') }} {{ age }}</span></template>
       <span class="told">
         <span class="told__line">{{ formatFacts([`${t('freshness.lastUpdated')} ${age}`, oldest, cadence], locale) }}</span>
         <span v-if="several" class="told__accounts"><span v-for="account in accounts" :key="account.name" class="told__account"><bdi>{{ asWritten(account.name) }}</bdi><bdi>{{ at(account.data_as_of) }}</bdi></span></span>
@@ -67,5 +67,5 @@ const isOld = computed(() => quiet.value.some(({ kind }) => kind !== 'demo'));
 .told__account { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-4); color: var(--text-2); }
 .told__note { padding-block-start: var(--space-3); border-block-start: 1px solid var(--line); color: var(--text-2); }
 .told__note strong { display: block; color: var(--text); }
-@media (max-width: 899px) { .state :deep(.drop__opener) { min-height: 44px; padding-inline: var(--space-3); } }
+@media (max-width: 899px) { .state :deep(.drop__opener) { width: 40px; min-height: 40px; padding: 0; } .state__words { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); } }
 </style>

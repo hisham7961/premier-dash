@@ -67,11 +67,12 @@ const cut = computed(() => (total.value > looks.value.length
 .turn { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .earlier { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
 .earlier details + details { border-block-start: 1px solid var(--border); }
-.earlier summary { display: grid; gap: var(--space-1) var(--space-4); padding: var(--space-3) var(--space-4); cursor: pointer; }
+.earlier summary > :not(time) { grid-column: -2 / -1; }
+.earlier summary { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-1) var(--space-4); padding: var(--space-3) var(--space-4); cursor: pointer; }
 .earlier summary:hover { background: var(--surface-sunken); }
 .earlier time { font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); font-variant-numeric: tabular-nums; }
 .earlier__whole { padding: var(--space-1) var(--space-4) var(--space-5); }
 @media (min-width: 720px) {
-    .earlier summary { grid-template-columns: 9rem minmax(0, 1fr); }
+    .earlier summary { grid-template-columns: auto 9rem minmax(0, 1fr); }
 }
 </style>

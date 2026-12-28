@@ -149,5 +149,5 @@ const namedOne = computed(
     background: var(--up);
 }
 .pill__caret { color: var(--text-3); }
-@media (max-width: 899px) { .pill { min-height: 44px; padding-inline: var(--space-3); } }
+@media (max-width: 899px) { .pill { min-height: 44px; padding-inline: var(--space-3); } .pill > :first-child { display: none; } }
 </style>

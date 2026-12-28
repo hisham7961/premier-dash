@@ -472,12 +472,14 @@ function ariaSort(column) {
     /* Two lines, and the rest where somebody opens the row. */
     .table--folded thead { position: static; display: block; width: auto; height: auto; clip-path: none; padding-inline: var(--inset); }
     .table--folded thead tr { flex-direction: row; justify-content: space-between; gap: var(--space-3); padding: var(--space-1) 0; padding-inline-end: var(--space-7); background: none; }
+    /* One heading by itself says nothing the row does not. */
+    .table--folded thead:not(:has(.th--figure)) { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
     .table--folded th { padding: 0; border: 0; }
     .table--folded th:not(.th--name, .th--figure) { display: none; }
     .table--folded tbody tr { padding-inline-end: calc(var(--inset) + var(--space-6)); }
     .table--folded tbody tr:not(.tr--open) {
         display: grid;
-        grid-template: 'name figure' auto 'second state' auto / minmax(0, 1fr) auto;
+        grid-template: 'name figure' auto 'second state' auto / minmax(40%, 1fr) fit-content(60%);
         align-items: baseline;
         gap: var(--space-1) var(--space-3);
     }
@@ -487,10 +489,13 @@ function ariaSort(column) {
     .table--folded tbody tr:not(.tr--open) > td.td--second,
     .table--folded tbody tr:not(.tr--open) > td.td--state { display: block; min-width: 0; padding: 0; }
     .table--folded tbody tr:not(.tr--open) > td::before { content: none; }
-    .table--folded tbody tr:not(.tr--open) > .td--name { grid-area: name; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; font-size: var(--type-1); }
+    .table--folded tbody tr:not(.tr--open) > .td--name { grid-area: name; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: var(--type-1); }
+    .table--folded tbody tr:not(.tr--open) > .td--name > :deep(:is(a, .as-text):first-child) { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
     .table--folded tbody tr:not(.tr--open) > .td--figure { grid-area: figure; justify-self: end; font-weight: 500; }
+    /* A figure in words goes on in a new line; digits by themselves never break. */
+    .table--folded tbody tr:not(.tr--open) > .td--figure > :deep(*) { white-space: normal; text-align: end; }
     .table--folded tbody tr:not(.tr--open) > .td--second { grid-area: second; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--type-0); color: var(--text-3); }
-    .table--folded tbody tr:not(.tr--open) > .td--state { grid-area: state; justify-self: end; font-size: var(--type-0); }
+    .table--folded tbody tr:not(.tr--open) > .td--state { grid-area: state; justify-self: end; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: var(--type-0); }
     .table--folded tfoot td:not(.td--nothing) { display: flex; }
     .td__open {
         position: absolute;
