@@ -11,10 +11,12 @@ use App\Domain\Enterprise\Tower\HealthKeptDaily;
 use App\Domain\Strategy\Center\Turns;
 use App\Domain\Strategy\Said;
 use App\Domain\Strategy\Scoring\ScoreDesk;
+use App\Domain\Strategy\Scoring\ScoreModels;
 use App\Models\ConsolidationGroup;
 use App\Models\LegalEntity;
 use App\Models\StrategyScore;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Lang;
 use Tests\Support\TowerOfTheWorld;
 use Tests\TestCase;
 
@@ -115,6 +117,23 @@ final class HowTheCompanyDoesTest extends TestCase
         $told = $this->page('health', $this->ours);
         $goods = array_find($told['blocks']['dimensions']['rows'], static fn (array $one): bool => str_starts_with($one['key'], 'marketing'));
         self::assertArrayNotHasKey('weight', $goods['cells'], 'A holding is not judged by its advertising.');
+    }
+
+    public function test_every_score_and_each_of_its_parts_has_a_name_in_both_languages(): void
+    {
+        $silent = [];
+        $scores = app(ScoreModels::class)->all();
+
+        foreach ($scores as $one) {
+            foreach (['en', 'ar'] as $language) {
+                foreach ([(string) $one->name, ...array_map(static fn (string $part): string => $one->words.'.'.$part, array_keys($one->weights))] as $key) {
+                    Lang::has($key, $language, false) || $silent[] = "{$one->key}: {$key} ({$language})";
+                }
+            }
+        }
+
+        $this->assertGreaterThan(15, count($scores));
+        $this->assertSame([], $silent);
     }
 
     public function test_once_a_day_it_is_kept_for_the_first_page_and_only_whoever_may_see_all_of_it_reads_it(): void

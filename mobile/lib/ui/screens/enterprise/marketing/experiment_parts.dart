@@ -20,6 +20,12 @@ const _stands = {'running': Signal.info, 'ended': Signal.warning, 'read': Signal
 Widget experimentChip(Strings strings, Json one) =>
     StateChip(adSay(strings, 'states.${one['state']}'), _stands[one['state']] ?? Signal.none);
 
+/// Whether it was ended before the last day that was said for it. Days stand as they are written, so they compare as words.
+bool hasEndedEarly(Json one) => switch ((one['ends_on'], one['planned_until'])) {
+  (final String last, final String planned) => last.compareTo(planned) < 0,
+  _ => false,
+};
+
 /// From when to when it ran, or that nobody has said a day.
 String daysOf(BuildContext context, Json one) {
   final strings = Strings.of(context);

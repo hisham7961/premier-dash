@@ -89,7 +89,7 @@ const parts = computed(() => [
                 <div v-for="one in line.texts" :key="one.key" class="rests__note">
                   <router-link v-if="one.to" :to="one.to"><bdi>{{ one.name }}</bdi></router-link>
                   <bdi v-else>{{ one.name }}</bdi>
-                  <strong v-if="one.standing"> {{ one.standing }}</strong>
+                  <strong v-if="one.standing">{{ ' ' }}{{ one.standing }}</strong>
                 </div>
               </li>
             </ul>

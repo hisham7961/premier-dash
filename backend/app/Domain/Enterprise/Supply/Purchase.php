@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Enterprise\Supply;
 
 use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 
 /** One order to a supplier, out of the books or told by a source. */
 final readonly class Purchase
@@ -35,6 +36,30 @@ final readonly class Purchase
             $this->isOpen() && $this->promisedOn < $today => false,
             default => null,
         };
+    }
+
+    /**
+     * Every article of it once: several lines of one order were bought at one time, at what all their pieces came to
+     * together. What has no price is not among them.
+     *
+     * @return list<array{article: string, name: string, ordered: string, price: string}>
+     */
+    public function articles(): array
+    {
+        $by = [];
+
+        foreach ($this->lines as $line) {
+            if ($line['price'] === null || ! BigDecimal::of($line['price'])->isPositive() || ! BigDecimal::of($line['ordered'])->isPositive()) {
+                continue;
+            }
+
+            $was = $by[$line['article']] ?? ['article' => $line['article'], 'name' => $line['name'], 'ordered' => '0', 'price' => $line['price']];
+            $pieces = $was['ordered'] === '0' ? $line['ordered'] : (string) BigDecimal::of($was['ordered'])->plus($line['ordered']);
+            $by[$line['article']] = ['ordered' => $pieces, 'price' => BigDecimal::of($was['price'])->isEqualTo($line['price']) ? $was['price']
+                : (string) BigDecimal::of($was['price'])->multipliedBy($was['ordered'])->plus(BigDecimal::of($line['price'])->multipliedBy($line['ordered']))->dividedBy($pieces, 6, RoundingMode::HalfUp)->strippedOfTrailingZeros()] + $was;
+        }
+
+        return array_values($by);
     }
 
     /** @param  'ordered'|'received'|'refused'  $what  null where no line says it */

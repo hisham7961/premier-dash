@@ -54,7 +54,7 @@ final class TheAuditOfSellingTest extends TestCase
         $found = array_values($this->rows($this->audit('below_cost'), 'findings'));
 
         $this->assertCount(1, $found);
-        $this->assertSame(['9.000', '10.000', '3.000', '3 orders'], [$found[0]['is'], $found[0]['against'], $found[0]['worth'], $found[0]['rests_on']]);
+        $this->assertSame(['9.000', '10.000', '3.000', 'Orders: 3'], [$found[0]['is'], $found[0]['against'], $found[0]['worth'], $found[0]['rests_on']]);
     }
 
     /** Three SKUs in three stores: 11.5 with tax inside, 10 beside it, and 10 in another currency. */

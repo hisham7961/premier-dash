@@ -244,8 +244,8 @@
         "digest": "552e38b4368ff206901fb33d31e657dc882e133be65090bb99f5945f49166a49"
     },
     "service_looked_at": {
-        "version": 1,
-        "digest": "c611de6811515ae0ef3b4eac0150e628a72aaaa3d4fb1ecc0804080d2e8ab379"
+        "version": 2,
+        "digest": "bb6aa20d25f8d09ed7f845b16b0848d64abf6b50edd11df666cf3146a6732b9b"
     },
     "settlement_check": {
         "version": 1,
@@ -256,8 +256,8 @@
         "digest": "8c15933e8b521cd4d7c61c7e344353db415b4bece0db4473c3fda49233a3f855"
     },
     "source_checked": {
-        "version": 1,
-        "digest": "9c5e0d30a79874a1c479e5da81e6649bc7d524bc0cd47442edcac16de7b94717"
+        "version": 2,
+        "digest": "058a6b50b279009775a2a6b263161637b548468a13fbd060e20c9b630d614786"
     },
     "speak": {
         "version": 1,

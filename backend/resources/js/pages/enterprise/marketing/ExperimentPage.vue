@@ -12,7 +12,7 @@ import SheetPart from '../../../components/layout/SheetPart.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import StatusChip from '../../../components/StatusChip.vue';
 import UiButton from '../../../components/UiButton.vue';
-import { stepsOf } from '../../../lib/enterprise/experiments.js';
+import { hasEndedEarly, stepsOf } from '../../../lib/enterprise/experiments.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useEnterpriseResource } from '../../../composables/useEnterpriseView.js';
@@ -28,8 +28,9 @@ const acts = useExperimentActs(answer.load);
 const steps = computed(() => (one.value && useAuthStore().can('enterprise.improve') ? stepsOf(one.value) : []));
 const number = (value, digits = 0) => formatNumber(value, { locale: locale.value, decimals: digits });
 const day = (value) => (value === null ? word('noDays') : formatDate(value, locale.value));
+const isOnItsDay = computed(() => !one.value.planned_until || one.value.planned_until === one.value.ends_on);
 const plan = computed(() => [
-    ['question', one.value.question], ['expected', one.value.expected], ['changed', one.value.changed], ['measure', word(`measures.${one.value.measure}`)], ['place', one.value.place], ['firstDay', day(one.value.starts_on)], ['lastDay', day(one.value.ends_on)],
+    ['question', one.value.question], ['expected', one.value.expected], ['changed', one.value.changed], ['measure', word(`measures.${one.value.measure}`)], ['place', one.value.place], ['firstDay', day(one.value.starts_on)], ['lastDay', day(one.value.ends_on)], ...(isOnItsDay.value ? [] : [['plannedUntil', day(one.value.planned_until)]]),
     ['control', word(`controls.${one.value.control}`)], ['controlHow', one.value.control_how], ['leftOutPercent', one.value.left_out_percent === null ? null : number(one.value.left_out_percent)],
 ].map(([key, value]) => ({ key, label: word(key), value, sentence: true })));
 const rate = (key) => one.value.measured?.[key === 'shown' ? 'rate_shown' : 'rate_left_out'] ?? null;
@@ -62,7 +63,8 @@ const told = computed(() => ['conclusion', 'limits'].map((key) => ({ key, label:
         <Sheet>
         <SheetPart v-if="one.state === 'read'" :title="word('seen')">
           <p class="verdict">{{ word(`verdicts.${one.verdict}`) }}</p>
-          <p class="how">{{ means }}<template v-if="one.measured?.draw_held === false && one.measured?.why_observed !== 'written_late'"> {{ word('drawDidNotHold') }}</template></p>
+          <p class="how">{{ means }}<template v-if="one.measured?.draw_held === false && one.measured?.why_observed !== 'written_late'">{{ ' ' }}{{ word('drawDidNotHold') }}</template></p>
+          <p v-if="hasEndedEarly(one)" class="how">{{ word('endedEarly', { last: day(one.ends_on), planned: day(one.planned_until) }) }}</p>
           <DataTable :columns="columns()" :rows="groups" framed>
             <template #cell-name="{ row }"><bdi>{{ row.name }}</bdi></template>
             <template #cell-people="{ row }">{{ number(row.people) }}</template>

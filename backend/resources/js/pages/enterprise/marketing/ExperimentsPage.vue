@@ -25,7 +25,7 @@ import RowList from '../../../components/legal/RowList.vue';
 import StateBlock from '../../../components/StateBlock.vue';
 import TablePager from '../../../components/TablePager.vue';
 import UiButton from '../../../components/UiButton.vue';
-import { STATES } from '../../../lib/enterprise/experiments.js';
+import { STATES, hasEndedEarly } from '../../../lib/enterprise/experiments.js';
 import { entityOf } from '../../../lib/enterprise/money.js';
 import { formatDate } from '../../../lib/format.js';
 import { listOver } from '../../../composables/centerList.js';
@@ -84,6 +84,7 @@ const lines = computed(() => rows.value.map((row) => ({
         daysOf(row),
         word(row.result ? `results.${row.result}` : `controls.${row.control}`),
         row.verdict ? word(`verdicts.${row.verdict}`) : null,
+        hasEndedEarly(row) ? word('endedBefore') : null,
     ],
     state: row.state === usual.value ? null : word(`states.${row.state}`),
     tone: TONE[row.state] ?? 'neutral',

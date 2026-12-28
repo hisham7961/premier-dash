@@ -12,6 +12,7 @@ use App\Domain\Intelligence\MetricDefinition;
 use App\Domain\Support\ReadOnce;
 use App\Domain\Support\TellsAny;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -127,6 +128,27 @@ final readonly class Telling
             $this->source, [$company], array_values(array_filter($this->voices, $its)), array_values(array_filter($this->reaches, $its)), $this->lives,
             array_values(array_filter($this->unread, fn (int $one): bool => $this->lives->company($one) === $company)), array_values(array_filter($this->partless, $its)), $this->elsewhere,
         );
+    }
+
+    /** The same for one source alone. */
+    public function ofSource(int $source): self
+    {
+        $its = static fn (Voice|Reach $one): bool => $one->source === $source;
+
+        return new self(
+            $this->source, $this->companies, array_values(array_filter($this->voices, $its)), array_values(array_filter($this->reaches, $its)), $this->lives,
+            array_values(array_intersect($this->unread, [$source])), array_values(array_filter($this->partless, $its)), $this->elsewhere,
+        );
+    }
+
+    /**
+     * The same, with how far each is read as whoever asks knows it to be meant.
+     *
+     * @param  Closure(Reach): Reach  $meant
+     */
+    public function reaching(Closure $meant): self
+    {
+        return new self($this->source, $this->companies, $this->voices, array_map($meant, $this->reaches), $this->lives, $this->unread, $this->partless, $this->elsewhere);
     }
 
     /** @return list<int> the numbers of the sources that are counted */
@@ -275,6 +297,16 @@ final readonly class Telling
         return ($until = $this->lives->until($source)) === null ? null : CarbonImmutable::parse($until)->subDay()->toDateString();
     }
 
+    /** The figure of these days as far as they are known: none of days to come or of days nobody read, and otherwise no surer than what is known of them. */
+    public function asFarAsItIsKnown(Metric $figure, string $start, string $end, ?MetricDefinition $of = null): Metric
+    {
+        return match (true) {
+            $this->isStillToCome($start) => Metric::missing(Unavailable::NO_ACTIVITY, 'These days have not come yet.', 'لم تأتِ هذه الأيام بعد.'),
+            $this->knowsNothingOf($start, $end) => Metric::unavailable(Unavailable::BEFORE_COVERAGE),
+            default => $this->marked($figure, $start, $end, $of),
+        };
+    }
+
     /**
      * The figure, no surer than what is known of it: which days are read, who tells the whole and not its parts, which
      * company has nobody to tell it, and that something else tells of the same and nobody decided which of them is believed.
@@ -299,8 +331,8 @@ final readonly class Telling
         if (($short = $this->shortOf($start, $end)) !== []) {
             $known = ['from' => (string) $this->from($start, $end), 'to' => (string) $this->to($start, $end)];
             $isAll = count($short) === count($this->heardWithin($start, $end)) && count(array_unique(array_map(static fn (Reach $one): string => $one->from.$one->to, $short))) === 1;
-            $figure = $isAll ? self::doubt($figure, 'days', $known, ['known_from' => $known['from'], 'known_to' => $known['to']])
-                : self::doubt($figure, 'some_days', ['names' => implode(', ', array_map(static fn (Reach $one): string => $one->name.' ('.$one->from.' – '.$one->to.')', $short))], ['known_from' => $known['from'], 'known_to' => $known['to']]);
+            $figure = $isAll ? self::doubt($figure, $known['from'] <= Reach::FROM_THE_BEGINNING ? 'days_until' : 'days', static fn (string $in): array => array_map(static fn (string $day): string => Reach::day($day, $in), $known), ['known_from' => $known['from'], 'known_to' => $known['to']])
+                : self::doubt($figure, 'some_days', static fn (string $in): array => ['names' => implode($in === 'ar' ? '، ' : ', ', array_map(static fn (Reach $one): string => $one->name.' ('.$one->inWords($in).')', $short))], ['known_from' => $known['from'], 'known_to' => $known['to']]);
         }
 
         // One that ended before these days, or was somebody else's then, is missing from nothing.
@@ -351,12 +383,14 @@ final readonly class Telling
     }
 
     /**
-     * @param  array<string, string|int>  $words
+     * @param  array<string, string|int>|(Closure(string): array<string, string|int>)  $words  as they are, or in each language
      * @param  array<string, string|int>  $meta
      */
-    private static function doubt(Metric $figure, string $why, array $words, array $meta): Metric
+    private static function doubt(Metric $figure, string $why, array|Closure $words, array $meta): Metric
     {
-        return $figure->doubted((string) __('enterprise_metrics.doubt.'.$why, $words, 'en'), (string) __('enterprise_metrics.doubt.'.$why, $words, 'ar'), $meta);
+        $in = static fn (string $locale): string => (string) __('enterprise_metrics.doubt.'.$why, $words instanceof Closure ? $words($locale) : $words, $locale);
+
+        return $figure->doubted($in('en'), $in('ar'), $meta);
     }
 
     /** @return array<string, mixed> what stands beside the answer: who was asked, and how much of the days they know */

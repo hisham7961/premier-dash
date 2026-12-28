@@ -38,7 +38,7 @@ const missingPieces = computed(() => props.period.missing_pieces ?? props.period
       <DataTable :columns="columns" :rows="period.rests.map((line, at) => ({ ...line, at }))" row-key="at" :most="12">
         <template #cell-number="{ row }"><OpenableName :to="row.link"><bdi>{{ row.number }}</bdi></OpenableName></template>
         <template #cell-on="{ row }">{{ day(row.on) }}</template>
-        <template #cell-name="{ row }">{{ row.name }}<span v-if="row.is_back" class="quiet"> {{ word('wentBack') }}</span></template>
+        <template #cell-name="{ row }">{{ row.name }}<span v-if="row.is_back" class="quiet">{{ ' ' }}{{ word('wentBack') }}</span></template>
         <template #cell-pieces="{ row }">{{ row.pieces === null ? '-' : number(row.pieces) }}</template>
         <template #cell-amount="{ row }"><ViewFigure v-if="row.amount" :metric="row.amount" /><template v-else>-</template></template>
       </DataTable>

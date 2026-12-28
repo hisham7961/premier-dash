@@ -259,8 +259,8 @@ final readonly class ProcessView implements OffersItsOwn, View
         $told = $look->mined->told;
         $said = [];
 
-        foreach (['cut_start', 'began_before', 'end_unknown', 'untimed', 'before'] as $one) {
-            $told['cases'][$one] === 0 || $said[] = self::say('not_whole.'.$one, ['n' => $told['cases'][$one]]);
+        foreach (['cut_start', 'end_alone', 'began_before', 'end_unknown', 'untimed', 'before'] as $one) {
+            ($told['cases'][$one] ?? 0) === 0 || $said[] = self::say('not_whole.'.$one, ['n' => $told['cases'][$one]]);
         }
 
         foreach (['doubled', 'reordered', 'same_moment'] as $one) {

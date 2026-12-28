@@ -108,7 +108,7 @@ final class WhatIsNotToldIsNotNoughtTest extends TestCase
         $audit = $this->opens('commerce.audit', ['state' => 'below_cost']);
         $found = array_values($this->rows($audit, 'findings'));
         $this->assertCount(1, $found);
-        $this->assertSame(['~80.000', '85.000', '4 orders'], [$found[0]['is'], $found[0]['against'], $found[0]['rests_on']]);
+        $this->assertSame(['~80.000', '85.000', 'Orders: 4'], [$found[0]['is'], $found[0]['against'], $found[0]['rests_on']]);
         $this->assertSame('Of some orders the fees are not told yet, so more may have been sold below cost.', $this->rows($audit, 'looked')['below_cost']['why']);
     }
 

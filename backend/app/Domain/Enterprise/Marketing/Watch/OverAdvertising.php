@@ -31,7 +31,7 @@ abstract class OverAdvertising implements AnswersNobody, Detector
 
     protected const SCALES = [];
 
-    public function __construct(private readonly AdAccounts $accounts) {}
+    public function __construct(protected readonly AdAccounts $accounts) {}
 
     public function usual(): array
     {

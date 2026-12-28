@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Enterprise\Technology;
 
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Analytics\Support\Metric;
 use App\Domain\Intelligence\Told\ToldSources;
 use App\Domain\Support\ReadOnce;
 use App\Models\EnterpriseCostRule;
@@ -23,6 +24,20 @@ final readonly class Costs
     public function of(LegalEntity $company, DateRange $days, string $currency): ?array
     {
         return ReadOnce::of("costs of company {$company->id} in {$currency} ".$days->key(), fn (): ?array => $this->read($company, $days, $currency));
+    }
+
+    /**
+     * Some of what was charged in these days, added up and no surer than the days are read: a bill that did not come yet is
+     * no nought.
+     *
+     * @param  iterable<CostPart>|null  $parts  of what `of()` told of these days
+     * @param  ?int  $source  where all of them are of one source
+     */
+    public function sum(LegalEntity $company, DateRange $days, ?iterable $parts, string $currency, ?int $source = null): Metric
+    {
+        $sum = CostFigures::sum($parts, $currency);
+
+        return $parts === null ? $sum : Told::asFarAsItIsRead(ToldSources::COST_LINES, (int) $company->id, $days, $sum, $source);
     }
 
     /** @return list<string>|null the currencies in which something was charged; null where nobody tells */

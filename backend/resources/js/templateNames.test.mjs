@@ -46,3 +46,17 @@ test('every name in a template is one its script gives', async () => {
     assert.ok(components.length > 1000, `only ${components.length} components were found`);
     assert.deepEqual(loose, [], 'these names are given by nobody');
 });
+
+/** A space at the edge of a part is taken away by the compiler, and two words run together: it is written as `{{ ' ' }}` or stands outside. */
+test('a space between two words is one the compiler keeps', () => {
+    const drawn = compileTemplate({ source: '<p>{{ a }}<b v-if="c"> {{ d }}</b></p>', filename: 'a.vue', id: 'a' }).code;
+    assert.ok(!drawn.includes('" "'), 'the compiler keeps it now, and this test can go');
+
+    const lost = components.flatMap((file) => {
+        const template = parse(readFileSync(new URL(file, HERE), 'utf8'), { filename: file }).descriptor.template?.content ?? '';
+
+        return template.replace(/="[^"]*"/g, '=""').split('\n').filter((line) => /<[a-zA-Z](?:[^<>\/]|\/(?!>))*> +\{\{|\}\} +<\/[a-zA-Z]/.test(line)).map((line) => `${file}: ${line.trim().slice(0, 120)}`);
+    });
+
+    assert.deepEqual(lost, []);
+});

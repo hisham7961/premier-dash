@@ -8,7 +8,6 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Intelligence\ResultRow;
 use App\Domain\Strategy\Said;
 use App\Domain\Support\ReadOnce;
-use App\Models\ConnectSource;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -81,14 +80,14 @@ final class PaidElsewhere
             ), of_each as (
                 select n.way, bool_or(exists (
                     select 1 from connect_sources as s join connect_accounts as a on a.id = s.connect_account_id
-                    where s.legal_entity_id = n.legal_entity_id and s.kind = 'ad_account' and s.state = ? and (
+                    where s.legal_entity_id = n.legal_entity_id and s.kind = 'ad_account' and (s.state = 'given' or (s.state = 'ended' and s.given_at is not null and s.ended_at >= ?)) and (
                         a.provider = n.way or starts_with(a.provider, n.way || '_')
                         or exists (select 1 from fabric_campaigns as c where c.connect_source_id = s.id and c.legal_entity_id = n.legal_entity_id and c.gone_at is null and n.campaign in (lower(btrim(c.name)), lower(c.key)))
                     )
                 )) as is_theirs from named as n group by n.legal_entity_id, n.way
             )
             select way from of_each group by way having bool_and(is_theirs)
-            SQL, ['{'.implode(',', $figures->companies()).'}', $figures->days()->startDate(), $figures->days()->endDate(), json_encode($ways, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE), ConnectSource::GIVEN]), 'way');
+            SQL, ['{'.implode(',', $figures->companies()).'}', $figures->days()->startDate(), $figures->days()->endDate(), json_encode($ways, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE), $figures->days()->startDate()]), 'way');
     }
 
     /**

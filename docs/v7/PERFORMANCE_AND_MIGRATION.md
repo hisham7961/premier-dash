@@ -47,34 +47,41 @@ answer in 63 ms against 700. **The first reader is not.** Sixteen addresses are 
 all of commerce, marketing and supply over a million orders:
 
 <!-- measured: over the aim, 28 December 2026, 7 runs an address -->
-| Address | Aim | First reader p50 | p95 | The next, p95 | Questions | One of them asked | Rows the database read | KB |
+| Address, or the view it tells | Aim | First reader p50 | p95 | The next, p95 | Questions | One of them asked | Rows the database read | KB |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `views/commerce.products` | 2,000 | 78,648 | 91,802 | 69 | 79 | 12 × | 69,467,153 | 409 |
-| `views/commerce.audit` | 2,000 | 67,896 | 81,888 | 74 | 127 | 24 × | 56,305,692 | 46 |
-| `views/commerce.catalogue` | 2,000 | 39,359 | 43,329 | 65 | 59 | 12 × | 36,889,463 | 17 |
-| `views/marketing.customers` | 2,000 | 28,589 | 36,252 | 70 | 122 | 30 × | 28,024,275 | 56 |
-| `views/marketing.overview` | 2,000 | 29,696 | 33,223 | 64 | 156 | 30 × | 28,054,761 | 278 |
-| `views/commerce.prices` | 2,000 | 26,180 | 28,864 | 65 | 87 | 12 × | 24,953,363 | 113 |
-| `views/commerce.channels` | 2,000 | 15,402 | 17,452 | 64 | 87 | 18 × | 14,117,184 | 87 |
-| `views/commerce.orders` | 2,000 | 9,636 | 11,102 | 80 | 82 | 12 × | 1,032,210 | 108 |
-| `views/commerce.returns` | 2,000 | 9,607 | 10,689 | 71 | 99 | 24 × | 1,087,952 | 182 |
-| `views/commerce.selling` | 2,000 | 7,640 | 9,366 | 92 | 92 | 18 × | 652,021 | 123 |
-| `views/supply.overview` | 2,000 | 3,699 | 3,792 | 59 | 142 | 42 × | 17,588,398 | 39 |
-| `views/supply.lots` | 2,000 | 3,589 | 3,626 | 152 | 93 | 18 × | 17,557,608 | 55 |
-| `views/excellence.ahead` | 2,000 | 773 | 1,743 | 762 | 135 | 54 × | 5,239,623 | 21 |
-| `views/excellence.today` | 2,000 | 783 | 1,684 | 1,443 | 192 | 54 × | 5,241,609 | 35 |
-| `views/figures/{figure}` | 1,000 | 1,292 | 1,541 | 1,348 | 184 | 72 × | 1,128,788 | 9 |
-| `views/excellence.improvements` | 2,000 | 255 | 1,298 | 958 | 166 | 24 × | 13,095 | 25 |
+| `commerce.products` | 2,000 | 78,648 | 91,802 | 69 | 79 | 12 × | 69,467,153 | 409 |
+| `commerce.audit` | 2,000 | 67,896 | 81,888 | 74 | 127 | 24 × | 56,305,692 | 46 |
+| `commerce.catalogue` | 2,000 | 39,359 | 43,329 | 65 | 59 | 12 × | 36,889,463 | 17 |
+| `marketing.customers` | 2,000 | 28,589 | 36,252 | 70 | 122 | 30 × | 28,024,275 | 56 |
+| `marketing.overview` | 2,000 | 29,696 | 33,223 | 64 | 156 | 30 × | 28,054,761 | 278 |
+| `commerce.prices` | 2,000 | 26,180 | 28,864 | 65 | 87 | 12 × | 24,953,363 | 113 |
+| `commerce.channels` | 2,000 | 15,402 | 17,452 | 64 | 87 | 18 × | 14,117,184 | 87 |
+| `commerce.orders` | 2,000 | 9,636 | 11,102 | 80 | 82 | 12 × | 1,032,210 | 108 |
+| `commerce.returns` | 2,000 | 9,607 | 10,689 | 71 | 99 | 24 × | 1,087,952 | 182 |
+| `commerce.selling` | 2,000 | 7,640 | 9,366 | 92 | 92 | 18 × | 652,021 | 123 |
+| `supply.overview` | 2,000 | 3,699 | 3,792 | 59 | 142 | 42 × | 17,588,398 | 39 |
+| `supply.lots` | 2,000 | 3,589 | 3,626 | 152 | 93 | 18 × | 17,557,608 | 55 |
+| `excellence.ahead` | 2,000 | 773 | 1,743 | 762 | 135 | 54 × | 5,239,623 | 21 |
+| `excellence.today` | 2,000 | 783 | 1,684 | 1,443 | 192 | 54 × | 5,241,609 | 35 |
+| `/api/v1/enterprise/views/figures/{figure}` | 1,000 | 1,292 | 1,541 | 1,348 | 184 | 72 × | 1,128,788 | 9 |
+| `excellence.improvements` | 2,000 | 255 | 1,298 | 958 | 166 | 24 × | 13,095 | 25 |
 <!-- end -->
 
 One request may take 120 seconds in all ([../LIMITS.md](../LIMITS.md)). On a machine a third slower than this one, or over many more orders than a
-million, the heaviest of these pages would be cut off for whoever asks first, and nothing would be kept for the next. Whether they are worked out
-ahead of time, at night, is a question to the owner ([OWNER_DECISIONS.md](OWNER_DECISIONS.md), 15).
+million, the heaviest of these pages would be cut off for whoever asks first, and nothing would be kept for the next. The phone waits 25 seconds for
+any answer (`mobile/lib/core/api_client.dart`), so over a million orders whoever asks first there for one of the six heaviest pages is told that it
+took too long, and asks again. Whether they are worked out ahead of time, at night, is a question to the owner
+([OWNER_DECISIONS.md](OWNER_DECISIONS.md), 15).
+
+**Two of the ten ask less since that table was taken.** Where no company is told of by two sources, `marketing.overview` and `marketing.customers`
+no longer look for one sale that stands twice, and the orders of a customer are put together by a number in place of a long mark. Over 300,000
+invented orders, beside other work on the same machine, the overview went from 4.5 to 5.5 seconds for whoever asks first to 0.7 to 0.8, and the
+customers, with the first of the two changes, from 2.3 to 2.7 to 1.7 to 2.0. Over the million of the table neither was measured again, so its figures stand.
 
 **Forty-two addresses ask the database more than 90 times** for one answer. The worst are
-`improvements/choices` (377), `views/treasury.ahead` (345), `views/treasury.plan` (340), `views/tower.today` (231) and
-`views/tower.report` (231). One statement of `views/figures/{figure}` is asked 72 times over, which is a question asked
-once for every row it names, and `improvements/choices` asks one 224 times over.
+`/api/v1/enterprise/companies/{entity}/improvements/choices` (377), `treasury.ahead` (345), `treasury.plan` (340), `tower.today` (231) and
+`tower.report` (231). One statement of `/api/v1/enterprise/views/figures/{figure}` is asked 72 times over, which is a question asked
+once for every row it names, and `/api/v1/enterprise/companies/{entity}/improvements/choices` asks one 224 times over.
 
 ### What was mended here, and what is left for the owner to weigh
 
@@ -249,7 +256,7 @@ so it is the owner's to say and nothing of it was changed here.
 
 ## 2. What the way does to a database in use
 
-- **Every migration only adds.** No table and no column of an older release is renamed or removed, and nothing is seeded again. There are 65, and 124 tables more than before.
+- **Every migration only adds.** No table and no column of an older release is renamed or removed, and nothing is seeded again. There are 66, and 124 tables more than before.
 - **What stood there reads the same afterwards**, in every column it had, but for what an upgrade works out again anyway: where a duty of the law stands today.
 - **Older tables that got something**: `budgets`, `strategy_guard_runs`, `strategy_guardians`, `strategy_inbox_marks`, `strategy_incidents` and `what_if_scenarios`. What was in them says nothing in the new columns.
 - **What an upgrade writes by itself**: the 26 permissions of the center, given to nobody, and entries in the audit trail.
@@ -378,14 +385,14 @@ Tests hold the core of it in every build: `EachStepThereAndBackTest`, `ThereAndB
 **By another clock.** Tests that name a day, a month or a zone, or go on for minutes and hours, were begun a few minutes before midnight in Kuwait, with the clock of the server and that of the database moved alike: on an ordinary day,
 on the last day of a month and of a year, on 29 February 2028 and on the day before it, and five minutes before Europe moves its clocks. None failed.
 
-**In containers**, on machines of GitHub's, on 28 December 2026 ([run 52196322078](https://github.com/hisham7961/premier-dash/actions/runs/52196322078), over `e956c31f8`): `tools/upgrade/containers.sh` goes the way of [../UPGRADE.md](../UPGRADE.md) with Docker, step by step, with the backup, a restore into an empty machine and each of the three ways back.
+**In containers**, on machines of GitHub's, on 28 December 2026 ([run 52353187180](https://github.com/hisham7961/premier-dash/actions/runs/52353187180), over `fe5459e58`; no migration came after it): `tools/upgrade/containers.sh` goes the way of [../UPGRADE.md](../UPGRADE.md) with Docker, step by step, with the backup, a restore into an empty machine and each of the three ways back.
 
 | From | Records written down before | Migrations | Afterwards |
 |---|---|---|---|
-| V6, `fe8ed395` | 1,380 in 541 tables | 65 | every record from before as it was after the upgrade, after each way back and after going forward again; the older release opened and knew the owner each time; no error written down |
-| V5, `d52fdb57` | 1,239 in 478 tables | 107 | the same |
+| V6, `fe8ed395` | 1,380 in 541 tables | 66 | every record from before as it was after the upgrade, after each way back and after going forward again; the older release opened and knew the owner each time; no error written down |
+| V5, `d52fdb57` | 1,240 in 478 tables | 108 | the same |
 
-It is started by hand, as the job `upgrade` of `ci.yml`, and once more over the last state of the release.
+It is started by hand, as the job `upgrade` of `ci.yml`. The rehearsal above it on this machine was before the last migration, which widens one table by a column; the containers went the whole way with it.
 
 **Could not be tried here:** your own data and your server, people working meanwhile, and a provider that answers. Rehearse it with a copy of your own:
 

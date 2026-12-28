@@ -102,6 +102,18 @@ final readonly class Lives
         return $days;
     }
 
+    /**
+     * Whether a company that is none of these had it on any day from the first on and before the last.
+     *
+     * @param  list<int>  $companies
+     */
+    public function wasElsewhere(int $source, array $companies, string $from, string $until): bool
+    {
+        $others = array_diff(array_unique(array_map(static fn (array $one): int => $one['company'], isset($this->rows[$source]) ? $this->held($source) : [])), $companies);
+
+        return array_any($others, fn (int $company): bool => array_any($this->heldBy($company, $source), static fn (array $its): bool => ($its[0] === null || $its[0] < $until) && ($its[1] === null || $its[1] > $from)));
+    }
+
     /** @return list<array{id: int, company: int, since: ?string, until: ?string}> one after the other, each for a whole day at least */
     private function held(int $source): array
     {

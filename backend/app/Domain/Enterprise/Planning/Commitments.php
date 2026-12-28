@@ -359,7 +359,7 @@ final readonly class Commitments
                 }
 
                 $all[] = new Commitment("service:{$one->id}:{$on}", Commitment::SERVICE, (int) $company->id, self::say('papers.service', ['name' => $one->name]), null, $renews === null && $isNext ? null : $on, self::money((string) $one->price_month, (string) $one->currency), null,
-                    self::placesOf($one), isAssumed: ! $isNext, link: '/enterprise/technology?view=technology.renewals&entity='.$company->id);
+                    self::placesOf($one), isAssumed: ! $isNext, link: '/enterprise/technology?view=technology.'.(Rentals::isLicence($one->kind) ? 'licences' : 'clouds').'&entity='.$company->id);
                 $names[$all[count($all) - 1]->key] = ToldPaper::names([$tellers[$one->connect_source_id]->name ?? null, $tellers[$one->connect_source_id]->account ?? null]);
                 $isNext = false;
             }

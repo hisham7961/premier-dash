@@ -179,7 +179,7 @@ final class BTest extends TestCase
         $steps = array_column($left['steps'], 'value', 'key');
         self::assertSame('estimated', $left['to']['value']['state']);
 
-        return array_map(static fn (array $one): string => ltrim((string) self::plain($one), '~'), [$left['from']['value'], $steps['store_cost_of_goods'], $steps['ad_spend'], $left['to']['value']]);
+        return array_map(static fn (array $one): string => ltrim((string) self::plain($one), '~'), [$left['from']['value'], $steps['store_goods_cost'], $steps['ad_spend'], $left['to']['value']]);
     }
 
     /** @param  array<string, mixed>  $with */

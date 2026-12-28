@@ -1,6 +1,7 @@
 <script setup>
 /* What speaks for it, or against it: a line each, with what both sides say where they say something. */
 import { computed } from 'vue';
+import { formatDate } from '../../../lib/format.js';
 import { formatPercent } from '../../../lib/money.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -11,8 +12,10 @@ const props = defineProps({
     against: { type: Boolean, default: false },
 });
 const { t, locale } = useI18n();
+/** A day is written the way a person reads it, and everything else as it was told. */
+const told = (value) => (/^\d{4}-\d{2}-\d{2}$/.test(value ?? '') ? formatDate(value, locale.value) : value);
 const rows = computed(() => props.lines.map((one) => ({
-    ...one, says: sentenceOf(one.title, locale.value), share: one.percent === null ? null : formatPercent(String(one.percent), { locale: locale.value, decimals: 0 }),
+    ...one, ours: told(one.ours), theirs: told(one.theirs), says: sentenceOf(one.title, locale.value), share: one.percent === null ? null : formatPercent(String(one.percent), { locale: locale.value, decimals: 0 }),
     isOne: one.ours !== null && String(one.ours).toLowerCase() === String(one.theirs).toLowerCase(),
 })));
 </script>

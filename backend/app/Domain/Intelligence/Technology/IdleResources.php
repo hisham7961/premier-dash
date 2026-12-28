@@ -58,7 +58,7 @@ final readonly class IdleResources
             // Two of one kind under one name in two places may be one thing paid twice.
             if ($isOn && ! in_array($one->kind, ['repository', 'app', 'other'], true)) {
                 $called = $one->kind.' '.mb_strtolower(trim($one->name));
-                isset($named[$called]) ? $idle[] = new Idle(Idle::TWICE, $one, $price, ['other' => $named[$called]->key]) : $named[$called] = $one;
+                isset($named[$called]) ? $idle[] = new Idle(Idle::TWICE, $one, $price, ['other' => $named[$called]->key], $named[$called]->source !== $one->source) : $named[$called] = $one;
             }
         }
 
@@ -86,5 +86,34 @@ final readonly class IdleResources
         }
 
         return array_reduce($most, static fn (?Money $sum, Money $one): Money => $sum?->plus($one) ?? $one);
+    }
+
+    /**
+     * The same, no surer than it is known that things of one name at two sources are two: were they one, there would be
+     * nothing to give up twice.
+     *
+     * @param  list<Idle>  $idle
+     */
+    public static function between(array $idle, string $currency): ?Metric
+    {
+        $most = self::together($idle, $currency);
+
+        if ($most === null) {
+            return null;
+        }
+
+        $things = [];
+
+        foreach ($idle as $one) {
+            $of = $one->mayBeOne ? null : self::together([$one], $currency);
+
+            if ($of !== null) {
+                $its = &$things[$one->what->kind.' '.preg_replace('/[^\p{L}\p{N}]+/u', '', mb_strtolower($one->what->name))][$one->what->source ?? 0][$one->what->key];
+                $its = $its === null || $of->compareTo($its) > 0 ? $of : $its;
+                unset($its);
+            }
+        }
+
+        return $things === [] ? MayBeOne::between(Money::zero($currency), $most) : MayBeOne::sum(array_map(static fn (array $sources): array => array_map(array_values(...), $sources), $things), $most);
     }
 }

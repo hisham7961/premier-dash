@@ -4,7 +4,7 @@ import { computed } from 'vue';
 import NoteLine from '../ui/NoteLine.vue';
 import { isolateFigures } from '../figureText.js';
 import { figureNotes } from '../../lib/figureNotes.js';
-import { formatList } from '../../lib/format.js';
+import { formatList, formatNumber } from '../../lib/format.js';
 import { useI18n } from '../../i18n/index.js';
 
 /** Beyond these the others are counted: a reason that is true of forty rows is not a list of forty names. */
@@ -21,7 +21,7 @@ function about({ labels }) {
     const names = [...new Set(labels)];
     const rest = names.length - NAMED;
 
-    return rest > 0 ? tn('enterprise.ground.andMore', rest, { names: formatList(names.slice(0, NAMED), locale.value) }) : formatList(names, locale.value);
+    return rest > 0 ? tn('enterprise.ground.andMore', rest, { names: formatList(names.slice(0, NAMED), locale.value), count: formatNumber(rest, { locale: locale.value }) }) : formatList(names, locale.value);
 }
 </script>
 

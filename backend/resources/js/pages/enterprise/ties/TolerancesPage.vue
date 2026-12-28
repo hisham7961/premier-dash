@@ -94,7 +94,7 @@ const columns = computed(() => [
             -->
             <template #cell-passes="{ row }">
               <span v-if="isQuiet(row, 'passes')" class="asUsual">{{ row.passes }}</span>
-              <template v-else-if="row.now"><ViewFigure :metric="row.now.amount" /><template v-if="row.now.percent"> {{ word('orPercent', { percent: row.now.percent }) }}</template></template>
+              <template v-else-if="row.now"><ViewFigure :metric="row.now.amount" /><template v-if="row.now.percent">{{ ' ' }}{{ word('orPercent', { percent: row.now.percent }) }}</template></template>
               <span v-else class="none">{{ row.passes }}</span>
             </template>
             <template #cell-since="{ row }"><span v-if="isQuiet(row, 'since')" class="asUsual">{{ row.since }}</span><span v-else :class="row.now ? null : 'none'">{{ row.since }}</span></template>

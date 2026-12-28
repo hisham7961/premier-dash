@@ -371,6 +371,7 @@ return [
         'look' => [
             'jump' => 'On :day services charged :amount by use. Usual is about :usual.',
             'not_watched' => 'Of :n rented things too little is told to say whether they are used. It takes :days days of watching.',
+            'told_twice' => 'Charges of the same day, service and amount that :names both tell: :n. If they are the same, :amount is counted twice here. Say which source is believed.',
             'no_rate' => 'Some costs are in :currency, for which there is no rate. The sums are left out rather than told short.',
         ],
     ],

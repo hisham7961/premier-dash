@@ -43,6 +43,7 @@ Tied and compared every ten minutes for the days something came in for, and ever
 | `Fabric\Reconcile\Agreed`, `of(company, dataset, Span)` | how much is tied by number and amount in each currency, and what cannot be |
 | `Fabric\Reconcile\ByHand` | tie, untie, accept. Above the limit of `by_hand`, or without one, a second person over the gate: `enterprise.tie.decide`, `enterprise.case.accept`, `enterprise.tolerance.change` |
 | `Fabric\Reconcile\CaseMoved` | the event `case.opened` and `case.settled` with the numbers of the cases |
+| `Fabric\Events\FromCases` | in the same transaction, what the center tells of a case: `case.opened`, and where money came with less or did not come in time `payout.short`, `payout.late`, `cod.late`. Once, however often it is looked at, and again where it was settled and comes back |
 
 A claim of a platform is told of the whole campaign on that day. It is never money and never part of an amount.
 

@@ -27,13 +27,16 @@ final class TolerancesController extends Controller
 {
     use AnswersOrSaysWhyNot;
 
+    /** As many requests as one can look through. */
+    private const AT_MOST = 50;
+
     public function __construct(private readonly EnterpriseScope $scope, private readonly ToleranceDesk $tolerances, private readonly CaseDesk $desk, private readonly ApprovalGate $gate) {}
 
     public function index(Request $request): JsonResponse
     {
         $company = (int) $this->scope->company()->id;
         $rules = FabricCaseRule::query()->where('legal_entity_id', $company)->with(['proposedBy' => static fn ($by) => $by->withTrashed(), 'approvedBy' => static fn ($by) => $by->withTrashed()])->orderByDesc('version')->get()->groupBy('kind');
-        $waiting = Approval::query()->pending()->whereIn('operation', SaidByASecond::OPERATIONS)->where('legal_entity_id', $company)->orderBy('id')->limit(50)->get();
+        $waiting = Approval::query()->pending()->whereIn('operation', SaidByASecond::OPERATIONS)->where('legal_entity_id', $company)->lazyById(self::AT_MOST)->filter(fn (Approval $one): bool => $this->desk->isToldTo($request->user(), $one))->take(self::AT_MOST)->collect();
 
         return response()->json(['data' => [
             'rules' => array_map(fn (string $kind): array => MoneySaid::word('kinds', $kind) + [
@@ -61,7 +64,7 @@ final class TolerancesController extends Controller
     /** @param  callable(User): array{0: ?Approval, 1: list<string>}  $says */
     private function answer(AnswerRequest $request, Approval $approval, callable $says): JsonResponse
     {
-        if ((int) $approval->legal_entity_id !== (int) $this->scope->company()->id || ! in_array($approval->operation, SaidByASecond::OPERATIONS, true)) {
+        if ((int) $approval->legal_entity_id !== (int) $this->scope->company()->id || ! in_array($approval->operation, SaidByASecond::OPERATIONS, true) || ! $this->desk->isToldTo($request->user(), $approval)) {
             return Refusal::notFound('enterprise_ties', 'no_such_request');
         }
 

@@ -515,7 +515,7 @@
  },
  "S3.4.6": {
   "state": "TESTED",
-  "evidence": "backend/app/Domain/Fabric/Events/EventType.php backend/app/Domain/Fabric/Events/EventDraft.php backend/app/Domain/Fabric/Events/Hub.php backend/app/Domain/Fabric/Events/FromFacts.php backend/app/Models/FabricEvent.php docs/v7/data/hub.md backend/app/Domain/Fabric/Events/StoodBefore.php",
+  "evidence": "backend/app/Domain/Fabric/Events/EventType.php backend/app/Domain/Fabric/Events/EventDraft.php backend/app/Domain/Fabric/Events/Hub.php backend/app/Domain/Fabric/Events/FromFacts.php backend/app/Models/FabricEvent.php docs/v7/data/hub.md backend/app/Domain/Fabric/Events/StoodBefore.php backend/app/Domain/Fabric/Events/FromCases.php",
   "tests": [
    "told_twice_it_is_one_and_it_cannot_be_changed_or_taken_away",
    "undone_with_what_it_tells_of_it_never_was",
@@ -523,13 +523,15 @@
    "the_trace_runs_from_the_message_to_the_fact_and_the_event",
    "every_type_fact_and_state_has_its_words_in_both_languages",
    "what_comes_back_is_told_each_time_and_a_state_that_lasts_once",
-   "history_that_does_not_say_when_it_ended_is_told_as_nothing"
+   "history_that_does_not_say_when_it_ended_is_told_as_nothing",
+   "every_type_that_is_offered_is_told_by_somebody",
+   "a_payout_that_came_with_less_is_told_once_with_its_case_and_sets_off_what_was_chosen"
   ],
-  "remaining": "Types whose facts are of later pieces (payout short, value verified, service down and others) are named and told by nobody yet: those pieces tell them.",
+  "remaining": "Every type on offer is told by somebody, held by every_type_that_is_offered_is_told_by_somebody. Four that nobody told are off the offer: the guardians look for those things on their own schedule.",
   "flags": [
    "fixture"
   ],
-  "commit": "8cb613be"
+  "commit": "732af4b5"
  },
  "S3.4.7": {
   "state": "TESTED",

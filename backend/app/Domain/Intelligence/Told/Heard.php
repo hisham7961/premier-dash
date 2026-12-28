@@ -86,6 +86,18 @@ final readonly class Heard
         return $isAgain === null || $isBilled === null ? $isAgain ?? $isBilled : "({$isAgain} or {$isBilled})";
     }
 
+    /** Whether two sources of one company are heard. Where every company has one alone, no other source of its own tells the same fact again. */
+    public function hasTwoOfACompany(): bool
+    {
+        $of = [];
+
+        foreach ($this->voices as $one) {
+            $of[$this->lives->company($one->source)][$one->source] = true;
+        }
+
+        return array_any($of, static fn (array $its): bool => count($its) > 1);
+    }
+
     /** Whether an order is there to stand for another: believed, not gone, no trial, and not told again by the row that counts. */
     public function isAnOrder(string $order): string
     {

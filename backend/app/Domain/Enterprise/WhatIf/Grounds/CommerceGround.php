@@ -47,16 +47,17 @@ final readonly class CommerceGround implements TellsAGround
         $rows = array_values(array_filter($figures->figures->rows(['store_article_sales'], ['article'], most: self::ARTICLES), static fn (ResultRow $one): bool => ($one->keys['article'] ?? '') !== ''));
         $article = array_find($rows, static fn (ResultRow $one): bool => (string) $one->keys['article'] === ($ask->of['article'] ?? null));
         $only = $article === null ? [] : ['article' => [(string) $article->keys['article']]];
-        $its = $figures->totals(['store_article_sales', 'store_article_pieces', 'store_article_sales_with_cost', 'store_article_cost', 'store_article_margin', 'store_article_back_rate'], $only);
+        $its = $figures->totals(['store_article_sales', 'store_article_pieces', 'store_article_sales_with_cost', 'store_article_cost', 'store_article_pieces_given_back'], $only);
         $all = $figures->totals(['store_sales_net', 'store_items_sold', 'store_marketplace_fees', 'store_payment_fees', 'store_delivery_cost', 'ad_spend']);
-        $price = Pooled::ratio($its['store_article_sales'], $its['store_article_pieces']);
+        // What was given back is out of the sales already, and the model takes the pieces sent back off by themselves.
+        $price = Pooled::pieceKept($its['store_article_sales'], $its['store_article_pieces'], $its['store_article_pieces_given_back']);
         // The cost of a piece is known for the pieces that have one: as much of the price as their cost is of their sales.
         $cost = $price->isAvailable() && $its['store_article_cost']->isAvailable() ? Pooled::ratio($its['store_article_cost'], $its['store_article_sales_with_cost'], 1) : $its['store_article_cost'];
         $cost = $cost->isAvailable() && $price->money() !== null ? Metric::ok($price->money()->multipliedBy((string) $cost->decimal()))->asSureAs($price, $cost) : $cost;
 
         return new GroundTold(array_filter([
-            'price' => $figures->present($price, Unit::MONEY, 'store_article_sales', 'store_article_pieces'), 'pieces' => $figures->present($its['store_article_pieces'], Unit::NUMBER, 'store_article_pieces'),
-            'piece_cost' => $figures->present($cost, Unit::MONEY, 'store_article_cost', 'store_article_sales_with_cost'), 'returns' => $figures->present($its['store_article_back_rate'], Unit::PERCENT, 'store_article_back_rate'),
+            'price' => $figures->present($price, Unit::MONEY, 'store_article_sales', 'store_article_pieces', 'store_article_pieces_given_back'), 'pieces' => $figures->present($its['store_article_pieces'], Unit::NUMBER, 'store_article_pieces'),
+            'piece_cost' => $figures->present($cost, Unit::MONEY, 'store_article_cost', 'store_article_sales_with_cost'), 'returns' => $figures->present(Pooled::ratio($its['store_article_pieces_given_back'], $its['store_article_pieces'], 100), Unit::PERCENT, 'store_article_pieces_given_back', 'store_article_pieces'),
             // Fees and parcels are told by order: of one article they are what a piece bears on average in these shops.
             'delivery' => $figures->present(Pooled::ratio($all['store_delivery_cost'], $all['store_items_sold']), Unit::MONEY, 'store_delivery_cost', 'store_items_sold'),
             'commission' => $figures->present(Pooled::ratio($all['store_marketplace_fees'], $all['store_sales_net'], 100), Unit::PERCENT, 'store_marketplace_fees', 'store_sales_net'),

@@ -24,7 +24,7 @@ final class WhatALineBrought
         return WorkedOut::rows("what lines of {$companies} brought from {$from} to {$to}", static fn (): string => self::statement($companies, $from, $to));
     }
 
-    /** Columns: those of a line, and kind, currency, amount, pieces, pieces_back, assumed, untaxed, costed, and beside a cost what one piece costs and how many were sold of it. */
+    /** Columns: those of a line, and kind, currency, amount, pieces, pieces_back, pieces_out (those whose money is out of the sale), assumed, untaxed, costed, and beside a cost what one piece costs and how many were sold of it. */
     private static function statement(string $companies, string $from, string $to): string
     {
         [$article, $book] = WhatAnOrderLeaves::article();
@@ -49,14 +49,14 @@ final class WhatALineBrought
                 from whole w join fabric_orders h on h.id = w.parent_id and h.legal_entity_id = w.legal_entity_id join fabric_order_lines f on f.parent_id = h.id join taxed on taxed.id = f.id left join back on back.id = f.id {$article}
                 left join lateral (select nullif(p.standard_price, 0) as cost, p.currency_code as currency from products p where {$own} is null and p.id = {$book} and p.currency_code is not null) as b on true
             ), told as (
-                select l.id, l.legal_entity_id, l.connect_source_id, l.parent_id, l.key, l.product_key, l.variant_key, l.sku, l.barcode, l.name, l.category, l.is_gift, l.quantity as pieces, l.pieces_back, l.untaxed, l.piece_cost is not null as costed,
+                select l.id, l.legal_entity_id, l.connect_source_id, l.parent_id, l.key, l.product_key, l.variant_key, l.sku, l.barcode, l.name, l.category, l.is_gift, l.quantity as pieces, l.pieces_back, case when l.is_all_back then l.quantity else l.pieces_out end as pieces_out, l.untaxed, l.piece_cost is not null as costed,
                     l.currency, l.net * case when l.of_lines > 0 and l.of_goods >= 0 and l.of_goods < l.of_lines then l.of_goods / l.of_lines else 1 end * case when l.is_all_back then 0 when l.quantity > 0 then (l.quantity - l.pieces_out) / l.quantity else 1 end as sold, l.is_tax_shared,
                     coalesce(l.cost_currency, l.currency) as cost_currency, l.piece_cost * greatest(l.quantity - l.in_stock, 0) as cost, l.is_of_books, l.piece_cost, l.quantity
                 from lines l
             )
-            select id, legal_entity_id, connect_source_id, parent_id, key, product_key, variant_key, sku, barcode, name, category, is_gift, 'sold' as kind, currency, sold as amount, pieces, pieces_back, is_tax_shared as assumed, untaxed, costed, null::numeric as piece_cost, null::numeric as costed_pieces from told
+            select id, legal_entity_id, connect_source_id, parent_id, key, product_key, variant_key, sku, barcode, name, category, is_gift, 'sold' as kind, currency, sold as amount, pieces, pieces_back, pieces_out, is_tax_shared as assumed, untaxed, costed, null::numeric as piece_cost, null::numeric as costed_pieces from told
             union all
-            select id, legal_entity_id, connect_source_id, parent_id, key, product_key, variant_key, sku, barcode, name, category, is_gift, 'cost', cost_currency, cost, null, null, is_of_books and cost is not null, untaxed, costed, piece_cost, quantity from told
+            select id, legal_entity_id, connect_source_id, parent_id, key, product_key, variant_key, sku, barcode, name, category, is_gift, 'cost', cost_currency, cost, null, null, null, is_of_books and cost is not null, untaxed, costed, piece_cost, quantity from told
             SQL;
     }
 }

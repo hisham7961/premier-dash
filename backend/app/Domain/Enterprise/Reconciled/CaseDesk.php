@@ -7,6 +7,7 @@ namespace App\Domain\Enterprise\Reconciled;
 use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalGate;
+use App\Domain\Approvals\DecisionRules;
 use App\Domain\Fabric\Contracts\Reference;
 use App\Domain\Fabric\Reconcile\ByHand;
 use App\Domain\Fabric\Reconcile\MayRead;
@@ -43,7 +44,7 @@ final readonly class CaseDesk
         'movement' => ['fabric_movements', "f.state = 'booked' and f.amount > 0"], 'payout' => ['fabric_payouts', "f.state not in ('failed', 'cancelled', 'planned')"], 'charge' => ['fabric_charges', "f.state in ('captured', 'partly_captured') and f.is_test is not true"],
     ];
 
-    public function __construct(private EntityClock $clock, private ApprovalGate $gate) {}
+    public function __construct(private EntityClock $clock, private ApprovalGate $gate, private DecisionRules $rules) {}
 
     /**
      * @param  array{kind?: string, state?: string, source?: int, currency?: string, least?: string, sort?: string}  $asked
@@ -110,7 +111,7 @@ final readonly class CaseDesk
         $sides = Sides::read((int) $company->id, [$about, ...array_merge(...array_map(static fn (FabricTie $one): array => [$one->from(), $one->to()], $ties))]);
         $choices = $this->toChoose($reader, $case, $sides[MoneySaid::ref($about)] ?? null);
         $places = MoneySaid::places((int) $company->id, [$about, ...array_merge(...array_map(static fn (FabricTie $one): array => [$one->from(), $one->to()], $ties)), ...array_column($choices, 'of')]);
-        $request = $this->request($case, $ties);
+        $request = $this->request($reader, $case, $ties);
         $steps = $case->steps()->with(['madeBy' => static fn ($by) => $by->withTrashed()])->orderByDesc('id')->limit(self::SHOWN)->get();
         $evidence = $case->evidence ?? [];
 
@@ -132,6 +133,12 @@ final readonly class CaseDesk
             'request' => $request === null ? null : $this->requestTold($reader, $request),
             'may' => ['decide' => $reader->hasPermission(Permissions::ENTERPRISE_RECONCILE)],
         ];
+    }
+
+    /** Whether somebody is told that this waits for a yes: a request about a case or a tie is read by whoever may read its money. */
+    public function isToldTo(User $reader, Approval $one): bool
+    {
+        return $this->rules->toldOnlyToSome((string) $one->operation)?->isKeptFrom($one, $reader) !== true;
     }
 
     /** @return array<string, mixed> what waits for a second person, for whoever may read it */
@@ -234,9 +241,9 @@ final readonly class CaseDesk
     }
 
     /** @param  list<FabricTie>  $ties */
-    private function request(FabricCase $case, array $ties): ?Approval
+    private function request(User $reader, FabricCase $case, array $ties): ?Approval
     {
         return Approval::query()->pending()->whereIn('operation', SaidByASecond::OPERATIONS)->where(static fn ($either) => $either->where(static fn ($one) => $one->where('subject_type', ByHand::CASES)->where('subject_id', $case->id))
-            ->orWhere(static fn ($one) => $one->where('subject_type', ByHand::TIES)->whereIn('subject_id', array_column($ties, 'id'))))->where('legal_entity_id', $case->legal_entity_id)->orderBy('id')->first();
+            ->orWhere(static fn ($one) => $one->where('subject_type', ByHand::TIES)->whereIn('subject_id', array_column($ties, 'id'))))->where('legal_entity_id', $case->legal_entity_id)->orderBy('id')->get()->first(fn (Approval $one): bool => $this->isToldTo($reader, $one));
     }
 }

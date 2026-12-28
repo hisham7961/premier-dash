@@ -134,7 +134,7 @@ A block without its figure carries the reason (`Unavailable`), a block a reader 
 
 ## 8. What happened (piece `hub`)
 
-`fabric_events`: company, source, type and version, occurred_at, received_at, correlation, severity, `key` unique in the company, facts (codes, numbers, moments; never words of a payload), state. `Fabric\Events\Hub::tell(EventDraft): FabricEvent` inside the transaction of what it tells of. Types stand in `Fabric\Events\EventType`: `order.placed, order.cancelled, payment.failed, payout.short, payout.late, chargeback.opened, parcel.failed, cod.late, stock.expiring, campaign.budget_changed, spend.jumped, subscription.ended, service.down, service.unknown, cost.jumped, alert.opened, source.stale, source.refused, source.authority_ended, source.shape_changed, source.recovered, case.opened, value.verified`.
+`fabric_events`: company, source, type and version, occurred_at, received_at, correlation, severity, `key` unique in the company, facts (codes, numbers, moments; never words of a payload), state. `Fabric\Events\Hub::tell(EventDraft): FabricEvent` inside the transaction of what it tells of. Types stand in `Fabric\Events\EventType`: `order.placed, order.cancelled, payment.failed, payout.short, payout.late, chargeback.opened, parcel.failed, cod.late, campaign.budget_changed, subscription.ended, service.down, alert.opened, source.stale, source.refused, source.authority_ended, source.shape_changed, source.recovered, case.opened, value.verified`. A type stands there once somebody tells it. Stock that expires, spending and costs that jump and a service nobody watches are found by the guardians on their own days (§9), and are no events beside that.
 Who hears: classes with the tag `fabric.hears` (`kinds(): list`, `hear(FabricEvent): Heard`); each hears each event once (`fabric_event_turns`), a failing one is tried again with growing distance, then lies aside with its reason, and holds up nobody else's. The guardians hear through `Strategy\Contracts\HearsOfAChange` (`Change::SOURCE`), employees through `Workforce\Contracts\Triggers`. An event never carries an instruction, and after a source was taken away nothing of it wakes anybody.
 **Inbound**: `POST /api/v1/hooks/{door}`: `door` is a long random name of one `connect_hooks` row and says whose it is; the signature is checked over the raw body with the scheme of the manifest, then moment, then "seen before", then it is put away and answered; the work is done in the queue. A payload names nobody and nothing by itself: what it points at is read again at the source, or taken in as a row like any other.
 
@@ -205,7 +205,7 @@ The sections above are the design the pieces were built to. This one is what the
 
 ### The tables
 
-117 tables, all added and none of V6 rewritten: 22 `connect_*`, 61 `fabric_*`, 34 `enterprise_*` (`grep -ohE "Schema::create\('(connect|fabric|enterprise)_[a-z_]+'" database/migrations/*.php`, out of 500 migrations in all). Each one of a company carries `legal_entity_id` and its model `LegalEntityScoped`; `EveryTableIsIsolatedTest` and `LegalEntityIsolationTest` read every one of them as another company. Which piece owns which table stands on its page in `data/`, and the columns of what a source may tell in `data/DATASETS.md`.
+117 tables, all added and none of V6 rewritten: 22 `connect_*`, 61 `fabric_*`, 34 `enterprise_*` (`grep -ohE "Schema::create\('(connect|fabric|enterprise)_[a-z_]+'" database/migrations/*.php`, out of 501 migrations in all). Each one of a company carries `legal_entity_id` and its model `LegalEntityScoped`; `EveryTableIsIsolatedTest` and `LegalEntityIsolationTest` read every one of them as another company. Which piece owns which table stands on its page in `data/`, and the columns of what a source may tell in `data/DATASETS.md`.
 
 ### The addresses
 
@@ -223,7 +223,7 @@ The sections above are the design the pieces were built to. This one is what the
 
 (`grep -c "to: '" resources/js/lib/enterprise/pages/*.js`, `grep -c 'EnterpriseModule(' mobile/lib/ui/screens/enterprise/pages/*.dart` less the ten of the frame, and the tag `Enterprise\Center\Areas::VIEWS` counted in `php artisan tinker`.)
 
-The 102 views by area: `tower` 11, `integrations` 2, `data` 4, `marketing` 11, `commerce` 16, `treasury` 16, `supply` 11, `technology` 13, `excellence` 18. Both clients read them through the same answer, so a view that is tagged is on the phone the same day. `Enterprise\Metrics\Dictionary::all()` names 146 figures of the center, with the words, the basis, the permission and the version of each.
+The 102 views by area: `tower` 11, `integrations` 2, `data` 4, `marketing` 11, `commerce` 16, `treasury` 16, `supply` 11, `technology` 13, `excellence` 18. Both clients read them through the same answer, so a view that is tagged is on the phone the same day. `Enterprise\Metrics\Dictionary::all()` names 148 figures of the center, with the words, the basis, the permission and the version of each.
 
 ### From a source to a screen
 

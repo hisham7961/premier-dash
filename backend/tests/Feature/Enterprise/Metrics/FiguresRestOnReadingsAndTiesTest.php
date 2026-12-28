@@ -53,7 +53,7 @@ final class FiguresRestOnReadingsAndTiesTest extends TestCase
         $this->readings(new Covered((int) $store->id, 'orders', Covered::HOLES, $from, CarbonImmutable::now(), [$hole]));
 
         $this->assertStringStartsWith('estimated ', $this->said('store_sales', $this->ours));
-        $this->assertStringContainsString('2026-05-11', (string) $this->figure('store_sales', $this->ours)->basisIn('en'));
+        $this->assertStringContainsString('from 11 May 2026 to ', (string) $this->figure('store_sales', $this->ours)->basisIn('en'));
         $this->assertSame('7.000', $this->said('store_sales', $this->ours, from: '2026-05-11'));
         $this->assertSame('none: before_coverage', $this->said('store_sales', $this->ours, from: '2026-05-01', to: '2026-05-10'));
     }

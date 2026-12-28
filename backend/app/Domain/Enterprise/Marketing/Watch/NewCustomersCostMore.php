@@ -53,7 +53,9 @@ final class NewCustomersCostMore extends OverAdvertising
             return Unavailable::tooLittleHistory($least, $fewest, 'new customers in each of two periods', 'عملاء جدد في كل فترة من فترتين');
         }
 
+        $clock = $this->accounts->onAnotherClock($figures->companies());
+
         return $by->isLessThan($this->at('percent')) ? [] : [$this->found('cost.title', self::say('found.cost.body', ['by' => (string) $by, 'now' => Attention::words($now['ad_cost_per_new_customer']), 'was' => Attention::words($was['ad_cost_per_new_customer'])]),
-            $by->isGreaterThanOrEqualTo($this->at('urgent')) ? Insight::URGENT : Insight::NOTABLE, 'customers', ['percent' => (string) $by], $by, null, Insight::UP, self::doubts($now['ad_cost_per_new_customer'], $was['ad_cost_per_new_customer']))];
+            $by->isGreaterThanOrEqualTo($this->at('urgent')) ? Insight::URGENT : Insight::NOTABLE, 'customers', ['percent' => (string) $by], $by, null, Insight::UP, [...self::doubts($now['ad_cost_per_new_customer'], $was['ad_cost_per_new_customer']), ...($clock === null ? [] : [self::both($clock)])])];
     }
 }

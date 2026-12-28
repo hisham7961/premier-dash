@@ -36,7 +36,7 @@ final class Mining
     private array $events = ['taken' => 0, 'doubled' => 0, 'untimed' => 0, 'reordered' => 0, 'same_moment' => 0, 'of_a_day' => 0];
 
     /** @var array<string, int> */
-    private array $cases = ['all' => 0, 'ended' => 0, 'ended_here' => 0, 'exited' => 0, 'open' => 0, 'end_unknown' => 0, 'cut_start' => 0, 'began_before' => 0, 'untimed' => 0, 'before' => 0, 'with_cost' => 0];
+    private array $cases = ['all' => 0, 'ended' => 0, 'ended_here' => 0, 'exited' => 0, 'open' => 0, 'end_unknown' => 0, 'cut_start' => 0, 'end_alone' => 0, 'began_before' => 0, 'untimed' => 0, 'before' => 0, 'with_cost' => 0];
 
     /** @var list<int> how long each whole one took */
     private array $done = [];
@@ -193,7 +193,8 @@ final class Mining
         $this->note($noted);
         $this->cases['all']++;
         $began = $path[0]->at;
-        $isCut = $this->isCut($path[0]);
+        $isEndAlone = ! $this->isCut($path[0]) && $this->isEndAlone($path);
+        $isCut = $isEndAlone || $this->isCut($path[0]);
         $isExit = $end !== null && $end['is_exit'];
         $state = match (true) {
             $end !== null => 'ended',
@@ -201,7 +202,7 @@ final class Mining
             default => 'end_unknown',
         };
         $this->cases[$state]++;
-        $isCut && $this->cases['cut_start']++;
+        $isCut && $this->cases[$isEndAlone ? 'end_alone' : 'cut_start']++;
         $began < $this->from && $this->cases['began_before']++;
         $isExit && $this->cases['exited']++;
         // One that was done before the span and in which something happened since is of the span, and its time is of the one before.
@@ -324,6 +325,17 @@ final class Mining
         $since = $this->since instanceof Closure ? ($this->since)($first->case) : $this->since;
 
         return $since !== null && $first->at < $since + 86_400;
+    }
+
+    /**
+     * Told from its end on: where nobody said what a case begins with, and the first that is known of one is that it was done,
+     * it did not take no time, but nobody saw when it began.
+     *
+     * @param  non-empty-list<Event>  $path
+     */
+    private function isEndAlone(array $path): bool
+    {
+        return array_diff($this->template->starts, $this->template->unseen) === [] && (! isset($path[1]) || $path[1]->at > $path[0]->at) && $this->endOf([$path[0]]) !== null;
     }
 
     /** @param  list<Event>  $path */

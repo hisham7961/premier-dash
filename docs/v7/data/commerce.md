@@ -33,3 +33,11 @@ A discount that is already out of the total of an order is told once. What came 
 What was given back of a payment is one answer, `Money\GivenBack`: what the payment says, and where it says nothing the refunds that name it. A payment for several orders is shared by what each has of it, and so are its fee, what was given back and what a dispute took; the parts come to the whole, and where nobody knows the parts nothing is told of them.
 
 What a lost dispute took, less what was won back, stands with its fee as a cost of its own (`store_lost_to_disputes`). It is no return. A dispute that is not over is named as not known.
+
+## Of which days a store tells
+
+A store that ended here carries the days until then as before: a page about May is as ready after the store was left in June as it was in May, and says from the day of its end on until when it was read. Bank accounts that ended keep their movements in the list of money in the same way; what is on them now is no longer said, and nobody is asked about them.
+
+What a store told of the days before it came to a company counts with the company that had it. A page of the new company about such days is told as in part, with the day it came, and never as a ready nought (`Enterprise\Views\HeldElsewhere`, for every page about days).
+
+Held by `WhatWasSoldStaysWhereItWasSoldTest`.

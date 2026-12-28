@@ -220,7 +220,7 @@ trait OfCommerce
     {
         $shops = app(ShopsRead::class);
 
-        return array_merge(...array_map(static fn (string $one): array => $shops->coverage($ask->companies, $one, only: self::stores($ask)), $datasets));
+        return array_merge(...array_map(static fn (string $one): array => $shops->coverage($ask->companies, $one, $ask->days, only: self::stores($ask)), $datasets));
     }
 
     /** @param  array<string, int|string>  $only  filters that go along */

@@ -107,7 +107,7 @@ defineExpose({ found, width });
       <div v-if="reading" class="plot__reading" :class="head > 0 ? 'plot__reading--mark' : ['plot__reading--beside', { 'plot__reading--back': middle(shown) > 0.5 }]" :style="{ '--x': middle(shown), '--y': rise }" aria-hidden="true">
         <p v-if="head > 0" class="plot__pill" :dir="direction"><span v-if="reading.name">{{ isolateFigures(reading.name) }}</span><strong>{{ reading.lines[0]?.text }}</strong><em v-if="reading.note">{{ isolateFigures(reading.note) }}</em></p>
         <div v-else class="plot__panel drawn__float" :dir="direction">
-          <p>{{ isolateFigures(reading.name) }}<em v-if="reading.note"> {{ isolateFigures(reading.note) }}</em></p>
+          <p>{{ isolateFigures(reading.name) }}<em v-if="reading.note">{{ ' ' }}{{ isolateFigures(reading.note) }}</em></p>
           <dl><div v-for="line in reading.lines" :key="line.key"><dt><i v-if="line.look" class="drawn__key" :class="`is-${line.look}`" :style="line.colour ? { '--of': line.colour } : null" />{{ isolateFigures(line.name) }}</dt><dd>{{ line.text }}</dd></div></dl>
         </div>
       </div>

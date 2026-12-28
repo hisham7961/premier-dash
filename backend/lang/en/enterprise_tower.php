@@ -128,6 +128,10 @@ return [
             'services' => 'Health of a company that serves',
             'mixed' => 'Health of a company of several kinds',
             'holding' => 'Health of a holding',
+            'finance' => 'The side of money',
+            'marketing' => 'The side of marketing',
+            'commerce' => 'The side of selling',
+            'technology' => 'The side of technology',
         ],
         'kinds' => [
             'goods' => 'Sells goods',

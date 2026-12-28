@@ -13,7 +13,7 @@ final readonly class SourceNews
     /** It ends in so many days (`days`). Said a month, a week and a day before. */
     public const AUTHORITY_ENDS = 'authority_ends';
 
-    /** Somebody gave a new one, and a page was read with it. */
+    /** One that had ended has another in its place, and the account reads with it. Told once for each end. */
     public const AUTHORITY_GIVEN = 'authority_given';
 
     /** Somebody ended the account. */

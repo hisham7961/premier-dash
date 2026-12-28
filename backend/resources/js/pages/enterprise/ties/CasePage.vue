@@ -88,7 +88,7 @@ const title = computed(() => (one.value === null ? null : one.value.about.key ? 
         <ol class="steps">
           <li v-for="step in one.steps" :key="step.id">
             <time :datetime="step.at">{{ formatDateTime(step.at, locale) }}</time>
-            <span><strong>{{ say(step.what.title) }}</strong><template v-if="step.reason"> {{ say(step.reason.title) }}</template><template v-if="step.by"> {{ word('by', { name: step.by }) }}</template> <bdi v-if="step.why">{{ step.why }}</bdi></span>
+            <span><strong>{{ say(step.what.title) }}</strong><template v-if="step.reason">{{ ' ' }}{{ say(step.reason.title) }}</template><template v-if="step.by">{{ ' ' }}{{ word('by', { name: step.by }) }}</template> <bdi v-if="step.why">{{ step.why }}</bdi></span>
             <span class="steps__sums"><ViewFigure v-if="step.expected" :metric="step.expected" /><template v-if="step.expected && step.observed"> / </template><ViewFigure v-if="step.observed" :metric="step.observed" /></span>
           </li>
         </ol>

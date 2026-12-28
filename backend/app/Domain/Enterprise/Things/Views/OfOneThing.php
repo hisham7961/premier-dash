@@ -212,9 +212,11 @@ trait OfOneThing
     private static function coverage(Ask $ask, string $dataset, ?array $links, array $kinds): array
     {
         $company = $ask->companies[0];
+        $of = static fn (string $state) => DB::table('connect_sources as s')->join('connect_accounts as a', 'a.id', '=', 's.connect_account_id')->where('s.legal_entity_id', $company)->where('s.state', $state)->whereNotNull('s.given_at')->whereIn('s.kind', $kinds)
+            ->orderBy('s.name')->orderBy('s.id')->select(['s.id as connect_source_id', 's.name as source_name', 'a.answered_at', 'a.state as account_state', 'a.failing_since']);
+        // Where nothing tells of them now, what those told that ended here is still there.
         $sources = $links === null
-            ? DB::table('connect_sources as s')->join('connect_accounts as a', 'a.id', '=', 's.connect_account_id')->where('s.legal_entity_id', $company)->where('s.state', ConnectSource::GIVEN)->whereIn('s.kind', $kinds)
-                ->orderBy('s.name')->orderBy('s.id')->get(['s.id as connect_source_id', 's.name as source_name', 'a.answered_at', 'a.state as account_state', 'a.failing_since'])->all()
+            ? $of(ConnectSource::GIVEN)->get()->all() ?: $of(ConnectSource::ENDED)->get()->all()
             : array_values(array_column(array_filter($links, static fn (stdClass $one): bool => $one->connect_source_id !== null), null, 'connect_source_id'));
 
         if ($sources === []) {

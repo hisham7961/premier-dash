@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Enterprise\Marketing;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Enterprise\Views\Covered;
 use App\Domain\Fabric\Contracts\Covered as Read;
@@ -12,6 +13,7 @@ use App\Domain\Intelligence\Told\Reach;
 use App\Domain\Intelligence\Told\SaysHowFarItIsRead;
 use App\Domain\Strategy\Said;
 use App\Domain\Support\ReadOnce;
+use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use stdClass;
@@ -25,7 +27,7 @@ final readonly class AdAccounts
     /** Where a platform never says which days are final, the last ones are not taken for it. */
     private const SETTLES_IN = 2;
 
-    public function __construct(private SaysHowFarItIsRead $reach, private TellsHowFarASourceGoes $runs) {}
+    public function __construct(private SaysHowFarItIsRead $reach, private TellsHowFarASourceGoes $runs, private EntityClock $clock) {}
 
     /**
      * @param  list<int>  $companies
@@ -58,6 +60,22 @@ final readonly class AdAccounts
                     return $one;
                 })->keyBy('id')->all();
         });
+    }
+
+    /**
+     * That a day of some of these accounts is not the day of their company, wherever the two are held against each other. A
+     * zone by another name with the same hours is no other day.
+     *
+     * @param  list<int>  $companies
+     */
+    public function onAnotherClock(array $companies): ?Said
+    {
+        $accounts = array_filter($this->of($companies), static fn (stdClass $one): bool => trim((string) $one->zone) !== '');
+        $its = LegalEntity::query()->with('jurisdiction')->findMany(array_unique(array_column($accounts, 'company')))->mapWithKeys(fn (LegalEntity $one): array => [(int) $one->id => $this->clock->zoneOf($one)['zone']]);
+        $hours = static fn (string $zone): array => array_map(static fn (int $month): int => (int) CarbonImmutable::create(BusinessTime::today()->year, $month, 1, 0, 0, 0, $zone)->utcOffset(), [1, 7]);
+        $names = array_column(array_filter($accounts, static fn (stdClass $one): bool => isset($its[$one->company]) && $hours($one->zone) !== $hours($its[$one->company])), 'name');
+
+        return $names === [] ? null : Said::of('enterprise_marketing.elsewhere.other_days', ['names' => implode(', ', $names)]);
     }
 
     /** The key of a thing as the figures are divided by it: the source and what the source calls it. @return array{0: int, 1: string} */

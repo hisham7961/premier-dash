@@ -32,7 +32,8 @@ return [
         'pays' => 'Whether it pays',
         'pays_how' => 'What is left of a sale decides how much advertising it can carry. All sales are looked at, whoever brought them.',
         'margin' => 'Left of a hundred sold, before advertising',
-        'margin_how' => 'Of net sales, after what is told of their costs',
+        'margin_how' => 'Of net sales, after what was given back of them and what is told of their costs',
+        'margin_of_some' => 'Over the orders whose goods have a known cost: :n of :of have none.',
         'needed' => 'Return at which nothing is left',
         'needed_how' => 'Below it advertising costs more than its sales leave',
         'there_is' => 'Return there is',
@@ -156,6 +157,7 @@ return [
     ],
 
     'elsewhere' => [
+        'other_days' => 'The days of :names begin at another hour than those of the company, so a day of advertising and a day of orders are not the same hours. Over a few days that can be seen, over a month hardly.',
         'waiting' => 'Orders say they came by a paid way of an account that is connected, and nobody has matched its campaigns to them yet: :names (orders: :n). What was spent there is in the figures here. Look at the proposed matches.',
         'gap' => 'Orders say they came by a paid way that no connected account knows: :names (orders: :n). What was spent there is in no figure here.',
         'at_least' => 'At least this much: money spent at :names is not connected.',
@@ -350,6 +352,7 @@ return [
         'controls' => ['none' => 'Nobody was left out', 'before' => 'Compared with the days before', 'chosen' => 'Others were left out, chosen by somebody', 'chance' => 'Chance decided who was left out'],
         'verdicts' => ['more' => 'More among those it was shown to', 'less' => 'Less among those it was shown to', 'no_difference' => 'No difference that is more than chance', 'too_little' => 'Too few to say', 'not_compared' => 'Nobody to compare with'],
         'how' => 'Only where chance decided who was left out, a difference can be put down to what was changed. Everything else is what was observed.',
+        'early' => ':what. Ended before its planned last day, :planned',
         'draw_did_not_hold' => 'The groups came out of another size than was drawn, more than chance explains. Something decided besides chance, so the result is told as observed.',
     ],
 
@@ -377,5 +380,5 @@ return [
         'decision_not_closed' => 'The decision is not closed yet. A lesson is written once it is.',
         'strategy_is_closed' => 'The strategic center is not open to you for this company.',
     ],
-    'board' => ['asked' => 'What follows from the experiment “:title”?'],
+    'board' => ['asked_early' => 'What follows from the experiment “:title”? It ended on :last and was planned until :planned.', 'asked' => 'What follows from the experiment “:title”?'],
 ];

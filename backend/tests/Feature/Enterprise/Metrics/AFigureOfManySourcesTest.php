@@ -159,7 +159,9 @@ final class AFigureOfManySourcesTest extends TestCase
         $this->readAsTheRunsSay('orders', [(int) $at['store']->id => [null, '2026-02-01'], (int) $at['storeTwo']->id => [null, '2026-06-15 09:00:00']]);
         $figure = $this->figure('store_sales', $this->ours, from: '2026-02-01', to: '2026-02-28');
         $this->assertSame('estimated', substr(self::inShort($figure), 0, 9));
-        $this->assertStringContainsString('Invented store-1 (1970-01-01 – 2026-01-31)', (string) $figure->basisIn('en'));
+        // Nobody knows its first day, and so none is named.
+        $this->assertStringContainsString('Invented store-1 (until 31 January 2026)', (string) $figure->basisIn('en'));
+        $this->assertStringContainsString('Invented store-1 (حتى 31 يناير 2026)', (string) $figure->basisIn('ar'));
         $this->assertSame('40.000', $this->said('store_sales', $this->ours));
     }
 
@@ -193,7 +195,8 @@ final class AFigureOfManySourcesTest extends TestCase
 
         $figure = $this->figure('received', $this->ours);
         $this->assertSame('estimated 100.000', self::inShort($figure));
-        $this->assertStringContainsString('Invented acc-2 (2026-06-10 – 2026-06-15)', (string) $figure->basisIn('en'));
+        $this->assertStringContainsString('Invented acc-2 (10 June 2026 – 15 June 2026)', (string) $figure->basisIn('en'));
+        $this->assertStringContainsString('Invented acc-2 (10 يونيو 2026 – 15 يونيو 2026)', (string) $figure->basisIn('ar'));
         $this->assertStringContainsString('Not read to its end yet and not in it: Invented acc-3.', (string) $figure->basisIn('en'));
     }
 
@@ -229,7 +232,7 @@ final class AFigureOfManySourcesTest extends TestCase
             $this->assertSame($said, $this->said($one, $this->ours), $one);
         }
 
-        $this->assertSame('1 of 2 days do not say the clicks.', $this->figure('ad_clicks', $this->ours)->basisIn('en'));
+        $this->assertSame('The clicks are not told for 1 of 2 days.', $this->figure('ad_clicks', $this->ours)->basisIn('en'));
         $this->assertStringContainsString('they tell the whole and not its parts: Invented', (string) $this->figure('platform_roas', $this->ours)->basisIn('en'));
 
         $this->orders($at['store'], ['A' => ['total' => '30', 'children' => ['order_lines' => [['key' => 'l', 'quantity' => '3', 'total' => '30', 'sku' => 'x']]]]]);

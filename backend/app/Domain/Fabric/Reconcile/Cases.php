@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\EntityClock;
 use App\Domain\Fabric\Contracts\Span;
 use App\Domain\Fabric\Contracts\TellsHowFarASourceGoes;
+use App\Domain\Fabric\Events\FromCases;
 use App\Models\FabricCase;
 use App\Models\LegalEntity;
 use Illuminate\Support\Facades\DB;
@@ -23,7 +24,7 @@ final readonly class Cases
 {
     private const AT_ONCE = 1000;
 
-    public function __construct(private WhatDiffers $what, private TellsHowFarASourceGoes $runs, private EntityClock $clock) {}
+    public function __construct(private WhatDiffers $what, private TellsHowFarASourceGoes $runs, private EntityClock $clock, private FromCases $happened) {}
 
     /** Inside the company, after {@see Tying::work()} of the same days. */
     public function look(int $company, Span $days): Looked
@@ -149,6 +150,7 @@ final readonly class Cases
         }
 
         DB::table('fabric_case_steps')->insert(array_map(static fn (array $one): array => ['legal_entity_id' => $company] + $one, $steps));
+        $this->happened->tell($company, $steps);
 
         foreach ($steps as $one) {
             $counts[$one['what']]++;

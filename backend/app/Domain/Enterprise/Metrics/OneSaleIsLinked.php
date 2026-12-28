@@ -22,6 +22,10 @@ final readonly class OneSaleIsLinked implements CountsASaleOnce
 
     public function before(string $order, string $twin, Heard $heard): array
     {
+        if (! $heard->hasTwoOfACompany()) {
+            return [];
+        }
+
         $named = $this->named->before($order, $twin, $heard);
         // One that is named and so steps back itself stands before nobody that was sold as much as it was.
         $isNamed = '(exists (select 1 '.implode(') or exists (select 1 ', $this->named->before($twin, 'naming', $heard)).'))';

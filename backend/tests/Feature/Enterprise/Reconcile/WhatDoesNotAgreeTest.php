@@ -252,6 +252,21 @@ final class WhatDoesNotAgreeTest extends TestCase
         $this->assertSame(['ok', '12.5', false], [$told['state'], $told['value'], isset($told['currency'])]);
     }
 
+    /** Twelve were booked and called off, and went with the next ship. Twelve were sent and twelve came. */
+    #[Test]
+    public function a_consignment_that_was_called_off_sent_nothing(): void
+    {
+        $this->travelTo('2026-05-25 09:00:00');
+        $this->allWasRead();
+        $at = $this->at['carrier'];
+        $this->takeIn($at, 'supplies', [['key' => 's-1', 'number' => 'PO-7', 'state' => 'received', 'ordered_on' => '2026-05-01', 'received_on' => '2026-05-20', 'currency' => 'KWD', 'seen_at' => '2026-05-20T08:00:00Z', 'children' => ['supply_lines' => [['key' => 'a', 'sku' => 'ROSE', 'quantity' => '12', 'received' => '12']]]]]);
+        $sent = static fn (string $key, array $as): array => $as + ['key' => $key, 'mode' => 'sea', 'booked_on' => '2026-05-03', 'seen_at' => '2026-05-20T08:00:00Z', 'children' => ['freight_lines' => [['key' => 'a', 'supply_key' => 's-1', 'sku' => 'ROSE', 'quantity' => '12']]]];
+        $this->takeIn($at, 'freights', [$sent('f-1', ['state' => 'cancelled', 'received_on' => '2026-05-04']), $sent('f-2', ['state' => 'received', 'received_on' => '2026-05-20'])]);
+        $this->reconciled($this->ours, '2026-05-01', '2026-05-25');
+
+        $this->assertSame([], $this->cases($this->ours));
+    }
+
     #[Test]
     public function the_fee_a_payment_told_and_the_fee_that_was_kept_are_one_or_a_case(): void
     {

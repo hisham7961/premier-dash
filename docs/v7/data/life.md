@@ -26,7 +26,7 @@ Beside these an account carries `proven_at` (a page came with this right, these 
 
 ## When a right ends
 
-A right whose last day is known is told thirty days, seven days and one day before, once each (`premier:connect-rights`). When it has ended the account stops, one incident and one piece of work (`enterprise.renew_right`) are opened however many readings met it, and what rests on the source says how far it was read. The new right closes both.
+A right whose last day is known is told thirty days, seven days and one day before, once each (`premier:connect-rights`). When it has ended the account stops, one incident and one piece of work (`enterprise.renew_right`) are opened however many readings met it, and what rests on the source says how far it was read. The new right closes both once the account reads with it, by whichever way it came: pasted at once, by the steps of connecting, or from the page of the provider (`ARightThatEndsAndComesBackTest::the_task_is_done_once_the_account_reads_again_by_whichever_way_the_new_right_came`). It is told once for each end; a right that is only exchanged ends nothing and recovers nothing.
 
 What a provider says of a key that was replaced while it was asked is said of that key only: the account stays as it is, and the reading or the message asks again with the new one (`right_replaced`).
 

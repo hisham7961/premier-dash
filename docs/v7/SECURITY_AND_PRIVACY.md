@@ -74,7 +74,7 @@ Names, notes, reasons, contracts, documentation and answers of providers are dat
 | One provider or everything, for every company | the same, `enterprise.administer` | the same everywhere |
 | The center, for one company or for all | its settings, `enterprise.administer` | no page has a word of it, nothing is read and nothing is worked out. Everything stays and goes on where it was |
 | A right to read | "Disconnect" | it is deleted here. The page says where it has to be taken back at the provider, since the platform changes nothing there |
-| A source of another company | taking it back | what it told counts no more from that moment |
+| A source of another company | giving it to the one it belongs to | nothing more of it is read here from that moment. What it told of the days it was here for a whole day at least stays counted here, and the page of the other company says from which day it is there. Here for no whole day, it was here by mistake and nothing of it counts here |
 | A file that was wrong | taking it back | its rows are gone from every figure |
 | One employee, or all of them | the office of the employees | they do no further work |
 
@@ -108,7 +108,7 @@ Nothing here is a list somebody keeps by hand. Each walk reads a register of the
 |---|---|---:|
 | Addresses | the router | 294 of the center and one door for messages |
 | Views | the tag `enterprise.views` | 102 over nine areas |
-| Figures | the dictionary of the center | 146 |
+| Figures | the dictionary of the center | 148 |
 | Questions of the guardians | the tag `strategy.guard.questions` | 52 |
 | Tools of the employees | `Ai\Tools\Enterprise\EnterpriseTools` | 9 |
 | Kinds of work in the queue | `app/Jobs/Enterprise` | 13 |

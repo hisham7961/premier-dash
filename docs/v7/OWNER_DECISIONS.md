@@ -27,6 +27,7 @@ Open, none of them stops the work:
 | 13 | A customer's open balance and the five ageing bands of the same debt are each rounded on their own, so on one screen they can differ by one fils: 39,679.119 against 39,679.120 summed. Making them agree means rounding both from one base, which is a change to a calculation and waits on the owner's word | Both are shown as they are computed today; neither figure was changed |
 | 14 | Whether the tax on the fee of a payment company is a cost of the order, where nobody can claim that tax back | The treasury tells what the payer kept with its tax, and what an order left is told without it, as all figures of orders are |
 | 15 | Whether the heavy pages of selling and advertising are worked out ahead of time, at night, for a business with very many orders. Over a million orders whoever asks first after new orders were read waits up to a minute and a half on the page of the articles, and everybody after them under two seconds (`docs/v7/PERFORMANCE_AND_MIGRATION.md`, part 1) | They are worked out when somebody asks, and kept |
+| 16 | Whether the whole past of a store or a bank account moves along, where it had been given to the wrong company by mistake and was given to the right one afterwards | The days it was with the first company stay counted there. The page of the second says from which day on it tells, and never shows a ready nought for the days before |
 
 Settled by us within what is approved, and open to a word of the owner at any time:
 

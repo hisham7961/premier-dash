@@ -93,9 +93,9 @@ final readonly class SupplyGround implements TellsAGround
         }
 
         $figures = new FiguresOfTheGround($ask);
-        $told = $figures->totals(['store_article_sales', 'store_article_pieces'], ['article' => [(string) $thing]]);
+        $told = $figures->totals($names = ['store_article_sales', 'store_article_pieces', 'store_article_pieces_given_back'], ['article' => [(string) $thing]]);
 
-        return ['price' => $figures->present(Pooled::ratio($told['store_article_sales'], $told['store_article_pieces']), Unit::MONEY, 'store_article_sales', 'store_article_pieces')];
+        return ['price' => $figures->present(Pooled::pieceKept(...array_values($told)), Unit::MONEY, ...$names)];
     }
 
     /** @return array<string, array{name: string, values: array<string, Present>}> the last order at each supplier, with its price, number and days */
@@ -117,9 +117,11 @@ final readonly class SupplyGround implements TellsAGround
         $noRate = ['en' => (string) __('enterprise_whatif.ground.no_rate', [], 'en'), 'ar' => (string) __('enterprise_whatif.ground.no_rate', [], 'ar')];
 
         foreach ($purchases as $one) {
-            $line = array_find($one->lines, static fn (array $of): bool => $of['article'] === $article);
+            $isIt = static fn (array $of): bool => $of['article'] === $article;
+            $line = array_find($one->articles(), $isIt) ?? array_find($one->lines, $isIt);
 
-            if ($line === null || isset($ways['s'.count($ways)]) || isset($seen[$one->supplier]) || count($ways) === self::SUPPLIERS || ! BigDecimal::of($line['ordered'])->isPositive()) {
+            // Nothing was bought with an order that was called off.
+            if ($line === null || $one->state === 'cancelled' || isset($ways['s'.count($ways)]) || isset($seen[$one->supplier]) || count($ways) === self::SUPPLIERS || ! BigDecimal::of($line['ordered'])->isPositive()) {
                 continue;
             }
 

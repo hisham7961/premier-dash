@@ -56,12 +56,15 @@ final class ARequestTellsWhatItsReaderMayReadTest extends TestCase
             self::assertFigureNowhere('294', (string) $this->callAs($settles, 'GET', $address)->getContent(), $address);
         }
 
+        self::assertSame([], $this->callAs($settles, 'GET', "{$base}/cases/tolerances")->assertOk()->json('data.requests'));
         self::assertGreaterThanOrEqual(400, $says($settles)->status());
+        $this->callAs($settles, 'POST', "{$base}/cases/requests/{$request->id}/approve", ['seen_digest' => $request->payload_digest])->assertNotFound();
         self::assertSame(['open', Approval::PENDING], [$case->refresh()->state, $request->refresh()->status]);
 
         // The same person with the right to what it is about reads it and answers it.
         $reads = $holds(P::ENTERPRISE_VIEW_TREASURY);
         self::assertStringContainsString('294', (string) $this->callAs($reads, 'GET', "{$base}/tower/requests/{$request->id}")->assertOk()->getContent());
+        self::assertSame([$request->id], array_column($this->callAs($reads, 'GET', "{$base}/cases/tolerances")->assertOk()->json('data.requests'), 'id'));
         $says($reads)->assertOk();
         self::assertSame('accepted', $case->refresh()->state);
     }

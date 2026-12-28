@@ -27,12 +27,10 @@ final class Bought
         $by = [];
 
         foreach ($purchases as $one) {
-            foreach ($one->state === 'cancelled' || $one->state === 'asked' || $one->currency === null ? [] : $one->lines as $line) {
-                if ($line['price'] !== null && BigDecimal::of($line['price'])->isPositive() && BigDecimal::of($line['ordered'])->isPositive()) {
-                    $key = $one->company.'|'.$line['article'].'|'.$one->currency;
-                    $by[$key] ??= ['article' => $line['article'], 'name' => $line['name'], 'currency' => $one->currency, 'all' => []];
-                    $by[$key]['all'][] = ['price' => $line['price'], 'pieces' => $line['ordered'], 'on' => $one->orderedOn, 'supplier' => $one->supplierName];
-                }
+            foreach ($one->state === 'cancelled' || $one->state === 'asked' || $one->currency === null ? [] : $one->articles() as $line) {
+                $key = $one->company.'|'.$line['article'].'|'.$one->currency;
+                $by[$key] ??= ['article' => $line['article'], 'name' => $line['name'], 'currency' => $one->currency, 'all' => []];
+                $by[$key]['all'][] = ['price' => $line['price'], 'pieces' => $line['ordered'], 'on' => $one->orderedOn, 'supplier' => $one->supplierName];
             }
         }
 

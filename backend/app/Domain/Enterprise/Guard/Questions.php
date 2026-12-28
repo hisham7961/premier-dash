@@ -84,7 +84,7 @@ final class Questions implements AsksForAGuardian
         ],
         G::SUPPLY => [
             'supply_order_is_late' => ['order_late', 'supply_late', ['supplies'], 'each'],
-            'supply_goods_cost_more_here' => ['goods_dearer', 'supply_price', ['supplies'], 'each'],
+            'supply_goods_cost_more_here' => ['goods_dearer', 'supply_price', ['freights'], 'each'],
             'supply_runs_out_first' => ['stock_ends', 'stock_out', ['stock'], 'each', 'grave'],
             'supply_lot_is_not_sold_in_time' => ['lot_expires', 'overstock', ['stock'], 'each'],
             'supply_hangs_on_one' => ['hangs_on_one_supplier', 'one_supplier', ['supplies'], 'joins' => [G::SUPPLIER, 'hangs_on_one_supplier']],

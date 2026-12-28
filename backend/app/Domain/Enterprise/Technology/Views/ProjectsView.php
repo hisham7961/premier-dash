@@ -7,7 +7,6 @@ namespace App\Domain\Enterprise\Technology\Views;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
-use App\Domain\Enterprise\Technology\CostFigures;
 use App\Domain\Enterprise\Technology\CostPart;
 use App\Domain\Enterprise\Technology\Costs;
 use App\Domain\Enterprise\Technology\ProjectPlans;
@@ -120,7 +119,7 @@ final class ProjectsView implements OffersItsOwn, View
 
             // What names nobody is asked about only where there is somebody it could belong to.
             if (self::project($ask) === null && Projects::of($id)->names !== []) {
-                $nobodys = CostFigures::sum(($all = $this->costs->of($company, $ask->days, $currency)) === null ? null : array_filter($all, static fn (CostPart $one): bool => $one->project === null), $currency);
+                $nobodys = $this->costs->sum($company, $ask->days, ($all = $this->costs->of($company, $ask->days, $currency)) === null ? null : array_filter($all, static fn (CostPart $one): bool => $one->project === null), $currency);
                 ($nobodys->money()?->isPositive() ?? false) && $said[] = ['said' => self::say('look.cost_of_nobody', ['amount' => self::inWords($nobodys), 'company' => self::whose($company)]), 'tone' => Block::WATCH, 'link' => null];
                 $lost = count(array_filter(Subscriptions::of($id), static fn (Subscribed $one): bool => array_last($one->states)->project === null && ($one->at(CarbonImmutable::now('UTC'))?->isPaying() ?? false)));
                 $lost > 0 && $said[] = ['said' => self::say('look.subscriptions_of_nobody', ['n' => $lost, 'company' => self::whose($company)]), 'tone' => Block::WATCH, 'link' => null];
@@ -134,6 +133,6 @@ final class ProjectsView implements OffersItsOwn, View
     {
         $all = $this->costs->of($company, $ask->days, $currency);
 
-        return CostFigures::sum($all === null || $project === null ? $all : array_filter($all, static fn (CostPart $one): bool => $one->project === $project), $currency);
+        return $this->costs->sum($company, $ask->days, $all === null || $project === null ? $all : array_filter($all, static fn (CostPart $one): bool => $one->project === $project), $currency);
     }
 }

@@ -16,7 +16,7 @@ const match = (id, over = {}) => ({
     asked_at: '2026-12-20T08:00:00Z', thing: 40 + id, name: said('Rose cream'), lock_version: 3, may_decide: true, ours: [part(11, 'Rose cream', 'Store of invention')], theirs: [part(12, 'ROSE CREAM', 'Second store')],
     for: [{ code: 'like_name', title: said('Similar name'), ours: 'Rose cream', theirs: 'ROSE CREAM', percent: 100 }], against: [], ...over,
 });
-const against = [{ code: 'price_differs', title: said('Prices far apart'), ours: '5 KWD', theirs: '9 KWD', percent: null }];
+const against = [{ code: 'price_differs', title: said('Prices far apart'), ours: '5 KWD', theirs: '9 KWD', percent: null }, { code: 'day_differs', title: said('Days far apart'), ours: '2026-11-04', theirs: '2026-11-23', percent: null }];
 const hiddenPart = { id: 13, hidden: true, origin: said('Odoo (Books)'), calls: null, name: null, seen_at: null, is_there: null, link: null, values: [] };
 const meta = { page: 1, last_page: 1, total: 3, kinds: [{ key: 'product', title: said('Products'), open: 3 }, { key: 'order', title: said('Orders'), open: 0 }], sureness: [{ key: 'likely', title: said('Likely') }] };
 const at = '/enterprise/companies/7';
@@ -41,7 +41,8 @@ test('the queue names both sides and why, and sends one answer for all that were
     const sent = [];
     const page = await open('/enterprise/matches?entity=7', { ...QUEUE, [`POST ${at}/matches/several`]: ({ body }) => { sent.push(body); return { data: [] }; } });
     const text = read(page);
-    for (const words of ['Rose cream', 'ROSE CREAM', 'Second store', 'Similar name', 'Prices far apart', 'Likely', '120.000']) assert.ok(text.includes(words), words);
+    for (const words of ['Rose cream', 'ROSE CREAM', 'Second store', 'Similar name', 'Prices far apart', '5 KWD', 'Nov 4, 2026', 'Nov 23, 2026', 'Likely', '120.000']) assert.ok(text.includes(words), words);
+    assert.ok(!text.includes('2026-11'), 'a day stands as a person reads it');
 
     const boxes = page.all('input').filter((one) => one.props.type === 'checkbox');
     assert.deepEqual(boxes.map((one) => Boolean(one.props.disabled)), [false, false, true]);

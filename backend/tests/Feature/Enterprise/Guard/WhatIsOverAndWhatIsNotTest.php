@@ -6,6 +6,7 @@ namespace Tests\Feature\Enterprise\Guard;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Fabric\Contracts\Covered;
+use App\Jobs\Enterprise\LookForWhatIsOne;
 use App\Models\StrategyGuardian;
 use App\Models\StrategyIncident;
 use Carbon\CarbonImmutable;
@@ -115,6 +116,32 @@ final class WhatIsOverAndWhatIsNotTest extends TestCase
         $this->fails('bad', '125.500', '2026-06-01', 'cancelled');
         $this->morning('2026-07-21');
         self::assertSame(['open', 'settled'], [$this->incident('money_unexplained')->state, $this->incident('payout_late')->state], 'What was put right is over.');
+    }
+
+    public function test_a_lot_that_passed_its_day_unsold_is_the_same_matter_until_the_store_no_longer_counts_it(): void
+    {
+        $this->watchFrom();
+        $lies = fn (string $day, int $pieces) => $this->takeIn($this->of['table'], 'stock', [[
+            'key' => $day.'/L-1', 'on_day' => $day, 'place_key' => 'main', 'place_name' => 'Invented store', 'place_kind' => 'own', 'sku' => 'SKU-1', 'product_key' => 'p1', 'lot' => 'L-1', 'expires_on' => '2026-06-16', 'on_hand' => $pieces, 'free' => $pieces, 'unit_value' => '2.000', 'currency' => 'KWD',
+        ]]);
+        $this->everyDay('2026-04-15', '2026-06-13', fn (string $day) => $this->sells($day, 1));
+        $lies('2026-06-14', 400);
+        LookForWhatIsOne::dispatchSync((int) $this->ours->id);
+        $this->only('supply');
+        $this->look();
+        self::assertStringContainsString('will not be sold in time', $this->incident('lot_expires')->titled['en']);
+
+        foreach (['2026-06-17', '2026-06-20'] as $day) {
+            $lies(CarbonImmutable::parse($day)->subDay()->toDateString(), 397);
+            $this->morning($day);
+            $one = $this->incident('lot_expires');
+            self::assertSame(['open', 'Lot L-1 of Article 1 is past its day'], [$one->state, $one->titled['en']]);
+            self::assertStringContainsString('397', $one->told['en']);
+        }
+
+        $lies('2026-06-20', 0);
+        $this->morning('2026-06-21');
+        self::assertSame('settled', $this->incident('lot_expires')->state, 'What is no longer there is over.');
     }
 
     public function test_a_day_that_went_by_without_an_answer_is_told_as_that_until_the_other_side_says_what_became_of_it(): void
@@ -355,5 +382,27 @@ final class WhatIsOverAndWhatIsNotTest extends TestCase
         $end = CarbonImmutable::parse($day.' 23:59:59', 'Asia/Kuwait');
 
         return static fn (int $source, string $dataset): Covered => new Covered($source, $dataset, Covered::HALTED, CarbonImmutable::parse('2025-01-01'), $end, wholeAt: $end, why: 'needs_authority');
+    }
+
+    /** The goods cost more and advertising twice as much, a quarter came back, and the price of a piece stayed. */
+    public function test_a_fall_of_what_is_left_is_laid_to_what_moved_and_not_to_what_came_back(): void
+    {
+        $this->watchFrom();
+        $with = ['tax' => '1.500', 'is_tax_inside' => true];
+        $this->everyDay('2026-04-20', '2026-05-17', fn (string $day) => $this->sells($day, 2, '11.500', '4.000', $with, ['tax' => '1.500']));
+        $this->everyDay('2026-05-18', '2026-06-14', fn (string $day) => $this->sells($day, 2, '11.500', '6.000', $with, ['tax' => '1.500']));
+        $this->spends('2026-04-20', '2026-05-17', '2');
+        $this->spends('2026-05-18', '2026-06-14', '4');
+        $this->everyDay('2026-05-18', '2026-06-14', function (string $day): void {
+            if ((int) substr($day, -2) % 2 === 0) {
+                $this->takeIn($this->of['store'], 'returns', [['key' => 'r-'.$day, 'order_key' => $day.'-1', 'kind' => 'return', 'stage' => 'refunded', 'currency' => 'KWD', 'amount' => '11.500', 'is_restocked' => true, 'made_at' => $day.'T15:00:00Z', 'closed_at' => $day.'T15:00:00Z',
+                    'children' => ['return_lines' => [['key' => 'a', 'line_key' => 'l1', 'sku' => 'SKU-1', 'quantity' => 1, 'amount' => '11.500', 'condition' => 'sellable']]]]]);
+            }
+        });
+
+        [$found] = $this->ask('less_is_left_of_a_sale');
+        // 15 are kept of 20 a day on half the days: 40 went for the goods and 10 for advertising out of a hundred, and it is 60 and 26.7 now.
+        self::assertSame('Of a sale 36.7 points less are left', $found->title['en']);
+        self::assertStringContainsString('Neither the price nor what the stores keep is the reason.', $found->body['en']);
     }
 }

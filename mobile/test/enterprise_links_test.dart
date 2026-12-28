@@ -93,6 +93,12 @@ void main() {
                     'ours': null,
                     'theirs': null,
                   },
+                  {
+                    'code': 'day_differs',
+                    'title': _said('Days far apart'),
+                    'ours': '2026-11-04',
+                    'theirs': '2026-11-23',
+                  },
                 ],
               }),
             ],
@@ -112,6 +118,8 @@ void main() {
 
       expect(screen.says('Is Rose cream 1 the same as Rose creme 1?'), isTrue);
       expect(screen.says('Prices far apart'), isTrue);
+      expect(screen.says('4 Nov 2026'), isTrue);
+      expect(screen.says('2026-11'), isFalse);
       final boxes = tester.widgetList<Checkbox>(find.byType(Checkbox)).toList();
       expect([for (final one in boxes) one.onChanged != null], [true, true, false]);
 
