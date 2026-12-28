@@ -299,13 +299,13 @@ final class WhatDiffers
     /** What the customer owed next to what was taken from them. A sale two shops tell of is paid once and stands under both, and of one payment for two sales each has its part. */
     private function ordersAndTheirMoney(): void
     {
-        $places = CurrencyPrecision::inSql('c.currency');
+        $itsPart = CurrencyPrecision::roundedInSql('c.refunded * t.amount / nullif(c.captured, 0)', 'c.currency');
         $this->put(<<<SQL
             with o as materialized (select o.*, coalesce(l.fabric_entity_id, -o.id) as sale from cases_about a join fabric_orders o on o.connect_source_id = a.source_id and o.key = a.key
                 left join fabric_entity_links l on l.legal_entity_id = {c} and l.kind = 'order' and l.origin = 'source:' || o.connect_source_id and l.key = o.key and l.state = 'linked' and l.valid_to is null
                 where a.about = 'order' and o.legal_entity_id = {c} and o.gone_at is null and o.is_test is not true),
             paid as (
-                select o.id, count(*) filter (where k.key is null) as payments, sum(case when s.is_shared then coalesce(t.amount, 0) else coalesce(c.captured, 0) end) filter (where k.key is null and c.state in ('captured', 'partly_captured')) as amount, sum(case when s.is_shared then coalesce(round(c.refunded * t.amount / nullif(c.captured, 0), {$places}), 0) else coalesce(c.refunded, 0) end) filter (where k.key is null) as refunded, count(*) filter (where k.key is null and c.state = 'authorised') as authorised,
+                select o.id, count(*) filter (where k.key is null) as payments, sum(case when s.is_shared then coalesce(t.amount, 0) else coalesce(c.captured, 0) end) filter (where k.key is null and c.state in ('captured', 'partly_captured')) as amount, sum(case when s.is_shared then coalesce({$itsPart}, 0) else coalesce(c.refunded, 0) end) filter (where k.key is null) as refunded, count(*) filter (where k.key is null and c.state = 'authorised') as authorised,
                     bool_or(t.amount is null) filter (where k.key is null) as is_blind, sum(c.captured) filter (where k.key is not null and c.state in ('captured', 'partly_captured')) as told_behind
                 from o join fabric_ties t on t.legal_entity_id = {c} and t.from_kind = 'order' and t.from_origin = 'source:' || o.connect_source_id and t.from_key = o.key and t.to_kind = 'charge' and t.state = 'tied' and t.valid_to is null
                 join fabric_charges c on c.connect_source_id = t.to_source_id and c.key = t.to_key left join cases_behind k on k.source_id = c.connect_source_id and k.key = c.key
