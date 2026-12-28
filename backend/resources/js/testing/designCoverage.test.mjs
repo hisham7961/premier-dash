@@ -6,6 +6,7 @@
  * `tools/screens/prove.mjs --self-test`.
  */
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -293,6 +294,21 @@ test('no two surfaces of the app share a name, and two releases call the same cl
         assert.equal(alone('PlanScreen', 'screens/plans/plan_screen.dart'), 'PlanScreen');
         assert.equal(both('PlanScreen', 'screens/plans/plan_screen.dart'), 'plans/PlanScreen');
         assert.equal(both('PlansScreen', 'screens/plans/plans_screen.dart'), 'PlansScreen');
+    } finally {
+        rmSync(folder, { recursive: true, force: true });
+    }
+});
+
+test('the clock under the app begins at the time asked for, and what takes long takes as long as ever', { skip: process.platform !== 'linux' }, () => {
+    const folder = mkdtempSync(join(tmpdir(), 'clock-'));
+    try {
+        const built = join(folder, 'clock.so');
+        assert.equal(spawnSync('cc', ['-shared', '-fPIC', '-o', built, join(import.meta.dirname, '../../../../tools/screens/tour/clock.c')]).status, 0);
+        const code = 'const [day, went] = [Date.now(), performance.now()]; setTimeout(() => console.log(JSON.stringify([day, Date.now() - day, performance.now() - went])), 300)';
+        const [day, ofTheDay, waited] = JSON.parse(spawnSync(process.execPath, ['-e', code], { env: { LD_PRELOAD: built, NOW: String(Date.parse('2026-12-28T06:00:00Z') / 1000) } }).stdout);
+        assert.equal(new Date(day).toISOString().slice(0, 16), '2026-12-28T06:00');
+        assert.ok(ofTheDay < 100, `${ofTheDay}`);
+        assert.ok(waited >= 290, `${waited}`);
     } finally {
         rmSync(folder, { recursive: true, force: true });
     }
