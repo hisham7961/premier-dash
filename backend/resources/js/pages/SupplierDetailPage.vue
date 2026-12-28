@@ -386,19 +386,20 @@ watch(() => route.params.id, () => load());
     margin: 0;
     padding: 0;
     display: grid;
-    gap: var(--space-2);
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2) var(--space-4);
 }
 .aging li {
-    display: flex;
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
     align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-4);
     padding-bottom: var(--space-2);
     border-bottom: 1px solid var(--border);
 }
 .aging li:last-child { border-bottom: 0; padding-bottom: 0; }
 .aging__label { font-size: var(--type-1); color: var(--text-muted); }
-.aging__value { font-variant-numeric: tabular-nums; }
+.aging__value { text-align: right; font-variant-numeric: tabular-nums; }
 .aging__unavailable { font-size: var(--type-0); color: var(--text-muted); }
 .aging__total {
     margin: var(--space-3) 0 0;
