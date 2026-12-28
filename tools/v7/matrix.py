@@ -112,6 +112,27 @@ def everything(parts):
     return [row for _, items in parts for row in items]
 
 
+# What each row is, so that the page can say for itself that nothing of the specification was left out.
+KINDS = (
+    ('The capabilities D03 to D10, enumerated', lambda rid: rid[1:3].isdigit() and rid[0] == 'D' and 3 <= int(rid[1:3]) <= 10),
+    ('D01, the integration engine, and D02, the data fabric', lambda rid: rid[:3] in ('D01', 'D02')),
+    ('D11, the eight supplements', lambda rid: rid[:3] == 'D11'),
+    ('Worked examples (X), as acceptance cases', lambda rid: rid[0] == 'X'),
+    ('Test families (T), as acceptance cases', lambda rid: rid[0] == 'T' and rid[1:].isdigit()),
+    ('Scenarios from end to end (A to H), as acceptance cases', lambda rid: len(rid) == 1 and 'A' <= rid <= 'H'),
+    ('Connectors (K) and kinds of file (F.), one row each', lambda rid: rid[0] in ('K', 'F')),
+    ("Sections, phases and the owner's order", lambda rid: True),
+)
+
+
+def kinds(items):
+    """Every row under the first kind it answers to, in the order of {@see KINDS}."""
+    out = {name: 0 for name, _ in KINDS}
+    for rid, _, _ in items:
+        out[next(name for name, fits in KINDS if fits(rid))] += 1
+    return out
+
+
 def cell(text):
     return str(text or '').replace('|', '\\|').replace('\n', ' ').strip()
 
@@ -127,6 +148,9 @@ def write():
         '| State | Rows |', '|---|---:|', *[f'| {state} | {number} |' for state, number in total.items()], f'| **all** | **{sum(total.values())}** |', '',
         '| Tried on | Rows |', '|---|---:|', f'| invented records (`fixture`) | {tried["fixture"]} |', f'| a trial system of a provider (`sandbox`) | {tried["sandbox"]} |',
         f'| an account of the owner (`live`) | {tried["live"]} |', f'| and by somebody who did not build it (`independent`) | {tried["independent"]} |', '',
+        'What was asked for, so that the page says for itself that nothing was left out. A requirement and its subrequirements are rows of their own (`D03.11`, `D11.03.a`); what has to be',
+        'shown of it is a row of its own too, under the test family, the worked example or the scenario that asks for it.', '',
+        '| What | Rows |', '|---|---:|', *[f'| {name} | {number} |' for name, number in kinds(everything(parts)).items()], '',
     ]
     for heading, items in parts:
         lines += [f'## {heading}', '', '| Row | Asked | State | Tried on | What proves it | Missing or limited | Commit and reader |', '|---|---|---|---|---|---|---|']
