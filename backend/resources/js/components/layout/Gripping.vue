@@ -52,15 +52,18 @@ const BESIDE = { plain: () => ({}), step: () => ({ bs: [props.reach, -TONGUE] })
 </template>
 
 <style scoped>
-.gripping { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.gripping { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .gripping > div { display: grid; min-width: 0; }
-.gripping__others { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.gripping__others { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 /* Whatever stands in a place fills it: how wide a tile asks to be is for a grid of twelve. */
 .gripping > div > :deep(*) { grid-column: auto !important; }
 @media (min-width: 720px) { .gripping:not(.is-gripping) > .gripping__others { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 720px) { .gripping:not(.is-gripping) > .gripping__others > :deep(:only-child), .gripping:not(.is-gripping) > .gripping__others > :deep(:nth-child(odd):last-child) { grid-column: 1 / -1 !important; } }
 /* What the lead writes keeps clear of the corner it gives away. */
 .is-gripping.gripping--step > .gripping__lead :deep(> .tile > .tile__head) { padding-inline-end: var(--reach); }
+/* Its first line stands clear of the tongue over it; and under the tongue the neighbour keeps clear of the lead. */
+.is-gripping.gripping--step > .gripping__lead :deep(> .tile > .tile__head) { min-block-size: 64px; }
+.is-gripping.gripping--step > .gripping__beside :deep(> .tile > .tile__body) { padding-inline-start: var(--reach); }
 .is-gripping.gripping--bay > .gripping__lead { --clear: calc((100% + 10px) * var(--lead-wide) / 12); }
 .is-gripping.gripping--bay > .gripping__lead :deep(.area__drawing) { padding-inline-end: var(--clear); }
 .is-gripping:not(.gripping--plain) { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: minmax(var(--row-1), auto) minmax(var(--row-2), auto); }

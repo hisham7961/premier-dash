@@ -9,10 +9,10 @@ const PLACES = [
     ['enterprise', ['/enterprise']],
     ['finance', ['/finance', '/invoices', '/payments']],
     ['stock', ['/inventory', '/stock', '/products', '/purchase-orders', '/suppliers', '/deliveries', '/reorder', '/abc']],
-    ['sales', ['/sales', '/orders', '/customers', '/subscriptions']],
+    ['customers', ['/customers']],
+    ['sales', ['/sales', '/orders', '/subscriptions']],
     ['plans', ['/cash-flow', '/budgets', '/what-if', '/outlook', '/targets']],
-    ['tools', ['/explorer', '/dashboards', '/assistant', '/reports', '/exports', '/notifications', '/definitions']],
-    ['admin', ['/admin', '/settings']],
+    ['tools', ['/explorer', '/dashboards', '/assistant', '/reports', '/exports', '/notifications', '/definitions', '/admin', '/settings']],
 ];
 
 /** @returns {string} the key of the center in `design/tokens.json`; what belongs to none is of the overview */
@@ -23,6 +23,13 @@ export function centerOf(path) {
 /** The center a group of the menu wears in the rail and on the map. */
 const OF_THE_MENU = {
     groupAnalytics: 'overview', groupCompliance: 'legal', groupStrategy: 'strategy', groupWorkforce: 'workforce', groupEnterprise: 'enterprise',
-    groupPlanning: 'plans', groupRecords: 'sales', groupTools: 'tools', admin: 'admin',
+    groupPlanning: 'plans', groupRecords: 'sales', groupTools: 'tools', admin: 'tools',
 };
 export const centerOfMenu = (key) => OF_THE_MENU[key] ?? 'overview';
+
+/** The one colour a place has on the map, out of the hues of its center: beside each other no two of them are alike. */
+const HUE_ON_THE_MAP = {
+    groupAnalytics: 'violet', groupCompliance: 'graphite', groupStrategy: 'teal', groupWorkforce: 'sky', groupEnterprise: 'azure',
+    groupPlanning: 'amber', groupRecords: 'orchid', groupTools: 'petrol', admin: 'chalk',
+};
+export const hueOnTheMap = (key) => HUE_ON_THE_MAP[key] ?? 'graphite';

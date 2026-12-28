@@ -18,7 +18,7 @@ test('no page has more numbers of its own than before', () => {
 test('a number becomes the nearest token, and what is a token stays', () => {
     const [before, after] = [
         page('.a { gap: 4px 10px; padding: 14px 16px; margin: -10px 0 0; font-size: 13.5px; line-height: 1.7; border-radius: 999px; font-weight: 650; }'),
-        page('.a { gap: var(--space-1) var(--space-2); padding: var(--space-4) var(--space-4); margin: calc(-1 * var(--space-3)) 0 0; font-size: var(--type-1); line-height: var(--leading-body); border-radius: var(--corner-pill); font-weight: 500; }'),
+        page('.a { gap: var(--space-1) var(--space-2); padding: var(--space-4) var(--space-4); margin: calc(-1 * var(--space-3)) 0 0; font-size: var(--type-1); line-height: var(--leading-body); border-radius: var(--corner-pill); font-weight: var(--weight-figure); }'),
     ];
     assert.equal(rewrite(before, 'pages/A.vue'), after);
     assert.equal(rewrite(after, 'pages/A.vue'), after);

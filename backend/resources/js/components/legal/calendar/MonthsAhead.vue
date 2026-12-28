@@ -1,7 +1,7 @@
 <script setup>
 /*
  * The months that hold something, each day of them in its place and darker the more falls on it. It is the way about the
- * list beside it: a press on a day goes to that day. On a phone the months stand side by side and are drawn along by a
+ * list under it: a press on a day goes to that day. On a phone the months stand side by side and are drawn along by a
  * finger, so that a day keeps the size one can press.
  */
 import { computed } from 'vue';
@@ -49,22 +49,23 @@ const says = (on) => t('legal.calendar.onThatDay', { date: formatDate(on, locale
 </template>
 
 <style scoped>
-.months { display: grid; gap: var(--space-5); }
-.one { inline-size: 100%; border-collapse: collapse; table-layout: fixed; font-size: var(--type-0); }
-.one caption { padding-block-end: var(--space-2); font-size: var(--type-1); text-align: start; color: var(--text-2); }
-.one th { padding: var(--space-1) 0; font-weight: 400; color: var(--text-3); }
+.months { --heat-1: color-mix(in srgb, var(--sky-hue) 30%, var(--fill-b, var(--tile))); --heat-2: color-mix(in srgb, var(--sky-hue) 58%, var(--fill-b, var(--tile))); --heat-4: var(--sky-lit); display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items: start; gap: var(--space-4) var(--space-5); }
+.one { inline-size: 100%; border-collapse: separate; border-spacing: 3px; table-layout: fixed; font-size: var(--type-0); }
+.one caption { padding: 0 var(--space-1) var(--space-1); color: var(--text); font-size: var(--type-1); font-weight: var(--weight-name); text-align: start; }
+.one th { padding: 0; font-weight: 400; color: var(--text-3); }
 .one td { padding: 0; text-align: center; color: var(--text-3); }
-.one td > * { display: grid; place-items: center; min-height: 32px; border: 1px solid transparent; background-clip: padding-box; border-radius: var(--corner-mark); }
-.held { color: var(--text); text-decoration: none; }
+.one td > * { display: grid; place-items: center; min-block-size: 28px; border-radius: var(--corner-inner); }
+.one td > span { background: var(--rest); }
+.held { color: var(--text); font-weight: var(--weight-name); text-decoration: none; transition: scale var(--time-quick) var(--spring); }
 .held--1 { background: var(--heat-1); }
 .held--2 { background: var(--heat-2); }
-.held--3 { background: var(--heat-4); color: var(--on-bone); }
-.held:hover { border-color: var(--control); }
-.one td > .now { outline: 1px solid var(--bone); outline-offset: 1px; }
-.one td > .now:not(.held) { color: var(--text); }
+.held--3 { background: var(--heat-4); color: var(--sky-on); }
+.held:hover { scale: 1.14; }
+.held:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
+.one td > .now { background: var(--now); color: var(--on-now); }
 @media (max-width: 959px) {
-    .months { grid-auto-flow: column; grid-auto-columns: min(100%, 20rem); overflow-x: auto; scroll-snap-type: x proximity; }
+    .months { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: min(88%, 20rem); overflow-x: auto; scroll-snap-type: x proximity; }
     .one { scroll-snap-align: start; }
-    .one td > * { min-height: 44px; }
+    .one td > * { min-block-size: var(--frame-touch); }
 }
 </style>

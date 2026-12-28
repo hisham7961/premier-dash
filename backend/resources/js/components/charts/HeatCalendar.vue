@@ -10,6 +10,7 @@ import ChartFrame from './ChartFrame.vue';
 import HeatScale from './HeatScale.vue';
 import { isolateFigures } from '../figureText.js';
 import { filled, stepsOf, weeksOf } from './heat.js';
+import { toneOf } from './looks.js';
 import { usePointer } from './pointer.js';
 import { figureProps, frameOf, frameProps, useSay } from './say.js';
 import { known, slotAt, wideAs } from './scale.js';
@@ -25,6 +26,8 @@ const props = defineProps({
     size: { type: Number, default: 34 },
     /** `(day) => string`: the figure of a day, where the page says more than its size. */
     tell: { type: Function, default: null },
+    /** The hue of the matter. */
+    hue: { type: String, default: null },
     bare: { type: Boolean, default: false },
 });
 const at = defineModel('at', { type: Number, default: null });
@@ -100,7 +103,7 @@ const table = computed(() => props.table ?? { head: [t('chart.table.period'), t(
 
 <template>
   <ChartFrame v-bind="frameOf(props)" :bare="bare" :notes="notes" :table="table" :height="tall * bands.length + 32" :state="state === 'ready' && days.length === 0 ? 'empty' : state">
-    <div ref="host" class="cal" :style="{ '--cell': `${cell}px`, '--gap': `${gap}px`, '--side': `${side}px`, '--names': `${NAMES}px` }">
+    <div ref="host" class="cal" :style="{ '--cell': `${cell}px`, '--gap': `${gap}px`, '--side': `${side}px`, '--names': `${NAMES}px`, ...toneOf(hue) }">
       <div class="cal__field" dir="ltr">
         <div v-for="(band, order) in bands" :key="order" class="cal__band" aria-hidden="true">
           <p class="cal__months"><span v-for="(month, index) in months[order]" :key="index"><b v-if="month">{{ month }}</b></span></p>
@@ -124,8 +127,8 @@ const table = computed(() => props.table ?? { head: [t('chart.table.period'), t(
 .cal__days { display: grid; grid-auto-rows: var(--cell); gap: var(--gap); margin: 0; align-items: center; line-height: var(--leading-tight); white-space: nowrap; }
 .cal__grid { display: flex; gap: var(--gap); }
 .cal__grid > span { display: grid; grid-auto-rows: var(--cell); gap: var(--gap); }
-.cal__grid i { inline-size: var(--cell); block-size: var(--cell); border-radius: calc(var(--cell) * 0.24); }
-.cal__grid i.is-at { outline: 2px solid var(--text); outline-offset: 1px; }
+.cal__grid i { inline-size: var(--cell); block-size: var(--cell); border-radius: calc(var(--cell) * 0.32); }
+.cal__grid i.is-at { position: relative; z-index: 1; box-shadow: 0 0 0 2px var(--behind), 0 0 0 4px var(--now); }
 .cal__hold { position: absolute; inset-block: 0; inset-inline: var(--side) 0; cursor: crosshair; touch-action: pan-y; }
 .cal__hold:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 4px; border-radius: 4px; }
 .cal__foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px var(--space-4); min-block-size: 20px; margin: var(--space-3) 0 0; color: var(--text-2); }

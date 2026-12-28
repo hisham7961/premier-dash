@@ -10,10 +10,11 @@
 import { computed, nextTick, ref, watch } from 'vue';
 import ChartFrame from './ChartFrame.vue';
 import { isolateFigures } from '../figureText.js';
-import { hueOf } from './looks.js';
+import { hueOf, toneOf } from './looks.js';
 import { useOpening } from './pointer.js';
 import { figureProps, frameOf, frameProps, useSay } from './say.js';
 import { down, known, percent, reach } from './scale.js';
+import { useWidth } from './width.js';
 import { goesFrom, remember } from '../../lib/motion.js';
 
 const props = defineProps({
@@ -33,6 +34,8 @@ const props = defineProps({
     plain: { type: Boolean, default: false },
     /** So many at first, and the others by a button. */
     first: { type: Number, default: null },
+    /** The hue of the matter, for bars that have none of their own. */
+    hue: { type: String, default: null },
     height: { type: Number, default: 200 },
     bare: { type: Boolean, default: false },
 });
@@ -51,7 +54,7 @@ const lines = computed(() => props.items.map((item, index) => {
 
     return { item, index, value, begins: Math.min(one, other), length: Math.abs(other - one), was: known(item.before) === null ? null : 1 - down(item.before, scale.value), share: item.share ?? (value === null || all.value === 0 || value < 0 ? null : value / all.value), colour: item.colour ?? (props.whole ? (item.isRest ? 'var(--text-3)' : hueOf(index)) : null) };
 }));
-const legend = computed(() => (has('before') ? [{ key: 'before', name: t('chart.kit.before'), look: 'line', colour: 'var(--third)' }] : []));
+const legend = computed(() => (has('before') ? [{ key: 'before', name: t('chart.kit.before'), look: 'line', colour: 'var(--text)' }] : []));
 const isAll = ref(false);
 /** One or two more are shown rather than hidden behind a button. */
 const isCut = computed(() => props.first !== null && props.items.length > props.first + 2);
@@ -64,6 +67,8 @@ const table = computed(() => props.table ?? {
 
 /* Rows go to their new places, bars from their old length to the new one. */
 const list = ref(null);
+const host = ref(null);
+const width = useWidth(host);
 const lengths = () => new Map(lines.value.map(({ item, begins, length }) => [String(item.key), { at: begins, length }]));
 let was = lengths();
 let settle = null;
@@ -79,19 +84,21 @@ watch(lines, () => {
 
 <template>
   <ChartFrame v-bind="frameOf(props)" :bare="bare" :legend="legend" :notes="notes" :table="table" :height="height" :state="state === 'ready' && items.length === 0 ? 'empty' : state">
-    <div class="bars">
-      <div v-if="strip.length > 1" class="bars__strip" aria-hidden="true"><i v-for="one in strip" :key="one.item.key" :class="{ 'is-unsure': one.item.isUnsure, 'is-away': at !== null && at !== one.item.key }" :style="{ flexGrow: one.share, '--of': one.colour }" /></div>
+    <div ref="host" class="bars" :style="toneOf(hue)">
+      <div v-if="strip.length > 1" class="bars__strip" aria-hidden="true">
+        <i v-for="(one, index) in strip" :key="one.item.key" class="mk is-along mk--on" :class="{ 'is-ahead': one.item.isUnsure, 'is-quiet': at !== null && at !== one.item.key, 'is-large': one.share * width > 170 }" :style="{ flexGrow: one.share, '--n': index, ...toneOf(one.colour) }" @pointerenter="at = one.item.key" @pointerleave="at = null"><b v-if="one.share * width > 52">{{ say.share(one.share, one.share * width > 80 ? 1 : 0) }}</b></i>
+      </div>
       <ol ref="list" class="bars__list" :class="{ 'is-ranked': ranked, 'is-parts': whole, 'is-plain': plain }">
-        <li v-for="one in shown" :key="one.item.key" class="bars__row" :class="{ 'is-at': at === one.item.key }" @pointerenter="at = one.item.key" @pointerleave="at = null">
-          <span v-if="ranked || whole" class="bars__mark" aria-hidden="true"><i v-if="whole" :class="{ 'is-unsure': one.item.isUnsure }" :style="{ '--of': one.colour }" /><slot v-else name="mark" :item="one.item" :index="one.index">{{ one.index + 1 }}</slot></span>
+        <li v-for="one in shown" :key="one.item.key" class="bars__row" :class="{ 'is-at': at === one.item.key, 'is-away': at !== null && at !== one.item.key }" :style="toneOf(one.colour)" @pointerenter="at = one.item.key" @pointerleave="at = null">
+          <span v-if="ranked || whole" class="bars__mark" aria-hidden="true"><i v-if="whole" class="mk" :class="{ 'is-ahead': one.item.isUnsure }" /><slot v-else name="mark" :item="one.item" :index="one.index">{{ one.index + 1 }}</slot></span>
           <span class="bars__name">
             <slot name="name" :item="one.item" :index="one.index"><component :is="opens(one.item.to) ? 'router-link' : 'span'" :to="opens(one.item.to) ?? undefined" @focus="at = one.item.key" @blur="at = null"><bdi>{{ one.item.name }}</bdi></component></slot>
             <small v-if="one.item.note || $slots.note"><slot name="note" :item="one.item" :index="one.index"><bdi>{{ one.item.note }}</bdi></slot></small>
           </span>
           <span class="bars__figure figure-column"><slot name="figure" :item="one.item" :index="one.index">{{ say.full(one.item.value) }}</slot><small v-if="shares && one.share !== null">{{ say.share(one.share) }}</small></span>
           <span class="bars__track" aria-hidden="true">
-            <i v-if="one.value !== null && one.value !== 0" :data-bar="one.item.key" class="bars__bar" :class="{ 'is-below': one.value < 0, 'is-unsure': one.item.isUnsure }" :style="{ insetInlineStart: percent(one.begins), inlineSize: `max(4px, ${percent(one.length)})`, ...(one.colour ? { '--of': one.colour } : {}) }" />
-            <i v-else-if="one.value === null" class="bars__none" />
+            <i v-if="one.value !== null && one.value !== 0" :data-bar="one.item.key" class="bars__bar mk is-along mk--on" :class="{ 'is-below': one.value < 0, 'is-ahead': one.item.isUnsure }" :style="{ '--n': one.index, insetInlineStart: percent(one.begins), inlineSize: `max(6px, ${percent(one.length)})` }" />
+            <i v-else-if="one.value === null" class="bars__none mk is-none" />
             <i v-if="nought > 0.001" class="bars__nought" :style="{ insetInlineStart: percent(nought) }" />
             <i v-if="one.was !== null" class="bars__was" :style="{ insetInlineStart: percent(one.was) }" />
           </span>
@@ -110,34 +117,34 @@ watch(lines, () => {
 .bars__list.is-ranked { grid-template-columns: [mark] auto [name] minmax(0, 15rem) [track] minmax(0, 1fr) [figure] auto; }
 .bars__row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; min-block-size: 44px; padding-block: var(--space-1); }
 .bars__mark { grid-column: mark; min-inline-size: 1.4em; color: var(--text-3); font-size: var(--type-0); font-variant-numeric: tabular-nums; }
-.bars__mark i { display: block; inline-size: 12px; block-size: 12px; border-radius: 3px; background: var(--of); }
+.bars__mark i { position: relative; display: block; inline-size: 13px; block-size: 13px; border-radius: 5px; background: var(--b); }
 .bars__name { grid-column: name; min-inline-size: 0; line-height: var(--leading-head); }
 .bars__name :is(a, span) { color: var(--text); overflow-wrap: anywhere; }
 .bars__name a { text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; }
 .bars__name a:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; border-radius: 4px; }
 .bars__row small { display: block; color: var(--text-3); font-size: var(--type-0); }
 /* To the right in both languages, so that the points stand under each other. */
-.bars__figure { grid-column: figure; text-align: var(--side-of-figures); font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.bars__track { grid-column: track; grid-row: 1; position: relative; block-size: 22px; }
-.bars__bar { position: absolute; inset-block: 0; border-radius: 4px 11px 11px 4px; background: var(--of, var(--body)); border-inline-end: 2px solid var(--of, var(--text-3)); }
-:dir(rtl) > .bars__bar { border-radius: 11px 4px 4px 11px; }
-.bars__bar.is-below { border: 0; background: var(--out); border-radius: 11px 4px 4px 11px; }
-:dir(rtl) > .bars__bar.is-below { border-radius: 4px 11px 11px 4px; }
-.is-plain .bars__bar.is-below { background: var(--of, var(--body)); }
-.is-at:not(.is-parts .is-at) .bars__bar:not(.is-below) { background: var(--grooves-across), var(--bone); }
-.is-at .bars__bar.is-below { background: var(--grooves-across), var(--out); }
-.is-plain .is-at .bars__bar.is-below { background: var(--grooves-across), var(--bone); }
-.bars__bar.is-unsure, .bars__mark i.is-unsure, .bars__strip i.is-unsure { color: var(--of, var(--edge)); background: var(--hatching-own); box-shadow: inset 0 0 0 1.5px var(--of, var(--edge)); }
-.bars__none { position: absolute; inset: 0; border-radius: 11px; background: var(--hatching); opacity: 0.4; }
-.bars__nought { position: absolute; inset-block: -11px; inline-size: 1px; background: var(--edge); }
-.bars__was { position: absolute; inset-block: -4px; inline-size: 2px; margin-inline-start: -1px; border-radius: 1px; background: var(--third); }
+.bars__figure { grid-column: figure; text-align: var(--side-of-figures); font-weight: var(--weight-name); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bars__figure small { font-weight: 400; }
+.bars__track { grid-column: track; grid-row: 1; position: relative; block-size: 26px; border-radius: 13px; background: color-mix(in srgb, var(--ring-rest) 55%, transparent); }
+.bars__row { transition: opacity var(--time-base) var(--spring); }
+.bars__row.is-away { opacity: 0.5; }
+.bars__bar { position: absolute; inset-block: 0; border-radius: 6px 13px 13px 6px; }
+:dir(rtl) > .bars__bar { border-radius: 13px 6px 6px 13px; }
+.bars__bar.is-below { --a: var(--coral-lit); --b: var(--coral-hue); --c: var(--coral-deep); border-radius: 13px 6px 6px 13px; background: linear-gradient(270deg, var(--c), var(--b) 50%, var(--a)); }
+:dir(rtl) > .bars__bar.is-below { border-radius: 6px 13px 13px 6px; background: linear-gradient(90deg, var(--c), var(--b) 50%, var(--a)); }
+.is-plain .bars__bar.is-below { --a: inherit; --b: inherit; --c: inherit; }
+.bars__none { position: absolute; inset: 0; border-radius: 13px; }
+.bars__nought { position: absolute; inset-block: -13px; inline-size: 1.5px; background: var(--rest-lit); }
+.bars__was { position: absolute; inset-block: -4px; inline-size: 3px; margin-inline-start: -1.5px; border-radius: 2px; background: var(--text); box-shadow: 0 0 0 2px var(--behind); }
 .bars__more { min-block-size: 44px; padding: 0; border: 0; background: none; color: var(--text-2); font: inherit; font-size: var(--type-0); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .bars__more:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; border-radius: 4px; }
-.bars__strip { display: flex; gap: 2px; block-size: 36px; margin-block-end: var(--space-3); }
-.bars__strip i { flex: 1 1 0; min-inline-size: 3px; border-radius: 6px; background: var(--of); transition: opacity var(--time-quick); }
-.bars__strip i:first-child { border-start-start-radius: 14px; border-end-start-radius: 14px; }
-.bars__strip i:last-child { border-start-end-radius: 14px; border-end-end-radius: 14px; }
-.bars__strip i.is-away { opacity: 0.35; }
+/* A whole laid out in loose parts, each with its share in it where there is room. */
+.bars__strip { display: flex; gap: 4px; block-size: 64px; margin-block-end: var(--space-4); }
+.bars__strip i { --round: 18px; position: relative; display: grid; place-items: center; flex: 1 1 0; min-inline-size: 4px; border-radius: min(18px, 50%) / 18px; transition: opacity var(--time-base) var(--spring); overflow: hidden; font-style: normal; }
+.bars__strip b { font-size: var(--type-1); font-weight: var(--weight-name); color: var(--foot); }
+.bars__strip .is-large b { font-size: 26px; font-weight: var(--weight-figure); }
+.bars__strip .is-ahead b { padding: 0 6px; border-radius: 8px; background: var(--behind); color: var(--text); }
 .bars__list.is-parts { grid-template-columns: [mark] auto [name] minmax(0, 1fr) [figure] auto; column-gap: var(--space-3); }
 /* Parts of a whole read down their figures, held apart by the room between them and not by a rule. */
 .is-parts .bars__row { min-block-size: 44px; }
@@ -148,7 +155,7 @@ watch(lines, () => {
     .bars__row { row-gap: 6px; padding-block: 9px; }
     .bars__mark { align-self: start; padding-block-start: 2px; }
     .bars__track { grid-column: name / -1; grid-row: 2; block-size: 12px; }
-    .bars__nought { position: absolute; inset-block: -11px; inline-size: 1px; background: var(--edge); }
+    .bars__nought { position: absolute; inset-block: -13px; inline-size: 1.5px; background: var(--rest-lit); }
 .bars__was { inset-block: -3px; }
 }
 </style>

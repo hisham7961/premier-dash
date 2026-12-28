@@ -7,18 +7,21 @@
  */
 import { computed, ref } from 'vue';
 import ChartFrame from './ChartFrame.vue';
+import { hueAt, toneOf } from './looks.js';
 import { isolateFigures } from '../figureText.js';
 import { usePointer } from './pointer.js';
 import { figureProps, frameOf, frameProps, useSay } from './say.js';
-import { known, percent } from './scale.js';
+import { known, percent, wideAs } from './scale.js';
 import { squaresOf } from './squares.js';
 import { useWidth } from './width.js';
 
 const props = defineProps({
     ...frameProps,
     ...figureProps,
-    /** `[{ key, name, value, isRest?, to? }]` */
+    /** `[{ key, name, value, isRest?, colour?, to? }]` */
     items: { type: Array, required: true },
+    /** The hue of the matter: the larger a part the fuller it is. Without it up to seven parts have a hue each, in the lasting order. */
+    hue: { type: String, default: null },
     height: { type: Number, default: 320 },
 });
 const at = defineModel('at', { type: Number, default: null });
@@ -27,10 +30,18 @@ const { t, tn } = say;
 const field = ref(null);
 const width = useWidth(field, 640);
 const map = computed(() => squaresOf(props.items, width.value / props.height));
+/** A name stands where all of it has the room, over as many lines as there are; the figure under it where both have. */
+function roomOf(tile, wide, tall) {
+    const needs = Math.max(1, Math.ceil((wideAs(tile.item.name, 7.3) * 1.15) / Math.max(1, wide - 30)));
+    const isFull = wide > 104 && tall > 44 + needs * 19;
+    const longest = Math.max(...String(tile.item.name).split(/\s+/).map((word) => wideAs(word, 7.3)));
+
+    return { isNamed: wide - 30 > longest && tall > 14 + needs * 19, lines: needs, isFull };
+}
 const tiles = computed(() => map.value.tiles.map((tile) => {
     const [wide, tall] = [tile.wide * width.value, tile.tall * props.height];
 
-    return { ...tile, isNamed: wide > 72 && tall > 34, lines: tall > 60 ? 2 : 1, isFull: wide > 104 && tall > 76, step: Math.round(14 + 20 * Math.sqrt(tile.share / (map.value.tiles[0]?.share || 1))) };
+    return { ...tile, ...roomOf(tile, wide, tall), isLarge: wide > 190 && tall > 130, step: Math.round(24 + 76 * Math.sqrt(tile.share / (map.value.tiles[0]?.share || 1))), tone: tile.item.isRest ? null : tile.item.colour ?? (props.hue || props.items.length > 7 ? null : hueAt(props.items.indexOf(tile.item))) };
 }));
 const left = (test) => map.value.left.filter(test).map(({ name }) => name);
 const said = computed(() => {
@@ -55,8 +66,8 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), t('cha
 
 <template>
   <ChartFrame v-bind="frameOf(props)" :notes="said" :table="table" :height="height" :state="state === 'ready' && tiles.length === 0 ? 'empty' : state">
-    <div ref="field" class="land" :style="{ blockSize: `${height}px` }">
-      <div v-for="(tile, index) in tiles" :key="tile.item.key" class="land__tile" :class="{ 'is-at': index === found, 'is-rest': tile.item.isRest }" :style="{ insetInlineStart: percent(tile.x), insetBlockStart: percent(tile.y), inlineSize: percent(tile.wide), blockSize: percent(tile.tall), '--much': `${tile.step}%` }" aria-hidden="true">
+    <div ref="field" class="land" :style="{ blockSize: `${height}px`, ...toneOf(hue) }">
+      <div v-for="(tile, index) in tiles" :key="tile.item.key" class="land__tile" :class="{ 'is-at': index === found, 'is-away': found !== null && index !== found, 'is-rest': tile.item.isRest, 'is-large': tile.isLarge, 'is-toned': tile.tone, 'is-strong': !tile.tone && tile.step > 62 }" :style="{ insetInlineStart: percent(tile.x), insetBlockStart: percent(tile.y), inlineSize: percent(tile.wide), blockSize: percent(tile.tall), '--much': `${tile.step}%`, ...toneOf(tile.tone) }" aria-hidden="true">
         <p v-if="tile.isNamed" :style="{ '--lines': tile.lines }"><bdi>{{ tile.item.name }}</bdi></p>
         <p v-if="tile.isFull" class="land__figure"><strong>{{ say.short(tile.item.value) }}</strong> <span>{{ say.share(tile.share) }}</span></p>
       </div>
@@ -67,17 +78,21 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), t('cha
 </template>
 
 <style scoped>
-.land { position: relative; margin: -1.5px; }
-.land__tile { position: absolute; display: flex; flex-direction: column; justify-content: space-between; padding: 0; border: 1.5px solid transparent; border-radius: 13px; background: color-mix(in oklab, var(--text) var(--much), var(--behind)); background-clip: padding-box; overflow: hidden; color: var(--text); }
-.land__tile p { margin: 0; padding: 0 13px; overflow: hidden; font-size: var(--type-1); line-height: var(--leading-head); }
-.land__tile bdi { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines); overflow-wrap: anywhere; }
-.land__tile p:first-child { padding-block-start: 8px; }
-.land__tile .land__figure { flex: none; padding-block-end: 9px; white-space: nowrap; }
-.land__figure strong { font-size: var(--type-3); font-weight: 500; }
+.land { position: relative; margin: -2.5px; }
+.land__tile { position: absolute; display: flex; flex-direction: column; justify-content: space-between; padding: 0; border: 2.5px solid transparent; border-radius: 20px; background: color-mix(in oklab, var(--b) var(--much), var(--behind)) padding-box; overflow: hidden; color: var(--text); transition: opacity var(--time-base) var(--spring); }
+.land__tile.is-toned { background: linear-gradient(165deg, color-mix(in oklab, var(--b) 88%, var(--a)), var(--b)) padding-box; color: var(--ink-b); }
+.land__tile.is-strong { color: var(--ink-b); }
+.land__tile.is-away { opacity: 0.55; }
+.land__tile p { margin: 0; padding: 0 15px; overflow: hidden; font-size: var(--type-1); line-height: var(--leading-head); }
+.land__tile bdi { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: calc(var(--lines) + 1); }
+.land__tile p:first-child { padding-block-start: 11px; font-weight: var(--weight-word); }
+.land__tile .land__figure { flex: none; padding-block-end: 12px; white-space: nowrap; }
+.land__figure strong { font-size: var(--type-3); font-weight: var(--weight-figure); }
+.is-large .land__figure strong { font-size: var(--type-5); line-height: 1.1; }
 .land__figure span { font-size: var(--type-0); }
-.land__tile.is-rest { background: var(--hatching); background-clip: padding-box; box-shadow: inset 0 0 0 1px var(--line); }
-.land__tile.is-at { background: var(--bone); background-clip: padding-box; color: var(--on-bone); }
+.land__tile.is-rest { background: var(--hatching) padding-box; }
+.land__tile.is-at { box-shadow: 0 0 0 1px var(--behind), 0 0 0 3.5px var(--now); }
 .land__hold { position: absolute; inset: 0; cursor: crosshair; touch-action: pan-y; }
-.land__hold:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 3px; border-radius: 13px; }
+.land__hold:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 3px; border-radius: 20px; }
 .land__say { min-block-size: 20px; margin: var(--space-2) 0 0; color: var(--text-2); font-size: var(--type-0); }
 </style>

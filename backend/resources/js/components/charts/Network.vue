@@ -166,26 +166,26 @@ watch(() => [stands.value, props.links], () => nextTick(measure), { deep: true }
 <style scoped>
 .net { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
 .net__column { min-inline-size: 0; align-self: center; }
-.net__title { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text-2); }
+.net__title { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-2); }
 .net ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 .net li { position: relative; min-inline-size: 0; }
 .net.is-wide { grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: clamp(48px, 8%, 110px); }
 .is-wide:has(.net__title) .net__column { align-self: start; }
 .net__lines { position: absolute; inset-block-start: 0; inset-inline: 0; pointer-events: none; overflow: visible; }
-.net__line { fill: none; stroke: var(--edge); }
+.net__line { fill: none; stroke: color-mix(in oklab, var(--b) 62%, var(--behind)); stroke-linecap: round; }
 .net__count { position: absolute; z-index: 1; left: 0; padding: 0 5px; border-radius: 6px; background: var(--behind); color: var(--text-2); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); pointer-events: none; transform: translate(calc(var(--x) - 50%), -50%); }
-.net__count.is-on { color: var(--text); font-weight: 500; }
+.net__count.is-on { color: var(--text); font-weight: var(--weight-name); }
 .net.is-near .net__count:not(.is-on) { opacity: 0.35; }
-.net__head { fill: var(--edge); }
+.net__head { fill: color-mix(in oklab, var(--b) 62%, var(--behind)); }
 .net g { transition: opacity var(--time-quick); }
 .net.is-near g:not(.is-on) { opacity: 0.25; }
-.is-on > .net__line { stroke: var(--text); }
-.is-on > .net__head { fill: var(--text); }
-.net__one { display: grid; gap: 2px; padding: 12px 16px; border-radius: 16px; background: var(--up); transition: background-color var(--time-quick), color var(--time-quick); }
-.net__one :is(a, b) { font-weight: 500; color: inherit; }
+.is-on > .net__line { stroke: var(--b); }
+.is-on > .net__head { fill: var(--b); }
+.net__one { display: grid; gap: 2px; padding: 13px 18px; border-radius: 20px; background: var(--up); transition: background-color var(--time-quick), color var(--time-quick); }
+.net__one :is(a, b) { font-weight: var(--weight-name); color: inherit; }
 .net__one a { text-underline-offset: 4px; }
 .net__one small { font-size: var(--type-0); color: var(--text-2); }
-.net__one.is-on { background: var(--bone); color: var(--on-bone); }
+.net__one.is-on { background: var(--b); color: var(--ink-b); }
 .net__one.is-on small { color: inherit; opacity: 0.82; }
 .is-wide .net__to { display: none; }
 </style>

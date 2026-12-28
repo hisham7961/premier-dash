@@ -151,7 +151,7 @@ watch(() => props.pages, async () => { await nextTick(); fit(); }, { deep: true 
 .pages__page:hover { color: var(--text); }
 .pages__page--now, .pages__page--now:hover { flex: 0 1 auto; min-width: 0; color: var(--on-bone); font-weight: var(--weight-word); }
 /* The room under the line is for the dots of a letter. */
-.pages__name { overflow: hidden; padding-block: 6px; text-overflow: ellipsis; }
+.pages__name { overflow: hidden; padding-block: var(--space-2); text-overflow: ellipsis; }
 .pages__page--bare { background: var(--bone); }
 /* It keeps its width, which is what the next measure goes by, and takes no room. */
 .pages__page--under { position: absolute; visibility: hidden; }
