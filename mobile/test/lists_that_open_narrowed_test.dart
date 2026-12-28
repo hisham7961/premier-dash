@@ -9,11 +9,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/compliance.dart' show Json;
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show ScopePick;
 import 'package:premier_dashboard/ui/screens/legal/act_sheet.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/listing.dart';
 import 'package:premier_dashboard/ui/widgets/primitives.dart';
 
-String _plain(String text) => text.replaceAll(RegExp('[\u2066-\u2069]'), '');
+/// Without the marks that hold a figure together, and without the space that holds a count to the word it
+/// counts: both are typesetting, and `strings_test.dart` holds the rule that the two stay on one line.
+String _plain(String text) =>
+    text.replaceAll(RegExp('[\u2066-\u2069]'), '').replaceAll('\u00A0', ' ');
 
 Finder says(String words) => find.byWidgetPredicate(
   (one) => one is Text && _plain(one.data ?? one.textSpan?.toPlainText() ?? '').contains(words),
@@ -92,7 +96,14 @@ void main() {
     await tester.tap(find.text('Show all entries'));
     await tester.pumpAndSettle();
     expect(find.text('Entry 3'), findsOneWidget);
-    expect(find.text('State: All'), findsOneWidget);
+    // The choice keeps its place on the line and says it narrows nothing: its name is read from where it
+    // stands and is what whoever hears the page is told.
+    expect(
+      find.byWidgetPredicate(
+        (one) => one is ScopePick && one.label == 'State' && one.value == 'All',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('with nothing behind its opening it says that there is nothing', (tester) async {

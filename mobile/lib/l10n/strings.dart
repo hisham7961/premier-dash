@@ -94,12 +94,26 @@ class Strings {
     if (count == 1) return variant('One') ?? call(key, arguments);
     if (isArabic && count == 2) return variant('Two') ?? call(key, arguments);
     final within = count % 100;
-    if (isArabic && within >= 3 && within <= 10) {
-      return variant('Few') ?? call(key, arguments);
-    }
+    if (isArabic && within >= 3 && within <= 10) return variant('Few') ?? call(key, arguments);
     if (isArabic && within >= 11) return variant('Many') ?? call(key, arguments);
     return call(key, arguments);
   }
+
+  /// A count and the word it counts are one thing to read.
+  ///
+  /// `3` at the end of one line with `طلبات` at the start of the next is a count of nothing: the eye has
+  /// to carry the number down to the word, and in Arabic it carries it across the page as well. Every
+  /// space in the sentence that stands between digits and a word becomes the one space that never breaks.
+  /// Only those: binding more of a sentence makes it unbreakable, which is the other way to overflow a
+  /// row.
+  ///
+  /// It is done where a sentence is drawn, not where it is looked up, so that it binds a count a caller
+  /// wrote itself ("4 of 545 movements") as well as one `plural` filled in, and so that what a sentence
+  /// means is never decided by how it is spelled in a test.
+  static String bound(String said) => said.replaceAllMapped(
+    RegExp(r'([\u0660-\u0669\u06F0-\u06F90-9%]) (\S)'),
+    (hit) => '${hit[1]}\u00A0${hit[2]}',
+  );
 
   String call(String key, [Map<String, Object?>? args]) {
     final table = isArabic ? _ar : _en;

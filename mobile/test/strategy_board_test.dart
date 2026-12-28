@@ -464,7 +464,6 @@ void main() {
       // Nothing failed, so nothing is drawn as if it had.
       final tones = tester.widgetList<NoteBox>(find.byType(NoteBox)).map((one) => one.tone);
       expect(tones, isNot(contains(Urgency.danger)));
-      await screen.tap('Filters');
       await screen.tap('What it is');
       expect(screen.says('more than'), isTrue);
     });
@@ -896,7 +895,7 @@ void main() {
       final screen = await _open(tester, 'warRoom', at: const {'state': 'failed'});
 
       expect(screen.lastQuery('$_at/board-sessions'), {'state': 'failed', 'page': '1'});
-      expect(screen.says('Meeting: Could not be held'), isTrue);
+      expect(screen.narrowedTo('Meeting'), 'Could not be held');
 
       final list = tester.widget<CenterList>(find.byType(CenterList));
       expect(

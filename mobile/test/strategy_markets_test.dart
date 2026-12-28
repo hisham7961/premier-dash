@@ -236,8 +236,8 @@ void main() {
       );
       expect(screen.asked.where((one) => one.path == '$_at/markets'), hasLength(1));
       // What it is narrowed by stands over the list, the region by its name once an answer gives it.
-      expect(screen.lines, contains('Region: Gulf region'));
-      expect(screen.lines, contains('Our offer: An offer the profile no longer has'));
+      expect(screen.narrowedTo('Region'), 'Gulf region');
+      expect(screen.narrowedTo('Our offer'), 'An offer the profile no longer has');
     });
 
     testWidgets('are followed with one press, and set aside with a reason', (tester) async {
@@ -681,7 +681,7 @@ void main() {
         screen.asked.lastWhere((one) => one.path == '$_at/market-gaps').query,
         allOf(containsPair('market', '1'), containsPair('words', 'jar')),
       );
-      expect(screen.lines, contains('Market: Kuwait'));
+      expect(screen.narrowedTo('Market'), 'Kuwait');
 
       final empty = await _open(
         tester,
@@ -695,7 +695,7 @@ void main() {
         },
       );
       expect(empty.asked.last.query, containsPair('market', '99'));
-      expect(empty.lines, contains('Market: as in the link'));
+      expect(empty.narrowedTo('Market'), 'as in the link');
       expect(empty.says('Nothing fits what is chosen above.'), isTrue);
     });
 

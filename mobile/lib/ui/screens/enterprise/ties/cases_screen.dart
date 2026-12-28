@@ -9,6 +9,8 @@ import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../kit/rows.dart' show EntryRow, RowSheet;
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/metrics.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show FormAsk;
@@ -55,28 +57,37 @@ class _CasesScreenState extends State<CasesScreen> {
       final explained = _meta['explained'];
 
       return [
-        ProseText(t('subtitle')),
-        ActBar(
-          others: [
-            if (widget.auth.user?.can('enterprise.reconcile') ?? false)
-              pressAct(t('look'), send: money.look, done: t('looking')),
-          ],
-        ),
+        // How much the two sides do not agree by, and over how many cases: the question of the screen,
+        // answered before the register that holds them one by one. It was a card of label-and-value rows
+        // under a paragraph and a button, so the amount a reader came for was the fourth thing on it.
         if (open.isNotEmpty)
-          RowsCard(
+          RowSheet(
             title: t('state'),
-            head: [
+            foot: explained is int && explained > 0
+                ? Text(
+                    '${t('onItsWay')}: ${isolated('$explained')}',
+                    style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+                  )
+                : null,
+            children: [
               for (final one in open)
-                FactRow(
-                  strings.plural('enterprise.ties.openCases', idOf(one['count'])),
-                  child: MetricText(Metric.from(one['amount'])),
+                EntryRow(
+                  name: strings.plural('enterprise.ties.openCases', idOf(one['count'])),
+                  figure: MetricText(Metric.from(one['amount'])),
                 ),
-              if (explained is int && explained > 0)
-                FactRow(t('onItsWay'), value: isolated('$explained')),
             ],
           ),
         CenterList(
-          title: t('pages.cases'),
+          // The register is the page: its name stands in the bar above and is not said twice.
+          title: '',
+          counted: (context, total) => strings.plural('enterprise.ties.counted', total),
+          // Looking again is an act on this register, so it stands on the register's own line rather than
+          // in a bar of its own above everything the page says.
+          act: widget.auth.user?.can('enterprise.reconcile') ?? false
+              ? ActBar(
+                  others: [pressAct(t('look'), send: money.look, done: t('looking'))],
+                )
+              : null,
           start: widget.start,
           filters: [
             FormAsk.choice('kind', t('kind'), [
@@ -101,18 +112,21 @@ class _CasesScreenState extends State<CasesScreen> {
             return answer;
           },
           none: (_, {required isNarrowed}) => t(isNarrowed ? 'noneFits' : 'noCases'),
-          notes: (_) => [t('order')],
+          // What holds for every row of the register, and what the page is for, stand over the rows and
+          // open on a press: they were a paragraph above the figures a reader came to read.
+          notes: (_) => [t('subtitle'), t('order')],
           row: (one) => CaseTile(one, onTap: opens('/enterprise/cases/${one['id']}')),
         ),
-        for (final (path, words) in [
-          ('/enterprise/money', t('follow')),
-          ('/enterprise/cases/tolerances', t('pages.tolerances')),
-        ])
-          if (opens(path) case final go?)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton(onPressed: go, child: Text(words)),
-            ),
+        // Where the register leads on. A row that opens a page is a row, not a button in a line of its own.
+        RowSheet(
+          children: [
+            for (final (path, words) in [
+              ('/enterprise/money', t('follow')),
+              ('/enterprise/cases/tolerances', t('pages.tolerances')),
+            ])
+              if (opens(path) case final go?) EntryRow(name: words, onTap: go, goesOn: true),
+          ],
+        ),
       ];
     },
   );

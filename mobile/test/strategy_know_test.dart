@@ -448,15 +448,17 @@ void main() {
 
           var screen = await _open(tester, page, at: at);
           expect(states(screen), ['alive']);
-          expect(screen.says('State: In use and waiting'), isTrue);
-          await screen.tap('Show all');
+          expect(screen.narrowedTo('State'), 'In use and waiting');
+          await screen.widen('State');
           expect(states(screen), ['alive', 'all']);
-          expect(screen.says('State: '), isFalse);
+          // The choice stays on the line under its own name, so the reader can narrow it again, and it
+          // stands for nothing in particular, because it is not narrowed to anything.
+          expect(screen.narrowedTo('State'), 'State');
 
           // What a link asks for holds, and all of it is all of it from there as well.
           screen = await _open(tester, page, at: {...at, 'state': 'refused'});
           expect(states(screen), ['refused']);
-          await screen.tap('Show all');
+          await screen.widen('State');
           expect(states(screen), ['refused', 'all']);
         }
       },

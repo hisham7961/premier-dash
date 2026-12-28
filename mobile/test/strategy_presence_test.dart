@@ -265,9 +265,9 @@ void main() {
       final screen = await _open(tester, 'strategy.presence');
       Asked asked() => screen.asked.lastWhere((one) => one.path.endsWith('/findings'));
       expect(asked().query, containsPair('state', 'open'));
-      expect(screen.lines, contains('State: Open'));
+      expect(screen.narrowedTo('State'), 'Open');
 
-      await screen.tap('Show all');
+      await screen.widen('State');
       expect(asked().query, containsPair('state', 'all'));
     });
 
@@ -279,8 +279,11 @@ void main() {
         'strategy.presenceSite',
         at: const {'site': '1'},
         answers: {'$_at/findings': answer},
+        // The register reads its next page while the reader comes down to it, so the page is as tall as
+        // the handset and the reader moves.
+        size: const Size(390, 844),
       );
-      await screen.tap('Load more');
+      await screen.readOn();
       expect(screen.asked.last.query, containsPair('page', '2'));
       expect(screen.asked.last.query, containsPair('place', '1'));
     });
@@ -417,10 +420,9 @@ void main() {
         answers: {'$_at/channels/5/posts': centerAnswer('presence-channels-one-posts')},
       );
       expect(screen.says('None shown'), isTrue);
-      await screen.tap('Filters');
       await screen.tap('Whose posts');
+      // One question, one press: a choice of the line is made in its own sheet and is made by choosing.
       await screen.tap('Quay Films');
-      await screen.tap('Apply');
       expect(screen.asked.last.path, '$_at/channels/5/posts');
       expect(screen.asked.last.query, isNot(contains('of')));
     });
@@ -436,7 +438,7 @@ void main() {
       expect(screen.asked.last.query, containsPair('issue', 'any'));
       expect(screen.says('Weak signs'), isTrue);
       expect(screen.says('About delivery: 2 pages on 2 sites'), isTrue);
-      expect(screen.lines, contains('State: To look at'));
+      expect(screen.narrowedTo('State'), 'To look at');
     });
 
     testWidgets('no word of the page accuses anybody', (tester) async {

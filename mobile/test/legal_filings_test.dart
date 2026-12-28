@@ -106,7 +106,9 @@ void main() {
         'Version 2',
         'An amendment has no date of its own',
         'Accepted by the authority',
-        '30\u00A0Apr\u00A02026',
+        // The harness reads a line as a person reads it, so the spaces a day is bound with read as
+        // spaces here.
+        '30 Apr 2026',
         'Approving a filing here sends it to nobody.',
       ]);
       expect(page.says('ago'), isFalse, reason: '${page.lines}');

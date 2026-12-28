@@ -197,9 +197,9 @@ void main() {
     testWidgets('as a list leave out the settled ones and say so', (tester) async {
       final screen = await _open(tester, 'strategy.opportunities', at: const {'view': 'list'});
       expect(screen.asked.last.query, containsPair('stage', 'open'));
-      expect(screen.says('Stage: Open'), isTrue);
+      expect(screen.narrowedTo('Stage'), 'Open');
 
-      await screen.tap('Show all');
+      await screen.widen('Stage');
       expect(screen.asked.last.query, containsPair('stage', 'all'));
     });
 

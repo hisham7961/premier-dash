@@ -6,10 +6,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/enterprise/money_repository.dart';
 import '../../../../l10n/strings.dart';
+import '../../../../core/money.dart' show MoneyFormat;
 import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart';
+import '../../../widgets/figure_text.dart' show figureRun;
+import '../../../kit/mark.dart' show News, NewsMark;
+import '../../../kit/rows.dart' show EntryRow;
 import '../../../widgets/metrics.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show FormAsk, formatsOf;
@@ -34,9 +38,34 @@ const _stands = {
 Widget caseChip(Strings strings, Object? state) =>
     StateChip(titleIn(strings, state), _stands[mapOf(state)['key']] ?? Signal.none);
 
+/// The state of a case where its state is news, and nothing where it is the usual one.
+///
+/// A register of cases is a register of money that does not agree, so a case that is open is the usual
+/// one and says nothing: it is why the row is there. One that was settled and came back is bad news and
+/// keeps its colour and its sign; one that is explained or settled is a fact of this register and is
+/// marked quietly, because what is going to plan is said in words (`docs/design/SYSTEM.md`).
+NewsMark? caseMark(Strings strings, Object? state) => switch (mapOf(state)['key']) {
+  'open' => null,
+  'reopened' => NewsMark(titleIn(strings, state), news: News.critical),
+  _ => NewsMark(titleIn(strings, state), isQuiet: true),
+};
+
 /// An amount as it is, or that there is nothing yet.
 Widget amountOr(Strings strings, Object? amount) =>
     amount == null ? Text(moneySay(strings, 'none')) : MetricText(Metric.from(amount));
+
+/// The same in words, for a quiet line that says several things at once.
+String amountSaid(Strings strings, Object? amount) {
+  if (amount == null) return moneySay(strings, 'none');
+  final metric = Metric.from(amount);
+  final value = metric.decimal;
+  if (value == null) return moneySay(strings, 'none');
+
+  return figureRun(
+    const MoneyFormat().format(value, decimals: metric.displayDecimals),
+    currency: metric.currency,
+  );
+}
 
 /// What a record is and what it goes by there. One that is not shown has no name.
 String sideName(Strings strings, Json side) => [
@@ -124,24 +153,25 @@ class CaseTile extends StatelessWidget {
     final strings = Strings.of(context);
     final about = mapOf(one['about']);
 
-    return RowTile(
-      title: caseName(context, about),
+    // What the reader came for is the difference, so it is the figure of the row; the two sides it is the
+    // difference between read on the quiet line, where they were two label-and-value rows under it.
+    return EntryRow(
+      name: caseName(context, about),
       figure: MetricText(Metric.from(one['difference'])),
-      chips: [caseChip(strings, one['state'])],
-      lines: [
+      state: caseMark(strings, one['state']),
+      about: [
         titleIn(strings, one['reason']),
         together(strings, [
           titleIn(strings, one['kind']),
           if (about['place'] != null) isolated('${about['place']}'),
           strings.plural('enterprise.ties.days', idOf(one['days'])),
         ]),
+        '${moneySay(strings, 'expected')} ${amountSaid(strings, one['expected'])}',
+        '${moneySay(strings, 'observed')} ${amountSaid(strings, one['observed'])}',
         if (one['waits_for_a_second'] == true) moneySay(strings, 'waitsForOther'),
-      ],
+      ].where((line) => line.isNotEmpty).join(' · '),
       onTap: onTap,
-      children: [
-        FactRow(moneySay(strings, 'expected'), child: amountOr(strings, one['expected'])),
-        FactRow(moneySay(strings, 'observed'), child: amountOr(strings, one['observed'])),
-      ],
+      goesOn: onTap != null,
     );
   }
 }

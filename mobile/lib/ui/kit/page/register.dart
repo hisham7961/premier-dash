@@ -83,7 +83,9 @@ class RegisterLine extends StatelessWidget {
             child: Semantics(
               liveRegion: true,
               child: Text(
-                sentence,
+                // "4 of 545 movements", and never 4 at the end of one line with "of" at the start of
+                // the next, or 545 parted from what it counts.
+                Strings.bound(sentence),
                 style: context.type.bodySmall?.copyWith(
                   fontSize: TypeStep.zero,
                   color: context.shades.text3,

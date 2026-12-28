@@ -107,9 +107,13 @@ double widthOfFigure(BuildContext context, String text, {TextStyle? style}) {
   return width;
 }
 
-/// Rows on one ground, held apart by the room between them and by the one width their figures share. No hairline
-/// runs between two rows: ruled paper is a ledger's and not this product's (`SYSTEM.md`, 28 December). The one line
-/// a sheet keeps is the one over its foot, where the way out of it stands.
+/// A panel of rows: names and figures on one ground, held apart by the room each row stands in and by the one
+/// column their points share, with one hairline under the head and none between two rows.
+///
+/// Not ruled paper. A rule between every pair of rows is a ledger's, and the owner settled on 28 December that the
+/// product is the Control Room alone (`docs/design/SYSTEM.md`, ground 3): a panel holds a reading of an instrument,
+/// and what tells one row from the next is where it stands, not a line drawn across it. The foot stands clear of the
+/// last row by the room of a row, and not behind a rule either.
 class RowSheet extends StatefulWidget {
   const RowSheet({
     super.key,
@@ -151,11 +155,11 @@ class _RowSheetState extends State<RowSheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final (at, child) in widget.children.indexed) ...[
-            if (at > 0) const SizedBox(height: Space.two),
-            child,
-          ],
-          if (widget.foot != null) ...[const Divider(), widget.foot!],
+          // The one hairline of the panel, under its head, where there is a head for it to stand under.
+          if (widget.title != null) Divider(height: 1, color: context.shades.edge),
+          ...widget.children,
+          // What is not shown stands clear of the last row by the room of a row, and not behind a rule.
+          if (widget.foot case final foot?) ...[const SizedBox(height: Space.two), foot],
         ],
       ),
     ),
@@ -302,7 +306,7 @@ class EntryRow extends StatelessWidget {
               Expanded(
                 child: end == null
                     ? names
-                    : _NameAndFigure(
+                    : NameAndFigure(
                         least: wide,
                         way: Directionality.of(context),
                         children: [names, end],
@@ -327,8 +331,11 @@ class EntryRow extends StatelessWidget {
 
 /// A name at the beginning of a line and its figure at the end. Where the figure would leave the name so little that
 /// a word of it is broken, or would be cut itself, it stands under the name, whole.
-class _NameAndFigure extends MultiChildRenderObjectWidget {
-  const _NameAndFigure({required this.least, required this.way, required super.children});
+///
+/// A row of a register and a line of a statement are read the same way and break the same way, so they
+/// are laid out by the same rule rather than by two that drift apart.
+class NameAndFigure extends MultiChildRenderObjectWidget {
+  const NameAndFigure({super.key, required this.least, required this.way, required super.children});
 
   final double least;
   final TextDirection way;
@@ -337,8 +344,8 @@ class _NameAndFigure extends MultiChildRenderObjectWidget {
   RenderObject createRenderObject(BuildContext context) => _RenderNameAndFigure(least, way);
 
   @override
-  void updateRenderObject(BuildContext context, covariant _RenderNameAndFigure renderObject) =>
-      renderObject
+  void updateRenderObject(BuildContext context, RenderObject renderObject) =>
+      (renderObject as _RenderNameAndFigure)
         ..least = least
         ..way = way
         ..markNeedsLayout();

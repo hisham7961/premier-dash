@@ -291,37 +291,37 @@ class _Row extends StatelessWidget {
                   children: [
                     SizedBox(width: depth * 14),
                     Expanded(
-                      child: _named(
-                        line.mark,
-                        Text.rich(
-                          TextSpan(
-                            children: [
-                              TextSpan(text: line.name),
-                              if (isOpen case final isOpen?)
-                                WidgetSpan(
-                                  alignment: PlaceholderAlignment.middle,
-                                  child: Padding(
-                                    padding: const EdgeInsetsDirectional.only(start: 6),
-                                    child: Icon(
-                                      isOpen ? Signs.up : Signs.down,
-                                      size: 16,
-                                      color: shades.text3,
+                      child: _line(
+                        context,
+                        isTable: isTable,
+                        column: column,
+                        name: _named(
+                          line.mark,
+                          Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(text: line.name),
+                                if (isOpen case final isOpen?)
+                                  WidgetSpan(
+                                    alignment: PlaceholderAlignment.middle,
+                                    child: Padding(
+                                      padding: const EdgeInsetsDirectional.only(start: 6),
+                                      child: Icon(
+                                        isOpen ? Signs.up : Signs.down,
+                                        size: 16,
+                                        color: shades.text3,
+                                      ),
                                     ),
                                   ),
-                                ),
-                            ],
+                              ],
+                            ),
+                            style: name,
+                            textWidthBasis: TextWidthBasis.longestLine,
                           ),
-                          style: name,
-                          textWidthBasis: TextWidthBasis.longestLine,
                         ),
+                        figures: figures,
                       ),
                     ),
-                    const SizedBox(width: Space.three),
-                    for (final one in figures)
-                      Padding(
-                        padding: EdgeInsetsDirectional.only(start: isTable ? 4 : 0),
-                        child: one,
-                      ),
                   ],
                 ),
                 if (line.about != null || before != null && before.isAvailable)
@@ -356,6 +356,39 @@ class _Row extends StatelessWidget {
       ),
     );
   }
+
+  /// A line of a statement: the name at the start and its figure at the end, under the same rule as a row
+  /// of a register — where the figure would leave the name so little that a word of it is broken, the
+  /// figure stands under the name, whole. On the narrowest handset still sold, with the text turned up by
+  /// half, "Restricted" was broken after "Restricte".
+  ///
+  /// Two periods beside each other stay a table: there the columns are the point, and a reader who turns
+  /// the text up reads a table by scrolling it.
+  static Widget _line(
+    BuildContext context, {
+    required bool isTable,
+    required double column,
+    required Widget name,
+    required List<Widget> figures,
+  }) => isTable || figures.length != 1
+      ? Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Expanded(child: name),
+            const SizedBox(width: Space.three),
+            for (final one in figures)
+              Padding(
+                padding: EdgeInsetsDirectional.only(start: isTable ? 4 : 0),
+                child: one,
+              ),
+          ],
+        )
+      : NameAndFigure(
+          least: column,
+          way: Directionality.of(context),
+          children: [name, figures.single],
+        );
 
   /// The mark stands beside the words, and never on a line of its own.
   static Widget _named(Widget? mark, Widget words) => mark == null

@@ -358,11 +358,11 @@ void main() {
     testWidgets('open on what is open, say so, and are all there without it', (tester) async {
       final screen = await _open(tester, 'strategy.incidents');
       expect(screen.asked.last.query['state'], 'live');
-      expect(screen.lines, contains('State: Open'));
+      expect(screen.narrowedTo('State'), 'Open');
       expect(screen.lines, contains('100.0% of revenue comes from one customer'));
       expect(screen.lines, contains('One open incident rests on figures you may not see.'));
 
-      await screen.tap('Show all');
+      await screen.widen('State');
       expect(screen.asked.last.query['state'], 'all');
     });
 

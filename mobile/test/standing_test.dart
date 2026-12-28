@@ -20,6 +20,7 @@ import 'package:flutter_localizations/flutter_localizations.dart'
     hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:premier_dashboard/ui/kit/kit.dart' show ScopePick, Signs;
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/core/api_client.dart' show contractHeader;
 import 'package:premier_dashboard/core/env.dart';
@@ -472,14 +473,11 @@ void main() {
       await start();
       await open(tester, CustomersScreen(auth: auth, filters: filters));
 
-      // The list is what the screen opens on; the segmentation is the second view.
-      expect(find.text('Segments'), findsOneWidget);
+      // The list is what the screen opens on; the segmentation is the second view, chosen from the
+      // register's own line and no longer from a bar of tabs above it.
       expect(find.text('Champions'), findsNothing);
 
-      await tester.tap(find.text('Segments'));
-      for (var i = 0; i < 12; i++) {
-        await tester.pump(const Duration(milliseconds: 120));
-      }
+      await _toSegments(tester);
 
       expect(find.text('Champions'), findsOneWidget);
       expect(find.text('Lost'), findsOneWidget);
@@ -500,10 +498,7 @@ void main() {
       await start();
       await open(tester, CustomersScreen(auth: auth, filters: filters));
 
-      await tester.tap(find.text('Segments'));
-      for (var i = 0; i < 12; i++) {
-        await tester.pump(const Duration(milliseconds: 120));
-      }
+      await _toSegments(tester);
 
       final asked = client.asked.firstWhere((url) => url.path.endsWith('/customers/segments'));
 
@@ -514,6 +509,17 @@ void main() {
       expect(asked.queryParameters.containsKey('range'), isFalse);
     });
   });
+}
+
+/// Chooses the segmentation on the register's line: the pick that says which view is shown, then the
+/// view itself in the sheet it opens.
+Future<void> _toSegments(WidgetTester tester) async {
+  await tester.tap(find.byWidgetPredicate((one) => one is ScopePick && one.sign == Signs.layers));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Segments').last);
+  for (var i = 0; i < 12; i++) {
+    await tester.pump(const Duration(milliseconds: 120));
+  }
 }
 
 /// A [BuildContext] under the light theme.

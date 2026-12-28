@@ -278,9 +278,7 @@ void main() {
       Asked last() => screen.asked.lastWhere((one) => one.path == '$_at/plans');
       expect(last().query, {'words': 'shop', 'page': '1'});
 
-      await tester.enterText(find.byType(TextField).first, 'market');
-      await tester.testTextInput.receiveAction(TextInputAction.search);
-      await screen.settle();
+      await screen.look('market');
       expect(last().query, {'words': 'market', 'page': '1'});
     });
 
