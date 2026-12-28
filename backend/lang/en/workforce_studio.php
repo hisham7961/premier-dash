@@ -45,7 +45,7 @@ return [
 
     'fields' => ['law' => 'Law and tax', 'audit' => 'Audit', 'finance' => 'Finance'],
 
-    'kinds' => ['appoint' => 'Take in an employee', 'widen' => 'Let an employee do more at once', 'teach' => 'Give an employee another skill', 'join' => 'Two do the same work'],
+    'kinds' => ['appoint' => 'Take in an employee', 'widen' => 'Let an employee do more at once', 'teach' => 'Give an employee another skill', 'join' => 'Two do the same work', 'renew' => 'Give an employee what its role has learned'],
     'reasons' => [
         'work_nobody_has' => 'Work nobody has: :count.',
         'work_waits_for_a_skill' => 'Work whose holder lacks the skill for it: :count.',
@@ -55,9 +55,12 @@ return [
         'nobody_reviews' => 'Employees whose work asks for a reviewer and who have none: :count.',
         'plans_are_in_force' => 'Plans in force that nobody follows: :count.',
         'books_nobody_reads' => 'Companies whose accounts no employee reads: :count.',
+        'role_has_grown' => 'Skills that came to its role here since it was appointed, and that it could use: :count.',
         'does_nothing_now' => 'Employees with the same skills and nothing to do: :count.',
         'fits_what_the_company_does' => 'Activities of the company this role is made for: :count.',
     ],
+    'renewed' => 'With what its role has learned, version :version',
+
     'cost' => [
         'asks_no_provider' => 'Its skills are worked out here and cost nothing by themselves. Words written by a model are paid for within a budget.',
         'unknown' => 'What it will cost is not known: there is not enough experience in this office.',

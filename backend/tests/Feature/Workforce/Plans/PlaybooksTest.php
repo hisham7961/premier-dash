@@ -36,7 +36,7 @@ final class PlaybooksTest extends TestCase
     public function test_every_step_names_a_role_that_exists_and_work_that_role_was_made_for(): void
     {
         $all = app(Playbooks::class)->all();
-        self::assertCount(17, $all);
+        self::assertCount(23, $all);
 
         foreach ($all as $book) {
             self::assertSame([], app(PlanCheck::class)->problems($book->steps), $book->key);

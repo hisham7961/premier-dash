@@ -29,6 +29,9 @@ class WorkforceDeploymentVersion extends Model
     public const REPLACED = 'replaced';
 
     /** @var list<string> */
+    /** Still on its way: another one is not begun before this one is decided. */
+    public const OPEN = [self::DRAFT, self::TESTING, self::IN_REVIEW];
+
     public const STATES = [self::DRAFT, self::TESTING, self::IN_REVIEW, self::APPROVED, self::REFUSED, self::REPLACED];
 
     protected $guarded = ['id'];

@@ -363,6 +363,12 @@ final class Unavailable
             : self::describe((string) $figure->reason, $figure->detail, $figure->detailAr);
     }
 
+    /** Whether it is one of the reasons, and so has a sentence of its own. */
+    public static function isKnown(string $reason): bool
+    {
+        return in_array($reason, (new \ReflectionClass(self::class))->getConstants(), true);
+    }
+
     /**
      * Wording shown to the owner. Deliberately plain: it says what is missing and, where
      * there is one, what would fix it.

@@ -7,6 +7,7 @@ namespace App\Domain\Workforce\Skills;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Attachments\Quoted;
 use App\Domain\Ai\Privacy\Minimiser;
+use App\Domain\Analytics\Support\Unavailable;
 
 /** A result of a skill as an address or a message shows it, and as a model hears of it. */
 final class Told
@@ -36,6 +37,8 @@ final class Told
             Words::has('why.'.$kind) => Words::both('why.'.$kind, ['about' => (string) $about]),
             // What the board said to work an employee wanted to put on it.
             trans()->has('workforce_board.problems.'.$kind, 'en', false) => ['en' => (string) __('workforce_board.problems.'.$kind, [], 'en'), 'ar' => (string) __('workforce_board.problems.'.$kind, [], 'ar')],
+            // Why a figure is missing, in the sentence the pages say it with.
+            Unavailable::isKnown($kind) => Unavailable::describe($kind),
             default => null,
         };
     }

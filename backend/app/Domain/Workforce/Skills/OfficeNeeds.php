@@ -8,6 +8,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Ai\Attachments\Recognition\TextRecognition;
 use App\Domain\Ai\Voice\Recordings;
 use App\Domain\Business\Profiles\BusinessProfile;
+use App\Domain\Enterprise\Center\EnterpriseSwitch;
 use App\Domain\Strategy\Center\StrategySwitch;
 use App\Domain\Strategy\Ports\BooksOfACompany;
 use App\Domain\Support\ReadOnce;
@@ -27,6 +28,8 @@ final readonly class OfficeNeeds
 
     public const STRATEGY = 'strategy';
 
+    public const ENTERPRISE = 'enterprise';
+
     public const A_GROUP = 'a_group';
 
     public const RECOGNITION = 'text_recognition';
@@ -36,9 +39,9 @@ final readonly class OfficeNeeds
     /** One of the activities a company said it has; `activity:saas|hosting`. A company that said none is not refused. */
     public const ACTIVITY = 'activity:';
 
-    public const ALL = [self::BOOKS, self::BOOKS_IN_ODOO, self::STRATEGY, self::A_GROUP, self::RECOGNITION, self::VOICE];
+    public const ALL = [self::BOOKS, self::BOOKS_IN_ODOO, self::STRATEGY, self::ENTERPRISE, self::A_GROUP, self::RECOGNITION, self::VOICE];
 
-    public function __construct(private BooksOfACompany $books, private StrategySwitch $strategy, private LegalEntityContext $entities) {}
+    public function __construct(private BooksOfACompany $books, private StrategySwitch $strategy, private EnterpriseSwitch $enterprise, private LegalEntityContext $entities) {}
 
     /**
      * @param  list<string>  $needs
@@ -49,12 +52,23 @@ final readonly class OfficeNeeds
         return array_values(array_filter($needs, fn (string $need): bool => ! ReadOnce::of('for '.($this->entities->user()?->id ?? 'nobody').' the office '.$office->id.' has '.$need, fn (): bool => $this->has($need, $office))));
     }
 
+    /**
+     * Whether somebody in this office can ever be tried on it. One that only a group has would hold an employee of one
+     * company back for good, and one that reads the connectivity center everybody where that is off. Who works there
+     * already is told of it by the studio once the center is on.
+     */
+    public function couldBeHad(?SkillDefinition $skill, WorkforceOffice $office): bool
+    {
+        return $skill === null || (($office->isOfAGroup() || ! $skill->isOnlyForAGroup()) && (! in_array(self::ENTERPRISE, $skill->needs, true) || $this->enterprise->among($office->companyIds()) !== []));
+    }
+
     private function has(string $need, WorkforceOffice $office): bool
     {
         return match (true) {
             $need === self::BOOKS => $this->any($office, fn (LegalEntity $company): bool => ($books = $this->books->of($company))->inOdoo !== [] || $books->keptHere),
             $need === self::BOOKS_IN_ODOO => $this->any($office, fn (LegalEntity $company): bool => $this->books->of($company)->inOdoo !== []),
             $need === self::STRATEGY => $this->any($office, fn (LegalEntity $company): bool => $this->strategy->isOnFor($company)),
+            $need === self::ENTERPRISE => $this->any($office, fn (LegalEntity $company): bool => $this->enterprise->isOnFor((int) $company->id)),
             $need === self::A_GROUP => $office->isOfAGroup(),
             $need === self::RECOGNITION => app(TextRecognition::class)->available(),
             $need === self::VOICE => app(Recordings::class)->available(),

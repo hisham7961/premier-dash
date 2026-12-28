@@ -56,6 +56,7 @@ A name that somebody wrote into the middle of a sentence cannot be recognised. A
 | A provider that was connected | the question its connector names, and the right to read. The hosts of a connector stand in its file under `resources/connect` and on the page of the account; what each connector asks for is told in [the page about the connectors](CONNECTORS.md). A host a person typed waits for a second person and is good in that company alone |
 | The public web | the address of a page of documentation somebody wants to be read |
 | A model, where one was set up and may be used | the words of a page of documentation or of a passage of a contract, as text and not as an order. What it answers is a proposal |
+| A model an employee works with, where the owner chose one | the figures a tool of the center told, with references in the place of names, and never who bought something. In which mode names are replaced is decided by the rule for what may leave (`Ai\Privacy\OutboundPolicy`) |
 | The scanner of the house | a file that came in |
 
 No request follows a redirect. A name that leads to an address inside is refused, at every question anew. A right goes to the host it was given for and to no other.

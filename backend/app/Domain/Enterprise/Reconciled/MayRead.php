@@ -33,6 +33,12 @@ final class MayRead
         return $needs !== null && $reader->hasPermission($needs);
     }
 
+    /** @return list<string> what a case of this kind asks of its reader */
+    public static function needs(string $kind): array
+    {
+        return self::CASES[$kind];
+    }
+
     /** @return list<string> */
     public static function kinds(User $reader): array
     {

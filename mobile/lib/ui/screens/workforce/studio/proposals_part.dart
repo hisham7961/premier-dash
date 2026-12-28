@@ -99,6 +99,16 @@ class ProposalsPart extends StatelessWidget {
       title: title,
       lines: [if (kind == 'appoint') ownWords(strings, one['role'], 'about')],
       acts: [
+        if (listOfActs(one).contains('renew'))
+          askAct(
+            word('renew'),
+            title: word('renewTitle', {'who': listed(context, one['employees'])}),
+            body: word('renewBody'),
+            asks: () async =>
+                (_) => const <FormAsk>[],
+            send: (_) => studio.renew('${one['key']}'),
+            done: word('isRenewed'),
+          ),
         if (listOfActs(one).contains('put_aside'))
           askAct(
             word('aside'),
