@@ -80,6 +80,11 @@ a.cases__name { text-decoration: underline; text-decoration-color: var(--edge); 
 .cases__goal { z-index: 1; border-inline-start: 1.5px dashed var(--watch); }
 .cases__scale, .cases__goals { position: relative; block-size: 20px; margin: 0; container-type: inline-size; color: var(--text-3); font-size: var(--type-0); }
 .cases__goals { color: var(--watch); block-size: 24px; }
-.cases__scale span, .cases__goals span { --way: 1; position: absolute; inset-inline-start: 0; white-space: nowrap; transform: translateX(calc(var(--way) * clamp(0px, var(--x) * 100cqw - 50%, 100cqw - 100%))); }
-.cases__scale span:dir(rtl), .cases__goals span:dir(rtl) { --way: -1; }
+.cases__scale span, .cases__goals span {
+    --way: 1;
+    position: absolute; inset-inline-start: 0; white-space: nowrap; transform: translateX(calc(var(--way) * clamp(0px, var(--x) * 100cqw - 50%, 100cqw - 100%)));
+}
+.cases__scale span:dir(rtl), .cases__goals span:dir(rtl) {
+    --way: -1;
+}
 </style>

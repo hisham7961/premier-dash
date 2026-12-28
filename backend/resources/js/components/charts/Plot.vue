@@ -129,8 +129,13 @@ defineExpose({ found, width });
 .plot__hold { position: absolute; inset-block: calc(-1 * var(--head)) -28px; inset-inline: 0; cursor: crosshair; touch-action: pan-y; border-radius: var(--corner-inner); outline: 0; }
 .plot__hold:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
 /* Its place is a share of the width: at the edges it stays inside, and only `transform` runs. */
-.plot__reading { position: absolute; z-index: 2; inset-inline-start: 0; pointer-events: none; transition: transform var(--time-quick) var(--spring); --way: 1; }
-:dir(rtl) > .plot__reading { --way: -1; }
+.plot__reading {
+    --way: 1;
+    position: absolute; z-index: 2; inset-inline-start: 0; pointer-events: none; transition: transform var(--time-quick) var(--spring);
+}
+:dir(rtl) > .plot__reading {
+    --way: -1;
+}
 .plot__reading--mark { inset-block-start: 0; transform: translate(calc(var(--way) * clamp(min(0px, 100cqw - 100%), var(--x) * 100cqw - 50%, 100cqw - 100%)), calc(var(--y) * 100cqh - 100% - 8px)); }
 .plot__reading--mark { inline-size: max-content; max-inline-size: calc(100cqw + var(--spare)); }
 .plot__pill { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; margin: 0; padding: 4px 12px; border-radius: 14px; background: var(--bone); color: var(--on-bone); font-size: var(--type-1); line-height: 1.5; white-space: nowrap; }

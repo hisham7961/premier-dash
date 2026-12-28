@@ -2691,8 +2691,6 @@ export default {
                 whyTakeBack: 'سبب السحب',
             },
             // Three parts of one period, each somebody else's.
-            showAll: 'اعرض الكل: {n}',
-            showFewer: 'اعرض أقل',
             parts: {
                 title: 'من يقوم بماذا',
                 note: 'يُعدّ الفترة شخص، ويراجعها ثانٍ، ويعتمدها ثالث.',
@@ -12640,6 +12638,8 @@ export default {
         kit: {
             asTable: 'اعرضه جدولاً',
             asPicture: 'اعرض الرسم',
+            showAll: 'اعرض الكل: {n}',
+            showFewer: 'اعرض أقل',
             records: 'افتح السجلات',
             compare: 'مع الفترة السابقة',
             before: 'الفترة السابقة',

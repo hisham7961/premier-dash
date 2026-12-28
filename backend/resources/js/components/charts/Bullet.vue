@@ -81,7 +81,12 @@ a.goals__name { text-decoration: underline; text-decoration-color: var(--edge); 
 .goals__mark { inset-block: -4px; inline-size: 3px; margin-inline-start: -2px; border-radius: 2px; background: var(--text); box-shadow: 0 0 0 2px var(--behind); }
 .goals__ahead { inset-block: 1px; border-inline-start: 2px dashed var(--text-2); }
 .goals__none { inset: 5px; border-radius: 8px; background: var(--hatching); opacity: 0.4; }
-.goals__scale { position: relative; block-size: 16px; margin-block-start: calc(-1 * var(--space-2)); container-type: inline-size; color: var(--text-3); font-size: var(--type-0); --way: 1; }
-.goals__scale:dir(rtl) { --way: -1; }
+.goals__scale {
+    --way: 1;
+    position: relative; block-size: 16px; margin-block-start: calc(-1 * var(--space-2)); container-type: inline-size; color: var(--text-3); font-size: var(--type-0);
+}
+.goals__scale:dir(rtl) {
+    --way: -1;
+}
 .goals__scale span { position: absolute; inset-inline-start: 0; white-space: nowrap; transform: translateX(calc(var(--way) * clamp(0px, var(--x) * 100cqw - 50%, 100cqw - 100%))); }
 </style>

@@ -20,8 +20,13 @@ const { t } = useI18n();
 
 <style>
 /* Five grounds of the colour of the text over the tile, so that they are as clear in both themes and on paper. */
-.heat { --hue: var(--text); background: color-mix(in oklab, var(--hue) var(--much, 0%), var(--behind)); }
-.heat.is-under { --hue: var(--out); }
+.heat {
+    --hue: var(--text);
+    background: color-mix(in oklab, var(--hue) var(--much, 0%), var(--behind));
+}
+.heat.is-under {
+    --hue: var(--out);
+}
 .heat[data-step='1'] { --much: 12%; }
 .heat[data-step='2'] { --much: 25%; }
 .heat[data-step='3'] { --much: 38%; }

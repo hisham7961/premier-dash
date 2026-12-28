@@ -79,8 +79,13 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), ...pro
 .shape__line.is-dashed { stroke-dasharray: 6 4; }
 .shape circle { fill: var(--of); }
 .shape__tick { position: absolute; inset-inline-start: calc(50% + 5px); font-size: var(--type-0); font-weight: 400; line-height: 1; color: var(--text-3); transform: translateY(-2px); }
-.shape__name { --way: 1; position: absolute; inset-block-start: 50%; inset-inline-start: 50%; inline-size: 28cqw; margin: 0; text-align: center; font-size: var(--type-0); line-height: 1.35; color: var(--text-2); transform: translate(calc(var(--way) * (var(--x) * 38cqw - 50%)), calc(var(--y) * (27cqw + 26px) - 50%)); }
-.shape__name:dir(rtl) { --way: -1; }
+.shape__name {
+    --way: 1;
+    position: absolute; inset-block-start: 50%; inset-inline-start: 50%; inline-size: 28cqw; margin: 0; text-align: center; font-size: var(--type-0); line-height: 1.35; color: var(--text-2); transform: translate(calc(var(--way) * (var(--x) * 38cqw - 50%)), calc(var(--y) * (27cqw + 26px) - 50%));
+}
+.shape__name:dir(rtl) {
+    --way: -1;
+}
 .shape__name strong { display: flex; justify-content: center; gap: 8px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 .shape__name strong i { font-style: normal; }
 .shape__name.is-at { color: var(--text); }

@@ -13,10 +13,11 @@ const plain = (text) => text.replace(/[\u2060\u2066-\u2069]/g, '').replace(/\s+/
 const classes = (piece) => { const names = piece.props.class; return (typeof names === 'string' ? names : '').split(/\s+/); };
 
 export async function show(component, props, { slots = {}, locale = 'en' } = {}) {
-    drawn = () => h(component, props, slots);
+    drawn = () => h('section', { 'data-drawing': '' }, [h(component, props, slots)]);
     const page = await openPage('/probe-drawings', { locale });
     const every = (of) => of.children.flatMap((child) => [child, ...every(child)]);
-    const root = page.all('figure')[0] ?? page.all('div')[0];
+    // Whatever the frame of the page holds beside it is no part of the drawing.
+    const root = page.all('section').find((piece) => 'data-drawing' in piece.props).children.find(({ tag }) => !tag.startsWith('#'));
 
     return Object.assign(page, {
         root,

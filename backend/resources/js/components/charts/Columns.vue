@@ -4,7 +4,7 @@
  * its figure over it. What was planned stands behind it hatched, what is forecast or estimated is hatched itself, and a
  * period with no figure has a hatched ground and no column, which nobody can take for a nought.
  *
- *     <Columns :items="[{ key: '2026-11', name: 'November 2026', short: 'Nov', value: '231940.250' }]" currency="KWD" :decimals="3" />
+ *     <Columns :items="[{ key: '2026-11', name: 'November 2026', short: 'Nov', value: '231940.250' }]" :currency="currency" :decimals="decimals" />
  */
 import { computed, nextTick, ref, watch } from 'vue';
 import ChartFrame from './ChartFrame.vue';

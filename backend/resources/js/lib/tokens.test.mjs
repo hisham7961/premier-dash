@@ -6,7 +6,7 @@
  * to be brand-coloured renders in solid black. Nothing throws, nothing logs, and the screenshot
  * tool reports "no console errors" — which is how this shipped once already.
  *
- * So the tokens are read out of the stylesheets — `tokens.css`, which comes out of `design/tokens.json`, and `app.css` — and every `var(--name)` in the sources is checked
+ * So the tokens are read out of the stylesheet and every `var(--name)` in the sources is checked
  * against them. A fallback (`var(--name, #fff)`) is still checked, because a token that only
  * works by its fallback is a token nobody meant to write.
  */
@@ -20,7 +20,7 @@ const JS_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CSS = ['tokens.css', 'app.css'].map((name) => join(JS_ROOT, '..', 'css', name));
 
 /**
- * Tokens defined outside the two, with the reason each is safe.
+ * Tokens defined outside the two stylesheets, with the reason each is safe.
  *
  * Empty, and meant to stay that way: a component that defines its own custom property in a
  * scoped block is defining it for itself, which this scan sees as a definition rather than a
@@ -53,11 +53,11 @@ test('every design token a component uses is defined in the stylesheet', () => {
 
         /*
          * A component may define a property of its own; that is a definition, not a use. Two
-         * forms count: a declaration in its `<style>` block, on a line of its own or in a rule of one line, and a key in a `:style` binding —
+         * forms count: a declaration in its `<style>` block, and a key in a `:style` binding —
          * `:style="{ '--cols': columns }"` is how a grid is told how many columns to draw, and
          * the property exists only because that binding put it there.
          */
-        for (const [, name] of text.matchAll(/(?:^|[{;])\s*(--[a-z0-9-]+)\s*:/gm)) defined.add(name);
+        for (const [, name] of text.matchAll(/^\s*(--[a-z0-9-]+)\s*:/gm)) defined.add(name);
         for (const [, name] of text.matchAll(/['"](--[a-z0-9-]+)['"]\s*:/g)) defined.add(name);
 
         for (const [, name] of text.matchAll(/var\(\s*(--[a-z0-9-]+)/g)) {
