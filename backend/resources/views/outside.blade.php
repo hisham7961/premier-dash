@@ -20,10 +20,6 @@
 </head>
 <body>
     <div id="app" data-boot="{{ json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}"></div>
-    <noscript>
-        <p style="font-family: system-ui; padding: 2rem">
-            This page needs JavaScript. / تحتاج هذه الصفحة إلى تفعيل الجافاسكربت.
-        </p>
-    </noscript>
+    @include('house.noscript', ['ar' => 'تحتاج هذه الصفحة إلى تفعيل الجافاسكربت.', 'en' => 'This page needs JavaScript.'])
 </body>
 </html>

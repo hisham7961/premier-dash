@@ -5,14 +5,14 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Kind | Web | Phone | A line of its own | Done |
 |---|--:|--:|--:|--:|
 | Pages | 428 | 0 | 428 | 0 |
-| Rows of tabs | 87 | 30 | 45 | 0 |
-| Dialogs and forms over a page | 702 | 0 | 285 | 0 |
-| Questions before an act | 170 | 11 | 78 | 0 |
-| Forms in a page | 53 | 22 | 34 | 0 |
-| Filters and searches | 138 | 53 | 81 | 0 |
-| Side panels | 41 | 0 | 34 | 0 |
-| Steps and wizards | 26 | 0 | 12 | 0 |
-| Outside pages | 7 | 0 | 7 | 0 |
+| Rows of tabs | 87 | 30 | 66 | 0 |
+| Dialogs and forms over a page | 703 | 0 | 337 | 0 |
+| Questions before an act | 173 | 11 | 83 | 0 |
+| Forms in a page | 53 | 22 | 36 | 0 |
+| Filters and searches | 138 | 53 | 104 | 0 |
+| Side panels | 40 | 0 | 36 | 0 |
+| Steps and wizards | 26 | 0 | 13 | 0 |
+| Outside pages | 19 | 0 | 19 | 0 |
 | Pages of an error | 1 | 0 | 1 | 0 |
 | Files made by an act | 37 | 0 | 37 | 0 |
 | Kinds of file | 9 | 0 | 9 | 0 |
@@ -20,16 +20,16 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 0 |
 | Phone sheets | 0 | 194 | 105 | 0 |
 | Phone pickers | 0 | 5 | 3 | 0 |
-| Parts | 1073 | 814 | 1162 | 0 |
-| Tables | 33 | 0 | 18 | 0 |
+| Parts | 1079 | 815 | 1318 | 0 |
+| Tables | 33 | 0 | 22 | 0 |
 | Drawings | 16 | 10 | 24 | 0 |
-| All | 2825 | 1594 | 2822 | 0 |
+| All | 2846 | 1595 | 3100 | 0 |
 
 15 that the release before had and this one has not.
 
 | Center | Web | Phone | Parts | Open lines |
 |---|--:|--:|--:|--:|
-| Entrance (`entrance`) | 22 | 16 | 12 | 36 |
+| Entrance (`entrance`) | 35 | 16 | 18 | 51 |
 | Dashboard and analysis (`dashboard`) | 34 | 36 | 108 | 132 |
 | Forecasts and planning (`forecasts`) | 14 | 4 | 8 | 11 |
 | Finance (`finance`) | 54 | 26 | 38 | 75 |
@@ -38,39 +38,53 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Customers (`customers`) | 7 | 2 | 2 | 4 |
 | Stock and products (`stock`) | 7 | 3 | 4 | 7 |
 | Supply (`supply`) | 10 | 5 | 2 | 13 |
-| AI assistant and notices (`assistant`) | 13 | 9 | 12 | 24 |
+| AI assistant and notices (`assistant`) | 12 | 9 | 14 | 24 |
 | Legal: audit and closing (`closing`) | 43 | 31 | 71 | 79 |
-| Legal and compliance (`legal`) | 581 | 291 | 604 | 762 |
-| Strategy (`strategy`) | 258 | 124 | 342 | 414 |
-| AI workforce and virtual office (`workforce`) | 289 | 108 | 340 | 660 |
-| Enterprise center (V7) (`enterprise`) | 207 | 72 | 84 | 212 |
+| Legal and compliance (`legal`) | 581 | 291 | 605 | 763 |
+| Strategy (`strategy`) | 77 | 124 | 129 | 286 |
+| AI workforce and virtual office (`workforce`) | 73 | 108 | 146 | 250 |
+| Enterprise center (V7) (`enterprise`) | 211 | 72 | 87 | 214 |
 | Settings and administration (`settings`) | 84 | 38 | 24 | 48 |
-| Between the centers (`shared`) | 64 | 1 | 279 | 348 |
+| Between the centers (`shared`) | 460 | 1 | 681 | 1146 |
 
-## Entrance (18 lines, 4 surfaces within them)
+## Entrance (30 lines, 8 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
 | ····· | `web:login` | T15 Gate | `/login`, not reached: it led to dashboard | sending, refused, waiting |
 | | `form:LoginPage`*, `form:LoginPage~2`* | form | in it | |
-| | `panel:LoginPage`* | panel | in it | |
 | ····· | `web:password` | T15 Gate | `/password`, not reached: it led to dashboard | sending, done, refused, waiting |
 | | `form:ForcePasswordPage`* | form | in it | |
 | ····· | `web:unreached` | T15 Gate | `/unreached`, not reached: it led to dashboard | sending, done, waiting |
-| ····· | `web:forbidden` | T15 Gate | `/forbidden` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
-| ····· | `web:not-found` | T15 Gate | `/:pathMatch(.*)*` | empty, sending, done, waiting |
-| ····· | `form:InvitationPage` | form | outside/InvitationPage.vue, not reached: it is no part of a page |  |
-| ····· | `form:RecoverPage` | form | outside/RecoverPage.vue, not reached: it is no part of a page |  |
-| ····· | `form:RecoverPage~2` | form | outside/RecoverPage.vue, not reached: it is no part of a page |  |
-| ····· | `form:StopRecoveryPage` | form | outside/StopRecoveryPage.vue, not reached: it is no part of a page |  |
-| ····· | `outside:InvitationPage` | outside | outside/InvitationPage.vue | loading, error, ended, done |
-| ····· | `outside:RecoverPage` | outside | outside/RecoverPage.vue | loading, error, ended, done |
-| ····· | `outside:RoomPage` | outside | outside/RoomPage.vue | loading, error, ended, done |
-| ····· | `outside:StopRecoveryPage` | outside | outside/StopRecoveryPage.vue | loading, error, ended, done |
-| ····· | `view:app` | outside | backend/resources/views/app.blade.php |  |
-| ····· | `view:legal` | outside | backend/resources/views/legal.blade.php |  |
-| ····· | `view:outside` | outside | backend/resources/views/outside.blade.php |  |
-| ····· | `error:server` | error | backend/bootstrap/app.php | 404, 403, 419, 429, 500, 503 |
+| r···· | `web:forbidden` | T15 Gate | `/forbidden` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| ····· | `web:not-found` | T15 Gate | `/:pathMatch(.*)*` | loading, error, forbidden, offline, old, missing, empty, sending, done, refused, waiting |
+| | `dialog:nav.map` | dialog | in it | |
+| | `filter:SearchBox` | filter | in it | |
+| | `part:SideNav`, `part:frame/PageMap`, `part:strategy/FirstPage`* | part | in it | |
+| ·swk· | `form:InvitationPage` | form | outside/InvitationPage.vue, not reached: it is no part of a page |  |
+| ·swk· | `form:RecoverPage` | form | outside/RecoverPage.vue, not reached: it is no part of a page |  |
+| ·swk· | `form:RecoverPage~2` | form | outside/RecoverPage.vue, not reached: it is no part of a page |  |
+| ·swk· | `form:StopRecoveryPage` | form | outside/StopRecoveryPage.vue, not reached: it is no part of a page |  |
+| ·swk· | `outside:InvitationPage` | outside | outside/InvitationPage.vue | loading, error, ended, done |
+| ·swk· | `outside:RecoverPage` | outside | outside/RecoverPage.vue | loading, error, ended, done |
+| ·swk· | `outside:RoomPage` | outside | outside/RoomPage.vue | loading, error, ended, done |
+| ·swk· | `outside:StopRecoveryPage` | outside | outside/StopRecoveryPage.vue | loading, error, ended, done |
+| rswk· | `view:app` | outside | backend/resources/views/app.blade.php |  |
+| ·swk· | `view:403` | outside | backend/resources/views/errors/403.blade.php |  |
+| ·swk· | `view:404` | outside | backend/resources/views/errors/404.blade.php |  |
+| ·swk· | `view:419` | outside | backend/resources/views/errors/419.blade.php |  |
+| ·swk· | `view:429` | outside | backend/resources/views/errors/429.blade.php |  |
+| ·swk· | `view:4xx` | outside | backend/resources/views/errors/4xx.blade.php |  |
+| ·swk· | `view:500` | outside | backend/resources/views/errors/500.blade.php |  |
+| ·swk· | `view:503` | outside | backend/resources/views/errors/503.blade.php |  |
+| ·swk· | `view:5xx` | outside | backend/resources/views/errors/5xx.blade.php |  |
+| ·swk· | `view:layout` | outside | backend/resources/views/errors/layout.blade.php |  |
+| ·swk· | `view:mark` | outside | backend/resources/views/house/mark.blade.php |  |
+| ·swk· | `view:noscript` | outside | backend/resources/views/house/noscript.blade.php |  |
+| ·swk· | `view:plain` | outside | backend/resources/views/house/plain.blade.php |  |
+| rswk· | `view:legal` | outside | backend/resources/views/legal.blade.php |  |
+| rswk· | `view:outside` | outside | backend/resources/views/outside.blade.php |  |
+| ·swk· | `error:server` | error | backend/bootstrap/app.php | 404, 403, 419, 429, 500, 503 |
 | ····· | `file:GuestRoom.take` | file | `/api/v1/outside/room/documents/{document}/copy` |  |
 
 ## Dashboard and analysis (16 lines, 25 surfaces within them)
@@ -260,15 +274,15 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:deliveries` | T3 Register | `/deliveries` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:DeliveriesPage` | filter | in it | |
 
-## AI assistant and notices (7 lines, 8 surfaces within them)
+## AI assistant and notices (7 lines, 9 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| ····· | `web:assistant` | T11 Conversation | `/assistant` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `question:assistant.removeFileAsk`*, `question:assistant.deleteAsk`* | question | in it | |
+| r···· | `web:assistant` | T11 Conversation | `/assistant` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| | `dialog:assistant.fileRemove`, `dialog:assistant.delete`* | question | in it | |
 | | `form:AssistantPage@AssistantPage` | form | in it | |
-| | `panel:AssistantPage` | panel | in it | |
-| ····· | `web:notifications` | T4 Work queue | `/notifications` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| | `part:assistant/EarlierTalks`*, `part:assistant/FilesAsked`* | part | in it | |
+| r···· | `web:notifications` | T4 Work queue | `/notifications` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:NotificationsPage.tab` | tabs | in it | |
 | | `form:AlertRule` | form | in it | |
 | | `part:notices/WaitingAlerts`*, `part:notices/WaysToArrive` | part | in it | |
@@ -556,7 +570,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `part:legal/law/BringPack` | part | in it | |
 | ····· | `web:legal.sources` | T3 Register | `/legal/sources` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `tabs:FoundPages.state`, `tabs:ChangeFeed.shown`, `tabs:SourcesPage.part` | tabs | in it | |
-| | `dialog:legal.lawSearch.company.form`, `dialog:legal.lawSearch.company.ask`, `dialog:legal.lawSearch.rules.form`, `dialog:legal.lawSearch.sites.add`, `dialog:legal.lawSearch.sites.removeOf`, `dialog:legal.source.signFor`, `dialog:legal.source.askToSignFor`, `dialog:SettledEarlier.versions`*, `dialog:legal.source.add` | dialog | in it | |
+| | `dialog:legal.lawSearch.company.form`, `dialog:legal.lawSearch.company.ask`, `dialog:legal.lawSearch.rules.form`, `dialog:legal.lawSearch.sites.add`*, `dialog:legal.lawSearch.sites.removeOf`, `dialog:legal.source.signFor`, `dialog:legal.source.askToSignFor`, `dialog:SettledEarlier.versions`*, `dialog:legal.source.add` | dialog | in it | |
 | | `filter:FoundPages`, `filter:SourceTable` | filter | in it | |
 | | `part:legal/search/CompanySearch`, `part:legal/search/SearchRules`, `part:legal/source/ChangeFeed`, `part:legal/source/DisagreeingRules`, `part:legal/source/PlacesSigned`, `part:legal/source/SettledEarlier`*, `part:legal/source/TextsAskedFor`*, `part:legal/source/UncomparedTexts` | part | in it | |
 | | `part:legal/source/SourceTable` | table | in it | |
@@ -760,279 +774,89 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `file:AdviserAssigned.take` | file | `/api/v1/legal/portal/entities/{entity}/rooms/{room}/documents/{paper}/copy` |  |
 | ····· | `file:LegalTaxWorking.workpaper` | file | `/api/v1/legal/tax-workings/{working}/workpaper` |  |
 
-## Strategy (152 lines, 266 surfaces within them)
+## Strategy (77 lines, 0 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
 | ····· | `web:strategy.site` | T5 Record | `/strategy/sources/sites/:host` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `dialog:strategy.fetch.site.change`, `dialog:exclude`* | dialog | in it | |
 | ····· | `web:strategy.readPage` | T5 Record | `/strategy/sources/pages/:page` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.run` | T5 Record | `/strategy/research/runs/:run` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.portfolioRecord` | T5 Record | `/strategy/portfolio/records/:record` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `part:strategy/group/CollaborationRecord`*, `part:strategy/group/ComparisonRecord`*, `part:strategy/group/RecordVersions`*, `part:strategy/group/ScenarioRecord`* | part | in it | |
 | ····· | `web:strategy.request` | T5 Record | `/strategy/decisions/requests/:request` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.portfolioCompare` | T10 Comparison | `/strategy/portfolio/compare` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `filter:PerformanceBeside`, `filter:ComparePage@ComparePage` | filter | in it | |
-| | `part:strategy/group/AheadBeside`, `part:strategy/group/RegionsBeside`, `part:strategy/group/ReportsOfTheGroup` | part | in it | |
 | ····· | `web:strategy.portfolioCapital` | T3 Register | `/strategy/portfolio/capital` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.portfolioRecords` | T3 Register | `/strategy/portfolio/records` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.brand` | T5 Record | `/strategy/brands/:brand` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.find` | T5 Record | `/strategy/finds/:find` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `dialog:strategy.look.find.sameTitle`*, `dialog:strategy.look.find.correctTitle` | dialog | in it | |
-| | `part:strategy/look/FoundClaims` | part | in it | |
 | ····· | `web:strategy.watchlist` | T5 Record | `/strategy/watchlists/:watchlist` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `dialog:strategy.look.watch.changeList`, `dialog:strategy.look.watch.add` | dialog | in it | |
 | ····· | `web:strategy.watched` | T5 Record | `/strategy/watched/:item` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `dialog:strategy.look.item.change` | dialog | in it | |
-| | `part:strategy/look/ValueBeside` | part | in it | |
 | ····· | `web:strategy.presenceSite` | T5 Record | `/strategy/presence/:site` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `filter:SitePages` | filter | in it | |
-| | `part:strategy/presence/FindingRecord`*, `part:strategy/presence/SiteBeside`, `part:strategy/presence/SiteStanding` | part | in it | |
 | ····· | `web:strategy.rival` | T5 Record | `/strategy/competitors/:party` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `tabs:CompetitorPage.tab` | tabs | in it | |
-| | `dialog:strategy.rivals.item.enterPrice`*, `dialog:strategy.rivals.item.match`*, `dialog:strategy.rivals.items.add`, `dialog:strategy.rivals.overview.changeKind`, `dialog:strategy.rivals.overview.changeTerms`, `dialog:strategy.rivals.read.add`, `dialog:strategy.rivals.seen.add` | dialog | in it | |
-| | `part:strategy/rivals/RivalItem`*, `part:strategy/rivals/RivalItems`, `part:strategy/rivals/RivalOverview`, `part:strategy/rivals/RivalPages`*, `part:strategy/rivals/RivalSightings`, `part:strategy/rivals/RivalStanding` | part | in it | |
 | ····· | `web:strategy.entry` | T5 Record | `/strategy/expansion/:entry` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `dialog:strategy.markets.entry.giveTitle`* | dialog | in it | |
-| | `part:strategy/markets/EntryAsks`, `part:strategy/markets/EntryPaper` | part | in it | |
 | ····· | `web:strategy.market` | T5 Record | `/strategy/markets/:market` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `filter:MarketSeries`, `filter:MarketWords` | filter | in it | |
-| | `part:strategy/markets/MarketNumbers`, `part:strategy/markets/MarketOffers`, `part:strategy/markets/OfferStock` | part | in it | |
 | ····· | `web:strategy.partner` | T5 Record | `/strategy/partners/:party` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.opportunity` | T5 Record | `/strategy/pipeline/:opportunity` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `tabs:OpportunityPage.tab` | tabs | in it | |
-| | `part:strategy/chances/ChanceBasis`, `part:strategy/chances/ChanceHistory`*, `part:strategy/chances/ChancePapers`*, `part:strategy/chances/ChancePicture`, `part:strategy/chances/ChanceStanding`, `part:strategy/chances/ChanceWaits`*, `part:strategy/chances/ChanceWork` | part | in it | |
 | ····· | `web:strategy.paper` | T6 Paper | `/strategy/papers/:paper` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `tabs:PaperMoney.way.key` | tabs | in it | |
-| | `dialog:strategy.chances.paper.leaveOut` | question | in it | |
-| | `part:strategy/chances/PaperMoney`, `part:strategy/chances/PaperOutcome`, `part:strategy/chances/PaperVersions`*, `part:strategy/chances/PaperWays`, `part:strategy/chances/PaperWork`, `part:strategy/chances/PaperWriting` | part | in it | |
 | ····· | `web:strategy.guardian` | T5 Record | `/strategy/guardians/:guardian([a-z]+)` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `dialog:strategy.guard.guardian.settings`, `dialog:strategy.guard.guardian.limits` | dialog | in it | |
-| | `part:strategy/guard/GuardianHistory`*, `part:strategy/guard/GuardianLearned`, `part:strategy/guard/GuardianQuestions` | part | in it | |
 | ····· | `web:strategy.incident` | T5 Record | `/strategy/incidents/:incident` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `dialog:strategy.guard.ways.chooseTitle` | dialog | in it | |
-| | `part:strategy/HangsOnPlans`, `part:strategy/guard/IncidentCourse`*, `part:strategy/guard/IncidentFacts`, `part:strategy/guard/IncidentFindings`, `part:strategy/guard/IncidentHistory`*, `part:strategy/guard/IncidentParts`*, `part:strategy/guard/IncidentWays`, `part:strategy/guard/IncidentWhy`, `part:strategy/guard/RemedyResult`*, `part:strategy/guard/RemedyWork` | part | in it | |
 | ····· | `web:strategy.plan` | T5 Record | `/strategy/plans/:plan` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `tabs:PlanPage.tab`* | tabs | in it | |
-| | `part:strategy/StepMatrix` | table | in it | |
-| | `part:strategy/plans/DifferenceLines`*, `part:strategy/plans/PlanDoubts`, `part:strategy/plans/PlanFrame`, `part:strategy/plans/PlanGoals`, `part:strategy/plans/PlanLinks`, `part:strategy/plans/PlanReviews`, `part:strategy/plans/PlanTop`, `part:strategy/plans/PlanVersions`, `part:strategy/plans/PlanWork` | part | in it | |
 | ····· | `web:strategy.analysis` | T5 Record | `/strategy/analyses/:analysis` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `part:strategy/plans/CapitalOptions`*, `part:strategy/plans/MarketFields`*, `part:strategy/plans/PlaceMap`*, `part:strategy/plans/PlacedPoints`, `part:strategy/plans/PointList`, `part:strategy/plans/ScenarioCases`* | part | in it | |
 | ····· | `web:strategy.capitalOption` | T5 Record | `/strategy/capital-options/:option` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.boardSession` | T5 Record | `/strategy/war-room/:session` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `tabs:SessionPage.tab` | tabs | in it | |
-| | `part:strategy/board/BoardAnswer`, `part:strategy/board/BoardFacts`, `part:strategy/board/BoardMarks`, `part:strategy/board/BoardOpenPoints`, `part:strategy/board/BoardTurns`, `part:strategy/board/BoardVoices`, `part:strategy/board/BoardWords` | part | in it | |
-| | `part:strategy/board/BoardMatrix` | table | in it | |
 | ····· | `web:strategy.decision` | T5 Record | `/strategy/decisions/:decision` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `tabs:DecisionPage.tab` | tabs | in it | |
-| | `filter:DecisionVersions` | filter | in it | |
-| | `part:strategy/board/DecisionHearings`*, `part:strategy/board/DecisionHistory`*, `part:strategy/board/DecisionStanding`, `part:strategy/board/DecisionWork`, `part:strategy/board/HearingInShort`, `part:strategy/board/OutcomeFacts`, `part:strategy/board/VersionDifferences`* | part | in it | |
 | ····· | `web:strategy.brief` | T6 Paper | `/strategy/briefings/:brief` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.settings` | T9 Settings | `/strategy/settings` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.sources` | T3 Register | `/strategy/sources` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `dialog:strategy.fetch.lists.add`, `dialog:strategy.fetch.lists.removeOne`, `dialog:strategy.fetch.sites.close`*, `dialog:strategy.fetch.ways.*.name`* | dialog | in it | |
-| | `part:strategy/fetch/PublicLists`, `part:strategy/fetch/ReadSites`, `part:strategy/fetch/WaysToTheWeb` | part | in it | |
 | ····· | `web:strategy.budget` | T3 Register | `/strategy/budget` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `dialog:strategy.spend.everybody.limits`, `dialog:strategy.spend.still.pauseAll`, `dialog:strategy.spend.everybody.formTitle`, `dialog:EveryCompany`*, `dialog:strategy.spend.advice.acceptTitle`*, `dialog:strategy.spend.budgets.*`*, `dialog:strategy.spend.budgets.*Title`*, `dialog:strategy.spend.still.pauseTitle` | dialog | in it | |
-| | `part:strategy/spend/BudgetRow`, `part:strategy/spend/CompaniesBeside`*, `part:strategy/spend/EveryCompany`*, `part:strategy/spend/ModelAdvice`, `part:strategy/spend/ResearchBudgets`, `part:strategy/spend/ResearchUse`, `part:strategy/spend/StandsStill` | part | in it | |
 | ····· | `web:strategy.onboarding` | T7 Form and steps | `/strategy/onboarding` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
-| | `panel:QuestionPanel` | panel | in it | |
-| | `filter:OnboardingPage` | filter | in it | |
-| | `part:strategy/know/AskTheBooks`, `part:strategy/know/ProposalList` | part | in it | |
 | ····· | `web:strategy.knowledge` | T3 Register | `/strategy/knowledge` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `tabs:ImportRecord.state`*, `tabs:KnowledgePage.tab` | tabs | in it | |
-| | `dialog:strategy.know.imports.bringTitle`, `dialog:strategy.parts.evidence.openOf@ConflictPairs`, `dialog:strategy.know.fact.askTitle`, `dialog:strategy.know.versions.makeTitle` | dialog | in it | |
-| | `filter:FactTable`, `filter:VersionRecord`* | filter | in it | |
-| | `form:ImportRecord`* | form | in it | |
-| | `part:strategy/StatementList`, `part:strategy/know/ConflictPairs`*, `part:strategy/know/DifferenceList`, `part:strategy/know/FactRecord`, `part:strategy/know/PaperRecord`*, `part:strategy/know/ProfileStanding`, `part:strategy/know/ProfileVersions`, `part:strategy/know/SectionStatements` | part | in it | |
-| | `part:strategy/know/BroughtTables`, `part:strategy/know/FactTable` | table | in it | |
 | ····· | `web:strategy.assets` | T3 Register | `/strategy/assets` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `filter:AssetList` | filter | in it | |
-| | `part:strategy/know/AssetRecord` | part | in it | |
 | ····· | `web:strategy.brands` | T3 Register | `/strategy/brands` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `tabs:BrandsPage.tab` | tabs | in it | |
-| | `filter:BrandList`, `filter:OfferList` | filter | in it | |
-| | `part:strategy/know/OfferRecord`* | part | in it | |
 | ····· | `web:strategy.coverage` | T3 Register | `/strategy/coverage` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `filter:CoveragePage` | filter | in it | |
 | ····· | `web:strategy.research` | T3 Register | `/strategy/research` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `dialog:strategy.board.report.title` | dialog | in it | |
-| | `filter:ResearchPage` | filter | in it | |
-| | `part:strategy/board/ResearchReport`*, `part:strategy/look/ResearchAsk`*, `part:strategy/look/ResearchPlanned`*, `part:strategy/look/SearchesThatLeft` | part | in it | |
 | ····· | `web:strategy.finds` | T4 Work queue | `/strategy/finds` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `tabs:FindsPage.filters.strength` | tabs | in it | |
-| | `filter:FindsPage` | filter | in it | |
 | ····· | `web:strategy.exclusions` | T3 Register | `/strategy/exclusions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `dialog:strategy.look.exclusions.add` | dialog | in it | |
 | ····· | `web:strategy.watchlists` | T3 Register | `/strategy/watchlists` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `dialog:strategy.look.watch.newList` | dialog | in it | |
 | ····· | `web:strategy.presence` | T3 Register | `/strategy/presence` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.channels` | T3 Register | `/strategy/channels` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `dialog:strategy.presence.channels.bringTitle`* | dialog | in it | |
-| | `part:strategy/presence/ChannelBeside`*, `part:strategy/presence/ChannelPosts`*, `part:strategy/presence/ChannelRecord`*, `part:strategy/presence/ChannelStatistics`*, `part:strategy/presence/ChannelVoices`* | part | in it | |
 | ····· | `web:strategy.reputation` | T2 Analysis | `/strategy/reputation` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `dialog:strategy.presence.mentions.addTitle` | dialog | in it | |
-| | `part:strategy/presence/MentionList`*, `part:strategy/presence/MentionRecord`* | part | in it | |
 | ····· | `web:strategy.brandScore` | T2 Analysis | `/strategy/brand-score` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `tabs:BrandScorePage.days` | tabs | in it | |
-| | `part:strategy/presence/ScoreCourse`, `part:strategy/presence/ScoreParts` | part | in it | |
 | ····· | `web:strategy.presenceAdvice` | T3 Register | `/strategy/presence-advice` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `dialog:strategy.presence.advice.edit`*, `dialog:strategy.presence.advice.word`*, `dialog:strategy.presence.advice.giveTitle`* | dialog | in it | |
-| | `steps:AdviceRecord`* | steps | in it | |
-| | `part:strategy/presence/AdviceDraft`*, `part:strategy/presence/AdviceList` | part | in it | |
 | ····· | `web:strategy.rivals` | T3 Register | `/strategy/competitors` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `tabs:CompetitorsPage.filters.state` | tabs | in it | |
-| | `dialog:strategy.rivals.directory.name` | dialog | in it | |
 | ····· | `web:strategy.rivalsCompare` | T10 Comparison | `/strategy/comparisons` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `tabs:ComparisonsPage.view`, `tabs:ComparisonsPage.asked.price` | tabs | in it | |
-| | `filter:MatchList` | filter | in it | |
-| | `part:strategy/rivals/CompareCell`, `part:strategy/rivals/OfferBeside`*, `part:strategy/rivals/OursCell` | part | in it | |
 | ····· | `web:strategy.rivalsChanges` | T3 Register | `/strategy/changes` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `tabs:ChangesPage.view` | tabs | in it | |
-| | `dialog:ResponseChoices.actsOn@ResponseChoices`*, `dialog:ResponseChoices.actsOn@ResponseChoices~2`* | dialog | in it | |
-| | `filter:ResponseList` | filter | in it | |
-| | `part:strategy/rivals/EffectFigures`*, `part:strategy/rivals/EffectRecord`*, `part:strategy/rivals/ResponseChoices`*, `part:strategy/rivals/ResponseRecord`* | part | in it | |
 | ····· | `web:strategy.expansion` | T3 Register | `/strategy/expansion` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `dialog:strategy.markets.expansion.choose` | dialog | in it | |
-| | `part:strategy/markets/MarketRanking`, `part:strategy/markets/RawBeside` | part | in it | |
 | ····· | `web:strategy.markets` | T3 Register | `/strategy/markets` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `dialog:strategy.markets.market.setAsideTitle` | dialog | in it | |
 | ····· | `web:strategy.gaps` | T3 Register | `/strategy/gaps` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `part:strategy/markets/GapRecord`* | part | in it | |
 | ····· | `web:strategy.partners` | T3 Register | `/strategy/partners` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.opportunities` | T3 Register | `/strategy/pipeline` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `tabs:PipelinePage.view` | tabs | in it | |
-| | `filter:ChanceFilters` | filter | in it | |
-| | `part:strategy/chances/ChanceBoard`, `part:strategy/chances/ChanceCard`, `part:strategy/chances/ChanceLessons`*, `part:strategy/chances/ChanceList`, `part:strategy/chances/ChanceLook` | part | in it | |
 | ····· | `web:strategy.papers` | T6 Paper | `/strategy/papers` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `tabs:PapersPage.filters.state` | tabs | in it | |
 | ····· | `web:strategy.guard` | T3 Register | `/strategy/guardians` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.incidents` | T4 Work queue | `/strategy/incidents` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `filter:IncidentsPage` | filter | in it | |
 | ····· | `web:strategy.forecasts` | T3 Register | `/strategy/forecasts` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.remedies` | T3 Register | `/strategy/remediation` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `filter:RemediesPage` | filter | in it | |
 | ····· | `web:strategy.health` | T3 Register | `/strategy/health` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.plans` | T3 Register | `/strategy/plans` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `dialog:strategy.plans.list.compareTitle` | dialog | in it | |
-| | `part:strategy/plans/PlanRows`, `part:strategy/plans/PlansCompared`* | part | in it | |
 | ····· | `web:strategy.objectives` | T3 Register | `/strategy/objectives` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.initiatives` | T3 Register | `/strategy/initiatives` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `tabs:InitiativesPage.which` | tabs | in it | |
 | ····· | `web:strategy.analyses` | T3 Register | `/strategy/analyses` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.capitalOptions` | T3 Register | `/strategy/capital-options` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.portfolio` | T2 Analysis | `/strategy/portfolio` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `dialog:strategy.group.portfolio.fileTitle` | dialog | in it | |
-| | `part:strategy/group/CommonGround`, `part:strategy/group/CompaniesBeside`, `part:strategy/group/FactCell`, `part:strategy/group/WhatPlanningLacks` | part | in it | |
 | ····· | `web:strategy.warRoom` | T4 Work queue | `/strategy/war-room` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.decisions` | T4 Work queue | `/strategy/decisions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `tabs:DecisionsPage.view` | tabs | in it | |
-| | `dialog:strategy.board.inbox.putOff`, `dialog:strategy.board.inbox.bring` | dialog | in it | |
-| | `dialog:strategy.board.inbox.acts.*`*, `dialog:BoardInbox.doIt`* | question | in it | |
-| | `filter:DecisionList`, `filter:RequestList` | filter | in it | |
-| | `part:strategy/board/BoardInbox` | part | in it | |
 | ····· | `web:strategy.accountability` | T4 Work queue | `/strategy/accountability` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `dialog:strategy.board.calibration.take`* | dialog | in it | |
-| | `part:strategy/board/CalibrationRows`* | part | in it | |
 | ····· | `web:strategy.briefing` | T6 Paper | `/strategy/briefing` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `tabs:BriefingPage.show`* | tabs | in it | |
-| | `filter:BriefRhythms` | filter | in it | |
-| | `part:strategy/office/BriefingSettings`, `part:strategy/office/GraveEvents`, `part:strategy/office/TodaysBrief` | part | in it | |
 | ····· | `web:strategy.office` | T3 Register | `/strategy/office` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `dialog:strategy.office.office.addReport` | dialog | in it | |
-| | `form:OfficePage` | form | in it | |
-| | `part:strategy/office/MeetingAnswers`, `part:strategy/office/MeetingReports`, `part:strategy/office/MeetingRoom`, `part:strategy/office/MeetingTalk` | part | in it | |
 | ····· | `web:strategy.briefings` | T6 Paper | `/strategy/briefings` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `filter:BriefingsPage` | filter | in it | |
-| | `part:strategy/office/SentToMe` | part | in it | |
 | ····· | `web:strategy.workspace` | T4 Work queue | `/strategy/workspace` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.officer` | T11 Conversation | `/strategy/officer` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `dialog:strategy.cso.officer.mandate.write`* | dialog | in it | |
-| | `part:strategy/officer/MandateWaiting`, `part:strategy/officer/OfficerDay`, `part:strategy/officer/OfficerDays`*, `part:strategy/officer/OfficerLists`, `part:strategy/officer/OfficerMandate`, `part:strategy/officer/OfficerStands`, `part:strategy/officer/WorkLines` | part | in it | |
 | ····· | `web:strategy.tower` | T1 Command view | `/strategy` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `tabs:TowerPage.days`* | tabs | in it | |
-| | `part:strategy/TowerCard`, `part:strategy/office/CompanyTower`, `part:strategy/office/GroupTower`* | part | in it | |
-| ····· | `tabs:LaidOptions.by` | tabs | components/strategy/group/LaidOptions.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `dialog:DecisionBar.press` | dialog | components/strategy/DecisionBar.vue, on 32 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:strategy.parts.evidence.openOf@EvidenceDialog` | dialog | components/strategy/EvidenceDialog.vue, on 13 pages |  |
-| ····· | `dialog:strategy.parts.lawLink.noteTitle` | dialog | components/strategy/LawLink.vue, on 3 pages, not reached: no press led to it |  |
-| ····· | `dialog:strategy.parts.lawLink.away` | question | components/strategy/LawLink.vue, on 3 pages, not reached: no press led to it |  |
-| ····· | `dialog:LessonRows.review` | dialog | components/strategy/board/LessonRows.vue, on 2 pages, not reached: it is called by a name the source does not say |  |
-| ····· | `dialog:strategy.know.papers.bringTitle` | dialog | components/strategy/know/BroughtPapers.vue, on 2 pages |  |
-| ····· | `dialog:strategy.office.write.title` | dialog | components/strategy/office/WriteBrief.vue, on 3 pages |  |
-| ····· | `dialog:strategy.plans.points.form.openTitle` | dialog | composables/useAnalysisForms.js, on 2 pages |  |
-| ····· | `dialog:strategy.plans.points.form.changeTitle` | dialog | composables/useAnalysisForms.js, on 2 pages |  |
-| ····· | `dialog:strategy.board.form.begin` | dialog | composables/useBoardForms.js, on 4 pages |  |
-| ····· | `dialog:strategy.board.form.change` | dialog | composables/useBoardForms.js, on 4 pages |  |
-| ····· | `dialog:strategy.board.form.wording` | dialog | composables/useBoardForms.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:strategy.board.form.optionChange` | dialog | composables/useBoardForms.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:strategy.board.form.money` | dialog | composables/useBoardForms.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:strategy.board.form.drop` | question | composables/useBoardForms.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:strategy.board.form.assumptions` | dialog | composables/useBoardForms.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:strategy.board.form.weights` | dialog | composables/useBoardForms.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:strategy.board.form.choice` | dialog | composables/useBoardForms.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:strategy.board.form.task` | dialog | composables/useBoardForms.js, on 4 pages |  |
-| ····· | `dialog:strategy.board.form.outcome@useBoardForms` | dialog | composables/useBoardForms.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:strategy.board.form.outcome@useBoardForms~2` | question | composables/useBoardForms.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:strategy.board.form.lesson` | dialog | composables/useBoardForms.js, on 4 pages |  |
-| ····· | `dialog:strategy.office.acts.followUpTitle` | dialog | composables/useBriefWork.js, on 3 pages |  |
-| ····· | `dialog:strategy.group.form.changeTitle` | dialog | composables/useCapitalForms.js, on 2 pages |  |
-| ····· | `dialog:strategy.chances.form.begin` | dialog | composables/useChanceForms.js, on 3 pages |  |
-| ····· | `dialog:strategy.chances.form.plan` | dialog | composables/useChanceForms.js, on 3 pages |  |
-| ····· | `dialog:strategy.chances.form.sayMoney` | dialog | composables/useChanceForms.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:strategy.chances.form.evidence` | dialog | composables/useChanceForms.js, on 3 pages |  |
-| ····· | `dialog:strategy.chances.form.task` | dialog | composables/useChanceForms.js, on 3 pages |  |
-| ····· | `dialog:strategy.chances.form.join` | dialog | composables/useChanceForms.js, on 3 pages |  |
-| ····· | `dialog:strategy.chances.form.countedNote` | dialog | composables/useChanceForms.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:strategy.chances.form.outcome` | dialog | composables/useChanceForms.js, on 3 pages |  |
-| ····· | `dialog:strategy.group.write.changeTitle` | dialog | composables/useGroupForms.js, on 4 pages |  |
-| ····· | `dialog:strategy.group.write.orderTitle` | dialog | composables/useGroupForms.js, on 4 pages |  |
-| ····· | `dialog:strategy.group.write.tieTitle` | dialog | composables/useGroupForms.js, on 4 pages, not reached: no press led to it |  |
-| ····· | `dialog:strategy.group.write.untieTitle` | dialog | composables/useGroupForms.js, on 4 pages, not reached: no press led to it |  |
-| ····· | `dialog:strategy.markets.form.nameMarket` | dialog | composables/useMarketForms.js, on 7 pages |  |
-| ····· | `dialog:strategy.markets.form.changeMarket` | dialog | composables/useMarketForms.js, on 7 pages |  |
-| ····· | `dialog:strategy.markets.form.replaceFact` | dialog | composables/useMarketForms.js, on 7 pages |  |
-| ····· | `dialog:strategy.markets.form.tryPrices` | dialog | composables/useMarketForms.js, on 7 pages |  |
-| ····· | `dialog:strategy.markets.form.enterGap` | dialog | composables/useMarketForms.js, on 7 pages |  |
-| ····· | `dialog:strategy.markets.form.namePartner` | dialog | composables/useMarketForms.js, on 7 pages |  |
-| ····· | `dialog:strategy.markets.form.describePartner` | dialog | composables/useMarketForms.js, on 7 pages |  |
-| ····· | `dialog:useMarketForms.answerCheck` | dialog | composables/useMarketForms.js, on 7 pages, not reached: it is called by a name the source does not say |  |
-| ····· | `dialog:strategy.markets.form.reviseEntry` | dialog | composables/useMarketForms.js, on 7 pages |  |
-| ····· | `dialog:strategy.markets.form.tryPlan` | dialog | composables/useMarketForms.js, on 7 pages |  |
-| ····· | `dialog:strategy.chances.write.first` | dialog | composables/usePaperForms.js, on 2 pages |  |
-| ····· | `dialog:strategy.plans.form.dropTitle` | question | composables/usePlanForms.js, on 2 pages |  |
-| ····· | `dialog:strategy.plans.form.beginTitle` | dialog | composables/usePlanForms.js, on 2 pages |  |
-| ····· | `dialog:strategy.plans.form.questionTitle` | dialog | composables/usePlanForms.js, on 2 pages |  |
-| ····· | `dialog:strategy.plans.form.frameTitle` | dialog | composables/usePlanForms.js, on 2 pages, not reached: no press led to it |  |
-| ····· | `dialog:strategy.plans.form.themesTitle` | dialog | composables/usePlanForms.js, on 2 pages, not reached: no press led to it |  |
-| ····· | `dialog:strategy.plans.form.objectiveChange` | dialog | composables/usePlanForms.js, on 2 pages, not reached: no press led to it |  |
-| ····· | `dialog:strategy.plans.form.resultChange` | dialog | composables/usePlanForms.js, on 2 pages, not reached: no press led to it |  |
-| ····· | `dialog:strategy.plans.form.workChange` | dialog | composables/usePlanForms.js, on 2 pages, not reached: no press led to it |  |
-| ····· | `dialog:strategy.plans.form.projectTitle` | dialog | composables/usePlanForms.js, on 2 pages, not reached: no press led to it |  |
-| ····· | `dialog:strategy.plans.form.assumptionChange` | dialog | composables/usePlanForms.js, on 2 pages, not reached: no press led to it |  |
-| ····· | `dialog:strategy.plans.form.riskChange` | dialog | composables/usePlanForms.js, on 2 pages, not reached: no press led to it |  |
-| ····· | `dialog:strategy.plans.form.stepTitle` | dialog | composables/usePlanForms.js, on 2 pages |  |
-| ····· | `dialog:strategy.plans.form.countTitle` | dialog | composables/usePlanForms.js, on 2 pages |  |
-| ····· | `dialog:strategy.plans.form.taskTitle` | dialog | composables/usePlanForms.js, on 2 pages |  |
-| ····· | `dialog:strategy.plans.form.linkTitle` | dialog | composables/usePlanForms.js, on 2 pages |  |
-| ····· | `dialog:useRegisterForms.changing` | dialog | composables/useRegisterForms.js, on 4 pages, not reached: it is called by a name the source does not say |  |
-| ····· | `dialog:strategy.know.form.addBrand` | dialog | composables/useRegisterForms.js, on 4 pages |  |
-| ····· | `dialog:strategy.know.form.addOffer` | dialog | composables/useRegisterForms.js, on 4 pages |  |
-| ····· | `dialog:strategy.know.form.changePrice` | dialog | composables/useRegisterForms.js, on 4 pages, not reached: no press led to it |  |
-| ····· | `dialog:strategy.know.form.addAsset` | dialog | composables/useRegisterForms.js, on 4 pages |  |
-| ····· | `dialog:strategy.know.form.giveRole` | dialog | composables/useRegisterForms.js, on 4 pages |  |
-| ····· | `dialog:strategy.know.form.changeRole` | dialog | composables/useRegisterForms.js, on 4 pages |  |
-| ····· | `dialog:strategy.know.form.endRole` | dialog | composables/useRegisterForms.js, on 4 pages |  |
-| ····· | `steps:StageBar` | steps | components/strategy/StageBar.vue, on 4 pages |  |
-| ····· | `filter:PresenceList` | filter | components/strategy/presence/PresenceList.vue, on 5 pages |  |
-| ····· | `filter:ChangeList` | filter | components/strategy/rivals/ChangeList.vue, on 2 pages |  |
-| ····· | `filter:OutlookList` | filter | components/strategy/rivals/OutlookList.vue, on 2 pages |  |
 | ····· | `file:Paper.export` | file | `/api/v1/strategy/companies/{entity}/opportunities/papers/{paper}/versions/{version}/export` |  |
 | ····· | `file:Channel.exports` | file | `/api/v1/strategy/companies/{entity}/presence/channels/{place}/exports` |  |
 | ····· | `file:Channel.bring` | file | `/api/v1/strategy/companies/{entity}/presence/channels/{place}/exports` |  |
 | ····· | `file:Portfolio.export` | file | `/api/v1/strategy/group/export` |  |
 
-## AI workforce and virtual office (289 lines, 0 surfaces within them)
+## AI workforce and virtual office (73 lines, 0 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -1108,225 +932,9 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:workforce.performance` | T2 Analysis | `/workforce/performance` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.models` | T3 Register | `/workforce/models` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce` | T14 Virtual office | `/workforce`, not reached: it led to workforce.office | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `tabs:CataloguePart.group` | tabs | components/workforce/arrange/CataloguePart.vue, on 2 pages |  |
-| ····· | `tabs:HousePlan.floor.id` | tabs | components/workforce/arrange/HousePlan.vue, on 3 pages |  |
-| ····· | `tabs:StageBar.as` | tabs | components/workforce/arrange/StageBar.vue, on 2 pages |  |
-| ····· | `tabs:StageBar.wide` | tabs | components/workforce/arrange/StageBar.vue, on 2 pages |  |
-| ····· | `tabs:Workshop.place.floor` | tabs | components/workforce/arrange/Workshop.vue, on 2 pages |  |
-| ····· | `tabs:Workshop.tab` | tabs | components/workforce/arrange/Workshop.vue, on 2 pages |  |
-| ····· | `tabs:KeptPart.stand` | tabs | components/workforce/memory/KeptPart.vue, on 2 pages |  |
-| ····· | `tabs:StageTools.drawing` | tabs | components/workforce/office/StageTools.vue, on 2 pages |  |
-| ····· | `tabs:ComingPart.days` | tabs | components/workforce/ops/ComingPart.vue, on 2 pages |  |
-| ····· | `tabs:ChooseWho.being` | tabs | components/workforce/shared/ChooseWho.vue, on 9 pages |  |
-| ····· | `tabs:BeginWith.way` | tabs | components/workforce/studio/BeginWith.vue, on 2 pages |  |
-| ····· | `tabs:WritePoint.kind` | tabs | components/workforce/talk/WritePoint.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `tabs:ProjectsPage.isOver` | tabs | pages/workforce/chief/ProjectsPage.vue, on 2 pages |  |
-| ····· | `tabs:MemoryPage.part` | tabs | pages/workforce/memory/MemoryPage.vue, on 2 pages |  |
-| ····· | `tabs:PublicKnowledgePage.state` | tabs | pages/workforce/memory/PublicKnowledgePage.vue, on 2 pages |  |
-| ····· | `tabs:HealthPage.whose` | tabs | pages/workforce/ops/HealthPage.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `tabs:SchedulesPage.tab` | tabs | pages/workforce/ops/SchedulesPage.vue, on 2 pages |  |
-| ····· | `tabs:TowerPage.view` | tabs | pages/workforce/ops/TowerPage.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `tabs:EmployeePage.tab` | tabs | pages/workforce/people/EmployeePage.vue, on 2 pages |  |
-| ····· | `tabs:MyWorkPage.group.what` | tabs | pages/workforce/people/MyWorkPage.vue, on 2 pages |  |
-| ····· | `tabs:OrganisationPage.way` | tabs | pages/workforce/people/OrganisationPage.vue, on 2 pages |  |
-| ····· | `tabs:ModelsPage.shown.id` | tabs | pages/workforce/quality/ModelsPage.vue, on 2 pages |  |
-| ····· | `tabs:SkillsPage.filters.stands` | tabs | pages/workforce/skills/SkillsPage.vue, on 2 pages |  |
-| ····· | `tabs:StudioPage.at` | tabs | pages/workforce/studio/StudioPage.vue, on 2 pages |  |
-| ····· | `tabs:TemplatesPage.which` | tabs | pages/workforce/studio/TemplatesPage.vue, on 2 pages |  |
-| ····· | `tabs:MeetingsPage.part` | tabs | pages/workforce/talk/MeetingsPage.vue, on 2 pages |  |
-| ····· | `tabs:MessagesPage.box` | tabs | pages/workforce/talk/MessagesPage.vue, on 2 pages |  |
-| ····· | `tabs:WorkPage.shown` | tabs | pages/workforce/work/WorkPage.vue, on 2 pages |  |
-| ····· | `dialog:workforce.arrange.hand.giveBackTitle@ModesPart` | question | components/workforce/arrange/ModesPart.vue, on 2 pages |  |
-| ····· | `dialog:workforce.arrange.publish.title` | dialog | components/workforce/arrange/PublishDialog.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.arrange.sets.rename` | question | components/workforce/arrange/RoomSetsPart.vue, on 2 pages |  |
-| ····· | `dialog:workforce.arrange.sets.removeTitle` | question | components/workforce/arrange/RoomSetsPart.vue, on 2 pages |  |
-| ····· | `dialog:workforce.arrange.sets.copyTitle` | dialog | components/workforce/arrange/RoomSetsPart.vue, on 2 pages |  |
-| ····· | `dialog:workforce.arrange.seats.title` | dialog | components/workforce/arrange/SeatsPart.vue, on 2 pages |  |
-| ····· | `dialog:workforce.arrange.workshop.removeTitle` | question | components/workforce/arrange/Workshop.vue, on 2 pages |  |
-| ····· | `dialog:workforce.arrange.hand.giveBackTitle@Workshop` | question | components/workforce/arrange/Workshop.vue, on 2 pages |  |
-| ····· | `dialog:workforce.arrange.workshop.keepTitle` | dialog | components/workforce/arrange/Workshop.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.arrange.workshop.dropTitle` | question | components/workforce/arrange/Workshop.vue, on 2 pages |  |
-| ····· | `dialog:workforce.cost.division.change` | dialog | components/workforce/cost/DivisionPart.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.memory.terms.title` | dialog | components/workforce/memory/TermsPart.vue, on 2 pages |  |
-| ····· | `dialog:workforce.office.legend.title` | dialog | components/workforce/office/CountsBar.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.chief.project.older` | dialog | components/workforce/plan/VersionsPart.vue, on 2 pages |  |
-| ····· | `dialog:workforce.parts.move.title.*` | dialog | components/workforce/shared/MoveDialog.vue, on 4 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.parts.rest.title.*` | dialog | components/workforce/shared/RestDialog.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:StopDialog` | dialog | components/workforce/shared/StopDialog.vue, on 3 pages |  |
-| ····· | `dialog:workforce.quality.way.lookTitle` | question | components/workforce/shared/WorkQuality.vue, on 3 pages |  |
-| ····· | `dialog:workforce.quality.way.outcomeTitle` | dialog | components/workforce/shared/WorkQuality.vue, on 3 pages |  |
-| ····· | `dialog:workforce.studio.approvers.nameTitle` | dialog | components/workforce/studio/ApproversPart.vue, on 2 pages |  |
-| ····· | `dialog:workforce.studio.approvers.endTitle` | question | components/workforce/studio/ApproversPart.vue, on 2 pages |  |
-| ····· | `dialog:workforce.studio.new.whose` | dialog | components/workforce/studio/BeginWith.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.studio.department.title` | dialog | components/workforce/studio/OpenDepartment.vue, on 4 pages |  |
-| ····· | `dialog:workforce.studio.proposals.asideTitle` | dialog | components/workforce/studio/ProposalsPart.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.studio.proposals.backTitle` | question | components/workforce/studio/ProposalsPart.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.talk.call.inviteTitle` | dialog | components/workforce/talk/InviteMore.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.people.department.addTitle` | dialog | composables/useDepartmentForms.js, on 2 pages |  |
-| ····· | `dialog:workforce.people.department.changeTitle` | dialog | composables/useDepartmentForms.js, on 2 pages |  |
-| ····· | `dialog:workforce.people.department.closeTitle` | dialog | composables/useDepartmentForms.js, on 2 pages |  |
-| ····· | `dialog:workforce.people.department.reopen` | question | composables/useDepartmentForms.js, on 2 pages |  |
-| ····· | `dialog:useExerciseActs.describe` | question | composables/useExerciseActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:useExerciseActs.box` | question | composables/useExerciseActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.academy.exercises.act.skillTitle` | dialog | composables/useExerciseActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.academy.exercises.act.changeTitle` | question | composables/useExerciseActs.js, on 3 pages |  |
-| ····· | `dialog:workforce.academy.exercises.act.approveCurriculumTitle` | question | composables/useExerciseActs.js, on 3 pages |  |
-| ····· | `dialog:workforce.academy.exercises.act.endTitle` | dialog | composables/useExerciseActs.js, on 3 pages |  |
-| ····· | `dialog:workforce.academy.exercises.act.curriculumTitle` | dialog | composables/useExerciseActs.js, on 3 pages |  |
-| ····· | `dialog:workforce.gov.acts.policyTitle` | dialog | composables/useGovernanceActs.js, on 2 pages |  |
-| ····· | `dialog:workforce.gov.acts.endTitle` | dialog | composables/useGovernanceActs.js, on 2 pages |  |
-| ····· | `dialog:workforce.gov.acts.grantTitle` | dialog | composables/useGovernanceActs.js, on 2 pages |  |
-| ····· | `dialog:workforce.gov.acts.withdrawTitle` | question | composables/useGovernanceActs.js, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.gov.acts.takeBackTitle` | dialog | composables/useGovernanceActs.js, on 2 pages |  |
-| ····· | `dialog:workforce.memory.act.addTitle` | dialog | composables/useKnowledgeActs.js, on 3 pages |  |
-| ····· | `dialog:workforce.memory.act.approveTitle` | dialog | composables/useKnowledgeActs.js, on 3 pages |  |
-| ····· | `dialog:workforce.memory.act.refuseTitle` | dialog | composables/useKnowledgeActs.js, on 3 pages |  |
-| ····· | `dialog:workforce.memory.act.correctTitle` | dialog | composables/useKnowledgeActs.js, on 3 pages |  |
-| ····· | `dialog:workforce.memory.act.endTitle` | dialog | composables/useKnowledgeActs.js, on 3 pages |  |
-| ····· | `dialog:workforce.memory.act.forgetTitle` | dialog | composables/useKnowledgeActs.js, on 3 pages |  |
-| ····· | `dialog:workforce.memory.act.holdTitle` | dialog | composables/useKnowledgeActs.js, on 3 pages |  |
-| ····· | `dialog:workforce.memory.act.releaseTitle` | question | composables/useKnowledgeActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.academy.lessons.act.change` | dialog | composables/useLessonActs.js, on 3 pages |  |
-| ····· | `dialog:workforce.academy.lessons.act.reviewTitle` | dialog | composables/useLessonActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.academy.lessons.act.proposeTitle` | dialog | composables/useLessonActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.academy.lessons.act.endTitle` | dialog | composables/useLessonActs.js, on 3 pages |  |
-| ····· | `dialog:workforce.academy.lessons.act.offerTitle` | dialog | composables/useLessonActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:useMeetingActs.asks` | question | composables/useMeetingActs.js, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.work.acts.redirectTitle` | dialog | composables/useOrderActs.js, on 2 pages |  |
-| ····· | `dialog:workforce.work.acts.reassignTitle` | dialog | composables/useOrderActs.js, on 2 pages |  |
-| ····· | `dialog:workforce.work.acts.finishTitle` | dialog | composables/useOrderActs.js, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.work.acts.reopenTitle` | dialog | composables/useOrderActs.js, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.work.acts.closeTitle` | question | composables/useOrderActs.js, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.work.acts.sendBackTitle` | question | composables/useOrderActs.js, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.work.acts.needsTitle` | dialog | composables/useOrderActs.js, on 2 pages |  |
-| ····· | `dialog:workforce.academy.papers.act.replaceTitle` | dialog | composables/usePaperActs.js, on 3 pages |  |
-| ····· | `dialog:workforce.academy.papers.act.readTitle` | dialog | composables/usePaperActs.js, on 3 pages |  |
-| ····· | `dialog:workforce.academy.papers.act.approveTitle` | dialog | composables/usePaperActs.js, on 3 pages |  |
-| ····· | `dialog:workforce.academy.papers.act.endTitle` | dialog | composables/usePaperActs.js, on 3 pages |  |
-| ····· | `dialog:workforce.people.people.takeInTitle` | dialog | composables/usePeopleActs.js, on 4 pages |  |
-| ····· | `dialog:workforce.people.person.change` | dialog | composables/usePeopleActs.js, on 4 pages |  |
-| ····· | `dialog:workforce.people.person.stand` | dialog | composables/usePeopleActs.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.people.person.leaveTitle` | dialog | composables/usePeopleActs.js, on 4 pages |  |
-| ····· | `dialog:workforce.people.person.handTitle` | dialog | composables/usePeopleActs.js, on 4 pages |  |
-| ····· | `dialog:workforce.people.person.leftOver` | question | composables/usePeopleActs.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.chief.acts.acceptTitle` | question | composables/useProjectActs.js, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.chief.acts.ask_for_yes` | dialog | composables/useProjectActs.js, on 2 pages |  |
-| ····· | `dialog:workforce.chief.acts.refuse` | dialog | composables/useProjectActs.js, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.chief.acts.change` | dialog | composables/useProjectActs.js, on 2 pages |  |
-| ····· | `dialog:workforce.chief.acts.without` | dialog | composables/useProjectActs.js, on 2 pages |  |
-| ····· | `dialog:workforce.chief.acts.decide_yes` | dialog | composables/useProjectActs.js, on 2 pages |  |
-| ····· | `dialog:workforce.chief.acts.decide_no` | dialog | composables/useProjectActs.js, on 2 pages |  |
-| ····· | `dialog:workforce.chief.acts.outcome` | dialog | composables/useProjectActs.js, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.chief.acts.cancel` | dialog | composables/useProjectActs.js, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:form.addTitle` | dialog | composables/useScheduleActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:fits.takeTitle` | dialog | composables/useScheduleActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:form.changeTitle` | dialog | composables/useScheduleActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:acts.*Title` | dialog | composables/useScheduleActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:form.quietTitle` | dialog | composables/useScheduleActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.skills.acts.putOnOne` | dialog | composables/useSkillActs.js, on 3 pages |  |
-| ····· | `dialog:workforce.skills.acts.turnOffOne` | dialog | composables/useSkillActs.js, on 3 pages |  |
-| ····· | `dialog:workforce.people.employee.renameTitle` | dialog | composables/useStaffActs.js, on 2 pages |  |
-| ····· | `dialog:useStudioActs.version` | dialog | composables/useStudioActs.js, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.studio.acts.discard.title` | question | composables/useStudioActs.js, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.studio.acts.next_version.title` | question | composables/useStudioActs.js, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.talk.write.title` | dialog | composables/useTalk.js, on 7 pages |  |
-| ····· | `dialog:workforce.people.act.declineTitle` | dialog | composables/useWorkActs.js, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.people.act.askTitle` | dialog | composables/useWorkActs.js, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.people.act.answerTitle` | dialog | composables/useWorkActs.js, on 2 pages |  |
-| ····· | `dialog:workforce.people.act.attachTitle` | dialog | composables/useWorkActs.js, on 2 pages |  |
-| ····· | `dialog:workforce.people.act.outsideTitle` | dialog | composables/useWorkActs.js, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.people.act.finishTitle` | dialog | composables/useWorkActs.js, on 2 pages |  |
-| ····· | `dialog:workforce.people.act.closeTitle` | question | composables/useWorkActs.js, on 2 pages |  |
-| ····· | `dialog:workforce.people.act.reassignTitle` | dialog | composables/useWorkActs.js, on 2 pages |  |
-| ····· | `dialog:workforce.academy.remarks.act.title` | dialog | pages/workforce/academy/FeedbackPage.vue, on 2 pages |  |
-| ····· | `dialog:workforce.academy.exercises.add` | question | pages/workforce/academy/FeedbackPage.vue, on 2 pages |  |
-| ····· | `dialog:VersionsPage.backTitle` | dialog | pages/workforce/arrange/VersionsPage.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.chief.understood.correct` | dialog | pages/workforce/chief/AskPage.vue, on 2 pages |  |
-| ····· | `dialog:workforce.cost.budgets.changeTitle` | dialog | pages/workforce/cost/BudgetsPage.vue, on 2 pages |  |
-| ····· | `dialog:BudgetsPage.act` | dialog | pages/workforce/cost/BudgetsPage.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:file.title` | dialog | pages/workforce/cost/CostPage.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.cost.lines.billTitle` | dialog | pages/workforce/cost/LinesPage.vue, on 2 pages |  |
-| ····· | `dialog:ApprovalPage.act` | dialog | pages/workforce/gov/ApprovalPage.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.gov.emergency.liftTitle` | dialog | pages/workforce/gov/EmergencyPage.vue, on 2 pages |  |
-| ····· | `dialog:workforce.gov.emergency.turnOnTitle` | dialog | pages/workforce/gov/EmergencyPage.vue, on 2 pages |  |
-| ····· | `dialog:workforce.memory.preferences.changeTitle` | dialog | pages/workforce/memory/PreferencesPage.vue, on 2 pages |  |
-| ····· | `dialog:workforce.memory.preferences.removeTitle` | question | pages/workforce/memory/PreferencesPage.vue, on 2 pages |  |
-| ····· | `dialog:workforce.memory.common.formTitle` | dialog | pages/workforce/memory/PublicKnowledgePage.vue, on 2 pages |  |
-| ····· | `dialog:PublicKnowledgePage.act` | question | pages/workforce/memory/PublicKnowledgePage.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.quality.review.asideTitle` | dialog | pages/workforce/quality/ReviewPage.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.quality.rules.changeTitle` | dialog | pages/workforce/quality/RulesPage.vue, on 2 pages |  |
-| ····· | `dialog:SettingsPage.turnCenter` | dialog | pages/workforce/shell/SettingsPage.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:SettingsPage.turn` | dialog | pages/workforce/shell/SettingsPage.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:workforce.shell.settings.openFor` | question | pages/workforce/shell/SettingsPage.vue, on 2 pages |  |
-| ····· | `dialog:workforce.shell.settings.openGroup` | dialog | pages/workforce/shell/SettingsPage.vue, on 2 pages |  |
-| ····· | `dialog:workforce.studio.change.title@StudioPage` | dialog | pages/workforce/studio/StudioPage.vue, on 2 pages |  |
-| ····· | `dialog:workforce.studio.change.title@StudioPage~2` | question | pages/workforce/studio/StudioPage.vue, on 2 pages |  |
-| ····· | `dialog:workforce.studio.templates.rename` | dialog | pages/workforce/studio/TemplatePage.vue, on 2 pages |  |
-| ····· | `dialog:workforce.studio.templates.title` | question | pages/workforce/studio/TemplatePage.vue, on 2 pages |  |
-| ····· | `dialog:workforce.studio.templates.make` | dialog | pages/workforce/studio/TemplatesPage.vue, on 2 pages |  |
-| ····· | `dialog:workforce.work.result.file.title` | dialog | pages/workforce/work/ResultPage.vue, on 2 pages |  |
-| ····· | `filter:NarrowBy` | filter | components/workforce/academy/NarrowBy.vue, on 4 pages |  |
-| ····· | `filter:BuildingPart` | filter | components/workforce/arrange/BuildingPart.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `filter:ChosenPanel` | filter | components/workforce/arrange/ChosenPanel.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `panel:ChosenPanel` | panel | components/workforce/arrange/ChosenPanel.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `form:LookForm` | form | components/workforce/arrange/LookForm.vue, on 3 pages |  |
-| ····· | `filter:PieceFields` | filter | components/workforce/arrange/PieceFields.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `filter:RoomFields` | filter | components/workforce/arrange/RoomFields.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `panel:Workshop` | panel | components/workforce/arrange/Workshop.vue, on 2 pages |  |
-| ····· | `filter:MonthPicker` | filter | components/workforce/cost/MonthPicker.vue, on 3 pages |  |
-| ····· | `filter:WhereItWent` | filter | components/workforce/cost/WhereItWent.vue, on 2 pages |  |
-| ····· | `steps:StepsTaken` | steps | components/workforce/gov/StepsTaken.vue, on 2 pages |  |
-| ····· | `filter:KeptPart` | filter | components/workforce/memory/KeptPart.vue, on 2 pages |  |
-| ····· | `filter:KnownPart` | filter | components/workforce/memory/KnownPart.vue, on 2 pages |  |
-| ····· | `filter:PreviewPart` | filter | components/workforce/memory/PreviewPart.vue, on 2 pages |  |
-| ····· | `form:QuestionForm` | form | components/workforce/memory/QuestionForm.vue, on 2 pages |  |
-| ····· | `filter:QuestionForm` | filter | components/workforce/memory/QuestionForm.vue, on 2 pages |  |
-| ····· | `filter:ReadsPart` | filter | components/workforce/memory/ReadsPart.vue, on 2 pages |  |
-| ····· | `panel:FigurePanel` | panel | components/workforce/office/FigurePanel.vue, on 2 pages |  |
-| ····· | `panel:RoomPanel` | panel | components/workforce/office/RoomPanel.vue, on 2 pages |  |
-| ····· | `steps:StepsOf@StepsOf~2` | steps | components/workforce/office/StepsOf.vue, on 2 pages |  |
-| ····· | `filter:HeardPart` | filter | components/workforce/ops/HeardPart.vue, on 2 pages |  |
-| ····· | `form:KeepPart` | form | components/workforce/plan/KeepPart.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `steps:PlanSteps` | steps | components/workforce/plan/PlanSteps.vue, on 3 pages |  |
-| ····· | `panel:AdviceReasons` | panel | components/workforce/quality/AdviceReasons.vue, on 6 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `filter:MonthsPart` | filter | components/workforce/quality/MonthsPart.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `form:GiveFeedback` | form | components/workforce/shared/GiveFeedback.vue, on 2 pages |  |
-| ····· | `filter:LookChoice` | filter | components/workforce/shared/LookChoice.vue, on 6 pages |  |
-| ····· | `panel:TalkWith` | panel | components/workforce/shared/TalkWith.vue, on 3 pages |  |
-| ····· | `filter:LinesEditor` | filter | components/workforce/studio/LinesEditor.vue, on 4 pages |  |
-| ····· | `filter:RoleChoice` | filter | components/workforce/studio/RoleChoice.vue, on 2 pages |  |
-| ····· | `filter:SkillsEditor` | filter | components/workforce/studio/SkillsEditor.vue, on 4 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `form:StepForm@StepForm~2` | form | components/workforce/studio/StepForm.vue, on 4 pages |  |
-| ····· | `filter:StepsBoard` | filter | components/workforce/studio/StepsBoard.vue, on 3 pages |  |
-| ····· | `steps:StepsBoard` | steps | components/workforce/studio/StepsBoard.vue, on 3 pages |  |
-| ····· | `form:WritePoint` | form | components/workforce/talk/WritePoint.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `form:AnswerForm` | form | components/workforce/work/AnswerForm.vue, on 2 pages |  |
-| ····· | `steps:RunSteps` | steps | components/workforce/work/RunSteps.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `filter:WorkList` | filter | components/workforce/work/WorkList.vue, on 2 pages |  |
-| ····· | `panel:AcademyEmployeePage` | panel | pages/workforce/academy/AcademyEmployeePage.vue, on 2 pages |  |
-| ····· | `panel:LessonPage` | panel | pages/workforce/academy/LessonPage.vue, on 2 pages |  |
-| ····· | `form:AskPage` | form | pages/workforce/chief/AskPage.vue, on 2 pages |  |
-| ····· | `filter:ProjectsPage` | filter | pages/workforce/chief/ProjectsPage.vue, on 2 pages |  |
-| ····· | `panel:ApprovalPage` | panel | pages/workforce/gov/ApprovalPage.vue, on 2 pages |  |
-| ····· | `filter:ApprovalsPage@ApprovalsPage~2` | filter | pages/workforce/gov/ApprovalsPage.vue, on 2 pages |  |
-| ····· | `filter:TrailPage` | filter | pages/workforce/gov/TrailPage.vue, on 2 pages |  |
-| ····· | `panel:MemoryItemPage` | panel | pages/workforce/memory/MemoryItemPage.vue, on 2 pages |  |
-| ····· | `panel:OfficePage` | panel | pages/workforce/office/OfficePage.vue, on 2 pages |  |
-| ····· | `filter:SchedulesPage` | filter | pages/workforce/ops/SchedulesPage.vue, on 2 pages |  |
-| ····· | `filter:EmployeesPage` | filter | pages/workforce/people/EmployeesPage.vue, on 2 pages |  |
-| ····· | `filter:EmployeePage` | filter | pages/workforce/quality/EmployeePage.vue, on 2 pages |  |
-| ····· | `filter:PerformancePage` | filter | pages/workforce/quality/PerformancePage.vue, on 2 pages |  |
-| ····· | `filter:ReviewsPage` | filter | pages/workforce/quality/ReviewsPage.vue, on 2 pages |  |
-| ····· | `filter:SkillsPage` | filter | pages/workforce/skills/SkillsPage.vue, on 2 pages |  |
-| ····· | `filter:ComparePage@ComparePage~2` | filter | pages/workforce/studio/ComparePage.vue, on 2 pages |  |
-| ····· | `panel:NewEmployeePage` | panel | pages/workforce/studio/NewEmployeePage.vue, on 2 pages |  |
-| ····· | `panel:TemplatePage` | panel | pages/workforce/studio/TemplatePage.vue, on 2 pages |  |
-| ····· | `panel:VersionPage` | panel | pages/workforce/studio/VersionPage.vue, on 2 pages |  |
-| ····· | `form:AssistantPage@AssistantPage~2` | form | pages/workforce/talk/AssistantPage.vue, on 2 pages |  |
-| ····· | `filter:ResultsPage` | filter | pages/workforce/work/ResultsPage.vue, on 2 pages |  |
 | ····· | `file:RoomSets.copy` | file | `/api/v1/workforce/offices/{office}/room-sets/{set}/copy` |  |
 
-## Enterprise center (V7) (103 lines, 131 surfaces within them)
+## Enterprise center (V7) (104 lines, 135 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -1351,8 +959,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:enterprise.account` | T5 Record | `/enterprise/integrations/accounts/:account` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:AccountPage.part` | tabs | in it | |
 | | `dialog:StorageOfAnAccount.decide`*, `dialog:enterprise.center.account.resumeTitle`*, `dialog:enterprise.center.right.takeBackTitle`*, `dialog:enterprise.center.right.allowTitle`*, `dialog:enterprise.center.right.moveTitle`*, `dialog:enterprise.center.right.backTitle`*, `dialog:enterprise.center.account.act.find_sources`*, `dialog:enterprise.center.steps.on`* | question | in it | |
-| | `dialog:enterprise.center.right.*Title`*, `dialog:enterprise.center.account.changeTitle`*, `dialog:enterprise.center.account.pauseTitle`*, `dialog:enterprise.center.account.leaveTitle`*, `dialog:enterprise.center.account.retireTitle`*, `dialog:enterprise.center.right.budgetTitle`*, `dialog:enterprise.center.steps.tryIt`*, `dialog:enterprise.center.stops.stopTitle@useConnectedAccountActs` | dialog | in it | |
-| | `part:enterprise/connect/RightAndLimits`, `part:enterprise/connect/StorageOfAnAccount`* | part | in it | |
+| | `dialog:enterprise.center.words.meansTitle`*, `dialog:enterprise.center.right.*Title`*, `dialog:enterprise.center.account.changeTitle`*, `dialog:enterprise.center.account.pauseTitle`*, `dialog:enterprise.center.account.leaveTitle`*, `dialog:enterprise.center.account.retireTitle`*, `dialog:enterprise.center.right.budgetTitle`*, `dialog:enterprise.center.steps.tryIt`*, `dialog:enterprise.center.stops.stopTitle@useConnectedAccountActs` | dialog | in it | |
+| | `part:enterprise/connect/RightAndLimits`, `part:enterprise/connect/StorageOfAnAccount`*, `part:enterprise/connect/WordsNobodyKnows`* | part | in it | |
 | ····· | `web:enterprise.source` | T5 Record | `/enterprise/integrations/sources/:source` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:enterprise.plan` | T5 Record | `/enterprise/excellence/plans/:plan`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.keep.trialTitle`*, `dialog:enterprise.keep.decideTitle`*, `dialog:enterprise.keep.handTitle`*, `dialog:enterprise.keep.endTitle`* | dialog | in it | |
@@ -1379,10 +987,11 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `filter:CataloguePage` | filter | in it | |
 | ····· | `web:enterprise.consent` | T3 Register | `/enterprise/connect/back` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | ····· | `web:enterprise.hosts` | T13 Structure | `/enterprise/integrations/hosts` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `dialog:enterprise.center.hosts.nameTitle` | dialog | in it | |
+| | `dialog:enterprise.center.hosts.nameTitle`* | dialog | in it | |
 | | `dialog:enterprise.center.hosts.approveSays`*, `dialog:enterprise.center.hosts.dropTitle` | question | in it | |
 | ····· | `web:enterprise.stops` | T4 Work queue | `/enterprise/settings/stops` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `dialog:enterprise.center.stops.stopTitle@StopsPage`, `dialog:enterprise.center.stops.goOnTitle`* | dialog | in it | |
+| | `dialog:enterprise.center.stops.stopTitle@StopsPage`, `dialog:enterprise.center.stops.stopEveryTitle`*, `dialog:enterprise.center.stops.goOnTitle`* | dialog | in it | |
+| | `dialog:enterprise.center.stops.goOnEveryTitle`* | question | in it | |
 | ····· | `web:enterprise.keeping` | T3 Register | `/enterprise/settings/keeping` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.center.keeping.changeTitle`, `dialog:enterprise.center.keeping.forgetTitle` | dialog | in it | |
 | ····· | `web:enterprise.holders` | T3 Register | `/enterprise/settings/holders` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -1397,7 +1006,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:enterprise.hub.rules.title@FollowsPage` | dialog | in it | |
 | | `dialog:enterprise.hub.rules.title@FollowsPage~2` | question | in it | |
 | ····· | `web:enterprise.things_we_need` | T4 Work queue | `/enterprise/excellence/hangs-on` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `dialog:enterprise.keep.addTitle`, `dialog:enterprise.keep.changeTitle`, `dialog:enterprise.keep.tieTitle`, `dialog:enterprise.keep.riskTitle`* | dialog | in it | |
+| | `dialog:enterprise.keep.addTitle`*, `dialog:enterprise.keep.changeTitle`, `dialog:enterprise.keep.tieTitle`, `dialog:enterprise.keep.riskTitle`* | dialog | in it | |
 | ····· | `web:enterprise.plans` | T3 Register | `/enterprise/excellence/plans` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:enterprise.experiments` | T3 Register | `/enterprise/marketing/experiments` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:enterprise.creative_themes` | T3 Register | `/enterprise/marketing/themes` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -1476,7 +1085,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `dialog:enterprise.center.runs.goOn` | question | components/enterprise/connect/RunList.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `dialog:enterprise.center.steps.whoseTitle` | dialog | components/enterprise/connect/SourcesFound.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `dialog:enterprise.center.steps.takeBackTitle` | question | components/enterprise/connect/SourcesFound.vue, on 2 pages |  |
-| ····· | `dialog:enterprise.center.reading.chooseTitle` | dialog | components/enterprise/connect/StreamList.vue, on 3 pages, not reached: no press led to it |  |
+| ····· | `dialog:enterprise.center.reading.chooseTitle@StreamList` | dialog | components/enterprise/connect/StreamList.vue, on 3 pages, not reached: no press led to it |  |
+| ····· | `dialog:enterprise.center.reading.chooseTitle@StreamList~2` | question | components/enterprise/connect/StreamList.vue, on 3 pages, not reached: no press led to it |  |
 | ····· | `dialog:enterprise.center.reading.now` | question | components/enterprise/connect/StreamList.vue, on 3 pages, not reached: no press led to it |  |
 | ····· | `dialog:enterprise.center.reading.daysTitle@StreamList` | dialog | components/enterprise/connect/StreamList.vue, on 3 pages, not reached: no press led to it |  |
 | ····· | `dialog:enterprise.center.reading.daysTitle@StreamList~2` | dialog | components/enterprise/connect/StreamList.vue, on 3 pages, not reached: no press led to it |  |
@@ -1489,10 +1099,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `dialog:useExperimentActs.step` | dialog | composables/useExperimentActs.js, on 2 pages, not reached: it is called by a name the source does not say |  |
 | ····· | `dialog:enterprise.marketing.write.title` | dialog | composables/useExperimentActs.js, on 2 pages |  |
 | ····· | `dialog:enterprise.marketing.change.title` | dialog | composables/useExperimentActs.js, on 2 pages, not reached: no press led to it |  |
-| ····· | `dialog:useMoneyActs.ask` | dialog | composables/useMoneyActs.js, on 2 pages, not reached: it is called by a name the source does not say |  |
-| ····· | `dialog:useMoneyActs.answer` | dialog | composables/useMoneyActs.js, on 2 pages, not reached: it is called by a name the source does not say |  |
-| ····· | `dialog:useMoneyActs.propose@useMoneyActs` | dialog | composables/useMoneyActs.js, on 2 pages, not reached: it is called by a name the source does not say |  |
-| ····· | `dialog:useMoneyActs.propose@useMoneyActs~2` | dialog | composables/useMoneyActs.js, on 2 pages, not reached: it is called by a name the source does not say |  |
+| ····· | `dialog:useMoneyActs.ask` | dialog | composables/useMoneyActs.js, on 3 pages, not reached: it is called by a name the source does not say |  |
+| ····· | `dialog:useMoneyActs.answer` | dialog | composables/useMoneyActs.js, on 3 pages, not reached: it is called by a name the source does not say |  |
+| ····· | `dialog:useMoneyActs.propose@useMoneyActs` | dialog | composables/useMoneyActs.js, on 3 pages, not reached: it is called by a name the source does not say |  |
+| ····· | `dialog:useMoneyActs.propose@useMoneyActs~2` | dialog | composables/useMoneyActs.js, on 3 pages, not reached: it is called by a name the source does not say |  |
 | ····· | `dialog:usePlayAgain.play` | dialog | composables/usePlayAgain.js, on 2 pages, not reached: it is called by a name the source does not say |  |
 | ····· | `dialog:useThingActs.ask` | dialog | composables/useThingActs.js, on 2 pages, not reached: it is called by a name the source does not say |  |
 | ····· | `dialog:useBudgetForms.amounts` | dialog | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: it is called by a name the source does not say |  |
@@ -1574,41 +1184,346 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `part:access/AuthenticatorSetup`*, `part:access/QrPicture`*, `part:access/RecoveryCodes`*, `part:access/SecondFactor` | part | in it | |
 | ····· | `file:Reconciliation.export` | file | `/api/v1/admin/reconciliation/export` |  |
 
-## Between the centers (64 lines, 0 surfaces within them)
+## Between the centers (460 lines, 0 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| ····· | `tabs:DateFilterSheet.taxBasis` | tabs | components/DateFilterSheet.vue, on 421 pages |  |
+| ····· | `tabs:DateFilterSheet.taxBasis` | tabs | components/DateFilterSheet.vue, on 423 pages |  |
 | ····· | `tabs:ProofFields.modelValue.from` | tabs | components/legal/letters/ProofFields.vue, on 5 pages |  |
+| ····· | `tabs:PaperMoney.way.key` | tabs | components/strategy/chances/PaperMoney.vue, on 2 pages |  |
+| ····· | `tabs:LaidOptions.by` | tabs | components/strategy/group/LaidOptions.vue, on 3 pages, not reached: no press led to it |  |
+| ····· | `tabs:ImportRecord.state` | tabs | components/strategy/know/ImportRecord.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `tabs:OfficeBar.store.view` | tabs | components/workforce/OfficeBar.vue |  |
-| ····· | `dialog:legal.view.title` | dialog | components/DateFilterSheet.vue, on 421 pages |  |
+| ····· | `tabs:CataloguePart.group` | tabs | components/workforce/arrange/CataloguePart.vue, on 3 pages |  |
+| ····· | `tabs:HousePlan.floor.id` | tabs | components/workforce/arrange/HousePlan.vue, on 4 pages |  |
+| ····· | `tabs:StageBar.as` | tabs | components/workforce/arrange/StageBar.vue, on 3 pages |  |
+| ····· | `tabs:StageBar.wide` | tabs | components/workforce/arrange/StageBar.vue, on 3 pages |  |
+| ····· | `tabs:Workshop.place.floor` | tabs | components/workforce/arrange/Workshop.vue, on 3 pages |  |
+| ····· | `tabs:Workshop.tab` | tabs | components/workforce/arrange/Workshop.vue, on 3 pages |  |
+| ····· | `tabs:KeptPart.stand` | tabs | components/workforce/memory/KeptPart.vue, on 3 pages |  |
+| ····· | `tabs:StageTools.drawing` | tabs | components/workforce/office/StageTools.vue, on 3 pages |  |
+| ····· | `tabs:ComingPart.days` | tabs | components/workforce/ops/ComingPart.vue, on 3 pages |  |
+| ····· | `tabs:ChooseWho.being` | tabs | components/workforce/shared/ChooseWho.vue, on 10 pages |  |
+| ····· | `tabs:BeginWith.way` | tabs | components/workforce/studio/BeginWith.vue, on 3 pages |  |
+| ····· | `tabs:WritePoint.kind` | tabs | components/workforce/talk/WritePoint.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `tabs:DecisionPage.tab` | tabs | pages/strategy/board/DecisionPage.vue, on 2 pages |  |
+| ····· | `tabs:DecisionsPage.view` | tabs | pages/strategy/board/DecisionsPage.vue, on 2 pages |  |
+| ····· | `tabs:SessionPage.tab` | tabs | pages/strategy/board/SessionPage.vue, on 2 pages |  |
+| ····· | `tabs:OpportunityPage.tab` | tabs | pages/strategy/chances/OpportunityPage.vue, on 2 pages |  |
+| ····· | `tabs:PapersPage.filters.state` | tabs | pages/strategy/chances/PapersPage.vue, on 2 pages |  |
+| ····· | `tabs:PipelinePage.view` | tabs | pages/strategy/chances/PipelinePage.vue, on 2 pages |  |
+| ····· | `tabs:BrandsPage.tab` | tabs | pages/strategy/know/BrandsPage.vue, on 2 pages |  |
+| ····· | `tabs:KnowledgePage.tab` | tabs | pages/strategy/know/KnowledgePage.vue, on 2 pages |  |
+| ····· | `tabs:FindsPage.filters.strength` | tabs | pages/strategy/look/FindsPage.vue, on 2 pages |  |
+| ····· | `tabs:BriefingPage.show` | tabs | pages/strategy/office/BriefingPage.vue, on 2 pages, not reached: no press led to it |  |
+| ····· | `tabs:TowerPage.days` | tabs | pages/strategy/office/TowerPage.vue, on 2 pages, not reached: no press led to it |  |
+| ····· | `tabs:InitiativesPage.which` | tabs | pages/strategy/plans/InitiativesPage.vue, on 2 pages |  |
+| ····· | `tabs:PlanPage.tab` | tabs | pages/strategy/plans/PlanPage.vue, on 2 pages, not reached: no press led to it |  |
+| ····· | `tabs:BrandScorePage.days` | tabs | pages/strategy/presence/BrandScorePage.vue, on 2 pages |  |
+| ····· | `tabs:ChangesPage.view` | tabs | pages/strategy/rivals/ChangesPage.vue, on 2 pages |  |
+| ····· | `tabs:ComparisonsPage.view` | tabs | pages/strategy/rivals/ComparisonsPage.vue, on 2 pages |  |
+| ····· | `tabs:ComparisonsPage.asked.price` | tabs | pages/strategy/rivals/ComparisonsPage.vue, on 2 pages |  |
+| ····· | `tabs:CompetitorPage.tab` | tabs | pages/strategy/rivals/CompetitorPage.vue, on 2 pages |  |
+| ····· | `tabs:CompetitorsPage.filters.state` | tabs | pages/strategy/rivals/CompetitorsPage.vue, on 2 pages |  |
+| ····· | `tabs:ProjectsPage.isOver` | tabs | pages/workforce/chief/ProjectsPage.vue, on 3 pages |  |
+| ····· | `tabs:MemoryPage.part` | tabs | pages/workforce/memory/MemoryPage.vue, on 3 pages |  |
+| ····· | `tabs:PublicKnowledgePage.state` | tabs | pages/workforce/memory/PublicKnowledgePage.vue, on 3 pages |  |
+| ····· | `tabs:HealthPage.whose` | tabs | pages/workforce/ops/HealthPage.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `tabs:SchedulesPage.tab` | tabs | pages/workforce/ops/SchedulesPage.vue, on 3 pages |  |
+| ····· | `tabs:TowerPage.view` | tabs | pages/workforce/ops/TowerPage.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `tabs:EmployeePage.tab` | tabs | pages/workforce/people/EmployeePage.vue, on 3 pages |  |
+| ····· | `tabs:MyWorkPage.group.what` | tabs | pages/workforce/people/MyWorkPage.vue, on 3 pages |  |
+| ····· | `tabs:OrganisationPage.way` | tabs | pages/workforce/people/OrganisationPage.vue, on 3 pages |  |
+| ····· | `tabs:ModelsPage.shown.id` | tabs | pages/workforce/quality/ModelsPage.vue, on 3 pages |  |
+| ····· | `tabs:SkillsPage.filters.stands` | tabs | pages/workforce/skills/SkillsPage.vue, on 3 pages |  |
+| ····· | `tabs:StudioPage.at` | tabs | pages/workforce/studio/StudioPage.vue, on 3 pages |  |
+| ····· | `tabs:TemplatesPage.which` | tabs | pages/workforce/studio/TemplatesPage.vue, on 3 pages |  |
+| ····· | `tabs:MeetingsPage.part` | tabs | pages/workforce/talk/MeetingsPage.vue, on 3 pages |  |
+| ····· | `tabs:MessagesPage.box` | tabs | pages/workforce/talk/MessagesPage.vue, on 3 pages |  |
+| ····· | `tabs:WorkPage.shown` | tabs | pages/workforce/work/WorkPage.vue, on 3 pages |  |
 | ····· | `dialog:reauth.title` | dialog | components/ReauthDialog.vue |  |
 | ····· | `dialog:CenterNavSheet` | dialog | components/center/CenterNavSheet.vue |  |
-| ····· | `dialog:CenterSwitch` | dialog | components/center/CenterSwitch.vue, on 2 pages |  |
+| ····· | `dialog:CenterSwitch` | dialog | components/center/CenterSwitch.vue, on 3 pages |  |
 | ····· | `dialog:strategy.web.several.title` | dialog | components/center/SeveralCompanies.vue |  |
 | ····· | `dialog:strategy.web.view.shownFor` | dialog | components/center/ViewSheet.vue |  |
-| ····· | `dialog:Stacks.read@Stacks` | question | components/charts/Stacks.vue, on 6 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:Stacks.read@Stacks~2` | question | components/charts/Stacks.vue, on 6 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:nav.map` | dialog | components/frame/PageMap.vue |  |
-| ····· | `dialog:legal.letter.approval.title` | dialog | components/legal/ApprovalDialog.vue, on 44 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:Stacks.read@Stacks` | question | components/charts/Stacks.vue, on 7 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:Stacks.read@Stacks~2` | question | components/charts/Stacks.vue, on 7 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:legal.letter.approval.title` | dialog | components/legal/ApprovalDialog.vue, on 45 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `dialog:legal.books.rights.close` | dialog | components/legal/entity/ClosedAccounts.vue, on 2 pages |  |
 | ····· | `dialog:legal.books.rights.open` | question | components/legal/entity/ClosedAccounts.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `dialog:legal.handOver.title` | dialog | components/legal/work/HandOver.vue, on 21 pages |  |
 | ····· | `dialog:planning.refuse` | dialog | components/planning/WaitingRequest.vue, on 3 pages |  |
+| ····· | `dialog:DecisionBar.press` | dialog | components/strategy/DecisionBar.vue, on 33 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:strategy.parts.evidence.openOf@EvidenceDialog` | dialog | components/strategy/EvidenceDialog.vue, on 14 pages |  |
+| ····· | `dialog:strategy.parts.lawLink.noteTitle` | dialog | components/strategy/LawLink.vue, on 4 pages, not reached: no press led to it |  |
+| ····· | `dialog:strategy.parts.lawLink.away` | question | components/strategy/LawLink.vue, on 4 pages, not reached: no press led to it |  |
 | ····· | `dialog:strategy.web.saved.title` | dialog | components/strategy/SavedViews.vue |  |
+| ····· | `dialog:strategy.board.inbox.putOff` | dialog | components/strategy/board/BoardInbox.vue, on 2 pages |  |
+| ····· | `dialog:strategy.board.inbox.bring` | dialog | components/strategy/board/BoardInbox.vue, on 2 pages |  |
+| ····· | `dialog:strategy.board.inbox.acts.*` | question | components/strategy/board/BoardInbox.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:BoardInbox.doIt` | question | components/strategy/board/BoardInbox.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:strategy.board.calibration.take` | dialog | components/strategy/board/CalibrationRows.vue, on 2 pages, not reached: no press led to it |  |
+| ····· | `dialog:LessonRows.review` | dialog | components/strategy/board/LessonRows.vue, on 3 pages, not reached: it is called by a name the source does not say |  |
+| ····· | `dialog:strategy.board.report.title` | dialog | components/strategy/board/ResearchReport.vue, on 2 pages |  |
+| ····· | `dialog:strategy.fetch.lists.add` | dialog | components/strategy/fetch/PublicLists.vue, on 2 pages |  |
+| ····· | `dialog:strategy.fetch.lists.removeOne` | dialog | components/strategy/fetch/PublicLists.vue, on 2 pages |  |
+| ····· | `dialog:strategy.fetch.sites.close` | dialog | components/strategy/fetch/ReadSites.vue, on 2 pages, not reached: no press led to it |  |
+| ····· | `dialog:strategy.fetch.ways.*.name` | dialog | components/strategy/fetch/WaysToTheWeb.vue, on 2 pages, not reached: no press led to it |  |
+| ····· | `dialog:strategy.guard.ways.chooseTitle` | dialog | components/strategy/guard/IncidentWays.vue, on 2 pages |  |
+| ····· | `dialog:strategy.know.papers.bringTitle` | dialog | components/strategy/know/BroughtPapers.vue, on 3 pages |  |
+| ····· | `dialog:strategy.know.imports.bringTitle` | dialog | components/strategy/know/BroughtTables.vue, on 2 pages |  |
+| ····· | `dialog:strategy.parts.evidence.openOf@ConflictPairs` | dialog | components/strategy/know/ConflictPairs.vue, on 2 pages |  |
+| ····· | `dialog:strategy.know.fact.askTitle` | dialog | components/strategy/know/FactRecord.vue, on 2 pages |  |
+| ····· | `dialog:strategy.know.versions.makeTitle` | dialog | components/strategy/know/ProfileVersions.vue, on 2 pages |  |
+| ····· | `dialog:strategy.markets.entry.giveTitle` | dialog | components/strategy/markets/EntryAsks.vue, on 2 pages, not reached: no press led to it |  |
+| ····· | `dialog:strategy.office.office.addReport` | dialog | components/strategy/office/MeetingReports.vue, on 2 pages, not reached: no press led to it |  |
+| ····· | `dialog:strategy.office.write.title` | dialog | components/strategy/office/WriteBrief.vue, on 4 pages |  |
+| ····· | `dialog:strategy.cso.officer.mandate.write` | dialog | components/strategy/officer/OfficerMandate.vue, on 2 pages, not reached: no press led to it |  |
+| ····· | `dialog:strategy.presence.advice.edit` | dialog | components/strategy/presence/AdviceDraft.vue, on 2 pages, not reached: no press led to it |  |
+| ····· | `dialog:strategy.presence.advice.word` | dialog | components/strategy/presence/AdviceDraft.vue, on 2 pages, not reached: no press led to it |  |
+| ····· | `dialog:strategy.presence.advice.giveTitle` | dialog | components/strategy/presence/AdviceRecord.vue, on 2 pages, not reached: no press led to it |  |
+| ····· | `dialog:strategy.presence.channels.bringTitle` | dialog | components/strategy/presence/ChannelStatistics.vue, on 2 pages, not reached: no press led to it |  |
+| ····· | `dialog:ResponseChoices.actsOn@ResponseChoices` | dialog | components/strategy/rivals/ResponseChoices.vue, on 2 pages, not reached: it is called by a name the source does not say |  |
+| ····· | `dialog:ResponseChoices.actsOn@ResponseChoices~2` | dialog | components/strategy/rivals/ResponseChoices.vue, on 2 pages, not reached: it is called by a name the source does not say |  |
+| ····· | `dialog:strategy.rivals.item.enterPrice` | dialog | components/strategy/rivals/RivalItem.vue, on 2 pages, not reached: no press led to it |  |
+| ····· | `dialog:strategy.rivals.item.match` | dialog | components/strategy/rivals/RivalItem.vue, on 2 pages, not reached: no press led to it |  |
+| ····· | `dialog:strategy.rivals.items.add` | dialog | components/strategy/rivals/RivalItems.vue, on 2 pages |  |
+| ····· | `dialog:strategy.rivals.overview.changeKind` | dialog | components/strategy/rivals/RivalOverview.vue, on 2 pages |  |
+| ····· | `dialog:strategy.rivals.overview.changeTerms` | dialog | components/strategy/rivals/RivalOverview.vue, on 2 pages |  |
+| ····· | `dialog:strategy.rivals.read.add` | dialog | components/strategy/rivals/RivalPages.vue, on 2 pages |  |
+| ····· | `dialog:strategy.rivals.seen.add` | dialog | components/strategy/rivals/RivalSightings.vue, on 2 pages |  |
+| ····· | `dialog:strategy.spend.everybody.limits` | dialog | components/strategy/spend/EveryCompany.vue, on 2 pages |  |
+| ····· | `dialog:strategy.spend.still.pauseAll` | dialog | components/strategy/spend/EveryCompany.vue, on 2 pages |  |
+| ····· | `dialog:strategy.spend.everybody.formTitle` | dialog | components/strategy/spend/EveryCompany.vue, on 2 pages |  |
+| ····· | `dialog:EveryCompany` | dialog | components/strategy/spend/EveryCompany.vue, on 2 pages, not reached: it is called by a name the source does not say |  |
+| ····· | `dialog:strategy.spend.advice.acceptTitle` | dialog | components/strategy/spend/ModelAdvice.vue, on 2 pages, not reached: no press led to it |  |
+| ····· | `dialog:strategy.spend.budgets.*` | dialog | components/strategy/spend/ResearchBudgets.vue, on 2 pages, not reached: no press led to it |  |
+| ····· | `dialog:strategy.spend.budgets.*Title` | dialog | components/strategy/spend/ResearchBudgets.vue, on 2 pages, not reached: no press led to it |  |
+| ····· | `dialog:strategy.spend.still.pauseTitle` | dialog | components/strategy/spend/StandsStill.vue, on 2 pages |  |
 | ····· | `dialog:workforce.shell.saved.title` | dialog | components/workforce/KeptViews.vue |  |
 | ····· | `dialog:workforce.shell.bar.shownFor` | dialog | components/workforce/OfficeSheet.vue |  |
+| ····· | `dialog:workforce.arrange.hand.giveBackTitle@ModesPart` | question | components/workforce/arrange/ModesPart.vue, on 3 pages |  |
+| ····· | `dialog:workforce.arrange.publish.title` | dialog | components/workforce/arrange/PublishDialog.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.arrange.sets.rename` | question | components/workforce/arrange/RoomSetsPart.vue, on 3 pages |  |
+| ····· | `dialog:workforce.arrange.sets.removeTitle` | question | components/workforce/arrange/RoomSetsPart.vue, on 3 pages |  |
+| ····· | `dialog:workforce.arrange.sets.copyTitle` | dialog | components/workforce/arrange/RoomSetsPart.vue, on 3 pages |  |
+| ····· | `dialog:workforce.arrange.seats.title` | dialog | components/workforce/arrange/SeatsPart.vue, on 3 pages |  |
+| ····· | `dialog:workforce.arrange.workshop.removeTitle` | question | components/workforce/arrange/Workshop.vue, on 3 pages |  |
+| ····· | `dialog:workforce.arrange.hand.giveBackTitle@Workshop` | question | components/workforce/arrange/Workshop.vue, on 3 pages |  |
+| ····· | `dialog:workforce.arrange.workshop.keepTitle` | dialog | components/workforce/arrange/Workshop.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.arrange.workshop.dropTitle` | question | components/workforce/arrange/Workshop.vue, on 3 pages |  |
+| ····· | `dialog:workforce.cost.division.change` | dialog | components/workforce/cost/DivisionPart.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.memory.terms.title` | dialog | components/workforce/memory/TermsPart.vue, on 3 pages |  |
+| ····· | `dialog:workforce.office.legend.title` | dialog | components/workforce/office/CountsBar.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.chief.project.older` | dialog | components/workforce/plan/VersionsPart.vue, on 3 pages |  |
+| ····· | `dialog:workforce.parts.move.title.*` | dialog | components/workforce/shared/MoveDialog.vue, on 5 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.parts.rest.title.*` | dialog | components/workforce/shared/RestDialog.vue, on 4 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:StopDialog` | dialog | components/workforce/shared/StopDialog.vue, on 4 pages |  |
+| ····· | `dialog:workforce.quality.way.lookTitle` | question | components/workforce/shared/WorkQuality.vue, on 4 pages |  |
+| ····· | `dialog:workforce.quality.way.outcomeTitle` | dialog | components/workforce/shared/WorkQuality.vue, on 4 pages |  |
+| ····· | `dialog:workforce.studio.approvers.nameTitle` | dialog | components/workforce/studio/ApproversPart.vue, on 3 pages |  |
+| ····· | `dialog:workforce.studio.approvers.endTitle` | question | components/workforce/studio/ApproversPart.vue, on 3 pages |  |
+| ····· | `dialog:workforce.studio.new.whose` | dialog | components/workforce/studio/BeginWith.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.studio.department.title` | dialog | components/workforce/studio/OpenDepartment.vue, on 5 pages |  |
+| ····· | `dialog:workforce.studio.proposals.asideTitle` | dialog | components/workforce/studio/ProposalsPart.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.studio.proposals.renewTitle` | question | components/workforce/studio/ProposalsPart.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.studio.proposals.backTitle` | question | components/workforce/studio/ProposalsPart.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.talk.call.inviteTitle` | dialog | components/workforce/talk/InviteMore.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:strategy.plans.points.form.openTitle` | dialog | composables/useAnalysisForms.js, on 3 pages |  |
+| ····· | `dialog:strategy.plans.points.form.changeTitle` | dialog | composables/useAnalysisForms.js, on 3 pages |  |
+| ····· | `dialog:strategy.board.form.begin` | dialog | composables/useBoardForms.js, on 5 pages |  |
+| ····· | `dialog:strategy.board.form.change` | dialog | composables/useBoardForms.js, on 5 pages |  |
+| ····· | `dialog:strategy.board.form.wording` | dialog | composables/useBoardForms.js, on 5 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:strategy.board.form.optionChange` | dialog | composables/useBoardForms.js, on 5 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:strategy.board.form.money` | dialog | composables/useBoardForms.js, on 5 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:strategy.board.form.drop` | question | composables/useBoardForms.js, on 5 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:strategy.board.form.assumptions` | dialog | composables/useBoardForms.js, on 5 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:strategy.board.form.weights` | dialog | composables/useBoardForms.js, on 5 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:strategy.board.form.choice` | dialog | composables/useBoardForms.js, on 5 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:strategy.board.form.task` | dialog | composables/useBoardForms.js, on 5 pages |  |
+| ····· | `dialog:strategy.board.form.outcome@useBoardForms` | dialog | composables/useBoardForms.js, on 5 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:strategy.board.form.outcome@useBoardForms~2` | question | composables/useBoardForms.js, on 5 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:strategy.board.form.lesson` | dialog | composables/useBoardForms.js, on 5 pages |  |
+| ····· | `dialog:strategy.office.acts.followUpTitle` | dialog | composables/useBriefWork.js, on 4 pages |  |
+| ····· | `dialog:strategy.group.form.changeTitle` | dialog | composables/useCapitalForms.js, on 3 pages |  |
+| ····· | `dialog:strategy.chances.form.begin` | dialog | composables/useChanceForms.js, on 4 pages |  |
+| ····· | `dialog:strategy.chances.form.plan` | dialog | composables/useChanceForms.js, on 4 pages |  |
+| ····· | `dialog:strategy.chances.form.sayMoney` | dialog | composables/useChanceForms.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:strategy.chances.form.evidence` | dialog | composables/useChanceForms.js, on 4 pages |  |
+| ····· | `dialog:strategy.chances.form.task` | dialog | composables/useChanceForms.js, on 4 pages |  |
+| ····· | `dialog:strategy.chances.form.join` | dialog | composables/useChanceForms.js, on 4 pages |  |
+| ····· | `dialog:strategy.chances.form.countedNote` | dialog | composables/useChanceForms.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:strategy.chances.form.outcome` | dialog | composables/useChanceForms.js, on 4 pages |  |
 | ····· | `dialog:legal.closing.people.takeBack` | dialog | composables/useCompanyGrants.js, on 2 pages, not reached: no press led to it |  |
-| ····· | `question:legal.letter.write.leave@UiModal` | question | components/UiModal.vue, on 422 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `question:legal.letter.write.leave@useUnsaved` | question | composables/useUnsaved.js, on 13 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.people.department.addTitle` | dialog | composables/useDepartmentForms.js, on 3 pages |  |
+| ····· | `dialog:workforce.people.department.changeTitle` | dialog | composables/useDepartmentForms.js, on 3 pages |  |
+| ····· | `dialog:workforce.people.department.closeTitle` | dialog | composables/useDepartmentForms.js, on 3 pages |  |
+| ····· | `dialog:workforce.people.department.reopen` | question | composables/useDepartmentForms.js, on 3 pages |  |
+| ····· | `dialog:useExerciseActs.describe` | question | composables/useExerciseActs.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:useExerciseActs.box` | question | composables/useExerciseActs.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.academy.exercises.act.skillTitle` | dialog | composables/useExerciseActs.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.academy.exercises.act.changeTitle` | question | composables/useExerciseActs.js, on 4 pages |  |
+| ····· | `dialog:workforce.academy.exercises.act.approveCurriculumTitle` | question | composables/useExerciseActs.js, on 4 pages |  |
+| ····· | `dialog:workforce.academy.exercises.act.endTitle` | dialog | composables/useExerciseActs.js, on 4 pages |  |
+| ····· | `dialog:workforce.academy.exercises.act.curriculumTitle` | dialog | composables/useExerciseActs.js, on 4 pages |  |
+| ····· | `dialog:workforce.gov.acts.policyTitle` | dialog | composables/useGovernanceActs.js, on 3 pages |  |
+| ····· | `dialog:workforce.gov.acts.endTitle` | dialog | composables/useGovernanceActs.js, on 3 pages |  |
+| ····· | `dialog:workforce.gov.acts.grantTitle` | dialog | composables/useGovernanceActs.js, on 3 pages |  |
+| ····· | `dialog:workforce.gov.acts.withdrawTitle` | question | composables/useGovernanceActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.gov.acts.takeBackTitle` | dialog | composables/useGovernanceActs.js, on 3 pages |  |
+| ····· | `dialog:strategy.group.write.changeTitle` | dialog | composables/useGroupForms.js, on 5 pages |  |
+| ····· | `dialog:strategy.group.write.orderTitle` | dialog | composables/useGroupForms.js, on 5 pages |  |
+| ····· | `dialog:strategy.group.write.tieTitle` | dialog | composables/useGroupForms.js, on 5 pages, not reached: no press led to it |  |
+| ····· | `dialog:strategy.group.write.untieTitle` | dialog | composables/useGroupForms.js, on 5 pages, not reached: no press led to it |  |
+| ····· | `dialog:workforce.memory.act.addTitle` | dialog | composables/useKnowledgeActs.js, on 4 pages |  |
+| ····· | `dialog:workforce.memory.act.approveTitle` | dialog | composables/useKnowledgeActs.js, on 4 pages |  |
+| ····· | `dialog:workforce.memory.act.refuseTitle` | dialog | composables/useKnowledgeActs.js, on 4 pages |  |
+| ····· | `dialog:workforce.memory.act.correctTitle` | dialog | composables/useKnowledgeActs.js, on 4 pages |  |
+| ····· | `dialog:workforce.memory.act.endTitle` | dialog | composables/useKnowledgeActs.js, on 4 pages |  |
+| ····· | `dialog:workforce.memory.act.forgetTitle` | dialog | composables/useKnowledgeActs.js, on 4 pages |  |
+| ····· | `dialog:workforce.memory.act.holdTitle` | dialog | composables/useKnowledgeActs.js, on 4 pages |  |
+| ····· | `dialog:workforce.memory.act.releaseTitle` | question | composables/useKnowledgeActs.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.academy.lessons.act.change` | dialog | composables/useLessonActs.js, on 4 pages |  |
+| ····· | `dialog:workforce.academy.lessons.act.reviewTitle` | dialog | composables/useLessonActs.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.academy.lessons.act.proposeTitle` | dialog | composables/useLessonActs.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.academy.lessons.act.endTitle` | dialog | composables/useLessonActs.js, on 4 pages |  |
+| ····· | `dialog:workforce.academy.lessons.act.offerTitle` | dialog | composables/useLessonActs.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:strategy.markets.form.nameMarket` | dialog | composables/useMarketForms.js, on 8 pages |  |
+| ····· | `dialog:strategy.markets.form.changeMarket` | dialog | composables/useMarketForms.js, on 8 pages |  |
+| ····· | `dialog:strategy.markets.form.replaceFact` | dialog | composables/useMarketForms.js, on 8 pages |  |
+| ····· | `dialog:strategy.markets.form.tryPrices` | dialog | composables/useMarketForms.js, on 8 pages |  |
+| ····· | `dialog:strategy.markets.form.enterGap` | dialog | composables/useMarketForms.js, on 8 pages |  |
+| ····· | `dialog:strategy.markets.form.namePartner` | dialog | composables/useMarketForms.js, on 8 pages |  |
+| ····· | `dialog:strategy.markets.form.describePartner` | dialog | composables/useMarketForms.js, on 8 pages |  |
+| ····· | `dialog:useMarketForms.answerCheck` | dialog | composables/useMarketForms.js, on 8 pages, not reached: it is called by a name the source does not say |  |
+| ····· | `dialog:strategy.markets.form.reviseEntry` | dialog | composables/useMarketForms.js, on 8 pages |  |
+| ····· | `dialog:strategy.markets.form.tryPlan` | dialog | composables/useMarketForms.js, on 8 pages |  |
+| ····· | `dialog:useMeetingActs.asks` | question | composables/useMeetingActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.work.acts.redirectTitle` | dialog | composables/useOrderActs.js, on 3 pages |  |
+| ····· | `dialog:workforce.work.acts.reassignTitle` | dialog | composables/useOrderActs.js, on 3 pages |  |
+| ····· | `dialog:workforce.work.acts.finishTitle` | dialog | composables/useOrderActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.work.acts.reopenTitle` | dialog | composables/useOrderActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.work.acts.closeTitle` | question | composables/useOrderActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.work.acts.sendBackTitle` | question | composables/useOrderActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.work.acts.needsTitle` | dialog | composables/useOrderActs.js, on 3 pages |  |
+| ····· | `dialog:workforce.academy.papers.act.replaceTitle` | dialog | composables/usePaperActs.js, on 4 pages |  |
+| ····· | `dialog:workforce.academy.papers.act.readTitle` | dialog | composables/usePaperActs.js, on 4 pages |  |
+| ····· | `dialog:workforce.academy.papers.act.approveTitle` | dialog | composables/usePaperActs.js, on 4 pages |  |
+| ····· | `dialog:workforce.academy.papers.act.endTitle` | dialog | composables/usePaperActs.js, on 4 pages |  |
+| ····· | `dialog:strategy.chances.write.first` | dialog | composables/usePaperForms.js, on 3 pages |  |
+| ····· | `dialog:workforce.people.people.takeInTitle` | dialog | composables/usePeopleActs.js, on 5 pages |  |
+| ····· | `dialog:workforce.people.person.change` | dialog | composables/usePeopleActs.js, on 5 pages |  |
+| ····· | `dialog:workforce.people.person.stand` | dialog | composables/usePeopleActs.js, on 5 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.people.person.leaveTitle` | dialog | composables/usePeopleActs.js, on 5 pages |  |
+| ····· | `dialog:workforce.people.person.handTitle` | dialog | composables/usePeopleActs.js, on 5 pages |  |
+| ····· | `dialog:workforce.people.person.leftOver` | question | composables/usePeopleActs.js, on 5 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:strategy.plans.form.dropTitle` | question | composables/usePlanForms.js, on 3 pages |  |
+| ····· | `dialog:strategy.plans.form.beginTitle` | dialog | composables/usePlanForms.js, on 3 pages |  |
+| ····· | `dialog:strategy.plans.form.questionTitle` | dialog | composables/usePlanForms.js, on 3 pages |  |
+| ····· | `dialog:strategy.plans.form.frameTitle` | dialog | composables/usePlanForms.js, on 3 pages, not reached: no press led to it |  |
+| ····· | `dialog:strategy.plans.form.themesTitle` | dialog | composables/usePlanForms.js, on 3 pages, not reached: no press led to it |  |
+| ····· | `dialog:strategy.plans.form.objectiveChange` | dialog | composables/usePlanForms.js, on 3 pages, not reached: no press led to it |  |
+| ····· | `dialog:strategy.plans.form.resultChange` | dialog | composables/usePlanForms.js, on 3 pages, not reached: no press led to it |  |
+| ····· | `dialog:strategy.plans.form.workChange` | dialog | composables/usePlanForms.js, on 3 pages, not reached: no press led to it |  |
+| ····· | `dialog:strategy.plans.form.projectTitle` | dialog | composables/usePlanForms.js, on 3 pages, not reached: no press led to it |  |
+| ····· | `dialog:strategy.plans.form.assumptionChange` | dialog | composables/usePlanForms.js, on 3 pages, not reached: no press led to it |  |
+| ····· | `dialog:strategy.plans.form.riskChange` | dialog | composables/usePlanForms.js, on 3 pages, not reached: no press led to it |  |
+| ····· | `dialog:strategy.plans.form.stepTitle` | dialog | composables/usePlanForms.js, on 3 pages |  |
+| ····· | `dialog:strategy.plans.form.countTitle` | dialog | composables/usePlanForms.js, on 3 pages |  |
+| ····· | `dialog:strategy.plans.form.taskTitle` | dialog | composables/usePlanForms.js, on 3 pages |  |
+| ····· | `dialog:strategy.plans.form.linkTitle` | dialog | composables/usePlanForms.js, on 3 pages |  |
+| ····· | `dialog:workforce.chief.acts.acceptTitle` | question | composables/useProjectActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.chief.acts.ask_for_yes` | dialog | composables/useProjectActs.js, on 3 pages |  |
+| ····· | `dialog:workforce.chief.acts.refuse` | dialog | composables/useProjectActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.chief.acts.change` | dialog | composables/useProjectActs.js, on 3 pages |  |
+| ····· | `dialog:workforce.chief.acts.without` | dialog | composables/useProjectActs.js, on 3 pages |  |
+| ····· | `dialog:workforce.chief.acts.decide_yes` | dialog | composables/useProjectActs.js, on 3 pages |  |
+| ····· | `dialog:workforce.chief.acts.decide_no` | dialog | composables/useProjectActs.js, on 3 pages |  |
+| ····· | `dialog:workforce.chief.acts.outcome` | dialog | composables/useProjectActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.chief.acts.cancel` | dialog | composables/useProjectActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:useRegisterForms.changing` | dialog | composables/useRegisterForms.js, on 5 pages, not reached: it is called by a name the source does not say |  |
+| ····· | `dialog:strategy.know.form.addBrand` | dialog | composables/useRegisterForms.js, on 5 pages |  |
+| ····· | `dialog:strategy.know.form.addOffer` | dialog | composables/useRegisterForms.js, on 5 pages |  |
+| ····· | `dialog:strategy.know.form.changePrice` | dialog | composables/useRegisterForms.js, on 5 pages, not reached: no press led to it |  |
+| ····· | `dialog:strategy.know.form.addAsset` | dialog | composables/useRegisterForms.js, on 5 pages |  |
+| ····· | `dialog:strategy.know.form.giveRole` | dialog | composables/useRegisterForms.js, on 5 pages |  |
+| ····· | `dialog:strategy.know.form.changeRole` | dialog | composables/useRegisterForms.js, on 5 pages |  |
+| ····· | `dialog:strategy.know.form.endRole` | dialog | composables/useRegisterForms.js, on 5 pages |  |
+| ····· | `dialog:form.addTitle` | dialog | composables/useScheduleActs.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:fits.takeTitle` | dialog | composables/useScheduleActs.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:form.changeTitle` | dialog | composables/useScheduleActs.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:acts.*Title` | dialog | composables/useScheduleActs.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:form.quietTitle` | dialog | composables/useScheduleActs.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.skills.acts.putOnOne` | dialog | composables/useSkillActs.js, on 4 pages |  |
+| ····· | `dialog:workforce.skills.acts.turnOffOne` | dialog | composables/useSkillActs.js, on 4 pages |  |
+| ····· | `dialog:workforce.people.employee.renameTitle` | dialog | composables/useStaffActs.js, on 3 pages |  |
+| ····· | `dialog:useStudioActs.version` | dialog | composables/useStudioActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.studio.acts.discard.title` | question | composables/useStudioActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.studio.acts.next_version.title` | question | composables/useStudioActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.talk.write.title` | dialog | composables/useTalk.js, on 8 pages |  |
+| ····· | `dialog:workforce.people.act.declineTitle` | dialog | composables/useWorkActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.people.act.askTitle` | dialog | composables/useWorkActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.people.act.answerTitle` | dialog | composables/useWorkActs.js, on 3 pages |  |
+| ····· | `dialog:workforce.people.act.attachTitle` | dialog | composables/useWorkActs.js, on 3 pages |  |
+| ····· | `dialog:workforce.people.act.outsideTitle` | dialog | composables/useWorkActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.people.act.finishTitle` | dialog | composables/useWorkActs.js, on 3 pages |  |
+| ····· | `dialog:workforce.people.act.closeTitle` | question | composables/useWorkActs.js, on 3 pages |  |
+| ····· | `dialog:workforce.people.act.reassignTitle` | dialog | composables/useWorkActs.js, on 3 pages |  |
+| ····· | `dialog:strategy.chances.paper.leaveOut` | question | pages/strategy/chances/PaperPage.vue, on 2 pages |  |
+| ····· | `dialog:strategy.fetch.site.change` | dialog | pages/strategy/fetch/SitePage.vue, on 2 pages |  |
+| ····· | `dialog:exclude` | dialog | pages/strategy/fetch/SitePage.vue, on 2 pages, not reached: no press led to it |  |
+| ····· | `dialog:strategy.group.portfolio.fileTitle` | dialog | pages/strategy/group/PortfolioPage.vue, on 2 pages |  |
+| ····· | `dialog:strategy.guard.guardian.settings` | dialog | pages/strategy/guard/GuardianPage.vue, on 2 pages |  |
+| ····· | `dialog:strategy.guard.guardian.limits` | dialog | pages/strategy/guard/GuardianPage.vue, on 2 pages |  |
+| ····· | `dialog:strategy.look.exclusions.add` | dialog | pages/strategy/look/ExclusionsPage.vue, on 2 pages |  |
+| ····· | `dialog:strategy.look.find.sameTitle` | dialog | pages/strategy/look/FindPage.vue, on 2 pages, not reached: no press led to it |  |
+| ····· | `dialog:strategy.look.find.correctTitle` | dialog | pages/strategy/look/FindPage.vue, on 2 pages |  |
+| ····· | `dialog:strategy.look.item.change` | dialog | pages/strategy/look/WatchedPage.vue, on 2 pages |  |
+| ····· | `dialog:strategy.look.watch.changeList` | dialog | pages/strategy/look/WatchlistPage.vue, on 2 pages |  |
+| ····· | `dialog:strategy.look.watch.add` | dialog | pages/strategy/look/WatchlistPage.vue, on 2 pages |  |
+| ····· | `dialog:strategy.look.watch.newList` | dialog | pages/strategy/look/WatchlistsPage.vue, on 2 pages |  |
+| ····· | `dialog:strategy.markets.expansion.choose` | dialog | pages/strategy/markets/ExpansionPage.vue, on 2 pages |  |
+| ····· | `dialog:strategy.markets.market.setAsideTitle` | dialog | pages/strategy/markets/MarketsPage.vue, on 2 pages |  |
+| ····· | `dialog:strategy.plans.list.compareTitle` | dialog | pages/strategy/plans/PlansPage.vue, on 2 pages |  |
+| ····· | `dialog:strategy.presence.mentions.addTitle` | dialog | pages/strategy/presence/ReputationPage.vue, on 2 pages |  |
+| ····· | `dialog:strategy.rivals.directory.name` | dialog | pages/strategy/rivals/CompetitorsPage.vue, on 2 pages |  |
+| ····· | `dialog:workforce.academy.remarks.act.title` | dialog | pages/workforce/academy/FeedbackPage.vue, on 3 pages |  |
+| ····· | `dialog:workforce.academy.exercises.add` | question | pages/workforce/academy/FeedbackPage.vue, on 3 pages |  |
+| ····· | `dialog:VersionsPage.backTitle` | dialog | pages/workforce/arrange/VersionsPage.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.chief.understood.correct` | dialog | pages/workforce/chief/AskPage.vue, on 3 pages |  |
+| ····· | `dialog:workforce.cost.budgets.changeTitle` | dialog | pages/workforce/cost/BudgetsPage.vue, on 3 pages |  |
+| ····· | `dialog:BudgetsPage.act` | dialog | pages/workforce/cost/BudgetsPage.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:file.title` | dialog | pages/workforce/cost/CostPage.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.cost.lines.billTitle` | dialog | pages/workforce/cost/LinesPage.vue, on 3 pages |  |
+| ····· | `dialog:ApprovalPage.act` | dialog | pages/workforce/gov/ApprovalPage.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.gov.emergency.liftTitle` | dialog | pages/workforce/gov/EmergencyPage.vue, on 3 pages |  |
+| ····· | `dialog:workforce.gov.emergency.turnOnTitle` | dialog | pages/workforce/gov/EmergencyPage.vue, on 3 pages |  |
+| ····· | `dialog:workforce.memory.preferences.changeTitle` | dialog | pages/workforce/memory/PreferencesPage.vue, on 3 pages |  |
+| ····· | `dialog:workforce.memory.preferences.removeTitle` | question | pages/workforce/memory/PreferencesPage.vue, on 3 pages |  |
+| ····· | `dialog:workforce.memory.common.formTitle` | dialog | pages/workforce/memory/PublicKnowledgePage.vue, on 3 pages |  |
+| ····· | `dialog:PublicKnowledgePage.act` | question | pages/workforce/memory/PublicKnowledgePage.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.quality.review.asideTitle` | dialog | pages/workforce/quality/ReviewPage.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.quality.rules.changeTitle` | dialog | pages/workforce/quality/RulesPage.vue, on 3 pages |  |
+| ····· | `dialog:SettingsPage.turnCenter` | dialog | pages/workforce/shell/SettingsPage.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:SettingsPage.turn` | dialog | pages/workforce/shell/SettingsPage.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `dialog:workforce.shell.settings.openFor` | question | pages/workforce/shell/SettingsPage.vue, on 3 pages |  |
+| ····· | `dialog:workforce.shell.settings.openGroup` | dialog | pages/workforce/shell/SettingsPage.vue, on 3 pages |  |
+| ····· | `dialog:workforce.studio.change.title@StudioPage` | dialog | pages/workforce/studio/StudioPage.vue, on 3 pages |  |
+| ····· | `dialog:workforce.studio.change.title@StudioPage~2` | question | pages/workforce/studio/StudioPage.vue, on 3 pages |  |
+| ····· | `dialog:workforce.studio.templates.rename` | dialog | pages/workforce/studio/TemplatePage.vue, on 3 pages |  |
+| ····· | `dialog:workforce.studio.templates.title` | question | pages/workforce/studio/TemplatePage.vue, on 3 pages |  |
+| ····· | `dialog:workforce.studio.templates.make` | dialog | pages/workforce/studio/TemplatesPage.vue, on 3 pages |  |
+| ····· | `dialog:workforce.work.result.file.title` | dialog | pages/workforce/work/ResultPage.vue, on 3 pages |  |
+| ····· | `question:legal.letter.write.leave@UiModal` | question | components/UiModal.vue, on 424 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `question:legal.letter.write.leave@useUnsaved` | question | composables/useUnsaved.js, on 14 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `panel:AnswerTurn` | panel | components/AnswerTurn.vue, on 8 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `form:AskPanel` | form | components/AskPanel.vue |  |
 | ····· | `panel:AskPanel` | panel | components/AskPanel.vue |  |
-| ····· | `form:AskingTalk` | form | components/AskingTalk.vue, on 6 pages |  |
+| ····· | `form:AskingTalk` | form | components/AskingTalk.vue, on 7 pages |  |
 | ····· | `panel:HeroPanel` | panel | components/HeroPanel.vue |  |
 | ····· | `form:ReauthDialog` | form | components/ReauthDialog.vue |  |
 | ····· | `filter:ScheduleFields` | filter | components/ScheduleFields.vue, on 10 pages |  |
-| ····· | `filter:SearchBox` | filter | components/SearchBox.vue |  |
-| ····· | `filter:TablePager` | filter | components/TablePager.vue, on 143 pages |  |
+| ····· | `filter:TablePager` | filter | components/TablePager.vue, on 144 pages |  |
 | ····· | `filter:TopBar` | filter | components/TopBar.vue |  |
 | ····· | `filter:ViewBar` | filter | components/center/ViewBar.vue |  |
 | ····· | `form:ViewSheet` | form | components/center/ViewSheet.vue |  |
@@ -1616,23 +1531,114 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `steps:Waterfall` | steps | components/charts/Waterfall.vue, on 13 pages, not reached: no press led to it |  |
 | ····· | `form:FormAndEffect` | form | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |
 | ····· | `panel:FormAndEffect` | panel | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |
-| ····· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 44 pages |  |
+| ····· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 46 pages |  |
 | ····· | `panel:Workbench` | panel | components/layout/Workbench.vue, not reached: it is no part of a page |  |
-| ····· | `form:ActDialog` | form | components/legal/ActDialog.vue, on 274 pages |  |
+| ····· | `form:ActDialog` | form | components/legal/ActDialog.vue, on 277 pages |  |
 | ····· | `filter:EntityPicker` | filter | components/legal/EntityPicker.vue, on 137 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `filter:PeriodPicker` | filter | components/legal/PeriodPicker.vue, on 137 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `filter:PickField` | filter | components/legal/PickField.vue, on 262 pages |  |
-| ····· | `filter:PickSeveral` | filter | components/legal/PickSeveral.vue, on 268 pages |  |
-| ····· | `form:PlainForm` | form | components/legal/PlainForm.vue, on 19 pages |  |
-| ····· | `filter:SearchField` | filter | components/legal/SearchField.vue, on 59 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `filter:ViewChoices` | filter | components/legal/ViewChoices.vue, on 421 pages |  |
+| ····· | `filter:PickField` | filter | components/legal/PickField.vue, on 265 pages |  |
+| ····· | `filter:PickSeveral` | filter | components/legal/PickSeveral.vue, on 271 pages |  |
+| ····· | `form:PlainForm` | form | components/legal/PlainForm.vue, on 20 pages |  |
+| ····· | `filter:SearchField` | filter | components/legal/SearchField.vue, on 60 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `filter:ViewChoices` | filter | components/legal/ViewChoices.vue, on 423 pages |  |
 | ····· | `filter:ViewPicker` | filter | components/legal/ViewPicker.vue, on 137 pages |  |
 | ····· | `filter:DocumentChoice` | filter | components/legal/documents/DocumentChoice.vue, on 5 pages |  |
 | ····· | `filter:FilePicker` | filter | components/legal/documents/FilePicker.vue, on 7 pages |  |
 | ····· | `form:SavedViews` | form | components/strategy/SavedViews.vue |  |
+| ····· | `steps:StageBar` | steps | components/strategy/StageBar.vue, on 5 pages |  |
+| ····· | `filter:DecisionList` | filter | components/strategy/board/DecisionList.vue, on 2 pages |  |
+| ····· | `filter:DecisionVersions` | filter | components/strategy/board/DecisionVersions.vue, on 2 pages |  |
+| ····· | `filter:RequestList` | filter | components/strategy/board/RequestList.vue, on 2 pages |  |
+| ····· | `filter:ChanceFilters` | filter | components/strategy/chances/ChanceFilters.vue, on 2 pages |  |
+| ····· | `filter:PerformanceBeside` | filter | components/strategy/group/PerformanceBeside.vue, on 2 pages |  |
+| ····· | `filter:AssetList` | filter | components/strategy/know/AssetList.vue, on 2 pages |  |
+| ····· | `filter:BrandList` | filter | components/strategy/know/BrandList.vue, on 2 pages |  |
+| ····· | `filter:FactTable` | filter | components/strategy/know/FactTable.vue, on 2 pages |  |
+| ····· | `form:ImportRecord` | form | components/strategy/know/ImportRecord.vue, on 2 pages, not reached: no press led to it |  |
+| ····· | `filter:OfferList` | filter | components/strategy/know/OfferList.vue, on 2 pages |  |
+| ····· | `panel:QuestionPanel` | panel | components/strategy/know/QuestionPanel.vue, on 2 pages |  |
+| ····· | `filter:VersionRecord` | filter | components/strategy/know/VersionRecord.vue, on 2 pages, not reached: no press led to it |  |
+| ····· | `filter:MarketSeries` | filter | components/strategy/markets/MarketSeries.vue, on 2 pages |  |
+| ····· | `filter:MarketWords` | filter | components/strategy/markets/MarketWords.vue, on 2 pages |  |
+| ····· | `filter:BriefRhythms` | filter | components/strategy/office/BriefRhythms.vue, on 2 pages |  |
+| ····· | `steps:AdviceRecord` | steps | components/strategy/presence/AdviceRecord.vue, on 2 pages, not reached: no press led to it |  |
+| ····· | `filter:PresenceList` | filter | components/strategy/presence/PresenceList.vue, on 6 pages |  |
+| ····· | `filter:SitePages` | filter | components/strategy/presence/SitePages.vue, on 2 pages |  |
+| ····· | `filter:ChangeList` | filter | components/strategy/rivals/ChangeList.vue, on 3 pages |  |
+| ····· | `filter:MatchList` | filter | components/strategy/rivals/MatchList.vue, on 2 pages |  |
+| ····· | `filter:OutlookList` | filter | components/strategy/rivals/OutlookList.vue, on 3 pages |  |
+| ····· | `filter:ResponseList` | filter | components/strategy/rivals/ResponseList.vue, on 2 pages |  |
 | ····· | `form:KeptViews` | form | components/workforce/KeptViews.vue |  |
 | ····· | `filter:OfficeBar` | filter | components/workforce/OfficeBar.vue |  |
 | ····· | `form:OfficeSheet` | form | components/workforce/OfficeSheet.vue |  |
+| ····· | `filter:NarrowBy` | filter | components/workforce/academy/NarrowBy.vue, on 5 pages |  |
+| ····· | `filter:BuildingPart` | filter | components/workforce/arrange/BuildingPart.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `filter:ChosenPanel` | filter | components/workforce/arrange/ChosenPanel.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `panel:ChosenPanel` | panel | components/workforce/arrange/ChosenPanel.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `form:LookForm` | form | components/workforce/arrange/LookForm.vue, on 4 pages |  |
+| ····· | `filter:PieceFields` | filter | components/workforce/arrange/PieceFields.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `filter:RoomFields` | filter | components/workforce/arrange/RoomFields.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `panel:Workshop` | panel | components/workforce/arrange/Workshop.vue, on 3 pages |  |
+| ····· | `filter:MonthPicker` | filter | components/workforce/cost/MonthPicker.vue, on 4 pages |  |
+| ····· | `filter:WhereItWent` | filter | components/workforce/cost/WhereItWent.vue, on 3 pages |  |
+| ····· | `steps:StepsTaken` | steps | components/workforce/gov/StepsTaken.vue, on 3 pages |  |
+| ····· | `filter:KeptPart` | filter | components/workforce/memory/KeptPart.vue, on 3 pages |  |
+| ····· | `filter:KnownPart` | filter | components/workforce/memory/KnownPart.vue, on 3 pages |  |
+| ····· | `filter:PreviewPart` | filter | components/workforce/memory/PreviewPart.vue, on 3 pages |  |
+| ····· | `form:QuestionForm` | form | components/workforce/memory/QuestionForm.vue, on 3 pages |  |
+| ····· | `filter:QuestionForm` | filter | components/workforce/memory/QuestionForm.vue, on 3 pages |  |
+| ····· | `filter:ReadsPart` | filter | components/workforce/memory/ReadsPart.vue, on 3 pages |  |
+| ····· | `panel:FigurePanel` | panel | components/workforce/office/FigurePanel.vue, on 3 pages |  |
+| ····· | `panel:RoomPanel` | panel | components/workforce/office/RoomPanel.vue, on 3 pages |  |
+| ····· | `steps:StepsOf@StepsOf~2` | steps | components/workforce/office/StepsOf.vue, on 3 pages |  |
+| ····· | `filter:HeardPart` | filter | components/workforce/ops/HeardPart.vue, on 3 pages |  |
+| ····· | `form:KeepPart` | form | components/workforce/plan/KeepPart.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `steps:PlanSteps` | steps | components/workforce/plan/PlanSteps.vue, on 4 pages |  |
+| ····· | `panel:AdviceReasons` | panel | components/workforce/quality/AdviceReasons.vue, on 7 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `filter:MonthsPart` | filter | components/workforce/quality/MonthsPart.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `form:GiveFeedback` | form | components/workforce/shared/GiveFeedback.vue, on 3 pages |  |
+| ····· | `filter:LookChoice` | filter | components/workforce/shared/LookChoice.vue, on 7 pages |  |
+| ····· | `panel:TalkWith` | panel | components/workforce/shared/TalkWith.vue, on 4 pages |  |
+| ····· | `filter:LinesEditor` | filter | components/workforce/studio/LinesEditor.vue, on 5 pages |  |
+| ····· | `filter:RoleChoice` | filter | components/workforce/studio/RoleChoice.vue, on 3 pages |  |
+| ····· | `filter:SkillsEditor` | filter | components/workforce/studio/SkillsEditor.vue, on 5 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `form:StepForm@StepForm~2` | form | components/workforce/studio/StepForm.vue, on 5 pages |  |
+| ····· | `filter:StepsBoard` | filter | components/workforce/studio/StepsBoard.vue, on 4 pages |  |
+| ····· | `steps:StepsBoard` | steps | components/workforce/studio/StepsBoard.vue, on 4 pages |  |
+| ····· | `form:WritePoint` | form | components/workforce/talk/WritePoint.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `form:AnswerForm` | form | components/workforce/work/AnswerForm.vue, on 3 pages |  |
+| ····· | `steps:RunSteps` | steps | components/workforce/work/RunSteps.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `filter:WorkList` | filter | components/workforce/work/WorkList.vue, on 3 pages |  |
+| ····· | `filter:ComparePage@ComparePage` | filter | pages/strategy/group/ComparePage.vue, on 2 pages |  |
+| ····· | `filter:IncidentsPage` | filter | pages/strategy/guard/IncidentsPage.vue, on 2 pages |  |
+| ····· | `filter:RemediesPage` | filter | pages/strategy/guard/RemediesPage.vue, on 2 pages |  |
+| ····· | `filter:OnboardingPage` | filter | pages/strategy/know/OnboardingPage.vue, on 2 pages |  |
+| ····· | `filter:CoveragePage` | filter | pages/strategy/look/CoveragePage.vue, on 2 pages |  |
+| ····· | `filter:FindsPage` | filter | pages/strategy/look/FindsPage.vue, on 2 pages |  |
+| ····· | `filter:ResearchPage` | filter | pages/strategy/look/ResearchPage.vue, on 2 pages |  |
+| ····· | `filter:BriefingsPage` | filter | pages/strategy/office/BriefingsPage.vue, on 2 pages |  |
+| ····· | `form:OfficePage` | form | pages/strategy/office/OfficePage.vue, on 2 pages |  |
+| ····· | `panel:AcademyEmployeePage` | panel | pages/workforce/academy/AcademyEmployeePage.vue, on 3 pages |  |
+| ····· | `panel:LessonPage` | panel | pages/workforce/academy/LessonPage.vue, on 3 pages |  |
+| ····· | `form:AskPage` | form | pages/workforce/chief/AskPage.vue, on 3 pages |  |
+| ····· | `filter:ProjectsPage` | filter | pages/workforce/chief/ProjectsPage.vue, on 3 pages |  |
+| ····· | `panel:ApprovalPage` | panel | pages/workforce/gov/ApprovalPage.vue, on 3 pages |  |
+| ····· | `filter:ApprovalsPage@ApprovalsPage~2` | filter | pages/workforce/gov/ApprovalsPage.vue, on 3 pages |  |
+| ····· | `filter:TrailPage` | filter | pages/workforce/gov/TrailPage.vue, on 3 pages |  |
+| ····· | `panel:MemoryItemPage` | panel | pages/workforce/memory/MemoryItemPage.vue, on 3 pages |  |
+| ····· | `panel:OfficePage` | panel | pages/workforce/office/OfficePage.vue, on 3 pages |  |
+| ····· | `filter:SchedulesPage` | filter | pages/workforce/ops/SchedulesPage.vue, on 3 pages |  |
+| ····· | `filter:EmployeesPage` | filter | pages/workforce/people/EmployeesPage.vue, on 3 pages |  |
+| ····· | `filter:EmployeePage` | filter | pages/workforce/quality/EmployeePage.vue, on 3 pages |  |
+| ····· | `filter:PerformancePage` | filter | pages/workforce/quality/PerformancePage.vue, on 3 pages |  |
+| ····· | `filter:ReviewsPage` | filter | pages/workforce/quality/ReviewsPage.vue, on 3 pages |  |
+| ····· | `filter:SkillsPage` | filter | pages/workforce/skills/SkillsPage.vue, on 3 pages |  |
+| ····· | `filter:ComparePage@ComparePage~2` | filter | pages/workforce/studio/ComparePage.vue, on 3 pages |  |
+| ····· | `panel:NewEmployeePage` | panel | pages/workforce/studio/NewEmployeePage.vue, on 3 pages |  |
+| ····· | `panel:TemplatePage` | panel | pages/workforce/studio/TemplatePage.vue, on 3 pages |  |
+| ····· | `panel:VersionPage` | panel | pages/workforce/studio/VersionPage.vue, on 3 pages |  |
+| ····· | `form:AssistantPage@AssistantPage~2` | form | pages/workforce/talk/AssistantPage.vue, on 3 pages |  |
+| ····· | `filter:ResultsPage` | filter | pages/workforce/work/ResultsPage.vue, on 3 pages |  |
 | ····· | `paper:csv` | paper | backend/app/Domain/Reporting/ReportWriter.php | Arabic, English, many rows, nothing in it |
 | ····· | `paper:xlsx` | paper | backend/app/Domain/Reporting/ReportWriter.php | Arabic, English, many rows, nothing in it |
 | ····· | `paper:pdf` | paper | backend/app/Domain/Reporting/ReportWriter.php | Arabic, English, many rows, nothing in it |

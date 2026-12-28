@@ -5,10 +5,13 @@
  * What a stamp and a missing button can and cannot do is said above the documents, before one is
  * opened. A document is asked for again each time it is opened, with the key of the link in a header,
  * and stands in this tab only while it is read. How many copies are left is the server's count.
+ *
+ * The papers are what somebody came for and take the width. Who shares them, with whom, what for and until when stands beside
+ * them under the name of the house, and goes to a band over the paper while one is read.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
-import AlertBanner from '../components/AlertBanner.vue';
 import UiButton from '../components/UiButton.vue';
+import UiIcon from '../components/UiIcon.vue';
 import { saveResponse } from '../lib/download.js';
 import { formatDate, formatDateTime } from '../lib/format.js';
 import OutsideFrame from './OutsideFrame.vue';
@@ -64,12 +67,13 @@ const refused = computed(() => (key ? (refusal.value?.sentence ?? null) : say('f
 const titleOf = (paper) => either(paper.title, paper.title_ar);
 const readsApart = computed(() => open.value !== null && (open.value.paper.allows !== 'view' || (drawsHere && touched)));
 
+/** Until when leads: it is the one of them that changes what is done today. */
 const facts = computed(() => [
+    ['closes', formatDateTime(room.value?.closes_at, locale.value)],
     ['sharedBy', either(room.value?.shared_by?.name, room.value?.shared_by?.name_ar)],
     ['sharedWith', room.value?.recipient],
     ['holder', room.value?.holder],
     ['purpose', room.value?.purpose],
-    ['closes', formatDateTime(room.value?.closes_at, locale.value)],
 ].filter(([, value]) => value));
 
 const aboutPaper = (paper) => [
@@ -133,206 +137,126 @@ const busyWith = (paper, act) => under.value?.id === paper.id && under.value.act
 </script>
 
 <template>
-    <OutsideFrame
-        wide
-        :title="room?.name ?? say('room.title')"
-        :waiting="looking"
-        :refused="refused"
-        :passes="refusal?.passes"
-        @retry="enter"
-    >
-        <section v-if="open" class="reader" :aria-label="titleOf(open.paper)">
-            <div class="reader__bar">
-                <UiButton id="back" variant="ghost" @click="close">{{ say('room.back') }}</UiButton>
-                <div class="reader__acts">
-                    <a v-if="readsApart" class="reader__apart" :href="open.address" target="_blank" rel="noopener">{{ say('room.apart') }}</a>
-                    <UiButton v-if="open.paper.allows !== 'view' && drawsHere" @click="print">{{ say('room.print') }}</UiButton>
-                    <UiButton v-if="open.paper.downloads_left > 0" :loading="busyWith(open.paper, 'save')" @click="save(open.paper)">
-                        {{ say('room.save') }}
-                    </UiButton>
-                </div>
+  <OutsideFrame
+    :look="open ? 'band' : 'room'"
+    :title="room?.name ?? say('room.title')"
+    :waiting="looking"
+    :refused="refused"
+    :passes="refusal?.passes"
+    @retry="enter"
+  >
+    <template v-if="room && !open" #about>
+      <dl class="facts">
+        <div v-for="[name, value] in facts" :key="name" class="facts__one" :class="`facts__one--${name}`">
+          <dt>{{ say(`room.${name}`) }}</dt>
+          <dd><bdi>{{ value }}</bdi></dd>
+        </div>
+      </dl>
+    </template>
+
+    <section v-if="open" class="reader" :aria-label="titleOf(open.paper)">
+      <div class="reader__bar">
+        <UiButton id="back" class="reader__back" variant="ghost" @click="close"><UiIcon name="chevron" :size="18" class="reader__turned" />{{ say('room.back') }}</UiButton>
+        <div class="reader__acts">
+          <a v-if="readsApart" class="asked__way" :href="open.address" target="_blank" rel="noopener">{{ say('room.apart') }}</a>
+          <UiButton v-if="open.paper.allows !== 'view' && drawsHere" @click="print">{{ say('room.print') }}</UiButton>
+          <UiButton v-if="open.paper.downloads_left > 0" :loading="busyWith(open.paper, 'save')" @click="save(open.paper)">{{ say('room.save') }}</UiButton>
+        </div>
+      </div>
+      <div>
+        <h1 class="reader__title">{{ titleOf(open.paper) }}</h1>
+        <p class="facts-line about"><span v-for="fact in aboutPaper(open.paper)" :key="fact">{{ fact }}</span></p>
+      </div>
+
+      <p v-if="said?.saved" class="about" role="status">{{ say('room.saved', { name: said.saved }) }}</p>
+      <p v-else-if="said" class="wrong" role="alert">{{ said.cause.sentence }}</p>
+      <p v-if="cannotPrint" class="about" role="status">{{ say('room.printApart') }}</p>
+
+      <p v-if="!drawsHere">{{ say(readsApart ? 'room.noViewerApart' : 'room.noViewer') }}</p>
+      <template v-else>
+        <p v-if="touched" class="about">{{ say('room.firstPageOnly') }}</p>
+        <!-- Without the viewer's own bar: its save button would take a copy that nobody counts. -->
+        <iframe ref="frame" class="reader__frame" :src="`${open.address}#toolbar=0&navpanes=0`" :title="titleOf(open.paper)" />
+      </template>
+    </section>
+
+    <template v-else-if="room">
+      <section class="before" aria-labelledby="before">
+        <h2 id="before" class="before__name"><UiIcon name="info" :size="18" />{{ say('room.before') }}</h2>
+        <p>{{ either(meta.limits?.text, meta.limits?.text_ar) }}</p>
+        <p>{{ either(meta.recorded?.text, meta.recorded?.text_ar) }}</p>
+      </section>
+
+      <section aria-labelledby="papers">
+        <h2 id="papers" class="papers__name">{{ say('room.papers') }}</h2>
+        <p v-if="room.documents.length === 0" class="about">{{ say('room.empty') }}</p>
+        <ul v-else class="papers">
+          <li v-for="paper in room.documents" :key="paper.id" class="paper" :class="{ 'paper--shut': !paper.opens }">
+            <UiIcon name="invoices" :size="20" class="paper__sign" />
+            <div class="paper__said">
+              <p class="paper__title">{{ titleOf(paper) }}</p>
+              <p class="facts-line about"><span v-for="fact in aboutPaper(paper)" :key="fact">{{ fact }}</span></p>
+              <p v-if="under?.id === paper.id" class="about" role="status">{{ say('room.stamping') }}</p>
+              <p v-else-if="said?.id === paper.id && said.saved" class="about" role="status">{{ say('room.saved', { name: said.saved }) }}</p>
+              <p v-else-if="said?.id === paper.id" class="wrong" role="alert">{{ said.cause.sentence }}</p>
             </div>
-            <div>
-                <h2 class="t-h3 reader__title">{{ titleOf(open.paper) }}</h2>
-                <p class="t-body-sm facts-line room__about">
-                    <span v-for="fact in aboutPaper(open.paper)" :key="fact">{{ fact }}</span>
-                </p>
+            <p v-if="!paper.opens" class="about paper__acts">{{ say('room.shut') }}</p>
+            <div v-else class="paper__acts">
+              <UiButton
+                v-if="paper.downloads_left > 0"
+                variant="ghost"
+                :loading="busyWith(paper, 'save')"
+                :disabled="under !== null"
+                :aria-label="say('room.about', { act: say('room.save'), title: titleOf(paper) })"
+                @click="save(paper)"
+              >{{ say('room.save') }}</UiButton>
+              <UiButton
+                :loading="busyWith(paper, 'read')"
+                :disabled="under !== null"
+                :aria-label="say('room.about', { act: say('room.read'), title: titleOf(paper) })"
+                @click="read(paper)"
+              >{{ say('room.read') }}</UiButton>
             </div>
-
-            <p v-if="said?.saved" class="t-body-sm room__said" role="status">{{ say('room.saved', { name: said.saved }) }}</p>
-            <p v-else-if="said" class="t-body-sm room__wrong" role="alert">{{ said.cause.sentence }}</p>
-            <p v-if="cannotPrint" class="t-body-sm room__said" role="status">{{ say('room.printApart') }}</p>
-
-            <p v-if="!drawsHere" class="t-body">{{ say(readsApart ? 'room.noViewerApart' : 'room.noViewer') }}</p>
-            <template v-else>
-                <p v-if="touched" class="t-body-sm room__about">{{ say('room.firstPageOnly') }}</p>
-                <!-- Without the viewer's own bar: its save button would take a copy that nobody counts. -->
-                <iframe ref="frame" class="reader__frame" :src="`${open.address}#toolbar=0&navpanes=0`" :title="titleOf(open.paper)" />
-            </template>
-        </section>
-
-        <template v-else-if="room">
-            <dl class="room__facts">
-                <div v-for="[name, value] in facts" :key="name" class="room__fact">
-                    <dt class="t-label">{{ say(`room.${name}`) }}</dt>
-                    <dd>{{ value }}</dd>
-                </div>
-            </dl>
-
-            <AlertBanner tone="info" :title="say('room.before')" :body="either(meta.limits?.text, meta.limits?.text_ar)">
-                <p class="t-body-sm room__recorded">{{ either(meta.recorded?.text, meta.recorded?.text_ar) }}</p>
-            </AlertBanner>
-
-            <section class="room__papers">
-                <h2 class="t-h3 room__heading">{{ say('room.papers') }}</h2>
-                <p v-if="room.documents.length === 0" class="t-body room__about">{{ say('room.empty') }}</p>
-                <ul v-else class="room__list">
-                    <li v-for="paper in room.documents" :key="paper.id" class="room__paper">
-                        <div class="room__name">
-                            <p class="room__title">{{ titleOf(paper) }}</p>
-                            <p class="t-body-sm facts-line room__about">
-                                <span v-for="fact in aboutPaper(paper)" :key="fact">{{ fact }}</span>
-                            </p>
-                            <p v-if="under?.id === paper.id" class="t-body-sm room__about" role="status">{{ say('room.stamping') }}</p>
-                            <p v-else-if="said?.id === paper.id && said.saved" class="t-body-sm room__said" role="status">{{ say('room.saved', { name: said.saved }) }}</p>
-                            <p v-else-if="said?.id === paper.id" class="t-body-sm room__wrong" role="alert">{{ said.cause.sentence }}</p>
-                        </div>
-                        <p v-if="!paper.opens" class="t-body-sm room__about">{{ say('room.shut') }}</p>
-                        <div v-else class="room__acts">
-                            <UiButton
-                                :loading="busyWith(paper, 'read')"
-                                :disabled="under !== null"
-                                :aria-label="say('room.about', { act: say('room.read'), title: titleOf(paper) })"
-                                @click="read(paper)"
-                            >
-                                {{ say('room.read') }}
-                            </UiButton>
-                            <UiButton
-                                v-if="paper.downloads_left > 0"
-                                variant="ghost"
-                                :loading="busyWith(paper, 'save')"
-                                :disabled="under !== null"
-                                :aria-label="say('room.about', { act: say('room.save'), title: titleOf(paper) })"
-                                @click="save(paper)"
-                            >
-                                {{ say('room.save') }}
-                            </UiButton>
-                        </div>
-                    </li>
-                </ul>
-            </section>
-        </template>
-    </OutsideFrame>
+          </li>
+        </ul>
+      </section>
+    </template>
+  </OutsideFrame>
 </template>
 
 <style scoped>
-.room__facts {
-    margin: 0;
-    display: grid;
-    gap: var(--space-2) var(--space-5);
-}
-.room__fact dt {
-    color: var(--text-muted);
-}
-.room__fact dd {
-    margin: var(--space-1) 0 0;
-    max-width: 66ch;
-    overflow-wrap: anywhere;
-}
-.room__recorded {
-    margin: var(--space-2) 0 0;
-    color: var(--text-muted);
-}
-.room__heading,
-.room__title,
-.room__about,
-.room__said,
-.room__wrong,
-.reader__title {
-    margin: 0;
-}
-.room__title,
-.reader__title {
-    font-weight: 500;
-    overflow-wrap: anywhere;
-}
-.room__about,
-.room__said {
-    color: var(--text-muted);
-}
-.room__wrong {
-    color: var(--danger-text);
-}
-.room__list {
-    margin: var(--space-2) 0 0;
-    padding: 0;
-    list-style: none;
-}
-.room__paper {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2) var(--space-4);
-    padding-block: var(--space-4);
-    border-block-start: 1px solid var(--border);
-}
-.room__name {
-    flex: 1 1 260px;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-}
-.room__acts,
-.reader__acts {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-}
-.reader {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-}
-.reader__bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2);
-}
-/* Its words begin where the title above it does, and not where its padding ends. */
-#back { margin-inline-start: calc(-1 * var(--space-4)); }
-.reader__apart {
-    display: inline-flex;
-    align-items: center;
-    min-height: 36px;
-    padding-inline: var(--space-3);
-    color: var(--brand-ink);
-    text-decoration-line: underline;
-    font-size: var(--type-1);
-    font-weight: 500;
-}
-.reader__frame {
-    width: 100%;
-    height: calc(100dvh - 220px);
-    min-height: 420px;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-sm);
-    background: var(--surface-sunken);
-}
+p { margin: 0; }
+.about { color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
+.wrong { color: var(--critical); font-size: var(--type-1); line-height: var(--leading-body); }
 
-/* Name and value side by side once there is width for both. */
-@media (min-width: 640px) {
-    .room__fact {
-        display: grid;
-        grid-template-columns: 160px 1fr;
-        align-items: baseline;
-    }
-    .room__fact dd {
-        margin: 0;
-    }
-}
+/* On the tile of the house. */
+.facts { display: grid; gap: var(--space-4); margin: var(--space-3) 0 0; }
+.facts__one { min-width: 0; }
+.facts dt { color: var(--text-3); font-size: var(--type-0); font-weight: 400; }
+.facts dd { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
+.facts__one--closes dd { font-size: var(--type-3); }
+@media (max-width: 899px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2) var(--space-4); } .facts__one:is(.facts__one--closes, .facts__one--purpose) { grid-column: 1 / -1; } }
+
+.before { display: grid; gap: var(--space-2); max-width: 74ch; color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
+.before__name { display: flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--text); font-size: var(--type-2); }
+
+.papers__name { margin: 0 0 var(--space-3); padding-block-end: var(--space-3); border-block-end: 1px solid var(--line); font-size: var(--type-2); }
+.papers { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.paper { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-4); min-height: 72px; padding-block: var(--space-2); }
+.paper__sign { align-self: start; height: 1lh; color: var(--text-3); }
+.paper__said { display: grid; gap: var(--space-1); min-width: 0; }
+.paper__title { font-size: var(--type-3); line-height: var(--leading-head); overflow-wrap: anywhere; }
+.paper--shut .paper__title { color: var(--text-2); }
+.paper__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+@media (max-width: 639px) { .paper { grid-template-columns: auto minmax(0, 1fr); } .paper__acts { grid-column: 2; flex-direction: row-reverse; justify-content: flex-end; } }
+
+.reader { display: grid; gap: var(--space-3); }
+.reader__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+/* Its mark begins where the title under it does, and not where its padding ends. */
+.reader__back { margin-inline-start: calc(-1 * var(--space-4)); }
+.reader__turned { transform: rotate(180deg); }
+html[dir='rtl'] .reader__turned { transform: none; }
+.reader__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
+.reader__title { margin: 0; font-size: var(--type-4); font-weight: 400; line-height: var(--leading-head); overflow-wrap: anywhere; }
+.reader__frame { width: 100%; height: calc(100dvh - 260px); min-height: 420px; border: 0; border-radius: var(--corner-inner); background: var(--up); }
 </style>

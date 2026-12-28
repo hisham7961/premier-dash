@@ -14,6 +14,7 @@ import SegmentedTabs from './SegmentedTabs.vue';
 import ViewChoices from './legal/ViewChoices.vue';
 import { useFilterStore, RANGE_PRESETS, companyGroups, keptTwiceAmong } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
+import CompanyMark from './CompanyMark.vue';
 import { useI18n } from '../i18n/index.js';
 
 const props = defineProps({
@@ -25,8 +26,8 @@ const props = defineProps({
      * The sheet holds four questions and the period is the first of them, so a reader who
      * opened it to change company landed on the date presets and had to look for the company
      * chips below them. That is most of why note 1 reads as "the company selector is missing"
-     * when it has been here all along. Nothing about the sheet's structure changes — the
-     * section asked for is scrolled to and its first control focused.
+     * when it has been here all along. So the question somebody came with gives the sheet its
+     * name and stands first, and its first control has the keyboard. The others follow.
      *
      * `jurisdiction` is the exception: the registers of the Legal & Compliance Center have no
      * period, currency or tax basis, so for them the sheet holds their own choices alone.
@@ -98,7 +99,8 @@ watch(
  */
 function revealCompanies() {
     requestAnimationFrame(() => {
-        const section = companySection.value;
+        // One of a list, because the order of the sections is one.
+        const section = [companySection.value].flat()[0];
         if (!section) return;
 
         section.scrollIntoView?.({ block: 'nearest' });
@@ -106,7 +108,15 @@ function revealCompanies() {
     });
 }
 
-const presets = computed(() => [...RANGE_PRESETS, 'custom'].map((key) => ({ value: key, label: t(`range.${key}`) })));
+/** What somebody came for stands first and names the sheet. */
+const order = computed(() => (props.section === 'companies' ? ['companies', 'range'] : ['range', 'companies']));
+const title = computed(() => t({ jurisdiction: 'legal.view.title', companies: 'filters.companies' }[props.section] ?? 'filters.range'));
+
+/** The days back from today, the weeks and months, and the longer ones: three lines to look in and not one heap. */
+const kindOf = (key) => (/week|month/.test(key) ? 1 : /quarter|year|custom/.test(key) ? 2 : 0);
+const presets = computed(() => [0, 1, 2].map((kind) => [...RANGE_PRESETS, 'custom']
+    .filter((key) => kindOf(key) === kind)
+    .map((key) => ({ value: key, label: t(`range.${key}`) }))));
 
 /* Currencies on offer are the ones the companies in scope actually use, plus the user's own
    reporting currency — not a hardcoded list, which would go stale the moment a company is
@@ -228,36 +238,38 @@ function apply() {
 </script>
 
 <template>
-    <UiModal lightly :open="open" :title="t(legal ? 'legal.view.title' : 'filters.range')" @close="$emit('close')">
+    <UiModal lightly :open="open" :title="title" @close="$emit('close')">
         <ViewChoices v-if="legal" v-model="view" :follows="follows" />
         <div v-else class="sheet">
-            <div class="sheet__section">
-                <p class="t-label sheet__legend">{{ t('filters.range') }}</p>
-                <div class="presets">
-                    <button
-                        v-for="preset in presets"
-                        :key="preset.value"
-                        type="button"
-                        class="preset"
-                        :class="{ 'preset--active': preset.value === range }"
-                        @click="range = preset.value"
-                    >
-                        {{ preset.label }}
-                    </button>
+            <template v-for="(part, at) in order" :key="part">
+            <section v-if="part === 'range'" class="sheet__section">
+                <h3 class="sheet__legend" :class="{ 'sr-only': at === 0 }">{{ t('filters.range') }}</h3>
+                <div class="periods">
+                    <div v-for="(kind, nth) in presets" :key="nth" class="presets">
+                        <button
+                            v-for="preset in kind"
+                            :key="preset.value"
+                            type="button"
+                            class="preset"
+                            :class="{ 'preset--active': preset.value === range }"
+                            :aria-pressed="preset.value === range ? 'true' : 'false'"
+                            @click="range = preset.value"
+                        >
+                            {{ preset.label }}
+                        </button>
+                    </div>
                 </div>
-            </div>
-
-            <div v-if="range === 'custom'" class="sheet__row">
-                <UiField :label="t('filters.start')" for-id="range-start">
-                    <UiInput id="range-start" v-model="start" type="date" />
-                </UiField>
-                <UiField :label="t('filters.end')" for-id="range-end">
-                    <UiInput id="range-end" v-model="end" type="date" />
-                </UiField>
-            </div>
-
-            <div v-if="auth.companies.length > 1" ref="companySection" class="sheet__section">
-                <p class="t-label sheet__legend">{{ t('filters.companies') }}</p>
+                <div v-if="range === 'custom'" class="sheet__row">
+                    <UiField :label="t('filters.start')" for-id="range-start">
+                        <UiInput id="range-start" v-model="start" type="date" />
+                    </UiField>
+                    <UiField :label="t('filters.end')" for-id="range-end">
+                        <UiInput id="range-end" v-model="end" type="date" />
+                    </UiField>
+                </div>
+            </section>
+            <section v-else-if="auth.companies.length > 1" ref="companySection" class="sheet__section">
+                <h3 class="sheet__legend" :class="{ 'sr-only': at === 0 }">{{ t('filters.companies') }}</h3>
 
                 <!--
                     "All companies" means every company in every account, so with more than one
@@ -286,7 +298,7 @@ function apply() {
                     :class="{ 'group--titled': showAccounts && group.name }"
                 >
                     <div v-if="showAccounts && group.name" class="group__head">
-                        <p class="t-label group__name">
+                        <p class="group__name">
                             <span class="sr-only">{{ t('filters.connection') }}: </span>
                             <bdi>{{ group.name }}</bdi>
                         </p>
@@ -328,18 +340,20 @@ function apply() {
                             :aria-pressed="!everyCompany && companies.includes(company.id) ? 'true' : 'false'"
                             @click="toggleCompany(company.id)"
                         >
+                            <CompanyMark :company="company" :on-bone="!everyCompany && companies.includes(company.id)" />
                             <bdi>{{ company.display_name ?? company.name }}</bdi>
                         </button>
                     </div>
                 </div>
 
                 <div aria-live="polite">
-                    <p v-if="companies.length > 1" class="t-body-sm sheet__note">{{ t('filters.addedUp') }}</p>
-                    <p v-for="pair in keptTwice" :key="`${pair.one}|${pair.other}`" class="t-body-sm sheet__note sheet__note--look">
+                    <p v-if="companies.length > 1" class="sheet__note">{{ t('filters.addedUp') }}</p>
+                    <p v-for="pair in keptTwice" :key="`${pair.one}|${pair.other}`" class="sheet__note sheet__note--look">
                         {{ t('filters.keptTwice', pair) }}
                     </p>
                 </div>
-            </div>
+            </section>
+            </template>
 
             <div class="sheet__row">
                 <UiField :label="t('filters.currency')" for-id="range-currency">
@@ -355,7 +369,7 @@ function apply() {
                 </UiField>
             </div>
 
-            <p v-if="error" class="t-body-sm sheet__error" role="alert">{{ error }}</p>
+            <p v-if="error" class="sheet__error" role="alert">{{ error }}</p>
         </div>
 
         <template #footer>
@@ -367,111 +381,39 @@ function apply() {
 </template>
 
 <style scoped>
-.sheet {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-}
-.sheet__section {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-}
-.sheet__legend {
-    margin: 0;
-    color: var(--text-muted);
-}
-.sheet__row {
-    display: grid;
-    gap: var(--space-3);
-    grid-template-columns: 1fr;
-}
-@media (min-width: 560px) {
-    .sheet__row {
-        grid-template-columns: 1fr 1fr;
-    }
-}
-.presets {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-}
-/* Groups sit directly under the "All companies" row; only a titled group needs separating,
-   and a hairline does that better than a gap. */
-.group {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-}
-.group--titled {
-    padding-block-start: var(--space-3);
-    border-block-start: 1px solid var(--border);
-}
-.group__head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-2);
-}
-.group__name {
-    margin: 0;
-    color: var(--text-muted);
-    /* An Odoo account name is a business's own name: whichever script it is written in, it
-       keeps its own direction inside a page of the other one. */
-    unicode-bidi: isolate;
-}
-.group__all {
+.sheet { display: grid; gap: var(--space-6); }
+.sheet__section { display: grid; gap: var(--space-3); min-width: 0; }
+.sheet__legend { margin: 0; color: var(--text-2); font-size: var(--type-2); font-weight: 400; line-height: var(--leading-head); }
+.sheet__row { display: grid; gap: var(--space-4); }
+@media (min-width: 560px) { .sheet__row { grid-template-columns: 1fr 1fr; } }
+
+.periods { display: grid; gap: var(--space-4); }
+.presets { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.preset, .group__all {
     border: 0;
-    background: transparent;
-    /* The house ink for brand tints. `scopeSwitcher.test.mjs` measures this control's own
-       pair: `--brand-800` is 11.62:1 and 10.72:1 on the dark `--surface` and `--brand-50`,
-       and 11.42:1 and 10.22:1 in the light theme. The chips below read `--brand-ink`, which
-       is the piece of work this comment used to defer: `--brand-600` was ink and fill both,
-       and as ink it measured 3.88:1 on the dark card and 3.58:1 on `--brand-50`. */
-    color: var(--brand-800);
-    font: inherit;
-    font-size: var(--type-0);
-    font-weight: 500;
-    padding: var(--space-1) var(--space-2);
-    margin-inline-end: calc(-1 * var(--space-2));
-    border-radius: var(--radius-sm);
-    cursor: pointer;
-    min-height: 28px;
-    white-space: nowrap;
-}
-.group__all:hover,
-.group__all:focus-visible {
-    background: var(--brand-50);
-}
-.group__all--active {
-    background: var(--brand-50);
-}
-.preset {
-    border: 1px solid var(--border-strong);
-    background: var(--surface);
-    color: var(--text);
     border-radius: var(--corner-pill);
-    padding: var(--space-2) var(--space-3);
+    background: var(--control);
+    color: var(--text);
     font: inherit;
     font-size: var(--type-1);
-    font-weight: 500;
     cursor: pointer;
-    min-height: 32px;
+    transition: background-color var(--time-quick) var(--spring), color var(--time-quick) var(--spring);
 }
-.preset--active {
-    background: var(--brand-50);
-    border-color: var(--brand-500);
-    color: var(--brand-ink);
-}
-.sheet__note {
-    margin: var(--space-1) 0 0;
-    color: var(--text-muted);
-}
-.sheet__note--look {
-    color: var(--warning-text);
-}
-.sheet__error {
-    margin: 0;
-    color: var(--danger-text);
-}
+.preset { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; padding: var(--space-1) var(--space-4); text-align: start; }
+.preset:hover, .group__all:hover { background: var(--control-lit); }
+.preset--active, .preset--active:hover, .group__all--active, .group__all--active:hover { background: var(--bone); color: var(--on-bone); }
+/* The colour the owner gave a company, beside its name and never in place of it. */
+
+/* The companies of one account stand under its name; the room between two of them parts them. */
+.group { display: grid; gap: var(--space-2); }
+.group--titled { padding-block-start: var(--space-2); }
+.group__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-3); }
+.group__name { margin: 0; color: var(--text-3); font-size: var(--type-1); unicode-bidi: isolate; }
+.group__all { min-height: 32px; padding: 0 var(--space-3); background: none; color: var(--text-2); font-size: var(--type-0); white-space: nowrap; }
+
+.sheet__note, .sheet__error { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.sheet__note { color: var(--text-3); }
+.sheet__note + .sheet__note { margin-block-start: var(--space-1); }
+.sheet__note--look { color: var(--watch); }
+.sheet__error { color: var(--critical); }
 </style>

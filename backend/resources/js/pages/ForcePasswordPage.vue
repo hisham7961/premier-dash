@@ -21,27 +21,45 @@
  * a stored setting and a page that states its own number is a page that will one day state the
  * wrong one.
  */
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import EntranceFrame from '../components/frame/EntranceFrame.vue';
+import SecretInput from '../components/ui/SecretInput.vue';
+import UiIcon from '../components/UiIcon.vue';
 import UiButton from '../components/UiButton.vue';
 import UiField from '../components/UiField.vue';
-import UiInput from '../components/UiInput.vue';
 import { auth as authApi } from '../api/endpoints.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useUiStore } from '../stores/ui.js';
-import { useI18n } from '../i18n/index.js';
+import { LOCALES, useI18n } from '../i18n/index.js';
 import { ApiError } from '../api/client.js';
 
 const auth = useAuthStore();
 const ui = useUiStore();
 const router = useRouter();
-const { t } = useI18n();
+const { t, locale, setLocale } = useI18n();
 
 const current = ref('');
 const next = ref('');
 const confirmation = ref('');
 const busy = ref(false);
 const errors = ref({});
+/** What is wrong with none of the boxes: the server was not reached, or refused the whole of it. */
+const wrong = ref(null);
+/** One eye for the two that hold the same. */
+const shown = ref(false);
+const secretWords = computed(() => ({ show: t('auth.show'), hide: t('auth.hide'), caps: t('auth.caps'), arabic: t('auth.arabicKeys') }));
+
+async function goTo(id) {
+    await nextTick();
+    document.getElementById(id)?.focus?.();
+}
+
+/** Whoever came to an account that is not theirs, or has not been given its password, is not held here. */
+async function leave() {
+    await auth.signOut();
+    router.push('/login');
+}
 
 /*
  * The shortest password the server will take, from the signed-in account's own payload.
@@ -53,8 +71,15 @@ const errors = ref({});
 const passwordMinimum = computed(() => Number(auth.user?.security?.password_policy?.min_length ?? 4));
 
 async function submit() {
-    busy.value = true;
     errors.value = {};
+    wrong.value = null;
+    // Asked before anything is sent, and said at the box that is to be typed again.
+    if (next.value !== confirmation.value) {
+        errors.value = { password_confirmation: t('auth.notTheSame') };
+        goTo('pw-confirm');
+        return;
+    }
+    busy.value = true;
     try {
         await authApi.changePassword({
             current_password: current.value,
@@ -69,8 +94,9 @@ async function submit() {
             errors.value = Object.fromEntries(
                 Object.entries(cause.errors ?? {}).map(([key, messages]) => [key, messages[0]]),
             );
+            goTo(errors.value.current_password ? 'pw-current' : 'pw-new');
         } else {
-            errors.value = { password: cause.message };
+            wrong.value = cause.message;
         }
     } finally {
         busy.value = false;
@@ -79,44 +105,39 @@ async function submit() {
 </script>
 
 <template>
-    <form class="pw" @submit.prevent="submit">
-        <h1 class="t-h2 pw__title">{{ t('auth.mustChangeTitle') }}</h1>
-        <p class="t-body-sm pw__hint">{{ t('auth.mustChangeHint') }}</p>
+  <EntranceFrame :name="t('app.name')" :notice="t('auth.privateNotice')" :languages="LOCALES" :locale="locale" :label="t('app.language')" @choose="setLocale">
+    <form class="asked" @submit.prevent="submit">
+      <div class="asked__head">
+        <h1 class="asked__title">{{ t('auth.mustChangeTitle') }}</h1>
+        <p>{{ t('auth.mustChangeHint') }}</p>
+        <p v-if="auth.user?.name" class="asked__who"><bdi>{{ auth.user.name }}</bdi><button type="button" class="asked__way" @click="leave">{{ t('app.signOut') }}</button></p>
+      </div>
 
-        <UiField :label="t('auth.currentPassword')" for-id="pw-current" :error="errors.current_password" required>
-            <UiInput id="pw-current" v-model="current" type="password" autocomplete="current-password" />
+      <!-- For a password manager, which keeps a password under the name that stands beside it. -->
+      <input class="sr-only" type="text" autocomplete="username" :value="auth.user?.email ?? auth.user?.username ?? auth.user?.name" readonly tabindex="-1" aria-hidden="true" />
+
+      <UiField :label="t('auth.currentPassword')" for-id="pw-current" :error="errors.current_password" required>
+        <SecretInput id="pw-current" v-model="current" autocomplete="current-password" :words="secretWords" :invalid="Boolean(errors.current_password)" />
+      </UiField>
+
+      <div class="new">
+        <UiField :label="t('auth.newPassword')" for-id="pw-new" :error="errors.password" :hint="t('auth.passwordMin', { n: passwordMinimum })" required>
+          <SecretInput id="pw-new" v-model="next" v-model:shown="shown" autocomplete="new-password" :words="secretWords" :invalid="Boolean(errors.password)" />
         </UiField>
 
-        <UiField
-            :label="t('auth.newPassword')"
-            for-id="pw-new"
-            :error="errors.password"
-            :hint="t('auth.passwordMin', { n: passwordMinimum })"
-            required
-        >
-            <UiInput id="pw-new" v-model="next" type="password" autocomplete="new-password" />
+        <UiField :label="t('auth.confirmPassword')" for-id="pw-confirm" :error="errors.password_confirmation" required>
+          <SecretInput id="pw-confirm" v-model="confirmation" v-model:shown="shown" :eye="false" autocomplete="new-password" :words="secretWords" :invalid="Boolean(errors.password_confirmation)" />
         </UiField>
+      </div>
 
-        <UiField :label="t('auth.confirmPassword')" for-id="pw-confirm" required>
-            <UiInput id="pw-confirm" v-model="confirmation" type="password" autocomplete="new-password" />
-        </UiField>
+      <p v-if="wrong" class="asked__said asked__said--wrong" role="alert"><UiIcon name="alert" :size="18" /><span>{{ wrong }}</span></p>
 
-        <UiButton type="submit" variant="primary" block :loading="busy">{{ t('auth.changePassword') }}</UiButton>
+      <UiButton type="submit" variant="primary" block :loading="busy">{{ t('auth.changePassword') }}</UiButton>
     </form>
+  </EntranceFrame>
 </template>
 
 <style scoped>
-.pw {
-    width: 100%;
-    max-width: 420px;
-    background: var(--surface);
-    border-radius: var(--radius-xl);
-    box-shadow: var(--e2);
-    padding: var(--space-5);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-}
-.pw__title { margin: 0; }
-.pw__hint { margin: 0; color: var(--text-muted); }
+/* The two that hold the same stand together, and apart from the one that ends here. */
+.new { display: grid; gap: var(--space-4); margin-block-start: var(--space-2); }
 </style>

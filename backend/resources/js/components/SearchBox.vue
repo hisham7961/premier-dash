@@ -198,7 +198,7 @@ defineExpose({ focusField });
 </script>
 
 <template>
-    <div ref="box" class="search" :class="{ 'search--inline': inline }">
+    <div ref="box" class="search" :class="{ 'search--inline': inline, 'search--keys': keys }">
         <label class="search__label" :for="name">{{ label ?? t('search.label') }}</label>
         <UiIcon class="search__mark" name="search" :size="18" />
         <input
@@ -297,6 +297,7 @@ defineExpose({ focusField });
     text-overflow: ellipsis;
 }
 .search--inline .search__field { background: var(--up); }
+.search--keys:not(:focus-within) .search__field { padding-inline-end: calc(var(--space-8) + var(--space-3)); }
 .search__field::placeholder { color: var(--text-3); opacity: 1; }
 .search__field::-webkit-search-cancel-button { appearance: none; }
 .search__field:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; }

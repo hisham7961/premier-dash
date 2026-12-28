@@ -130,10 +130,10 @@ const readings = computed(() => props.legal.readings.map((reading) => ({
 </template>
 
 <style scoped>
-.basis { display: grid; gap: var(--space-2); padding-block: var(--space-3); border-block: 1px solid var(--border); font-size: var(--type-1); line-height: var(--leading-body); }
+.basis { display: grid; gap: var(--space-2); min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .basis__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-2); margin: 0; }
 .basis__about { font-weight: 500; overflow-wrap: anywhere; }
-.basis__more summary { cursor: pointer; width: fit-content; color: var(--brand-ink); font-weight: 500; }
+.basis__more summary { width: fit-content; min-height: 40px; align-content: center; color: var(--text); cursor: pointer; }
 .reading { margin-top: var(--space-3); }
 .reading__title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-2); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; }
 .reading__fields { margin: var(--space-1) 0 0; }
@@ -142,15 +142,13 @@ const readings = computed(() => props.legal.readings.map((reading) => ({
     grid-template-columns: minmax(0, 2fr) minmax(0, 5fr);
     gap: var(--space-1) var(--space-3);
     padding-block: var(--space-2);
-    border-block-end: 1px solid var(--border);
 }
-.reading__field:last-child { border-block-end: 0; }
-.reading__field dt { color: var(--text-muted); }
+.reading__field dt { color: var(--text-3); }
 .reading__field dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .reading__field ul { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
-.reading__field a { color: var(--brand-ink); text-decoration-line: underline; }
+.reading__field a { color: inherit; text-decoration-color: var(--edge); }
 .reading__note { display: block; font-size: var(--type-1); }
-.quiet { color: var(--text-muted); }
+.quiet { color: var(--text-3); }
 .basis__left { margin: var(--space-2) 0 0; }
 @container (max-width: 26rem) {
     .reading__field { grid-template-columns: minmax(0, 1fr); }

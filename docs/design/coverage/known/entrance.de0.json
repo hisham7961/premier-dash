@@ -1,0 +1,15 @@
+{
+  "renamed": [],
+  "reasons": [
+    {
+      "page": "login",
+      "what": "كل أرقام شركاتك في مكان واحد|Every figure from your companies",
+      "why": "It praised the product to somebody who has it. Whose house it is, is said by the mark and the name."
+    },
+    {
+      "page": "frame",
+      "what": "^لوحة بريمير$|^Premier Dashboard$|^الامتثال$|^Compliance$|^\\\"?system\\\"?|^\\\"?Owner\\\"?",
+      "why": "The name of the product stands on the door and in the title of the window, the centre is named in the list of all centres, the ground is chosen in the menu of the account between light, dark and as the machine has it, and that menu says what it is instead of the role."
+    }
+  ]
+}

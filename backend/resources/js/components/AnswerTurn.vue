@@ -20,6 +20,9 @@
  * **Warnings are part of the answer.** A figure the system did not measure, or a reference the
  * model invented, arrives as a note block in the same list, in reading order. They are not
  * styled away and they are not moved to the bottom.
+ *
+ * The answer leads: its first figure and its words are large, and the question above it is quiet. What it rests on stands
+ * together, in a margin beside it where there is room and under it where there is none.
  */
 import { computed, ref } from 'vue';
 import AlertBanner from './AlertBanner.vue';
@@ -32,7 +35,7 @@ import UiIcon from './UiIcon.vue';
 import { canSpeak, spokenText } from '../lib/voice.js';
 import { exportsApi } from '../api/endpoints.js';
 import { asWritten, inLocale } from '../lib/bilingual.js';
-import { formatDateRange, formatDateTime } from '../lib/format.js';
+import { formatDateRange, formatDateTime, formatNumber } from '../lib/format.js';
 import { isolateFigures } from './figureText.js';
 import { useOpenable } from '../composables/useOpenable.js';
 import { useI18n } from '../i18n/index.js';
@@ -119,6 +122,11 @@ const sayable = computed(
         && spokenText(props.message.blocks).length > 0,
 );
 
+/** An answer for which nothing was looked up says so. Where nobody counted, nothing is said. */
+const readNothing = computed(() => props.message.tool_calls === 0 && !props.message.legal && !props.message.sources?.length);
+const hasGround = computed(() => Boolean(answeredBy.value || props.message.model || props.message.tool_calls || props.message.created_at
+    || props.message.sources?.length || sayable.value || readNothing.value));
+
 function noteTone(block) {
     return block.tone === 'warning' ? 'warning' : 'info';
 }
@@ -180,7 +188,7 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
                 :class="{ 'turn__file--unread': !file.readable }"
                 dir="auto"
             >
-                <UiIcon name="attach" :size="13" />{{ file.name }}
+                <UiIcon name="attach" :size="14" />{{ file.name }}
             </span>
         </p>
 
@@ -189,7 +197,9 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
             this rendered for every question that carried no file — invisibly, until the footer
             gained a control and a speaker button appeared under a reader's own words.
         -->
-        <div v-if="message.role !== 'user'" class="turn__answer">
+        <div v-if="message.role !== 'user'" class="turn__answer" :class="{ 'turn__answer--grounded': hasGround }">
+          <div class="turn__said">
+            <StatusChip v-if="message.state === 'refused'" tone="warning" :label="t('assistant.refused')" />
             <!--
                 Drawn by type, never interpreted. A block the client does not recognise is
                 skipped rather than guessed at.
@@ -202,7 +212,8 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
                 </ul>
 
                 <dl v-else-if="block.type === 'figures'" class="block-figures">
-                    <div v-for="(figure, j) in block.items" :key="j" class="block-figures__pair">
+                    <!-- The first is the one the answer is about. -->
+                    <div v-for="(figure, j) in block.items" :key="j" class="block-figures__pair" :class="{ 'block-figures__pair--first': j === 0 }">
                         <dt>{{ figure.label }}</dt>
                         <dd dir="ltr">{{ figure.value }}</dd>
                     </div>
@@ -219,7 +230,7 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
                         <caption v-if="block.title" dir="auto">{{ block.title }}</caption>
                         <thead>
                             <tr>
-                                <th v-for="column in block.columns" :key="column.key">
+                                <th v-for="column in block.columns" :key="column.key" scope="col" :class="{ 'block-table__num': column.kind === 'metric' }">
                                     {{ column.label }}
                                 </th>
                             </tr>
@@ -320,369 +331,127 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
             <!-- What an answer about the law stands on. Null for an answer about anything else. -->
             <LegalBasis v-if="message.legal" :legal="message.legal" />
 
+          </div>
+
+          <aside v-if="hasGround" class="turn__ground" :aria-label="t('assistant.restsOn')">
             <!-- Citations the application built from records it read. -->
-            <ul v-if="message.sources && message.sources.length" class="sources">
+            <template v-if="message.sources && message.sources.length">
+              <p class="turn__groundName">{{ t('assistant.restsOn') }}</p>
+              <ul class="sources">
                 <li v-for="(source, i) in message.sources" :key="i">
-                    <router-link
-                        v-if="internal(source.href)"
-                        :to="source.href"
-                        class="sources__item sources__item--link"
-                    >
-                        <UiIcon name="link" :size="12" />
-                        <span dir="auto">{{ cited(source) }}</span>
-                    </router-link>
-                    <span v-else class="sources__item" dir="auto">{{ cited(source) }}</span>
+                    <router-link v-if="internal(source.href)" :to="source.href"><bdi>{{ cited(source) }}</bdi></router-link>
+                    <bdi v-else>{{ cited(source) }}</bdi>
                 </li>
-            </ul>
+              </ul>
+            </template>
+            <p v-else-if="readNothing">{{ t('assistant.nothingRead') }}</p>
 
-            <p v-if="answeredBy || message.model || message.tool_calls || message.created_at || sayable" class="turn__foot">
-                <StatusChip
-                    v-if="message.state === 'refused'"
-                    tone="warning"
-                    :label="t('assistant.refused')"
-                />
+            <div class="turn__foot">
                 <span v-if="answeredBy">{{ t('assistant.answeredBy', { who: answeredBy }) }}</span>
-                <span v-if="message.tool_calls">
-                    {{ tn('assistant.lookups', message.tool_calls, { n: message.tool_calls }) }}
-                </span>
-                <span v-if="message.model">{{ message.model }}</span>
+                <span v-if="message.tool_calls">{{ isolateFigures(tn('assistant.lookups', message.tool_calls, { n: formatNumber(message.tool_calls, { locale }) })) }}</span>
+                <bdi v-if="message.model" class="turn__model">{{ message.model }}</bdi>
                 <!-- An answer is kept as it was given, and its figures are those of that moment. -->
-                <time v-if="message.created_at" :datetime="message.created_at">{{
-                    isolateFigures(t('assistant.givenAt', { when: formatDateTime(message.created_at, locale) }))
-                }}</time>
+                <time v-if="message.created_at" :datetime="message.created_at">{{ isolateFigures(t('assistant.givenAt', { when: formatDateTime(message.created_at, locale) })) }}</time>
+            </div>
 
-                <!--
-                    Read aloud, on this device. No model, no network, no approval:
-                    `speechSynthesis` reads text already on the screen. The prose and the
-                    figures are read; the table is not, because twelve rows of numbers with no
-                    column names, spoken, is worse than silence.
-                -->
-                <button
-                    v-if="sayable"
-                    type="button"
-                    class="turn__speak"
-                    :class="{ 'turn__speak--on': speaking === message.id }"
-                    :title="speaking === message.id ? t('assistant.readAloudStop') : t('assistant.readAloud')"
-                    @click="$emit('speak', message)"
-                >
-                    <UiIcon :name="speaking === message.id ? 'close' : 'speaker'" :size="13" />
-                    <span class="sr-only">
-                        {{ speaking === message.id ? t('assistant.readAloudStop') : t('assistant.readAloud') }}
-                    </span>
-                </button>
-            </p>
+            <!--
+                Read aloud, on this device. No model, no network, no approval: `speechSynthesis` reads text already on the
+                screen. The prose and the figures are read; the table is not, because twelve rows of numbers with no column
+                names, spoken, is worse than silence.
+            -->
+            <button v-if="sayable" type="button" class="turn__speak" :aria-pressed="speaking === message.id" @click="$emit('speak', message)">
+                <UiIcon :name="speaking === message.id ? 'stop' : 'speaker'" :size="18" />{{ speaking === message.id ? t('assistant.readAloudStop') : t('assistant.readAloud') }}
+            </button>
+          </aside>
         </div>
     </article>
 </template>
 
 <style scoped>
-/*
- * A column, not a row: the question, the subject it was asked about and the files it carried
- * are separate lines, all aligned to the end of the thread. As a row the file names landed
- * beside the bubble instead of under it, and in Arabic they landed at the opposite edge.
- */
-.turn--user {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-}
+/* It stands on the page and in a panel beside a record: what it does follows from its own width. */
+.turn { container-type: inline-size; min-width: 0; }
+.turn--user { display: grid; justify-items: start; gap: var(--space-1); }
 
-.turn__asked {
-    margin: 0;
-    padding: var(--space-2) var(--space-3);
-    border-radius: var(--corner-inner);
-    background: var(--surface-sunken);
-    max-width: 85%;
-    line-height: var(--leading-body);
-}
+/* The question is what the answer is read by. It is somebody's own words, in the direction they were written in. */
+.turn__asked { max-width: 60ch; margin: 0; color: var(--text-2); font-size: var(--type-2); line-height: var(--leading-body); overflow-wrap: anywhere; white-space: pre-line; }
 
-/*
- * The subject line. Set above the question and smaller than it, because it is the answer to
- * "asked from where?" rather than part of the question itself.
- */
-.turn__about {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    align-items: center;
-    gap: var(--space-1) var(--space-2);
-    margin: 0 0 var(--space-1);
-    max-width: 85%;
-}
+/* Asked from where: one line over the question, smaller than it. */
+.turn__about { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin: 0; color: var(--text-3); font-size: var(--type-0); }
+.turn__about-chip { overflow-wrap: anywhere; }
+/* An identifier is one token: broken at a hyphen of its own it reads as two codes. */
+.turn__about-ref { margin-inline-start: var(--space-2); white-space: nowrap; }
+.turn__about-period { font-variant-numeric: tabular-nums; }
 
-.turn__about-chip {
-    display: inline-block;
-    padding: var(--space-1) var(--space-2);
-    border: 1px solid var(--border);
-    border-radius: var(--corner-mark);
-    color: var(--text-muted);
-    font-size: var(--type-0);
-    /* A long product name wraps inside the chip rather than widening the thread. */
-    overflow-wrap: anywhere;
-}
+/* An answer drawn partly from a file somebody sent is not the same claim as one drawn from the books alone. */
+.turn__files { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; }
+.turn__file { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--text-3); font-size: var(--type-0); overflow-wrap: anywhere; }
+.turn__file svg { flex: none; }
+.turn__file--unread { color: var(--watch); }
 
-.turn__about-ref {
-    margin-inline-start: var(--space-2);
-    font-size: var(--type-0);
-    color: var(--text-subtle);
-    /* An identifier is one token. Allowed to wrap, GLV-NIT-PF-L broke at its own
-       hyphens on a phone and read as two different codes. */
-    white-space: nowrap;
-}
+.turn__answer { display: grid; gap: var(--space-5); min-width: 0; }
+.turn__said { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-4); min-width: 0; }
 
-.turn__about-period {
-    color: var(--text-subtle);
-    font-size: var(--type-0);
-    font-variant-numeric: tabular-nums;
-}
+.block-p, .block-list { max-width: 68ch; margin: 0; font-size: var(--type-2); line-height: var(--leading-read); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.block-list { display: grid; gap: var(--space-2); padding-inline-start: 1.35em; list-style: disc; }
+.block-list li::marker { color: var(--text-3); }
 
-.turn__answer {
-    display: grid;
-    gap: var(--space-2);
-    max-width: 48rem;
-}
+/* The first figure of the answer, and what stands beside it. */
+.block-figures { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-4) var(--space-6); margin: 0; }
+.block-figures__pair { min-width: 0; }
+.block-figures__pair--first { flex: 1 0 100%; }
+.block-figures dt { color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
+.block-figures dd { margin: 0; font-size: var(--type-3); line-height: var(--leading-head); font-variant-numeric: tabular-nums; text-align: start; overflow-wrap: anywhere; }
+.block-figures dd { unicode-bidi: isolate; width: fit-content; }
+.block-figures__pair--first dd { font-size: var(--type-4); }
 
-.block-p {
-    margin: 0;
-    line-height: var(--leading-body);
-    font-variant-numeric: tabular-nums;
-}
+.block-table-wrap { overflow-x: auto; }
+.block-table { width: 100%; border-collapse: collapse; font-size: var(--type-1); }
+.block-table caption { padding-block-end: var(--space-2); font-size: var(--type-2); text-align: start; }
+.block-table th, .block-table td { padding: var(--space-2) var(--space-4); text-align: start; font-variant-numeric: tabular-nums; }
+.block-table :is(th, td):first-child { padding-inline-start: 0; }
+.block-table :is(th, td):last-child { padding-inline-end: 0; }
+.block-table th { border-block-end: 1px solid var(--line); color: var(--text-3); font-size: var(--type-0); font-weight: 400; }
+.block-table tbody tr:first-child td { padding-block-start: var(--space-3); }
+/* Under the pointer the row is held together, which no line does for it. */
+.block-table tbody tr:hover td { background: var(--up); }
+.block-table .block-table__num { text-align: end; white-space: nowrap; }
+.block-table td.block-table__num span { direction: ltr; unicode-bidi: isolate; }
+.block-table__note { margin: var(--space-3) 0 0; color: var(--text-3); font-size: var(--type-0); }
 
-.block-list {
-    display: grid;
-    gap: var(--space-1);
-    margin: 0;
-    padding-inline-start: var(--space-5);
-    list-style: disc;
-    line-height: var(--leading-body);
-    font-variant-numeric: tabular-nums;
-}
+/* A report the application ran: what it is stands before the figures it gave, and what can be done with it under that. */
+.block-report { display: grid; gap: var(--space-2); padding: var(--space-4); border-radius: var(--corner-inner); background: var(--up); }
+.block-report__head { display: grid; gap: var(--space-1); margin: 0; }
+.block-report__kicker { color: var(--text-3); font-size: var(--type-0); }
+.block-report__name { font-size: var(--type-3); line-height: var(--leading-head); }
+.block-report__how { max-width: 68ch; margin: 0; color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
+.block-report__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.block-report__open { display: inline-flex; align-items: center; min-height: 40px; padding-inline: var(--space-4); border-radius: var(--corner-pill); background: var(--control); color: inherit; font-size: var(--type-1); font-weight: 500; text-decoration: none; }
+.block-report__open:hover { background: var(--control-lit); }
 
-.block-figures {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-5);
-    margin: 0;
-    padding: var(--space-3) 0;
-    border-block: 1px solid var(--border);
-}
+/* What it rests on. */
+.turn__ground { display: grid; align-content: start; justify-items: start; gap: var(--space-3); min-width: 0; color: var(--text-3); font-size: var(--type-0); line-height: var(--leading-body); }
+.turn__ground p { margin: 0; }
+.turn__groundName { font-size: var(--type-1); }
+.sources { display: grid; gap: var(--space-2); margin: 0; padding: 0; color: var(--text-2); font-size: var(--type-1); list-style: none; }
+.sources li { overflow-wrap: anywhere; }
+.sources a { color: var(--text); text-decoration-color: var(--edge); }
+.sources a:hover { text-decoration-color: currentColor; }
+.turn__foot { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-variant-numeric: tabular-nums; }
+.turn__model { overflow-wrap: anywhere; }
+.turn__speak { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; margin-inline-start: calc(-1 * var(--space-3)); padding-inline: var(--space-3); border: 0; border-radius: var(--corner-pill); background: none; color: var(--text-2); font: inherit; font-size: var(--type-1); cursor: pointer; }
+.turn__speak:hover { background: var(--control); color: var(--text); }
+.turn__speak[aria-pressed='true'] { background: var(--bone); color: var(--on-bone); }
 
-.block-figures__pair {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
+@container (max-width: 30rem) {
+    .block-table th, .block-table td { padding-inline: var(--space-2); }
+    .block-table { font-size: var(--type-1); }
 }
-
-.block-figures dt {
-    font-size: var(--type-0);
-    color: var(--text-muted);
-}
-
-.block-figures dd {
-    margin: 0;
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-}
-
-.block-table-wrap {
-    overflow-x: auto;
-}
-
-.block-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: var(--type-1);
-}
-
-.block-table caption {
-    padding: var(--space-1) var(--space-3);
-    text-align: start;
-    font-weight: 500;
-}
-
-.block-table th,
-.block-table td {
-    padding: var(--space-2) var(--space-3);
-    border-bottom: 1px solid var(--border);
-    text-align: start;
-    font-variant-numeric: tabular-nums;
-}
-
-.block-table th {
-    color: var(--text-muted);
-    font-size: var(--type-0);
-    font-weight: 500;
-}
-
-/* Specific enough to beat `.block-table td` above, which sets `text-align: start`. */
-.block-table td.block-table__num {
-    text-align: end;
-}
-
-.block-table td.block-table__num span {
-    direction: ltr;
-    unicode-bidi: isolate;
-}
-
-.block-table__note {
-    margin: var(--space-2) 0 0;
-    color: var(--text-muted);
-    font-size: var(--type-0);
-}
-
-/*
- * The report card: a hairline and a change of surface, no shadow.
- *
- * It is not floating above the answer, it is part of it — the same reason the tables here are
- * bordered rather than raised. The name is the one thing set large; the methodology and the
- * buttons stay quiet beneath it.
- */
-.block-report {
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    background: var(--surface-sunken);
-    padding: var(--space-3) var(--space-4);
-    display: grid;
-    gap: var(--space-2);
-}
-
-.block-report__head {
-    margin: 0;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-2);
-}
-
-.block-report__kicker {
-    color: var(--text-muted);
-    font-size: var(--type-0);
-}
-
-.block-report__name {
-    font-size: var(--type-2);
-    font-weight: 500;
-}
-
-.block-report__how {
-    margin: 0;
-    color: var(--text-muted);
-    font-size: var(--type-1);
-    line-height: var(--leading-body);
-}
-
-.block-report__actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-}
-
-.block-report__open {
-    display: inline-flex;
-    align-items: center;
-    min-height: 36px;
-    padding: 0 var(--space-4);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    font-size: var(--type-1);
-    font-weight: 500;
-    color: inherit;
-    text-decoration: none;
-}
-
-.block-report__open:hover {
-    background: var(--surface-raised);
-}
-
-.sources {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-}
-
-.sources__item--link {
-    color: inherit;
-    text-decoration: none;
-}
-
-.sources__item--link:hover,
-.sources__item--link:focus-visible {
-    border-color: var(--hero);
-    color: var(--text);
-}
-
-.sources__item {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-    padding: var(--space-1) var(--space-2);
-    border: 1px solid var(--border);
-    border-radius: var(--corner-mark);
-    color: var(--text-muted);
-    font-size: var(--type-0);
-}
-
-.turn__foot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-    margin: 0;
-    color: var(--text-muted);
-    font-size: var(--type-0);
-    font-variant-numeric: tabular-nums;
-}
-
-/*
- * The files a question carried, under the question. Quiet by design — it is provenance, not
- * content — but present, because an answer drawn partly from a document someone sent in is
- * not the same claim as one drawn from the ledger alone.
- */
-.turn__files {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: var(--space-1) var(--space-2);
-    margin: var(--space-2) 0 0;
-}
-
-.turn__file {
-    display: inline-flex;
-    gap: var(--space-1);
-    align-items: center;
-    color: var(--text-muted);
-    font-size: var(--type-0);
-    overflow-wrap: anywhere;
-}
-
-.turn__file--unread {
-    color: var(--warning-text);
-}
-
-/* Read aloud, in the answer's own footer, quiet until it is doing something. */
-.turn__speak {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: var(--space-1);
-    border: 0;
-    border-radius: var(--corner-mark);
-    background: none;
-    color: var(--text-subtle);
-    cursor: pointer;
-}
-
-.turn__speak:hover {
-    color: var(--text);
-    background: var(--surface-sunken, var(--brand-50));
-}
-
-.turn__speak--on {
-    color: var(--brand-ink);
-    background: var(--brand-50);
+@container (min-width: 60rem) {
+    .turn__asked { font-size: var(--type-3); }
+    .turn__answer--grounded { grid-template-columns: minmax(0, 1fr) 15rem; gap: var(--space-6); }
+    .turn__foot { flex-direction: column; align-items: flex-start; }
+    .block-p, .block-list { font-size: var(--type-3); }
+    .block-figures dd { font-size: var(--type-4); }
+    .block-figures__pair--first dd { font-size: var(--type-6); font-weight: 300; line-height: var(--leading-tight); }
 }
 </style>

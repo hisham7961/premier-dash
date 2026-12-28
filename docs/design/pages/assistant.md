@@ -1,0 +1,29 @@
+# The assistant and the notices
+
+## `assistant`
+
+**The question.** What was answered, on what does it rest, what is not known.
+
+The page has two faces, and which one is open is in the address (`?conversation=`), so that going back leaves a conversation and a link leads to it.
+
+**With nothing open** the box to ask in leads, on the ink tile, with four questions that fill it. What was asked before stands beside it as rows: the question, the day, how long it is, and only where it is near when it goes or what keeps it.
+
+**With one open** it is read, not chatted. The question is quiet; the answer is large: its first figure at the size of a page's figure, then its words, its tables without lines between the rows, and its warnings where the server put them. In the margin of each answer stands what it rests on: the records that were read, how many times something was looked up, who answered, with which model and when. An answer for which nothing was looked up says so. In a narrow window, and in the panel beside a record, the margin follows the answer: it is the width of the answer that decides, since `AnswerTurn.vue` is drawn in both.
+
+A new question brings itself to the top of the window, so its answer is read from its beginning. The box stays at the foot.
+
+**The files** belong to the question and stand in its box: those it is about and those that want attention are in sight, the others behind one press. Each says what was read out of it, or why nothing was.
+
+**Before something goes** a dialog names what goes with it and that nothing brings it back: a conversation with its turns, a file. The act is the red one, and it says what it does.
+
+## `notifications`
+
+**The question.** What was I told, and what needs me.
+
+**What leads.** How many nobody has read yet, and one press that shows those alone. Under it what this person is not told yet, because a quiet list would read as a quiet business.
+
+**What moved.** The notices stand under the day they came, so a row needs only its hour. A notice for information says no more of itself; a warning and a critical one carry their word. One not read yet has a mark and a heavier name. One that waits for somebody stands on ground of its own with its act at its end. The whole row leads to its page.
+
+**The rules.** First how an alert reaches this person at all, because a rule that is on reaches nobody by a way that is not connected. Then what is switched off, counted, and the rules by the side of the business they speak of, in as many columns as there is room for. A limit stands under its own rule, and an empty one says that it lets every case through. What cannot be switched off comes last.
+
+Where the assistant is not ready, the reason stands in the tile over the box, where one would type, and over the conversation when one is open.

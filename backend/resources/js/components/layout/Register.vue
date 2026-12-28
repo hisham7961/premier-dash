@@ -139,7 +139,7 @@ const exceptionCounted = computed(() => props.exception !== null && props.except
 .reg__lenses { display: flex; flex-wrap: wrap; gap: var(--space-1); min-width: 0; }
 .reg__lens {
     display: inline-flex;
-    align-items: baseline;
+    align-items: center;
     gap: var(--space-2);
     min-height: 44px;
     padding-inline: var(--space-4);

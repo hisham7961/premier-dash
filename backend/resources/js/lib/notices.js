@@ -1,6 +1,7 @@
 /*
  * What the notifications page needs of a notice and of an alert, from what the server sends.
  */
+import { formatDate } from './format.js';
 
 /** The engine's severities. `critical` is what older notices call `danger`. */
 export const NOTICE_TONES = { danger: 'danger', critical: 'danger', warning: 'warning', info: 'info', success: 'positive' };
@@ -9,6 +10,41 @@ export const NOTICE_TONES = { danger: 'danger', critical: 'danger', warning: 'wa
 export const inLanguage = (item, field, locale) => (locale === 'ar'
     ? item[`${field}_ar`] || item[field]
     : item[`${field}_en`] || item[field]);
+
+/**
+ * Notices under the day they came, the newest day first, each day once.
+ *
+ * @returns {Array<{key: string, name: string, items: Array}>}
+ */
+export function daysOf(items, { t, locale, now = new Date() }) {
+    const named = (date) => formatDate(date, locale);
+    const near = { [named(now)]: t('notifications.today'), [named(new Date(now.getTime() - 86400000))]: t('notifications.yesterday') };
+    const days = new Map();
+    for (const item of items) {
+        const key = named(item.created_at);
+        if (!days.has(key)) days.set(key, { key, name: near[key] ?? key, at: item.created_at, items: [] });
+        days.get(key).items.push(item);
+    }
+
+    return [...days.values()].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+}
+
+/** Which side of the business a kind of alert speaks of. What is of no centre is of the business itself. */
+const SIDES = [
+    ['groupCompliance', /^legal_|^product_paper_/],
+    ['groupStrategy', /^strategy_|^rival_/],
+    ['groupWorkforce', /^workforce_/],
+    ['groupEnterprise', /^enterprise_/],
+];
+
+/** Alerts by the side they speak of, the business first. */
+export function sidesOf(entries, { t }) {
+    const sideOf = ({ type }) => SIDES.find(([, its]) => its.test(type))?.[0] ?? null;
+
+    return [null, ...SIDES.map(([key]) => key)]
+        .map((key) => ({ key: key ?? 'business', name: key === null ? t('notifications.business') : t(`nav.${key}`), entries: entries.filter((entry) => sideOf(entry) === key) }))
+        .filter(({ entries: its }) => its.length > 0);
+}
 
 /**
  * Where a notice leads, or null where this client has no such page.

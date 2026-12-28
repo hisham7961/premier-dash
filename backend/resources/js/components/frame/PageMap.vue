@@ -94,11 +94,12 @@ watch(() => route.path, () => { if (props.open) emit('close'); });
 .map__page {
     display: flex;
     align-items: center;
-    min-height: 38px;
+    min-height: 44px;
     color: var(--text);
     font-size: var(--type-2);
     line-height: var(--leading-head);
     text-decoration: none;
+    break-inside: avoid;
 }
 .map__page:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
 .map__page--now { font-weight: 500; }
@@ -109,6 +110,7 @@ watch(() => route.path, () => { if (props.open) emit('close'); });
 @media (min-width: 760px) {
     .map__all { grid-template-columns: 264px minmax(0, 1fr); align-content: start; column-gap: var(--space-6); min-height: 520px; }
     .map__area { grid-column: 1; }
-    .map__pages { grid-column: 2; grid-row: 1 / span 40; padding: var(--space-3) 0 0; }
+    .map__pages { grid-column: 2; grid-row: 1 / span 40; padding: var(--space-1) 0 0; }
+    .map__page { min-height: 40px; }
 }
 </style>

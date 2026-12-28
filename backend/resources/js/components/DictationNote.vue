@@ -23,8 +23,8 @@ const { t } = useI18n();
     <span class="listening__meter" aria-hidden="true">
       <span class="listening__fill" :style="{ transform: `scaleX(${Math.max(0.04, level)})` }"></span>
     </span>
-    <UiButton variant="ghost" size="sm" type="button" @click="cancel">{{ t('assistant.recordingCancel') }}</UiButton>
-    <UiButton size="sm" type="button" @click="stop">{{ t('assistant.recordingStop') }}</UiButton>
+    <UiButton variant="ghost" type="button" @click="cancel">{{ t('assistant.recordingCancel') }}</UiButton>
+    <UiButton type="button" @click="stop">{{ t('assistant.recordingStop') }}</UiButton>
   </div>
   <p v-else-if="transcribing" class="listening" role="status" aria-live="polite">{{ t('assistant.transcribing') }}</p>
   <p v-else-if="transcribed" class="listening" :class="{ 'listening--heard': heardOther !== '' }">
@@ -34,90 +34,37 @@ const { t } = useI18n();
 </template>
 
 <style scoped>
-/*
- * The recording indicator.
- *
- * Tinted with `--danger` rather than the brand colour, because every recorder the reader has
- * ever used is red while it is listening, and this is the one place in the interface where
- * borrowing a convention is better than being consistent with the rest of it.
- */
+/* Every recorder a reader has used is red while it listens: the dot and the meter are, and the words are words. */
 .listening {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--space-2) var(--space-3);
     margin: 0;
-    padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--danger);
+    padding: var(--space-2) var(--space-4);
     border-radius: var(--corner-inner);
-    background: var(--danger-tint);
-    color: var(--danger-text);
+    background: var(--up);
+    color: var(--text);
     font-size: var(--type-1);
+    line-height: var(--leading-body);
 }
+.listening--heard { color: var(--watch); }
+.listening__dot { width: 10px; height: 10px; border-radius: var(--corner-pill); background: var(--critical); animation: listening-pulse 1.1s ease-in-out infinite; }
+.listening__label { font-weight: 500; }
+.listening__clock { font-variant-numeric: tabular-nums; }
 
-.listening--heard {
-    border-color: var(--warning);
-    background: var(--warning-tint);
-    color: var(--warning-text);
-}
-
-.listening__dot {
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: var(--corner-pill);
-    background: var(--danger);
-    animation: listening-pulse 1.1s ease-in-out infinite;
-}
-
-.listening__label {
-    font-weight: 500;
-}
-
-.listening__clock {
-    font-variant-numeric: tabular-nums;
-}
-
-/*
- * The meter. Scaled rather than resized so it is a compositor transform, not a layout pass:
- * this runs on every animation frame while the microphone is live.
- */
-.listening__meter {
-    flex: 1;
-    min-width: 2.5rem;
-    height: 0.25rem;
-    border-radius: var(--corner-mark);
-    background: color-mix(in srgb, var(--danger) 22%, transparent);
-    overflow: hidden;
-}
-
-/*
- * `transform-origin` has no logical keyword — `inline-start` is not a value, and a browser
- * that is handed one falls back to the centre, which grows the meter outward from its middle
- * in both directions. So the origin is written for each direction instead, and the Arabic
- * meter fills from the right as the reader expects.
- */
-.listening__fill {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border-radius: var(--corner-mark);
-    background: var(--danger);
-    transform-origin: left center;
-    transition: transform var(--time-quick) linear;
-}
-
-[dir='rtl'] .listening__fill {
-    transform-origin: right center;
-}
+/* Scaled rather than resized: it runs on every frame while the microphone is live. */
+.listening__meter { flex: 1; min-width: 40px; height: 4px; border-radius: var(--corner-pill); background: var(--line); overflow: hidden; }
+/* `transform-origin` has no logical keyword, so the side it fills from is written for each direction. */
+.listening__fill { display: block; width: 100%; height: 100%; border-radius: var(--corner-pill); background: var(--critical); transform-origin: left center; transition: transform var(--time-quick) linear; }
+[dir='rtl'] .listening__fill { transform-origin: right center; }
 
 @keyframes listening-pulse {
     0%, 100% { opacity: 1; }
     50% { opacity: 0.25; }
 }
 
-/*
- * A pulsing dot and a sliding meter are exactly what `prefers-reduced-motion` is for. The
- * indicator still has to say it is recording, so the dot stays and stops moving.
- */
+/* The dot stays and stops moving: it still has to say that it records. */
 @media (prefers-reduced-motion: reduce) {
     .listening__dot { animation: none; }
     .listening__fill { transition: none; }

@@ -3,101 +3,81 @@
     A standalone page, not part of the single-page application: an app-store reviewer
     has no account here and should not need JavaScript, a bundle or a network round
     trip to read the policy. Everything it needs is in this file.
+
+    Whoever opens it has one question out of a dozen, so what it speaks of stands beside it, each a way to its place.
 --}}
+@php
+    // In Arabic it is called as the paper beneath calls it.
+    $called = $language === 'ar' ? 'لوحة بريمير' : config('premier.app_name', 'Premier Dashboard');
+    $parts = [];
+    $paper = preg_replace_callback('~<h2>(.*?)</h2>~su', function (array $found) use (&$parts): string {
+        $parts[] = $found[1];
+
+        return '<h2 id="part-'.count($parts).'">'.$found[1].'</h2>';
+    }, $body);
+@endphp
 <html lang="{{ $language }}" dir="{{ $direction }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    {{-- In Arabic it is called as the paper beneath calls it. --}}
-    @php($called = $language === 'ar' ? 'لوحة بريمير' : config('premier.app_name', 'Premier Dashboard'))
     <title>{{ $title }}{{ $language === 'ar' ? '،' : ',' }} {{ $called }}</title>
     <meta name="robots" content="noindex">
+    <meta name="color-scheme" content="dark light">
+    @include('house.plain')
     <style>
-        :root {
-            color-scheme: light dark;
-            --page: #ffffff;
-            --ink: #111827;
-            --muted: #4b5563;
-            --rule: #e5e7eb;
-            --quote: #f8fafc;
-            --mark: #1e1b4b;
-        }
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --page: #0b1120;
-                --ink: #e5e7eb;
-                --muted: #9ca3af;
-                --rule: #1f2937;
-                --quote: #111827;
-                --mark: #c7d2fe;
+        html { scroll-behavior: smooth; }
+        .page { display: grid; gap: 8px; max-width: 1180px; margin-inline: auto; padding: 8px; }
+        .parts { padding: 16px 24px; }
+        .parts summary { min-height: 44px; align-content: center; cursor: pointer; color: var(--text-2); }
+        .parts ol { display: grid; padding: 0; list-style: none; }
+        .parts a { display: block; padding-block: 8px; font-size: 13px; line-height: 1.6; text-decoration: none; color: var(--text-2); }
+        .parts a:hover { color: var(--text); text-decoration: underline; }
+        main { padding: 32px 24px 64px; border-radius: 26px; background: var(--tile); }
+        .paper { max-width: 68ch; font-size: 17px; line-height: 1.85; overflow-wrap: break-word; }
+        .paper > * + * { margin-block-start: 16px; }
+        .paper h1 { font-size: 28px; font-weight: 400; line-height: 1.35; }
+        .paper h1 + p { margin-block-start: 4px; color: var(--text-3); font-size: 13px; }
+        .paper h2 { margin-block-start: 48px; font-size: 20px; font-weight: 500; line-height: 1.35; scroll-margin-block-start: 24px; }
+        .paper strong { font-weight: 500; }
+        /* Arabic has no slanted letters. */
+        [lang='ar'] .paper em { color: var(--text-2); font-style: normal; }
+        .paper :is(ul, ol) { padding-inline-start: 1.35em; }
+        .paper li + li { margin-block-start: 8px; }
+        .paper li::marker { color: var(--text-3); }
+        /* Where the policy ends and what is said about it begins: two things of different kinds. */
+        .paper hr { margin-block: 48px 0; border: 0; border-block-start: 1px solid var(--line); }
+        .paper code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em; direction: ltr; unicode-bidi: isolate; }
+        .paper blockquote { margin-inline: 0; padding: 16px 24px; border-radius: 12px; background: var(--up); }
+        .paper blockquote p + p { margin-block-start: 8px; }
+        @media (min-width: 900px) {
+            .page { grid-template-columns: 280px minmax(0, 1fr); align-items: start; padding: 16px; }
+            .beside { position: sticky; inset-block-start: 16px; max-height: calc(100dvh - 32px); overflow-y: auto; }
+            main { padding: 48px 64px 96px; }
+            /* Beside the paper there is room for all of them. Where a browser cannot open them so, they wait behind the press. */
+            @supports selector(::details-content) {
+                .parts::details-content { content-visibility: visible; block-size: auto; }
+                .parts summary { list-style: none; pointer-events: none; }
             }
         }
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            background: var(--page);
-            color: var(--ink);
-            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-            font-size: 16px;
-            line-height: {{ $language === 'ar' ? '1.9' : '1.65' }};
-            -webkit-text-size-adjust: 100%;
-        }
-        main {
-            max-width: 40rem;
-            margin-inline: auto;
-            padding: 48px 24px 96px;
-        }
-        header {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding-block-end: 28px;
-            margin-block-end: 28px;
-            border-block-end: 1px solid var(--rule);
-        }
-        header svg { flex: none; }
-        header span { font-weight: 700; letter-spacing: -0.01em; }
-        h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 4px; letter-spacing: -0.02em; }
-        h2 {
-            font-size: 1.0625rem;
-            margin: 40px 0 8px;
-            padding-block-start: 20px;
-            border-block-start: 1px solid var(--rule);
-        }
-        h1 + p { color: var(--muted); margin-block-start: 0; }
-        ul, ol { padding-inline-start: 1.35em; }
-        li { margin-block: 6px; }
-        hr { border: 0; border-block-start: 1px solid var(--rule); margin-block: 40px; }
-        code {
-            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-            font-size: 0.9em;
-            direction: ltr;
-            unicode-bidi: isolate;
-        }
-        blockquote {
-            margin: 16px 0;
-            padding: 14px 18px;
-            background: var(--quote);
-            border-inline-start: 3px solid var(--rule);
-        }
-        blockquote p { margin: 0; }
-        blockquote p + p { margin-block-start: 10px; }
-        a { color: inherit; text-underline-offset: 3px; }
-        a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 2px; }
+        @media print { .parts { display: none; } .page { display: block; } main { padding: 0; } }
     </style>
 </head>
 <body>
-    <main>
-        <header>
-            {{-- The same mark the apps carry, drawn from the geometry in tools/icons. --}}
-            <svg width="26" height="26" viewBox="0 0 1000 1000" fill="var(--mark)" aria-hidden="true">
-                <path d="M300 250H400V780H300Z
-                         M300 415A165 165 0 1 1 630 415A165 165 0 1 1 300 415Z
-                         M400 415A65 65 0 1 0 530 415A65 65 0 1 0 400 415Z"/>
-            </svg>
-            <span>{{ $called }}</span>
-        </header>
-        {!! $body !!}
-    </main>
+    <div class="page">
+        <div class="beside">
+            <header class="house">@include('house.mark')<p>{{ $called }}</p></header>
+            @if (count($parts) > 1)
+            <details class="parts">
+                <summary>{{ $language === 'ar' ? 'في هذه الصفحة' : 'On this page' }}</summary>
+                <ol>
+                    @foreach ($parts as $at => $part)
+                    <li><a href="#part-{{ $at + 1 }}">{!! $part !!}</a></li>
+                    @endforeach
+                </ol>
+            </details>
+            @endif
+        </div>
+        <main><article class="paper">{!! $paper !!}</article></main>
+    </div>
 </body>
 </html>

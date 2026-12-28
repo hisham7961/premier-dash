@@ -8,6 +8,7 @@
  */
 import { computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import CopyButton from '../components/CopyButton.vue';
 import StateBlock from '../components/StateBlock.vue';
 import { auth as authApi } from '../api/endpoints.js';
 import { asWritten, saidIn } from '../lib/bilingual.js';
@@ -46,58 +47,57 @@ watch(answer, async (now) => {
 /** For an adviser: a page of a kind they are engaged for, of which nothing was given to them. */
 const isTheirPart = computed(() => auth.isFromOutside && attempted.value !== null && isInTheirPart(auth.engagement, router.resolve(attempted.value).name));
 
+const names = computed(() => formatList((answer.value?.needs ?? []).map((one) => asWritten(saidIn(one.name, locale.value))), locale.value));
+
+/** Why it stays closed, in one sentence. */
 const why = computed(() => {
     if (auth.isFromOutside) return t(isTheirPart.value ? 'legal.portal.assigned.askFor' : 'legal.portal.notPartBody');
     if (told.isLoading.value) return '';
 
-    const { needs = [], ask = [], one_is_enough: oneIsEnough } = answer.value ?? {};
+    const { needs = [], one_is_enough: oneIsEnough } = answer.value ?? {};
     if (needs.length === 0) return t('states.forbiddenBody');
 
-    const names = formatList(needs.map((one) => asWritten(saidIn(one.name, locale.value))), locale.value);
-
-    return [
-        oneIsEnough ? t('states.forbiddenNeedsOne', { names }) : tn('states.forbiddenNeeds', needs.length, { names }),
-        ask.length > 0 ? t('states.askOwnerNamed', { people: formatList(ask.map(asWritten), locale.value) }) : t('states.askOwner'),
-    ].join(' ');
+    return oneIsEnough ? t('states.forbiddenNeedsOne', { names: names.value }) : tn('states.forbiddenNeeds', needs.length, { names: names.value });
 });
+
+/** What to do about it, for whoever was told what is missing. */
+const whom = computed(() => {
+    if (auth.isFromOutside || names.value === '') return null;
+    const { ask = [] } = answer.value;
+
+    return ask.length > 0 ? t('states.askOwnerNamed', { people: formatList(ask.map(asWritten), locale.value) }) : t('states.askOwner');
+});
+
+/** The words to send to them: which permission, and for which page. */
+const request = computed(() => t('states.askInWords', { names: names.value, address: `${globalThis.location?.origin ?? ''}${attempted.value ?? ''}` }));
 </script>
 
 <template>
-    <div class="forbidden">
-        <StateBlock
-            page
-            state="forbidden"
-            :title="t(isTheirPart ? 'legal.portal.assigned.none' : auth.isFromOutside ? 'legal.portal.notPart' : 'states.forbiddenTitle')"
-            :body="why"
-            :retryable="false"
-        />
-        <p v-if="attempted" class="forbidden__path">{{ attempted }}</p>
-        <!-- Somebody refused at the start has no page of their own to be sent to. -->
-        <router-link v-if="attempted !== '/'" to="/" class="forbidden__link">{{ t(auth.isFromOutside ? 'legal.portal.title' : auth.pageOf('dashboard') ? 'nav.dashboard' : 'states.start') }}</router-link>
+  <StateBlock
+    page
+    state="forbidden"
+    :title="t(isTheirPart ? 'legal.portal.assigned.none' : auth.isFromOutside ? 'legal.portal.notPart' : 'states.forbiddenTitle')"
+    :body="why"
+    :retryable="false"
+  >
+    <div v-if="!auth.isFromOutside && told.isLoading.value" class="coming" aria-busy="true"><span class="skeleton" /><span class="skeleton" /></div>
+    <div v-if="whom" class="whom">
+      <p>{{ whom }}</p>
+      <CopyButton :text="request" :label="t('states.askCopy')" :copied="t('app.copied')" />
     </div>
+    <p v-if="attempted" class="attempted"><bdi dir="ltr">{{ attempted }}</bdi></p>
+    <!-- Somebody refused at the start has no page of their own to be sent to. -->
+    <router-link v-if="attempted !== '/'" to="/" class="start">{{ t(auth.isFromOutside ? 'legal.portal.title' : auth.pageOf('dashboard') ? 'nav.dashboard' : 'states.start') }}</router-link>
+  </StateBlock>
 </template>
 
 <style scoped>
-.forbidden {
-    padding: var(--space-7) var(--space-5);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-2);
-}
-.forbidden__path {
-    /* The address, as an address: Latin and left-to-right even on an Arabic screen. */
-    direction: ltr;
-    unicode-bidi: isolate;
-    font-family: var(--font-mono);
-    font-size: var(--type-1);
-    color: var(--text-muted);
-    margin: 0;
-}
-.forbidden__link {
-    color: var(--brand-ink);
-    text-decoration-line: underline;
-    font-weight: 500;
-    font-size: var(--type-1);
-}
+.coming { display: grid; gap: var(--space-2); width: min(100%, 420px); }
+.coming > * { height: 16px; }
+.coming > :last-child { width: 60%; }
+.whom { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-block-start: var(--space-3); }
+.whom p { margin: 0; color: var(--text); }
+/* The address, as an address: Latin and left-to-right even on an Arabic screen. */
+.attempted { margin: var(--space-4) 0 0; color: var(--text-3); font-family: var(--font-mono); font-size: var(--type-1); overflow-wrap: anywhere; }
+.start { display: inline-flex; align-items: center; min-height: 44px; color: var(--text); }
 </style>

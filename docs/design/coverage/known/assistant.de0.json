@@ -1,0 +1,21 @@
+{
+  "renamed": [
+    {
+      "before": "Tick the ones this question is about — up to {n}.",
+      "after": "The question is about those that are ticked, up to {n}.",
+      "why": "It says what holds, and is read before anything is ticked as well."
+    }
+  ],
+  "reasons": [
+    {
+      "page": "assistant",
+      "what": "^\\\"?(جديدة|New)\\\"?",
+      "why": "With nothing open the page is a new conversation already: its box leads. The act stands over a conversation that is open."
+    },
+    {
+      "page": "notifications",
+      "what": "غير مقروءة?$|unread notifications?$",
+      "why": "The number leads the page and the word unread stands over it, so the sentence that counted them is not there twice."
+    }
+  ]
+}

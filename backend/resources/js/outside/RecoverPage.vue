@@ -9,8 +9,11 @@
  * Where they choose a new password, the six digits that whoever checked them told them come before it.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import Progression from '../components/ui/Progression.vue';
+import SecretInput from '../components/ui/SecretInput.vue';
 import UiButton from '../components/UiButton.vue';
 import UiField from '../components/UiField.vue';
+import UiIcon from '../components/UiIcon.vue';
 import UiInput from '../components/UiInput.vue';
 import AuthenticatorSetup from '../components/access/AuthenticatorSetup.vue';
 import RecoveryCodes from '../components/access/RecoveryCodes.vue';
@@ -18,7 +21,7 @@ import { formatDateTime } from '../lib/format.js';
 import NewPassword from './NewPassword.vue';
 import OutsideFrame from './OutsideFrame.vue';
 import SignsInAs from './SignsInAs.vue';
-import { either, locale, say, suggest } from './language.js';
+import { either, locale, say, secretWords, suggest } from './language.js';
 import { ask } from './request.js';
 import { exchangedSecret, exchangeSecret, forgetSecret, takeSecret } from './secret.js';
 
@@ -98,7 +101,6 @@ onBeforeUnmount(() => clearTimeout(timer));
 const number = ref('');
 const password = ref('');
 const again = ref('');
-const shown = ref(false);
 const code = ref('');
 const fields = ref(null);
 const sending = ref(false);
@@ -153,6 +155,13 @@ function finish() {
 
 const word = (name) => say(`recover.${name}`);
 
+/** Where on the way somebody is: the password, the new authenticator, and the codes that end it. */
+const steps = computed(() => {
+    const at = done.value ? 2 : enrolment.value ? 1 : 0;
+
+    return ['stepPassword', 'stepApp', 'stepCodes'].map((key, nth) => ({ key, label: word(key), at: nth < at || done.value ? 'done' : nth === at ? 'part' : 'none' }));
+});
+
 const lead = computed(() => {
     if (done.value) return null;
     if (enrolment.value) return say('recover.add');
@@ -162,99 +171,71 @@ const lead = computed(() => {
 </script>
 
 <template>
-    <OutsideFrame :title="say('recover.title')" :lead="lead" :waiting="looking" :refused="refused" :passes="refusal?.passes" @retry="open">
-        <div v-if="done" class="recover">
-            <p class="t-body" role="status">{{ either(done.meta.message, done.meta.message_ar) }}</p>
-            <RecoveryCodes :codes="done.data.recovery_codes" :say="word" heading="h2" />
-            <SignsInAs :name="done.data.signs_in_as" go />
-        </div>
+  <OutsideFrame :title="say('recover.title')" :lead="lead" :waiting="looking" :refused="refused" :passes="refusal?.passes" @retry="open">
+    <Progression v-if="done || enrolment || behind?.works_now" :label="say('recover.steps')" :steps="steps" />
 
-        <form v-else-if="enrolment" class="recover" @submit.prevent="finish">
-            <AuthenticatorSetup :enrolment="enrolment" :say="word" heading="h2" />
+    <div v-if="done" class="asked">
+      <p role="status">{{ either(done.meta.message, done.meta.message_ar) }}</p>
+      <RecoveryCodes :codes="done.data.recovery_codes" :say="word" heading="h2" />
+      <SignsInAs :name="done.data.signs_in_as" go />
+    </div>
 
-            <UiField :label="say('recover.code')" for-id="code" :hint="say('recover.codeHint')" :error="wrong?.sentence" required>
-                <UiInput id="code" v-model="code" inputmode="numeric" autocomplete="one-time-code" numeric :invalid="Boolean(wrong)" />
-            </UiField>
-            <UiButton type="submit" variant="primary" block :loading="sending" :disabled="!code">{{ say('recover.finish') }}</UiButton>
-            <p class="t-body-sm recover__quiet">{{ say('recover.before', { when: formatDateTime(enrolment.expires_at, locale) }) }}</p>
-        </form>
+    <form v-else-if="enrolment" class="asked" @submit.prevent="finish">
+      <AuthenticatorSetup :enrolment="enrolment" :say="word" heading="h2" />
 
-        <div v-else-if="!behind?.works_now" class="recover">
-            <p class="t-body" role="status">{{ say('recover.early', { when: formatDateTime(behind?.usable_from, locale) }) }}</p>
-            <p class="t-body-sm recover__quiet">{{ say('recover.stay') }}</p>
-            <UiButton block :loading="checking" @click="lookAgain">{{ say('recover.look') }}</UiButton>
-            <a class="recover__stop" href="/recover/stop">{{ say('recover.notMe') }}</a>
-        </div>
+      <UiField :label="say('recover.code')" for-id="code" :hint="say('recover.codeHint')" :error="wrong?.sentence" required>
+        <UiInput id="code" v-model="code" class="code-box" inputmode="numeric" autocomplete="one-time-code" numeric :invalid="Boolean(wrong)" />
+      </UiField>
+      <UiButton type="submit" variant="primary" block :loading="sending" :disabled="!code">{{ say('recover.finish') }}</UiButton>
+      <p class="asked__quiet">{{ say('recover.before', { when: formatDateTime(enrolment.expires_at, locale) }) }}</p>
+    </form>
 
-        <form v-else class="recover" @submit.prevent="begin">
-            <SignsInAs :name="behind.signs_in_as" />
+    <!-- Too early: the hour leads, and for whoever holds the account and asked for nothing the way to stop it is as near as the other. -->
+    <div v-else-if="!behind?.works_now" class="asked">
+      <div class="from" role="status">
+        <p class="from__name">{{ say('recover.worksFrom') }}</p>
+        <p class="from__when">{{ formatDateTime(behind?.usable_from, locale) }}</p>
+        <p>{{ say('recover.early') }}</p>
+      </div>
+      <p class="asked__quiet">{{ say('recover.stay') }}</p>
+      <UiButton block :loading="checking" @click="lookAgain">{{ say('recover.look') }}</UiButton>
+      <a class="asked__way" href="/recover/stop">{{ say('recover.notMe') }}</a>
+    </div>
 
-            <UiField v-if="choosesPassword" :label="say('recover.number')" for-id="number" :hint="say('recover.numberHint')" :error="numberWrong" required>
-                <UiInput id="number" v-model="number" inputmode="numeric" autocomplete="off" numeric :invalid="Boolean(numberWrong)" />
-            </UiField>
-            <NewPassword
-                v-if="choosesPassword"
-                ref="fields"
-                v-model="password"
-                v-model:again="again"
-                :policy="behind.password_policy"
-                :signs-in-as="behind.signs_in_as"
-                :error="wrong?.about('password')"
-            />
-            <template v-else>
-                <input class="sr-only" type="text" name="username" autocomplete="username" :value="behind.signs_in_as" readonly tabindex="-1" aria-hidden="true" />
-                <UiField :label="say('recover.password')" for-id="password" required>
-                    <UiInput id="password" v-model="password" :type="shown ? 'text' : 'password'" autocomplete="current-password" :invalid="Boolean(wrong)" />
-                </UiField>
-                <label class="recover__show t-body-sm">
-                    <input v-model="shown" type="checkbox" />
-                    {{ say('invitation.show') }}
-                </label>
-            </template>
+    <form v-else class="asked" @submit.prevent="begin">
+      <SignsInAs :name="behind.signs_in_as" />
 
-            <p v-if="saidAtTheEnd" class="t-body-sm recover__wrong" role="alert">{{ saidAtTheEnd }}</p>
+      <UiField v-if="choosesPassword" :label="say('recover.number')" for-id="number" :hint="say('recover.numberHint')" :error="numberWrong" required>
+        <UiInput id="number" v-model="number" inputmode="numeric" autocomplete="off" numeric :invalid="Boolean(numberWrong)" />
+      </UiField>
+      <NewPassword
+        v-if="choosesPassword"
+        ref="fields"
+        v-model="password"
+        v-model:again="again"
+        :policy="behind.password_policy"
+        :signs-in-as="behind.signs_in_as"
+        :error="wrong?.about('password')"
+      />
+      <template v-else>
+        <input class="sr-only" type="text" name="username" autocomplete="username" :value="behind.signs_in_as" readonly tabindex="-1" aria-hidden="true" />
+        <UiField :label="say('recover.password')" for-id="password" required>
+          <SecretInput id="password" v-model="password" autocomplete="current-password" :words="secretWords" :invalid="Boolean(wrong)" />
+        </UiField>
+      </template>
 
-            <UiButton type="submit" variant="primary" block :loading="sending" :disabled="!filledIn">{{ say('recover.next') }}</UiButton>
-            <p class="t-body-sm recover__quiet">{{ say('invitation.until', { when: formatDateTime(behind.expires_at, locale) }) }}</p>
-            <a class="recover__stop" href="/recover/stop">{{ say('recover.notMe') }}</a>
-        </form>
-    </OutsideFrame>
+      <p v-if="saidAtTheEnd" class="asked__said asked__said--wrong" role="alert"><UiIcon name="alert" :size="18" /><span>{{ saidAtTheEnd }}</span></p>
+
+      <UiButton type="submit" variant="primary" block :loading="sending" :disabled="!filledIn">{{ say('recover.next') }}</UiButton>
+      <p class="asked__quiet">{{ say('invitation.until', { when: formatDateTime(behind.expires_at, locale) }) }}</p>
+      <a class="asked__way" href="/recover/stop">{{ say('recover.notMe') }}</a>
+    </form>
+  </OutsideFrame>
 </template>
 
 <style scoped>
-.recover {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-}
-.recover p {
-    margin: 0;
-}
-.recover__quiet {
-    color: var(--text-muted);
-}
-.recover__wrong {
-    color: var(--danger-text);
-}
-.recover__show {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-height: 32px;
-    color: var(--text-muted);
-}
-.recover__show input {
-    width: 18px;
-    height: 18px;
-    margin: 0;
-    accent-color: var(--brand-fill);
-}
-.recover__stop {
-    align-self: flex-start;
-    padding-block: var(--space-2);
-    font-size: var(--type-1);
-    font-weight: 500;
-    color: var(--brand-ink);
-    text-decoration-line: underline;
-}
+.from { display: grid; gap: var(--space-2); }
+.from__name { color: var(--text-3); font-size: var(--type-1); }
+.from__when { margin-block-end: var(--space-2); font-size: var(--type-4); line-height: var(--leading-head); }
+.asked :deep(.code-box) { min-height: 64px; font-size: var(--type-5); font-weight: 300; }
 </style>
