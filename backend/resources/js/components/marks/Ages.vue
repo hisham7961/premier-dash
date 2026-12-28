@@ -17,7 +17,7 @@ const host = ref(null);
 const width = useWidth(host, 420);
 const chosen = ref(null);
 const { at, on } = usePointer({ count: () => props.items.length, chosen, mirrored: () => locale.value === 'ar', to: (i) => props.items[i]?.to ?? null, find: (event, place) => { const i = Math.floor((event.clientX - place.left) / slot.value); const k = locale.value === 'ar' ? props.items.length - 1 - i : i; return k >= 0 && k < props.items.length ? k : null; } });
-const short = (v) => formatDecimal(String(v), { decimals: 0, locale: locale.value, compact: true });
+const short = (v) => { const words = formatDecimal(String(v), { decimals: 0, locale: locale.value, compact: true }); return slot.value < 54 ? words.replace(/[.,٫]\d(?=K)/u, '') : words; };
 const values = computed(() => props.items.map(({ value }) => Number(value ?? 0)));
 const up = computed(() => Math.max(0, ...values.value));
 const down = computed(() => Math.max(0, ...values.value.map((v) => -v)));
@@ -35,7 +35,7 @@ const said = computed(() => `${props.label}: ${props.items.map((one) => `${one.n
 </script>
 
 <template>
-  <div ref="host" class="ages">
+  <div ref="host" class="ages" :class="{ 'ages--slim': slot < 54 }">
     <svg :width="width" :height="height" role="img" tabindex="0" :aria-label="said" v-on="on">
       <line x1="0" :x2="width" :y1="floor + 0.5" :y2="floor + 0.5" class="ages__floor" />
       <g v-for="one in drawn" :key="one.key">
@@ -56,5 +56,6 @@ svg { display: block; direction: ltr; overflow: visible; font-family: var(--face
 .ages__band.credit { fill: none; stroke: var(--text); stroke-width: 2; }
 .ages__floor { stroke: var(--text); opacity: 0.6; }
 .ages__figure { font-size: 14px; font-weight: var(--weight-name); text-anchor: middle; fill: var(--text); }
+.ages--slim .ages__figure { font-size: 13px; }
 .ages__name { font-size: 12px; text-anchor: middle; fill: var(--text); }
 </style>

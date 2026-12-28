@@ -73,3 +73,6 @@
 
 /* A drawing stands left to right because time does; a name in it reads the way its first letter reads, so "31 to 60" keeps its order. */
 svg text { unicode-bidi: plaintext; }
+
+/* In a part of a sheet whose table runs to its edge a drawing keeps the inset of the words. */
+.part--flush > .part__body > .drawn { padding-inline: var(--table-inset); }

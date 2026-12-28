@@ -6,9 +6,9 @@
  */
 import { computed, ref } from 'vue';
 import AlertBanner from '../../AlertBanner.vue';
-import Landscape from '../../current/Landscape.vue';
+import Course from '../../charts/Course.vue';
 import Rose from '../../current/Rose.vue';
-import Strata from '../../current/Strata.vue';
+import Legend from '../../marks/Legend.vue';
 import Tile from '../../layout/Tile.vue';
 import TileGrid from '../../layout/TileGrid.vue';
 import NoteLine from '../../ui/NoteLine.vue';
@@ -61,7 +61,7 @@ provideUsual(() => (tower.value?.questions ?? []).flatMap(({ cards }) => cards.m
 
 /* The tower as threads: a card a thread, from the question it answers to how it stands. */
 const ASKED = { inside: 'teal', outside: 'sky', next: 'gold', todo: 'coral' };
-const STANDS = [['act', 'ember'], ['watch', 'gold'], ['plain', 'aqua'], ['good', 'lime'], ['unknown', 'mute']];
+const STANDS = [['act', 'ember'], ['watch', 'gold'], ['plain', 'sky'], ['good', 'teal'], ['unknown', 'mute']];
 const states = computed(() => STANDS.map(([key, hue]) => ({ key, hue, name: t(`current.states.${key}`), isUnsure: key === 'unknown' })));
 const groups = computed(() => (tower.value?.questions ?? []).map(({ key, name, cards }) => ({
     key, name: sentenceOf(name, locale.value), hue: ASKED[key] ?? 'petrol',
@@ -78,16 +78,16 @@ const opens = useOpenable();
 const health = useStrategyResource((ask) => ask('/strategic-health'));
 const score = computed(() => health.data.value?.data ?? null);
 const petals = computed(() => (score.value?.score?.parts ?? []).map((part) => ({ key: part.key, name: sentenceOf(score.value.names?.[part.key], locale.value) ?? part.key, weight: part.weight, value: part.value, why: sentenceOf(part.missing, locale.value) })));
-const PETAL = ['teal', 'lime', 'sky', 'gold', 'aqua', 'petrol', 'coral'];
+const PETAL = ['teal', 'violet', 'azure', 'amber', 'orchid', 'sky', 'coral'];
 const nearPart = ref(null);
 const guard = useStrategyResource((ask) => ask('/guard'));
-const GRAVE = [['critical', 'ember'], ['high', 'coral'], ['medium', 'gold'], ['low', 'sand']];
+const GRAVE = [['critical', 'coral'], ['high', 'amber'], ['medium', 'petrol'], ['low', 'graphite']];
 const cases = computed(() => { const open = guard.data.value?.data?.open; return open ? GRAVE.map(([key, hue]) => ({ key, hue, name: t(`strategy.parts.severity.${key}`), value: open[key] ?? 0 })) : []; });
 const allCases = computed(() => cases.value.reduce((sum, { value }) => sum + value, 0));
 const board = useStrategyResource((ask) => ask('/opportunities/board'));
 const stages = computed(() => { const rows = (board.data.value?.data ?? []).filter(({ total }) => total > 0); const top = Math.max(1, ...rows.map(({ total }) => total)); return rows.map((one) => ({ key: one.stage.value, name: sentenceOf(one.stage.label, locale.value), total: one.total, share: Math.sqrt(one.total / top) })); });
 const aims = useStrategyResource((ask) => ask('/objectives'));
-const AIM = { on_track: 'teal', ahead: 'lime', reached: 'lime', behind: 'coral', not_known: 'mute' };
+const AIM = { on_track: 'teal', ahead: 'aqua', reached: 'aqua', behind: 'coral', not_known: 'graphite' };
 const lines = computed(() => (aims.data.value?.data ?? []).flatMap(({ scorecard }) => scorecard?.lines ?? []).slice(0, 5).map((one) => ({ key: one.key, name: one.name, state: sentenceOf(one.state.label, locale.value), hue: AIM[one.state.value] ?? 'sky', reached: one.reached_percent?.value ?? null })));
 const board7 = useStrategyResource((ask) => ask('/decisions'));
 const decisions = computed(() => (board7.data.value?.data ?? []).slice(0, 5).map((one) => ({ key: one.id, title: one.title?.[locale.value] ?? one.title?.en, state: sentenceOf(one.state_name, locale.value), when: one.decide_by ? formatDate(one.decide_by, locale.value) : t('current.noDay'), isDated: Boolean(one.decide_by), hue: GRAVE.find(([key]) => key === one.severity)?.[1] ?? 'mute', to: one.link })));
@@ -134,7 +134,7 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
         <Tile v-if="allCases > 0" :title="t('current.openCases')" :wide="3" tint="coral" to="/strategy/incidents">
           <p class="say"><strong class="num">{{ formatNumber(allCases, { locale }) }}</strong></p>
           <div class="pile" aria-hidden="true"><template v-for="one in cases" :key="one.key"><i v-for="n in Math.min(120, one.value)" :key="n" :style="{ '--a': `var(--${one.hue}-a)`, '--b': `var(--${one.hue}-b)` }" /></template></div>
-          <Strata class="grave" :label="t('current.openCases')" :parts="cases" :say="(n) => formatNumber(n, { locale })" :height="0" :columns="2" />
+          <Legend class="grave" :items="cases" :decimals="0" :compact="false" />
         </Tile>
         <Tile v-else-if="guard.isLoading.value" :title="t('current.openCases')" :wide="3" aria-busy="true"><i class="skeleton asked" /></Tile>
         <Tile v-if="lines.length" :title="t('current.reached')" :wide="4" tint="lime" to="/strategy/objectives">
@@ -150,7 +150,7 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
 
       <TileGrid>
         <Tile v-for="course in courses" :key="course.key" :title="course.name" :period="course.currency" :wide="courses.length > 1 ? 6 : 5" tint="sky">
-          <Landscape v-if="course.isKnown" :label="course.name" :points="course.points" :rows="[{ key: 'line', name: t('current.daily'), hue: 'sky', values: course.values, solid: true }]" :say="short" :height="196" :dots="false" />
+          <Course v-if="course.isKnown" :label="course.name" :steps="course.points" :lines="[{ key: 'line', name: t('current.daily'), values: course.values }]" :currency="course.currency" hue="sky" area shape="soft" :height="196" />
           <NoteLine :notes="[tower.lines_are_of ? word('linesOf', { day: formatDate(tower.lines_are_of, locale) }) : null, ...course.gaps].filter(Boolean)" />
         </Tile>
         <Tile v-if="courses.length === 0" :title="word('linesTitle')" :wide="5"><NothingYet :text="word('noLines')" /></Tile>
@@ -207,7 +207,6 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
 .say strong { font-size: 44px; line-height: 1.05; font-weight: 750; letter-spacing: -0.03em; }
 .pile { display: flex; flex-wrap: wrap; gap: 4px; }
 .pile i { inline-size: 13px; block-size: 13px; border-radius: 4.5px; background: linear-gradient(180deg, var(--a), var(--b)); box-shadow: inset 0 1.5px 0 -0.5px var(--shine); }
-.grave :deep(.strata__band) { display: none; }
 .aims { gap: 11px; }
 .aims li { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; }
 .aims span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }

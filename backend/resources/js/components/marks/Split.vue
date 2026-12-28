@@ -40,7 +40,7 @@ const said = computed(() => `${props.label}: ${drawn.value.map((one) => `${one.n
       <g v-for="one in drawn" :key="one.key" class="split__part" :class="[`hue-${one.hue}`, { quiet: near && near !== one.key }]" :style="{ '--i': one.i, '--share-ink': `var(--${one.hue}-on)` }" @pointerenter="near = one.key">
         <path :d="one.d" class="split__ground" />
         <path :d="one.d" :fill="one.open ? `url(#hatch-${one.hue})` : `url(#run-${one.hue})`" />
-        <g v-if="one.fits" :class="{ over: one.open }"><text :x="one.mid" :y="height / 2 + (one.big ? 10 : 6)" class="split__share" :class="{ big: one.big }">{{ percent(one.share) }}</text></g>
+        <g v-if="one.fits" :class="{ over: one.open }"><rect v-if="one.open" class="split__plate" :x="one.mid - (one.big ? 58 : 27)" :y="height / 2 - (one.big ? 22 : 13)" :width="one.big ? 116 : 54" :height="one.big ? 44 : 26" :rx="one.big ? 22 : 13" /><text :x="one.mid" :y="height / 2 + (one.big ? 10 : 6)" class="split__share" :class="{ big: one.big }">{{ percent(one.share) }}</text></g>
       </g>
     </svg>
     <ul class="split__names">
@@ -60,7 +60,9 @@ const said = computed(() => `${props.label}: ${drawn.value.map((one) => `${one.n
 .split__ground { fill: color-mix(in srgb, var(--hue) 20%, transparent); }
 .split__share { text-anchor: middle; font-size: 14px; font-weight: var(--weight-name); fill: var(--share-ink); }
 .split__share.big { font-size: 30px; }
-.over .split__share { paint-order: stroke; stroke: var(--fill-b); stroke-width: 7px; stroke-linejoin: round; }
+/* On hatching a figure stands on a plate of the ground. */
+.split__plate { fill: var(--fill-b); }
+.over .split__share { fill: var(--text); }
 .split__names { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 10px 0 0; padding: 0; list-style: none; font-size: var(--type-0); line-height: 1.4; color: var(--text-2); }
 .split__names li { display: flex; align-items: center; gap: 7px; }
 .split__names b { color: var(--text); font-weight: var(--weight-name); }
