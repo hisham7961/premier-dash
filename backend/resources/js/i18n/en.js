@@ -2154,6 +2154,7 @@ export default {
                 fiscal_position: 'Fiscal position',
             },
             missing: {
+                none: 'Nothing is known to be missing from these books.',
                 title: 'What is missing',
                 books: 'Books to read',
                 tax_lines: 'Tax lines of posted documents',

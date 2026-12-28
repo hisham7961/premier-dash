@@ -159,3 +159,9 @@ Where no day is known the slot says so in words. Many days together are an agend
 | `/legal/risks/:risk` | How much, by when, and what is being done? | The amount, with its day under it | One sheet: what is wrong, the fine, the work, what shows it, the rule, the closing, the history |
 | `/legal/cases` | Which hearing or answer comes next? | The next day of any case | Stage and who is responsible are the only columns between the name and the day |
 | `/legal/cases/:case` | Where does it stand, and what comes next? | The next day, over what was decided | What was decided comes before what it is about; claims, papers, costs and hearings are parts of one sheet |
+
+## What the pages of taxes and filings answer now
+
+| Page | Its question | What leads now | What moved where |
+|---|---|---|---|
+| `/legal/tax-position` | What does this period owe, by the books and by the rules, and what is not known? | The net tax on record, or the estimate of the rules where the books recorded none, over two bars on one scale with the gap open between them; on the signal, what is missing | The figures of the books and of the rules were two rows of one weight; they are one drawing now. The rates in force are the margin of the sales by kind. Sales taxed abroad and registrations abroad stand side by side, by country. Reports that cannot be shown are named together with the reason once. A company that is not on Odoo has its sentence and its two ways in place of figures nobody has |

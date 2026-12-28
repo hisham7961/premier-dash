@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 34712,
-    "web_count": 32043,
+    "count": 34713,
+    "web_count": 32044,
     "handset_count": 22556,
     "keys": [
         "abc.bandCount",
@@ -18678,6 +18678,7 @@
         "legal.tax.missing.books",
         "legal.tax.missing.exchange_rate",
         "legal.tax.missing.line_kinds",
+        "legal.tax.missing.none",
         "legal.tax.missing.registration",
         "legal.tax.missing.sales",
         "legal.tax.missing.tax_lines",

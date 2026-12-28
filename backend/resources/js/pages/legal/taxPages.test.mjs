@@ -68,30 +68,38 @@ const position = ({ figures = {}, basis = {}, ...over } = {}) => ({
 
 const taxPosition = (answer, options, look) => read('/legal/tax-position', { '/legal/entities/1/tax-position': answer }, options, look);
 
-test('the tax position asks for the period on screen and leads with the net on record', async () => {
+test('the tax position asks for the period on screen and leads with the net on record, the estimate beside it', async () => {
     const text = await taxPosition(position(), {}, async (page) => {
         const { query } = page.asked.find((request) => request.path.endsWith('/tax-position'));
         assert.match(query.get('from'), /^\d{4}-\d{2}-01$/);
         assert.ok(query.get('to') > query.get('from'));
     });
 
-    assert.match(text, /Net tax on record\n412\.500 ?KWD/);
-    assert.match(text, /1 company counted\nA rate is settled for 1 of 1 kinds of sale/);
+    assert.match(text, /Net tax on record Q\d \d{4}\n412\.500 ?KWD/);
+    assert.match(text, /1 company counted\. A rate is settled for 1 of 1 kinds of sale/);
+    assert.match(text, /In the books, Tax collected\s*500\.000 KWD\s*By the approved rules\s*500\.000 KWD ?Estimate/);
     assert.match(text, /Every sale of the period/);
+});
+
+test('where the books recorded no tax the figure of the rules leads, as the estimate it is', async () => {
+    const text = await taxPosition(position({ figures: { tax_net: money('0.000'), tax_collected: money('0.000') } }));
+
+    assert.match(text, /Estimated tax Q\d \d{4}\n500\.000 ?KWD ?Estimate/);
+    assert.match(text, /Net tax on record\n0\.000 KWD/, 'what the books say is still beside it');
 });
 
 test('the rule is named by its title and its pack, and never by a database number', async () => {
     const text = await taxPosition(position());
 
-    assert.match(text, /Standard rate ?vat\.standard\n5%\nOct 1 – Dec 31, 2026\n2026\.01/);
+    assert.match(text, /5%\nStandard rate\nOct 1 – Dec 31, 2026\nRule pack 2026\.01 vat\.standard/);
     assert.ok(!text.includes('4711'), 'the number of a row in a table says nothing to a reader');
 });
 
 test('one missing exchange rate is one sentence, and nothing it touches is a nought', async () => {
     const text = await taxPosition(position({ figures: { sales_base: noRate, tax_estimated: noRate, base_at_a_decided_rate: noRate } }));
 
-    assert.equal(times(text, 'Missing USD exchange rate on 2026-10-04.'), 2, 'once beneath each group it is about');
-    assert.match(text, /Estimated tax, Sales with a settled rate Missing USD/);
+    assert.equal(times(text, 'Missing USD exchange rate on 2026-10-04.'), 1, 'one reason, however many figures it is about');
+    assert.match(text, /Estimated tax, Sales with a settled rate: Missing USD/);
     assert.equal(times(text, 'Not available'), 3);
 });
 
@@ -199,7 +207,7 @@ test('what an answer is missing is listed, with the page where it is put right',
         { what: 'exchange_rate', reason: 'missing_exchange_rate', company: 'First Trading', count: null, detail: 'No rate for USD on 2026-10-04.', detail_ar: 'لا سعر للدولار.' },
     ];
     await taxPosition(position({ missing_data: missing }), {}, (page) => {
-        assert.match(page.text(), /What is missing\nA tax registration\nNo registration for this tax is on record\.\nAn exchange rate\nFirst Trading\nNo rate for USD on 2026-10-04\./);
+        assert.match(page.text(), /What is missing\nA tax registration\nNo registration for this tax is on record\.\nAn exchange rate\s*First Trading: No rate for USD on 2026-10-04\./);
         const link = (words) => page.all('a').find((one) => one.text() === words);
         assert.equal(link('A tax registration').props.href, '/legal/tax-registrations');
         assert.equal(link('An exchange rate'), undefined, 'a rate comes from Odoo, and is not put right here');
@@ -225,7 +233,7 @@ test('a tax the law works out in another currency says so, and is shown in the r
     }));
 
     assert.match(text, /Worked out in SAR, the currency the rule names\. The books are kept in KWD\./);
-    assert.match(text, /In KWD\nYour currency, at the exchange rate of Dec 31, 2026\. For reading only\.\nEstimated tax\n490\.000/);
+    assert.match(text, /Estimated tax\s*490\.000 ?KWD ?Estimate\nIn KWD\. Your currency, at the exchange rate of Dec 31, 2026\. For reading only\./);
     assert.doesNotMatch(await taxPosition(position({ currency: 'KWD', books_currency: 'KWD' })), /the currency the rule names|For reading only/);
 });
 
@@ -244,7 +252,7 @@ test('every tax report opens from here over these books and this period, at the 
     } });
     try {
         await page.fill('Filing period', '2026-Q3');
-        assert.match(page.text(), /Tax reports\n[^\n]*\nTax summary\nTax by rate ?Not available\nTax by group ?Not available\nNo tax line is recorded\./);
+        assert.match(page.text(), /Tax reports\n[^\n]*\nTax summary\nNot available\nTax by rate\nTax by group\nNo tax line is recorded\./);
         assert.equal(times(page.text(), 'No tax line is recorded.'), 1, 'one reason is one sentence, however many reports it stops');
         assert.doesNotMatch(page.text(), /Sales summary/, 'only the reports about tax');
 
@@ -711,7 +719,7 @@ test('sales taxed abroad that no rule settles stand beside the figures with the 
     });
 
     assert.match(text, /Sales taxed under a registration abroad/);
-    assert.match(text, /Otherland\s+Not settled, and still in\s+No approved rule of Fixtureland says whether they stay\./);
+    assert.match(text, /Otherland\s+Not settled, and still in\s[\s\S]*No approved rule of Fixtureland says whether they stay\./);
     assert.match(text, /10\.000 ?KWD/);
     assert.match(text, /360\.00 ?AED/);
     assert.match(text, /The same sales are in the estimate of both countries\./);

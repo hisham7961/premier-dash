@@ -1,0 +1,16 @@
+{
+  "web:legal.taxPosition": {
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-28",
+      "question": "What does this period owe, by the books and by the rules, and what is not known?",
+      "leads": "The net tax on record, or the estimate of the rules where the books recorded none, over two bars on one scale with the gap open between them; on the signal, what is missing",
+      "why": "The figures of the books and of the rules were two rows of one weight; they are one drawing now. The rates in force are the margin of the sales by kind. Sales taxed abroad and registrations abroad stand side by side, by country. Reports that cannot be shown are named together with the reason once. A company that is not on Odoo has its sentence and its two ways in place of figures nobody has"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-28"
+    },
+    "with": {}
+  }
+}
