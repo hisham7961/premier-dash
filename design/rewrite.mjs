@@ -1,5 +1,6 @@
 // Turns sizes, spaces, corners, times and leadings written as numbers in the pages of the web into the nearest token.
 //   node design/rewrite.mjs           rewrite, and keep the count of what is left if it fell
+//   node design/rewrite.mjs PATH…     only these, named from resources/js
 //   node design/rewrite.mjs --list    say what is left and why
 // Run it again whenever pages come in that were written in numbers: what is a token already stays as it is.
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs'; import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -13,7 +14,7 @@ export const EXCEPTIONS = [
   { is: /^margin[a-z-]*:.*-1px/, why: 'one pixel back lays a line over the line beside it' },
   { is: /^(font-size|padding|margin|gap)[a-z-]*:.*\d(em|cqi|cqw|vw|ch|%)/, why: 'it follows the letters or the box it stands in' },
   { is: /^animation:.*infinite/, why: 'a sign of waiting turns for as long as somebody waits, and has no way to go' },
-  { at: /components\/charts\/\w+\.vue$/, is: /^(border-[a-z-]*radius|margin[a-z-]*|padding[a-z-]*|(row-|column-)?gap):/, why: 'inside a drawing it is measured on the marks and not on the page' },
+  { at: /components\/(charts|marks|current)\/\w+\.vue$/, is: /^(border-[a-z-]*radius|margin[a-z-]*|padding[a-z-]*|(row-|column-)?gap):/, why: 'inside a drawing it is measured on the marks and not on the page' },
   { at: /workforce\/office\/(FlatPlan|OfficeStage|RoomPlate)\.vue$/, is: /./, why: 'the plates over the model of the Virtual Office are measured on the model' },
 ];
 
@@ -60,7 +61,7 @@ function declaration(prop, value, rule) {
     const size = /^(\d*\.?\d+)(px|rem)$/.exec(rule.find(([p]) => p === 'font-size')?.[1].trim() ?? '');
     return `var(--leading-${size ? leading(px(own[1], own[2]) / px(size[1], size[2])) : 'body'})`;
   }
-  if (prop === 'font-weight' && /^\d+$/.test(value.trim())) { const n = Number(value); return n >= 600 ? '500' : n > 400 && n < 500 ? '400' : value; }
+  if (prop === 'font-weight' && /^\d+$/.test(value.trim())) { const n = Number(value); return n >= 700 ? 'var(--weight-lead)' : n >= 630 ? 'var(--weight-figure)' : n >= 600 ? 'var(--weight-name)' : n > 400 && n < 500 ? '400' : value; }
   if (prop === 'outline') return value.replace('var(--brand-500)', 'var(--signal-ink)');
   if (/^--/.test(prop)) return value;
   return value.replace(/var\((--(?:motion-[a-z]+|enter))\)/g, (_, name) => `var(${words[name]})`);
@@ -102,7 +103,7 @@ export function literalsOf(text, path) {
   const found = [], see = (css) => { for (const [, prop, value] of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/(?<=^|[{;\s])([a-z-]+)\s*:\s*([^;{}]+)(?=[;}]|$)/g)) {
     const kind = Object.keys(KINDS).find((name) => KINDS[name].test(prop));
     if (!kind) continue;
-    const number = kind === 'time' ? /(?<![\w.-])[1-9]\d*\.?\d*m?s\b/.test(value.replace(/(var\([^)]*\)[^,]*?)\s\d+m?s/g, '$1')) : kind === 'leading' ? /^\d*\.?\d+(px|rem)?$/.test(value.trim()) && Number.parseFloat(value) > 0 : /(?<!\w)\d*\.?\d+(px|rem|em|cqi|vw)\b/.test(value);
+    const number = kind === 'time' ? /(?<![\w.-])[1-9]\d*\.?\d*m?s\b/.test(value.replace(/(var\(--time-[^)]*\).*?)\scalc\((?:[^()]|\([^()]*\))*\)/g, '$1').replace(/(var\([^)]*\)[^,]*?)\s\d*\.?\d+m?s/g, '$1')) : kind === 'leading' ? /^\d*\.?\d+(px|rem)?$/.test(value.trim()) && Number.parseFloat(value) > 0 : /(?<!\w)\d*\.?\d+(px|rem|em|cqi|vw)\b/.test(value);
     if (number) { const one = `${prop}: ${value.trim().replace(/\s+/g, ' ')}`; found.push([kind, one, EXCEPTIONS.find((e) => (!e.at || e.at.test(path)) && e.is.test(one))?.why ?? '']); }
   } };
   styles(text, (css) => { see(css); return css; });
@@ -120,8 +121,9 @@ export const kept = () => JSON.parse(readFileSync(left, 'utf8'));
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (process.argv.includes('--list')) for (const [path, , one, why] of count().found) console.log(`${path}  ${one}  ${why || '(nobody says why)'}`);
   else {
+    const named = process.argv.slice(2);
     let changed = 0;
-    for (const path of pages()) { const at = new URL(path, root), before = readFileSync(at, 'utf8'), after = rewrite(before, path); if (after !== before) { writeFileSync(at, after); changed++; } }
+    for (const path of named.length > 0 ? named : pages()) { const at = new URL(path, root), before = readFileSync(at, 'utf8'), after = rewrite(before, path); if (after !== before) { writeFileSync(at, after); changed++; } }
     const { open, said } = count(), was = existsSync(left) ? kept() : { open: Infinity, said: Infinity };
     writeFileSync(left, `${JSON.stringify({ open: Math.min(open, was.open), said: Math.min(said, was.said) }, null, 2)}\n`);
     console.log(`${changed} files rewritten, ${open} numbers left without a reason and ${said} with one`);

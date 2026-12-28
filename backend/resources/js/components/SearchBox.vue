@@ -306,7 +306,7 @@ defineExpose({ focusField });
     inset-block-start: 50%;
     inset-inline-end: var(--space-2);
     translate: 0 -50%;
-    padding: 2px 10px;
+    padding: var(--space-1) var(--space-3);
     border-radius: var(--corner-pill);
     background: var(--up);
     color: var(--text-3);

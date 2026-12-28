@@ -98,18 +98,18 @@ const isKnown = computed(() => props.statement === null && (isAvailable(props.me
 .area__facts { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-6); margin: 0; font-size: var(--type-1); }
 .area__facts > div { min-width: 0; }
 .area__facts dt { color: var(--text-2); font-weight: var(--weight-text); }
-.area__facts dd { margin: 4px 0 0; font-size: var(--figure-middle); }
+.area__facts dd { margin: var(--space-1) 0 0; font-size: var(--figure-middle); }
 .area__facts a { color: inherit; text-decoration: none; }
 .area__facts a:hover { text-decoration: underline; }
 .area__fact--danger { color: var(--critical); }
 .area__fact--warning { color: var(--watch); }
-.area__facts .area__moved { display: flex; margin-block-start: 4px; font-size: var(--type-0); font-weight: var(--weight-text); }
+.area__facts .area__moved { display: flex; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: var(--weight-text); }
 .area__drawing { margin-block-start: auto; padding-block-start: var(--space-5); }
 @container (min-width: 480px) { .area__figure:not(.area__figure--words) { font-size: var(--type-6); } }
 @container (min-width: 700px) { .area__figure:not(.area__figure--words) { font-size: var(--type-7); } }
 
 /* Not in each other: the lead two parts of three, and what stands beside ends on its line. */
-.area--plain :deep(> .gripping__beside) { display: flex; flex-direction: column; gap: 10px; }
+.area--plain :deep(> .gripping__beside) { display: flex; flex-direction: column; gap: var(--space-2); }
 .area--plain :deep(> .gripping__beside > .tile:last-child:not(:first-child)) { flex: 1 1 auto; }
 @media (max-width: 1099px) { .area--after :deep(> .gripping__beside) { order: -1; } }
 @media (min-width: 1100px) { .area--plain:not(.area--alone) { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }

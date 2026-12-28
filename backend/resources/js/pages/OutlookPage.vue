@@ -22,15 +22,13 @@ import ForecastChart from '../components/ForecastChart.vue';
 import StateBlock from '../components/StateBlock.vue';
 import DataTable from '../components/DataTable.vue';
 import FoldedPart from '../components/legal/FoldedPart.vue';
-import FilterBar from '../components/legal/FilterBar.vue';
 import LeadArea from '../components/layout/LeadArea.vue';
 import RowLine from '../components/layout/RowLine.vue';
 import Sheet from '../components/layout/Sheet.vue';
 import SheetPart from '../components/layout/SheetPart.vue';
 import Tile from '../components/layout/Tile.vue';
 import NoteLine from '../components/ui/NoteLine.vue';
-import UiField from '../components/UiField.vue';
-import UiSelect from '../components/UiSelect.vue';
+import OutlookAsk from '../components/OutlookAsk.vue';
 import { intelligence } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
@@ -127,6 +125,7 @@ const methodOptions = computed(() => [
                 : ''),
     })),
 ]);
+const choices = computed(() => ({ metricOptions: metricOptions.value, grainOptions: grainOptions.value, horizonOptions: horizonOptions.value, methodOptions: methodOptions.value }));
 const observations = computed(() => meta.value?.observations ?? 0);
 
 const currency = computed(() => meta.value?.currency ?? null);
@@ -354,21 +353,8 @@ watch(
             </template>
         </PageHeader>
 
-        <FilterBar>
-            <UiField :label="t('outlook.figure')" for-id="outlook-metric">
-                <UiSelect id="outlook-metric" v-model="question.metric" :options="metricOptions" />
-            </UiField>
-            <UiField :label="t('outlook.bucket')" for-id="outlook-grain">
-                <UiSelect id="outlook-grain" v-model="question.grain" :options="grainOptions" />
-            </UiField>
-            <UiField :label="t('outlook.horizon')" for-id="outlook-horizon">
-                <UiSelect id="outlook-horizon" v-model="question.horizon" :options="horizonOptions" />
-            </UiField>
-            <UiField :label="t('outlook.method')" for-id="outlook-method">
-                <UiSelect id="outlook-method" v-model="question.method" :options="methodOptions" />
-            </UiField>
-        </FilterBar>
-
+        <!-- The tool stands beside what it makes; while there is nothing made yet it stands alone, so that something else can be asked. -->
+        <Tile v-if="!data || refused || answer.blocked.value" :title="t('outlook.ask')" :wide="12"><OutlookAsk v-model="question" v-bind="choices" /></Tile>
         <StateBlock v-if="refused" :state="refused.state.value" page @retry="begin" />
         <StateBlock v-else-if="answer.blocked.value" :state="answer.state.value" page @retry="run" />
         <StateBlock v-else-if="(catalogue.isLoading.value || dimensionCatalogue.isLoading.value || answer.isLoading.value) && !data" state="loading" page :rows="5" />
@@ -382,6 +368,7 @@ watch(
                 :statement="projection?.available ? null : said(projection, 'reason')"
                 :finding="between"
                 :facts="projection?.available ? facts : []"
+                form="bay" :rows="[470, 216]" beside-first
             >
                 <ForecastChart
                     :history="history"
@@ -391,18 +378,21 @@ watch(
                     :currency-decimals="isMoney ? currencyDecimals : 0"
                     :grain="meta?.grain"
                     :anomalies="anomalies"
-                    :height="320"
+                    :height="250"
                 />
                 <NoteLine :notes="lineNotes" />
 
-                <template v-if="projection?.available" #beside>
-                    <Tile class="made" :title="t('outlook.howSure')" :wide="12">
+                <template #beside="{ grips }">
+                    <Tile :title="t('outlook.ask')" :wide="12" :grips="grips"><OutlookAsk v-model="question" v-bind="choices" /></Tile>
+                </template>
+                <template v-if="projection?.available" #others>
+                    <Tile class="made" :title="t('outlook.howSure')" hue="amber">
                         <!-- The sentence the whole page exists to keep honest. -->
                         <p class="made__caveat">{{ said(projection, 'caveat') }}</p>
                         <p v-for="line in sure" :key="line" class="made__line">{{ line }}</p>
                     </Tile>
                     <!-- A few periods stand here with what they were and what was expected of them; more of them are a table. -->
-                    <Tile v-if="areFew" :title="t('outlook.anomalies')" :wide="12">
+                    <Tile v-if="areFew" :title="t('outlook.anomalies')">
                         <ul class="apart">
                             <li v-for="row in anomalyRows" :key="row.id">
                                 <RowLine :name="row.bucket" :figure-label="t('outlook.gap')">{{ row.deviation }}<template #under><span>{{ row.direction }}</span><span>{{ t('outlook.instead', row) }}</span></template></RowLine>
@@ -446,10 +436,10 @@ watch(
 </template>
 
 <style scoped>
-.back { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--text-2); font-size: var(--type-1); text-underline-offset: 4px; }
+.back { display: inline-flex; align-items: center; min-block-size: var(--frame-touch); color: var(--text-2); font-size: var(--type-1); text-underline-offset: 4px; }
 .made p { margin: 0; line-height: var(--leading-body); }
-.made .made__caveat { color: var(--text); font-size: var(--type-1); }
-.made .made__line { margin-block-start: var(--space-3); color: var(--text-3); font-size: var(--type-1); }
+.made .made__caveat { color: var(--text); font-size: var(--type-2); font-weight: var(--weight-name); }
+.made .made__line { margin-block-start: var(--space-3); color: var(--text-2); font-size: var(--type-0); }
 .how { max-width: 78ch; margin: 0 0 var(--space-3); color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
 .how__name { margin: var(--space-4) 0 var(--space-2); font-size: var(--type-1); font-weight: 500; }
 .apart { display: grid; gap: var(--space-3); margin: 0 0 var(--space-3); padding: 0; list-style: none; }

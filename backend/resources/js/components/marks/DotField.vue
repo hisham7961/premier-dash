@@ -1,0 +1,62 @@
+<script setup>
+/*
+ * A field of dots that is a histogram: one dot is one thing, or as many as it says. `items`: { key, name, value }. The last
+ * column stands now. The dots are as large as the room allows.
+ */
+import { computed, ref } from 'vue';
+import { useWidth } from '../charts/width.js';
+import { usePointer } from '../charts/pointer.js';
+import { formatNumber } from '../../lib/format.js';
+import { useI18n } from '../../i18n/index.js';
+
+const props = defineProps({
+    items: { type: Array, required: true },
+    label: { type: String, required: true },
+    hue: { type: String, default: 'orchid' },
+    height: { type: Number, default: 200 },
+    names: { type: Boolean, default: true },
+});
+const { locale } = useI18n();
+const host = ref(null);
+const width = useWidth(host, 420);
+const chosen = ref(null);
+const { at: near, on } = usePointer({ count: () => props.items.length, chosen, to: (i) => props.items[i]?.to ?? null, find: (event, place) => { const i = Math.floor((event.clientX - place.left) / slot.value); return i >= 0 && i < props.items.length ? i : null; } });
+const most = computed(() => Math.max(1, ...props.items.map(({ value }) => Number(value ?? 0))));
+const floor = computed(() => props.height - (props.names ? 24 : 2));
+const slot = computed(() => width.value / Math.max(1, props.items.length));
+/** How many things one dot stands for, so that a dot stays a dot. */
+const each = computed(() => [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find((n) => (floor.value - 26) / Math.ceil(most.value / n) >= 7) ?? 1000);
+const across = computed(() => { const rows = (n) => Math.ceil(most.value / each.value / n); let n = 1; while (n < 4 && slot.value / n > ((floor.value - 26) / rows(n)) * 1.55) n += 1; return n; });
+const pitch = computed(() => Math.min((slot.value - 5) / across.value, (floor.value - 26) / Math.ceil(most.value / each.value / across.value)));
+const dots = computed(() => props.items.flatMap((one, i) => Array.from({ length: Math.round(Number(one.value ?? 0) / each.value) }, (_, k) => ({
+    key: `${one.key}-${k}`, i, row: Math.floor(k / across.value), x: slot.value * (i + 0.5) + ((k % across.value) - (across.value - 1) / 2) * pitch.value, y: floor.value - (Math.floor(k / across.value) + 0.5) * pitch.value,
+}))));
+const n = (v) => formatNumber(v, { locale: locale.value, decimals: 0 });
+const at = computed(() => near.value ?? props.items.length - 1);
+const heads = computed(() => props.items.map((one, i) => ({ ...one, i, x: slot.value * (i + 0.5), y: floor.value - Math.ceil(Math.round(Number(one.value ?? 0) / each.value) / across.value) * pitch.value - 7 })));
+const every = computed(() => Math.max(1, Math.ceil(44 / slot.value)));
+const said = computed(() => `${props.label}: ${props.items.map((one) => `${one.name} ${one.value === null ? '–' : n(one.value)}`).join('، ')}`);
+defineExpose({ each });
+</script>
+
+<template>
+  <div ref="host" class="field" :class="`hue-${hue}`">
+    <svg :width="width" :height="height" role="img" tabindex="0" :aria-label="said" v-on="on">
+      <circle v-for="dot in dots" :key="dot.key" :cx="dot.x" :cy="dot.y" :r="pitch * 0.43" class="dot" :class="{ 'dot--now': dot.i === at }" :style="{ '--row': dot.row, '--i': dot.i }" />
+      <g v-for="one in heads" :key="one.key" class="head" :class="{ 'head--now': one.i === at }">
+        <text v-if="slot > 20 || one.i === at" :x="one.x" :y="one.y" class="head__count">{{ one.value === null ? '–' : n(one.value) }}</text>
+        <text v-if="names && one.i % every === (items.length - 1) % every" :x="one.x" :y="height - 5" class="head__name">{{ one.short ?? one.name }}</text>
+      </g>
+    </svg>
+  </div>
+</template>
+
+<style scoped>
+.field { min-width: 0; }
+svg { display: block; direction: ltr; overflow: visible; font-family: var(--face); font-variant-numeric: tabular-nums; }
+.dot { fill: var(--hue); animation: drop 380ms var(--spring) both; animation-delay: calc(var(--row) * 12ms + var(--i) * 14ms); }
+.dot--now { fill: var(--now); }
+@keyframes drop { from { opacity: 0; transform: translateY(-14px); } }
+.head text { text-anchor: middle; font-size: 12px; fill: var(--text-3); }
+.head--now text { fill: var(--text); font-weight: var(--weight-name); }
+</style>

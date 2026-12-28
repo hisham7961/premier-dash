@@ -6,7 +6,7 @@ import { known } from '../charts/scale.js';
 
 const r = (value) => Number(value.toFixed(1));
 
-export function fallsOf({ sources, drops, total }, { width, height, start = 150, end = 150, foot = 46, head = 0, most = 170, step = 9 }) {
+export function fallsOf({ sources, drops, total }, { width, height, start = 150, end = 150, foot = 46, head = 0, most = 170, step = 9, sunk = 0 }) {
     const whole = known(total);
     if (!(whole > 0)) return null;
     const amount = (one) => Math.max(0, known(one.value) ?? 0);
@@ -24,12 +24,12 @@ export function fallsOf({ sources, drops, total }, { width, height, start = 150,
         const x = x0 + (xNet - x0) * (0.16 + (0.84 * n) / Math.max(1, drops.length));
         const [y1, y2] = [head + port, head + port + thick];
 
-        return { ...one, n, thick: w, x, port, mid: x + bend + w / 2, d: bow(x - 60, x, y1, y2, w, bend, yFoot), y1, y2 };
+        return { ...one, n, thick: w, x, port, mid: x + bend + w / 2, d: bow(Math.max(x0, x - 60), x, y1, y2, w, bend, yFoot), y1, y2 };
     });
     const left = Math.max(1, port);
     // The trunk, whose foot steps up behind every fall, and which falls itself at the end: that is what is left.
     const outer = bend + left;
-    let line = `M${r(x0)} ${r(head)}H${r(xNet)}A${r(outer)} ${r(outer)} 0 0 1 ${r(xNet + outer)} ${r(head + outer)}V${r(yFoot)}H${r(xNet + bend)}V${r(head + left + bend)}A${bend} ${bend} 0 0 0 ${r(xNet)} ${r(head + left)}`;
+    let line = `M${r(x0)} ${r(head)}H${r(xNet)}A${r(outer)} ${r(outer)} 0 0 1 ${r(xNet + outer)} ${r(head + outer)}V${r(yFoot - sunk)}H${r(xNet + bend)}V${r(head + left + bend)}A${bend} ${bend} 0 0 0 ${r(xNet)} ${r(head + left)}`;
     [...lanes].reverse().forEach((lane) => { line += `H${r(lane.x)}V${r(lane.y2)}`; });
     line += `H${r(x0)}Z`;
     let at = 0;

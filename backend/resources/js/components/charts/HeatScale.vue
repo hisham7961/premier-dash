@@ -19,22 +19,20 @@ const { t } = useI18n();
 </template>
 
 <style>
-/* Five grounds of the colour of the text over the tile, so that they are as clear in both themes and on paper. */
-.heat {
-    --hue: var(--text);
-    background: color-mix(in oklab, var(--hue) var(--much, 0%), var(--behind));
-}
-.heat.is-under {
-    --hue: var(--out);
-}
-.heat[data-step='1'] { --much: 12%; }
-.heat[data-step='2'] { --much: 25%; }
-.heat[data-step='3'] { --much: 38%; }
-.heat[data-step='4'] { --much: 68%; }
-.heat[data-step='5'] { --much: 94%; }
-.heat.is-none { background: none; box-shadow: inset 0 0 0 1px var(--line); }
-.heat.is-unknown { background: var(--hatching); opacity: 0.7; }
+/* Five steps of the hue of the matter over the piece, and the other side in coral. The last is the brightest in the dark and the deepest on white. */
+.heat { --of: var(--b); --end: var(--a); --ink: var(--ink-b); background: color-mix(in oklab, var(--of) var(--much, 0%), var(--behind)); }
+.heat.is-under { --of: var(--coral-hue); --end: var(--coral-lit); --ink: var(--coral-on); }
+.heat[data-step='1'] { --much: 16%; }
+.heat[data-step='2'] { --much: 34%; }
+.heat[data-step='3'] { --much: 54%; }
+.heat[data-step='4'] { --much: 86%; }
+.heat[data-step='5'] { background: color-mix(in oklab, var(--of) 45%, var(--end)); }
+:root[data-theme='light'] .heat { --end: var(--c); }
+:root[data-theme='light'] .heat.is-under { --end: var(--coral-deep); }
+:root[data-theme='light'] .ink .heat { --end: var(--a); }
+.heat.is-none { background: color-mix(in srgb, var(--ring-rest) 55%, transparent); }
+.heat.is-unknown { background: var(--hatching); opacity: 0.6; }
 .grades { display: inline-flex; align-items: center; gap: 4px; margin-inline-start: auto; color: var(--text-3); font-size: var(--type-0); }
-.grades i { inline-size: 12px; block-size: 12px; border-radius: 3px; }
+.grades i { inline-size: 14px; block-size: 14px; border-radius: 5px; }
 .grades__none { margin-inline-end: var(--space-3); }
 </style>
