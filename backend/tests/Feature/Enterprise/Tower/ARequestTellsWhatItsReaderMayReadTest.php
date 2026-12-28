@@ -53,7 +53,7 @@ final class ARequestTellsWhatItsReaderMayReadTest extends TestCase
         $settles = $holds();
 
         foreach (["{$base}/cases", "{$base}/cases/{$case->id}", "{$base}/tower/requests/{$request->id}", "/api/v1/legal/approvals?entities={$this->ours->id}", "/api/v1/legal/approvals/{$request->id}?entities={$this->ours->id}"] as $address) {
-            self::assertStringNotContainsString('294', (string) $this->callAs($settles, 'GET', $address)->getContent(), $address);
+            self::assertFigureNowhere('294', (string) $this->callAs($settles, 'GET', $address)->getContent(), $address);
         }
 
         self::assertGreaterThanOrEqual(400, $says($settles)->status());
