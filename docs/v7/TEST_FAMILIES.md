@@ -26,6 +26,7 @@ The older suites as a whole are run by the pipeline and by whoever makes the rel
 |---|---|
 | Two companies, several accounts of a provider, the same numbers | `WhoseASourceIsTest::an_account_of_one_company_can_hold_a_source_of_another_and_each_sees_its_own`, `TheSameIsTakenInOnceTest::one_number_in_two_shops_and_two_companies_is_three_things` |
 | Every address | `EveryWayInTest::the_number_of_another_company_is_answered_as_one_that_never_was` |
+| Every way at once, with the numbers of the other | `ATest::the_other_owner_tries_every_way_with_the_numbers_of_the_first` |
 | Search | `HowThingsAreDoneTest::a_reader_of_one_company_finds_nothing_of_another_by_any_way`, `TheOlderPagesKnowOfItTest::test_a_search_finds_an_improvement_and_a_payout_by_its_number_for_whoever_may_open_them` |
 | Files and kept answers | `NothingOfAnotherCompanyIsToldTest::what_is_kept_of_a_view_and_its_file_are_told_to_nobody_else` |
 | Work that waits in the queue | `WhatWaitsInTheQueueTest::work_that_names_the_records_of_another_company_reaches_none_of_them` |
@@ -171,6 +172,7 @@ The older suites as a whole are run by the pipeline and by whoever makes the rel
 | What holds things up, and by what it is seen | `HowWorkRunsTest::test_what_holds_things_up_is_told_by_the_time_that_passes_and_not_as_a_cause` |
 | As it was written, or not | `HowOftenItIsFollowedTest::a_case_is_as_written_or_left_a_step_out_or_took_another_order_and_an_open_one_is_none_of_these` |
 | A saving that is expected against one that was seen | `AnImprovementIsFollowedTest::test_it_goes_from_what_was_seen_to_what_was_learned_and_each_word_stands_for_itself` |
+| Where it comes from | `ThePagesThatLeadOnTest::test_an_improvement_names_the_finding_and_the_chance_it_comes_from` |
 | Two that say the same | `AnImprovementIsFollowedTest::test_a_saving_that_two_saw_is_approved_once_and_its_loss_is_kept`, `AnImprovementIsFollowedTest::test_what_three_saw_is_one` |
 
 ## T14 The tower
@@ -264,3 +266,16 @@ What was measured, cold and warm, and what was broken on purpose, stands in [PER
 
 The application keeps no vectors of texts, so there is no such store to keep apart: [../v4/SECURITY_TEST_MATRIX.md](../v4/SECURITY_TEST_MATRIX.md).
 Every threat of §13.5 with its own tests stands in the same page.
+
+## The scenarios, from a source to what a person sees
+
+Each begins at an invented provider that is connected on the pages, lets the hours go by, and asks as the people do. The figures stand in a table at the head of each file, worked out by hand.
+
+| Scenario of §17.3 | Held by |
+|---|---|
+| A, two companies and the same numbers | `ATest::one_order_that_a_shop_the_books_a_payer_a_bank_and_two_platforms_know_is_one_sale`, `ATest::the_other_owner_tries_every_way_with_the_numbers_of_the_first` |
+| B, a budget, a season and a stock | `BTest::a_budget_that_was_raised_is_one_finding_four_people_read_and_one_of_them_answers` |
+| C, payers, carriers, a restricted balance and landed cost | `CTest::what_is_expected_stands_beside_what_came_and_goods_cost_their_way_once` |
+| D, a company without Odoo | `DTest::subscriptions_bills_and_a_file_tell_a_company_without_odoo_and_no_book_is_made_up` |
+| E, a right that ends and a silence | `ETest::a_right_that_ends_is_one_event_and_one_task_and_a_silence_is_no_outage` |
+| G, one saving that two saw | `GTest::one_saving_that_two_saw_is_approved_once_and_what_it_really_came_to_stays` |
