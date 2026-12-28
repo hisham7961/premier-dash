@@ -85,7 +85,7 @@ test('a name turns whole, or is left out whole', () => {
 });
 
 test('a count in a legend is written as a count, and money with its places', async () => {
-    const counts = await show(await part('Legend'), { items: [{ key: 'a', name: 'High', value: 19, hue: 'coral' }], compact: false });
+    const counts = await show(await part('Legend'), { items: [{ key: 'a', name: 'High', value: 19, hue: 'coral' }], kind: 'count', compact: false });
     assert.doesNotMatch(counts.text(), /19\.0/);
     counts.close();
     const money = await show(await part('Legend'), { items: [{ key: 'a', name: 'Paid', value: '19', hue: 'azure' }], currency: 'KWD', compact: false });
