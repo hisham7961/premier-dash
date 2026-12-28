@@ -234,6 +234,12 @@ watch([horizon, basis, scenario, supposedId, () => filters.currency], () => {
             </template>
         </AlertBanner>
         <ResourceState v-else :resource="statement">
+            <!--
+                Everything below reads figures off the statement, so it is drawn only once there is one. A refused or
+                failed answer is the state block's to say, and a page that reaches into a statement that never arrived
+                says it with an error in the console instead.
+            -->
+            <template v-if="plan">
             <ScenarioPayments
                 v-if="supposed"
                 class="supposed"
@@ -266,8 +272,13 @@ watch([horizon, basis, scenario, supposedId, () => filters.currency], () => {
                         tone="warning"
                         :label="t('cashFlow.onlyWithAssumptions')"
                     />
+                    <!--
+                        "It never falls below nothing" is a finding, and a finding needs a statement behind it. Where
+                        the chain could not reach a lowest balance there is nothing to say it of, and the page says
+                        nothing rather than reporting the absence of a shortfall it never looked for.
+                    -->
                     <StatusChip
-                        v-else-if="!plan.first_shortfall"
+                        v-else-if="!plan.first_shortfall && plan.minimum_cash?.state === 'ok'"
                         tone="positive"
                         :label="t('cashFlow.noShortfall')"
                     />
@@ -325,6 +336,8 @@ watch([horizon, basis, scenario, supposedId, () => filters.currency], () => {
 
             <!-- What somebody plans, kept apart from everything measured. -->
             <PlannedCash :statement="plan" @changed="statement.load()" />
+
+            </template>
 
             <p v-if="plan?.worked_out_at" class="synced">
                 {{ isolateFigures(t('cashFlow.workedOutAt', { when: formatDateTime(plan.worked_out_at, locale) })) }}
