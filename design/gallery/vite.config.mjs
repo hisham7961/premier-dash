@@ -17,7 +17,7 @@ export default {
     plugins: [
         // Here every address may be opened: there is no reader whose rights could be asked for.
         { name: 'gallery:opens', enforce: 'pre', resolveId: (id) => (id.endsWith('/useOpenable.js') ? at('./opens.js') : null) },
-        { name: 'gallery:fonts', configureServer: (server) => { server.middlewares.use('/fonts', (ask, answer, next) => { const file = `${fonts}/${decodeURIComponent(ask.url.split('?')[0]).replace(/^\//, '')}`; if (!fonts || file.includes('..') || !existsSync(file)) return next(); answer.setHeader('content-type', 'font/woff2'); return answer.end(readFileSync(file)); }); } },
+        { name: 'gallery:fonts', configureServer: (server) => { server.middlewares.use('/fonts', (ask, answer, next) => { const name = decodeURIComponent(ask.url.split('?')[0]).replace(/^\//, ''); const file = [`${fonts}/${name}`, `${fonts}/alexandria/${name.replace(/^alexandria-|-wght-normal/g, '')}`].find((path) => existsSync(path)); if (!fonts || !file || file.includes('..')) return next(); answer.setHeader('content-type', 'font/woff2'); return answer.end(readFileSync(file)); }); } },
         vue(), tailwind(),
     ],
 };

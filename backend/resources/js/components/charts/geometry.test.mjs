@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { bandOutline, columnsOf, flowOf, wayOf } from './flow.js';
 import { filled, stepsOf, weeksOf } from './heat.js';
 import { areaPath, linePath, runsOf } from './lines.js';
+import { REST, dashOf, hueOf, markOf } from './looks.js';
 import { down, known, reach, slotAt, stretch, thinned, ticksOf } from './scale.js';
 import { squaresOf } from './squares.js';
 import { partsOf } from './steps.js';
@@ -97,4 +98,13 @@ test('a calendar has a square for every day, and a day nobody knows is not a qui
     assert.equal(look('0').look, 'none');
     assert.equal(look('-5').look, 'under');
     assert.equal(look('400').look, 'over');
+});
+
+test('eight series are told apart by hue, dash and mark, all of them names of the stylesheet', () => {
+    const eight = Array.from({ length: 8 }, (_, at) => at);
+    assert.deepEqual(eight.slice(0, 4).map(hueOf), ['var(--in)', 'var(--out)', 'var(--third)', 'var(--fourth)']);
+    assert.equal(new Set([...eight.map(hueOf), REST]).size, 9);
+    assert.equal(hueOf(8), hueOf(0));
+    assert.equal(dashOf(0), 'none');
+    assert.equal(new Set(eight.map((at) => `${dashOf(at)} ${markOf(at)}`)).size, 8, 'a printed page is still readable');
 });
