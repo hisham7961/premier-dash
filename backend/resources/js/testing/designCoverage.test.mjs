@@ -331,3 +331,13 @@ test('a day that has its year now is the same day, and one that lost it is not',
     assert.equal(lost(compared(short, long)), 0);
     assert.equal(lost(compared(long, short)), 1);
 });
+
+test('a row that is pressed as a whole may say its words in another order, and what it says no more is named', () => {
+    const row = (n) => page({ things: [at('act', { n, role: 'button' })] });
+    const before = row('INV/0259 received Crescent Trading 2,163.330 KWD 26 December 2026');
+    assert.equal(lost(compared(before, row('Crescent Trading INV/0259, 26 December 2026, received, 2,163.330 KWD'))), 0);
+    const { changed, gone } = compared(before, row('Crescent Trading INV/0259, 26 December 2026, 2,163.330 KWD'));
+    assert.deepEqual([changed.length, gone.length], [1, 0]);
+    assert.match(changed[0].what, /without "received"/);
+    assert.equal(compared(before, row('Zenith Clinics INV/0260, 24 November 2026, paid out, 11.000 SAR')).gone.length, 1);
+});

@@ -132,7 +132,7 @@ export function compared(before, after, { renamed = [], around: round = [], form
         if (fitting.length > 0) {
             if (one.unit && !fitting.some((other) => other.unit === one.unit || (there.rounds[other.round] ?? '').includes(one.unit.toLowerCase()))) changed(one, `${said} stands without its currency`);
             lies(one, fitting.find(({ at }) => at === null) ?? fitting[0]);
-            fitsOf.set(one, { fitting, times, said });
+            if (there.figures.has(one.v)) fitsOf.set(one, { fitting, times, said });
         } else if (same.length > 0) changed(one, `${said} stands under another name: "${cut(same[0].n)}"`);
         else {
             const other = label === '' ? null : there.pool.find((thing) => thing.kind === 'figure' && flat(thing.n) === label && (!one.in || flat(thing.in) === heading) && !(mine.some((old) => old.kind === 'figure' && old.v === thing.v && name(old.n) === label)));
@@ -173,6 +173,7 @@ export function compared(before, after, { renamed = [], around: round = [], form
     /* What is pressed or chosen: by its name, whatever it is made of. */
     const exactly = new Set(there.pool.filter(({ kind }) => PRESSED.has(kind)).map(({ n }) => exact(n)));
     const alike = count(mine.filter(({ kind }) => kind === 'act'), ({ n }) => flat(n));
+    let rows = null;
     for (const { one, times } of count(mine.filter(({ kind }) => kind === 'act'), ({ n }) => exact(n)).values()) {
         const words = name(one.n);
         if (words === '') { continue; }
@@ -180,6 +181,11 @@ export function compared(before, after, { renamed = [], around: round = [], form
         if (same.length === 0) {
             const choice = there.choices.get(words) ?? there.fields.find(({ n }) => flat(n) === words);
             if (choice) { lies(one, choice); continue; }
+            // A row that is pressed as a whole is called by all it says, in whatever order it says it now.
+            const own = [...new Set(words.split(' '))];
+            const row = own.length < 4 ? null : (rows ??= [...there.names].map(([other, those]) => ({ those, has: new Set(other.split(' ')) })).filter(({ has }) => has.size >= 4)).map(({ those, has }) => ({ those, without: own.filter((word) => !has.has(word)) })).sort((a, b) => a.without.length - b.without.length)[0];
+            if (row && row.without.length === 0) { lies(one, row.those.find(({ at }) => at === null) ?? row.those[0]); continue; }
+            if (row && row.without.length <= own.length / 3) { changed(one, `"${cut(one.n)}" is "${cut(row.those[0].n)}" now, without "${cut(row.without.join(' '), 60)}"`); continue; }
             const like = [...there.names].filter(([, those]) => one.part === 'frame' || those.some(({ part, far }) => part !== 'frame' && !far)).map(([other]) => other).find((other) => other !== '' && (` ${other} `.includes(` ${words} `) || (other.length > 5 && ` ${words} `.includes(` ${other} `))));
             if (like) changed(one, `"${cut(one.n)}" is "${cut(there.names.get(like)[0].n)}" now`); else gone(one, `"${cut(one.n)}" (${one.role})`);
             continue;

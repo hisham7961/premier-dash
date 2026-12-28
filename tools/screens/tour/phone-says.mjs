@@ -150,7 +150,8 @@ export function saysOf({ tree, layer = 'page' }) {
 /** What one stop of the walk wrote, as a page of the browser's tour is written: at first sight, and by which presses. */
 export function recordOf({ name, address, page, reader, language, led, sights, left, seconds, later = [], from = null }, width, own = null) {
     const known = new Map();
-    const record = { address: address ?? `/${page}`, page, name: page.split(' ').at(-1) || name, stop: name, reader, language, width, heading: null, asks: [], things: [], presses: [], rounds: [], left, seconds, opening: { opened: true }, parts: [], ...(led ? { led: true } : {}), ...(later.length > 0 ? { later } : {}), ...(from ? { from } : {}) };
+    // On a tablet a page stands beside the list it was opened from, and is the same page.
+    const record = { address: address ?? `/${page.replace(/^ShellScreen (?=\w)/, '')}`, page, name: page.split(' ').at(-1) || name, stop: name, reader, language, width, heading: null, asks: [], things: [], presses: [], rounds: [], left, seconds, opening: { opened: true }, parts: [], ...(led ? { led: true } : {}), ...(later.length > 0 ? { later } : {}), ...(from ? { from } : {}) };
     const asksOf = (asks) => (asks ?? []).map(({ method, to, body }) => { const one = asked(method, to, body ?? null); return one.method === 'GET' ? { method: one.method, to: one.to } : one; });
     for (const sight of sights) {
         if (sight.state && sight.state !== 'ordinary') continue;
