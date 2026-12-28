@@ -73,7 +73,7 @@ Loading (in the shape of what comes), empty (what would fill it, and the next ac
 
 ## Who works in the office
 
-The people of the AI workforce have a face (their portrait of today stays), a state as word and shape, work now, done of given as dots, quality on a gauge against its goal. Who hands what to whom is a network -- each worker a point, each handing a line between two of them -- drawn only from what is recorded, and never as a flow. The Virtual Office keeps its light and rooms and takes type, frame and panels from here.
+The people of the AI workforce have a face (their portrait of today stays), a state as word and shape, work now, done of given as dots, quality on a gauge against its goal. Who hands what to whom is a network -- each worker a point, each handing a line between two of them -- drawn only from what is recorded, and never as a flow. The Virtual Office stays as it was before the redesign, by the owner's word of 28 December 2026 (`OWNER_DIRECTIVE.md`): its building, its panels, its colours and how they are laid out. It takes the typeface and what goes round the page from here, and nothing else.
 
 ## Character of the centers
 

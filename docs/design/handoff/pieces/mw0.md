@@ -10,4 +10,4 @@ What to watch:
 - Work is given in one sentence, by voice as well, and says before it is sent who takes it, what it may cost and when it is there.
 - A result is read as a paper: its answer first, what it rests on, taken or sent back under the thumb.
 - An employee is somebody: what they are doing now, what they are good at, what they may not do; no list of thirty fields.
-- The office in three dimensions stays what it is; whoever asks for less movement gets the plan. The stop of everything is in reach and asks once.
+- OfficeScreen keeps its design, see below; whoever asks for less movement gets the plan, as today. The stop of everything is in reach and asks once.

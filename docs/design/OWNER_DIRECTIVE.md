@@ -301,3 +301,15 @@ PREMIER DASH — Enterprise-Wide UI/UX, Visualization & Motion Transformation
 أنشئ سجل تغطية تصميمية شامل لجميع المسارات والشاشات والمكونات، وراجع كل شاشة بصورة مستقلة.
 الهدف هو تغطية 100% من واجهات النظام الحالية، وعدم ترك أي صفحة داخلية بالتصميم القديم، مع المحافظة الكاملة على الوظائف ومنطق الأعمال والأمان وعزل بيانات الشركات.
 لا تعتبر المهمة مكتملة قبل إثبات التغطية الكاملة بصرياً ووظيفياً.
+
+---
+
+# The virtual office keeps its design, 28 December 2026, word for word
+
+المكتب وشكل البناء الافتراضي وهيك خليك نفسه التصيم الاساسي
+
+What this work takes it to say: the page of the virtual office, the look of its building (floors, rooms, desks, people and
+their marks, the plan and the model), its panels, its colours and the way they are laid out stay as they were before the
+redesign, on the web and in the app, and so does every other place that draws the building or a room of it. What goes round
+them (the rail, the head of the page, the typeface) is the product's, and every other page of the center is redesigned as
+the scope above says.
