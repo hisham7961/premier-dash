@@ -65,6 +65,8 @@ What a person writes:
 }
 ```
 
+Several people write beside each other, each in the files of their own center. `web.md`, `phone.md`, `parts.md`, `unreached.md` and `register.json` are written out of the source and out of those files: whoever joins the branches writes them anew with `node docs/design/coverage.mjs`, and nobody mends them by hand.
+
 `whole` and `works` are the machine's word for a page and a screen. For what no machine opens (a paper, a letter, a page of an error) a person writes them the same way: by whom, when, and how it was tried. A page that is changed after it was proven is open again.
 
 What the tools do not see, and a person looks for: whether the drawing says what its figures say, the 3D office, the later steps of a form that asks for a file or a second person, what only a gesture or an animation shows, and everything `coverage/unreached.md` lists.

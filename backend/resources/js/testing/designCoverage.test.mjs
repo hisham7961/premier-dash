@@ -6,12 +6,12 @@
  * `tools/screens/prove.mjs --self-test`.
  */
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { needs, repeated, takeIn } from '../../../../docs/design/coverage.mjs';
-import { closes, keysIn } from '../../../../docs/design/surfaces.mjs';
+import { closes, keysIn, phone, phoneNames } from '../../../../docs/design/surfaces.mjs';
 import { comparedAll, written } from '../../../../tools/screens/compare.mjs';
 import { compared, explained, flat, lost } from '../../../../tools/screens/tour/compared.mjs';
 import { fileName, keep, keptBefore } from '../../../../tools/screens/tour/kept.mjs';
@@ -272,6 +272,27 @@ test('what the release before said is kept small and comes back as it was', () =
         assert.equal(back[0].clothes, undefined);
         assert.equal(lost(compared(page('/stock', 'stock', 'On hand'), back[1])), 0);
         assert.deepEqual(keptBefore('phone', folder), []);
+    } finally {
+        rmSync(folder, { recursive: true, force: true });
+    }
+});
+
+test('no two surfaces of the app share a name, and two releases call the same class the same', () => {
+    const { screens, opens, within, parts } = phone(join(import.meta.dirname, '../../../..'));
+    const ids = [...screens, ...opens, ...within, ...parts].map(({ id }) => id);
+    assert.deepEqual(ids.filter((id, at) => ids.indexOf(id) !== at), []);
+
+    const folder = mkdtempSync(join(tmpdir(), 'names-'));
+    try {
+        const write = (tree, file, name) => { const to = join(folder, tree, 'mobile/lib/ui/screens', file); mkdirSync(join(to, '..'), { recursive: true }); writeFileSync(to, `class ${name} extends StatelessWidget {\n}\n`); };
+        write('before', 'plans/plan_screen.dart', 'PlanScreen');
+        write('before', 'plans/plans_screen.dart', 'PlansScreen');
+        write('after', 'plans/plan_screen.dart', 'PlanScreen');
+        write('after', 'tech/plan_screen.dart', 'PlanScreen');
+        const [alone, both] = [phoneNames(join(folder, 'before')), phoneNames(join(folder, 'before'), [join(folder, 'after')])];
+        assert.equal(alone('PlanScreen', 'screens/plans/plan_screen.dart'), 'PlanScreen');
+        assert.equal(both('PlanScreen', 'screens/plans/plan_screen.dart'), 'plans/PlanScreen');
+        assert.equal(both('PlansScreen', 'screens/plans/plans_screen.dart'), 'PlansScreen');
     } finally {
         rmSync(folder, { recursive: true, force: true });
     }
