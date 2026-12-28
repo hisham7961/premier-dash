@@ -577,27 +577,33 @@ It is built on the branch `claude/v7-enterprise-connectivity`, from `main` at `f
 
 ### 13.1 The phases
 
-They are those of paragraph 16 of the specification. The pieces are the briefs in `docs/v7/handoff/briefs/`.
+They are those of paragraph 16 of the specification. The pieces are the briefs in `docs/v7/handoff/briefs/`. Each was built, read by somebody who did not build it, mended and joined.
 
 | Phase | Brings | Pieces | State |
 |---|---|---|---|
 | P0, preflight | `main` verified, what V6 left open read, every requirement as a row, what is reused by name, design, contracts, threats | the lead | Finished |
-| P1, foundation | Accounts, sources and how they are read; facts with where they came from; who is believed; figures over them; events; one entry with nine areas | `base`, `facts`, `wire`, `runs`, `links`, `trust`, `metrics`, `hub`, `ground` | Begun |
-| P2, one way from end to end | Odoo beside a store, an advertising account, a payment gateway and files, from the order to the bank | `ties`, `files`, `shops`, `ads`, `pay`, `center` | To come |
-| P3, marketing and commerce | Growth and profitability in the words of an owner, terms of contracts, revenue that was not collected | `marketing`, `commerce`, `assure`, `terms` | To come |
-| P4, treasury and supply | Settlements, bank files, cash on delivery, consignments, lots with their expiry, what bringing goods in cost | `treasury`, `supply`, `ship` | To come |
-| P5, technology and operations | What software and clouds cost, subscribers, how work runs, what can be saved, procedures, continuity | `tech`, `ops`, `keep`, `plan`, `cloud` | To come |
-| P6, the tower and the employees | What matters today over everything, guardians, tools and skills for the employees of V6, scenarios | `tower`, `guard`, `crew`, `whatif` | To come |
-| P7, breadth and use | The remaining connectors or what stands in their way, connectors written by hand, every page on web and phone | `builder`, `life`, `phone`, and `shops`, `ads`, `pay`, `ship`, `cloud` again | To come |
-| P8, acceptance | Eight scenarios, twenty families of tests, one independent reading, there and back, speed, the last full round, the report | `proof` and the lead | To come |
+| P1, foundation | Accounts, sources and how they are read; facts with where they came from; who is believed; figures over them; events; one entry with nine areas | `base`, `facts`, `wire`, `runs`, `links`, `trust`, `metrics`, `hub`, `ground` | Finished |
+| P2, one way from end to end | Odoo beside a store, an advertising account, a payment gateway and files, from the order to the bank | `ties`, `files`, `shops`, `ads`, `pay`, `center` | Finished |
+| P3, marketing and commerce | Growth and profitability in the words of an owner, terms of contracts, revenue that was not collected | `marketing`, `commerce`, `assure`, `terms` | Finished |
+| P4, treasury and supply | Settlements, bank files, cash on delivery, consignments, lots with their expiry, what bringing goods in cost | `treasury`, `supply`, `ship` | Finished |
+| P5, technology and operations | What software and clouds cost, subscribers, how work runs, what can be saved, procedures, continuity | `tech`, `ops`, `keep`, `plan`, `cloud` | Finished |
+| P6, the tower and the employees | What matters today over everything, guardians, tools and skills for the employees of V6, scenarios | `tower`, `guard`, `crew`, `whatif` | Finished |
+| P7, breadth and use | The remaining connectors or what stands in their way, connectors written by hand, every page on web and phone | `builder`, `life`, `phone`, `reports`, and `shops`, `ads`, `pay`, `ship`, `cloud` again | Finished |
+| P8, acceptance | Eight scenarios, twenty families of tests, one independent review, there and back, speed, the last full round, the report | `scenes`, `walls`, `upgrade`, `speed` and the lead | Finished |
 
 ### 13.2 The gate of each phase
 
-From `backend`, with an empty test database, and `gate` as in 12.2. A phase gets its line when its tests stand.
+From `backend`, with an empty test database, and `gate` as in 12.2.
 
 | Phase | The command | What the specification asks to be accepted |
 |---|---|---|
 | P0 | `python3 ../tools/v7/matrix.py --count && gate Architecture/ReleaseBeforeTest.php Architecture/ModuleBoundaryTest.php Architecture/EnterpriseBoundaryTest.php Architecture/DocumentsOfV7Test.php` | Nothing of V1 to V6 is gone, every requirement has its row, the three modules reach no further than they may |
+| P1 | `gate Feature/Enterprise/Connect Feature/Enterprise/Runs Feature/Enterprise/Fabric Feature/Enterprise/Identity Feature/Enterprise/Trust Feature/Enterprise/Metrics Feature/Enterprise/Hub Feature/Enterprise/Views` | Read once, told once and traced to who said it, under a right that only reads |
+| P2 | `gate Feature/Enterprise/Files Feature/Enterprise/Reconcile Feature/Enterprise/Center Feature/Enterprise/Scenarios` | One sale from the store to the bank, over the pages people use |
+| P3 to P5 | `gate Feature/Enterprise/Marketing Feature/Enterprise/Commerce Feature/Enterprise/Assurance Feature/Enterprise/Terms Feature/Enterprise/Treasury Feature/Enterprise/Supply Feature/Enterprise/Technology Feature/Enterprise/Operations Feature/Enterprise/Keep Feature/Enterprise/Planning Feature/Enterprise/Value` | The figures of each area on records whose answer is known beforehand |
+| P6 | `gate Feature/Enterprise/Tower Feature/Enterprise/Guard Feature/Enterprise/Crew Feature/Enterprise/WhatIf` | One matter is one matter, an employee reads what its person may, a scenario changes nothing |
+| P7 | `gate Feature/Enterprise/Builder Feature/Enterprise/Life && npm test && npm run build`, and in `mobile`: `flutter analyze && flutter test` | Every connector says what is proven of it, every page is on both clients |
+| P8 | `gate Feature/Enterprise/Isolation Feature/Enterprise/Runbooks Feature/Enterprise/OffCostsNothingTest.php Feature/Platform`, `bash ../tools/upgrade/rehearse.sh fe8ed395`, and the workflow `ci.yml` started by hand on the last commit, once for `everything` and once for `upgrade` | Everything together on one commit, and there and back without losing a record |
 
 ### 13.3 The results
 
@@ -606,7 +612,12 @@ A line is written only when the command was run on that commit and its output wa
 | Gate | Commit | Day | Passed | Failed | Skipped | Where the output is |
 |---|---|---|---|---|---|---|
 | The release before, as it stands in `main` | `f657d983` | 2026-12-26 | Server 16,967, web 3,461, phone 4,073; dependencies, secrets, the image and the Android bundle | 0 | Two on the server and one on the phone, named in 12.3 | run 51983972791 of `ci.yml`, with `only` set to `everything` |
+| From V6 and V5 and back, in containers | `e956c31f` | 2026-12-28 | Both releases, all steps | 0 | 0 | run 52196322078 of `ci.yml`, with `only` set to `upgrade` |
+| All tests and builds, with every mend of the independent review | `edf6ab75e` | 2026-12-28 | Server 19,141 in eight parts, web 3,854, phone 4,278; dependencies, secrets, the image and the Android bundle | 0 | Two on the server (an exchange the database cannot be asked for, as in V4 to V6) and one on the phone | run 52390580633 of `ci.yml` |
+| From V6 and V5 and back, in containers, after the last migration | `fe5459e58` | 2026-12-28 | Both releases, all steps | 0 | 0 | run 52353187180 of `ci.yml`, with `only` set to `upgrade` |
 
 ### 13.4 What nobody does without the owner's word
 
-Join V7 into `main`, deploy, connect a real account of any provider, buy anything, write anywhere outside, begin V8.
+Deploy, turn the center on, connect a real account of any provider, buy anything, write anywhere outside, begin V8.
+
+Joining V7 into `main` waited for that word as well. The owner gave it on 28 December 2026, for when V7 has no faults and is complete: [`docs/v7/OWNER_DECISIONS.md`](v7/OWNER_DECISIONS.md) holds it word for word.
