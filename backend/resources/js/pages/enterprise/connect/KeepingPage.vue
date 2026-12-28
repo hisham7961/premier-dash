@@ -31,7 +31,8 @@ const why = () => ({ key: 'why', type: 'long', label: t('enterprise.center.whyLa
 const change = (row) => dialog.ask({
     title: word('changeTitle', { what: named(row) }), body: word('shorter'), action: t('enterprise.center.steps.save'), said: word('changed'), danger: true,
     fields: [{ key: 'days', type: 'number', label: word('daysLabel'), hint: word('daysHint') }, why()], held: { days: row.chosen === null ? '' : String(row.chosen) },
-    send: ({ days, ...body }) => api.put(`/keeping/${row.dataset}`, { days: days ? Number(days) : null, ...body }),
+    // What is no number goes as it was typed: the server says so, and nobody reads that it is kept that long.
+    send: ({ days, ...body }) => api.put(`/keeping/${row.dataset}`, { days: days ? (Number.isNaN(Number(days)) ? days : Number(days)) : null, ...body }),
 });
 const forget = () => dialog.ask({
     title: word('forgetTitle'), body: `${word('forgetSays')} ${word('forgetWarns')}`, action: word('forget'), danger: true,

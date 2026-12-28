@@ -14,6 +14,17 @@ final class WhatWasTyped
     private const LONGEST_SECRET = 16_384;
 
     /**
+     * Without the boxes that were left empty and may be. One that is needed stays, and is told as what does not fit.
+     *
+     * @param  array<array-key, mixed>  $settings
+     * @return array<array-key, mixed>
+     */
+    public static function withoutTheEmpty(Manifest $manifest, array $settings): array
+    {
+        return array_filter($settings, static fn (mixed $value, int|string $key): bool => ! in_array($value, [null, ''], true) || ! ($manifest->settings[$key]['optional'] ?? false), ARRAY_FILTER_USE_BOTH);
+    }
+
+    /**
      * @param  array<array-key, mixed>  $settings
      * @return list<string> what does not fit; what is only missing is told by {@see missing()}
      */

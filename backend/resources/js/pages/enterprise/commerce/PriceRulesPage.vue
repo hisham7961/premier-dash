@@ -2,7 +2,7 @@
 /* The least an article is sold for, and why a store has another price: what holds, what waits for a second person, and what held. */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
-import ApprovalsLink from '../../../components/legal/ApprovalsLink.vue';
+import ApprovalsLink from '../../../components/enterprise/ApprovalsLink.vue';
 import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
@@ -41,7 +41,7 @@ const waits = computed(() => lines.value.some(({ one }) => one.approval_id));
 
 const dialog = useDialog(answer.load);
 const named = (list) => (list ?? []).map(({ value, title }) => ({ value, label: typeof title === 'string' ? title : say(title) }));
-const search = async (words) => named((await api.get('/price-rules/articles', { params: { search: words } })).data);
+const search = async (words) => named((await api.get('/price-rules/articles', { search: words })).data);
 const propose = (kind) => dialog.ask({
     title: word(`${kind}Title`), action: word('propose'), body: word(`${kind}Means`), said: word('asked'), held: { currency: meta.value.currency ?? 'KWD' },
     fields: [

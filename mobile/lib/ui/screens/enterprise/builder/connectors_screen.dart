@@ -13,9 +13,9 @@ import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/company_words.dart' show dayIn;
 import '../../legal/compliance_pieces.dart';
-import '../../legal/legal_links.dart' show legalLink;
 import '../enterprise_links.dart';
 import '../enterprise_page.dart';
+import 'builder_parts.dart';
 import '../trust/trust_words.dart' show namedIn, wordsOf;
 
 /// How the state of a version looks.
@@ -111,7 +111,7 @@ class _Connectors extends StatelessWidget {
     );
     final waiting = those((state) => state == 'waiting');
     final earlier = those((state) => state != 'waiting' && state != 'in_force');
-    final approvals = legalLink(context, '/legal/approvals', auth: auth, filters: filters);
+    final approvals = approvalsLink(context, company, auth: auth, filters: filters);
     final writing = rowsOf(told['writing']);
 
     return Column(

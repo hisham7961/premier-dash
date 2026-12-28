@@ -7,6 +7,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/models/compliance_forms.dart' show wholeTyped;
 import 'package:premier_dashboard/ui/screens/enterprise/connect/account_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/connect/catalogue_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/connect/connect_parts.dart';
@@ -19,7 +20,7 @@ import 'package:premier_dashboard/ui/screens/enterprise/connect/source_screen.da
 import 'package:premier_dashboard/ui/screens/enterprise/connect/stops_screen.dart';
 
 import 'enterprise_screen.dart';
-import 'legal_screen.dart' show Asked;
+import 'legal_screen.dart' show Asked, LegalScreen;
 
 final _told = jsonDecode(
   File('../backend/resources/js/testing/enterpriseConnect.json').readAsStringSync(),
@@ -339,4 +340,146 @@ void main() {
     final sent = screen.asked.lastWhere((one) => one.method == 'PUT').body! as Map;
     expect((sent['goes_on_from'], sent['is_another']), (31, false));
   });
+
+  testWidgets('a word nobody described is told, and what it means goes into the next version', (
+    tester,
+  ) async {
+    const word = {
+      'id': 31,
+      'word': 'SENT!',
+      'since': '2026-12-23',
+      'may_be': 'shipped',
+      'can_be_taken': true,
+      'says': {'en': '“SENT!” was never seen in “State” before.', 'ar': 'لم ترد «SENT!» من قبل.'},
+      'dataset_title': {'en': 'Orders of a store', 'ar': 'طلبات المتجر'},
+      'meanings': [
+        {
+          'value': 'placed',
+          'title': {'en': 'Placed', 'ar': 'مسجّل'},
+        },
+        {
+          'value': 'shipped',
+          'title': {'en': 'Shipped', 'ar': 'مشحون'},
+        },
+      ],
+    };
+    final written = _copy(_told['accounts/1']);
+    (written['data'] as Map)['origin'] = 'written';
+    final answers = _answers(
+      over: {
+        '$_at/accounts/1': written,
+        '$_at/accounts/1/words': {
+          'data': [word],
+        },
+        'POST $_at/accounts/1/words/31': {
+          'data': {'proposal': 9},
+        },
+      },
+    );
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => _account(1, auth, filters),
+      permissions: _all,
+      size: const Size(390, 5000),
+      answers: answers,
+    );
+    expect(screen.says('What nobody has described'), isTrue);
+    await _actOf(screen, 'Say what it means');
+    // What is nearly the same word is offered and not taken: a person looks at it.
+    expect(screen.says('Look whether it is meant'), isTrue);
+    await screen.send('Take it into the next version');
+    final sent = screen.asked.lastWhere((one) => one.method == 'POST');
+    expect(sent.path, endsWith('/accounts/1/words/31'));
+    expect(sent.body, {'means': 'shipped'});
+
+    // Whoever only reads the account is not asked and not told.
+    final reader = await openEnterprise(
+      tester,
+      page: (auth, filters) => _account(1, auth, filters),
+      permissions: const ['enterprise.view'],
+      size: const Size(390, 5000),
+      answers: answers,
+    );
+    expect(reader.says('What nobody has described'), isFalse);
+    expect(reader.asked.any((one) => one.path.endsWith('/words')), isFalse);
+  });
+
+  testWidgets('reading is stopped for every company, and goes on, by whoever administers', (
+    tester,
+  ) async {
+    final stopped = {
+      ..._copy(_told['reading-stops']),
+      'data': <Object>[],
+      'everywhere': [
+        {
+          'scope': {'code': 'provider', 'en': 'One provider', 'ar': 'مزود واحد'},
+          'provider': 'shape_shop',
+          'since': '2026-12-23T12:02:00Z',
+          'until': null,
+        },
+      ],
+    };
+    const everywhere = '/enterprise/center/reading-stops';
+    final answers = _answers(
+      over: {
+        '$_at/reading-stops': stopped,
+        'PUT $everywhere': {'data': <Object>[]},
+        'DELETE $everywhere': {'data': <Object>[]},
+      },
+    );
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => StopsScreen(auth: auth, filters: filters),
+      permissions: _all,
+      answers: answers,
+    );
+    await screen.tap('Stop for every company');
+    expect(screen.says('for every company there is and every one that comes'), isTrue);
+    await screen.tap('What');
+    await screen.tap('Everything');
+    await screen.enter('Why', 'Something is wrong with what comes in');
+    await screen.send('Stop for every company');
+    await _actOf(screen, 'Let it go on');
+    await screen.send('Let it go on');
+    final sent = [
+      for (final one in screen.asked)
+        if (one.method != 'GET') (one.method, one.path, one.body),
+    ];
+    expect(sent, hasLength(2));
+    expect(
+      (sent.first.$1, sent.first.$2, '${sent.first.$3}'),
+      ('PUT', everywhere, '{why: Something is wrong with what comes in}'),
+    );
+    expect(
+      (sent.last.$1, sent.last.$2, '${sent.last.$3}'),
+      ('DELETE', everywhere, '{provider: shape_shop}'),
+    );
+
+    final connects = await openEnterprise(
+      tester,
+      page: (auth, filters) => StopsScreen(auth: auth, filters: filters),
+      permissions: const ['enterprise.view', 'enterprise.connect'],
+      answers: answers,
+    );
+    expect(connects.says('Whoever administers the platform lets it go on'), isTrue);
+    expect(connects.says('Stop for every company'), isFalse);
+    expect(connects.says('Let it go on'), isFalse);
+  });
+
+  test('a whole number is sent as one, and anything else as it was typed', () {
+    expect(
+      [
+        for (final typed in <Object?>[null, '', ' ', '365', '٣٦٥', '365.5', '1e'])
+          wholeTyped(typed),
+      ],
+      [null, null, null, 365, 365, '365.5', '1e'],
+    );
+  });
+}
+
+/// What may be done about a row stands behind the mark at its end.
+Future<void> _actOf(LegalScreen screen, String act) async {
+  await screen.tester.tap(find.byTooltip('Actions').first);
+  await screen.settle();
+  await screen.tap(act);
 }

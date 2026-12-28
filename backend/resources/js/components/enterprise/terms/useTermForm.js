@@ -15,8 +15,8 @@ export function useTermForm() {
     const say = (one) => sentenceOf(one, locale.value);
     const api = useEnterpriseApi();
     const named = (list) => (list ?? []).map(({ value, title }) => ({ value, label: typeof title === 'string' ? title : say(title) }));
-    const partners = async (words, which) => named((await api.get('/terms/partners', { params: { search: words } })).data[which]);
-    const articles = async (words) => named((await api.get('/terms/articles', { params: { search: words } })).data);
+    const partners = async (words, which) => named((await api.get('/terms/partners', { search: words })).data[which]);
+    const articles = async (words) => named((await api.get('/terms/articles', { search: words })).data);
     const days = () => Array.from({ length: 7 }, (_, at) => ({ value: at, label: new Intl.DateTimeFormat(locale.value, { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, 1, 1 + at))) }));
 
     /** The rows of a list, each of the same few boxes. */
@@ -54,7 +54,7 @@ export function useTermForm() {
 
     async function change(one, send) {
         const ids = [...(one.body.articles ?? []), ...(one.body.not_articles ?? [])];
-        const [{ data: offered }, known] = await Promise.all([api.get('/terms/choices'), ids.length === 0 ? [] : api.get('/terms/articles', { params: { ids } }).then(({ data }) => named(data))]);
+        const [{ data: offered }, known] = await Promise.all([api.get('/terms/choices'), ids.length === 0 ? [] : api.get('/terms/articles', { ids }).then(({ data }) => named(data))]);
         const held = heldOf(one);
         const partner = { type: 'pick', hint: word('partHint') };
 

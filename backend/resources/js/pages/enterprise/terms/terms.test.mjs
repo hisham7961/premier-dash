@@ -142,3 +142,20 @@ test('both pages speak Arabic too', async () => {
     for (const words of ['ما يقوله العقد', 'المحسوب', 'المضاف إلى الحساب', 'ينظر فيه شخص مؤهل', 'ع Cancelled']) assert.ok(read(page).includes(words), words);
     page.close();
 });
+
+test('a supplier is looked for by the words typed, and the articles a term names by their numbers', async () => {
+    const [partners, articles] = [[], []];
+    const page = await one(draft({ supplier: null, body: { articles: [5, 9] } }), {
+        [`${at}/choices`]: { data: { ...choices.data, forms: { rebate: [field('articles', 'Articles', 'articles')] } } },
+        [`${at}/partners`]: ({ query }) => { partners.push(query.get('search')); return { data: { suppliers: [{ value: 8, title: 'Second mill' }], sources: [] } }; },
+        [`${at}/articles`]: ({ query }) => { articles.push(query.getAll('ids[]').join()); return { data: [{ value: 5, title: 'Rose soap' }, { value: 9, title: 'Zinc cream' }] }; },
+    });
+    await page.click('Change');
+    assert.deepEqual(articles, ['5,9']);
+    assert.ok(page.text().includes('Zinc cream'));
+    await page.fill('Supplier', 'mill');
+    await page.until(() => partners.length > 0);
+    assert.deepEqual(partners, ['mill']);
+    assert.ok(page.text().includes('Second mill'));
+    page.close();
+});

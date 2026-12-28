@@ -59,3 +59,32 @@ test('the page speaks Arabic too', async () => {
     for (const words of ['المقصود في الأسعار', 'لا يقل عن', 'ع Cost']) assert.ok(read(page).includes(words), words);
     page.close();
 });
+
+test('the words typed for an article are the ones it is looked for by', async () => {
+    const asked = [];
+    const all = [...Array.from({ length: 25 }, (_, nth) => ({ value: nth + 1, title: `Soap ${nth + 1}` })), { value: 99, title: 'Zinc cream' }];
+    const page = await open({ [at]: { data: [], meta }, [`${at}/articles`]: ({ query }) => {
+        asked.push(query.get('search'));
+
+        return { data: all.filter(({ title }) => title.toLowerCase().includes((query.get('search') ?? '').toLowerCase())).slice(0, 20) };
+    } });
+    await page.click('Another price on purpose');
+    await page.fill('Article', 'zinc');
+    await page.until(() => asked.length > 0);
+    assert.deepEqual(asked, ['zinc']);
+    assert.ok(page.text().includes('Zinc cream'));
+    page.close();
+});
+
+test('whoever may answer a request of the center is led to it, with the legal center and without', async () => {
+    const waits = { [at]: { data: [rule(1, { state: word('proposed', 'Waits for a second person'), decided_by: null, decided_at: null, approval_id: 5 })], meta } };
+    const ways = async (rest) => {
+        const page = await open(waits, rest);
+        const found = page.all('a').map((one) => one.props.href ?? '').filter((href) => /approvals|decisions/.test(href));
+        page.close();
+
+        return found;
+    };
+    assert.deepEqual(await ways(), ['/legal/approvals']);
+    assert.deepEqual(await ways({ permissions: ['enterprise.view', 'enterprise.view_commerce', 'enterprise.approve_terms'] }), ['/enterprise?view=tower.decisions&entity=7']);
+});

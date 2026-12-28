@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/enterprise/connect_repository.dart';
 import '../../../../l10n/strings.dart';
+import '../../../../models/compliance_forms.dart' show wholeTyped;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
@@ -78,11 +79,8 @@ class KeepingScreen extends StatelessWidget {
                             ),
                             whyAsk(strings),
                           ],
-                      send: (answers) => of.keep(
-                        row,
-                        int.tryParse('${answers['days'] ?? ''}'),
-                        '${answers['why']}'.trim(),
-                      ),
+                      send: (answers) =>
+                          of.keep(row, wholeTyped(answers['days']), '${answers['why']}'.trim()),
                       done: t('changed'),
                     ),
                   ],
