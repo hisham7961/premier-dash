@@ -189,7 +189,7 @@ ${['dark', 'light'].map((theme) => `  static const ${theme === 'dark' ? 'night' 
 
 /// The centers of the house. Each has two hues of its own and a pattern of light.
 enum HouseCenter {
-${centers.map(([n, c], i) => `  /// ${c.says[0].toUpperCase()}${c.says.slice(1)}.\n  ${n}('${c.a}', '${c.b}', '${c.pattern}')${i === centers.length - 1 ? ';' : ','}`).join('\n')}
+${centers.map(([n, c], i) => `  /// ${c.says[0].toUpperCase()}${c.says.slice(1)}.\n  ${n}('${c.a}', '${c.b}', '${c.pattern}')${i === centers.length - 1 ? ';' : ','}`).join('\n\n')}
 
   const HouseCenter(this.first, this.second, this.pattern);
 
