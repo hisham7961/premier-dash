@@ -12,5 +12,19 @@
       "on": "2026-12-28"
     },
     "with": {}
+  },
+  "web:legal.taxReconciliation": {
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-28",
+      "question": "By how much do the books and the rules differ, and what makes the difference?",
+      "leads": "The difference, over the way from what the books hold to what the rules come to; what is still owed rises into its foot",
+      "why": "The table of six measures in five columns is gone. The liability, what was paid and what is still owed are pieces of the first window; the other measures have both sides as bars on one scale, the difference at the end of the row. With one side missing there is no difference, so the figure of the books leads with the reason under it"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-28"
+    },
+    "with": {}
   }
 }

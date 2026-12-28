@@ -40,12 +40,11 @@ const beside = (books, over = {}) => ({ '/legal/entities/1/tax-reconciliation': 
 } } });
 const COMPARE = '/legal/tax-position/reconciliation';
 
-test('what was recorded and what was worked out stand in columns of their own, with the difference between them', async () => {
+test('what was recorded and what was worked out each have a place of their own, with the difference beside them', async () => {
     const text = await read(COMPARE, beside([book()]));
 
-    assert.match(text, /Worked out, less what the books recorded\s+8\.500\s*KWD/);
-    assert.match(text, /In the books\s+By the approved rules\s+Difference/);
-    assert.match(text, /Tax on sales\s+What tax on sales is\.\s+45\.000\s*KWD\s+50\.000\s*KWD[\s\S]{0,40}\+5\.000/);
+    assert.match(text, /Worked out, less what the books recorded Q4 2026\s+8\.500\s*KWD/);
+    assert.match(text, /Tax on sales\s+What tax on sales is\.\s+In the books\s+45\.000\s*KWD\s+By the approved rules\s+50\.000\s*KWD[\s\S]{0,40}\+5\.000/);
     assert.match(text, /Two different questions, shown side by side\./);
     assert.doesNotMatch(text, /95\.000/, 'the two are never added');
 });
@@ -57,7 +56,7 @@ test('a figure no rule works out says so, and one that could not be is told apar
         measure('net', 'Liability for the period', { difference: noDifference }),
     ] })]));
 
-    assert.match(text, /Worked out, less what the books recorded\s+Not available\s+One side of this comparison is not available\./);
+    assert.match(text, /Liability for the period Q4 2026\s+45\.000 KWD\s+One side of this comparison is not available\./);
     assert.match(text, /Of it, paid by customers[\s\S]*Not worked out/);
     assert.match(text, /No approved rule names a rate\./);
     assert.equal(text.match(/One side of this comparison is not available\./g).length, 1, 'why there is no difference is said once');
@@ -67,8 +66,7 @@ test('where the law works a tax out in another currency the recorded figure is s
     const dirhams = (value) => ({ ...estimate(value), currency: 'AED', decimals: 2 });
     const text = await read(COMPARE, beside([book({ tax: { key: 'vat', label: 'Value added tax', label_ar: 'ضريبة القيمة المضافة', currency: 'AED' }, measures: [measure('net', 'Liability for the period', { restated: dirhams('540.25'), modelled: dirhams('600.00'), difference: dirhams('59.75') })] })]));
 
-    assert.match(text, /In the books\s+In AED\s+By the approved rules/);
-    assert.match(text, /45\.000\s*KWD\s+540\.25\s*AED/);
+    assert.match(text, /In the books\s+45\.000\s*KWD\s+In AED\s+540\.25\s*AED/);
     assert.doesNotMatch(await read(COMPARE, beside([book()])), /In KWD/);
 });
 
