@@ -470,8 +470,8 @@ watch(() => route.params.id, () => load());
                 <NoteLine :notes="[shortBucketNote, ...unitNotes]" />
                 <RowNotes :figures="noted(['revenue', ...QUALIFIERS])" missing />
 
-                <template v-if="onHand !== null || inWarehouses.length" #beside>
-                    <Tile class="left" :title="t('products.onHand')" :rank="isOut ? 'signal' : null" :wide="12">
+                <template v-if="onHand !== null || inWarehouses.length || earns.length" #beside>
+                    <Tile v-if="onHand !== null || inWarehouses.length" class="left" :title="t('products.onHand')" :rank="isOut ? 'signal' : null" :wide="12">
                         <p v-if="onHand !== null" class="left__figure"><FigureText :value="onHand" kind="quantity" /> <span v-if="product.unit" class="left__unit" dir="auto">{{ product.unit }}</span></p>
                         <p v-if="isOut" class="left__says">{{ t('products.soldOut') }}</p>
                         <table v-if="inWarehouses.length" class="left__places">
@@ -500,6 +500,20 @@ watch(() => route.params.id, () => load());
                             <OpenableLink :to="`/stock?product_id=${product.id}`" class="left__link">{{ t('products.seeByLocation') }}</OpenableLink>
                         </template>
                     </Tile>
+                    <Tile v-if="earns.length" :title="t('products.earns')" :wide="12">
+                        <dl class="earns">
+                            <div v-for="item in earns" :key="item.id">
+                                <dt>{{ item.label }}</dt>
+                                <dd class="figure-column">
+                                    <MoneyText v-if="item.money" :metric="item.metric" />
+                                    <template v-else><span class="num">{{ item.reading?.text ?? '—' }}</span>{{ ' ' }}<EstimateMark :metric="item.metric" /></template>
+                                </dd>
+                                <dd class="earns__moved"><ChangeBadge v-if="item.change" v-bind="item.change" /></dd>
+                            </div>
+                        </dl>
+                        <NoteLine class="earns__notes" :notes="[returns.sentence, costCoverage]" />
+                        <RowNotes :figures="[...noted(EARNS), ...returns.notes]" missing />
+                    </Tile>
                 </template>
             </LeadArea>
 
@@ -510,22 +524,7 @@ watch(() => route.params.id, () => load());
             />
 
             <TileGrid>
-                <Tile v-if="available && earns.length" :title="t('products.earns')" :wide="5">
-                    <dl class="earns">
-                        <div v-for="item in earns" :key="item.id">
-                            <dt>{{ item.label }}</dt>
-                            <dd class="figure-column">
-                                <MoneyText v-if="item.money" :metric="item.metric" />
-                                <template v-else><span class="num">{{ item.reading?.text ?? '—' }}</span>{{ ' ' }}<EstimateMark :metric="item.metric" /></template>
-                            </dd>
-                            <dd class="earns__moved"><ChangeBadge v-if="item.change" v-bind="item.change" /></dd>
-                        </div>
-                    </dl>
-                    <NoteLine class="earns__notes" :notes="[returns.sentence, costCoverage]" />
-                    <RowNotes :figures="[...noted(EARNS), ...returns.notes]" missing />
-                </Tile>
-
-                <Tile v-if="available && performance.customers?.available" :title="t('products.buyers')" :period="buyersOf" :wide="earns.length ? 7 : 12">
+                <Tile v-if="available && performance.customers?.available" :title="t('products.buyers')" :period="buyersOf" :wide="7">
                     <Bars v-if="buyers.length" :items="buyers" :currency="currency" :decimals="reportingPlaces" :label="t('products.buyers')" ranked bare>
                         <template #figure="{ item }"><FigureText :metric="item.revenue" /></template>
                         <template #note="{ item }"><bdi>{{ taken(item) }}</bdi></template>
@@ -534,7 +533,7 @@ watch(() => route.params.id, () => load());
                     <RowNotes :figures="bought" :rows="buyers" :name-of="(row) => row.name" missing />
                 </Tile>
 
-                <Tile :title="t('products.catalogue')" :wide="12"><RecordFacts :facts="catalogue" /></Tile>
+                <Tile :title="t('products.catalogue')" :wide="available && performance.customers?.available ? 5 : 12"><RecordFacts :facts="catalogue" /></Tile>
             </TileGrid>
 
             <ProductMarketsCard v-if="auth.can('legal.view')" :product-id="product.id" />

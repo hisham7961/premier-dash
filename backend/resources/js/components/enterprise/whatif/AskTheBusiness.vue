@@ -27,6 +27,7 @@ import { refusalsOf } from '../../../lib/refusals.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useFilterStore } from '../../../stores/filters.js';
+import { motionAllowed } from '../../../lib/motion.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useResource } from '../../../composables/useResource.js';
 import { whatIfModels as api } from '../../../api/whatIfModels.js';
@@ -95,7 +96,7 @@ async function run() {
     try {
         outcome.value = { of: JSON.stringify(body), body, told: (await api.run(props.model, props.companies, body)).data };
         await nextTick();
-        answer.value?.focus();
+        answer.value?.scrollIntoView?.({ block: 'start', behavior: motionAllowed() ? 'smooth' : 'auto' });
     } catch (error) {
         outcome.value = null;
         refused.value = refusalsOf(error, t, locale.value);
@@ -127,7 +128,9 @@ const keep = () => dialog.ask({
         </UiField>
       </div>
 
-      <section v-if="outcome" ref="answer" tabindex="-1" class="ask__result" :class="{ 'ask__result--old': isOld }" :aria-label="word('result')">
+      <!-- That an answer came is said to whoever does not see it stand above the form. -->
+      <p class="sr-only" aria-live="polite">{{ outcome && !isBusy ? word('result') : '' }}</p>
+      <section v-if="outcome" ref="answer" class="ask__result" :class="{ 'ask__result--old': isOld }" :aria-label="word('result')">
         <header class="ask__head">
           <h2>{{ word('result') }}</h2>
           <span class="ask__added">{{ formatDateRange(outcome.told.starts_on, outcome.told.ends_on, locale) }}</span>
@@ -190,11 +193,12 @@ const keep = () => dialog.ask({
 .ask__head h2 { font-size: var(--type-3); }
 .ask__head h3 { font-size: var(--type-2); }
 .ask__bounds, .ask__add { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); }
+.ask__bounds > * { flex: 1 1 200px; max-inline-size: 280px; }
 .ask__own { display: grid; gap: var(--space-1); }
 .ask__areas { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .ask__areas label { display: flex; gap: var(--space-2); align-items: baseline; min-block-size: 28px; }
 .ask__acts { margin-block-start: var(--space-4); }
 .ask__refused { margin-block-start: var(--space-3); }
-.ask__result { display: grid; gap: var(--space-4); outline: none; scroll-margin-block-start: var(--space-8); }
+.ask__result { display: grid; gap: var(--space-4); scroll-margin-block-start: var(--space-8); }
 .ask__result--old { opacity: .55; }
 </style>

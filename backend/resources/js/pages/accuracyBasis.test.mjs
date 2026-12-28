@@ -28,13 +28,14 @@ test('the Outlook page reads accuracy.basis in both languages', () => {
 });
 
 test('the basis is rendered wherever the error figures are', () => {
-    // Beside the line, among what is said of how it was made, and over the table holding the mae / mape / rmse columns.
-    const made = source.slice(source.indexOf('const made = computed('), source.indexOf('async function run()'));
-    assert.match(made, /accuracyBasis\.value/, 'the reading beside the line does not say what its error is an error in');
-    assert.match(source, /v-for="line in made"[^>]*>\{\{ line \}\}/);
+    // Beside the line, among what is said of how sure it is, and over the table holding the mae / mape / rmse columns.
+    const sure = source.slice(source.indexOf('const sure = computed('), source.indexOf('const basisNotes = computed('));
+    assert.match(sure, /accuracyBasis\.value/, 'the reading beside the line does not say what its error is an error in');
+    assert.match(source, /v-for="line in sure"[^>]*>\{\{ line \}\}/);
 
     const compared = source.slice(source.indexOf("t('outlook.considered')"));
-    assert.match(compared.slice(0, compared.indexOf('<DataTable')), /:notes="\[[^\]]*accuracyBasis/, 'the table of the methods does not say it');
+    assert.match(compared.slice(0, compared.indexOf('<DataTable')), /v-for="line in basisNotes"[^>]*>\{\{ line \}\}/, 'the table of the methods does not say it');
+    assert.match(source, /const basisNotes = computed\(\(\) => \[[^\]]*accuracyBasis\.value/);
 });
 
 test('the error columns are the ones the basis explains', () => {

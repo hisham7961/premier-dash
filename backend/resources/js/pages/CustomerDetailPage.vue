@@ -279,10 +279,15 @@ watch(() => route.params.id, () => load());
                     :label="t('customers.aging')"
                     :height="220"
                 />
-                <template v-if="seesBalance || waiting.length > 0" #beside>
-                    <NeedsYou :title="t('finance.needsYou')" :items="waiting" :nothing="t('customers.nothingWaits')">
+                <template #beside>
+                    <NeedsYou v-if="seesBalance || waiting.length > 0" :title="t('finance.needsYou')" :items="waiting" :nothing="t('customers.nothingWaits')">
                         <template #acts="{ item }"><OpenableLink v-if="item.to" class="waits__act" :to="item.to">{{ t('customers.openInvoices') }}</OpenableLink></template>
                     </NeedsYou>
+                    <Tile :title="t('customers.inPeriod')" :period="periodSaid(window.range ?? meta?.range, t, locale)" :wide="12">
+                        <Bars :items="passed" :currency="passedCurrency" :decimals="meta?.currency_decimals ?? 3" :label="t('customers.inPeriod')" class="passed" bare>
+                            <template #figure="{ item }"><FigureText :metric="item.metric" /></template>
+                        </Bars>
+                    </Tile>
                 </template>
             </LeadArea>
 
@@ -292,12 +297,6 @@ watch(() => route.params.id, () => load());
                     :behaviour="customer.payment_behaviour"
                     :range-note="locale === 'ar' ? meta?.payment_behaviour_range_note_ar : meta?.payment_behaviour_range_note"
                 />
-
-                <Tile :title="t('customers.inPeriod')" :period="periodSaid(window.range ?? meta?.range, t, locale)" :wide="12">
-                    <Bars :items="passed" :currency="passedCurrency" :decimals="meta?.currency_decimals ?? 3" :label="t('customers.inPeriod')" bare>
-                        <template #figure="{ item }"><FigureText :metric="item.metric" /></template>
-                    </Bars>
-                </Tile>
             </TileGrid>
 
             <Sheet>
@@ -374,6 +373,8 @@ watch(() => route.params.id, () => load());
 </template>
 
 <style scoped>
+/* Three short names: each gives its bar the room it does not need. */
+.passed :deep(.bars__list) { grid-template-columns: [name] auto [track] minmax(0, 1fr) [figure] auto; }
 .waits__act { color: inherit; font-weight: 500; text-decoration-line: underline; text-underline-offset: 4px; }
 .papers__usual { padding: var(--space-3) var(--table-inset) var(--space-5); }
 </style>

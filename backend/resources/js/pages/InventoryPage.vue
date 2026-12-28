@@ -30,11 +30,10 @@ import CompanyChip from '../components/CompanyChip.vue';
 import Bars from '../components/charts/Bars.vue';
 import Bullet from '../components/charts/Bullet.vue';
 import DataTable from '../components/DataTable.vue';
+import FoldedPart from '../components/legal/FoldedPart.vue';
 import OpenableLink from '../components/legal/OpenableLink.vue';
 import LeadArea from '../components/layout/LeadArea.vue';
 import NeedsYou from '../components/layout/NeedsYou.vue';
-import Sheet from '../components/layout/Sheet.vue';
-import SheetPart from '../components/layout/SheetPart.vue';
 import Tile from '../components/layout/Tile.vue';
 import TileGrid from '../components/layout/TileGrid.vue';
 import NoteLine from '../components/ui/NoteLine.vue';
@@ -191,16 +190,15 @@ watch(() => filters.query, () => load(), { deep: true });
                 </Tile>
             </TileGrid>
 
-            <Sheet v-if="(unconfigured?.products ?? []).length" :title="t('inventory.thresholdsNotSet')" :notes="[thresholdsBody, short.length ? null : emptyText(stock, t('inventory.noLowStock'), t, locale)]">
-                <template #acts><OpenableLink to="/admin/thresholds">{{ t('inventory.setThreshold') }}</OpenableLink></template>
-                <SheetPart flush>
-                    <DataTable :columns="unwatchedColumns" :rows="unconfigured.products" row-key="product_id" :most="10" :row-to="(row) => `/products/${row.product_id}`">
-                        <template #cell-name="{ row }"><span dir="auto" class="item">{{ row.name }}</span><span v-if="row.sku" class="item__sku num" dir="ltr">{{ row.sku }}</span></template>
-                        <template #cell-company="{ row }"><CompanyChip :company-id="row.company_id" size="sm" :labelled="false" /></template>
-                        <template #cell-quantity="{ row }">{{ formatNumber(row.quantity, { locale }) }}</template>
-                    </DataTable>
-                </SheetPart>
-            </Sheet>
+            <!-- One act and not a page of names: the line says how many, and the names open from it. -->
+            <FoldedPart v-if="(unconfigured?.products ?? []).length" :label="t('inventory.thresholdsNotSet')" :says="thresholdsBody">
+                <p class="unwatched"><OpenableLink to="/admin/thresholds">{{ t('inventory.setThreshold') }}</OpenableLink><span v-if="!short.length">{{ emptyText(stock, t('inventory.noLowStock'), t, locale) }}</span></p>
+                <DataTable :columns="unwatchedColumns" :rows="unconfigured.products" row-key="product_id" :most="10" :row-to="(row) => `/products/${row.product_id}`">
+                    <template #cell-name="{ row }"><span dir="auto" class="item">{{ row.name }}</span><span v-if="row.sku" class="item__sku num" dir="ltr">{{ row.sku }}</span></template>
+                    <template #cell-company="{ row }"><CompanyChip :company-id="row.company_id" size="sm" :labelled="false" /></template>
+                    <template #cell-quantity="{ row }">{{ formatNumber(row.quantity, { locale }) }}</template>
+                </DataTable>
+            </FoldedPart>
         </template>
 
         <DateFilterSheet :open="filterOpen" @close="filterOpen = false" />
@@ -212,6 +210,7 @@ watch(() => filters.query, () => load(), { deep: true });
 .lots :deep(.bars__list) { grid-template-columns: [name] minmax(0, 26rem) [track] minmax(0, 1fr) [figure] auto; }
 @container (max-width: 560px) { .lots :deep(.bars__list) { grid-template-columns: [name] minmax(0, 1fr) [figure] auto; } }
 .waits__act { color: inherit; font-weight: 500; text-decoration-line: underline; text-underline-offset: 4px; }
+.unwatched { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); margin: 0 0 var(--space-3); color: var(--text-2); font-size: var(--type-1); }
 .quiet { margin: 0; color: var(--text-2); font-size: var(--type-1); }
 .item { font-weight: 500; }
 .item__sku { display: block; color: var(--text-3); font-size: var(--type-0); }

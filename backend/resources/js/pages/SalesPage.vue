@@ -38,6 +38,7 @@ import { formatPercent } from '../lib/money.js';
 import { periodSaid } from '../lib/periodSaid.js';
 import { useI18n } from '../i18n/index.js';
 
+const WeekShares = defineAsyncComponent(() => import('../components/WeekShares.vue'));
 const CalendarHeatmap = defineAsyncComponent(() => import('../components/CalendarHeatmap.vue'));
 
 /*
@@ -141,6 +142,8 @@ function loadAll() {
 }
 
 /* A month of squares is a narrow drawing and stands beside the ranking; half a year of them takes a row of its own. */
+/** What each day of the week carries stands beside the lead, under what waits; the calendar below works it out. */
+const week = ref([]);
 const isShort = computed(() => (meta.value?.range?.days ?? 0) <= 62);
 const seesAnalysis = computed(() => !auth.closedPartOf('sales', 'analysis'));
 
@@ -192,11 +195,12 @@ watch(() => filters.query, loadAll, { deep: true });
                 <MetricNotes source="kpis" :metrics="['confirmed_orders', 'order_count', 'average_order_value', 'sales_tax', 'revenue']" />
 
                 <!-- That nothing waits is said once everybody has answered, and not while one of them is still asked. -->
-                <template v-if="waiting.length > 0 || counts.isAsking.value || counts.isKnown.value" #beside>
+                <template v-if="waiting.length > 0 || counts.isAsking.value || counts.isKnown.value || week.length > 0" #beside>
                     <StateBlock v-if="waiting.length === 0 && counts.isAsking.value" state="loading" :rows="4" />
-                    <NeedsYou v-else :title="t('finance.needsYou')" :items="waiting" :nothing="t('sales.nothingWaits')">
+                    <NeedsYou v-else-if="waiting.length > 0 || counts.isKnown.value" :title="t('finance.needsYou')" :items="waiting" :nothing="t('sales.nothingWaits')">
                         <template #acts="{ item }"><OpenableLink class="waits__act" :to="item.to">{{ t('sales.openThem') }}</OpenableLink></template>
                     </NeedsYou>
+                    <WeekShares v-if="week.length > 0" :week="week" />
                 </template>
             </LeadArea>
 
@@ -211,7 +215,7 @@ watch(() => filters.query, loadAll, { deep: true });
                     <template #notes><MetricNotes :metrics="RANKABLE" /></template>
                 </RankingPanel>
 
-                <CalendarHeatmap metric="revenue" :wide="isShort ? 4 : 12" />
+                <CalendarHeatmap metric="revenue" @week="week = $event" :wide="isShort ? 4 : 12" />
             </TileGrid>
         </template>
 

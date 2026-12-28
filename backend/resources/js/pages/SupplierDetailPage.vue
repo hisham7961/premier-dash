@@ -32,7 +32,6 @@ import RecordFacts from '../components/records/RecordFacts.vue';
 import LeadArea from '../components/layout/LeadArea.vue';
 import NeedsYou from '../components/layout/NeedsYou.vue';
 import Tile from '../components/layout/Tile.vue';
-import TileGrid from '../components/layout/TileGrid.vue';
 import RecordHead from '../components/layout/RecordHead.vue';
 import Sheet from '../components/layout/Sheet.vue';
 import SheetPart from '../components/layout/SheetPart.vue';
@@ -228,17 +227,14 @@ watch(() => route.params.id, () => load());
                     <NeedsYou :title="t('finance.needsYou')" :items="waiting" :nothing="t('suppliers.nothingWaits')">
                         <template #acts="{ item }"><OpenableLink class="waits__act" :to="item.to">{{ t('sales.openThem') }}</OpenableLink></template>
                     </NeedsYou>
+                    <Tile :title="t('suppliers.inPeriod')" :period="periodSaid(period.range ?? meta?.range, t, locale)" :wide="12">
+                        <Bars :items="passed" :currency="passedCurrency" :decimals="meta?.currency_decimals ?? 3" :label="t('suppliers.inPeriod')" class="passed" bare>
+                            <template #figure="{ item }"><FigureText :metric="item.metric" /></template>
+                        </Bars>
+                        <NoteLine :notes="[t('suppliers.committedNote')]" />
+                    </Tile>
                 </template>
             </LeadArea>
-
-            <TileGrid>
-                <Tile :title="t('suppliers.inPeriod')" :period="periodSaid(period.range ?? meta?.range, t, locale)" :wide="12">
-                    <Bars :items="passed" :currency="passedCurrency" :decimals="meta?.currency_decimals ?? 3" :label="t('suppliers.inPeriod')" bare>
-                        <template #figure="{ item }"><FigureText :metric="item.metric" /></template>
-                    </Bars>
-                    <NoteLine :notes="[t('suppliers.committedNote')]" />
-                </Tile>
-            </TileGrid>
 
             <Sheet>
                 <SheetPart :title="t('suppliers.documents')" flush>
@@ -300,6 +296,8 @@ watch(() => route.params.id, () => load());
 </template>
 
 <style scoped>
+/* Three short names: each gives its bar the room it does not need. */
+.passed :deep(.bars__list) { grid-template-columns: [name] auto [track] minmax(0, 1fr) [figure] auto; }
 .waits__act { color: inherit; font-weight: 500; text-decoration-line: underline; text-underline-offset: 4px; }
 .papers__usual { padding: var(--space-3) var(--table-inset) var(--space-5); }
 </style>

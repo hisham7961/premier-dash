@@ -69,7 +69,9 @@ const isKnown = computed(() => props.statement === null && (isAvailable(props.me
 .area { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .area__lead { container-type: inline-size; grid-column: auto; }
 .area__lead :deep(.tile__body) { display: flex; flex-direction: column; }
-.area__beside { display: flex; flex-direction: column; min-width: 0; }
+.area__beside { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+/* What follows what waits there takes the room that is left, so that both columns end on one line. */
+.area__beside > :deep(.tile:last-child:not(:first-child)) { flex: 1 1 auto; }
 .area__top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4) var(--space-6); }
 .area__answer { flex: 1 1 auto; min-width: 0; }
 /* What the figure means, under it, never over it: a reading, not a heading. */
@@ -87,7 +89,7 @@ const isKnown = computed(() => props.statement === null && (isAvailable(props.me
 .area__facts dt { color: var(--text-2); }
 .area__facts dd { margin: 0; text-align: end; font-weight: 500; }
 /* How far a fact moved stands under it, so that the figures themselves keep one edge. */
-.area__moved { display: block; font-size: var(--type-0); font-weight: 400; }
+.area__facts .area__moved { display: flex; justify-content: flex-end; font-size: var(--type-0); font-weight: 400; }
 .area__drawing { margin-block-start: auto; padding-block-start: var(--space-5); }
 @container (min-width: 480px) { .area__figure:not(.area__figure--words) { font-size: var(--type-6); } }
 @container (min-width: 820px) { .area__figure:not(.area__figure--words) { font-size: var(--type-7); } }

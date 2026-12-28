@@ -78,4 +78,6 @@ defineExpose({ isAsking: computed(() => model.value !== null || scenario.value !
 
 <style scoped>
 .questions { display: grid; gap: var(--space-4); }
+/* A company is chosen by its whole name. */
+.questions :deep(.field > .select) { max-width: none; }
 </style>

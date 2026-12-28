@@ -21,8 +21,10 @@ import DateFilterSheet from '../components/DateFilterSheet.vue';
 import ForecastChart from '../components/ForecastChart.vue';
 import StateBlock from '../components/StateBlock.vue';
 import DataTable from '../components/DataTable.vue';
+import FoldedPart from '../components/legal/FoldedPart.vue';
 import FilterBar from '../components/legal/FilterBar.vue';
 import LeadArea from '../components/layout/LeadArea.vue';
+import RowLine from '../components/layout/RowLine.vue';
 import Sheet from '../components/layout/Sheet.vue';
 import SheetPart from '../components/layout/SheetPart.vue';
 import Tile from '../components/layout/Tile.vue';
@@ -35,7 +37,7 @@ import { useFilterStore } from '../stores/filters.js';
 import { metricLabel } from '../lib/analysis.js';
 import { figure, isolate } from '../components/figureText.js';
 import { formatDecimal } from '../lib/money.js';
-import { formatBucket, formatDate } from '../lib/format.js';
+import { formatBucket, formatDate, formatFacts } from '../lib/format.js';
 import { useI18n } from '../i18n/index.js';
 
 const { t, tn, locale } = useI18n();
@@ -163,9 +165,9 @@ const period = computed(() => (first.value === null ? null : `${nameOf(first.val
 
 const measured = computed(() => observations.value - (meta.value?.buckets_estimated ?? 0));
 const facts = computed(() => [
-    { key: 'mae', label: t('outlook.mae'), text: printed(projection.value?.accuracy?.mae) },
     { key: 'measured', label: t('outlook.measuredBuckets'), text: isolate(String(measured.value)) },
     ...(meta.value?.buckets_estimated ? [{ key: 'estimated', label: t('outlook.estimatedBuckets'), text: isolate(String(meta.value.buckets_estimated)) }] : []),
+    { key: 'mae', label: t('outlook.mae'), text: printed(projection.value?.accuracy?.mae) },
     { key: 'folds', label: t('outlook.folds'), text: isolate(String(projection.value?.accuracy?.folds ?? 0)) },
 ]);
 
@@ -183,15 +185,18 @@ const lineNotes = computed(() => [
     noBaseline.value,
 ]);
 
-/** How it was worked out, one matter a paragraph. A withheld error says why; a band that was not drawn says so. */
-const made = computed(() => [...new Set([
-    said(projection.value, 'methodology'),
+/** How far it can be leaned on: a withheld error says why, and a band that was not drawn says so. */
+const sure = computed(() => [...new Set([
     accuracyBasis.value,
     reasonOf(projection.value?.accuracy),
     // Where the server says why no band was drawn, that is what is read, and the general line only without it.
     said(projection.value, 'interval_basis') || t('outlook.noBand'),
     projection.value?.accuracy?.buckets_without_percentage ? tn('outlook.noPercentage', projection.value.accuracy.buckets_without_percentage) : null,
 ].filter(Boolean))]);
+
+const basisNotes = computed(() => [sharedReason.value, accuracyBasis.value, t('outlook.consideredNote')].filter(Boolean));
+/** The ways that were tried are one line that names the one in use; how it was done is behind it, for whoever asks. */
+const inUse = computed(() => formatFacts([t('outlook.inUse', { method: said(projection.value, 'method_label') ?? '—' }), tn('outlook.waysTried', consideredRows.value.length)], locale.value));
 
 async function run() {
     await answer.load({
@@ -315,6 +320,9 @@ const anomalyRows = computed(() =>
     })),
 );
 
+/** So few that they are read beside the line they stand out of. */
+const areFew = computed(() => projection.value?.available === true && anomalyRows.value.length <= 3);
+
 async function begin() {
     await Promise.all([catalogue.load(), dimensionCatalogue.load()]);
     // Revenue where it is theirs to read, and otherwise the first figure that is.
@@ -388,25 +396,40 @@ watch(
                 <NoteLine :notes="lineNotes" />
 
                 <template v-if="projection?.available" #beside>
-                    <Tile class="made" :title="t('outlook.howItWasMade')" :wide="12">
-                        <p class="made__method">{{ said(projection, 'method_label') }}</p>
+                    <Tile class="made" :title="t('outlook.howSure')" :wide="12">
                         <!-- The sentence the whole page exists to keep honest. -->
                         <p class="made__caveat">{{ said(projection, 'caveat') }}</p>
-                        <p v-for="line in made" :key="line" class="made__line">{{ line }}</p>
+                        <p v-for="line in sure" :key="line" class="made__line">{{ line }}</p>
+                    </Tile>
+                    <!-- A few periods stand here with what they were and what was expected of them; more of them are a table. -->
+                    <Tile v-if="areFew" :title="t('outlook.anomalies')" :wide="12">
+                        <ul class="apart">
+                            <li v-for="row in anomalyRows" :key="row.id">
+                                <RowLine :name="row.bucket" :figure-label="t('outlook.gap')">{{ row.deviation }}<template #under><span>{{ row.direction }}</span><span>{{ t('outlook.instead', row) }}</span></template></RowLine>
+                            </li>
+                        </ul>
+                        <p v-if="!anomalyRows.length" class="quiet">{{ noBaseline ?? t('outlook.nothingUnusual') }}</p>
+                        <NoteLine v-else :notes="[t('outlook.anomaliesNote')]" />
                     </Tile>
                 </template>
             </LeadArea>
 
-            <Sheet :title="t('outlook.anomalies')" :notes="anomalyRows.length ? [t('outlook.anomaliesNote')] : []">
+            <Sheet v-if="!areFew" :title="t('outlook.anomalies')" :notes="anomalyRows.length ? [t('outlook.anomaliesNote')] : []">
                 <!-- Nothing unusual is an answer, and an empty-state panel would read as missing data. -->
                 <SheetPart v-if="!anomalyRows.length"><p class="quiet">{{ noBaseline ?? t('outlook.nothingUnusual') }}</p></SheetPart>
                 <SheetPart v-else flush><DataTable :columns="anomalyColumns" :rows="anomalyRows" /></SheetPart>
             </Sheet>
 
-            <!-- What the three errors are errors in stands over the table: a column of errors in the total of a window
-                 is not one a reader can act on without it. -->
-            <Sheet v-if="consideredRows.length > 1" :title="t('outlook.considered')" :notes="[sharedReason, accuracyBasis, t('outlook.consideredNote')]">
-                <SheetPart flush>
+            <!--
+                How it was done, for whoever asks: one line that names the way in use, and behind it what that way does,
+                what the errors are errors in, and the ways it was weighed against. What the errors are in stands over the
+                table: a column of errors in the total of a window is not one a reader can act on without it.
+            -->
+            <FoldedPart v-if="projection?.available || consideredRows.length > 0" :label="t('outlook.howItWasMade')" :says="inUse">
+                <p v-if="said(projection, 'methodology')" class="how">{{ said(projection, 'methodology') }}</p>
+                <template v-if="consideredRows.length > 0">
+                    <h3 class="how__name">{{ t('outlook.considered') }}</h3>
+                    <p v-for="line in basisNotes" :key="line" class="how">{{ line }}</p>
                     <DataTable :columns="consideredColumns" :rows="consideredRows" :empty-text="t('table.noResults')">
                         <template #cell-label="{ row }">
                             <bdi>{{ row.label }}</bdi>
@@ -414,8 +437,8 @@ watch(
                             <span v-if="row.note" class="why">{{ row.note }}</span>
                         </template>
                     </DataTable>
-                </SheetPart>
-            </Sheet>
+                </template>
+            </FoldedPart>
         </template>
 
         <DateFilterSheet :open="filterOpen" @close="filterOpen = false" />
@@ -425,9 +448,13 @@ watch(
 <style scoped>
 .back { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--text-2); font-size: var(--type-1); text-underline-offset: 4px; }
 .made p { margin: 0; line-height: var(--leading-body); }
-.made__method { font-size: var(--type-3); }
-.made .made__caveat { margin-block-start: var(--space-3); color: var(--text); font-size: var(--type-1); }
+.made .made__caveat { color: var(--text); font-size: var(--type-1); }
 .made .made__line { margin-block-start: var(--space-3); color: var(--text-3); font-size: var(--type-1); }
+.how { max-width: 78ch; margin: 0 0 var(--space-3); color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
+.how__name { margin: var(--space-4) 0 var(--space-2); font-size: var(--type-1); font-weight: 500; }
+.apart { display: grid; gap: var(--space-3); margin: 0 0 var(--space-3); padding: 0; list-style: none; }
+.apart :deep(.line__name) { font-size: var(--type-1); }
+.apart :deep(.line__figure) { font-size: var(--type-1); font-weight: 500; }
 .quiet { margin: 0; color: var(--text-2); font-size: var(--type-1); }
 .why { display: block; max-width: 46ch; color: var(--text-3); font-size: var(--type-0); white-space: normal; }
 </style>

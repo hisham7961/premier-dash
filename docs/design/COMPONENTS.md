@@ -24,6 +24,7 @@ Counted on 27 December 2026 at `eabc9b7b5`, over 1,621 Vue files and 1,041 Dart 
 | LeadFigure | 77 | 82 | |
 | SortField | 3 | 3 | the order of a list that has no head of columns: by what, and which end first |
 | RecordFacts | 9 | 9 | the facts of a record, each a label over its value: a column in the margin, a grid under a part. A slot for each key |
+| WeekShares | 1 | 1 | what each day of the week carries of a period, from what `CalendarHeatmap` worked out (`@week`) |
 | planning/PlanPeriods | 1 | 1 | the periods of a plan, each against what was planned for it |
 
 A fact of `LeadArea` may carry a `change`, drawn under it as `ChangeBadge` draws it. `Bars` with `plain` goes below nought without a colour: for days from a date, where less than nought is no bad news.
@@ -31,6 +32,7 @@ A fact of `LeadArea` may carry a `change`, drawn under it as `ChangeBadge` draws
 | Composable | What it answers |
 |---|---|
 | `useAges` | how old an amount that is owed is, as the columns of a drawing, the oldest late one, and the share older than ninety days |
+| `useHighest` | which column of a drawing is chosen before anybody points at one: the highest of its days |
 | `useCounted` | how many rows of another register wait, counted by that register's own filter; nothing is asked where the reader may not open it |
 | `lib/periodSaid` | the days an answer is about, in words |
 

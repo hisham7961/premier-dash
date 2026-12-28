@@ -189,8 +189,9 @@ const moved = computed(() => {
 
     return t(by === null ? 'whatIf.movedBy' : 'whatIf.movedByShare', { change: signed(lead.value.impact.change), share: by === null ? '' : isolate(`${by}%`) });
 });
-const facts = computed(() => (simulated.value === null ? [] : [
-    ...(lead.value ? [{ key: 'baseline', label: t('whatIf.column.baseline'), metric: lead.value.baseline }] : []),
+const facts = computed(() => (simulated.value !== null && lead.value ? [{ key: 'baseline', label: t('whatIf.column.baseline'), metric: lead.value.baseline }] : []));
+/** What it does to the cash and to the point where the costs are covered, beside the levers that did it. */
+const follows = computed(() => (simulated.value === null ? [] : [
     ...(simulated.value.cash_flow_impact ? [{ key: 'cash', label: t('whatIf.cashTitle'), metric: simulated.value.cash_flow_impact.eventual_cash_change }] : []),
     ...(simulated.value.break_even ? [
         { key: 'even', label: t('whatIf.breakEvenRevenue'), metric: simulated.value.break_even.revenue },
@@ -248,7 +249,7 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
                 <template v-if="simulated">
                     <Range :rows="course" from-nought :currency="lead?.scenario?.currency ?? null" :decimals="lead?.scenario?.decimals ?? 3" :label="t('whatIf.resultTitle')" :height="320" :notes="[t('whatIf.howDrawn')]" />
                     <!-- Every simulated line carries the same sentence, so it is said once. -->
-                    <NoteLine :notes="[simulationBasis, cashSaid, saidOf(simulated.break_even, 'assumes')]" />
+                    <NoteLine :notes="[simulationBasis]" />
                 </template>
 
                 <template #beside>
@@ -304,6 +305,10 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
                             marked
                         />
                     </Tile>
+                    <Tile v-if="follows.length" :title="t('whatIf.cashAndEven')" :wide="12">
+                        <dl class="follows"><div v-for="fact in follows" :key="fact.key"><dt>{{ fact.label }}</dt><dd class="figure-column"><FigureText :metric="fact.metric" /></dd></div></dl>
+                        <NoteLine :notes="[cashSaid, saidOf(simulated.break_even, 'assumes')]" />
+                    </Tile>
                 </template>
             </LeadArea>
 
@@ -358,6 +363,10 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
 .chosen__name small { display: block; color: var(--text-3); font-size: var(--type-0); font-weight: 400; }
 .chosen__input { display: flex; align-items: center; gap: var(--space-1); inline-size: 6.5rem; }
 .actions { margin-block: var(--space-4) var(--space-3); }
+.follows { margin: 0 0 var(--space-3); font-size: var(--type-1); }
+.follows > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-4); padding-block: var(--space-2); }
+.follows dt { color: var(--text-2); }
+.follows dd { margin: 0; font-weight: 500; }
 .share { display: block; color: var(--text-3); font-size: var(--type-0); }
 .elsewhere { margin: 0; color: var(--text-2); font-size: var(--type-1); }
 </style>

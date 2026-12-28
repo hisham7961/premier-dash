@@ -57,6 +57,7 @@ import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useListQuery } from '../composables/useListQuery.js';
 import { useTerminologyStore } from '../stores/terminology.js';
+import { useNarrow } from '../composables/useNarrow.js';
 import { useCompanyChips } from '../composables/companyChips.js';
 import { useI18n } from '../i18n/index.js';
 import { formatNumber, formatDate } from '../lib/format.js';
@@ -71,8 +72,10 @@ import { moneyDecimals } from '../lib/money.js';
 import { sharedCurrency } from '../lib/columns.js';
 import { useAuthStore } from '../stores/auth.js';
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
+/** Under this the columns of an item stand under its name (`StockItemRow`), and each figure carries its own code. */
+const isNarrow = useNarrow();
 
 /*
  * What this business calls the thing on the shelf — V3 §15. `services` is the one activity
@@ -167,6 +170,12 @@ const pageCurrency = computed(() => sharedCurrency(rows.value, 'value_currency')
 const inCurrency = (label) => (pageCurrency.value
     ? t('app.inCurrency', { label, currency: pageCurrency.value })
     : label);
+
+/* The head of the items: whether they are valued for this reader at all, and the one currency they are valued in. */
+const valued = computed(() => tab.value === 'items' && rows.value.some((row) => row.value));
+const itemCurrency = computed(() => sharedCurrency(rows.value.map((row) => ({ currency: row.value?.amount === null ? null : row.value?.currency }))));
+/** How many of the items on this page Odoo gives no value for: said once, and a dash in their rows. */
+const unvalued = computed(() => (tab.value === 'items' ? rows.value.filter((row) => row.value?.unavailable_reason === 'not_recorded').length : 0));
 
 const tabs = computed(() => [
     { value: 'items', label: t('stock.byItem') },
@@ -302,6 +311,7 @@ const notes = computed(() => [
     tab.value === 'lots' ? null : t('stock.unitsNote'),
     scopeNote.value,
     query.warehouse_id ? t('stock.warehouseNote') : null,
+    unvalued.value > 0 ? tn('stock.noValue', unvalued.value) : null,
 ]);
 
 function expiryTone(days) {
@@ -384,15 +394,23 @@ onMounted(() => {
                     :retryable="false"
                 />
 
-                <StockItemRow
-                    v-for="row in rows"
-                    v-else
-                    :key="`${row.company_id}-${row.product?.id}`"
-                    :item="row"
-                    :meta="meta"
-                    :name-label="noun"
-                    :show-company="showCompanyChips"
-                />
+                <div v-else class="items" :class="{ 'items--worth': valued }">
+                    <div class="items__head" aria-hidden="true">
+                        <span class="items__first">{{ balanceColumns[0].label }}</span>
+                        <span>{{ t('stock.shelf') }}</span>
+                        <span v-if="valued" class="items__figure">{{ itemCurrency ? t('app.inCurrency', { label: t('stock.value'), currency: itemCurrency }) : t('stock.value') }}</span>
+                        <span class="items__figure items__figure--unit">{{ t('stock.onHand') }}</span>
+                    </div>
+                    <StockItemRow
+                        v-for="row in rows"
+                        :key="`${row.company_id}-${row.product?.id}`"
+                        :item="row"
+                        :meta="meta"
+                        :name-label="noun"
+                        :currency="isNarrow ? null : itemCurrency"
+                        :show-company="showCompanyChips"
+                    />
+                </div>
             </template>
 
             <DataTable
@@ -456,6 +474,23 @@ onMounted(() => {
 </template>
 
 <style scoped>
+/* The head and the rows are laid on the same columns; the first is the mark that says which way a row turns. */
+.items { --stock-columns: 1.25rem minmax(0, 1.2fr) minmax(0, 1fr) 13rem; }
+.items--worth { --stock-columns: 1.25rem minmax(0, 1.2fr) minmax(0, 1fr) 9rem 13rem; }
+.items__head {
+    display: grid;
+    grid-template-columns: var(--stock-columns);
+    align-items: end;
+    gap: var(--space-5);
+    padding: var(--space-3) var(--table-inset, var(--space-5)) var(--space-2);
+    border-block-end: 1px solid var(--edge);
+    color: var(--text-3);
+    font-size: var(--type-0);
+}
+.items__first { grid-column: 2; }
+.items__figure { text-align: var(--side-of-figures); }
+.items__figure--unit { margin-inline-end: calc(4.75rem + var(--space-2)); }
+@media (max-width: 899px) { .items__head { display: none; } }
 .cell { display: flex; flex-direction: column; }
 .cell__sub { color: var(--text-subtle); font-size: var(--type-0); }
 </style>
