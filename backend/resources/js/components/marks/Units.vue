@@ -25,5 +25,7 @@ const all = computed(() => Array.from({ length: count.value }, (_, i) => Math.mi
 @keyframes up { from { opacity: 0; transform: translateY(12px); } }
 .unit__rest { opacity: 0.5; }
 .unit__full { fill: var(--hue); }
+/* In a block of the colour itself the capsules are its ink. */
+:is(.block, .on-signal) .unit__full { fill: var(--on); }
 .unit--goal { outline: 2px solid var(--text); outline-offset: 2px; }
 </style>

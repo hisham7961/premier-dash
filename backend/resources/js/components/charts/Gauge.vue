@@ -10,7 +10,7 @@ import ChartFrame from './ChartFrame.vue';
 import { figureProps, frameOf, frameProps, useSay } from './say.js';
 import { known } from './scale.js';
 import { toneOf } from './looks.js';
-import { ringPart } from './shapes.js';
+import { ringPart } from '../../lib/pieces.js';
 
 const props = defineProps({
     ...frameProps,

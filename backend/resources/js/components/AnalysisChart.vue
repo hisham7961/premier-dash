@@ -277,7 +277,7 @@ const latestBucket = computed(() => shaped.value.categories.at(-1)?.full ?? '');
 
         <Bars v-else-if="isWhole" v-bind="told" :items="parts.map((part, index) => ({ ...part, key: index, isUnsure: unsureParts[index] }))" whole :shares="hasShares" />
         <Bars v-else-if="!onTime && !multi" v-bind="told" :items="bars" :first="first"><template #figure="{ item }">{{ said(shaped.series[0], item.index) }}</template></Bars>
-        <Course v-else-if="asLines" v-bind="told" :steps="steps" :lines="lines" :area="kind === 'area'" :shape="multi ? 'straight' : 'step'" :part-from="partFrom" :tell="tell" />
+        <Course v-else-if="asLines" v-bind="told" :steps="steps" :lines="lines" :area="kind === 'area'" :shape="multi ? 'straight' : null" :part-from="partFrom" :tell="tell" />
         <Stacks v-else-if="multi" v-bind="told" :steps="steps" :parts="lines" :add="shaped.mode === 'stacked'" :sum="sum" :tell="tell" :is-time="onTime" />
         <Columns v-else v-bind="told" :items="columns" />
 

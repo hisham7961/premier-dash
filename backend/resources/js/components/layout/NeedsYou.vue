@@ -74,41 +74,41 @@ const others = computed(() => props.items.slice(1));
 </template>
 
 <style scoped>
-.needs { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.needs { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 .needs__first { flex: 1 1 auto; display: flex; flex-direction: column; }
-.needs__top { display: grid; align-content: center; gap: 2px; min-block-size: 82px; padding: var(--space-3) var(--space-5); }
+.needs__top { display: grid; align-content: center; gap: var(--space-1); min-block-size: 82px; padding: var(--space-3) var(--space-5); }
 .needs__kind { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-3); font-size: var(--type-1); }
-.needs__name { display: flex; align-items: center; gap: 6px; margin: 0; font-size: var(--type-1); line-height: 1.4; font-weight: var(--weight-word); }
+.needs__name { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--type-1); line-height: var(--leading-head); font-weight: var(--weight-word); }
 .needs__figure { margin: 0; font-size: var(--type-5); overflow-wrap: anywhere; }
-.needs__title { margin: 0; font-size: var(--figure-middle); line-height: 1.25; font-weight: var(--weight-lead); overflow-wrap: anywhere; }
-.needs__title--long { font-size: var(--type-3); line-height: 1.35; font-weight: var(--weight-name); }
+.needs__title { margin: 0; font-size: var(--figure-middle); line-height: var(--leading-head); font-weight: var(--weight-lead); overflow-wrap: anywhere; }
+.needs__title--long { font-size: var(--type-3); line-height: var(--leading-head); font-weight: var(--weight-name); }
 /* Under a figure the sentence is a reading of it, not a second headline. */
-.needs__title--under { font-size: var(--type-2); line-height: 1.5; font-weight: var(--weight-word); }
+.needs__title--under { font-size: var(--type-2); line-height: var(--leading-body); font-weight: var(--weight-word); }
 .needs__title a { color: inherit; text-decoration: none; }
 .needs__title a:hover { text-decoration: underline; }
 .needs__under { display: flex; flex: 1; align-items: flex-end; gap: var(--space-4); padding: 0 var(--space-5) var(--space-4); }
 .needs__says { flex: 1; min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: flex-end; }
-.needs__note { margin: 6px 0 0; font-size: var(--type-1); line-height: 1.5; }
+.needs__note { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .needs__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-block-start: var(--space-3); }
 .needs__way { flex: none; inline-size: 52px; block-size: 52px; }
 .needs__nothing { display: flex; align-items: center; justify-content: center; gap: var(--space-2); flex: 1; margin: 0; padding: var(--space-5); background: linear-gradient(165deg, var(--fill-a), var(--fill-b)); border-radius: var(--corner-tile); color: var(--text-2); }
 .needs__rest { padding: var(--space-2) var(--space-5) var(--space-3); }
 .needs__others { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); }
-.needs__others li { padding-block: 9px; }
+.needs__others li { padding-block: var(--space-2); }
 .needs__others li + li { border-block-start: 1px solid var(--line); }
-.needs__row { display: flex; align-items: baseline; justify-content: space-between; gap: 2px var(--space-4); color: var(--text-2); font-size: var(--type-1); text-decoration: none; }
+.needs__row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-4); color: var(--text-2); font-size: var(--type-1); text-decoration: none; }
 a.needs__row:hover .needs__rowName { text-decoration: underline; }
 .needs__rowFigure { flex: none; font-weight: var(--weight-figure); color: var(--text); }
-.needs__rowSays { margin: 0; font-size: var(--type-1); line-height: 1.45; font-weight: var(--weight-word); color: var(--text); }
+.needs__rowSays { margin: 0; font-size: var(--type-1); line-height: var(--leading-head); font-weight: var(--weight-word); color: var(--text); }
 .needs__when { flex: none; color: var(--text-3); }
 .needs__when--late { color: var(--critical); }
 .needs__more { margin: 0; font-size: var(--type-1); }
-.needs__more a { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; color: var(--text); font-weight: var(--weight-name); text-decoration: none; }
+.needs__more a { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 32px; color: var(--text); font-weight: var(--weight-name); text-decoration: none; }
 .needs__more a:hover { text-decoration: underline; }
 @media (min-width: 1100px) { .needs { grid-column: span 3; } }
 
 /* In the tongue: the head stands over the shoulder of what leads, and the rest keeps to its own side. */
 .gripping--step.is-gripping .needs--grips .needs__top { min-block-size: 82px; max-block-size: 82px; padding-block: 0; }
 .gripping--step.is-gripping .needs--grips .needs__under { margin-inline-start: var(--reach); }
-.gripping--step.is-gripping .needs--grips .needs__nothing { margin-inline-start: calc(var(--reach) + 10px); }
+.gripping--step.is-gripping .needs--grips .needs__nothing { margin-inline-start: calc(var(--reach) + var(--frame-gap)); }
 </style>

@@ -70,3 +70,15 @@
 @keyframes mark-grow { from { opacity: 0; transform: scale(0.5); } }
 @media (forced-colors: active) { .mk { forced-color-adjust: none; } }
 @media print { .mk { print-color-adjust: exact; } }
+
+/* A drawing stands left to right because time does; a name in it reads the way its first letter reads, so "31 to 60" keeps its order. */
+svg text { unicode-bidi: plaintext; }
+
+/* In a part of a sheet whose table runs to its edge a drawing keeps the inset of the words. */
+.part--flush > .part__body > .drawn { padding-inline: var(--table-inset); }
+
+/* From what it was to what it is now: the shape of a mark goes over, and is never drawn up from nought again. Few paths each, and none where movement is not wanted. */
+@media (prefers-reduced-motion: no-preference) {
+    :is(.posts, .blocks, .ages, .climb, .whole, .split, .ranks, .hills, .river, .falls, .rose, .orbit) svg path { transition: d 460ms var(--spring), opacity var(--time-quick), fill var(--time-quick); }
+    :is(.bubbles--few, .ranks) svg circle { transition: cx 460ms var(--spring), cy 460ms var(--spring), r 460ms var(--spring), fill var(--time-quick), opacity var(--time-quick); }
+}

@@ -3,17 +3,20 @@
  * One bubble for one of them, as large as its amount: the largest in the middle and the others packed round it, so that how much
  * hangs on how few is seen at once. `items`: { key, name, value, kind, to }; a `kind` of `open` is a ring.
  */
+import { wideAs } from '../charts/scale.js';
 import { computed, ref } from 'vue';
 import { useWidth } from '../charts/width.js';
+import { usePointer } from '../charts/pointer.js';
+import { turned } from './words.js';
 import { formatDecimal, formatPercent } from '../../lib/money.js';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({ items: { type: Array, required: true }, label: { type: String, required: true }, height: { type: Number, default: 260 }, currency: { type: String, default: '' }, decimals: { type: Number, default: 0 } });
-const emit = defineEmits(['open']);
-const { locale } = useI18n();
+const { locale, t } = useI18n();
+const missing = () => t('metric.unavailable');
 const host = ref(null);
 const width = useWidth(host, 700);
-const near = ref(null);
+const chosen = ref(null);
 const short = (v) => formatDecimal(String(v), { decimals: 0, locale: locale.value, compact: true });
 const sum = computed(() => props.items.reduce((all, { value }) => all + Number(value), 0) || 1);
 
@@ -39,17 +42,22 @@ function laid(all, w, h) {
     return [];
 }
 const drawn = computed(() => laid([...props.items].filter(({ value }) => Number(value) > 0).sort((a, b) => Number(b.value) - Number(a.value)), Math.max(200, width.value), props.height));
-const letters = (one) => { const room = Math.floor((one.r * 1.7) / 6.6); return one.name.length <= room ? one.name : `${one.name.slice(0, Math.max(1, room - 1))}…`; };
-const told = computed(() => drawn.value.find(({ key }) => key === near.value) ?? null);
-const said = computed(() => `${props.label}: ${drawn.value.slice(0, 8).map((one) => `${one.name} ${short(one.value)}`).join('، ')}`);
+/** A name stands in its bubble whole or not at all: pointing says it then. */
+const lettered = computed(() => drawn.value.map((one, i) => { const lines = one.r > 25 ? turned(one.name, one.r * 1.62, { each: 6.8, most: one.r > 58 ? 3 : 2 }) : null; return { ...one, i, lines: lines ?? [], says: one.r > Math.max(21, wideAs(short(one.value), 7.6) / 1.7) }; }));
+const { at: near, on } = usePointer({ count: () => drawn.value.length, chosen, to: (i) => drawn.value[i]?.to ?? null, find: (event, place) => { const [px, py] = [event.clientX - place.left, event.clientY - place.top]; const found = drawn.value.findIndex((one) => Math.hypot(one.x - px, one.y - py) <= one.r + 2); return found < 0 ? null : found; } });
+const told = computed(() => (near.value === null ? null : drawn.value[near.value]));
+const said = computed(() => `${props.label}: ${drawn.value.slice(0, 8).map((one) => `${one.name} ${short(one.value)}`).join('، ')}${unknown.value.length ? `. ${missing()}: ${unknown.value.join('، ')}` : ''}`);
+/** Who has no figure has no body, and is named to whoever hears the page. */
+const unknown = computed(() => props.items.filter(({ value }) => value === null || value === undefined).map(({ name }) => name));
 </script>
 
 <template>
-  <div ref="host" class="bubbles">
-    <svg :width="width" :height="height" role="img" :aria-label="said" @pointerleave="near = null">
-      <g v-for="(one, i) in drawn" :key="one.key" class="bubble" :class="[`bubble--${one.kind}`, { near: near === one.key }]" :style="{ '--i': i }" @pointerenter="near = one.key" @click="one.to && emit('open', one)">
+  <div ref="host" class="bubbles" :class="{ 'bubbles--few': drawn.length <= 40 }">
+    <svg :width="width" :height="height" role="img" tabindex="0" :aria-label="said" v-on="on">
+      <g v-for="(one, i) in lettered" :key="one.key" class="bubble" :class="[`bubble--${one.kind ?? 'rest'}`, { near: near === i }]" :style="{ '--i': i }">
         <circle :cx="one.x" :cy="one.y" :r="one.r" />
-        <template v-if="one.r > 27"><text :x="one.x" :y="one.y - 1" class="bubble__name">{{ letters(one) }}</text><text :x="one.x" :y="one.y + 16" class="bubble__figure">{{ short(one.value) }}</text></template>
+        <text v-for="(words, n) in one.lines" :key="n" :x="one.x" :y="one.y - 1 - 14 * (one.lines.length - 1 - n)" class="bubble__name">{{ words }}</text>
+        <text v-if="one.says" :x="one.x" :y="one.y + (one.lines.length ? 16 : 5)" class="bubble__figure">{{ short(one.value) }}</text>
       </g>
     </svg>
     <p v-if="told" class="bubbles__told" :style="{ insetInlineStart: 0 }"><bdi>{{ told.name }}</bdi><b class="num">{{ formatDecimal(String(told.value), { decimals, locale }) }} {{ currency }}</b><span>{{ formatPercent(String((told.value / sum) * 100), { locale, decimals: 1 }) }}</span></p>
@@ -59,20 +67,21 @@ const said = computed(() => `${props.label}: ${drawn.value.slice(0, 8).map((one)
 <style scoped>
 .bubbles { position: relative; min-width: 0; }
 svg { display: block; direction: ltr; font-family: var(--face); }
-.bubble { cursor: pointer; transform-box: fill-box; transform-origin: 50% 50%; animation: blow 520ms var(--spring) both; animation-delay: calc(var(--i) * 9ms); }
+.bubble { cursor: pointer; transform-box: fill-box; transform-origin: 50% 50%; animation: blow 520ms var(--spring) both; animation-delay: calc(var(--i) * 6ms); }
 @keyframes blow { from { opacity: 0; transform: scale(0.2); } }
 .bubble circle { transition: fill var(--time-quick); }
 .bubble--best circle { fill: var(--text); }
-.bubble--best text { fill: var(--bubble-ink, #f4c6ff); }
-.bubble--rest circle { fill: #fff; }
-.bubble--rest text { fill: #17001f; }
+.bubble--best text { fill: var(--bubble-ink, var(--fill-b)); }
+.bubble--rest circle { fill: var(--bubble-rest, var(--hue, var(--orchid-hue))); }
+.bubble--rest text { fill: var(--bubble-rest-ink, var(--orchid-on)); }
+.block .bubble--rest circle { fill: white; }
+.block .bubble--rest text { fill: black; }
 .bubble--open circle { fill: transparent; stroke: var(--text); stroke-width: 3; }
 .bubble--open text { fill: var(--text); }
-.bubble.near circle { fill: #d2fb28; }
-.bubble.near text { fill: #0d1000; stroke: none; }
+.bubble.near circle { fill: var(--now); }
+.bubble.near text { fill: var(--on-now); stroke: none; }
 .bubble__name { font-size: 12px; text-anchor: middle; }
-.bubble__figure { font-size: 13px; font-weight: 600; text-anchor: middle; }
-.bubbles__told { position: absolute; inset-block-end: 0; display: flex; align-items: center; gap: 10px; margin: 0; padding: 7px 14px; border-radius: 99px; background: #0a0a0c; color: #fff; font-size: var(--type-1); pointer-events: none; }
-.bubbles__told b { font-weight: 600; }
-.bubbles__told span { color: #d2fb28; }
+.bubble__figure { font-size: 13px; font-weight: var(--weight-name); text-anchor: middle; }
+.bubbles__told { position: absolute; inset-block-end: 0; display: flex; align-items: center; gap: 10px; margin: 0; padding: 7px 14px; border-radius: 99px; background: var(--bone); color: var(--on-bone); font-size: var(--type-1); pointer-events: none; }
+.bubbles__told b { font-weight: var(--weight-name); }
 </style>

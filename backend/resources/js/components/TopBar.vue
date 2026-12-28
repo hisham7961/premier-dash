@@ -104,32 +104,34 @@ async function signOut() {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-2) 10px;
+    gap: var(--space-2) var(--space-2);
     padding: var(--space-3) 0 var(--space-3);
     /* What scrolls under it is gone before it comes to a word. */
     background: linear-gradient(var(--page) calc(100% - 14px), transparent);
 }
-.bar__page { flex: 1 1 200px; min-width: 0; margin-inline-start: var(--space-1); }
-.bar__name :deep(h1), .bar__called { margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: 1.25; overflow-wrap: anywhere; text-wrap: balance; }
+.bar__page { flex: 1 1 200px; min-width: 0; margin-inline-start: var(--space-1); container: called / inline-size; }
+.bar__name :deep(h1), .bar__called { margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); overflow-wrap: anywhere; text-wrap: balance; }
 .bar__name:has(h1) + .bar__called { display: none; }
-.bar__under { margin: 0; font-size: var(--type-0); line-height: 1.4; color: var(--text-3); }
+.bar__under { margin: 0; font-size: var(--type-0); line-height: var(--leading-head); color: var(--text-3); }
+
+@container called (max-width: 290px) { .bar__name :deep(h1), .bar__called { font-size: var(--type-4); } }
 
 /* A cluster is one capsule, and what is in it is chosen in it. */
 .bar__scope { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); min-width: 0; }
 .bar__scope, .bar__own { --one: calc(var(--frame-round) - 6px); }
-.bar__scope:not(:has(> :nth-child(3))) { flex-wrap: nowrap; gap: 0; padding: 3px; border-radius: var(--corner-pill); background: var(--tile); box-shadow: inset 0 1px 0 var(--lit-a), inset 0 0 0 1px var(--lit-b); }
+.bar__scope:not(:has(> :nth-child(3))) { flex-wrap: nowrap; gap: 0; padding: var(--space-1); border-radius: var(--corner-pill); background: var(--tile); box-shadow: inset 0 1px 0 var(--lit-a), inset 0 0 0 1px var(--lit-b); }
 .bar__scope:not(:has(> :nth-child(3))) :deep(:is(.pill, .btn, .choice > select, .choice > button)) { min-height: var(--one); background-color: transparent; box-shadow: none; white-space: nowrap; }
 .bar__scope :deep(:is(.pill, .btn, .choice > select, .choice > button):hover) { background-color: var(--up); }
 .bar__scope:empty, .bar__state:empty { display: none; }
 .bar__scope:not(:has(> *)) { display: none; }
 .bar__state { display: flex; min-width: 0; }
-.bar__own { display: flex; padding: 3px; border-radius: var(--corner-pill); background: var(--tile); box-shadow: inset 0 1px 0 var(--lit-a), inset 0 0 0 1px var(--lit-b); }
+.bar__own { display: flex; padding: var(--space-1); border-radius: var(--corner-pill); background: var(--tile); box-shadow: inset 0 1px 0 var(--lit-a), inset 0 0 0 1px var(--lit-b); }
 .bar__round, .bar__person :deep(.drop__opener--round) { display: grid; place-items: center; flex: none; inline-size: var(--one, 44px); min-inline-size: 0; block-size: var(--one, 44px); min-block-size: 0; padding: 0; border: 0; border-radius: var(--corner-pill); background: none; color: var(--text); cursor: pointer; transition: background-color var(--time-quick) var(--spring), color var(--time-quick) var(--spring); }
 .bar__round:is(:hover, .router-link-active), .bar__person :deep(.drop__opener--round:is(:hover, [aria-expanded='true'])) { background: var(--bone); color: var(--on-bone); }
 .bar__map { display: none; }
-.bar__find { display: flex; align-items: center; gap: var(--space-2); flex: none; min-height: var(--frame-round); padding: 0 6px 0 var(--space-4); padding-inline: var(--space-4) 6px; border: 0; border-radius: var(--corner-pill); background: var(--tile); box-shadow: inset 0 1px 0 var(--lit-a), inset 0 0 0 1px var(--lit-b); color: var(--text-2); font: inherit; font-size: var(--type-1); cursor: pointer; transition: color var(--time-quick) var(--spring), background-color var(--time-quick) var(--spring); }
+.bar__find { display: flex; align-items: center; gap: var(--space-2); flex: none; min-height: var(--frame-round); padding: 0 var(--space-2) 0 var(--space-4); padding-inline: var(--space-4) var(--space-2); border: 0; border-radius: var(--corner-pill); background: var(--tile); box-shadow: inset 0 1px 0 var(--lit-a), inset 0 0 0 1px var(--lit-b); color: var(--text-2); font: inherit; font-size: var(--type-1); cursor: pointer; transition: color var(--time-quick) var(--spring), background-color var(--time-quick) var(--spring); }
 .bar__find:hover { background: var(--up); color: var(--text); }
-.bar__find kbd { margin-inline-start: var(--space-3); padding: 7px 11px; border-radius: var(--corner-pill); background: var(--up); color: var(--text-3); font: inherit; font-size: var(--type-0); line-height: 1.5; }
+.bar__find kbd { margin-inline-start: var(--space-3); padding: var(--space-2) var(--space-3); border-radius: var(--corner-pill); background: var(--up); color: var(--text-3); font: inherit; font-size: var(--type-0); line-height: var(--leading-body); }
 
 /* The pages that belong together, under the name of the one being read. */
 .bar__pages { flex: 1 1 100%; min-width: 0; }
@@ -172,7 +174,7 @@ async function signOut() {
     .bar__own { padding: 0; background: none; box-shadow: none; --one: 44px; }
     .bar__person :deep(.drop__opener--round) { background: var(--tile); }
     .bar__page { flex-basis: 90px; margin-inline: var(--space-1); }
-    .bar__name :deep(h1), .bar__called { font-size: var(--type-3); line-height: 1.3; }
+    .bar__name :deep(h1), .bar__called { font-size: var(--type-3); line-height: var(--leading-head); }
 }
 @media print { .bar > :not(.bar__page, .bar__scope, .bar__state) { display: none; } }
 </style>

@@ -8,7 +8,7 @@ import { ENTERPRISE_CENTER } from '../lib/enterprise/center.js';
 import { LEGAL_CENTER } from '../lib/legalModules.js';
 import { STRATEGY_CENTER } from '../lib/strategy/center.js';
 import { WORKFORCE_CENTER } from '../lib/workforce/center.js';
-import { leadsTo, menuOf } from '../components/SideNav.vue';
+import { leadsTo, menuOf } from '../lib/menu.js';
 import { tIn, useI18n } from '../i18n/index.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useOpenable } from './useOpenable.js';

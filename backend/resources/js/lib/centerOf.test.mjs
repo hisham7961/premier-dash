@@ -17,7 +17,7 @@ test('an address leads to one center, and a longer name is not a place within a 
 test('every center is worn by a page of the application, and every group of the menu wears one there is', () => {
     const paths = [...readFileSync(new URL('../router.js', import.meta.url), 'utf8').matchAll(/path: '(\/[^':(]*)/g)].map(([, path]) => path.replace(/\/$/, '') || '/');
     assert.deepEqual([...new Set(paths.map(centerOf))].sort(), Object.keys(CENTER).sort());
-    const groups = [...readFileSync(new URL('../components/SideNav.vue', import.meta.url), 'utf8').matchAll(/key: '(group\w+|admin)'/g)].map(([, key]) => key);
+    const groups = [...readFileSync(new URL('./menu.js', import.meta.url), 'utf8').matchAll(/key: '(group\w+|admin)'/g)].map(([, key]) => key);
     assert.ok(groups.length >= 9);
     for (const key of groups) assert.ok(CENTER[centerOfMenu(key)], key);
 });

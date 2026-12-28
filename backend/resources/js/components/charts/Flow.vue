@@ -21,6 +21,8 @@ const props = defineProps({
     nodes: { type: Array, required: true },
     /** `[{ from, to, value, tone?, isUnsure?, address? }]`: from which node to which. */
     links: { type: Array, required: true },
+    /** The hue of what has no tone of its own: what runs is teal. */
+    hue: { type: String, default: 'teal' },
     height: { type: Number, default: 380 },
 });
 /** The key of a node or of a band, `from>to`. */
@@ -35,7 +37,9 @@ const id = `flow-${useId()}`;
 const isNarrow = computed(() => width.value < 620);
 const POST = 14;
 const flow = computed(() => flowOf(props.nodes, props.links, { height: props.height, pitch: isNarrow.value ? 50 : 44, gap: isNarrow.value ? 20 : 12 }));
-const step = computed(() => (width.value - POST) / Math.max(1, flow.value.columns - 1));
+/** Where there is width for it, the names of the last column stand behind their posts and not over the bands. */
+const room = computed(() => (isNarrow.value ? 0 : Math.min(190, width.value * 0.17)));
+const step = computed(() => (width.value - POST - room.value) / Math.max(1, flow.value.columns - 1));
 /** In a narrow place a name stands over its node, in its column's share of the width, and in half of the next one's where nothing is named at that height. */
 const places = computed(() => {
     const { nodes, columns } = flow.value;
@@ -64,9 +68,14 @@ const bands = computed(() => flow.value.bands.map((band) => {
     return { ...band, d: bandOutline(points, band.thick) };
 }));
 /** A band takes the light of where it comes from into where it goes to. */
-const HUE = { in: 'violet', out: 'coral', end: 'violet', plain: 'graphite' };
-const hueOfNode = computed(() => new Map(props.nodes.map((node) => [node.key, HUE[node.tone ?? 'plain'] ?? nameOf(node.tone) ?? 'graphite'])));
-const hueOfBand = (band) => HUE[band.tone] ?? nameOf(band.tone) ?? hueOfNode.value.get(band.to);
+const HUE = { in: 'violet', out: 'coral', end: 'lime' };
+/** Where money comes in, what has no tone of its own is what is left of it. */
+const hasTones = computed(() => props.links.some(({ tone }) => tone === 'in'));
+const named = (tone) => (tone ? HUE[tone] ?? nameOf(tone) : null);
+const hueOfNode = computed(() => new Map(props.nodes.map((node) => [node.key, named(node.tone) ?? named(props.links.find(({ from, to, tone }) => tone === 'in' && (from === node.key || to === node.key))?.tone) ?? (hasTones.value ? 'violet' : props.hue)])));
+const hueOfBand = (band) => named(band.tone) ?? hueOfNode.value.get(band.to);
+/** What is left is still the money that was sold: its band stays violet, and the post it ends in is what is left. */
+const runsInto = (band) => (hueOfBand(band) === 'lime' ? hueOfNode.value.get(band.from) : hueOfBand(band));
 const chosen = computed(() => near.value ?? at.value);
 const way = computed(() => wayOf(flow.value.bands, chosen.value));
 const choose = (key) => { at.value = at.value === key ? null : key; };
@@ -87,9 +96,9 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.from'), t('cha
 <template>
   <ChartFrame v-bind="frameOf(props)" :notes="said" :table="table" :height="height" :state="state === 'ready' && flow.bands.length === 0 && flow.unknown.length === 0 ? 'empty' : state">
     <p class="flow__say"><template v-if="reading"><span>{{ isolateFigures(reading.name) }}</span> <strong>{{ reading.text }}</strong><router-link v-if="reading.to" :to="reading.to">{{ t('chart.kit.records') }}</router-link></template></p>
-    <div ref="host" class="flow" :class="{ 'is-chosen': way !== null, 'is-narrow': isNarrow }" :style="{ blockSize: `${height}px`, '--step': `${step}px` }">
+    <div ref="host" class="flow" :class="{ 'is-chosen': way !== null, 'is-narrow': isNarrow }" :style="{ blockSize: `${height}px`, '--step': `${step}px`, '--room': `${room}px` }">
       <svg :viewBox="`0 0 ${width} ${height}`" preserveAspectRatio="none" aria-hidden="true">
-        <defs><linearGradient v-for="band in bands" :id="`${id}-${band.key}`" :key="band.key" x1="0" y1="0" x2="1" y2="0"><stop offset="0" :style="{ stopColor: `var(--${hueOfNode.get(band.from)}-hue)`, stopOpacity: 0.5 }" /><stop offset="1" :style="{ stopColor: `var(--${hueOfBand(band)}-hue)`, stopOpacity: 0.78 }" /></linearGradient></defs>
+        <defs><linearGradient v-for="band in bands" :id="`${id}-${band.key}`" :key="band.key" x1="0" y1="0" x2="1" y2="0"><stop offset="0" :style="{ stopColor: `var(--${hueOfNode.get(band.from)}-hue)`, stopOpacity: 0.55 }" /><stop offset="0.5" :style="{ stopColor: `color-mix(in oklch, var(--${hueOfNode.get(band.from)}-hue), var(--${runsInto(band)}-hue))`, stopOpacity: 0.66 }" /><stop offset="1" :style="{ stopColor: `var(--${runsInto(band)}-hue)`, stopOpacity: 0.78 }" /></linearGradient></defs>
         <path v-for="band in bands" :key="band.key" :d="band.d" :fill="band.isUnsure || band.isBack ? `url(#hatch-${hueOfBand(band)})` : `url(#${id}-${band.key})`" :class="[{ 'is-on': way?.bands.has(band.key), 'is-unsure': band.isUnsure || band.isBack }]" @pointerenter="near = band.key" @pointerleave="near = null" @click="choose(band.key)" />
       </svg>
       <button
@@ -110,10 +119,10 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.from'), t('cha
 .flow__node i { flex: none; align-self: flex-start; inline-size: 14px; block-size: max(4px, var(--size)); border-radius: 7px; background: linear-gradient(180deg, var(--a), var(--b) 42%, var(--c)); }
 .flow__node span { min-inline-size: 0; padding-inline-start: 10px; }
 .flow__node b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-weight: var(--weight-name); overflow-wrap: anywhere; }
-.flow__node small { font-size: var(--type-0); color: var(--text-2); }
-/* At the last column there is nothing behind it, so its names stand before it. */
-.flow__node.is-last { inset-inline: auto 0; flex-direction: row-reverse; }
-.flow__node.is-last span { padding-inline: 0 10px; text-align: end; }
+.flow__node small { font-size: var(--type-0); color: var(--text); opacity: 0.85; }
+/* Behind the last column there is room of its own for the names. */
+.flow__node.is-last { max-inline-size: calc(var(--room) + 14px); }
+.is-narrow .flow__node.is-last { inset-inline: auto 0; max-inline-size: none; }
 .is-chosen .flow__node:not(.is-on) { opacity: 0.34; }
 .flow__node:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 3px; border-radius: 6px; }
 .is-narrow .flow__node { display: block; inline-size: 14px; }
