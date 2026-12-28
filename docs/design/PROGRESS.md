@@ -29,9 +29,9 @@ Old parts still render, by the new ones, so that a page not yet redesigned stand
 
 | Old | New | How |
 |---|---|---|
-| HeroPanel, LeadFigure, StandingLead | `layout/LeadArea` | `label, metric, kind, period, finding, facts[], to`; the drawing in the default slot |
+| HeroPanel, LeadFigure, StandingLead | `layout/LeadArea` | `label, metric, kind, period, finding, facts[], to`; the drawing in the default slot. `label` names what the panel holds and is always the heading; `finding` reads **under** the figure in the quiet ink, never as the heading |
 | MetricGrid, MetricTile, FigureStrip | `facts` of `LeadArea`, or `layout/TileGrid` with `layout/Tile` | `rank="lead"` and `rank="signal"` once each on a screen; `wide`, `tall`; `to` makes the whole tile open |
-| PageSection, UiCard, BoxedRegion, CenterRegion | `layout/Sheet`, `layout/SheetPart` | one sheet ruled into parts, notes in the margin |
+| PageSection, UiCard, BoxedRegion, CenterRegion | `layout/Sheet`, `layout/SheetPart` | one sheet in parts, told apart by the room between them and by their names; notes in the margin, no box inside a box |
 | lists of what waits | `layout/NeedsYou` | `items[]`; the first stands on the signal |
 | a register (T3) | `layout/Register` | the count and, on the signal, the exception the server itself counted; then the lenses, the bar, the rows, the pager |
 | a row of a register that is worked through | `layout/RowLine` | the name and the figure on one line, the mark and the day under them, one word at the end for what is not ordinary; the same part at 375 |

@@ -97,6 +97,13 @@ on it; `/deliveries` draws no figure rather than an invented one.
 **Twenty-five rows**, as the server pages them. A row is 52–59px on a desktop and 56px on a
 handset, where it is the only control there is.
 
+**No hairline runs between two rows.** A register is a **panel** (`SYSTEM.md`, 28 December): the
+room above and below a row is plainly greater than the room between its own two lines, so the row
+reads as one thing, and the names down one edge and the figures at the point down the other hold
+one row apart from the next. The one line a register keeps is the hairline **under its head**, which
+stays while the rows run under it, and the stronger rule over a total. Ruling every row is a
+ledger's paper and the owner struck it out.
+
 ### How a row opens
 
 `layout/ListAndReading`: the list keeps its place and the record stands beside it, at
@@ -127,8 +134,9 @@ can see what they are acting on. The register's own acts, where it has any, stan
 
 ### A long register
 
-The pager stays at the foot, inside the register, under a hairline. The count above says how many
-there are in all, so "25 of 686" is not a thing the pager has to teach.
+The pager stays at the foot, inside the register, under a hairline — the foot's own line, which
+closes the rows off from the way out of them, not a line between two rows. The count above says how
+many there are in all, so "25 of 686" is not a thing the pager has to teach.
 
 ### At 375
 
@@ -178,10 +186,11 @@ A record whose register is one of the pages of its centre draws **no back link**
 above it already leads back, and the command bar falls back to the register's name. Three copies
 of "Orders" in the frame was the old answer.
 
-### One sheet, ruled into parts
+### One sheet, in parts
 
-`layout/Sheet` with `layout/SheetPart`s — not box under box. The order of the parts is the order
-of the questions:
+`layout/Sheet` with `layout/SheetPart`s — not box under box, and no box inside a box. A part is
+told from the one above it by the room between them and by its own name, never by a frame of its
+own. The order of the parts is the order of the questions:
 
 1. **Its lines** — flush to the edges, as a table.
 2. **What they come to** — each figure the server's own, never added up here.
@@ -349,7 +358,7 @@ lenses and `RowLine` are what they want.
 | Part | What it is |
 |---|---|
 | `layout/Register` | the T3 shell: count, exception on the signal, lenses, bar, rows, foot |
-| `layout/RowLine` | one row read as a line: the name and the figure, the mark and the day under them, what is not ordinary at the end |
+| `layout/RowLine` | one row read as a line: the name and the figure, the mark and the day under them, what is not ordinary at the end. Held apart from the next row by the room round it, not by a rule |
 | `layout/RecordHead` | the T5 first screen: what it is, what it comes to, where it stands, what to do |
 | `layout/Related` | the papers behind a record, with the server's refusal in the list's place |
 | `ui/Progression` | where a document stands, as named steps, each filled, half-filled or open |
@@ -384,13 +393,12 @@ The window, though, is named after the record and what kind of thing it is
 
 ## 7. The five §4 left, and three faults mended
 
-Written after the owner settled the Control Room alone (SYSTEM.md, 28 December). **Where §1–§6 above
-say ruled, paper or a ledger's lines, SYSTEM.md stands instead**: a register is a panel — space and
-alignment hold the rows apart, one hairline under the head stays while the rows run under it, figures
-line up at the point, the naming column keeps the start, no box inside a box. And where they say a
-page leads with a sentence that states the finding, that sentence is now a reading under the figure:
-the panel is named for what it holds, in two or three words, and no heading is a sentence or carries
-a figure.
+Written after the owner settled the Control Room alone (SYSTEM.md, 28 December). §1–§6 above were
+mended to say it themselves, so there is nothing here to read first: a register is a **panel** —
+space and alignment hold the rows apart, the one hairline under the head stays while the rows run
+under it, figures line up at the point, the naming column keeps the start, no box inside a box. A
+page is named for what it holds, in two or three words, and the sentence that states the finding
+reads **under** the figure, in the quiet ink. No heading is a sentence and none carries a figure.
 
 §4 called all five "T3 registers". Two of them are not: `/abc`, `/subscriptions` and `/reorder` are
 analysis pages in `docs/design/INVENTORY.md`, and only `/stock` and the two rules pages are T3.
@@ -432,3 +440,32 @@ Three faults the register engineer left, each mended:
   return up to two hundred rules with no paging, no filters and no `meta.total`, so the count and
   every lens are worked out in the browser. A `meta.total` and a `state` filter would make the count
   the server's own and the lenses real narrowings.
+
+---
+
+## 8. The Control Room alone, what changed here
+
+Written after the owner settled the Control Room alone a second time (`SYSTEM.md`, 28 December).
+§1–§6 were mended to state the panel rule themselves; these are the pages and parts that changed
+under them.
+
+| Part | What it was | What it is |
+|---|---|---|
+| `components/DataTable.vue` | `.table td { border-block-end: 1px solid var(--line) }` — a rule under every row of every register and every table of the connectivity centre | no rule between two rows; `padding: var(--space-4) var(--space-3)`, so the room above and below a row is plainly greater than the room between its own two lines. The hairline under `th` stays while the rows run under it, and the rule over a total stays. Folded at 640px, rows are held apart by `--space-5` |
+| `components/charts/Statement.vue` | a class called `paper`, every line ruled | a class called `panel`; the head keeps its one hairline, the total keeps the one stronger rule, nothing else is ruled |
+| `components/layout/ListAndReading.vue` | `li + li { border-block-start }` | rows of at least 56px, held apart by the room round them |
+| `components/layout/Related.vue` | `li + li { border-block-start }` | `--space-4` between two papers |
+| `components/charts/Waterfall.vue`, `Bars.vue` | a rule between the steps of a ladder and between the rows of a stack | room between them; a row of parts is at least 44px |
+
+**An empty cell is left empty.** `DataTable` printed `—` wherever the server sent nothing, which on
+the centre's settings was eighteen dashes in one table, read as data; in a column of money a dash on
+the left of a figure is read as a minus sign. A cell with nothing in it now renders nothing, and a
+column where *not known* differs from *does not apply* says which in its own `cell-` slot, in the
+server's words. Folded, where every cell carries its own label, an empty cell is not drawn at all.
+The four registers that passed `formatDate(null)` — orders, invoices, deliveries and purchase
+orders — pass `null` instead, so the row's date line is simply absent.
+
+**What was not done.** The head's hairline does not follow the window: `.table-wrap` scrolls
+sideways, so a head stuck inside it cannot stick vertically, and `TopBar` is itself sticky above it
+without a height token to offset against. "The one hairline under the head that stays while the rows
+run under it" is read here as *the only rule a panel keeps*, not as a head pinned to the viewport.

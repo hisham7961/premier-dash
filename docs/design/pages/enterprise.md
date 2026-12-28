@@ -359,8 +359,16 @@ matches. All ten are mended: the panel is named for what it holds in two or thre
 under the name leads, and the sentence stands under the figure as a reading in `text-3`. No heading
 here is a sentence and none carries a figure.
 
+Ten of them were first mended page by page — each stopped passing `finding` and wrote the sentence
+into the `#change` slot with a rule of its own, one engineer calling the class `.reads` and another
+`.reading`. `layout/LeadArea` now does it itself, so every one of those pages passes `finding` again
+and holds no rule for it. The two readings that stand under a **row's** name inside a table are a
+different thing and stay — they are `class="says"` now, so that one name does not mean two things.
+
 The other two were never made here: no surface of this half draws a flow, and the ruling inside a
-register comes from the product's one table, which this half did not author; see the findings.
+register came from the product's one table, `components/DataTable.vue`, which this half did not
+author. That table is mended too: no rule between two rows, one hairline under the head, and the
+room above and below a row plainly greater than the room between its own two lines.
 
 ## What moved where
 

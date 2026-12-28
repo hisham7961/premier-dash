@@ -23,7 +23,7 @@
 | Part | What for | Example |
 |---|---|---|
 | `LeadTile` | the figure of the page over its days; the finger puts a day in its place | `LeadTile(name: 'Net profit', metric: net, moved: Moved(series), plots: plotsOf(strings, points))` |
-| `LeadFinding` | where the answer is a sentence and no figure | `LeadFinding('Three papers end this month', act: ...)` |
+| `LeadWords` | where the answer is words and no figure. The tile is named for what it holds and the sentence stands under that name, never as the heading | `LeadWords('Three papers end this month', name: 'Papers ending', act: ...)` |
 | `Matters`, `Matter`, `Answer` | what waits, one at a time, answered with the finger or the button | `Matters([Matter(key: 1, what: '...', yes: Answer('Approve', Signs.check, give))], title: ..., emptySays: ...)` |
 | `SubjectHead` | a person, a company, a document: name, state, figure | `SubjectHead('Dana Trading', kind: 'Customer', states: [...])` |
 
@@ -32,7 +32,7 @@
 | Part | What for | Example |
 |---|---|---|
 | `Tile` | a ground; `Rank.lead`, `.signal` (one on a page), `.usual`, `.quiet`; inside another tile it draws no second box | `Tile(title: 'Cash', onOpen: (tile) => ..., child: ...)` |
-| `RowSheet`, `EntryRow` | names and figures; the figure goes under a name it would break | `RowSheet(title: 'Position', children: [EntryRow(name: 'Cash', figure: Figure(cash))])` |
+| `RowSheet`, `EntryRow` | names and figures; the figure goes under a name it would break. No hairline runs between two rows — the room round a row and the one width its figures share hold it apart (`SYSTEM.md`, 28 December); the sheet's one line is over its `foot` | `RowSheet(title: 'Position', children: [EntryRow(name: 'Cash', figure: Figure(cash))])` |
 | `MatterRow`, `Swipe` | a row that is answered where it stands | `MatterRow(what: 'Rent', due: 'Today', acts: [...])` |
 | `Statement`, `StatementLine` | heads, lines, sums, a total; two periods beside each other where there is room | `Statement(currency: 'KWD', lines: [StatementLine('Revenue', figures: [m])])` |
 | `Pairs` | the facts of a record | `Pairs([('Number', '114'), ('Due', '3 March')])` |
@@ -46,7 +46,9 @@
 
 Each has a sentence for whoever hears the page, a readout under the finger and a table behind one press. Solid happened, hatched did not (plan, estimate, not known). Time runs left to right in both languages; bars grow the way the page is read.
 
-`Columns` amounts of days or months · `River` a balance, with what came in and went out · `Falls` from a sum to what is left · `Bars` names on one scale · `Bullet` one bar against its goal, and with `from` one step hanging where the last one ended · `Parts` parts of a whole · `Reach` from the least to the most · `Gauge` a score with its scale · `Dots` pieces of work · `FlowDown` how many go on to the next step · `Spark` beside a figure.
+`Columns` amounts of days or months · `Balance` the columns of the days with the running balance stepped over them · `Falls` from a sum to what is left · `Bars` names on one scale · `Bullet` one bar against its goal, and with `from` one step hanging where the last one ended · `Parts` parts of a whole · `Reach` from the least to the most · `Gauge` a score with its scale · `Dots` pieces of work · `Spark` beside a figure.
+
+**No screen draws a flow** — a river of money, bands as thick as what they carry (`SYSTEM.md`, 28 December). `FlowDown` and `Band` stand in `kit/draw/flow.dart`, used by nothing and taken by nothing new.
 
 `Bars([Bar('Receivables', amount, about: '28 invoices')], measure: Measure(currency: 'KWD', decimals: 3))`
 
@@ -78,14 +80,14 @@ They still stand, as covers over the kit, so that a page nobody has rebuilt yet 
 | `RowTile`, `PanelRow`, `ListTile` | `EntryRow`, `MatterRow` |
 | `FactRow` one under another | `Pairs` |
 | `MetricGrid`, `MetricTile` | `LeadTile` for one of them, then `RowSheet`, `Bars` or `Bento` by what they answer together |
-| `LeadFigure`, `FigureStrip` | `LeadTile`, `LeadFinding`; `RowSheet` |
+| `LeadFigure`, `FigureStrip` | `LeadTile`, `LeadWords`; `RowSheet` |
 | `StatementView` | `Statement` |
 | `MoneyText`, `MetricText`, `MetricFigure` | `Figure`, `Digits` |
 | `ChangeBadge` | `Moved`, `Delta` |
 | `ExplainNotes`, the notes under a grid | `Basis`, `explains` |
 | `StatusChip`, `StateChip`, `ToneMark` | `NewsMark` |
 | `ProgressBar` | `Bullet`, `Gauge`, `Dots` |
-| `TrendChart`, `ForecastChart`, `AnalysisSeries` | `Columns(plotsOf(...))`, `River(daysOf(...))` |
+| `TrendChart`, `ForecastChart`, `AnalysisSeries` | `Columns(plotsOf(...))`, `Balance(daysOf(...))` |
 | `BarList` | `Bars` |
 | `RecordHead`, `PageHead` | `SubjectHead` |
 | `ActBar`, `PageAct` | `Doing` in `PageFrame.doings` |
