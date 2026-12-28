@@ -111,6 +111,8 @@ function onKeydown(event) {
 .both__rows { margin: 0; padding: 0; list-style: none; }
 .both__row { position: relative; display: block; inline-size: 100%; min-height: 64px; padding: var(--space-2) var(--table-inset); border: 0; border-radius: var(--corner-inner); background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; transition: background-color var(--time-quick) var(--spring); }
 .both__row:hover { background: var(--up); }
+/* On black the chosen row is lighter than the others, as it is darker on white. */
+html[data-theme='dark'] .both__row.ink { background: var(--body); }
 .both__row:focus-visible { outline-offset: -2px; border-radius: var(--corner-inner); }
 .both__foot { padding: var(--space-3) var(--table-inset) var(--space-1); }
 .both__reading { --control-ground: var(--up); min-width: 0; outline: 0; border-radius: var(--corner-tile); }

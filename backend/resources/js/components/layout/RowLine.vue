@@ -58,7 +58,7 @@ const leaf = computed(() => {
 <template>
   <span class="line" :class="[`hue-${hue}`, { 'line--day': leaf }]">
     <span v-if="leaf" class="line__leaf" aria-hidden="true"><b class="num">{{ leaf.number }}</b><span>{{ leaf.month }}</span></span>
-    <span class="line__name" dir="auto"><span v-if="nameLabel" class="sr-only">{{ nameLabel }}</span>{{ name }}</span>
+    <span class="line__name" dir="auto"><span v-if="nameLabel" class="sr-only">{{ nameLabel }}</span><bdi>{{ name }}</bdi></span>
     <span class="line__figure figure-column">
       <span v-if="figureLabel" class="sr-only">{{ figureLabel }}</span>
       <slot />
@@ -83,7 +83,8 @@ const leaf = computed(() => {
 .line__leaf b { font-size: var(--type-3); font-weight: var(--weight-lead); line-height: var(--leading-tight); color: var(--text); }
 [aria-current='true'] .line__leaf, [aria-current='true'] .line__leaf b { background-color: var(--accent); color: var(--on-accent); }
 .line__name { font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
-.line__figure { font-size: var(--type-2); font-weight: var(--weight-figure); text-align: end; white-space: nowrap; }
+/* As wide in every row, and kept to the side of the figures, so that the points stand under each other in both languages. */
+.line__figure { min-inline-size: 142px; font-size: var(--type-2); font-weight: var(--weight-figure); text-align: var(--side-of-figures); white-space: nowrap; }
 .line__figure :deep(.fig__after) { font-weight: var(--weight-text); }
 .line__under { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); min-width: 0; font-size: var(--type-0); color: var(--text-3); }
 .line__mark { font-variant-numeric: tabular-nums; }
