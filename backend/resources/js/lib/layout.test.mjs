@@ -197,7 +197,7 @@ test('the tax settings screen is reachable: a route, a nav entry, and a label in
      * tax entry is gone from the administration group because it is reached from inside the
      * center now; a second legal link in the sidebar is the thing §3 forbids by name.
      */
-    const nav = readFileSync(new URL('../components/SideNav.vue', import.meta.url), 'utf8');
+    const nav = readFileSync(new URL('./menu.js', import.meta.url), 'utf8');
     assert.ok(!nav.includes("to: '/admin/tax'"), 'the administration group still links to the tax screen');
     assert.match(nav, /to: '\/legal', label: t\('nav\.legal'\)/);
     assert.deepEqual(asksOf('legal.overview'), ['legal.view']);

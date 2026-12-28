@@ -13,6 +13,7 @@ import PickSeveral from './PickSeveral.vue';
 import RowsField from './RowsField.vue';
 import TwoLanguages from './TwoLanguages.vue';
 import CodeInput from '../ui/CodeInput.vue';
+import MoneyInput from '../ui/MoneyInput.vue';
 import UiField from '../UiField.vue';
 import UiInput from '../UiInput.vue';
 import UiSelect from '../UiSelect.vue';
@@ -53,6 +54,10 @@ const isTicked = (field) => field.type === 'several' && optionsOf(field).length 
 /** These are not one box, so what is wrong with them is said beneath the whole. */
 const isGroup = (field) => ['both', 'bothLong', 'rows'].includes(field.type) || isTicked(field);
 const idOf = (field) => `${id}-${field.key}`;
+
+/** What stood in a box when the form was opened. One that was filled and says something else now is not saved yet, and is marked. */
+const before = JSON.parse(JSON.stringify(values.value, (key, held) => (typeof File !== 'undefined' && held instanceof File ? null : held)));
+const isChanged = (field) => isFilled(field, before) && JSON.stringify(before[field.key]) !== JSON.stringify(values.value[field.key]);
 
 function tick(field, value, on) {
     const held = values.value[field.key];
@@ -104,6 +109,7 @@ function tick(field, value, on) {
           :error="errors[field.key]"
           :for-id="idOf(field)"
           :required="Boolean(field.required)"
+          :changed="isChanged(field)"
         >
           <UiTextArea v-if="field.type === 'long' || (field.type === 'secret' && field.lines)" :id="idOf(field)" v-model="values[field.key]" :autocomplete="field.type === 'secret' ? 'off' : null" :spellcheck="field.type === 'secret' ? 'false' : null" />
           <UiInput v-else-if="field.type === 'secret'" :id="idOf(field)" v-model="values[field.key]" type="password" autocomplete="new-password" spellcheck="false" dir="ltr" :invalid="Boolean(errors[field.key])" />
@@ -123,10 +129,7 @@ function tick(field, value, on) {
             :options="field.type === 'yes_no' ? yesNo : optionsOf(field)"
             :placeholder="field.placeholder ?? t('legal.frame.choose')"
           />
-          <div v-else-if="field.type === 'money'" class="money">
-            <UiInput :id="idOf(field)" v-model="values[field.key]" inputmode="decimal" numeric />
-            <UiInput v-model="values[field.currency]" dir="ltr" maxlength="3" :aria-label="`${field.label}: ${t('legal.frame.currency')}`" />
-          </div>
+          <MoneyInput v-else-if="field.type === 'money'" :id="idOf(field)" v-model="values[field.key]" v-model:currency="values[field.currency]" :says="`${field.label}: ${t('legal.frame.currency')}`" :invalid="Boolean(errors[field.key])" />
           <div v-else-if="field.type === 'share' || field.type === 'percent'" class="share">
             <UiInput :id="idOf(field)" v-model="values[field.key]" inputmode="decimal" numeric />
             <span class="share__sign" aria-hidden="true">%</span>
@@ -168,7 +171,6 @@ function tick(field, value, on) {
 .fields__rest > .fields { padding-block-start: var(--space-3); }
 .fields__wide { grid-column: 1 / -1; }
 .fields__error { margin: calc(-1 * var(--space-3)) 0 0; color: var(--critical); }
-.money { display: grid; grid-template-columns: minmax(0, 1fr) 5rem; gap: var(--space-2); }
 .share { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-2); }
 .share__sign { color: var(--text-3); }
 .several { margin: 0; padding: 0; border: 0; min-width: 0; }
@@ -181,6 +183,5 @@ function tick(field, value, on) {
     margin-block-start: var(--space-1);
 }
 .several__one { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.several__one input { flex: none; width: 18px; height: 18px; accent-color: var(--bone); }
 .several__hint { margin: var(--space-1) 0 0; color: var(--text-3); }
 </style>

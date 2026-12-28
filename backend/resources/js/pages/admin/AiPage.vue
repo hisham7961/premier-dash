@@ -475,7 +475,7 @@ onMounted(async () => {
                         <li v-for="fact in facts" :key="fact.key" :class="{ 'facts--no': !fact.on }">{{ fact.value }}<span v-if="fact.when" class="quiet">{{ ' ' }}<bdi>{{ formatDate(fact.when, locale) }}</bdi></span></li>
                     </ul>
                     <template v-if="!blockers.length" #foot>
-                        <UiButton :loading="probing" :disabled="!gateway.configured" @click="probe">{{ t('ai.gateway.probe') }}</UiButton>
+                        <UiButton variant="primary" :loading="probing" :disabled="!gateway.configured" @click="probe">{{ t('ai.gateway.probe') }}</UiButton>
                         <p class="quiet">{{ t('ai.gateway.probeNote') }}</p>
                     </template>
                 </Tile>
