@@ -379,9 +379,17 @@ watch(() => filters.query, () => {
 .count dd { margin: 0; font-size: var(--type-4); font-weight: 400; }
 .count :is(dt, th) a { color: inherit; text-decoration-line: underline; }
 
-.figures { inline-size: 100%; border-collapse: collapse; }
-.figures :is(th, td) { padding-block: 0; block-size: 44px; text-align: start; font-weight: 400; vertical-align: middle; border-block-start: 1px solid var(--line); }
-.figures tr:first-child :is(th, td) { border-block-start: 0; }
+/*
+ * The table stops short of the sheet's full width. With a rule under every row the eye was carried the 1,100px from
+ * a name to its figure; without one, the two have to sit inside a single span of the eye, so the panel holds them to
+ * about sixty characters and the rest of the sheet is quiet.
+ */
+.figures { inline-size: 100%; max-inline-size: 48rem; border-collapse: collapse; }
+/*
+ * No rule between two figures: the name keeps the start and the figure the end, and the room above and below a row
+ * holds it apart from the next. A panel is not ruled paper (SYSTEM.md, 28 December).
+ */
+.figures :is(th, td) { padding-block: 0; block-size: 48px; text-align: start; font-weight: 400; vertical-align: middle; }
 .figures th { color: var(--text-2); }
 .figures th a { color: inherit; text-decoration-line: underline; }
 .figures th { inline-size: 100%; }

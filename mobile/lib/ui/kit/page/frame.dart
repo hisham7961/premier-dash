@@ -48,7 +48,9 @@ abstract interface class LongPiece {
   Widget sliver(BuildContext context);
 }
 
-/// Rows without end on one ground. What is at the end of it is asked for when the reader comes near.
+/// Rows without end on one ground, held apart by the room between them and by the one width their figures share.
+/// No hairline runs between two rows: ruled paper is a ledger's and not this product's (`SYSTEM.md`, 28 December).
+/// The one line the sheet keeps is the one over its foot, where the way out of the rows stands.
 class LongSheet extends StatelessWidget implements LongPiece {
   const LongSheet({
     super.key,
@@ -116,7 +118,7 @@ class LongSheet extends StatelessWidget implements LongPiece {
             ),
           SliverList.separated(
             itemCount: count,
-            separatorBuilder: (_, _) => const Divider(),
+            separatorBuilder: (_, _) => const SizedBox(height: Space.two),
             itemBuilder: (context, at) {
               if (at >= count - 4 && onEnd != null && !isAsking) {
                 WidgetsBinding.instance.addPostFrameCallback((_) => onEnd!());

@@ -221,8 +221,9 @@ class Shape extends StatelessWidget {
   /// A sheet with [count] rows, each with a name and a figure.
   static Widget rows(int count) => _ShapeTile(
     children: [
+      // What is coming has no rule between its rows, because what arrives has none either.
       for (var at = 0; at < count; at++) ...[
-        if (at > 0) const Divider(height: Space.five + 2),
+        if (at > 0) const SizedBox(height: Space.five + 2),
         Row(
           children: [
             Expanded(
