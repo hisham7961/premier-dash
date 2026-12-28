@@ -47,24 +47,24 @@ answer in 63 ms against 700. **The first reader is not.** Sixteen addresses are 
 all of commerce, marketing and supply over a million orders:
 
 <!-- measured: over the aim, 28 December 2026, 7 runs an address -->
-| Address | Aim | First reader p50 | p95 | The next, p95 | Questions | One of them asked | Rows the database read | KB |
+| Address, or the view it tells | Aim | First reader p50 | p95 | The next, p95 | Questions | One of them asked | Rows the database read | KB |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `views/commerce.products` | 2,000 | 78,648 | 91,802 | 69 | 79 | 12 × | 69,467,153 | 409 |
-| `views/commerce.audit` | 2,000 | 67,896 | 81,888 | 74 | 127 | 24 × | 56,305,692 | 46 |
-| `views/commerce.catalogue` | 2,000 | 39,359 | 43,329 | 65 | 59 | 12 × | 36,889,463 | 17 |
-| `views/marketing.customers` | 2,000 | 28,589 | 36,252 | 70 | 122 | 30 × | 28,024,275 | 56 |
-| `views/marketing.overview` | 2,000 | 29,696 | 33,223 | 64 | 156 | 30 × | 28,054,761 | 278 |
-| `views/commerce.prices` | 2,000 | 26,180 | 28,864 | 65 | 87 | 12 × | 24,953,363 | 113 |
-| `views/commerce.channels` | 2,000 | 15,402 | 17,452 | 64 | 87 | 18 × | 14,117,184 | 87 |
-| `views/commerce.orders` | 2,000 | 9,636 | 11,102 | 80 | 82 | 12 × | 1,032,210 | 108 |
-| `views/commerce.returns` | 2,000 | 9,607 | 10,689 | 71 | 99 | 24 × | 1,087,952 | 182 |
-| `views/commerce.selling` | 2,000 | 7,640 | 9,366 | 92 | 92 | 18 × | 652,021 | 123 |
-| `views/supply.overview` | 2,000 | 3,699 | 3,792 | 59 | 142 | 42 × | 17,588,398 | 39 |
-| `views/supply.lots` | 2,000 | 3,589 | 3,626 | 152 | 93 | 18 × | 17,557,608 | 55 |
-| `views/excellence.ahead` | 2,000 | 773 | 1,743 | 762 | 135 | 54 × | 5,239,623 | 21 |
-| `views/excellence.today` | 2,000 | 783 | 1,684 | 1,443 | 192 | 54 × | 5,241,609 | 35 |
-| `views/figures/{figure}` | 1,000 | 1,292 | 1,541 | 1,348 | 184 | 72 × | 1,128,788 | 9 |
-| `views/excellence.improvements` | 2,000 | 255 | 1,298 | 958 | 166 | 24 × | 13,095 | 25 |
+| `commerce.products` | 2,000 | 78,648 | 91,802 | 69 | 79 | 12 × | 69,467,153 | 409 |
+| `commerce.audit` | 2,000 | 67,896 | 81,888 | 74 | 127 | 24 × | 56,305,692 | 46 |
+| `commerce.catalogue` | 2,000 | 39,359 | 43,329 | 65 | 59 | 12 × | 36,889,463 | 17 |
+| `marketing.customers` | 2,000 | 28,589 | 36,252 | 70 | 122 | 30 × | 28,024,275 | 56 |
+| `marketing.overview` | 2,000 | 29,696 | 33,223 | 64 | 156 | 30 × | 28,054,761 | 278 |
+| `commerce.prices` | 2,000 | 26,180 | 28,864 | 65 | 87 | 12 × | 24,953,363 | 113 |
+| `commerce.channels` | 2,000 | 15,402 | 17,452 | 64 | 87 | 18 × | 14,117,184 | 87 |
+| `commerce.orders` | 2,000 | 9,636 | 11,102 | 80 | 82 | 12 × | 1,032,210 | 108 |
+| `commerce.returns` | 2,000 | 9,607 | 10,689 | 71 | 99 | 24 × | 1,087,952 | 182 |
+| `commerce.selling` | 2,000 | 7,640 | 9,366 | 92 | 92 | 18 × | 652,021 | 123 |
+| `supply.overview` | 2,000 | 3,699 | 3,792 | 59 | 142 | 42 × | 17,588,398 | 39 |
+| `supply.lots` | 2,000 | 3,589 | 3,626 | 152 | 93 | 18 × | 17,557,608 | 55 |
+| `excellence.ahead` | 2,000 | 773 | 1,743 | 762 | 135 | 54 × | 5,239,623 | 21 |
+| `excellence.today` | 2,000 | 783 | 1,684 | 1,443 | 192 | 54 × | 5,241,609 | 35 |
+| `/api/v1/enterprise/views/figures/{figure}` | 1,000 | 1,292 | 1,541 | 1,348 | 184 | 72 × | 1,128,788 | 9 |
+| `excellence.improvements` | 2,000 | 255 | 1,298 | 958 | 166 | 24 × | 13,095 | 25 |
 <!-- end -->
 
 One request may take 120 seconds in all ([../LIMITS.md](../LIMITS.md)). On a machine a third slower than this one, or over many more orders than a
@@ -74,9 +74,9 @@ took too long, and asks again. Whether they are worked out ahead of time, at nig
 ([OWNER_DECISIONS.md](OWNER_DECISIONS.md), 15).
 
 **Forty-two addresses ask the database more than 90 times** for one answer. The worst are
-`improvements/choices` (377), `views/treasury.ahead` (345), `views/treasury.plan` (340), `views/tower.today` (231) and
-`views/tower.report` (231). One statement of `views/figures/{figure}` is asked 72 times over, which is a question asked
-once for every row it names, and `improvements/choices` asks one 224 times over.
+`/api/v1/enterprise/companies/{entity}/improvements/choices` (377), `treasury.ahead` (345), `treasury.plan` (340), `tower.today` (231) and
+`tower.report` (231). One statement of `/api/v1/enterprise/views/figures/{figure}` is asked 72 times over, which is a question asked
+once for every row it names, and `/api/v1/enterprise/companies/{entity}/improvements/choices` asks one 224 times over.
 
 ### What was mended here, and what is left for the owner to weigh
 
