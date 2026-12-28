@@ -43,6 +43,8 @@ const props = defineProps({
 });
 
 const openable = useOpenable();
+/** The currency is written once, by the figure that leads; a fact in another one, or beside a range, writes its own. */
+const isSaid = (metric) => isAvailable(props.metric) && !isRange(props.metric) && metric?.currency === props.metric.currency;
 const isKnown = computed(() => props.statement === null && (isAvailable(props.metric) || isRange(props.metric)));
 </script>
 
@@ -70,7 +72,7 @@ const isKnown = computed(() => props.statement === null && (isAvailable(props.me
             -->
             <dd class="big" :class="fact.tone ? `area__fact--${fact.tone}` : null">
               <template v-if="fact.text !== undefined">{{ fact.text }}</template>
-              <component :is="fact.to && openable(fact.to) ? RouterLink : 'span'" v-else v-bind="fact.to && openable(fact.to) ? { to: openable(fact.to), 'aria-label': fact.label } : {}"><FigureText :metric="fact.metric" :kind="fact.kind ?? 'money'" :show-currency="false" /></component>
+              <component :is="fact.to && openable(fact.to) ? RouterLink : 'span'" v-else v-bind="fact.to && openable(fact.to) ? { to: openable(fact.to), 'aria-label': fact.label } : {}"><FigureText :metric="fact.metric" :kind="fact.kind ?? 'money'" :show-currency="!isSaid(fact.metric)" /></component>
               <ChangeBadge v-if="fact.change" class="area__moved" v-bind="fact.change" />
             </dd>
           </div>
