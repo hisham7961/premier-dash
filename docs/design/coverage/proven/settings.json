@@ -1,0 +1,9 @@
+{
+"web:admin.companies":{"on":"2026-12-28","pictures":["ar dark desktop","ar light desktop"],"states":[],"whole":{"of":"55b46fb9ae73","open":13,"said":0,"windows":1},"works":{"of":"55b46fb9ae73","open":0,"readers":["owner"],"pressed":14},"clothes":2,"borrowed":{}},
+"web:admin.files":{"on":"2026-12-28","pictures":["ar dark desktop","ar light desktop"],"states":[],"whole":{"of":"ce98d3302279","open":2,"said":0,"windows":1},"works":{"of":"ce98d3302279","open":0,"readers":["owner"],"pressed":6},"clothes":2,"borrowed":{}},
+"web:admin.recoveries":{"on":"2026-12-28","pictures":["ar dark desktop","ar light desktop"],"states":[],"whole":{"of":"1a139f826f82","open":16,"said":0,"windows":2},"works":{"of":"1a139f826f82","open":0,"readers":["owner"],"pressed":5},"clothes":2,"borrowed":{}},
+"web:admin.recovery":{"on":"2026-12-28","pictures":["ar dark desktop","ar light desktop"],"states":[],"whole":{"of":"462bc7c24f85","open":1,"said":0,"windows":1},"works":{"of":"462bc7c24f85","open":0,"readers":["owner"],"pressed":8},"clothes":1,"borrowed":{}},
+"web:admin.roles":{"on":"2026-12-28","pictures":["ar dark desktop","ar light desktop"],"states":[],"whole":{"of":"e86fe319a927","open":328,"said":0,"windows":1},"works":{"of":"e86fe319a927","open":0,"readers":["owner"],"pressed":15},"clothes":3,"borrowed":{"finding":1}},
+"web:admin.users":{"on":"2026-12-28","pictures":["ar dark desktop","ar light desktop"],"states":[],"whole":{"of":"8cac75533a79","open":6,"said":0,"windows":1},"works":{"of":"8cac75533a79","open":0,"readers":["owner"],"pressed":56},"clothes":2,"borrowed":{}},
+"web:settings":{"on":"2026-12-28","pictures":["ar dark desktop","ar light desktop"],"states":[],"whole":{"of":"649123d6a780","open":38,"said":0,"windows":1},"works":{"of":"649123d6a780","open":0,"readers":["owner"],"pressed":16},"clothes":4,"borrowed":{"paper":1}}
+}

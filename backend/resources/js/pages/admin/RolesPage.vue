@@ -202,6 +202,7 @@ onMounted(load);
                 <div>
                     <h3 class="form__title">{{ t('admin.roles.permissions') }}</h3>
                     <p v-if="errors.permissions" class="error" role="alert">{{ errors.permissions }}</p>
+                    <div class="form__groups">
                     <FoldedPart v-for="group in groups" :key="group.group" :label="t(`permissions.group.${group.group}`, {}, group.group)" :says="chosenOf(group.permissions)">
                         <ul class="perms">
                             <li v-for="item in group.permissions" :key="item.key">
@@ -217,6 +218,7 @@ onMounted(load);
                             </li>
                         </ul>
                     </FoldedPart>
+                    </div>
                 </div>
 
                 <p v-if="errors._" class="error" role="alert">{{ errors._ }}</p>
@@ -249,6 +251,9 @@ onMounted(load);
 .form__row { display: grid; gap: var(--space-4); align-items: start; }
 @media (min-width: 640px) { .form__row { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); } }
 .form__title { margin: 0 0 var(--space-2); font-size: var(--type-2); font-weight: 500; }
+/* Two beside each other, and the one that is open has the whole width. */
+.form__groups { display: grid; grid-auto-flow: dense; align-items: start; }
+@media (min-width: 640px) { .form__groups { grid-template-columns: repeat(2, minmax(0, 1fr)); } .form__groups > [open] { grid-column: 1 / -1; } }
 .perms { display: grid; gap: var(--space-4) var(--space-5); margin: 0; padding: 0 0 var(--space-4); list-style: none; }
 @media (min-width: 640px) { .perms { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .perms__what { margin: var(--space-1) 0 0; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-3); }

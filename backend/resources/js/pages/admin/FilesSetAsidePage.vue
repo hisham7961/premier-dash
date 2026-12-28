@@ -19,6 +19,7 @@ import StatusChip from '../../components/StatusChip.vue';
 import TablePager from '../../components/TablePager.vue';
 import UiButton from '../../components/UiButton.vue';
 import { filesAside as api } from '../../api/endpoints.js';
+import { asWritten } from '../../lib/bilingual.js';
 import { fileSize } from '../../lib/closing.js';
 import { formatDate, formatDateTime, formatNumber } from '../../lib/format.js';
 import { inLanguage } from '../../lib/legalWords.js';
@@ -114,13 +115,13 @@ const facts = computed(() => {
                 <div class="file__is">
                   <p class="file__finding"><bdi>{{ row.finding }}</bdi></p>
                   <p><bdi v-if="row.name">{{ row.name }}</bdi><template v-else>{{ fileOf(row) }}</template> <bdi class="file__size">{{ fileSize(row.bytes, locale) }}</bdi></p>
-                  <p class="file__quiet">{{ called(row.place) }}, <bdi>{{ together(row.brought_by, at(row.brought_at)) }}</bdi></p>
+                  <p class="file__quiet">{{ together(called(row.place), asWritten(row.brought_by), at(row.brought_at)) }}</p>
                   <p class="file__quiet">{{ t('filesAside.foundOn', { at: at(row.found_at) }) }}</p>
                 </div>
                 <div class="file__decision">
                   <template v-if="part.key === 'decided'">
                     <p>{{ called(row.standing) }}</p>
-                    <p v-if="row.decided_at" class="file__quiet"><bdi>{{ together(row.decided_by, at(row.decided_at)) }}</bdi></p>
+                    <p v-if="row.decided_at" class="file__quiet">{{ together(asWritten(row.decided_by), at(row.decided_at)) }}</p>
                     <p v-if="row.reason" class="file__quiet"><bdi>{{ row.reason }}</bdi></p>
                   </template>
                   <div v-if="row.may.keep || row.may.destroy" class="file__acts">

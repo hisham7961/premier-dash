@@ -226,7 +226,7 @@ async function close() {
 .inside__quiet { color: var(--text-3); }
 .inside__quiet code { margin-inline-start: var(--space-2); }
 .inside__ranges { margin: var(--space-2) 0 0; padding-inline-start: var(--space-4); }
-.inside__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-2) var(--space-4); margin: 0; }
+.inside__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-3) var(--space-4); margin: var(--space-4) 0 0; }
 .inside__facts dt { color: var(--text-3); font-size: var(--type-0); }
 .inside__facts dd { margin: 0; overflow-wrap: anywhere; }
 .inside__facts bdi { display: block; width: fit-content; }
