@@ -33,7 +33,12 @@ const said = computed(() => (holes.value.length === 0 ? word('whole') : tn('ente
 <style scoped>
 .days { display: grid; gap: var(--space-1); }
 .line { display: flex; gap: var(--space-1); height: 10px; }
-.part { flex-basis: 0; min-width: 3px; background: var(--positive-text); }
+/*
+ * Solid is what came through, and it is drawn in ink rather than in green: a bar that is whole carries one colour from
+ * end to end on every kind of data, and a colour every line carries says nothing. The gap is the news, so the gap keeps
+ * its colour.
+ */
+.part { flex-basis: 0; min-width: 3px; background: var(--text-3); }
 .part:first-child { border-start-start-radius: var(--corner-mark); border-end-start-radius: var(--corner-mark); }
 .part:last-child { border-start-end-radius: var(--corner-mark); border-end-end-radius: var(--corner-mark); }
 /* An empty frame and not another colour: a gap is seen without telling two greens apart. */

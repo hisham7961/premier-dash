@@ -14,6 +14,8 @@ const props = defineProps({
     to: { type: [String, Object], required: true },
     /** Whether it can be answered together with those that are ticked. */
     fits: { type: Boolean, default: true },
+    /** Its sureness is the one nearly every question here carries, and the register says it once above them. */
+    sureIsUsual: { type: Boolean, default: false },
 });
 const ticked = defineModel('ticked', { type: Boolean, default: false });
 const { t, locale } = useI18n();
@@ -37,7 +39,9 @@ const nameIn = (part) => (part === null || part.hidden ? null : nameOf(part, loc
     </OpenableLink>
     <div class="match__why"><EvidenceLines :lines="match.for" /><EvidenceLines v-if="match.against.length > 0" :lines="match.against" against /></div>
     <div class="match__worth">
-      <StatusChip :label="say(match.sureness.title)" :tone="SURE[match.sureness.key]" />
+      <!-- Said once over the register, so here it is for the ear alone. -->
+      <span v-if="sureIsUsual" class="sr-only">{{ say(match.sureness.title) }}</span>
+      <StatusChip v-else :label="say(match.sureness.title)" :tone="SURE[match.sureness.key]" />
       <ViewFigure v-if="match.worth" :metric="match.worth" />
     </div>
   </li>
