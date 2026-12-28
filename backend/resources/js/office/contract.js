@@ -87,7 +87,7 @@ export const MOTIONS = ['still', 'calm', 'full'];
  * @property {Partial<Record<string, string>>} [marks]          colours of the marks
  * @property {(pick: {kind: 'figure'|'room'|'floor', id: string}|null) => void} [onPick]
  * @property {(pick: {kind: 'figure'|'room'|'floor', id: string}|null) => void} [onHover]
- * @property {(spots: {figures: Spot[], rooms: Spot[], floors: Spot[]}) => void} [onSpots]   when anything the page writes beside has moved; the page draws the words. A floor has a spot only while the building is seen: there its line to a plate begins
+ * @property {(spots: {figures: Spot[], rooms: Spot[], floors: Spot[], near: string|null}) => void} [onSpots]   when anything the page writes beside has moved; the page draws the words. Of a figure it is the middle of their sign. `near`: the room one looks into from near, whose people alone carry signs then. A floor has a spot only while the building is seen: there its line to a plate begins
  * @property {(part: number) => void} [onLoading]               0 to 1
  * @property {() => void} [onReady]                             the first whole picture stands
  * @property {(what: 'no_graphics'|'lost'|'back'|'files_missing') => void} [onTrouble]

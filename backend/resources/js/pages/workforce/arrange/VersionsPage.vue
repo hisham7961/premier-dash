@@ -114,13 +114,13 @@ const lines = computed(() => {
 .between p { margin: 0; }
 .between__lines { margin: 0; padding-inline-start: var(--space-4); font-size: var(--type-1); line-height: var(--leading-read); }
 .between__two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--space-2); }
-.between__two > section { padding: var(--space-4) var(--space-5) var(--space-6); border-radius: var(--corner-tile); background: radial-gradient(75% 70% at 50% 45%, var(--hq-plan-ground-lit), var(--hq-plan-ground)); color: var(--hq-ink); }
+.between__two > section { padding: var(--space-4) var(--space-5) var(--space-6); border-radius: var(--corner-tile); background: var(--hq-plan-sky); color: var(--hq-ink); }
 h3 { margin: 0 0 var(--space-2); font-size: var(--type-3); font-weight: var(--weight-lead); }
 .versions { margin: 0; padding: 0; list-style: none; }
 .versions li { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-4); padding: var(--space-3) 0; }
 /* The number leads, and the version in force is a block of its own. */
 .versions__number { font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-lead); }
-.versions .versions__now { padding: var(--space-5); color: var(--hq-on-day); background: linear-gradient(165deg, var(--hq-day-a), var(--hq-day-b)); border: 0; border-radius: var(--corner-inner); }
+.versions .versions__now { padding: var(--space-5); color: var(--hq-on-day); background: var(--hq-day); border: 0; border-radius: var(--corner-inner); }
 .versions__now .versions__number { font-size: var(--type-6); }
 .versions .versions__now + li { border-block-start: 0; }
 .versions .versions__now small { color: inherit; }

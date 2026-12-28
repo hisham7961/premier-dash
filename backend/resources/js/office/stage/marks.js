@@ -184,9 +184,9 @@ void main() {
         },
         /** `what.high`: how high the head reaches, where whoever tells it knows. */
         mark(id, what) { if (what && what.mark && what.mark !== 'none') marked.set(id, what); else marked.delete(id); },
-        /** Rings of the shown floor, and the ring of whoever is chosen, marked or not. */
-        rings(floorId, chosenId, chosenAt) {
-            const list = [...marked].filter(([, m]) => m.floor === floorId).map(([id, m]) => ({ x: m.x, z: m.z, high: m.high, kind: MARKS.indexOf(m.mark), colour: palette[m.mark], chosen: id === chosenId }));
+        /** Rings of the shown floor, and the ring of whoever is chosen, marked or not. `shows(id, mark)`: whose is drawn at all. */
+        rings(floorId, chosenId, chosenAt, shows = () => true) {
+            const list = [...marked].filter(([id, m]) => m.floor === floorId && shows(id, m)).map(([id, m]) => ({ x: m.x, z: m.z, high: m.high, kind: MARKS.indexOf(m.mark), colour: palette[m.mark], chosen: id === chosenId }));
             if (chosenAt && !list.some((r) => r.chosen)) list.push({ x: chosenAt.x, z: chosenAt.z, kind: 0, colour: chosen, chosen: true });
             if (list.length > rings.instanceMatrix.count) { rings.removeFromParent(); rings.geometry.dispose(); rings.dispose(); rings = sheets(list.length * 2, ringLook, 2, { dye: 3, kind: 2 }); scene.add(rings); signs.removeFromParent(); signs.geometry.dispose(); signs.dispose(); signs = sheets(list.length * 2, signLook, 20, { dye: 3, kind: 2 }); scene.add(signs); }
             list.forEach((r, n) => {

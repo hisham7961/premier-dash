@@ -2,15 +2,17 @@
 /*
  * The Virtual Headquarters. The house itself is the page, as a model or as a light plan. What tells of it lies over it on glass:
  * its name, its floors, how everybody stands. Whoever needs somebody has the one block of lime, which grips into its corner; whoever
- * was chosen stands there in its place. The management view is the same as a list.
+ * was chosen stands there in its place. Over all houses together nothing is counted, because somebody can work in two of them: what is said
+ * there of one house names it. The management view is the same as a list.
  * Everything that is seen comes from one answer of the server and is followed while the page is open.
  */
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import CountsBar from '../../../components/workforce/office/CountsBar.vue';
 import FigurePanel from '../../../components/workforce/office/FigurePanel.vue';
 import FloorsList from '../../../components/workforce/office/FloorsList.vue';
 import HousesCard from '../../../components/workforce/office/HousesCard.vue';
 import ManagementList from '../../../components/workforce/office/ManagementList.vue';
+import NeedsRow from '../../../components/workforce/office/NeedsRow.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
 import OfficeStage from '../../../components/workforce/office/OfficeStage.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
@@ -23,6 +25,7 @@ import SinceWhen from '../../../components/workforce/shared/SinceWhen.vue';
 import { STANDINGS, among, needsSomebody, pickedIn, sitIn } from '../../../lib/workforce/office.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../../components/figureText.js';
+import { motionAllowed } from '../../../lib/motion.js';
 import { pieceOf } from '../../../lib/pieces.js';
 import { useHouses } from '../../../composables/useHouses.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -50,6 +53,9 @@ const list = computed(() => {
 
     return standing ? { title: word(`standings.${standing.key}`), people: figures.value.filter(({ state }) => standing.states.includes(state)) } : null;
 });
+const isAll = computed(() => isDrawn.value && showsHouses.value && hasHouses.value);
+/** All houses as their fronts, each with its name and its count under it: no list says that again beside them. */
+const isStreet = computed(() => isAll.value && stage.value?.isModel === false && houses.value.length > 0);
 const needs = computed(() => needsSomebody(figures.value));
 const isEmpty = computed(() => picture.value !== null && (picture.value.layout === null || picture.value.figures.length === 0));
 const name = computed(() => inLocale(picture.value?.office ?? office.value, 'name', locale.value));
@@ -72,19 +78,25 @@ onBeforeUnmount(() => document.removeEventListener('focusin', stay));
  */
 const GAP = 10;
 const [house, head, side, dock] = [ref(null), ref(null), ref(null), ref(null)];
-const laid = ref({ rims: {}, form: null, above: null, most: 3 });
+const laid = ref({ rims: {}, form: null, above: null, most: 3, isSmall: false });
 const isRtl = computed(() => locale.value === 'ar');
 function measure() {
     if (!house.value?.getBoundingClientRect || !side.value) return;
     const box = house.value.getBoundingClientRect();
     const above = Math.round(box.top + (globalThis.scrollY ?? 0));
     const isOver = getComputedStyle(side.value).position === 'absolute';
-    if (!isOver || box.width === 0) { laid.value = { rims: { bottom: 64 }, form: null, above, most: 3 }; return; }
+    if (!isOver || box.width === 0) { laid.value = { rims: { bottom: 64 }, form: null, above, most: 3, isSmall: box.width > 0 }; return; }
     const card = side.value.lastElementChild?.getBoundingClientRect();
-    const [beside, tools] = [side.value.offsetWidth, 90];
+    const beside = side.value.offsetWidth;
+    const tools = 14 + (house.value.querySelector('.stage__tools')?.offsetWidth ?? 64) + 12;
+    if (isStreet.value) {
+        const top = Math.max(head.value?.offsetHeight ?? 0, card ? card.bottom - box.top : 0) + 12;
+        laid.value = { above, isSmall: false, most: 3, form: null, rims: { top, bottom: 14, left: isRtl.value ? 0 : tools, right: isRtl.value ? tools : 0 } };
+        return;
+    }
     const isInCorner = card && Math.abs(card.bottom - box.bottom) < 2;
     laid.value = {
-        above,
+        above, isSmall: false,
         // As many of those who need somebody as there is room for beneath the floors.
         most: Math.max(2, Math.min(6, Math.floor((box.height - 470) / 66))),
         rims: { top: (head.value?.offsetHeight ?? 0) + 8, bottom: (dock.value?.$el?.offsetHeight ?? 0) + 22, left: isRtl.value ? beside : tools, right: isRtl.value ? tools : beside },
@@ -114,16 +126,25 @@ function open(key) {
     counted.value = key;
     if (key !== null) pick(null);
 }
-watch([house, side, dock, chosen, list, showsHouses, isRtl, covers], () => { follow(); measure(); }, { flush: 'post' });
+/** From the lime row to who they are: on a phone further down, from the table of all houses back in the house. */
+async function showNeeds() {
+    showsHouses.value = false;
+    close();
+    await nextTick();
+    const list_ = side.value?.querySelector?.('.hq__needs');
+    list_?.scrollIntoView?.({ block: 'start', behavior: motionAllowed() ? 'smooth' : 'auto' });
+    list_?.querySelector?.('h2')?.focus({ preventScroll: true });
+}
+watch([house, side, dock, isStreet, chosen, list, showsHouses, isRtl, covers], () => { follow(); measure(); }, { flush: 'post' });
 </script>
 
 <template>
-  <PageBody ref="body" class="hq" :class="{ 'hq--full': covers, 'hq--drawn': isDrawn && picture !== null && !isEmpty, 'hq--near': (stage?.isModel ?? false) && !showsHouses && (!place.building || chosen !== null) }" :style="laid.above === null ? null : { '--above': `${laid.above + 12}px` }" @keydown.esc="isFull = false">
+  <PageBody ref="body" class="hq" :class="{ 'hq--full': covers, 'hq--drawn': isDrawn && picture !== null && !isEmpty, 'hq--all': isAll, 'hq--street': isStreet, 'hq--near': (stage?.isModel ?? false) && !showsHouses && (!place.building || chosen !== null) }" :style="laid.above === null ? null : { '--above': `${laid.above + 12}px` }" @keydown.esc="isFull = false">
     <div ref="house" class="hq__house">
       <header ref="head" class="hq__head">
-        <h1><bdi>{{ word('title', { name }) }}</bdi></h1>
-        <p v-if="picture && !isEmpty" class="hq__now">{{ isolateFigures(word('now', { n: picture.counts.at_work, of: picture.counts.employees + picture.counts.people })) }}</p>
-        <nav v-if="links.length > 0" class="hq__links"><OpenableLink v-for="[key, to] in links" :key="key" :to="to">{{ word(key) }}</OpenableLink></nav>
+        <h1><bdi>{{ isAll ? word('houses.title') : word('title', { name }) }}</bdi></h1>
+        <p v-if="picture && !isEmpty && !isAll" class="hq__now">{{ isolateFigures(word('now', { n: picture.counts.at_work, of: picture.counts.employees + picture.counts.people })) }}</p>
+        <nav v-if="links.length > 0 && !isAll" class="hq__links"><OpenableLink v-for="[key, to] in links" :key="key" :to="to">{{ word(key) }}</OpenableLink></nav>
         <p v-if="isOld" class="hq__old" role="status">{{ word('old') }} <SinceWhen :as-of="picture.as_of" :zone="picture.office.zone" stale /> <button type="button" class="hq__again" @click="again">{{ word('again') }}</button></p>
       </header>
 
@@ -137,19 +158,20 @@ watch([house, side, dock, chosen, list, showsHouses, isRtl, covers], () => { fol
             <ManagementList v-else :figures="list?.people ?? figures" :layout="picture.layout" :picked="picked" :zone="picture.office.zone" @pick="choose" />
           </div>
           <aside ref="side" class="hq__side">
-            <HousesCard v-if="isDrawn && showsHouses && hasHouses" class="hq__floors" :resource="housesAsked" :houses="houses" :here="`o${picture.office.id}`" @open="enter" />
-            <SideCard v-else-if="isDrawn" class="hq__floors" :class="{ 'hq__floors--brief': chosen !== null || list !== null }" :title="word('floors.label')" look="glass"><FloorsList :layout="picture.layout" :counts="picture.counts" :figures="picture.figures" :gatherings="picture.gatherings" :place="place" :brief="chosen !== null || list !== null" @go="(where) => { go(where); stage?.show(where); }" /></SideCard>
-            <FigurePanel v-if="chosen?.kind === 'figure'" :key="picked" class="hq__panel" :figure="chosen.figure" :zone="picture.office.zone" :old="isOld" @close="close" @changed="again" />
-            <RoomPanel v-else-if="chosen?.kind === 'room'" :key="picked" class="hq__panel" :room="chosen.room" :picture="picture" @close="close" @pick="choose" />
-            <PeopleCard v-else-if="list && isDrawn" :key="counted" class="hq__panel" :title="list.title" :people="list.people" :none="word('counts.nobody')" closes @close="close" @pick="choose" />
-            <PeopleCard v-else-if="!(isDrawn && showsHouses)" class="hq__panel hq__needs" :title="word('needs.title')" :people="needs" :none="word('needs.none')" :most="isDrawn ? laid.most : 6" :needs="needs.length > 0" @pick="choose">
+            <NeedsRow v-if="needs.length > 0 && isDrawn && (isAll || laid.isSmall)" class="hq__lime" :title="isAll ? word('needs.titleIn', { name }) : word('needs.title')" :count="needs.length" @open="showNeeds" />
+            <HousesCard v-if="isAll && !isStreet" class="hq__floors" :resource="housesAsked" :houses="houses" :here="`o${picture.office.id}`" @open="enter" />
+            <SideCard v-else-if="isDrawn && !isAll" class="hq__floors" :class="{ 'hq__floors--brief': chosen !== null || list !== null }" :title="word('floors.label')" look="glass"><FloorsList :layout="picture.layout" :counts="picture.counts" :figures="picture.figures" :gatherings="picture.gatherings" :place="place" :brief="chosen !== null || list !== null" @go="(where) => { go(where); stage?.show(where); }" /></SideCard>
+            <FigurePanel v-if="!isAll && chosen?.kind === 'figure'" :key="picked" class="hq__panel" :figure="chosen.figure" :zone="picture.office.zone" :old="isOld" @close="close" @changed="again" />
+            <RoomPanel v-else-if="!isAll && chosen?.kind === 'room'" :key="picked" class="hq__panel" :room="chosen.room" :picture="picture" @close="close" @pick="choose" />
+            <PeopleCard v-else-if="!isAll && list && isDrawn" :key="counted" class="hq__panel" :title="list.title" :people="list.people" :none="word('counts.nobody')" closes @close="close" @pick="choose" />
+            <PeopleCard v-else-if="!isAll" class="hq__panel hq__needs" :lime="!laid.isSmall" :title="word('needs.title')" :people="needs" :none="word('needs.none')" :most="isDrawn ? laid.most : 6" :needs="needs.length > 0" @pick="choose">
               <section v-if="picture.gatherings.length > 0" class="hq__meetings">
                 <h3>{{ word('needs.meetings') }}</h3>
                 <button v-for="one in picture.gatherings" :key="one.id" type="button" class="hq__meeting" :disabled="!one.room" @click="choose(one.room)"><bdi>{{ one.subject ?? word('panel.meetingClosed') }}</bdi><small>{{ isolateFigures(tn('workforce.office.needs.sit', sitIn(one))) }}</small></button>
               </section>
             </PeopleCard>
           </aside>
-          <CountsBar v-if="isDrawn" ref="dock" class="hq__dock" :figures="figures" :open="counted" :model="stage?.isModel ?? false" @open="open" />
+          <CountsBar v-if="isDrawn && !isAll" ref="dock" class="hq__dock" :figures="figures" :open="counted" :model="stage?.isModel ?? false" @open="open" />
         </div>
         <p v-if="withheld" class="hq__note">{{ word('withheld') }}</p>
       </template>
@@ -168,7 +190,7 @@ watch([house, side, dock, chosen, list, showsHouses, isRtl, covers], () => { fol
 .hq__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); color: var(--hq-ink); }
 .hq__head h1 { flex-basis: 100%; margin: 0; font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-lead); }
 .hq__head p { margin: 0; }
-.hq__now { padding: var(--space-2) var(--space-4); font-size: var(--type-2); line-height: var(--leading-body); font-weight: var(--weight-lead); color: var(--hq-on-day); background: linear-gradient(165deg, var(--hq-day-a), var(--hq-day-b)); border-radius: var(--corner-pill); }
+.hq__now { padding: var(--space-2) var(--space-4); font-size: var(--type-2); line-height: var(--leading-body); font-weight: var(--weight-lead); color: var(--hq-on-day); background: var(--hq-day); border-radius: var(--corner-pill); }
 .hq__old { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4); font-size: var(--type-1); background: var(--hq-card); border-radius: var(--corner-inner); }
 .hq__again { min-height: 32px; padding: var(--space-1) var(--space-3); font: inherit; font-weight: var(--weight-name); color: var(--hq-on-chosen); background: var(--hq-chosen); border: 0; border-radius: var(--corner-pill); cursor: pointer; }
 .hq__links { display: flex; flex-wrap: wrap; gap: var(--space-2); font-size: var(--type-1); font-weight: var(--weight-name); }
@@ -190,7 +212,7 @@ watch([house, side, dock, chosen, list, showsHouses, isRtl, covers], () => { fol
 
 @media (min-width: 1000px) {
     /* The house has the whole of the page, and the rest lies on it. */
-    .hq--drawn .hq__house { height: max(560px, calc(100dvh - var(--above))); }
+    .hq--drawn .hq__house { height: max(480px, calc(100dvh - var(--above))); }
     .hq--full .hq__house { height: 100dvh; }
     .hq--drawn .hq__grid { position: absolute; inset: 0; }
     .hq--drawn .hq__main { height: 100%; border-radius: var(--hq-round); overflow: hidden; }
@@ -203,6 +225,8 @@ watch([house, side, dock, chosen, list, showsHouses, isRtl, covers], () => { fol
     /* From near there is wood and glass beneath the name of the house, and not the sky. */
     .hq--near .hq__head h1 { flex: 0 1 auto; margin-inline-end: 40%; padding: var(--space-1) var(--space-4) var(--space-2); font-size: var(--type-4); background: var(--hq-glass); border-radius: var(--corner-tile); box-shadow: inset 0 0 0 1px var(--hq-glass-rim), var(--hq-glass-shade); }
     .hq--drawn .hq__panel { flex: 0 1 auto; margin-block-start: auto; min-height: 0; border-radius: var(--hq-round); }
+    .hq--drawn .hq__lime { flex: none; margin-block-start: auto; }
+    .hq--street .hq__lime { width: auto; margin-block: var(--space-3) 0; margin-inline-end: var(--space-3); }
     .hq--drawn .hq__dock { position: absolute; inset-block-end: 14px; inset-inline: 14px calc(var(--side) + 14px); z-index: 3; }
     .hq--drawn .hq__note { position: absolute; inset-block-end: 4px; inset-inline-start: 24px; z-index: 3; }
     .hq--drawn:has(.hq__note) .hq__dock { inset-block-end: 30px; }
@@ -216,17 +240,26 @@ watch([house, side, dock, chosen, list, showsHouses, isRtl, covers], () => { fol
 @media (max-width: 999px) {
     .hq__grid--list { grid-template-columns: minmax(0, 1fr); }
     .hq__grid { display: grid; gap: var(--space-2); }
-    .hq--drawn .hq__main { order: 1; height: clamp(420px, 64dvh, 680px); border-radius: var(--hq-round); overflow: hidden; }
+    /* The house comes first: who needs somebody in one row, the floors, the house, and after it all that is told of it. */
+    .hq--drawn .hq__head, .hq--drawn .hq__grid { display: contents; }
+    .hq--drawn:not(.hq--all) .hq__head h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .hq--drawn .hq__old { order: -2; }
+    .hq--drawn .hq__lime { order: -1; }
+    .hq--drawn .hq__now { order: 2; justify-self: start; }
+    .hq--drawn .hq__links { order: 5; }
+    .hq--drawn .hq__note { order: 6; }
+    .hq--all .hq__head h1 { order: -2; }
+    .hq--drawn .hq__main { order: 1; min-width: 0; height: clamp(420px, 64dvh, 680px); border-radius: var(--hq-round); overflow: hidden; }
     .hq__side { display: contents; }
     .hq__grid--list .hq__side { display: grid; position: static; order: -1; max-height: none; }
     .hq__floors { order: 0; }
     .hq--drawn .hq__floors { background: none; box-shadow: none; }
     .hq__floors :deep(.card__head) { display: none; }
     .hq__floors :deep(.card__body) { padding: 0; }
-    .hq__panel { order: 2; }
-    .hq__dock { order: 3; }
+    .hq__panel { order: 3; scroll-margin-block-start: 72px; }
+    .hq__dock { order: 4; }
     .hq--full .hq__house { padding: var(--space-3); }
     .hq--full.hq--drawn .hq__main { height: calc(100dvh - 190px); }
 }
-@media (max-width: 699px) { .hq__head h1 { font-size: var(--type-3); } .hq--drawn .hq__main { height: clamp(360px, 50dvh, 520px); margin-inline: calc(-1 * var(--space-4)); border-radius: 0; } }
+@media (max-width: 699px) { .hq--drawn .hq__main { height: clamp(360px, 52dvh, 520px); margin-inline: calc(-1 * var(--space-4)); border-radius: 0; } }
 </style>

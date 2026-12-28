@@ -28,6 +28,10 @@
     --hq-day-a: #a6dcff;
     --hq-day-b: #62b5f3;
     --hq-on-day: #04141d;
+    /* The two blocks of colour and the ground a plan lies on, whole: a page names them and paints none itself. */
+    --hq-need: linear-gradient(165deg, var(--hq-need-a), var(--hq-need-b));
+    --hq-day: linear-gradient(165deg, var(--hq-day-a), var(--hq-day-b));
+    --hq-plan-sky: radial-gradient(75% 70% at 50% 45%, var(--hq-plan-ground-lit), var(--hq-plan-ground));
 
     /* The drawn plan: wood, stone and glass, the light over them and the shade they throw. */
     --hq-plan-ground: #cbdbe3;

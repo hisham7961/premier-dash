@@ -139,10 +139,17 @@ const views = computed(() => VIEWS.map((value) => ({ value, label: word(`views.$
 .bar__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-height: 44px; margin-inline-start: auto; }
 @media (max-width: 899px) { .bar { padding-inline: var(--space-4); } }
 @media (max-width: 599px) {
-    .bar__one { flex: 1 1 100%; }
+    /* The office and what the page is narrowed to share a row. A long name goes on in a second line, and the mark stands beside it. */
+    .bar { align-items: stretch; }
+    .bar__one { flex: 5 1 0; }
+    .bar__one.bar__pill { flex: 3 1 0; }
+    .bar__one > .bar__pill { height: 100%; }
+    .bar__one:only-of-type { flex: 1 1 100%; }
     .bar__pill { flex-wrap: wrap; padding: var(--space-2) 0 0 0; border-radius: var(--corner-tile); }
     .bar__pill label { flex-basis: 100%; padding-inline: var(--space-4); font-size: var(--type-0); line-height: var(--leading-body); }
-    .bar__pill :deep(select), .bar__open { min-height: 36px; padding-inline: var(--space-4) var(--space-4); font-size: var(--type-1); }
+    .bar__pill { align-content: start; }
+    .bar__pill :deep(select), .bar__open { min-height: 40px; padding-block: 0 var(--space-1); padding-inline: var(--space-4) var(--space-3); font-size: var(--type-1); line-height: var(--leading-head); white-space: normal; }
+    .bar__pill :deep(select::picker-icon) { position: static; inline-size: 14px; background-position: 0 8px, 4px 8px; }
     .bar__acts { flex: 1 1 100%; justify-content: space-between; }
 }
 </style>

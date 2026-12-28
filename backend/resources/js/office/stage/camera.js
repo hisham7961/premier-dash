@@ -117,6 +117,8 @@ export function createRig() {
     return {
         now, want,
         whole: () => atHome, // tower: from the whole one goes out of the house
+        /** One looks at a part of the floor and no longer at the whole of it. */
+        nearBy: () => !atHome && want.far < home.far * 0.85,
         /** Another floor or another picture: the whole stays the whole, a nearer look stays where it is. */
         over(next, nextAspect) {
             floor = next ?? floor;

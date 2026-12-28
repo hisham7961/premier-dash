@@ -182,7 +182,7 @@ const rooms = computed(() => (drawn.value && isPlan.value ? drawn.value.floor.ro
 
 <style scoped>
 .stage { position: relative; overflow: hidden; display: grid; place-items: center; min-height: 0; border-radius: var(--corner-tile); background: var(--hq-paper); }
-.stage--plan { padding-block: var(--space-8) var(--space-8); background: radial-gradient(75% 70% at 50% 45%, var(--hq-plan-ground-lit), var(--hq-plan-ground)); }
+.stage--plan { padding-block: var(--space-8) var(--space-8); background: var(--hq-plan-sky); }
 .stage__box { position: relative; width: 100%; height: 100%; }
 .stage--plan .stage__box { width: min(100% - 32px, calc((var(--stage-height) - 128px) * var(--wide, 1.4))); height: auto; aspect-ratio: var(--wide, 1.4); }
 .stage__first { position: absolute; inset: 0; margin: auto; width: min(100% - 32px, calc((var(--stage-height) - 128px) * var(--wide))); height: fit-content; aspect-ratio: var(--wide); opacity: 0.6; }

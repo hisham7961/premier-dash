@@ -10,7 +10,7 @@ import MarkSign from '../../office/MarkSign.vue';
 import ProgressBar from '../../ProgressBar.vue';
 import RoomPlate from './RoomPlate.vue';
 import { asDrawn, floorOf, hourIn, othersIn, signOf } from '../../../lib/workforce/office.js';
-import { besideTheHouse, signs, withoutCovering } from '../../../lib/workforce/plates.js';
+import { besideTheHouse, namesOver, signs, withoutCovering } from '../../../lib/workforce/plates.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { motionAllowed } from '../../../lib/motion.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -37,10 +37,15 @@ const [canvas, root] = [ref(null), ref(null)];
 const plates = new Map();
 /** Where the plate of each room gave way to last. */
 const last = new Map();
+const lastNames = new Map();
 const lines = shallowRef([]);
 const part = ref(0);
 const isReady = ref(false);
 const hovered = ref(null);
+/** The room one looks into from near: the others are no longer named, and nobody in them is. */
+const near = ref(null);
+/** Whoever the keyboard was on in the plan that stood here first: their name stands for as long as it is on it. */
+const held = ref(null);
 const place = ref({ building: Boolean(props.start.building), floor: props.start.floor ?? null });
 let office = null;
 let isGone = false;
@@ -50,14 +55,14 @@ let slowFor = 0;
 const TOO_SLOW = 140;
 
 const floors = computed(() => props.picture.layout.floors);
-const shownRooms = computed(() => (place.value.building ? [] : floors.value.find(({ id }) => id === place.value.floor)?.rooms ?? []));
-/** People whose name may stand: the chosen first, then who is pointed at, then whoever has something to say. */
+const shownRooms = computed(() => (place.value.building ? [] : (floors.value.find(({ id }) => id === place.value.floor)?.rooms ?? []).filter(({ id }) => near.value === null || id === near.value)));
+/** People whose name stands: the chosen first, then who is pointed at, then everybody of the chosen room, or of the floor where all names are asked for. */
 const named = computed(() => {
     if (place.value.building) return [];
     const here = props.picture.figures.filter((one) => one.room !== null && floorOf(props.picture.layout, one) === place.value.floor);
-    const first = [props.picked, hovered.value];
+    const first = [props.picked, hovered.value, held.value];
 
-    return [...first.map((id) => here.find((one) => one.id === id)).filter(Boolean), ...here.filter((one) => !first.includes(one.id) && (props.names || one.room === props.picked))]
+    return [...first.map((id) => here.find((one) => one.id === id)).filter(Boolean), ...here.filter((one) => !first.includes(one.id) && (near.value === null || one.room === near.value) && (props.names || one.room === props.picked))]
         .filter((one, index, all) => all.indexOf(one) === index);
 });
 
@@ -81,16 +86,17 @@ function lay() {
         beside.forEach((one) => shown.set(`floor:${one.id}`, one));
         lines.value = beside.filter(({ line }) => line !== null).map(({ id, line }) => ({ id, points: line.map(([x, y]) => [x + left, y + top]), chosen: id === hovered.value }));
     } else {
-        if (lines.value.length > 0) lines.value = [];
         const figures = spots.figures.map(inFree);
         const at = new Map(figures.map((one) => [one.id, one]));
-        const people = named.value.map(({ id }) => at.get(id)).filter(Boolean).map((one) => ({ ...one, y: one.y - 28 }));
-        const chosen = withoutCovering(people.filter(({ id }) => id === props.picked), (id) => sizeOf(`who:${id}`), box);
+        const people = named.value.map(({ id }) => at.get(id)).filter(Boolean);
+        const inTheWay = signs(figures.filter(({ id }) => near.value === null || props.picture.figures.find((one) => one.id === id)?.room === near.value));
+        const people_ = namesOver(people, (id) => sizeOf(`who:${id}`), box, [], inTheWay, lastNames);
+        lines.value = people_.filter(({ line }) => line !== null).map(({ id, line }) => ({ id, points: line.map(([x, y]) => [x + left, y + top]), chosen: id === props.picked, short: true }));
         const own = new Map(shownRooms.value.map((room, index) => [room.id, index]));
         const rooms = spots.rooms.filter(({ id }) => own.has(id)).map(({ id, wall }) => ({ ...inFree(wall), id })).sort((a, b) => Number(b.id === props.picked) - Number(a.id === props.picked) || Number(props.picture.counts.rooms[b.id]?.of ?? 0) - Number(props.picture.counts.rooms[a.id]?.of ?? 0));
-        const laid = withoutCovering(rooms, (id) => sizeOf(`room:${id}`), box, chosen, 44, { free: signs(figures), last });
+        const laid = withoutCovering(rooms, (id) => sizeOf(`room:${id}`), box, people_, 44, { free: inTheWay, last });
         laid.forEach((one) => shown.set(`room:${one.id}`, one));
-        [...chosen, ...withoutCovering(people.filter(({ id }) => id !== props.picked), (id) => sizeOf(`who:${id}`), box, [...chosen, ...laid], 10)].forEach((one) => shown.set(`who:${one.id}`, one));
+        people_.forEach((one) => shown.set(`who:${one.id}`, one));
     }
     for (const [id, plate] of plates) {
         const at = shown.get(id);
@@ -120,7 +126,7 @@ async function open() {
             onPick: (what) => { emit('touched'); emit('pick', what); },
             onHover: (what) => { hovered.value = what?.id ?? null; canvas.value.style.cursor = what ? 'pointer' : ''; },
             onPlace: (where) => { place.value = where; emit('place', where); nextTick(lay); },
-            onSpots: (all) => { spots = all; lay(); },
+            onSpots: (all) => { spots = all; near.value = all.near ?? null; lay(); },
             onLoading: (so) => { part.value = so; },
             onReady: () => { isReady.value = true; emit('ready'); nextTick(lay); },
             onTrouble: (what) => emit('trouble', what),
@@ -159,7 +165,18 @@ watch([named, locale, () => props.narrowed], () => nextTick(lay));
 watch(hovered, () => nextTick(lay));
 watch(() => props.rims, (rims) => { office?.setRims(rims); nextTick(lay); });
 
+/** The keyboard was on somebody or something in the plan: it is given the same here. */
+async function take({ kind, id }) {
+    if (kind === 'figure') held.value = id;
+    await nextTick();
+    lay();
+    const plate = plates.get(`${kind === 'figure' ? 'who' : kind}:${id}`);
+    plate?.focus?.({ preventScroll: true });
+    if (document.activeElement !== plate) canvas.value?.focus?.({ preventScroll: true });
+}
+
 defineExpose({
+    take,
     goTo: (where) => office?.view.goTo(where),
     follow: (id) => office?.view.follow(id),
     nearer: (steps) => office?.view.zoomBy(steps > 0 ? 1.35 : 1 / 1.35),
@@ -172,7 +189,7 @@ defineExpose({
   <div ref="root" class="model" :class="{ 'model--ready': isReady }" @pointerdown.capture="emit('touched')" @wheel.passive="emit('touched')" @keydown="emit('touched')">
     <canvas ref="canvas" class="model__canvas" tabindex="0" role="img" :aria-label="t('workforce.office.model.label')" aria-describedby="office-model-keys" />
     <p id="office-model-keys" class="sr-only">{{ t('workforce.office.model.keys') }}</p>
-    <LeadLines v-if="place.building && isReady" :lines="lines" />
+    <LeadLines v-if="isReady" :lines="lines" />
     <div v-show="isReady" class="model__plates">
       <template v-if="place.building">
         <RoomPlate
@@ -185,9 +202,12 @@ defineExpose({
           v-for="room in shownRooms" :key="room.id" :ref="keep(`room:${room.id}`)" class="model__plate" :name="inLocale(room, 'label', locale)" :count="picture.counts.rooms[room.id]" :others="othersIn(picture.gatherings, room.id)" :chosen="picked === room.id"
           :quiet="narrowed !== null && !narrowed.includes(room.id)" @click="emit('pick', { kind: 'room', id: room.id })"
         />
-        <span v-for="one in named" :key="one.id" :ref="keep(`who:${one.id}`)" :dir="locale === 'ar' ? 'rtl' : 'ltr'" class="model__plate who" :class="{ 'who--chosen': one.id === picked }">
+        <button
+          v-for="one in named" :key="one.id" :ref="keep(`who:${one.id}`)" type="button" :dir="locale === 'ar' ? 'rtl' : 'ltr'" class="model__plate who" :class="{ 'who--chosen': one.id === picked }" :aria-pressed="one.id === picked"
+          @click="emit('pick', { kind: 'figure', id: one.id })" @blur="held = null"
+        >
           <MarkSign v-if="signOf(one) !== 'none'" :sign="signOf(one)" :size="13" /><bdi class="who__name">{{ inLocale(one, 'name', locale) }}</bdi><span v-if="one.id === picked || one.id === hovered" class="who__state">{{ one.said[locale] }}</span>
-        </span>
+        </button>
       </template>
     </div>
     <div v-if="!isReady" class="model__opening" role="status">
@@ -207,6 +227,10 @@ defineExpose({
 /* From the same corner whichever way its own words run. */
 .model__plate { position: absolute; inset: 0 auto auto 0; visibility: hidden; }
 .who {
+    border: 0;
+    font-family: inherit;
+    cursor: pointer;
+    pointer-events: auto;
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
@@ -221,6 +245,7 @@ defineExpose({
     border-radius: var(--corner-small);
     box-shadow: 0 4px 12px rgb(6 30 40 / 0.25);
 }
+.who:focus-visible { outline: 2px solid var(--hq-lead); outline-offset: 2px; }
 .who__state { font-weight: 500; color: var(--hq-muted); }
 .who--chosen { color: var(--hq-on-chosen); background: var(--hq-chosen); }
 .who--chosen .who__state { color: inherit; opacity: 0.86; }
