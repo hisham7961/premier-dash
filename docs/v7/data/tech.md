@@ -24,6 +24,8 @@ What a gateway of the own house counts of the calls of models is the same money 
 
 What AI costs is read from the one ledger of the platform (`TellsWhatAiCost`) and stands beside the bill, never added to it. Whoever may not see the ledger sees neither. A bill that was read for a part of the month only is told as such and is neither lower nor higher than the ledger.
 
+A cost is told of days that were read. A bill that came as a file tells of its month; a month whose bill has not come has no cost, and nothing is worked out from it. Charges of the same day, service and amount that two sources tell are counted, and the page says how much would be too much if they are one. What two sources tell under one name could be saved once or twice, and is told from the one to the other. Held by `WhatIsNotToldIsNotTakenForNoughtTest`.
+
 ## Idle, down and done
 
 A rented server is called idle after 14 days that were told, each below 5% busy. With fewer days it is told as not known. What seems idle for two reasons is worth its rent once. Nothing is switched off.

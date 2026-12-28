@@ -7,8 +7,6 @@ namespace App\Domain\Enterprise\Supply\Views;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
-use App\Domain\Analytics\Support\Unavailable;
-use App\Domain\Enterprise\Supply\Articles;
 use App\Domain\Enterprise\Supply\Consignment;
 use App\Domain\Enterprise\Supply\Consignments;
 use App\Domain\Enterprise\Supply\Rates;
@@ -66,11 +64,12 @@ final readonly class Landed implements View
         $all = $this->consignments->of($ask->companies, $ask->currency, self::booked($ask));
         $some = $this->consignments->once($all, $ask->currency);
         $some = array_map(fn (Consignment $one, int $at): Consignment => $at < self::LOOKED_BACK ? $this->consignments->withItsPast($one) : $one, $some, array_keys($some));
+        $counted = Consignments::counted($some);
 
         return Building::for($ask)
             ->block('look', self::say('landed.look'), static fn (): ?Sentences => self::look($some, count(array_filter($some, static fn (Consignment $one): bool => $one->with !== []))))
-            ->block('whole', self::say('landed.whole'), static fn (): ?Figures => $some === [] ? null : self::whole($some, $currency))
-            ->block('steps', self::say('landed.steps'), static fn (): ?Steps => self::steps($some))
+            ->block('whole', self::say('landed.whole'), static fn (): ?Figures => $counted === [] ? null : self::whole($counted, $currency))
+            ->block('steps', self::say('landed.steps'), static fn (): ?Steps => self::steps($counted))
             ->block('articles', self::say('landed.articles'), static fn (): ?Table => self::articles($ask, $some))
             ->block('consignments', self::say('landed.consignments'), static fn (): ?Table => self::table($ask, $some))
             ->answer($coverage, count($all) === Consignments::MOST ? [self::say('landed.too_many', ['n' => Consignments::MOST])] : [], self::say('landed.method'));
@@ -153,11 +152,8 @@ final readonly class Landed implements View
     {
         $by = [];
 
-        foreach ($some as $one) {
-            foreach ($one->lines as $key => $line) {
-                $its = Articles::bySku([$one->company], $one->source, $line['sku']);
-                $by[$its['at'].'|'.$one->currency][] = ['its' => $its, 'pieces' => BigDecimal::of((string) $line['quantity']), 'cost' => $one->cost->lines[$key], 'goods' => $one->cost->values[$key] ?? null, 'day' => (string) $one->told['booked_on'], 'currency' => $one->currency, 'company' => $one->company];
-            }
+        foreach (Consignments::articles($some) as $one) {
+            $by[$one['its']['at'].'|'.$one['one']->currency][] = $one + ['day' => (string) $one['one']->told['booked_on'], 'currency' => $one['one']->currency];
         }
 
         $books = self::inTheBooks(array_values(array_unique(array_filter(array_map(static fn (array $these): ?int => $these[0]['its']['book'], $by)))));
@@ -166,14 +162,14 @@ final readonly class Landed implements View
         foreach ($by as $key => $these) {
             usort($these, static fn (array $one, array $other): int => $other['day'] <=> $one['day']);
             $pieces = array_reduce($these, static fn (BigDecimal $sum, array $one): BigDecimal => $sum->plus($one['pieces']), BigDecimal::zero());
-            $landed = self::sum(array_map(static fn (array $one): Metric => $one['cost']['landed'], $these), $these[0]['currency']);
-            $goods = self::sum(array_map(static fn (array $one): Metric => $one['goods'] === null ? Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE) : Metric::ok($one['goods']), $these), $these[0]['currency']);
+            $landed = self::sum(array_column($these, 'landed'), $these[0]['currency']);
+            $goods = self::sum(array_column($these, 'goods'), $these[0]['currency']);
             $each = self::each($landed, $pieces);
             $book = $books[$these[0]['its']['book'] ?? 0] ?? null;
-            $arrived = array_find(array_map(static fn (array $one): ?Metric => $one['cost']['each_arrived'], $these), static fn (?Metric $one): bool => $one !== null);
+            $arrived = array_find(array_column($these, 'each_arrived'), static fn (?Metric $one): bool => $one !== null);
             $rows[] = self::row('article-'.md5((string) $key), [
                 'name' => self::told($these[0]['its']['name']), 'landed_each' => $each, 'goods_each' => self::each($goods, $pieces), 'pieces' => self::pieces($pieces), 'each_arrived' => $arrived,
-                'before_each' => count($these) < 2 ? null : $these[1]['cost']['each'], 'last_each' => $these[0]['cost']['each'], 'in_books' => $book === null ? null : Metric::ok($book), 'consignments' => Metric::ok(count($these)),
+                'before_each' => count($these) < 2 ? null : $these[1]['each'], 'last_each' => $these[0]['each'], 'in_books' => $book === null ? null : Metric::ok($book), 'consignments' => Metric::ok(count($these)),
             ], $these[0]['its']['thing'] === null || ! $ask->has(P::ENTERPRISE_VIEW_COMMERCE) ? null : '/enterprise/commerce?'.http_build_query(['view' => 'commerce.product_360', 'product' => $these[0]['its']['thing']]));
         }
 
@@ -215,6 +211,12 @@ final readonly class Landed implements View
             $link = self::way('landed', ['search' => $one->key, 'source' => $one->source]);
             $with = ['name' => $one->key];
 
+            if ($one->isCalledOff()) {
+                ($one->cost->added->money()?->isPositive() ?? false) && $these[] = self::sentence(self::say('landed.called_off', [...$with, 'amount' => self::amount($one->cost->added)]), Block::WATCH, $link);
+
+                continue;
+            }
+
             if ($one->moved !== null) {
                 $these[] = self::sentence(self::say('landed.moved', [...$with, 'was' => self::amount($one->moved['was']), 'is' => self::amount($one->moved['is']), 'day' => BusinessTime::dayOf(CarbonImmutable::parse($one->moved['since']))]), Block::WATCH, $link);
             }
@@ -244,7 +246,7 @@ final readonly class Landed implements View
             }
         }
 
-        $partly = count(array_filter($some, static fn (Consignment $one): bool => ! $one->cost->goods->isAvailable()));
+        $partly = count(array_filter(Consignments::counted($some), static fn (Consignment $one): bool => ! $one->cost->goods->isAvailable()));
 
         if ($partly > 0) {
             $these[] = self::sentence(self::say('landed.no_goods', ['n' => $partly]), Block::UNKNOWN);

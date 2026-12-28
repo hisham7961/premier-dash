@@ -1415,11 +1415,7 @@ final class QueryEngine
             $end = min($end, Grain::bucketEnd($grain, $row->bucket)->toDateString());
         }
 
-        return match (true) {
-            $telling->isStillToCome($start) => Metric::missing(Unavailable::NO_ACTIVITY, 'These days have not come yet.', 'لم تأتِ هذه الأيام بعد.'),
-            $telling->knowsNothingOf($start, $end) => Metric::unavailable(Unavailable::BEFORE_COVERAGE),
-            default => $telling->marked($figure, $start, $end, $of),
-        };
+        return $telling->asFarAsItIsKnown($figure, $start, $end, $of);
     }
 
     /** A metric with no row of its own: a nought where its records were read for it, and otherwise why there is none. */

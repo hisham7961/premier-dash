@@ -17,6 +17,9 @@ final readonly class Idle
 
     public const string TWICE = 'twice';
 
-    /** @param  array<string, int|string>  $evidence  numbers and names a sentence is made of */
-    public function __construct(public string $why, public Rented $what, public Metric $aMonth, public array $evidence) {}
+    /**
+     * @param  array<string, int|string>  $evidence  numbers and names a sentence is made of
+     * @param  bool  $mayBeOne  it is idle only if it is another one than what a second source tells of under its name
+     */
+    public function __construct(public string $why, public Rented $what, public Metric $aMonth, public array $evidence, public bool $mayBeOne = false) {}
 }

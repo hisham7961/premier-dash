@@ -53,7 +53,7 @@ final readonly class PlansOfAMonth
     private function costsOf(LegalEntity $company, DateRange $days, string $currency, ?int $project): array
     {
         $all = $this->costs->of($company, $days, $currency);
-        $of = static fn (string $grows): Metric => CostFigures::sum($all === null ? null : array_filter($all, static fn (CostPart $one): bool => ($project === null || $one->project === $project) && $one->grows === $grows), $currency);
+        $of = fn (string $grows): Metric => $this->costs->sum($company, $days, $all === null ? null : array_filter($all, static fn (CostPart $one): bool => ($project === null || $one->project === $project) && $one->grows === $grows), $currency);
         $anyway = $of('fixed');
 
         if ($project !== null && $anyway->isAvailable()) {

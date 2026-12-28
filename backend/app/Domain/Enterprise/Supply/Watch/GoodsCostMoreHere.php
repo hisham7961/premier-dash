@@ -6,7 +6,6 @@ namespace App\Domain\Enterprise\Supply\Watch;
 
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\BusinessTime;
-use App\Domain\Enterprise\Supply\Articles;
 use App\Domain\Enterprise\Supply\Consignment;
 use App\Domain\Enterprise\Supply\Consignments;
 use App\Domain\Intelligence\Insights\Insight;
@@ -36,13 +35,9 @@ final class GoodsCostMoreHere extends OverSupply
     {
         $by = [];
 
-        foreach ($this->consignments->once($this->consignments->of($companies)) as $one) {
-            foreach ($one->lines as $key => $line) {
-                $its = Articles::bySku([$one->company], $one->source, $line['sku']);
-                $each = $one->cost->lines[$key]['each']->money();
-                // A cost of which a bill is missing is no cost to lay beside another.
-                $by[$one->company.'|'.$its['at'].'|'.$one->currency][] = ['name' => $its['name'], 'each' => $each !== null && $one->cost->open === [] ? $each : null, 'one' => $one];
-            }
+        foreach (Consignments::articles($this->consignments->once($this->consignments->of($companies))) as ['its' => $its, 'one' => $one, 'each' => $each]) {
+            // A cost of which a bill is missing is no cost to lay beside another.
+            $by[$one->company.'|'.$its['at'].'|'.$one->currency][] = ['name' => $its['name'], 'each' => $one->cost->open === [] ? $each->money() : null, 'one' => $one];
         }
 
         $since = BusinessTime::today()->subDays((int) $this->at('days'))->toDateString();

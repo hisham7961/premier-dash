@@ -110,7 +110,8 @@ final readonly class Consignments
             sort($carries);
             // What says no number of a purchase proves nothing by carrying as much of the same.
             $isNamed = array_all($one->lines, static fn (array $line): bool => (string) $line['purchase_number'] !== '');
-            $mark = $carries === [] || ! $isNamed ? $one->source.'/'.$one->key : $one->company.'/'.implode(',', $carries).'/'.$one->told['mode'];
+            // And one that was called off lends nothing to another that carries the same instead of it.
+            $mark = $carries === [] || ! $isNamed || $one->isCalledOff() ? $one->source.'/'.$one->key : $one->company.'/'.implode(',', $carries).'/'.$one->told['mode'];
             $isTwin = isset($by[$mark]) && array_all($by[$mark], static fn (Consignment $was): bool => $was->source !== $one->source);
 
             if (! $isTwin && ! isset($ids[(int) $one->told['id']])) {
@@ -123,6 +124,44 @@ final readonly class Consignments
         }
 
         return array_map(fn (array $these): Consignment => count($these) === 1 ? $these[0] : $this->join($these, $currency), array_values($by));
+    }
+
+    /**
+     * Those that count for a sum, a price or a usual time. One that was called off is told as that, and is in none of them.
+     *
+     * @param  list<Consignment>  $some
+     * @return list<Consignment>
+     */
+    public static function counted(array $some): array
+    {
+        return array_values(array_filter($some, static fn (Consignment $one): bool => ! $one->isCalledOff()));
+    }
+
+    /**
+     * Every article once for each consignment that brought it, however many purchases of it were in there.
+     *
+     * @param  list<Consignment>  $some
+     * @return list<array{its: array{at: string, thing: ?int, name: string, book: ?int}, one: Consignment, pieces: BigDecimal, landed: Metric, goods: Metric, each: Metric, each_arrived: ?Metric}>
+     */
+    public static function articles(array $some): array
+    {
+        $found = [];
+
+        foreach (self::counted($some) as $one) {
+            $by = $named = [];
+
+            foreach ($one->lines as $key => $line) {
+                $its = Articles::bySku([$one->company], $one->source, $line['sku']);
+                $named[$its['at']] = $its;
+                $by[$its['at']][$key] = new WayLine((string) $key, self::text($line['quantity'] ?? null), $one->cost->values[$key] ?? null, self::text($line['received'] ?? null));
+            }
+
+            foreach ($by as $at => $lines) {
+                $found[] = ['its' => $named[$at], 'one' => $one, ...CostOfTheWay::together($lines, $one->cost, $one->currency, $one->told['state'] === 'received')];
+            }
+        }
+
+        return $found;
     }
 
     /**

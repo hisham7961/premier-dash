@@ -37,6 +37,12 @@ final readonly class Consignment
         };
     }
 
+    /** It never came and never will: nothing of it is goods that are here, and no piece bears what was billed for it. */
+    public function isCalledOff(): bool
+    {
+        return $this->told['state'] === 'cancelled';
+    }
+
     public function isOver(): bool
     {
         return in_array($this->told['state'], self::ENDED, true);

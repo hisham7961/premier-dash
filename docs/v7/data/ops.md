@@ -45,6 +45,8 @@ Steps are not copied. They are read from `fabric_case_events` where a system tel
 
 An order is paid with the part that completes its total and delivered with its last parcel; an order in Odoo is through once nothing of it is to come or to be billed.
 
+Where only the end of a case is told and nobody says what one begins with, it is done and nobody knows how long it took. It is in no time, and the page says how many there are.
+
 A company has the processes its records show. A process of whose records the reader may not see is counted as closed and not named.
 
 ## How it is read

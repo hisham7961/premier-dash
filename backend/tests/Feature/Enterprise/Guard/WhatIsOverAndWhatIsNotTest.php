@@ -6,6 +6,7 @@ namespace Tests\Feature\Enterprise\Guard;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Fabric\Contracts\Covered;
+use App\Jobs\Enterprise\LookForWhatIsOne;
 use App\Models\StrategyGuardian;
 use App\Models\StrategyIncident;
 use Carbon\CarbonImmutable;
@@ -115,6 +116,32 @@ final class WhatIsOverAndWhatIsNotTest extends TestCase
         $this->fails('bad', '125.500', '2026-06-01', 'cancelled');
         $this->morning('2026-07-21');
         self::assertSame(['open', 'settled'], [$this->incident('money_unexplained')->state, $this->incident('payout_late')->state], 'What was put right is over.');
+    }
+
+    public function test_a_lot_that_passed_its_day_unsold_is_the_same_matter_until_the_store_no_longer_counts_it(): void
+    {
+        $this->watchFrom();
+        $lies = fn (string $day, int $pieces) => $this->takeIn($this->of['table'], 'stock', [[
+            'key' => $day.'/L-1', 'on_day' => $day, 'place_key' => 'main', 'place_name' => 'Invented store', 'place_kind' => 'own', 'sku' => 'SKU-1', 'product_key' => 'p1', 'lot' => 'L-1', 'expires_on' => '2026-06-16', 'on_hand' => $pieces, 'free' => $pieces, 'unit_value' => '2.000', 'currency' => 'KWD',
+        ]]);
+        $this->everyDay('2026-04-15', '2026-06-13', fn (string $day) => $this->sells($day, 1));
+        $lies('2026-06-14', 400);
+        LookForWhatIsOne::dispatchSync((int) $this->ours->id);
+        $this->only('supply');
+        $this->look();
+        self::assertStringContainsString('will not be sold in time', $this->incident('lot_expires')->titled['en']);
+
+        foreach (['2026-06-17', '2026-06-20'] as $day) {
+            $lies(CarbonImmutable::parse($day)->subDay()->toDateString(), 397);
+            $this->morning($day);
+            $one = $this->incident('lot_expires');
+            self::assertSame(['open', 'Lot L-1 of Article 1 is past its day'], [$one->state, $one->titled['en']]);
+            self::assertStringContainsString('397', $one->told['en']);
+        }
+
+        $lies('2026-06-20', 0);
+        $this->morning('2026-06-21');
+        self::assertSame('settled', $this->incident('lot_expires')->state, 'What is no longer there is over.');
     }
 
     public function test_a_day_that_went_by_without_an_answer_is_told_as_that_until_the_other_side_says_what_became_of_it(): void

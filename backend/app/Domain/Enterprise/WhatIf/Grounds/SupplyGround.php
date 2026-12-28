@@ -117,9 +117,11 @@ final readonly class SupplyGround implements TellsAGround
         $noRate = ['en' => (string) __('enterprise_whatif.ground.no_rate', [], 'en'), 'ar' => (string) __('enterprise_whatif.ground.no_rate', [], 'ar')];
 
         foreach ($purchases as $one) {
-            $line = array_find($one->lines, static fn (array $of): bool => $of['article'] === $article);
+            $isIt = static fn (array $of): bool => $of['article'] === $article;
+            $line = array_find($one->articles(), $isIt) ?? array_find($one->lines, $isIt);
 
-            if ($line === null || isset($ways['s'.count($ways)]) || isset($seen[$one->supplier]) || count($ways) === self::SUPPLIERS || ! BigDecimal::of($line['ordered'])->isPositive()) {
+            // Nothing was bought with an order that was called off.
+            if ($line === null || $one->state === 'cancelled' || isset($ways['s'.count($ways)]) || isset($seen[$one->supplier]) || count($ways) === self::SUPPLIERS || ! BigDecimal::of($line['ordered'])->isPositive()) {
                 continue;
             }
 

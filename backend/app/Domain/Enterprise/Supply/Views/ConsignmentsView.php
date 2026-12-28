@@ -79,21 +79,22 @@ final readonly class ConsignmentsView implements OffersItsOwn, View
         $all = $this->consignments->of($ask->companies, $ask->currency, self::booked($ask));
         $stage = $ask->only(Filter::STATE);
         $some = array_values(array_filter($this->consignments->once($all, $ask->currency), static fn (Consignment $one): bool => $stage === null || $one->stage() === $stage));
+        $counted = Consignments::counted($some);
         $only = count($some) === 1 ? $some[0] : null;
         $currency = $ask->currency ?? $this->rates->ownOf($ask->companies[0]);
         // What was paid on the way beside its share of the goods gives away what the supplier was paid.
         $sees = $ask->has(P::PURCHASES_VIEW_SUPPLIER_PRICING) || $ask->has(P::INVENTORY_VIEW_VALUATION);
 
         return Building::for($ask)
-            ->block('glance', self::say('consignments.glance'), static fn (): Figures => self::glance($some, $currency, $sees))
+            ->block('glance', self::say('consignments.glance'), static fn (): Figures => self::glance($counted, $currency, $sees))
             ->block('look', self::say('consignments.look'), static fn (): ?Sentences => self::look($some))
             ->block('milestones', self::say('consignments.milestones'), static fn (): ?Timeline => $only === null ? null : self::milestones($only))
             ->block('consignments', self::say('consignments.consignments'), static fn (): ?Table => self::table($ask, $some, $sees))
-            ->block('parts', self::say('consignments.parts'), static fn (): ?Table => self::parts($some))
-            ->block('routes', self::say('consignments.routes'), static fn (): ?Table => self::by($ask, 'routes', $some, static fn (Consignment $one): string => ($one->told['mode'] ?? 'unknown').'|'.(self::fromTo($one) ?? '?'), $currency, $sees))
-            ->block('carriers', self::say('consignments.carriers'), static fn (): ?Table => self::by($ask, 'carriers', $some, static fn (Consignment $one): string => ($one->told['mode'] ?? 'unknown').'|'.($one->told['carrier'] ?? '?'), $currency, $sees))
-            ->block('costs', self::say('consignments.costs'), static fn (): ?Bars => $sees ? self::costs($some, $currency) : null)
-            ->block('customs', self::say('consignments.customs'), fn (): Sentences => $this->customs($ask, $some), P::LEGAL_VIEW)
+            ->block('parts', self::say('consignments.parts'), static fn (): ?Table => self::parts($counted))
+            ->block('routes', self::say('consignments.routes'), static fn (): ?Table => self::by($ask, 'routes', $counted, static fn (Consignment $one): string => ($one->told['mode'] ?? 'unknown').'|'.(self::fromTo($one) ?? '?'), $currency, $sees))
+            ->block('carriers', self::say('consignments.carriers'), static fn (): ?Table => self::by($ask, 'carriers', $counted, static fn (Consignment $one): string => ($one->told['mode'] ?? 'unknown').'|'.($one->told['carrier'] ?? '?'), $currency, $sees))
+            ->block('costs', self::say('consignments.costs'), static fn (): ?Bars => $sees ? self::costs($counted, $currency) : null)
+            ->block('customs', self::say('consignments.customs'), fn (): Sentences => $this->customs($ask, $counted), P::LEGAL_VIEW)
             ->answer($coverage, [...(count($all) === Consignments::MOST ? [self::say('landed.too_many', ['n' => Consignments::MOST])] : []), ...($sees ? [] : [self::say('without_prices')])], self::say('consignments.method'));
     }
 

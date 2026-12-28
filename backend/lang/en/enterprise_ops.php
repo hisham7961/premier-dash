@@ -321,6 +321,7 @@ return [
         'none' => 'No connected source tells of this. What Odoo and the approvals hold is told.',
     ],
     'not_whole' => [
+        'end_alone' => 'Only their end is on record, so how long they took is not told: :n.',
         'cut_start' => 'Began before the first day on record, so how long they took is not told: :n.',
         'began_before' => 'Began before these days, and are counted because they moved in them: :n.',
         'end_unknown' => 'Whether they are finished is not known: :n.',

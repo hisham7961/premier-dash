@@ -16,6 +16,7 @@ Landed is the goods plus what was added on their way. A bill is divided by quant
 - An article without a price makes the whole unknown and not cheap. A duty is what a bill or V4 says, and is never worked out here.
 - An amount in another currency needs a rate of its day. Without one it is named and not added.
 - A late bill makes a new version of the cost. The page says what it was and since when it is another.
+- A consignment is one of an article however many lines or purchases of it stand in it, and the time before is another consignment. One that was called off is listed with what was billed for it and is in no sum. Held by `WhatOneShipmentComesToTest`.
 
 ## The views (area `supply`)
 

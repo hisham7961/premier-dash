@@ -14,6 +14,8 @@ use App\Domain\Enterprise\Technology\Views\ServicesView;
 use App\Domain\Fabric\Contracts\Span;
 use App\Domain\Fabric\Identity\Decision;
 use App\Domain\Fabric\Identity\Things;
+use App\Domain\Intelligence\Told\ReadAsFarAsItTells;
+use App\Domain\Intelligence\Told\SaysHowFarItIsRead;
 use App\Models\Approval;
 use App\Models\ConnectSource;
 use App\Models\FabricEntity;
@@ -360,6 +362,41 @@ final class WhatIsNotToldIsNotTakenForNoughtTest extends TestCase
         $this->assertSame([['40 USD']], $look());
         $this->everythingIsReadSince('2026-04-25');
         $this->assertSame([['-']], $look());
+    }
+
+    /** The bill of May came with two of its days. On 2 July the one of June has not come. */
+    #[Test]
+    public function a_month_whose_bill_has_not_come_has_no_cost_and_the_month_of_a_bill_has_all_of_it(): void
+    {
+        $this->app->bind(SaysHowFarItIsRead::class, ReadAsFarAsItTells::class);
+        $this->tells($this->teller, 'cost_lines', [self::cost('a', '2026-05-02', '90'), self::cost('b', '2026-05-03', '10')]);
+        $this->subscribes($this->teller, 's-1', 'person-1', '300', ['project_key' => 'Lantern', 'currency' => 'USD']);
+        $this->projectsOf($this->ownBooks);
+        $this->travelTo('2026-07-02T10:00:00Z');
+        $june = self::USD + ['start' => '2026-06-01', 'end' => '2026-06-30'];
+
+        $this->assertSame('100 USD', self::tiles($this->look('clouds', $this->ownBooks, self::USD))['cost']);
+        $this->assertSame('-', self::tiles($this->look('clouds', $this->ownBooks, $june))['cost'] ?? '-');
+        $this->assertSame('-', self::tiles($this->look('plans', $this->ownBooks, $june))['cost_of_one']);
+    }
+
+    /** One plan with six free seats of ten at 50: 30, or 60 where the two sources tell of two plans. One charge of 70 stands at both. */
+    #[Test]
+    public function what_two_sources_tell_under_one_name_is_told_as_one_thing_or_two(): void
+    {
+        $other = $this->teller($this->ownBooks, 'told-by-another');
+
+        foreach ([$this->teller, $other] as $one) {
+            $this->tells($one, 'resources', [self::fact('r-1', '2026-05-19', ['kind' => 'seat_plan', 'name' => 'Desk Tool', 'state' => 'on', 'seats' => 10, 'seats_used' => 4, 'price_month' => '50', 'currency' => 'USD'])]);
+            $this->tells($one, 'cost_lines', [self::cost('a', '2026-05-10', '70')]);
+        }
+
+        $told = $this->look('clouds', $this->ownBooks, self::USD);
+        $this->assertSame('30..80 USD', self::tiles($told)['could_save'].' USD', 'The second is worth 50 only if it is given up as a double.');
+        [$said] = array_values(array_filter(self::sentences($told, 'look_at'), static fn (string $one): bool => str_contains($one, 'counted twice')));
+        $this->assertStringContainsString('70', $said);
+        $this->assertStringContainsString('told-by-one', $said);
+        $this->assertStringContainsString('told-by-another', $said);
     }
 
     /** Two servers at 100 each do nothing, and share a name: 200 is all there is to save. */

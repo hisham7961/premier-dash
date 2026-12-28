@@ -127,6 +127,17 @@ final class WhatIsSaidOfLotsStoresAndCarriersTest extends TestCase
         $this->assertSame([['from' => '100', 'price' => '1.200', 'times' => 2], ['from' => '1000', 'price' => '0.900', 'times' => 1]], $told[0]['steps']);
     }
 
+    /** 40 at 1.000 and 60 at 1.500 in one order are 100 at 1.300. The time before is the order before it. */
+    #[Test]
+    public function an_article_on_two_lines_of_an_order_was_bought_once(): void
+    {
+        $line = static fn (string $pieces, string $price): array => ['article' => 'a', 'name' => 'ABC', 'ordered' => $pieces, 'received' => $pieces, 'refused' => null, 'price' => $price];
+        $order = static fn (string $on, array $lines): Purchase => new Purchase(1, 'source:1', $on, $on, 's', 'Invented mill', 'received', $on, null, null, 'KWD', null, $lines, null);
+        [$told] = Bought::of([$order('2026-05-01', [$line('40', '1.000'), $line('60', '1.500')]), $order('2026-04-01', [$line('100', '1.250')])]);
+
+        $this->assertSame([2, '1.3', '100', '1.250'], [$told['times'], $told['last']['price'], $told['last']['pieces'], $told['before']['price']]);
+    }
+
     #[Test]
     public function a_term_says_which_bills_the_seller_bears_and_an_unknown_one_says_none(): void
     {

@@ -62,6 +62,30 @@ final class CostOfTheWay
         );
     }
 
+    /**
+     * Some lines of one consignment that are one article: what all its pieces came to together, over all of them.
+     *
+     * @param  non-empty-array<array-key, WayLine>  $lines  by their key in what the consignment came to
+     * @return array{pieces: BigDecimal, landed: Metric, goods: Metric, each: Metric, each_arrived: ?Metric}
+     */
+    public static function together(array $lines, WayTold $told, string $currency, bool $isClosed): array
+    {
+        $its = array_intersect_key($told->lines, $lines);
+        $sum = static fn (array $some): Metric => array_find($some, static fn (Metric $one): bool => $one->money() === null)
+            ?? Metric::ok(array_reduce($some, static fn (Money $all, Metric $one): Money => $all->plus($one->money() ?? Money::zero($currency)), Money::zero($currency)))->asSureAs(...array_values($some));
+        $count = static fn (string $what): ?string => array_any($lines, static fn (WayLine $one): bool => $one->{$what} === null) ? null
+            : (string) array_reduce($lines, static fn (BigDecimal $all, WayLine $one): BigDecimal => $all->plus((string) $one->{$what}), BigDecimal::zero());
+        $landed = $sum(array_column($its, 'landed'));
+        $pieces = BigDecimal::of($count('quantity') ?? '0');
+        $all = new WayLine((string) array_key_first($lines), $count('quantity'), null, $count('received'));
+
+        return [
+            'pieces' => $pieces, 'landed' => $landed, 'goods' => $sum(array_map(static fn (WayLine $one): Metric => $one->value === null ? self::noPrice() : Metric::ok($one->value), $lines)),
+            'each' => count($its) === 1 || $landed->money() === null || ! $pieces->isPositive() ? $its[array_key_first($its)]['each'] : Metric::ok($landed->money()->dividedBy($pieces))->asSureAs($landed),
+            'each_arrived' => self::eachThatArrived($all, $landed, $isClosed),
+        ];
+    }
+
     /** What was lost on the way was paid for as well: those that came bear it. While some may still come, nobody bears anything. */
     private static function eachThatArrived(WayLine $line, Metric $landed, bool $isClosed): ?Metric
     {

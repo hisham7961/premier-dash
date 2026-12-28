@@ -7,13 +7,17 @@ namespace Tests\Feature\Enterprise\Guard;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Enterprise\Center\Areas;
 use App\Domain\Enterprise\Operations\Looks;
+use App\Domain\Enterprise\Supply\Watch\Questions as OfSupply;
+use App\Domain\Fabric\Contracts\Covered;
 use App\Domain\Fabric\Datasets\Datasets;
 use App\Domain\Intelligence\Insights\Unavailable;
 use App\Domain\Strategy\Guard\Guardians;
 use App\Domain\Strategy\Guard\Questions;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Lang;
+use ReflectionClassConstant;
 use Tests\Support\MoneyOnItsWay;
 use Tests\Support\WatchedByGuardians;
 use Tests\TestCase;
@@ -49,6 +53,38 @@ final class WhatEachQuestionFindsTest extends TestCase
                 }
             }
         }
+    }
+
+    public function test_a_question_about_supply_is_asked_by_what_its_answer_rests_on(): void
+    {
+        foreach (array_keys(OfSupply::ALL) as $key) {
+            $detector = OfSupply::detector($key);
+            $question = array_find(app(Questions::class)->all(), static fn ($one): bool => $one->key === $key);
+            self::assertNotNull($question, $key);
+            self::assertContains((new ReflectionClassConstant($detector, 'RESTS_ON'))->getValue(), $question->sources, $key);
+        }
+    }
+
+    /** 1.100 a piece in March and 2.100 in June. Nobody here tells of orders to suppliers. */
+    public function test_a_company_that_tells_of_consignments_alone_hears_that_goods_became_dearer(): void
+    {
+        $this->watchFrom();
+        $told = fn (string $until): Closure => static fn (int $source, string $dataset): Covered => new Covered($source, $dataset, $dataset === 'freights' ? Covered::WHOLE : Covered::NOT_READ, CarbonImmutable::parse('2025-01-01'), CarbonImmutable::parse($until), wholeAt: CarbonImmutable::parse($until));
+        $sent = static fn (string $key, string $day, string $price): array => ['key' => $key, 'mode' => 'sea', 'state' => 'received', 'booked_on' => $day, 'received_on' => $day, 'seen_at' => $day.'T08:00:00Z', 'children' => [
+            'freight_lines' => [['key' => 'a', 'sku' => 'LIGHT', 'quantity' => 1000, 'received' => 1000, 'unit_price' => $price, 'currency' => 'KWD']], 'freight_costs' => [['key' => 'f', 'kind' => 'freight', 'amount' => '100', 'currency' => 'KWD', 'by' => 'quantity']],
+        ]];
+        $this->takeIn($this->of['table'], 'freights', [$sent('SEA-0', '2026-03-20', '1.000'), $sent('SEA-1', '2026-06-02', '2.000')]);
+        $this->only('supply');
+
+        $this->reads(['table' => $told('2026-06-02')]);
+        $this->look();
+        self::assertSame(['held', null], [$this->checks('supply')['supply_goods_cost_more_here'], $this->incident('goods_dearer')], 'What is not read to the last day is waited for.');
+
+        $this->reads(['table' => $told('2026-06-17')]);
+        $this->travelTo(CarbonImmutable::parse('2026-06-16 07:00', 'Asia/Kuwait'));
+        $this->look();
+        self::assertSame('found', $this->checks('supply')['supply_goods_cost_more_here']);
+        self::assertStringContainsString('2.100', $this->incident('goods_dearer')->told['en']);
     }
 
     public function test_the_words_of_a_finding_are_there_in_both_languages_and_name_the_same_figures(): void
