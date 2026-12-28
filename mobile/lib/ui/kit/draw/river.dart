@@ -250,10 +250,9 @@ class _Bed {
 
   TextPainter _set(String text, TextStyle style, {double most = double.infinity}) => TextPainter(
     text: TextSpan(text: text, style: style),
+    textAlign: most == double.infinity ? TextAlign.start : TextAlign.center,
     textDirection: Bidi.detectRtlDirectionality(text) ? TextDirection.rtl : TextDirection.ltr,
     textScaler: scaler,
-    maxLines: 2,
-    ellipsis: '…',
   )..layout(maxWidth: most);
 
   TextPainter _name(String text, {double most = double.infinity, Color? color}) =>

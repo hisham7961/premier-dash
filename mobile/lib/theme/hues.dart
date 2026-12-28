@@ -114,7 +114,7 @@ class Spectrum extends ThemeExtension<Spectrum> {
   HueStep get mute => hues.graphite;
 
   /// The order in which parts of one whole take their hues, where they have none of their own.
-  List<HueStep> get series => [violet, azure, amber, orchid, teal, sky, coral];
+  List<HueStep> get series => [violet, teal, azure, coral, orchid, amber, sky];
 
   /// Ages, from what is not due to what is long past.
   List<HueStep> get ages => [azure, sky, amber, coral.mix(amber, 0.4), coral];

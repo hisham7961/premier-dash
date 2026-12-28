@@ -546,7 +546,7 @@ class _Kept extends StatelessWidget {
                   )
                 : null,
             foot: hasShare
-                ? Column(
+                ? (context) => Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 2,
                     children: [

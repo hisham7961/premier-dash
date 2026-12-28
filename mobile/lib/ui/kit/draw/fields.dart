@@ -287,7 +287,7 @@ class Pillars extends StatelessWidget {
       final line = MediaQuery.textScalerOf(context).scale(TypeStep.one) * 1.4;
 
       return _Drawn(
-        high: high + names + 2 * line + 18,
+        high: high + 2 * line + 10,
         says: says,
         painter: (context, done) => _Pillars(context, pillars, measure, unknown, names, line, done),
       );
@@ -372,8 +372,11 @@ class _Pillars extends Painted {
     final down = pillars
         .where((one) => one.isDown)
         .fold(0.0, (most, one) => math.max(most, one.size));
-    final room = size.height - names - 18 - figure * (up > 0 && down > 0 ? 2 : 1);
-    final scale = up + down == 0 ? 0.0 : room / (up + down);
+    // Beside what hangs below the line there is room for the names of what stands on it.
+    var scale = up + down == 0 ? 0.0 : (size.height - 2 * figure - 12) / (up + down);
+    if (up > 0 && names + 8 > down * scale + figure) {
+      scale = math.min((size.height - figure - names - 14) / up, scale);
+    }
     final line = (up > 0 ? figure : 0) + up * scale + 2;
     final slot = _slot(size);
     for (final (index, one) in pillars.indexed) {

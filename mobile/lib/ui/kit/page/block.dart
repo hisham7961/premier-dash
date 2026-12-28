@@ -35,7 +35,9 @@ class Block extends StatelessWidget {
   /// Behind the name: the way to what it means.
   final Widget? hint;
   final Widget? drawing;
-  final Widget? foot;
+
+  /// Under the drawing. It is given the context on the block, whose ink it takes.
+  final WidgetBuilder? foot;
   final void Function(BuildContext tile)? onOpen;
   final String? openSays;
 
@@ -72,7 +74,7 @@ class Block extends StatelessWidget {
             if (why != null) Text(why, style: context.type.bodySmall),
             if (series.movement != null) Moved(series, isPreviousShown: false),
             if (drawing != null) ...[const SizedBox(height: Space.four), drawing!],
-            if (foot != null) ...[const SizedBox(height: Space.three), foot!],
+            if (foot != null) ...[const SizedBox(height: Space.three), foot!(context)],
           ],
         ),
       ),

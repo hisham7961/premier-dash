@@ -103,7 +103,7 @@ class PlaceBar extends StatelessWidget {
     final scaler = _scaler(context);
     bool isNamed(int index) =>
         index == chosen &&
-        _width(places[index].name, style, scaler, Directionality.of(context)) + 38 <= own;
+        _width(places[index].name, style, scaler, Directionality.of(context)) + 34 <= own;
 
     return Stack(
       children: [
@@ -249,6 +249,7 @@ class PlaceKey extends StatelessWidget {
     final key = Flex(
       direction: isLying ? Axis.horizontal : Axis.vertical,
       mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: isLying ? MainAxisSize.min : MainAxisSize.max,
       spacing: isLying && isNamed ? 5 : 0,
       children: [
         Stack(
@@ -300,7 +301,12 @@ class PlaceKey extends StatelessWidget {
             if (!isChosen) Feel.choose();
             onTap();
           },
-          child: ExcludeSemantics(child: SizedBox.expand(child: key)),
+          child: ExcludeSemantics(
+            child: SizedBox.expand(
+              // While the mark slides there is less room than the name takes.
+              child: isLying ? FittedBox(fit: BoxFit.scaleDown, child: key) : key,
+            ),
+          ),
         ),
       ),
     );

@@ -197,7 +197,7 @@ class _PeriodButton extends StatelessWidget {
         final isTight =
             isSaid ||
             media.size.width / media.textScaler.scale(1) < 290 &&
-            (ModalRoute.of(context)?.impliesAppBarDismissal ?? false);
+                (ModalRoute.of(context)?.impliesAppBarDismissal ?? false);
 
         return _HeadPill(
           says: account == null ? period : '$period, ${isolated(account)}',
