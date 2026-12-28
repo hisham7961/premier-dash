@@ -1,4 +1,5 @@
 <script setup>
+/* On or off, at once. What has to be saved first is a box to tick. */
 defineProps({
     modelValue: { type: Boolean, default: false },
     disabled: { type: Boolean, default: false },
@@ -25,9 +26,9 @@ defineEmits(['update:modelValue']);
 .switch {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--space-3);
     cursor: pointer;
-    min-height: 32px;
+    min-height: 40px;
 }
 .switch--disabled {
     cursor: not-allowed;
@@ -40,37 +41,30 @@ defineEmits(['update:modelValue']);
     height: 1px;
 }
 .switch__track {
-    width: 38px;
-    height: 22px;
+    width: 46px;
+    height: 28px;
     border-radius: var(--corner-pill);
-    background: var(--edge);
+    background: var(--well);
+    border: 1.5px solid var(--edge);
     position: relative;
-    transition: background-color var(--time-quick) var(--spring);
+    transition: background-color var(--time-quick) var(--spring), border-color var(--time-quick) var(--spring);
     flex-shrink: 0;
 }
 .switch__thumb {
     position: absolute;
-    inset-block-start: 3px;
-    inset-inline-start: 3px;
-    width: 16px;
-    height: 16px;
+    inset-block-start: 3.5px;
+    inset-inline-start: 3.5px;
+    width: 18px;
+    height: 18px;
     border-radius: var(--corner-pill);
-    background: var(--tile);
-    transition: transform var(--time-quick) var(--spring);
+    background: var(--text-2);
+    transition: transform var(--time-quick) var(--spring), background-color var(--time-quick) var(--spring);
 }
-.switch__input:checked + .switch__track {
-    background: var(--bone);
-}
-.switch__input:checked + .switch__track .switch__thumb {
-    transform: translateX(16px);
-}
-html[dir='rtl'] .switch__input:checked + .switch__track .switch__thumb {
-    transform: translateX(-16px);
-}
-.switch__input:focus-visible + .switch__track {
-    outline: 2px solid var(--signal-ink);
-    outline-offset: 2px;
-}
+/* On is full, with a hole of light in its bead: told by the shape, before the colour. */
+.switch__input:checked + .switch__track { background: var(--bone); border-color: var(--bone); }
+.switch__input:checked + .switch__track .switch__thumb { transform: translateX(18px); background: var(--on-bone); box-shadow: inset 0 0 0 5px var(--on-bone), inset 0 0 0 9px var(--signal); }
+html[dir='rtl'] .switch__input:checked + .switch__track .switch__thumb { transform: translateX(-18px); }
+.switch__input:focus-visible + .switch__track { outline: 2px solid var(--text); outline-offset: 2px; }
 .switch__label {
     color: var(--text);
 }

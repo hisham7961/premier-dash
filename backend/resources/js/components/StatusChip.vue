@@ -31,23 +31,21 @@ defineProps({
 .chip {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-1);
+    gap: 6px;
     font-size: var(--type-1);
     line-height: var(--leading-head);
     white-space: nowrap;
 }
 .chip--long { white-space: normal; }
 .chip__mark { flex: none; }
-.chip__dot {
-    flex: none;
-    width: 6px;
-    height: 6px;
-    border-radius: var(--corner-pill);
-    background: currentColor;
-}
+.chip__dot { flex: none; width: 7px; height: 7px; border-radius: var(--corner-pill); background: currentColor; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 24%, transparent); margin-inline: 3px; }
+/* What wants somebody lies on a breath of its hue; the usual state has no ground and no colour. */
+.chip--warning,
+.chip--danger { padding: 3px 10px 3px 8px; border-radius: var(--corner-pill); font-weight: 500; }
+html[dir='rtl'] :is(.chip--warning, .chip--danger) { padding: 3px 8px 3px 10px; }
 .chip--positive { color: var(--good); }
-.chip--warning { color: var(--watch); }
-.chip--danger { font-weight: 500; color: var(--critical); }
+.chip--warning { color: var(--watch); background: color-mix(in srgb, var(--watch) 13%, transparent); }
+.chip--danger { color: var(--critical); background: color-mix(in srgb, var(--critical) 13%, transparent); }
 .chip--neutral { color: var(--text-2); }
 .chip--info,
 .chip--brand { color: var(--text); }

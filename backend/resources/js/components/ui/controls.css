@@ -1,0 +1,56 @@
+/*
+ * The stuff every control is made of. A field is a hollow in the piece it stands in, a button is a pebble on it: the first takes
+ * its light from below, the second from above. `UiButton`, `UiInput`, `UiSelect`, `UiTextArea` and what is ticked read these names.
+ */
+:root,
+.ink,
+.block,
+.on-signal {
+    --well: color-mix(in srgb, var(--text) 4%, transparent);
+    --well-lit: color-mix(in srgb, var(--text) 8%, transparent);
+    --well-shade: inset 0 1px 3px rgb(0 0 0 / 0.38);
+    --well-rim: color-mix(in srgb, var(--edge) 86%, transparent);
+    --pebble-lit: inset 0 1px 0 rgb(255 255 255 / 0.12);
+    --halo: 0 0 0 4px color-mix(in srgb, var(--aqua-b) 26%, transparent);
+    --reached: var(--aqua-b);
+}
+:root[data-theme='light'] {
+    --well-shade: inset 0 1px 2px rgb(20 24 40 / 0.08);
+    --halo: 0 0 0 4px color-mix(in srgb, var(--teal-b) 20%, transparent);
+    --reached: var(--in);
+}
+
+/* What is ticked, one of several, and how much of something. The browser's own controls, drawn by us. */
+:where(input[type='checkbox'], input[type='radio']):not(.switch__input) {
+    appearance: none;
+    flex: none;
+    display: inline-grid;
+    place-content: center;
+    inline-size: 22px;
+    block-size: 22px;
+    margin: 0;
+    border: 1.5px solid var(--edge);
+    border-radius: 8px;
+    background: var(--well);
+    color: var(--on-bone);
+    cursor: pointer;
+    transition: background-color var(--time-quick) var(--spring), border-color var(--time-quick) var(--spring);
+}
+:where(input[type='radio']) { border-radius: var(--corner-pill); }
+:where(input[type='checkbox'], input[type='radio']):where(:hover:not(:disabled)) { border-color: var(--text); }
+:where(input[type='checkbox'], input[type='radio']):not(.switch__input):is(:checked, :indeterminate) { border-color: var(--bone); background: var(--bone); }
+:where(input[type='checkbox'], input[type='radio']):not(.switch__input)::before {
+    content: '';
+    inline-size: 14px;
+    block-size: 14px;
+    background: currentColor;
+    clip-path: polygon(14% 47%, 5% 58%, 39% 90%, 96% 20%, 85% 11%, 38% 69%);
+    scale: 0;
+    transition: scale var(--time-quick) var(--spring);
+}
+:where(input[type='radio']):not(.switch__input)::before { inline-size: 9px; block-size: 9px; border-radius: var(--corner-pill); clip-path: none; }
+:where(input[type='checkbox']):not(.switch__input):indeterminate::before { clip-path: inset(41% 12%); }
+:where(input[type='checkbox'], input[type='radio']):not(.switch__input):is(:checked, :indeterminate)::before { scale: 1; }
+:where(input[type='checkbox'], input[type='radio']):disabled { opacity: 0.45; cursor: not-allowed; }
+:where(input[type='checkbox'], input[type='radio']):not(.switch__input):focus-visible { outline: 2px solid var(--text); outline-offset: 2px; border-radius: 8px; }
+:where(input[type='radio']):not(.switch__input):focus-visible { border-radius: var(--corner-pill); }

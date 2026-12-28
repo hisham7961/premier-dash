@@ -8,15 +8,19 @@
  * neither, and no refusal: the reader may open it, and somebody turned that part of the center off.
  * Missing is a record that is not there, or is another company's: trying again does not bring it.
  *
- * What the reader can do about it instead goes into the slot.
+ * Old is what was known last, and partly says that some of it is.
+ *
+ * Three sizes: `line` in a sentence, `panel` where a list or a tile would be, `page` where it is all there is. The two larger ones have
+ * a drawing of the state (`ui/StateScene.vue`). What the reader can do about it instead goes into the slot.
  */
 import { useI18n } from '../i18n/index.js';
 import { useWindowName } from '../composables/useWindowName.js';
 import UiButton from './UiButton.vue';
 import UiIcon from './UiIcon.vue';
+import StateScene from './ui/StateScene.vue';
 
 const props = defineProps({
-    state: { type: String, required: true }, // loading | empty | missing | error | forbidden | off | offline | unknown
+    state: { type: String, required: true }, // loading | empty | missing | error | forbidden | off | offline | unknown | old | partly
     title: { type: String, default: null },
     body: { type: String, default: null },
     retryable: { type: Boolean, default: true },
@@ -28,7 +32,7 @@ const props = defineProps({
 });
 defineEmits(['retry']);
 
-const MARKS = { empty: 'nothing', missing: 'search', error: 'alert', forbidden: 'locked', off: 'power', offline: 'offline', unknown: 'definitions' };
+const MARKS = { empty: 'nothing', missing: 'search', error: 'alert', forbidden: 'locked', off: 'power', offline: 'offline', unknown: 'definitions', old: 'pending', partly: 'definitions' };
 const { t } = useI18n();
 
 const titled = () => {
@@ -45,7 +49,7 @@ if (props.page) useWindowName(() => [titled()]);
 <template>
     <div v-if="state === 'loading'" class="state state--loading" aria-busy="true" :aria-label="t('states.loading')">
         <h1 v-if="page" class="sr-only">{{ titled() }}</h1>
-        <div v-for="n in rows" :key="n" class="skeleton state__row" :style="{ width: `${100 - n * 7}%` }" />
+        <div v-for="n in rows" :key="n" class="state__row" :style="{ '--n': n }"><span class="skeleton state__part" /><span class="skeleton state__part" /></div>
     </div>
 
     <div v-else-if="depth === 'line'" class="state state--line">
@@ -55,16 +59,14 @@ if (props.page) useWindowName(() => [titled()]);
     </div>
 
     <div v-else class="state" :class="{ 'state--page': page }" role="status">
-        <div class="state__icon" :class="`state__icon--${state}`" aria-hidden="true">
-            <UiIcon :name="MARKS[state] ?? 'info'" :size="page ? 28 : 20" />
-        </div>
+        <div class="state__icon" :class="`state__icon--${state}`" aria-hidden="true"><StateScene :state="state" /></div>
         <component :is="page ? 'h1' : 'p'" class="t-h3 state__title">
             {{ titled() }}
         </component>
         <p v-if="told()" class="t-body-sm state__body">
             {{ told() }}
         </p>
-        <UiButton v-if="retryable && (state === 'error' || state === 'offline')" variant="secondary" size="sm" @click="$emit('retry')">
+        <UiButton v-if="retryable && (state === 'error' || state === 'offline' || state === 'old')" variant="primary" :size="page ? 'md' : 'sm'" icon="refresh" @click="$emit('retry')">
             {{ t('app.retry') }}
         </UiButton>
         <slot />
@@ -72,59 +74,51 @@ if (props.page) useWindowName(() => [titled()]);
 </template>
 
 <style scoped>
-/* What stands here instead of what was asked for. In the text of the page, not in its middle: it is read where the answer would be. */
+/* What stands here instead of what was asked for: its drawing, and beside it what is so and what can be done. */
 .state {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: clamp(96px, 16cqi, 148px) minmax(0, 1fr);
     align-items: center;
+    align-content: center;
     justify-items: start;
-    gap: var(--space-1) var(--space-3);
+    gap: var(--space-1) var(--space-5);
     padding: var(--space-5);
 }
 .state > * { grid-column: 2; }
-.state--loading {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: stretch;
-    gap: var(--space-3);
-}
+.state > .state__icon { grid-column: 1; grid-row: 1 / span 12; align-self: center; inline-size: 100%; }
+.state__title { align-self: end; margin: 0; color: var(--text); font-size: var(--type-3); font-weight: 600; }
+.state__body { align-self: start; margin: 0; max-width: 58ch; color: var(--text-2); }
+
+/* In the shape of what comes: a name and its figure, row after row, each a little later than the one before. */
+.state--loading { grid-template-columns: minmax(0, 1fr); justify-items: stretch; gap: var(--space-4); }
 .state.state--loading > * { grid-column: 1; }
-.state__row { height: 16px; }
-/* The mark of a state is a mark, not a badge: no disc, no tint, the weight of the words beside it. */
-.state > .state__icon {
-    grid-column: 1;
-    grid-row: 1;
-    display: grid;
-    place-items: center;
-    padding-block-start: 0.15em;
-    color: var(--text-3);
-}
-.state > .state__icon--forbidden,
-.state > .state__icon--offline { color: var(--watch); }
-.state > .state__icon--error { color: var(--critical); }
-.state__title {
-    margin: 0;
-    color: var(--text);
-}
-.state__body {
-    margin: 0;
-    color: var(--text-2);
-    max-width: 62ch;
-}
+.state__row { display: flex; justify-content: space-between; gap: var(--space-5); }
+.state__part { block-size: 14px; border-radius: var(--corner-pill); animation-delay: calc(var(--n) * 90ms); }
+.state__part:first-child { inline-size: calc(46% - var(--n) * 4%); }
+.state__part:last-child { inline-size: calc(12% + var(--n) * 1%); }
+
 /* In a line: on the tile the content would have had, and on none of its own within one. */
 .state--line {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2) var(--space-3);
     padding: var(--space-4) var(--space-5);
-    background: var(--tile);
+    background: linear-gradient(165deg, var(--fill-a, var(--tile)), var(--fill-b, var(--tile)));
     border-radius: var(--corner-tile);
 }
-.state--line .state__body { flex: 1 1 16rem; font-size: var(--type-1); line-height: var(--leading-body); }
+.state--line .state__body { flex: 1 1 16rem; max-width: none; font-size: var(--type-1); line-height: var(--leading-body); }
 .state__sign { flex: none; color: var(--text-3); }
-/* All there is on the page: larger, and where a page begins. */
-.state--page { gap: var(--space-2) var(--space-4); max-width: 720px; padding: var(--space-7) var(--space-5); }
-.state--page > .state__icon { grid-row: 1 / span 2; align-self: start; }
-.state--page .state__title { font-size: var(--type-4); font-weight: 400; }
+
+/* All there is on the page: the drawing takes a side of it. */
+.state--page { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--space-2) var(--space-7); min-height: min(620px, 74dvh); max-width: 1120px; margin-inline: auto; padding: var(--space-6) var(--space-5); }
+.state--page .state__title { font-size: clamp(var(--type-5), 4vw, var(--type-6)); font-weight: 700; line-height: var(--leading-head); }
+.state--page .state__body { font-size: var(--type-3); }
+@media (max-width: 720px) {
+    .state { grid-template-columns: 88px minmax(0, 1fr); column-gap: var(--space-4); padding: var(--space-4); }
+    .state--page { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-block: var(--space-6); }
+    .state--page > * { grid-column: 1; }
+    .state--page > .state__icon { grid-row: auto; max-inline-size: 260px; margin-block-end: var(--space-4); }
+}
 .state:not(.state--line) > :deep(.btn),
 .state:not(.state--line) > .btn { margin-block-start: var(--space-3); }
 </style>

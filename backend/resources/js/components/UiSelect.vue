@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue';
+import './ui/controls.css';
 import { useFieldLabel } from '../composables/useFieldLabel.js';
 import { useNarrowingControl } from '../composables/useNarrowing.js';
 
@@ -60,19 +61,21 @@ useNarrowingControl({ el: box, label: () => box.value?.labels?.[0]?.textContent?
  */
 .select {
     width: 100%;
-    min-height: 44px;
-    padding: 0 var(--space-3);
-    border: 1px solid var(--edge);
+    min-height: 46px;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--well-rim);
     border-radius: var(--corner-inner);
-    background-color: transparent;
+    background-color: var(--well);
+    box-shadow: var(--well-shade);
     color: var(--text);
     font: inherit;
     font-size: var(--type-1);
     text-overflow: ellipsis;
     cursor: pointer;
 }
-.select:hover:not(:disabled) { background-color: var(--up); }
-.select:disabled { color: var(--text-3); border-color: var(--line); cursor: not-allowed; }
+.select:hover:not(:disabled) { background-color: var(--well-lit); }
+.select:focus-visible { outline: 1px solid var(--reached); outline-offset: 0; border-color: var(--reached); border-radius: var(--corner-inner); box-shadow: var(--halo); }
+.select:disabled { color: var(--text-3); border-color: transparent; background-color: var(--control); box-shadow: none; cursor: not-allowed; }
 .select option { background: var(--float); color: var(--text); }
 @supports not (appearance: base-select) {
     .select {
@@ -120,10 +123,10 @@ useNarrowingControl({ el: box, label: () => box.value?.labels?.[0]?.textContent?
         padding: var(--space-2);
         max-block-size: min(420px, 60dvh);
         border: 0;
-        border-radius: var(--corner-inner);
+        border-radius: var(--corner-tile);
         background: var(--float);
         color: var(--text);
-        box-shadow: var(--e3);
+        box-shadow: inset 0 0 0 1px var(--lit-b), inset 0 1px 0 var(--lit-a), var(--e3);
         font-size: var(--type-1);
     }
     .select option { display: flex; white-space: normal; align-items: center; min-height: 40px; padding: var(--space-1) var(--space-3); border-radius: var(--corner-inner); background: none; }

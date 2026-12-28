@@ -1,5 +1,6 @@
 <script setup>
 /* Several lines of text, drawn as `UiInput` draws one. */
+import './ui/controls.css';
 import { useFieldLabel } from '../composables/useFieldLabel.js';
 
 defineProps({
@@ -35,10 +36,12 @@ const label = useFieldLabel();
 .area {
     display: block;
     width: 100%;
-    padding: var(--space-3);
-    border: 1px solid var(--edge);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--well-rim);
     border-radius: var(--corner-inner);
-    background: transparent;
+    background: var(--well);
+    box-shadow: var(--well-shade);
+    transition: background-color var(--time-quick) var(--spring), box-shadow var(--time-quick) var(--spring);
     color: var(--text);
     font: inherit;
     font-size: var(--type-1);
@@ -47,6 +50,8 @@ const label = useFieldLabel();
 }
 @media (pointer: coarse) { .area { font-size: var(--type-3); } }
 .area::placeholder { color: var(--text-3); }
-.area:disabled { color: var(--text-3); border-color: var(--line); }
-.area--invalid { border-color: var(--critical); }
+.area:hover:not(:disabled) { background: var(--well-lit); }
+.area:focus { outline: 1px solid var(--reached); outline-offset: 0; border-color: var(--reached); border-radius: var(--corner-inner); box-shadow: var(--halo); }
+.area:disabled { color: var(--text-3); border-color: transparent; background: var(--control); box-shadow: none; }
+.area--invalid { border-color: var(--critical); background: color-mix(in srgb, var(--critical) 7%, transparent); }
 </style>

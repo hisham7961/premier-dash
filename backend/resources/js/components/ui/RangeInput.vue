@@ -1,0 +1,40 @@
+<script setup>
+/* How much of something, by hand: its value stands over the bead, and the ends say what they are. `<RangeInput v-model="days" :min="0" :max="90" :say="(n) => …" />` */
+import { computed } from 'vue';
+import './controls.css';
+import { useFieldLabel } from '../../composables/useFieldLabel.js';
+
+const props = defineProps({
+    id: { type: String, default: null },
+    min: { type: Number, default: 0 },
+    max: { type: Number, default: 100 },
+    step: { type: Number, default: 1 },
+    disabled: { type: Boolean, default: false },
+    say: { type: Function, default: String },
+});
+const value = defineModel({ type: Number, required: true });
+const label = useFieldLabel();
+const part = computed(() => (props.max > props.min ? (value.value - props.min) / (props.max - props.min) : 0));
+</script>
+
+<template>
+  <div class="range" :class="{ 'range--off': disabled }" :style="{ '--part': part }">
+    <output class="range__said" aria-hidden="true">{{ say(value) }}</output>
+    <input :id="id" v-model.number="value" class="range__box" type="range" :min="min" :max="max" :step="step" :disabled="disabled" :aria-labelledby="$attrs['aria-label'] ? null : label" :aria-valuetext="say(value)" />
+    <span class="range__ends" aria-hidden="true"><span>{{ say(min) }}</span><span>{{ say(max) }}</span></span>
+  </div>
+</template>
+
+<style scoped>
+.range { --bead: 26px; position: relative; display: grid; gap: var(--space-1); padding-block-start: 38px; }
+.range__said { position: absolute; inset-block-start: 0; inset-inline-start: calc(var(--bead) / 2 + (100% - var(--bead)) * var(--part)); translate: -50% 0; padding: 4px 12px; border-radius: var(--corner-pill); background: var(--bone); color: var(--on-bone); font-size: var(--type-1); font-weight: 600; white-space: nowrap; }
+html[dir='rtl'] .range__said { translate: 50% 0; }
+.range__box { appearance: none; inline-size: 100%; block-size: var(--bead); margin: 0; border-radius: var(--corner-pill); background: linear-gradient(to right, var(--teal-b), var(--aqua-b)) left / calc(var(--bead) + (100% - var(--bead)) * var(--part)) 10px no-repeat, linear-gradient(var(--well-lit), var(--well-lit)) center / 100% 10px no-repeat; cursor: grab; }
+html[dir='rtl'] .range__box { background-position: right, center; }
+.range__box:active { cursor: grabbing; }
+.range__box::-webkit-slider-thumb { appearance: none; inline-size: var(--bead); block-size: var(--bead); border: 6px solid var(--bone); border-radius: var(--corner-pill); background: var(--reached); box-shadow: 0 2px 8px rgb(0 0 0 / 0.3); }
+.range__box::-moz-range-thumb { box-sizing: border-box; inline-size: var(--bead); block-size: var(--bead); border: 6px solid var(--bone); border-radius: var(--corner-pill); background: var(--reached); }
+.range__box:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-radius: var(--corner-pill); }
+.range__ends { display: flex; justify-content: space-between; color: var(--text-3); font-size: var(--type-0); }
+.range--off { opacity: 0.45; }
+</style>
