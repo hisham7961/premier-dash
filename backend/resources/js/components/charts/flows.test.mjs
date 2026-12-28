@@ -85,3 +85,11 @@ test('the sheet of the drawings is on every page, so it names nothing a page may
     assert.ok(rules.length > 40);
     assert.deepEqual(rules.filter((one) => /^\.(?!mk|drawn|marks|block |is-found > \.mk|part--flush )/.test(one)), []);
 });
+
+test('no fall runs over the next, also where one carries most of it and the place is narrow', async () => {
+    const { fallsOf } = await import('../current/falls.js');
+    const drops = [535, 212, 118, 75, 32, 14].map((value, key) => ({ key, value }));
+    const { lanes } = fallsOf({ sources: [{ key: 's', value: 1740 }], drops, total: 1740 }, { width: 330, height: 300, start: 14, end: 6, most: 130 });
+
+    lanes.slice(1).forEach((lane, n) => assert.ok(lane.mid - lane.thick / 2 >= lanes[n].mid + lanes[n].thick / 2 + 3));
+});
