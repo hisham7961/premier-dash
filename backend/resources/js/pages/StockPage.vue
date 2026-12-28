@@ -507,6 +507,6 @@ onMounted(() => {
 }
 .items__first { grid-column: 2; }
 .items__figure { text-align: var(--side-of-figures); }
-.items__figure--unit { margin-inline-end: calc(4.75rem + var(--space-2)); }
+.items__figure--unit { margin-inline-end: calc(var(--space-8) + var(--space-3) + var(--space-2)); }
 @media (max-width: 899px) { .items__head { display: none; } }
 </style>
