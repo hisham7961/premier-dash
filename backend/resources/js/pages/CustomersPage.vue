@@ -263,7 +263,7 @@ watch(() => filters.query, () => { load(); if (mayOwe.value) crowd.load(); }, { 
         />
 
         <TileGrid v-if="view !== 'segments' && bodies.length > 0">
-            <Tile class="field" :title="t('current.field')" :period="(crowd.data.value?.meta?.total ?? 0) > 100 ? t('current.biggest', { shown: count(100), n: count(crowd.data.value.meta.total) }) : null" :wide="9" :tall="2" hue="teal">
+            <Tile class="field" :title="t('current.field')" :period="(crowd.data.value?.meta?.total ?? 0) > 100 ? t('current.biggest', { shown: count(100), n: count(crowd.data.value.meta.total) }) : null" :wide="9" :tall="2" tint="teal">
                 <template #acts>
                     <span v-for="one in ways" :key="one.key" class="way" :class="{ 'is-quiet': nearWay !== null && nearWay !== one.key }" @pointerenter="nearWay = one.key" @pointerleave="nearWay = null"><i :class="{ 'is-none': !one.hue }" :style="one.hue ? { '--a': `var(--${one.hue}-a)`, '--b': `var(--${one.hue}-b)` } : null" />{{ one.name }} <b class="num">{{ count(one.held) }}</b></span>
                 </template>
@@ -279,7 +279,7 @@ watch(() => filters.query, () => { load(); if (mayOwe.value) crowd.load(); }, { 
                 <ul><li v-for="one in debtors" :key="one.key" :title="one.name"><i :style="{ blockSize: `${one.share * 100}%` }" /></li></ul>
                 <button type="button" class="owe__all" @click="setFilter('view', 'outstanding')">{{ t('current.openLens') }}<span aria-hidden="true">{{ locale === 'ar' ? '‹' : '›' }}</span></button>
             </article>
-            <Tile v-if="kinds.length" :title="t('current.kinds')" :wide="3" hue="lime">
+            <Tile v-if="kinds.length" :title="t('current.kinds')" :wide="3" tint="lime">
                 <div class="kinds">
                     <Ring v-model:near="nearKind" :label="t('current.kinds')" :parts="kinds" :size="124" :thick="24"><b class="num kinds__mid">{{ count(kinds.find(({ key }) => key === nearKind)?.value ?? kinds[0].value) }}</b></Ring>
                     <ul><li v-for="one in kinds.slice(0, 6)" :key="one.key" :class="{ 'is-quiet': nearKind !== null && nearKind !== one.key }" @pointerenter="nearKind = one.key" @pointerleave="nearKind = null"><i :style="{ '--a': `var(--${one.hue}-a)`, '--b': `var(--${one.hue}-b)` }" /><span>{{ one.name }}</span><b class="num">{{ count(one.value) }}</b></li></ul>
@@ -289,10 +289,10 @@ watch(() => filters.query, () => { load(); if (mayOwe.value) crowd.load(); }, { 
         </TileGrid>
 
         <TileGrid v-if="view !== 'segments' && bodies.length > 0">
-            <Tile v-if="top.length" :title="t('current.top')" :period="t('customers.revenue')" :wide="5" hue="sky">
+            <Tile v-if="top.length" :title="t('current.top')" :period="t('customers.revenue')" :wide="5" tint="sky">
                 <ol class="tops"><li v-for="one in top" :key="one.key"><router-link :to="`/customers/${one.key}`" dir="auto">{{ one.name }}</router-link><i aria-hidden="true"><i :style="{ inlineSize: `${one.share * 100}%` }" /></i><b class="num">{{ short(one.value) }}</b></li></ol>
             </Tile>
-            <Tile v-if="countries.length" :title="t('current.byCountry')" :wide="4" hue="gold">
+            <Tile v-if="countries.length" :title="t('current.byCountry')" :wide="4" tint="gold">
                 <ul class="lands"><li v-for="one in countries" :key="one.key"><span>{{ one.name }}</span><small><b class="num">{{ short(one.paid) }}</b> / <b class="num">{{ short(one.left) }}</b></small><i aria-hidden="true"><i class="lands__paid" :style="{ inlineSize: `${one.paidShare * 100}%` }" /><i class="lands__left" :style="{ inlineSize: `${one.leftShare * 100}%` }" /></i></li></ul>
             </Tile>
             <Tile v-if="(gone.data.value?.meta?.total ?? null) !== null" class="still" rank="lead" :title="t('current.quietOnes')" :wide="3">

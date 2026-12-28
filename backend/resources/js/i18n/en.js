@@ -149,6 +149,10 @@ export default {
     },
     nav: {
         map: 'All centers and pages',
+        railOpen: 'Show the names',
+        railClose: 'Hide the names',
+        mapFind: 'Find a page or a record',
+        mapPages: 'Pages of {area}',
         more: 'More',
         toPage: 'Go to the page',
         person: 'You and your settings',

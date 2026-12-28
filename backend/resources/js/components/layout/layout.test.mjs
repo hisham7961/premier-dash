@@ -28,7 +28,7 @@ const words = (html) => html.replace(/<[^>]+>/g, ' ').replace(/[\u2066-\u2069]/g
 
 test('a tile is named by its heading, and has a corner only where its reader may go on', async () => {
     const closed = await drawn('Tile', { title: 'Cash', to: '/nobody/has/this' }, { default: () => 'x' });
-    assert.doesNotMatch(closed, /tile__corner|data-grows/);
+    assert.doesNotMatch(closed, /class="way|data-grows/);
     const open = await drawn('Tile', { title: 'Cash', to: '/orders' });
     assert.match(open, /data-grows/);
     assert.match(open, /<a href="\/orders"[^>]*aria-labelledby/);
