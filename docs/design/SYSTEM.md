@@ -73,7 +73,7 @@ Loading (in the shape of what comes), empty (what would fill it, and the next ac
 
 ## Who works in the office
 
-The people of the AI workforce have a face (their portrait of today stays), a state as word and shape, work now, done of given as dots, quality on a gauge against its goal. Who hands what to whom is the drawing of the flow, drawn only from what is recorded. The Virtual Office keeps its light and rooms and takes type, frame and panels from here.
+The people of the AI workforce have a face (their portrait of today stays), a state as word and shape, work now, done of given as dots, quality on a gauge against its goal. Who hands what to whom is a network -- each worker a point, each handing a line between two of them -- drawn only from what is recorded, and never as a flow. The Virtual Office keeps its light and rooms and takes type, frame and panels from here.
 
 ## Character of the centers
 
@@ -81,10 +81,10 @@ The people of the AI workforce have a face (their portrait of today stays), a st
 |---|---|---|
 | Dashboard | the figure of the day and what needs you | bento |
 | Finance, treasury | statement and waterfall, water line of cash | two great instruments, then sheets |
-| Sales, customers, stock, supply, marketing | the drawing of its flow or ages, then the register | drawing over sheet |
+| Sales, customers, stock, supply, marketing | the columns of its days or of its ages, then the register | drawing over sheet |
 | Strategy | options side by side, ranges | wide tiles, few words |
 | Legal | paper and margin, dates | sheets, calendar, no gauges |
-| Enterprise | flows between systems, what is reconciled | bands, matrices |
+| Enterprise | what passes between systems, what is reconciled | a network, matrices |
 | Workforce | the fleet and what waits | gauges, dots, the office |
 | Settings | what is on and whether it is well | one sheet with sections |
 
