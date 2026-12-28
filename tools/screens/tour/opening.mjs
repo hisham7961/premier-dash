@@ -9,7 +9,7 @@ import { BACKEND } from './pages.mjs';
 import { judge, unnamed, whereabouts } from './judge.mjs';
 import { alike } from './report.mjs';
 import { A_NAME, LETTERS, SIGNS } from './signs.mjs';
-import { tellAll } from './telling.mjs';
+import { roundIn, tellAll } from './telling.mjs';
 import { faultOf, isSaid, READ_IN, textsOf } from './words.mjs';
 
 export const SIZES = { desktop: { width: 1440, height: 1000 }, phone: { width: 390, height: 844 }, narrow: { width: 375, height: 812 }, tablet: { width: 820, height: 1180 } };
@@ -217,6 +217,18 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
 
             return went;
         };
+        /** What can be pressed where no page is: that stands round every page. */
+        const alone = async () => {
+            const went = await page.evaluate(async () => {
+                const router = document.querySelector('#app')?.__vue_app__?.config.globalProperties.$router;
+                await Promise.race([router?.push('/no-such-page'), new Promise((late) => { setTimeout(late, 3000); })]);
+                return location.pathname === '/no-such-page';
+            }).catch(() => false);
+            if (!went) return [];
+            await settled(page, pending, { patience: 12_000, still: 3 });
+
+            return roundIn(page);
+        };
 
         /** Judges what is on the page now, in each theme, and hands back what the page says of itself. */
         const look = async () => {
@@ -297,7 +309,7 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
             return {
                 came,
                 ...await tellAll({
-                    page, arrive, comeAgain: name.startsWith('outside.') || reader === 'guest' ? async () => false : comeAgain, requests, press, shot, most: view.most, explored: says.explored(view),
+                    page, arrive, comeAgain: name.startsWith('outside.') || reader === 'guest' ? async () => false : comeAgain, alone, requests, press, shot, most: view.most, explored: says.explored(view),
                     settle: () => settled(page, pending, { patience: 12_000, still: 3, enough: () => wrote !== false }).then(() => Promise.allSettled(bodies)),
                     stand: () => page.evaluate(() => ({
                         path: location.pathname, url: location.pathname + location.search, look: `${document.documentElement.lang} ${document.documentElement.dataset.theme}`,

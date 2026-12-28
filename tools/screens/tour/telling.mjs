@@ -19,7 +19,7 @@ const BACK = /^(?:×|✕|(?:Close|Cancel|Back|إغلاق|إلغاء|رجوع|ت�
 const OPENERS = ['[role="tab"]', 'button', 'input[type="submit"]', '[role="button"]', '[role="menuitem"]', '[role="radio"]', '[aria-expanded]', 'tbody tr', 'select', 'input[type="search"]'];
 
 /** What can be pressed now, each with its name and which of the same name it is. Marks the one that is asked for. */
-function pressables({ openers, within, one = null }) {
+function pressables({ openers, one = null }) {
     const shown = (el) => el.checkVisibility({ visibilityProperty: true });
     const dialog = [...document.querySelectorAll('[role="dialog"], [role="alertdialog"], dialog[open]')].filter(shown).at(-1);
     const isHeard = (el) => el !== null && el !== document.body && (/^inset\((?:50|100)%/.test(getComputedStyle(el).clipPath) || isHeard(el.parentElement));
@@ -31,7 +31,7 @@ function pressables({ openers, within, one = null }) {
     for (const el of document.querySelectorAll(openers)) {
         const isOver = el.closest('[role="dialog"], [role="alertdialog"], dialog') !== null;
         const isFrame = !isOver && !el.closest('main') && document.querySelector('main') !== null;
-        if (!shown(el) || isHeard(el) || el.matches('a[href], summary, :disabled, [aria-disabled="true"]') || (dialog ? !dialog.contains(el) && !el.closest('[role="menu"], [role="listbox"]') : isFrame && within === 'main')) continue;
+        if (!shown(el) || isHeard(el) || el.matches('a[href], summary, :disabled, [aria-disabled="true"]') || (dialog ? !dialog.contains(el) && !el.closest('[role="menu"], [role="listbox"]') : false)) continue;
         // A choice in a form is made when it is sent. On a page it is a way to another sight of it.
         const does = el.matches('select') ? 'choose' : el.matches('input[type="search"]') ? 'look for' : 'press';
         if (does !== 'press' && (isOver || el.closest('main form') || (does === 'choose' && el.options.length < 2))) continue;
@@ -40,7 +40,7 @@ function pressables({ openers, within, one = null }) {
         const label = () => [...el.labels ?? []].map((one) => [...one.querySelectorAll('*'), one].flatMap((part) => (part.closest('select') ? [] : [...part.childNodes].filter((node) => node.nodeType === 3).map((node) => node.textContent))).join(' ')).join(' ');
         // An arrow at a name says which way a list is ordered, and is no other name.
         const words = isRow ? 'a row' : (el.getAttribute('aria-label') || (does === 'press' ? el.textContent : label() || el.title || el.placeholder) || '').replace(/[\u200e\u200f\u2066-\u2069\u2190-\u2193\u25b2-\u25bf]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80);
-        const key = `${isOver ? 'over ' : ''}${el.getAttribute('role') ?? el.tagName.toLowerCase()} ${words}`;
+        const key = `${isOver ? 'over ' : isFrame ? 'frame ' : ''}${el.getAttribute('role') ?? el.tagName.toLowerCase()} ${words}`;
         const time = (called.get(key) ?? 0) + 1;
         called.set(key, time);
         if (one) { if (one.key === key && one.time === time) { el.setAttribute('data-press', ''); return true; } continue; }
@@ -66,7 +66,7 @@ function pressables({ openers, within, one = null }) {
  * @param {object} by what the opening of the page lends: `page`, `arrive`, `settle`, `stand`, `requests` (those made so far),
  *   `isWriting` (whether one that writes was caught, and forgets it), `shot` (keeps a picture) and `dress` (looks for old clothes)
  */
-export async function tellAll({ page, arrive, comeAgain = async () => false, settle, stand, requests, isWriting, shot, dress, press, within, explored = new Set(), most = MOST }) {
+export async function tellAll({ page, arrive, comeAgain = async () => false, alone = async () => [], settle, stand, requests, isWriting, shot, dress, press, within, explored = new Set(), most = MOST }) {
     const began = Date.now();
     const known = new Map();
     const taken = () => requests.splice(0).map((one) => asked(one.method, one.url, one.body));
@@ -115,10 +115,12 @@ export async function tellAll({ page, arrive, comeAgain = async () => false, set
     const seen = new Set();
     const spent = () => count >= most.presses || Date.now() - began > most.minutes * 60_000;
     const named = ({ key, time }) => `${key} ${time}`;
-    const list = () => page.evaluate(pressables, { openers: OPENERS.join(', '), within });
+    // What stands outside the page and is there without it as well is pressed on one page of the run. What only this page puts there is its own.
+    const isOwn = (one) => explored.has('frame known') && !explored.has(one.key);
+    const list = async () => (await page.evaluate(pressables, { openers: OPENERS.join(', ') })).filter((one) => within !== 'main' || !one.frame || isOwn(one)).map((one) => (within === 'main' ? { ...one, frame: false } : one));
     async function pressOne(one) {
-        if (!await page.evaluate(pressables, { openers: OPENERS.join(', '), within, one })) return 'gone';
-        if (one.fills) { await page.evaluate(fills); await page.evaluate(pressables, { openers: OPENERS.join(', '), within, one }); }
+        if (!await page.evaluate(pressables, { openers: OPENERS.join(', '), one })) return 'gone';
+        if (one.fills) { await page.evaluate(fills); await page.evaluate(pressables, { openers: OPENERS.join(', '), one }); }
         if (one.does !== 'press') {
             const field = page.locator('[data-press]').first();
             const done = await (one.does === 'look for' ? field.fill('ar', { timeout: 3000 }) : field.selectOption({ index: await field.evaluate((el) => (el.selectedIndex === el.options.length - 1 ? 0 : el.options.length - 1)) }, { timeout: 3000 })).then(() => true, () => false);
@@ -210,10 +212,18 @@ export async function tellAll({ page, arrive, comeAgain = async () => false, set
     if (press) {
         sight = new Set((unfolded ?? first).things.filter(({ kind }) => kind !== 'act').map(keyOf));
         home = { sight, look: (await stand()).look };
+        if (within === 'main' && !explored.has('frame known') && !explored.has('frame unknown')) {
+            const round = await alone();
+            for (const mark of round.length > 0 ? ['frame known', ...round] : ['frame unknown']) if (!explored.has(mark)) { explored.add(mark); told.forms.push(mark); }
+            await goBack([]);
+        }
         await explore([]);
     }
 
     return { ...told, rounds, surfaces, states: [...states], parts: [...parts].sort(), ...(clothes ? { clothes } : {}), seconds: Math.round((Date.now() - began) / 1000) };
 }
+
+/** What can be pressed outside the page now, by the names `tellAll` gives it. */
+export const roundIn = async (page) => (await page.evaluate(pressables, { openers: OPENERS.join(', ') })).filter(({ frame }) => frame).map(({ key }) => key);
 
 export { keyOf };
