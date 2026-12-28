@@ -89,12 +89,25 @@ test('from an order to the bank: one sale with its words, what is hidden is said
     const start = side('order', '1001');
     const way = {
         start, sale: { words: [{ key: 'agreed', title: said('Agreed'), hidden: false, amounts: [sum('300.000')], state: word('sure', 'Sure') }, { key: 'claimed', title: said('Claimed by campaigns'), hidden: true, amounts: [], state: word('none', 'None') }], same: 1 },
-        levels: [{ key: 0, count: 1, sides: [start] }, { key: 1, count: 60, sides: [side('payout', 'P1')] }], ties: [tie({ state: word('tied', 'Tied') })], cases: [row(5)],
+        levels: [{ key: 0, count: 1, sides: [start] }, { key: 1, count: 60, sides: [side('payout', 'P1')] }], ties: [tie({ state: word('tied', 'Tied') })], cases: [row(5)], may: { decide: false },
     };
     const page = await open(path, { [`${at}/money/way/order/source%3A4/1001`]: { data: way } });
     const text = read(page);
     for (const words of ['Order #1001', 'Agreed', 'Not shown to you', 'One other order is the same sale', 'And 59 more', 'REF 5512', 'A fee nobody told']) assert.ok(text.includes(words), words);
+    assert.ok(!text.includes('Yes, tie them'), 'whoever only reads is offered nothing');
     page.close();
+
+    const sent = [];
+    const asked = await open(path, {
+        [`${at}/money/way/order/source%3A4/1001`]: { data: { ...way, ties: [tie()], may: { decide: true } } },
+        [`POST ${at}/money/ties/31/confirm`]: ({ body }) => { sent.push(body); return { data: tie({ state: word('tied', 'Tied') }) }; },
+    });
+    assert.ok(read(asked).includes('Waits for an answer'));
+    await asked.click('Yes, tie them');
+    await asked.fill('Why', 'The amount is that of this order');
+    await asked.click('Yes, tie them', 1);
+    asked.close();
+    assert.deepEqual(sent, [{ why: 'The amount is that of this order' }]);
 });
 
 test('a number finds its records, and what hangs together is told with what cannot be tied', async () => {

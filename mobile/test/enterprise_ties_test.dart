@@ -319,6 +319,50 @@ void main() {
     },
   );
 
+  testWidgets('a question on the way is answered by whoever may, and by nobody else', (
+    tester,
+  ) async {
+    for (final may in [true, false]) {
+      final screen = await openEnterprise(
+        tester,
+        page: (auth, filters) => WayScreen(
+          kind: 'order',
+          origin: 'source:4',
+          number: '1001',
+          auth: auth,
+          filters: filters,
+        ),
+        permissions: _deciding,
+        answers: {
+          '$_at/money/way/order/source%3A4/1001': {
+            'data': {
+              'start': _side('order', 'Order', '1001'),
+              'sale': null,
+              'levels': <Object>[],
+              'ties': [_tie()],
+              'cases': <Object>[],
+              'may': {'decide': may},
+            },
+          },
+          'POST $_at/money/ties/31/confirm': {'data': <String, Object>{}},
+        },
+      );
+
+      expect(screen.says('Waits for an answer'), isTrue);
+      expect(screen.says('Actions'), may);
+
+      if (may) {
+        await screen.tap('Actions');
+        await screen.tap('Yes, tie them');
+        await screen.enter('Why', 'The amount is that of this order');
+        await screen.send('Yes, tie them');
+        expect(screen.asked.lastWhere((one) => one.path.endsWith('/ties/31/confirm')).body, {
+          'why': 'The amount is that of this order',
+        });
+      }
+    }
+  });
+
   testWidgets('a number finds its records, and what cannot be tied is told with its reason', (
     tester,
   ) async {
