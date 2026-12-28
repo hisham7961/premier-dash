@@ -307,7 +307,6 @@ a.name:hover { color: var(--brand-ink); text-decoration: underline; }
 .to-do { margin: 0 0 var(--space-4); max-width: 52rem; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text); }
 .would { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
 .filters { margin-block-end: var(--space-3); }
-.filters :deep(.filters__row > :first-child) { grid-column: auto; }
 @media (max-width: 640px) {
     .cell { text-align: end; }
     .would { justify-content: flex-end; }

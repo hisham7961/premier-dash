@@ -1,0 +1,50 @@
+# How far the web stands on the new system
+
+Measured on 28 December 2026 on the invented world of `tools/screens`, in Arabic and light unless said, at 1440x900 and 375x812. "Holds" means on every page through a shared part or by a test; "by page" means the shared part does it and the pages named still need their own redesign (see `COVERAGE.md`).
+
+| ID | Proved when | Measure | Stands |
+|---|---|---|---|
+| WEB-01 | literals outside the tokens are 0, by test | 0 without a reason, 226 with one (hairlines, geometry of drawings); `lib/literals.test.mjs` lets neither rise | holds |
+| WEB-02 | first figure above 420px at 1440, above 480px at 375 | 1440: dashboard 205, finance 196, sales 171, cash flow 373, compliance status 327. 375: 242, 233, 208, status 408. First row of a register: orders 228 and 303, customers 320 and 399 | by page: cash flow at 375 (600), towers of the centers, commerce and treasury (500; 564 and 585), marketing (704 and 911) |
+| WEB-03 | one navigation column, one row of pages, content 1,120px at 1440 | one column, one row, content 1,328px on 14 of 14 pages | holds |
+| WEB-04 | at most 6 boxes in the first screen, none by hand | 1 to 4 at 1440, control tower of strategy 6 | holds; boxes a page writes by hand go with its redesign |
+| WEB-05 | decimal points on one line, both languages | tables, rankings, statements, ages of a balance and stock rows, by `figure-column` | holds; a figure outside a table needs `figure-column` |
+| WEB-06 | label and value share an edge | sales, customer, stock, tiles and strips, both languages | holds |
+| WEB-07 | two lines of explanation at most, nothing lost | the note under the name is one line of 21 to 24px, the rest behind "more" | by page: finance (a paragraph on unknown expenses), cash flow, permissions |
+| WEB-08 | one company control, whole name, none without effect | one `ScopePill` or company field per page, always in the scope row, name uncut | holds; a legal company chosen inside a company account is a second question and stays |
+| WEB-09 | no font character as an icon, by test | `uiIcon.test.mjs` | holds |
+| WEB-10 | five movements, absent under reduced motion | page, tile to page, tabs, rows and panels, figures, all on `lib/motion.js`; none under reduced motion, by test | holds; frames a second were not measured |
+| WEB-11 | at most a fifth of the rows coloured | orders 0 of 25, customers 0 of 25, duties 0 of 9, tower of legal affairs 1 of 19 | by page: enterprise tower 11 of 23 |
+| WEB-16 | same place and order on all registers | search, filters, further choices, in one bar over the list (`legal/FilterBar`) | by page: employees and risks still lay out their own fields; the date window is the browser's |
+| WEB-17 | neighbouring grounds differ | lightness of page, tile and raised: 3.9, 10.2, 17.0 in the dark; 89, 95, 98 in the light | holds |
+| WEB-18 | one row of 56px at 375 | 56px on 14 of 14 pages; theme and language in the person's menu | holds |
+| WEB-19 | no full-width banner on a healthy day | none on 13 of 14 pages; the state of the data is a mark in the bar | holds; a banner remains for no network, the end of a session and what stopped |
+| WEB-20 | six screens at most at 375 (4,872px) | orders 2,254, finance 3,011, sales 3,304, cash flow 3,678, enterprise 4,453 | by page: legal tower 5,942, strategy tower 5,433, marketing 5,059, explorer 8,416 |
+| WEB-21 | no request for a font | 0 on 14 pages, 0 to any other server | holds |
+| WEB-22 | every empty state names the next act | one part with three depths and a place for the act | by page: the act has to be given by the page |
+
+## The name to use
+
+Old parts still render, by the new ones, so that a page not yet redesigned stands. A redesigned page uses the right column directly.
+
+| Old | New | How |
+|---|---|---|
+| HeroPanel, LeadFigure, StandingLead | `layout/LeadArea` | `label, metric, kind, period, finding, facts[], to`; the drawing in the default slot |
+| MetricGrid, MetricTile, FigureStrip | `facts` of `LeadArea`, or `layout/TileGrid` with `layout/Tile` | `rank="lead"` and `rank="signal"` once each on a screen; `wide`, `tall`; `to` makes the whole tile open |
+| PageSection, UiCard, BoxedRegion, CenterRegion | `layout/Sheet`, `layout/SheetPart` | one sheet ruled into parts, notes in the margin |
+| lists of what waits | `layout/NeedsYou` | `items[]`; the first stands on the signal |
+| a register that is worked through | `layout/ListAndReading` with `useInAddress('open')` | the list stays, the matter opens beside it and stands in the address |
+| a form | `layout/FormAndEffect` | the fields, and beside them what they will do |
+| a builder | `layout/Workbench` | tools, the work, what is in hand |
+| MoneyText, FigureValue | `ui/FigureText` | in a column inside `td` or `.figure-column` |
+| ExplainNotes, MetricNotes, ConfidenceNote | `ui/NoteMark` | what a figure means, behind one mark |
+| ListNotes, RowNotes, WhyMissing, subtitles | `ui/NoteLine` | one line, the rest behind "more" |
+| NothingYet, NothingHere, NothingFound, ErrorState | `StateBlock` | `depth="line"` in a list, the panel by itself, `page` where it is all there is; the next act in its slot |
+| StateMark, ToneMark, StandingMark | `StatusChip` | `tone="neutral"` for the usual state: plain text without a colour |
+| ViewContents, ModuleTabs | `frame/PagesRow` | `look="tabs"` within a page |
+| rows of filters | `legal/FilterBar` | search, filters, further choices |
+| StatementTable, TrendChart and the like | `components/charts` | see `CHARTS.md` |
+
+Shared besides: `frame/InBar` (name, scope and state go to their place in the frame), `frame/BarField`, `ui/DropMenu`, `SlidingMark`, `MovingRows`, `OpensUnder`, the class `on-signal`, and `--table-inset`, `--control-ground`, `--ground` for what lies in a container.
+
+After files of another branch come in: `node design/rewrite.mjs`, then the tests.

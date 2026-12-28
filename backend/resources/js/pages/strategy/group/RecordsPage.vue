@@ -62,6 +62,6 @@ const aside = computed(() => [{ value: '', label: word('inUse') }, { value: '1',
 
 <style scoped>
 .begin { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.filters { max-width: 48rem; margin-block-end: var(--space-3); }
+.filters { margin-block-end: var(--space-3); }
 .note { margin: 0; max-width: 75ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

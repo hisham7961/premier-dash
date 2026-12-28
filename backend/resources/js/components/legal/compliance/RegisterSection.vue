@@ -154,8 +154,6 @@ function wrong(record) {
 
 <style scoped>
 .find { padding: var(--space-1) var(--space-3); border-block-end: 1px solid var(--border); }
-.find :deep(.filters__row:empty) { display: none; }
-.find :deep(.filters__row > :first-child) { max-width: 26rem; }
 .name { font-weight: 500; color: var(--text); text-decoration: none; }
 .name:hover { text-decoration: underline; }
 .summary { display: block; font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }

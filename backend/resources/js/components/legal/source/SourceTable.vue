@@ -81,8 +81,7 @@ const addressOf = (row) => ({ name: 'legal.source', params: { source: row.id } }
 </template>
 
 <style scoped>
-.menus { max-width: 46rem; margin-block-end: var(--space-3); }
-.menus :deep(.filters__row > :first-child) { grid-column: auto; }
+.menus { margin-block-end: var(--space-3); }
 .name { font-weight: 500; color: var(--text); text-decoration: none; }
 .name:hover { color: var(--brand-ink); text-decoration: underline; }
 .cell { display: inline-block; }

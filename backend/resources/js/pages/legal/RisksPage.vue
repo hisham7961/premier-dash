@@ -255,7 +255,6 @@ function recorded() {
 .scope { margin: 0; padding: 0; list-style: none; }
 .none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .menus { margin-block-end: var(--space-3); }
-.menus :deep(.filters__row > :first-child) { grid-column: auto; }
 .clear { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 .readings {
     margin: 0;

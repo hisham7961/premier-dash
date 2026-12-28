@@ -198,7 +198,6 @@ const opened = (one) => router.push({ name: 'legal.case', params: { case: one.id
 .first__title:hover { color: var(--brand-ink); }
 .clear { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 .menus { margin-block-end: var(--space-3); }
-.menus :deep(.filters__row > :first-child) { grid-column: auto; }
 .row__cell { display: inline-block; }
 .row__kind { display: block; margin-block-end: var(--space-1); }
 .row__title { font-weight: 500; color: var(--text); text-decoration: none; }

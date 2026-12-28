@@ -234,8 +234,7 @@ function open(id) {
 <style scoped>
 .head { display: grid; gap: var(--space-3); }
 .covers { margin: 0; padding: 0; list-style: none; }
-.menus { max-width: 34rem; margin-block-end: var(--space-3); }
-.menus :deep(.filters__row > :first-child) { grid-column: auto; }
+.menus { margin-block-end: var(--space-3); }
 .clear { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 .row__cell { display: inline-block; }
 .row__title { font-weight: 500; color: var(--text); text-decoration: none; }

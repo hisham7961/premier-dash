@@ -149,8 +149,6 @@ const chooseSpan = (span) => list.set(span === OWN
 <style scoped>
 .covers { margin: 0; padding: 0; list-style: none; }
 .narrow { display: grid; gap: var(--space-1); }
-.menus { max-width: 62rem; }
-.menus :deep(.filters__row > :first-child) { grid-column: auto; }
 .narrow__also { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-4); }
 .clear { min-height: 32px; padding: 0; font: inherit; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); background: none; border: 0; cursor: pointer; }
 .clear:hover { text-decoration: underline; }

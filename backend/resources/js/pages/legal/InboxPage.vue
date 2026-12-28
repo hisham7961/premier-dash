@@ -222,8 +222,6 @@ const refusedOn = (item) => (doing.value?.item.key === item.key && (asking('star
 <style scoped>
 .lines { margin: 0; padding: 0; list-style: none; }
 .narrow { display: grid; gap: var(--space-1); justify-items: start; }
-.menus { width: 100%; max-width: 62rem; }
-.menus :deep(.filters__row > :first-child) { grid-column: auto; }
 .clear { min-height: 32px; padding: 0; font: inherit; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); background: none; border: 0; cursor: pointer; }
 .clear:hover { text-decoration: underline; }
 .missing { margin: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }

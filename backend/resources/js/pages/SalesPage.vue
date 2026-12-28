@@ -115,7 +115,7 @@ watch(() => filters.query, () => load(), { deep: true });
 
             <section class="lede">
                 <p class="t-label lede__label">{{ t(`sales.${headlineKey}`) }}</p>
-                <p class="lede__figure num">
+                <p class="t-display lede__figure num">
                     <MoneyText
                         :value="headline?.value"
                         :currency="headline?.currency"
@@ -203,9 +203,6 @@ watch(() => filters.query, () => load(), { deep: true });
 }
 .lede__figure {
     margin: var(--space-1) 0 0;
-    font-size: clamp(var(--type-5), 7vw, var(--type-6));
-    line-height: var(--leading-tight);
-    font-weight: 500;
     color: var(--text);
 }
 .lede__change {
