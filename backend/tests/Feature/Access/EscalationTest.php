@@ -284,6 +284,12 @@ final class EscalationTest extends TestCase
 
         $roles = $this->actingAs($admin->fresh())->getJson('/api/v1/admin/roles')->assertOk();
         self::assertSame($page->json('meta.grantable'), $roles->json('meta.grantable'));
+
+        // Written into the table in another order than their names have, and told in that of their names.
+        foreach ($roles->json('data') as $one) {
+            self::assertSame(collect($one['permissions'])->sort()->values()->all(), $one['permissions'], $one['key']);
+        }
+
         self::assertEqualsCanonicalizing(
             Permissions::givenByAnOwnerOnly(),
             collect($roles->json('meta.catalogue'))->pluck('permissions')->flatten(1)->where('by_an_owner_only', true)->pluck('key')->all(),
