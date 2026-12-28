@@ -32,7 +32,7 @@ Over the joined tree on 28 December 2026:
 | What the matrix rests on | `python3 tools/v7/matrix.py --all` | 420 rows; every file and test on record is still there |
 | The requirements | `python3 tools/v7/matrix.py --count` | 454 rows: 401 TESTED, 9 PARTIAL, 10 EXTERNAL_BLOCKED, 34 NOT_STARTED |
 
-A count of cases is not a count of tests passed. **Whether they pass is said by the pipeline, not by this page**: the whole suite is run by `.github/workflows/ci.yml` over each push of the branch, and part 5 below says what the last runs found. A figure here that was counted by `grep` is a count of what is written, which a data provider can multiply; a figure counted by `--list-tests` is what the runner will actually run.
+A count of cases is not a count of tests passed. **Whether they pass is said by the pipeline, not by this page**: eight jobs of `.github/workflows/ci.yml` run over every push to the branch, because a pull request stands open for it, and a ninth, the way to the release before and back in containers, is asked for by itself. Part 4 below says what those runs found. A figure here that was counted by `grep` is a count of what is written, which a data provider can multiply; a figure counted by `--list-tests` is what the runner will actually run.
 
 The documents themselves are run as tests: `DocumentsOfV7Test` reads nine pages of this release and every page of `docs/v7/data`, and fails where one names a class, a method, a file, a setting, a command or an address that is not there. `RunbookCommandTest` holds the commands [RUNBOOKS.md](RUNBOOKS.md) tells an operator to type to the commands this application registers. `SecurityTestMatrixTest` holds [the matrix of what was asked to be tried](../v4/SECURITY_TEST_MATRIX.md) to the tests it names.
 
