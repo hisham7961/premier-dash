@@ -184,6 +184,19 @@ final class FiguresAgainstATableTest extends TestCase
         $this->assertSame('none: before_coverage', $this->said('store_sales', $this->ours, from: '2026-03-01', to: '2026-03-31'));
     }
 
+    /** Today is 15 June. Tomorrow is missing for no fault of a source, and a month that has begun is told as far as it went. */
+    #[Test]
+    public function a_day_that_has_not_come_is_told_as_that_and_not_as_one_nobody_read(): void
+    {
+        $this->everythingIsReadSince('2026-04-10');
+        $this->orders($this->sources($this->ours)['store'], ['1' => ['total' => '8', 'placed_at' => '2026-06-10T10:00:00Z']]);
+
+        $ahead = $this->figure('store_sales', $this->ours, from: '2026-06-16', to: '2026-06-30');
+        $this->assertSame(['no_activity', 'These days have not come yet.', 'لم تأتِ هذه الأيام بعد.'], [$ahead->reason, $ahead->detail, $ahead->detailAr]);
+        $this->assertSame(['2026-06-01' => '8.000', '2026-07-01' => 'none: no_activity'], $this->months('store_sales', $this->ours, '2026-06-01', '2026-07-31'));
+        $this->assertSame('none: before_coverage', $this->said('store_sales', $this->ours, from: '2026-03-01', to: '2026-03-31'));
+    }
+
     /** A marketplace order the shop also carries is one sale. The same number in another shop is another. */
     #[Test]
     public function an_order_two_sources_tell_of_is_one_only_where_one_names_the_other(): void
