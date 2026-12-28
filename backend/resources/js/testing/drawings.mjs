@@ -12,9 +12,9 @@ routes.push({ path: '/probe-drawings', component: defineComponent({ setup: () =>
 const plain = (text) => text.replace(/[\u2060\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim();
 const classes = (piece) => { const names = piece.props.class; return (typeof names === 'string' ? names : '').split(/\s+/); };
 
-export async function show(component, props, { slots = {}, locale = 'en' } = {}) {
+export async function show(component, props, { slots = {}, ...reader } = {}) {
     drawn = () => h('section', { 'data-drawing': '' }, [h(component, props, slots)]);
-    const page = await openPage('/probe-drawings', { locale });
+    const page = await openPage('/probe-drawings', { locale: 'en', ...reader });
     const every = (of) => of.children.flatMap((child) => [child, ...every(child)]);
     // Whatever the frame of the page holds beside it is no part of the drawing.
     const root = page.all('section').find((piece) => 'data-drawing' in piece.props).children.find(({ tag }) => !tag.startsWith('#'));

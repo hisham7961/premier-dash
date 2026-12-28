@@ -108,6 +108,16 @@ test('a record that may not be opened is no link, and one that may leads there',
     const page = await show(await part('Bars'), { items: things.map((one, at) => ({ ...one, to: at === 0 ? '/customers/4' : null })), title: 'Customers' });
     assert.deepEqual(page.all('a').map((link) => link.props.href), ['/customers/4']);
     page.close();
+
+    // The same drawing for somebody who may open neither the thing nor the records behind it all.
+    const drawn = { items: things.map((one) => ({ ...one, to: '/customers/4' })), records: '/customers', title: 'Customers' };
+    const theirs = await show(await part('Bars'), drawn, { permissions: [] });
+    assert.deepEqual(theirs.all('a'), []);
+    assert.match(theirs.plain(), /Rosalie/);
+    theirs.close();
+    const owners = await show(await part('Bars'), drawn);
+    assert.equal(owners.all('a').length, things.length + 1);
+    owners.close();
 });
 
 test('what has no figure is named under the picture, in the way of the language it stands in', async () => {
