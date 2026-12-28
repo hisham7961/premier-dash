@@ -42,7 +42,9 @@ const numbers = computed(() => props.items.map(({ value }) => (value === null ||
 const seconds = computed(() => (props.line?.values ?? []).map((value) => (value === null ? null : Number(value))));
 const high = computed(() => Math.max(0, ...numbers.value.filter((v) => v !== null), ...seconds.value.filter((v) => v !== null)) || 1);
 const low = computed(() => Math.min(0, ...numbers.value.filter((v) => v !== null)));
-const steps = computed(() => stepsOf(low.value, high.value * 1.04, props.height > 230 ? 4 : props.height > 170 ? 3 : 2));
+/** So many of them come up one after the other that the last is there within half a second. */
+const pace = computed(() => `${Math.min(26, 420 / Math.max(1, props.items.length)).toFixed(1)}ms`);
+const steps = computed(() => (high.value === 1 && low.value === 0 && numbers.value.every((v) => !v) ? [0] : stepsOf(low.value, high.value * 1.04, props.height > 230 ? 4 : props.height > 170 ? 3 : 2)));
 const top = computed(() => Math.max(high.value * 1.04, steps.value.at(-1) ?? 0));
 const box = computed(() => ({ left: props.axis ? 46 : 0, right: width.value, top: 34, bottom: props.height - (props.names ? 26 : 4) }));
 const y = (v) => box.value.bottom - ((v - low.value) / (top.value - low.value)) * (box.value.bottom - box.value.top);
@@ -68,12 +70,15 @@ const bubble = computed(() => {
     const words = near.value === null ? short(post.v ?? 0) : full(post.value);
     const w = Math.max(54, words.length * 7.6 + 22);
 
-    return { ...post, words, w, left: Math.min(width.value - w, Math.max(0, post.mid - w / 2)), top: Math.max(0, post.y - 33) };
+    // What went below the line says its figure below it, where no neighbour stands.
+    const under = post.v < 0 && post.y + post.tall + 34 < box.value.bottom + 6;
+
+    return { ...post, words, w, under, left: Math.min(width.value - w, Math.max(0, post.mid - w / 2)), top: under ? post.y + post.tall + 8 : Math.max(0, post.y - 33) };
 });
 </script>
 
 <template>
-  <div ref="host" class="posts" :class="`hue-${hue}`">
+  <div ref="host" class="posts" :class="`hue-${hue}`" :style="{ '--pace': pace }">
     <svg :width="width" :height="height" role="img" tabindex="0" :aria-label="said" v-on="on">
       <g v-if="axis" class="posts__axis">
         <g v-for="v in steps" :key="v"><line :x1="box.left" :x2="box.right" :y1="y(v)" :y2="y(v)" :class="{ floor: v === 0 }" /><text :x="0" :y="y(v) + 4">{{ short(v) }}</text></g>
@@ -88,7 +93,7 @@ const bubble = computed(() => {
       <path v-if="course" :d="course" class="posts__line" />
       <template v-if="course"><circle v-for="(v, i) in seconds" v-show="v !== null && slot > 20" :key="i" :cx="posts[i]?.mid" :cy="y(v ?? 0)" r="3.4" class="posts__dot" /></template>
       <g v-if="bubble && bubble.v !== null" class="posts__bubble">
-        <path :d="`M${bubble.mid - 6} ${bubble.top + 24}l6 7l6 -7z`" /><rect :x="bubble.left" :y="bubble.top" :width="bubble.w" height="25" rx="12.5" /><text :x="bubble.left + bubble.w / 2" :y="bubble.top + 17">{{ bubble.words }}</text>
+        <path :d="bubble.under ? `M${bubble.mid - 6} ${bubble.top + 1}l6 -7l6 7z` : `M${bubble.mid - 6} ${bubble.top + 24}l6 7l6 -7z`" /><rect :x="bubble.left" :y="bubble.top" :width="bubble.w" height="25" rx="12.5" /><text :x="bubble.left + bubble.w / 2" :y="bubble.top + 17">{{ bubble.words }}</text>
       </g>
     </svg>
   </div>
@@ -101,7 +106,7 @@ svg { display: block; direction: ltr; overflow: visible; font-family: var(--face
 .posts__axis line.floor { stroke-dasharray: none; stroke: var(--rest-lit); }
 .posts__axis text { font-size: 12px; fill: var(--text-3); }
 .posts__level { stroke: var(--now); stroke-dasharray: 4 5; opacity: 0.75; }
-.post__body { transform-box: fill-box; transform-origin: 50% 100%; animation: rise 620ms var(--spring) both; animation-delay: calc(var(--i) * 26ms); }
+.post__body { transform-box: fill-box; transform-origin: 50% 100%; animation: rise 620ms var(--spring) both; animation-delay: calc(var(--i) * var(--pace)); }
 @keyframes rise { from { transform: scaleY(0.02); } }
 .post--now .post__body { fill: var(--now-fill); }
 .post--near:not(.post--now) .post__body { filter: brightness(1.18); }

@@ -70,3 +70,6 @@
 @keyframes mark-grow { from { opacity: 0; transform: scale(0.5); } }
 @media (forced-colors: active) { .mk { forced-color-adjust: none; } }
 @media print { .mk { print-color-adjust: exact; } }
+
+/* A drawing stands left to right because time does; a name in it reads the way its first letter reads, so "31 to 60" keeps its order. */
+svg text { unicode-bidi: plaintext; }

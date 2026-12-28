@@ -3,6 +3,7 @@
  * One bubble for one of them, as large as its amount: the largest in the middle and the others packed round it, so that how much
  * hangs on how few is seen at once. `items`: { key, name, value, kind, to }; a `kind` of `open` is a ring.
  */
+import { wideAs } from '../charts/scale.js';
 import { computed, ref } from 'vue';
 import { useWidth } from '../charts/width.js';
 import { usePointer } from '../charts/pointer.js';
@@ -41,7 +42,7 @@ function laid(all, w, h) {
 }
 const drawn = computed(() => laid([...props.items].filter(({ value }) => Number(value) > 0).sort((a, b) => Number(b.value) - Number(a.value)), Math.max(200, width.value), props.height));
 /** A name stands in its bubble whole or not at all: pointing says it then. */
-const lettered = computed(() => drawn.value.map((one, i) => { const lines = one.r > 25 ? turned(one.name, one.r * 1.62, { each: 6.8, most: one.r > 58 ? 3 : 2 }) : null; return { ...one, i, lines: lines ?? [], says: one.r > 21 }; }));
+const lettered = computed(() => drawn.value.map((one, i) => { const lines = one.r > 25 ? turned(one.name, one.r * 1.62, { each: 6.8, most: one.r > 58 ? 3 : 2 }) : null; return { ...one, i, lines: lines ?? [], says: one.r > Math.max(21, wideAs(short(one.value), 7.6) / 1.7) }; }));
 const { at: near, on } = usePointer({ count: () => drawn.value.length, chosen, to: (i) => drawn.value[i]?.to ?? null, find: (event, place) => { const [px, py] = [event.clientX - place.left, event.clientY - place.top]; const found = drawn.value.findIndex((one) => Math.hypot(one.x - px, one.y - py) <= one.r + 2); return found < 0 ? null : found; } });
 const told = computed(() => (near.value === null ? null : drawn.value[near.value]));
 const said = computed(() => `${props.label}: ${drawn.value.slice(0, 8).map((one) => `${one.name} ${short(one.value)}`).join('، ')}`);
@@ -63,13 +64,15 @@ const said = computed(() => `${props.label}: ${drawn.value.slice(0, 8).map((one)
 <style scoped>
 .bubbles { position: relative; min-width: 0; }
 svg { display: block; direction: ltr; font-family: var(--face); }
-.bubble { cursor: pointer; transform-box: fill-box; transform-origin: 50% 50%; animation: blow 520ms var(--spring) both; animation-delay: calc(var(--i) * 9ms); }
+.bubble { cursor: pointer; transform-box: fill-box; transform-origin: 50% 50%; animation: blow 520ms var(--spring) both; animation-delay: calc(var(--i) * 6ms); }
 @keyframes blow { from { opacity: 0; transform: scale(0.2); } }
 .bubble circle { transition: fill var(--time-quick); }
 .bubble--best circle { fill: var(--text); }
 .bubble--best text { fill: var(--bubble-ink, var(--fill-b)); }
 .bubble--rest circle { fill: var(--bubble-rest, var(--hue, var(--orchid-hue))); }
 .bubble--rest text { fill: var(--bubble-rest-ink, var(--orchid-on)); }
+.block .bubble--rest circle { fill: white; }
+.block .bubble--rest text { fill: black; }
 .bubble--open circle { fill: transparent; stroke: var(--text); stroke-width: 3; }
 .bubble--open text { fill: var(--text); }
 .bubble.near circle { fill: var(--now); }

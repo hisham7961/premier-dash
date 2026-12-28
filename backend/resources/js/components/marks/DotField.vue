@@ -54,7 +54,7 @@ defineExpose({ each });
 <style scoped>
 .field { min-width: 0; }
 svg { display: block; direction: ltr; overflow: visible; font-family: var(--face); font-variant-numeric: tabular-nums; }
-.dot { fill: var(--hue); animation: drop 380ms var(--spring) both; animation-delay: calc(var(--row) * 16ms + var(--i) * 18ms); }
+.dot { fill: var(--hue); animation: drop 380ms var(--spring) both; animation-delay: calc(var(--row) * 12ms + var(--i) * 14ms); }
 .dot--now { fill: var(--now); }
 @keyframes drop { from { opacity: 0; transform: translateY(-14px); } }
 .head text { text-anchor: middle; font-size: 12px; fill: var(--text-3); }
