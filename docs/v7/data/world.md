@@ -34,8 +34,9 @@ Every register of the center holds rows in `small` and in `usual`, so that a pag
 empty state: a name that runs past its column, figures far apart, more than one currency where the table carries
 money, days over months, and one row whose state is not the usual one. Each company's rows stay inside that company.
 
-The rows are written on four rungs over the months a world reaches back (`EnterpriseCenter::RUNGS`), and not on a
-day of their own, because the clock does its work at the end of every day a world lives and that costs minutes. What
+The rows are written on four rungs over the months a world reaches back — the `RUNGS` of
+`tools/screens/demo/EnterpriseCenter.php` — and not on a day of their own, because the clock does its work at the
+end of every day a world lives and that costs minutes. What
 a row is *about* — the stretch an improvement covers, the day a table was written, the months a budget plans, the
 years a term runs — is free, and differs from row to row.
 
