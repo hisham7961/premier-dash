@@ -51,7 +51,7 @@ A page is kept until something it rests on moves (`TowerMoved`), and says from w
 
 ## The pages of its own
 
-`/enterprise/tower/alerts/:alert` (one matter: take, put off, bring back, close), `/enterprise/tower/requests/:request` (one request of the center, for whoever answers it and has nothing to do in the legal center; the one gate decides) and `/enterprise/tower/weights`. The first page of the center is `/enterprise`. On the phone other weights are read and not proposed.
+`/enterprise/tower/alerts/:alert` (one matter: take, put off, bring back, close), `/enterprise/tower/requests/:request` (one request of the center, for whoever answers it and has nothing to do in the legal center; the one gate decides, and a request tells nobody of what they may not read: `ARequestTellsWhatItsReaderMayReadTest::an_improvement_and_a_loss_are_told_by_no_request_to_whoever_may_not_read_them`) and `/enterprise/tower/weights`. The first page of the center is `/enterprise`. On the phone other weights are read and not proposed.
 
 ## Where else it is told
 
