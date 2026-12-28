@@ -79,6 +79,13 @@ export function createStage(canvas, options = {}) {
     options.first?.then(() => { pictured = true; if (!closed) nearer(); });
     let whole = false; // nothing is drawn before everything of the first picture is there: half a picture costs its programs twice
     let looked = { far: 0, x: 0, z: 0 };
+    let rims = { top: 0, right: 0, bottom: 0, left: 0, ...options.rims }; // so much of the picture lies under the panels of the page: the house stands in what is left, sky and ground go on beneath them
+    /** What is left of the picture: `{x, y, w, h}` in CSS pixels, never less than a third of it. */
+    const free = () => {
+        const [w, h] = [canvas.clientWidth || 16, canvas.clientHeight || 9];
+        const [wide, high] = [Math.min(1, (w * 0.67) / Math.max(1, rims.left + rims.right)), Math.min(1, (h * 0.67) / Math.max(1, rims.top + rims.bottom))];
+        return { x: rims.left * wide, y: rims.top * high, w: w - (rims.left + rims.right) * wide, h: h - (rims.top + rims.bottom) * high };
+    };
     let hand = null; // arrange: whoever takes the taps while somebody arranges the floor
     let low = 0; // how far the walls are down for it, and how far they have to go
     let lowTo = 0;
@@ -90,12 +97,14 @@ export function createStage(canvas, options = {}) {
     let place = null; // what was last told to onPlace
     let shadowed = 1; // how strong the shadows of the sun are on a floor
     const known = { marks: new Map() };
+    let hour_ = null; // the hour in the office, once it is told
     const outside = () => Boolean(tower?.outside());
     const fetchTower = () => (towering ??= import('./tower/index.js').then(({ createTower }) => {
         if (closed) return;
         const next = createTower({ scene, surfaces, rooms, furniture, paper, sign: options.sign, colours: { ...COLOURS, ...options.marks }, invalidate });
+        next.hour(hour_);
         next.setLight(mood);
-        next.size(canvas.clientWidth || 16, canvas.clientHeight || 9);
+        next.size(free(), canvas.clientWidth || 16, canvas.clientHeight || 9);
         if (world) next.setWorld(world, Math.max(0, world.floors.indexOf(current)));
         for (const id of at_work) next.work(id, true);
         for (const id of in_meeting) next.meeting(id, true);
@@ -157,10 +166,12 @@ export function createStage(canvas, options = {}) {
         if (!w || !h) return;
         renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio ?? 1, STEPS[step].dense));
         renderer.setSize(w, h, false);
-        marks.size(h * renderer.getPixelRatio(), renderer.getPixelRatio());
-        camera.aspect = w / h;
+        const open = free();
+        marks.size(open.h * renderer.getPixelRatio(), renderer.getPixelRatio());
+        camera.aspect = open.w / open.h;
+        if (open.w === w && open.h === h) camera.clearViewOffset(); else camera.setViewOffset(open.w, open.h, -open.x, -open.y, w, h);
         rig.over(null, camera.aspect);
-        tower?.size(w, h);
+        tower?.size(open, w, h);
         if (!drawn) rig.jump();
         invalidate();
     }
@@ -188,7 +199,7 @@ export function createStage(canvas, options = {}) {
         if (Math.abs(eye.x - back.x / flat) + Math.abs(eye.y - back.z / flat) > 1e-4) { eye.set(back.x / flat, back.z / flat); stale = true; furniture.turned(eye); glow.turned(eye); if (inTower) tower.stood(); }
         if (current && !inTower && (Math.abs(looked.far - now.far) > now.far * 0.04 || Math.hypot(looked.x - now.x, looked.z - now.z) > now.far * 0.03)) {
             looked = { far: now.far, x: now.x, z: now.z };
-            const high = canvas.clientHeight * renderer.getPixelRatio();
+            const high = free().h * renderer.getPixelRatio();
             furniture.look((x, z) => rig.measure(high, camera.position.distanceTo(at.set(x, (current?.level ?? 0) + now.y, z))), STEPS[step].near);
         }
     }
@@ -375,7 +386,7 @@ export function createStage(canvas, options = {}) {
             const [dx, dy] = [head.x - foot.x, head.y - foot.y];
             const t = Math.min(1, Math.max(0, ((px - foot.x) * dx + (py - foot.y) * dy) / (dx * dx + dy * dy || 1)));
             const off = Math.hypot(px - foot.x - dx * t, py - foot.y - dy * t);
-            const wide = Math.max(rig.measure(canvas.clientHeight, foot.far) * 0.3, coarse ? 24 : 8);
+            const wide = Math.max(rig.measure(free().h, foot.far) * 0.3, coarse ? 24 : 8);
             if (off <= wide && (!best || off / wide + foot.far * 0.002 < best.score)) best = { id: p.id, score: off / wide + foot.far * 0.002 };
         }
         if (best) return { kind: 'figure', id: best.id };
@@ -416,7 +427,7 @@ export function createStage(canvas, options = {}) {
     };
 
     const hush = listen(canvas, {
-        view, under: under_, reach: () => (outside() ? 40 / Math.max(1, canvas.clientWidth) : 1 / rig.measure(Math.max(1, canvas.clientHeight))),
+        view, under: under_, reach: () => (outside() ? 40 / Math.max(1, canvas.clientWidth) : 1 / rig.measure(Math.max(1, free().h))),
         onTap: (e) => hand && !outside() ? hand.tap(e) : options.onPick?.(pick(e.clientX, e.clientY, e.pointerType !== 'mouse')),
         onHover: (e) => { if (outside()) { const floor = e && tower.under(rayTo(e.clientX, e.clientY)); tower.hover(floor?.index); canvas.style.cursor = floor ? 'pointer' : ''; } else if (hand) { hand.hover(e); return; } else if (tower) canvas.style.cursor = ''; if (options.onHover) options.onHover(e ? pick(e.clientX, e.clientY) : null); },
         floor(n) {
@@ -496,7 +507,7 @@ export function createStage(canvas, options = {}) {
         onDrawn(fn) { after.add(fn); return () => after.delete(fn); },
         busy(key, yes) { if (yes) busy.add(key); else busy.delete(key); if (yes) invalidate(); },
         invalidate,
-        seen(floorId, x, z) { const p = project(floorId, x, 1, z); return { seen: p.seen, px: rig.measure(canvas.clientHeight * renderer.getPixelRatio(), p.far) * (tower?.on() ? 0.6 : 1) }; }, // tower: behind the glass of the house a plainer figure is enough
+        seen(floorId, x, z) { const p = project(floorId, x, 1, z); return { seen: p.seen, px: rig.measure(free().h * renderer.getPixelRatio(), p.far) * (tower?.on() ? 0.6 : 1) }; }, // tower: behind the glass of the house a plainer figure is enough
         project, pick,
         select(id) {
             chosen = id;
@@ -508,7 +519,9 @@ export function createStage(canvas, options = {}) {
         mark(id, what) { marks.mark(id, what && { ...what, high: what.high ?? reaches(what) }); if (what) known.marks.set(id, what.mark); else known.marks.delete(id); tower?.mark(id, what?.mark); ringsStale = true; invalidate(); },
         shown: () => (tower?.on() ? world.floors.map((f) => f.id) : current ? [(next ?? current).id] : []),
         /** Where the lines to the plates of the floors begin; empty while the house is not seen. */
-        floorSpots: () => (outside() ? tower.spots(canvas.clientWidth, canvas.clientHeight) : []),
+        floorSpots: () => (outside() ? tower.spots(free()) : []),
+        /** So much of the picture lies under the panels of the page, in CSS pixels; the house glides into what is left. */
+        setRims(next) { if (['top', 'right', 'bottom', 'left'].every((side) => (next[side] ?? 0) === rims[side])) return; rims = { top: 0, right: 0, bottom: 0, left: 0, ...next }; size(); if (still) { rig.jump(); tower?.street()?.jump(); } },
         tower: () => tower, // for the look tool and tests
         door(id, part) { if (rooms.door(id, part)) recast(); },
         lift(floorId, part) { if (rooms.lift(floorId, part)) recast(); },
@@ -528,7 +541,7 @@ export function createStage(canvas, options = {}) {
         /** Draws what belongs to a piece where it is held: `where(pose)`; null: in its place again. */
         carry(piece, where) { for (const t of furniture.carry(piece, where)) marks.shadeOf(t); recast(); },
         ray: (clientX, clientY) => { const r = rayTo(clientX, clientY); const y = r.origin.y - (current?.level ?? 0); return { x: r.origin.x, y, z: r.origin.z, dx: r.direction.x, dy: r.direction.y, dz: r.direction.z }; },
-        measure: () => rig.measure(Math.max(1, canvas.clientHeight)),
+        measure: () => rig.measure(Math.max(1, free().h)),
         outside,
         chair(seatId, place) { const t = furniture.chair(seatId, place); if (t && t.floor === current?.id) { marks.shadeOf(t); recast(); } },
         /** The screens and the lamp of a place, and the light and the screen of a meeting room: only while somebody works there, or a meeting is held. */
@@ -536,7 +549,7 @@ export function createStage(canvas, options = {}) {
         meeting(roomId, yes) { switch_(in_meeting, roomId, yes); tower?.meeting(roomId, yes); },
         /** Folders in the trays, cards on the boards: counts of records, by the id of the piece. */
         counts(list) { furniture.counts(list ?? {}); recast(); },
-        setHour(hour) { light.hour(hour ?? null); recast(); },
+        setHour(hour) { hour_ = hour ?? null; light.hour(hour_); tower?.hour(hour_); recast(); },
         setLight(name) { if (name !== mood) { mood = name; paint(); } },
         setMotion(motion) { still = motion === 'still'; },
         setQuality(quality) { asked = quality; if (quality !== 'auto') step = quality; watch.restart(step); fitQuality(); },

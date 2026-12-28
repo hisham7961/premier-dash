@@ -90,6 +90,6 @@ h3 { margin: 0; font-size: 15px; font-weight: 650; overflow-wrap: anywhere; }
 .panel__acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .panel__rooms { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .panel__rooms button { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; font-size: 13.5px; text-align: start; cursor: pointer; }
-.panel__rooms button:hover { border-color: var(--hq-teal); }
+.panel__rooms button:hover { border-color: var(--hq-chosen); }
 .panel__rooms button:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 1px; }
 </style>

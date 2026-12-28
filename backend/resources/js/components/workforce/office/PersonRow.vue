@@ -11,6 +11,8 @@ import { useI18n } from '../../../i18n/index.js';
 const props = defineProps({
     one: { type: Object, required: true },
     chosen: { type: Boolean, default: false },
+    /** Close together, where what kind of being it is is told by the shape of the face and by its mark. */
+    brief: { type: Boolean, default: false },
 });
 defineEmits(['pick']);
 
@@ -21,10 +23,10 @@ const about = computed(() => props.one.doing?.title ?? saidIn(props.one.why, loc
 </script>
 
 <template>
-  <button type="button" class="person" :class="{ 'person--chosen': chosen }" :aria-pressed="chosen" @click="$emit('pick', one.id)">
+  <button type="button" class="person" :class="{ 'person--chosen': chosen, 'person--brief': brief }" :aria-pressed="chosen" @click="$emit('pick', one.id)">
     <WhoFace :who="who" :size="38" />
     <span class="person__words">
-      <span class="person__name"><bdi>{{ inLocale(who, 'name', locale) }}</bdi><small>{{ t(`workforce.parts.being.${one.being === 'ai' ? 'ai' : 'human'}`) }}</small></span>
+      <span class="person__name"><bdi>{{ inLocale(who, 'name', locale) }}</bdi><small :class="{ 'sr-only': brief }">{{ t(`workforce.parts.being.${one.being === 'ai' ? 'ai' : 'human'}`) }}</small></span>
       <span class="person__state"><MarkSign :sign="signOf(one)" :size="14" />{{ saidIn(one.said, locale) }}<template v-if="one.doing?.steps_said">{{ locale === 'ar' ? '، ' : ', ' }}{{ isolateFigures(saidIn(one.doing.steps_said, locale)) }}</template></span>
       <bdi v-if="about" class="person__about">{{ isolateFigures(about) }}</bdi>
     </span>
@@ -35,23 +37,29 @@ const about = computed(() => props.one.doing?.title ?? saidIn(props.one.why, loc
 .person {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    gap: 10px;
+    align-items: center;
+    gap: 11px;
     width: 100%;
-    padding: 9px 10px;
+    padding: 8px 10px;
     font: inherit;
     text-align: start;
     color: var(--hq-ink);
     background: none;
     border: 0;
-    border-radius: 12px;
+    border-radius: 18px;
     cursor: pointer;
 }
 .person:hover { background: var(--hq-tint); }
-.person:focus-visible { outline: 2px solid var(--hq-teal-ink); outline-offset: -2px; }
+.person:focus-visible { outline: 2px solid var(--hq-lead); outline-offset: -2px; }
 .person--chosen { background: var(--hq-tint); }
 .person__words { display: grid; gap: 1px; min-width: 0; }
 .person__name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-size: 14px; line-height: 1.5; font-weight: 650; overflow-wrap: anywhere; }
 .person__name small { font-size: 12px; font-weight: 500; color: var(--hq-muted); }
 .person__state { display: flex; align-items: center; gap: 6px; font-size: 12.5px; line-height: 1.5; color: var(--hq-muted); }
 .person__about { font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+/* Name and state in one line, and beneath them what it is about. */
+.person--brief { padding-block: 6px; }
+.person--brief .person__words { grid-template-columns: auto minmax(0, 1fr); gap: 0 10px; align-items: baseline; }
+.person--brief .person__state { justify-self: end; }
+.person--brief .person__about { grid-column: 1 / -1; font-size: 12.5px; }
 </style>

@@ -42,11 +42,16 @@ const acts = computed(() => [
 </template>
 
 <style scoped>
-.tools { display: flex; align-items: center; gap: 2px; width: fit-content; padding: 4px; background: var(--hq-card); border: 1px solid var(--hq-line); border-radius: 14px; box-shadow: var(--e2); }
-.tools__one { display: grid; place-items: center; width: 40px; height: 40px; color: var(--hq-ink); background: none; border: 0; border-radius: 10px; cursor: pointer; }
+.tools { display: flex; align-items: center; gap: 2px; width: fit-content; padding: 5px; color: var(--hq-ink); background: var(--hq-glass); border-radius: 27px; box-shadow: inset 0 0 0 1px var(--hq-glass-rim), var(--hq-glass-shade); }
+.tools__one { display: grid; place-items: center; width: 42px; height: 42px; color: inherit; background: none; border: 0; border-radius: 99px; cursor: pointer; }
 .tools__one:hover { background: var(--hq-tint); }
-.tools__one--on, .tools__one--on:hover { color: var(--hq-on-teal); background: var(--hq-teal); }
-.tools__one:focus-visible { outline: 2px solid var(--hq-teal-ink); outline-offset: -2px; }
+.tools__one--on, .tools__one--on:hover { color: var(--hq-on-chosen); background: var(--hq-chosen); }
+.tools__one:focus-visible { outline: 2px solid var(--hq-lead); outline-offset: -2px; }
 .tools__draw { flex: none; margin-inline-start: 6px; }
 @media (max-width: 480px) { .tools { max-width: calc(100% - 12px); } .tools__one { flex: 0 1 36px; min-width: 28px; } .tools__draw { margin-inline-start: 2px; } }
+@media (min-width: 1000px) {
+    .tools { flex-direction: column; }
+    .tools__draw { order: -1; flex-direction: column; width: 100%; margin: 0 0 4px; padding: 3px; border-radius: 21px; }
+    .tools__draw :deep(button) { min-height: 40px; padding: 0 4px; font-size: 12px; font-weight: 600; }
+}
 </style>

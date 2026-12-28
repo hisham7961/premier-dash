@@ -176,7 +176,7 @@ const rooms = computed(() => (drawn.value && isPlan.value ? drawn.value.floor.ro
 .stage__box { position: relative; width: 100%; height: 100%; }
 .stage--plan .stage__box { width: min(100%, calc(var(--stage-height) * var(--wide, 1.4))); height: auto; aspect-ratio: var(--wide, 1.4); }
 .stage__hand { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; user-select: none; outline-offset: -3px; }
-.stage__hand:focus-visible { outline: 3px solid var(--hq-teal); }
+.stage__hand:focus-visible { outline: 3px solid var(--hq-chosen); }
 .stage__name { position: absolute; top: 0; left: 0; visibility: hidden; max-width: 190px; padding: 2px 9px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 1px solid var(--hq-plate-edge); border-radius: 7px; background: var(--hq-plate); color: var(--hq-ink); font-size: 12px; line-height: 1.6; font-weight: 600; pointer-events: none; }
 .stage__wrong { position: absolute; top: 0; left: 0; visibility: hidden; display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid var(--surface); border-radius: 50%; background: var(--danger-fill); color: var(--text-on-brand); pointer-events: none; }
 .stage__bar { position: absolute; top: 0; left: 0; visibility: hidden; display: flex; gap: 2px; padding: 3px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface); }

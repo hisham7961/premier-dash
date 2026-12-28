@@ -73,7 +73,7 @@ const columns = computed(() => ['who', 'state', 'doing', 'place', 'since'].map((
 .list__search { max-width: 420px; }
 .list__who { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 8px; margin-inline-start: -8px; font: inherit; text-align: start; color: inherit; background: none; border: 0; border-radius: 10px; cursor: pointer; }
 .list__who:hover, .list__who--chosen { background: var(--hq-tint); }
-.list__who:focus-visible { outline: 2px solid var(--hq-teal-ink); outline-offset: 0; }
+.list__who:focus-visible { outline: 2px solid var(--hq-lead); outline-offset: 0; }
 .list__who > :last-child, .list__state > :last-child, .list__doing, .list__place { display: grid; gap: 1px; min-width: 0; }
 .list__name { font-weight: 650; }
 .list small { font-size: 12.5px; line-height: 1.5; color: var(--hq-muted); }

@@ -28,6 +28,6 @@ const ICONS = { done: 'check', kept: 'check', running: 'running', waiting: 'pend
 .steps li > :first-child { margin-block-start: 3px; }
 .steps span { display: flex; flex-wrap: wrap; gap: 0 8px; overflow-wrap: anywhere; }
 .steps small { font-size: 12.5px; color: var(--hq-muted); }
-.steps__one--done > :first-child, .steps__one--kept > :first-child { color: var(--hq-teal-ink); }
+.steps__one--done > :first-child, .steps__one--kept > :first-child { color: var(--hq-lead); }
 .steps .steps__one--running { font-weight: 650; color: var(--hq-ink); }
 </style>

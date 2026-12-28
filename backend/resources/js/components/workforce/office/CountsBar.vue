@@ -31,7 +31,7 @@ const seen = computed(() => (props.model ? ['lamp', 'folders', 'cards', 'carries
     <ul class="counts__all">
       <li v-for="one in counts" :key="one.key">
         <button type="button" class="counts__one" :class="{ 'counts__one--open': open === one.key }" :aria-expanded="open === one.key" :disabled="one.count === 0" @click="$emit('open', open === one.key ? null : one.key)">
-          <MarkSign :sign="one.sign" :size="20" /><span>{{ word(`standings.${one.key}`) }}</span><strong class="num">{{ one.count }}</strong>
+          <MarkSign :sign="one.sign" :size="16" /><span>{{ word(`standings.${one.key}`) }}</span><strong class="num">{{ one.count }}</strong>
         </button>
       </li>
     </ul>
@@ -49,26 +49,29 @@ const seen = computed(() => (props.model ? ['lamp', 'folders', 'cards', 'carries
 </template>
 
 <style scoped>
-.counts { display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: var(--hq-card); border: 1px solid var(--hq-line); border-radius: 14px; }
-.counts__all { display: flex; flex: 1; flex-wrap: wrap; gap: 0 2px; min-width: 0; margin: 0; padding: 0; list-style: none; }
-.counts__one { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 7px; font: inherit; font-size: 13.5px; color: var(--hq-ink); background: none; border: 0; border-radius: 10px; cursor: pointer; }
-.counts__one strong { font-size: 18px; line-height: 1; font-weight: 650; }
+.counts { display: flex; align-items: stretch; gap: 4px; padding: 6px; color: var(--hq-ink); background: var(--hq-glass); border-radius: 26px; box-shadow: inset 0 0 0 1px var(--hq-glass-rim), var(--hq-glass-shade); backdrop-filter: blur(14px) saturate(1.25); }
+.counts__all { display: grid; grid-auto-flow: column; grid-auto-columns: auto; flex: 1; justify-content: space-between; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.counts__one { display: grid; grid-template-columns: auto auto; align-content: center; justify-content: center; align-items: center; gap: 1px 6px; width: 100%; height: 100%; min-height: 60px; padding: 5px 9px; font: inherit; color: var(--hq-ink); background: none; border: 0; border-radius: 20px; cursor: pointer; transition: background-color var(--time-quick, 160ms); }
+.counts__one > span { grid-row: 2; font-size: 12px; line-height: 17px; font-weight: 500; white-space: nowrap; }
+.counts__one > .sign { grid-row: 2; }
+.counts__one > strong { grid-area: 1 / 1 / 2 / 3; justify-self: start; font-size: 26px; line-height: 28px; font-weight: 700; }
 .counts__one:hover:not(:disabled) { background: var(--hq-tint); }
-.counts__one:disabled { color: var(--hq-muted); cursor: default; }
-.counts__one--open, .counts__one--open:hover { background: var(--hq-tint); box-shadow: inset 0 0 0 1.5px var(--hq-teal-ink); }
-.counts__one:focus-visible, .counts__why:focus-visible { outline: 2px solid var(--hq-teal-ink); outline-offset: 1px; }
-.counts__why { flex: none; min-height: 40px; padding: 4px 12px; font: inherit; font-size: 13px; font-weight: 600; color: var(--hq-teal-ink); background: none; border: 0; border-radius: 10px; cursor: pointer; }
-.counts__why:hover { background: var(--hq-tint); }
+.counts__one:disabled { cursor: default; }
+.counts__one:disabled, .counts__one:disabled strong { color: var(--hq-muted); font-weight: 500; }
+.counts__one--open, .counts__one--open:hover:not(:disabled) { color: var(--hq-on-chosen); background: var(--hq-chosen); }
+.counts__one:focus-visible, .counts__why:focus-visible { outline: 2px solid var(--hq-lead); outline-offset: 1px; }
+.counts__why { flex: none; max-width: 74px; min-height: 44px; padding: 4px 12px; font: inherit; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--hq-ink); background: var(--hq-tint); border: 0; border-radius: 20px; cursor: pointer; }
+.counts__why:hover { color: var(--hq-on-chosen); background: var(--hq-chosen); }
 .legend { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.6; }
 .legend li { display: flex; align-items: flex-start; gap: 10px; }
 .legend li > :first-child:not(:last-child) { margin-block-start: 1px; }
 .legend strong { font-weight: 650; }
 .legend--plain { gap: 6px; color: var(--text-muted); }
 .legend__more { margin: 18px 0 8px; font-size: 14px; font-weight: 650; }
-@media (max-width: 899px) {
-    .counts { flex-direction: column; align-items: stretch; padding: 6px; }
-    .counts__all { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .counts__one { width: 100%; padding-inline: 8px; font-size: 13.5px; text-align: start; }
-    .counts__one strong { margin-inline-start: auto; font-size: 18px; }
+@media (max-width: 999px) {
+    .counts { flex-direction: column; background: var(--hq-card); box-shadow: none; backdrop-filter: none; }
+    .counts__all { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+    .counts__why { max-width: none; }
 }
+@media (max-width: 599px) { .counts__all { grid-template-columns: repeat(2, minmax(0, 1fr)); } .counts__one { justify-content: start; padding-inline: 14px; } }
 </style>

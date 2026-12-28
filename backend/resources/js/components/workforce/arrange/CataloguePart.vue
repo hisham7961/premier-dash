@@ -76,7 +76,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .cat__tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
 .tile { display: grid; justify-items: center; align-content: start; gap: 4px; width: 100%; height: 100%; padding: 6px 4px 8px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--hq-card); color: var(--text); font: inherit; font-size: 12px; line-height: 1.4; cursor: grab; touch-action: none; user-select: none; }
 .tile img { width: 100%; max-width: 96px; height: auto; pointer-events: none; }
-.tile:hover:not(:disabled), .room:hover:not(:disabled) { border-color: var(--hq-teal); }
+.tile:hover:not(:disabled), .room:hover:not(:disabled) { border-color: var(--hq-chosen); }
 .tile:focus-visible, .room:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
 .tile:disabled, .room:disabled { cursor: default; opacity: 0.6; }
 .cat__rooms { display: grid; gap: 6px; }

@@ -67,7 +67,7 @@ h4 { margin: 4px 0 0; font-size: 13px; font-weight: 650; }
 .has { display: grid; justify-items: start; gap: 8px; }
 .has ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .has button:not(.btn) { padding: 5px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; font-size: 12.5px; cursor: pointer; }
-.has button:not(.btn):hover { border-color: var(--hq-teal); }
+.has button:not(.btn):hover { border-color: var(--hq-chosen); }
 .has button:not(.btn):focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 1px; }
 .has p { margin: 0; font-size: 13px; color: var(--text-muted); }
 </style>

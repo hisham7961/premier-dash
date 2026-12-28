@@ -8,6 +8,8 @@ const props = defineProps({
     title: { type: String, required: true },
     /** It was opened by somebody, takes the focus and can be closed again. */
     closes: { type: Boolean, default: false },
+    /** `glass` over the house, `need` for whoever needs somebody. */
+    look: { type: String, default: null },
 });
 const emit = defineEmits(['close']);
 const { t } = useI18n();
@@ -26,7 +28,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section ref="card" class="card" :class="{ 'card--closes': closes }" :aria-label="title" @keydown.esc="(event) => { if (closes) { event.stopPropagation(); emit('close'); } }">
+  <section ref="card" class="card" :class="[look && `card--${look}`, { 'card--closes': closes }]" :aria-label="title" @keydown.esc="(event) => { if (closes) { event.stopPropagation(); emit('close'); } }">
     <header class="card__head">
       <h2 ref="heading" tabindex="-1"><bdi>{{ title }}</bdi></h2>
       <slot name="beside" />
@@ -37,16 +39,34 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.card { display: flex; flex-direction: column; min-width: 0; min-height: 0; color: var(--hq-ink); background: var(--hq-card); border: 1px solid var(--hq-line); border-radius: 16px; }
-.card__head { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 16px 2px; }
-.card__head h2 { flex: 1; min-width: 0; margin: 0; font-size: 15px; line-height: 1.5; font-weight: 650; overflow-wrap: anywhere; }
+.card { display: flex; flex-direction: column; min-width: 0; min-height: 0; color: var(--hq-ink); background: var(--hq-card); border-radius: 28px; }
+/* On glass over the house. */
+.card--glass { border-radius: 24px; background: var(--hq-glass); box-shadow: inset 0 0 0 1px var(--hq-glass-rim), var(--hq-glass-shade); backdrop-filter: blur(14px) saturate(1.25); }
+/* The one block of lime on the page: somebody is needed here. */
+.card--need {
+    --hq-ink: var(--hq-on-need);
+    --hq-muted: #3b460b;
+    --hq-lead: var(--hq-on-need);
+    --hq-tint: rgb(13 17 5 / 0.09);
+    --text: var(--hq-on-need);
+    --text-2: var(--hq-on-need);
+    --text-3: #3b460b;
+    --control: rgb(13 17 5 / 0.09);
+    --control-lit: rgb(13 17 5 / 0.16);
+    background: linear-gradient(165deg, var(--hq-need-a), var(--hq-need-b));
+}
+.card__head { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 12px 20px 2px; }
+.card__head h2 { flex: 1; min-width: 0; margin: 0; font-size: 16px; line-height: 1.45; font-weight: 700; overflow-wrap: anywhere; }
+.card--glass .card__head { min-height: 44px; padding: 10px 18px 0; }
+.card--glass .card__head h2 { font-size: 14px; }
 .card__head h2:focus { outline: none; }
-.card__close { display: grid; place-items: center; flex: none; width: 40px; height: 40px; margin-inline-end: -10px; color: var(--hq-muted); background: none; border: 0; border-radius: 10px; cursor: pointer; }
-.card__close:hover { color: var(--hq-ink); background: var(--hq-tint); }
-.card__close:focus-visible { outline: 2px solid var(--hq-teal-ink); outline-offset: -2px; }
-.card__body { min-height: 0; padding: 4px 16px 16px; overflow-y: auto; }
-/* On a phone what was chosen comes up from below, over the picture and not after it. */
-@media (max-width: 899px) {
+.card__close { display: grid; place-items: center; flex: none; width: 40px; height: 40px; margin-inline-end: -8px; color: var(--hq-on-chosen); background: var(--hq-chosen); border: 0; border-radius: 99px; cursor: pointer; }
+.card__close:hover { scale: 1.06; }
+.card__close:focus-visible { outline: 2px solid var(--hq-lead); outline-offset: 2px; }
+.card__body { min-height: 0; padding: 4px 20px 18px; overflow-y: auto; scrollbar-width: thin; }
+.card--glass .card__body { padding: 4px 8px 8px; }
+/* In a small window what was chosen comes up from below, over the picture and not after it. */
+@media (max-width: 999px) {
     .card--closes { position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 44; max-height: 56dvh; padding-block-end: env(safe-area-inset-bottom); border-end-start-radius: 0; border-end-end-radius: 0; box-shadow: var(--e3); }
 }
 </style>

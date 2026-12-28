@@ -63,7 +63,7 @@ const nearer = () => { isNear.value = !isNear.value; figure?.view(isNear.value ?
 .figure__ground { position: relative; display: grid; place-items: center; aspect-ratio: 3 / 4; max-height: 560px; overflow: hidden; border: 1px solid var(--hq-line); border-radius: var(--radius-lg); background: var(--hq-paper); }
 .figure__ground.is-portrait { aspect-ratio: 3 / 2; }
 canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
-canvas:focus-visible { outline: 3px solid var(--hq-teal); outline-offset: -3px; }
+canvas:focus-visible { outline: 3px solid var(--hq-chosen); outline-offset: -3px; }
 figcaption { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 figcaption p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
 </style>

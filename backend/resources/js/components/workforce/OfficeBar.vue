@@ -8,7 +8,6 @@ import { useRoute, useRouter } from 'vue-router';
 import KeptViews from './KeptViews.vue';
 import OfficeSheet from './OfficeSheet.vue';
 import SegmentedTabs from '../SegmentedTabs.vue';
-import UiField from '../UiField.vue';
 import UiSelect from '../UiSelect.vue';
 import { workforce as api } from '../../api/workforce.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
@@ -102,18 +101,17 @@ const views = computed(() => VIEWS.map((value) => ({ value, label: word(`views.$
 
 <template>
   <section class="bar" :class="{ 'bar--wide': page.drawn }" :aria-label="word('label')">
-    <UiField
-      v-if="isAboutAnOffice" class="bar__one" :label="word('office')" :for-id="officeId"
-      :hint="isGroup ? word('groupOf', { companies: formatList(store.office.companies.map((one) => asWritten(nameOf(one))), locale) }) : null"
-    >
-      <UiSelect :id="officeId" :model-value="keyOf(store.office)" :options="options" @update:model-value="choose" />
-    </UiField>
-    <UiField v-if="takes.length > 0" class="bar__one" :label="word('shownFor')" :for-id="shownId">
+    <div v-if="isAboutAnOffice" class="bar__one">
+      <div class="bar__pill"><label :for="officeId">{{ word('office') }}</label><UiSelect :id="officeId" :model-value="keyOf(store.office)" :options="options" @update:model-value="choose" /></div>
+      <p v-if="isGroup" class="bar__what">{{ word('groupOf', { companies: formatList(store.office.companies.map((one) => asWritten(nameOf(one))), locale) }) }}</p>
+    </div>
+    <div v-if="takes.length > 0" class="bar__one bar__pill">
+      <label :for="shownId">{{ word('shownFor') }}</label>
       <button :id="shownId" type="button" class="bar__open" aria-haspopup="dialog" :title="word('change')" @click="narrowing = true">
         <span class="bar__words"><template v-for="(one, index) in words" :key="index">{{ index > 0 ? (locale === 'ar' ? '، ' : ', ') : '' }}<bdi>{{ one }}</bdi></template></span>
-        <span aria-hidden="true" class="bar__caret">&#9662;</span>
+        <span aria-hidden="true" class="bar__caret" />
       </button>
-    </UiField>
+    </div>
     <div v-if="isAboutAnOffice && store.openId !== null" class="bar__acts">
       <SegmentedTabs v-if="page.drawn" :model-value="store.view" :options="views" :aria-label="word('views.label')" @update:model-value="store.setView" />
       <KeptViews :page="page" />
@@ -124,57 +122,23 @@ const views = computed(() => VIEWS.map((value) => ({ value, label: word(`views.$
 </template>
 
 <style scoped>
-.bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 10px 16px;
-    max-width: 1320px;
-    margin: 0 auto;
-    padding: 12px 16px 0;
-}
-/* Over a page that is a picture, which takes the width there is. */
-.bar--wide { max-width: 1760px; }
-.bar--wide :deep(.field__hint) { color: var(--hq-muted); }
-.bar__one { flex: 1 1 220px; max-width: 420px; }
-/* Beside the two lists and not beside their labels. */
-.bar__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-block-start: 23px; }
-/* The same boundary, height and ink as `UiSelect`, which it stands beside. */
-.bar__open {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    width: 100%;
-    min-height: 38px;
-    padding: 6px 12px;
-    font: inherit;
-    text-align: start;
-    color: var(--text);
-    background: var(--surface);
-    border: 1px solid var(--border-control);
-    border-radius: var(--radius-md);
-    cursor: pointer;
-}
+.bar { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; padding: 10px 0 0; }
+.bar__one { min-width: 0; }
+.bar__what { margin: 4px 16px 0; font-size: 12.5px; line-height: 1.5; color: var(--text-3); }
+/* A name and what is chosen under it, in one line. */
+.bar__pill { display: flex; align-items: center; min-width: 0; min-height: 44px; padding-inline-start: 18px; color: var(--text); background: var(--surface); border-radius: 99px; }
+.bar__pill label { flex: none; font-size: 13px; color: var(--text-3); }
+.bar__pill :deep(select), .bar__open { flex: 1; min-width: 0; min-height: 44px; font: inherit; font-size: 14px; font-weight: 600; text-align: start; color: var(--text); background-color: transparent; border: 0; border-radius: 99px; box-shadow: none; cursor: pointer; }
+.bar__open { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 12px; }
+.bar__pill:hover { background: var(--up); }
+.bar__pill:has(:focus-visible) { outline: 2px solid var(--focus, currentColor); outline-offset: 2px; }
+.bar__pill :focus-visible { outline: none; }
 .bar__words { min-width: 0; overflow-wrap: anywhere; }
-.bar__caret { flex: none; color: var(--text-muted); }
-/* Too narrow for all of it in one line, so the acts stand in a line of their own. */
-@media (max-width: 1259px) { .bar__acts { flex-basis: 100%; margin-block-start: 0; } }
-/* On a phone the saved views stand at the end of the line that names the office, and the page begins sooner. */
+.bar__caret { flex: none; inline-size: 7px; block-size: 7px; margin-inline: 4px 6px; margin-block-start: -4px; border: solid var(--text-3); border-width: 0 1.8px 1.8px 0; rotate: 45deg; }
+.bar__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 44px; margin-inline-start: auto; }
+@media (max-width: 899px) { .bar { padding-inline: var(--space-4); } }
 @media (max-width: 599px) {
-    .bar { position: relative; padding-block-start: 8px; }
-    .bar__one { flex-basis: 100%; max-width: none; gap: 2px; }
-    .bar__one:first-child :deep(.field__label) { display: flex; align-items: center; min-height: 34px; }
-    .bar__acts:not(:has(.seg)) { flex-basis: 0; gap: 0; }
-    .bar__acts > :last-child { position: absolute; inset-block-start: 8px; inset-inline-end: 16px; }
-    .bar__acts > :last-child :deep(> .btn) { min-height: 34px; padding-inline: 8px; font-size: 13px; color: var(--brand-ink); background: none; border-color: transparent; }
+    .bar__one { flex: 1 1 100%; }
+    .bar__acts { flex: 1 1 100%; justify-content: space-between; }
 }
-@media (max-width: 599px) {
-    /* The picture comes sooner where both lists stand in one line and the acts in the next. */
-    .bar--wide .bar__one { flex: 1 1 calc(50% - 8px); min-width: 0; }
-    .bar--wide .bar__one:first-child :deep(.field__label) { display: block; min-height: 0; }
-    .bar--wide .bar__acts:not(:has(.seg)), .bar--wide .bar__acts { flex-flow: nowrap; flex-basis: 100%; justify-content: space-between; gap: 4px; }
-    .bar--wide .bar__acts > :last-child { position: static; flex: none; }
-}
-@media (min-width: 900px) { .bar { padding: 20px 32px 0; } }
 </style>

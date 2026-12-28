@@ -1,10 +1,11 @@
 <script setup>
 /*
- * The Virtual Headquarters. In the middle of it is the house itself, as a model or as a light plan; beside it its
- * floors and whoever was chosen; beneath it how everybody stands. The management view is the same as a list.
+ * The Virtual Headquarters. The house itself is the page, as a model or as a light plan. What tells of it lies over it on glass:
+ * its name, its floors, how everybody stands. Whoever needs somebody has the one block of lime, which grips into its corner; whoever
+ * was chosen stands there in its place. The management view is the same as a list.
  * Everything that is seen comes from one answer of the server and is followed while the page is open.
  */
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import CountsBar from '../../../components/workforce/office/CountsBar.vue';
 import FigurePanel from '../../../components/workforce/office/FigurePanel.vue';
 import FloorsList from '../../../components/workforce/office/FloorsList.vue';
@@ -22,6 +23,7 @@ import SinceWhen from '../../../components/workforce/shared/SinceWhen.vue';
 import { STANDINGS, among, needsSomebody, pickedIn, sitIn } from '../../../lib/workforce/office.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../../components/figureText.js';
+import { pieceOf } from '../../../lib/pieces.js';
 import { useHouses } from '../../../composables/useHouses.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useOfficePicture } from '../../../composables/useOfficePicture.js';
@@ -64,6 +66,39 @@ const covers = computed(() => isFull.value && isDrawn.value);
 watch(covers, (so) => document[so ? 'addEventListener' : 'removeEventListener']('focusin', stay));
 onBeforeUnmount(() => document.removeEventListener('focusin', stay));
 
+/*
+ * What lies over the house is measured, so that the house keeps to the part that is free, and the corner a card stands in is cut
+ * out of the picture. In a small window everything stands beneath one another and nothing is covered.
+ */
+const GAP = 10;
+const [house, head, side, dock] = [ref(null), ref(null), ref(null), ref(null)];
+const laid = ref({ rims: {}, form: null, above: null });
+const isRtl = computed(() => locale.value === 'ar');
+function measure() {
+    if (!house.value?.getBoundingClientRect || !side.value) return;
+    const box = house.value.getBoundingClientRect();
+    const above = Math.round(box.top + (globalThis.scrollY ?? 0));
+    const isOver = getComputedStyle(side.value).position === 'absolute';
+    if (!isOver || box.width === 0) { laid.value = { rims: { bottom: 64 }, form: null, above }; return; }
+    const card = side.value.lastElementChild?.getBoundingClientRect();
+    const [beside, tools] = [side.value.offsetWidth, 66];
+    const isInCorner = card && Math.abs(card.bottom - box.bottom) < 2;
+    laid.value = {
+        above,
+        rims: { top: (head.value?.offsetHeight ?? 0) + 8, bottom: (dock.value?.$el?.offsetHeight ?? 0) + 22, left: isRtl.value ? beside : tools, right: isRtl.value ? tools : beside },
+        form: pieceOf(box.width, box.height, 28, isInCorner ? { be: [card.width + GAP, card.height + GAP] } : {}, isRtl.value),
+    };
+}
+let watching = null;
+function follow() {
+    watching?.disconnect();
+    if (typeof ResizeObserver === 'undefined') return;
+    watching = new ResizeObserver(measure);
+    for (const one of [house.value, head.value, dock.value?.$el, ...(side.value?.children ?? [])]) if (one) watching.observe(one);
+}
+onMounted(follow);
+onBeforeUnmount(() => watching?.disconnect());
+
 /** Whoever or whatever was chosen, in the picture or in a list, is shown beside it and gone to. */
 function choose(id) {
     pick(picked.value === id && id !== null ? null : id);
@@ -77,97 +112,115 @@ function open(key) {
     counted.value = key;
     if (key !== null) pick(null);
 }
+watch([house, side, dock, chosen, list, showsHouses, isRtl, covers], () => { follow(); measure(); }, { flush: 'post' });
 </script>
 
 <template>
-  <PageBody ref="body" class="hq as-it-was" :class="{ 'hq--full': covers }" @keydown.esc="isFull = false">
-    <header class="hq__head">
-      <h1 class="t-h2"><bdi>{{ word('title', { name }) }}</bdi></h1>
-      <p v-if="picture && !isEmpty" class="hq__now">{{ isolateFigures(word('now', { n: picture.counts.at_work, of: picture.counts.employees + picture.counts.people })) }}</p>
-      <p v-if="isOld" class="hq__old" role="status">{{ word('old') }} <SinceWhen :as-of="picture.as_of" :zone="picture.office.zone" stale /> <button type="button" class="hq__again" @click="again">{{ word('again') }}</button></p>
-      <nav v-if="links.length > 0" class="hq__links"><OpenableLink v-for="[key, to] in links" :key="key" :to="to">{{ word(key) }}</OpenableLink></nav>
-    </header>
+  <PageBody ref="body" class="hq" :class="{ 'hq--full': covers, 'hq--drawn': isDrawn && picture !== null && !isEmpty }" :style="laid.above === null ? null : { '--above': `${laid.above + 12}px` }" @keydown.esc="isFull = false">
+    <div ref="house" class="hq__house">
+      <header ref="head" class="hq__head">
+        <h1><bdi>{{ word('title', { name }) }}</bdi></h1>
+        <p v-if="picture && !isEmpty" class="hq__now">{{ isolateFigures(word('now', { n: picture.counts.at_work, of: picture.counts.employees + picture.counts.people })) }}</p>
+        <nav v-if="links.length > 0" class="hq__links"><OpenableLink v-for="[key, to] in links" :key="key" :to="to">{{ word(key) }}</OpenableLink></nav>
+        <p v-if="isOld" class="hq__old" role="status">{{ word('old') }} <SinceWhen :as-of="picture.as_of" :zone="picture.office.zone" stale /> <button type="button" class="hq__again" @click="again">{{ word('again') }}</button></p>
+      </header>
 
-    <ResourceState v-if="picture === null" :resource="resource" :rows="8" />
-    <NothingYet v-else-if="isEmpty" :text="word(picture.figures.length === 0 ? 'nobodyYet' : 'beingBuilt')"><OpenableLink v-if="picture.figures.length === 0" to="/workforce/studio">{{ word('toStudio') }}</OpenableLink></NothingYet>
-    <template v-else>
-      <CountsBar v-if="!isDrawn" :figures="figures" :open="counted" @open="open" />
-      <div class="hq__grid" :class="{ 'hq__grid--list': !isDrawn }">
-        <div class="hq__main">
-          <OfficeStage v-if="isDrawn" ref="stage" v-model:full="isFull" v-model:houses="showsHouses" :picture="picture" :picked="picked" :place="place" :narrowed="narrowed" :all="hasHouses ? houses : null" @choose="choose" @place="go" @open="enter" />
-          <ManagementList v-else :figures="list?.people ?? figures" :layout="picture.layout" :picked="picked" :zone="picture.office.zone" @pick="choose" />
+      <ResourceState v-if="picture === null" :resource="resource" :rows="8" />
+      <NothingYet v-else-if="isEmpty" :text="word(picture.figures.length === 0 ? 'nobodyYet' : 'beingBuilt')"><OpenableLink v-if="picture.figures.length === 0" to="/workforce/studio">{{ word('toStudio') }}</OpenableLink></NothingYet>
+      <template v-else>
+        <CountsBar v-if="!isDrawn" :figures="figures" :open="counted" @open="open" />
+        <div class="hq__grid" :class="{ 'hq__grid--list': !isDrawn }">
+          <div class="hq__main" :style="isDrawn && laid.form ? { clipPath: `path('${laid.form}')` } : null">
+            <OfficeStage v-if="isDrawn" ref="stage" v-model:full="isFull" v-model:houses="showsHouses" :picture="picture" :picked="picked" :place="place" :narrowed="narrowed" :all="hasHouses ? houses : null" :rims="laid.rims" @choose="choose" @place="go" @open="enter" />
+            <ManagementList v-else :figures="list?.people ?? figures" :layout="picture.layout" :picked="picked" :zone="picture.office.zone" @pick="choose" />
+          </div>
+          <aside ref="side" class="hq__side">
+            <HousesCard v-if="isDrawn && showsHouses && hasHouses" class="hq__floors" :resource="housesAsked" :houses="houses" :here="`o${picture.office.id}`" @open="enter" />
+            <SideCard v-else-if="isDrawn" class="hq__floors" :title="word('floors.label')"><FloorsList :layout="picture.layout" :counts="picture.counts" :figures="picture.figures" :gatherings="picture.gatherings" :place="place" :brief="chosen !== null || list !== null" @go="(where) => { go(where); stage?.show(where); }" /></SideCard>
+            <FigurePanel v-if="chosen?.kind === 'figure'" :key="picked" class="hq__panel" :figure="chosen.figure" :zone="picture.office.zone" :old="isOld" @close="close" @changed="again" />
+            <RoomPanel v-else-if="chosen?.kind === 'room'" :key="picked" class="hq__panel" :room="chosen.room" :picture="picture" @close="close" @pick="choose" />
+            <PeopleCard v-else-if="list && isDrawn" :key="counted" class="hq__panel" :title="list.title" :people="list.people" :none="word('counts.nobody')" closes @close="close" @pick="choose" />
+            <PeopleCard v-else-if="!(isDrawn && showsHouses)" class="hq__panel hq__needs" :title="word('needs.title')" :people="needs" :none="word('needs.none')" :most="isDrawn ? 4 : 6" :needs="needs.length > 0" @pick="choose">
+              <section v-if="picture.gatherings.length > 0" class="hq__meetings">
+                <h3>{{ word('needs.meetings') }}</h3>
+                <button v-for="one in picture.gatherings" :key="one.id" type="button" class="hq__meeting" :disabled="!one.room" @click="choose(one.room)"><bdi>{{ one.subject ?? word('panel.meetingClosed') }}</bdi><small>{{ isolateFigures(tn('workforce.office.needs.sit', sitIn(one))) }}</small></button>
+              </section>
+            </PeopleCard>
+          </aside>
+          <CountsBar v-if="isDrawn" ref="dock" class="hq__dock" :figures="figures" :open="counted" :model="stage?.isModel ?? false" @open="open" />
         </div>
-        <aside class="hq__side">
-          <HousesCard v-if="isDrawn && showsHouses && hasHouses" class="hq__floors" :resource="housesAsked" :houses="houses" :here="`o${picture.office.id}`" @open="enter" />
-          <SideCard v-else-if="isDrawn" class="hq__floors" :title="word('floors.label')"><FloorsList :layout="picture.layout" :counts="picture.counts" :gatherings="picture.gatherings" :place="place" :brief="chosen !== null || list !== null" @go="(where) => { go(where); stage?.show(where); }" /></SideCard>
-          <FigurePanel v-if="chosen?.kind === 'figure'" :key="picked" class="hq__panel" :figure="chosen.figure" :zone="picture.office.zone" :old="isOld" @close="close" @changed="again" />
-          <RoomPanel v-else-if="chosen?.kind === 'room'" :key="picked" class="hq__panel" :room="chosen.room" :picture="picture" @close="close" @pick="choose" />
-          <PeopleCard v-else-if="list && isDrawn" :key="counted" class="hq__panel" :title="list.title" :people="list.people" :none="word('counts.nobody')" closes @close="close" @pick="choose" />
-          <PeopleCard v-else-if="!(isDrawn && showsHouses)" class="hq__panel hq__needs" :title="word('needs.title')" :people="needs" :none="word('needs.none')" :most="6" @pick="choose">
-            <section v-if="picture.gatherings.length > 0" class="hq__meetings">
-              <h3>{{ word('needs.meetings') }}</h3>
-              <button v-for="one in picture.gatherings" :key="one.id" type="button" class="hq__meeting" :disabled="!one.room" @click="choose(one.room)"><bdi>{{ one.subject ?? word('panel.meetingClosed') }}</bdi><small>{{ isolateFigures(tn('workforce.office.needs.sit', sitIn(one))) }}</small></button>
-            </section>
-          </PeopleCard>
-        </aside>
-      </div>
-      <CountsBar v-if="isDrawn" :figures="figures" :open="counted" :model="stage?.isModel ?? false" @open="open" />
-      <p v-if="withheld" class="hq__note">{{ word('withheld') }}</p>
-    </template>
+        <p v-if="withheld" class="hq__note">{{ word('withheld') }}</p>
+      </template>
+    </div>
   </PageBody>
 </template>
 
 <style scoped>
-/* How much of the window stands over and under the picture: less where the navigation is beside it. */
 .hq {
-    --above: 354px;
+    --above: 176px;
+    --side: 316px;
+    --hq-round: 28px;
 }
-.hq.hq { display: grid; gap: 12px; max-width: 1760px; padding-block: 12px 20px; }
-.hq__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; }
-.hq__head h1 { margin: 0; }
+.hq.hq { max-width: none; padding-block-end: 12px; }
+.hq__house { position: relative; display: grid; gap: 10px; min-width: 0; }
+.hq__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; color: var(--hq-ink); }
+.hq__head h1 { flex-basis: 100%; margin: 0; font-size: 24px; line-height: 1.35; font-weight: 700; }
 .hq__head p { margin: 0; }
-.hq__now { font-size: 14.5px; color: var(--hq-muted); }
-.hq__old { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 13.5px; }
-.hq__again { min-height: 32px; padding: 2px 10px; font: inherit; font-weight: 600; color: var(--hq-teal-ink); background: none; border: 1px solid var(--hq-edge); border-radius: 9px; cursor: pointer; }
-.hq__links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-inline-start: auto; font-size: 14px; font-weight: 600; }
-.hq__links :deep(a) { color: var(--hq-teal-ink); }
-.hq__grid { display: grid; grid-template-columns: minmax(0, 1fr) 328px; gap: 14px; }
+.hq__now { padding: 6px 16px; font-size: 15px; line-height: 24px; font-weight: 700; color: var(--hq-on-day); background: linear-gradient(165deg, var(--hq-day-a), var(--hq-day-b)); border-radius: 99px; }
+.hq__old { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 4px 6px 4px 14px; font-size: 13px; background: var(--hq-card); border-radius: 18px; }
+.hq__again { min-height: 32px; padding: 2px 12px; font: inherit; font-weight: 600; color: var(--hq-on-chosen); background: var(--hq-chosen); border: 0; border-radius: 99px; cursor: pointer; }
+.hq__links { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13.5px; font-weight: 600; }
+.hq__links :deep(a) { display: inline-flex; align-items: center; min-height: 36px; padding: 2px 15px; color: var(--hq-ink); text-decoration: none; background: var(--hq-glass); border-radius: 99px; box-shadow: inset 0 0 0 1px var(--hq-glass-rim); }
+.hq__links :deep(a:hover) { color: var(--hq-on-chosen); background: var(--hq-chosen); }
 .hq__main { min-width: 0; }
-.hq__side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.hq__grid:not(.hq__grid--list) { grid-template-rows: minmax(0, 1fr); height: clamp(520px, calc(100dvh - var(--above)), 940px); }
-@media (min-width: 1760px) {
-    .hq {
-        --above: 304px;
-    }
-}
-.hq__grid:not(.hq__grid--list) .hq__side { min-height: 0; }
-.hq__floors { flex: 0 0 auto; max-height: 50%; }
-.hq__floors:last-child { flex: 0 1 auto; max-height: 100%; }
-.hq__panel { flex: 1 1 0; min-height: 200px; }
-.hq__needs { flex: 0 1 auto; }
-.hq__grid--list { align-items: start; }
-.hq__grid--list .hq__panel { flex: 0 1 auto; }
+.hq__side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.hq__grid--list { display: grid; grid-template-columns: minmax(0, 1fr) 328px; gap: 10px; align-items: start; }
 .hq__grid--list .hq__side { position: sticky; inset-block-start: 76px; max-height: calc(100dvh - 96px); }
-.hq__meetings { display: grid; gap: 6px; margin-block-start: 14px; }
+.hq__meetings { display: grid; gap: 6px; margin-block-start: 12px; }
 .hq__meetings h3 { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--hq-muted); }
-.hq__meeting { display: grid; gap: 1px; width: 100%; padding: 10px 12px; font: inherit; font-size: 14px; font-weight: 650; text-align: start; color: var(--hq-ink); background: var(--hq-tint); border: 0; border-radius: 12px; cursor: pointer; overflow-wrap: anywhere; }
+.hq__meeting { display: grid; gap: 1px; width: 100%; padding: 10px 14px; font: inherit; font-size: 14px; font-weight: 650; text-align: start; color: var(--hq-ink); background: var(--hq-tint); border: 0; border-radius: 16px; cursor: pointer; overflow-wrap: anywhere; }
 .hq__meeting:disabled { cursor: default; }
 .hq__meeting small { font-size: 12.5px; font-weight: 500; color: var(--hq-muted); }
-.hq__meeting:focus-visible, .hq__again:focus-visible { outline: 2px solid var(--hq-teal-ink); outline-offset: 2px; }
-.hq__note { margin: 0; font-size: 13px; line-height: 1.6; color: var(--hq-muted); }
+.hq__meeting:focus-visible, .hq__again:focus-visible { outline: 2px solid var(--hq-lead); outline-offset: 2px; }
+.hq__note { margin: 0; padding-inline: 6px; font-size: 13px; line-height: 1.6; color: var(--hq-muted); }
 /* Over everything but a dialog and the way back from it. */
-.hq--full.hq--full { position: fixed; inset: 0; z-index: 55; grid-template-rows: auto minmax(0, 1fr) auto; width: auto; max-width: none; margin: 0; padding: 14px 18px; overflow: auto; background: var(--hq-paper); }
-.hq--full .hq__grid { height: auto; min-height: 0; }
-@media (max-width: 899px) {
-    .hq.hq { gap: 10px; }
-    .hq__grid, .hq__grid:not(.hq__grid--list) { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; height: auto; gap: 10px; }
-    .hq__grid:not(.hq__grid--list) .hq__main { order: 1; height: clamp(400px, 62dvh, 640px); margin-inline: -16px; }
+.hq--full.hq--full { position: fixed; inset: 0; z-index: 55; width: auto; margin: 0; padding: 0; overflow: auto; background: var(--hq-paper); }
+
+@media (min-width: 1000px) {
+    /* The house has the whole of the page, and the rest lies on it. */
+    .hq--drawn .hq__house { height: max(560px, calc(100dvh - var(--above))); }
+    .hq--full .hq__house { height: 100dvh; }
+    .hq--drawn .hq__grid { position: absolute; inset: 0; }
+    .hq--drawn .hq__main { height: 100%; border-radius: var(--hq-round); overflow: hidden; }
+    .hq--drawn .hq__head { position: absolute; inset-block-start: 0; inset-inline: 0 var(--side); z-index: 3; padding: 20px 26px 0; pointer-events: none; }
+    .hq--drawn .hq__head > * { pointer-events: auto; }
+    .hq--drawn .hq__side { position: absolute; inset-block: 0; inset-inline-end: 0; width: var(--side); z-index: 3; pointer-events: none; }
+    .hq--drawn .hq__side > * { pointer-events: auto; }
+    .hq--drawn .hq__floors { flex: 0 1 auto; margin-block-start: 14px; margin-inline-end: 14px; min-height: 150px; }
+    .hq--drawn .hq__panel { flex: 0 1 auto; margin-block-start: auto; min-height: 0; border-radius: var(--hq-round); }
+    .hq--drawn .hq__dock { position: absolute; inset-block-end: 14px; inset-inline: 14px calc(var(--side) + 14px); z-index: 3; }
+    .hq--drawn .hq__note { position: absolute; inset-block-end: 4px; inset-inline-start: 24px; z-index: 3; }
+    .hq--drawn:has(.hq__note) .hq__dock { inset-block-end: 30px; }
+}
+@media (min-width: 1000px) and (max-width: 1239px) {
+    .hq {
+        --side: 284px;
+    }
+}
+@media (max-width: 999px) {
+    .hq__grid--list { grid-template-columns: minmax(0, 1fr); }
+    .hq__grid { display: grid; gap: 10px; }
+    .hq--drawn .hq__main { order: 1; height: clamp(420px, 64dvh, 680px); border-radius: var(--hq-round); overflow: hidden; }
     .hq__side { display: contents; }
     .hq__grid--list .hq__side { display: grid; position: static; order: -1; max-height: none; }
-    .hq__floors { order: 0; max-height: none; background: none; border: 0; }
+    .hq__floors { order: 0; }
+    .hq--drawn .hq__floors { background: none; box-shadow: none; }
     .hq__floors :deep(.card__head) { display: none; }
     .hq__floors :deep(.card__body) { padding: 0; }
-    .hq__panel { order: 2; min-height: 0; }
-    .hq--full .hq__grid.hq__grid .hq__main { height: calc(100dvh - 190px); }
+    .hq__panel { order: 2; }
+    .hq__dock { order: 3; }
+    .hq--full .hq__house { padding: 12px; }
+    .hq--full.hq--drawn .hq__main { height: calc(100dvh - 190px); }
 }
+@media (max-width: 699px) { .hq__head h1 { font-size: 19px; } .hq--drawn .hq__main { height: clamp(380px, 58dvh, 560px); margin-inline: calc(-1 * var(--space-4)); border-radius: 0; } }
 </style>

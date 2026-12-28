@@ -54,7 +54,7 @@ const count = (people) => (people === 0 ? word('nobody') : isolateFigures(tn('wo
 .floors { display: grid; gap: 12px; }
 ol { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: var(--radius-md); }
-.is-shown { border-color: var(--hq-teal); background: var(--hq-tint); }
+.is-shown { border-color: var(--hq-chosen); background: var(--hq-tint); }
 .floors__one { display: grid; flex: 1 1 110px; min-width: 0; padding: 5px 8px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text); font: inherit; font-size: 13.5px; font-weight: 600; text-align: start; cursor: pointer; overflow-wrap: anywhere; }
 .floors__one:focus-visible { outline: 2px solid var(--brand-ink); }
 .floors__one small { font-size: 12px; font-weight: 400; color: var(--text-muted); }

@@ -76,6 +76,7 @@ export function openOffice(canvas, options = {}) {
         setGatherings: motion.setGatherings,
         setCounts: stage.counts,
         setHour: stage.setHour,
+        setRims: stage.setRims,
         bring: motion.bring,
         setLight(light) { lightNow = light; stage.setLight(light); arranging?.light(light); },
         setMotion(how) { still = how === 'still'; stage.setMotion(how); motion.setMotion(how); },

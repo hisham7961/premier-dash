@@ -21,6 +21,8 @@ const props = defineProps({
     narrowed: { type: Array, default: null },
     /** The houses of the table once they are known, or null where there is only this one. */
     all: { type: Array, default: null },
+    /** What lies over the picture at its edges, `{ top, bottom, left, right }` in pixels: the house keeps to the rest. */
+    rims: { type: Object, default: () => ({}) },
 });
 const emit = defineEmits(['choose', 'place', 'open']);
 const isFull = defineModel('full', { type: Boolean });
@@ -105,10 +107,10 @@ defineExpose({ isModel, goTo, show, bring: (errand) => model.value?.bring(errand
   <section class="stage" :class="{ 'stage--full': isFull }" :aria-label="word('label')" @pointerdown="(event) => { if (!event.target.closest('.stage__tools')) stop(); }">
     <HousesTable v-if="houses && all !== null" :key="isModel" :houses="all" :here="`o${picture.office.id}`" :model="isModel" @open="(house) => emit('open', house)" @trouble="trouble" />
     <OfficeModel
-      v-else-if="isModel" :key="`${picture.office.id}/${locale}`" ref="model" :picture="picture" :picked="picked" :start="place.building ? { building: true } : { floor: place.floor }" :names="names" :narrowed="narrowed"
+      v-else-if="isModel" :key="`${picture.office.id}/${locale}`" ref="model" :picture="picture" :picked="picked" :start="place.building ? { building: true } : { floor: place.floor }" :names="names" :narrowed="narrowed" :rims="rims"
       @pick="pick" @place="(where) => emit('place', where)" @trouble="trouble" @slow="slow" @touched="stop"
     />
-    <FlatPlan v-else :picture="picture" :picked="picked" :place="place" :names="names" :narrowed="narrowed" :near="near" @pick="pick" @place="(where) => emit('place', where)" />
+    <FlatPlan v-else :picture="picture" :picked="picked" :place="place" :names="names" :narrowed="narrowed" :near="near" :rims="rims" @pick="pick" @place="(where) => emit('place', where)" />
 
     <p v-if="said" class="stage__said" role="status">{{ word(`trouble.${said}`) }} <button type="button" @click="said = null">{{ word('understood') }}</button></p>
     <StageTools
@@ -119,10 +121,14 @@ defineExpose({ isModel, goTo, show, bring: (errand) => model.value?.bring(errand
 </template>
 
 <style scoped>
-.stage { position: relative; height: 100%; min-width: 0; overflow: hidden; background: var(--hq-paper); border-radius: 18px; }
-.stage__tools { position: absolute; inset-block-end: 14px; inset-inline: 0; z-index: 4; margin-inline: auto; }
-.stage__said { position: absolute; inset-block-start: 12px; inset-inline: 12px; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; width: fit-content; max-width: 560px; margin: 0 auto; padding: 8px 14px; font-size: 13.5px; line-height: 1.5; background: var(--hq-card); border: 1px solid var(--hq-line); border-radius: 12px; box-shadow: var(--e2); }
-.stage__said button { min-height: 32px; padding: 2px 6px; font: inherit; font-weight: 600; color: var(--hq-teal-ink); background: none; border: 0; border-radius: 8px; cursor: pointer; }
-.stage__said button:focus-visible { outline: 2px solid var(--hq-teal-ink); }
-@media (max-width: 899px) { .stage { border-radius: 0; } }
+.stage { position: relative; height: 100%; min-width: 0; overflow: hidden; background: var(--hq-paper); }
+.stage__tools { position: absolute; inset-block-end: 12px; inset-inline: 0; z-index: 4; margin-inline: auto; }
+.stage__said { position: absolute; inset-block-start: 12px; inset-inline: 12px; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; width: fit-content; max-width: 560px; margin: 0 auto; padding: 8px 16px; font-size: 13.5px; line-height: 1.5; color: var(--hq-ink); background: var(--hq-card); border-radius: 20px; box-shadow: var(--hq-glass-shade); }
+.stage__said button { min-height: 32px; padding: 2px 8px; font: inherit; font-weight: 600; color: var(--hq-lead); background: none; border: 0; border-radius: 12px; cursor: pointer; }
+.stage__said button:focus-visible { outline: 2px solid var(--hq-lead); }
+@media (min-width: 1000px) {
+    /* At the edge the reading starts from, one above another. */
+    .stage__tools { inset-block: 0 0; inset-inline: 14px auto; margin-block: auto; height: fit-content; }
+    .stage__said { inset-block-start: 132px; inset-inline: 80px 336px; }
+}
 </style>
