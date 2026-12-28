@@ -356,8 +356,8 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
         : strings.plural('stock.daysLeft', days);
 
     // What the stock is worth leads; what is counted and not worth anything stands under it.
-    final leads = position.containsKey('inventory_value')
-        ? 'inventory_value'
+    final leads = position.containsKey('stock_value')
+        ? 'stock_value'
         : position.keys.firstOrNull;
     final rest = [
       for (final MapEntry(:key, :value) in position.entries)

@@ -541,7 +541,8 @@ class _River extends Painted {
       final y = one.at + _Bed._fall + math.max(1.6, one.wide) / 2 - one.high / 2;
       double at(double wide) => bed.isRight ? x - wide : x;
       name.paint(canvas, Offset(at(name.width), y));
-      figure.paint(canvas, Offset(at(figure.width), y + name.height));
+      // Signs above an Arabic word need the room under a name of two lines.
+      figure.paint(canvas, Offset(at(figure.width), y + name.height + (one.water.isUnsure ? 5 : 0)));
       name.dispose();
       figure.dispose();
     }
