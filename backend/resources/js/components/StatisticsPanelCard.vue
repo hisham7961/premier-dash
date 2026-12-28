@@ -109,7 +109,7 @@ watch(views, (options) => {
             <button v-for="option in views" :key="option.value" type="button" class="views__item" :aria-pressed="option.value === view ? 'true' : 'false'" @click="view = option.value">{{ option.label }}</button>
         </div>
         <AnalysisView
-            :result="result" :meta="meta" :view="view" :sort="sort" :direction="direction" :chart-height="leads ? 480 : 240"
+            :result="result" :meta="meta" :view="view" :sort="sort" :direction="direction" :chart-height="leads ? 560 : 240"
             :loading="state === 'loading'" :state="state" figures
             @sort="onSort" @retry="load"
         />

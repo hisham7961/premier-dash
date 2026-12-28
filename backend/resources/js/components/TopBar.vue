@@ -109,10 +109,12 @@ async function signOut() {
     /* What scrolls under it is gone before it comes to a word. */
     background: linear-gradient(var(--page) calc(100% - 14px), transparent);
 }
-.bar__page { flex: 1 1 200px; min-width: 0; margin-inline-start: var(--space-1); }
+.bar__page { flex: 1 1 200px; min-width: 0; margin-inline-start: var(--space-1); container: called / inline-size; }
 .bar__name :deep(h1), .bar__called { margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: 1.25; overflow-wrap: anywhere; text-wrap: balance; }
 .bar__name:has(h1) + .bar__called { display: none; }
 .bar__under { margin: 0; font-size: var(--type-0); line-height: 1.4; color: var(--text-3); }
+
+@container called (max-width: 290px) { .bar__name :deep(h1), .bar__called { font-size: var(--type-4); } }
 
 /* A cluster is one capsule, and what is in it is chosen in it. */
 .bar__scope { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); min-width: 0; }

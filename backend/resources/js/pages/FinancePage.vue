@@ -379,7 +379,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
                   <p class="owed__figure big"><FigureText :metric="capital?.receivables" :show-currency="false" reason /></p>
                   <p v-if="oldestShare !== null" class="owed__old">{{ t('finance.ageingFinding', { share: formatPercent(oldestShare, { locale, decimals: 0 }) }) }}</p>
                 </div>
-                <Ages class="owed__ages" :items="ageingBars" :label="t('finance.ageing')" :height="134" />
+                <Ages class="owed__ages" :items="ageingBars" :label="t('finance.ageing')" :height="112" />
                 <template #cut><OpenableLink class="hand__go" to="/invoices" :aria-label="t('nav.invoices')"><UiIcon name="opens" class="mirror" :size="20" /></OpenableLink></template>
               </Piece>
 
@@ -410,7 +410,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
                 because they say the same money another way.
             -->
             <Sheet :title="t('finance.statement')" :period="period">
-                <SheetPart flush>
+                <SheetPart>
                     <Statement
                         :rows="lines"
                         :currency="money.currency"
@@ -452,7 +452,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
                     </dl>
                 </SheetPart>
 
-                <SheetPart v-if="ageing" class="capital__ages" :title="t('finance.ageing')" flush>
+                <SheetPart v-if="ageing" class="capital__ages" :title="t('finance.ageing')">
                     <Bars
                         :items="ageingBars"
                         :currency="money.currency"
@@ -552,7 +552,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
 .hand__figure { margin: 4px 0 0; font-size: 38px; line-height: 1.12; font-weight: 600; letter-spacing: -0.01em; }
 .hand__say { margin: 6px 0 0; font-size: var(--type-1); }
 .hand__way { margin-block: auto 0; margin-inline-end: 66px; }
-.hand__go { display: grid; place-items: center; block-size: 100%; border-radius: 99px; background: var(--on); color: var(--off); transition: scale var(--time-quick) var(--spring); }
+.hand__go { display: grid; place-items: center; block-size: 100%; border-radius: 99px; background: linear-gradient(var(--way-a), var(--way-b)); color: var(--way-ink); box-shadow: inset 0 1px 0 var(--lit-a), var(--sheet-shade); transition: scale var(--time-quick) var(--spring); }
 .hand__go:hover { scale: 1.05; }
 
 .keys { display: flex; gap: 16px; margin: 0; font-size: var(--type-0); color: var(--text-2); }
@@ -569,8 +569,8 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
 .owed__says { flex: 0 0 190px; }
 .owed__figure { margin: 4px 0 10px; font-size: 30px; line-height: 1.12; font-weight: 600; }
 .owed__old { margin: 0; font-size: var(--type-1); line-height: 1.45; }
-.owed__ages { flex: 1; align-self: end; margin-inline-end: 66px; }
-.owe__figure { margin: 0; font-size: 28px; line-height: 1.15; font-weight: 600; }
+.owed__ages { flex: 1; align-self: end; }
+.owe__figure { margin: 0 0 14px; font-size: 28px; line-height: 1.15; font-weight: 600; }
 .owe__of { margin: 8px 0 0; font-size: var(--type-0); color: var(--text-2); }
 
 .waits { display: flex; flex-direction: column; align-items: start; padding: 20px 24px 18px; }
