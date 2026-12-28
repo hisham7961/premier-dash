@@ -281,7 +281,7 @@ watch(() => filters.query, () => { load(); if (mayOwe.value) crowd.load(); }, { 
             </article>
             <Tile v-if="kinds.length" :title="t('current.kinds')" :wide="3" tint="lime">
                 <div class="kinds">
-                    <Ring v-model:near="nearKind" :label="t('current.kinds')" :parts="kinds" :size="124" :thick="24"><b class="num kinds__mid">{{ count(kinds[0].value) }}</b><span>{{ kinds[0].name }}</span></Ring>
+                    <Ring v-model:near="nearKind" :label="t('current.kinds')" :parts="kinds" :size="124" :thick="18"><b class="num kinds__mid">{{ count(kinds[0].value) }}</b><span>{{ kinds[0].name }}</span></Ring>
                     <ul><li v-for="one in kinds.slice(0, 6)" :key="one.key" :class="{ 'is-quiet': nearKind !== null && nearKind !== one.key }" @pointerenter="nearKind = one.key" @pointerleave="nearKind = null"><i :style="{ '--a': `var(--${one.hue}-hue)`, '--b': `var(--${one.hue}-hue)` }" /><span>{{ one.name }}</span><b class="num">{{ count(one.value) }}</b></li></ul>
                 </div>
                 <template #foot><button type="button" class="kinds__all" @click="view = 'segments'">{{ t('segments.viewSegments') }}</button></template>
