@@ -40,8 +40,7 @@ class LeadTile extends StatefulWidget {
     this.runsUpToNow = false,
   });
 
-  /// The corner taken out of its foot for what grips into it. [foot] stands beside that corner, and where there is none
-  /// how the figure moved.
+  /// The corner taken out of its foot for what grips into it. [foot] stands beside that corner.
   final Cuts? grip;
   final HueStep Function(Spectrum hues)? matter;
 
@@ -208,7 +207,7 @@ class _LeadTileState extends State<LeadTile> {
             constraints: BoxConstraints(minHeight: notch.height + Space.two),
             alignment: AlignmentDirectional.centerStart,
             padding: EdgeInsetsDirectional.only(top: Space.three, bottom: 14, end: notch.width),
-            child: widget.foot ?? widget.moved,
+            child: widget.foot,
           )
         else if (widget.foot case final foot?) ...[
           const SizedBox(height: Space.four),
