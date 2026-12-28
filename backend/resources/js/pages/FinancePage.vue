@@ -393,7 +393,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
                   <p v-if="oldestShare !== null" class="owed__old">{{ t('finance.ageingFinding', { share: formatPercent(oldestShare, { locale, decimals: 0 }) }) }}</p>
                 </div>
                 <Ages class="owed__ages" :items="ageingBars" :label="t('finance.ageing')" :height="112" />
-                <template v-if="opens(\'/invoices\')" #cut><RoundWay :to="opens(\'/invoices\')" :label="t('nav.invoices')" /></template>
+                <template v-if="opens('/invoices')" #cut><RoundWay :to="opens('/invoices')" :label="t('nav.invoices')" /></template>
               </Piece>
 
               <Tile :wide="3" :title="t('finance.payables')">

@@ -26,10 +26,11 @@ const CENTERS = ['overview', 'finance', 'sales', 'customers', 'stock', 'strategy
 const day = (n) => new Date(Date.UTC(2026, 11, 28 + n)).toISOString().slice(0, 10);
 const lots = [[-13, L('ميزان حرارة 250 مل', 'Thermometer 250 ml')], [-1, L('محلول ملحي', 'Saline spray')], [6, L('معقم يدين', 'Hand sanitiser')], [18, L('حديد للكبار', 'Iron for adults')], [42, L('قفازات', 'Gloves')]].map(([days, name]) => ({ key: days, name, days, day: day(days) }));
 const near = ref(null);
+const write = (days) => (days < 0 ? L(`قبل ${-days} يومًا`, `${-days} days ago`) : L(`بعد ${days} يومًا`, `in ${days} days`));
 </script>
 <script> export default { title: 'Pieces, pairs that grip, story and wall' }; </script>
 <template>
-  <div class="demo">
+  <div class="shown-pieces">
     <Gripping form="step" :rows="[196, 206]">
       <template #lead="{ grips }">
         <Tile rank="lead" :title="L('الطلبات المؤكدة', 'Confirmed orders')" :period="L('هذه السنة', 'This year')" :grips="grips">
@@ -37,19 +38,19 @@ const near = ref(null);
           <Posts class="demo__foot" :items="months" hue="violet" currency="KWD" :height="220" :label="L('حسب الشهر', 'By month')" />
         </Tile>
       </template>
-      <template #beside="{ grips }"><NeedsYou :title="L('ما ينتظرك', 'What needs you')" :items="waits" :grips="grips"><template #first="{ item }"><DotCount :count="item.count" :across="32" /></template></NeedsYou></template>
+      <template #beside="{ grips }"><NeedsYou :title="L('ما ينتظرك', 'What needs you')" :nothing="L('لا شيء ينتظرك', 'Nothing waits for you')" :items="waits" :grips="grips"><template #first="{ item }"><DotCount :count="item.count" :across="32" /></template></NeedsYou></template>
       <Tile hue="violet" :title="L('صافي الربح', 'Net profit')" to="/x"><p class="demo__sum"><FigureText :metric="money('7538331.618')" :show-currency="false" /></p><Tiny class="demo__foot" :values="course" :height="60" /></Tile>
       <Tile hue="azure" :title="L('المحصّل', 'Collected')"><p class="demo__sum"><FigureText :metric="money('6711423.074')" compact /></p><Tiny class="demo__foot" :values="course" :height="60" /></Tile>
     </Gripping>
 
     <TileGrid>
       <Tile v-for="[hue, name] in HUES" :key="hue" :wide="3" :hue="hue" :title="name" to="/x"><p class="demo__sum"><FigureText :metric="money('75320.500')" compact /></p><Tiny class="demo__foot" :values="course" :height="44" /></Tile>
-      <Tile :wide="4" :title="L('قطعة عادية', 'A plain piece')" tint="violet" icon="report"><p class="demo__sum"><FigureText :metric="money('39072.530')" /></p><AgainstBefore :percent="{ state: 'ok', value: '3.2' }" direction="up" favourable /></Tile>
+      <Tile :wide="4" :title="L('قطعة عادية', 'A plain piece')" tint="violet" icon="reports"><p class="demo__sum"><FigureText :metric="money('39072.530')" /></p><AgainstBefore :percent="{ state: 'ok', value: '3.2' }" direction="up" is-good /></Tile>
       <Tile :wide="4" :title="L('قطعة تنتظر جوابها', 'A piece that waits for its answer')" loading />
       <Tile :wide="4" rank="quiet" :title="L('قطعة هادئة', 'A quiet piece')"><p>{{ L('ما يخص الصفحة كلها ولا يحتاج أرضًا.', 'What belongs to the page and wants no ground.') }}</p></Tile>
     </TileGrid>
 
-    <Tile rank="lead" :title="L('متى تنتهي التشغيلات', 'When the batches run out')"><DayLine v-model:near="near" :items="lots" :today="day(0)" :label="L('متى تنتهي التشغيلات', 'When the batches run out')" :height="200" /></Tile>
+    <Tile rank="lead" :title="L('متى تنتهي التشغيلات', 'When the batches run out')"><DayLine v-model:near="near" :items="lots" :today="L('اليوم', 'Today')" :label="L('متى تنتهي التشغيلات', 'When the batches run out')" :write="write" :height="200" /></Tile>
 
     <Story>
       <StoryPart :title="L('ما مضى', 'What has passed')" :note="L('يبقى هنا حتى يُسوّى.', 'It stays here until somebody settles it.')" :count="2" hue="coral"><p>{{ L('تصريح المستودع', 'The permit of the warehouse') }}</p></StoryPart>
@@ -63,7 +64,7 @@ const near = ref(null);
   </div>
 </template>
 <style scoped>
-.demo { display: grid; gap: var(--space-5); }
+.shown-pieces { display: flex; flex-direction: column; gap: var(--space-5); }
 .demo__sum { margin: 0; font-size: var(--type-5); font-weight: var(--weight-name); line-height: var(--leading-tight); }
 .demo__great { margin: 0; font-size: var(--type-6); font-weight: var(--weight-name); line-height: var(--leading-tight); }
 .demo__foot { margin-block-start: auto; padding-block-start: var(--space-4); }

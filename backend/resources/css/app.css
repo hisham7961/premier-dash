@@ -610,6 +610,7 @@ html[dir='rtl'] .mirror {
 .big .fig { gap: 0 6px; }
 .big .fig__after:not(.fig__after--told) { font-size: 0.52em; font-weight: var(--weight-word); }
 .big .fig__code { font-size: max(var(--type-0), 0.34em); font-weight: var(--weight-word); }
+.block { --tiny: color-mix(in srgb, var(--on) 46%, transparent); }
 .block .change,
 .block .change__label { color: var(--on); }
 

@@ -462,7 +462,6 @@ watch(() => filters.query, () => {
 .round:hover { scale: 1.06; }
 
 .profit__under { display: flex; justify-content: space-between; margin: var(--space-2) 0 0; font-size: var(--type-0); line-height: var(--leading-head); }
-.at-taken { --tiny: rgb(255 255 255 / 0.5); }
 
 .people { display: flex; gap: var(--space-5); margin: 0 0 var(--space-2); }
 .people div { display: flex; align-items: baseline; gap: var(--space-2); }
@@ -491,7 +490,7 @@ watch(() => filters.query, () => {
 .ranks { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 .ranks li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-1) var(--space-2); font-size: var(--type-1); }
 .ranks__no { color: var(--text-3); }
-.ranks__name { text-align: start !important; }
+.ranks__name { text-align: match-parent !important; }
 .ranks b { font-size: var(--type-2); font-weight: var(--weight-name); }
 .ranks__bar { grid-column: 2 / -1; block-size: 12px; border-radius: var(--corner-mark); background: var(--ring-rest); }
 .ranks__bar i { display: block; block-size: 100%; border-radius: var(--corner-mark); background: var(--violet-fill); opacity: calc(1 - var(--i) * 0.13); }
