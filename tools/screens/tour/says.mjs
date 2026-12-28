@@ -143,7 +143,9 @@ export function reads({ folded = false } = {}, { clean, taken, wordsOf, hasWords
         const isLine = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5 * Math.min(a.height, b.height);
         const isParted = [last.el, next.el].some((el) => el.closest('button, a, [role="tab"], td, th, dt, dd, li, label, option') !== both.closest('button, a, [role="tab"], td, th, dt, dd, li, label, option'));
         if (flows(last.el) && flows(next.el)) return isParted && !/^[.,٫]?\d/.test(next.raw) ? null : last.raw + next.raw;
-        if (!isLine || gap > 4 || isParted) return null;
+        // What only a program that reads aloud is given lies over the page, and carries on no text of it.
+        const isLaidOver = (el) => { for (let at = el; at && at !== both; at = at.parentElement) if (styleOf(at).position === 'absolute') return true; return false; };
+        if (!isLine || gap > 4 || isParted || isLaidOver(last.el) !== isLaidOver(next.el)) return null;
         const ends = /[\d.,٫+−-]$/.test(clean(last.raw)) && /^[\d.,٫%]/.test(clean(next.raw));
         return ends && gap <= 4 ? clean(last.raw) + clean(next.raw) : `${last.raw} ${next.raw}`;
     }

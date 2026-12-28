@@ -14,7 +14,7 @@ import { needs, repeated, takeIn } from '../../../../docs/design/coverage.mjs';
 import { closes, keysIn } from '../../../../docs/design/surfaces.mjs';
 import { comparedAll, written } from '../../../../tools/screens/compare.mjs';
 import { compared, explained, flat, lost } from '../../../../tools/screens/tour/compared.mjs';
-import { fileName } from '../../../../tools/screens/tour/kept.mjs';
+import { fileName, keep, keptBefore } from '../../../../tools/screens/tour/kept.mjs';
 import { recordOf, saysOf } from '../../../../tools/screens/tour/phone-says.mjs';
 import { paired, read, sizeIn } from '../../../../tools/screens/tour/sheets.mjs';
 
@@ -258,4 +258,21 @@ test('a page that a press leads to is told under its own name, and the press say
     const record = recordOf(stopped([{ path: [], asks: [], layer: 'page', classes: ['CashFlowScreen'], tree: handset() }, { path: ['Plan an amount'], asks: [], told: 'elsewhere', form: 'page PlanScreen', classes: ['PlanScreen'] }]), 'phone');
     assert.equal(record.presses[0].to, '/PlanScreen');
     assert.deepEqual(record.forms, ['page CashFlowScreen']);
+});
+
+test('what the release before said is kept small and comes back as it was', () => {
+    const folder = mkdtempSync(join(tmpdir(), 'kept-'));
+    try {
+        const round = { kind: 'act', part: 'frame', in: '', n: 'All pages', role: 'button', round: 0 };
+        const page = (address, name, n) => ({ address, page: name, name, reader: 'owner', language: 'ar', width: 'desktop', asks: [], things: [{ kind: 'word', part: 'page', in: '', n }, round], presses: [], rounds: ['All pages'], left: 0, clothes: [{ kind: 'size' }], opening: { faults: [] } });
+        keep([page('/stock', 'stock', 'On hand'), page('/sales', 'sales', 'Sold'), { stop: 'More', led: 'StockScreen' }], 'web', ({ name }) => name, folder);
+        const back = keptBefore('web', folder);
+        assert.deepEqual(back.map(({ address }) => address).sort(), ['/sales', '/stock']);
+        assert.deepEqual(back[0].things.map(({ n }) => n), ['Sold', 'All pages'], 'what stands round every page belongs to each');
+        assert.equal(back[0].clothes, undefined);
+        assert.equal(lost(compared(page('/stock', 'stock', 'On hand'), back[1])), 0);
+        assert.deepEqual(keptBefore('phone', folder), []);
+    } finally {
+        rmSync(folder, { recursive: true, force: true });
+    }
 });

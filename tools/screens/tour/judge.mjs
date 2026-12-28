@@ -109,6 +109,13 @@ export function judge({ locale, theme, phone, signs, aName, letters }) {
     const written = (rgb) => `#${rgb.slice(0, 3).map((part) => Math.round(part).toString(16).padStart(2, '0')).join('')}`;
 
     const grounded = new Map();
+    const laid = new Map();
+    /** What is laid under its neighbours, as the mark that moves to the page that is open: placed, coloured and without a word. */
+    const laidIn = (parent) => {
+        if (!laid.has(parent)) laid.set(parent, [...parent.children].filter((one) => styleOf(one).position === 'absolute' && one.textContent.trim() === '' && colour(styleOf(one).backgroundColor)[3] > 0 && styleOf(one).visibility === 'visible').map((one) => [colour(styleOf(one).backgroundColor), one.getBoundingClientRect(), one]));
+
+        return laid.get(parent);
+    };
 
     /** What can be painted behind an element: one colour, or each of a gradient's. Null over a picture. */
     function behind(el) {
@@ -118,6 +125,11 @@ export function judge({ locale, theme, phone, signs, aName, letters }) {
         const [flat, images] = [colour(style.backgroundColor), listOf(style.backgroundImage).filter((one) => one !== 'none')];
         // The ground of what stands on nothing of its own is that of whatever it stands in.
         let grounds = flat[3] === 1 ? [flat] : behind(el.parentElement);
+        if (flat[3] < 1 && grounds !== null && el.parentElement) {
+            const box = el.getBoundingClientRect();
+            const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
+            for (const [under, { left, right, top, bottom }, one] of laidIn(el.parentElement)) if (one !== el && x > left && x < right && y > top && y < bottom) grounds = grounds.map((ground) => over(under, ground));
+        }
         if (grounds !== null && flat[3] > 0 && flat[3] < 1) grounds = grounds.map((ground) => over(flat, ground));
         const sizes = listOf(style.backgroundSize);
         for (const [i, image] of [...images.entries()].reverse()) {
