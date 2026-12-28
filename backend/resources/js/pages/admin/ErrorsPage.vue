@@ -1,6 +1,10 @@
 <script setup>
 /*
- * The fault explorer — V4-OPS.
+ * The fault explorer: what is broken now, and what was declared fixed and came back.
+ *
+ * The list and the reading of one fault stand side by side, so that a fault is read, judged and moved without the list being
+ * lost. A fault that came back stands before the others and says so. What can be done with a fault stands in its reading,
+ * with the reason beside the buttons, because the one that silences it needs one.
  *
  * The owner asked to see what is breaking. This reads THIS platform's own store rather than a
  * provider's API, so it answers when monitoring is off, was never configured, or the fault predates
@@ -30,14 +34,15 @@ import { computed, ref } from 'vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
-import UiCard from '../../components/UiCard.vue';
+import FactList from '../../components/legal/FactList.vue';
+import ListAndReading from '../../components/layout/ListAndReading.vue';
+import RecordHead from '../../components/layout/RecordHead.vue';
+import Register from '../../components/layout/Register.vue';
+import RowLine from '../../components/layout/RowLine.vue';
 import UiField from '../../components/UiField.vue';
 import UiInput from '../../components/UiInput.vue';
 import UiSelect from '../../components/UiSelect.vue';
 import UiButton from '../../components/UiButton.vue';
-import StatusChip from '../../components/StatusChip.vue';
-import AlertBanner from '../../components/AlertBanner.vue';
-import DataTable from '../../components/DataTable.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import LegalWorkHealth from '../../components/legal/work/LegalWorkHealth.vue';
 import { admin } from '../../api/endpoints.js';
@@ -63,9 +68,10 @@ const { data, state, load, blocked } = useResource((signal) => admin.platformErr
     state: filters.value.state,
     surface: filters.value.surface || undefined,
     search: filters.value.search || undefined,
-}, signal));
+}, signal), { immediate: true });
 
-const rows = computed(() => data.value?.data ?? []);
+/** Those that came back first, and the rest in the order of the server: the one heard of last on top. */
+const rows = computed(() => [...(data.value?.data ?? [])].sort((one, other) => Number(other.is_regressed) - Number(one.is_regressed)));
 const meta = computed(() => data.value?.meta ?? null);
 
 function setFilter(key, value) {
@@ -88,15 +94,6 @@ const surfaceOptions = computed(() => [
     ...(meta.value?.surfaces ?? []).map((s) => ({ value: s, label: t(`admin.errors.surfaces.${s}`) })),
 ]);
 
-const columns = computed(() => [
-    { key: 'last_seen_at', label: t('admin.errors.lastSeen'), width: '170px', nowrap: true },
-    { key: 'title', label: t('admin.errors.fault') },
-    { key: 'surface', label: t('admin.errors.surface'), width: '110px' },
-    { key: 'occurrences', label: t('admin.errors.occurrences'), width: '150px', align: 'end' },
-    { key: 'state', label: t('admin.errors.state'), width: '190px' },
-    { key: 'act', label: '', width: '220px' },
-]);
-
 /*
  * A state is a word AND a tone, never a tone alone: somebody colour-blind, or reading a printed
  * export, has to get the same answer. `regressed` is not one of the stored states — it is the
@@ -112,31 +109,30 @@ function stateLabel(row) {
     return row.is_regressed ? t('admin.errors.states.regressed') : t(`admin.errors.states.${row.state}`);
 }
 
-// ── Opening one fault ─────────────────────────────────────────────────────────────────────────
+// ── Reading one fault ─────────────────────────────────────────────────────────────────────────
 
 const openGroup = ref(null);
 const detail = ref(null);
 const detailState = ref('idle');
 
-async function openFault(row) {
-    openGroup.value = row.id;
+async function read(id) {
+    openGroup.value = id;
     detail.value = null;
+    problem.value = null;
+    if (id === null) return;
     detailState.value = 'loading';
 
     try {
-        const response = await admin.platformError(row.id);
+        const response = await admin.platformError(id);
+        // Another one was chosen while this one was on its way.
+        if (openGroup.value !== id) return;
         detail.value = response?.data ?? null;
         detailState.value = 'ready';
     } catch {
-        detailState.value = 'error';
+        if (openGroup.value === id) detailState.value = 'error';
     }
 }
-
-function closeFault() {
-    openGroup.value = null;
-    detail.value = null;
-    detailState.value = 'idle';
-}
+const chosen = ref(null);
 
 // ── Triage ────────────────────────────────────────────────────────────────────────────────────
 
@@ -170,203 +166,126 @@ async function move(row, nextState) {
         });
         note.value = '';
         await load();
-        if (openGroup.value === row.id) await openFault(row);
+        if (openGroup.value === row.id) await read(row.id);
     } catch (error) {
         problem.value = error?.payload?.problems?.[0] ?? 'request_failed';
     } finally {
         moving.value = null;
     }
 }
+
+const at = (moment) => (moment ? formatDateTime(moment, locale.value) : null);
+const peopleOf = (row) => tn('admin.errors.people', Number(row.affected_users), { count: count(row.affected_users) });
+const factsOf = (row) => [
+    { key: 'last', label: t('admin.errors.lastSeen'), value: at(row.last_seen_at) },
+    { key: 'first', label: t('admin.errors.firstSeen'), value: at(detail.value?.first_seen_at) },
+    { key: 'where', label: t('admin.errors.surface'), value: t(`admin.errors.surfaces.${row.surface}`), sentence: true },
+    { key: 'kind', label: t('admin.errors.kind'), value: detail.value?.kind, mono: true },
+    { key: 'frame', label: t('admin.errors.frame'), value: row.top_frame, mono: true },
+    { key: 'firstIn', label: t('admin.errors.firstRelease'), value: detail.value?.first_seen_release, mono: true },
+    { key: 'lastIn', label: t('admin.errors.lastRelease'), value: detail.value?.last_seen_release, mono: true },
+    { key: 'by', label: t('admin.errors.movedBy'), value: row.state_changed_by },
+    { key: 'why', label: t('admin.errors.stateNote'), value: detail.value?.state_note },
+];
+const problemSaid = computed(() => (problem.value === null ? null : t(`admin.errors.problems.${problem.value}`, {}, t('admin.errors.problems.request_failed'))));
 </script>
 
 <template>
     <PageBody>
-        <PageHeader :title="t('admin.errors.title')" :subtitle="t('admin.errors.subtitle')" />
+        <PageHeader :title="t('admin.errors.title')" />
 
-        <StateBlock v-if="blocked" :state="state" @retry="load" />
+        <StateBlock v-if="blocked" :state="state" page @retry="load" />
 
         <template v-else>
             <!--
-                The two counts, side by side and not in a grid of identical tiles: they are the
-                screen's question, and "came back" is the one somebody has to act on tonight.
+                Two counts, and they answer different questions: how much is broken, and how much was declared fixed and came
+                back. The second is what somebody has to act on tonight, so it is the one that stands on the signal.
             -->
-            <div class="counts">
-                <div class="count">
-                    <span class="count__value">{{ count(meta?.open_total) }}</span>
-                    <span class="count__label">{{ t('admin.errors.openTotal') }}</span>
-                </div>
-                <div class="count" :class="{ 'count--bad': (meta?.regressed_total ?? 0) > 0 }">
-                    <span class="count__value">{{ count(meta?.regressed_total) }}</span>
-                    <span class="count__label">{{ t('admin.errors.regressedTotal') }}</span>
-                </div>
-            </div>
-
-            <AlertBanner tone="info" :body="locale === 'ar' ? meta?.note_ar : meta?.note" />
-
-            <AlertBanner
-                v-if="problem"
-                tone="danger"
-                :body="t(`admin.errors.problems.${problem}`, {}, t('admin.errors.problems.request_failed'))"
-            />
-
-            <UiCard>
-                <template #header>
+            <Register
+                :label="t('admin.errors.title')"
+                :noun="t('admin.errors.openTotal')"
+                :held="meta ? meta.open_total ?? 0 : null"
+                :exception="{ key: 'regressed', label: t('admin.errors.regressedTotal'), held: meta ? meta.regressed_total ?? 0 : null }"
+                :notes="[locale === 'ar' ? meta?.note_ar : meta?.note]"
+            >
+                <template #bar>
                     <FilterBar>
+                        <UiField :label="t('admin.errors.search')">
+                            <UiInput :model-value="filters.search" type="search" :placeholder="t('admin.errors.searchHint')" @update:model-value="setFilter('search', $event)" />
+                        </UiField>
                         <UiField :label="t('admin.errors.state')">
-                            <UiSelect
-                                :model-value="filters.state"
-                                :options="stateOptions"
-                                @update:model-value="setFilter('state', $event)"
-                            />
+                            <UiSelect :model-value="filters.state" :options="stateOptions" @update:model-value="setFilter('state', $event)" />
                         </UiField>
                         <UiField :label="t('admin.errors.surface')">
-                            <UiSelect
-                                :model-value="filters.surface"
-                                :options="surfaceOptions"
-                                @update:model-value="setFilter('surface', $event)"
-                            />
-                        </UiField>
-                        <UiField :label="t('admin.errors.search')">
-                            <UiInput
-                                :model-value="filters.search"
-                                type="search"
-                                :placeholder="t('admin.errors.searchHint')"
-                                @update:model-value="setFilter('search', $event)"
-                            />
+                            <UiSelect :model-value="filters.surface" :options="surfaceOptions" @update:model-value="setFilter('surface', $event)" />
                         </UiField>
                     </FilterBar>
                 </template>
 
-                <DataTable
-                    :columns="columns"
-                    :rows="rows"
-                    :loading="state === 'loading' && !rows.length"
-                    :state="state"
-                    :empty-text="t('admin.errors.empty')"
-                    row-key="id"
-                    @retry="load"
-                >
-                    <template #cell-last_seen_at="{ row }">
-                        <span class="datetime">{{ formatDateTime(row.last_seen_at, locale) }}</span>
+                <StateBlock v-if="state === 'loading' && !rows.length" state="loading" :rows="5" />
+                <ListAndReading v-else v-model:chosen="chosen" :items="rows" :label="t('admin.errors.title')" :name-of="(row) => row.title" @reading="read">
+                    <template #nothing><StateBlock state="empty" depth="line" :body="t('admin.errors.empty')" /></template>
+
+                    <template #item="{ item: row }">
+                        <!-- That it is open is the usual state here and is not said. -->
+                        <RowLine :name="row.title" :when="at(row.last_seen_at)" :standing="row.is_regressed || row.state !== 'open' ? [stateLabel(row)] : []" :figure-label="t('admin.errors.occurrences')">
+                            <!-- Both numbers: forty times by one person and forty by forty people are different faults with the same count. -->
+                            <span>{{ count(row.occurrences) }}</span>
+                            <span class="people" :class="{ 'occurrences--widespread': row.is_widespread }">{{ peopleOf(row) }}</span>
+                            <template #under>{{ t(`admin.errors.surfaces.${row.surface}`) }}</template>
+                        </RowLine>
                     </template>
 
-                    <template #cell-title="{ row }">
-                        <button type="button" class="fault" @click="openFault(row)">
-                            <span class="fault__title">{{ row.title }}</span>
-                            <span v-if="row.top_frame" class="fault__frame mono">{{ row.top_frame }}</span>
-                        </button>
-                    </template>
+                    <template #reading="{ item: row }">
+                        <RecordHead :level="2" :name="row.title" :figure-label="t('admin.errors.occurrences')">
+                            <template #figure>{{ count(row.occurrences) }} <span class="people" :class="{ 'occurrences--widespread': row.is_widespread }">{{ peopleOf(row) }}</span></template>
+                            <template #standing><span class="state" :data-tone="stateTone(row)">{{ stateLabel(row) }}</span></template>
+                        </RecordHead>
 
-                    <template #cell-surface="{ row }">
-                        <StatusChip tone="neutral" :label="t(`admin.errors.surfaces.${row.surface}`)" />
-                    </template>
-
-                    <!--
-                        Both numbers, because forty occurrences by one person and forty by forty
-                        people are different problems with the same count — and the second needs
-                        somebody tonight.
-                    -->
-                    <template #cell-occurrences="{ row }">
-                        <span class="occurrences">
-                            <span class="tabular">{{ count(row.occurrences) }}</span>
-                            <span
-                                class="tabular"
-                                :class="{ 'occurrences--widespread': row.is_widespread }"
-                            >{{ tn('admin.errors.people', Number(row.affected_users), { count: count(row.affected_users) }) }}</span>
-                        </span>
-                    </template>
-
-                    <template #cell-state="{ row }">
-                        <StatusChip :tone="stateTone(row)" :label="stateLabel(row)" />
-                        <div v-if="row.state_changed_by" class="muted small">
-                            {{ row.state_changed_by }}
-                        </div>
-                    </template>
-
-                    <template #cell-act="{ row }">
                         <div v-if="mayTriage" class="moves">
-                            <UiButton
-                                v-for="next in movesFor(row)"
-                                :key="next"
-                                size="sm"
-                                :variant="next === 'ignored' ? 'ghost' : 'secondary'"
-                                :loading="moving === `${row.id}:${next}`"
-                                @click="move(row, next)"
-                            >
-                                {{ t(`admin.errors.moves.${next}`) }}
-                            </UiButton>
+                            <UiField :label="t('admin.errors.note')" :hint="t('admin.errors.noteHint')" :error="problem === 'ignoring_needs_a_reason' ? problemSaid : null" for-id="fault-note">
+                                <UiInput id="fault-note" v-model="note" :placeholder="t('admin.errors.notePlaceholder')" />
+                            </UiField>
+                            <div class="moves__acts">
+                                <UiButton
+                                    v-for="next in movesFor(row)"
+                                    :key="next"
+                                    size="sm"
+                                    :variant="next === 'ignored' ? 'ghost' : 'secondary'"
+                                    :loading="moving === `${row.id}:${next}`"
+                                    @click="move(row, next)"
+                                >{{ t(`admin.errors.moves.${next}`) }}</UiButton>
+                            </div>
+                            <p v-if="problemSaid && problem !== 'ignoring_needs_a_reason'" class="wrong" role="alert">{{ problemSaid }}</p>
                         </div>
-                        <span v-else class="muted small">{{ t('admin.errors.readOnly') }}</span>
+                        <p v-else class="quiet">{{ t('admin.errors.readOnly') }}</p>
+
+                        <FactList :facts="factsOf(row)" class="facts" />
+
+                        <StateBlock v-if="detailState === 'error'" state="error" depth="line" @retry="read(row.id)" />
+                        <StateBlock v-else-if="detailState === 'loading'" state="loading" :rows="3" />
+                        <section v-else-if="detail" class="events">
+                            <h3>{{ t('admin.errors.occurrencesHeading', { count: count(detail.occurrences_shown) }) }}</h3>
+                            <ul>
+                                <li v-for="event in detail.events" :key="event.id">
+                                    <p>{{ at(event.occurred_at) }}</p>
+                                    <p v-if="event.route" class="mono"><bdi>{{ [event.method, event.route, event.status].filter(Boolean).join(' ') }}</bdi></p>
+                                    <!--
+                                        Who hit it. Shown INSIDE the platform because it is the difference between a mystery and
+                                        "ask them what they were doing", and a different decision from sending the name outside,
+                                        which has its own switch on the services screen and is off by default.
+                                    -->
+                                    <p v-if="event.user || event.company" class="quiet"><bdi>{{ [event.user, event.company].filter(Boolean).join(locale === 'ar' ? '، ' : ', ') }}</bdi></p>
+                                    <details v-if="event.trace?.length">
+                                        <summary>{{ t('admin.errors.trace') }}</summary>
+                                        <ol class="trace"><li v-for="(frame, i) in event.trace" :key="i" class="mono"><bdi dir="ltr">{{ frame }}</bdi></li></ol>
+                                    </details>
+                                </li>
+                            </ul>
+                        </section>
                     </template>
-                </DataTable>
-
-                <template v-if="mayTriage" #footer>
-                    <UiField :label="t('admin.errors.note')" :hint="t('admin.errors.noteHint')">
-                        <UiInput
-                            :model-value="note"
-                            :placeholder="t('admin.errors.notePlaceholder')"
-                            @update:model-value="note = $event"
-                        />
-                    </UiField>
-                </template>
-            </UiCard>
-
-            <!-- One fault, opened. -->
-            <UiCard v-if="openGroup !== null">
-                <template #header>
-                    <div class="detail__head">
-                        <h2>{{ detail?.title ?? t('admin.errors.loadingFault') }}</h2>
-                        <UiButton size="sm" variant="ghost" @click="closeFault">{{ t('app.close') }}</UiButton>
-                    </div>
-                </template>
-
-                <StateBlock v-if="detailState === 'error'" state="error" @retry="openFault({ id: openGroup })" />
-
-                <div v-else-if="detailState === 'loading'" class="muted">{{ t('app.loading') }}</div>
-
-                <div v-else-if="detail" class="detail">
-                    <dl class="facts">
-                        <div><dt>{{ t('admin.errors.kind') }}</dt><dd class="mono">{{ detail.kind }}</dd></div>
-                        <div><dt>{{ t('admin.errors.firstSeen') }}</dt><dd>{{ formatDateTime(detail.first_seen_at, locale) }}</dd></div>
-                        <div><dt>{{ t('admin.errors.lastSeen') }}</dt><dd>{{ formatDateTime(detail.last_seen_at, locale) }}</dd></div>
-                        <div v-if="detail.first_seen_release">
-                            <dt>{{ t('admin.errors.firstRelease') }}</dt><dd class="mono">{{ detail.first_seen_release }}</dd>
-                        </div>
-                        <div v-if="detail.last_seen_release">
-                            <dt>{{ t('admin.errors.lastRelease') }}</dt><dd class="mono">{{ detail.last_seen_release }}</dd>
-                        </div>
-                        <div v-if="detail.state_note">
-                            <dt>{{ t('admin.errors.stateNote') }}</dt><dd>{{ detail.state_note }}</dd>
-                        </div>
-                    </dl>
-
-                    <h3>{{ t('admin.errors.occurrencesHeading', { count: detail.occurrences_shown }) }}</h3>
-
-                    <ul class="events">
-                        <li v-for="event in detail.events" :key="event.id" class="event">
-                            <div class="event__when">{{ formatDateTime(event.occurred_at, locale) }}</div>
-                            <div class="event__where">
-                                <span v-if="event.method" class="mono">{{ event.method }}</span>
-                                <span v-if="event.route" class="mono">{{ event.route }}</span>
-                                <span v-if="event.status" class="tabular">{{ event.status }}</span>
-                            </div>
-                            <!--
-                                Who hit it. Shown INSIDE the platform because it is the difference
-                                between a mystery and "ask them what they were doing" — and a
-                                different decision from sending the name outside, which has its own
-                                switch on the services screen and is off by default.
-                            -->
-                            <div v-if="event.user || event.company" class="event__who">
-                                <span v-if="event.user">{{ event.user }}</span>
-                                <span v-if="event.company" class="muted">{{ event.company }}</span>
-                            </div>
-                            <ol v-if="event.trace?.length" class="trace">
-                                <li v-for="(frame, i) in event.trace" :key="i" class="mono">{{ frame }}</li>
-                            </ol>
-                        </li>
-                    </ul>
-                </div>
-            </UiCard>
+                </ListAndReading>
+            </Register>
 
             <LegalWorkHealth />
         </template>
@@ -374,159 +293,20 @@ async function move(row, nextState) {
 </template>
 
 <style scoped>
-.counts {
-    display: flex;
-    gap: var(--space-5);
-    padding-block: var(--space-2);
-}
-
-.count {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-}
-
-.count__value {
-    font-size: var(--type-5);
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-    line-height: var(--leading-tight);
-}
-
-.count--bad .count__value {
-    color: var(--danger-text);
-}
-
-.count__label {
-    font-size: var(--type-1);
-    color: var(--text-subtle);
-}
-
-
-.fault {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    align-items: flex-start;
-    background: none;
-    border: 0;
-    padding: 0;
-    text-align: start;
-    cursor: pointer;
-    color: inherit;
-    font: inherit;
-}
-
-.fault:hover .fault__title,
-.fault:focus-visible .fault__title {
-    text-decoration: underline;
-}
-
-.fault__frame {
-    font-size: var(--type-0);
-    color: var(--text-subtle);
-}
-
-.occurrences {
-    display: inline-flex;
-    gap: var(--space-2);
-    align-items: baseline;
-    justify-content: flex-end;
-}
-
-.occurrences--widespread {
-    color: var(--warning-text);
-    font-weight: 500;
-}
-
-.tabular {
-    font-variant-numeric: tabular-nums;
-}
-
-.moves {
-    display: flex;
-    gap: var(--space-2);
-    flex-wrap: wrap;
-}
-
-.detail__head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-}
-
-.facts {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: var(--space-3);
-    margin: 0 0 var(--space-4);
-}
-
-.facts dt {
-    font-size: var(--type-0);
-    color: var(--text-subtle);
-}
-
-.facts dd {
-    margin: var(--space-1) 0 0;
-}
-
-.events {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-}
-
-.event {
-    border-inline-start: 2px solid var(--border);
-    padding-inline-start: var(--space-3);
-    padding-block: var(--space-1);
-}
-
-.event__when {
-    font-size: var(--type-1);
-    font-weight: 500;
-}
-
-.event__where,
-.event__who {
-    display: flex;
-    gap: var(--space-2);
-    font-size: var(--type-1);
-    color: var(--text-subtle);
-    flex-wrap: wrap;
-}
-
-.trace {
-    margin: var(--space-2) 0 0;
-    padding-inline-start: var(--space-4);
-    font-size: var(--type-0);
-    color: var(--text-subtle);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-}
-
-.mono {
-    font-family: var(--font-mono);
-    /* An identifier reads left-to-right even inside an Arabic layout. */
-    direction: ltr;
-    unicode-bidi: isolate;
-}
-
-.muted {
-    color: var(--text-subtle);
-}
-
-.small {
-    font-size: var(--type-0);
-}
-
-.datetime {
-    font-variant-numeric: tabular-nums;
-}
+.people { display: block; font-size: var(--type-1); font-weight: 400; color: var(--text-3); }
+.occurrences--widespread { color: var(--critical); }
+.state { font-size: var(--type-1); color: var(--text-3); }
+.state[data-tone='danger'] { color: var(--critical); }
+.state[data-tone='warning'] { color: var(--warning-text); }
+.quiet { margin: 0; font-size: var(--type-1); color: var(--text-3); }
+.wrong { margin: 0; color: var(--critical); }
+.moves { display: grid; gap: var(--space-3); margin-block: var(--space-4); }
+.moves__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.facts { margin-block: var(--space-4); }
+.mono { font-family: var(--font-mono); font-size: var(--type-0); overflow-wrap: anywhere; }
+.events h3 { margin: var(--space-5) 0 var(--space-3); font-size: var(--type-2); font-weight: 500; }
+.events ul, .trace { margin: 0; padding: 0; list-style: none; }
+.events ul { display: grid; gap: var(--space-4); }
+.events p { margin: 0; line-height: var(--leading-body); }
+.events summary { min-height: 32px; font-size: var(--type-1); color: var(--text-2); cursor: pointer; }
 </style>

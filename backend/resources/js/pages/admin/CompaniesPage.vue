@@ -1,11 +1,14 @@
 <script setup>
 /*
- * Companies.
+ * Companies: which of them stand in Premier, under which account, and under what name.
  *
- * These records come from Odoo and are never written back. What is editable here is a display
+ * These records come from Odoo and are never written back. What can be changed here is a display
  * name, an accent colour, the order they appear in, and whether a company appears at all. The
- * card says so, because an administrator looking at an editable form reasonably assumes it saves
- * to the system of record.
+ * line under the count says so, because whoever looks at a form reasonably assumes it saves to
+ * the system of record.
+ *
+ * A company is a row, and its form opens for the one that is being changed: these fields are set
+ * once and read for years. Taking one out says what follows beside the button that does it.
  *
  * They are grouped by the Odoo account they were read from, and that grouping is not a
  * nicety. A company is only identifiable alongside its account: two Odoo databases can hold
@@ -19,22 +22,22 @@
  * returns. No endpoint was added, and nothing is combined across accounts.
  */
 import { computed, onMounted, ref } from 'vue';
+import ActDialog from '../../components/legal/ActDialog.vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
-import UiCard from '../../components/UiCard.vue';
+import Register from '../../components/layout/Register.vue';
+import StateBlock from '../../components/StateBlock.vue';
 import UiButton from '../../components/UiButton.vue';
 import UiField from '../../components/UiField.vue';
 import UiInput from '../../components/UiInput.vue';
 import UiSwitch from '../../components/UiSwitch.vue';
-import StatusChip from '../../components/StatusChip.vue';
-import AlertBanner from '../../components/AlertBanner.vue';
-import StateBlock from '../../components/StateBlock.vue';
 import { admin } from '../../api/endpoints.js';
+import { useAct } from '../../composables/useAct.js';
 import { useResource } from '../../composables/useResource.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useUiStore } from '../../stores/ui.js';
 import { useI18n } from '../../i18n/index.js';
-import { formatDateTime } from '../../lib/format.js';
+import { formatDate, formatFacts } from '../../lib/format.js';
 
 const ui = useUiStore();
 const auth = useAuthStore();
@@ -76,51 +79,65 @@ const groups = computed(() => {
 
 /* Only worth drawing a heading when there is more than one account to tell apart. */
 const several = computed(() => groups.value.length > 1);
+const isShown = (company) => company.is_selected !== false;
+const hidden = computed(() => companies.value.filter((company) => !isShown(company)).length);
 
-const drafts = ref({});
-const saving = ref(null);
+/** The latest reading of any of them, said once; a company whose own is older says its own. */
+const lastRead = computed(() => companies.value.map(({ synced_at: at }) => at).filter(Boolean).sort().at(-1) ?? null);
+const day = (moment) => (moment ? formatDate(moment, locale.value) : null);
 
-function draftFor(company) {
-    if (!drafts.value[company.id]) {
-        drafts.value[company.id] = {
-            display_name_override: company.display_name_override ?? '',
-            accent_color: company.accent_color ?? '#4f46e5',
-            sequence: company.sequence ?? 0,
-            is_selected: company.is_selected !== false,
-        };
-    }
-    return drafts.value[company.id];
+/** What Odoo says of a company, on one line: its own name where it is called something else here. */
+const about = (company) => formatFacts([
+    company.name !== company.display_name ? company.name : null,
+    company.legal_name !== company.name ? company.legal_name : null,
+    company.vat,
+    company.synced_at && day(company.synced_at) !== day(lastRead.value) ? t('admin.companies.readOn', { on: day(company.synced_at) }) : null,
+].filter(Boolean), locale.value);
+
+/** What is not ordinary: two answers of two people, whether Odoo still uses it and whether it is wanted here. */
+const standing = (company) => [
+    company.is_active === false ? t('admin.odoo.companyInactive') : null,
+    company.is_selected === false ? t('admin.odoo.companyHidden') : null,
+].filter(Boolean);
+
+/* ── Changing one ───────────────────────────────────────────────────────────────────────── */
+
+const changing = ref(null);
+const draft = ref({});
+const { busy, refusals, run, forget } = useAct();
+/** It takes the company away from everybody, and not only from this page. */
+const takesOut = computed(() => changing.value !== null && isShown(changing.value) && !draft.value.is_selected);
+
+function change(company) {
+    forget();
+    draft.value = {
+        display_name_override: company.display_name_override ?? '',
+        accent_color: company.accent_color ?? '#4f46e5',
+        sequence: company.sequence ?? 0,
+        is_selected: isShown(company),
+    };
+    changing.value = company;
 }
 
-async function save(company) {
-    const draft = draftFor(company);
-    const wasShown = company.is_selected !== false;
+async function save() {
+    const company = changing.value;
+    const saved = await run(() => admin.updateCompany(company.id, {
+        display_name_override: draft.value.display_name_override || null,
+        accent_color: draft.value.accent_color || null,
+        sequence: Number(draft.value.sequence) || 0,
+        is_selected: draft.value.is_selected,
+    }));
+    // The last company cannot be taken out: the switch goes back to what the server holds, and why stands beside it.
+    if (!saved) {
+        draft.value.is_selected = isShown(company);
 
-    // Asked first, because it takes the company away from everybody and not only from this page.
-    if (wasShown && !draft.is_selected
-        && !window.confirm(t('admin.companies.takeOutConfirm', { name: company.display_name }))) {
-        draft.is_selected = true;
         return;
     }
 
-    saving.value = company.id;
-    try {
-        await admin.updateCompany(company.id, {
-            display_name_override: draft.display_name_override || null,
-            accent_color: draft.accent_color || null,
-            sequence: Number(draft.sequence) || 0,
-            is_selected: draft.is_selected,
-        });
-        ui.toast(t('app.saved'), 'success');
-        // The companies at the top of every page are the session's own list of them.
-        await Promise.all([load(), auth.refresh().catch(() => null)]);
-    } catch (cause) {
-        // The last company cannot be taken out: the switch goes back to what the server holds.
-        draft.is_selected = wasShown;
-        ui.toast(cause.message, 'danger');
-    } finally {
-        saving.value = null;
-    }
+    changing.value = null;
+    ui.toast(t('app.saved'), 'success');
+    // The companies at the top of every page are the session's own list of them.
+    await Promise.all([load(), auth.refresh().catch(() => null)]);
 }
 
 onMounted(load);
@@ -130,106 +147,88 @@ onMounted(load);
     <PageBody>
         <PageHeader :title="t('admin.companies.title')" />
 
-        <AlertBanner tone="info" :title="t('admin.companies.title')" :body="t('admin.companies.readOnlyNote')" />
+        <StateBlock v-if="blocked" :state="state" page @retry="load" />
 
-        <StateBlock v-if="blocked" :state="state" @retry="load" />
-        <StateBlock v-else-if="state === 'loading' && !companies.length" state="loading" :rows="3" />
+        <Register
+            v-else
+            :label="t('admin.companies.title')"
+            :noun="t('admin.companies.title')"
+            :held="data ? companies.length : null"
+            :notes="[
+                hidden > 0 ? tn('admin.companies.outOf', hidden) : null,
+                lastRead ? t('admin.companies.readOn', { on: day(lastRead) }) : null,
+                t('admin.companies.readOnlyNote'),
+            ]"
+        >
+            <StateBlock v-if="!data" state="loading" :rows="3" />
+            <div v-else class="accounts">
+                <!-- A heading and not a column on each row, so that a company never appears above its account. -->
+                <section v-for="group in groups" :key="group.key" class="account">
+                    <header v-if="several" class="account__head">
+                        <h2><bdi>{{ group.name ?? t('admin.companies.accountUnknown') }}</bdi></h2>
+                        <p>{{ tn('admin.companies.inAccount', group.companies.length) }}</p>
+                    </header>
+                    <ul>
+                        <li v-for="company in group.companies" :key="company.id" class="company" :class="{ 'company--out': !isShown(company) }">
+                            <span class="company__colour" :style="{ background: company.accent_color ?? 'var(--line)' }" aria-hidden="true" />
+                            <div class="company__is">
+                                <p class="company__name"><bdi>{{ company.display_name }}</bdi></p>
+                                <p v-if="about(company)" class="company__about"><bdi>{{ about(company) }}</bdi></p>
+                                <p v-if="standing(company).length > 0" class="company__standing">{{ standing(company).join(' ') }}</p>
+                            </div>
+                            <span class="company__money">{{ company.currency_code }}</span>
+                            <UiButton size="sm" :aria-label="`${t('app.edit')}: ${company.display_name}`" @click="change(company)">{{ t('app.edit') }}</UiButton>
+                        </li>
+                    </ul>
+                </section>
+            </div>
+        </Register>
 
-        <template v-else>
-            <section v-for="group in groups" :key="group.key" class="group">
-                <!--
-                    The account's heading, drawn only when there is more than one account.
-                    It is a heading rather than a column on each row so that a company can
-                    never appear above its account — and the row carries the account's name
-                    again in a chip, for the long list where a row has scrolled away from the
-                    heading it belongs under.
-                -->
-                <header v-if="several" class="group__head">
-                    <h2 class="t-h4 group__title">
-                        <bdi>{{ group.name ?? t('admin.companies.accountUnknown') }}</bdi>
-                    </h2>
-                    <p class="t-body-sm group__count">{{ tn('admin.companies.inAccount', group.companies.length) }}</p>
-                </header>
-
-                <UiCard v-for="company in group.companies" :key="company.id" :title="company.display_name">
-                    <template #header>
-                        <p class="t-body-sm sub facts-line">
-                            <span>{{ t('admin.companies.name') }}: {{ company.name }}</span>
-                            <span v-if="company.legal_name">{{ company.legal_name }}</span>
-                        </p>
-                    </template>
-                    <template #actions>
-                        <StatusChip
-                            v-if="several"
-                            tone="info"
-                            :label="group.name ?? t('admin.companies.accountUnknown')"
-                        />
-                        <StatusChip tone="neutral" :label="company.currency_code" />
-                        <!-- Two answers of two people: whether Odoo still uses it, and whether it is wanted here. -->
-                        <StatusChip v-if="!company.is_active" tone="neutral" :label="t('admin.odoo.companyInactive')" />
-                        <StatusChip v-if="company.is_selected === false" tone="warning" :label="t('admin.odoo.companyHidden')" />
-                    </template>
-
-                    <div class="form">
-                        <UiField :label="t('admin.companies.displayName')">
-                            <UiInput v-model="draftFor(company).display_name_override" :placeholder="company.name" />
-                        </UiField>
-                        <UiField :label="t('admin.companies.accent')">
-                            <UiInput v-model="draftFor(company).accent_color" type="color" />
-                        </UiField>
-                        <UiField :label="t('admin.companies.sequence')">
-                            <UiInput v-model="draftFor(company).sequence" inputmode="numeric" numeric />
-                        </UiField>
-                        <div class="form__shown">
-                            <UiSwitch v-model="draftFor(company).is_selected" :label="t('admin.companies.shown')" />
-                            <p class="t-body-sm form__hint">{{ t('admin.companies.shownHint') }}</p>
-                        </div>
-                        <div class="form__submit">
-                            <UiButton variant="primary" :loading="saving === company.id" @click="save(company)">
-                                {{ t('app.save') }}
-                            </UiButton>
-                        </div>
-                    </div>
-
-                    <p class="t-body-sm meta facts-line">
-                        <span v-if="company.vat" class="num">{{ company.vat }}</span>
-                        <span v-if="company.country_code">{{ company.country_code }}</span>
-                        <span class="datetime">{{ t('freshness.lastUpdated') }}: {{ formatDateTime(company.synced_at, locale) }}</span>
-                    </p>
-                </UiCard>
-            </section>
-        </template>
+        <ActDialog
+            :open="changing !== null"
+            holds
+            :danger="takesOut"
+            :title="`${t('app.edit')}: ${changing?.display_name ?? ''}`"
+            :body="takesOut ? t('admin.companies.takeOutConfirm', { name: changing.display_name }) : t('admin.companies.changeBody')"
+            :action="t(takesOut ? 'admin.companies.takeOut' : 'app.save')"
+            :busy="busy"
+            :refusals="refusals"
+            @close="changing = null"
+            @done="save"
+        >
+            <div class="form">
+                <UiField class="form__name" :label="t('admin.companies.displayName')" :hint="t('admin.companies.nameHint', { name: changing?.name ?? '' })">
+                    <UiInput v-model="draft.display_name_override" :placeholder="changing?.name" />
+                </UiField>
+                <UiField :label="t('admin.companies.accent')">
+                    <UiInput v-model="draft.accent_color" type="color" />
+                </UiField>
+                <UiField :label="t('admin.companies.sequence')">
+                    <UiInput v-model="draft.sequence" inputmode="numeric" numeric />
+                </UiField>
+                <div class="form__shown">
+                    <UiSwitch v-model="draft.is_selected" :label="t('admin.companies.shown')" />
+                    <p>{{ t('admin.companies.shownHint') }}</p>
+                </div>
+            </div>
+        </ActDialog>
     </PageBody>
 </template>
 
 <style scoped>
-.group { display: grid; gap: var(--space-3); }
-.group__head {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-2);
-    flex-wrap: wrap;
-    /* Set apart from the cards below, so the heading reads as their parent rather than as a
-       caption on the first one. */
-    margin-top: var(--space-2);
-    padding-bottom: var(--space-2);
-    border-bottom: 1px solid var(--border);
-}
-.group__title { margin: 0; }
-.group__count { margin: 0; color: var(--text-muted); }
-.sub { margin: var(--space-1) 0 0; color: var(--text-subtle); }
-.form {
-    display: grid;
-    gap: var(--space-3);
-    grid-template-columns: 1fr;
-    align-items: end;
-}
-@media (min-width: 900px) {
-    .form { grid-template-columns: 2fr 1fr 1fr; }
-    .form__shown { grid-column: span 2; }
-    .form__submit { justify-content: flex-end; }
-}
-.form__submit { display: flex; }
-.form__hint { margin: var(--space-1) 0 0; max-inline-size: 80ch; color: var(--text-muted); }
-.meta { margin: var(--space-3) 0 0; color: var(--text-subtle); }
+.accounts { display: grid; gap: var(--space-6); padding: var(--space-4) var(--space-5) var(--space-5); background: var(--tile); border-radius: var(--corner-tile); --control-ground: var(--up); }
+.account__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-3); margin-block-end: var(--space-2); }
+.account__head h2 { margin: 0; font-size: var(--type-2); font-weight: 500; overflow-wrap: anywhere; }
+.account__head p { margin: 0; font-size: var(--type-1); color: var(--text-3); }
+.account ul { margin: 0; padding: 0; list-style: none; }
+.company { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-1) var(--space-3); min-height: 56px; padding-block: var(--space-2); }
+.company__colour { inline-size: 10px; block-size: 10px; border-radius: var(--corner-pill); }
+.company p { margin: 0; overflow-wrap: anywhere; }
+.company__about { font-size: var(--type-1); color: var(--text-3); }
+.company__standing { font-size: var(--type-1); color: var(--warning-text); }
+.company--out .company__name { color: var(--text-3); }
+.company__money { font-size: var(--type-1); color: var(--text-3); }
+.form { display: grid; gap: var(--space-4); }
+@media (min-width: 640px) { .form { grid-template-columns: repeat(2, minmax(0, 1fr)); } .form__name, .form__shown { grid-column: 1 / -1; } }
+.form__shown p { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

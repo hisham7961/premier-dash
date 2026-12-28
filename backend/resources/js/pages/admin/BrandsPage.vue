@@ -1,6 +1,9 @@
 <script setup>
 /*
- * Brands.
+ * Brands: which products belong to which, and how many belong to none.
+ *
+ * Products of no brand are the work of this page, so while there are any their count stands on the signal. A brand is a row
+ * with its number of products, and under its name the rules that bring them in, each in the words it is read in.
  *
  * Odoo has no brand field in this catalogue, so a brand is ours: a name plus the rules that
  * match products to it (an SKU prefix, a category, a word in the name). Products assigned by
@@ -9,15 +12,16 @@
 import { computed, onMounted, ref } from 'vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
-import UiCard from '../../components/UiCard.vue';
+import ActDialog from '../../components/legal/ActDialog.vue';
+import AskOnce from '../../components/legal/AskOnce.vue';
+import Register from '../../components/layout/Register.vue';
 import UiButton from '../../components/UiButton.vue';
-import UiModal from '../../components/UiModal.vue';
 import UiField from '../../components/UiField.vue';
 import UiInput from '../../components/UiInput.vue';
 import UiSelect from '../../components/UiSelect.vue';
-import StatusChip from '../../components/StatusChip.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import { admin } from '../../api/endpoints.js';
+import { useAsk } from '../../composables/useAsk.js';
 import { useResource } from '../../composables/useResource.js';
 import { useUiStore } from '../../stores/ui.js';
 import { useI18n } from '../../i18n/index.js';
@@ -26,6 +30,8 @@ import { ApiError } from '../../api/client.js';
 
 const ui = useUiStore();
 const { t, locale } = useI18n();
+const { asked, ask, answer } = useAsk();
+const named = (brand) => (locale.value === 'ar' ? brand.name_ar || brand.name : brand.name);
 
 const { data, state, load, blocked } = useResource(() => admin.brands());
 const brands = computed(() => data.value?.data ?? []);
@@ -106,12 +112,16 @@ async function submit() {
 
 function startMapping(brand) {
     mappingBrand.value = brand;
+    mappingErrors.value = {};
     mappingForm.value = { match_type: 'sku_prefix', match_field: 'default_code', match_value: '', category: '', priority: 100 };
     mappingOpen.value = true;
 }
 
+const mappingErrors = ref({});
+
 async function submitMapping() {
     busy.value = true;
+    mappingErrors.value = {};
     try {
         const { category, ...rule } = mappingForm.value;
         const [account, number] = category.split(':');
@@ -124,13 +134,17 @@ async function submitMapping() {
         ui.toast(t('app.saved'), 'success');
         await load();
     } catch (cause) {
-        ui.toast(cause.message, 'danger');
+        mappingErrors.value = cause instanceof ApiError && cause.errors
+            ? Object.fromEntries(Object.entries(cause.errors).map(([key, said]) => [key, said[0]]))
+            : { _: cause.message };
     } finally {
         busy.value = false;
     }
 }
 
 async function removeMapping(brand, mapping) {
+    const yes = await ask({ title: `${t('admin.brands.removeRule')}: ${named(brand)}`, body: t('admin.brands.removeRuleSays', { rule: `${t(`admin.brands.types.${mapping.match_type}`)} ${saidOf(mapping)}` }), action: t('admin.brands.removeRule'), danger: true });
+    if (!yes) return;
     try {
         await admin.removeMapping(brand.id, mapping.id);
         await load();
@@ -140,7 +154,7 @@ async function removeMapping(brand, mapping) {
 }
 
 async function remove(brand) {
-    if (!window.confirm(`${t('app.delete')}: ${brand.name}`)) return;
+    if (!await ask({ title: `${t('app.delete')}: ${named(brand)}`, body: t('admin.brands.removeSays'), action: t('app.delete'), danger: true })) return;
     try {
         await admin.removeBrand(brand.id);
         await load();
@@ -154,103 +168,115 @@ onMounted(load);
 
 <template>
     <PageBody>
-        <PageHeader
-            :title="t('admin.brands.title')"
-            :subtitle="`${formatNumber(unassigned, { locale })} ${t('admin.brands.unassigned')}`"
+        <PageHeader :title="t('admin.brands.title')" />
+
+        <StateBlock v-if="blocked" :state="state" page @retry="load" />
+        <Register
+            v-else
+            :label="t('admin.brands.title')"
+            :noun="t('admin.brands.title')"
+            :held="data ? brands.length : null"
+            :exception="unassigned > 0 ? { key: 'none', label: t('admin.brands.unassigned'), held: unassigned } : null"
+            :notes="[t('admin.brands.locked'), t('admin.brands.keptWithProducts')]"
         >
-            <template #actions>
-                <UiButton variant="primary" size="sm" @click="startCreate">{{ t('admin.brands.create') }}</UiButton>
-            </template>
-        </PageHeader>
+            <template #acts><UiButton variant="primary" @click="startCreate">{{ t('admin.brands.create') }}</UiButton></template>
 
-        <StateBlock v-if="blocked" :state="state" @retry="load" />
-        <StateBlock v-else-if="state === 'loading' && !brands.length" state="loading" :rows="4" />
-
-        <UiCard v-for="brand in brands" v-else :key="brand.id" :title="locale === 'ar' ? brand.name_ar || brand.name : brand.name">
-            <template #header>
-                <p class="t-body-sm sub mono">{{ brand.slug }}</p>
-            </template>
-            <template #actions>
-                <StatusChip tone="neutral" :label="`${formatNumber(brand.product_count, { locale })} ${t('admin.brands.products')}`" />
-                <button type="button" class="link" @click="startEdit(brand)">{{ t('app.edit') }}</button>
-                <button type="button" class="link" @click="startMapping(brand)">{{ t('admin.brands.addMapping') }}</button>
-                <button type="button" class="link link--danger" @click="remove(brand)">{{ t('app.delete') }}</button>
-            </template>
-
-            <ul v-if="brand.mappings.length" class="maps">
-                <li v-for="mapping in brand.mappings" :key="mapping.id" class="maps__item">
-                    <StatusChip :tone="mapping.is_active ? 'brand' : 'neutral'" :label="t(`admin.brands.types.${mapping.match_type}`)" />
-                    <bdi class="maps__value">{{ saidOf(mapping) }}</bdi>
-                    <button type="button" class="link link--danger" @click="removeMapping(brand, mapping)">{{ t('app.delete') }}</button>
-                    <p v-if="mapping.needs_account" class="t-body-sm maps__off">{{ t('admin.brands.needsAccount') }}</p>
+            <StateBlock v-if="state === 'loading' && !brands.length" state="loading" :rows="4" />
+            <StateBlock v-else-if="!brands.length" state="empty" depth="line" :body="t('admin.brands.none')" />
+            <ul v-else class="brands">
+                <li v-for="brand in brands" :key="brand.id" class="brand">
+                    <span class="brand__colour" :style="{ background: brand.color ?? 'var(--line)' }" aria-hidden="true" />
+                    <div class="brand__is">
+                        <h2><bdi>{{ named(brand) }}</bdi></h2>
+                        <ul v-if="brand.mappings.length" class="rules">
+                            <li v-for="mapping in brand.mappings" :key="mapping.id">
+                                <p>{{ t(`admin.brands.types.${mapping.match_type}`) }} <bdi class="rules__value">{{ saidOf(mapping) }}</bdi></p>
+                                <UiButton size="sm" variant="ghost" :aria-label="`${t('admin.brands.removeRule')}: ${saidOf(mapping)}`" @click="removeMapping(brand, mapping)">{{ t('admin.brands.removeRule') }}</UiButton>
+                                <p v-if="mapping.needs_account" class="rules__off">{{ t('admin.brands.needsAccount') }}</p>
+                            </li>
+                        </ul>
+                        <p v-else class="quiet">{{ t('admin.brands.noRule') }}</p>
+                    </div>
+                    <p class="brand__held"><span class="num">{{ formatNumber(brand.product_count, { locale }) }}</span> <span class="quiet">{{ t('admin.brands.products') }}</span></p>
+                    <div class="brand__acts">
+                        <UiButton size="sm" :aria-label="`${t('admin.brands.addMapping')}: ${named(brand)}`" @click="startMapping(brand)">{{ t('admin.brands.addMapping') }}</UiButton>
+                        <UiButton size="sm" variant="ghost" :aria-label="`${t('app.edit')}: ${named(brand)}`" @click="startEdit(brand)">{{ t('app.edit') }}</UiButton>
+                        <!-- The server keeps a brand that has products, so that a report made before still reads. -->
+                        <UiButton v-if="!brand.product_count" size="sm" variant="danger-quiet" :aria-label="`${t('app.delete')}: ${named(brand)}`" @click="remove(brand)">{{ t('app.delete') }}</UiButton>
+                    </div>
                 </li>
             </ul>
-            <p v-else class="t-body-sm muted">{{ t('admin.brands.mappings') }}: —</p>
-        </UiCard>
+        </Register>
 
-        <UiModal :open="open" :title="editing ? t('app.edit') : t('admin.brands.create')" @close="open = false">
+        <ActDialog
+            :open="open"
+            holds
+            :title="editing ? `${t('app.edit')}: ${named(editing)}` : t('admin.brands.create')"
+            :body="editing ? null : t('admin.brands.createSays')"
+            :action="t('app.save')"
+            :busy="busy"
+            :refusals="errors._ ? [errors._] : []"
+            @close="open = false"
+            @done="submit"
+        >
             <div class="form">
-                <UiField :label="t('admin.brands.name') + ' (EN)'" :error="errors.name" required>
-                    <UiInput v-model="form.name" />
-                </UiField>
-                <UiField :label="t('admin.brands.name') + ' (AR)'" :error="errors.name_ar">
-                    <UiInput v-model="form.name_ar" />
-                </UiField>
-                <UiField :label="t('admin.companies.accent')" :error="errors.color">
-                    <UiInput v-model="form.color" type="color" />
-                </UiField>
-                <UiField :label="t('admin.companies.sequence')" :error="errors.sort_order">
-                    <UiInput v-model="form.sort_order" inputmode="numeric" numeric />
-                </UiField>
-                <p v-if="errors._" class="t-body-sm error">{{ errors._ }}</p>
+                <div class="form__pair">
+                    <UiField :label="t('admin.brands.name') + ' (EN)'" :error="errors.name" required><UiInput v-model="form.name" /></UiField>
+                    <UiField :label="t('admin.brands.name') + ' (AR)'" :error="errors.name_ar"><UiInput v-model="form.name_ar" /></UiField>
+                    <UiField :label="t('admin.companies.accent')" :error="errors.color"><UiInput v-model="form.color" type="color" /></UiField>
+                    <UiField :label="t('admin.companies.sequence')" :error="errors.sort_order"><UiInput v-model="form.sort_order" inputmode="numeric" numeric /></UiField>
+                </div>
             </div>
-            <template #footer>
-                <UiButton variant="ghost" @click="open = false">{{ t('app.cancel') }}</UiButton>
-                <UiButton variant="primary" :loading="busy" @click="submit">{{ t('app.save') }}</UiButton>
-            </template>
-        </UiModal>
+        </ActDialog>
 
-        <UiModal :open="mappingOpen" :title="t('admin.brands.addMapping')" @close="mappingOpen = false">
+        <ActDialog
+            :open="mappingOpen"
+            holds
+            :title="`${t('admin.brands.addMapping')}: ${mappingBrand ? named(mappingBrand) : ''}`"
+            :body="t('admin.brands.ruleSays')"
+            :action="t('app.save')"
+            :busy="busy"
+            :refusals="mappingErrors._ ? [mappingErrors._] : []"
+            @close="mappingOpen = false"
+            @done="submitMapping"
+        >
             <div class="form">
-                <UiField :label="t('admin.brands.mappings')" required>
+                <UiField :label="t('admin.brands.ruleOn')" :error="mappingErrors.match_type" required>
                     <UiSelect v-model="mappingForm.match_type" :options="matchOptions" />
                 </UiField>
-                <UiField v-if="mappingForm.match_type === 'category'" :label="t('admin.brands.category')" :hint="categoryOptions.length ? '' : t('admin.brands.noCategories')" required>
+                <UiField v-if="mappingForm.match_type === 'category'" :label="t('admin.brands.category')" :hint="categoryOptions.length ? '' : t('admin.brands.noCategories')" :error="mappingErrors.match_value ?? mappingErrors.odoo_connection_id" required>
                     <UiSelect v-model="mappingForm.category" :options="categoryOptions" />
                 </UiField>
-                <UiField v-else :label="t('admin.brands.pattern')" required>
+                <UiField v-else :label="t('admin.brands.pattern')" :error="mappingErrors.match_value" required>
                     <UiInput v-model="mappingForm.match_value" placeholder="ORN-" />
                 </UiField>
-                <UiField :label="t('admin.brands.priority')">
+                <UiField :label="t('admin.brands.priority')" :hint="t('admin.brands.priorityHint')" :error="mappingErrors.priority">
                     <UiInput v-model="mappingForm.priority" inputmode="numeric" numeric />
                 </UiField>
             </div>
-            <template #footer>
-                <UiButton variant="ghost" @click="mappingOpen = false">{{ t('app.cancel') }}</UiButton>
-                <UiButton variant="primary" :loading="busy" @click="submitMapping">{{ t('app.save') }}</UiButton>
-            </template>
-        </UiModal>
+        </ActDialog>
+        <AskOnce :asked="asked" @answer="answer" />
     </PageBody>
 </template>
 
 <style scoped>
-.sub { margin: var(--space-1) 0 0; color: var(--text-subtle); }
-.form { display: flex; flex-direction: column; gap: var(--space-3); }
-.maps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
-.maps__item { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
-.maps__value { font-size: var(--type-0); color: var(--text-muted); }
-.maps__off { flex-basis: 100%; margin: 0; color: var(--text-muted); }
-.link {
-    border: 0;
-    background: transparent;
-    color: var(--brand-ink);
-    font: inherit;
-    font-size: var(--type-1);
-    font-weight: 500;
-    cursor: pointer;
-    padding: var(--space-1);
+.brands, .rules { margin: 0; padding: 0; list-style: none; }
+.brands { display: grid; gap: var(--space-6); padding-block: var(--space-2); }
+.brand { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: var(--space-2) var(--space-3); }
+.brand__colour { inline-size: 12px; block-size: 12px; margin-block-start: 6px; border-radius: var(--corner-pill); }
+.brand h2 { margin: 0; font-size: var(--type-3); font-weight: 500; line-height: var(--leading-head); }
+.brand p { margin: 0; line-height: var(--leading-body); }
+.brand__held { font-size: var(--type-3); text-align: end; }
+.brand__acts { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.quiet { font-size: var(--type-1); color: var(--text-3); }
+.rules { display: grid; gap: var(--space-1); margin-block-start: var(--space-2); }
+.rules li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); font-size: var(--type-1); color: var(--text-2); }
+.rules__value { font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.rules__off { flex-basis: 100%; color: var(--warning-text); }
+.form, .form__pair { display: grid; gap: var(--space-4); }
+@media (min-width: 600px) { .form__pair { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; } }
+@media (min-width: 900px) {
+    .brand { grid-template-columns: auto minmax(0, 1fr) minmax(8rem, auto) 20rem; gap: var(--space-4); }
+    .brand__acts { grid-column: auto; justify-content: flex-end; }
 }
-.link--danger { color: var(--danger-text); }
-.muted { margin: 0; color: var(--text-subtle); }
-.error { color: var(--danger-text); margin: 0; }
 </style>

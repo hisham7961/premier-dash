@@ -1,6 +1,10 @@
 <script setup>
 /*
- * The Model Benchmark Centre — V3 §40.
+ * Model benchmarks: which model answers how well, when it was measured, and what measuring another would cost.
+ *
+ * The runs lead, the newest first, and the scores of one stand beside the list instead of behind a button on a card.
+ * Measuring another is one part under them: the models, and once one is chosen what it would ask, what that costs and the
+ * authorisation. What the questions are and how each measure is scored is looked up, so it is folded.
  *
  * Two halves, kept visibly apart because they are different claims. The fixture half asks no
  * model anything: the application answers the corpus's questions and its figures are checked
@@ -20,19 +24,24 @@
 import { computed, onMounted, ref } from 'vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
-import AlertBanner from '../../components/AlertBanner.vue';
 import DataTable from '../../components/DataTable.vue';
-import SegmentedTabs from '../../components/SegmentedTabs.vue';
+import FactList from '../../components/legal/FactList.vue';
+import FoldedPart from '../../components/legal/FoldedPart.vue';
+import ListAndReading from '../../components/layout/ListAndReading.vue';
+import RecordHead from '../../components/layout/RecordHead.vue';
+import RowLine from '../../components/layout/RowLine.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
 import StateBlock from '../../components/StateBlock.vue';
-import StatusChip from '../../components/StatusChip.vue';
+import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
-import UiCard from '../../components/UiCard.vue';
 import UiField from '../../components/UiField.vue';
+import UiInput from '../../components/UiInput.vue';
 import { benchmarks } from '../../api/endpoints.js';
 import { useResource } from '../../composables/useResource.js';
 import { useUiStore } from '../../stores/ui.js';
 import { useI18n } from '../../i18n/index.js';
-import { formatDateTime, formatNumber } from '../../lib/format.js';
+import { formatDateTime, formatList, formatNumber } from '../../lib/format.js';
 
 const { t, locale } = useI18n();
 const ui = useUiStore();
@@ -50,13 +59,6 @@ const agreement = computed(() => overview.data.value?.agreement ?? null);
 const models = computed(() => overview.data.value?.models ?? []);
 const running = computed(() => Number(overview.data.value?.running ?? 0));
 const runs = computed(() => history.data.value?.runs ?? []);
-
-const tab = ref('corpus');
-const tabOptions = computed(() => [
-    { value: 'corpus', label: t('benchmarks.tab.corpus') },
-    { value: 'models', label: t('benchmarks.tab.models') },
-    { value: 'runs', label: `${t('benchmarks.tab.runs')} (${formatNumber(runs.value.length, { locale })})` },
-]);
 
 const text = (pair) => (pair ? (locale.value === 'ar' ? (pair.ar ?? pair.en) : pair.en) : null);
 const named = (row, key = 'label') =>
@@ -110,7 +112,7 @@ async function plan() {
         authorise.value = false;
         budget.value = '';
         await Promise.all([overview.load(), history.load()]);
-        tab.value = 'runs';
+        openRun.value = null;
     } catch (cause) {
         ui.toast(cause.message, 'danger');
     } finally {
@@ -130,8 +132,30 @@ async function stop(run) {
 
 /* ---------------------------------------------------------------- reading a run */
 
-const RUN_TONE = { complete: 'positive', running: 'info', queued: 'neutral', failed: 'danger', stopped: 'warning' };
-const open = ref(null);
+const openRun = ref(null);
+const count = (value) => formatNumber(value ?? 0, { locale: locale.value });
+const at = (moment) => (moment ? formatDateTime(moment, locale.value) : null);
+const modelOf = (run) => run.model?.name ?? run.model?.identifier ?? '—';
+const progressOf = (run) => t('benchmarks.progress', {
+    run: count(run.progress?.run), total: count(run.progress?.total), passed: count(run.progress?.passed), failed: count(run.progress?.failed),
+});
+/** That a run is complete is the usual state and is not said in the list. */
+const standingOf = (run) => (run.state === 'complete' ? [] : [t(`benchmarks.state.${run.state}`, {}, run.state)]);
+const scoresOf = (run) => measures.value.map((measure) => ({ measure, value: reading(run, measure) })).filter(({ value }) => value !== null)
+    .map(({ measure, value }) => ({ key: measure.key, label: named(measure), value: value.said, note: value.sub, sentence: value.muted }));
+const legalOf = (run) => failuresOf(run).map((failure) => ({ key: failure.key, label: failure.name, value: failure.said, note: failure.sub, sentence: failure.muted }));
+
+const versionsOf = computed(() => [
+    { key: 'corpus', label: t('benchmarks.corpusVersion'), value: corpus.value?.version, mono: true },
+    { key: 'tools', label: t('benchmarks.toolSchemas'), value: versions.value.tool_schemas, mono: true },
+    { key: 'prompts', label: t('benchmarks.prompts'), value: versions.value.prompts, mono: true },
+]);
+/** What is known of a model before it is chosen: where it runs, whether it ever answered, and that it cannot use tools. */
+const knownOf = (model) => [
+    t(model.needs_authorisation ? 'benchmarks.hosted' : 'benchmarks.local'),
+    t(model.generation_verified ? 'benchmarks.verified' : 'benchmarks.unverified'),
+    model.estimated_cost?.known ? t('benchmarks.estimate', { amount: money(model.estimated_cost.micros) }) : t('benchmarks.noPrice'),
+].map((part) => part.replace(/\.$/, '')).join('. ');
 
 const sampleRows = computed(() =>
     Object.entries(corpus.value?.sample_sizes ?? {}).map(([key, count]) => {
@@ -156,14 +180,13 @@ const failureRows = computed(() =>
 );
 
 const failureColumns = computed(() => [
-    { key: 'looksFor', label: t('benchmarks.failures') },
-    { key: 'count', label: t('benchmarks.column.cases'), numeric: true },
+    { key: 'looksFor', label: t('benchmarks.failures'), primary: true, prose: true },
+    { key: 'count', label: t('benchmarks.column.cases'), align: 'end', numeric: true },
 ]);
 
 const sampleColumns = computed(() => [
-    { key: 'category', label: t('benchmarks.column.category') },
-    { key: 'count', label: t('benchmarks.column.cases'), numeric: true },
-    { key: 'covers', label: t('benchmarks.column.covers') },
+    { key: 'category', label: t('benchmarks.column.category'), primary: true, prose: true },
+    { key: 'count', label: t('benchmarks.column.cases'), align: 'end', numeric: true },
 ]);
 
 /*
@@ -235,404 +258,144 @@ onMounted(() => {
 
 <template>
     <PageBody>
-        <PageHeader :title="t('benchmarks.title')" :subtitle="t('benchmarks.subtitle')" />
+        <PageHeader :title="t('benchmarks.title')" />
 
-        <StateBlock v-if="overview.state.value !== 'ready'" :state="overview.state.value" :rows="5" @retry="overview.load()" />
+        <StateBlock v-if="overview.state.value !== 'ready'" :state="overview.state.value" page :rows="5" @retry="overview.load()" />
 
         <template v-else>
-            <!-- The two halves, said before anything is measured: one costs nothing and proves
-                 the arithmetic, the other costs money and measures a model. -->
-            <div class="halves">
-                <UiCard v-for="half in ['fixture', 'model']" :key="half" padded>
-                    <h2 class="halves__name">{{ t(`benchmarks.half.${half}`) }}</h2>
-                    <p class="halves__body">{{ text(halves[half]) }}</p>
-                </UiCard>
+            <div class="first">
+                <Tile :title="t('benchmarks.tab.runs')" :wide="corpus && !corpus.exported ? 4 : 7">
+                    <p class="lead num"><bdi>{{ count(runs.length) }}</bdi></p>
+                    <p v-if="running" role="status">{{ t('benchmarks.running', { n: count(running) }) }}</p>
+                    <p v-else-if="!runs.length">{{ t('benchmarks.noRunsTitle') }}</p>
+                    <p v-if="agreement" class="quiet">{{ t('benchmarks.agreementTitle') }}. {{ text(agreement) }}</p>
+                </Tile>
+                <Tile v-if="corpus && !corpus.exported" rank="signal" :title="t('benchmarks.noCorpusTitle')" :wide="4"><p>{{ t('benchmarks.noCorpusBody') }}</p></Tile>
+                <Tile :title="t('benchmarks.cases')" :wide="corpus && !corpus.exported ? 4 : 5">
+                    <p class="lead num"><bdi>{{ count(corpus?.cases) }}</bdi></p>
+                    <FactList :facts="versionsOf" />
+                </Tile>
             </div>
 
-            <AlertBanner v-if="agreement" tone="info" :title="t('benchmarks.agreementTitle')" :body="text(agreement)" />
-
-            <SegmentedTabs v-model="tab" :options="tabOptions" :aria-label="t('benchmarks.tabLabel')" class="tabs" />
-
-            <!-- ---------------------------------------------------------------- corpus -->
-            <template v-if="tab === 'corpus'">
-                <UiCard padded raised class="head">
-                    <p class="head__label t-label">{{ t('benchmarks.cases') }}</p>
-                    <p class="head__figure" dir="ltr">{{ formatNumber(corpus?.cases ?? 0, { locale }) }}</p>
-                    <dl class="head__facts">
-                        <div class="head__pair">
-                            <dt>{{ t('benchmarks.corpusVersion') }}</dt>
-                            <dd dir="ltr">{{ corpus?.version }}</dd>
-                        </div>
-                        <div class="head__pair">
-                            <dt>{{ t('benchmarks.toolSchemas') }}</dt>
-                            <dd dir="ltr">{{ versions.tool_schemas }}</dd>
-                        </div>
-                        <div class="head__pair">
-                            <dt>{{ t('benchmarks.prompts') }}</dt>
-                            <dd dir="ltr">{{ versions.prompts }}</dd>
-                        </div>
-                    </dl>
-                    <p class="head__note">{{ t('benchmarks.versionNote') }}</p>
-                </UiCard>
-
-                <AlertBanner
-                    v-if="corpus && !corpus.exported"
-                    tone="warning"
-                    :title="t('benchmarks.noCorpusTitle')"
-                    :body="t('benchmarks.noCorpusBody')"
-                />
-
-                <UiCard padded class="table-card">
-                    <DataTable :columns="sampleColumns" :rows="sampleRows" row-key="id" :most="8">
-                        <template #cell-count="{ row }">
-                            <span dir="ltr">{{ formatNumber(row.count, { locale }) }}</span>
+            <Sheet :title="t('benchmarks.tab.runs')" :notes="[t('benchmarks.promoteNote'), t('benchmarks.versionNote')]">
+                <StateBlock v-if="history.state.value !== 'ready'" :state="history.state.value" :rows="4" @retry="history.load()" />
+                <ListAndReading v-else v-model:chosen="openRun" :items="runs" :label="t('benchmarks.tab.runs')" :name-of="modelOf">
+                    <template #nothing><StateBlock state="empty" depth="line" :body="`${t('benchmarks.noRunsTitle')}. ${t('benchmarks.noRunsBody')}`" /></template>
+                    <template #item="{ item: run }">
+                        <RowLine :name="modelOf(run)" :when="at(run.started_at)" :standing="standingOf(run)" :figure-label="t('benchmarks.passed')">
+                            <span>{{ count(run.progress?.passed) }}</span>
+                            <template #under>{{ t('benchmarks.ofAll', { total: count(run.progress?.total) }) }}</template>
+                        </RowLine>
+                    </template>
+                    <template #reading="{ item: run }">
+                        <RecordHead :level="3" :name="modelOf(run)" :under="t(`benchmarks.state.${run.state}`, {}, run.state)">
+                            <template v-if="run.state === 'running'" #acts><UiButton size="sm" @click="stop(run)">{{ t('benchmarks.stop') }}</UiButton></template>
+                        </RecordHead>
+                        <p class="says">{{ progressOf(run) }}</p>
+                        <!-- What it cost, against what was authorised. A run with no budget was a local one; a hosted one cannot exist
+                             without a budget. -->
+                        <p v-if="run.budget_micros" class="says">{{ t('benchmarks.spent', { spent: money(run.spent_micros), budget: money(run.budget_micros) }) }}</p>
+                        <p v-if="run.failure" class="says bad">{{ run.detail ?? run.failure }}</p>
+                        <FactList v-if="run.measures" class="scores" :facts="scoresOf(run)" />
+                        <template v-if="legalOf(run).length">
+                            <h4>{{ t('benchmarks.failuresOf') }}</h4>
+                            <FactList :facts="legalOf(run)" />
                         </template>
-                        <template #cell-covers="{ row }">
-                            <span class="covers" dir="auto">{{ row.covers }}</span>
-                        </template>
-                    </DataTable>
-                </UiCard>
+                    </template>
+                </ListAndReading>
+            </Sheet>
 
-                <UiCard v-if="failureRows.length" padded class="table-card">
-                    <DataTable :columns="failureColumns" :rows="failureRows" row-key="id" :most="8">
-                        <template #cell-count="{ row }">
-                            <span dir="ltr">{{ formatNumber(row.count, { locale }) }}</span>
-                        </template>
-                    </DataTable>
-                </UiCard>
-
-                <!-- What each measure means and how it is scored, in the engine's own words. -->
-                <UiCard padded class="catalogue">
-                    <details>
-                    <summary class="t-label catalogue__open">{{ t('benchmarks.measures') }}</summary>
-                    <dl class="catalogue__rows">
-                        <template v-for="measure in measures" :key="measure.key">
-                            <dt>
-                                {{ named(measure) }}
-                                <StatusChip
-                                    v-if="measure.half !== 'both'"
-                                    tone="neutral"
-                                    :label="t(`benchmarks.half.${measure.half}`)"
-                                />
-                            </dt>
-                            <dd dir="auto">{{ locale === 'ar' ? measure.scored_by_ar : measure.scored_by }}</dd>
-                        </template>
-                    </dl>
-                    </details>
-                </UiCard>
-            </template>
-
-            <!-- ---------------------------------------------------------------- models -->
-            <template v-else-if="tab === 'models'">
-                <StateBlock
-                    v-if="!models.length"
-                    state="empty"
-                    :title="t('benchmarks.noModelsTitle')"
-                    :body="t('benchmarks.noModelsBody')"
-                />
-
+            <!-- Everything about spending money is in one place, and nothing about it is pre-ticked. -->
+            <Sheet :title="t('benchmarks.startTitle')">
+                <StateBlock v-if="!models.length" state="empty" depth="line" :body="`${t('benchmarks.noModelsTitle')}. ${t('benchmarks.noModelsBody')}`" />
                 <template v-else>
-                    <ol class="models">
-                        <li v-for="model in models" :key="model.id">
-                            <UiCard padded>
+                    <SheetPart beside :title="t('benchmarks.tab.models')" :note="t('benchmarks.pickFirst')">
+                        <ul class="models">
+                            <li v-for="model in models" :key="model.id">
                                 <label class="model">
-                                    <input
-                                        type="checkbox"
-                                        :checked="chosen.includes(model.id)"
-                                        :disabled="!chosen.includes(model.id) && chosen.length >= 4"
-                                        @change="toggleModel(model.id)"
-                                    />
-                                    <span class="model__text">
-                                        <span class="model__name" dir="auto">{{ named(model, 'name') }}</span>
-                                        <span class="model__provider">{{ model.provider }}</span>
+                                    <input type="checkbox" :checked="chosen.includes(model.id)" :disabled="!chosen.includes(model.id) && chosen.length >= 4" @change="toggleModel(model.id)" />
+                                    <span>
+                                        <span class="model__name"><bdi>{{ named(model, 'name') }}</bdi></span>
+                                        <span class="quiet"><bdi>{{ model.provider }}</bdi>. {{ knownOf(model) }}</span>
+                                        <span v-if="!model.supports_tools" class="quiet bad">{{ t('benchmarks.noTools') }}</span>
                                     </span>
                                 </label>
-
-                                <div class="model__chips">
-                                    <StatusChip
-                                        :tone="model.needs_authorisation ? 'warning' : 'positive'"
-                                        :label="model.needs_authorisation ? t('benchmarks.hosted') : t('benchmarks.local')"
-                                    />
-                                    <StatusChip
-                                        :tone="model.generation_verified ? 'positive' : 'neutral'"
-                                        :label="model.generation_verified ? t('benchmarks.verified') : t('benchmarks.unverified')"
-                                    />
-                                    <StatusChip
-                                        v-if="!model.supports_tools"
-                                        tone="danger"
-                                        :label="t('benchmarks.noTools')"
-                                    />
-                                </div>
-
-                                <p class="model__cost">
-                                    <template v-if="model.estimated_cost?.known">
-                                        {{ t('benchmarks.estimate', { amount: money(model.estimated_cost.micros) }) }}
-                                    </template>
-                                    <template v-else>{{ t('benchmarks.noPrice') }}</template>
-                                </p>
-                            </UiCard>
-                        </li>
-                    </ol>
-
-                    <!-- The gate. Everything about spending money is in one place, and nothing
-                         about it is pre-ticked. -->
-                    <UiCard padded raised class="gate">
-                        <h2 class="gate__title">{{ t('benchmarks.startTitle') }}</h2>
-
-                        <p v-if="!chosen.length" class="gate__body">{{ t('benchmarks.pickFirst') }}</p>
-
-                        <template v-else>
-                            <p class="gate__body">
-                                {{ t('benchmarks.willAsk', { models: chosen.length, cases: corpus?.cases ?? 0 }) }}
-                            </p>
-
+                            </li>
+                        </ul>
+                    </SheetPart>
+                    <SheetPart v-if="chosen.length" beside :title="t('benchmarks.whatItDoes')">
+                        <div class="gate">
+                            <p>{{ t('benchmarks.willAsk', { models: count(chosen.length), cases: count(corpus?.cases) }) }}</p>
                             <template v-if="spends">
-                                <AlertBanner
-                                    tone="warning"
-                                    :title="t('benchmarks.spendsTitle')"
-                                    :body="t('benchmarks.spendsBody', { models: hostedChosen.map((m) => m.name).join('، ') })"
-                                />
-
-                                <p class="gate__estimate">
-                                    <span v-if="estimate.known" dir="ltr">≈ {{ money(estimate.micros) }}</span>
-                                    <span v-else>{{ t('benchmarks.estimateUnknown') }}</span>
-                                </p>
-                                <p v-if="estimate.assumes" class="gate__assumes">{{ estimate.assumes }}</p>
-
-                                <label class="gate__check">
-                                    <input v-model="authorise" type="checkbox" />
-                                    <span>{{ t('benchmarks.authorise') }}</span>
-                                </label>
-
+                                <p class="bad">{{ t('benchmarks.spendsBody', { models: formatList(hostedChosen.map((model) => model.name), locale) }) }}</p>
+                                <p v-if="estimate.known" class="gate__estimate"><bdi dir="ltr">≈ {{ money(estimate.micros) }}</bdi></p>
+                                <p v-else>{{ t('benchmarks.estimateUnknown') }}</p>
+                                <p v-if="estimate.assumes" class="quiet">{{ estimate.assumes }}</p>
                                 <UiField :label="t('benchmarks.budget')" for-id="benchmark-budget" :hint="t('benchmarks.budgetHint')">
-                                    <input
-                                        id="benchmark-budget"
-                                        v-model="budget"
-                                        class="gate__input"
-                                        type="number"
-                                        min="0"
-                                        step="0.01"
-                                        inputmode="decimal"
-                                        dir="ltr"
-                                    />
+                                    <UiInput id="benchmark-budget" v-model="budget" inputmode="decimal" numeric dir="ltr" />
                                 </UiField>
+                                <label class="model"><input v-model="authorise" type="checkbox" /><span>{{ t('benchmarks.authorise') }}</span></label>
                             </template>
-
-                            <p v-else class="gate__free">{{ t('benchmarks.freeRun') }}</p>
-
-                            <UiButton variant="primary" :disabled="!canStart" :loading="planning" @click="plan">
-                                {{ t('benchmarks.start') }}
-                            </UiButton>
-                        </template>
-                    </UiCard>
+                            <p v-else>{{ t('benchmarks.freeRun') }}</p>
+                            <div><UiButton variant="primary" :disabled="!canStart" :loading="planning" @click="plan">{{ t('benchmarks.start') }}</UiButton></div>
+                        </div>
+                    </SheetPart>
                 </template>
-            </template>
+            </Sheet>
 
-            <!-- ---------------------------------------------------------------- runs -->
-            <template v-else>
-                <StateBlock v-if="history.state.value !== 'ready'" :state="history.state.value" :rows="4" @retry="history.load()" />
-
-                <StateBlock
-                    v-else-if="!runs.length"
-                    state="empty"
-                    :title="t('benchmarks.noRunsTitle')"
-                    :body="t('benchmarks.noRunsBody')"
-                />
-
-                <ol v-else class="runs">
-                    <li v-for="run in runs" :key="run.id">
-                        <UiCard padded>
-                            <div class="run__top">
-                                <StatusChip :tone="RUN_TONE[run.state] ?? 'neutral'" :label="t(`benchmarks.state.${run.state}`, {}, run.state)" />
-                                <h3 class="run__model" dir="auto">{{ run.model?.name ?? run.model?.identifier }}</h3>
-                                <span class="run__when">{{ run.started_at ? formatDateTime(run.started_at, locale) : '—' }}</span>
-                            </div>
-
-                            <p class="run__progress">
-                                {{ t('benchmarks.progress', {
-                                    run: run.progress?.run ?? 0,
-                                    total: run.progress?.total ?? 0,
-                                    passed: run.progress?.passed ?? 0,
-                                    failed: run.progress?.failed ?? 0,
-                                }) }}
-                            </p>
-
-                            <!-- What it cost, against what was authorised. A run with no budget
-                                 was a local one; a hosted one cannot exist without a budget. -->
-                            <p v-if="run.budget_micros" class="run__budget">
-                                {{ t('benchmarks.spent', {
-                                    spent: money(run.spent_micros),
-                                    budget: money(run.budget_micros),
-                                }) }}
-                            </p>
-
-                            <p v-if="run.failure" class="run__failure">{{ run.detail ?? run.failure }}</p>
-
-                            <div class="run__actions">
-                                <UiButton
-                                    v-if="run.measures"
-                                    variant="ghost"
-                                    size="sm"
-                                    @click="open = open === run.id ? null : run.id"
-                                >
-                                    {{ open === run.id ? t('benchmarks.hideScores') : t('benchmarks.showScores') }}
-                                </UiButton>
-                                <UiButton v-if="run.state === 'running'" variant="ghost" size="sm" @click="stop(run)">
-                                    {{ t('benchmarks.stop') }}
-                                </UiButton>
-                            </div>
-
-                            <dl v-if="open === run.id && run.measures" class="scores">
-                                <template v-for="measure in measures" :key="measure.key">
-                                    <template v-if="reading(run, measure)">
-                                        <dt>{{ named(measure) }}</dt>
-                                        <dd :class="{ 'scores__muted': reading(run, measure).muted }">
-                                            <span dir="ltr">{{ reading(run, measure).said }}</span>
-                                            <span v-if="reading(run, measure).sub" class="scores__sub">
-                                                {{ reading(run, measure).sub }}
-                                            </span>
-                                        </dd>
-                                    </template>
-                                </template>
-                            </dl>
-
-                            <template v-if="open === run.id && failuresOf(run).length">
-                                <h4 class="scores__title t-label">{{ t('benchmarks.failuresOf') }}</h4>
-                                <dl class="scores">
-                                    <template v-for="failure in failuresOf(run)" :key="failure.key">
-                                        <dt>{{ failure.name }}</dt>
-                                        <dd :class="{ 'scores__muted': failure.muted }">
-                                            <span dir="ltr">{{ failure.said }}</span>
-                                            <span v-if="failure.sub" class="scores__sub">{{ failure.sub }}</span>
-                                        </dd>
-                                    </template>
-                                </dl>
-                            </template>
-
-                            <!-- §40 forbids promotion by score. Said on the card that carries
-                                 the scores, where someone would otherwise look for the button. -->
-                            <p v-if="run.state === 'complete'" class="run__promote">{{ t('benchmarks.promoteNote') }}</p>
-                        </UiCard>
-                    </li>
-                </ol>
-            </template>
-
-            <p v-if="running" class="running">{{ t('benchmarks.running', { n: running }) }}</p>
+            <div class="parts">
+                <FoldedPart :label="t('benchmarks.tab.corpus')" :says="`${count(corpus?.cases)} ${t('benchmarks.column.cases')}`">
+                    <DataTable :columns="sampleColumns" :rows="sampleRows" row-key="id" :most="8">
+                        <template #cell-category="{ row }">{{ row.category }}<span v-if="row.covers" class="quiet under">{{ row.covers }}</span></template>
+                        <template #cell-count="{ row }">{{ count(row.count) }}</template>
+                    </DataTable>
+                </FoldedPart>
+                <FoldedPart v-if="failureRows.length" :label="t('benchmarks.failures')" :says="count(failureRows.length)">
+                    <DataTable :columns="failureColumns" :rows="failureRows" row-key="id" :most="8"><template #cell-count="{ row }">{{ count(row.count) }}</template></DataTable>
+                </FoldedPart>
+                <!-- What each measure means and how it is scored, in the engine's own words. -->
+                <FoldedPart :label="t('benchmarks.measures')" :says="count(measures.length)">
+                    <dl class="catalogue">
+                        <template v-for="measure in measures" :key="measure.key">
+                            <dt>{{ named(measure) }}<span v-if="measure.half !== 'both'" class="quiet under">{{ t(`benchmarks.half.${measure.half}`) }}</span></dt>
+                            <dd>{{ locale === 'ar' ? measure.scored_by_ar : measure.scored_by }}</dd>
+                        </template>
+                    </dl>
+                </FoldedPart>
+                <!-- Two claims, kept apart: one costs nothing and proves the arithmetic, the other costs money and measures a model. -->
+                <FoldedPart :label="t('benchmarks.halvesTitle')" :says="`${t('benchmarks.half.fixture')}، ${t('benchmarks.half.model')}`.replace('،', locale === 'ar' ? '،' : ',')">
+                    <dl class="catalogue">
+                        <template v-for="half in ['fixture', 'model']" :key="half"><dt>{{ t(`benchmarks.half.${half}`) }}</dt><dd>{{ text(halves[half]) }}</dd></template>
+                    </dl>
+                </FoldedPart>
+            </div>
         </template>
     </PageBody>
 </template>
 
 <style scoped>
-.halves {
-    display: grid;
-    gap: var(--space-2);
-    margin-block: var(--space-4);
-    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-}
-.halves__name { margin: 0; font-size: var(--type-2); font-weight: 500; }
-.halves__body { margin-block: var(--space-2) 0; color: var(--text-muted); font-size: var(--type-1); line-height: var(--leading-body); }
-
-.tabs { margin-block-start: var(--space-4); }
-
-.head { margin-block: var(--space-4); }
-.head__label { color: var(--text-muted); }
-.head__figure {
-    font-size: var(--type-6);
-    font-weight: 500;
-    line-height: var(--leading-tight);
-    font-variant-numeric: tabular-nums;
-    margin-block: var(--space-1) 0;
-}
-.head__facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1) var(--space-5);
-    margin-block: var(--space-3) 0;
-    padding-block-start: var(--space-3);
-    border-block-start: 1px solid var(--border);
-}
-.head__pair { display: flex; gap: var(--space-2); font-size: var(--type-1); }
-.head__pair dt { color: var(--text-muted); }
-.head__pair dd { margin: 0; font-family: var(--font-mono); font-size: var(--type-1); }
-.head__note { margin-block: var(--space-3) 0; color: var(--text-subtle); font-size: var(--type-0); line-height: var(--leading-body); }
-
-.table-card { margin-block-start: var(--space-4); }
-.covers { color: var(--text-muted); font-size: var(--type-1); }
-
-.catalogue { margin-block-start: var(--space-4); }
-.catalogue__open { cursor: pointer; }
-.catalogue__rows {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: var(--space-2) var(--space-4);
-    margin-block: var(--space-3) 0;
-    font-size: var(--type-1);
-    line-height: var(--leading-body);
-}
-.catalogue__rows dt { font-weight: 500; display: flex; align-items: baseline; gap: var(--space-2); }
-.catalogue__rows dd { margin: 0; color: var(--text-muted); }
-
-.models { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: var(--space-2); }
-.model { display: flex; align-items: flex-start; gap: var(--space-2); cursor: pointer; }
-.model__text { display: flex; flex-direction: column; gap: var(--space-1); }
+.first { display: grid; gap: var(--space-4); }
+@media (min-width: 1100px) { .first { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
+.first p { margin: 0; line-height: var(--leading-body); }
+.first .lead { margin-block-end: var(--space-2); font-size: var(--type-6); font-weight: 500; line-height: var(--leading-tight); }
+.quiet { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.first .quiet { margin-block-start: var(--space-2); max-width: 46rem; }
+.under { display: block; }
+.bad { color: var(--warning-text); }
+.says { margin: var(--space-1) 0 0; line-height: var(--leading-body); }
+.scores { margin-block-start: var(--space-4); }
+h4 { margin: var(--space-5) 0 var(--space-2); font-size: var(--type-2); font-weight: 500; }
+.models { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.model { display: flex; align-items: flex-start; gap: var(--space-3); min-height: 44px; cursor: pointer; line-height: var(--leading-body); }
+.model input { flex: none; inline-size: 20px; block-size: 20px; margin: 3px 0 0; accent-color: var(--brand-600); }
+.model .quiet { display: block; }
 .model__name { font-weight: 500; }
-.model__provider { color: var(--text-muted); font-size: var(--type-1); }
-.model__chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-2); }
-.model__cost { margin-block: var(--space-2) 0 0; color: var(--text-muted); font-size: var(--type-1); }
-
-.gate { margin-block-start: var(--space-4); }
-.gate__title { margin: 0; font-size: var(--type-2); font-weight: 500; }
-.gate__body { margin-block: var(--space-2) var(--space-3); color: var(--text-muted); }
-.gate__estimate {
-    margin-block: var(--space-3) 0;
-    font-size: var(--type-4);
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-}
-.gate__assumes { margin-block: var(--space-1) var(--space-3); color: var(--text-subtle); font-size: var(--type-0); line-height: var(--leading-body); }
-.gate__check { display: flex; align-items: flex-start; gap: var(--space-2); margin-block: var(--space-3); cursor: pointer; }
-.gate__input {
-    width: 100%;
-    padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-sm);
-    background: var(--surface);
-    color: var(--text);
-    font: inherit;
-    font-variant-numeric: tabular-nums;
-}
-.gate__free { margin-block: 0 var(--space-3); color: var(--positive-text); font-size: var(--type-1); }
-
-.runs { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: var(--space-2); }
-.run__top { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); }
-.run__model { margin: 0; font-size: var(--type-2); font-weight: 500; }
-.run__when { color: var(--text-subtle); font-size: var(--type-0); margin-inline-start: auto; }
-.run__progress { margin-block: var(--space-2) 0; color: var(--text-muted); font-size: var(--type-1); font-variant-numeric: tabular-nums; }
-.run__budget { margin-block: var(--space-1) 0; color: var(--text-muted); font-size: var(--type-1); font-variant-numeric: tabular-nums; }
-.run__failure { margin-block: var(--space-2) 0; color: var(--danger-text); font-size: var(--type-1); }
-.run__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-2); }
-
-.scores {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: var(--space-2) var(--space-4);
-    margin-block: var(--space-3) 0;
-    padding-block-start: var(--space-3);
-    border-block-start: 1px solid var(--border);
-    font-size: var(--type-1);
-}
-.scores__title { margin-block: var(--space-4) 0; }
-.scores dt { color: var(--text-muted); }
-.scores dd { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); font-variant-numeric: tabular-nums; }
-.scores__sub { color: var(--text-subtle); font-size: var(--type-0); }
-.scores__muted { color: var(--text-subtle); }
-
-.run__promote {
-    margin-block: var(--space-3) 0;
-    color: var(--text-subtle);
-    font-size: var(--type-0);
-    line-height: var(--leading-body);
-}
-
-.running { margin-block-start: var(--space-4); color: var(--info-text); font-size: var(--type-1); }
+.gate { display: grid; gap: var(--space-3); max-width: 46rem; }
+.gate p { margin: 0; line-height: var(--leading-body); }
+.gate__estimate { font-size: var(--type-4); font-variant-numeric: tabular-nums; }
+.parts { display: grid; gap: var(--space-2); }
+.catalogue { display: grid; gap: var(--space-1) var(--space-4); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.catalogue dt { font-weight: 500; }
+.catalogue dd { margin: 0 0 var(--space-3); color: var(--text-2); }
+@media (min-width: 700px) { .catalogue { grid-template-columns: 14rem minmax(0, 1fr); } }
 </style>

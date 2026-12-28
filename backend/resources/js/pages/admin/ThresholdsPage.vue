@@ -1,6 +1,9 @@
 <script setup>
 /*
- * Stock thresholds.
+ * Stock thresholds: when stock counts as low, and for what.
+ *
+ * They stand in the order they are asked in, the most specific first, so the order is seen and not only told. What a
+ * threshold is for leads its row, and beside it stand its two figures; that it is off, or the owner's, stands under the name.
  *
  * A threshold says when a product counts as low. They are layered: a rule for one product
  * beats a rule for its brand, which beats a rule for its company. A product that no rule
@@ -11,21 +14,22 @@
  * or takes it away. Everybody else says which of their own companies a threshold is for.
  */
 import { computed, onMounted, ref } from 'vue';
+import ActDialog from '../../components/legal/ActDialog.vue';
+import AskOnce from '../../components/legal/AskOnce.vue';
+import FoldedPart from '../../components/legal/FoldedPart.vue';
 import ClosedPart from '../../components/ClosedPart.vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
-import UiCard from '../../components/UiCard.vue';
+import Register from '../../components/layout/Register.vue';
 import UiButton from '../../components/UiButton.vue';
-import UiModal from '../../components/UiModal.vue';
 import UiField from '../../components/UiField.vue';
 import UiInput from '../../components/UiInput.vue';
 import UiSelect from '../../components/UiSelect.vue';
 import UiSwitch from '../../components/UiSwitch.vue';
-import StatusChip from '../../components/StatusChip.vue';
 import StateBlock from '../../components/StateBlock.vue';
-import AlertBanner from '../../components/AlertBanner.vue';
 import DataTable from '../../components/DataTable.vue';
 import { admin } from '../../api/endpoints.js';
+import { useAsk } from '../../composables/useAsk.js';
 import { useResource } from '../../composables/useResource.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useFilterStore } from '../../stores/filters.js';
@@ -38,11 +42,15 @@ const ui = useUiStore();
 const auth = useAuthStore();
 const filters = useFilterStore();
 const { t, locale } = useI18n();
+const { asked, ask, answer } = useAsk();
 
 const { data, state, load, blocked } = useResource(() => admin.thresholds());
 const brandsRes = useResource(() => admin.brands());
 
-const rows = computed(() => data.value?.data ?? []);
+/* The order they are asked in: one for a product, for a supplier, for a brand, for a company, and last the one for all. */
+const ASKED = ['product', 'supplier', 'brand', 'company', 'all companies'];
+const rows = computed(() => [...(data.value?.data ?? [])].sort((one, other) => ASKED.indexOf(one.scope) - ASKED.indexOf(other.scope)
+    || (one.priority ?? 0) - (other.priority ?? 0)));
 const precedence = computed(() => (locale.value === 'ar'
     ? data.value?.meta?.precedence_ar
     : data.value?.meta?.precedence) ?? null);
@@ -65,15 +73,13 @@ const brandOptions = computed(() => [
 ]);
 
 const columns = computed(() => [
-    { key: 'scope', label: t('admin.thresholds.scope') },
-    { key: 'target', label: t('admin.thresholds.target') },
-    { key: 'low_stock_qty', label: t('admin.thresholds.lowStockQty'), align: 'end' },
-    { key: 'expiry_warning_days', label: t('admin.thresholds.expiryDays'), align: 'end' },
-    { key: 'priority', label: t('admin.thresholds.priority'), align: 'end' },
+    { key: 'target', label: t('admin.thresholds.target'), primary: true, prose: true },
+    { key: 'low_stock_qty', label: t('admin.thresholds.lowStockQty'), align: 'end', numeric: true, nothing: (row) => row.low_stock_qty === null },
+    { key: 'expiry_warning_days', label: t('admin.thresholds.expiryDays'), align: 'end', numeric: true, nothing: (row) => row.expiry_warning_days === null },
+    { key: 'priority', label: t('admin.thresholds.priority'), align: 'end', numeric: true },
     { key: 'actions', label: '' },
 ]);
 
-const scopeTone = { product: 'brand', brand: 'info', company: 'neutral' };
 const levelOf = ({ scope }) => t(`admin.thresholds.${scope === 'all companies' ? 'anyCompany' : scope}`);
 
 const open = ref(false);
@@ -152,7 +158,8 @@ async function submit() {
 }
 
 async function remove(row) {
-    if (!window.confirm(t('app.confirm'))) return;
+    const yes = await ask({ title: `${t('app.delete')}: ${targetLabel(row)}`, body: t('admin.thresholds.removeSays'), action: t('app.delete'), danger: true });
+    if (!yes) return;
     try {
         await admin.removeThreshold(row.id);
         await load();
@@ -164,8 +171,12 @@ async function remove(row) {
 function targetLabel(row) {
     if (row.product) return `${row.product.name}${row.product.sku ? ` (${row.product.sku})` : ''}`;
     if (row.supplier) return row.supplier;
+    if (row.product_brand_id !== null && row.product_brand_id !== undefined) {
+        const brand = (brandsRes.data.value?.data ?? []).find(({ id }) => id === row.product_brand_id);
+        if (brand) return locale.value === 'ar' ? brand.name_ar || brand.name : brand.name;
+    }
     if (row.company) return row.company;
-    return '—';
+    return row.scope === 'all companies' ? t('admin.thresholds.anyCompany') : '—';
 }
 
 onMounted(() => {
@@ -176,49 +187,43 @@ onMounted(() => {
 
 <template>
     <PageBody>
-        <PageHeader :title="t('admin.thresholds.title')">
-            <template #actions>
-                <UiButton variant="primary" size="sm" @click="startCreate">{{ t('admin.thresholds.create') }}</UiButton>
-            </template>
-        </PageHeader>
+        <PageHeader :title="t('admin.thresholds.title')" />
 
-        <AlertBanner tone="info" :title="t('admin.thresholds.precedence')" :body="precedence ?? t('admin.thresholds.hint')" />
+        <StateBlock v-if="blocked" :state="state" page @retry="load" />
+        <Register v-else :label="t('admin.thresholds.title')" :noun="t('admin.thresholds.inForce')" :held="data ? rows.length : null" :notes="[precedence ?? t('admin.thresholds.hint'), t('admin.thresholds.hint')]">
+            <template #acts><UiButton variant="primary" @click="startCreate">{{ t('admin.thresholds.create') }}</UiButton></template>
 
-        <StateBlock v-if="blocked" :state="state" @retry="load" />
-        <UiCard v-else>
-            <DataTable :columns="columns" :rows="rows" :loading="state === 'loading' && !rows.length"
-                :state="state"
-                row-key="id"
-                @retry="load"
-            >
-                <template #cell-scope="{ row }">
-                    <StatusChip :tone="scopeTone[row.scope] ?? 'neutral'" :label="levelOf(row)" />
+            <DataTable :columns="columns" :rows="rows" :loading="state === 'loading' && !rows.length" :state="state" row-key="id" :empty-text="t('admin.thresholds.none')" @retry="load">
+                <template #cell-target="{ row }">
+                    <bdi>{{ targetLabel(row) }}</bdi>
+                    <span class="under">{{ levelOf(row) }}<template v-if="row.company && row.scope !== 'company'">. <bdi>{{ row.company }}</bdi></template></span>
+                    <span v-if="!row.is_active" class="under under--off">{{ t('admin.thresholds.off') }}</span>
+                    <span v-if="!mayChange(row)" class="under">{{ t('admin.thresholds.setByTheOwner') }}</span>
                 </template>
-                <template #cell-target="{ row }">{{ targetLabel(row) }}</template>
-                <template #cell-low_stock_qty="{ row }">
-                    <span v-if="row.low_stock_qty === null" class="muted">—</span>
-                    <span v-else class="num">{{ formatNumber(row.low_stock_qty, { locale }) }}</span>
-                </template>
-                <template #cell-expiry_warning_days="{ row }">
-                    <span v-if="row.expiry_warning_days === null" class="muted">—</span>
-                    <span v-else class="num">{{ formatNumber(row.expiry_warning_days, { locale }) }}</span>
-                </template>
-                <template #cell-priority="{ row }"><span class="num">{{ row.priority }}</span></template>
+                <template #cell-low_stock_qty="{ row }">{{ row.low_stock_qty === null ? '—' : formatNumber(row.low_stock_qty, { locale }) }}</template>
+                <template #cell-expiry_warning_days="{ row }">{{ row.expiry_warning_days === null ? '—' : formatNumber(row.expiry_warning_days, { locale }) }}</template>
                 <template #cell-actions="{ row }">
-                    <div class="rowacts">
-                        <StatusChip v-if="!row.is_active" tone="neutral" :label="t('app.no')" />
-                        <template v-if="mayChange(row)">
-                            <button type="button" class="link" @click="startEdit(row)">{{ t('app.edit') }}</button>
-                            <button type="button" class="link link--danger" @click="remove(row)">{{ t('app.delete') }}</button>
-                        </template>
-                        <span v-else class="t-body-sm muted">{{ t('admin.thresholds.setByTheOwner') }}</span>
+                    <div v-if="mayChange(row)" class="acts">
+                        <UiButton size="sm" :aria-label="`${t('app.edit')}: ${targetLabel(row)}`" @click="startEdit(row)">{{ t('app.edit') }}</UiButton>
+                        <UiButton size="sm" variant="danger-quiet" :aria-label="`${t('app.delete')}: ${targetLabel(row)}`" @click="remove(row)">{{ t('app.delete') }}</UiButton>
                     </div>
                 </template>
             </DataTable>
-        </UiCard>
+        </Register>
 
-        <UiModal :open="open" :title="editing ? t('app.edit') : t('admin.thresholds.create')" @close="open = false">
+        <ActDialog
+            :open="open"
+            holds
+            :title="editing ? `${t('app.edit')}: ${targetLabel(editing)}` : t('admin.thresholds.create')"
+            :body="t(form.is_active ? 'admin.thresholds.saveSays' : 'admin.thresholds.saveSaysOff')"
+            :action="t('app.save')"
+            :busy="busy"
+            :refusals="errors._ ? [errors._] : []"
+            @close="open = false"
+            @done="submit"
+        >
             <div class="form">
+                <!-- What it is for, then the two figures it sets, then what decides between two of one kind. -->
                 <UiField :label="t('admin.thresholds.company')" :error="errors.company_id" :required="!auth.isOwner">
                     <UiSelect v-model="form.company_id" :options="companyOptions" />
                 </UiField>
@@ -226,43 +231,36 @@ onMounted(() => {
                 <UiField v-if="!auth.closedPartOf('admin.thresholds', 'brands')" :label="t('admin.thresholds.brand')" :error="errors.product_brand_id">
                     <UiSelect v-model="form.product_brand_id" :options="brandOptions" />
                 </UiField>
-                <UiField :label="t('admin.thresholds.productId')" :error="errors.product_id">
+                <UiField :label="t('admin.thresholds.productId')" :hint="t('admin.thresholds.productHint')" :error="errors.product_id">
                     <UiInput v-model="form.product_id" inputmode="numeric" numeric />
                 </UiField>
-                <UiField :label="t('admin.thresholds.lowStockQty')" :error="errors.low_stock_qty">
-                    <UiInput v-model="form.low_stock_qty" inputmode="decimal" numeric />
-                </UiField>
-                <UiField :label="t('admin.thresholds.expiryDays')" :error="errors.expiry_warning_days">
-                    <UiInput v-model="form.expiry_warning_days" inputmode="numeric" numeric />
-                </UiField>
-                <UiField :label="t('admin.thresholds.priority')" :error="errors.priority">
-                    <UiInput v-model="form.priority" inputmode="numeric" numeric />
-                </UiField>
-                <UiSwitch v-model="form.is_active" :label="t('admin.companies.active')" />
-                <p v-if="errors._" class="t-body-sm error">{{ errors._ }}</p>
+                <div class="form__pair">
+                    <UiField :label="t('admin.thresholds.lowStockQty')" :error="errors.low_stock_qty">
+                        <UiInput v-model="form.low_stock_qty" inputmode="decimal" numeric />
+                    </UiField>
+                    <UiField :label="t('admin.thresholds.expiryDays')" :error="errors.expiry_warning_days">
+                        <UiInput v-model="form.expiry_warning_days" inputmode="numeric" numeric />
+                    </UiField>
+                </div>
+                <FoldedPart :label="t('admin.thresholds.more')" :says="t('admin.thresholds.moreSays', { priority: form.priority })" :open="Boolean(errors.priority) || !form.is_active">
+                    <div class="form">
+                        <UiField :label="t('admin.thresholds.priority')" :hint="t('admin.thresholds.priorityHint')" :error="errors.priority">
+                            <UiInput v-model="form.priority" inputmode="numeric" numeric />
+                        </UiField>
+                        <UiSwitch v-model="form.is_active" :label="t('admin.companies.active')" />
+                    </div>
+                </FoldedPart>
             </div>
-            <template #footer>
-                <UiButton variant="ghost" @click="open = false">{{ t('app.cancel') }}</UiButton>
-                <UiButton variant="primary" :loading="busy" @click="submit">{{ t('app.save') }}</UiButton>
-            </template>
-        </UiModal>
+        </ActDialog>
+        <AskOnce :asked="asked" @answer="answer" />
     </PageBody>
 </template>
 
 <style scoped>
-.form { display: flex; flex-direction: column; gap: var(--space-3); }
-.rowacts { display: flex; align-items: center; gap: var(--space-2); justify-content: flex-end; }
-.muted { color: var(--text-subtle); }
-.error { color: var(--danger-text); margin: 0; }
-.link {
-    border: 0;
-    background: transparent;
-    color: var(--brand-ink);
-    font: inherit;
-    font-size: var(--type-1);
-    font-weight: 500;
-    cursor: pointer;
-    padding: var(--space-1);
-}
-.link--danger { color: var(--danger-text); }
+.under { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.under--off { color: var(--warning-text); }
+.acts { display: flex; justify-content: flex-end; gap: var(--space-1); }
+.form { display: grid; gap: var(--space-4); }
+.form__pair { display: grid; gap: var(--space-4); }
+@media (min-width: 600px) { .form__pair { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; } }
 </style>

@@ -9,6 +9,7 @@
 import { computed, ref, watch } from 'vue';
 import * as endpoints from '../../api/endpoints.js';
 import { useResource } from '../../composables/useResource.js';
+import { useAsk } from '../../composables/useAsk.js';
 import { useStrongAct } from '../../composables/useStrongAct.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDate, formatDateTime } from '../../lib/format.js';
@@ -16,9 +17,9 @@ import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { linesOf, refusalsOf } from '../../lib/refusals.js';
 import AlertBanner from '../AlertBanner.vue';
 import StateBlock from '../StateBlock.vue';
-import StatusChip from '../StatusChip.vue';
+import AskOnce from '../legal/AskOnce.vue';
+import FoldedPart from '../legal/FoldedPart.vue';
 import UiButton from '../UiButton.vue';
-import UiCard from '../UiCard.vue';
 import UiField from '../UiField.vue';
 import UiInput from '../UiInput.vue';
 import UiTextArea from '../UiTextArea.vue';
@@ -39,9 +40,8 @@ const state = computed(() => request.value?.state ?? 'none');
 const ended = computed(() => ['none', 'closed', 'expired'].includes(state.value));
 const isOpen = computed(() => state.value === 'open' && now.value.server.allows);
 
-const TONES = { open: 'positive', requested: 'warning', approved: 'warning', tested: 'warning' };
-
 const busy = ref(null);
+const { asked, ask: askOnce, answer } = useAsk();
 const problems = ref([]);
 const asking = ref(false);
 const form = ref(null);
@@ -121,17 +121,17 @@ const approve = () => act('approve', () => admin.approveOdooPrivate(props.connec
 const test = () => act('test', () => admin.testOdooPrivate(props.connectionId, seen()), { strong: false });
 const open = () => act('open', () => admin.openOdooPrivate(props.connectionId, seen()));
 
-function close() {
-    if (!window.confirm(said(isOpen.value ? 'closeConfirm' : 'withdrawConfirm', { name: props.name }))) return;
+async function close() {
+    const [question, action] = isOpen.value ? ['closeConfirm', 'close'] : ['withdrawConfirm', 'withdraw'];
+    if (!await askOnce({ title: said(action), body: said(question, { name: props.name }), action: said(action), danger: isOpen.value })) return;
     act('close', () => admin.closeOdooPrivate(props.connectionId), { strong: false });
 }
 </script>
 
 <template>
-    <UiCard id="odoo-inside" :title="said('title')" :subtitle="said('hint')">
-        <template v-if="now" #actions>
-            <StatusChip :tone="isOpen ? TONES.open : state === 'open' ? 'neutral' : TONES[state] ?? 'neutral'" :label="said(`state.${isOpen || state !== 'open' ? state : 'closed'}`)" />
-        </template>
+    <!-- Folded where nothing inside the network was ever asked for, which is so for nearly every account. -->
+    <FoldedPart id="odoo-inside" :label="said('title')" :says="now ? said(`state.${isOpen || state !== 'open' ? state : 'closed'}`) : ''" :open="!ended || problems.length > 0">
+        <p class="t-body-sm inside__quiet">{{ said('hint') }}</p>
 
         <StateBlock v-if="!now && panel.state.value === 'loading'" state="loading" :rows="2" />
         <StateBlock v-else-if="!now" :state="panel.state.value === 'idle' ? 'loading' : panel.state.value" @retry="panel.load()" />
@@ -218,20 +218,21 @@ function close() {
                 <UiButton v-if="now.may.close" :variant="isOpen ? 'danger' : 'ghost'" :loading="busy === 'close'" @click="close">{{ said(isOpen ? 'close' : 'withdraw') }}</UiButton>
             </div>
         </template>
-    </UiCard>
+        <AskOnce :asked="asked" @answer="answer" />
+    </FoldedPart>
 </template>
 
 <style scoped>
-.inside__quiet { color: var(--text-muted); }
+.inside__quiet { color: var(--text-3); }
 .inside__quiet code { margin-inline-start: var(--space-2); }
 .inside__ranges { margin: var(--space-2) 0 0; padding-inline-start: var(--space-4); }
 .inside__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-2) var(--space-4); margin: 0; }
-.inside__facts dt { color: var(--text-muted); font-size: var(--type-0); }
+.inside__facts dt { color: var(--text-3); font-size: var(--type-0); }
 .inside__facts dd { margin: 0; overflow-wrap: anywhere; }
 .inside__facts bdi { display: block; width: fit-content; }
 .inside__steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-3) var(--space-4); margin: var(--space-4) 0 0; padding: 0; list-style-position: inside; }
-.inside__steps li { padding-block-start: var(--space-2); border-block-start: 2px solid var(--border-strong); }
-.inside__steps li.is-done { border-block-start-color: var(--positive); }
+.inside__steps li { color: var(--text-3); }
+.inside__steps li.is-done { color: var(--text); }
 .inside__steps span:not(.t-label) { display: block; margin-block-start: var(--space-1); }
 .inside__form { display: grid; gap: var(--space-3); max-width: 640px; }
 .inside__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }

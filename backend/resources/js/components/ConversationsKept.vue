@@ -7,9 +7,9 @@
  */
 import { computed, ref, watch } from 'vue';
 import RefusalNote from './legal/RefusalNote.vue';
+import SheetPart from './layout/SheetPart.vue';
 import StateBlock from './StateBlock.vue';
 import UiButton from './UiButton.vue';
-import UiCard from './UiCard.vue';
 import UiField from './UiField.vue';
 import UiInput from './UiInput.vue';
 import UiSwitch from './UiSwitch.vue';
@@ -100,7 +100,7 @@ const would = computed(() => {
 </script>
 
 <template>
-  <UiCard :title="word('title')">
+  <SheetPart beside :title="word('title')">
     <StateBlock v-if="failed" state="error" @retry="load" />
     <StateBlock v-else-if="held === null" state="loading" :rows="2" />
     <div v-else class="kept">
@@ -126,7 +126,7 @@ const would = computed(() => {
         </div>
       </form>
     </div>
-  </UiCard>
+  </SheetPart>
 </template>
 
 <style scoped>
@@ -134,7 +134,7 @@ const would = computed(() => {
 .kept__form { max-width: 32rem; }
 .kept p { margin: 0; line-height: var(--leading-body); }
 .kept__now { font-weight: 500; }
-.kept__note { font-size: var(--type-1); color: var(--text-muted); max-width: 65ch; }
-.kept__would { display: grid; gap: var(--space-1); padding: var(--space-3) var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-sunken); font-size: var(--type-1); }
+.kept__note { font-size: var(--type-1); color: var(--text-3); max-width: 65ch; }
+.kept__would { display: grid; gap: var(--space-1); font-size: var(--type-1); }
 .kept__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 </style>

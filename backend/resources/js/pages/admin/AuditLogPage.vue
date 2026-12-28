@@ -1,6 +1,10 @@
 <script setup>
 /*
- * The audit log.
+ * The audit log: who did what and when, and whether the log itself is whole.
+ *
+ * That it was read through and found whole is what makes the rest worth reading, so it leads, and on the signal as soon as it
+ * is not so. An act is a row under its written name, with who and when; what it was done to, from where and what changed
+ * stand in its reading, beside the list.
  *
  * Read-only on purpose — the API offers no edit or delete, and neither does this page. The
  * `changes` and `context` columns went through the redactor before they were stored, so what
@@ -11,13 +15,17 @@ import { computed, onMounted, ref } from 'vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
-import UiCard from '../../components/UiCard.vue';
+import FactList from '../../components/legal/FactList.vue';
+import ListAndReading from '../../components/layout/ListAndReading.vue';
+import RecordHead from '../../components/layout/RecordHead.vue';
+import RowLine from '../../components/layout/RowLine.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
+import StateBlock from '../../components/StateBlock.vue';
+import Tile from '../../components/layout/Tile.vue';
 import UiField from '../../components/UiField.vue';
 import UiInput from '../../components/UiInput.vue';
 import UiSelect from '../../components/UiSelect.vue';
-import StatusChip from '../../components/StatusChip.vue';
-import AlertBanner from '../../components/AlertBanner.vue';
-import DataTable from '../../components/DataTable.vue';
 import TablePager from '../../components/TablePager.vue';
 import { admin } from '../../api/endpoints.js';
 import { useResource } from '../../composables/useResource.js';
@@ -85,22 +93,7 @@ const alarm = computed(() => {
     };
 });
 
-const columns = computed(() => [
-    { key: 'created_at', label: t('admin.audit.when'), width: '180px', nowrap: true },
-    { key: 'action', label: t('admin.audit.action') },
-    { key: 'actor', label: t('admin.audit.actor') },
-    { key: 'subject', label: t('admin.audit.subject') },
-    { key: 'ip', label: t('admin.audit.ip'), mono: true, width: '140px' },
-    { key: 'context', label: t('admin.audit.context') },
-]);
-
-const expanded = ref(new Set());
-
-function toggle(id) {
-    const next = new Set(expanded.value);
-    next.has(id) ? next.delete(id) : next.add(id);
-    expanded.value = next;
-}
+const chosen = ref(null);
 
 function detailOf(row) {
     const payload = {};
@@ -127,125 +120,75 @@ function subjectLabel(subject) {
     return `${name} #${subject.id}`;
 }
 
-function actionTone(action) {
-    if (action.startsWith('auth.')) return 'info';
-    if (action.includes('delete') || action.includes('revoke') || action.includes('fail')) return 'danger';
-    if (action.startsWith('odoo.') || action.startsWith('sync.')) return 'brand';
-    return 'neutral';
-}
+const whoOf = (row) => row.actor.name ?? row.actor.label ?? row.actor.type;
+/** Under the written name, everything the row holds of the act, the stored key with it: somebody reading a log may need the exact string. */
+const factsOf = (row) => [
+    { key: 'when', label: t('admin.audit.when'), value: formatDateTime(row.created_at, locale.value) },
+    { key: 'who', label: t('admin.audit.actor'), value: whoOf(row) },
+    { key: 'what', label: t('admin.audit.subject'), value: row.subject ? subjectLabel(row.subject) : null },
+    { key: 'ip', label: t('admin.audit.ip'), value: row.ip, mono: true },
+    { key: 'key', label: t('admin.audit.storedAs'), value: row.action, mono: true },
+];
 
 onMounted(load);
 </script>
 
 <template>
     <PageBody>
-        <PageHeader :title="t('admin.audit.title')" :subtitle="t('admin.audit.readOnly')" />
+        <PageHeader :title="t('admin.audit.title')" />
 
-        <AlertBanner v-if="alarm" :tone="alarm.tone" :title="isolateFigures(alarm.title)" :body="isolateFigures(alarm.body)" />
-        <p v-else-if="checked" class="checked">{{ isolateFigures(checked) }}</p>
+        <StateBlock v-if="blocked" :state="state" page @retry="load" />
+        <template v-else>
+            <Tile :title="alarm ? isolateFigures(alarm.title) : t('admin.audit.isWhole')" :rank="alarm?.tone === 'danger' ? 'signal' : null" :wide="12">
+                <p v-if="alarm" class="says" role="alert">{{ isolateFigures(alarm.body) }}</p>
+                <p v-else-if="checked" class="says">{{ isolateFigures(checked) }}</p>
+                <StateBlock v-else state="loading" :rows="1" />
+                <p class="quiet">{{ t('admin.audit.readOnly') }}</p>
+            </Tile>
 
-        <UiCard>
-            <template #header>
-                <FilterBar>
-                    <UiField :label="t('admin.audit.action')">
-                        <UiSelect
-                            :model-value="query.action ?? ''"
-                            :options="actionOptions"
-                            @update:model-value="setFilter('action', $event)"
-                        />
-                    </UiField>
-                    <UiField :label="t('filters.start')">
-                        <UiInput
-                            :model-value="query.from ?? ''"
-                            type="date"
-                            @update:model-value="setFilter('from', $event)"
-                        />
-                    </UiField>
-                    <UiField :label="t('filters.end')">
-                        <UiInput
-                            :model-value="query.to ?? ''"
-                            type="date"
-                            @update:model-value="setFilter('to', $event)"
-                        />
-                    </UiField>
-                </FilterBar>
-            </template>
-
-            <DataTable
-                :columns="columns"
-                :rows="rows"
-                :loading="state === 'loading' && !rows.length"
-                :state="state"
-                :empty-text="t('admin.audit.empty')"
-                row-key="id"
-                @retry="load"
-            >
-                <template #cell-created_at="{ row }">
-                    <span class="datetime">{{ formatDateTime(row.created_at, locale) }}</span>
-                </template>
-                <template #cell-action="{ row }">
-                    <StatusChip :tone="actionTone(row.action)" :label="actionLabel(row.action)" :title="row.action" />
-                </template>
-                <template #cell-actor="{ row }">
-                    <span>{{ row.actor.name ?? row.actor.label ?? row.actor.type }}</span>
-                </template>
-                <template #cell-subject="{ row }">
-                    <span v-if="row.subject" class="subject">{{ subjectLabel(row.subject) }}</span>
-                    <span v-else class="muted">—</span>
-                </template>
-                <template #cell-ip="{ row }">
-                    <span class="mono">{{ row.ip ?? '—' }}</span>
-                </template>
-                <template #cell-context="{ row }">
-                    <template v-if="detailOf(row)">
-                        <button type="button" class="link" @click="toggle(row.id)">
-                            {{ expanded.has(row.id) ? t('app.close') : t('admin.audit.context') }}
-                        </button>
-                        <pre v-if="expanded.has(row.id)" class="detail mono">{{ detailOf(row) }}</pre>
-                    </template>
-                    <span v-else class="muted">—</span>
-                </template>
-            </DataTable>
-
-            <template #footer>
-                <TablePager :meta="meta" :per-page-options="[25, 50, 100, 200]" @page="setPage" @per-page="setPerPage" />
-            </template>
-        </UiCard>
+            <Sheet :title="t('admin.audit.entries')" :period="meta?.total !== undefined && meta?.total !== null ? formatNumber(meta.total, { locale }) : null">
+                <SheetPart>
+                    <FilterBar>
+                        <UiField :label="t('admin.audit.action')">
+                            <UiSelect :model-value="query.action ?? ''" :options="actionOptions" @update:model-value="setFilter('action', $event)" />
+                        </UiField>
+                        <UiField :label="t('filters.start')">
+                            <UiInput :model-value="query.from ?? ''" type="date" @update:model-value="setFilter('from', $event)" />
+                        </UiField>
+                        <UiField :label="t('filters.end')">
+                            <UiInput :model-value="query.to ?? ''" type="date" @update:model-value="setFilter('to', $event)" />
+                        </UiField>
+                    </FilterBar>
+                </SheetPart>
+                <SheetPart flush>
+                    <StateBlock v-if="state === 'loading' && !rows.length" state="loading" :rows="6" />
+                    <ListAndReading v-else v-model:chosen="chosen" :items="rows" :label="t('admin.audit.entries')" :name-of="(row) => actionLabel(row.action)">
+                        <template #nothing><StateBlock state="empty" depth="line" :body="t('admin.audit.empty')" /></template>
+                        <template #item="{ item: row }">
+                            <RowLine :name="actionLabel(row.action)" :when="formatDateTime(row.created_at, locale)">
+                                <template #under><bdi>{{ whoOf(row) }}</bdi></template>
+                            </RowLine>
+                        </template>
+                        <template #reading="{ item: row }">
+                            <RecordHead :level="3" :name="actionLabel(row.action)" />
+                            <FactList class="facts" :facts="factsOf(row)" />
+                            <template v-if="detailOf(row)">
+                                <h4>{{ t('admin.audit.context') }}</h4>
+                                <pre class="detail" dir="ltr">{{ detailOf(row) }}</pre>
+                            </template>
+                        </template>
+                        <template #foot><TablePager :meta="meta" :per-page-options="[25, 50, 100, 200]" @page="setPage" @per-page="setPerPage" /></template>
+                    </ListAndReading>
+                </SheetPart>
+            </Sheet>
+        </template>
     </PageBody>
 </template>
 
 <style scoped>
-.checked {
-    margin: 0;
-    font-size: var(--type-1);
-    line-height: var(--leading-body);
-    color: var(--text-muted);
-}
-.subject { font-size: var(--type-0); }
-.muted { color: var(--text-subtle); }
-.link {
-    border: 0;
-    background: transparent;
-    color: var(--brand-ink);
-    font: inherit;
-    font-size: var(--type-1);
-    font-weight: 500;
-    cursor: pointer;
-    padding: var(--space-1) 0;
-}
-.detail {
-    margin: var(--space-2) 0 0;
-    padding: var(--space-3);
-    border-radius: var(--corner-inner);
-    background: var(--surface-sunken);
-    font-size: var(--type-0);
-    line-height: var(--leading-body);
-    max-width: 420px;
-    max-height: 220px;
-    overflow: auto;
-    white-space: pre-wrap;
-    word-break: break-word;
-    direction: ltr;
-    text-align: left;
-}
+.says { margin: 0; max-width: 60rem; line-height: var(--leading-body); }
+.quiet { margin: var(--space-1) 0 0; font-size: var(--type-1); opacity: 0.8; }
+.facts { margin-block-start: var(--space-4); }
+h4 { margin: var(--space-5) 0 var(--space-2); font-size: var(--type-2); font-weight: 500; }
+.detail { margin: 0; font-family: var(--font-mono); font-size: var(--type-0); line-height: var(--leading-body); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-2); }
 </style>

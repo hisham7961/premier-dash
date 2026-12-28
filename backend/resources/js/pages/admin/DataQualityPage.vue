@@ -1,6 +1,9 @@
 <script setup>
 /*
- * The Data Quality Center — V3 §30.
+ * Data quality: what is wrong in the data, and which figures it spoils.
+ *
+ * The confirmed faults stand on the signal and are listed first. A finding is a row under its own title, with where it is;
+ * what it means, what it was seen by, which figures it touches and what to do about it stand in its reading beside the list.
  *
  * The most important thing on this screen is the number that is NOT on it. §30 asks for every
  * condition and its state; it does not ask for a quality percentage, and the engine refuses to
@@ -20,27 +23,25 @@
  * button carries no warning and no confirmation.
  */
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import FactList from '../../components/legal/FactList.vue';
+import FoldedPart from '../../components/legal/FoldedPart.vue';
+import ListAndReading from '../../components/layout/ListAndReading.vue';
 import OpenableLink from '../../components/legal/OpenableLink.vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
-import SegmentedTabs from '../../components/SegmentedTabs.vue';
+import RecordHead from '../../components/layout/RecordHead.vue';
+import Register from '../../components/layout/Register.vue';
+import RowLine from '../../components/layout/RowLine.vue';
 import StateBlock from '../../components/StateBlock.vue';
-import StatusChip from '../../components/StatusChip.vue';
 import UiButton from '../../components/UiButton.vue';
-import UiCard from '../../components/UiCard.vue';
 import { quality } from '../../api/endpoints.js';
 import { useResource } from '../../composables/useResource.js';
 import { useI18n } from '../../i18n/index.js';
 import { inLocale } from '../../lib/bilingual.js';
-import { formatDate, formatDateTime, formatFacts, formatNumber } from '../../lib/format.js';
+import { formatDate, formatDateTime, formatFacts, formatList, formatNumber } from '../../lib/format.js';
 
 const { t, tn, locale } = useI18n();
 
-/*
- * §29's dictionary, for the "affects" row. A check reports the registry keys of the figures it
- * moves; a reader should see the names those figures carry everywhere else in the product, not
- * the keys the engine uses between its own parts.
- */
 
 const report = useResource((signal) => quality.report({}, signal), { immediate: true });
 
@@ -99,31 +100,32 @@ onBeforeUnmount(() => clearTimeout(waiting));
 const counts = computed(() => data.value?.counts ?? {});
 const severities = computed(() => data.value?.severities ?? {});
 
-const groupOptions = computed(() =>
-    GROUPS.map((key) => ({
-        value: key,
-        label: `${t(`quality.group.${key}`)} (${formatNumber(counts.value[groupKey(key)] ?? (data.value?.[key] ?? []).length, { locale })})`,
-    })),
-);
-
-/* `counts` is keyed by state, the lists by group name. One is singular, the other plural. */
-function groupKey(key) {
-    return { confirmed: 'confirmed', warnings: 'warnings', unknowns: 'unknowns', healthy: 'healthy' }[key];
-}
-
-const findings = computed(() => data.value?.[group.value] ?? []);
-
-/* Severity carries a word as well as a colour, here and in the chip on every card. */
-const SEVERITY_TONE = { critical: 'danger', high: 'danger', medium: 'warning', low: 'info', none: 'neutral' };
+const held = (key) => counts.value[key] ?? (data.value?.[key] ?? []).length;
+const lenses = computed(() => GROUPS.map((key) => ({ key, label: t(`quality.group.${key}`), held: held(key) })));
+/** Worst first within a group, and each finding under a name of its own: one check may find the same in two companies. */
 const SEVERITY_ORDER = ['critical', 'high', 'medium', 'low'];
+const rank = ({ severity }) => (SEVERITY_ORDER.indexOf(severity) + SEVERITY_ORDER.length + 1) % (SEVERITY_ORDER.length + 1);
+const findings = computed(() => (data.value?.[group.value] ?? [])
+    .map((row, index) => ({ ...row, id: `${row.check}-${row.company_id ?? 'all'}-${index}` }))
+    .sort((one, other) => rank(one) - rank(other)));
+const chosen = ref(null);
+watch(group, () => { chosen.value = null; });
 
-const severityChips = computed(() =>
-    SEVERITY_ORDER
-        .filter((key) => Number(severities.value[key] ?? 0) > 0)
-        .map((key) => ({ key, count: Number(severities.value[key]), tone: SEVERITY_TONE[key] })),
-);
+/** How many of the confirmed ones are how bad, in words. */
+const severitySays = computed(() => SEVERITY_ORDER
+    .filter((key) => Number(severities.value[key] ?? 0) > 0)
+    .map((key) => `${t(`quality.severity.${key}`)}: ${formatNumber(Number(severities.value[key]), { locale: locale.value })}`)
+    .join(locale.value === 'ar' ? '، ' : ', '));
+const standing = (row) => (row.severity && row.severity !== 'none' ? t(`quality.severity.${row.severity}`) : t(`quality.state.${row.state}`));
 
-const STATE_TONE = { confirmed: 'danger', warning: 'warning', unknown: 'neutral', healthy: 'positive' };
+const names = (list) => formatList((list ?? []).map(({ name }) => name), locale.value);
+const notes = computed(() => [
+    method.value ? `${t('quality.ofConditions', { run: method.value.checks_run ?? 0, total: method.value.conditions_total ?? 0 })}.` : null,
+    severitySays.value ? `${severitySays.value}.` : null,
+    text(method.value?.unknown_coverage),
+    scope.value?.companies?.length ? `${t('quality.scopeCompanies')}: ${names(scope.value.companies)}` : null,
+    scope.value?.connections?.length ? `${t('quality.scopeConnections')}: ${names(scope.value.connections)}` : null,
+]);
 
 const text = (pair) => (pair ? (locale.value === 'ar' ? (pair.ar ?? pair.en) : pair.en) : null);
 
@@ -155,221 +157,85 @@ function evidence(row) {
         else if (ISO_MOMENT.test(String(value))) said = formatDateTime(String(value), locale.value);
         else said = t(`quality.evidenceValue.${value}`, {}, String(value));
 
-        return { key, value: said, known: !Array.isArray(value) && typeof value !== 'object' };
+        return { key, label: t(`quality.evidence.${key}`, {}, key.replace(/_/g, ' ')), value: said };
     });
 }
 </script>
 
 <template>
     <PageBody>
-        <PageHeader :title="t('quality.title')" :subtitle="t('quality.subtitle')">
-            <template #actions>
-                <UiButton variant="ghost" :loading="report.isLoading.value" @click="report.load()">
-                    {{ t('app.refresh') }}
-                </UiButton>
-            </template>
-        </PageHeader>
+        <PageHeader :title="t('quality.title')" />
 
-        <StateBlock v-if="report.state.value !== 'ready'" :state="report.state.value" :rows="5" @retry="report.load()" />
+        <StateBlock v-if="report.state.value !== 'ready'" :state="report.state.value" page :rows="5" @retry="report.load()" />
 
         <template v-else-if="data">
-            <!-- The headline is a count of conditions needing attention, and the sentence under
-                 it says why it is not a percentage. -->
-            <UiCard padded raised class="head">
-                <p class="head__label t-label">{{ t('quality.headline') }}</p>
-                <p class="head__figure" dir="ltr">{{ formatNumber(counts.confirmed ?? 0, { locale }) }}</p>
-                <p class="head__of">
-                    {{ t('quality.ofConditions', { run: method?.checks_run ?? 0, total: method?.conditions_total ?? 0 }) }}
-                </p>
+            <!-- A count of conditions that need somebody, and never a percentage: the last part of the page says why. -->
+            <Register
+                :label="t('quality.title')"
+                :noun="t('quality.checksRun')"
+                :held="method?.checks_run ?? 0"
+                :exception="{ key: 'confirmed', label: t('quality.headline'), held: held('confirmed'), lens: 'confirmed' }"
+                :notes="notes"
+                :lenses="lenses"
+                :on="group"
+                @lens="group = $event"
+            >
+                <template v-if="workedOut" #acts>
+                    <UiButton :loading="starting" :disabled="workedOut.being_worked_out" @click="again">{{ t('quality.again') }}</UiButton>
+                </template>
+                <template v-else #acts><UiButton :loading="report.isLoading.value" @click="report.load()">{{ t('app.refresh') }}</UiButton></template>
 
-                <ul v-if="severityChips.length" class="head__severities">
-                    <li v-for="chip in severityChips" :key="chip.key">
-                        <StatusChip :tone="chip.tone" :label="`${t(`quality.severity.${chip.key}`)}: ${formatNumber(chip.count, { locale })}`" />
-                    </li>
-                </ul>
+                <!-- As of when, for the checks that go through every record: they ran after the last reading that changed something
+                     and not when this page was opened. -->
+                <template v-if="workedOut" #bar>
+                    <p class="quiet">
+                        {{ t('quality.workedOutAt', { at: formatDateTime(workedOut.at, locale) }) }}
+                        <span role="status">{{ workedOut.being_worked_out ? t('quality.beingWorkedOut') : workedOut.changed_since ? t('quality.changedSince') : '' }}</span>
+                    </p>
+                    <p v-if="notStarted" class="wrong" role="alert">{{ t('quality.againFailed') }}</p>
+                </template>
 
-                <p v-if="method?.unknown_coverage" class="head__unknown">{{ text(method.unknown_coverage) }}</p>
-            </UiCard>
+                <ListAndReading v-model:chosen="chosen" :items="findings" :label="t(`quality.group.${group}`)" :name-of="(row) => text(row.title)">
+                    <template #nothing><StateBlock state="empty" depth="line" :body="`${t(`quality.empty.${group}`)} ${t(`quality.emptyBody.${group}`)}`" /></template>
+                    <template #item="{ item: row }">
+                        <RowLine :name="text(row.title)" :standing="group === 'healthy' ? [] : [standing(row)]">
+                            <template v-if="where(row)" #under>{{ where(row) }}</template>
+                        </RowLine>
+                    </template>
+                    <template #reading="{ item: row }">
+                        <RecordHead :level="2" :name="text(row.title)" :under="where(row) || null" />
+                        <p class="detail">{{ text(row.detail) }}</p>
+                        <template v-if="row.affected_figures?.length">
+                            <h3>{{ t('quality.affects') }}</h3>
+                            <p class="detail">{{ formatList(row.affected_figures.map((figure) => inLocale(figure, 'name', locale)), locale) }}</p>
+                        </template>
+                        <template v-if="row.remediation">
+                            <h3>{{ t('quality.remediation') }}</h3>
+                            <p class="detail">{{ text(row.remediation) }}</p>
+                        </template>
+                        <p v-if="row.link" class="detail"><OpenableLink :to="row.link">{{ t('quality.open') }}</OpenableLink></p>
+                        <template v-if="evidence(row).length">
+                            <h3>{{ t('quality.seenBy') }}</h3>
+                            <FactList :facts="evidence(row)" />
+                        </template>
+                        <p v-if="row.last_verified_at" class="quiet last">{{ t('quality.lastVerified', { at: formatDateTime(row.last_verified_at, locale) }) }}</p>
+                    </template>
+                </ListAndReading>
+            </Register>
 
-            <!-- Scope, in words. A reader comparing two companies' figures needs to know which
-                 companies these conditions were evaluated against. -->
-            <p v-if="scope" class="ledger">
-                <span v-if="scope.companies?.length">
-                    {{ t('quality.scopeCompanies') }}: {{ scope.companies.map((c) => c.name).join('، ') }}
-                </span>
-                <span v-if="scope.connections?.length">
-                    {{ t('quality.scopeConnections') }}: {{ scope.connections.map((c) => c.name).join('، ') }}
-                </span>
-            </p>
-
-            <!-- As of when, for the checks that go through every record: they ran after the last reading
-                 that changed something and not when this page was opened. -->
-            <div v-if="workedOut" class="worked">
-                <p class="worked__at">
-                    {{ t('quality.workedOutAt', { at: formatDateTime(workedOut.at, locale) }) }}
-                    <span role="status">{{ workedOut.being_worked_out ? t('quality.beingWorkedOut') : workedOut.changed_since ? t('quality.changedSince') : '' }}</span>
-                </p>
-                <UiButton variant="ghost" :loading="starting" :disabled="workedOut.being_worked_out" @click="again">
-                    {{ t('quality.again') }}
-                </UiButton>
-                <p v-if="notStarted" class="worked__failed" role="alert">{{ t('quality.againFailed') }}</p>
-            </div>
-
-            <SegmentedTabs v-model="group" :options="groupOptions" :aria-label="t('quality.groupLabel')" />
-
-            <StateBlock
-                v-if="!findings.length"
-                state="empty"
-                :title="t(`quality.empty.${group}`)"
-                :body="t(`quality.emptyBody.${group}`)"
-            />
-
-            <ol v-else class="cards">
-                <li v-for="(row, index) in findings" :key="`${row.check}-${row.company_id ?? 'all'}-${index}`">
-                    <UiCard padded>
-                        <div class="card__top">
-                            <StatusChip
-                                :tone="row.severity && row.severity !== 'none' ? SEVERITY_TONE[row.severity] : STATE_TONE[row.state]"
-                                :label="row.severity && row.severity !== 'none'
-                                    ? t(`quality.severity.${row.severity}`)
-                                    : t(`quality.state.${row.state}`)"
-                            />
-                            <h3 class="card__title">{{ text(row.title) }}</h3>
-                        </div>
-
-                        <p class="card__detail">{{ text(row.detail) }}</p>
-
-                        <p v-if="where(row)" class="card__where">{{ where(row) }}</p>
-
-                        <dl v-if="evidence(row).length" class="card__evidence">
-                            <div v-for="pair in evidence(row)" :key="pair.key" class="card__pair">
-                                <dt>{{ t(`quality.evidence.${pair.key}`, {}, pair.key.replace(/_/g, ' ')) }}</dt>
-                                <dd dir="ltr" data-code>{{ pair.value }}</dd>
-                            </div>
-                        </dl>
-
-                        <p v-if="row.affected_figures?.length" class="card__metrics">
-                            <span class="card__metrics-label">{{ t('quality.affects') }}</span>
-                            <span v-for="figure in row.affected_figures" :key="figure.key" class="card__metric" dir="auto">
-                                {{ inLocale(figure, 'name', locale) }}
-                            </span>
-                        </p>
-
-                        <details v-if="row.remediation" class="more">
-                            <summary>{{ t('quality.remediation') }}</summary>
-                            <p>{{ text(row.remediation) }}</p>
-                        </details>
-
-                        <p v-if="row.link" class="card__open">
-                            <OpenableLink :to="row.link">{{ t('quality.open') }}</OpenableLink>
-                        </p>
-
-                        <p v-if="row.last_verified_at" class="card__verified">
-                            {{ t('quality.lastVerified', { at: formatDateTime(row.last_verified_at, locale) }) }}
-                        </p>
-                    </UiCard>
-                </li>
-            </ol>
-
-            <!-- Why there is no score, printed once, at the bottom, where a reader who went
-                 looking for one will arrive. -->
-            <UiCard v-if="method?.why_no_score" padded class="footnotes">
-                <h2 class="t-label">{{ t('quality.whyNoScore') }}</h2>
-                <p>{{ text(method.why_no_score) }}</p>
-                <p v-if="meta?.note" class="footnotes__note" dir="auto">
-                    {{ locale === 'ar' ? (meta.note_ar ?? meta.note) : meta.note }}
-                </p>
-            </UiCard>
+            <FoldedPart v-if="method?.why_no_score" :label="t('quality.whyNoScore')" says="">
+                <p class="detail">{{ text(method.why_no_score) }}</p>
+                <p v-if="meta?.note" class="quiet">{{ locale === 'ar' ? (meta.note_ar ?? meta.note) : meta.note }}</p>
+            </FoldedPart>
         </template>
     </PageBody>
 </template>
 
 <style scoped>
-.head { margin-block-end: var(--space-4); }
-.head__label { color: var(--text-muted); }
-.head__figure {
-    font-size: var(--type-6);
-    font-weight: 500;
-    line-height: var(--leading-tight);
-    font-variant-numeric: tabular-nums;
-    margin-block: var(--space-1) 0;
-}
-.head__of { color: var(--text-muted); margin: 0; }
-.head__severities {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    list-style: none;
-    margin: var(--space-3) 0 0;
-    padding: 0;
-}
-.head__unknown {
-    margin-block: var(--space-3) 0;
-    padding-block-start: var(--space-3);
-    border-block-start: 1px solid var(--border);
-    color: var(--text-muted);
-    font-size: var(--type-1);
-}
-
-.ledger {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1) var(--space-4);
-    margin-block: 0 var(--space-4);
-    color: var(--text-muted);
-    font-size: var(--type-1);
-}
-
-.worked {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-1) var(--space-4);
-    margin-block: 0 var(--space-4);
-    color: var(--text-muted);
-    font-size: var(--type-1);
-}
-.worked__at { margin: 0; max-inline-size: 72ch; }
-.worked__failed { flex-basis: 100%; margin: 0; color: var(--danger-text); }
-
-.cards { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: var(--space-3); }
-
-.card__top { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); }
-.card__title { margin: 0; font-size: var(--type-2); font-weight: 500; }
-.card__detail { margin-block: var(--space-2) 0; }
-.card__where { margin-block: var(--space-2) 0; color: var(--text-subtle); font-size: var(--type-1); }
-
-.card__evidence {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1) var(--space-5);
-    margin-block: var(--space-3) 0;
-    padding-block-start: var(--space-3);
-    border-block-start: 1px solid var(--border);
-}
-.card__pair { display: flex; gap: var(--space-2); font-size: var(--type-1); }
-.card__pair dt { color: var(--text-muted); }
-.card__pair dd { margin: 0; font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
-
-.card__metrics { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: baseline; margin-block: var(--space-3) 0; }
-.card__metrics-label { color: var(--text-muted); font-size: var(--type-1); }
-.card__metric {
-    font-size: var(--type-0);
-    padding: var(--space-1) var(--space-2);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    color: var(--text-muted);
-}
-
-.more { margin-block-start: var(--space-3); }
-.more summary { cursor: pointer; color: var(--text-muted); font-size: var(--type-1); }
-.more p { margin-block: var(--space-2) 0; font-size: var(--type-1); }
-
-.card__open { margin-block: var(--space-3) 0; font-size: var(--type-1); }
-.card__verified { margin-block: var(--space-3) 0; color: var(--text-subtle); font-size: var(--type-0); }
-
-.footnotes { margin-block-start: var(--space-4); }
-.footnotes p { margin-block: var(--space-2) 0 0; color: var(--text-muted); font-size: var(--type-1); }
-.footnotes__note { padding-block-start: var(--space-2); border-block-start: 1px solid var(--border); }
+.quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.last { margin-block-start: var(--space-4); }
+.wrong { margin: 0; color: var(--critical); }
+.detail { margin: var(--space-2) 0 0; max-width: 46rem; line-height: var(--leading-body); overflow-wrap: anywhere; }
+h3 { margin: var(--space-5) 0 var(--space-2); font-size: var(--type-2); font-weight: 500; }
+h3 + .detail { margin-block-start: 0; }
 </style>

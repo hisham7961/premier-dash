@@ -1,64 +1,104 @@
 <script setup>
 /*
- * Users.
+ * Users: who gets in, and with what.
  *
- * The owner creates every account on this screen and hands it to the person. There is no
- * public registration and no invitation e-mail, so note ٤ of the owner's own notes asks for
- * the friction of both to go: he types the password, says it out loud, and the account works.
+ * The count leads, and beside it the accounts nobody can open right now because their password was tried too often. The
+ * rows say who somebody is and what they sign in with; the account itself opens beside them with everything it says and
+ * every act (`PersonRecord`), so that forty rows do not carry five words of acts each.
  *
- * What that changed here:
+ * The owner creates every account on this screen and hands it to the person: there is no public registration and no
+ * invitation by e-mail. What follows from that:
  *
- * - There is a password field. This screen used to have none, because the server minted a
- *   sixteen-character password, showed it once and forced a change at first sign-in — so the
- *   owner read out a string he had not chosen, and the person then replaced it with one the
- *   owner could not help them recover. The form now asks for the password the owner means to
- *   hand over, and the server's rules for it are permissive (`meta.password_policy`).
- * - An e-mail address is optional. A username is a sign-in identifier in its own right, so the
- *   list shows what the person actually types rather than an address that may not exist, and
- *   the form asks for at least one of the two.
- * - The forced change at first sign-in is a switch, and it is off. Turning it on hands the
- *   account to the colleague and takes it away from the owner in the same breath, which is
- *   right for a password dictated over the telephone and wrong for the ordinary handover.
- * - Two-factor is not required of anybody, so the badge is a statement about the account
- *   rather than a step it has not finished, and the form says so.
- * - "Set a password" exists, because an account with no address has no reset link: when
- *   somebody forgets theirs, the owner is the only way back.
+ * - The form asks for the password that will be handed over, and the server's rules for it are permissive
+ *   (`meta.password_policy`).
+ * - An e-mail address is optional. A username is a sign-in identifier in its own right, so the list shows what the person
+ *   types and the form asks for at least one of the two.
+ * - The forced change at first sign-in is a switch, and it is off. Turning it on hands the account to the colleague and
+ *   takes it away from the owner in the same breath, which is right for a password dictated over the telephone and wrong
+ *   for the ordinary handover.
+ * - A second factor is not required of anybody, so it is a statement about the account and not a step it has not finished.
+ * - "Set a password" exists, because an account with no address has no reset link.
  *
- * The owner account is protected server-side; the controls for it are disabled here so the
- * refusal is not a surprise. Its الشركات cell reads "all companies" rather than the empty cell
- * the owner photographed — his reach is implied by being the owner and is not a list anybody
- * granted him, which the row's `implicit_companies` is how the server says so.
+ * The owner's account is protected by the server; what is not offered for it here would be refused there.
  */
 import { computed, onMounted, ref } from 'vue';
-import PageBody from '../../components/PageBody.vue';
-import PageHeader from '../../components/PageHeader.vue';
-import UiCard from '../../components/UiCard.vue';
-import UiButton from '../../components/UiButton.vue';
-import UiModal from '../../components/UiModal.vue';
-import UiField from '../../components/UiField.vue';
-import UiInput from '../../components/UiInput.vue';
-import UiSelect from '../../components/UiSelect.vue';
-import UiSwitch from '../../components/UiSwitch.vue';
-import DataTable from '../../components/DataTable.vue';
-import StatusChip from '../../components/StatusChip.vue';
+import ActDialog from '../../components/legal/ActDialog.vue';
 import AlertBanner from '../../components/AlertBanner.vue';
 import CopyButton from '../../components/CopyButton.vue';
+import FilterBar from '../../components/legal/FilterBar.vue';
+import FoldedPart from '../../components/legal/FoldedPart.vue';
+import ListAndReading from '../../components/layout/ListAndReading.vue';
+import PageBody from '../../components/PageBody.vue';
+import PageHeader from '../../components/PageHeader.vue';
+import PersonRecord from '../../components/access/PersonRecord.vue';
+import Register from '../../components/layout/Register.vue';
+import RowLine from '../../components/layout/RowLine.vue';
+import SearchField from '../../components/legal/SearchField.vue';
+import StateBlock from '../../components/StateBlock.vue';
+import UiButton from '../../components/UiButton.vue';
+import UiField from '../../components/UiField.vue';
+import UiInput from '../../components/UiInput.vue';
+import UiModal from '../../components/UiModal.vue';
+import UiSelect from '../../components/UiSelect.vue';
+import UiSwitch from '../../components/UiSwitch.vue';
 import { admin } from '../../api/endpoints.js';
+import { useAct } from '../../composables/useAct.js';
+import { useInAddress } from '../../composables/useInAddress.js';
 import { useResource } from '../../composables/useResource.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useUiStore } from '../../stores/ui.js';
 import { useI18n } from '../../i18n/index.js';
-import { companiesHeld } from '../../lib/companiesHeld.js';
 import { asWritten } from '../../lib/bilingual.js';
+import { formatList } from '../../lib/format.js';
 import { linesOf } from '../../lib/refusals.js';
 
 const auth = useAuthStore();
 const ui = useUiStore();
 const { t, tn, locale } = useI18n();
 
-const { data, state, load } = useResource(() => admin.users({ include_deactivated: 1 }));
+const { data, state, load, blocked } = useResource(() => admin.users({ include_deactivated: 1 }));
 
-const rows = computed(() => data.value?.data ?? []);
+const people = computed(() => data.value?.data ?? []);
+
+/* ── Which of them ──────────────────────────────────────────────────────────────────────── */
+
+/** Which row is open, which narrowing is on and what is searched for stand in the address. */
+const open = useInAddress('open');
+const lens = useInAddress('show');
+const words = useInAddress('q');
+
+const isLocked = ({ locked_until: until }) => Boolean(until) && new Date(until) > new Date();
+/** Every account is in hand, so each of these is counted and none of them guessed. */
+const LENSES = {
+    all: () => true,
+    never: (one) => !one.last_login_at && !one.is_deactivated,
+    given: (one) => Boolean(one.password_given_by) && !one.is_deactivated,
+    nowhere: (one) => !one.is_deactivated && !one.implicit_companies && one.companies.length === 0 && !(one.other_companies > 0),
+    outside: (one) => one.from_outside === true && !one.is_deactivated,
+    paused: (one) => !one.is_active && !one.is_deactivated,
+    removed: (one) => one.is_deactivated,
+};
+const lenses = computed(() => Object.entries(LENSES)
+    .map(([key, holds]) => ({ key, label: t(`admin.users.lenses.${key}`), held: people.value.filter(holds).length }))
+    .filter(({ key, held }) => key === 'all' || held > 0 || key === lens.value));
+const locked = computed(() => people.value.filter(isLocked));
+
+const matches = (one) => {
+    const term = (words.value ?? '').toLowerCase();
+
+    return term === '' || [one.name, one.username, one.email].some((said) => said?.toLowerCase().includes(term));
+};
+const rows = computed(() => people.value.filter((one) => (lens.value === 'locked' ? isLocked(one) : (LENSES[lens.value] ?? LENSES.all)(one)) && matches(one)));
+
+const roleOf = (one) => (locale.value === 'ar' ? one.role?.name_ar : one.role?.name) ?? null;
+/** What is not ordinary about an account, in one word. One that is simply open says nothing. */
+function standingOf(one) {
+    if (one.is_deactivated) return { tone: 'neutral', label: t('admin.users.removed') };
+    if (isLocked(one)) return { tone: 'danger', label: t('admin.users.lockedOne') };
+    if (!one.is_active) return { tone: 'warning', label: t('admin.users.paused') };
+
+    return null;
+}
 const roles = computed(() => data.value?.meta?.roles ?? []);
 const companies = computed(() => data.value?.meta?.companies ?? []);
 
@@ -70,7 +110,9 @@ const companies = computed(() => data.value?.meta?.companies ?? []);
 const passwordMinimum = computed(() => Number(data.value?.meta?.password_policy?.min_length ?? 4));
 const twoFactorRequired = computed(() => Boolean(data.value?.meta?.two_factor_required_for_admin));
 
-const open = ref(false);
+/* ── The form ───────────────────────────────────────────────────────────────────────────── */
+
+const writing = ref(false);
 const editing = ref(null);
 const busy = ref(false);
 const errors = ref({});
@@ -106,16 +148,15 @@ const companyHint = computed(() => {
         : form.value.company_ids.length > 0 ? null : t('admin.users.noCompanyHint');
 });
 
-const columns = computed(() => [
-    { key: 'name', label: t('admin.users.name') },
-    // What the person types, which is a username as often as an address now. The address is
-    // shown underneath when the account has both and they differ.
-    { key: 'identifier', label: t('admin.users.signInName') },
-    { key: 'role', label: t('admin.users.role') },
-    { key: 'companies', label: t('admin.users.companies') },
-    { key: 'status', label: t('admin.users.active'), align: 'center' },
-    { key: 'actions', label: '', align: 'end' },
-]);
+/** What saving comes to, said beside the button: what they may do, and for which companies. */
+const effect = computed(() => {
+    const { name, role_id: role, company_ids: ids } = form.value;
+    const called = roleOptions.value.find(({ value }) => String(value) === String(role))?.label;
+    if (!name.trim() || !called) return null;
+    const held = companies.value.filter(({ id }) => ids.includes(id)).map((one) => asWritten(one.display_name_override || one.name));
+
+    return t(held.length > 0 ? 'admin.users.effect' : 'admin.users.effectNowhere', { name: asWritten(name.trim()), role: called, companies: formatList(held, locale.value) });
+});
 
 function startCreate() {
     editing.value = null;
@@ -130,7 +171,7 @@ function startCreate() {
         role_id: roles.value[0]?.id ?? '',
         company_ids: companies.value.map((c) => c.id),
     };
-    open.value = true;
+    writing.value = true;
 }
 
 function startEdit(user) {
@@ -147,7 +188,7 @@ function startEdit(user) {
         role_id: user.role?.id ?? '',
         company_ids: user.companies.map((c) => c.id),
     };
-    open.value = true;
+    writing.value = true;
 }
 
 function toggleCompany(id) {
@@ -188,7 +229,7 @@ async function submit() {
     try {
         if (editing.value) {
             await admin.updateUser(editing.value.id, payload());
-            open.value = false;
+            writing.value = false;
             ui.toast(t('app.saved'), 'success');
         } else {
             await admin.createUser(payload());
@@ -239,14 +280,19 @@ async function setActive(user, isActive) {
     }
 }
 
-async function remove(user) {
-    if (!window.confirm(`${t('admin.users.remove')}: ${user.name}`)) return;
-    try {
-        await admin.removeUser(user.id);
-        await load();
-    } catch (cause) {
-        ui.toast(cause.message, 'danger');
-    }
+/* Taking an account away is asked about, with what follows from it. It can be brought back, and then with another password. */
+const { busy: removingNow, refusals, run, forget } = useAct();
+const removing = ref(null);
+
+function askToRemove(user) {
+    forget();
+    removing.value = user;
+}
+
+async function remove() {
+    if (!await run(() => admin.removeUser(removing.value.id))) return;
+    removing.value = null;
+    await load();
 }
 
 /** An account that came back, and the password it came back with, which the server says this once. */
@@ -270,165 +316,76 @@ onMounted(load);
 
 <template>
     <PageBody>
-        <PageHeader :title="t('admin.users.title')">
-            <template #actions>
-                <UiButton variant="primary" size="sm" @click="startCreate">{{ t('admin.users.invite') }}</UiButton>
-            </template>
-        </PageHeader>
+        <PageHeader :title="t('admin.users.title')" />
 
-        <UiCard :padded="false">
-            <DataTable
-                :columns="columns"
-                :rows="rows"
-                :loading="state === 'loading' && !rows.length"
-                :state="state"
-                @retry="load"
-            >
-                <template #cell-name="{ row }">
-                    {{ row.name }}
-                    <!-- Whoever gave somebody their password is no second person beside them until they have chosen another. -->
-                    <span v-if="row.password_given_by" class="t-body-sm muted block">{{ t('admin.users.passwordGivenBy', { name: asWritten(row.password_given_by) }) }}</span>
+        <StateBlock v-if="blocked" :state="state" page @retry="load" />
+
+        <Register
+            v-else
+            :label="t('admin.users.title')"
+            :noun="t('admin.users.title')"
+            :held="data ? rows.length : null"
+            :exception="locked.length > 0 ? { key: 'locked', label: t('admin.users.locked'), held: locked.length, lens: 'locked' } : null"
+            :lenses="data ? lenses : []"
+            :on="lens ?? 'all'"
+            @lens="lens = $event === 'all' ? null : $event"
+        >
+            <template #acts><UiButton variant="primary" @click="startCreate">{{ t('admin.users.invite') }}</UiButton></template>
+            <template #bar>
+                <FilterBar><SearchField id="users-search" :model-value="words ?? ''" :label="t('app.search')" @update:model-value="words = $event || null" /></FilterBar>
+            </template>
+
+            <StateBlock v-if="!data" state="loading" :rows="6" />
+            <ListAndReading v-else v-model:chosen="open" :items="rows" :label="t('admin.users.title')" :name-of="(one) => one.name">
+                <template #nothing>
+                    <StateBlock state="empty" :body="t('admin.users.nobody')" :retryable="false">
+                        <UiButton size="sm" @click="lens = null; words = null">{{ t('app.letAllIn') }}</UiButton>
+                    </StateBlock>
                 </template>
-                <template #cell-identifier="{ row }">
-                    <bdi class="mono address">{{ row.sign_in_identifier }}</bdi>
-                    <!--
-                        The address, only where it is not already the line above. An account
-                        with both signs in with the username, so repeating the address as the
-                        sign-in name would be telling the owner to read out the wrong one.
-                    -->
-                    <span v-if="row.email && row.email !== row.sign_in_identifier" class="t-body-sm muted block">
-                        <bdi class="address">{{ row.email }}</bdi>
-                    </span>
+                <template #item="{ item }">
+                    <RowLine :name="item.name" :mark="item.sign_in_identifier" :standing="[standingOf(item)?.label ?? (item.from_outside ? t('admin.users.fromOutside') : null)]">
+                        <span class="role">{{ roleOf(item) }}</span>
+                    </RowLine>
                 </template>
-                <template #cell-role="{ row }">
-                    {{ locale === 'ar' ? row.role?.name_ar : row.role?.name }}
+                <template #reading="{ item }">
+                    <PersonRecord
+                        :person="item"
+                        :standing="standingOf(item)"
+                        :may-recover="mayRecover(item)"
+                        @edit="startEdit(item)"
+                        @pause="setActive(item, !item.is_active)"
+                        @password="startSetPassword(item)"
+                        @remove="askToRemove(item)"
+                        @restore="restore(item)"
+                    />
                 </template>
-                <template #cell-companies="{ row }">
-                    <!--
-                        The owner's reach is every company and is not a list anybody granted
-                        him, so it is named rather than enumerated: an enumeration would read as
-                        stale the day Odoo turns up another company.
-                    -->
-                    <span v-if="row.implicit_companies">{{ t('admin.users.allCompanies') }}</span>
-                    <bdi v-else-if="companiesHeld(row, tn, locale)">{{ companiesHeld(row, tn, locale) }}</bdi>
-                    <span v-else class="muted">{{ t('admin.users.noCompany') }}</span>
-                </template>
-                <template #cell-status="{ row }">
-                    <StatusChip v-if="row.is_deactivated" tone="neutral" :label="t('admin.users.remove')" />
-                    <StatusChip v-else-if="!row.is_active" tone="warning" :label="t('admin.users.deactivate')" />
-                    <StatusChip v-else tone="positive" :label="t('app.yes')" />
-                    <StatusChip v-if="row.two_factor_enabled" tone="brand" label="2FA" class="chip-gap" />
-                </template>
-                <template #cell-actions="{ row }">
-                    <span class="actions">
-                        <template v-if="!row.is_owner && !row.is_deactivated">
-                            <button type="button" class="link" @click.stop="startEdit(row)">{{ t('app.edit') }}</button>
-                            <button
-                                type="button"
-                                class="link"
-                                @click.stop="setActive(row, !row.is_active)"
-                            >
-                                {{ row.is_active ? t('admin.users.deactivate') : t('admin.users.activate') }}
-                            </button>
-                        </template>
-                        <!--
-                            Offered on the owner's row too. The server lets the owner set their
-                            own password and refuses anybody else, and the owner reaching their
-                            own is the one case this control is for on that row.
-                        -->
-                        <button
-                            v-if="!row.is_deactivated"
-                            type="button"
-                            class="link"
-                            @click.stop="startSetPassword(row)"
-                        >
-                            {{ t('admin.users.setPassword') }}
-                        </button>
-                        <router-link v-if="mayRecover(row)" class="link" :to="{ path: '/admin/recoveries', query: { person: row.id } }" @click.stop>
-                            {{ t('admin.users.recover') }}
-                        </router-link>
-                        <template v-if="!row.is_owner">
-                            <button v-if="row.is_deactivated" type="button" class="link" @click.stop="restore(row)">
-                                {{ t('admin.users.restore') }}
-                            </button>
-                            <button v-else type="button" class="link link--danger" @click.stop="remove(row)">
-                                {{ t('admin.users.remove') }}
-                            </button>
-                        </template>
-                        <span v-if="row.is_owner" class="t-body-sm muted">{{ t('admin.users.ownerProtected') }}</span>
-                    </span>
-                </template>
-            </DataTable>
-        </UiCard>
+            </ListAndReading>
+        </Register>
 
         <UiModal
-            :open="open"
-            :title="editing ? t('app.edit') : t('admin.users.invite')"
-            @close="open = false"
+            :open="writing"
+            :title="editing ? `${t('app.edit')}: ${editing.name}` : t('admin.users.invite')"
+            @close="writing = false"
         >
-            <div v-if="created" class="created">
+            <div v-if="created" class="form">
                 <AlertBanner
                     tone="info"
                     :title="t('admin.users.created')"
                     :body="`${t('admin.users.createdHint')} ${t('admin.users.notSecondYet')}`"
                 />
-                <UiButton variant="primary" @click="open = false">{{ t('app.close') }}</UiButton>
             </div>
 
-            <div v-else class="form">
+            <form v-else id="user-form" class="form" @submit.prevent="submit">
                 <UiField :label="t('admin.users.name')" :error="errors.name" required>
                     <UiInput v-model="form.name" />
                 </UiField>
 
-                <UiField
-                    :label="t('admin.users.username')"
-                    :error="errors.username"
-                    :hint="t('admin.users.usernameHint')"
-                >
-                    <!--
-                        type="text", deliberately. `type="email"` on a sign-in identifier is
-                        what makes a username unenterable: the browser refuses to submit a value
-                        with no @ in it, before anything reaches the server at all.
-                    -->
-                    <UiInput v-model="form.username" type="text" autocomplete="off" />
-                </UiField>
-
-                <UiField
-                    :label="t('admin.users.emailOptional')"
-                    :error="errors.email"
-                    :hint="t('admin.users.identifierHint')"
-                >
-                    <UiInput v-model="form.email" type="email" autocomplete="off" />
-                </UiField>
-
-                <template v-if="!editing">
-                    <UiField
-                        :label="t('admin.users.password')"
-                        :error="errors.password"
-                        :hint="`${t('admin.users.passwordHint')} ${t('admin.users.passwordMin', { n: passwordMinimum })}`"
-                        required
-                    >
-                        <UiInput v-model="form.password" type="password" autocomplete="new-password" />
-                    </UiField>
-
-                    <UiField :label="t('admin.users.mustChange')" :hint="t('admin.users.mustChangeHint')">
-                        <UiSwitch
-                            :model-value="form.must_change_password"
-                            :label="t('admin.users.mustChange')"
-                            @update:model-value="form.must_change_password = $event"
-                        />
-                    </UiField>
-                </template>
-
+                <!-- What they may do and where, before how they sign in: that is what the account is made for. -->
                 <UiField :label="t('admin.users.role')" :error="errors.role_id" required>
                     <UiSelect v-model="form.role_id" :options="roleOptions" />
                 </UiField>
 
-                <UiField
-                    :label="t('admin.users.companies')"
-                    :error="errors.company_ids"
-                    :hint="companyHint"
-                >
+                <UiField :label="t('admin.users.companies')" :error="errors.company_ids" :hint="companyHint">
                     <div class="companies">
                         <UiSwitch
                             v-for="company in companies"
@@ -440,62 +397,90 @@ onMounted(load);
                     </div>
                 </UiField>
 
-                <!--
-                    Said once, on the form that creates the account, because "will they need an
-                    authenticator?" is the question an owner asks at exactly this moment.
-                -->
-                <p class="t-body-sm muted">
-                    {{ twoFactorRequired ? t('admin.users.twoFactorRequired') : t('admin.users.twoFactorOptional') }}
-                </p>
+                <fieldset class="signin">
+                    <legend>{{ t('admin.users.signsIn') }}</legend>
+                    <p class="quiet">{{ t('admin.users.identifierHint') }}</p>
+                    <div class="signin__two">
+                        <UiField :label="t('admin.users.username')" :error="errors.username" :hint="t('admin.users.usernameHint')">
+                            <!-- Not `type="email"`: a browser refuses to send a username with no @ in it. -->
+                            <UiInput v-model="form.username" type="text" autocomplete="off" />
+                        </UiField>
+                        <UiField :label="t('admin.users.emailOptional')" :error="errors.email">
+                            <UiInput v-model="form.email" type="email" autocomplete="off" />
+                        </UiField>
+                    </div>
+                    <UiField
+                        v-if="!editing"
+                        :label="t('admin.users.password')"
+                        :error="errors.password"
+                        :hint="`${t('admin.users.passwordHint')} ${t('admin.users.passwordMin', { n: passwordMinimum })}`"
+                        required
+                    >
+                        <UiInput v-model="form.password" type="password" autocomplete="new-password" />
+                    </UiField>
+                </fieldset>
 
-                <p v-if="editing?.made_by" class="t-body-sm muted">{{ t('admin.users.madeBy', { name: asWritten(editing.made_by) }) }}</p>
+                <!-- Off for nearly everybody, so it is folded and says that it is off. -->
+                <FoldedPart v-if="!editing" :label="`${t('admin.users.mustChange')}: ${t(form.must_change_password ? 'app.yes' : 'app.no')}`">
+                    <UiSwitch v-model="form.must_change_password" :label="t('admin.users.mustChange')" />
+                    <p class="quiet">{{ t('admin.users.mustChangeHint') }}</p>
+                </FoldedPart>
 
-                <p v-if="errors._" class="t-body-sm error">{{ errors._ }}</p>
-            </div>
+                <p class="quiet">{{ twoFactorRequired ? t('admin.users.twoFactorRequired') : t('admin.users.twoFactorOptional') }}</p>
+                <p v-if="errors._" class="error" role="alert">{{ errors._ }}</p>
+            </form>
 
-            <template v-if="!created" #footer>
-                <UiButton variant="ghost" @click="open = false">{{ t('app.cancel') }}</UiButton>
-                <UiButton variant="primary" :loading="busy" @click="submit">{{ t('app.save') }}</UiButton>
+            <template #footer="{ goAway }">
+                <UiButton v-if="created" variant="primary" @click="writing = false">{{ t('app.close') }}</UiButton>
+                <template v-else>
+                    <p v-if="effect" class="effect" role="status">{{ effect }}</p>
+                    <UiButton variant="ghost" @click="goAway">{{ t('app.cancel') }}</UiButton>
+                    <UiButton variant="primary" type="submit" form="user-form" :loading="busy" @click.prevent="submit">{{ t('app.save') }}</UiButton>
+                </template>
             </template>
         </UiModal>
 
         <UiModal
             :open="Boolean(passwordFor)"
+            size="sm"
             :title="t('admin.users.setPasswordTitle', { name: passwordFor?.name ?? '' })"
             @close="passwordFor = null"
         >
-            <div class="form">
-                <AlertBanner
-                    tone="warning"
-                    :title="t('admin.users.setPassword')"
-                    :body="passwordFor?.id === auth.user?.id ? t('admin.users.setPasswordHint') : `${t('admin.users.setPasswordHint')} ${t('admin.users.notSecondYet')}`"
-                />
+            <form id="password-form" class="form" @submit.prevent="submitPassword">
+                <!-- What follows is read before anything is typed: every session of the account ends. -->
+                <p class="follows">{{ t('admin.users.setPasswordHint') }}</p>
+                <p v-if="passwordFor?.id !== auth.user?.id" class="quiet">{{ t('admin.users.notSecondYet') }}</p>
 
-                <UiField
-                    :label="t('admin.users.password')"
-                    :error="errors.password"
-                    :hint="t('admin.users.passwordMin', { n: passwordMinimum })"
-                    required
-                >
+                <UiField :label="t('admin.users.password')" :error="errors.password" :hint="t('admin.users.passwordMin', { n: passwordMinimum })" required>
                     <UiInput v-model="newPassword" type="password" autocomplete="new-password" />
                 </UiField>
 
-                <UiField :label="t('admin.users.mustChange')" :hint="t('admin.users.mustChangeHint')">
-                    <UiSwitch
-                        :model-value="passwordMustChange"
-                        :label="t('admin.users.mustChange')"
-                        @update:model-value="passwordMustChange = $event"
-                    />
-                </UiField>
+                <div>
+                    <UiSwitch v-model="passwordMustChange" :label="t('admin.users.mustChange')" />
+                    <p class="quiet">{{ t('admin.users.mustChangeHint') }}</p>
+                </div>
 
-                <p v-if="errors._" class="t-body-sm error">{{ errors._ }}</p>
-            </div>
+                <p v-if="errors._" class="error" role="alert">{{ errors._ }}</p>
+            </form>
 
-            <template #footer>
-                <UiButton variant="ghost" @click="passwordFor = null">{{ t('app.cancel') }}</UiButton>
-                <UiButton variant="primary" :loading="busy" @click="submitPassword">{{ t('app.save') }}</UiButton>
+            <template #footer="{ goAway }">
+                <UiButton variant="ghost" @click="goAway">{{ t('app.cancel') }}</UiButton>
+                <UiButton variant="primary" type="submit" form="password-form" :loading="busy" @click.prevent="submitPassword">{{ t('admin.users.setPassword') }}</UiButton>
             </template>
         </UiModal>
+
+        <ActDialog
+            :open="removing !== null"
+            size="sm"
+            danger
+            :title="`${t('admin.users.remove')}: ${removing?.name ?? ''}`"
+            :body="t('admin.users.removeBody')"
+            :action="t('admin.users.remove')"
+            :busy="removingNow"
+            :refusals="refusals"
+            @close="removing = null"
+            @done="remove"
+        />
 
         <UiModal
             :open="Boolean(restored)"
@@ -519,39 +504,24 @@ onMounted(load);
 </template>
 
 <style scoped>
-.form { display: flex; flex-direction: column; gap: var(--space-3); }
-.companies { display: flex; flex-direction: column; gap: var(--space-1); }
+.role { font-size: var(--type-1); color: var(--text-2); }
+.form { display: grid; gap: var(--space-5); }
+.companies { display: grid; gap: var(--space-1); }
+.signin { display: grid; gap: var(--space-4); min-width: 0; margin: 0; padding: 0; border: 0; }
+.signin legend { padding: 0; font-weight: 500; }
+.signin__two { display: grid; gap: var(--space-4); align-items: start; }
+@media (min-width: 640px) { .signin__two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.follows { margin: 0; color: var(--text-2); }
+.effect { flex: 1 1 100%; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.error { margin: 0; color: var(--critical); }
 .once { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
 .once__password {
     padding: var(--space-2) var(--space-3);
+    border-radius: var(--corner-inner);
+    background: var(--up);
     font-size: var(--type-2);
-    color: var(--text);
-    background: var(--surface-sunken);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
     user-select: all;
     overflow-wrap: anywhere;
 }
-.created { display: flex; flex-direction: column; gap: var(--space-3); align-items: flex-start; }
-.actions { display: inline-flex; gap: var(--space-2); flex-wrap: wrap; justify-content: flex-end; align-items: center; }
-.link {
-    border: 0;
-    background: transparent;
-    color: var(--brand-ink);
-    font: inherit;
-    font-size: var(--type-1);
-    font-weight: 500;
-    cursor: pointer;
-    padding: var(--space-1);
-    text-decoration-line: underline;
-}
-.link--danger { color: var(--danger-text); }
-.muted { color: var(--text-subtle); }
-.block { display: block; }
-/* On a phone each row is a card, and a long address breaks before it runs out of it. */
-@media (max-width: 640px) {
-    .address { overflow-wrap: anywhere; }
-}
-.error { color: var(--danger-text); margin: 0; }
-.chip-gap { margin-inline-start: var(--space-2); }
 </style>

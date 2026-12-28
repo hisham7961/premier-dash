@@ -12,9 +12,8 @@ import AuthenticatorSetup from './AuthenticatorSetup.vue';
 import RecoveryCodes from './RecoveryCodes.vue';
 import ActForm from '../legal/ActForm.vue';
 import PlainForm from '../legal/PlainForm.vue';
-import StatusChip from '../StatusChip.vue';
+import Tile from '../layout/Tile.vue';
 import UiButton from '../UiButton.vue';
-import UiCard from '../UiCard.vue';
 import { auth as authApi } from '../../api/endpoints.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
@@ -64,38 +63,36 @@ async function done(answer) {
 </script>
 
 <template>
-    <UiCard :title="t('settings.twoFactor')">
-        <template #actions>
-            <StatusChip
-                :tone="auth.twoFactorEnabled ? 'positive' : 'warning'"
-                :label="t(auth.twoFactorEnabled ? 'settings.twoFactorOn' : 'settings.twoFactorOff')"
-            />
-        </template>
-
+    <Tile :title="t('settings.twoFactor')" :wide="8">
         <RecoveryCodes v-if="codes" :codes="codes" :say="word">
-            <UiButton size="sm" variant="ghost" @click="codes = null">{{ word('kept') }}</UiButton>
+            <UiButton variant="primary" size="sm" @click="codes = null">{{ word('kept') }}</UiButton>
         </RecoveryCodes>
 
-        <div v-else-if="enrolment" class="second">
-            <p class="t-body-sm second__lead">{{ word('add') }}</p>
-            <AuthenticatorSetup :enrolment="enrolment" :say="word" />
-            <PlainForm :action="word('finish')" :fields="[shown]" :send="authApi.twoFactorConfirm" @done="done">
-                <template #aside><UiButton variant="ghost" @click="enrolment = null">{{ t('app.cancel') }}</UiButton></template>
-            </PlainForm>
-        </div>
-
         <div v-else class="second">
-            <p class="t-body-sm second__lead">{{ word(auth.twoFactorEnabled ? 'whenOn' : 'whenOff') }}</p>
-            <p v-if="auth.twoFactorEnabled && left !== null" class="t-body-sm" :class="{ second__none: left === 0 }">
-                {{ left === 0 ? word('noneLeft') : tn('settings.secondFactor.left', left) }}
-            </p>
-            <div class="second__acts">
-                <UiButton v-if="!auth.twoFactorEnabled" variant="primary" @click="ask('on')">{{ t('settings.enableTwoFactor') }}</UiButton>
-                <template v-else>
-                    <UiButton @click="ask('codes')">{{ t('settings.regenerate') }}</UiButton>
-                    <UiButton variant="danger" @click="ask('off')">{{ word('off') }}</UiButton>
-                </template>
-            </div>
+            <!-- The answer first, in a word where a page's figure stands; what it means reads under it. -->
+            <p class="second__word">{{ t(auth.twoFactorEnabled ? 'settings.twoFactorOn' : 'settings.twoFactorOff') }}</p>
+
+            <template v-if="enrolment">
+                <p class="second__lead">{{ word('add') }}</p>
+                <AuthenticatorSetup :enrolment="enrolment" :say="word" />
+                <PlainForm class="second__form" :action="word('finish')" :fields="[shown]" :send="authApi.twoFactorConfirm" @done="done">
+                    <template #aside><UiButton variant="ghost" @click="enrolment = null">{{ t('app.cancel') }}</UiButton></template>
+                </PlainForm>
+            </template>
+
+            <template v-else>
+                <p class="second__lead">{{ word(auth.twoFactorEnabled ? 'whenOn' : 'whenOff') }}</p>
+                <p v-if="auth.twoFactorEnabled && left !== null" class="second__left" :class="{ 'second__left--none': left === 0 }">
+                    {{ left === 0 ? word('noneLeft') : tn('settings.secondFactor.left', left) }}
+                </p>
+                <div class="second__acts">
+                    <UiButton v-if="!auth.twoFactorEnabled" variant="primary" @click="ask('on')">{{ t('settings.enableTwoFactor') }}</UiButton>
+                    <template v-else>
+                        <UiButton :variant="left === 0 ? 'primary' : 'secondary'" @click="ask('codes')">{{ t('settings.regenerate') }}</UiButton>
+                        <UiButton variant="danger-quiet" @click="ask('off')">{{ word('off') }}</UiButton>
+                    </template>
+                </div>
+            </template>
         </div>
 
         <ActForm v-if="asking" open size="sm" v-bind="acts[asking]" @done="done" @close="asking = null">
@@ -105,21 +102,25 @@ async function done(answer) {
                 </button>
             </template>
         </ActForm>
-    </UiCard>
+    </Tile>
 </template>
 
 <style scoped>
 .second { display: flex; flex-direction: column; gap: var(--space-3); }
 .second p { margin: 0; }
-.second .second__lead { color: var(--text-muted); max-width: 46rem; }
-.second .second__none { font-weight: 500; color: var(--danger-text); }
-.second__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.second__word { font-size: var(--type-5); line-height: var(--leading-head); font-weight: 300; }
+.second__lead { max-width: 60ch; color: var(--text-2); }
+.second__left { font-size: var(--type-1); color: var(--text-2); }
+.second__left--none { font-weight: 500; color: var(--critical); }
+.second__form { max-width: 22rem; }
+.second__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block-start: var(--space-2); }
 .second__switch {
     justify-self: start;
+    min-height: 32px;
     padding: 0;
     border: 0;
     background: transparent;
-    color: var(--brand-ink);
+    color: var(--text-2);
     font: inherit;
     font-size: var(--type-1);
     text-decoration: underline;

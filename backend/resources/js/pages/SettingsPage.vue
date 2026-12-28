@@ -1,19 +1,26 @@
 <script setup>
 /*
- * My account: profile, password, second factor, what else opens it, and the devices signed in to it.
+ * My account: what it takes to open it, who is signed in as me, and then what is changed once a year.
+ *
+ * What opens it leads, because it is the one thing on the page that decides how safe the rest is. The devices follow
+ * with their count. The password, the linked accounts, the language and the papers are parts of one sheet.
  */
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import FirstFew from '../components/FirstFew.vue';
+import FactList from '../components/legal/FactList.vue';
 import SecondFactor from '../components/access/SecondFactor.vue';
+import SignedInDevices from '../components/access/SignedInDevices.vue';
+import WordsAndTheme from '../components/access/WordsAndTheme.vue';
+import Register from '../components/layout/Register.vue';
+import Sheet from '../components/layout/Sheet.vue';
+import SheetPart from '../components/layout/SheetPart.vue';
+import Tile from '../components/layout/Tile.vue';
 import ActDialog from '../components/legal/ActDialog.vue';
 import PlainForm from '../components/legal/PlainForm.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
-import UiCard from '../components/UiCard.vue';
 import UiButton from '../components/UiButton.vue';
 import StateBlock from '../components/StateBlock.vue';
-import StatusChip from '../components/StatusChip.vue';
 import { auth as authApi } from '../api/endpoints.js';
 import { useAct } from '../composables/useAct.js';
 import { useResource } from '../composables/useResource.js';
@@ -31,8 +38,16 @@ const { t, locale } = useI18n();
 const [built, today] = [import.meta.env?.BASE_URL ?? '/build/', new Date().toISOString().slice(0, 10)];
 
 const sessions = useResource(() => authApi.sessions());
-/** The one in use first, then the others from the latest used, and those never used at the end. */
-const sessionRows = computed(() => [...(sessions.data.value?.data ?? [])].sort((a, b) => b.current - a.current || (b.last_used_at ?? '').localeCompare(a.last_used_at ?? '')));
+const sessionRows = computed(() => sessions.data.value?.data ?? []);
+
+/** Who the account belongs to, as somebody else would describe it. */
+const profile = computed(() => [
+    { key: 'email', label: t('settings.email'), value: auth.user?.email },
+    { key: 'role', label: t('settings.role'), value: locale.value === 'ar' ? auth.user?.role?.name_ar : auth.user?.role?.name },
+    ...(auth.isFromOutside ? [] : [{ key: 'companies', label: t('filters.companies'), value: formatList(auth.companies.map((c) => asWritten(c.name)), locale.value) }]),
+    { key: 'timezone', label: t('settings.timezone'), value: auth.user?.preferences?.timezone },
+    ...(auth.isFromOutside ? [] : [{ key: 'currency', label: t('settings.reportingCurrency'), value: auth.reportingCurrency }]),
+]);
 
 const passwordFields = computed(() => [
     { key: 'current_password', type: 'password', label: t('auth.currentPassword'), required: true, wide: true },
@@ -113,108 +128,73 @@ if (!auth.isFromOutside) onMounted(identities.load);
     <PageBody>
         <PageHeader :title="t('settings.title')" />
 
-        <UiCard :title="t('settings.profile')">
-            <dl class="facts">
-                <div><dt>{{ t('settings.name') }}</dt><dd>{{ auth.user?.name }}</dd></div>
-                <div><dt>{{ t('settings.email') }}</dt><dd>{{ auth.user?.email }}</dd></div>
-                <div>
-                    <dt>{{ t('settings.role') }}</dt>
-                    <dd>{{ locale === 'ar' ? auth.user?.role?.name_ar : auth.user?.role?.name }}</dd>
-                </div>
-                <div><dt>{{ t('settings.timezone') }}</dt><dd>{{ auth.user?.preferences?.timezone }}</dd></div>
-                <div v-if="!auth.isFromOutside"><dt>{{ t('settings.reportingCurrency') }}</dt><dd>{{ auth.reportingCurrency }}</dd></div>
-                <div v-if="!auth.isFromOutside">
-                    <dt>{{ t('filters.companies') }}</dt>
-                    <dd>{{ formatList(auth.companies.map((c) => asWritten(c.name)), locale) }}</dd>
-                </div>
-            </dl>
-        </UiCard>
+        <div class="mine">
+            <SecondFactor />
+            <Tile :title="t('settings.profile')" :wide="4">
+                <p class="mine__name"><span class="sr-only">{{ t('settings.name') }}</span><bdi>{{ auth.user?.name }}</bdi></p>
+                <FactList :facts="profile" />
+            </Tile>
+        </div>
 
-        <UiCard :title="t('auth.changePassword')">
-            <PlainForm
-                class="password"
-                :action="t('auth.changePassword')"
-                :fields="passwordFields"
-                :send="authApi.changePassword"
-                :about="changed"
-                @done="passwordChanged"
-            />
-        </UiCard>
+        <StateBlock v-if="sessions.blocked.value" :state="sessions.state.value" @retry="sessions.load" />
+        <Register v-else :label="t('settings.sessions')" :noun="t('settings.sessions')" :held="sessions.data.value ? sessionRows.length : null">
+            <template #acts><UiButton variant="danger-quiet" @click="askToLeave">{{ t('settings.revokeAll') }}</UiButton></template>
+            <StateBlock v-if="!sessions.data.value" state="loading" :rows="3" />
+            <SignedInDevices v-else :sessions="sessionRows" @end="askToEnd" />
+        </Register>
 
-        <SecondFactor />
+        <Sheet>
+            <SheetPart beside :level="2" :title="t('auth.password')">
+                <details class="fold">
+                    <summary>{{ t('auth.changePassword') }}</summary>
+                    <PlainForm
+                        class="fold__form"
+                        :action="t('auth.changePassword')"
+                        :fields="passwordFields"
+                        :send="authApi.changePassword"
+                        :about="changed"
+                        @done="passwordChanged"
+                    />
+                </details>
+            </SheetPart>
 
-        <UiCard v-if="!auth.isFromOutside" :title="t('settings.federated.title')">
-            <p class="t-body-sm federated__hint">{{ t('settings.federated.hint') }}</p>
+            <SheetPart v-if="!auth.isFromOutside" beside :level="2" :title="t('settings.federated.title')" :note="t('settings.federated.hint')">
+                <p v-if="identities.error.value" class="quiet">{{ identities.error.value.message }}</p>
+                <p v-else-if="identities.data.value && !identityRows.length" class="quiet">{{ t('settings.federated.none') }}</p>
 
-            <p v-if="identities.error.value" class="t-body-sm federated__empty">{{ identities.error.value.message }}</p>
-            <p v-else-if="identities.data.value && !identityRows.length" class="t-body-sm federated__empty">
-                {{ t('settings.federated.none') }}
-            </p>
+                <ul v-else-if="identityRows.length" class="linked">
+                    <li v-for="row in identityRows" :key="row.provider">
+                        <div class="linked__what">
+                            <p class="linked__name">{{ row.label }}</p>
+                            <!-- The address the provider gave when the link was made, not a current
+                                 one, and never the provider's subject: the subject identifies this
+                                 person across every app that uses the same provider. -->
+                            <p class="quiet"><bdi v-if="row.email_at_link">{{ row.email_at_link }}</bdi><span v-else>{{ t('settings.federated.noAddress') }}</span></p>
+                            <p class="quiet datetime facts-line">
+                                <span>{{ t('settings.federated.linkedAt') }}: {{ formatDateTime(row.linked_at, locale) }}</span>
+                                <span v-if="row.last_used_at">{{ t('settings.lastUsed') }}: {{ formatDateTime(row.last_used_at, locale) }}</span>
+                            </p>
+                        </div>
+                        <UiButton size="sm" variant="danger-quiet" :aria-label="t('settings.federated.removeOf', { provider: row.label })" @click="askToRemove(row)">
+                            {{ t('settings.federated.remove') }}
+                        </UiButton>
+                    </li>
+                </ul>
+            </SheetPart>
 
-            <ul v-else-if="identityRows.length" class="federated">
-                <li v-for="row in identityRows" :key="row.provider" class="federated__item">
-                    <div>
-                        <p class="federated__name">{{ row.label }}</p>
-                        <!-- The address the provider gave when the link was made, not a current
-                             one, and never the provider's subject: the subject identifies this
-                             person across every app that uses the same provider. -->
-                        <p class="t-body-sm federated__meta">
-                            <bdi v-if="row.email_at_link">{{ row.email_at_link }}</bdi>
-                            <span v-else>{{ t('settings.federated.noAddress') }}</span>
-                        </p>
-                        <p class="t-body-sm federated__meta datetime facts-line">
-                            <span>{{ t('settings.federated.linkedAt') }}: {{ formatDateTime(row.linked_at, locale) }}</span>
-                            <span v-if="row.last_used_at">{{ t('settings.lastUsed') }}: {{ formatDateTime(row.last_used_at, locale) }}</span>
-                        </p>
-                    </div>
-                    <UiButton size="sm" variant="danger" :aria-label="t('settings.federated.removeOf', { provider: row.label })" @click="askToRemove(row)">
-                        {{ t('settings.federated.remove') }}
-                    </UiButton>
-                </li>
-            </ul>
-        </UiCard>
+            <SheetPart beside :level="2" :title="t('settings.display')"><WordsAndTheme /></SheetPart>
 
-        <UiCard :title="t('settings.sessions')">
-            <template #actions>
-                <UiButton size="sm" variant="danger" @click="askToLeave">{{ t('settings.revokeAll') }}</UiButton>
-            </template>
-
-            <StateBlock v-if="sessions.blocked.value" :state="sessions.state.value" @retry="sessions.load" />
-            <StateBlock v-else-if="!sessions.data.value" state="loading" :rows="3" />
-            <FirstFew v-else v-slot="{ rows: shown }" :rows="sessionRows" :most="5"><ul class="sessions">
-                <li v-for="session in shown" :key="session.id" class="sessions__item">
-                    <div>
-                        <p class="sessions__name">
-                            <bdi>{{ session.name }}</bdi>
-                            <StatusChip v-if="session.current" tone="brand" :label="t('settings.current')" />
-                        </p>
-                        <!-- `.datetime`, not `.num`: a formatted date is not a figure, and
-                             forcing it left to right throws the Arabic month name and the
-                             comma to the wrong ends. -->
-                        <p class="t-body-sm sessions__meta datetime facts-line">
-                            <span>{{ t('settings.created') }}: {{ formatDateTime(session.created_at, locale) }}</span>
-                            <span v-if="session.last_used_at">{{ t('settings.lastUsed') }}: {{ formatDateTime(session.last_used_at, locale) }}</span>
-                        </p>
-                    </div>
-                    <UiButton size="sm" variant="ghost" :aria-label="t('settings.revokeOf', { device: session.name })" @click="askToEnd(session)">
-                        {{ t('settings.revoke') }}
-                    </UiButton>
-                </li>
-            </ul></FirstFew>
-        </UiCard>
-
-        <UiCard :title="t('settings.about')">
-            <p class="t-body-sm about__body">{{ t('settings.aboutBody') }}</p>
-            <!-- Served by this installation as a page of its own, so it opens whether or
-                 not the bundle is working, and so an app-store reviewer can read it. -->
-            <a class="about__link" href="/legal/privacy" target="_blank" rel="noopener">
-                {{ t('settings.privacy') }}
-            </a>
-            <!-- Written by the build beside the files it is about. The day keeps a browser from showing the one of an older release. -->
-            <a class="about__link" :href="`${built}licences.txt?${today}`" target="_blank" rel="noopener">
-                {{ t('settings.licences') }}
-            </a>
-        </UiCard>
+            <SheetPart beside :level="2" :title="t('settings.about')">
+                <p class="quiet">{{ t('settings.aboutBody') }}</p>
+                <p class="about">
+                    <!-- Served by this installation as a page of its own, so it opens whether or
+                         not the bundle is working, and so an app-store reviewer can read it. -->
+                    <a href="/legal/privacy" target="_blank" rel="noopener">{{ t('settings.privacy') }}</a>
+                    <!-- Written by the build beside the files it is about. The day keeps a browser from showing the one of an older release. -->
+                    <a :href="`${built}licences.txt?${today}`" target="_blank" rel="noopener">{{ t('settings.licences') }}</a>
+                </p>
+            </SheetPart>
+        </Sheet>
 
         <ActDialog
             :open="removing !== null"
@@ -256,55 +236,16 @@ if (!auth.isFromOutside) onMounted(identities.load);
 </template>
 
 <style scoped>
-.about__body {
-    color: var(--text-muted);
-    margin: 0 0 var(--space-2);
-}
-.about__link {
-    display: block;
-    width: fit-content;
-    min-height: 32px;
-    color: var(--brand-ink);
-    text-decoration-line: underline;
-    text-underline-offset: 3px;
-}
-.facts {
-    display: grid;
-    gap: var(--space-3);
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    margin: 0;
-}
-.facts dt { font-size: var(--type-0); font-weight: 500; color: var(--text-muted); margin-bottom: var(--space-1); }
-.facts dd { margin: 0; font-size: var(--type-2); overflow-wrap: anywhere; }
-.password { max-width: 420px; }
-.sessions { list-style: none; margin: 0; padding: 0; }
-.sessions__item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-    padding: var(--space-3) 0;
-    border-bottom: 1px solid var(--border);
-}
-.sessions__item:last-child { border-bottom: 0; }
-.sessions__name { margin: 0; font-weight: 500; font-size: var(--type-1); display: flex; align-items: center; gap: var(--space-2); }
-.sessions__meta { margin: var(--space-1) 0 0; color: var(--text-muted); }
-
-/* V4-OPS. The same rhythm as the session list: these two cards answer the same question —
-   what can open this account — and a reader comparing them should not have to re-learn the
-   shape. */
-.federated { list-style: none; margin: 0; padding: 0; }
-.federated__item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-    padding: var(--space-3) 0;
-    border-bottom: 1px solid var(--border);
-}
-.federated__item:last-child { border-bottom: 0; }
-.federated__name { margin: 0; font-weight: 500; font-size: var(--type-1); }
-.federated__meta { margin: var(--space-1) 0 0; color: var(--text-muted); }
-.federated__hint { margin: 0 0 var(--space-2); color: var(--text-muted); }
-.federated__empty { margin: 0; color: var(--text-subtle); }
+.mine { display: grid; gap: var(--space-2); }
+@media (min-width: 1100px) { .mine { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
+.mine__name { margin: 0 0 var(--space-4); font-size: var(--type-4); line-height: var(--leading-head); font-weight: 400; overflow-wrap: anywhere; }
+.quiet { margin: 0; font-size: var(--type-1); color: var(--text-2); }
+.fold summary { width: fit-content; min-height: 32px; font-weight: 500; }
+.fold__form { max-width: 26rem; margin-block-start: var(--space-3); }
+.linked { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.linked li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.linked__what { display: grid; gap: var(--space-1); min-width: 0; overflow-wrap: anywhere; }
+.linked__name { margin: 0; font-weight: 500; }
+.about { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0; }
+.about a { display: inline-flex; align-items: center; min-height: 32px; font-size: var(--type-1); color: var(--text); }
 </style>

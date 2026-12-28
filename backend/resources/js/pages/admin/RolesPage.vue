@@ -1,31 +1,42 @@
 <script setup>
 /*
- * Roles.
+ * Roles: what each one opens, and how many people that is.
  *
- * Removing a permission from a role signs out everyone holding it, so the change takes
- * effect on the next request rather than whenever their token happens to expire. The screen
- * warns before saving, because an administrator should not discover that by surprise.
+ * The roles stand in a list with the people who hold them; the one that is open says beside it what is sensitive in it
+ * first, and the rest by the parts of the platform. Every permission as a mark of its own made each role a wall of words
+ * in which the few that matter were nowhere.
+ *
+ * Removing a permission from a role signs out everyone holding it, so the change takes effect on the next request. The
+ * form says what is given and what is taken away, and to how many people, beside its button and before it is pressed.
  */
 import { computed, onMounted, ref } from 'vue';
+import ActDialog from '../../components/legal/ActDialog.vue';
+import FoldedPart from '../../components/legal/FoldedPart.vue';
+import ListAndReading from '../../components/layout/ListAndReading.vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
-import UiCard from '../../components/UiCard.vue';
+import Register from '../../components/layout/Register.vue';
+import RoleRecord from '../../components/access/RoleRecord.vue';
+import RowLine from '../../components/layout/RowLine.vue';
+import StateBlock from '../../components/StateBlock.vue';
 import UiButton from '../../components/UiButton.vue';
-import UiModal from '../../components/UiModal.vue';
 import UiField from '../../components/UiField.vue';
 import UiInput from '../../components/UiInput.vue';
+import UiModal from '../../components/UiModal.vue';
 import UiSwitch from '../../components/UiSwitch.vue';
-import StatusChip from '../../components/StatusChip.vue';
-import AlertBanner from '../../components/AlertBanner.vue';
-import StateBlock from '../../components/StateBlock.vue';
 import { admin } from '../../api/endpoints.js';
+import { useAct } from '../../composables/useAct.js';
+import { useInAddress } from '../../composables/useInAddress.js';
 import { useResource } from '../../composables/useResource.js';
 import { useUiStore } from '../../stores/ui.js';
 import { useI18n } from '../../i18n/index.js';
+import { formatList, formatNumber } from '../../lib/format.js';
 import { linesOf } from '../../lib/refusals.js';
 
 const ui = useUiStore();
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
+/** Which role is open beside the list stands in the address. */
+const chosen = useInAddress('open');
 
 const { data, state, load, blocked } = useResource(() => admin.roles());
 
@@ -33,7 +44,7 @@ const roles = computed(() => data.value?.data ?? []);
 /* The catalogue arrives already grouped: [{ group, permissions: [{ key, name, ... }] }]. */
 const groups = computed(() => data.value?.meta?.catalogue ?? []);
 
-/* A flat key → meta map, for labelling the chips on each role card. */
+/* A flat key → meta map, for naming what a role holds. */
 const catalogue = computed(() => {
     const out = {};
     groups.value.forEach((group) => {
@@ -54,8 +65,9 @@ const busy = ref(false);
 const errors = ref({});
 const form = ref({ key: '', name: '', name_ar: '', description: '', permissions: [] });
 
-const nameOf = (key) => {
-    const known = catalogue.value[key];
+/** The name of a permission, or of a role where one is given. */
+const nameOf = (key, role = null) => {
+    const known = role ?? catalogue.value[key];
 
     return (locale.value === 'ar' ? known?.name_ar : known?.name) ?? known?.name ?? key;
 };
@@ -65,6 +77,24 @@ const says = (item) => (locale.value === 'ar' ? item.description_ar : item.descr
 const removesPermission = computed(
     () => editing.value && editing.value.permissions.some((key) => !form.value.permissions.includes(key)),
 );
+
+const list = (keys) => formatList(keys.map((key) => nameOf(key)), locale.value);
+/** What saving comes to, beside the button: what is given, what is taken away, and that taking away signs people out. */
+const effect = computed(() => {
+    const held = editing.value?.permissions ?? [];
+    const given = form.value.permissions.filter((key) => !held.includes(key));
+    const taken = held.filter((key) => !form.value.permissions.includes(key));
+
+    return [
+        given.length > 0 ? t('admin.roles.gives', { names: list(given) }) : null,
+        taken.length > 0 ? t('admin.roles.takes', { names: list(taken) }) : null,
+        removesPermission.value ? t('admin.roles.revokeWarning') : null,
+    ].filter(Boolean);
+});
+const chosenOf = (items) => t('admin.roles.heldOf', {
+    held: formatNumber(items.filter(({ key }) => form.value.permissions.includes(key)).length, { locale: locale.value }),
+    total: formatNumber(items.length, { locale: locale.value }),
+});
 
 function startCreate() {
     editing.value = null;
@@ -116,14 +146,18 @@ async function submit() {
     }
 }
 
-async function remove(role) {
-    if (!window.confirm(`${t('app.delete')}: ${role.name}`)) return;
-    try {
-        await admin.removeRole(role.id);
-        await load();
-    } catch (cause) {
-        ui.toast(cause.message, 'danger');
-    }
+const { busy: removingNow, refusals, run, forget } = useAct();
+const removing = ref(null);
+
+function askToRemove(role) {
+    forget();
+    removing.value = role;
+}
+
+async function remove() {
+    if (!await run(() => admin.removeRole(removing.value.id))) return;
+    removing.value = null;
+    await load();
 }
 
 onMounted(load);
@@ -131,122 +165,95 @@ onMounted(load);
 
 <template>
     <PageBody>
-        <PageHeader :title="t('admin.roles.title')">
-            <template #actions>
-                <UiButton variant="primary" size="sm" @click="startCreate">{{ t('admin.roles.create') }}</UiButton>
-            </template>
-        </PageHeader>
+        <PageHeader :title="t('admin.roles.title')" />
 
-        <StateBlock v-if="blocked" :state="state" @retry="load" />
-        <StateBlock v-else-if="state === 'loading' && !roles.length" state="loading" :rows="4" />
+        <StateBlock v-if="blocked" :state="state" page @retry="load" />
 
-        <UiCard v-for="role in roles" v-else :key="role.id" :title="locale === 'ar' ? role.name_ar : role.name">
-            <template #header>
-                <p class="t-body-sm sub facts-line">
-                    <span class="mono">{{ role.key }}</span>
-                    <span>{{ t('admin.roles.members') }}: {{ role.user_count }}</span>
-                </p>
-            </template>
-            <template #actions>
-                <StatusChip v-if="role.is_system" tone="neutral" :label="t('admin.roles.system')" />
-                <button v-if="!role.is_owner_role" type="button" class="link" @click="startEdit(role)">{{ t('app.edit') }}</button>
-                <button v-if="!role.is_system" type="button" class="link link--danger" @click="remove(role)">{{ t('app.delete') }}</button>
-            </template>
+        <Register v-else :label="t('admin.roles.title')" :noun="t('admin.roles.title')" :held="data ? roles.length : null">
+            <template #acts><UiButton variant="primary" @click="startCreate">{{ t('admin.roles.create') }}</UiButton></template>
 
-            <p v-if="role.is_owner_role" class="t-body-sm muted">{{ t('admin.roles.immutable') }}</p>
-            <div class="perms">
-                <StatusChip
-                    v-for="key in role.permissions"
-                    :key="key"
-                    :tone="catalogue[key]?.sensitive ? 'warning' : 'neutral'"
-                    :label="nameOf(key)"
-                />
-            </div>
-        </UiCard>
+            <StateBlock v-if="!data" state="loading" :rows="4" />
+            <ListAndReading v-else v-model:chosen="chosen" :items="roles" :label="t('admin.roles.title')" :name-of="(one) => nameOf(one.key, one)">
+                <template #item="{ item }">
+                    <RowLine :name="nameOf(item.key, item)" :figure-label="t('admin.roles.members')">
+                        <span class="num">{{ tn('admin.roles.people', item.user_count) }}</span>
+                    </RowLine>
+                </template>
+                <template #reading="{ item }">
+                    <RoleRecord :role="item" :groups="groups" :name-of="nameOf" @edit="startEdit(item)" @remove="askToRemove(item)" />
+                </template>
+            </ListAndReading>
+        </Register>
 
-        <UiModal :open="open" :title="editing ? t('app.edit') : t('admin.roles.create')" size="lg" @close="open = false">
-            <div class="form">
+        <UiModal :open="open" :title="editing ? `${t('app.edit')}: ${nameOf(editing.key, editing)}` : t('admin.roles.create')" size="lg" @close="open = false">
+            <form id="role-form" class="form" @submit.prevent="submit">
                 <div class="form__row">
-                    <UiField v-if="!editing" :label="t('admin.roles.name')" :error="errors.key" required>
-                        <UiInput v-model="form.key" placeholder="finance_manager" />
+                    <UiField :label="t('admin.roles.name') + ' (AR)'" :error="errors.name_ar" required>
+                        <UiInput v-model="form.name_ar" />
                     </UiField>
                     <UiField :label="t('admin.roles.name') + ' (EN)'" :error="errors.name" required>
                         <UiInput v-model="form.name" />
                     </UiField>
-                    <UiField :label="t('admin.roles.name') + ' (AR)'" :error="errors.name_ar" required>
-                        <UiInput v-model="form.name_ar" />
+                    <UiField v-if="!editing" :label="t('admin.roles.key')" :error="errors.key" :hint="t('admin.roles.keyHint')" required>
+                        <UiInput v-model="form.key" placeholder="finance_manager" />
                     </UiField>
                 </div>
 
-                <AlertBanner
-                    v-if="removesPermission"
-                    tone="warning"
-                    :title="t('admin.roles.permissions')"
-                    :body="t('admin.roles.revokeWarning')"
-                />
-
-                <div v-for="group in groups" :key="group.group" class="group">
-                    <p class="group__title">{{ t(`permissions.group.${group.group}`, {}, group.group) }}</p>
-                    <div class="group__items">
-                        <div v-for="item in group.permissions" :key="item.key">
-                            <label class="perm">
+                <div>
+                    <h3 class="form__title">{{ t('admin.roles.permissions') }}</h3>
+                    <p v-if="errors.permissions" class="error" role="alert">{{ errors.permissions }}</p>
+                    <FoldedPart v-for="group in groups" :key="group.group" :label="t(`permissions.group.${group.group}`, {}, group.group)" :says="chosenOf(group.permissions)">
+                        <ul class="perms">
+                            <li v-for="item in group.permissions" :key="item.key">
                                 <UiSwitch
                                     :model-value="form.permissions.includes(item.key)"
                                     :label="nameOf(item.key)"
                                     :disabled="!mayChoose(item.key)"
                                     @update:model-value="togglePermission(item.key)"
                                 />
-                                <StatusChip v-if="item.sensitive" tone="warning" :label="t('admin.roles.sensitive')" />
-                            </label>
-                            <p v-if="says(item)" class="perm__what" dir="auto">{{ says(item) }}</p>
-                            <p v-if="item.by_an_owner_only && !grantable.has(item.key)" class="perm__what perm__what--strong">{{ t('permissions.byAnOwner') }}</p>
-                        </div>
-                    </div>
+                                <p v-if="says(item)" class="perms__what" dir="auto">{{ says(item) }}</p>
+                                <p v-if="item.sensitive" class="perms__what perms__what--strong">{{ t('admin.roles.sensitive') }}</p>
+                                <p v-if="item.by_an_owner_only && !grantable.has(item.key)" class="perms__what perms__what--strong">{{ t('permissions.byAnOwner') }}</p>
+                            </li>
+                        </ul>
+                    </FoldedPart>
                 </div>
 
-                <p v-if="errors._" class="t-body-sm error">{{ errors._ }}</p>
-            </div>
+                <p v-if="errors._" class="error" role="alert">{{ errors._ }}</p>
+            </form>
 
-            <template #footer>
-                <UiButton variant="ghost" @click="open = false">{{ t('app.cancel') }}</UiButton>
-                <UiButton variant="primary" :loading="busy" @click="submit">{{ t('app.save') }}</UiButton>
+            <template #footer="{ goAway }">
+                <div v-if="effect.length > 0" class="effect" role="status"><p v-for="line in effect" :key="line">{{ line }}</p></div>
+                <UiButton variant="ghost" @click="goAway">{{ t('app.cancel') }}</UiButton>
+                <UiButton variant="primary" type="submit" form="role-form" :loading="busy" @click.prevent="submit">{{ t('app.save') }}</UiButton>
             </template>
         </UiModal>
+
+        <ActDialog
+            :open="removing !== null"
+            size="sm"
+            danger
+            :title="`${t('app.delete')}: ${removing ? nameOf(removing.key, removing) : ''}`"
+            :body="t('admin.roles.removeBody')"
+            :action="t('app.delete')"
+            :busy="removingNow"
+            :refusals="refusals"
+            @close="removing = null"
+            @done="remove"
+        />
     </PageBody>
 </template>
 
 <style scoped>
-.sub { margin: var(--space-1) 0 0; color: var(--text-subtle); }
-.perms { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.form { display: flex; flex-direction: column; gap: var(--space-4); }
-.form__row { display: grid; gap: var(--space-3); grid-template-columns: 1fr; }
-@media (min-width: 640px) {
-    .form__row { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
-}
-.group__title {
-    margin: 0 0 var(--space-2);
-    font-size: var(--type-1);
-    font-weight: 500;
-    color: var(--text-muted);
-}
-.group__items { display: grid; gap: var(--space-2) var(--space-4); grid-template-columns: 1fr; }
-@media (min-width: 640px) {
-    .group__items { grid-template-columns: 1fr 1fr; }
-}
-.perm { display: flex; align-items: center; gap: var(--space-2); }
-.perm__what { margin: var(--space-1) 0 0; max-width: 44rem; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
-.perm__what--strong { font-weight: 500; color: var(--text); }
-.link {
-    border: 0;
-    background: transparent;
-    color: var(--brand-ink);
-    font: inherit;
-    font-size: var(--type-1);
-    font-weight: 500;
-    cursor: pointer;
-    padding: var(--space-1);
-}
-.link--danger { color: var(--danger-text); }
-.muted { color: var(--text-subtle); margin: 0 0 var(--space-2); }
-.error { color: var(--danger-text); margin: 0; }
+.form { display: grid; gap: var(--space-5); }
+.form__row { display: grid; gap: var(--space-4); align-items: start; }
+@media (min-width: 640px) { .form__row { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); } }
+.form__title { margin: 0 0 var(--space-2); font-size: var(--type-2); font-weight: 500; }
+.perms { display: grid; gap: var(--space-4) var(--space-5); margin: 0; padding: 0 0 var(--space-4); list-style: none; }
+@media (min-width: 640px) { .perms { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.perms__what { margin: var(--space-1) 0 0; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-3); }
+.perms__what--strong { color: var(--text-2); }
+.effect { flex: 1 1 100%; display: grid; gap: var(--space-1); max-block-size: 8rem; overflow-y: auto; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.effect p { margin: 0; }
+.error { margin: 0; color: var(--critical); }
 </style>

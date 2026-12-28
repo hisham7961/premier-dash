@@ -3,7 +3,7 @@
  * What one Odoo account last met with: the reason in words, what to do about it, and until when it is
  * left alone after failures.
  *
- * The chip beside the account says only how it is doing. Every reading writes this, so it is about the
+ * The word beside the account says only how it is doing. Every reading writes this, so it is about the
  * account as it is now and not as it was when somebody last tested it.
  */
 import { computed } from 'vue';
@@ -49,8 +49,8 @@ const facts = computed(() => formatFacts([
 </template>
 
 <style scoped>
-.health { display: grid; gap: var(--space-1); max-inline-size: 72ch; }
-.health p { margin: 0; font-size: var(--type-1); }
+.health { display: grid; gap: var(--space-1); max-inline-size: 46rem; }
+.health p { margin: 0; line-height: var(--leading-body); }
 .health .health__what { font-weight: 500; }
-.health .health__facts { color: var(--text-muted); font-size: var(--type-1); overflow-wrap: anywhere; }
+.health .health__facts { font-size: var(--type-1); color: var(--text-3); overflow-wrap: anywhere; }
 </style>

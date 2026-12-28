@@ -14,7 +14,7 @@
  *
  * Two lists, kept apart, because a reader who cannot tell which one a host is on cannot tell
  * whether the button beside it will do anything. The server's own list is drawn as plain text
- * with no controls and says who sets it. The table is what is on record: hosts somebody authorised
+ * with no controls and says who sets it. The rows are what is on record: hosts somebody authorised
  * by name, each with a revoke, and hosts an account was already read from when only the server's
  * list said yes. Those are read as before, and somebody can authorise them by name, so that they
  * stay when that list changes.
@@ -24,15 +24,16 @@
  * is then open on this host alone and can be closed on its own.
  */
 import { computed, ref } from 'vue';
-import UiCard from '../UiCard.vue';
+import AskOnce from '../legal/AskOnce.vue';
+import FoldedPart from '../legal/FoldedPart.vue';
+import Sheet from '../layout/Sheet.vue';
+import SheetPart from '../layout/SheetPart.vue';
 import UiButton from '../UiButton.vue';
 import UiField from '../UiField.vue';
 import UiInput from '../UiInput.vue';
-import StatusChip from '../StatusChip.vue';
 import StateBlock from '../StateBlock.vue';
-import DataTable from '../DataTable.vue';
-import AlertBanner from '../AlertBanner.vue';
 import { admin } from '../../api/endpoints.js';
+import { useAsk } from '../../composables/useAsk.js';
 import { useResource } from '../../composables/useResource.js';
 import { useI18n } from '../../i18n/index.js';
 import { useUiStore } from '../../stores/ui.js';
@@ -41,6 +42,7 @@ import { formatDate, formatList } from '../../lib/format.js';
 
 const { t, locale } = useI18n();
 const ui = useUiStore();
+const { asked, ask, answer } = useAsk();
 
 const { data, state, load, blocked } = useResource(() => admin.odooHosts(), { immediate: true });
 
@@ -52,14 +54,8 @@ const empty = () => ({ host: '', port: '', note: '' });
 const form = ref(empty());
 const busy = ref(false);
 
-const columns = computed(() => [
-    { key: 'host', label: t('admin.odoo.hosts.host'), mono: true, primary: true },
-    { key: 'ports', label: t('admin.odoo.hosts.ports') },
-    { key: 'accounts', label: t('admin.odoo.hosts.usedBy') },
-    { key: 'note', label: t('admin.odoo.hosts.note'), prose: true },
-    { key: 'who', label: t('admin.odoo.hosts.authorizedBy') },
-    { key: 'state', label: t('admin.odoo.hosts.state') },
-]);
+/** What lets something through first, and what was taken back after it. */
+const rows = computed(() => [...hosts.value].sort((a, b) => Number(b.live || b.on_the_server) - Number(a.live || a.on_the_server)));
 
 async function authorize() {
     const host = form.value.host.trim();
@@ -86,6 +82,13 @@ async function authorize() {
 }
 
 const usedBy = (row) => formatList((row.accounts ?? []).map(asWritten), locale.value);
+/** How it stands, where it is not simply authorised, which the heading above the rows already says. */
+function standingOf(row) {
+    if (fromTheServer(row)) return t(`admin.odoo.hosts.${row.on_the_server ? 'liveOnServer' : 'goneFromServer'}`);
+    if (row.live) return null;
+
+    return row.on_the_server ? t('admin.odoo.hosts.liveOnServer') : t('admin.odoo.hosts.revokedLabel');
+}
 const fromTheServer = (row) => row.origin === 'server';
 
 /** What it means for the accounts, which nobody should learn from a synchronisation that stopped. */
@@ -96,7 +99,7 @@ function afterRevoking(row) {
 }
 
 function revoke(row) {
-    return takeBack({ host: row.host }, `${t('admin.odoo.hosts.revokeConfirm', { host: row.host })} ${afterRevoking(row)}`, t('admin.odoo.hosts.revoked'));
+    return takeBack({ host: row.host }, t('admin.odoo.hosts.revokeHost', { host: row.host }), `${t('admin.odoo.hosts.revokeConfirm', { host: row.host })} ${afterRevoking(row)}`, t('admin.odoo.hosts.revoked'));
 }
 
 function closePort(row, port) {
@@ -104,13 +107,14 @@ function closePort(row, port) {
 
     return takeBack(
         { host: row.host, port: port.port },
+        t('admin.odoo.hosts.portCloseOne', { host: row.host, port: port.port }),
         `${t('admin.odoo.hosts.portCloseConfirm', { host: row.host, port: port.port })} ${stops}`,
         t('admin.odoo.hosts.portClosed', { host: row.host, port: port.port }),
     );
 }
 
-async function takeBack(what, question, done) {
-    if (busy.value || !window.confirm(question.trim())) return;
+async function takeBack(what, title, question, done) {
+    if (busy.value || !await ask({ title, body: question.trim(), action: t(what.port ? 'admin.odoo.hosts.portCloseNow' : 'admin.odoo.hosts.revokeNow'), danger: true })) return;
 
     busy.value = true;
 
@@ -128,7 +132,7 @@ async function takeBack(what, question, done) {
 
 /** Somebody answers by name for a host that only the server's list allowed. */
 async function takeOver(row) {
-    if (busy.value || !window.confirm(t('admin.odoo.hosts.takeOverConfirm', { host: row.host }))) return;
+    if (busy.value || !await ask({ title: t('admin.odoo.hosts.takeOver'), body: t('admin.odoo.hosts.takeOverConfirm', { host: row.host }), action: t('admin.odoo.hosts.authorize') })) return;
 
     busy.value = true;
 
@@ -145,178 +149,90 @@ async function takeOver(row) {
 </script>
 
 <template>
-    <UiCard :title="t('admin.odoo.hosts.title')" :subtitle="t('admin.odoo.hosts.hint')">
+    <Sheet :title="t('admin.odoo.hosts.title')" :notes="[t('admin.odoo.hosts.hint'), t('admin.odoo.hosts.note_body')]">
         <StateBlock v-if="blocked" :state="state" @retry="load" />
+        <StateBlock v-else-if="!data" state="loading" :rows="2" />
 
         <template v-else>
-            <AlertBanner tone="info" :title="t('admin.odoo.hosts.title')" :body="t('admin.odoo.hosts.note_body')" />
+            <SheetPart>
+                <StateBlock v-if="rows.length === 0" state="empty" depth="line" :body="t('admin.odoo.hosts.noneBody')" :retryable="false" />
+                <ul v-else class="hosts">
+                    <li v-for="row in rows" :key="row.host" class="host" :class="{ 'host--shut': !row.live && !row.on_the_server }">
+                        <div class="host__is">
+                            <p class="host__name"><bdi dir="ltr">{{ row.host }}</bdi></p>
+                            <p v-if="standingOf(row)" class="host__standing">{{ standingOf(row) }}</p>
+                            <p v-if="row.accounts?.length">{{ t('admin.odoo.hosts.usedBy') }}: {{ usedBy(row) }}</p>
+                            <p v-if="row.note"><bdi>{{ row.note }}</bdi></p>
+                            <!-- The authoriser, always. Whoever took it back stands on a line of their own, under their own word. -->
+                            <p>{{ fromTheServer(row)
+                                ? t('admin.odoo.hosts.recordedOn', { when: formatDate(row.authorized_at, locale) })
+                                : t('admin.odoo.hosts.byOn', { who: row.authorized_by ? asWritten(row.authorized_by) : '\u2014', when: formatDate(row.authorized_at, locale) }) }}</p>
+                            <p v-if="!row.live && !fromTheServer(row)">{{ t('admin.odoo.hosts.revokedBy', { who: row.revoked_by ? asWritten(row.revoked_by) : '\u2014', when: formatDate(row.revoked_at, locale) }) }}</p>
+                            <!-- Another port is open on this host alone, and is closed on its own. -->
+                            <p v-for="port in row.ports ?? []" :key="port.port" class="host__port">
+                                <span>{{ t('admin.odoo.hosts.port') }} <bdi class="num" dir="ltr">{{ port.port }}</bdi>. {{ port.live || !port.revoked_at
+                                    ? t('admin.odoo.hosts.portAllowedBy', { who: port.authorized_by ? asWritten(port.authorized_by) : '\u2014', when: formatDate(port.authorized_at, locale) })
+                                    : t('admin.odoo.hosts.portClosedBy', { who: port.revoked_by ? asWritten(port.revoked_by) : '\u2014', when: formatDate(port.revoked_at, locale) }) }}</span>
+                                <UiButton v-if="port.live" variant="ghost" size="sm" :disabled="busy" :aria-label="t('admin.odoo.hosts.portCloseOne', { host: row.host, port: port.port })" @click="closePort(row, port)">{{ t('admin.odoo.hosts.portClose') }}</UiButton>
+                            </p>
+                        </div>
+                        <UiButton v-if="fromTheServer(row)" size="sm" :disabled="busy" @click="takeOver(row)">{{ t('admin.odoo.hosts.takeOver') }}</UiButton>
+                        <UiButton v-else-if="row.live" size="sm" variant="danger-quiet" :disabled="busy" :aria-label="t('admin.odoo.hosts.revokeHost', { host: row.host })" @click="revoke(row)">{{ t('admin.odoo.hosts.revoke') }}</UiButton>
+                    </li>
+                </ul>
 
-            <form class="add" @submit.prevent="authorize">
-                <UiField :label="t('admin.odoo.hosts.host')" :hint="t('admin.odoo.hosts.hostHint')" for-id="odoo-host-name">
-                    <UiInput id="odoo-host-name" v-model="form.host" dir="ltr" placeholder="example.odoo.com" autocomplete="off" />
-                </UiField>
-                <UiField :label="t('admin.odoo.hosts.port')" :hint="t('admin.odoo.hosts.portHint', { ports: openForAll })" for-id="odoo-host-port">
-                    <UiInput id="odoo-host-port" v-model="form.port" dir="ltr" inputmode="numeric" numeric autocomplete="off" />
-                </UiField>
-                <UiField :label="t('admin.odoo.hosts.note')" for-id="odoo-host-note">
-                    <UiInput id="odoo-host-note" v-model="form.note" :placeholder="t('admin.odoo.hosts.notePlaceholder')" autocomplete="off" />
-                </UiField>
-                <UiButton type="submit" class="add__go" :loading="busy" :disabled="form.host.trim() === ''">
-                    {{ t('admin.odoo.hosts.authorize') }}
-                </UiButton>
-            </form>
+                <FoldedPart class="more" :label="t('admin.odoo.hosts.another')" :open="rows.length === 0">
+                    <form class="add" @submit.prevent="authorize">
+                        <UiField class="add__wide" :label="t('admin.odoo.hosts.host')" :hint="t('admin.odoo.hosts.hostHint')" for-id="odoo-host-name">
+                            <UiInput id="odoo-host-name" v-model="form.host" dir="ltr" placeholder="example.odoo.com" autocomplete="off" />
+                        </UiField>
+                        <UiField :label="t('admin.odoo.hosts.port')" :hint="t('admin.odoo.hosts.portHint', { ports: openForAll })" for-id="odoo-host-port">
+                            <UiInput id="odoo-host-port" v-model="form.port" dir="ltr" inputmode="numeric" numeric autocomplete="off" />
+                        </UiField>
+                        <UiField :label="t('admin.odoo.hosts.note')" for-id="odoo-host-note">
+                            <UiInput id="odoo-host-note" v-model="form.note" :placeholder="t('admin.odoo.hosts.notePlaceholder')" autocomplete="off" />
+                        </UiField>
+                        <div class="add__wide"><UiButton type="submit" :loading="busy" :disabled="form.host.trim() === ''">{{ t('admin.odoo.hosts.authorize') }}</UiButton></div>
+                    </form>
+                </FoldedPart>
 
-            <DataTable v-if="hosts.length" :columns="columns" :rows="hosts" :empty-text="t('table.noResults')">
-                <template #cell-ports="{ row }">
-                    <span v-if="row.reachable" class="num" dir="ltr">{{ openForAll }}</span>
-                    <template v-else-if="!row.ports?.length">{{ '\u2014' }}</template>
-                    <div v-for="port in row.ports" :key="port.port" class="port">
-                        <span class="num" :class="{ 'port--shut': !port.live }" dir="ltr">{{ port.port }}</span>
-                        <UiButton
-                            v-if="port.live"
-                            variant="ghost"
-                            size="sm"
-                            :disabled="busy"
-                            :aria-label="t('admin.odoo.hosts.portCloseOne', { host: row.host, port: port.port })"
-                            @click="closePort(row, port)"
-                        >
-                            {{ t('admin.odoo.hosts.portClose') }}
-                        </UiButton>
-                        <span class="when">
-                            {{ port.live || !port.revoked_at
-                                ? t('admin.odoo.hosts.portAllowedBy', { who: port.authorized_by ?? '\u2014', when: formatDate(port.authorized_at, locale) })
-                                : t('admin.odoo.hosts.portClosedBy', { who: port.revoked_by ?? '\u2014', when: formatDate(port.revoked_at, locale) }) }}
-                        </span>
-                    </div>
-                </template>
-                <template #cell-accounts="{ row }">{{ usedBy(row) || '\u2014' }}</template>
-                <template #cell-note="{ row }"><bdi>{{ row.note || '\u2014' }}</bdi></template>
                 <!--
-                    The authoriser, always, under a column headed "Authorised by". Drawing the
-                    revoker here on a revoked row put one person's name under the other person's
-                    heading — which on a list whose whole purpose is who opened a destination and
-                    who closed it is the one thing it must not do.
+                    The server's own list, with no controls, because nothing on this page can change it. An owner who wonders
+                    why a host already works sees that it is set on the server.
                 -->
-                <template #cell-who="{ row }">
-                    <template v-if="fromTheServer(row)">
-                        {{ t('admin.odoo.hosts.byTheServer') }}
-                        <span class="when">{{ t('admin.odoo.hosts.recordedOn', { when: formatDate(row.authorized_at, locale) }) }}</span>
-                    </template>
-                    <template v-else>
-                        <bdi>{{ row.authorized_by ?? '\u2014' }}</bdi>
-                        <span class="when">{{ formatDate(row.authorized_at, locale) }}</span>
-                    </template>
-                </template>
-                <template #cell-state="{ row }">
-                    <div v-if="fromTheServer(row)" class="state">
-                        <StatusChip
-                            :tone="row.on_the_server ? 'info' : 'warning'"
-                            :label="t(`admin.odoo.hosts.${row.on_the_server ? 'liveOnServer' : 'goneFromServer'}`)"
-                        />
-                        <UiButton variant="ghost" :disabled="busy" @click="takeOver(row)">
-                            {{ t('admin.odoo.hosts.takeOver') }}
-                        </UiButton>
-                    </div>
-                    <div v-else class="state">
-                        <StatusChip
-                            :tone="row.live ? 'positive' : row.on_the_server ? 'info' : 'neutral'"
-                            :label="t(`admin.odoo.hosts.${row.live ? 'live' : row.on_the_server ? 'liveOnServer' : 'revokedLabel'}`)"
-                        />
-                        <UiButton v-if="row.live" variant="ghost" :disabled="busy" @click="revoke(row)">
-                            {{ t('admin.odoo.hosts.revoke') }}
-                        </UiButton>
-                    </div>
-                    <span v-if="!row.live && !fromTheServer(row)" class="when">
-                        {{ t('admin.odoo.hosts.revokedBy', { who: row.revoked_by ?? '\u2014', when: formatDate(row.revoked_at, locale) }) }}
-                    </span>
-                </template>
-            </DataTable>
-            <StateBlock
-                v-else
-                state="empty"
-                :title="t('admin.odoo.hosts.noneTitle')"
-                :body="t('admin.odoo.hosts.noneBody')"
-                :retryable="false"
-            />
-
-            <!--
-                The server's list, with no controls, because nothing on this screen can change it.
-                Drawn all the same: an owner wondering why a host already works deserves to see
-                that it is set on the server rather than concluding the list below is wrong.
-            -->
-            <div v-if="fromEnvironment.length" class="env">
-                <p class="env__label">{{ t('admin.odoo.hosts.fromServer') }}</p>
-                <p class="env__hosts" dir="ltr">{{ fromEnvironment.join(', ') }}</p>
-                <p class="env__note" data-code>
-                    {{ locale === 'ar' ? data?.meta?.from_environment_note_ar : data?.meta?.from_environment_note }}
-                </p>
-            </div>
-            <div v-if="openForAll" class="env">
-                <p class="env__label">{{ t('admin.odoo.hosts.portsForAll') }}</p>
-                <p class="env__hosts" dir="ltr">{{ openForAll }}</p>
-                <p class="env__note" data-code>{{ t('admin.odoo.hosts.portsForAllNote') }}</p>
-            </div>
+                <FoldedPart v-if="fromEnvironment.length || openForAll" :label="t('admin.odoo.hosts.fromServer')">
+                    <dl class="server">
+                        <div v-if="fromEnvironment.length">
+                            <dt>{{ t('admin.odoo.hosts.host') }}</dt>
+                            <dd><bdi dir="ltr">{{ fromEnvironment.join(', ') }}</bdi><span data-code>{{ locale === 'ar' ? data?.meta?.from_environment_note_ar : data?.meta?.from_environment_note }}</span></dd>
+                        </div>
+                        <div v-if="openForAll">
+                            <dt>{{ t('admin.odoo.hosts.portsForAll') }}</dt>
+                            <dd><bdi dir="ltr">{{ openForAll }}</bdi><span data-code>{{ t('admin.odoo.hosts.portsForAllNote') }}</span></dd>
+                        </div>
+                    </dl>
+                </FoldedPart>
+            </SheetPart>
         </template>
-    </UiCard>
+        <AskOnce :asked="asked" @answer="answer" />
+    </Sheet>
 </template>
 
 <style scoped>
-.add {
-    display: grid;
-    grid-template-columns: minmax(200px, 2fr) minmax(130px, 1fr) minmax(160px, 1.5fr);
-    gap: var(--space-2);
-    align-items: start;
-    margin-bottom: var(--space-3);
-}
-.add__go {
-    grid-column: 1 / -1;
-    justify-self: start;
-}
-@media (max-width: 900px) {
-    .add { grid-template-columns: 1fr; }
-}
-.port {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--space-2);
-    align-items: center;
-}
-.port--shut {
-    color: var(--text-muted);
-    text-decoration: line-through;
-}
-.port .when {
-    flex-basis: 100%;
-}
-.when {
-    display: block;
-    font-size: var(--type-0);
-    color: var(--text-muted);
-}
-.state {
-    display: flex;
-    gap: var(--space-2);
-    align-items: center;
-}
-.env {
-    margin-top: var(--space-3);
-    padding-top: var(--space-3);
-    border-block-start: 1px solid var(--border);
-}
-.env__label {
-    margin: 0 0 var(--space-1);
-    font-size: var(--type-0);
-    font-weight: 500;
-    color: var(--text-muted);
-}
-.env__hosts {
-    margin: 0 0 var(--space-1);
-    font-family: var(--font-mono);
-    font-size: var(--type-0);
-}
-.env__note {
-    margin: 0;
-    font-size: var(--type-0);
-    color: var(--text-subtle);
-}
+.hosts { display: grid; gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
+.host { display: flex; align-items: start; justify-content: space-between; gap: var(--space-3) var(--space-5); }
+.host__is { min-width: 0; }
+.host p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); overflow-wrap: anywhere; }
+.host .host__name { font-size: var(--type-2); font-weight: 500; color: var(--text); }
+.host--shut .host__name { font-weight: 400; color: var(--text-3); }
+.host .host__standing { color: var(--warning-text); }
+.host--shut .host__standing { color: var(--text-3); }
+.host .host__port { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); }
+.more { margin-block-start: var(--space-4); }
+.add { display: grid; gap: var(--space-4); align-items: start; max-width: 46rem; padding-block-end: var(--space-3); }
+@media (min-width: 640px) { .add { grid-template-columns: repeat(2, minmax(0, 1fr)); } .add__wide { grid-column: 1 / -1; } }
+.server { display: grid; gap: var(--space-3); margin: 0; font-size: var(--type-1); }
+.server dt { color: var(--text-3); }
+.server dd { margin: 0; overflow-wrap: anywhere; }
+.server dd span { display: block; color: var(--text-3); }
 </style>

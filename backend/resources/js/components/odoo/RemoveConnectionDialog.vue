@@ -30,7 +30,6 @@ import UiModal from '../UiModal.vue';
 import UiButton from '../UiButton.vue';
 import UiField from '../UiField.vue';
 import UiInput from '../UiInput.vue';
-import AlertBanner from '../AlertBanner.vue';
 import StateBlock from '../StateBlock.vue';
 import { admin } from '../../api/endpoints.js';
 import { useResource } from '../../composables/useResource.js';
@@ -107,18 +106,10 @@ async function submit() {
         <StateBlock v-else-if="inventory.isLoading.value && !held" state="loading" :rows="3" />
 
         <div v-else class="remove">
-            <AlertBanner
-                v-if="holdsData"
-                tone="warning"
-                :title="t('admin.odoo.removeHoldsTitle')"
-                :body="guidance?.keeping_the_data ?? t('admin.odoo.removeHoldsBody')"
-            />
-            <AlertBanner
-                v-else
-                tone="info"
-                :title="t('admin.odoo.removeEmptyTitle')"
-                :body="t('admin.odoo.removeEmptyBody')"
-            />
+            <div class="says" role="status">
+                <h3>{{ t(holdsData ? 'admin.odoo.removeHoldsTitle' : 'admin.odoo.removeEmptyTitle') }}</h3>
+                <p>{{ holdsData ? guidance?.keeping_the_data ?? t('admin.odoo.removeHoldsBody') : t('admin.odoo.removeEmptyBody') }}</p>
+            </div>
 
             <!--
                 What the account holds, counted. Shown whether or not it blocks the removal,
@@ -181,6 +172,7 @@ async function submit() {
         </div>
 
         <template #footer>
+            <p v-if="!holdsData" class="does">{{ t('admin.odoo.removeBody', { name: account.name }) }}</p>
             <UiButton variant="ghost" @click="emit('close')">{{ t('app.cancel') }}</UiButton>
             <UiButton
                 v-if="!holdsData"
@@ -188,7 +180,7 @@ async function submit() {
                 :loading="busy"
                 :disabled="!form.confirm_name || !form.current_password"
                 @click="submit"
-            >{{ t('app.confirm') }}</UiButton>
+            >{{ t('admin.odoo.removeAccountAction') }}</UiButton>
         </template>
     </UiModal>
 </template>
@@ -205,4 +197,7 @@ async function submit() {
 .held dd { margin: var(--space-1) 0 0; font-variant-numeric: tabular-nums; }
 .warn { margin: 0; color: var(--warning-text, var(--text)); }
 .error { color: var(--danger-text); margin: 0; }
+.says h3 { margin: 0 0 var(--space-1); font-size: var(--type-2); font-weight: 500; }
+.says p { margin: 0; line-height: var(--leading-body); color: var(--text-2); }
+.does { flex: 1 1 100%; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 </style>

@@ -7,15 +7,15 @@
  */
 import { computed, ref, watch } from 'vue';
 import ClosedAccounts from './legal/entity/ClosedAccounts.vue';
-import DataTable from './DataTable.vue';
-import ExplainNotes from './ExplainNotes.vue';
-import PageSection from './PageSection.vue';
+import FoldedPart from './legal/FoldedPart.vue';
 import LegalDialog from './legal/LegalDialog.vue';
 import RefusalNote from './legal/RefusalNote.vue';
+import NoteLine from './ui/NoteLine.vue';
 import ResourceState from './ResourceState.vue';
+import Sheet from './layout/Sheet.vue';
+import SheetPart from './layout/SheetPart.vue';
 import UiSelect from './UiSelect.vue';
 import { classification } from '../api/endpoints.js';
-import { isolateFigures } from './figureText.js';
 import { useAct } from '../composables/useAct.js';
 import { useDialog } from '../composables/useDialog.js';
 import { useResource } from '../composables/useResource.js';
@@ -42,12 +42,9 @@ const meta = computed(() => sheet.data.value?.meta ?? null);
 const inLanguage = (row, key) => (locale.value === 'ar' ? row[`${key}_ar`] : row[key]) ?? row[key];
 const number = (value) => formatNumber(value, { locale: locale.value });
 
-const columns = computed(() => [
-    { key: 'code', label: t('accounts.roles.code'), mono: true, nowrap: true },
-    { key: 'name', label: t('accounts.roles.account'), primary: true },
-    { key: 'group', label: t('accounts.roles.where') },
-    { key: 'role', label: t('accounts.roles.role') },
-]);
+/* The part of the chart is said once over its accounts: it also decides which roles they can have. */
+const parts = computed(() => [...new Set(data.value.accounts.map((account) => account.group))]
+    .map((group) => ({ group, accounts: data.value.accounts.filter((account) => account.group === group) })));
 
 /** Only what can sit in this part of the chart. The server refuses the others. */
 const choices = (account) => [
@@ -71,34 +68,38 @@ async function give(account, role) {
 
 <template>
   <ResourceState :resource="sheet" :rows="6">
-    <PageSection
+    <Sheet
       v-if="data.company_id !== null || !data.books_kept_here?.length"
       :title="data.company_name"
-      :subtitle="isolateFigures(t('accounts.roles.named', { n: number(meta.named), total: number(data.accounts.length) }))"
-      framed
+      :notes="[t('accounts.roles.named', { n: number(meta.named), total: number(data.accounts.length) })]"
     >
-      <RefusalNote :reasons="act.refusals.value" />
-      <DataTable :columns="columns" :rows="data.accounts" row-key="account_id" :empty-text="t('accounts.roles.empty')">
-        <template #cell-group="{ row }">{{ t(`accounts.roles.group.${row.group}`) }}</template>
-        <template #cell-role="{ row }">
-          <UiSelect
-            :model-value="row.role ?? ''"
-            :options="choices(row)"
-            :disabled="!mayChange || saving !== null"
-            :aria-label="t('accounts.roles.of', { account: row.name })"
-            @update:model-value="(role) => give(row, role)"
-          />
-        </template>
-      </DataTable>
-    </PageSection>
+      <SheetPart v-if="act.refusals.value?.length || !data.accounts.length">
+        <RefusalNote :reasons="act.refusals.value" />
+        <p v-if="!data.accounts.length" class="said">{{ t('accounts.roles.empty') }}</p>
+      </SheetPart>
+      <SheetPart v-for="part in parts" :key="part.group" :title="t(`accounts.roles.group.${part.group}`)" beside>
+        <ul class="accounts">
+          <li v-for="account in part.accounts" :key="account.account_id">
+            <p class="accounts__is"><bdi class="accounts__code">{{ account.code }}</bdi> <bdi>{{ account.name }}</bdi></p>
+            <UiSelect
+              :model-value="account.role ?? ''"
+              :options="choices(account)"
+              :disabled="!mayChange || saving !== null"
+              :aria-label="t('accounts.roles.of', { account: account.name })"
+              @update:model-value="(role) => give(account, role)"
+            />
+          </li>
+        </ul>
+      </SheetPart>
+    </Sheet>
 
     <!-- An account of books kept here has no role: it is marked by itself. -->
-    <PageSection v-for="book in data.books_kept_here ?? []" :key="book.entity_id" :title="book.entity_name" :subtitle="t('accounts.roles.booksHere')">
-      <ClosedAccounts :entity-id="book.entity_id" :closed="book.closed_accounts" :accounts="book.accounts" :dialog="dialog" />
-    </PageSection>
+    <Sheet v-for="book in data.books_kept_here ?? []" :key="book.entity_id" :title="book.entity_name" :notes="[t('accounts.roles.booksHere')]">
+      <SheetPart><ClosedAccounts :entity-id="book.entity_id" :closed="book.closed_accounts" :accounts="book.accounts" :dialog="dialog" /></SheetPart>
+    </Sheet>
     <LegalDialog :dialog="dialog" />
 
-    <ExplainNotes :title="t('accounts.roles.meaning')" :notes="[locale === 'ar' ? meta.note_ar : meta.note]">
+    <FoldedPart :label="t('accounts.roles.meaning')" :says="number(meta.roles.length)">
       <dl class="roles">
         <template v-for="role in meta.roles" :key="role.id">
           <dt>{{ inLanguage(role, 'label') }}</dt>
@@ -108,11 +109,18 @@ async function give(account, role) {
           </dd>
         </template>
       </dl>
-    </ExplainNotes>
+    </FoldedPart>
+    <NoteLine :notes="[locale === 'ar' ? meta.note_ar : meta.note]" />
   </ResourceState>
 </template>
 
 <style scoped>
+.said { margin: 0; color: var(--text-3); }
+.accounts { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.accounts li { display: grid; gap: var(--space-1) var(--space-4); align-items: center; }
+.accounts__is { min-width: 0; margin: 0; line-height: var(--leading-body); overflow-wrap: anywhere; }
+.accounts__code { margin-inline-end: var(--space-2); color: var(--text-3); font-variant-numeric: tabular-nums; }
+@media (min-width: 700px) { .accounts li { grid-template-columns: minmax(0, 1fr) 16rem; } }
 .roles { display: grid; grid-template-columns: minmax(8rem, auto) minmax(0, 1fr); gap: var(--space-2) var(--space-4); margin: 0; line-height: var(--leading-body); }
 .roles dt { font-weight: 500; color: var(--text); }
 .roles dd { margin: 0; }

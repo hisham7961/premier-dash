@@ -9,7 +9,7 @@
  * of them disagreeing.
  */
 import { computed, ref, watch } from 'vue';
-import UiCard from '../UiCard.vue';
+import FoldedPart from '../legal/FoldedPart.vue';
 import UiButton from '../UiButton.vue';
 import UiField from '../UiField.vue';
 import UiInput from '../UiInput.vue';
@@ -97,6 +97,9 @@ const facts = computed(() => {
     ];
 });
 
+/** What it settled on, in one line: the protocol in force and the version the server says. */
+const settled = computed(() => [nameOf(props.account.protocol ?? 'json2'), props.account.server?.series].filter(Boolean).join(', '));
+
 /** Save the choice and, where asked to, ask the server which version it is and what it answers. */
 async function save(detect) {
     busy.value = true;
@@ -137,7 +140,9 @@ function tell({ detection, must_be_tested_again: again }) {
 </script>
 
 <template>
-    <UiCard :title="t('admin.odoo.protocol.title')" :subtitle="t('admin.odoo.protocol.hint')">
+    <!-- It settles itself for nearly every account: folded, with what it settled on, and open where it needs somebody. -->
+    <FoldedPart :label="t('admin.odoo.protocol.title')" :says="settled" :open="problems.length > 0 || Object.keys(errors).length > 0">
+        <p class="muted muted--first">{{ t('admin.odoo.protocol.hint') }}</p>
         <AlertBanner v-if="problems.length" tone="warning" :title="t('admin.odoo.protocol.warning')">
             <ul class="problems">
                 <li v-for="problem in problems" :key="problem">{{ problem }}</li>
@@ -202,7 +207,7 @@ function tell({ detection, must_be_tested_again: again }) {
                 </div>
             </dl>
         </section>
-    </UiCard>
+    </FoldedPart>
 </template>
 
 <style scoped>
@@ -215,9 +220,9 @@ function tell({ detection, must_be_tested_again: again }) {
     margin: 0;
 }
 .banner + .facts { margin-block-start: var(--space-4); }
-.facts dt { margin: 0 0 var(--space-1); font-size: var(--type-1); color: var(--text-muted); }
+.facts dt { margin: 0 0 var(--space-1); font-size: var(--type-1); color: var(--text-3); }
 .facts dd { margin: 0; font-weight: 500; font-variant-numeric: tabular-nums; }
-.says { margin: var(--space-2) 0 0; max-inline-size: 80ch; font-size: var(--type-1); color: var(--text-muted); }
+.says { margin: var(--space-2) 0 0; max-inline-size: 80ch; font-size: var(--type-1); color: var(--text-3); }
 .form {
     display: grid;
     gap: var(--space-3);
@@ -229,22 +234,21 @@ function tell({ detection, must_be_tested_again: again }) {
 .login { max-inline-size: 640px; }
 .submit { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .error { margin: var(--space-2) 0 0; color: var(--danger-text); font-size: var(--type-1); }
-.muted { margin: var(--space-3) 0 0; color: var(--text-muted); font-size: var(--type-1); max-inline-size: 80ch; }
-.answers { margin-block-start: var(--space-4); border-block-start: 1px solid var(--border); padding-block-start: var(--space-4); }
+.muted { margin: var(--space-3) 0 0; color: var(--text-3); font-size: var(--type-1); max-inline-size: 80ch; }
+.muted--first { margin: 0 0 var(--space-4); }
+.answers { margin-block-start: var(--space-4); }
 .answers h3 { margin: 0; font-size: var(--type-1); font-weight: 500; }
 .answers dl { margin: var(--space-1) 0 0; }
 .answers dl > div {
     display: grid;
     gap: var(--space-1) var(--space-5);
     padding-block: var(--space-3);
-    border-block-end: 1px solid var(--border);
     font-size: var(--type-1);
 }
-.answers dl > div:last-child { border-block-end: 0; padding-block-end: 0; }
 @media (min-width: 900px) {
     .answers dl > div { grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); }
 }
 .answers dt { display: flex; align-items: center; gap: var(--space-2); font-weight: 500; }
-.answers dd { margin: 0; color: var(--text-muted); max-inline-size: 80ch; }
+.answers dd { margin: 0; color: var(--text-3); max-inline-size: 80ch; }
 .fix { display: block; margin-block-start: var(--space-1); }
 </style>

@@ -1,0 +1,84 @@
+# Settings, people, permissions and connections
+
+Twenty pages of the web. They are opened for one of four reasons: to see who may do what and since
+when, to see what is connected and whether it still answers, to do what waits for somebody, and to
+change something and know beforehand what follows from it. Every page of the centre is built from
+these four and in this order.
+
+## What holds for the whole centre
+
+1. **What is on, and whether it is well, leads.** The first figure is a count or a state of the
+   thing itself. What needs somebody stands on the signal beside it, and only while there is any.
+2. **The usual state has no word.** A connection that answers, a rule in use, a period that agrees
+   and an account that is active say nothing about it. What is not so stands under the name, in words.
+3. **A list and the reading of one thing stand side by side** where the thing has more to say than a
+   line: people, roles, recoveries, files, connections, faults, findings, entries of the log, runs.
+   On a narrow page the reading takes the place of the list, with the way back over it.
+4. **What is written once is folded and says what it stands at**: an address, a key, a waiting time,
+   an order of priority. It opens by itself while it is not set or something is wrong in it.
+5. **A form asks what decides first.** What saving comes to is one sentence beside its button, and an
+   error stands at its field.
+6. **An act that cannot be taken back asks once, in the page.** `useAsk` puts the question and
+   `AskOnce` draws it: the act by its name, what follows from it beside the button, and two ways out.
+   Nothing is sent before it is meant. The browser's own question is not used in the centre.
+7. **No right, no second person and no confirmation became less.** Two questions were added: more
+   being sent out with a fault, and a rule of a brand being removed.
+
+## What each page answers now
+
+| Page | It answers | What leads |
+|---|---|---|
+| `settings` | Is my way in safe, and where am I signed in? | The second factor and its one act, beside the devices signed in now |
+| `admin.users` | Who can come in, and who should not or cannot any more? | The number of accounts, and on the signal those kept out |
+| `admin.roles` | What does each role open, and who holds it? | Who holds the role being read, then its sensitive rights |
+| `admin.permissions` | What may this person do, where, and why? | How many of all rights they hold, and the companies they reach |
+| `admin.companies` | Which companies are read into the reports? | The number shown, with how many are held back |
+| `admin.odoo` | What is connected, does it answer, what waits for me? | The accounts, and on the signal the keys that end or were refused |
+| `admin.sync` | Does everything arrive on time, and what stops the rest? | How many data sets are on time, and the one cause that stops the others |
+| `admin.integrations` | What leaves for somebody else's service, and was it proven? | The services in use; one never tried is on the signal |
+| `admin.ai` | Can the assistant answer, what does it cost, what may leave? | Whether it answers, what is in the way, what was spent of the limit |
+| `admin.benchmarks` | Which model answers how well? | The runs made, with the scores of one beside them |
+| `admin.dataQuality` | What is wrong in the data, and which figures does it spoil? | The conditions that need somebody, on the signal |
+| `admin.reconciliation` | Where does Premier say something else than Odoo? | The comparisons that disagree, beside whose books and which days |
+| `admin.accounts` | Which account has nobody classified? | Those accounts, with what they distort |
+| `admin.brands` | Which products belong to no brand? | Those products, beside the number of brands |
+| `admin.thresholds` | When does stock count as low, and for what? | The thresholds in the order they are asked in |
+| `admin.audit` | Who did what, and is this log still whole? | Whether the last reading found it unchanged |
+| `admin.errors` | What is broken, and what came back? | The faults open now, and on the signal those that came back |
+| `admin.files` | Which file was set aside, and must somebody decide? | The files nobody has decided about |
+| `admin.recoveries` | Is somebody locked out and waiting? | The recoveries still open |
+| `admin.recovery` | How far is it, and whose step is next? | The person, the state and the next step with its act |
+
+## What moved where
+
+| Page | What | From | To |
+|---|---|---|---|
+| `settings` | Name, language, theme | The first card | One quiet part under what protects the account |
+| `admin.users` | Second factor, who gave the password, since when, made by | Columns | The record of the person |
+| `admin.users` | What this person may do | Not reachable from here | A link in the record: `/admin/permissions?person=ID` |
+| `admin.roles` | The rights of every role | Boxes under each other | The reading of one role, sensitive rights first |
+| `admin.permissions` | What was changed and not saved | A line at the end | A bar that stays in sight and lists it |
+| `admin.companies` | Name, colour, order, shown | Open fields on each row | One form behind Edit |
+| `admin.odoo` | The accounts | A block over the page | The list beside the account |
+| `admin.odoo` | Key, host, companies, capabilities, models, protocol, release, address, removal | Eleven framed blocks | Folded parts that each say what they stand at |
+| `admin.sync` | The data sets that are behind | A sentence with all their names | The list, those first |
+| `admin.sync` | Heavy actions, last run, errors, comparison, what the account does without | Six blocks | Folded parts, open where something is wrong |
+| `admin.integrations` | The fields of a service | Open on the page | A dialog behind Set up or Edit |
+| `admin.ai` | Address, key, waiting times | The first card | The last part, folded once it is set up |
+| `admin.ai` | The order models are asked in | A list to be marked anew at each change | The order on record, to be moved, added to and taken from |
+| `admin.benchmarks` | Runs, models, questions | Three tabs | The runs, the start and the questions under one another |
+| `admin.dataQuality` | What a finding means, what it touches, what to do | On every card | The reading beside the list |
+| `admin.reconciliation` | The periods of a measure | A second table | The reading beside the measures |
+| `admin.accounts` | What a category means | On every account, and a list at the end | Over the accounts it holds; those without an account are folded |
+| `admin.brands` | The number of products of no brand | Under the title | On the signal |
+| `admin.thresholds` | The order of precedence | A paragraph | The order of the rows |
+| `admin.audit` | Subject, address, what changed | Columns | The reading of the entry |
+| `admin.errors` | What can be done with a fault, and the reason | In each row, and under the table | The reading of the fault |
+| `admin.files` | Who, when, why | Columns | The reading of the file |
+| `admin.recoveries` | What to do when one's own phone is lost | Over the table | A part of the sheet |
+
+## Left out on purpose
+
+- The short name of a brand in the address (`slug`) is not said: nobody finds a brand by it.
+- Deleting a brand that has products is not offered: the server keeps such a brand, and the page says so.
+- A service that signs people in has no test button: only a real sign-in proves it, and the page says that.

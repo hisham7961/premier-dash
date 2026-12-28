@@ -22,9 +22,8 @@ defineProps({
     font-size: var(--type-1);
     line-height: var(--leading-body);
     color: var(--text);
-    background: var(--warning-tint);
-    border: 1px solid color-mix(in srgb, var(--warning) 28%, transparent);
-    border-radius: var(--radius-md);
+    background: var(--up);
+    border-radius: var(--corner-inner);
 }
 .asked p, .asked ul { margin: 0; max-width: 52rem; }
 .asked ul { padding-inline-start: var(--space-4); }
