@@ -198,6 +198,28 @@ final class EnterpriseCenter
         return $this->askAt($this->people[$who], $how, str_starts_with($where, '/') ? $where : '/enterprise/companies/'.$this->companies[$company]->id.'/'.$where, $body)['data'] ?? [];
     }
 
+    /**
+     * A second person says yes to what waits, at the page where every request of the installation stands. The center
+     * has an address of its own for it, and that one answers 404 for a request of the center: `GuardedGrant::officeIn`
+     * looks for an office of the workforce, which no address of the center names. So the world says yes where the
+     * product says the same request is read anyway, and not where the center alone would read it.
+     *
+     * @param  string  $note  what the decider writes beside the yes
+     */
+    public function approved(string $who, int $approval, string $note): void
+    {
+        $asked = $this->askAt($this->people[$who], 'GET', '/legal/approvals/'.$approval)['data'] ?? [];
+        $this->askAt($this->people[$who], 'POST', '/legal/approvals/'.$approval.'/approval', ['seen_digest' => $asked['payload_digest'] ?? '', 'note' => $note]
+            + (($asked['needs_a_stated_qualification'] ?? false) === true ? ['qualification' => 'Read it against what it rests on, and nothing was left unread.'] : []));
+    }
+
+    /** A second person says no to what waits, where the yes is said. A refusal lets nothing through and never does. */
+    public function refused(string $who, int $approval, string $note): void
+    {
+        $asked = $this->askAt($this->people[$who], 'GET', '/legal/approvals/'.$approval)['data'] ?? [];
+        $this->askAt($this->people[$who], 'POST', '/legal/approvals/'.$approval.'/refusal', ['seen_digest' => $asked['payload_digest'] ?? '', 'note' => $note]);
+    }
+
     /** Work about one company that a job does, with nobody at the screen. */
     public function unattended(string $company, Closure $work): mixed
     {
