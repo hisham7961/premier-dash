@@ -24,6 +24,8 @@ function pressables({ openers, within, one = null }) {
     const dialog = [...document.querySelectorAll('[role="dialog"], [role="alertdialog"], dialog[open]')].filter(shown).at(-1);
     const isHeard = (el) => el !== null && el !== document.body && (/^inset\((?:50|100)%/.test(getComputedStyle(el).clipPath) || isHeard(el.parentElement));
     const called = new Map();
+    const relatives = new Map();
+    const plain = (text) => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
     const all = [];
     document.querySelector('[data-press]')?.removeAttribute('data-press');
     for (const el of document.querySelectorAll(openers)) {
@@ -42,7 +44,15 @@ function pressables({ openers, within, one = null }) {
         const time = (called.get(key) ?? 0) + 1;
         called.set(key, time);
         if (one) { if (one.key === key && one.time === time) { el.setAttribute('data-press', ''); return true; } continue; }
-        all.push({ key, words, time, does, inRow: el.closest('tr, li') !== null, chosen: el.matches('[aria-selected="true"], [aria-checked="true"]'), frame: isFrame, over: isOver, nav: !isOver && el.closest('nav') !== null, fills: el.closest('form, [role="dialog"]') !== null && !el.matches('[role="tab"], summary') });
+        // What each row of a list offers is named after its record: `Remove Sara`, `Compare 12`. Without the record it is one thing.
+        const row = el.closest('tr, li');
+        const beside = row && !isRow ? new Set([...row.querySelectorAll('*'), row].filter((part) => !el.contains(part)).flatMap((part) => [...part.childNodes].filter((node) => node.nodeType === 3).flatMap((node) => plain(node.textContent)))) : new Set();
+        const bare = plain(words).filter((word) => !beside.has(word)).join(' ').replace(/\p{N}+/gu, '#');
+        const kin = `${key.slice(0, key.length - words.length)}${row ? 'in a row ' : ''}${bare}`;
+        const nth = (relatives.get(kin) ?? 0) + 1;
+        relatives.set(kin, nth);
+        const most = bare === plain(words).join(' ') && bare !== '' ? Infinity : row ? 2 : 3;
+        all.push({ key, words, time, does, isMore: nth > most, inRow: row !== null, chosen: el.matches('[aria-selected="true"], [aria-checked="true"]'), frame: isFrame, over: isOver, nav: !isOver && el.closest('nav') !== null, fills: el.closest('form, [role="dialog"]') !== null && !el.matches('[role="tab"], summary') });
     }
 
     return one ? false : all;
@@ -154,7 +164,7 @@ export async function tellAll({ page, arrive, comeAgain = async () => false, set
         for (const one of all) if (one.chosen) seen.add(named(one));
         // The way round a center stands on each of its pages, and is pressed on the first.
         for (const one of all) if (one.nav && path.length === 0 && !seen.has(named(one))) { const mark = `nav ${one.key}`; if (explored.has(mark)) seen.add(named(one)); else { explored.add(mark); told.forms.push(mark); } }
-        const here = all.filter((one) => one.time <= (one.inRow || one.over ? 1 : 2) && !seen.has(named(one)));
+        const here = all.filter((one) => one.time <= (one.inRow || one.over ? 1 : 2) && !one.isMore && !seen.has(named(one)));
         for (const one of here) seen.add(named(one));
         // Of what a search finds, the first few say how it is shown and where it leads.
         if (path.at(-1)?.does === 'look for') here.splice(3);

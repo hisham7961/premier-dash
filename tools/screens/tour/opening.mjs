@@ -286,6 +286,7 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
 
         /** Takes the page down whole. What would write is caught here and goes nowhere. */
         async function tell(came) {
+            await page.setExtraHTTPHeaders({ 'x-only-read': 'yes' });
             await page.route((url) => isApi(url.href), (route) => {
                 if (route.request().method() === 'GET' || /\/query$/.test(new URL(route.request().url()).pathname)) return route.continue();
                 wrote = route.request().method();

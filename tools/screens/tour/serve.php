@@ -35,6 +35,12 @@ if ($asked !== '/' && is_file($backend.'/public'.$asked)) {
     return false;
 }
 
+// What a page that is only being read would write is held back in the browser. Where the browser ends before that, it ends here.
+if (isset($_SERVER['HTTP_X_ONLY_READ']) && ! in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD', 'OPTIONS'], true) && ! str_ends_with($asked, '/query')) {
+    http_response_code(405);
+    exit;
+}
+
 define('LARAVEL_START', microtime(true));
 $_SERVER['SCRIPT_NAME'] = '/index.php';
 $_SERVER['SCRIPT_FILENAME'] = $backend.'/public/index.php';
