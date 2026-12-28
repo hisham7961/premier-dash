@@ -59,6 +59,7 @@ watch(() => route.path, () => { if (props.open) emit('close'); });
           </button>
           <div v-if="one.key === chosen" class="map__pages ink" :class="{ 'map__pages--one': parts.length === 1 }">
             <p class="map__head" aria-hidden="true">{{ one.name }}</p>
+            <CenterLight :key="one.key" :center="centerOfMenu(one.key)" class="map__glow" />
             <div class="map__parts">
               <section v-for="part in parts" :key="part.key" class="map__part">
                 <h3 v-if="part.name && parts.length > 1" class="map__name">{{ part.name }}</h3>
@@ -84,15 +85,16 @@ watch(() => route.path, () => { if (props.open) emit('close'); });
 .map:has(.search__panel) .map__all { display: none; }
 .map__all { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; gap: var(--frame-gap); }
 .map__area { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-3); min-block-size: 104px; padding: var(--space-4); overflow: clip; border: 0; border-radius: var(--corner-inner); font: inherit; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); text-align: start; cursor: pointer; animation: mark-appear var(--time-slow) var(--spring) both; animation-delay: calc(var(--i) * 28ms); transition: scale var(--time-quick) var(--spring), opacity var(--time-quick) var(--spring); }
-.map__area:not(.map__area--on) { box-shadow: inset 0 0 0 1px var(--lit-b), inset 0 0 0 1px var(--line); }
+.map__area:not(.map__area--on) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 14%, transparent); }
 .map__area:hover { scale: 1.02; }
 .map__area:active { scale: 0.98; }
 .map__area:focus-visible { outline: 3px solid var(--signal-ink); outline-offset: 2px; }
 .map__light { z-index: -1; opacity: 0.5; }
+.map__glow { z-index: -1; inset-block-start: auto; block-size: 55%; opacity: 0.55; }
 /* The chosen one says so by its ring and its weight, and the others do not lose their colour. */
 .map__area--on { box-shadow: 0 0 0 3px var(--float), 0 0 0 6px var(--bone-of-map); font-weight: var(--weight-lead); }
 .map__all { --bone-of-map: var(--bone); }
-.map__pages { grid-column: 1 / -1; min-width: 0; padding: var(--space-5); border-radius: var(--corner-tile); background: linear-gradient(165deg, var(--tile-a), var(--tile-b)); color: var(--text); }
+.map__pages { position: relative; isolation: isolate; overflow: clip; grid-column: 1 / -1; min-width: 0; padding: var(--space-5); border-radius: var(--corner-tile); background: linear-gradient(165deg, var(--tile-a), var(--tile-b)); color: var(--text); }
 .map__head { margin: 0 0 var(--space-3); font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .map__parts { columns: 2 200px; column-gap: var(--space-5); }
 .map__part { break-inside: avoid; margin-block-end: var(--space-4); }

@@ -31,7 +31,7 @@ import UiField from '../components/UiField.vue';
 import UiInput from '../components/UiInput.vue';
 import { isolateFigures } from '../components/figureText.js';
 import Shoal from '../components/current/Shoal.vue';
-import Ring from '../components/current/Ring.vue';
+import Ring from '../components/marks/Ring.vue';
 import Tile from '../components/layout/Tile.vue';
 import TileGrid from '../components/layout/TileGrid.vue';
 import FigureText from '../components/ui/FigureText.vue';
@@ -167,8 +167,8 @@ const nearWay = ref(null);
 const top = computed(() => { const rows = (crowd.data.value?.data ?? []).filter((row) => isAvailable(row.revenue) && Number(row.revenue.value) > 0).slice(0, 8); const most = Number(rows[0]?.revenue.value ?? 1); return rows.map((row) => ({ key: row.id, name: row.name, value: row.revenue.value, share: Number(row.revenue.value) / most })); });
 
 const debtors = computed(() => { const owed = [...bodies.value].filter(({ up }) => Number(up) > 0).sort((a, b) => Number(b.up) - Number(a.up)).slice(0, 12); return owed.map((one) => ({ key: one.key, name: one.name, value: one.up, share: Number(one.up) / Number(owed[0].up) })); });
-const SEGMENT = { champions: 'lime', loyal: 'teal', new: 'aqua', promising: 'sky', needs_attention: 'sand', at_risk: 'gold', cannot_lose: 'ember', lost: 'mute', hibernating: 'mute', dormant: 'mute' };
-const kinds = computed(() => (segments.data.value?.data?.segments ?? []).filter(({ customers }) => customers > 0).map((one, n) => ({ key: one.id, name: locale.value === 'ar' ? one.label_ar : one.label, value: one.customers, hue: SEGMENT[one.id] ?? ['sky', 'sand', 'coral', 'petrol'][n % 4] })));
+const SEGMENT = { champions: 'violet', loyal: 'teal', new: 'aqua', promising: 'sky', needs_attention: 'amber', at_risk: 'orchid', cannot_lose: 'coral', lost: 'graphite', hibernating: 'graphite', dormant: 'graphite' };
+const kinds = computed(() => (segments.data.value?.data?.segments ?? []).filter(({ customers }) => customers > 0).map((one, n) => ({ key: one.id, name: locale.value === 'ar' ? one.label_ar : one.label, value: one.customers, hue: SEGMENT[one.id] ?? ['azure', 'sky', 'orchid', 'graphite'][n % 4] })));
 const nearKind = ref(null);
 
 const lands = useQuestion(() => ({ metrics: ['invoiced_total', 'settled_amount', 'outstanding_balance'], dimensions: ['country'], limit: 6 }));
@@ -281,8 +281,8 @@ watch(() => filters.query, () => { load(); if (mayOwe.value) crowd.load(); }, { 
             </article>
             <Tile v-if="kinds.length" :title="t('current.kinds')" :wide="3" tint="lime">
                 <div class="kinds">
-                    <Ring v-model:near="nearKind" :label="t('current.kinds')" :parts="kinds" :size="124" :thick="24"><b class="num kinds__mid">{{ count(kinds.find(({ key }) => key === nearKind)?.value ?? kinds[0].value) }}</b></Ring>
-                    <ul><li v-for="one in kinds.slice(0, 6)" :key="one.key" :class="{ 'is-quiet': nearKind !== null && nearKind !== one.key }" @pointerenter="nearKind = one.key" @pointerleave="nearKind = null"><i :style="{ '--a': `var(--${one.hue}-a)`, '--b': `var(--${one.hue}-b)` }" /><span>{{ one.name }}</span><b class="num">{{ count(one.value) }}</b></li></ul>
+                    <Ring v-model:near="nearKind" :label="t('current.kinds')" :parts="kinds" :size="124" :thick="24"><b class="num kinds__mid">{{ count(kinds[0].value) }}</b><span>{{ kinds[0].name }}</span></Ring>
+                    <ul><li v-for="one in kinds.slice(0, 6)" :key="one.key" :class="{ 'is-quiet': nearKind !== null && nearKind !== one.key }" @pointerenter="nearKind = one.key" @pointerleave="nearKind = null"><i :style="{ '--a': `var(--${one.hue}-hue)`, '--b': `var(--${one.hue}-hue)` }" /><span>{{ one.name }}</span><b class="num">{{ count(one.value) }}</b></li></ul>
                 </div>
                 <template #foot><button type="button" class="kinds__all" @click="view = 'segments'">{{ t('segments.viewSegments') }}</button></template>
             </Tile>

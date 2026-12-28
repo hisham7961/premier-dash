@@ -52,18 +52,18 @@ export function pagesOf(router, asks) {
  * address. The section of the administration goes without saying, as it did.
  */
 export function menuOf(js, asksAt) {
-    // The menu had no file of its own in an earlier release: it stood in the part that draws it.
-    const written = existsSync(`${js}/lib/menu.js`) ? `${js}/lib/menu.js` : `${js}/components/SideNav.vue`;
+    // The entries stand in a file of their own; in a release before that they stood in the rail.
+    const menu = [`${js}/lib/menu.js`, `${js}/components/SideNav.vue`].find((file) => existsSync(file));
 
     if (asksAt) {
-        return Object.fromEntries([...code(written).matchAll(/\{ to: '([^']+)'/g)].map(([, to]) => {
+        return Object.fromEntries([...code(menu).matchAll(/\{ to: '([^']+)'/g)].map(([, to]) => {
             const asks = asksAt(to).filter((key) => key !== 'admin.view');
 
             return [to, asks.length > 1 ? asks : asks[0] ?? null];
         }));
     }
 
-    const entries = code(written).matchAll(/\{ to: '([^']+)'.*?permission: (?:'([\w.]+)'|null)/g);
+    const entries = code(menu).matchAll(/\{ to: '([^']+)'.*?permission: (?:'([\w.]+)'|null)/g);
 
     return Object.fromEntries([...entries].map(([, to, permission]) => [to, permission ?? null]));
 }

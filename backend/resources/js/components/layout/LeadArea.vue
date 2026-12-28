@@ -108,6 +108,10 @@ const isKnown = computed(() => props.statement === null && (isAvailable(props.me
 @container (min-width: 480px) { .area__figure:not(.area__figure--words) { font-size: var(--type-6); } }
 @container (min-width: 700px) { .area__figure:not(.area__figure--words) { font-size: var(--type-7); } }
 
+/* Where a neighbour rises into the foot, the figures beside the great one fill the room over it, two in a row. */
+.is-gripping.gripping--bay .area__facts { display: grid; grid-template-columns: repeat(2, auto); justify-content: space-between; gap: var(--space-5) var(--space-5); inline-size: calc(var(--clear) - var(--space-6)); }
+.is-gripping.gripping--bay .area__facts dd { font-size: var(--type-5); line-height: var(--leading-tight); }
+
 /* Not in each other: the lead two parts of three, and what stands beside ends on its line. */
 .area--plain :deep(> .gripping__beside) { display: flex; flex-direction: column; gap: var(--space-2); }
 .area--plain :deep(> .gripping__beside > .tile:last-child:not(:first-child)) { flex: 1 1 auto; }

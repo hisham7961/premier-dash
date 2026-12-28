@@ -604,7 +604,7 @@ test('a link to the closing of one company is read with that company in view, wh
 test('a period of a company not being looked at is said not to be here', async () => {
     const text = await visit('/legal/closing/11', { [at]: () => new Response('{}', { status: 404 }) });
 
-    assert.match(text, /^Closing period\n[\s\S]*\nFinancial closing\nThis closing period is not here/);
+    assert.match(text, /^Closing period\n(?:[\s\S]*\n)?Financial closing\nThis closing period is not here/);
 });
 
 test('the closing is reached through the one legal entry of the main menu', () => {

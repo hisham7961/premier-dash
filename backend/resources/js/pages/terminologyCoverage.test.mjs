@@ -132,7 +132,7 @@ const SUBSTITUTED = {
     }],
     'products.name': ['product', {
         'components/customer/CustomerProductsPanel.vue': 1,
-        'pages/InventoryPage.vue': 1,
+        'pages/InventoryPage.vue': 2,
         // What the record says it is, over the name, and what the window it stands in is called.
         'pages/ProductDetailPage.vue': 2,
         'pages/ProductsPage.vue': 1,
@@ -174,7 +174,8 @@ const LEFT_BARE = {
     // Arabic noun from a singular is guesswork rather than translation.
     'nav.customers': { 'lib/menu.js': 1 },
     'customers.title': { 'pages/CustomersPage.vue': 4 },
-    'dashboard.customers': { 'pages/DashboardPage.vue': 1 },
+    // How many orders a customer placed, under the pointer: the name of a count.
+    'current.ordersWord': { 'pages/CustomersPage.vue': 1 },
     'subscriptions.renewalsCustomers': { 'pages/SubscriptionsPage.vue': 1 },
     // Counted: rendered as `{count} {label}` beside a number, so the label is the unit of a
     // count and not the name of the thing.
@@ -198,6 +199,8 @@ const LEFT_BARE = {
  * registry renames the singular customer and declares no plural.
  */
 const DYNAMIC_ONLY = {
+    // A figure of the home page, by the key the server gives it. Plural, like the ones above.
+    'dashboard.customers': ['pages/DashboardPage.vue', 'pages/TargetsPage.vue'],
     'dimension.customer': ['components/AnalysisView.vue', 'pages/ReportsPage.vue'],
     'dimension.product': ['components/AnalysisView.vue', 'pages/ReportsPage.vue'],
     'insights.figure.customer': ['pages/InsightsPage.vue'],
@@ -208,7 +211,11 @@ const DYNAMIC_ONLY = {
     'search.groups.order': ['components/SearchBox.vue'],
     'search.groups.product': ['components/SearchBox.vue'],
     'admin.sync.steps.products': ['pages/admin/SyncPage.vue'],
+<<<<<<< HEAD
     'permissions.group.products': ['components/access/RoleMatrix.vue', 'components/access/RoleRecord.vue', 'pages/admin/PermissionCenterPage.vue', 'pages/admin/RolesPage.vue'],
+=======
+    'permissions.group.products': ['components/access/RoleRecord.vue', 'pages/admin/PermissionCenterPage.vue', 'pages/admin/RolesPage.vue'],
+>>>>>>> wt/da1
     'quality.dataset.customers': ['pages/admin/DataQualityPage.vue'],
     // What a check found its evidence in, by the keys the check itself writes.
     'quality.evidence.product': ['pages/admin/DataQualityPage.vue'],
@@ -290,6 +297,12 @@ function note(bucket, key, file, by = (n) => (n ?? 0) + 1) {
     found[bucket][key][file] = by(found[bucket][key][file]);
 }
 
+<<<<<<< HEAD
+=======
+/** The names in the menu stand in a module, which the rail, the map and the search read; the scan reads it like a component. */
+const MENU = join(JS_ROOT, 'lib', 'menu.js');
+
+>>>>>>> wt/da1
 for (const file of [...sourceFiles(JS_ROOT, ['.vue']), MENU].sort()) {
     const where = relative(JS_ROOT, file).split('\\').join('/');
     const source = withoutComments(readFileSync(file, 'utf8'));

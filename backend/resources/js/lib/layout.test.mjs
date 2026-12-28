@@ -247,7 +247,7 @@ test('a weekday bar is sized against its own track, not against its labels', () 
 
     const bars = source('charts/Bars.vue');
     const track = bars.slice(bars.indexOf('class="bars__track"'), bars.indexOf('</span>', bars.indexOf('class="bars__track"')));
-    assert.match(track, /class="bars__bar"/, 'the track draws no bar');
+    assert.match(track, /class="bars__bar[ "]/, 'the track draws no bar');
     assert.doesNotMatch(track, /bars__(name|figure)|<slot/, 'the track holds more than the bar');
 
     const scoped = bars.slice(bars.indexOf('<style scoped>'));
@@ -296,7 +296,10 @@ test('a sentence with a figure in it is not forced left to right', () => {
                 const body = lines.slice(index, index + 3).join('\n');
                 const own = body.slice(classes.index);
                 const nested = own.indexOf('<span');
-                const mine = nested === -1 ? own : own.slice(0, own.indexOf('<span', own.indexOf('>')));
+                const inner = nested === -1 ? own : own.slice(0, own.indexOf('<span', own.indexOf('>')));
+                // What stands after the element is closed is not in it.
+                const tag = /<([\w-]+)[^<]*$/.exec(line.slice(0, classes.index))?.[1];
+                const mine = tag && inner.includes(`</${tag}>`) ? inner.slice(0, inner.indexOf(`</${tag}>`)) : inner;
 
                 for (const [, expression] of mine.matchAll(/\{\{(.*?)\}\}/gs)) {
                     if (!/\bt\(|\btn\(/.test(expression)) continue;
@@ -411,7 +414,12 @@ test('no stylesheet is written for one direction only', () => {
     // Arabic is the default here. `margin-left` is a layout that was only ever looked at in English.
     const physical = /(?<![-\w])(?:(?:margin|padding|border)-(?:left|right)(?:-\w+)?\s*:|text-align:\s*(?:left|right)|float:\s*(?:left|right))|^\s*(?:left|right)\s*:/gm;
 
+<<<<<<< HEAD
     // Digits run left to right in either language, and the side a column of them keeps to is written once, in app.css.
+=======
+    // A block of code runs left to right in either language. So do digits, and the side a column of them keeps to is
+    // written once, in app.css.
+>>>>>>> wt/da1
     const deliberate = {};
 
     const found = components().map(({ name, styles }) => [name, (styles.match(physical) ?? []).length]).filter(([, count]) => count > 0);

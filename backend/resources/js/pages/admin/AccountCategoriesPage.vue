@@ -247,7 +247,11 @@ async function discover() {
                 <dl class="catalogue">
                     <template v-for="row in unused" :key="row.id">
                         <dt>{{ categoryName(row.id) }}</dt>
+<<<<<<< HEAD
                         <dd>{{ categoryBody(row.id) }}{{ row.permission ? ` ${t('accounts.disclosureNote')}` : '' }}</dd>
+=======
+                        <dd>{{ categoryBody(row.id) }}<template v-if="row.permission">{{ ` ${t('accounts.disclosureNote')}` }}</template></dd>
+>>>>>>> wt/da1
                     </template>
                 </dl>
             </FoldedPart>

@@ -31,7 +31,7 @@ const placed = computed(() => {
     const best = Math.max(1, ...rows.map(({ worth }) => known(worth) ?? 0));
     const x = (days) => { const s = EDGE.value.start + ((Math.log(Math.max(near, days)) - Math.log(near)) / (Math.log(far * 1.06) - Math.log(near))) * (width.value - EDGE.value.start - EDGE.value.end); return isRtl.value ? width.value - s : s; };
     const y = (v) => EDGE.value.top + ((root(high) - root(v)) / (root(high) - root(low) || 1)) * (props.height - EDGE.value.top - EDGE.value.foot);
-    const spots = rows.map((one) => ({ ...one, x: x(Number(one.along)), y: y(Number(one.up)), r: Math.max(4.5, Math.sqrt((known(one.worth) ?? 0) / best) * Math.min(props.largest, width.value * 0.07 + 8)) })).sort((a, b) => b.r - a.r);
+    const spots = rows.map((one) => ({ ...one, x: x(Number(one.along)), y: y(Number(one.up)), r: Math.max(4.5, Math.sqrt((known(one.worth) ?? 0) / best) * Math.min(props.largest, width.value * 0.07 + 8)) })).sort((a, b) => Number(Boolean(a.hue)) - Number(Boolean(b.hue)) || b.r - a.r);
     const step = [1e3, 1e4, 5e4, 1e5, 2.5e5, 5e5, 1e6, 5e6, 1e7].filter((v) => v < high * 1.02 && v > high * 0.06);
 
     return { spots, x, y, zero: y(0), far, rows: step.slice(-4) };
@@ -52,7 +52,8 @@ const shown = computed(() => (at.value === null ? null : placed.value.spots[at.v
 /** The names of the largest: in the body where it is wide enough, else over it or beside it where nothing else stands. One without a free place is read by pointing. */
 const names = computed(() => {
     const kept = [];
-    const { spots } = placed.value;
+    // Those that are known lie over those that are not; the names go to the largest of either.
+    const spots = [...placed.value.spots].sort((a, b) => b.r - a.r);
     const meets = (box, self) => kept.some((other) => Math.abs(other.x - box.x) < (other.w + box.w) / 2 + 4 && Math.abs(other.y - box.y) < (other.h + box.h) / 2)
         || spots.slice(0, 40).some((other) => other !== self && Math.max(0, Math.abs(other.x - box.x) - box.w / 2) ** 2 + Math.max(0, Math.abs(other.y - box.y) - 6) ** 2 < (other.r * 0.9) ** 2);
     spots.slice(0, 30).forEach((spot) => {

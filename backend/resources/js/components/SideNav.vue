@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 <script>
 // What the menu holds and where each entry leads stands in `lib/menu.js`, where whatever is no component can read it too.
 import { leadsTo, menuOf } from '../lib/menu.js';
@@ -5,6 +6,8 @@ import { leadsTo, menuOf } from '../lib/menu.js';
 export { leadsTo, menuOf };
 </script>
 
+=======
+>>>>>>> wt/da1
 <script setup>
 /*
  * The rail: the mark of the house, every place of the application by its mark, and at its end the map of all of them. It is black in
@@ -184,7 +187,7 @@ html .dock:not(.dock--named) .dock__place:is(:hover, :focus-visible) .dock__name
     .dock--named .dock__name .dock__count { position: absolute; overflow: hidden; inline-size: 1px; block-size: 1px; clip-path: inset(50%); }
     .dock--named .dock__waits { position: static; display: grid; place-items: center; flex: none; inline-size: auto; min-inline-size: 22px; block-size: 22px; margin-inline-start: auto; padding-inline: var(--space-2); box-shadow: none; color: var(--coral-on); font-size: var(--type-0); }
     .dock--named .dock__waits b { display: block; }
-    .dock--named .dock__place--now .dock__waits { color: var(--signal); box-shadow: none; }
+    .dock--named .dock__place--now .dock__waits { color: var(--signal-ink); box-shadow: none; }
     /* The pages of a place hang on the current. */
     .dock--named .dock__pages { position: relative; display: grid; margin: var(--space-2) 0 var(--space-2); padding: 0; padding-inline-start: var(--space-5); list-style: none; }
     .dock__pages::before { content: ''; position: absolute; inset-block: 0 16px; inset-inline-start: 23px; inline-size: 2px; border-radius: var(--corner-mark); background: linear-gradient(var(--aqua-hue), var(--petrol-hue)); }

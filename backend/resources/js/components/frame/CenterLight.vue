@@ -23,8 +23,8 @@ const many = (count, make) => Array.from({ length: count }, (_, n) => make(n));
 const DRAWN = {
     current: () => ({ lines: many(10, (n) => `M-10 ${70 + n * 19}C90 ${22 + n * 21} 170 ${136 + n * 13} 410 ${34 + n * 20}`) }),
     falls: () => ({ lines: many(11, (n) => `M${-20 + n * 8} ${40 + n * 9}H${150 + n * 13}C${190 + n * 14} ${40 + n * 9} ${206 + n * 15} ${70 + n * 8} ${206 + n * 15} ${118 + n * 6}V270`) }),
-    columns: () => ({ bodies: [54, 92, 70, 118, 96, 148, 124, 176, 152, 208].map((high, n) => ({ x: 6 + n * 40, y: 262 - high, w: 28, h: high + 20, r: 9 })) }),
-    crates: () => ({ bodies: [1, 2, 2, 3, 2, 4, 3, 5].flatMap((high, n) => many(high, (up) => ({ x: 4 + n * 50, y: 216 - up * 46, w: 42, h: 38, r: 7 }))) }),
+    columns: () => ({ bodies: many(29, (n) => { const high = 40 + n * 5 + ((n * 37) % 11) * 7; return { x: 3 + n * 14, y: 262 - high, w: 6, h: high + 20, r: 3 }; }) }),
+    crates: () => ({ bodies: many(20, (n) => n).flatMap((n) => many(2 + Math.floor(n / 3) + ((n * 7) % 4), (up) => ({ x: 4 + n * 20, y: 242 - up * 20, w: 14, h: 14, r: 4 }))) }),
     threads: () => ({ lines: many(12, (n) => `M-10 ${34 + n * 19}C150 ${34 + n * 19} 230 ${240 - ((n * 7) % 12) * 19} 410 ${240 - ((n * 7) % 12) * 19}`) }),
     seal: () => ({ rings: many(9, (n) => ({ x: 306, y: 206, r: 26 + n * 24 })) }),
     circuit: () => ({

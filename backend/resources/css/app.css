@@ -601,7 +601,6 @@ html[dir='rtl'] .mirror {
 
 
 /* Digits stand a little closer than letters do. */
-.num, .fig { letter-spacing: -0.018em; }
 
 /* A mark in the ink of what it stands on, for a drawing on a block of colour; and one that rests. */
 .hue-chalk { --hue: var(--text); --hue-lit: var(--text); --hue-deep: var(--text-2); --hue-ink: var(--text); }
@@ -610,8 +609,8 @@ html[dir='rtl'] .mirror {
 /* A large figure: its whole part leads, and the places after the point and the currency stand back from it. */
 .big { font-weight: var(--weight-figure); line-height: var(--leading-tight); }
 .big .fig { gap: 0 6px; }
-.big .fig__after:not(.fig__after--told) { font-size: 0.52em; font-weight: var(--weight-word); letter-spacing: 0; }
-.big .fig__code { font-size: max(var(--type-0), 0.34em); font-weight: var(--weight-word); letter-spacing: 0; }
+.big .fig__after:not(.fig__after--told) { font-size: 0.52em; font-weight: var(--weight-word); }
+.big .fig__code { font-size: max(var(--type-0), 0.34em); font-weight: var(--weight-word); }
 .block .change,
 .block .change__label { color: var(--on); }
 

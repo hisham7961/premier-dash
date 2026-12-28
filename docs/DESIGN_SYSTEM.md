@@ -59,7 +59,7 @@ Pages written before keep the names they were written in. Each is an alias in `b
 | `--neutral-text` | `--text-2` |
 | `--neutral-tint` | `--up` |
 | `--ink-on-fill` | `--tile` |
-| `--heat-4` | `--bone` |
+| `--heat-4` | `--center-b` |
 | `--chart-axis` | `--line` |
 | `--chart-label` | `--text-3` |
 | `--chart-tooltip-bg` | `--float` |

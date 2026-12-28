@@ -29,7 +29,6 @@ import TileGrid from '../components/layout/TileGrid.vue';
 import Columns from '../components/charts/Columns.vue';
 import FigureText from '../components/ui/FigureText.vue';
 import { analytics, records } from '../api/endpoints.js';
-import { useHighest } from '../composables/useHighest.js';
 import { useResource } from '../composables/useResource.js';
 import { useCounted } from '../composables/useCounted.js';
 import { useFilterStore } from '../stores/filters.js';
@@ -107,8 +106,8 @@ const most = computed(() => {
 
     return columns.value.length >= 5 && share >= 20 && share <= 100 ? { name: best.name, share } : null;
 });
-/** The day that brought most is the one that is written out. */
-const atDay = useHighest(columns);
+/** Which column is asked about. */
+const atDay = ref(null);
 const finding = computed(() => (most.value === null ? null : t('sales.mostOnOne', { when: most.value.name, share: formatPercent(String(most.value.share), { locale: locale.value, decimals: 0 }) })));
 
 /** What the columns are in, and why a figure beside them is not there. */
@@ -154,6 +153,9 @@ const seesAnalysis = computed(() => !auth.closedPartOf('sales', 'analysis'));
 
 onMounted(loadAll);
 watch(() => filters.query, loadAll, { deep: true });
+
+/** So many dots in a row that all of them together fill a room so many times as wide as it is high. */
+const acrossOf = (count, shape) => Math.max(6, Math.ceil(Math.sqrt(Math.min(count, 192) * shape)));
 </script>
 
 <template>
@@ -193,7 +195,7 @@ watch(() => filters.query, loadAll, { deep: true });
                     :decimals="trend.total?.decimals ?? 2"
                     :label="t('dashboard.trend')"
                     :notes="notes"
-                    :height="236"
+                    :height="224"
                 />
                 <StateBlock
                     v-else
@@ -206,7 +208,7 @@ watch(() => filters.query, loadAll, { deep: true });
                 <template v-if="isBeside" #beside="{ grips }">
                     <Tile v-if="waiting.length === 0 && counts.isAsking.value" :title="t('finance.needsYou')" loading />
                     <NeedsYou v-else :title="t('finance.needsYou')" :items="waiting" :nothing="t('sales.nothingWaits')" :grips="grips">
-                        <template #first="{ item }"><DotCount v-if="item.count" class="waits__dots" :count="item.count" /></template>
+                        <template #first="{ item }"><DotCount v-if="item.count" class="waits__dots" :count="item.count" :across="acrossOf(item.count, 1.8)" /></template>
                         <template #acts="{ item }"><OpenableLink class="waits__act" :to="item.to">{{ t('sales.openThem') }}</OpenableLink></template>
                     </NeedsYou>
                 </template>
@@ -215,7 +217,7 @@ watch(() => filters.query, loadAll, { deep: true });
                     <Tile v-for="one in waiting.slice(1)" :key="one.key" :title="one.kind" :hue="one.hue" :to="one.to">
                         <p class="also__figure big"><FigureText :metric="one.figure.metric" :kind="one.figure.kind ?? 'money'" /></p>
                         <p v-if="one.title ?? one.note" class="also__says">{{ one.title ?? one.note }}</p>
-                        <DotCount v-if="one.count" class="also__dots" :count="one.count" :across="20" />
+                        <DotCount v-if="one.count" class="also__dots" :count="one.count" :across="acrossOf(one.count, 1.7)" />
                     </Tile>
                 </template>
             </LeadArea>
@@ -245,5 +247,5 @@ watch(() => filters.query, loadAll, { deep: true });
 .waits__dots { margin-block: var(--space-4) auto; }
 .also__figure { margin: 0; font-size: var(--type-5); }
 .also__says { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
-.also__dots { margin-block-start: auto; padding-block-start: var(--space-3); max-inline-size: 240px; }
+.also__dots { margin-block-start: auto; padding-block-start: var(--space-3); }
 </style>
