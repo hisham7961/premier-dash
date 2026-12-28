@@ -44,7 +44,9 @@ The first pipeline over that tree showed what else was red, and all of it is men
 
 The upgrade there and back was rehearsed from V5 and V6, and from a V6 in use (`PERFORMANCE_AND_MIGRATION.md`, parts 2 to 4).
 
-**Not run:** the same in containers (`gh workflow run ci.yml -f only=upgrade`), and any page in a browser. The pipeline runs everything else.
+In containers it was gone from both releases on 28 December 2026 (run 52196322078), and is gone once more over the last state (`gh workflow run ci.yml -f only=upgrade`).
+
+**Not run:** any page in a browser. The pipeline runs everything else.
 
 ### What finished pieces left to others
 
