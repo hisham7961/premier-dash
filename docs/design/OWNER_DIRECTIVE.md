@@ -336,3 +336,13 @@ finding) may be used where they serve a page.
 What this work takes it to say: this comes after the word above about the office and loosens it. The office is back in its original
 design, and from there its look is developed in the new language. The house itself stays what it is: its floors and rooms, who sits
 where, the signs of the people and what they mean, the plan and the model, and everything one can do there.
+
+## The look is settled, 28 December 2026, 21:43 UTC
+
+Shown four looks on real pages of the product, the owner wrote:
+
+> الاثنين بالوسط مع المجرى الحي
+> خذ من كل تصميم مزايا واشكال وطبقها لتكون اكثر توسعا
+> انطلق وانجز التصميم
+
+"The two in the middle" are the home page and the finance page of the look in black, chalk and blocks of colour. It is joined with "the living current" (المجرى الحي), and the best shapes of the other two looks are taken in. The word is also the go-ahead to carry the look through the whole product. Nothing was said about merging the design into `main` or deploying it.

@@ -24,7 +24,7 @@ export async function served({ flags, base, workers }) {
     let server = null;
     if (flags.serve) {
         if (!/^pd_/.test(process.env.DB_DATABASE ?? '')) stop('--serve looks at the database that DB_DATABASE names, and its name starts with pd_.');
-        server = spawn('php', ['-d', 'opcache.enable_cli=1', '-d', 'opcache.max_accelerated_files=30000', '-S', `127.0.0.1:${flags.serve}`, '-t', 'public', fileURLToPath(new URL('serve.php', import.meta.url))], {
+        server = spawn('php', ['-d', 'opcache.enable_cli=1', '-d', 'opcache.max_accelerated_files=30000', '-d', 'opcache.jit=disable', '-d', 'opcache.jit_buffer_size=0', '-S', `127.0.0.1:${flags.serve}`, '-t', 'public', fileURLToPath(new URL('serve.php', import.meta.url))], {
             cwd: BACKEND, stdio: ['ignore', 'ignore', process.env.TOUR_SERVER_LOG ? openSync(process.env.TOUR_SERVER_LOG, 'a') : 'ignore'], detached: true,
             env: { ...process.env, TOUR_TREE: TREE, CACHE_STORE: 'file', SESSION_DRIVER: 'file', QUEUE_CONNECTION: 'sync', APP_URL: base, PHP_CLI_SERVER_WORKERS: String(workers + 2) },
         });
