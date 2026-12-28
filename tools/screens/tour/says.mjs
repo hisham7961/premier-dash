@@ -84,7 +84,9 @@ export function reads({ folded = false } = {}, { clean, taken, wordsOf, hasWords
 
     /* ── Roles and names, as they are given to a program that reads aloud ───────────────── */
 
-    const isMute = (el) => el.getAttribute('aria-hidden') === 'true' || ['SCRIPT', 'STYLE', 'TEMPLATE'].includes(el.tagName) || !shown(el);
+    /** What is there to be heard, though it is drawn only once somebody points at it. */
+    const heard = (el) => el.checkVisibility({ visibilityProperty: true });
+    const isMute = (el) => el.getAttribute('aria-hidden') === 'true' || ['SCRIPT', 'STYLE', 'TEMPLATE'].includes(el.tagName) || !heard(el);
     /** The words within a part, without what is drawn for its looks, with a space where one part ends. */
     function wordsWithin(el) {
         let said = '';
@@ -258,6 +260,7 @@ export function reads({ folded = false } = {}, { clean, taken, wordsOf, hasWords
             if (clean(text) !== '' && clean(text) !== words && clean(text) !== nameOf(el)) noted(el, text);
         }
     }
+    for (const el of document.querySelectorAll('body *')) if (styleOf(el).opacity === '0' && heard(el) && shown(el.parentElement) && !el.closest('[aria-hidden="true"]') && /[\p{L}\p{N}]/u.test(el.textContent)) noted(el, wordsWithin(el));
     // A name that holds more than the words it stands on is read by whoever listens.
     for (const el of document.querySelectorAll('[aria-label]')) {
         if (!shown(el) || el.matches('button, a, input, select, textarea, summary, nav, main, table, svg, [role="tab"], [role="dialog"], [role="tablist"], [role="img"]') || clean(el.getAttribute('aria-label')) === clean(el.textContent)) continue;
