@@ -68,7 +68,7 @@ const inside = (one) => { const [a, b] = [known(one.first), known(one.second)]; 
 /* Lying: the name over its bar, the share at the end of the line. */
 .twin--lies ul { display: grid; gap: 14px; }
 .twin--lies .twin__one { grid-template-columns: minmax(0, 1fr) auto; justify-items: stretch; gap: 5px 10px; text-align: start; }
-.twin--lies .twin__name { order: 0; text-align: start; min-block-size: 0; font-size: var(--type-1); color: var(--text); }
+.twin--lies .twin__name { order: 0; text-align: match-parent; min-block-size: 0; font-size: var(--type-1); color: var(--text); }
 .twin--lies .twin__share { order: 0; }
 .twin--lies .twin__field { order: 3; grid-column: 1 / -1; align-items: stretch; justify-content: flex-start; block-size: 22px; padding: 0 58px 0 0; }
 .twin--lies .twin__field:dir(rtl) { padding: 0 0 0 58px; }
