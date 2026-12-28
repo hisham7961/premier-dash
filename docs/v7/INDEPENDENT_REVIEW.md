@@ -19,7 +19,7 @@ Scenario E from end to end (a right that ends, the figures that rest on it, one 
 | High | D01.08, D01.14, D11.08.b | Once an account reads again, the piece of work and the incident of its ended right close, by whichever way the new right came | `the_task_is_done_once_the_account_reads_again_by_whichever_way_the_new_right_came` |
 | High | D01.14, D11.08.b, S15.2.6 | A store that ended here carries its days until then as before, and a page about them is as ready as it was | `the_past_of_an_account_that_is_left_is_read_as_before` |
 | High | D11.04, S3.4.6 | Every type of event that is offered is told by somebody. Money that came with less, or late, is told once with its case and sets off what was chosen for it | `every_type_that_is_offered_is_told_by_somebody`, `a_payout_that_came_with_less_is_told_once_with_its_case_and_sets_off_what_was_chosen`, `money_that_did_not_come_in_time_is_told_as_late_and_what_is_only_on_its_way_is_not` |
-| Medium | D11.05.a, T06 | A page about days a store was with another company says so, with the day it came. One given by mistake counts only where it belongs | `a_page_about_days_a_store_was_elsewhere_says_so_and_is_no_quiet_month` |
+| Medium | D11.05.a, T06 | A page about days a store was with another company says so, with the day it came. Those days stay counted with the company that had it | `a_page_about_days_a_store_was_elsewhere_says_so_and_is_no_quiet_month` |
 
 ### Finance and accounting
 
@@ -102,6 +102,7 @@ Every address that changes something matched against every call of the web and o
 - **A refund a payer tells without naming its payment** makes the earlier sales through that payer in that currency unsure, and that can be many. It is taken off none of them.
 - **PayPal and MyFatoorah do not tell how a dispute ended.** Such a loss is named as not known, and no amount is made of it.
 - **The cost of an article in the contribution of an order** is the one the store or the books tell, and the page says so. What a piece came to on its way here stands in Supply.
+- **The days a store was with another company stay counted there**, also where it had been given to that company by mistake. That each day counts with the company that held the source is a written rule, and moving a past is a change to a calculation: a question to the owner ([OWNER_DECISIONS.md](OWNER_DECISIONS.md), 16). The page of the new company says from which day on it tells.
 - **The tax on a payment fee**: the treasury tells what the payer kept, tax and all, and the contribution of an order is told without tax. Whether that tax is a cost, where nobody can claim it back, is a question to the owner ([OWNER_DECISIONS.md](OWNER_DECISIONS.md)).
 
 ## What nobody tried
