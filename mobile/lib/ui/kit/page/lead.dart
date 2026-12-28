@@ -40,7 +40,8 @@ class LeadTile extends StatefulWidget {
     this.runsUpToNow = false,
   });
 
-  /// The corner taken out of its foot for what grips into it. How the figure moved stands beside that corner.
+  /// The corner taken out of its foot for what grips into it. [foot] stands beside that corner, and where there is none
+  /// how the figure moved.
   final Cuts? grip;
   final HueStep Function(Spectrum hues)? matter;
 
@@ -113,6 +114,7 @@ class _LeadTileState extends State<LeadTile> {
     final day = _at == null ? null : plots[_at!];
     final why = metric.refusalText(strings.isArabic, strings.or, strings('metric.unavailable'));
     final notch = widget.grip?.bottomEnd;
+    final over = widget.moved;
     final isTable = _isTable ?? MediaQuery.accessibleNavigationOf(context);
     final measure = Measure(
       currency: widget.kind == MetricKind.money ? metric.currency : null,
@@ -139,16 +141,14 @@ class _LeadTileState extends State<LeadTile> {
         if (day == null && why != null)
           ProseText(why, style: context.type.bodySmall?.copyWith(color: context.shades.text2)),
         // One line whatever stands in it, so that the columns stay where the finger is; none where there is nothing.
-        if (plots.length > 1 ||
-            widget.beside != null ||
-            (notch == null ? widget.moved : widget.foot) != null) ...[
+        if (plots.length > 1 || widget.beside != null || over != null) ...[
           const SizedBox(height: Space.two),
           ConstrainedBox(
             constraints: BoxConstraints(minHeight: notch == null || day != null ? 44 : 0),
             child: Builder(
               builder: (context) {
                 final said = day == null
-                    ? (notch == null ? widget.moved : widget.foot) ?? const SizedBox.shrink()
+                    ? over ?? const SizedBox.shrink()
                     : Semantics(
                         liveRegion: true,
                         child: Text(day.said(strings), style: context.type.labelLarge),
@@ -208,7 +208,7 @@ class _LeadTileState extends State<LeadTile> {
             constraints: BoxConstraints(minHeight: notch.height + Space.two),
             alignment: AlignmentDirectional.centerStart,
             padding: EdgeInsetsDirectional.only(top: Space.three, bottom: 14, end: notch.width),
-            child: widget.moved,
+            child: widget.foot ?? widget.moved,
           )
         else if (widget.foot case final foot?) ...[
           const SizedBox(height: Space.four),

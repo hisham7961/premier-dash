@@ -408,7 +408,8 @@ class _ComparisonScreenState extends State<ComparisonScreen> with Acts {
                 StateChip('${_w('status.differs')}: ${_n(line.differs)}', Signal.danger),
               if (line.agrees > 0)
                 StateChip('${_w('status.agrees')}: ${_n(line.agrees)}', Signal.positive),
-              if (others > 0) StateChip(strings.plural('reconciliation.notCompared', others), Signal.none),
+              if (others > 0)
+                StateChip(strings.plural('reconciliation.notCompared', others), Signal.none),
             ],
           ),
           if (line.worst case final worst? when withheld == null)

@@ -345,6 +345,11 @@ class LeadFigure extends StatelessWidget {
             strings,
             basis: !SupposedFigures.areOver(context),
           )) ...[const SizedBox(height: Space.two), ProseText(note.text, style: type.bodySmall)],
+          if (metric.decimal case final share?
+              when kind == MetricKind.percent && metric.isAvailable) ...[
+            const SizedBox(height: Space.four),
+            ShareDots(double.parse('$share'), says: label, isEstimate: metric.isEstimate),
+          ],
         ],
         for (final part in answer) ...[const SizedBox(height: Space.three), part],
         if (scope.isNotEmpty) ...[
@@ -409,7 +414,7 @@ class FigureStrip extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final (index, figure) in figures.indexed) ...[
-            if (index > 0) const Divider(),
+            if (index > 0) const SizedBox(height: Space.one),
             _FigureLine(figure),
           ],
           if (notes.isNotEmpty) const SizedBox(height: 2),
@@ -432,6 +437,14 @@ class _FigureLine extends StatelessWidget {
   const _FigureLine(this.figure);
 
   final StripFigure figure;
+
+  /// What is wrong is coral, what is watched amber, what is in order teal; the rest is only counted.
+  HueStep _hueOf(PremierColors colors, Spectrum hues) => switch (figure.tone) {
+    final tone? when tone == colors.negative => hues.coral,
+    final tone? when tone == colors.warning => hues.amber,
+    final tone? when tone == colors.positive => hues.teal,
+    _ => hues.mute,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -456,6 +469,14 @@ class _FigureLine extends StatelessWidget {
             ),
           ),
           if (figure.note != null) ProseText(figure.note!, style: theme.textTheme.bodySmall),
+          if (figure.metric.count case final int count
+              when figure.kind == MetricKind.count &&
+                  figure.metric.isAvailable &&
+                  count > 0 &&
+                  count <= CountDots.most) ...[
+            const SizedBox(height: Space.two),
+            CountDots([(figure.label, count, (hues) => _hueOf(colors, hues))], says: figure.label),
+          ],
         ],
       ),
     );

@@ -296,7 +296,10 @@ class _PageBodyState extends State<PageBody> {
 
   @override
   Widget build(BuildContext context) {
-    final room = pageRoom(context, hasSides: widget.hasSides || widget.pieces.any((one) => one is Sides));
+    final room = pageRoom(
+      context,
+      hasSides: widget.hasSides || widget.pieces.any((one) => one is Sides),
+    );
     final sections = _sections;
     final hasWay = sections.length >= 3;
     final aside = EdgeInsets.only(left: room.left, right: room.right);

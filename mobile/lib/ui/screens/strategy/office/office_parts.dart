@@ -10,6 +10,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart' hide valueText;
+import '../../../kit/kit.dart' show CountDots, FigureSize, Rank, Space, Tile;
 import '../../../widgets/figures.dart' show figureNotes;
 import '../../../widgets/metrics.dart';
 import '../../../widgets/primitives.dart';
@@ -71,29 +72,55 @@ class WaitingCard extends StatelessWidget {
       if (couldNot > 0) sayMany(context, 'waiting.couldNot', couldNot),
     ];
 
-    return RowsCard(
-      title: t('title'),
-      empty: t(switch (couldNot) {
-        _ when hasMore => 'onlyMore',
-        > 0 => 'noneKnown',
-        _ => 'none',
-      }),
-      rows: [
-        for (final one in first)
-          RowTile(
-            title: sentence(context, one['title']) ?? '',
-            chips: [if (one['severity'] case final String severity) SeverityChip(severity)],
-            lines: [
-              if (one['due_on'] case final due?)
-                t('due', {'day': isolated(dayOf(context, due) ?? '')})
-              else
-                t('since', {'day': isolated(dayOf(context, one['since']) ?? notKnown(context))}),
-              if (one['is_theirs'] == false) t('others'),
-            ],
-            onTap: desk.tap(context, one['link'] as String?),
-          ),
+    RowTile row(Json one) => RowTile(
+      title: sentence(context, one['title']) ?? '',
+      chips: [if (one['severity'] case final String severity) SeverityChip(severity)],
+      lines: [
+        if (one['due_on'] case final due?)
+          t('due', {'day': isolated(dayOf(context, due) ?? '')})
+        else
+          t('since', {'day': isolated(dayOf(context, one['since']) ?? notKnown(context))}),
+        if (one['is_theirs'] == false) t('others'),
       ],
-      foot: [if (notes.isNotEmpty) SaidLines(notes, isQuiet: true)],
+      onTap: desk.tap(context, one['link'] as String?),
+    );
+
+    if (first.isEmpty) {
+      return RowsCard(
+        title: t('title'),
+        empty: t(switch (couldNot) {
+          _ when hasMore => 'onlyMore',
+          > 0 => 'noneKnown',
+          _ => 'none',
+        }),
+        foot: [if (notes.isNotEmpty) SaidLines(notes, isQuiet: true)],
+      );
+    }
+
+    // How much waits leads, the first of it is the one block of lime, and what comes after it is a list.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        Tile(
+          rank: Rank.lead,
+          title: t('title'),
+          child: Builder(
+            builder: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.three,
+              children: [
+                Text(countOf(context, count), style: FigureSize.lead.style(context)),
+                CountDots([(t('title'), count, (hues) => hues.teal)], says: t('title')),
+                if (notes.isNotEmpty) SaidLines(notes, isQuiet: true),
+              ],
+            ),
+          ),
+        ),
+        RowsCard(title: null, rank: Rank.signal, rows: [row(first.first)]),
+        if (first.length > 1)
+          RowsCard(title: null, rows: [for (final one in first.skip(1)) row(one)]),
+      ],
     );
   }
 }

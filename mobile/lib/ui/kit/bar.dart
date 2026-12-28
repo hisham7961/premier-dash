@@ -97,10 +97,15 @@ class PlaceBar extends StatelessWidget {
   /// from place to place.
   Widget _line(BuildContext context, double width) {
     final others = places.length - 1;
-    final round = math.min(_round, (width - _between * others) / places.length);
-    final own = width - others * (round + _between);
     final style = context.type.labelMedium!.copyWith(fontWeight: FontWeight.w700);
     final scaler = _scaler(context);
+    // The rest give way as far as a thumb allows before the name of the place that is open is left out.
+    final asked = _width(places[chosen].name, style, scaler, Directionality.of(context)) + 34;
+    final round = math.min(
+      math.min(_round, (width - _between * others) / places.length),
+      math.max(44.0, (width - _between * others - asked) / others),
+    );
+    final own = width - others * (round + _between);
     bool isNamed(int index) =>
         index == chosen &&
         _width(places[index].name, style, scaler, Directionality.of(context)) + 34 <= own;

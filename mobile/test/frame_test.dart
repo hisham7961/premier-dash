@@ -46,12 +46,12 @@ void main() {
               ],
               chosen: 2,
               onChoose: chosen.add,
-              beside: const SizedBox(width: 76, height: 68),
+              beside: const SizedBox(width: 58, height: 58),
             ),
           ),
         ),
       );
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       for (final (index, name) in const ['Home', 'Sales', 'Finance', 'Inventory', 'More'].indexed) {
         final place = find.bySemanticsLabel(RegExp('^$name\n'));
@@ -60,8 +60,9 @@ void main() {
         await tester.tap(place);
         expect(chosen.last, index);
       }
-      expect(find.text('Finance'), findsOneWidget);
-      expect(find.text('Inventory'), wide > 350 ? findsOneWidget : findsNothing);
+      // The one that is open is written where its mark has the room for it; the others are signs that say their names.
+      expect(find.text('Finance'), wide > 350 ? findsOneWidget : findsNothing);
+      expect(find.text('Inventory'), findsNothing);
     }
     await tester.binding.setSurfaceSize(null);
   });

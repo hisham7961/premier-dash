@@ -253,9 +253,9 @@ class _RankingPanelState extends State<RankingPanel> with FollowsReading<Ranking
                 ),
               ),
             for (final format in const ['csv', 'xlsx', 'pdf'])
-              ListTile(
-                title: Text(format.toUpperCase()),
-                trailing: const Icon(Signs.download),
+              EntryRow(
+                name: format.toUpperCase(),
+                lead: const SignMark(Signs.download),
                 onTap: () => Navigator.of(sheetContext).pop(format),
               ),
             const SizedBox(height: 8),
