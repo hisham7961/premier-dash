@@ -8,6 +8,7 @@
 import { computed, ref } from 'vue';
 import ChartFrame from './ChartFrame.vue';
 import { isolateFigures } from '../figureText.js';
+import { toneOf } from './looks.js';
 import { useOpening } from './pointer.js';
 import { figureProps, frameOf, frameProps, useSay } from './say.js';
 import { down, known, percent, reach, thinned } from './scale.js';
@@ -21,6 +22,7 @@ const props = defineProps({
     /** `[{ value, name }]` */
     goals: { type: Array, default: () => [] },
     fromNought: { type: Boolean, default: false },
+    hue: { type: String, default: null },
     height: { type: Number, default: 200 },
 });
 const at = defineModel('at', { type: [String, Number], default: null });
@@ -39,7 +41,7 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), t('cha
 
 <template>
   <ChartFrame v-bind="frameOf(props)" :notes="said" :table="table" :height="height" :state="state === 'ready' && rows.length === 0 ? 'empty' : state">
-    <div class="cases">
+    <div class="cases" :style="toneOf(hue)">
       <p v-if="goals.length > 0" class="cases__goals" aria-hidden="true"><span v-for="goal in goals" :key="goal.name" :style="{ '--x': along(goal.value) }">{{ isolateFigures(goal.name) }} {{ say.short(goal.value) }}</span></p>
       <ul ref="host">
         <li v-for="line in lines" :key="line.row.key" :class="{ 'is-at': line.isAt }" @pointerenter="at = line.row.key" @pointerleave="at = null">
@@ -67,16 +69,16 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), t('cha
 .cases li :is(.cases__name, strong) { padding-inline: 4px; margin-inline: -4px; background: var(--behind); border-radius: 4px; }
 .cases__name { min-inline-size: 0; color: var(--text-2); }
 a.cases__name { text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; }
-.cases li strong { font-weight: 500; }
+.cases li strong { font-weight: var(--weight-name); }
 .cases li small { color: var(--text-3); font-size: var(--type-0); }
-.cases li div { position: relative; block-size: 24px; }
+.cases li div { position: relative; block-size: 30px; }
 .cases li i { position: absolute; }
-.cases__pill { inset-block: 0; border-radius: 12px; background: var(--hatching), var(--behind); box-shadow: inset 0 0 0 1px var(--edge); }
-.is-at .cases__pill { color: var(--text); background: var(--hatching-own), var(--behind); box-shadow: inset 0 0 0 1.5px var(--text); }
-.cases__middle { inset-block: -3px; inline-size: 3px; margin-inline-start: -1.5px; border-radius: 2px; background: var(--text); box-shadow: 0 0 0 2px var(--behind); }
-.cases__actual { inset-block-start: 6px; inline-size: 12px; block-size: 12px; margin-inline-start: -6px; border-radius: 50%; background: var(--in); box-shadow: 0 0 0 2px var(--behind); }
-.cases__none { inset: 0; border-radius: 12px; background: var(--hatching); opacity: 0.35; }
-.cases__rule, .cases__goal { position: absolute; inset-block: 0; border-inline-start: 1px solid var(--line); }
+.cases__pill { inset-block: 0; border-radius: 15px; background: var(--hatching-own), var(--behind); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--b) 60%, transparent); opacity: 0.75; }
+.is-at .cases__pill { opacity: 1; box-shadow: inset 0 0 0 2px var(--b); }
+.cases__middle { inset-block: -3px; inline-size: 4px; margin-inline-start: -2px; border-radius: 2px; background: var(--text); box-shadow: 0 0 0 2px var(--behind); }
+.cases__actual { inset-block-start: 8px; inline-size: 14px; block-size: 14px; margin-inline-start: -7px; border-radius: 50%; background: var(--teal-hue); box-shadow: 0 0 0 2px var(--behind); }
+.cases__none { inset: 0; border-radius: 15px; background: var(--hatching); opacity: 0.45; }
+.cases__rule, .cases__goal { position: absolute; inset-block: 0; border-inline-start: 1.5px dotted var(--rest); }
 .cases__goal { z-index: 1; border-inline-start: 1.5px dashed var(--watch); }
 .cases__scale, .cases__goals { position: relative; block-size: 20px; margin: 0; container-type: inline-size; color: var(--text-3); font-size: var(--type-0); }
 .cases__goals { color: var(--watch); block-size: 24px; }

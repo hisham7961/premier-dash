@@ -1,16 +1,17 @@
 <script setup>
 /*
- * The columns of the days — what came in and what went out on each — with the running balance stepped over them, and
- * after today what is expected of it: hatched pills from the lowest to the highest it may be. Nothing flows and no band
- * is as thick as what it carries: a day is a column and the balance is a step, because nothing was measured between two
- * days. The balance has a scale of its own and does not begin at nought; the picture says so.
+ * Cash as water. Above nought it is water in the hue of the money in hand; below it what is missing burns. The balance holds for its whole day,
+ * so it is stepped, and nothing is drawn between two days that nobody measured. Days that have not come are hatched under a broken line,
+ * with a capsule from the lowest to the highest they may be. The lowest and the last say their figures. What came in and what went out on
+ * each day stands under it on a scale of its own.
  *
  *     <Balance :days="[{ key, name, short, balance, in, out, to }]" :ahead="[{ key, name, short, low, middle, high }]" currency="KWD" />
  */
-import { computed, ref, watch } from 'vue';
+import { computed, ref, useId, watch } from 'vue';
 import ChartFrame from './ChartFrame.vue';
 import Plot from './Plot.vue';
-import { FIELD, linePath } from './lines.js';
+import { FIELD, areaPath, bandShapes, linePath } from './lines.js';
+import { toneOf } from './looks.js';
 import { figureProps, frameOf, frameProps, useSay } from './say.js';
 import { down, known, percent, reach, stretch } from './scale.js';
 import { fades } from '../../lib/motion.js';
@@ -23,7 +24,12 @@ const props = defineProps({
     ahead: { type: Array, default: () => [] },
     height: { type: Number, default: 320 },
     /** How much of the height the balance takes. */
-    part: { type: Number, default: 0.58 },
+    part: { type: Number, default: 0.62 },
+    /** `step`, or `soft` where the days are only looked ahead to. */
+    shape: { type: String, default: 'step' },
+    /** In a small tile: no axis, no frame and no columns under it. */
+    quiet: { type: Boolean, default: false },
+    names: { type: Boolean, default: true },
 });
 const at = defineModel('at', { type: Number, default: null });
 
@@ -32,14 +38,31 @@ const { t } = say;
 const size = (value) => { const amount = known(value); return amount === null ? null : Math.abs(amount); };
 const all = computed(() => [...props.days, ...props.ahead]);
 const past = computed(() => props.days.length);
-const hasFlows = computed(() => props.days.some((day) => size(day.in) || size(day.out)));
+const hasFlows = computed(() => !props.quiet && props.days.some((day) => size(day.in) || size(day.out)));
 const share = computed(() => (hasFlows.value ? props.part : 1));
-const balance = computed(() => reach([...props.days.map((day) => day.balance), ...props.ahead.flatMap((one) => [one.low, one.middle, one.high])], { zero: false, most: 3 }));
+const levels = computed(() => [...props.days.map((day) => day.balance), ...props.ahead.map((one) => one.middle)]);
+/** Nought is in the picture wherever the balance comes near it, and always where it is only water in a small tile. */
+const isFromNought = computed(() => { const there = [...levels.value, ...props.ahead.flatMap((one) => [one.low, one.high])].map(known).filter((value) => value !== null); return props.quiet || there.length === 0 || Math.min(...there) <= Math.max(...there) * 0.5; });
+const balance = computed(() => reach([...levels.value, ...props.ahead.flatMap((one) => [one.low, one.high])], { zero: isFromNought.value, most: 3 }));
+const nil = computed(() => Math.min(1, Math.max(0, down(0, balance.value))));
 const flows = computed(() => { const most = (side) => Math.max(0, ...props.days.map((day) => size(day[side]) ?? 0)); return reach([most('in'), -most('out')], { round: false }); });
 /** Both stand in one field: the balance above, the flows under it, each on its own stretch. */
 const up = (y) => (y === null ? null : y * share.value);
 const under = (y) => (y === null ? null : share.value + 0.06 + y * (0.94 - share.value));
-const line = computed(() => linePath([...props.days.map((day) => day.balance), ...props.ahead.map(() => null)], balance.value, 'step'));
+const lastPast = computed(() => props.days.map((day) => day.balance));
+const line = computed(() => linePath([...lastPast.value, ...props.ahead.map(() => null)], balance.value, props.shape));
+const pool = computed(() => areaPath([...lastPast.value, ...props.ahead.map(() => null)], balance.value, props.shape));
+/** The way ahead begins where the last known day ends. */
+const way = computed(() => linePath(levels.value.map((value, index) => (index >= past.value - 1 ? value : null)), balance.value, props.shape));
+const maybe = computed(() => bandShapes(levels.value.map((value, index) => (index >= past.value - (props.shape === 'step' ? 0 : 1) && known(value) !== null ? 0 : null)), levels.value.map((value, index) => (index >= past.value - (props.shape === 'step' ? 0 : 1) ? value : null)), { ...balance.value }, props.shape === 'soft' ? 'straight' : props.shape));
+/** The lowest there is, and the last: each says its figure, unless they are one. */
+const told = computed(() => {
+    const there = levels.value.map((value, index) => ({ index, value: known(value) })).filter(({ value }) => value !== null);
+    if (there.length < 2) return [];
+    const lowest = there.reduce((one, other) => (other.value < one.value ? other : one));
+
+    return lowest.value < 0 ? [{ ...lowest, y: up(down(lowest.value, balance.value)), isLow: true }] : [];
+});
 const field = computed(() => { const one = balance.value; return { low: one.high - one.span / share.value, high: one.high, span: one.span / share.value, ticks: one.ticks }; });
 const bars = computed(() => props.days.map((day) => ['in', 'out'].map((side) => {
     const amount = size(day[side]);
@@ -63,12 +86,12 @@ function read(index) {
     if (index >= past.value) return { name: one.name, note: t('chart.kit.forecast'), lines: ['high', 'middle', 'low'].map((key) => ({ key, name: t(`chart.kit.${key}`), text: say.full(one[key]) })) };
 
     return { name: one.name, lines: [
-        { key: 'balance', name: t('chart.kit.balance'), text: say.full(one.balance), look: 'line' },
+        { key: 'balance', name: t('chart.kit.balance'), text: say.full(one.balance), look: 'solid' },
         ...(hasFlows.value ? [{ key: 'in', name: t('chart.kit.in'), text: say.full(one.in), look: 'solid', colour: 'var(--in)' }, { key: 'out', name: t('chart.kit.out'), text: say.full(size(one.out) === null ? null : `-${String(one.out).replace(/^[-−]/, '')}`.replace(/^-(0(\.0*)?)$/, '$1')), look: 'solid', colour: 'var(--out)' }] : []),
     ] };
 }
 const legend = computed(() => [
-    { key: 'balance', name: t('chart.kit.balance'), look: 'line' },
+    { key: 'balance', name: t('chart.kit.balance'), look: 'solid', colour: 'azure' },
     ...(hasFlows.value ? [{ key: 'in', name: t('chart.kit.in'), colour: 'var(--in)' }, { key: 'out', name: t('chart.kit.out'), colour: 'var(--out)' }] : []),
     ...(props.ahead.length > 0 ? [{ key: 'ahead', name: t('chart.kit.forecast'), look: 'hatched' }] : []),
 ]);
@@ -82,49 +105,75 @@ const table = computed(() => props.table ?? {
 });
 
 const picture = ref(null);
+const id = `cash-${useId()}`;
 let become = null;
 watch(line, () => { become = picture.value ? fades(picture.value) : null; }, { flush: 'pre' });
 watch(line, () => { become?.(); become = null; }, { flush: 'post' });
 </script>
 
 <template>
-  <ChartFrame v-bind="frameOf(props)" :legend="legend" :notes="said" :table="table" :height="height" :state="state === 'ready' && all.length === 0 ? 'empty' : state">
-    <Plot v-model:at="at" :count="all.length" :height="height" :scale="field" :tick="say.tick" :names="all.map((one) => one.short ?? one.name)" :read="read" :to="(index) => all[index]?.to ?? null" :label="label || title || ''" band>
+  <ChartFrame v-bind="frameOf(props)" :quiet="quiet" shape="course" :legend="legend" :notes="said" :table="table" :height="height" :state="state === 'ready' && all.length === 0 ? 'empty' : state">
+    <div :style="toneOf('azure')" class="bal__all">
+    <Plot v-model:at="at" :count="all.length" :height="height" :scale="field" :tick="quiet ? null : say.tick" :names="all.map((one) => one.short ?? one.name)" :no-names="!names" :read="read" :to="(index) => all[index]?.to ?? null" :label="label || title || ''" band>
       <template #default="{ at: touched, width }">
-        <svg ref="picture" class="bal" :style="{ blockSize: percent(share) }" :viewBox="`0 0 ${FIELD} ${FIELD}`" preserveAspectRatio="none"><path :d="line" /></svg>
-        <i v-if="hasFlows" class="bal__nought" :style="{ insetBlockStart: percent(nought), inlineSize: percent(past / all.length) }" />
-        <span class="bal__days" :class="{ 'is-thin': width / all.length < 9 }">
-          <span v-for="(pair, index) in bars" :key="index"><i v-for="bar in pair" :key="bar.side" :class="`is-${bar.side}`" :style="{ insetBlockStart: percent(bar.at), blockSize: percent(bar.length) }" /><i v-if="hasFlows && pair.length === 0" class="is-shut" :style="{ insetBlockStart: percent(nought) }" /></span>
+        <svg ref="picture" class="bal" :style="{ blockSize: percent(share) }" :viewBox="`0 0 ${FIELD} ${FIELD}`" preserveAspectRatio="none">
+          <defs>
+            <linearGradient :id="`${id}-pool`" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" :y2="FIELD"><stop offset="0" class="bal__high" /><stop :offset="nil" class="bal__edge" /><stop :offset="nil" class="bal__warm" /><stop offset="1" class="bal__fire" /></linearGradient>
+            <linearGradient :id="`${id}-line`" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" :y2="FIELD"><stop :offset="nil" class="bal__water" /><stop :offset="nil" class="bal__missing" /></linearGradient>
+          </defs>
+          <path :d="pool" class="mk--in" :fill="`url(#${id}-pool)`" />
+          <path class="bal__way" :d="way" :stroke="`url(#${id}-line)`" />
+          <path class="bal__line" :d="line" :stroke="`url(#${id}-line)`" />
+        </svg>
+        <span class="bal__field" :style="{ blockSize: percent(share) }"><i v-for="(one, index) in maybe" :key="index" class="bal__maybe" :style="{ clipPath: one, '--nil': percent(nil) }" /></span>
+        <i v-if="isFromNought" class="bal__nil" :style="{ insetBlockStart: percent(up(nil)) }" />
+        <span class="bal__days" :class="{ 'is-thin': width / all.length < 9 }" :style="{ '--round': `${Math.min(8, width / all.length / 3)}px` }">
+          <span v-for="(pair, index) in bars" :key="index" :style="{ '--n': all.length > 40 ? index / 6 : index }"><i v-for="bar in pair" :key="bar.side" class="mk" :class="bar.side === 'in' ? 'is-in mk--up' : 'is-out is-foot mk--down'" :style="{ insetBlockStart: percent(bar.at), blockSize: percent(bar.length) }" /><i v-if="hasFlows && pair.length === 0" class="is-shut" :style="{ insetBlockStart: percent(nought) }" /></span>
         </span>
+        <i v-if="hasFlows" class="bal__nought" :style="{ insetBlockStart: percent(nought), inlineSize: percent(past / all.length) }" />
         <template v-for="one in pills" :key="one.index">
           <i v-if="one.at !== null" class="bal__pill" :class="{ 'is-at': one.index === touched }" :style="{ '--x': one.index, insetBlockStart: percent(one.at), blockSize: percent(one.length) }" />
-          <i v-if="one.middle !== null" class="bal__middle" :style="{ '--x': one.index, insetBlockStart: percent(one.middle) }" />
         </template>
         <i v-if="ahead.length > 0 && past > 0" class="bal__today" :style="{ insetInlineStart: percent(past / all.length) }" />
-        <i v-if="last >= 0" class="bal__dot" :style="{ insetInlineStart: percent(touched !== null && touched < past && known(days[touched].balance) !== null ? place(touched) : (last + 1) / all.length), insetBlockStart: percent(up(down(days[touched !== null && touched < past && known(days[touched].balance) !== null ? touched : last].balance, balance))) }" />
+        <b v-for="one in told" v-show="touched === null" :key="one.index" class="bal__told" :style="{ '--x': place(one.index), insetBlockStart: percent(one.y) }">{{ say.short(one.value) }}</b>
+        <i v-if="last >= 0 || touched !== null" class="bal__dot" :class="{ 'is-at': touched !== null }" v-show="known(levels[touched ?? last]) !== null" :style="{ insetInlineStart: percent(place(touched ?? last)), insetBlockStart: percent(up(down(levels[touched ?? last], balance))) }" />
       </template>
     </Plot>
+    </div>
   </ChartFrame>
 </template>
 
 <style scoped>
-.bal { position: absolute; inset-block-start: 0; inset-inline: 0; inline-size: 100%; overflow: visible; }
-.bal path { fill: none; stroke: var(--text); stroke-width: 2.25; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.bal__nought { position: absolute; inset-inline-start: 0; block-size: 1px; background: var(--line); }
+.bal, .bal__field { position: absolute; inset-block-start: 0; inset-inline: 0; inline-size: 100%; overflow: visible; }
+.bal__high { stop-color: var(--azure-hue); stop-opacity: 0.78; }
+.bal__edge { stop-color: var(--azure-hue); stop-opacity: 0.1; }
+.bal__warm { stop-color: var(--coral-hue); stop-opacity: 0.22; }
+.bal__fire { stop-color: var(--coral-hue); stop-opacity: 0.85; }
+.bal__water { stop-color: var(--azure-lit); }
+.bal__missing { stop-color: var(--coral-hue); }
+.bal__line, .bal__way { fill: none; stroke-width: 3.2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.bal__way { stroke-width: 2.6; stroke-dasharray: 7 6; }
+.bal__maybe { position: absolute; inset: 0; opacity: 0.55; background: repeating-linear-gradient(135deg, var(--behind) 0 5px, transparent 5px 8px), linear-gradient(180deg, var(--azure-hue) var(--nil), var(--coral-hue) var(--nil)); }
+.block .bal__maybe { background: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--on) 55%, transparent) 5px 8px); }
+.block :is(.bal__water, .bal__missing) { stop-color: var(--on); }
+.block :is(.bal__high, .bal__edge, .bal__warm, .bal__fire) { stop-color: var(--on); stop-opacity: 0.2; }
+.bal__nil, .bal__nought { position: absolute; inset-inline-start: 0; block-size: 0; border-block-start: 1.5px solid var(--rest-lit); }
+.bal__nil { inset-inline-end: 0; }
 .bal__days { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); pointer-events: none; }
 .bal__days > span { position: relative; }
-.bal__days i { position: absolute; inset-inline: max(18%, calc(50% - 9px)); border-radius: 6px; }
-.bal__days.is-thin i { inset-inline: 8%; border-radius: 1px; }
-.is-in { background: var(--in); margin-block-start: -1px; }
-.is-out { background: var(--out); margin-block-start: 1px; }
+.bal__days i { position: absolute; inset-inline: max(14%, calc(50% - 11px)); border-radius: var(--round) var(--round) 2px 2px; }
+.bal__days i.is-foot { border-radius: 2px 2px var(--round) var(--round); }
+.bal__days.is-thin i { inset-inline: 8%; }
+.bal__days .is-in { margin-block-start: -2px; }
+.bal__days .is-out { --a: var(--coral-lit); --b: var(--coral-hue); --c: var(--coral-deep); margin-block-start: 3px; }
 /* A day on which nothing moved, which is not a day nobody knows. */
-.bal__days i.is-shut { inset-inline: calc(50% - 2.5px); inline-size: 5px; block-size: 5px; margin-block-start: -2px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--edge); }
+.bal__days i.is-shut { inset-inline: calc(50% - 2.5px); inline-size: 5px; block-size: 5px; margin-block-start: -2px; border-radius: 50%; background: var(--rest-lit); }
 .bal__days.is-thin i.is-shut { display: none; }
-.bal__pill, .bal__middle { position: absolute; inset-inline-start: 0; inline-size: calc(100% / var(--count)); transform: translateX(calc(var(--x) * 100%)); }
-.bal__pill::before { content: ''; position: absolute; inset-block: 0; inset-inline: max(14%, calc(50% - 9px)); border-radius: 999px; background: var(--hatching); box-shadow: inset 0 0 0 1px var(--edge); }
-.bal__pill.is-at::before { color: var(--text); background: var(--hatching-own); box-shadow: inset 0 0 0 1px var(--text); }
-.bal__middle { block-size: 0; }
-.bal__middle::before { content: ''; position: absolute; inset-inline: max(14%, calc(50% - 9px)); inset-block-start: -1px; block-size: 2px; background: var(--text); }
-.bal__today { position: absolute; inset-block: -6px 0; border-inline-start: 1.5px dotted var(--edge); }
-.bal__dot { position: absolute; inline-size: 10px; block-size: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--text); box-shadow: 0 0 0 3px var(--behind); }
+.bal__pill { position: absolute; inset-inline-start: 0; inline-size: calc(100% / var(--count)); transform: translateX(calc(var(--x) * 100%)); }
+.bal__pill::before { content: ''; position: absolute; inset-block: 0; inset-inline: max(16%, calc(50% - 10px)); border-radius: 999px; background: repeating-linear-gradient(135deg, var(--a) 0 2.4px, transparent 2.4px 6px); box-shadow: 0 0 0 2px var(--behind), inset 0 0 0 1.5px var(--a); }
+.bal__pill.is-at::before { background: var(--now); }
+.bal__today { position: absolute; inset-block: -6px 0; border-inline-start: 1.5px dotted var(--text-3); }
+.bal__told { position: absolute; z-index: 1; inset-inline-start: 0; padding: 2px 12px; border-radius: 14px; background: var(--now); color: var(--on-now); font-size: var(--type-1); font-weight: var(--weight-name); line-height: 1.45; white-space: nowrap; transform: translate(clamp(0px, calc(var(--x) * 100cqw - 50%), calc(100cqw - 100%)), calc(-100% - 12px)); }
+.bal__dot { position: absolute; z-index: 1; inline-size: 13px; block-size: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; background: var(--bone); box-shadow: 0 0 0 4px var(--behind); }
+.bal__dot.is-at { background: var(--now); }
 </style>

@@ -14,6 +14,7 @@ import { isolateFigures } from '../figureText.js';
 import { useI18n } from '../../i18n/index.js';
 import { useOpening } from './pointer.js';
 import { frameProps } from './say.js';
+import { toneOf } from './looks.js';
 
 const props = defineProps({
     ...frameProps,
@@ -26,6 +27,10 @@ const props = defineProps({
     height: { type: Number, default: 240 },
     /** A part of another drawing, whose frame has the table. */
     bare: { type: Boolean, default: false },
+    /** In a small tile: no button and no legend, and the table is there for a screen reader. */
+    quiet: { type: Boolean, default: false },
+    /** What it looks like while it waits: `columns`, `course`, `bars`, `round`, `cells`. */
+    shape: { type: String, default: 'columns' },
 });
 const compare = defineModel('compare', { type: Boolean, default: false });
 
@@ -38,7 +43,7 @@ const recordsAt = computed(() => (props.records ? opens(props.records) : null));
 const hasHead = computed(() => Boolean(props.title) || (Boolean(props.period) && about.value.length > 0));
 const hasTable = computed(() => isReady.value && !props.bare && (props.table?.rows.length ?? 0) > 0);
 const said = computed(() => [props.partly, ...props.notes].filter(Boolean));
-const canAct = computed(() => isReady.value && !props.bare && (hasTable.value || props.canCompare || recordsAt.value !== null));
+const canAct = computed(() => isReady.value && !props.bare && !props.quiet && (hasTable.value || props.canCompare || recordsAt.value !== null));
 </script>
 
 <template>
@@ -51,11 +56,14 @@ const canAct = computed(() => isReady.value && !props.bare && (hasTable.value ||
         <FrameActs v-if="canAct" v-model:compare="compare" v-model:table="isTable" :can-compare="canCompare" :records="recordsAt" :has-table="hasTable" />
       </div>
     </figcaption>
-    <ul v-if="legend.length > 0 && isReady" class="drawn__legend">
-      <li v-for="one in legend" :key="one.key"><i class="drawn__key" :class="`is-${one.look ?? 'solid'}`" :style="one.colour ? { '--of': one.colour } : null" aria-hidden="true" /><span>{{ isolateFigures(one.name) }}</span></li>
+    <ul v-if="legend.length > 0 && isReady && !quiet" class="drawn__legend">
+      <li v-for="one in legend" :key="one.key"><i class="drawn__key" :class="`is-${one.look ?? 'solid'}`" :style="one.colour ? { '--of': one.colour, ...toneOf(one.colour) } : null" aria-hidden="true" /><span>{{ isolateFigures(one.name) }}</span></li>
     </ul>
 
-    <div v-if="state === 'loading'" class="drawn__wait" :style="{ blockSize: `${height}px` }" role="status" :aria-label="t('states.loading')"><i v-for="at in 9" :key="at" aria-hidden="true" /></div>
+    <div v-if="state === 'loading'" class="drawn__wait" :class="`is-${shape}`" :style="{ blockSize: `${height}px` }" role="status" :aria-label="t('states.loading')">
+      <svg v-if="shape === 'course'" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26C8 26 10 14 18 15S30 27 38 25 50 9 60 11 72 23 80 20 92 6 100 8V40H0Z" /></svg>
+      <template v-else><i v-for="at in { columns: 9, bars: 5, round: 1, cells: 24 }[shape]" :key="at" aria-hidden="true" /></template>
+    </div>
     <StateBlock v-else-if="state === 'wrong'" state="error" :body="words" :retryable="again !== null" @retry="again?.()" />
     <p v-else-if="state === 'empty'" class="drawn__empty">{{ isolateFigures(words ?? t('table.noResults')) }}</p>
     <template v-else>
@@ -82,41 +90,39 @@ const canAct = computed(() => isReady.value && !props.bare && (hasTable.value ||
 </template>
 
 <style>
-/*
- * What every drawing shares. One rule of texture holds in the whole product: solid happened; hatched did not, or is
- * not known; grooves are what is under the finger. It stands here once, for all of them.
- */
-.drawn, .texture {
-    --hatching: repeating-linear-gradient(135deg, var(--edge) 0 1.5px, transparent 1.5px 6px);
-    /* The same in the colour of whatever it lies on. */
-    --hatching-own: repeating-linear-gradient(135deg, currentColor 0 1.5px, transparent 1.5px 6px);
-    --behind: var(--tile);
-    --shade: color-mix(in srgb, var(--scrim) 45%, transparent);
-    --grooves: repeating-linear-gradient(0deg, color-mix(in srgb, var(--on-bone) 45%, transparent) 0 1px, transparent 1px 5px);
-    --grooves-across: repeating-linear-gradient(90deg, color-mix(in srgb, var(--on-bone) 45%, transparent) 0 1px, transparent 1px 5px);
-}
 .drawn { contain: layout style; display: flex; flex-direction: column; margin: 0; min-inline-size: 0; inline-size: 100%; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); font-variant-numeric: tabular-nums; }
 .drawn__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-4); min-block-size: 32px; margin-block-end: var(--space-3); }
-.drawn__title { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-head); color: var(--text); text-wrap: pretty; }
+.drawn__title { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); color: var(--text); text-wrap: pretty; }
 .drawn__side { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; min-inline-size: 0; gap: var(--space-2); margin-inline-start: auto; }
 .drawn__about { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 var(--space-3); margin: 0; font-size: var(--type-0); color: var(--text-3); }
 .drawn__legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0 0 var(--space-3); padding: 0; list-style: none; font-size: var(--type-0); color: var(--text-2); }
 .drawn__legend li { display: inline-flex; align-items: center; gap: 6px; min-inline-size: 0; }
-.drawn__key { flex: none; inline-size: 16px; block-size: 10px; border-radius: 3px; background: var(--of, var(--body)); }
-.drawn__key.is-solid { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--edge) 55%, transparent); }
-.drawn__key.is-hatched { background: repeating-linear-gradient(135deg, var(--of, var(--edge)) 0 1.5px, transparent 1.5px 4.5px); box-shadow: inset 0 0 0 1px var(--of, var(--edge)); }
-.drawn__key.is-line, .drawn__key.is-dashed { block-size: 0; border-radius: 0; border-block-start: 2px solid var(--of, var(--text)); background: none; }
+.drawn__key { flex: none; inline-size: 11px; block-size: 11px; border-radius: 4px; background: linear-gradient(180deg, var(--b), var(--b)); }
+.drawn__key.is-hatched { background: repeating-linear-gradient(135deg, var(--of, var(--hatch)) 0 1.5px, transparent 1.5px 4px); box-shadow: inset 0 0 0 1px var(--of, var(--hatch)); }
+.drawn__key.is-line, .drawn__key.is-dashed { inline-size: 16px; block-size: 0; border-radius: 0; border-block-start: 3px solid var(--of, var(--b)); background: none; }
 .drawn__key.is-dashed { border-block-start-style: dashed; }
-.drawn__key.is-dot { inline-size: 8px; block-size: 8px; border-radius: 50%; }
-.drawn__key:is(.is-square, .is-corner) { inline-size: 9px; block-size: 9px; border-radius: 2px; }
-.drawn__key.is-corner { rotate: 45deg; }
-.drawn__key.is-ring { inline-size: 9px; block-size: 9px; border-radius: 50%; background: none; box-shadow: inset 0 0 0 2px var(--of, var(--text)); }
+.drawn__key.is-dot { border-radius: 50%; }
+.drawn__key.is-corner { inline-size: 9px; block-size: 9px; rotate: 45deg; border-radius: 2px; }
+.drawn__key.is-ring { border-radius: 50%; background: none; box-shadow: inset 0 0 0 2.5px var(--of, var(--b)); }
 .drawn__body { position: relative; min-inline-size: 0; }
 .drawn__empty { margin: 0; padding-block: var(--space-5); color: var(--text-2); font-size: var(--type-2); }
-.drawn__wait { display: flex; align-items: flex-end; gap: 2%; padding-block-end: 28px; opacity: 0.8; }
-.drawn__wait i { flex: 1; block-size: 46%; border-radius: 12px 12px 4px 4px; background: var(--up); }
+/* The shape of what will stand there, and a light that passes over it three times. */
+.drawn__wait { position: relative; overflow: hidden; display: flex; align-items: flex-end; gap: 2%; padding-block-end: 28px; }
+.drawn__wait i { flex: 1; block-size: 46%; border-radius: 12px 12px 4px 4px; background: linear-gradient(180deg, color-mix(in srgb, var(--b) 26%, transparent), color-mix(in srgb, var(--b) 7%, transparent)); }
 .drawn__wait i:nth-child(3n + 1) { block-size: 62%; }
-.drawn__wait i:nth-child(4n) { block-size: 78%; }
+.drawn__wait i:nth-child(4n) { block-size: 82%; }
+.drawn__wait svg { inline-size: 100%; block-size: 100%; fill: color-mix(in srgb, var(--b) 16%, transparent); }
+.drawn__wait.is-bars { flex-direction: column; align-items: stretch; justify-content: space-evenly; padding: 0; }
+.drawn__wait.is-bars i { flex: none; block-size: 20px; border-radius: 10px; inline-size: 92%; }
+.drawn__wait.is-bars i:nth-child(2) { inline-size: 71%; } .drawn__wait.is-bars i:nth-child(3) { inline-size: 54%; } .drawn__wait.is-bars i:nth-child(4) { inline-size: 36%; } .drawn__wait.is-bars i:nth-child(5) { inline-size: 22%; }
+.drawn__wait.is-round { align-items: center; justify-content: center; padding: 0; }
+.drawn__wait.is-round i { flex: none; block-size: 82%; aspect-ratio: 1; border-radius: 50%; background: none; border: 24px solid color-mix(in srgb, var(--b) 18%, transparent); }
+.drawn__wait.is-cells { flex-wrap: wrap; align-content: space-evenly; gap: 5px; padding: 0; }
+.drawn__wait.is-cells i { flex: 0 0 calc(12.5% - 5px); block-size: calc(33% - 5px); border-radius: 9px; }
+@media (prefers-reduced-motion: no-preference) {
+    .drawn__wait::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--behind) 60%, transparent), transparent); transform: translateX(-100%); animation: wait-over 1.5s ease-in-out 0.2s 3; }
+}
+@keyframes wait-over { to { transform: translateX(100%); } }
 .drawn__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); min-block-size: 32px; margin-block-start: var(--space-1); }
 .drawn__notes { min-inline-size: 0; color: var(--text-3); font-size: var(--type-0); }
 .drawn__notes p { margin: 0; padding-block: 2px; max-inline-size: 68ch; }
@@ -126,11 +132,9 @@ const canAct = computed(() => isReady.value && !props.bare && (hasTable.value ||
 .drawn__table th { text-align: start; color: var(--text-2); }
 .drawn__table thead th { position: sticky; inset-block-start: 0; border: 0; background: var(--behind); color: var(--text-3); font-size: var(--type-0); }
 /* Amounts end at the right of their column in both languages, so that their points stand under one another. */
-.drawn__table td { direction: ltr; text-align: end; }
+.drawn__table td { direction: ltr; text-align: end; font-weight: 550; }
 .drawn__table thead th:not(:first-child) { direction: ltr; text-align: end; }
-.drawn__float { background: var(--float); color: var(--text); border-radius: var(--corner-inner); box-shadow: 0 12px 32px var(--shade); }
 .drawn__clip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .drawn__two { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
 .drawn__table:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
-@media (forced-colors: active) { .drawn i { forced-color-adjust: none; } }
 </style>

@@ -39,7 +39,7 @@ const drawn = computed(() => props.lines.slice(0, 2).map((line, order) => {
     const isWhole = at.every(Boolean);
     const sides = at.map((one, index) => [one, at[(index + 1) % at.length]]).filter(([one, next]) => one && next).map(([one, next]) => `M${one.map((n) => n.toFixed(2)).join(' ')}L${next.map((n) => n.toFixed(2)).join(' ')}`).join('');
 
-    return { ...line, at, colour: props.lines.length === 1 ? 'var(--text)' : hueOf(order), d: isWhole ? `${at.map((one, index) => `${index === 0 ? 'M' : 'L'}${one.map((n) => n.toFixed(2)).join(' ')}`).join('')}Z` : sides, isWhole, isDashed: order > 0 };
+    return { ...line, at, colour: line.colour ?? (props.lines.length === 1 ? 'var(--b)' : hueOf(order)), d: isWhole ? `${at.map((one, index) => `${index === 0 ? 'M' : 'L'}${one.map((n) => n.toFixed(2)).join(' ')}`).join('')}Z` : sides, isWhole, isDashed: order > 0 };
 }));
 const names = computed(() => props.measures.map((measure, index) => { const [x, y] = place(index, 1); return { ...measure, index, x: x / R, y: y / R, figures: props.lines.slice(0, 2).map((line) => say.short(line.values[index])) }; }));
 const legend = computed(() => (props.lines.length > 1 ? drawn.value.map((line) => ({ key: line.key, name: line.name, look: line.isDashed ? 'dashed' : 'line', colour: line.colour })) : []));
@@ -52,17 +52,18 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), ...pro
     <div class="shape" :style="{ maxInlineSize: `${size}px` }" aria-hidden="true"><div class="shape__in">
       <div class="shape__field">
         <svg viewBox="-104 -104 208 208">
+          <path class="shape__ring is-ground" :d="ring(1)" />
           <path v-for="share in RINGS" :key="share" class="shape__ring" :d="ring(share)" />
           <path v-for="one in names" :key="one.key" class="shape__ring" :d="`M0 0L${place(one.index, 1).join(' ')}`" />
           <g v-for="line in drawn" :key="line.key" :style="{ '--of': line.colour }">
             <path class="shape__line" :class="{ 'is-whole': line.isWhole, 'is-dashed': line.isDashed }" :d="line.d" />
-            <template v-for="(one, index) in line.at" :key="index"><circle v-if="one" :cx="one[0]" :cy="one[1]" :r="near === index ? 5 : 3.2" /></template>
+            <template v-for="(one, index) in line.at" :key="index"><circle v-if="one" :cx="one[0]" :cy="one[1]" :r="near === index ? 6.5 : 4.6" /></template>
           </g>
         </svg>
         <!-- The scale goes up the first of them, and every ring is written once. -->
         <b v-for="share in [0.5, 1]" :key="share" class="shape__tick" :style="{ insetBlockStart: percent(0.5 - share * 0.48) }">{{ say.tick(low + (high - low) * share) }}</b>
       </div>
-      <p v-for="one in names" :key="one.key" class="shape__name" :class="{ 'is-at': near === one.index }" :style="{ '--x': one.x.toFixed(4), '--y': one.y.toFixed(4) }" @pointerenter="near = one.index" @pointerleave="near = null"><span>{{ isolateFigures(one.name) }}</span><strong><i v-for="(figure, order) in one.figures" :key="order" :style="{ color: lines.length > 1 ? drawn[order].colour : null }">{{ figure }}</i></strong></p>
+      <p v-for="one in names" :key="one.key" class="shape__name" :class="{ 'is-at': near === one.index }" :style="{ '--x': one.x.toFixed(4), '--y': one.y.toFixed(4) }" @pointerenter="near = one.index" @pointerleave="near = null"><span>{{ isolateFigures(one.name) }}</span><strong><i v-for="(figure, order) in one.figures" :key="order" :class="{ 'is-of': lines.length > 1 }" :style="{ '--of': drawn[order].colour }">{{ figure }}</i></strong></p>
     </div></div>
   </ChartFrame>
 </template>
@@ -73,12 +74,14 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), ...pro
 .shape__field { position: absolute; inset-block-start: calc(50% - 28cqw); inset-inline-start: 22cqw; inline-size: 56cqw; }
 .shape svg { display: block; inline-size: 100%; overflow: visible; }
 .shape svg:dir(rtl) { transform: scaleX(-1); }
-.shape__ring { fill: none; stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.shape__line { fill: none; stroke: var(--of); stroke-width: 2.25; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.shape__line.is-whole { fill: color-mix(in srgb, var(--of) 14%, transparent); }
-.shape__line.is-dashed { stroke-dasharray: 6 4; }
-.shape circle { fill: var(--of); }
-.shape__tick { position: absolute; inset-inline-start: calc(50% + 5px); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-tight); color: var(--text-3); transform: translateY(-2px); }
+.shape__ring { fill: none; stroke: var(--rest); stroke-width: 1.2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.shape__ring.is-ground { fill: color-mix(in srgb, var(--ring-rest) 45%, transparent); stroke: none; }
+.shape__line { fill: none; stroke: var(--of); stroke-width: 3; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.shape__line.is-whole { fill: color-mix(in srgb, var(--of) 34%, transparent); }
+.shape__line.is-dashed { stroke-dasharray: 7 6; }
+.shape__line.is-dashed.is-whole { fill: color-mix(in srgb, var(--of) 16%, transparent); }
+.shape circle { fill: var(--of); stroke: var(--behind); stroke-width: 2; }
+.shape__tick { position: absolute; inset-inline-start: calc(50% + 5px); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-tight); padding: 1px 4px; border-radius: 5px; background: color-mix(in srgb, var(--behind) 70%, transparent); color: var(--text-2); transform: translateY(-2px); }
 .shape__name {
     --way: 1;
     position: absolute; inset-block-start: 50%; inset-inline-start: 50%; inline-size: 28cqw; margin: 0; text-align: center; font-size: var(--type-0); line-height: var(--leading-head); color: var(--text-2); transform: translate(calc(var(--way) * (var(--x) * 38cqw - 50%)), calc(var(--y) * (27cqw + 26px) - 50%));
@@ -86,7 +89,8 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), ...pro
 .shape__name:dir(rtl) {
     --way: -1;
 }
-.shape__name strong { display: flex; justify-content: center; gap: 8px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
-.shape__name strong i { font-style: normal; }
+.shape__name strong { display: flex; justify-content: center; gap: 8px; font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); }
+.shape__name strong i { font-style: normal; white-space: nowrap; }
+.shape__name strong i.is-of::before { content: ''; display: inline-block; inline-size: 9px; block-size: 9px; margin-inline-end: 5px; border-radius: 3px; background: var(--of); }
 .shape__name.is-at { color: var(--text); }
 </style>
