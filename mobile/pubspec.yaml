@@ -42,9 +42,13 @@ flutter:
     - family: Alexandria
       fonts:
         - asset: assets/fonts/Alexandria.ttf
+    - family: Geist
+      fonts:
+        - asset: assets/fonts/Geist.ttf
   assets:
     - assets/
     - assets/fonts/OFL.txt
+    - assets/fonts/GEIST-OFL.txt
     - assets/fonts/LUCIDE.txt
     - assets/office/
     - assets/office/faces/

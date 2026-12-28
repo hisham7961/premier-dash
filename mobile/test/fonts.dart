@@ -69,6 +69,7 @@ Future<void> loadTestFonts() async {
   final lucide = lucideIcons();
   final faces = {
     testFont: ['assets/fonts/Alexandria.ttf'],
+    figureFont: ['assets/fonts/Geist.ttf'],
     'DejaVuMono': ['/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf'],
     if (icons != null) 'MaterialIcons': [icons],
     if (lucide != null) 'packages/lucide_icons_flutter/Lucide': [lucide],
@@ -146,8 +147,11 @@ ThemeData withTestFont(ThemeData base, {String font = testFont}) {
   );
 }
 
-/// The app's own typeface.
+/// The app's own typeface for Arabic.
 const testFont = 'Alexandria';
+
+/// And the one for Latin letters and figures.
+const figureFont = 'Geist';
 
 /// What an Android handset draws Latin letters and figures with. The SDK keeps it beside the icons.
 const handsetFont = 'Roboto';

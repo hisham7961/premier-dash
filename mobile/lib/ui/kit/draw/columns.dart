@@ -216,13 +216,21 @@ class _Columns extends Painted {
               topRight: square,
             );
       if (one.isHatched) {
-        notYet(canvas, area, color: index == chosen ? shades.bone : null);
+        notYet(canvas, area, color: index == chosen ? shades.accentInk : null);
       } else if (index == chosen) {
         bone(canvas, area);
-      } else if (isUp || goodIsUp == null) {
-        column(canvas, area);
       } else {
-        canvas.drawRRect(area, Paint()..color = goodIsUp! ? shades.outflow : shades.inflow);
+        column(
+          canvas,
+          area,
+          isDown: !isUp,
+          strength: chosen == null ? 1 : 0.92,
+          hue: isUp || goodIsUp == null
+              ? null
+              : goodIsUp!
+              ? hues.coral
+              : hues.teal,
+        );
       }
     }
     if (line_ != null) {
@@ -329,14 +337,16 @@ class _Spark extends Painted {
     canvas.drawPath(
       path,
       Paint()
-        ..color = shades.text2
+        ..shader = own
+            .run(Alignment.centerRight, Alignment.centerLeft)
+            .createShader(Offset.zero & size)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.6
+        ..strokeWidth = 2.4
         ..strokeJoin = StrokeJoin.round
         ..strokeCap = StrokeCap.round,
     );
     if (values.last case final last?) {
-      canvas.drawCircle(Offset(size.width - 2, y(last)), 3, Paint()..color = shades.bone);
+      canvas.drawCircle(Offset(size.width - 2, y(last)), 3.4, Paint()..color = shades.text);
     }
   }
 }

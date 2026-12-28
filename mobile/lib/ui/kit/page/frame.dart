@@ -9,6 +9,7 @@ import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart' show ScreenTitle;
 import '../../widgets/states.dart' show SectionedPage, StateBlock;
 import '../head.dart';
+import '../light.dart';
 import '../panes.dart';
 import '../rows.dart' show FigureColumn;
 import '../said.dart';
@@ -99,10 +100,7 @@ class LongSheet extends StatelessWidget implements LongPiece {
   };
 
   Widget _sliver(BuildContext context) => DecoratedSliver(
-    decoration: BoxDecoration(
-      color: context.shades.tile,
-      borderRadius: BorderRadius.circular(Corner.tile),
-    ),
+    decoration: Skin.of(context),
     sliver: SliverPadding(
       padding: const EdgeInsets.fromLTRB(18, Space.one, 18, Space.two),
       sliver: SliverMainAxisGroup(

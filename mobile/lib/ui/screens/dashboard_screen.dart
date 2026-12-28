@@ -65,6 +65,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Scaffold(
       appBar: HeadBar(
         title: ScreenTitle(strings('dashboard.title')),
+        isNamedByOwner: true,
         actions: [
           SearchButton(auth: widget.auth, filters: widget.filters),
           FilterButton(filters: widget.filters),

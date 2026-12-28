@@ -1,5 +1,5 @@
-/// The companies under the thumb: whose figures the app shows now, the next one by a stroke, and all of
-/// them by a press.
+/// Whose figures the app shows now, at the head of its places and at the foot of the rail: the next company by a
+/// stroke, and all of them by a press.
 ///
 /// It chooses what the filter sheet chooses, through the same controller, so the choice is kept the same
 /// way and every page follows it.
@@ -16,7 +16,7 @@ import '../kit/kit.dart';
 import '../screens/filter_sheet.dart';
 import 'company_chip.dart';
 
-/// Says to what stands on a page that the companies are under the thumb already, so that no second
+/// Says to what stands on a page that the companies are at hand already, so that no second
 /// control for them stands in its head.
 class CompaniesAtHand extends InheritedWidget {
   const CompaniesAtHand({super.key, required super.child});
@@ -54,10 +54,13 @@ List<String> toldApart(List<String> names) {
 }
 
 class CompanySwitch extends StatefulWidget {
-  const CompanySwitch({super.key, required this.filters, this.isWide = false});
+  const CompanySwitch({super.key, required this.filters, this.isWide = false, this.title});
 
   final FiltersController filters;
   final bool isWide;
+
+  /// The name of the page, over whose figures it shows.
+  final Widget? title;
 
   @override
   State<CompanySwitch> createState() => _CompanySwitchState();
@@ -169,7 +172,9 @@ class _CompanySwitchState extends State<CompanySwitch> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _filters,
     builder: (context, _) {
-      if (!companyScopeControlVisible(_filters.available)) return const SizedBox.shrink();
+      if (!companyScopeControlVisible(_filters.available)) {
+        return widget.title ?? const SizedBox.shrink();
+      }
       final strings = Strings.of(context);
       final all = _choices.length;
       final now = _called(strings, _now);
@@ -184,6 +189,8 @@ class _CompanySwitchState extends State<CompanySwitch> {
         onTap: _choose,
         onStep: _step,
         isWide: widget.isWide,
+        title: widget.title,
+        about: widget.isWide ? null : strings('range.${_filters.preset}'),
       );
     },
   );

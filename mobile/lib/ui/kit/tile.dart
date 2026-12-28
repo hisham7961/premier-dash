@@ -4,21 +4,25 @@
 /// parts can be put together freely and the page still has two levels.
 library;
 
+import 'dart:math' as math;
+
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/strings.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/figure_text.dart';
 import 'act.dart';
+import 'light.dart';
 import 'signs.dart';
 
 /// What a tile is on its page.
 enum Rank {
-  /// The figure or the finding of the page. Graphite in the light theme as well.
+  /// The figure or the finding of the page. Black in the light theme as well.
   lead,
   usual,
 
-  /// The one thing that waits for this person. One on a screen.
+  /// The one thing that waits for this person: a block of lime. One on a screen.
   signal,
 
   /// Words on the page itself, with no ground under them.
@@ -94,11 +98,23 @@ class Tile extends StatelessWidget {
     this.rank = Rank.usual,
     this.padding = room,
     this.gap = Space.three,
+    this.matter,
+    this.block,
+    this.grip,
     required this.child,
   });
 
+  /// What it is about, for the hue of the drawing in it.
+  final HueStep Function(Spectrum hues)? matter;
+
+  /// Makes the whole of it a block of colour. One to three of them in a window, beside the one that needs somebody.
+  final HueStep Function(Spectrum hues)? block;
+
+  /// The corners taken out of it for its neighbours.
+  final Cuts? grip;
+
   /// The room every tile has inside.
-  static const room = EdgeInsets.fromLTRB(18, 18, 18, 20);
+  static const room = EdgeInsets.fromLTRB(20, 18, 20, 20);
 
   /// What it says, as a sentence where the answer holds one.
   final String? title;
@@ -120,29 +136,28 @@ class Tile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Graphite and the signal are the same ground in both themes, and what stands on them follows the ground.
-    final signal = context.shades.signal;
-    return switch (rank) {
-      Rank.lead => Theme(
-        data: AppTheme.ink(context),
-        child: Builder(builder: (context) => _tile(context, signal)),
-      ),
-      Rank.signal => Theme(
-        data: AppTheme.light(),
-        child: Builder(builder: (context) => _tile(context, signal)),
-      ),
-      _ => _tile(context, signal),
-    };
+    final hue = rank == Rank.signal ? context.hues.lime : block?.call(context.hues);
+    // What stands on black or on a block of colour follows its ground, in both themes.
+    final theme = hue != null
+        ? AppTheme.block(hue)
+        : rank == Rank.lead
+        ? AppTheme.ink(context)
+        : null;
+
+    return theme == null
+        ? _tile(context)
+        : Theme(
+            data: theme,
+            child: Builder(builder: _tile),
+          );
   }
 
-  Widget _tile(BuildContext context, Color signal) {
+  Widget _tile(BuildContext context) {
     final shades = context.shades;
     final isWithin = Ground.isUnder(context);
-    final isBare = rank == Rank.quiet || (isWithin && rank == Rank.usual);
-    final (ground, ink) = switch (rank) {
-      Rank.signal => (signal, shades.onSignal),
-      _ => (shades.tile, shades.text),
-    };
+    final hue = context.hues.block;
+    final isBare = rank == Rank.quiet || (isWithin && rank == Rank.usual && block == null);
+    final ink = shades.text;
     final body = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -152,7 +167,7 @@ class Tile extends StatelessWidget {
         // without saying so.
         if (title != null || about != null || beside != null) ...[
           Padding(
-            padding: EdgeInsetsDirectional.only(end: onOpen != null && !isBare ? 44 : 0),
+            padding: EdgeInsetsDirectional.only(end: onOpen != null && !isBare ? 46 : 0),
             child: Headline(title ?? '', about: about, beside: beside, ink: ink),
           ),
           SizedBox(height: gap),
@@ -169,15 +184,30 @@ class Tile extends StatelessWidget {
             );
     }
 
-    final surface = Material(
-      color: ground,
-      clipBehavior: Clip.antiAlias,
-      shape: onOpen == null
-          ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(Corner.tile))
-          : CutCorner(Directionality.of(context)),
-      textStyle: context.type.bodyMedium?.copyWith(color: rank == Rank.signal ? ink : null),
-      child: Ground(
-        child: Padding(padding: padding, child: body),
+    final stuff = hue != null
+        ? Stuff.block
+        : rank == Rank.lead
+        ? Stuff.ink
+        : Stuff.tile;
+    final cuts = Cuts(
+      topStart: grip?.topStart,
+      topEnd: onOpen == null ? grip?.topEnd : const Size.square(CutCorner.cut),
+      bottomStart: grip?.bottomStart,
+      bottomEnd: grip?.bottomEnd,
+    );
+    final content = matter == null ? body : InHue(matter!, child: body);
+    final surface = Skinned(
+      skin: Skin.of(
+        context,
+        stuff: stuff,
+        hue: hue,
+        shape: cuts.isEmpty ? null : CutCorner(Directionality.of(context), cuts: cuts),
+      ),
+      child: DefaultTextStyle.merge(
+        style: context.type.bodyMedium,
+        child: Ground(
+          child: Padding(padding: padding, child: content),
+        ),
       ),
     );
     if (onOpen == null) return surface;
@@ -188,17 +218,42 @@ class Tile extends StatelessWidget {
         PositionedDirectional(
           top: 0,
           end: 0,
-          child: RoundAct(
-            Signs.openIn,
-            ground: ground,
-            ink: ink,
-            size: 48,
+          child: _InTheCut(
             says:
                 openSays ?? '${Strings.of(context)('kit.open')}${title == null ? '' : ': $title'}',
             onPressed: () => onOpen!(context),
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The round button in the cut corner: of the same stuff as a plain tile, and black beside a block of colour.
+class _InTheCut extends StatelessWidget {
+  const _InTheCut({required this.says, required this.onPressed});
+
+  final String says;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final isPlain = context.hues.block == null && context.shades.page != Shades.dark.page;
+
+    return DecoratedBox(
+      decoration: Skin.of(
+        context,
+        stuff: isPlain ? Stuff.tile : Stuff.ink,
+        shape: const CircleBorder(),
+      ),
+      child: RoundAct(
+        Signs.openIn,
+        ground: const Color(0x00000000),
+        ink: isPlain ? context.shades.text : Shades.dark.text,
+        size: CutCorner.cut - CutCorner.gap,
+        says: says,
+        onPressed: onPressed,
+      ),
     );
   }
 }
@@ -230,7 +285,7 @@ class Headline extends StatelessWidget {
               child: Text(
                 whole(about!),
                 style: context.type.bodySmall?.copyWith(
-                  color: ink?.withValues(alpha: 0.72) ?? context.shades.text3,
+                  color: ink?.withValues(alpha: 0.78) ?? context.shades.text3,
                 ),
               ),
             ),
@@ -249,22 +304,62 @@ class Headline extends StatelessWidget {
   }
 }
 
-/// A tile whose upper end corner is cut out for a round button: the button stands in the hole, and the page
-/// is seen around it.
+/// The corners taken out of a piece, each as wide and as high as its neighbour and the gap need.
+@immutable
+class Cuts {
+  const Cuts({this.topStart, this.topEnd, this.bottomStart, this.bottomEnd});
+
+  final Size? topStart;
+  final Size? topEnd;
+  final Size? bottomStart;
+  final Size? bottomEnd;
+
+  bool get isEmpty =>
+      topStart == null && topEnd == null && bottomStart == null && bottomEnd == null;
+
+  Cuts operator *(double t) => Cuts(
+    topStart: topStart == null ? null : topStart! * t,
+    topEnd: topEnd == null ? null : topEnd! * t,
+    bottomStart: bottomStart == null ? null : bottomStart! * t,
+    bottomEnd: bottomEnd == null ? null : bottomEnd! * t,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is Cuts &&
+      other.topStart == topStart &&
+      other.topEnd == topEnd &&
+      other.bottomStart == bottomStart &&
+      other.bottomEnd == bottomEnd;
+
+  @override
+  int get hashCode => Object.hash(topStart, topEnd, bottomStart, bottomEnd);
+}
+
+/// The outline of a piece with corners taken out of it, for a round button or for a neighbour that grips into it. Every
+/// turn is round, inwards as well as outwards.
 class CutCorner extends ShapeBorder {
-  const CutCorner(this.way, {this.cut = 56, this.radius = Corner.tile, this.fillet = 18});
+  const CutCorner(
+    this.way, {
+    this.cuts = const Cuts(topEnd: Size.square(cut)),
+    this.radius = Corner.tile,
+  });
+
+  /// The room of a round button and the gap around it.
+  static const double cut = 56;
+
+  /// Between two pieces.
+  static const double gap = 10;
 
   final TextDirection way;
-  final double cut;
+  final Cuts cuts;
   final double radius;
-  final double fillet;
 
   @override
   EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
 
   @override
-  ShapeBorder scale(double t) =>
-      CutCorner(way, cut: cut * t, radius: radius * t, fillet: fillet * t);
+  ShapeBorder scale(double t) => CutCorner(way, cuts: cuts * t, radius: radius * t);
 
   @override
   Path getInnerPath(Rect rect, {TextDirection? textDirection}) => getOuterPath(rect);
@@ -272,35 +367,62 @@ class CutCorner extends ShapeBorder {
   @override
   Path getOuterPath(Rect rect, {TextDirection? textDirection}) {
     final (w, h) = (rect.width, rect.height);
-    final r = radius.clamp(0.0, h / 2);
-    if (w < cut * 2 || h < cut + fillet + r) {
-      return Path()..addRRect(RRect.fromRectAndRadius(rect, Radius.circular(r)));
+    Size? fit(Size? of) =>
+        of == null || of.width > w - 24 || of.height > h - 24 || of.isEmpty ? null : of;
+    final (ts, te) = (fit(cuts.topStart), fit(cuts.topEnd));
+    final (bs, be) = (fit(cuts.bottomStart), fit(cuts.bottomEnd));
+    final points = [
+      if (ts == null)
+        Offset.zero
+      else ...[
+        Offset(0, ts.height),
+        Offset(ts.width, ts.height),
+        Offset(ts.width, 0),
+      ],
+      if (te == null)
+        Offset(w, 0)
+      else ...[
+        Offset(w - te.width, 0),
+        Offset(w - te.width, te.height),
+        Offset(w, te.height),
+      ],
+      if (be == null)
+        Offset(w, h)
+      else ...[
+        Offset(w, h - be.height),
+        Offset(w - be.width, h - be.height),
+        Offset(w - be.width, h),
+      ],
+      if (bs == null)
+        Offset(0, h)
+      else ...[
+        Offset(bs.width, h),
+        Offset(bs.width, h - bs.height),
+        Offset(0, h - bs.height),
+      ],
+    ];
+    final isRight = way == TextDirection.rtl;
+    final turned = [
+      for (final at in points) rect.topLeft + (isRight ? Offset(w - at.dx, at.dy) : at),
+    ];
+    final path = Path();
+    for (final (index, at) in turned.indexed) {
+      final before = turned[(index + turned.length - 1) % turned.length];
+      final after = turned[(index + 1) % turned.length];
+      final (into, out) = (before - at, after - at);
+      final r = [radius, into.distance / 2, out.distance / 2].reduce(math.min);
+      final from = into.distance == 0 ? at : at + into / into.distance * r;
+      final to = out.distance == 0 ? at : at + out / out.distance * r;
+      index == 0 ? path.moveTo(from.dx, from.dy) : path.lineTo(from.dx, from.dy);
+      path.arcToPoint(
+        to,
+        radius: Radius.circular(r),
+        clockwise:
+            (at.dx - before.dx) * (after.dy - at.dy) - (at.dy - before.dy) * (after.dx - at.dx) > 0,
+      );
     }
-    final path = Path()
-      ..moveTo(r, 0)
-      ..lineTo(w - cut - fillet, 0)
-      ..arcToPoint(Offset(w - cut, fillet), radius: Radius.circular(fillet))
-      ..lineTo(w - cut, cut / 2)
-      ..arcToPoint(Offset(w - cut / 2, cut), radius: Radius.circular(cut / 2), clockwise: false)
-      ..lineTo(w - fillet, cut)
-      ..arcToPoint(Offset(w, cut + fillet), radius: Radius.circular(fillet))
-      ..lineTo(w, h - r)
-      ..arcToPoint(Offset(w - r, h), radius: Radius.circular(r))
-      ..lineTo(r, h)
-      ..arcToPoint(Offset(0, h - r), radius: Radius.circular(r))
-      ..lineTo(0, r)
-      ..arcToPoint(Offset(r, 0), radius: Radius.circular(r))
-      ..close();
-    final turned = way == TextDirection.rtl
-        ? path.transform(
-            (Matrix4.identity()
-                  ..translateByDouble(w, 0, 0, 1)
-                  ..scaleByDouble(-1, 1, 1, 1))
-                .storage,
-          )
-        : path;
 
-    return turned.shift(rect.topLeft);
+    return path..close();
   }
 
   @override
@@ -308,8 +430,126 @@ class CutCorner extends ShapeBorder {
 
   @override
   bool operator ==(Object other) =>
-      other is CutCorner && other.way == way && other.cut == cut && other.radius == radius;
+      other is CutCorner && other.way == way && other.cuts == cuts && other.radius == radius;
 
   @override
-  int get hashCode => Object.hash(way, cut, radius);
+  int get hashCode => Object.hash(way, cuts, radius);
+}
+
+/// Two pieces that grip into each other, one above the other: the foot of the upper one goes on beside the head of the
+/// lower one. Each is built with the corner that is to be taken out of it.
+class Gripping extends StatelessWidget {
+  const Gripping({
+    super.key,
+    required this.above,
+    required this.below,
+    this.share = 0.5,
+    this.deep = 62,
+  });
+
+  final Widget Function(Cuts cuts) above;
+  final Widget Function(Cuts cuts) below;
+
+  /// How much of the width the foot of the upper one keeps.
+  final double share;
+
+  /// How far they go into each other.
+  final double deep;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, room) {
+      const gap = CutCorner.gap;
+      final foot = ((room.maxWidth - gap) * share).roundToDouble();
+
+      return _Hooked(
+        overlap: deep - gap,
+        children: [
+          above(Cuts(bottomEnd: Size(room.maxWidth - foot, deep))),
+          below(Cuts(topStart: Size(foot + gap, deep))),
+        ],
+      );
+    },
+  );
+}
+
+class _Hooked extends MultiChildRenderObjectWidget {
+  const _Hooked({required this.overlap, required super.children});
+
+  final double overlap;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderHooked(overlap);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderHooked object) => object.overlap = overlap;
+}
+
+class _HookedData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderHooked extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _HookedData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _HookedData> {
+  _RenderHooked(this._overlap);
+
+  double _overlap;
+  set overlap(double value) {
+    if (value == _overlap) return;
+    _overlap = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _HookedData) child.parentData = _HookedData();
+  }
+
+  Size _set(BoxConstraints room, Size Function(RenderBox child, BoxConstraints room) lay) {
+    final own = BoxConstraints.tightFor(width: room.maxWidth);
+    var down = 0.0;
+    for (var child = firstChild; child != null; child = childAfter(child)) {
+      final size = lay(child, own);
+      if (child != firstChild) down -= _overlap;
+      if (lay == _lay) (child.parentData! as _HookedData).offset = Offset(0, down);
+      down += size.height;
+    }
+
+    return room.constrain(Size(room.maxWidth, down));
+  }
+
+  static Size _lay(RenderBox child, BoxConstraints room) {
+    child.layout(room, parentUsesSize: true);
+
+    return child.size;
+  }
+
+  @override
+  void performLayout() => size = _set(constraints, _lay);
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      _set(constraints, (child, room) => child.getDryLayout(room));
+
+  @override
+  double computeMinIntrinsicHeight(double width) => _high(width);
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => _high(width);
+
+  double _high(double width) {
+    var high = 0.0;
+    for (var child = firstChild; child != null; child = childAfter(child)) {
+      high += child.getMaxIntrinsicHeight(width) - (child == firstChild ? 0 : _overlap);
+    }
+
+    return high;
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) => defaultPaint(context, offset);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
 }

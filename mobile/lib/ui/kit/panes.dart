@@ -11,6 +11,7 @@ import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_theme.dart';
+import 'light.dart';
 
 class Panes extends StatefulWidget {
   const Panes({super.key, required this.child});
@@ -57,7 +58,8 @@ class _PanesState extends State<Panes> {
       settings: const RouteSettings(name: first),
       transitionDuration: Time.base,
       reverseTransitionDuration: Time.quick,
-      pageBuilder: (_, _, _) => page,
+      pageBuilder: (_, _, _) =>
+          page is CenterLight ? page : CenterLight(HouseCenter.overview, child: page),
       transitionsBuilder: (_, coming, _, child) => FadeTransition(opacity: coming, child: child),
     ),
     (route) => route.isFirst,

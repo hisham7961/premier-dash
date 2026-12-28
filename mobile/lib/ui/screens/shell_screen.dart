@@ -672,7 +672,7 @@ class _ShellScreenState extends State<ShellScreen> {
                   isHere: false,
                   onTap: () {
                     Navigator.of(sheet).pop();
-                    _goTo(_own(id, page()));
+                    _goTo(CenterLight(_areaOf(heading), child: _own(id, page())));
                   },
                 ),
             ],
@@ -682,6 +682,18 @@ class _ShellScreenState extends State<ShellScreen> {
   }
 
   final _panes = GlobalKey();
+
+  /// Whose light the pages of a group of the menu stand in.
+  static HouseCenter _areaOf(String group) => switch (group) {
+    'nav.groupCompliance' => HouseCenter.legal,
+    'nav.groupStrategy' => HouseCenter.strategy,
+    'nav.groupWorkforce' => HouseCenter.workforce,
+    'nav.groupEnterprise' => HouseCenter.enterprise,
+    'nav.groupPlanning' => HouseCenter.plans,
+    'nav.groupRecords' => HouseCenter.sales,
+    'nav.groupTools' => HouseCenter.tools,
+    _ => HouseCenter.overview,
+  };
 
   /// A page of the menu takes the place of the list, and not of what stands beside it.
   void _goTo(Widget page) {
@@ -762,8 +774,19 @@ class _ShellScreenState extends State<ShellScreen> {
     final pages = IndexedStack(
       key: _pages,
       index: index,
-      children: [for (final tab in tabs) tab.$2],
+      children: [
+        for (final (name, page, _) in tabs)
+          CenterLight(switch (name) {
+            'nav.sales' => HouseCenter.sales,
+            'nav.finance' => HouseCenter.finance,
+            'nav.inventory' => HouseCenter.stock,
+            _ => HouseCenter.overview,
+          }, child: page),
+      ],
     );
+    final mayAsk = _isOpen('assistant') && !widget.auth.fromOutside;
+    void ask() =>
+        openPage<void>(context, AssistantScreen(auth: widget.auth, filters: widget.filters));
     // An adviser from outside reads for one engagement at a time and chooses among no companies.
     Widget besideTheCompanies(Widget Function({required bool switches}) places) =>
         ListenableBuilder(
@@ -782,6 +805,7 @@ class _ShellScreenState extends State<ShellScreen> {
                 chosen: index,
                 onChoose: choose,
                 beside: switches ? CompanySwitch(filters: widget.filters, isWide: true) : null,
+                ask: mayAsk ? AskDisc(says: strings('nav.assistant'), onTap: ask, size: 56) : null,
               ),
             ),
             Expanded(
@@ -790,7 +814,11 @@ class _ShellScreenState extends State<ShellScreen> {
                 removeLeft: Directionality.of(context) == TextDirection.ltr,
                 removeRight: Directionality.of(context) == TextDirection.rtl,
                 child: CompaniesAtHand(
-                  child: Panes(key: _panes, child: pages),
+                  child: HeadOfPlaces(
+                    whose: null,
+                    hasAsk: mayAsk,
+                    child: Panes(key: _panes, child: pages),
+                  ),
                 ),
               ),
             ),
@@ -805,16 +833,24 @@ class _ShellScreenState extends State<ShellScreen> {
         // What a tab lays at the foot of its page stands over the bar, as its list ends over it.
         builder: (context) => MediaQuery(
           data: MediaQuery.of(context).copyWith(viewPadding: MediaQuery.paddingOf(context)),
-          child: CompaniesAtHand(child: pages),
+          child: CompaniesAtHand(
+            child: besideTheCompanies(
+              ({required switches}) => HeadOfPlaces(
+                whose: switches
+                    ? (title) => CompanySwitch(filters: widget.filters, title: title)
+                    : null,
+                hasAsk: mayAsk,
+                child: pages,
+              ),
+            ),
+          ),
         ),
       ),
-      bottomNavigationBar: besideTheCompanies(
-        ({required switches}) => PlaceBar(
-          places: places,
-          chosen: index,
-          onChoose: choose,
-          beside: switches ? CompanySwitch(filters: widget.filters) : null,
-        ),
+      bottomNavigationBar: PlaceBar(
+        places: places,
+        chosen: index,
+        onChoose: choose,
+        beside: mayAsk ? AskDisc(says: strings('nav.assistant'), onTap: ask) : null,
       ),
     );
   }

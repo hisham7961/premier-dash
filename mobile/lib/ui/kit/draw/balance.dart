@@ -1,6 +1,5 @@
 /// The columns of the days — what came in and what went out on each — with the running balance stepped over them,
-/// because nothing is known between two days. Nothing flows and no band is as thick as what it carries: the product
-/// draws no flow (SYSTEM.md, 28 December). What has not happened is dashed, and how far it may miss is hatched.
+/// because nothing is known between two days. Nothing flows and no band is as thick as what it carries. What has not happened is dashed, and how far it may miss is hatched.
 library;
 
 import 'dart:math' as math;
@@ -276,8 +275,8 @@ class _Balance extends Painted {
       ..save()
       ..clipPath(path);
     final ink = Paint()
-      ..color = shades.edge.withValues(alpha: 0.75)
-      ..strokeWidth = 1.2;
+      ..color = own.hue.withValues(alpha: 0.55)
+      ..strokeWidth = 1.6;
     for (var x = box.left - box.height; x < box.right; x += 7) {
       canvas.drawLine(Offset(x, box.bottom), Offset(x + box.height, box.top), ink);
     }
@@ -287,10 +286,10 @@ class _Balance extends Painted {
   void _stepped(Canvas canvas, double slot, double Function(double) y) {
     final (solid, dashed) = (
       Paint()
-        ..color = shades.bone
-        ..strokeWidth = 2
+        ..color = own.ink
+        ..strokeWidth = 2.6
         ..strokeCap = StrokeCap.round,
-      shades.bone,
+      own.ink,
     );
     double? before;
     for (final (index, one) in days.indexed) {
@@ -302,9 +301,9 @@ class _Balance extends Painted {
       final (left, right, high) = (index * slot, (index + 1) * slot, y(value));
       if (one.isHatched) {
         if (before != null) {
-          dashes(canvas, Offset(left, before), Offset(left, high), dashed, wide: 2);
+          dashes(canvas, Offset(left, before), Offset(left, high), dashed, wide: 2.6);
         }
-        dashes(canvas, Offset(left, high), Offset(right, high), dashed, wide: 2);
+        dashes(canvas, Offset(left, high), Offset(right, high), dashed, wide: 2.6);
       } else {
         if (before != null) canvas.drawLine(Offset(left, before), Offset(left, high), solid);
         canvas.drawLine(Offset(left, high), Offset(right, high), solid);
@@ -336,7 +335,7 @@ class _Balance extends Painted {
         final ink = isIn ? shades.inflow : shades.outflow;
         one.isHatched
             ? notYet(canvas, area, color: ink)
-            : canvas.drawRRect(area, Paint()..color = ink);
+            : column(canvas, area, hue: hueOf(ink), isDown: !isIn, hasBead: false);
       }
     }
   }

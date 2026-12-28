@@ -377,17 +377,11 @@ class _FallBar extends Painted {
       case FallKind.unknown:
         notYet(canvas, area);
       case FallKind.net:
-        canvas.drawRRect(area, Paint()..color = shades.signal);
+        lying(canvas, area, hues.lime, isStart: isStart);
       case FallKind.total:
-        canvas.drawRRect(area, Paint()..color = shades.body);
-        final end = isStart ? left : left + wide - 2;
-        canvas
-          ..save()
-          ..clipRRect(area)
-          ..drawRect(Rect.fromLTWH(end, 0, 2, size.height), Paint()..color = shades.text3)
-          ..restore();
+        lying(canvas, area, hues.teal, isStart: isStart);
       case FallKind.step:
-        canvas.drawRRect(area, Paint()..color = ends.$2 < ends.$1 ? shades.outflow : shades.inflow);
+        lying(canvas, area, ends.$2 < ends.$1 ? hues.coral : hues.aqua, isStart: isStart);
     }
   }
 }

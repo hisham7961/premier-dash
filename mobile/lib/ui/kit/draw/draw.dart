@@ -7,4 +7,5 @@ export 'drawing.dart';
 export 'falls.dart';
 export 'flow.dart';
 export 'gauge.dart';
+export 'river.dart';
 export 'balance.dart';
