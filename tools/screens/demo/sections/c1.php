@@ -242,8 +242,11 @@ return static function (LegalDemoWorld $world): void {
         $file('ZNT-0172', $kuwait);
 
         // A complaint, and what was done about it.
+        // Which goods lie there by the batch follows from the day the business is invented on. Where these do not, the first that do are taken.
         $kit = $product('ORN-0178');
-        $lot = (string) DB::table('inventory_lots')->where('product_id', $kit)->min('name');
+        $batches = DB::table('inventory_lots')->orderBy('name');
+        $kit = (clone $batches)->where('product_id', $kit)->exists() ? $kit : (int) (clone $batches)->value('product_id');
+        $lot = (string) $batches->where('product_id', $kit)->value('name');
         $event = (int) $post('product-adverse-events', [
             ...$here, 'product_id' => $kit, 'jurisdiction_id' => $kuwait, 'reported_on' => $in(-9), 'occurred_on' => $in(-12), 'source' => 'healthcare_professional',
             'severity' => 'serious', 'batch' => $lot, 'reporter_name' => 'Example Clinic', 'reporter_contact' => 'example@example.test',
