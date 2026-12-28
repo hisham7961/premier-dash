@@ -68,6 +68,7 @@ A hue is a matter, and the same on every page. What a page hands over is the nam
 - **Solid happened. Hatched did not**: plan, forecast, estimate, a period that is not over, a part nobody knows. The waves are for the one that is now.
 - A better or a worse has its ▲ or ▼ and its sign. Colour never says it alone: every part has its name and figure beside it, or is told by pointing.
 - In a block of colour a drawing is drawn in the one ink of the block, stronger and weaker, and the lime stays for what is left.
+- A hue is called by the name in this table and by no former one (`gold`, `ember`, `sand`, `mute`): only these take the light of a black piece in the light theme.
 - A text is never in the hue of its mark. On a mark it takes `--{hue}-on`.
 
 ## What the framed ones take

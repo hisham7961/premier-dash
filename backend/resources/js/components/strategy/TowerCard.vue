@@ -53,16 +53,16 @@ const isWhole = computed(() => Number(props.card.coverage ?? 0) >= 100);
 
 <style scoped>
 /* The figure stands before its name, on the hue of how the matter stands. */
-.tower { --of: var(--aqua-b); position: relative; display: grid; grid-template-columns: 58px minmax(0, 1fr); align-content: start; gap: 2px 12px; min-width: 0; }
-.tower--act { --of: var(--ember-a); }
-.tower--watch { --of: var(--gold-b); }
+.tower { --of: var(--aqua-b); position: relative; display: grid; grid-template-columns: 58px minmax(0, 1fr); align-content: start; gap: var(--space-1) var(--space-3); min-width: 0; }
+.tower--act { --of: var(--coral-a); }
+.tower--watch { --of: var(--amber-b); }
 .tower--good { --of: var(--lime-b); }
 .tower--unknown { --of: var(--hatch); }
 .tower > :not(.tower__figure, .tower__mark) { grid-column: 2; }
-.tower header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; min-width: 0; }
-.tower h3 { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 650; color: var(--text); }
+.tower header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); min-width: 0; }
+.tower h3 { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: var(--weight-figure); color: var(--text); }
 .tower h3 a { color: inherit; text-decoration: none; }
-.tower > :deep(.said) { font-size: var(--type-0); line-height: 1.5; }
+.tower > :deep(.said) { font-size: var(--type-0); line-height: var(--leading-body); }
 /* All of it is the way in, and its name is what a keyboard and a screen reader find. Under the hand it stands on a ground. */
 .tower--opens { isolation: isolate; }
 .tower h3 a::after { content: ''; position: absolute; inset: -6px -8px; z-index: -1; border-radius: var(--corner-inner); }
@@ -70,9 +70,9 @@ const isWhole = computed(() => Number(props.card.coverage ?? 0) >= 100);
 .tower h3 a:focus-visible::after { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
 .tower h3 a:hover::after { background: color-mix(in srgb, var(--text) 6%, transparent); }
 .tower__quiet { font-size: var(--type-0); color: var(--text-3); }
-.tower__figure, .tower__mark { grid-column: 1; grid-row: 1 / span 3; display: grid; place-items: center; align-self: start; min-block-size: 46px; border-radius: 15px; background: color-mix(in srgb, var(--of) 17%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--of) 45%, transparent); }
-.tower__figure :deep(.fact__value) { font-size: 20px; line-height: 1; font-weight: 750; letter-spacing: -0.03em; }
-.tower__mark::before { content: ''; inline-size: 13px; block-size: 13px; border-radius: 99px; background: var(--of); }
+.tower__figure, .tower__mark { grid-column: 1; grid-row: 1 / span 3; display: grid; place-items: center; align-self: start; min-block-size: 46px; border-radius: var(--corner-inner); background: color-mix(in srgb, var(--of) 17%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--of) 45%, transparent); }
+.tower__figure :deep(.fact__value) { font-size: var(--type-4); line-height: var(--leading-tight); font-weight: var(--weight-lead); }
+.tower__mark::before { content: ''; inline-size: 13px; block-size: 13px; border-radius: var(--corner-pill); background: var(--of); }
 .tower footer { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); }
 .tower footer :deep(p), .tower footer :deep(.fresh) { font-size: var(--type-0); color: var(--text-3); }
 </style>

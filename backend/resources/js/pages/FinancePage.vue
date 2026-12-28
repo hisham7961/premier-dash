@@ -607,7 +607,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
 
 .capital {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
     gap: var(--space-5) var(--space-6);
     margin: 0;
 }
