@@ -175,7 +175,7 @@ return [
     ],
     'gaps' => [
         'not_on_the_list' => ':n lines name an article that is not on the list.',
-        'price_unknown' => ':n lines have no price.',
+        'price_unknown' => 'Lines with no price: :n.',
         'pieces_unknown' => 'For :n lines the pieces cannot be told, so their price is not compared.',
         'order_without_lines' => ':n orders came without their lines, so their prices are not compared.',
         'another_currency' => ':n are in another currency than the clause.',

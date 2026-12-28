@@ -331,8 +331,8 @@ final readonly class Telling
         if (($short = $this->shortOf($start, $end)) !== []) {
             $known = ['from' => (string) $this->from($start, $end), 'to' => (string) $this->to($start, $end)];
             $isAll = count($short) === count($this->heardWithin($start, $end)) && count(array_unique(array_map(static fn (Reach $one): string => $one->from.$one->to, $short))) === 1;
-            $figure = $isAll ? self::doubt($figure, 'days', $known, ['known_from' => $known['from'], 'known_to' => $known['to']])
-                : self::doubt($figure, 'some_days', ['names' => implode(', ', array_map(static fn (Reach $one): string => $one->name.' ('.$one->from.' – '.$one->to.')', $short))], ['known_from' => $known['from'], 'known_to' => $known['to']]);
+            $figure = $isAll ? self::doubt($figure, $known['from'] <= Reach::FROM_THE_BEGINNING ? 'days_until' : 'days', static fn (string $in): array => array_map(static fn (string $day): string => Reach::day($day, $in), $known), ['known_from' => $known['from'], 'known_to' => $known['to']])
+                : self::doubt($figure, 'some_days', static fn (string $in): array => ['names' => implode($in === 'ar' ? '، ' : ', ', array_map(static fn (Reach $one): string => $one->name.' ('.$one->inWords($in).')', $short))], ['known_from' => $known['from'], 'known_to' => $known['to']]);
         }
 
         // One that ended before these days, or was somebody else's then, is missing from nothing.
@@ -383,12 +383,14 @@ final readonly class Telling
     }
 
     /**
-     * @param  array<string, string|int>  $words
+     * @param  array<string, string|int>|(Closure(string): array<string, string|int>)  $words  as they are, or in each language
      * @param  array<string, string|int>  $meta
      */
-    private static function doubt(Metric $figure, string $why, array $words, array $meta): Metric
+    private static function doubt(Metric $figure, string $why, array|Closure $words, array $meta): Metric
     {
-        return $figure->doubted((string) __('enterprise_metrics.doubt.'.$why, $words, 'en'), (string) __('enterprise_metrics.doubt.'.$why, $words, 'ar'), $meta);
+        $in = static fn (string $locale): string => (string) __('enterprise_metrics.doubt.'.$why, $words instanceof Closure ? $words($locale) : $words, $locale);
+
+        return $figure->doubted($in('en'), $in('ar'), $meta);
     }
 
     /** @return array<string, mixed> what stands beside the answer: who was asked, and how much of the days they know */

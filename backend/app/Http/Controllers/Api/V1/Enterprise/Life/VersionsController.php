@@ -9,14 +9,13 @@ use App\Domain\Access\Permissions;
 use App\Domain\Connect\Build\NotBuilt;
 use App\Domain\Connect\Life\Versions;
 use App\Domain\Connect\Life\WordsNobodyDescribed;
-use App\Domain\Enterprise\Trust\FieldNames;
-use App\Domain\Strategy\Said;
 use App\Http\Controllers\Api\V1\Enterprise\Wire\SaysWhyNot;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Enterprise\Life\MeaningRequest;
 use App\Http\Requests\Enterprise\Life\MoveRequest;
 use App\Http\Requests\Enterprise\Life\VersionRequest;
 use App\Http\Resources\Enterprise\ConnectAccountResource;
+use App\Http\Resources\Enterprise\WordNobodyDescribedResource;
 use App\Http\Support\Refusal;
 use App\Models\ConnectAccount;
 use App\Models\ConnectSource;
@@ -52,23 +51,7 @@ final class VersionsController extends Controller
     {
         $mayWrite = CompanyAuthority::holdsForEntity($request->user(), Permissions::ENTERPRISE_BUILD_CONNECTORS, (int) $account->legal_entity_id);
 
-        return $this->unlessRefused(fn (): JsonResponse => response()->json(['data' => array_map(static fn (array $one): array => ['can_be_taken' => $one['can_be_taken'] && $mayWrite] + $one + self::inWords($one), $this->words->of($account))]));
-    }
-
-    /**
-     * As the page of what changed at a source says it, and each meaning by its name.
-     *
-     * @param  array{kind: string, dataset: string, field: string, word: string, choices: list<string>}  $one
-     * @return array<string, mixed>
-     */
-    private static function inWords(array $one): array
-    {
-        $both = static fn (string $key, array $with = []): array => ['en' => Said::of($key, $with)->in('en'), 'ar' => Said::of($key, $with)->in('ar')];
-
-        return [
-            'says' => $both('enterprise_trust.drift_says.'.$one['kind'], ['field' => FieldNames::inBoth($one['field']), 'word' => $one['word']]), 'dataset_title' => $both('enterprise_facts.datasets.'.$one['dataset']),
-            'meanings' => array_map(static fn (string $means): array => ['value' => $means, 'title' => $both('enterprise_facts.words.'.$means)], $one['choices']),
-        ];
+        return $this->unlessRefused(fn (): JsonResponse => response()->json(['data' => WordNobodyDescribedResource::collection(array_map(static fn (array $one): array => ['can_be_taken' => $one['can_be_taken'] && $mayWrite] + $one, $this->words->of($account)))]));
     }
 
     /** The word goes into the next version, as a proposal. Nothing reads by it before somebody else approved that version. */

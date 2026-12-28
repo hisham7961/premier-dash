@@ -41,7 +41,7 @@ const steps = computed(() => [...new Set(props.changes.map(({ step }) => step))]
         <p v-if="one.kept_from_you" class="change__kept">{{ word('kept') }}</p>
         <dl v-for="part in one.parts ?? ('to' in one ? [{ part: null, from: one.from, to: one.to }] : [])" :key="part.part?.key ?? 'whole'" class="change__turn">
           <dt v-if="part.part">{{ own(part.part) }}</dt>
-          <dd><template v-if="!isFirst"><span class="change__from"><span class="sr-only">{{ word('from') }} </span><bdi>{{ isolateFigures(says(part.from)) }}</bdi></span> <UiIcon class="change__arrow" name="chevron" :size="12" /> <span class="sr-only">{{ word('to') }} </span></template><bdi>{{ isolateFigures(says(part.to)) }}</bdi></dd>
+          <dd><template v-if="!isFirst"><span class="change__from"><span class="sr-only">{{ word('from') }}{{ ' ' }}</span><bdi>{{ isolateFigures(says(part.from)) }}</bdi></span> <UiIcon class="change__arrow" name="chevron" :size="12" /> <span class="sr-only">{{ word('to') }}{{ ' ' }}</span></template><bdi>{{ isolateFigures(says(part.to)) }}</bdi></dd>
         </dl>
         <ul v-if="one.added || one.taken_away" class="change__list">
           <li v-for="(said, n) in one.added ?? []" :key="`a${n}`"><UiIcon v-if="!isFirst" name="plus" :size="14" /><span v-if="!isFirst" class="sr-only">{{ word('added') }}: </span><bdi>{{ says(said) }}</bdi></li>

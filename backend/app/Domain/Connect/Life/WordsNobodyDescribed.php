@@ -33,13 +33,13 @@ final readonly class WordsNobodyDescribed
     /** @return list<array{id: int, source: int, dataset: string, kind: string, field: string, word: string, since: string, may_be: ?string, choices: list<string>, can_be_taken: bool}> of the companies in scope */
     public function of(ConnectAccount $account): array
     {
-        $manifest = $this->desk->manifestOf($account);
+        $described = $this->described($account);
         $sources = ConnectSource::query()->where('connect_account_id', $account->id)->pluck('id')->all();
 
         return FabricDrift::query()->whereIn('connect_source_id', $sources)->whereIn('kind', [FabricDrift::STATE, FabricDrift::WORD, FabricDrift::FIELD])->where('state', '<>', FabricDrift::MENDED)->orderByDesc('id')->limit(100)->get()
-            ->map(function (FabricDrift $one) use ($account, $manifest): array {
+            ->map(function (FabricDrift $one) use ($account, $described): array {
                 $field = $one->kind === FabricDrift::STATE ? self::fieldOf($one) : null;
-                $known = $field === null ? [] : self::known($manifest->told, $one);
+                $known = $field === null ? [] : self::known($described, $one);
 
                 return [
                     'id' => (int) $one->id, 'source' => (int) $one->connect_source_id, 'dataset' => $one->dataset, 'kind' => $one->kind, 'field' => $one->field, 'word' => $one->word, 'since' => (string) $one->from_day->toDateString(),
@@ -72,6 +72,16 @@ final readonly class WordsNobodyDescribed
 
             return $this->builder->put($proposal, Steps::FIELDS, $part, $proposal->lock_version, $by);
         });
+    }
+
+    /** @return array<string, mixed> what its connector describes. Where that version is not here any more, what the source said stands all the same, and nothing is described */
+    private function described(ConnectAccount $account): array
+    {
+        try {
+            return $this->desk->manifestOf($account)->told;
+        } catch (NotSo) {
+            return [];
+        }
     }
 
     /** The version it runs on, where this company wrote it. */

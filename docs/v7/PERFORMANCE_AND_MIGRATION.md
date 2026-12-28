@@ -380,14 +380,14 @@ Tests hold the core of it in every build: `EachStepThereAndBackTest`, `ThereAndB
 **By another clock.** Tests that name a day, a month or a zone, or go on for minutes and hours, were begun a few minutes before midnight in Kuwait, with the clock of the server and that of the database moved alike: on an ordinary day,
 on the last day of a month and of a year, on 29 February 2028 and on the day before it, and five minutes before Europe moves its clocks. None failed.
 
-**In containers**, on machines of GitHub's, on 28 December 2026 ([run 52196322078](https://github.com/hisham7961/premier-dash/actions/runs/52196322078), over `e956c31f8`): `tools/upgrade/containers.sh` goes the way of [../UPGRADE.md](../UPGRADE.md) with Docker, step by step, with the backup, a restore into an empty machine and each of the three ways back.
+**In containers**, on machines of GitHub's, on 28 December 2026 ([run 52353187180](https://github.com/hisham7961/premier-dash/actions/runs/52353187180), over `fe5459e58`; no migration came after it): `tools/upgrade/containers.sh` goes the way of [../UPGRADE.md](../UPGRADE.md) with Docker, step by step, with the backup, a restore into an empty machine and each of the three ways back.
 
 | From | Records written down before | Migrations | Afterwards |
 |---|---|---|---|
-| V6, `fe8ed395` | 1,380 in 541 tables | 65 | every record from before as it was after the upgrade, after each way back and after going forward again; the older release opened and knew the owner each time; no error written down |
-| V5, `d52fdb57` | 1,239 in 478 tables | 107 | the same |
+| V6, `fe8ed395` | 1,380 in 541 tables | 66 | every record from before as it was after the upgrade, after each way back and after going forward again; the older release opened and knew the owner each time; no error written down |
+| V5, `d52fdb57` | 1,240 in 478 tables | 108 | the same |
 
-It is started by hand, as the job `upgrade` of `ci.yml`, and once more over the last state of the release.
+It is started by hand, as the job `upgrade` of `ci.yml`. The rehearsal above it on this machine was before the last migration, which widens one table by a column; the containers went the whole way with it.
 
 **Could not be tried here:** your own data and your server, people working meanwhile, and a provider that answers. Rehearse it with a copy of your own:
 

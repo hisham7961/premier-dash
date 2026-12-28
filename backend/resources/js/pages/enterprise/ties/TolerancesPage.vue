@@ -40,7 +40,7 @@ const columns = () => [{ key: 'title', label: word('kind'), primary: true }, { k
       <DataTable :columns="columns()" :rows="rules" framed>
         <template #cell-title="{ row }">{{ sentenceOf(row.title, locale) }}</template>
         <template #cell-now="{ row }">
-          <template v-if="row.now"><ViewFigure :metric="row.now.amount" /><template v-if="row.now.percent"> {{ word('orPercent', { percent: row.now.percent }) }}</template></template>
+          <template v-if="row.now"><ViewFigure :metric="row.now.amount" /><template v-if="row.now.percent">{{ ' ' }}{{ word('orPercent', { percent: row.now.percent }) }}</template></template>
           <span v-else class="none">{{ word(row.key === 'by_hand' ? 'nobodyAlone' : 'smallestCoin') }}</span>
         </template>
         <template #cell-since="{ row }"><template v-if="row.now">{{ row.now.approved_by }}, {{ formatDate(row.now.since, locale) }}</template><span v-else-if="!row.proposed" class="none">{{ word('notSet') }}</span></template>

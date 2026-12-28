@@ -75,6 +75,19 @@ final class WhoeverHelpsTest extends TestCase
         $this->say('get', "accounts/{$account->id}/diagnosis", as: $this->stranger, company: $this->theirs)->assertNotFound();
     }
 
+    /** Its page is opened all the same: what it brought, and what it said last. */
+    #[Test]
+    public function what_a_source_said_that_nobody_described_stands_also_where_the_version_of_its_connector_is_gone(): void
+    {
+        $account = $this->accountOf($this->ours, 'a_shop_no_longer_kept');
+        $source = $this->giveSource($account, $this->ours, key: 'gone-1');
+        self::assertSame([], $this->say('get', "accounts/{$account->id}/words", as: $this->insider)->assertOk()->json('data'));
+
+        FabricDrift::query()->create(['legal_entity_id' => $this->ours->id, 'connect_source_id' => $source->id, 'dataset' => 'orders', 'kind' => FabricDrift::STATE, 'field' => 'state', 'word' => 'zwischenlager', 'from_day' => '2026-12-23']);
+        [$word] = $this->say('get', "accounts/{$account->id}/words", as: $this->insider)->assertOk()->json('data');
+        self::assertSame(['zwischenlager', null, false], [$word['word'], $word['may_be'], $word['can_be_taken']]);
+    }
+
     #[Test]
     public function a_new_word_of_a_connector_written_here_becomes_a_proposal_and_changes_nothing_by_itself(): void
     {

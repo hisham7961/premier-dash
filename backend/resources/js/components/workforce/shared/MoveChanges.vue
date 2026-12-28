@@ -41,7 +41,7 @@ const stops = () => props.told.details.filter(({ code }) => !(props.handed && co
     <dl v-if="told.changes.length > 0" class="move__changes">
       <div v-for="one in told.changes" :key="one.what">
         <dt>{{ word(`what.${one.what}`) }}</dt>
-        <dd><span class="move__was"><span class="sr-only">{{ word('was') }} </span><bdi>{{ isolateFigures(says(one.what, one.from)) }}</bdi></span> <span class="move__is"><span class="sr-only">{{ word('becomes') }} </span><bdi>{{ isolateFigures(says(one.what, one.to)) }}</bdi></span></dd>
+        <dd><span class="move__was"><span class="sr-only">{{ word('was') }}{{ ' ' }}</span><bdi>{{ isolateFigures(says(one.what, one.from)) }}</bdi></span> <span class="move__is"><span class="sr-only">{{ word('becomes') }}{{ ' ' }}</span><bdi>{{ isolateFigures(says(one.what, one.to)) }}</bdi></span></dd>
       </div>
     </dl>
     <p v-else class="move__none">{{ word('nothing') }}</p>

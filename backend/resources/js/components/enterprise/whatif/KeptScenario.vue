@@ -56,7 +56,7 @@ const forget = () => { isForgetting.value = true; dialog.ask({ title: word('forg
       <template v-if="one">
         <header class="kept__head">
           <h2><bdi>{{ one.name }}</bdi></h2>
-          <p>{{ said(one.question) }} {{ formatDateRange(one.starts_on, one.ends_on, locale) }}. {{ one.is_mine ? word('mine') : word('of', { name: one.author ?? '' }) }}.<template v-if="one.follows"> {{ word('followsOn', { name: one.follows.name }) }}.</template></p>
+          <p>{{ said(one.question) }} {{ formatDateRange(one.starts_on, one.ends_on, locale) }}. {{ one.is_mine ? word('mine') : word('of', { name: one.author ?? '' }) }}.<template v-if="one.follows">{{ ' ' }}{{ word('followsOn', { name: one.follows.name }) }}.</template></p>
           <p v-if="one.description"><bdi>{{ one.description }}</bdi></p>
         </header>
         <NothingYet v-if="!one.is_open" :text="said(one.closed)" />

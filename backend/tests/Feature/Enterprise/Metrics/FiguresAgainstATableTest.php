@@ -69,7 +69,7 @@ final class FiguresAgainstATableTest extends TestCase
         $this->orders($store, ['3' => ['total' => '50']]);
         $figure = $this->figure('store_sales_net', $this->ours);
         $this->assertSame('estimated 250.000', self::inShort($figure));
-        $this->assertSame(['1 of 3 orders do not say their tax.', 'لا يذكر 1 من أصل 3 من الطلبات ضريبته.'], [$figure->basisIn('en'), $figure->basisIn('ar')]);
+        $this->assertSame(['The tax is not told for 1 of 3 orders.', 'لا يذكر 1 من أصل 3 من الطلبات ضريبته.'], [$figure->basisIn('en'), $figure->basisIn('ar')]);
 
         // Where nobody says it at all, there is no nought.
         $this->orders($store, ['4' => ['total' => '9', 'placed_at' => '2026-04-10T10:00:00Z']]);
@@ -180,7 +180,8 @@ final class FiguresAgainstATableTest extends TestCase
             ['2026-03-01' => 'none: before_coverage', '2026-04-01' => 'estimated 0.000', '2026-05-01' => '8.000', '2026-06-01' => '0.000'],
             $this->months('store_sales', $this->ours, '2026-03-01', '2026-06-30'),
         );
-        $this->assertSame('Known from 2026-04-10 to 2026-06-15 only. What was outside of these days is not in it.', $this->figure('store_sales', $this->ours, from: '2026-03-01')->basisIn('en'));
+        $figure = $this->figure('store_sales', $this->ours, from: '2026-03-01');
+        $this->assertSame(['Known from 10 April 2026 to 15 June 2026 only. What was outside of these days is not in it.', 'المعروف من 10 أبريل 2026 إلى 15 يونيو 2026 فقط. وما كان خارج هذه الأيام غير داخل فيه.'], [$figure->basisIn('en'), $figure->basisIn('ar')]);
         $this->assertSame('none: before_coverage', $this->said('store_sales', $this->ours, from: '2026-03-01', to: '2026-03-31'));
     }
 

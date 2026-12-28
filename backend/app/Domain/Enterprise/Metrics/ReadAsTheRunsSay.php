@@ -23,9 +23,6 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class ReadAsTheRunsSay implements SaysHowFarItIsRead
 {
-    /** Before anything a source could hand out: it was read from its beginning. */
-    private const string FROM_THE_BEGINNING = '1970-01-01';
-
     public function __construct(private TellsHowFarASourceGoes $runs, private ReadAsFarAsItTells $arrived) {}
 
     public function of(array $companies, string $dataset): array
@@ -88,7 +85,7 @@ final readonly class ReadAsTheRunsSay implements SaysHowFarItIsRead
         $first = $first === null || $first->equalTo($first->startOfDay()) ? $first : $first->addDay();
         $last = $covered->to->setTimezone($zone);
         $last = $last->isSameDay(CarbonImmutable::now($zone)) || $last->greaterThanOrEqualTo($last->endOfDay()->startOfSecond()) ? $last : $last->subDay();
-        $days = [$first?->toDateString() ?? self::FROM_THE_BEGINNING, $last->toDateString(), $covered->to->setTimezone($zone)->toDateString()];
+        $days = [$first?->toDateString() ?? Reach::FROM_THE_BEGINNING, $last->toDateString(), $covered->to->setTimezone($zone)->toDateString()];
 
         return $days[0] <= $days[1] ? $days : null;
     }

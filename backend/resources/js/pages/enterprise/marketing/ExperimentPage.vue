@@ -60,7 +60,7 @@ const told = computed(() => ['conclusion', 'limits'].map((key) => ({ key, label:
         </p>
         <PageSection v-if="one.state === 'read'" :title="word('seen')">
           <p class="verdict">{{ word(`verdicts.${one.verdict}`) }}</p>
-          <p class="how">{{ means }}<template v-if="one.measured?.draw_held === false && one.measured?.why_observed !== 'written_late'"> {{ word('drawDidNotHold') }}</template></p>
+          <p class="how">{{ means }}<template v-if="one.measured?.draw_held === false && one.measured?.why_observed !== 'written_late'">{{ ' ' }}{{ word('drawDidNotHold') }}</template></p>
           <p v-if="hasEndedEarly(one)" class="how">{{ word('endedEarly', { last: day(one.ends_on), planned: day(one.planned_until) }) }}</p>
           <DataTable :columns="columns()" :rows="groups" framed>
             <template #cell-name="{ row }"><bdi>{{ row.name }}</bdi></template>

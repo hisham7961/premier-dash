@@ -110,7 +110,7 @@ const keep = () => dialog.ask({
 <template>
   <ResourceState :resource="question" :rows="8">
     <div v-if="told && form" class="ask">
-      <p class="ask__about">{{ said(told.about) }}<template v-if="follows"> {{ word('followsOn', { name: follows.name }) }}</template></p>
+      <p class="ask__about">{{ said(told.about) }}<template v-if="follows">{{ ' ' }}{{ word('followsOn', { name: follows.name }) }}</template></p>
 
       <div v-for="choice in told.choices" :key="choice.key" class="ask__choice">
         <SegmentedTabs v-if="choice.options.length > 1 && choice.options.length < 4" :model-value="choice.value ?? ''" :aria-label="said(choice.title)" :options="choice.options.map((one) => ({ value: one.value, label: said(one.title) || one.title }))" @update:model-value="(value) => { about.of = { ...about.of, [choice.key]: value }; }" />

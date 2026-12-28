@@ -37,7 +37,7 @@ const offered = computed(() => rows.value.filter(({ instead }) => instead.length
         <h3><bdi>{{ one.title }}</bdi></h3>
         <p :class="{ 'gaps__stops': one.needed }">{{ isolateFigures(inLocale(one.why, 'text', locale)) }} <bdi v-if="one.role">({{ inLocale(one.role, 'name', locale) }})</bdi></p>
         <WaysOut :ways="one.ways" />
-        <p :class="{ 'gaps__stops': one.needed }">{{ word(one.needed ? 'needed' : 'goesOn') }}<template v-if="one.instead.length === 0"> {{ word('nobody') }}</template></p>
+        <p :class="{ 'gaps__stops': one.needed }">{{ word(one.needed ? 'needed' : 'goesOn') }}<template v-if="one.instead.length === 0">{{ ' ' }}{{ word('nobody') }}</template></p>
         <div v-if="may" class="gaps__ways">
           <UiButton v-for="who in one.instead.slice(0, MOST)" :key="who.id" size="sm" :disabled="busy" @click="$emit('settle', { who: { [one.step]: who.id } })">{{ word('give', { name: name(who) }) }}</UiButton>
           <UiButton size="sm" variant="ghost" :disabled="busy" @click="$emit('settle', { without: [one.step] })">{{ word('without') }}</UiButton>
