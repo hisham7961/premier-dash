@@ -98,4 +98,5 @@ const heading = useId();
 @media (max-width: 640px) { .tile { padding: var(--space-4); } }
 @media (min-width: 720px) { .tile--row { grid-column: 1 / -1; } }
 @media (min-width: 1100px) { .tile { grid-column: span var(--wide); grid-row: span var(--tall); } }
+@media (max-width: 899px) { .tile__head { flex-wrap: wrap; } .tile__acts { flex: 0 1 auto; flex-wrap: wrap; } }
 </style>

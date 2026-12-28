@@ -12509,6 +12509,7 @@ export default {
         howCalculated: 'How is this calculated?',
     },
     current: {
+        waiting: 'matters wait',
         mostOwed: 'Owes the most',
         states: { act: 'Act', watch: 'Watch', plain: 'As it is', good: 'Well', unknown: 'Not known' },
         cards: 'cards of the tower',

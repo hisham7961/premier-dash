@@ -110,6 +110,7 @@ async function signOut() {
 }
 /* What passes beneath is veiled, not cut. */
 .bar::before { content: ''; position: absolute; inset-block: 0 -14px; inset-inline: -260px -16px; z-index: -1; background: linear-gradient(var(--page) 62%, transparent); pointer-events: none; }
+@media (max-width: 1239px) { .bar::before { inset-inline: 0; } }
 /* The name has its room before the field beside it. */
 .bar__page { flex: 1 1 auto; min-width: 0; margin-inline-end: var(--space-2); }
 @media (min-width: 1240px) { .bar__page { flex: 0 0 auto; max-width: 620px; margin-inline-end: auto; } }
@@ -199,11 +200,11 @@ async function signOut() {
 }
 /* Beside the rail there is room for all of it in one line: the name of the company gives way first. */
 @media (min-width: 1240px) {
-    .bar:has(.bar__scope > :nth-child(3)) { flex-wrap: nowrap; padding-block: 0; }
-    .bar:has(.bar__scope > :nth-child(3))::after { display: none; }
-    .bar:has(.bar__scope > :nth-child(3)) :is(.bar__scope, .bar__state) { order: 0; flex-wrap: nowrap; }
+    .bar:not(:has(.bar__scope > :nth-child(4))):has(.bar__scope > :nth-child(3)) { flex-wrap: nowrap; padding-block: 0; }
+    .bar:not(:has(.bar__scope > :nth-child(4))):has(.bar__scope > :nth-child(3))::after { display: none; }
+    .bar:not(:has(.bar__scope > :nth-child(4))):has(.bar__scope > :nth-child(3)) :is(.bar__scope, .bar__state) { order: 0; flex-wrap: nowrap; }
     .bar__scope :deep(.btn) { min-height: 44px; padding-inline: 14px; background: linear-gradient(165deg, var(--tile-a), var(--tile-b)); box-shadow: inset 0 0 0 1px var(--rim-b), inset 0 1px 0 var(--rim-a); }
-    .bar:has(.bar__scope > :nth-child(3)) .bar__find { flex: 0 0 48px; min-width: 48px; }
+    .bar:not(:has(.bar__scope > :nth-child(4))):has(.bar__scope > :nth-child(3)) .bar__find { flex: 0 1 200px; }
 }
 @media print { .bar > :not(.bar__page, .bar__scope, .bar__state) { display: none; } }
 </style>

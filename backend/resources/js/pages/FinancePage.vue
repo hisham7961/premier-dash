@@ -384,7 +384,7 @@ watch(() => filters.query, () => { load(); ahead.load(); }, { deep: true });
                     </div>
                     <p v-if="finding" class="great__reading">{{ finding }}</p>
                 </div>
-                <Falls v-if="falls" v-model:near="near" :label="t('current.accounts')" :sources="falls.sources" :drops="falls.drops" :marks="falls.marks" :goal="falls.goal" :total="falls.total" :height="330" :most="158" />
+                <div v-if="falls" class="great__way"><Falls v-model:near="near" :label="t('current.accounts')" :sources="falls.sources" :drops="falls.drops" :marks="falls.marks" :goal="falls.goal" :total="falls.total" :height="330" :most="158" /></div>
                 <div v-if="level" class="deep">
                     <p class="deep__end"><b>{{ t('current.cashAhead') }}</b><strong><FigureText :metric="level.opening" compact :show-currency="false" /></strong><span>{{ t('current.opening') }}</span></p>
                     <WaterLine :label="t('current.cashAhead')" :points="level.points" :say="short" :height="104" />
@@ -503,6 +503,8 @@ watch(() => filters.query, () => { load(); ahead.load(); }, { deep: true });
 </template>
 
 <style scoped>
+.great__way { overflow-x: auto; overflow-y: clip; }
+@media (min-width: 900px) { .great__way { overflow: visible; } }
 .waits__act { font-weight: 500; text-decoration-line: underline; }
 .lead__before { font-size: var(--type-1); color: var(--text-2); }
 .statement__act { margin: var(--space-2) 0 0; font-size: var(--type-1); }
@@ -532,7 +534,7 @@ watch(() => filters.query, () => { load(); ahead.load(); }, { deep: true });
 .stand dd { margin: 0; font-size: 17px; font-weight: 700; }
 .stand > div > i { display: flex; align-items: flex-end; border-radius: 12px; background: color-mix(in srgb, var(--b) 10%, transparent); }
 .stand i i { display: block; inline-size: 100%; border-radius: 12px 12px 5px 5px; background: linear-gradient(180deg, var(--a), var(--b)); box-shadow: inset 0 3px 0 -1px var(--shine); }
-.stand dt { font-size: 11.5px; line-height: 1.25; color: var(--text-2); }
+.stand dt { min-block-size: 2.5em; font-size: 11.5px; line-height: 1.25; color: var(--text-2); }
 @media (min-width: 1100px) { .aside { grid-column: span 4; } }
 @media (prefers-reduced-motion: no-preference) { .stand i i { animation: mark-rise 0.7s var(--spring) 0.1s both; transform-origin: bottom; } }
 

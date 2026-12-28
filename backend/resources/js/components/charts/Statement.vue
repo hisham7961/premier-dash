@@ -163,6 +163,7 @@ tr:last-child.is-total .panel__bar { background: linear-gradient(180deg, var(--l
 .panel__wire { position: absolute; inset-block: 33px -11px; inline-size: 1px; background: var(--edge); }
 .panel__track em { position: absolute; inset-block: 0; display: grid; align-items: center; font-style: normal; font-size: var(--type-0); color: var(--text-2); white-space: nowrap; }
 .is-total .panel__track em { color: var(--text); font-weight: 600; }
+.is-total .panel__track.is-full em { color: #04222a; }
 .is-better { color: var(--in); }
 .is-worse { color: var(--out); }
 /* In a narrow place, on a phone or in a panel: the name and the amount, how it changed under the amount, and the bar under both. */
@@ -189,6 +190,7 @@ tr:last-child.is-total .panel__bar { background: linear-gradient(180deg, var(--l
     .panel__track { block-size: 16px; }
     .panel__track.is-full { block-size: 32px; }
     .panel__bar, .is-part .panel__bar { inset-block: 3px auto; block-size: 10px; border-radius: 5px; }
+    .is-total .panel__track.is-full em { color: var(--text); }
     .is-full em { inset-block-start: 14px; margin-inline-start: 0 !important; }
     .panel__wire { display: none; }
 }

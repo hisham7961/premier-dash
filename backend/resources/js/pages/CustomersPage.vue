@@ -41,6 +41,7 @@ import Register from '../components/layout/Register.vue';
 import DataTable from '../components/DataTable.vue';
 import TablePager from '../components/TablePager.vue';
 import MoneyText from '../components/MoneyText.vue';
+import InBar from '../components/frame/InBar.vue';
 import SegmentedTabs from '../components/SegmentedTabs.vue';
 import CustomerSegments from '../components/CustomerSegments.vue';
 import { records } from '../api/endpoints.js';
@@ -142,7 +143,7 @@ const bodies = computed(() => {
         return {
             key: row.id, name: row.name, along: days, up: row.open_balance.value, worth: row.revenue.value, kind, hue: PAYS.find(([one]) => one === kind)[1], to: `/customers/${row.id}`,
             facts: [
-                { name: t('current.ordersWord'), value: `${short(row.revenue.value)}, ${count(row.orders)}` },
+                { name: t('customers.revenue'), value: short(row.revenue.value) }, { name: t('current.ordersWord'), value: count(row.orders) },
                 { name: t('current.axisOwes'), value: short(row.open_balance.value) },
                 { name: t('current.lastOrder'), value: t('current.days', { n: count(days) }) },
                 { name: t('current.pays'), value: t(`current.${PAYS.find(([one]) => one === kind)[2]}`) },
@@ -238,10 +239,8 @@ watch(() => filters.query, () => { load(); if (mayOwe.value) crowd.load(); }, { 
             :show-range="view === 'list'"
             @open-filters="filterOpen = true"
         >
-            <template #actions>
-                <SegmentedTabs v-model="view" :options="views" :aria-label="t('customers.title')" />
-            </template>
         </PageHeader>
+        <InBar place="scope"><SegmentedTabs v-model="view" class="views" :options="views" :aria-label="t('customers.title')" /></InBar>
 
         <CustomerSegments
             v-if="view === 'segments'"

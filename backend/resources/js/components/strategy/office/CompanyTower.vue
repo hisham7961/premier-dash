@@ -109,10 +109,9 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
       <AlertBanner v-if="tower.parts_failed > 0" tone="warning" :body="tn('strategy.office.tower.failed', tower.parts_failed)" />
 
       <TileGrid>
-        <Tile class="great" rank="lead" :title="t('current.pressures')" :wide="9">
+        <Tile class="great" rank="lead" :title="t('current.pressures')" :period="`${formatNumber(threads, { locale })} ${t('current.cards')}`" :wide="9">
           <template #acts><slot name="days" /></template>
-          <p class="great__held"><b class="num">{{ formatNumber(threads, { locale }) }}</b> {{ t('current.cards') }}<span>{{ word('subtitle') }}</span></p>
-          <Weave :label="t('current.pressuresNote')" :groups="groups" :states="states" />
+          <div class="great__way"><Weave :label="t('current.pressuresNote')" :groups="groups" :states="states" /></div>
         </Tile>
         <WaitingList class="wait" :waiting="tower.waiting" />
       </TileGrid>
@@ -126,11 +125,13 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
             </ul>
           </div>
         </Tile>
+        <Tile v-else-if="health.isLoading.value" :title="t('current.score')" :wide="5" aria-busy="true"><i class="skeleton asked" /></Tile>
         <Tile v-if="allCases > 0" :title="t('current.openCases')" :wide="3" hue="coral" to="/strategy/incidents">
           <p class="say"><strong class="num">{{ formatNumber(allCases, { locale }) }}</strong></p>
           <div class="pile" aria-hidden="true"><template v-for="one in cases" :key="one.key"><i v-for="n in Math.min(120, one.value)" :key="n" :style="{ '--a': `var(--${one.hue}-a)`, '--b': `var(--${one.hue}-b)` }" /></template></div>
           <Strata class="grave" :label="t('current.openCases')" :parts="cases" :say="(n) => formatNumber(n, { locale })" :height="0" :columns="2" />
         </Tile>
+        <Tile v-else-if="guard.isLoading.value" :title="t('current.openCases')" :wide="3" aria-busy="true"><i class="skeleton asked" /></Tile>
         <Tile v-if="lines.length" :title="t('current.reached')" :wide="4" hue="lime" to="/strategy/objectives">
           <ul class="aims">
             <li v-for="one in lines" :key="one.key">
@@ -139,16 +140,17 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
             </li>
           </ul>
         </Tile>
+        <Tile v-else-if="aims.isLoading.value" :title="t('current.reached')" :wide="4" aria-busy="true"><i class="skeleton asked" /></Tile>
       </TileGrid>
 
       <TileGrid>
-        <Tile v-for="course in courses" :key="course.key" :title="course.name" :period="[tower.lines_are_of ? word('linesOf', { day: formatDate(tower.lines_are_of, locale) }) : null, course.currency].filter(Boolean).join(' ')" :wide="courses.length > 1 ? 6 : 5" hue="sky">
-          <Landscape v-if="course.isKnown" :label="course.name" :points="course.points" :rows="[{ key: 'line', name: t('current.daily'), hue: 'sky', values: course.values, solid: true }]" :say="short" :height="180" :dots="false" />
-          <NoteLine v-if="course.gaps.length" :notes="course.gaps" />
+        <Tile v-for="course in courses" :key="course.key" :title="course.name" :period="course.currency" :wide="courses.length > 1 ? 6 : 5" hue="sky">
+          <Landscape v-if="course.isKnown" :label="course.name" :points="course.points" :rows="[{ key: 'line', name: t('current.daily'), hue: 'sky', values: course.values, solid: true }]" :say="short" :height="196" :dots="false" />
+          <NoteLine :notes="[tower.lines_are_of ? word('linesOf', { day: formatDate(tower.lines_are_of, locale) }) : null, ...course.gaps].filter(Boolean)" />
         </Tile>
         <Tile v-if="courses.length === 0" :title="word('linesTitle')" :wide="5"><NothingYet :text="word('noLines')" /></Tile>
         <Tile v-if="stages.length" :title="t('current.stages')" :wide="3" hue="aqua" to="/strategy/pipeline">
-          <ul class="steps"><li v-for="(one, n) in stages" :key="one.key"><i :style="{ inlineSize: `${Math.max(16, one.share * 100)}%`, opacity: 1 - n * 0.07 }"><b class="num">{{ formatNumber(one.total, { locale }) }}</b></i><span>{{ one.name }}</span></li></ul>
+          <ul class="steps"><li v-for="(one, n) in stages" :key="one.key"><i :style="{ inlineSize: `${Math.max(16, one.share * 100)}%`}"><b class="num">{{ formatNumber(one.total, { locale }) }}</b></i><span>{{ one.name }}</span></li></ul>
         </Tile>
         <Tile v-if="decisions.length" :title="t('current.decisions')" :wide="4" hue="gold" to="/strategy/decisions">
           <ol class="decide">
@@ -182,9 +184,9 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
 
 <style scoped>
 .tower-page, .questions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.great__held span { margin-inline-start: 14px; color: var(--text-3); }
-.great__held { margin: -8px 0 12px; font-size: var(--type-0); color: var(--text-2); }
-.great__held b { font-size: 22px; color: var(--text); }
+.great__way { overflow-x: auto; overflow-y: clip; }
+@media (min-width: 900px) { .great__way { overflow: visible; } }
+.asked { display: block; block-size: 200px; border-radius: 16px; }
 .rosy { display: flex; align-items: center; gap: 20px; }
 .rosy__score { font-size: 25px; font-weight: 750; letter-spacing: -0.03em; }
 .rosy small { font-size: 11px; color: var(--text-3); }
@@ -231,5 +233,11 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
 .made { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); padding-inline: var(--space-2); }
 .made p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .made > :last-child { margin-inline-start: auto; }
-@media (min-width: 1100px) { .questions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* The longest question stands beside two; the last one lies beneath them with its matters next to each other. */
+@media (min-width: 1100px) {
+    .questions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .questions > :first-child:nth-last-child(4) { grid-row: span 2; }
+    .questions > :nth-child(4) { grid-column: 1 / -1; }
+}
+@container (min-width: 60rem) { .matters > div { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 </style>

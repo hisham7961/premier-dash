@@ -10,7 +10,7 @@ import { useWidth } from '../charts/width.js';
 import { useOpenable } from '../../composables/useOpenable.js';
 import { useI18n } from '../../i18n/index.js';
 
-const props = defineProps({ label: { type: String, required: true }, groups: { type: Array, required: true }, states: { type: Array, required: true }, row: { type: Number, default: 18.5 }, gap: { type: Number, default: 13 }, names: { type: Number, default: 178 }, asks: { type: Number, default: 118 }, end: { type: Number, default: 128 } });
+const props = defineProps({ label: { type: String, required: true }, groups: { type: Array, required: true }, states: { type: Array, required: true }, row: { type: Number, default: 17.6 }, gap: { type: Number, default: 13 }, names: { type: Number, default: 178 }, asks: { type: Number, default: 118 }, end: { type: Number, default: 128 } });
 const { locale } = useI18n();
 const opens = useOpenable();
 const id = useId();
@@ -106,4 +106,5 @@ const pairs = computed(() => { const seen = new Map(); woven.value.paths.forEach
 .weave__says { position: absolute; z-index: 2; inline-size: max-content; margin: 0; padding: 7px 14px; translate: 0 -50%; border-radius: 14px; background: var(--bone); color: var(--on-bone); font-size: var(--type-0); line-height: 1.45; pointer-events: none; box-shadow: 0 10px 24px rgb(0 10 14 / 0.4); }
 @media (prefers-reduced-motion: no-preference) { .weave__thread { animation: weave-in 0.9s cubic-bezier(0.3, 0.1, 0.2, 1) calc(var(--n) * 26ms) both; } }
 @keyframes weave-in { from { clip-path: inset(-20px 100% -20px 0); } to { clip-path: inset(-20px -20px -20px -20px); } }
+@media (max-width: 899px) { .weave { min-inline-size: 700px; } }
 </style>

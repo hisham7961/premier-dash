@@ -43,6 +43,8 @@ const { at, on } = usePointer({
         return found;
     },
 });
+/** The days that find room at the foot: a mark whose words would lie on the one before it stays a line. */
+const days = computed(() => props.marks.filter((m) => m <= placed.value.far * 1.04).reduce((kept, m) => (kept.every((one) => Math.abs(placed.value.x(one) - placed.value.x(m)) > 58) ? [...kept, m] : kept), []));
 const shown = computed(() => (at.value === null ? null : placed.value.spots[at.value] ?? null));
 /** The names of the largest: in the body where it is wide enough, else over it or beside it where nothing else stands. One without a free place is read by pointing. */
 const names = computed(() => {
@@ -88,7 +90,7 @@ const isOff = (spot) => props.off.includes(spot.kind);
         <circle v-if="at === n" :cx="spot.x" :cy="spot.y" :r="spot.r + 5" class="shoal__ring" />
       </g>
     </svg>
-    <span v-for="mark in marks.filter((m) => m <= placed.far * 1.04)" :key="`m${mark}`" class="shoal__day" :style="{ left: `${placed.x(mark)}px` }">{{ sayAlong(mark) }}</span>
+    <span v-for="mark in days" :key="`m${mark}`" class="shoal__day" :style="{ left: `${placed.x(mark)}px` }">{{ sayAlong(mark) }}</span>
     <span v-for="v in placed.rows" :key="`v${v}`" class="shoal__sum num" :style="{ top: `${placed.y(v)}px`, [isRtl ? 'right' : 'left']: 0 }">{{ say(v) }}</span>
     <span class="shoal__sum num" :style="{ top: `${placed.zero}px`, [isRtl ? 'right' : 'left']: 0 }">0</span>
     <span v-for="one in names" v-show="at === null" :key="`n${one.spot.key}`" class="shoal__name" :class="{ 'shoal__name--in': one.isIn, 'is-dark': one.isIn && one.spot.hue }" :style="{ left: `${one.x}px`, top: `${one.y}px` }" dir="auto">{{ one.spot.name }}</span>

@@ -80,4 +80,6 @@ provide('table.named', { 'aria-labelledby': heading });
     .sheet--margin .sheet__open { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; border-block-start: 1px solid var(--line); }
     .sheet--margin .sheet__margin { border-block-start: 0; border-inline-start: 1px solid var(--line); }
 }
+/* A table in it lies on the same ground. */
+:deep(.table-wrap:not(.table-wrap--framed)) { background: none; }
 </style>

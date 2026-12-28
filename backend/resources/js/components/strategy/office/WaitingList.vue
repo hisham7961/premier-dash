@@ -24,8 +24,8 @@ const rows = computed(() => props.waiting.first.slice(0, 4).map((one, at) => {
 
     return {
         key: `${one.kind}-${one.record_id}`, to: one.link, when: one.due_on ? word('due', { day: day(one.due_on) }) : word('since', { day: day(one.since) }),
-        // The first is read whole; of the next the matter is the name and how it stands reads under it.
-        ...(at === 0 ? { title, note: formatFacts([grave, others], locale.value) } : { kind: title, title: formatFacts([grave, others], locale.value) }),
+        // The first is read whole; of the next how grave it is stands over the matter.
+        ...(at === 0 ? { title, note: formatFacts([grave, others], locale.value) } : { kind: formatFacts([grave, others], locale.value) || null, title }),
     };
 }));
 const couldNot = computed(() => props.waiting.parts_that_could_not_say);
@@ -35,8 +35,10 @@ const none = computed(() => (props.waiting.has_more ? 'onlyMore' : couldNot.valu
 
 <template>
   <div class="waits">
-    <NeedsYou :title="word('title')" :items="rows" :nothing="word(none)" />
-    <p v-if="isCut" class="note">{{ isolateFigures(tn(`strategy.office.waiting.${waiting.has_more ? 'allAndMore' : 'all'}`, waiting.count, { shown: formatNumber(rows.length, { locale }) })) }}</p>
+    <NeedsYou :title="word('title')" :items="rows" :nothing="word(none)">
+      <template v-if="isCut" #first><p class="all"><strong class="num">{{ formatNumber(waiting.count, { locale }) }}<small v-if="waiting.has_more">+</small></strong><span>{{ t('current.waiting') }}</span></p></template>
+    </NeedsYou>
+    <p v-if="isCut" class="sr-only">{{ isolateFigures(tn(`strategy.office.waiting.${waiting.has_more ? 'allAndMore' : 'all'}`, waiting.count, { shown: formatNumber(rows.length, { locale }) })) }}</p>
     <p v-if="couldNot > 0" class="note" role="status">{{ isolateFigures(tn('strategy.office.waiting.couldNot', couldNot)) }}</p>
   </div>
 </template>
@@ -44,6 +46,9 @@ const none = computed(() => (props.waiting.has_more ? 'onlyMore' : couldNot.valu
 <style scoped>
 .waits { display: flex; flex-direction: column; min-width: 0; }
 .waits > :first-child { flex: 1 1 auto; }
+.all { display: flex; align-items: baseline; gap: 10px; margin: auto 0 0; font-size: var(--type-1); font-weight: 600; }
+.all strong { font-size: 66px; line-height: 0.9; font-weight: 750; letter-spacing: -0.05em; }
+.all small { font-size: 34px; }
 .note { margin: var(--space-2) 0 0; padding-inline: var(--space-5); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 @media (max-width: 640px) { .note { padding-inline: var(--space-4); } }
 </style>

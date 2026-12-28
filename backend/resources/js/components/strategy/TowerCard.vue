@@ -72,7 +72,7 @@ const isWhole = computed(() => Number(props.card.coverage ?? 0) >= 100);
 .tower__quiet { font-size: var(--type-0); color: var(--text-3); }
 .tower__figure, .tower__mark { grid-column: 1; grid-row: 1 / span 3; display: grid; place-items: center; align-self: start; min-block-size: 46px; border-radius: 15px; background: color-mix(in srgb, var(--of) 17%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--of) 45%, transparent); }
 .tower__figure :deep(.fact__value) { font-size: 20px; line-height: 1; font-weight: 750; letter-spacing: -0.03em; }
-.tower__mark::before { content: ''; inline-size: 18px; block-size: 7px; border-radius: 9px; background: var(--of); }
+.tower__mark::before { content: ''; inline-size: 13px; block-size: 13px; border-radius: 99px; background: var(--of); }
 .tower footer { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); }
 .tower footer :deep(p), .tower footer :deep(.fresh) { font-size: var(--type-0); color: var(--text-3); }
 </style>

@@ -43,6 +43,6 @@ const drawn = computed(() => props.parts.filter(({ value }) => (known(value) ?? 
 .strata__names--stacked li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 5px; line-height: 1.35; font-size: 11.5px; }
 .strata__names--stacked li > span { grid-column: 1 / -1; grid-row: 1; letter-spacing: -0.01em; }
 .strata__names--stacked li > i { align-self: center; }
-.strata__names--stacked strong { grid-column: 2; margin: 0; font-size: 13.5px; text-align: start; }
+.strata__names--stacked strong { grid-column: 2; justify-self: start; margin: 0; font-size: 13.5px; }
 @media (prefers-reduced-motion: no-preference) { .strata__band i { animation: mark-appear 0.5s calc(var(--n) * 90ms + 150ms) both; } }
 </style>

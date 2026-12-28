@@ -68,8 +68,8 @@ const quiet = (key) => near.value !== null && near.value !== key;
 .is-quiet { opacity: 0.28; }
 .falls__shade { mix-blend-mode: soft-light; pointer-events: none; }
 .falls__streams, .falls__run { pointer-events: none; }
-.falls__streams path { fill: none; stroke: #fff; stroke-opacity: 0.22; }
-.falls__streams path:nth-child(3n) { stroke-opacity: 0.45; }
+.falls__streams path { fill: none; stroke: #fff; stroke-opacity: 0.15; }
+.falls__streams path:nth-child(3n) { stroke-opacity: 0.3; }
 .falls__streams path.is-lit { stroke-opacity: 0.95; }
 .falls__run { display: none; }
 .falls__run path { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 4 200; stroke-dashoffset: 5; }
@@ -97,4 +97,5 @@ const quiet = (key) => near.value !== null && near.value !== key;
 @keyframes falls-down { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(-20px -60px -20px -60px); } }
 @keyframes falls-run { to { stroke-dashoffset: -100; } }
 @keyframes river-off { to { opacity: 0; } }
+@media (max-width: 899px) { .falls { min-inline-size: 700px; } }
 </style>

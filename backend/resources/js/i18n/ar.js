@@ -13073,9 +13073,10 @@ export default {
         howCalculated: 'كيف يُحتسب هذا الرقم؟',
     },
     current: {
+        waiting: 'أمراً ينتظر',
         mostOwed: 'الأكثر مديونية',
         states: { act: 'تصرَّف', watch: 'راقب', plain: 'كما هو', good: 'بخير', unknown: 'غير معروف' },
-        cards: 'بطاقات البرج',
+        cards: 'بطاقة في البرج',
         openCases: 'الحالات المفتوحة',
         stages: 'أين وصلت الفرص',
         decideBy: 'يُحسم قبل {day}',

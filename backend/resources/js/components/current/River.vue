@@ -35,17 +35,22 @@ const high = ref(props.height);
 let watching = null;
 onMounted(() => { if (typeof ResizeObserver === 'undefined') return; watching = new ResizeObserver(([entry]) => { const found = Math.max(props.height, Math.floor(entry.contentRect.height)); if (Math.abs(found - high.value) > 1) high.value = found; }); watching.observe(host.value); });
 onBeforeUnmount(() => watching?.disconnect());
-const river = computed(() => riverOf(props, { width: width.value, height: high.value, start: props.start, end: props.end, pitch: props.pitch }));
+/* In a small window the names give way to the water: they turn over two lines, and stand further from each other. */
+const slim = computed(() => width.value < 520);
+const start = computed(() => (slim.value ? 84 : props.start));
+const end = computed(() => (slim.value ? 92 : props.end));
+const river = computed(() => riverOf(props, { width: width.value, height: high.value, start: start.value, end: end.value, pitch: slim.value ? 50 : props.pitch }));
 const isRtl = computed(() => locale.value === 'ar');
 const goalPart = computed(() => ({ ...props.goal }));
 const rows = computed(() => [...props.sources, ...props.branches, goalPart.value]);
 const off = (...keys) => near.value !== null && !keys.includes(near.value);
+const isSource = computed(() => props.sources.some((one) => one.key === near.value));
 const isAll = computed(() => near.value === null || near.value === props.goal.key);
 const lit = (key) => (isAll.value || near.value === key || (props.sources.some((one) => one.key === near.value) && key === props.goal.key) ? null : 'is-quiet');
 </script>
 
 <template>
-  <figure ref="host" class="river" :style="{ minBlockSize: `${height}px` }" :aria-label="label" @pointerleave="near = null">
+  <figure ref="host" class="river" :class="{ 'river--slim': slim }" :style="{ minBlockSize: `${height}px` }" :aria-label="label" @pointerleave="near = null">
     <svg v-if="river" :viewBox="`0 0 ${width} ${high}`" :width="width" :height="high" aria-hidden="true">
       <defs>
         <linearGradient :id="`${id}t`" gradientUnits="userSpaceOnUse" :x1="river.xT" y1="0" :x2="river.xEnd" y2="0">
@@ -58,6 +63,8 @@ const lit = (key) => (isAll.value || near.value === key || (props.sources.some((
           <stop offset="0" style="stop-color: var(--aqua-a)" /><stop offset="0.3" :style="{ stopColor: `var(--${one.hue}-a)` }" /><stop offset="1" :style="{ stopColor: `var(--${one.hue}-b)` }" />
         </linearGradient>
         <linearGradient :id="`${id}s`" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.38" /><stop offset="0.22" stop-color="#fff" stop-opacity="0" /><stop offset="0.72" stop-color="#002a30" stop-opacity="0" /><stop offset="1" stop-color="#002a30" stop-opacity="0.22" /></linearGradient>
+        <!-- The lines run through the trunk as a texture. Which money went where nobody knows, so what is pointed at lights its own stretch only. -->
+        <clipPath :id="`${id}n`"><rect :x="isSource ? 0 : river.xT" y="-20" :width="isSource ? river.xT : width" :height="high + 40" /></clipPath>
         <clipPath :id="`${id}c`"><rect class="river__fills" x="0" y="-20" :width="width" :height="high + 40" /></clipPath>
       </defs>
       <g :transform="isRtl ? `translate(${width} 0) scale(-1 1)` : null">
@@ -66,7 +73,7 @@ const lit = (key) => (isAll.value || near.value === key || (props.sources.some((
           <path v-for="one in river.inflows" :key="one.key" class="river__part" :class="lit(one.key)" :d="one.d" :fill="one.isUnsure ? 'url(#hatch-plain)' : `url(#${id}${one.key})`" @pointerenter="near = one.key" />
           <path class="river__part" :class="lit(goal.key)" :d="river.line" :fill="`url(#${id}t)`" @pointerenter="near = goal.key" />
           <path class="river__shade" :d="river.line" :fill="`url(#${id}s)`" />
-          <g class="river__streams"><path v-for="one in river.streams" :key="one.key" :d="one.d" :class="{ 'is-quiet': !isAll && near !== one.from && near !== one.to, 'is-lit': !isAll && (near === one.from || near === one.to) }" /></g>
+          <g class="river__streams" :clip-path="isAll ? null : `url(#${id}n)`"><path v-for="one in river.streams" :key="one.key" :d="one.d" :class="{ 'is-quiet': !isAll && near !== one.from && near !== one.to, 'is-lit': !isAll && (near === one.from || near === one.to) }" /></g>
           <g class="river__run"><path v-for="one in river.streams" :key="one.key" :d="one.d" pathLength="100" /></g>
           <line v-for="(gate, n) in river.gates.slice(0, gates.length)" :key="n" class="river__gate" :x1="gate.x" :x2="gate.x" :y1="gate.y + 2" :y2="gate.y + gate.thick - 2" />
         </g>
@@ -79,7 +86,7 @@ const lit = (key) => (isAll.value || near.value === key || (props.sources.some((
       <span v-for="one in river.out" :key="one.key" class="river__name river__name--end" :class="lit(one.key)" :style="{ inlineSize: `${end - 10}px`, insetBlockStart: `${one.y + one.thick / 2}px` }" @pointerenter="near = one.key"><b>{{ one.name }}</b><span class="num">{{ one.say }}</span></span>
       <span class="river__name river__name--end" :class="lit(goal.key)" :style="{ inlineSize: `${end - 10}px`, insetBlockStart: `${river.goal.y + river.goal.thick / 2}px` }"><b>{{ goal.name }}</b><span class="num">{{ goal.say }}</span></span>
       <span v-for="(gate, n) in gates" :key="gate.key" class="river__at" :class="{ 'is-quiet': !isAll && near !== gate.key }" :style="{ insetInlineStart: `${river.gates[n].x + 12}px`, insetBlockStart: `${river.top + 11}px` }"><b>{{ gate.name }}</b><span class="num">{{ gate.say }}</span></span>
-      <span class="river__goal" :class="lit(goal.key)" :style="{ insetInlineEnd: `${end + 26}px`, insetBlockStart: `${river.goal.y + river.goal.thick / 2}px` }"><span class="num">{{ goal.share }}</span><b>{{ goal.nameIn ?? goal.name }}</b></span>
+      <span v-if="!slim" class="river__goal" :class="lit(goal.key)" :style="{ insetInlineEnd: `${end + 26}px`, insetBlockStart: `${river.goal.y + river.goal.thick / 2}px` }"><span class="num">{{ goal.share }}</span><b>{{ goal.nameIn ?? goal.name }}</b></span>
       <slot name="end" :river="river" />
     </template>
     <figcaption class="sr-only"><ul><li v-for="one in rows" :key="one.key">{{ one.name }}: {{ one.say }}</li></ul></figcaption>
@@ -124,4 +131,7 @@ const lit = (key) => (isAll.value || near.value === key || (props.sources.some((
 @keyframes river-fill { from { width: 0; } }
 @keyframes river-run { from { stroke-dashoffset: 6; } to { stroke-dashoffset: -100; } }
 @keyframes river-gone { to { opacity: 0; } }
+.river--slim .river__name { font-size: 11px; }
+.river--slim .river__name b { white-space: normal; }
+.river--slim .river__at { display: none; }
 </style>
