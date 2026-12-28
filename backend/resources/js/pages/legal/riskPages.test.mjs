@@ -267,7 +267,7 @@ test('one risk says what it costs, by when, who confirmed it and what was done t
 
 test('a risk nobody has priced says so and offers a rule, and one an authority priced does not', async () => {
     const unpriced = await read('/legal/risks/2', onePage({ penalty: penalty({ figure: unavailable('not_yet_measured'), amount: null, low: null, high: null, currency: null, basis: null }) }));
-    assert.match(unpriced, /Penalty\nNot worked out\nLegal deadline[^]*?Nobody has recorded an amount for it\.\nCorrect or complete\nWork it out from a rule/);
+    assert.match(unpriced, /Correct or complete\nWork it out from a rule\n[^]*?Penalty\nNot worked out\nLegal deadline[^]*?Nobody has recorded an amount for it\./);
 
     const imposed = await read('/legal/risks/2', onePage({ penalty: penalty({ figure: money('90.000'), basis: 'actual', is_imposed: true }) }));
     assert.match(imposed, /Penalty: Imposed by an authority\n90\.000 ?KWD/);
