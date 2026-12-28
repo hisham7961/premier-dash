@@ -16,7 +16,8 @@ use Carbon\CarbonImmutable;
  * first kind to the last day of the store kept goods that are long gone.
  *
  * It is one question for all stores. Asked beside every row instead, it reads all that was ever counted once for each of
- * them, which for three months of eight articles in two stores took twenty seconds.
+ * them, which for three months of eight articles in two stores took twenty seconds. So the answer is worked out once and
+ * kept: of a table that was filled a moment ago the engine does not know yet how large it is, and would ask again and again.
  */
 final class LastCounted
 {
@@ -37,7 +38,8 @@ final class LastCounted
             $day = 'case when connect_source_id in ('.implode(', ', array_keys($wholeOn)).") then coalesce(max(max(on_day) filter (where on_day <= {$whole})) over ({$its}), max(max(on_day)) over ({$its})) else max(on_day) end";
         }
 
-        return "select legal_entity_id, connect_source_id, place_key, {$day} as on_day from fabric_stock where legal_entity_id {$of} and gone_at is null and on_day <= date '".BusinessTime::today()->toDateString()."' group by legal_entity_id, connect_source_id, place_key";
+        return "with last_counted as materialized (select legal_entity_id, connect_source_id, place_key, {$day} as on_day from fabric_stock where legal_entity_id {$of} and gone_at is null and on_day <= date '".BusinessTime::today()->toDateString()."' group by legal_entity_id, connect_source_id, place_key)
+            select legal_entity_id, connect_source_id, place_key, on_day from last_counted";
     }
 
     /**

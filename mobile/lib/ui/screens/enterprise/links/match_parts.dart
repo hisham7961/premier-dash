@@ -60,7 +60,7 @@ String reasonOf(BuildContext context, Json reason) {
   final nothing = linkSay(strings, 'nothing');
   final isOne = '$ours'.toLowerCase() == '$theirs'.toLowerCase();
 
-  return '$words: ${isOne ? isolated('$ours') : '${isolated('${ours ?? nothing}')} / ${isolated('${theirs ?? nothing}')}'}';
+  return '$words: ${isOne ? isolated('$ours') : '${isolated(ours ?? nothing)} / ${isolated(theirs ?? nothing)}'}';
 }
 
 class Reasons extends StatelessWidget {

@@ -164,14 +164,14 @@ final readonly class CustomersBegan
         [$far, $from] = [$last->toDateString(), $figures->days()->startDate()];
 
         // Each order carries what is known of its customer, so that they are put in order once and never held against each other.
-        // The mark is a digest, and half of it still tells everybody apart; whole, the memory of one question would not hold it.
+        // The mark is a digest, and a number of 64 bits made of it still tells everybody apart. Put in order whole, the marks would cost more than all the rest.
         return DB::select("with told as materialized (
                 select legal_entity_id, on_day, currency, net, row_number() over whose as nth, count(*) over whose as orders, min(on_day) over whose as began, max(on_day) over whose as last_day,
                     min(on_day) filter (where is_first_order) over whose as said, min(on_day) filter (where not is_first_order) over whose as denied
                 from (
-                    select f.legal_entity_id, substr(f.customer, 2, 32)::uuid as customer, f.on_day, f.currency, f.total - coalesce(f.tax, 0) as net, f.is_first_order
+                    select f.legal_entity_id, hashtextextended(f.customer, 0) as customer, f.on_day, f.currency, f.total - coalesce(f.tax, 0) as net, f.is_first_order
                     from fabric_orders as f where f.legal_entity_id = any(?) and f.on_day <= date '{$far}' and {$isOne}
-                ) as bought window whose as (partition by legal_entity_id, customer rows between unbounded preceding and unbounded following)
+                ) as bought window whose as (partition by customer, legal_entity_id rows between unbounded preceding and unbounded following)
             ), begun as not materialized (
                 select date_trunc('month', began::timestamp)::date as began, on_day, currency, legal_entity_id, net, nth, orders from told
                 where began >= date '{$first->toDateString()}' and (denied is null or denied > began or said = began)

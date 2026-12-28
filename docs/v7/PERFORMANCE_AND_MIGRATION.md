@@ -73,6 +73,11 @@ any answer (`mobile/lib/core/api_client.dart`), so over a million orders whoever
 took too long, and asks again. Whether they are worked out ahead of time, at night, is a question to the owner
 ([OWNER_DECISIONS.md](OWNER_DECISIONS.md), 15).
 
+**Two of the ten ask less since that table was taken.** Where no company is told of by two sources, `marketing.overview` and `marketing.customers`
+no longer look for one sale that stands twice, and the orders of a customer are put together by a number in place of a long mark. Over 300,000
+invented orders, beside other work on the same machine, the overview went from 4.5 to 5.5 seconds for whoever asks first to 0.7 to 0.8, and the
+customers, with the first of the two changes, from 2.3 to 2.7 to 1.7 to 2.0. Over the million of the table neither was measured again, so its figures stand.
+
 **Forty-two addresses ask the database more than 90 times** for one answer. The worst are
 `/api/v1/enterprise/companies/{entity}/improvements/choices` (377), `treasury.ahead` (345), `treasury.plan` (340), `tower.today` (231) and
 `tower.report` (231). One statement of `/api/v1/enterprise/views/figures/{figure}` is asked 72 times over, which is a question asked

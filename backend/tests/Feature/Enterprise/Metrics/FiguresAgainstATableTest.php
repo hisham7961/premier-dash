@@ -434,11 +434,12 @@ final class FiguresAgainstATableTest extends TestCase
         $this->assertSame('5', $this->said('stock_with_others', $this->ours));
     }
 
-    /** Two hundred days of a hundred articles. Asked for the last day beside every row, this took minutes. */
+    /** Two hundred days of a hundred articles, just brought into a table the engine knows as almost empty. Asked for the last day beside every row, this took minutes. */
     #[Test]
     public function what_lies_with_others_is_told_at_once_however_often_it_was_counted(): void
     {
         $this->takeIn($this->sources($this->ours)['carrier'], 'stock', [['key' => 'x', 'on_day' => '2025-11-01', 'place_key' => 'w', 'sku' => 'x', 'on_hand' => '2']]);
+        DB::statement('analyze fabric_stock');
         DB::statement(<<<'SQL'
             insert into fabric_stock select (jsonb_populate_record(null::fabric_stock, to_jsonb(one) || jsonb_build_object('id', nextval('fabric_stock_id_seq'), 'key', at || '/' || article, 'sku', 'x' || article, 'on_day', date '2025-11-02' + at))).*
             from fabric_stock one cross join generate_series(1, 200) at cross join generate_series(1, 100) article

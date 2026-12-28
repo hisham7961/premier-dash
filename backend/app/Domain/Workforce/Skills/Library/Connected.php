@@ -35,10 +35,10 @@ final class Connected extends Shelf
             self::over('cash_followed', ['finance'], ['treasury.position', 'treasury.due', 'treasury.ahead', 'treasury.working_capital'], cases: [FabricCase::PAYOUT_BANK], instead: ['cash_forecast', 'settlement_check']),
             self::over('consignment_followed', ['operations', 'products'], ['supply.consignments', 'supply.landed', 'supply.buying'], instead: ['carrier_judged'], more: [Permissions::INVENTORY_VIEW_VALUATION, Permissions::PURCHASES_VIEW_SUPPLIER_PRICING, Permissions::ENTERPRISE_VIEW_COMMERCE, Permissions::LEGAL_VIEW]),
             self::over('carrier_judged', ['operations'], ['supply.delivery', 'supply.returns', 'treasury.cod'], cases: [FabricCase::COD], instead: ['consignment_followed', 'promises_checked'], more: [Permissions::FINANCE_VIEW_BANK_BALANCES, Permissions::LEGAL_VIEW]),
-            self::over('service_looked_at', ['operations', 'data'], ['technology.services', 'technology.clouds', 'technology.recurring'], events: true, instead: ['source_checked'], more: [Permissions::TARGETS_VIEW]),
+            self::over('service_looked_at', ['operations', 'data'], ['technology.services', 'technology.clouds', 'technology.recurring'], events: true, instead: ['source_checked'], more: [Permissions::TARGETS_VIEW], version: 2),
             self::over('process_traced', ['operations', 'strategy'], ['excellence.process', 'excellence.holdups', 'excellence.recurring'], instead: ['improvement_weighed'], more: [Permissions::ENTERPRISE_VIEW_TECHNOLOGY, Permissions::FINANCE_VIEW_EXPENSES]),
             self::skill('source_checked', 'read_records', ['data', 'operations'], [Permissions::ENTERPRISE_VIEW], [self::tool('enterprise_sources', AsksATool::COMPANY), self::view('data.trust'), self::events()],
-                opens: array_values(array_unique([...self::opens('data.trust'), ...self::ofEvents()])), needs: [OfficeNeeds::ENTERPRISE], instead: ['figure_traced']),
+                opens: array_values(array_unique([...self::opens('data.trust'), ...self::ofEvents()])), needs: [OfficeNeeds::ENTERPRISE], instead: ['figure_traced'], version: 2),
             self::skill('figure_traced', 'read_records', ['finance', 'data', 'audit'], [Permissions::ENTERPRISE_VIEW, Permissions::ENTERPRISE_VIEW_TRUST], [self::tool('enterprise_trace', AsksATool::COMPANY, takes: ['figure'], requires: ['figure'], overDays: true)],
                 opens: self::whatFiguresRestOn(Permissions::ENTERPRISE_VIEW_TRUST), needs: [OfficeNeeds::ENTERPRISE], instead: ['source_checked'], version: 2),
             self::over('improvement_weighed', ['strategy', 'operations', 'finance'], ['excellence.improvements', 'excellence.value', 'excellence.learned'], instead: ['process_traced', 'losses_sought']),
@@ -62,7 +62,7 @@ final class Connected extends Shelf
      * @param  list<string>  $instead
      * @param  list<string>  $more  what opens a part of one of its pages
      */
-    private static function over(string $key, array $domains, array $views, array $cases = [], bool $events = false, array $instead = [], array $more = []): Ability
+    private static function over(string $key, array $domains, array $views, array $cases = [], bool $events = false, array $instead = [], array $more = [], int $version = 1): Ability
     {
         $ways = array_map(self::view(...), $views);
         $rights = array_merge($more, ...array_map(self::opens(...), $views), ...array_map(MayRead::needs(...), $cases));
@@ -80,7 +80,7 @@ final class Connected extends Shelf
 
         $needs = self::opens($views[0]);
 
-        return self::skill($key, 'read_records', $domains, $needs, $ways, opens: array_values(array_diff(array_unique($rights), $needs)), needs: [OfficeNeeds::ENTERPRISE], instead: $instead);
+        return self::skill($key, 'read_records', $domains, $needs, $ways, opens: array_values(array_diff(array_unique($rights), $needs)), needs: [OfficeNeeds::ENTERPRISE], instead: $instead, version: $version);
     }
 
     private static function events(): AsksATool

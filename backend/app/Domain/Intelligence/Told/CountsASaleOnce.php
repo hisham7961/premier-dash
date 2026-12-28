@@ -12,7 +12,8 @@ interface CountsASaleOnce
 {
     /**
      * Each way an order may be the same sale as one that stands before it, as the rest of a `select 1`: it begins with
-     * `from` and has its `where`. An order that was not sold never stands before one that was.
+     * `from` and has its `where`. An order that was not sold never stands before one that was. None where no company is
+     * heard by two sources, so that nobody looks for what cannot be there.
      *
      * @param  string  $order  the alias of `fabric_orders` in the question
      * @param  string  $twin  the alias the other order is to have

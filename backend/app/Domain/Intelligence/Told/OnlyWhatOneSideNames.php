@@ -16,6 +16,10 @@ final readonly class OnlyWhatOneSideNames implements CountsASaleOnce
 {
     public function before(string $order, string $twin, Heard $heard): array
     {
+        if (! $heard->hasTwoOfACompany()) {
+            return [];
+        }
+
         $elsewhere = "from fabric_orders as {$twin} where {$twin}.legal_entity_id = {$order}.legal_entity_id and {$twin}.connect_source_id <> {$order}.connect_source_id and ".$heard->isAnOrder($twin);
         [$its, $theirs] = [self::unsold($order), self::unsold($twin)];
 
