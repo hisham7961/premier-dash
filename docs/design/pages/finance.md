@@ -161,3 +161,25 @@ shared parts so that every centre gets them:
 
 A reader whose role stops short of a figure, and a reader in another company, were opened on
 every page changed here; no console error, no 4xx and no sideways scroll on any shot taken.
+
+## The Control Room alone, mended
+
+Written after the owner settled the Control Room alone (`SYSTEM.md`, 28 December). All three of
+the borrowed things stood on these pages, and all three are gone.
+
+| Surface | What it was | What it is |
+|---|---|---|
+| `/finance` | the lead was headed «من كل 100 مفوترة بقي 83.1» and the panel's own name stood under it in small type; the ageing chart was titled «83% مما هو مستحق مضى عليه أكثر من 90 يوماً»; the statement's every line was ruled | the panel is named **Net profit**, the figure leads, and the sentence reads under it in `text-3`; the ageing sentence moved out of the title into `notes`, under the drawing; the statement keeps the hairline under its head and the rule over its total, and nothing else |
+| `/cash-flow` | the lead was headed with the day of the first shortfall; `CashRiver` named the drawing a river; the bucket and tax tables were ruled line by line | the panel is named **the lowest balance**, the shortfall reads under the figure; the part is `charts/Balance` and its words say what it draws — the columns of the days with the running total stepped over them; the tables are panels |
+| `/` dashboard | the headline figures were ruled row by row and ran the full width of the sheet | no rule; the table stops at 48rem so a name and its figure stay inside one span of the eye |
+| `/budgets`, `/what-if`, `/reports` | carried none of the three | left alone |
+
+**What the shared parts gained.** `layout/LeadArea` no longer rules between two facts, and
+`layout/NeedsYou` no longer rules between two matters; both are held apart by the room round them.
+`components/DataTable` is a panel for the whole product, and prints nothing in a cell the server
+left empty. `charts/ChartFrame`'s own words now say that a title names and never states a finding.
+
+**What was not mended, and why.** `layout/NeedsYou` draws the first matter's sentence in an `<h2>`,
+so on `/finance` the signal still reads «5,307,700.600 KWD مستحق منذ أكثر من 90 يوماً» as a heading
+with a figure in it. Making that right means deciding what a waiting matter is — a named panel with
+a figure, or a sentence — which is the owner's call and not a sweep's. It is written up as a finding.

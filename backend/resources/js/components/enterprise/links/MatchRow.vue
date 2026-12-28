@@ -48,8 +48,11 @@ const nameIn = (part) => (part === null || part.hidden ? null : nameOf(part, loc
 </template>
 
 <style scoped>
-.match { display: grid; grid-template-columns: 40px minmax(0, 5fr) minmax(0, 4fr) minmax(120px, auto); gap: var(--space-1) var(--space-4); align-items: start; padding: var(--space-4) 0; border-top: 1px solid var(--border); }
-.match:first-child { border-top: 0; }
+/*
+ * No rule between two matches: a match is several lines tall, so the room above and below it has to be plainly
+ * greater than the room between its own lines, which is what holds it apart now (SYSTEM.md, 28 December).
+ */
+.match { display: grid; grid-template-columns: 40px minmax(0, 5fr) minmax(0, 4fr) minmax(120px, auto); gap: var(--space-1) var(--space-4); align-items: start; padding: var(--space-5) 0; }
 .match__tick { display: grid; place-items: center; width: 40px; min-height: 40px; cursor: pointer; }
 .match__tick input { width: 18px; height: 18px; accent-color: var(--brand-600); }
 .match__sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); min-height: 40px; color: inherit; text-decoration: none; border-radius: var(--radius-sm); }
