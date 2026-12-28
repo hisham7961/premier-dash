@@ -52,7 +52,7 @@ const unknown = computed(() => props.items.filter(({ value }) => value === null 
 </script>
 
 <template>
-  <div ref="host" class="bubbles">
+  <div ref="host" class="bubbles" :class="{ 'bubbles--few': drawn.length <= 40 }">
     <svg :width="width" :height="height" role="img" tabindex="0" :aria-label="said" v-on="on">
       <g v-for="(one, i) in lettered" :key="one.key" class="bubble" :class="[`bubble--${one.kind ?? 'rest'}`, { near: near === i }]" :style="{ '--i': i }">
         <circle :cx="one.x" :cy="one.y" :r="one.r" />

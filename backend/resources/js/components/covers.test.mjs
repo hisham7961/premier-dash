@@ -90,7 +90,7 @@ test('parts of a whole leave off what has no figure, and say how many', async ()
     assert.match(page.plain(), /1 of the groups have no figure for this measure/);
     assert.deepEqual(page.tables()[0].slice(1).map(([name]) => name), ['Skin care', 'Perfume', 'Hair'], 'the table names all of them');
     assert.match(page.plain(), /Hair \(Estimate\)/);
-    assert.ok(page.marks('is-unsure').length > 0, 'an estimate is hatched in the strip and in its key');
+    assert.equal(page.marks('is-ahead').length, 2, 'an estimate is hatched in the strip and in its key');
     assert.doesNotMatch(page.plain(), /\d%/, 'a share of a whole that is not known is no share');
     page.close();
     const nothing = await chart({ rows: groups.map((row) => ({ ...row, metrics: { net_sales: off } })), grain: null });

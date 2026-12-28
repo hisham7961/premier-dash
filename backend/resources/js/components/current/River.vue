@@ -100,7 +100,7 @@ const lit = (key) => (isAll.value || near.value === key || (props.sources.some((
     <template v-if="river">
       <span v-for="one in river.inflows" :key="one.key" class="river__name river__name--start" :class="lit(one.key)" :style="{ inlineSize: `${start - 6}px`, insetBlockStart: `${one.y + one.thick / 2}px` }" @pointerenter="near = one.key"><b dir="auto">{{ one.name }}</b><span class="num">{{ one.say }}</span></span>
       <span v-for="one in river.out" :key="one.key" class="river__name river__name--end" :class="lit(one.key)" :style="{ inlineSize: `${end - 10}px`, insetBlockStart: `${one.y + one.thick / 2}px` }" @pointerenter="near = one.key"><b dir="auto">{{ one.name }}</b><span class="num">{{ one.say }}</span></span>
-      <span class="river__name river__name--end" :class="lit(goal.key)" :style="{ inlineSize: `${end - 10}px`, insetBlockStart: `${river.goal.y + river.goal.thick / 2}px` }"><b dir="auto">{{ goal.name }}</b><span class="num">{{ goal.say }}</span><span v-if="!showsMouth && goal.share" class="num">{{ goal.share }}</span></span>
+      <span class="river__name river__name--end" :class="lit(goal.key)" :style="{ inlineSize: `${end - 10}px`, insetBlockStart: `${river.goal.y + river.goal.thick / 2}px` }"><b dir="auto">{{ goal.name }}</b><span class="num">{{ goal.say }}<small v-if="!showsMouth && goal.share">{{ goal.share }}</small></span></span>
       <span v-for="gate in shownGates" :key="gate.key" class="river__at" :class="{ 'is-quiet': !isAll && near !== gate.key }" :style="{ insetInlineStart: `${gate.at.x + 16}px`, insetBlockStart: `${river.top + 13}px` }"><b>{{ gate.name }}</b><span class="num">{{ gate.say }}</span></span>
       <span v-if="showsMouth" class="river__goal" :class="lit(goal.key)" :style="{ insetInlineStart: `${river.goal.x1 + 4}px`, inlineSize: `${river.xEnd + 10 - river.goal.x1}px`, insetBlockStart: `${river.goal.y + river.goal.thick / 2}px`, color: `var(--${goalHue}-on)`, '--big': `${Math.min(38, mouth * 0.29)}px` }"><span class="num">{{ goal.share }}</span><b>{{ goal.nameIn ?? goal.name }}</b></span>
       <slot name="end" :river="river" />
@@ -125,6 +125,7 @@ const lit = (key) => (isAll.value || near.value === key || (props.sources.some((
 .river__name { translate: 0 -50%; font-size: var(--type-0); color: var(--text-2); }
 .river__name b { font-weight: var(--weight-word); overflow-wrap: break-word; }
 .river__name .num { font-size: 17px; font-weight: var(--weight-figure); color: var(--text); }
+.river__name small { margin-inline-start: 7px; font-size: 0.8em; font-weight: var(--weight-word); color: var(--text-2); }
 .river__name--start { inset-inline-start: 0; text-align: start; }
 .river__name--end { inset-inline-end: 0; text-align: start; }
 .river__at { color: var(--violet-on); font-size: var(--type-0); pointer-events: none; }
