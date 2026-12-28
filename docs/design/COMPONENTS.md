@@ -10,11 +10,11 @@
 | `Tile` | one matter, with its name, its way on and its states | `title period wide tall rank hue tint icon to loading grips`; slots `acts` |
 | `TileGrid` | twelve columns for tiles of different rank | |
 | `Gripping` | two pieces that grip into each other and what stands round them | `form` `step` `bay` `plain`, `wide`, `reach`, `rows`; slots `lead` and `beside` with `{ grips }`, the rest by default |
-| `LeadArea` | the first window of a page about one figure: the figure, four beside it, the drawing, and what waits rising into its foot | `label period metric facts finding form rows beside-first`; slots `change acts beside others` |
+| `LeadArea` | the first window of a page about one figure: the figure, four beside it, the drawing, and what waits rising into its foot | `label period metric facts finding form rows beside-first` (what is confirmed wrong is read before the share). A fact writes its currency where the figure that leads does not say it; slots `change acts beside others` |
 | `NeedsYou` | what waits, on the one lime of the window; the first can be decided there | `title items nothing grips`; slots `first acts` |
 | `RoundWay` | the round button of a cut corner | `to label`, or `icon` and a press; `on` within a block |
 | `Strip` | three to six figures over a register, a record or a form | `items` |
-| `DotCount` | how many wait: one dot is one thing | `count across most hue` |
+| `DotCount` | how many wait: one dot is one thing. `across` is the least in a row; in a wide place more stand beside each other and a dot stays a dot | `count across most hue` |
 | `Story`, `StoryPart` | one paper read from top to foot, its parts hung on a thread | `title note count hue open` |
 | `Wall` | many answers of one weight, no two rows alike | `count`; slot `{ index, wide, tall }` |
 | `ListAndReading`, `enterprise/SplitView` | a list, and the chosen one in full beside it | |
