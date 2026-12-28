@@ -37,6 +37,6 @@ const TONES = { proposed: 'warning', confirmed: 'positive', refused: 'neutral' }
 <style scoped>
 .what { display: grid; justify-items: start; gap: var(--space-2); min-width: 0; }
 .what h2 { margin: 0; max-width: 46rem; font-size: var(--type-4); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
-.what__about { margin: 0 0 calc(-1 * var(--space-2)); font-size: var(--type-1); color: var(--text-muted); }
+.what__about { margin: 0 0 calc(-1 * var(--space-2)); font-size: var(--type-1); color: var(--text-3); }
 .what__chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 </style>

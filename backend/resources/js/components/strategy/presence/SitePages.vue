@@ -73,9 +73,9 @@ const rows = computed(() => list.rows.value.map((one) => {
 </template>
 
 <style scoped>
-.note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .which { max-width: 16rem; margin-block-end: var(--space-3); }
-.more { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.more--late { color: var(--warning-text); }
+.more { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.more--late { color: var(--watch); }
 .article { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
 </style>

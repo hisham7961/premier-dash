@@ -62,5 +62,5 @@ const wasHeard = computed(() => props.one.sessions.some(({ state }) => state ===
 <style scoped>
 .which { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-4); margin-block-end: var(--space-3); }
 .which > * { min-width: 10rem; }
-.note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

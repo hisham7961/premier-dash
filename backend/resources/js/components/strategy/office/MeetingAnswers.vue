@@ -1,5 +1,5 @@
 <script setup>
-/* The six questions of the meeting, each answered out of the brief under the name of whoever looks after it. No model is needed for them. */
+/* The six questions of the meeting. What is answered leads, under its question and the name of whoever looks after it. No model is needed for them. */
 import { computed } from 'vue';
 import BriefPoints from './BriefPoints.vue';
 import CenterRegion from '../CenterRegion.vue';
@@ -40,12 +40,11 @@ const answers = computed(() => props.meeting.answers.map((one) => ({
 </template>
 
 <style scoped>
-.answers { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.answers { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-7); }
 .answer { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
-.answer + .answer { padding-block-start: var(--space-5); border-block-start: 1px solid var(--border); }
 .answer header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-4); }
-.answer h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
-.answer header p, .answer__more { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.answer__said { margin: 0; max-width: 46rem; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.answer h3 { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text-2); }
+.answer header p, .answer__more { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.answer__said { margin: 0; max-width: 46rem; font-size: var(--type-3); line-height: var(--leading-body); color: var(--text); }
+.way { display: inline-flex; align-items: center; min-height: 40px; padding-inline: var(--space-3); font-size: var(--type-1); font-weight: 500; color: var(--text); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.3em; }
 </style>

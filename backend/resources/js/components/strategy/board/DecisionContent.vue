@@ -1,5 +1,8 @@
 <script setup>
-/* One version of a question, as it is weighed: how far it reaches, the options, what is assumed, what counts for how much, and the choice. */
+/*
+ * One version of a question, as it is weighed. The options come first, beside each other; then the choice and why, with how
+ * far the question reaches; then what the answer rests on: what is assumed and what counts for how much.
+ */
 import { computed, ref } from 'vue';
 import CenterRegion from '../CenterRegion.vue';
 import EvidenceDialog from '../EvidenceDialog.vue';
@@ -70,38 +73,43 @@ const isChosen = computed(() => chosen.value.some(({ value }) => value));
   </CenterRegion>
   <template v-else>
     <SaidLines v-if="version.void_because?.said.length > 0" tone="danger" :title="word('void')" :said="version.void_because.said" />
-    <CenterRegion :title="word('reach')">
-      <template #actions>
-        <UiButton v-if="evidence" size="sm" variant="ghost" @click="rests = evidence">{{ word('evidence') }}</UiButton>
-        <UiButton v-if="writes" size="sm" :aria-label="t('strategy.board.options.of', { act: word('change'), what: word('question') })" @click="emit('ask', 'wording')">{{ word('change') }}</UiButton>
-      </template>
-      <FactList :facts="reach" />
-      <p v-if="!version.scope || !version.baseline" class="note">{{ word(version.scope ? 'noBaseline' : version.baseline ? 'noScope' : 'noReach') }}</p>
-    </CenterRegion>
     <CenterRegion :title="word('options')" :subtitle="word('optionsNote')">
       <template v-if="writes" #actions><UiButton size="sm" @click="emit('ask', 'option')">{{ t('strategy.board.form.optionAdd') }}</UiButton></template>
       <OptionsBeside :version="version" :name-of="nameOf" :may-write="writes" :sees-money="material?.seesMoney.value === true" @ask="(...about) => emit('ask', ...about)" />
       <p v-if="isHidden && mayWrite" class="note">{{ word('hidden') }}</p>
     </CenterRegion>
-    <CenterRegion :title="word('assumptions')" :subtitle="word('assumptionsNote')">
-      <template v-if="writes" #actions><UiButton size="sm" :aria-label="t('strategy.board.options.of', { act: word(assumed.length > 0 ? 'change' : 'write'), what: word('assumptions') })" @click="emit('ask', 'assumptions')">{{ word(assumed.length > 0 ? 'change' : 'write') }}</UiButton></template>
-      <RowList v-if="assumed.length > 0" :rows="assumed" />
-      <NothingYet v-else :text="word('noAssumptions')" />
-    </CenterRegion>
-    <CenterRegion :title="word('weights')">
-      <template v-if="writes && material?.criteria.value.length > 0" #actions><UiButton size="sm" :aria-label="t('strategy.board.options.of', { act: word('change'), what: word('weights') })" @click="emit('ask', 'weights')">{{ word('change') }}</UiButton></template>
-      <p v-if="weighs.length === 0" class="note">{{ word('usualWeights') }}</p>
-      <template v-else><FactList :facts="weighs" /><p class="note">{{ isolateFigures(word('weightsBecause')) }} <bdi>{{ version.weights_because }}</bdi></p></template>
-    </CenterRegion>
-    <CenterRegion :title="word('choice')">
-      <template v-if="writes" #actions><UiButton size="sm" :aria-label="t('strategy.board.options.of', { act: word(isChosen ? 'change' : 'choose'), what: word('choice') })" @click="emit('ask', 'choice')">{{ word(isChosen ? 'change' : 'choose') }}</UiButton></template>
-      <FactList v-if="isChosen" :facts="chosen" />
-      <NothingYet v-else :text="word('notChosen')" />
-    </CenterRegion>
+    <div class="pair">
+      <CenterRegion :title="word('choice')">
+        <template v-if="writes" #actions><UiButton size="sm" :aria-label="t('strategy.board.options.of', { act: word(isChosen ? 'change' : 'choose'), what: word('choice') })" @click="emit('ask', 'choice')">{{ word(isChosen ? 'change' : 'choose') }}</UiButton></template>
+        <FactList v-if="isChosen" :facts="chosen" />
+        <NothingYet v-else :text="word('notChosen')" />
+      </CenterRegion>
+      <CenterRegion :title="word('reach')">
+        <template #actions>
+          <UiButton v-if="evidence" size="sm" variant="ghost" @click="rests = evidence">{{ word('evidence') }}</UiButton>
+          <UiButton v-if="writes" size="sm" :aria-label="t('strategy.board.options.of', { act: word('change'), what: word('question') })" @click="emit('ask', 'wording')">{{ word('change') }}</UiButton>
+        </template>
+        <FactList :facts="reach" />
+        <p v-if="!version.scope || !version.baseline" class="note">{{ word(version.scope ? 'noBaseline' : version.baseline ? 'noScope' : 'noReach') }}</p>
+      </CenterRegion>
+    </div>
+    <div class="pair">
+      <CenterRegion :title="word('assumptions')" :subtitle="word('assumptionsNote')">
+        <template v-if="writes" #actions><UiButton size="sm" :aria-label="t('strategy.board.options.of', { act: word(assumed.length > 0 ? 'change' : 'write'), what: word('assumptions') })" @click="emit('ask', 'assumptions')">{{ word(assumed.length > 0 ? 'change' : 'write') }}</UiButton></template>
+        <RowList v-if="assumed.length > 0" :rows="assumed" />
+        <NothingYet v-else :text="word('noAssumptions')" />
+      </CenterRegion>
+      <CenterRegion :title="word('weights')">
+        <template v-if="writes && material?.criteria.value.length > 0" #actions><UiButton size="sm" :aria-label="t('strategy.board.options.of', { act: word('change'), what: word('weights') })" @click="emit('ask', 'weights')">{{ word('change') }}</UiButton></template>
+        <p v-if="weighs.length === 0" class="note">{{ word('usualWeights') }}</p>
+        <template v-else><FactList :facts="weighs" /><p class="note">{{ isolateFigures(word('weightsBecause')) }} <bdi>{{ version.weights_because }}</bdi></p></template>
+      </CenterRegion>
+    </div>
   </template>
   <EvidenceDialog :path="rests" :what="version?.question" @close="rests = null" />
 </template>
 
 <style scoped>
-.note { margin: var(--space-2) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--space-4); }
+.note { margin: var(--space-2) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

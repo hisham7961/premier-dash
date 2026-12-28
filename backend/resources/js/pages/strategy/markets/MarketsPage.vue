@@ -122,7 +122,7 @@ const more = computed(() => [
     <CenterRegion :title="word('followed')" :subtitle="meta?.official_is_off_because ? word('officialOff') : null" :resource="resource" :withheld="(answer) => answer.meta.withheld">
       <div v-if="groups.length > 0" class="regions">
         <section v-for="group in groups" :key="group.key">
-          <h3><bdi>{{ group.name }}</bdi> <span>{{ isolateFigures(tn('strategy.markets.list.count', group.rows.length)) }}</span></h3>
+          <h3><bdi>{{ group.name }}</bdi></h3><p class="regions__held">{{ isolateFigures(tn('strategy.markets.list.count', group.rows.length)) }}</p>
           <DataTable :columns="columns" :rows="group.rows" :row-to="link">
             <template #cell-name="{ row }"><span class="market"><OpenableName :to="link(row)"><bdi>{{ nameOf(row) }}</bdi></OpenableName><small>{{ isolateFigures(about(row)) }}</small></span></template>
             <template #cell-relation="{ row }">{{ labelOf(row.relation, locale) }}</template>
@@ -141,11 +141,11 @@ const more = computed(() => [
 </template>
 
 <style scoped>
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 .regions { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-.regions h3 { margin: 0 0 var(--space-2); font-size: var(--type-2); font-weight: 500; }
-.regions h3 span { font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
+.regions h3 { margin: 0; font-size: var(--type-2); font-weight: 500; }
+.regions .regions__held { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: 400; color: var(--text-3); }
 .market { display: grid; justify-items: start; gap: var(--space-1); min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
-.market small { font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
-.none { color: var(--text-muted); }
+.market small { font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-3); }
+.none { color: var(--text-3); }
 </style>

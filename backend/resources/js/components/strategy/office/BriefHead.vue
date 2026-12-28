@@ -1,11 +1,12 @@
 <script setup>
-/* What a brief came to, when it was written and why, who took it on, and what can be done with it: take it on, take it along, have it worded. */
+/* What a brief came to leads. Under it: when it was written and why, who took it on, and what can be done with it. A later edition is said first. */
 import { computed, ref } from 'vue';
 import DecisionBar from '../DecisionBar.vue';
 import LegalDialog from '../../legal/LegalDialog.vue';
 import ModelWords from '../ModelWords.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import RefusalNote from '../../legal/RefusalNote.vue';
+import Sheet from '../../layout/Sheet.vue';
 import SeverityChip from '../SeverityChip.vue';
 import UiButton from '../../UiButton.vue';
 import { asWritten } from '../../../lib/bilingual.js';
@@ -48,7 +49,7 @@ const putIntoWords = () => run(async () => { words.value = (await center.post(`/
 </script>
 
 <template>
-  <div class="head">
+  <Sheet :title="word('brief.cameTo')" quiet><div class="head">
     <p v-if="brief.later_edition" class="head__later" role="status">
       {{ word('brief.later') }} <OpenableLink :to="briefAt(brief.later_edition)">{{ word('brief.openLater') }}</OpenableLink>
     </p>
@@ -66,15 +67,16 @@ const putIntoWords = () => run(async () => { words.value = (await center.post(`/
     <RefusalNote :reasons="refusals" />
     <ModelWords v-if="words" :words="words" :by="word('acts.wordsBy', { at: when(words.written_at) })" />
     <LegalDialog :dialog="work.dialog" />
-  </div>
+  </div></Sheet>
 </template>
 
 <style scoped>
-.head { display: grid; gap: var(--space-2); }
-.head__came-to { max-width: 46rem; margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
-.head__about { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.head__taken { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.head__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.head__later { margin: 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--info); border-radius: var(--radius-md); background: var(--info-tint); color: var(--info-text); font-size: var(--type-1); line-height: var(--leading-body); }
-.head__later a { font-weight: 500; text-decoration: underline; color: inherit; }
+.head { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-6) var(--table-inset); }
+.head__came-to { max-width: 48rem; margin: 0; font-size: var(--type-4); line-height: var(--leading-head); font-weight: 400; color: var(--text); text-wrap: pretty; }
+.head__about { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.head__taken { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.head__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block-start: var(--space-2); }
+.head__later { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); color: var(--watch); }
+.head__later a { font-weight: 500; text-decoration: underline; color: var(--text); }
+@media (max-width: 640px) { .head { padding-block: var(--space-5); } .head__came-to { font-size: var(--type-3); } }
 </style>

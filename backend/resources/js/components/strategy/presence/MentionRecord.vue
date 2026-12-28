@@ -94,8 +94,8 @@ const act = (key, { reason, ...body }) => (key === 'party'
 <style scoped>
 .mention { display: grid; gap: var(--space-2); min-width: 0; }
 .mention h2 { margin: 0; font-size: var(--type-4); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
-.chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font-size: var(--type-1); color: var(--text-muted); }
-.said { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font-size: var(--type-1); color: var(--text-3); }
+.said { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .next { margin-block-start: var(--space-3); }
 .inside { padding: var(--space-4) var(--space-5); }
 @media (max-width: 640px) { .inside { padding: 0; } }

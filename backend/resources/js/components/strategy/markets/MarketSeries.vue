@@ -50,6 +50,6 @@ const lines = computed(() => (series.data.value?.data.lines ?? []).map((line, at
 <style scoped>
 .measure { min-width: 14rem; }
 .lines { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-.lines__short { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.lines__short { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .lines__short b { color: var(--text); }
 </style>

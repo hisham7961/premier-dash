@@ -43,16 +43,19 @@ const rows = computed(() => props.lines.map((one) => {
         about: [
             { text: formatFacts([lastsFrom(one.starts_on, one.due_on, (key, values) => t(`strategy.plans.${key}`, values), locale.value) ?? word('noDays'), one.person ? asWritten(one.person.name) : word('noPerson'), one.country ? countryName(one.country, locale.value) : null], locale.value) },
             one.is_late ? { text: word('late', { day: formatDate(one.due_on, locale.value) }), tone: 'danger' } : null,
-            serves ? word('serves', { names: serves }) : null,
-            theme ? word('theme', { name: asWritten(theme.name) }) : null,
             waits ? word('waits', { names: waits }) : null,
             ...one.conflicts.map((conflict) => ({ text: sentenceOf(conflict, locale.value), tone: 'danger' })),
+        ].filter((line) => (line?.text ?? line)),
+        // What it serves and what it costs stands beside its steps, so that a row says at its head who has it and what holds it up.
+        behind: [
+            serves ? word('serves', { names: serves }) : null,
+            theme ? word('theme', { name: asWritten(theme.name) }) : null,
             one.money_is_withheld ? word('moneyWithheld') : one.budget
                 ? word(one.budget.source ? 'costFrom' : 'cost', { amount: amountOf(one.budget.amount, one.budget, locale.value), basis: sentenceOf(one.budget.basis.label, locale.value), source: asWritten(one.budget.source) })
                 : word('noCost'),
             one.means?.length ? word('means', { names: formatList(one.means.map(asWritten), locale.value) }) : null,
             one.step.on ? stepOf(one.step) : null,
-        ].filter((line) => (line?.text ?? line)),
+        ].filter(Boolean),
     };
 }));
 </script>
@@ -61,6 +64,7 @@ const rows = computed(() => props.lines.map((one) => {
   <RowList :rows="rows">
     <template #within="{ row }">
       <p v-if="row.line.step.note" class="work__note"><bdi>{{ row.line.step.note }}</bdi></p>
+      <div class="work__of">
       <ul v-if="row.line.milestones.length > 0" class="work__stones" :aria-label="word('milestones')">
         <li v-for="stone in row.line.milestones" :key="stone.key">
           <span class="work__stone">{{ isolateFigures(formatFacts([asWritten(stone.name), formatDate(stone.on, locale)], locale)) }}<small v-if="evenOf(stone)">{{ isolateFigures(evenOf(stone)) }}</small></span>
@@ -69,6 +73,8 @@ const rows = computed(() => props.lines.map((one) => {
           <UiButton v-if="note" size="sm" variant="ghost" :aria-label="`${word('noteStep')}: ${stone.name}`" @click="note(row.line, stone)">{{ word('noteStep') }}</UiButton>
         </li>
       </ul>
+      <div class="work__behind"><p v-for="line in row.behind" :key="line">{{ isolateFigures(line) }}</p></div>
+      </div>
       <FoldedPart v-if="row.line.figures" :label="word('calculation')"><ProjectFigures :figures="row.line.figures" :name="row.line.name" /></FoldedPart>
     </template>
     <template v-if="$slots.acts" #acts="{ row }"><slot name="acts" :line="row.line" /></template>
@@ -77,8 +83,10 @@ const rows = computed(() => props.lines.map((one) => {
 
 <style scoped>
 .work__note { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.work__stones { display: grid; gap: var(--space-1); margin: var(--space-2) 0 0; padding: 0; list-style: none; }
-.work__stones li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-height: 32px; padding-inline-start: var(--space-3); border-inline-start: 2px solid var(--border-strong); }
+.work__of { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); align-items: start; gap: var(--space-2) var(--space-6); margin-block-start: var(--space-2); }
+.work__behind p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.work__stones { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.work__stones li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-height: 32px; }
 .work__stone { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.work__stone small { display: block; font-size: var(--type-0); color: var(--text-muted); }
+.work__stone small { display: block; font-size: var(--type-0); color: var(--text-3); }
 </style>

@@ -64,8 +64,8 @@ const turn = async () => { if (await run(() => center.put('/sources/pause', { pa
 <style scoped>
 .standing { display: grid; gap: var(--space-3); }
 .standing__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
-.standing__row p { flex: 1 1 260px; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.counts { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin: 0; padding-block: var(--space-3); border-block: 1px solid var(--border); }
-.counts dt { font-size: var(--type-1); color: var(--text-muted); }
+.standing__row p { flex: 1 1 260px; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.counts { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin: 0; padding-block: var(--space-3); border-block: 1px solid var(--line); }
+.counts dt { font-size: var(--type-1); color: var(--text-3); }
 .counts dd { margin: 0; font-size: var(--type-3); font-weight: 500; font-variant-numeric: tabular-nums; }
 </style>

@@ -25,7 +25,7 @@ const result = computed(() => read.data.value?.data.result ?? null);
         <p class="short__says">{{ isolateFigures(result.recommended ? word('recommends', { what: `\u2068${result.recommended_name}\u2069` }) : word('noRecommendation')) }}</p>
         <SaidLines :said="result.why" />
         <ConfidenceNote :confidence="result.confidence" />
-        <MoneyOfOptions :facts="answer.data.facts" :options="saidToTheReader(answer.data.version.options, t('strategy.board.leaveIt'))" />
+        <MoneyOfOptions :leads="result.recommended" :facts="answer.data.facts" :options="saidToTheReader(answer.data.version.options, t('strategy.board.leaveIt'))" />
         <p v-if="!answer.data.asks_the_same_still" class="short__old">{{ word('otherQuestion') }}</p>
       </div>
       <OpenableLink class="way" :to="sessionAt(session)">{{ word('open') }}</OpenableLink>
@@ -34,8 +34,8 @@ const result = computed(() => read.data.value?.data.result ?? null);
 </template>
 
 <style scoped>
-.short { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
-.short__says { margin: 0; font-size: var(--type-3); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
-.short__old { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--warning-text); }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.short { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.short__says { margin: 0; font-size: var(--type-4); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.short__old { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--watch); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 </style>

@@ -28,7 +28,7 @@ const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`strategy.board.options.${key}`, values);
 const list = (all) => formatList(all, locale.value);
 const chosen = (option) => option.key === props.version.chosen;
-const things = computed(() => props.version.options.map((one) => ({ key: one.key, name: one.name, note: chosen(one) ? word('chosen') : null, one })));
+const things = computed(() => props.version.options.map((one) => ({ key: one.key, name: one.name, chosen: chosen(one) ? word('chosen') : null, says: one.is_nothing ? word('same') : null, one })));
 
 const judged = (its, family) => (its?.state ? { said: { text: [t(`strategy.board.${family}.${its.state}`), its.because ? asWritten(its.because) : null].filter(Boolean).join('. ') } } : null);
 const risksOf = (risks) => ({ lines: risks.map((one) => word(one.answer ? 'riskAnswered' : 'risk', { text: asWritten(one.text), likelihood: t(`strategy.board.steps.${one.likelihood}`), effect: t(`strategy.board.steps.${one.effect}`), answer: asWritten(one.answer ?? '') })) });
@@ -45,8 +45,8 @@ function moneyOf(one) {
     return said.length > 0 ? plain(said.join('. ')) : null;
 }
 
-/** Nothing is asked of leaving things as they are, so its cells do not say that nobody answered. */
-const facts = (of) => Object.fromEntries(props.version.options.map((one) => [one.key, one.is_nothing ? plain(word('same')) : of(one)]));
+/** Nothing is asked of leaving things as they are: it says one thing to every line. */
+const facts = (of) => Object.fromEntries(props.version.options.filter((one) => !one.is_nothing).map((one) => [one.key, of(one)]));
 const has = (name) => props.version.options.some((one) => (one[name] ?? []).length > 0);
 const lines = computed(() => [
     { key: 'what', label: word('what'), facts: facts((one) => (one.what ? { text: one.what } : null)) },
@@ -66,17 +66,15 @@ const lines = computed(() => [
   <CompareTable :things="things" :lines="lines" :caption="word('caption')">
     <template #cell-risks="{ fact }"><SaidLines v-if="fact?.lines" :said="fact.lines" /><FactValue v-else :fact="fact" /></template>
     <template #cell-acts="{ thing }">
-      <div v-if="!thing.one.is_nothing" class="acts">
+      <div class="acts">
         <UiButton size="sm" :aria-label="word('of', { act: word('change'), what: thing.name })" @click="emit('ask', 'option', thing.one)">{{ word('change') }}</UiButton>
         <UiButton v-if="seesMoney" size="sm" :aria-label="word('of', { act: word('workOut'), what: thing.name })" @click="emit('ask', 'money', thing.one)">{{ word('workOut') }}</UiButton>
         <UiButton size="sm" variant="danger-quiet" :aria-label="word('of', { act: word('drop'), what: thing.name })" @click="emit('ask', 'drop', thing.one)">{{ word('drop') }}</UiButton>
       </div>
-      <span v-else class="none">{{ word('always') }}</span>
     </template>
   </CompareTable>
 </template>
 
 <style scoped>
 .acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.none { font-size: var(--type-1); color: var(--text-muted); }
 </style>

@@ -95,5 +95,5 @@ const columns = computed(() => [
 .note { margin: 0 0 var(--space-2); max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); }
 .tasks { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
 .tasks li { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); }
-.tasks span { color: var(--text-muted); }
+.tasks span { color: var(--text-3); }
 </style>

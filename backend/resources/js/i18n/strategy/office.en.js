@@ -37,6 +37,7 @@ export default {
         open: 'Tower of {name}',
     },
     brief: {
+        cameTo: 'What it came to',
         written: 'Written {at}',
         edition: 'edition {n}',
         because: { schedule: 'by the schedule', person: 'because somebody asked', event: 'because something critical was found' },

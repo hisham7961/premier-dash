@@ -95,6 +95,6 @@ const looks = computed(() => [
 <style scoped>
 .acts { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2); }
 @media (pointer: coarse) { .acts__first { min-height: 44px; } }
-.way { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.way { font-size: var(--type-1); font-weight: 500; color: var(--text); text-decoration-line: underline; }
 .says { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 </style>

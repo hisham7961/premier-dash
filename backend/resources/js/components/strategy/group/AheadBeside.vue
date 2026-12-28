@@ -67,5 +67,5 @@ const companies = computed(() => props.ahead.companies.map((one) => ({ ...one, n
 .ahead { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: var(--space-5); align-items: start; }
 .ahead section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); min-width: 0; }
 .ahead h3 { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
-.ahead__note { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
+.ahead__note { margin: 0; font-size: var(--type-1); color: var(--text-3); }
 </style>

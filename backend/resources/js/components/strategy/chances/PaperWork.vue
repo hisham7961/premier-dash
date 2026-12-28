@@ -76,6 +76,6 @@ const law = computed(() => props.shown.law);
 .tax { display: grid; justify-items: start; gap: var(--space-2); margin-block-start: var(--space-4); }
 .tax h3 { margin: 0; font-size: var(--type-2); font-weight: 500; }
 .tax p, .note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); }
-.note { color: var(--text-muted); }
+.note { color: var(--text-3); }
 .stops { margin-block-start: var(--space-3); }
 </style>

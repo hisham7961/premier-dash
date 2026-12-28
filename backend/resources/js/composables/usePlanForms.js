@@ -46,16 +46,17 @@ export function usePlanForms(plan, done) {
 
     /* ── A plan begun ── */
 
+    /** What it is for, its days and who looks after it decide; that it takes the place of another is said by a few. */
     const begin = (plans, go) => ask('begin', (all) => ({
         title: word('beginTitle'), action: word('begin'), said: word('begun'), size: 'lg', held: { language: locale.value }, after: go,
         fields: [
             { key: 'name', type: 'text', wide: true, label: word('name'), required: true },
             { key: 'language', type: 'choice', label: word('language'), required: true, options: languages(), hint: word('languageHint') },
-            ...(plans.length > 0 ? [{ key: 'instead_of', type: 'choice', label: word('insteadOf'), hint: word('insteadOfHint'), options: plans.map(({ id, name }) => ({ value: id, label: name })) }] : []),
             { key: 'summary', type: 'long', label: word('summary') },
             { key: 'starts_on', type: 'date', label: word('startsOn') },
             { key: 'ends_on', type: 'date', label: word('endsOn') },
             { key: 'owner_id', type: 'choice', label: word('owner'), options: people(all) },
+            ...(plans.length > 0 ? [{ key: 'instead_of', type: 'choice', rest: true, label: word('insteadOf'), hint: word('insteadOfHint'), options: plans.map(({ id, name }) => ({ value: id, label: name })) }] : []),
         ],
         send: (body) => center.post('/plans', body),
     }));

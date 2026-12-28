@@ -20,7 +20,7 @@ import { useI18n } from '../../../i18n/index.js';
 import { useStrategyResource, useStrategyView } from '../../../composables/useStrategyView.js';
 
 const props = defineProps({ days: { type: Number, required: true } });
-const TONES = { good: 'positive', watch: 'warning', act: 'danger', unknown: 'neutral' };
+const TONES = { good: 'neutral', watch: 'warning', act: 'danger', unknown: 'neutral' };
 const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`strategy.office.group.${key}`, values);
 const { scope } = useStrategyView();
@@ -75,10 +75,13 @@ const isOne = computed(() => (read.data.value?.meta.last_page ?? 1) === 1);
 </template>
 
 <style scoped>
-.group { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
-.group__question h3 { margin: 0 0 var(--space-2); font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.group { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-7); }
+.group__question h3 { margin: 0 0 var(--space-3); font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
 .group__cell { display: grid; justify-items: start; gap: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.group__stands :deep(.fact__value) { font-size: var(--type-4); font-weight: 400; }
 .group__stands { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); }
-.group__cell a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.group__none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.group__cell { color: var(--text-2); }
+.group__cell a { color: inherit; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.3em; }
+.group__cell a:hover { color: var(--text); }
+.group__none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

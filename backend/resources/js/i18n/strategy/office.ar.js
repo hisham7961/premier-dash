@@ -37,6 +37,7 @@ export default {
         open: 'برج {name}',
     },
     brief: {
+        cameTo: 'خلاصته',
         written: 'كُتب في {at}',
         edition: 'النسخة {n}',
         because: { schedule: 'حسب الجدول', person: 'بطلب من أحد المستخدمين', event: 'لأن أمراً حرجاً قد ظهر' },

@@ -86,11 +86,11 @@ const acts = computed(() => {
 </template>
 
 <style scoped>
-.budget { padding: var(--space-4) 0; border-block-start: 1px solid var(--border); }
+.budget { padding: var(--space-4) 0; border-block-start: 1px solid var(--line); }
 .budget__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font-size: var(--type-2); }
 .budget__amount { font-variant-numeric: tabular-nums; }
-.budget__lines { margin: var(--space-2) 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); color: var(--text-muted); font-size: var(--type-1); line-height: var(--leading-body); }
+.budget__lines { margin: var(--space-2) 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .budget__why { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
-.budget__who { margin: var(--space-1) 0 0; color: var(--text-muted); font-size: var(--type-1); }
+.budget__who { margin: var(--space-1) 0 0; color: var(--text-3); font-size: var(--type-1); }
 .budget__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-2); }
 </style>

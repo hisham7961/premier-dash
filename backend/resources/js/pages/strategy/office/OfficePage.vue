@@ -66,6 +66,6 @@ const open = () => run(async () => {
 </template>
 
 <style scoped>
-.office { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.office { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 .start { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); }
 </style>

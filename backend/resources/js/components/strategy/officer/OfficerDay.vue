@@ -35,6 +35,9 @@ const about = computed(() => [
     props.run.stopped_by ? word('stoppedBy', { who: asWritten(props.run.stopped_by) }) : null,
 ].filter(Boolean).join(' '));
 
+/** Whether all under one heading stand the same way, which the heading says. */
+const isOne = (steps) => steps.length > 1 && new Set(steps.map(({ state }) => state.key)).size === 1;
+
 const answering = ref(null);
 async function answer(step, yes) {
     answering.value = step.id;
@@ -57,7 +60,7 @@ async function answer(step, yes) {
         <FoldedPart v-if="FOLDED.includes(group.key)" :label="`${word(`groups.${group.key}`)} (${n(group.steps.length)})`"><WorkLines :steps="group.steps" /></FoldedPart>
         <section v-else class="day__group">
           <h3 class="day__name">{{ word(`groups.${group.key}`) }}</h3>
-          <WorkLines :steps="group.steps" :may-answer="mayAnswer" :busy="answering" @answer="answer" />
+          <WorkLines :steps="group.steps" :is-said="isOne(group.steps)" :may-answer="mayAnswer" :busy="answering" @answer="answer" />
         </section>
       </template>
     </div>
@@ -65,8 +68,8 @@ async function answer(step, yes) {
 </template>
 
 <style scoped>
-.day { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-.day__about { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.day { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.day__about { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .day__group { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
-.day__name { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; }
+.day__name { margin: 0; font-size: var(--type-3); line-height: var(--leading-head); font-weight: 500; }
 </style>

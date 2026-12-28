@@ -87,17 +87,16 @@ const evidence = useStrategyResource((ask) => ask(`/facts/${looked.value.id}`), 
 
 <style scoped>
 .matters { display: grid; gap: var(--space-3); container-type: inline-size; }
-.matter { padding: var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
-.matter h3 { margin: 0 0 var(--space-3); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
+.matter { padding: var(--space-4); background: var(--tile); border-radius: var(--corner-tile); }
+.matter h3 { margin: 0 0 var(--space-3); font-size: var(--type-1); font-weight: 500; color: var(--text-3); }
 .sides { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
 .sides li { display: grid; align-content: start; justify-items: start; gap: var(--space-2); min-width: 0; }
-.sides li + li { padding-block-start: var(--space-4); border-block-start: 1px solid var(--border); }
 .side__says { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
-.side__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.side__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .side__chips, .side__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .side__acts { margin-block-start: var(--space-1); }
 @container (min-width: 40rem) {
     .sides { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: var(--space-5); }
-    .sides li + li { padding-block-start: 0; padding-inline-start: var(--space-5); border-block-start: 0; border-inline-start: 1px solid var(--border); }
+    .sides li + li { padding-block-start: 0; padding-inline-start: var(--space-5); border-block-start: 0; border-inline-start: 1px solid var(--line); }
 }
 </style>

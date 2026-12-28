@@ -56,11 +56,11 @@ const rows = computed(() => differences.value.map((one) => ({ key: one.field, la
 </template>
 
 <style scoped>
-.differ { display: grid; margin: 0; border-block-start: 1px solid var(--border); }
-.differ > div { display: grid; grid-template-columns: minmax(7rem, 1fr) minmax(0, 2fr) minmax(0, 2fr); gap: var(--space-1) var(--space-4); padding-block: var(--space-3); border-block-end: 1px solid var(--border); }
-.differ dt { font-size: var(--type-1); color: var(--text-muted); }
+.differ { display: grid; margin: 0; border-block-start: 1px solid var(--line); }
+.differ > div { display: grid; grid-template-columns: minmax(7rem, 1fr) minmax(0, 2fr) minmax(0, 2fr); gap: var(--space-1) var(--space-4); padding-block: var(--space-3); border-block-end: 1px solid var(--line); }
+.differ dt { font-size: var(--type-1); color: var(--text-3); }
 .differ dd { margin: 0; min-width: 0; font-size: var(--type-2); line-height: var(--leading-body); overflow-wrap: anywhere; }
-.differ__word { display: block; font-size: var(--type-0); color: var(--text-muted); }
-.note { margin: var(--space-2) 0 0; font-size: var(--type-1); color: var(--text-muted); }
+.differ__word { display: block; font-size: var(--type-0); color: var(--text-3); }
+.note { margin: var(--space-2) 0 0; font-size: var(--type-1); color: var(--text-3); }
 @media (max-width: 640px) { .differ > div { grid-template-columns: minmax(0, 1fr); } .differ dt { font-weight: 500; } }
 </style>

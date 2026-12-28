@@ -220,7 +220,7 @@ test('the list narrows, opens and tells what was sent and by which way it did no
     assert.match(view.text(), /E-mail: failed/);
     // Two grave ones of neighbouring days are told apart by what they are about.
     assert.match(view.text(), /Critical event, 21 December 2026\s*The site with our price list stopped answering\./);
-    await view.fill('Kind', 'weekly');
+    await view.click('Weekly');
     assert.equal(view.asked.filter(({ path }) => path === `${AT}/briefs`).at(-1).query.get('kind'), 'weekly');
     view.close();
 

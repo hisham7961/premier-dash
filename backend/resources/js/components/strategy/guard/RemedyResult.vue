@@ -40,12 +40,12 @@ const beside = computed(() => props.result.beside.map((one, index) => ({
 </template>
 
 <style scoped>
-.came { display: grid; gap: var(--space-2); padding-block-start: var(--space-3); border-block-start: 1px solid var(--border); }
+.came { display: grid; gap: var(--space-2); padding-block-start: var(--space-3); border-block-start: 1px solid var(--line); }
 .came p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .came__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
-.came__head span:last-child:not(.chip), .came__beside { color: var(--text-muted); }
+.came__head span:last-child:not(.chip), .came__beside { color: var(--text-3); }
 .came__beside strong { color: var(--text); font-weight: 500; }
 .came dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-2) var(--space-5); margin: 0; }
-.came dt { font-size: var(--type-1); color: var(--text-muted); }
+.came dt { font-size: var(--type-1); color: var(--text-3); }
 .came dd { margin: var(--space-1) 0 0; font-size: var(--type-2); font-weight: 500; font-variant-numeric: tabular-nums; }
 </style>

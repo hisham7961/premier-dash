@@ -60,6 +60,6 @@ async function lookNow() {
 <style scoped>
 .look { display: grid; gap: var(--space-1); }
 .look__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
-.look__head p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.look__open { color: var(--warning-text); }
+.look__head p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.look__open { color: var(--watch); }
 </style>

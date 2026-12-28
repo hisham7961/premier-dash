@@ -1,5 +1,5 @@
 <script setup>
-/* What lay before the board, frozen as it was that day: each fact with how far it can be relied on and the days it is about. */
+/* What lay before the board, frozen as it was that day: each fact with how far it can be relied on and the days it is about. The first of a kind names the kind. */
 import { computed } from 'vue';
 import CenterRegion from '../CenterRegion.vue';
 import DataTable from '../../DataTable.vue';
@@ -28,7 +28,7 @@ const valueOf = (one) => {
 const rows = computed(() => props.session.facts.map((one) => ({
     id: one.key, one, what: sentenceOf(one.said, locale.value), section: word(`sections.${SECTIONS.includes(one.section) ? one.section : 'other'}`), value: valueOf(one),
     days: daysOf(one.on ?? (one.from || one.to ? { start: one.from ?? one.to, end: one.to ?? one.from } : null), locale.value) ?? word('noDays'),
-})).sort((a, b) => placeOf(a.one) - placeOf(b.one)));
+})).sort((a, b) => placeOf(a.one) - placeOf(b.one)).map((row, at, all) => ({ ...row, begins: all[at - 1]?.section !== row.section })));
 const missing = computed(() => props.session.missing.map(({ said }) => said));
 </script>
 
@@ -36,8 +36,8 @@ const missing = computed(() => props.session.missing.map(({ said }) => said));
   <CenterRegion framed :title="word('title')" :subtitle="word('subtitle')" :withheld="session.facts_withheld">
     <NothingYet v-if="rows.length === 0" :text="session.facts_withheld ? t('strategy.parts.region.withheld') : word('none')" />
     <DataTable v-else :columns="columns" :rows="rows" :row-to="(row) => row.one.link" :most="20">
-      <template #cell-what="{ row }"><span class="what"><strong>{{ isolateFigures(row.what) }}</strong><span>{{ row.section }}</span></span></template>
-      <template #cell-says="{ row }"><FactValue v-if="row.value" :fact="row.value" /><span v-else class="dim">{{ word(row.one.is_known ? 'asSaid' : 'unknown') }}</span></template>
+      <template #cell-what="{ row }"><span class="what"><strong>{{ isolateFigures(row.what) }}</strong><span :class="{ 'sr-only': !row.begins }">{{ row.section }}</span></span></template>
+      <template #cell-says="{ row }"><FactValue v-if="row.value" :fact="row.value" /><span v-else class="dim" :class="{ 'sr-only': row.one.is_known }">{{ word(row.one.is_known ? 'asSaid' : 'unknown') }}</span></template>
       <template #cell-standing="{ row }"><StandingChip :standing="row.one.standing" /></template>
       <template #cell-days="{ row }">{{ isolateFigures(row.days) }}</template>
     </DataTable>
@@ -48,5 +48,5 @@ const missing = computed(() => props.session.missing.map(({ said }) => said));
 <style scoped>
 .what { display: flex; flex-direction: column; gap: var(--space-1); }
 .what strong { font-weight: 500; }
-.what span, .dim { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.what span, .dim { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

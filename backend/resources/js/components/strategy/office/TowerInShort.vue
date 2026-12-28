@@ -53,7 +53,7 @@ const calm = ({ not_known: notKnown }) => (notKnown > 0 ? tn('strategy.office.wi
 .short h4 { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; }
 .short ul { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .short li { display: grid; }
-.short a { color: var(--brand-ink); text-decoration-line: underline; font-weight: 500; }
+.short a { color: var(--text); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.3em; }
 .short p { margin: 0; }
-.short__quiet { color: var(--text-muted); }
+.short__quiet { color: var(--text-3); }
 </style>

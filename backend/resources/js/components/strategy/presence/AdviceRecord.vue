@@ -106,8 +106,8 @@ const give = () => dialog.ask(async () => {
 <style scoped>
 .advice { display: grid; gap: var(--space-3); min-width: 0; }
 .advice h2 { margin: 0; max-width: 46rem; font-size: var(--type-4); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
-.chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font-size: var(--type-1); color: var(--text-muted); }
-.said { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font-size: var(--type-1); color: var(--text-3); }
+.said { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .steps { margin: 0 0 var(--space-4); list-style: decimal; padding-inline-start: var(--space-5); max-width: 46rem; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 </style>

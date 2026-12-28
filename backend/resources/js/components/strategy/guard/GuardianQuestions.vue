@@ -51,7 +51,7 @@ const held = computed(() => (props.latest?.checks ?? []).filter((one) => one.que
 <style scoped>
 .held { margin: 0; padding: var(--space-3) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); }
 .result { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); }
-.result > span:last-child:not(.chip), .quiet { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.result > span:last-child:not(.chip), .quiet { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .limits { margin: 0; padding: 0; list-style: none; min-width: 13rem; font-size: var(--type-1); line-height: var(--leading-body); }
-.limits span { margin-inline-start: var(--space-2); color: var(--text-muted); }
+.limits span { margin-inline-start: var(--space-2); color: var(--text-3); }
 </style>

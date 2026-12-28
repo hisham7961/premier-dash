@@ -101,7 +101,7 @@ const lineRows = computed(() => (way.value.plan?.lines ?? []).map((line) => ({ .
 .money { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 .money h3 { margin: 0 0 var(--space-2); font-size: var(--type-2); font-weight: 500; }
 .tabs { max-width: 100%; overflow-x: auto; }
-.note { margin: 0 0 var(--space-2); max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.note { margin: 0 0 var(--space-2); max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .line { display: grid; justify-items: start; gap: var(--space-1); min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
-.line small { font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
+.line small { font-size: var(--type-1); font-weight: 400; color: var(--text-3); }
 </style>

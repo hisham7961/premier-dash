@@ -92,6 +92,6 @@ const rows = computed(() => levers.value.map((one) => ({
 <style scoped>
 .project { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .project__figure { display: grid; justify-items: start; font-weight: 500; }
-.project__figure small { font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
-.project__how { margin: 0 0 var(--space-2); max-width: 70ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.project__figure small { font-size: var(--type-1); font-weight: 400; color: var(--text-3); }
+.project__how { margin: 0 0 var(--space-2); max-width: 70ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

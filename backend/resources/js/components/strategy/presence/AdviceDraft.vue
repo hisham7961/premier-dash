@@ -61,7 +61,7 @@ const haveItWorded = () => dialog.ask({
 </template>
 
 <style scoped>
-blockquote { margin: 0; padding: var(--space-3) var(--space-4); max-width: 46rem; font-size: var(--type-2); line-height: var(--leading-read); white-space: pre-line; color: var(--text); background: var(--surface); border-radius: var(--radius-md); overflow-wrap: anywhere; }
-.note { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+blockquote { margin: 0; padding: var(--space-3) var(--space-4); max-width: 46rem; font-size: var(--type-2); line-height: var(--leading-read); white-space: pre-line; color: var(--text); background: var(--tile); border-radius: var(--corner-inner); overflow-wrap: anywhere; }
+.note { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-2); }
 </style>

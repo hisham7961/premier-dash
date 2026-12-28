@@ -94,7 +94,7 @@ const showOne = (key) => ({ path: route.path, query: { ...route.query, offer: ke
 </template>
 
 <style scoped>
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 .tabs { max-width: 100%; overflow-x: auto; }
 .back { justify-self: start; width: fit-content; }
 .chosen { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3) var(--space-4); }

@@ -6,7 +6,6 @@ import FirstFew from '../../FirstFew.vue';
 import NothingYet from '../../legal/NothingYet.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import RowList from '../../legal/RowList.vue';
-import StatusChip from '../../StatusChip.vue';
 import TablePager from '../../TablePager.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDateTime } from '../../../lib/format.js';
@@ -33,7 +32,7 @@ const says = ({ channel, outcome }) => word('ways.says', { way: word(`ways.${cha
     <NothingYet v-if="rows.length === 0" :text="word('briefings.noneSent')"><OpenableLink class="way" to="/strategy/briefing?show=settings">{{ word('briefings.toSettings') }}</OpenableLink></NothingYet>
     <FirstFew v-else v-slot="{ rows: shown }" :rows="rows" :most="3">
       <RowList :rows="shown">
-        <template #within="{ row }"><p v-if="row.ways.length > 0" class="ways"><StatusChip v-for="(one, at) in row.ways" :key="at" :tone="OUTCOME_TONES[one.outcome] ?? 'neutral'" :label="says(one)" /></p></template>
+        <template #within="{ row }"><p v-if="row.ways.length > 0" class="ways"><span v-for="(one, at) in row.ways" :key="at" :class="{ ways__missed: !['positive', undefined].includes(OUTCOME_TONES[one.outcome]) }">{{ says(one) }}</span></p></template>
       </RowList>
     </FirstFew>
     <TablePager v-if="meta && meta.last_page > 1" :meta="meta" @page="set({ page: $event })" />
@@ -41,6 +40,7 @@ const says = ({ channel, outcome }) => word('ways.says', { way: word(`ways.${cha
 </template>
 
 <style scoped>
-.ways { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-1) 0 0; }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.ways { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.ways__missed { color: var(--watch); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.3em; }
 </style>

@@ -1,11 +1,16 @@
 <script setup>
-/* Plans, each as its version in force tells it: what it is for, how its goals stand, what is late and what waits for somebody. */
+/*
+ * Plans, each as its version in force tells it: what it is for, and beside it how its key results stand, a piece of the bar
+ * for each of them. What is late and what waits for somebody stands with it, the days, sums and names in a quiet line.
+ */
 import { computed } from 'vue';
-import RowList from '../../legal/RowList.vue';
+import OpenableName from '../../OpenableName.vue';
+import ResultsBar from './ResultsBar.vue';
 import StatusChip from '../../StatusChip.vue';
 import { asWritten } from '../../../lib/bilingual.js';
 import { countryName } from '../../../lib/countries.js';
-import { formatFacts, formatList, formatNumber } from '../../../lib/format.js';
+import { formatFacts, formatList } from '../../../lib/format.js';
+import { isolateFigures } from '../../figureText.js';
 import { lastsFrom, sumsOf, VERSION_TONES } from '../../../lib/strategy/plans.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -13,39 +18,56 @@ import { useI18n } from '../../../i18n/index.js';
 const props = defineProps({ plans: { type: Array, required: true } });
 const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`strategy.plans.list.${key}`, values);
-const number = (value) => formatNumber(value, { locale: locale.value });
 
 const rows = computed(() => props.plans.map((one) => {
     const { shown } = one;
     const results = (one.results ?? []).filter(({ count }) => count > 0);
+    const isTold = one.version_in_force !== null && results.length > 0;
 
     return {
-        key: one.id, one, name: one.name, to: `/strategy/plans/${one.id}`, state: sentenceOf(one.state.label, locale.value), tone: VERSION_TONES[one.state.value],
+        key: one.id, one, to: `/strategy/plans/${one.id}`, state: sentenceOf(one.state.label, locale.value), tone: VERSION_TONES[one.state.value],
+        summary: shown?.summary && shown.summary !== one.name ? asWritten(shown.summary) : null,
         about: [
-            shown?.summary ? { text: asWritten(shown.summary) } : null,
             formatFacts([shown ? lastsFrom(shown.starts_on, shown.ends_on, (key, values) => t(`strategy.plans.${key}`, values), locale.value) : null, shown?.owner ? asWritten(shown.owner.name) : word('noOwner'), shown?.countries.length > 0 ? formatList(shown.countries.map((code) => countryName(code, locale.value)), locale.value) : null], locale.value),
             formatFacts([shown ? tn('strategy.plans.list.objectives', shown.objectives) : null, shown ? tn('strategy.plans.list.initiatives', shown.initiatives) : null, shown?.budget === null ? word('budgetWithheld') : shown?.budget.length > 0 ? word('budget', { sums: formatList(sumsOf(shown.budget, locale.value), locale.value) }) : null], locale.value),
-            one.version_in_force !== null && results.length > 0 ? word('results', { of: formatList(results.map(({ state, count }) => `${sentenceOf(state.label, locale.value)} ${number(count)}`), locale.value) }) : null,
-            one.late > 0 ? { text: tn('strategy.plans.list.late', one.late), tone: 'danger' } : null,
             one.instead_of ? word('insteadOf', { name: asWritten(one.instead_of.name) }) : null,
-        ].filter((line) => line?.text ?? line),
+        ].filter(Boolean),
+        results: isTold ? results : [],
+        late: one.late > 0 ? tn('strategy.plans.list.late', one.late) : null,
+        waits: [
+            one.waiting_version ? { key: 'waits', tone: 'warning', label: word('waits', { n: one.waiting_version }) } : null,
+            one.has_open_review ? { key: 'review', tone: 'warning', label: word('review') } : null,
+            one.drafts > 0 && one.version_in_force !== null ? { key: 'draft', tone: 'info', label: word('draft') } : null,
+        ].filter(Boolean),
     };
 }));
 </script>
 
 <template>
-  <RowList :rows="rows">
-    <template #within="{ row }">
-      <span class="chips">
-        <StatusChip v-if="row.one.waiting_version" tone="warning" :label="word('waits', { n: row.one.waiting_version })" />
-        <StatusChip v-if="row.one.has_open_review" tone="warning" :label="word('review')" />
-        <StatusChip v-if="row.one.drafts > 0 && row.one.version_in_force !== null" tone="info" :label="word('draft')" />
-      </span>
-    </template>
-  </RowList>
+  <ul class="plans">
+    <li v-for="row in rows" :key="row.key">
+      <div class="plans__is">
+        <h3><OpenableName :to="row.to"><bdi>{{ row.one.name }}</bdi></OpenableName></h3>
+        <StatusChip :tone="row.tone" :label="row.state" />
+        <p v-if="row.summary" class="plans__for"><bdi>{{ row.summary }}</bdi></p>
+        <p v-for="line in row.about" :key="line">{{ isolateFigures(line) }}</p>
+      </div>
+      <div class="plans__stands">
+        <ResultsBar :results="row.results" />
+        <p v-if="row.late" class="is-late">{{ isolateFigures(row.late) }}</p>
+        <StatusChip v-for="one in row.waits" :key="one.key" :tone="one.tone" :label="one.label" />
+      </div>
+    </li>
+  </ul>
 </template>
 
 <style scoped>
-.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-2); }
-.chips:empty { display: none; }
+.plans { container-type: inline-size; display: grid; gap: var(--space-6); margin: 0; padding: var(--space-5) var(--table-inset); list-style: none; }
+.plans li { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3) var(--space-7); }
+.plans__is, .plans__stands { display: grid; align-content: start; justify-items: start; gap: var(--space-1); min-width: 0; }
+.plans h3 { margin: 0; font-size: var(--type-3); line-height: var(--leading-head); font-weight: 500; overflow-wrap: anywhere; }
+.plans p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.plans .plans__for { max-width: 60ch; font-size: var(--type-2); color: var(--text); }
+.plans .is-late { color: var(--critical); }
+@container (min-width: 52rem) { .plans li { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
 </style>

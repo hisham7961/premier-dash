@@ -51,5 +51,5 @@ const met = (one) => (one.is_met === null ? ['neutral', word('metUnknown')] : on
 .outcome { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .outcome__chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .outcome__summary { margin: 0; max-width: 46rem; font-size: var(--type-2); line-height: var(--leading-body); white-space: pre-line; }
-.outcome__note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.outcome__note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

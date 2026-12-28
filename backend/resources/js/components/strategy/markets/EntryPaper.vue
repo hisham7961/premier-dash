@@ -70,6 +70,6 @@ const facts = computed(() => [
 <style scoped>
 .about { margin-block-start: var(--space-3); }
 .line { display: grid; justify-items: start; gap: var(--space-1); min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
-.line small { font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
-.line__none { color: var(--text-muted); }
+.line small { font-size: var(--type-1); font-weight: 400; color: var(--text-3); }
+.line__none { color: var(--text-3); }
 </style>

@@ -43,7 +43,7 @@ const act = (key, body) => center.post(`/officer/mandates/${props.mandate.id}/${
 </script>
 
 <template>
-  <CenterRegion framed :title="word('proposed')" :subtitle="word('proposedBody')">
+  <CenterRegion :title="word('proposed')" :subtitle="word('proposedBody')">
     <div class="waiting">
       <ul class="waiting__says"><li v-for="line in says" :key="line">{{ isolateFigures(line) }}</li></ul>
       <FactList :facts="facts" />
@@ -54,7 +54,9 @@ const act = (key, body) => center.post(`/officer/mandates/${props.mandate.id}/${
 </template>
 
 <style scoped>
-.waiting { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding: var(--space-4) var(--space-5) var(--space-5); }
-.waiting__says { display: grid; gap: var(--space-2); max-width: 52rem; margin: 0; padding-inline-start: var(--space-4); list-style: disc; font-size: var(--type-2); line-height: var(--leading-read); }
-.waiting__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.waiting { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4) var(--space-7); }
+.waiting > :not(ul, dl) { grid-column: 1 / -1; }
+@media (min-width: 1000px) { .waiting { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+.waiting__says { display: grid; gap: var(--space-2); max-width: 52rem; margin: 0; padding: 0; list-style: none; font-size: var(--type-2); line-height: var(--leading-read); }
+.waiting__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

@@ -50,8 +50,8 @@ const rows = computed(() => list.rows.value.map((one) => ({
 </template>
 
 <style scoped>
-.name { font-weight: 500; color: var(--brand-ink); text-decoration: none; overflow-wrap: anywhere; }
+.name { font-weight: 500; color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
 .wide { display: block; }
-.line { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.line--bad { color: var(--danger-text); }
+.line { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.line--bad { color: var(--critical); }
 </style>

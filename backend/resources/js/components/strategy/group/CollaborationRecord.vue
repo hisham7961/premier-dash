@@ -51,5 +51,5 @@ const dealings = computed(() => content.value.dealings.map((one, index) => ({
 <style scoped>
 .law { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--space-3); align-items: start; }
 .says { font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
-.none { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
+.none { margin: 0; font-size: var(--type-1); color: var(--text-3); }
 </style>

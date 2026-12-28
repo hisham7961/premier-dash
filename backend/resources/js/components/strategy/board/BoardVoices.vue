@@ -1,7 +1,8 @@
 <script setup>
 /*
- * The eight voices side by side: what each answers for, the option it speaks for and those it speaks against, why,
- * and what it holds against the others. They are rules over the same facts and are never called people.
+ * The eight voices, by the option they speak for, so that where they part is seen before anything is read: those with an
+ * option first, then those with none. Each says what it answers for, why, and what it holds against the others. They are
+ * rules over the same facts and are never called people.
  */
 import { computed } from 'vue';
 import BoardWords from './BoardWords.vue';
@@ -27,9 +28,14 @@ const voices = computed(() => props.session.voices.map((one) => ({
     ...one, title: sentenceOf(one.name, locale.value), role: sentenceOf(one.answers_for, locale.value), assistant: saidIn(one.seat?.name, locale.value),
     says: one.position === 'for' ? word('for', { what: named(one.option) }) : one.position === 'failed' ? word('failed') : one.position ? word('abstains') : null,
     opposes: one.against?.length > 0 ? word('against', { what: formatList(one.against.map(named), locale.value) }) : null,
-    tone: one.position === 'for' ? 'info' : one.position === 'failed' ? 'danger' : 'neutral',
     rests: (one.rests_on ?? []).map((key) => facts.value.get(key)).filter(Boolean),
 })));
+const sides = computed(() => {
+    const names = [...new Set(voices.value.map((voice) => (voice.withheld ? null : voice.says)))];
+
+    return names.map((says) => ({ says, isFor: voices.value.some((voice) => voice.says === says && voice.position === 'for'), voices: voices.value.filter((voice) => (voice.withheld ? null : voice.says) === says) }))
+        .sort((one, other) => Number(other.isFor) - Number(one.isFor) || other.voices.length - one.voices.length);
+});
 </script>
 
 <template>
@@ -40,36 +46,44 @@ const voices = computed(() => props.session.voices.map((one) => ({
         <StatusChip :tone="session.do_they_disagree ? 'warning' : 'neutral'" :label="word(session.do_they_disagree === null ? 'cannotTell' : session.do_they_disagree ? 'disagree' : 'agree')" />
         <SaidLines :said="session.agreement_note" />
       </div>
-      <div class="voices">
-        <article v-for="voice in voices" :key="voice.voice" class="voice">
-          <header><h3>{{ voice.title }}</h3><p>{{ voice.role }}</p></header>
-          <p v-if="voice.withheld" class="voice__none">{{ word('withheld') }}</p>
-          <template v-else>
-            <p class="voice__says">{{ isolateFigures(voice.says) }}</p>
-            <p v-if="voice.opposes" class="voice__against">{{ isolateFigures(voice.opposes) }}</p>
-            <SaidLines :title="word('reasons')" :said="voice.reasons" />
-            <SaidLines :title="word('challenges')" :said="voice.challenges" />
-            <SaidLines :title="word('alternatives')" :said="voice.alternatives" />
-            <ConfidenceNote v-if="voice.confidence" :confidence="voice.confidence" />
-            <details v-if="voice.rests.length > 0" class="voice__rests"><summary>{{ word('rests') }}</summary><SaidLines :said="voice.rests" /></details>
-            <BoardWords v-if="voice.position && voice.position !== 'failed'" :session="session" :voice="voice.voice" @done="emit('done')" />
-          </template>
-          <p v-if="voice.assistant" class="voice__seat">{{ word('seat', { name: asWritten(voice.assistant) }) }}</p>
-        </article>
-      </div>
+      <section v-for="side in sides" :key="side.says ?? ''" class="side" :class="{ 'side--for': side.isFor }">
+        <h3>{{ side.says ? isolateFigures(side.says) : word('withheld') }}</h3>
+        <div class="voices">
+          <article v-for="voice in side.voices" :key="voice.voice" class="voice">
+            <header><h4>{{ voice.title }}</h4><p>{{ voice.role }}</p></header>
+            <div v-if="!voice.withheld" class="voice__why">
+              <p v-if="voice.opposes" class="voice__against">{{ isolateFigures(voice.opposes) }}</p>
+              <SaidLines :title="word('reasons')" :said="voice.reasons" />
+              <SaidLines :title="word('challenges')" :said="voice.challenges" />
+              <SaidLines :title="word('alternatives')" :said="voice.alternatives" />
+            </div>
+            <div class="voice__sure">
+              <template v-if="!voice.withheld">
+                <ConfidenceNote v-if="voice.confidence" :confidence="voice.confidence" />
+                <details v-if="voice.rests.length > 0" class="voice__rests"><summary>{{ word('rests') }}</summary><SaidLines :said="voice.rests" /></details>
+                <BoardWords v-if="voice.position && voice.position !== 'failed'" :session="session" :voice="voice.voice" @done="emit('done')" />
+              </template>
+              <p v-if="voice.assistant" class="voice__seat">{{ word('seat', { name: asWritten(voice.assistant) }) }}</p>
+            </div>
+          </article>
+        </div>
+      </section>
     </template>
   </CenterRegion>
 </template>
 
 <style scoped>
-.agree { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--space-2); margin-block-end: var(--space-4); }
-.voices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: var(--space-3); }
-.voice { display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-4); background: var(--surface); border-radius: var(--radius-md); }
+.agree { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--space-2); }
+.side { container-type: inline-size; margin-block-start: var(--space-6); }
+.side > h3 { margin: 0 0 var(--space-4); padding-block-end: var(--space-3); border-block-end: 1px solid var(--line); font-size: var(--type-4); line-height: var(--leading-head); font-weight: 400; color: var(--text-2); overflow-wrap: anywhere; }
+.side--for > h3 { font-weight: 500; color: var(--text); }
+.voices { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+.voice { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2) var(--space-6); }
 .voice p { margin: 0; }
-.voice h3 { margin: 0; font-size: var(--type-2); font-weight: 500; }
-.voice header p, .voice__seat { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.voice__says { font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); overflow-wrap: anywhere; }
-.voice__against { font-size: var(--type-1); line-height: var(--leading-body); color: var(--warning-text); }
-.voice__none { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.voice__rests summary { min-height: 32px; font-size: var(--type-1); color: var(--text-muted); cursor: pointer; }
+.voice h4 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; }
+.voice header p, .voice__seat { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.voice__why, .voice__sure { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: start; gap: var(--space-2); }
+.voice__against { font-size: var(--type-1); line-height: var(--leading-body); color: var(--watch); }
+.voice__rests summary { min-height: 32px; font-size: var(--type-1); color: var(--text-3); cursor: pointer; }
+@container (min-width: 56rem) { .voice { grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 3fr); } }
 </style>

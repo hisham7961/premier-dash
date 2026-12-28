@@ -1,5 +1,5 @@
 <script setup>
-/* What the adviser does by itself, what it prepares for a person, and what it never does. The words are the server's. */
+/* What the adviser does by itself, what it prepares for a person, and what it never does: three tiles beside each other. The words are the server's. */
 import { computed } from 'vue';
 import CenterRegion from '../CenterRegion.vue';
 import StatusChip from '../../StatusChip.vue';
@@ -30,7 +30,7 @@ const asks = computed(() => props.lists.prepares.filter((one) => one.asks_first)
 </script>
 
 <template>
-  <CenterRegion :title="word('title')">
+  <CenterRegion plain :title="word('title')">
     <div class="lists">
       <section class="list">
         <header><h3 class="list__name">{{ word('alone') }}</h3><p class="list__why">{{ word(lists.alone.length > 0 ? 'aloneBody' : 'aloneNone') }}</p></header>
@@ -60,17 +60,13 @@ const asks = computed(() => props.lists.prepares.filter((one) => one.asks_first)
 </template>
 
 <style scoped>
-.lists { display: grid; grid-template-columns: minmax(0, 1fr); background: var(--surface); border-radius: var(--radius-lg); }
-.list { display: grid; align-content: start; gap: var(--space-3); min-width: 0; padding: var(--space-4) var(--space-5); }
-.list + .list { border-block-start: 1px solid var(--border); }
-.list__name { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; }
-.list__why, .list__says { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.list__told { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
-.list__told li { display: grid; justify-items: start; gap: var(--space-1); }
+.lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-4); }
+.list { display: grid; align-content: start; gap: var(--space-4); min-width: 0; padding: var(--space-5); background: var(--tile); border-radius: var(--corner-tile); }
+.list__name { margin: 0; font-size: var(--type-3); line-height: var(--leading-head); font-weight: 500; }
+.list__why, .list__says { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.list__told { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
+.list__told li { display: grid; justify-items: start; gap: 2px; }
+.list__told .list__says { margin: 0; }
 .list__told strong { font-weight: 500; }
-.list__names { display: grid; gap: var(--space-1); margin: var(--space-2) 0 0; padding-inline-start: var(--space-4); list-style: disc; font-size: var(--type-1); line-height: var(--leading-body); }
-@media (min-width: 1100px) {
-    .lists { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .list + .list { border-block-start: 0; border-inline-start: 1px solid var(--border); }
-}
+.list__names { display: grid; gap: var(--space-1); margin: var(--space-2) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 </style>

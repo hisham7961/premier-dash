@@ -1,18 +1,19 @@
 <script setup>
 /*
  * Getting to know a company: what its records say is put before somebody as a question of yes or no, and
- * only what nobody knows is asked. What it is needed for decides the order, and it can be left at any
- * question and gone on with later: every answer is kept as it is given.
+ * only what nobody knows is asked. The one question leads, large, and beside it stand how far one is, what it is needed
+ * for, which decides the order, and the questions still to come. It can be left at any question and gone on with
+ * later: every answer is kept as it is given.
  */
 import { computed, useId } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AskTheBooks from '../../../components/strategy/know/AskTheBooks.vue';
+import CenterRegion from '../../../components/strategy/CenterRegion.vue';
 import FoldedPart from '../../../components/legal/FoldedPart.vue';
-import PageSection from '../../../components/PageSection.vue';
 import ProgressBar from '../../../components/ProgressBar.vue';
+import QuestionList from '../../../components/strategy/know/QuestionList.vue';
 import QuestionPanel from '../../../components/strategy/know/QuestionPanel.vue';
 import ResourceState from '../../../components/ResourceState.vue';
-import RowList from '../../../components/legal/RowList.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import UiButton from '../../../components/UiButton.vue';
 import UiField from '../../../components/UiField.vue';
@@ -57,42 +58,49 @@ function open(question) {
 }
 const next = () => (following.value ? open(following.value) : set({ question: undefined }));
 
-const TONES = { to_confirm: 'warning', to_answer: 'info', not_known: 'neutral', done: 'positive' };
 const groups = computed(() => ['first', 'then', 'later', 'done'].map((group) => ({
     group,
     rows: questions.value.filter((one) => (group === 'done' ? one.state === 'done' : one.state !== 'done' && one.needed === group)).map((one) => ({
-        key: idOf(one), question: one, name: sentenceOf(one.ask, locale.value), marked: one === current.value, state: word(`states.${one.state}`), tone: TONES[one.state],
-        about: [one.waiting > 0 ? tn('strategy.know.onboarding.waits', one.waiting, { n: n(one.waiting) }) : null],
+        key: idOf(one), question: one, name: sentenceOf(one.ask, locale.value), isNow: one === current.value,
+        // An open question is what the list is of. Another standing is said, and what was found is counted.
+        says: one.waiting > 0 ? tn('strategy.know.onboarding.waits', one.waiting, { n: n(one.waiting) }) : ['to_answer', 'done'].includes(one.state) ? null : word(`states.${one.state}`),
+        stands: word(`states.${one.state}`),
     })),
 })).filter(({ rows }) => rows.length > 0));
+const ahead = computed(() => groups.value.filter(({ group }) => group !== 'done'));
+const settled = computed(() => groups.value.find(({ group }) => group === 'done') ?? null);
 </script>
 
 <template>
   <StrategyPage :title="word('title')" :subtitle="word('subtitle')">
     <ResourceState :resource="know.choices" :rows="6">
       <ResourceState :resource="answer" :rows="8">
-        <div v-if="asked" class="parts">
-          <div class="top">
-            <UiField :label="word('purpose')" :hint="word('purposeHint')" :for-id="`${ids}-purpose`"><UiSelect :id="`${ids}-purpose`" :options="know.optionsOf('purposes')" :model-value="purpose || answer.data.value.meta.purpose" @update:model-value="set({ purpose: $event, question: undefined })" /></UiField>
-            <div class="top__done">
-              <p>{{ isolateFigures(word('done', { done: n(asked.done), of: n(asked.of) })) }}</p>
-              <ProgressBar :percent="(asked.done * 100) / asked.of" :height="6" aria-hidden="true" />
-            </div>
-          </div>
-          <div :id="`${ids}-now`">
+        <div v-if="asked" class="know">
+          <div :id="`${ids}-now`" class="know__now">
             <QuestionPanel v-if="current" :key="idOf(current)" :question="current" :has-next="following !== null" @next="next" @changed="answer.load()" />
             <section v-else class="finished">
               <h2>{{ word('finished') }}</h2>
               <p>{{ word('finishedNote') }}</p>
               <router-link to="/strategy/knowledge?tab=version">{{ word('toVersion') }}</router-link>
             </section>
+            <AskTheBooks v-if="know.may.value.profile" @done="answer.load()" />
           </div>
-          <AskTheBooks v-if="know.may.value.profile" @done="answer.load()" />
-          <!-- What is settled steps back: it has its answer, and can be looked at again. -->
-          <component :is="group === 'done' ? FoldedPart : PageSection" v-for="{ group, rows } in groups" :key="group" v-bind="group === 'done' ? { label: word(`groups.${group}`), says: tn('strategy.know.onboarding.questions', rows.length, { n: n(rows.length) }) } : { title: word(`groups.${group}`) }">
-            <RowList :rows="rows" :bare="group === 'done'"><template #acts="{ row }"><UiButton v-if="!row.marked" size="sm" variant="ghost" :aria-label="`${word('open')}: ${row.name}`" @click="open(row.question)">{{ word('open') }}</UiButton></template></RowList>
-          </component>
-          <p class="way"><router-link to="/strategy/knowledge">{{ word('toKnowledge') }}</router-link></p>
+          <CenterRegion :title="word('far')">
+            <div class="know__way">
+              <div class="far">
+                <p>{{ isolateFigures(word('done', { done: n(asked.done), of: n(asked.of) })) }}</p>
+                <ProgressBar :percent="(asked.done * 100) / asked.of" :height="8" aria-hidden="true" />
+              </div>
+              <UiField :label="word('purpose')" :hint="word('purposeHint')" :for-id="`${ids}-purpose`"><UiSelect :id="`${ids}-purpose`" :options="know.optionsOf('purposes')" :model-value="purpose || answer.data.value.meta.purpose" @update:model-value="set({ purpose: $event, question: undefined })" /></UiField>
+              <section v-for="{ group, rows } in ahead" :key="group" class="ahead">
+                <h3>{{ word(`groups.${group}`) }}</h3>
+                <QuestionList :rows="rows" @open="open" />
+              </section>
+              <!-- What is settled steps back: it has its answer, and can be looked at again. -->
+              <FoldedPart v-if="settled" :label="`${word('groups.done')}: ${tn('strategy.know.onboarding.questions', settled.rows.length, { n: n(settled.rows.length) })}`"><QuestionList :rows="settled.rows" @open="open" /></FoldedPart>
+              <p class="way"><router-link to="/strategy/knowledge">{{ word('toKnowledge') }}</router-link></p>
+            </div>
+          </CenterRegion>
         </div>
       </ResourceState>
     </ResourceState>
@@ -100,13 +108,16 @@ const groups = computed(() => ['first', 'then', 'later', 'done'].map((group) => 
 </template>
 
 <style scoped>
-.parts { display: grid; gap: var(--space-5); min-width: 0; }
-.top { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); align-items: start; gap: var(--space-4) var(--space-6); }
-.top__done { display: grid; gap: var(--space-2); }
-.top__done p { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
-.finished { display: grid; justify-items: start; gap: var(--space-2); padding: var(--space-5); background: var(--surface); border-radius: var(--radius-lg); }
-.finished h2 { margin: 0; font-size: var(--type-4); color: var(--text); }
-.finished p { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.finished a, .way a { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.know, .know__now { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-content: start; min-width: 0; }
+@media (min-width: 1100px) { .know { grid-template-columns: minmax(0, 5fr) minmax(0, 3fr); align-items: start; } }
+.know__now { scroll-margin-block-start: 96px; }
+.know__way { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.far { display: grid; gap: var(--space-3); }
+.far p { margin: 0; font-size: var(--type-3); line-height: var(--leading-head); font-weight: 400; color: var(--text); }
+.ahead h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text-3); }
+.finished { display: grid; justify-items: start; gap: var(--space-3); padding: var(--space-6); background: var(--tile); border-radius: var(--corner-tile); }
+.finished h2 { margin: 0; font-size: var(--type-5); line-height: var(--leading-head); font-weight: 400; color: var(--text); }
+.finished p { margin: 0; max-width: 46rem; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text-2); }
+.finished a, .way a { font-size: var(--type-1); font-weight: 500; color: var(--text); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.3em; }
 .way { margin: 0; }
 </style>

@@ -1,19 +1,18 @@
 <script setup>
-/* The meetings of the board, the latest first: the question each was called about, why, and whether it was heard. */
+/*
+ * The meetings of the board, the latest first: the question each was called about, why, and whether it was heard. What holds
+ * of all of them is said once over the rows.
+ */
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
-import CenterRegion from '../../../components/strategy/CenterRegion.vue';
+import CenterRegister from '../../../components/strategy/CenterRegister.vue';
 import DataTable from '../../../components/DataTable.vue';
-import FilterBar from '../../../components/legal/FilterBar.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import StatusChip from '../../../components/StatusChip.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
-import TablePager from '../../../components/TablePager.vue';
 import UiButton from '../../../components/UiButton.vue';
-import UiField from '../../../components/UiField.vue';
-import UiSelect from '../../../components/UiSelect.vue';
 import { asWritten } from '../../../lib/bilingual.js';
 import { DECISION_TONES, isUnderWay, sessionAt, SESSION_STATES, SESSION_TONES, titleOf } from '../../../lib/strategy/board.js';
 import { formatDateTime } from '../../../lib/format.js';
@@ -23,6 +22,7 @@ import { useAuthStore } from '../../../stores/auth.js';
 import { useBoardForms, useBoardMaterial } from '../../../composables/useBoardForms.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useTellApart } from '../../../composables/useTellApart.js';
 import { useStrategyList } from '../../../composables/useStrategyList.js';
 import { useWhileUnderWay } from '../../../composables/useWhileUnderWay.js';
 
@@ -30,19 +30,21 @@ const { t, locale } = useI18n();
 const auth = useAuthStore();
 const router = useRouter();
 const word = (key) => t(`strategy.board.room.${key}`);
-const { resource, rows: found, meta, filters, set, clear, isNarrowed } = useStrategyList((ask, params) => ask('/board-sessions', params), ['state']);
+const list = useStrategyList((ask, params) => ask('/board-sessions', params), ['state']);
+const { resource, rows: found, filters, set, clear, isNarrowed } = list;
 useWhileUnderWay(() => found.value.some(isUnderWay), () => resource.load());
 
 const mayPrepare = computed(() => auth.can('strategy.prepare'));
 const forms = useBoardForms(useBoardMaterial(() => mayPrepare.value));
 const dialog = useDialog((answer) => router.push(forms.to(answer)));
 
-const states = computed(() => [{ value: '', label: t('strategy.board.all') }, ...SESSION_STATES.map((value) => ({ value, label: t(`strategy.board.sessions.${value}`) }))]);
+const lenses = computed(() => [{ key: 'all', label: t('strategy.board.all') }, ...SESSION_STATES.map((key) => ({ key, label: t(`strategy.board.sessions.${key}`) }))]);
 const columns = computed(() => ['question', 'state', 'why', 'called', 'decision'].map((key) => ({ key, label: word(key), primary: key === 'question', prose: key === 'question' })));
 const rows = computed(() => found.value.map((one) => ({
     id: one.id, one, question: titleOf(one.decision, locale.value), kind: sentenceOf(one.decision.kind_name, locale.value), state: sentenceOf(one.state_name, locale.value), why: sentenceOf(one.because_name, locale.value),
     called: [asWritten(one.called_by?.name), formatDateTime(one.called_at, locale.value)].filter(Boolean).join(' '), decision: sentenceOf(one.decision.state_name, locale.value),
 })));
+const grid = useTellApart(columns, rows, { keep: ['question', 'called'] });
 </script>
 
 <template>
@@ -51,28 +53,25 @@ const rows = computed(() => found.value.map((one) => ({
       <OpenableLink class="way" to="/strategy/decisions?view=decisions">{{ word('toDecisions') }}</OpenableLink>
       <UiButton v-if="mayPrepare" variant="primary" @click="dialog.ask(() => forms.begin())">{{ t('strategy.board.form.begin') }}</UiButton>
     </template>
-    <CenterRegion quiet framed :title="word('list')" :subtitle="word('listNote')" :resource="resource" :rows="6">
-      <FilterBar class="narrow">
-        <UiField :label="word('state')" for-id="room-state"><UiSelect id="room-state" :options="states" :model-value="filters.state" @update:model-value="set({ state: $event })" /></UiField>
-      </FilterBar>
+    <CenterRegister :label="word('list')" :list="list" :notes="[word('listNote'), ...grid.notes]" :lenses="lenses" :on="filters.state || 'all'" @lens="set({ state: $event === 'all' ? '' : $event })">
       <NothingYet v-if="rows.length === 0" :text="isNarrowed ? t('strategy.parts.region.narrowed') : word('none')">
         <UiButton v-if="isNarrowed" size="sm" @click="clear()">{{ t('strategy.board.showAll') }}</UiButton>
       </NothingYet>
-      <DataTable v-else :columns="columns" :rows="rows" :row-to="(row) => sessionAt(row.id)">
+      <DataTable v-else :columns="grid.columns" :rows="rows" :row-to="(row) => sessionAt(row.id)">
         <template #cell-question="{ row }"><span class="what"><strong>{{ isolateFigures(row.question) }}</strong><span>{{ row.kind }}</span></span></template>
-        <template #cell-state="{ row }"><StatusChip :tone="SESSION_TONES[row.one.state]" :label="row.state" /></template>
+        <template #cell-state="{ row }"><StatusChip :class="{ 'sr-only': grid.isQuiet(row, 'state') }" :tone="SESSION_TONES[row.one.state]" :label="row.state" /></template>
+        <template #cell-why="{ row }"><span :class="{ 'sr-only': grid.isQuiet(row, 'why') }">{{ row.why }}</span></template>
         <template #cell-called="{ row }">{{ isolateFigures(row.called) }}</template>
-        <template #cell-decision="{ row }"><StatusChip :tone="DECISION_TONES[row.one.decision.state]" :label="row.decision" /></template>
+        <template #cell-decision="{ row }"><StatusChip :class="{ 'sr-only': grid.isQuiet(row, 'decision') }" :tone="DECISION_TONES[row.one.decision.state]" :label="row.decision" /></template>
       </DataTable>
-      <TablePager v-if="meta && meta.last_page > 1" :meta="meta" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />
-    </CenterRegion>
+    </CenterRegister>
     <LegalDialog :dialog="dialog" />
   </StrategyPage>
 </template>
 
 <style scoped>
-.narrow { padding: var(--space-4) var(--space-4); }
-.what { display: flex; flex-direction: column; gap: var(--space-1); }
-.what span { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.what { display: flex; flex-direction: column; gap: 2px; }
+.what strong { font-weight: 500; }
+.what span { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); padding-inline: var(--space-3); font-weight: 500; color: var(--text); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.3em; }
 </style>

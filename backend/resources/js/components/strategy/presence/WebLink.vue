@@ -20,6 +20,6 @@ const short = computed(() => (props.address ?? '').replace(/^https?:\/\/(www\.)?
 </template>
 
 <style scoped>
-.web { font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; overflow-wrap: anywhere; }
+.web { font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); text-decoration-line: underline; overflow-wrap: anywhere; }
 .plain { overflow-wrap: anywhere; }
 </style>

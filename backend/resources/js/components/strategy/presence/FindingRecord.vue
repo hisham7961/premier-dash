@@ -70,7 +70,7 @@ const act = (decision, { reason }) => center.post(`/presence/findings/${props.id
 .finding { display: grid; gap: var(--space-3); min-width: 0; }
 .finding h2 { margin: 0; max-width: 46rem; font-size: var(--type-4); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
 .chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
-.said { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.said { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .inside { padding: var(--space-4) var(--space-5); }
 @media (max-width: 640px) { .inside { padding: 0; } }
 </style>

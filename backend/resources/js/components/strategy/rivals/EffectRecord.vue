@@ -114,7 +114,7 @@ const suppose = [
 
 <style scoped>
 .head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
-.way { display: inline-flex; align-items: center; min-height: 32px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); overflow-wrap: anywhere; }
-.note { margin: var(--space-2) 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.way { display: inline-flex; align-items: center; min-height: 32px; font-size: var(--type-1); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.note { margin: var(--space-2) 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .chart, .suppose { margin-block-start: var(--space-4); }
 </style>

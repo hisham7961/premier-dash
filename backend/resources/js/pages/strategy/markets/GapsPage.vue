@@ -92,5 +92,5 @@ const enter = () => dialog.ask(forms.enterGap((body) => center.post('/market-gap
 <style scoped>
 .named { display: grid; justify-items: start; gap: var(--space-1); min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
 .named a { color: var(--text); }
-.named small { font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
+.named small { font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-3); }
 </style>

@@ -38,9 +38,9 @@ const about = computed(() => [daysOf(props.days, locale.value), props.unit].filt
 </template>
 
 <style scoped>
-.chart { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); margin: 0; padding: var(--space-4) var(--space-4) var(--space-2); background: var(--surface); border-radius: var(--radius-lg); }
+.chart { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); margin: 0; padding: var(--box-inset, var(--space-5)); background: var(--box-ground, var(--tile)); border-radius: var(--corner-tile); }
 .chart h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
-.chart__about { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.chart__about { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .chart__says { margin: var(--space-1) 0 0; max-width: 70ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .chart__method { border-block-end: 0; }
 </style>

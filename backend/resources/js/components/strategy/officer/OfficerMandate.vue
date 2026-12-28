@@ -85,5 +85,5 @@ const write = () => dialog.ask(async () => {
 <style scoped>
 .mandate { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .mandate__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0; font-size: var(--type-2); }
-.mandate__note { max-width: 46rem; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.mandate__note { max-width: 46rem; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

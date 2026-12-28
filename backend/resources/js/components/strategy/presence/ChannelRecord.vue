@@ -96,7 +96,7 @@ const reactions = computed(() => one.value.reactions.map((row) => ({ ...row, id:
 .head { display: grid; gap: var(--space-2); min-width: 0; }
 .head__title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
 .head h2 { margin: 0; font-size: var(--type-4); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
-.head__about { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); font-size: var(--type-1); color: var(--text-muted); }
+.head__about { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); font-size: var(--type-1); color: var(--text-3); }
 .part { display: grid; gap: var(--space-3); min-width: 0; }
-.more { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.more { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

@@ -64,7 +64,7 @@ function saysOf(one, key) {
 
 <style scoped>
 .compared { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
-.compared p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.compared p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .compared__cell { display: grid; justify-items: start; gap: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); white-space: normal; }
-.compared__cell small { display: block; font-size: var(--type-0); color: var(--text-muted); }
+.compared__cell small { display: block; font-size: var(--type-0); color: var(--text-3); }
 </style>

@@ -116,21 +116,20 @@ const groups = computed(() => [
 <style scoped>
 .begin, .begin ul { margin: 0; padding: 0; list-style: none; }
 .begin > li { padding: var(--space-3) 0; }
-.begin > li + li { border-block-start: 1px solid var(--border); }
 .begin > li > .way, .begin > li > strong { margin-inline-end: var(--space-2); }
-.begin p { margin: var(--space-1) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.begin p { margin: var(--space-1) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .begin ul { padding-inline-start: var(--space-4); }
 .page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 .now { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-4) var(--space-6); align-items: start; }
-.now h3 { margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
+.now h3 { margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text-3); }
 .now__count { margin: var(--space-1) 0 var(--space-2); font-size: var(--type-5); line-height: var(--leading-tight); font-weight: 500; font-variant-numeric: tabular-nums; }
 .now__none { margin: var(--space-1) 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; }
-.now__withheld { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.now__withheld { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .when { white-space: nowrap; }
 .who, .when { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); }
-.who span, .when span:not(.chip), .quiet { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.who span, .when span:not(.chip), .quiet { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .quiet--below { display: block; }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 .when--said { white-space: normal; }
 @media (max-width: 720px) { .now { grid-template-columns: 1fr; } }
 </style>

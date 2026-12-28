@@ -68,5 +68,5 @@ const parts = computed(() => ['about', 'criteria', 'capacity', 'tax', 'roadmap',
 @media (max-width: 640px) { .writing { padding: var(--space-2) 0; } }
 .writing__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); margin-block-start: var(--space-2); }
 .writing h3 { margin: 0; font-size: var(--type-2); font-weight: 500; }
-.writing__none { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
+.writing__none { margin: 0; font-size: var(--type-1); color: var(--text-3); }
 </style>

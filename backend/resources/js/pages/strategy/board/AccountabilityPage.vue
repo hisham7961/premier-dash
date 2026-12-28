@@ -82,7 +82,7 @@ const accounts = computed(() => all.value.accounts.map((one) => ({
 
 <style scoped>
 .counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-3) var(--space-6); }
-.note { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.note { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .under { margin-block-start: var(--space-3); }
 .what { display: flex; flex-direction: column; align-items: start; gap: var(--space-1); }
 .what > span { font-size: var(--type-1); line-height: var(--leading-body); }

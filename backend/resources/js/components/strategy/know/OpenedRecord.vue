@@ -29,5 +29,5 @@ const isMissing = computed(() => props.resource.error.value?.status === 404);
 <style scoped>
 .opened, .opened__parts { display: grid; gap: var(--space-5); min-width: 0; }
 .opened { gap: var(--space-3); }
-.opened__back { justify-self: start; margin-inline-start: calc(-1 * var(--space-3)); color: var(--brand-ink); }
+.opened__back { justify-self: start; margin-inline-start: calc(-1 * var(--space-3)); color: var(--text); }
 </style>

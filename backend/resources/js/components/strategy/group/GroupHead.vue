@@ -39,6 +39,6 @@ const notes = computed(() => sentencesOf([...(props.scope?.left_out ?? []).map((
 <style scoped>
 .head { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .head__who p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-4); margin: 0; font-size: var(--type-1); line-height: var(--leading-read); }
-.head__label { color: var(--text-muted); }
+.head__label { color: var(--text-3); }
 .head__one { font-weight: 500; color: var(--text); }
 </style>

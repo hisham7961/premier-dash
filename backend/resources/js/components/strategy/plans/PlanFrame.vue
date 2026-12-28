@@ -1,7 +1,7 @@
 <script setup>
 /*
- * What a version is about: what is still open with what is in the way first, the plan in a few words, what is given
- * up for it, its days, places and sums, and what the compliance center says of each place.
+ * What a version is about: what is in the way stands first, then why the plan is made, what is given up for it and where it
+ * reaches, beside what is still open; under them what the compliance center says of each place.
  */
 import { computed, ref } from 'vue';
 import CenterRegion from '../CenterRegion.vue';
@@ -14,7 +14,7 @@ import SaidLines from '../SaidLines.vue';
 import UiButton from '../../UiButton.vue';
 import { countryName } from '../../../lib/countries.js';
 import { formatDateTime, formatList } from '../../../lib/format.js';
-import { lastsFrom, STEP_TONES, sumsOf } from '../../../lib/strategy/plans.js';
+import { STEP_TONES } from '../../../lib/strategy/plans.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useAct } from '../../../composables/useAct.js';
 import { useAuthStore } from '../../../stores/auth.js';
@@ -38,20 +38,13 @@ const list = (all) => (all.length > 0 ? formatList(all, locale.value) : null);
 const inTheWay = computed(() => (version.value.open ?? []).filter((one) => one.is_in_the_way));
 const open = computed(() => (version.value.open ?? []).filter((one) => !one.is_in_the_way));
 const facts = computed(() => [
-    { key: 'summary', label: word('summary'), value: version.value.summary ?? word('notWritten'), sentence: !version.value.summary },
+    { key: 'summary', label: word('summary'), value: version.value.summary ? null : word('notWritten'), sentence: true },
     { key: 'because', label: word('because'), value: version.value.because },
     { key: 'trade', label: word('tradeOff'), value: version.value.trade_off },
     { key: 'question', label: word('question'), value: version.value.question?.question },
-    { key: 'days', label: word('days'), value: lastsFrom(version.value.starts_on, version.value.ends_on, (key, values) => t(`strategy.plans.${key}`, values), locale.value) ?? word('noDays'), sentence: true },
-    { key: 'owner', label: word('owner'), value: version.value.owner?.name ?? word('nobody'), sentence: !version.value.owner },
     { key: 'places', label: word('places'), value: list(version.value.countries.map((code) => countryName(code, locale.value))), sentence: true },
     { key: 'offers', label: word('offers'), value: list(version.value.offers.map((one) => sentenceOf(one, locale.value))) },
     { key: 'segments', label: word('segments'), value: list(version.value.segments.map((one) => sentenceOf(one, locale.value))) },
-    {
-        key: 'budget', label: word('budget'), sentence: true,
-        value: version.value.budget === null ? word('budgetWithheld') : version.value.budget.length > 0 ? formatList(sumsOf(version.value.budget, locale.value), locale.value) : word('noBudget'),
-        note: version.value.budget?.length > 1 ? word('notAdded') : null,
-    },
     { key: 'instead', label: word('insteadOf'), value: props.plan.instead_of?.name, to: props.plan.instead_of ? `/strategy/plans/${props.plan.instead_of.id}` : null },
 ].filter(({ value }) => value));
 
@@ -79,8 +72,10 @@ const putIntoWords = () => run(async () => {
       <p v-else-if="words?.none" class="frame__none">{{ word('noWords') }}</p>
       <FactList :facts="facts" />
     </CenterRegion>
-    <SaidLines v-if="open.length > 0" :said="open" :title="word('open')" />
-    <CenterRegion v-if="steps.length > 0" :title="word('stepsTitle')" :subtitle="word('stepsNote')"><RowList :rows="steps" /></CenterRegion>
+    <div v-if="open.length > 0 || steps.length > 0" class="frame__pair">
+      <CenterRegion v-if="open.length > 0" :title="word('open')"><SaidLines :said="open" /></CenterRegion>
+      <CenterRegion v-if="steps.length > 0" :title="word('stepsTitle')" :subtitle="word('stepsNote')"><RowList :rows="steps" /></CenterRegion>
+    </div>
     <CenterRegion :title="word('law')" :subtitle="word('lawNote')" :is-empty="() => law.length === 0" :empty="word('noPlaces')">
       <div class="frame__law"><LawCard v-for="[country, standing] in law" :key="country" :standing="standing" :title="countryName(country, locale)" /></div>
     </CenterRegion>
@@ -88,7 +83,8 @@ const putIntoWords = () => run(async () => {
 </template>
 
 <style scoped>
-.frame { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
-.frame__law { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); align-items: start; gap: var(--space-3); }
-.frame__none { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.frame { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.frame__pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--space-4); }
+.frame__law { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: start; gap: var(--space-6) var(--space-7); }
+.frame__none { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

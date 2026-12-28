@@ -36,5 +36,5 @@ const act = () => center.post(`/board-sessions/${props.session.id}/words`, { voi
 .words { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .words p { margin: 0; }
 .words__text { max-width: 46rem; font-size: var(--type-2); line-height: var(--leading-read); white-space: pre-line; text-align: start; }
-.words__by { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.words__by { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

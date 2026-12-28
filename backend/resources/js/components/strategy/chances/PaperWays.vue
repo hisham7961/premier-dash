@@ -42,5 +42,5 @@ const lines = computed(() => [
 </template>
 
 <style scoped>
-.none { color: var(--text-muted); }
+.none { color: var(--text-3); }
 </style>

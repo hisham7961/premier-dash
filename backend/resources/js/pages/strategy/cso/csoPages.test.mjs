@@ -135,7 +135,7 @@ test('a piece of work that asks first is answered with yes or no, by whoever may
 test('where it never worked and nobody set a mandate it says both, and shows no day', async () => {
     const view = await open(OFFICER, { [AT]: officer({ state: 'never_worked', today: null, mandate: null, is_usual: true, proposed: null }) });
 
-    assert.match(view.text(), /It has not worked for this company yet[\s\S]*Nothing yet\.[\s\S]*Nobody has set a mandate/);
+    assert.match(view.text(), /It has not worked for this company yet[\s\S]*Nobody has set a mandate[\s\S]*Nothing yet\./);
     assert.doesNotMatch(view.text(), /Earlier days|It is working/);
     view.close();
 });

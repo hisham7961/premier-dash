@@ -130,6 +130,6 @@ function actsOf(way) {
 <style scoped>
 .choose { margin-block-start: var(--space-2); }
 .figure { display: flex; flex-direction: column; gap: var(--space-1); font-weight: 500; }
-.quiet { font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
-.about { margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.quiet { font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-3); }
+.about { margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

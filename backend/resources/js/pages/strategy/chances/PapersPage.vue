@@ -30,5 +30,5 @@ const tabs = computed(() => ['', 'draft', 'waiting', 'approved'].map((value) => 
 
 <style scoped>
 .tabs { margin-block-end: var(--space-3); max-width: 100%; overflow-x: auto; }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 </style>

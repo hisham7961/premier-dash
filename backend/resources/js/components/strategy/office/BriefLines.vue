@@ -11,6 +11,7 @@ import { useI18n } from '../../../i18n/index.js';
 const props = defineProps({
     /** `[{ id, title, grain, from, to, lines: [{ name, points }] }]`. Accounts whose money cannot be added are lines of their own. */
     lines: { type: Array, required: true },
+    height: { type: Number, default: 200 },
 });
 
 const { t, tn, locale } = useI18n();
@@ -32,7 +33,7 @@ const drawn = computed(() => props.lines.flatMap((line) => line.lines.map((one, 
 <template>
   <div class="lines">
     <ChartFigure v-for="one in drawn" :key="one.key" :title="one.title" :says="one.says" :days="one.days" :unit="one.currency">
-      <TrendChart v-if="one.isKnown" :points="one.points" :currency="one.currency" :decimals="one.decimals" :label="one.title" :grain="one.grain" :height="200" />
+      <TrendChart v-if="one.isKnown" :points="one.points" :currency="one.currency" :decimals="one.decimals" :label="one.title" :grain="one.grain" :height="height" />
     </ChartFigure>
   </div>
 </template>

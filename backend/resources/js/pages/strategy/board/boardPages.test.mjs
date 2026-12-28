@@ -81,6 +81,8 @@ test('what waits stands the gravest first; it can be seen, put off, or made a qu
     const page = await open('decisions', { answers: { 'PUT /inbox/marks': { data: {} }, 'POST /inbox/decisions': fixture('decisions-2') } });
     assert.equal(askedOf(page, '/inbox').get('whose'), 'all');
     assert.ok(page.text().indexOf('Sales are 34% under') < page.text().indexOf('A lesson waits for approval'));
+    // The matter is read beside the list, and what can be done with it stands with it.
+    await page.fire(page.all('button').find((one) => 'data-row' in one.props && /Sales are 34% under/.test(one.text())), 'click');
     await page.click('Acknowledge: Nobody has taken this yet: Sales are 34% under the usual of these weeks');
     await page.click('Put off: Nobody has taken this yet: Sales are 34% under the usual of these weeks');
     await page.fill('Until', '2027-03-01');

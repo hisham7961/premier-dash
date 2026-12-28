@@ -23,6 +23,7 @@ export default {
     steps: { low: 'low', medium: 'moderate', high: 'high' },
     center: { subtitle: 'What waits for an answer, and every question of the company with what became of it.', view: 'What is shown', waits: 'What waits', decisions: 'Questions', requests: 'Requests for approval' },
     inbox: {
+        late: 'Past their day', openIt: 'Open it',
         title: 'What waits', subtitle: 'Everything in the center that needs somebody, each once, the gravest first.',
         whose: 'For whom', whoseAll: 'Everything open to me', mine: 'Mine', others: 'Open to whoever takes it',
         shown: 'Shown', now: 'What is due now', put_off: 'What I put off', all: 'Both',
@@ -66,7 +67,7 @@ export default {
     matrix: {
         title: 'The options side by side', subtitle: 'Points from 0 to 100 for each criterion. Leaving things as they are always has 50.', caption: 'Options and criteria', recommended: 'Recommended',
         score: 'Points', scoreNote: 'Out of 100', known: 'Known of what counts', span: 'Could come to', spanNote: 'If all that is not known went against it, or for it', fixed: 'Nothing is open', between: '{low} to {high}',
-        blocked: 'Something stands in the way.', tooLittle: 'Too little is known.', blockers: 'In the way', noBlockers: 'Nothing', weighs: 'Weighs {share}', mark: '{points}. {why}', inTheWay: '{points}, and it stands in the way. {why}',
+        blocked: 'Something stands in the way.', tooLittle: 'Too little is known.', blockers: 'In the way', noBlockers: 'Nothing', weighs: 'Weighs {share}', stands: 'It stands in the way.',
     },
     money: {
         title: 'What each may bring or cost', subtitle: 'Over the months of its own plan. The cases stand beside one another and are not averaged.', caption: 'Money of the options', base: 'Likely case', worst: 'Bad case', best: 'Good case', lowest_cash: 'Lowest cash on the way',
@@ -120,8 +121,8 @@ export default {
     },
     options: {
         caption: 'The options beside one another', chosen: 'Chosen', what: 'What it is', money: 'Money', where: 'Where', serves: 'Goals it serves', servesNone: 'None was named', aGoal: 'A goal of the company', ability: 'Can it be done', reaction: 'Reaction of the market', risks: 'What can go wrong', risksNote: 'How likely, how grave',
-        risk: '{text} (likely: {likelihood}, grave: {effect})', riskAnswered: '{text} (likely: {likelihood}, grave: {effect}). Answer: {answer}', noRisks: 'None was written down. That is not the same as none.', levers: 'What it changes', noLevers: 'Nothing', evidence: 'Pieces of evidence', acts: 'Write on it', same: 'As today',
-        costs: 'Costs {amount} ({basis})', worked: { one: 'Worked out over {n} month in {lines} lines', other: 'Worked out over {n} months in {lines} lines' }, change: 'Change', workOut: 'Work out the money', drop: 'Remove', always: 'Always there', of: '{act}: {what}',
+        risk: '{text} (likely: {likelihood}, grave: {effect})', riskAnswered: '{text} (likely: {likelihood}, grave: {effect}). Answer: {answer}', noRisks: 'None was written down. That is not the same as none.', levers: 'What it changes', noLevers: 'Nothing', evidence: 'Pieces of evidence', acts: 'Write on it', same: 'Everything as it is today.',
+        costs: 'Costs {amount} ({basis})', worked: { one: 'Worked out over {n} month in {lines} lines', other: 'Worked out over {n} months in {lines} lines' }, change: 'Change', workOut: 'Work out the money', drop: 'Remove', of: '{act}: {what}',
     },
     hearings: { title: 'Meetings', subtitle: 'Every meeting is kept with the facts that lay before it.', of: 'Meeting of {when}', by: 'Called by {name}', until: 'Heard on {when}', none: 'The board has not been called about this question.' },
     work: {

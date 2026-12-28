@@ -50,6 +50,6 @@ const show = (value) => router.replace({ query: { ...Object.fromEntries(['entity
 </template>
 
 <style scoped>
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 .tabs { max-width: 100%; overflow-x: auto; }
 </style>
