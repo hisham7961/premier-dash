@@ -91,7 +91,11 @@ if (flags.list) {
 const stopServer = await served(order);
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH ?? 'playwright');
 // Stopped by hand, the tour still writes what it has: the browser is not to go before it does.
-const browser = await chromium.launch({ handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false });
+const launched = () => chromium.launch({ handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false });
+let browser = await launched();
+/** Another browser in the place of one that is gone. */
+let another = null;
+const theBrowser = () => (browser.isConnected() ? browser : (another ??= launched().then((one) => { [browser, another] = [one, null]; return one; })));
 const marks = await filesByMark();
 const open = opener({
     base: BASE, tokens, router, pages, fileOf, frameOf, press: Boolean(flags.press), book: await vocabulary(),
@@ -129,6 +133,22 @@ function frameOf(reader, name) {
 /** The pages that were taken down already with one record, for each reader and window. */
 const met = new Set();
 
+/** Opens a view, and once more where the browser did not live through it. */
+async function lived(lane, view, options) {
+    const gone = /crashed|has been closed|Target closed|Browser closed/;
+    for (let times = 1; ; times++) {
+        const before = SAYS ? new Set(explored(view)) : null;
+        try { return await open(lane, view, options); } catch (error) {
+            if (!gone.test(error.message) || ended !== null) throw error;
+            await lane.leave();
+            // What it had gone through was not taken down.
+            if (before) for (const one of [...explored(view)]) if (!before.has(one)) explored(view).delete(one);
+            if (times === 2) await browser.close().catch(() => {});
+            if (times === 3) return { faults: [{ kind: 'broken', what: 'the browser does not live through this page', file: null, at: null }], opened: false, links: [], asked: new Set() };
+        }
+    }
+}
+
 /** Opens one view and takes down what came of it. */
 async function visit(lane, view, options) {
     const isHeld = (view.state ?? 'ordinary') !== 'ordinary';
@@ -138,7 +158,7 @@ async function visit(lane, view, options) {
     const kind = [view.reader, view.language, view.width, view.page].join(' ');
     const most = !SAYS ? undefined : { ...(view.most ?? (met.has(kind) ? AGAIN : MOST)), ...(flags.presses ? { presses: Number(flags.presses) } : {}) };
     met.add(kind);
-    const { faults: found, ...result } = isThere ? JSON.parse(readFileSync(kept, 'utf8')).opening : await open(lane, { ...view, most }, options);
+    const { faults: found, ...result } = isThere ? JSON.parse(readFileSync(kept, 'utf8')).opening : await lived(lane, { ...view, most }, options);
     const { told, asked: paths, ...opening } = result;
     // What was cut off is taken down by the next run, and whoever goes on has to find nothing of it.
     if (kept && !isThere && (told || (isHeld && opening.opened)) && ended === null) {
@@ -161,7 +181,7 @@ async function visit(lane, view, options) {
 async function through(queue, each) {
     let [busy, done] = [0, 0];
     await Promise.all(Array.from({ length: WORKERS }, async () => {
-        const lane = new Lane(browser, tokens, marks, { now: NOW, letters: flags.letters ? letters(flags.letters) : null });
+        const lane = new Lane(theBrowser, tokens, marks, { now: NOW, letters: flags.letters ? letters(flags.letters) : null });
         while (queue.length > 0 || busy > 0) {
             const view = queue.shift();
             if (view === undefined) { await new Promise((next) => { setTimeout(next, 150); }); continue; }
@@ -216,7 +236,7 @@ async function find(reader, wanted = fits) {
 
     const each = async (lane, view) => {
         looked.add(view.address);
-        const { links } = view.onlyTheWay ? await open(lane, view, { finding: true }) : await visit(lane, view, { finding: true });
+        const { links } = view.onlyTheWay ? await lived(lane, view, { finding: true }) : await visit(lane, view, { finding: true });
         for (const link of links) {
             const one = route.take(goingOn(link, view.address), view.address);
             if (one !== null && wanted(one)) queue.push(seen(one));
@@ -361,7 +381,7 @@ async function frame(due) {
             more--;
         }
     }
-    await through(queue, async (lane, view) => { const { asked: paths } = await open(lane, view); asked.push({ reader: view.reader, name: view.name, paths }); });
+    await through(queue, async (lane, view) => { const { asked: paths } = await lived(lane, view); asked.push({ reader: view.reader, name: view.name, paths }); });
 }
 
 /** Writes what was found, once, and says with a number whether anything was. */

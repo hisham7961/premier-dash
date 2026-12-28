@@ -29,7 +29,7 @@ export class Lane {
     #key = null;
     #window = null;
 
-    /** @param {object} more `now`, the time it is for whoever looks, and `letters`, which hands over the letters a page asks another server for */
+    /** @param {object|function} browser a browser, or what hands over the one that lives; @param {object} more `now`, the time it is for whoever looks, and `letters`, which hands over the letters a page asks another server for */
     constructor(browser, tokens, marks, { now = null, letters = null } = {}) {
         this.browser = browser;
         this.tokens = tokens;
@@ -43,7 +43,7 @@ export class Lane {
         if (this.#key !== key) {
             await this.leave();
             this.#key = key;
-            this.#window = await this.browser.newContext({ viewport: SIZES[width], locale: language, reducedMotion: 'reduce', deviceScaleFactor: 1, hasTouch: HELD_IN_A_HAND.has(width), acceptDownloads: true });
+            this.#window = await (typeof this.browser === 'function' ? await this.browser() : this.browser).newContext({ viewport: SIZES[width], locale: language, reducedMotion: 'reduce', deviceScaleFactor: 1, hasTouch: HELD_IN_A_HAND.has(width), acceptDownloads: true });
             await this.#window.addInitScript(whereabouts, this.marks);
             if (this.now) await this.#window.addInitScript(isNow, Date.parse(this.now));
             await this.letters?.(this.#window);
