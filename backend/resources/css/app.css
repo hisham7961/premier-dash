@@ -55,7 +55,7 @@
 /* A block of colour that is no drawn piece (`layout/Piece.vue`) lays its own ground. Its words take the one ink of the block. */
 .block,
 .on-signal { color: var(--on); }
-.on-signal,
+.on-signal:not(.piece),
 .block:not(.piece) { background: linear-gradient(165deg, var(--fill-a), var(--fill-b)); }
 
 /*
@@ -128,11 +128,11 @@
     /* A sign cut into one of those fills. */
     --ink-on-fill: var(--tile);
 
-    /* The four steps of a calendar of heat, from the ground to bone. */
-    --heat-1: color-mix(in srgb, var(--bone) 14%, var(--tile));
-    --heat-2: color-mix(in srgb, var(--bone) 34%, var(--tile));
-    --heat-3: color-mix(in srgb, var(--bone) 60%, var(--tile));
-    --heat-4: var(--bone);
+    /* The four steps of a calendar of heat, from the ground to the hue of the center. */
+    --heat-1: color-mix(in srgb, var(--center-b) 22%, var(--tile));
+    --heat-2: color-mix(in srgb, var(--center-b) 48%, var(--tile));
+    --heat-3: color-mix(in srgb, var(--center-b) 76%, var(--tile));
+    --heat-4: var(--center-b);
 
     /* The furniture of a chart. A canvas cannot read a property, so `lib/chartPalette.js` takes the same from the same source. */
     --chart-axis: var(--line);
@@ -601,6 +601,10 @@ html[dir='rtl'] .mirror {
 
 /* Digits stand a little closer than letters do. */
 .num, .fig { letter-spacing: -0.018em; }
+
+/* A mark in the ink of what it stands on, for a drawing on a block of colour; and one that rests. */
+.hue-chalk { --hue: var(--text); --hue-lit: var(--text); --hue-deep: var(--text-2); --hue-ink: var(--text); }
+.hue-rest { --hue: var(--rest-lit); --hue-lit: var(--rest-lit); --hue-deep: var(--rest); --hue-ink: var(--text-3); }
 
 /* A large figure: its whole part leads, and the places after the point and the currency stand back from it. */
 .big { font-weight: var(--weight-figure); line-height: var(--leading-tight); }

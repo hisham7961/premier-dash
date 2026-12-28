@@ -27,25 +27,24 @@ import FreshnessLine from '../components/FreshnessLine.vue';
 import MetricNotes from '../components/MetricNotes.vue';
 import StateBlock from '../components/StateBlock.vue';
 import CompanyChip from '../components/CompanyChip.vue';
-import Bars from '../components/charts/Bars.vue';
 import Bullet from '../components/charts/Bullet.vue';
 import DataTable from '../components/DataTable.vue';
 import FoldedPart from '../components/legal/FoldedPart.vue';
+import DayLine from '../components/DayLine.vue';
+import DotCount from '../components/layout/DotCount.vue';
 import OpenableLink from '../components/legal/OpenableLink.vue';
 import LeadArea from '../components/layout/LeadArea.vue';
 import NeedsYou from '../components/layout/NeedsYou.vue';
 import Tile from '../components/layout/Tile.vue';
-import TileGrid from '../components/layout/TileGrid.vue';
 import NoteLine from '../components/ui/NoteLine.vue';
 import { analytics } from '../api/endpoints.js';
-import { isolate } from '../components/figureText.js';
 import { useTerminologyStore } from '../stores/terminology.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useCompanyChips } from '../composables/companyChips.js';
 import { useI18n } from '../i18n/index.js';
-import { formatFacts, formatNumber, formatDate } from '../lib/format.js';
+import { formatNumber, formatDate } from '../lib/format.js';
 import { emptyText, isAvailable, unavailableText } from '../lib/metric.js';
 
 const filters = useFilterStore();
@@ -105,15 +104,24 @@ const notes = computed(() => {
     ];
 });
 
-/* In the order they are taken: what may not be sold any more, what is running out, and what nobody would notice running out. */
+/* In the order they are taken: what may not be sold any more, what is running out. What nobody would notice running out has a block of its own. */
 const waiting = computed(() => [
-    past.value.length > 0 ? { key: 'past', kind: t('inventory.pastDate'), figure: count(past.value.length), title: formatFacts(past.value.slice(0, 2).map((lot) => lot.product), locale.value), leads: { to: '/stock?expired_only=1&sort=expiry&direction=asc', label: t('sales.openThem') } } : null,
-    low.value.length > 0 ? { key: 'low', kind: t('inventory.lowStock'), figure: count(low.value.length) } : null,
-    unconfigured.value?.count > 0 ? { key: 'unwatched', kind: t('inventory.thresholdsNotSet'), figure: count(unconfigured.value.count), title: thresholdsBody.value, leads: { to: '/admin/thresholds', label: t('inventory.setThreshold') } } : null,
+    past.value.length > 0 ? { key: 'past', count: past.value.length, kind: t('inventory.pastDate'), figure: count(past.value.length), lots: expiring.value.filter((one) => one.days < 0).slice(0, 3), leads: { to: '/stock?expired_only=1&sort=expiry&direction=asc', label: t('sales.openThem') } } : null,
+    low.value.length > 0 ? { key: 'low', count: low.value.length, kind: t('inventory.lowStock'), figure: count(low.value.length) } : null,
 ].filter(Boolean));
 
 /** The batches as days from today, the one that is past or soonest first, as the server ordered them. */
-const expiring = computed(() => lots.value.map((lot) => ({ key: `${lot.lot}-${lot.company_id ?? ''}`, name: lot.product ?? lot.lot, value: String(lot.days_remaining), lot })));
+const expiring = computed(() => lots.value.map((lot) => ({ key: `${lot.lot}-${lot.company_id ?? ''}`, name: lot.product ?? lot.lot, days: Number(lot.days_remaining), lot })));
+/** The batch somebody points at, in the drawing or in the list under it: the other of the two lights it as well. */
+const near = ref(null);
+const lotColumns = computed(() => [
+    { key: 'name', label: terminology.term('product', t('products.name')), primary: true },
+    { key: 'lot', label: t('inventory.lot') },
+    ...(showCompanyChips.value ? [{ key: 'company', label: t('stock.company') }] : []),
+    { key: 'date', label: t('inventory.lastDayOf') },
+    { key: 'days', label: t('inventory.daysRemaining'), figure: true },
+    { key: 'quantity', label: t('stock.onHand'), align: 'end', numeric: true },
+]);
 function daysLeft(value) {
     const days = Number(value);
     if (days === 0) return t('inventory.lastDay');
@@ -157,7 +165,13 @@ watch(() => filters.query, () => load(), { deep: true });
         <template v-else>
             <FreshnessBanners :freshness="meta?.freshness" :demo-mode="auth.demoMode" />
 
-            <LeadArea :label="t('inventory.stock_value')" :metric="position.stock_value" :facts="facts" to="/stock">
+            <!--
+                The register with its summary drawn over it: what the stock is worth stands on the days its batches have left, what
+                may not be sold any more grips into the foot, and the batches themselves are read under it.
+            -->
+            <LeadArea :label="t('inventory.stock_value')" :metric="position.stock_value" :facts="facts" to="/stock" form="bay" :rows="[486, 200]">
+                <DayLine v-if="expiring.length" v-model:near="near" :items="expiring" :label="t('inventory.expiringLots')" :today="t('range.today')" :write="daysLeft" />
+                <p v-else class="quiet">{{ emptyText(stock, t('inventory.noExpiring'), t, locale) }}</p>
                 <NoteLine :notes="notes" />
                 <!-- All three quantities are defined here, because "available" has been read as each of them. -->
                 <MetricNotes
@@ -171,24 +185,39 @@ watch(() => filters.query, () => load(), { deep: true });
                         'product_count',
                     ]"
                 />
-                <template #beside>
-                    <NeedsYou :title="t('finance.needsYou')" :items="waiting" :nothing="t('inventory.nothingWaits')">
+                <template #beside="{ grips }">
+                    <NeedsYou :title="t('finance.needsYou')" :items="waiting" :nothing="t('inventory.nothingWaits')" :grips="grips">
+                        <template #first="{ item }">
+                            <!-- Each batch that may not be sold any more, with how long ago and how many: as many as have room. -->
+                            <ul v-if="item.lots" class="waits__lots">
+                                <li v-for="one in item.lots" :key="one.key" @pointerenter="near = one.key" @pointerleave="near = null"><b dir="auto">{{ one.name }}</b><span>{{ daysLeft(one.days) }}</span><i class="num">{{ formatNumber(one.lot.quantity, { locale }) }}</i></li>
+                            </ul>
+                            <DotCount v-else class="waits__dots" :count="item.count" :across="12" />
+                        </template>
                         <template #acts="{ item }"><OpenableLink v-if="item.leads" class="waits__act" :to="item.leads.to">{{ item.leads.label }}</OpenableLink></template>
                     </NeedsYou>
                 </template>
+                <template #others>
+                    <Tile :title="t('inventory.thresholdsNotSet')" hue="amber" :to="unconfigured?.count > 0 ? '/admin/thresholds' : null">
+                        <p class="also__figure big">{{ formatNumber(unconfigured?.count ?? 0, { locale }) }}</p>
+                        <p class="also__says">{{ thresholdsBody }}</p>
+                        <DotCount class="also__dots" :count="Number(unconfigured?.count ?? 0)" :across="30" />
+                    </Tile>
+                </template>
             </LeadArea>
-
-            <TileGrid>
-                <Tile class="lots" :title="t('inventory.expiringLots')" :wide="short.length ? 7 : 12">
-                    <Bars v-if="expiring.length" :items="expiring" :label="t('inventory.daysRemaining')" kind="number" :write="daysLeft" bare>
-                        <template #note="{ item }">{{ formatFacts([formatDate(item.lot.expiry_date, locale), t('inventory.pieces', { n: isolate(formatNumber(item.lot.quantity, { locale })) }), isolate(item.lot.lot)], locale) }}</template>
-                    </Bars>
-                    <p v-else class="quiet">{{ emptyText(stock, t('inventory.noExpiring'), t, locale) }}</p>
-                </Tile>
-                <Tile v-if="short.length" :title="t('inventory.lowStock')" :wide="5">
-                    <Bullet :items="short" :plan-name="t('inventory.threshold')" :label="t('inventory.lowStock')" kind="number" />
-                </Tile>
-            </TileGrid>
+            <Tile v-if="short.length" :title="t('inventory.lowStock')" :wide="12">
+                <Bullet :items="short" :plan-name="t('inventory.threshold')" :label="t('inventory.lowStock')" kind="number" hue="teal" />
+            </Tile>
+            <Tile v-if="expiring.length" class="lots" :title="t('inventory.expiringLots')" :wide="12">
+                <DataTable :columns="lotColumns" :rows="expiring" row-key="key" figure="days" @pointerleave="near = null">
+                    <template #cell-name="{ row }"><span class="lots__name" dir="auto" @pointerenter="near = row.key"><i :class="row.days < 0 ? 'hue-coral' : 'hue-amber'" />{{ row.name }}</span></template>
+                    <template #cell-lot="{ row }"><bdi class="num">{{ row.lot.lot }}</bdi></template>
+                    <template #cell-company="{ row }"><CompanyChip :company-id="row.lot.company_id" size="sm" :labelled="false" /></template>
+                    <template #cell-date="{ row }">{{ formatDate(row.lot.expiry_date, locale) }}</template>
+                    <template #cell-days="{ row }"><span class="lots__left" :class="row.days < 0 ? 'hue-coral' : 'hue-amber'">{{ daysLeft(row.days) }}</span></template>
+                    <template #cell-quantity="{ row }">{{ formatNumber(row.lot.quantity, { locale }) }}</template>
+                </DataTable>
+            </Tile>
 
             <!-- One act and not a page of names: the line says how many, and the names open from it. -->
             <FoldedPart v-if="(unconfigured?.products ?? []).length" :label="t('inventory.thresholdsNotSet')" :says="thresholdsBody">
@@ -206,12 +235,21 @@ watch(() => filters.query, () => load(), { deep: true });
 </template>
 
 <style scoped>
-/* The name of a batch carries its last day, how many there are and its number: it takes more of the row than a name alone. */
-.lots :deep(.bars__list) { grid-template-columns: [name] minmax(0, 26rem) [track] minmax(0, 1fr) [figure] auto; }
-@container (max-width: 560px) { .lots :deep(.bars__list) { grid-template-columns: [name] minmax(0, 1fr) [figure] auto; } }
-.waits__act { color: inherit; font-weight: 500; text-decoration-line: underline; text-underline-offset: 4px; }
+.waits__act { display: inline-flex; align-items: center; min-block-size: var(--frame-touch); padding-inline: var(--space-5); border-radius: var(--corner-pill); background: var(--on); color: var(--off); font-size: var(--type-1); font-weight: var(--weight-name); text-decoration: none; }
+.waits__lots { display: grid; gap: 6px; margin: 0 0 auto; padding: 0; list-style: none; }
+.waits__lots li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--space-3); padding: 10px var(--space-4); border-radius: var(--corner-inner); background: color-mix(in srgb, var(--on) 10%, transparent); font-size: var(--type-1); line-height: 1.45; }
+.waits__lots b { overflow: hidden; font-weight: var(--weight-name); text-overflow: ellipsis; white-space: nowrap; }
+.waits__lots span { grid-row: 2; font-size: var(--type-0); }
+.waits__lots i { grid-area: 1 / 2 / 3 / 3; align-self: center; font-size: var(--type-3); font-style: normal; font-weight: var(--weight-name); }
+.waits__dots { max-inline-size: 280px; margin-block: var(--space-4) auto; }
+.also__figure { margin: 0; font-size: var(--type-5); }
+.also__says { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: 1.5; color: var(--text-2); }
+.also__dots { margin-block-start: auto; padding-block-start: var(--space-3); }
+.lots__name, .lots__left { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: var(--weight-name); }
+.lots__name i { flex: none; inline-size: 10px; block-size: 10px; border-radius: 4px; background: var(--hue); }
+.lots__left { padding: 3px 12px; border-radius: var(--corner-pill); background: color-mix(in srgb, var(--hue) 20%, transparent); }
 .unwatched { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); margin: 0 0 var(--space-3); color: var(--text-2); font-size: var(--type-1); }
 .quiet { margin: 0; color: var(--text-2); font-size: var(--type-1); }
-.item { font-weight: 500; }
+.item { font-weight: var(--weight-name); }
 .item__sku { display: block; color: var(--text-3); font-size: var(--type-0); }
 </style>

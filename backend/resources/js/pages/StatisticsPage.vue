@@ -9,14 +9,17 @@
  * logic in this file.
  */
 import { computed, onMounted, ref, watch } from 'vue';
-import { useRouter } from 'vue-router';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import AskButton from '../components/AskButton.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
+import FilterBar from '../components/legal/FilterBar.vue';
 import SegmentedTabs from '../components/SegmentedTabs.vue';
 import StateBlock from '../components/StateBlock.vue';
 import StatisticsPanelCard from '../components/StatisticsPanelCard.vue';
+import UiField from '../components/UiField.vue';
+import UiSelect from '../components/UiSelect.vue';
+import Wall from '../components/layout/Wall.vue';
 import { intelligence } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
@@ -26,7 +29,6 @@ import { useI18n } from '../i18n/index.js';
 
 const { t, locale } = useI18n();
 const filters = useFilterStore();
-const router = useRouter();
 
 const filterOpen = ref(false);
 const section = ref(null);
@@ -45,6 +47,9 @@ const tabs = computed(() =>
         label: locale.value === 'ar' ? item.label_ar : item.label,
     })),
 );
+
+/** The hue of the matter a section asks about: docs/design/SYSTEM.md holds the list. */
+const hues = { company: 'violet', sales: 'violet', products: 'amber', brands: 'amber', customers: 'orchid', finance: 'azure', inventory: 'teal', geography: 'sky' };
 
 const active = computed(() => sections.value.find((item) => item.id === section.value) ?? sections.value[0] ?? null);
 
@@ -67,10 +72,6 @@ const isAllHistory = computed(() => {
     const full = coverage.value?.full_range;
     return Boolean(full && filters.range === 'custom' && filters.start === full.start && filters.end === full.end);
 });
-
-function openInExplorer(panel) {
-    router.push({ name: 'explorer', query: { panel: panel.id } });
-}
 
 watch(
     sections,
@@ -104,53 +105,32 @@ watch(() => filters.analyticsQuery, () => load(), { deep: true });
         />
 
         <template v-else>
-            <!-- What the workspace is working from, said once, above everything it affects. -->
+            <!-- Which matter is asked about, how far back the answers reach, and with or without tax: said once, over all of them. -->
             <div class="bar">
-                <p v-if="coverage?.earliest" class="bar__coverage">
-                    {{ t('statistics.coverage') }}
-                    <bdi>{{ formatDate(coverage.earliest, locale) }} – {{ formatDate(coverage.latest, locale) }}</bdi>
-                </p>
-                <p v-else class="bar__coverage">{{ t('statistics.noCoverage') }}</p>
-
+                <SegmentedTabs v-if="tabs.length > 1" v-model="section" :options="tabs" :aria-label="t('statistics.sections')" />
                 <div class="bar__controls">
-                    <button
-                        v-if="coverage?.full_range?.start"
-                        type="button"
-                        class="bar__all"
-                        :class="{ 'bar__all--on': isAllHistory }"
-                        @click="showAllHistory"
-                    >
-                        {{ t('range.all_time') }}
-                    </button>
-
-                    <label class="bar__tax">
-                        <span>{{ t('explorer.tax') }}</span>
-                        <select :value="filters.tax" @change="filters.setTax($event.target.value)">
-                            <option v-for="option in taxOptions" :key="option.value" :value="option.value">
-                                {{ option.label }}
-                            </option>
-                        </select>
-                    </label>
+                    <button v-if="coverage?.full_range?.start" type="button" class="bar__all" :class="{ 'bar__all--on': isAllHistory }" :aria-pressed="isAllHistory ? 'true' : 'false'" @click="showAllHistory">{{ t('range.all_time') }}</button>
+                    <FilterBar><UiField :label="t('explorer.tax')"><UiSelect :model-value="filters.tax" :options="taxOptions" @update:model-value="filters.setTax($event)" /></UiField></FilterBar>
                 </div>
             </div>
+            <p v-if="active" class="section-note">
+                {{ locale === 'ar' ? active.description_ar : active.description }}
+                <span v-if="coverage?.earliest">{{ t('statistics.coverage') }} <bdi>{{ formatDate(coverage.earliest, locale) }} – {{ formatDate(coverage.latest, locale) }}</bdi></span>
+                <span v-else>{{ t('statistics.noCoverage') }}</span>
+            </p>
 
-            <SegmentedTabs
-                v-if="tabs.length > 1"
-                v-model="section"
-                :options="tabs"
-                :aria-label="t('statistics.sections')"
-            />
-
-            <p v-if="active" class="section-note">{{ locale === 'ar' ? active.description_ar : active.description }}</p>
-
-            <div v-if="active" class="panels">
-                <StatisticsPanelCard
-                    v-for="panel in active.panels"
-                    :key="panel.id"
-                    :panel="panel"
-                    @explore="openInExplorer"
-                />
-            </div>
+            <!-- A wall of answers: the first is the great one, two stand beside it, and the rest share the rows under them in turns. -->
+            <Wall v-if="active" :key="active.id" :count="active.panels.length">
+                <template #default="{ index, wide, tall }">
+                    <StatisticsPanelCard
+                        :key="active.panels[index].id"
+                        :panel="active.panels[index]"
+                        :wide="wide" :tall="tall" :leads="index === 0"
+                        :hue="index === 1 ? hues[active.id] ?? 'violet' : null"
+                        :to="{ name: 'explorer', query: { panel: active.panels[index].id } }"
+                    />
+                </template>
+            </Wall>
         </template>
 
         <DateFilterSheet :open="filterOpen" @close="filterOpen = false" />
@@ -158,88 +138,13 @@ watch(() => filters.analyticsQuery, () => load(), { deep: true });
 </template>
 
 <style scoped>
-.explorer-link {
-    display: inline-flex;
-    align-items: center;
-    border-radius: var(--radius-sm);
-    padding: var(--space-2) var(--space-3);
-    font-size: var(--type-1);
-    font-weight: 500;
-    color: var(--text);
-    text-decoration: none;
-    background: var(--surface);
-}
-.explorer-link:hover {
-    background: var(--surface-sunken);
-}
-.bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2) var(--space-4);
-}
-.bar__coverage {
-    margin: 0;
-    font-size: var(--type-0);
-    color: var(--text-muted);
-}
-.bar__controls {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    flex-wrap: wrap;
-}
-.bar__all {
-    border: 1px solid var(--border);
-    background: transparent;
-    border-radius: var(--radius-sm);
-    padding: var(--space-1) var(--space-3);
-    font: inherit;
-    font-size: var(--type-0);
-    font-weight: 500;
-    color: var(--text-muted);
-    cursor: pointer;
-}
-.bar__all--on {
-    background: var(--surface-sunken);
-    color: var(--text);
-    border-color: var(--brand-ink);
-}
-.bar__tax {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    font-size: var(--type-0);
-    color: var(--text-muted);
-}
-.bar__tax select {
-    font: inherit;
-    font-size: var(--type-0);
-    color: var(--text);
-    background: var(--surface);
-    border-radius: var(--radius-sm);
-    padding: var(--space-1) var(--space-2);
-}
-.section-note {
-    margin: 0;
-    font-size: var(--type-1);
-    line-height: var(--leading-body);
-    color: var(--text-muted);
-    max-width: 78ch;
-}
-.panels {
-    display: grid;
-    gap: var(--space-4);
-    grid-template-columns: 1fr;
-}
-@media (min-width: 1100px) {
-    /*
-     * Two columns on a wide screen. A panel that plots a series needs the width more than a
-     * four-row table does, so a series panel spans both — the grid is not a uniform wall of
-     * equal cards.
-     */
-    .panels { grid-template-columns: 1fr 1fr; }
-    .panels > :deep(.card:has(.chart__canvas)) { grid-column: 1 / -1; }
-}
+.explorer-link { display: inline-flex; align-items: center; min-block-size: var(--frame-touch); padding-inline: var(--space-4); border-radius: var(--corner-pill); background: var(--tile); color: var(--text); font-size: var(--type-1); font-weight: var(--weight-name); text-decoration: none; }
+.explorer-link:hover { background: var(--control); }
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.bar > * { min-width: 0; }
+.bar__controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.bar__all { min-block-size: var(--frame-touch); padding-inline: var(--space-4); border: 0; border-radius: var(--corner-pill); background: var(--tile); color: var(--text); font: inherit; font-size: var(--type-1); cursor: pointer; }
+.bar__all--on { background: var(--bone); color: var(--on-bone); }
+.section-note { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-5); margin: 0; color: var(--text-2); font-size: var(--type-1); line-height: 1.6; }
+.section-note span { color: var(--text-3); }
 </style>

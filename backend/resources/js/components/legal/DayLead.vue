@@ -3,6 +3,8 @@
  * The day that comes first, with the weight of a figure: how far off it is under it, and beside it what has to be done
  * by then.
  *
+ * The slot `drawing` stands under both over the whole width: the days it is one of.
+ *
  *     <DayLead :label="t('legal.case.nextDeadline')" :on="first.action_deadline" :title="…" :to="…" :lines="[…]"
  *              :facts="[{ key, label, metric, kind, to? }]" />
  *
@@ -31,17 +33,19 @@ defineProps({
     facts: { type: Array, default: () => [] },
     /** Of the twelve columns of a grid of tiles: fewer where what is wrong stands beside it on the signal. */
     wide: { type: Number, default: 12 },
+    /** Corners given to what stands beside it (`Gripping`). */
+    grips: { type: Object, default: undefined },
 });
 
 const { locale } = useI18n();
 </script>
 
 <template>
-  <Tile :title="label" rank="lead" :wide="wide">
+  <Tile :title="label" rank="lead" :wide="wide" :grips="grips">
     <template v-if="$slots.acts" #acts><slot name="acts" /></template>
     <div class="day">
       <div class="day__when">
-        <p class="day__date" :class="{ 'day__date--words': !on }"><bdi>{{ on ? formatDay(on, locale) : statement }}</bdi></p>
+        <p class="day__date big" :class="{ 'day__date--words': !on }"><bdi>{{ on ? formatDay(on, locale) : statement }}</bdi></p>
         <p v-if="on" class="day__away"><DaysAway :on="on" :left="left" /></p>
       </div>
       <div class="day__what">
@@ -56,23 +60,25 @@ const { locale } = useI18n();
         </div>
       </dl>
     </div>
+    <div v-if="$slots.drawing" class="day__drawing"><slot name="drawing" /></div>
   </Tile>
 </template>
 
 <style scoped>
 .day { container-type: inline-size; display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-4) var(--space-7); }
 .day p { margin: 0; }
-.day__date { font-size: var(--type-6); font-weight: 300; line-height: var(--leading-tight); font-variant-numeric: tabular-nums; }
-.day__date--words { max-width: 24ch; font-size: var(--type-4); font-weight: 400; line-height: var(--leading-head); }
-[dir='rtl'] .day__date { line-height: var(--leading-head); }
+.day__date { font-size: var(--type-6); }
+.day__date--words { max-width: 24ch; font-size: var(--type-4); font-weight: var(--weight-name); }
+[dir='rtl'] .day__date { line-height: 1.25; }
+.day__drawing { margin-block-start: auto; padding-block-start: var(--space-5); }
 .day__away > * { font-size: var(--type-2); }
 .day__what { flex: 1 1 18rem; min-width: 0; color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
-.day__title { color: var(--text); font-size: var(--type-3); font-weight: 500; line-height: var(--leading-head); overflow-wrap: anywhere; }
+.day__title { color: var(--text); font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
 .day__facts { flex: 0 1 18rem; display: grid; gap: var(--space-3); margin: 0; font-size: var(--type-1); }
 .day__facts > div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); }
 .day__facts dt { color: var(--text-2); }
 .day__fact--danger { color: var(--critical); }
 .day__fact--warning { color: var(--watch); }
-.day__facts dd { margin: 0; font-weight: 500; text-align: end; }
+.day__facts dd { margin: 0; font-weight: var(--weight-name); text-align: end; }
 @media (max-width: 640px) { .day__facts { flex-basis: 100%; } .day { gap: var(--space-4); } }
 </style>

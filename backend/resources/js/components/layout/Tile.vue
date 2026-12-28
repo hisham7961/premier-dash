@@ -41,7 +41,6 @@ const openable = useOpenable();
 const way = computed(() => openable(props.to));
 const heading = useId();
 const ground = computed(() => props.hue ?? ({ lead: 'ink', signal: 'lime', glass: 'glass', quiet: 'bare' })[props.rank] ?? null);
-const isBlock = computed(() => !['ink', 'glass', 'bare', null].includes(ground.value));
 </script>
 
 <template>
@@ -57,7 +56,7 @@ const isBlock = computed(() => !['ink', 'glass', 'bare', null].includes(ground.v
     </header>
     <div class="tile__body"><span v-if="loading" class="tile__waits" aria-hidden="true"><i /><i /></span><slot v-else /></div>
     <footer v-if="$slots.foot && !loading" class="tile__foot"><slot name="foot" /></footer>
-    <template v-if="way" #cut><RoundWay :to="way" :labelledby="heading" :on="isBlock" /></template>
+    <template v-if="way" #cut><RoundWay :to="way" :labelledby="heading" /></template>
   </Piece>
 </template>
 
@@ -70,7 +69,8 @@ const isBlock = computed(() => !['ink', 'glass', 'bare', null].includes(ground.v
 .tile__title { min-width: 0; margin: 0; margin-inline-end: auto; font-size: var(--type-2); line-height: 1.3; font-weight: var(--weight-name); overflow-wrap: anywhere; }
 .tile__period { color: var(--text-3); font-weight: var(--weight-text); }
 .tile__acts { display: flex; flex: none; align-items: center; gap: var(--space-2); }
-.tile__body { flex: 1 1 auto; min-width: 0; }
+.tile__body { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; }
+.tile__body > :deep(*) { flex: none; }
 .tile__foot { margin-block-start: var(--space-4); }
 .tile--quiet { padding: var(--space-2) var(--space-1); }
 .tile--quiet > :deep(.piece__cut) { inset-block-start: 0; inset-inline-end: 0; inline-size: 50px; block-size: 50px; }
