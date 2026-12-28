@@ -275,8 +275,6 @@ class _CustomersScreenState extends State<CustomersScreen> {
                                   color: PremierColors.of(context).muted,
                                   fontSize: TypeStep.zero,
                                 ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                               ),
                             ],
                           ),

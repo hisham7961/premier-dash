@@ -348,7 +348,11 @@ class LeadFigure extends StatelessWidget {
           if (metric.decimal case final share?
               when kind == MetricKind.percent && metric.isAvailable) ...[
             const SizedBox(height: Space.four),
-            ShareDots(double.parse('$share'), says: label, isEstimate: metric.isEstimate),
+            // A share of something that ought to be whole: in order is teal.
+            InHue(
+              (hues) => hues.teal,
+              child: ShareDots(double.parse('$share'), says: label, isEstimate: metric.isEstimate),
+            ),
           ],
         ],
         for (final part in answer) ...[const SizedBox(height: Space.three), part],

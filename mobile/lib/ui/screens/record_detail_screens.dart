@@ -1087,8 +1087,6 @@ class _Allocation extends StatelessWidget {
                         number,
                         textAlign: readersEdge(context),
                         textDirection: directionOf(number),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodyLarge?.copyWith(fontSize: TypeStep.one),
                       ),
                     ),
@@ -1399,7 +1397,7 @@ class _Line extends StatelessWidget {
                         // Forty boxes is not forty pieces. The unit carries its own direction:
                         // the figures around it are left-to-right and its name may not be.
                         //
-                        // `Flexible` with an ellipsis, because a unit is a name an administrator
+                        // `Flexible`, and it goes on in a second line, because a unit is a name an administrator
                         // typed and some of them are sentences — "Cartons of 12" against a
                         // five-figure quantity overflowed this row by 44 pixels on a handset, and
                         // an overflow is content a reader cannot see. The quantity keeps its
@@ -1411,7 +1409,6 @@ class _Line extends StatelessWidget {
                               child: Text(
                                 unit,
                                 textDirection: directionOf(unit),
-                                overflow: TextOverflow.ellipsis,
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   fontSize: TypeStep.zero,
                                   color: PremierColors.of(context).subtle,

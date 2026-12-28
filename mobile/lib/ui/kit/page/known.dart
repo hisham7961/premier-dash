@@ -116,8 +116,6 @@ class _BasisState extends State<Basis> {
                               Expanded(
                                 child: Text(
                                   names,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
                                   style: small?.copyWith(color: shades.text3),
                                 ),
                               ),

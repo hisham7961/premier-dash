@@ -76,8 +76,6 @@ class StockItemRow extends StatelessWidget {
           // English name in an Arabic list is not trimmed from the wrong end.
           textAlign: readersEdge(context),
           textDirection: directionOf(item.product),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
           style: theme.textTheme.titleSmall,
         ),
         subtitle: Padding(
@@ -88,7 +86,7 @@ class StockItemRow extends StatelessWidget {
               Row(
                 children: [
                   // The company first. A `Row` and not a `Wrap`: the chip has a ceiling of its
-                  // own and the code takes what is left, so a long SKU ellipsises instead of
+                  // own and the code takes what is left, so a long SKU wraps instead of
                   // pushing the chip off the card.
                   if (filters case final controller?) ...companyRowChip(controller, item.companyId),
                   if (item.sku?.isNotEmpty ?? false)
@@ -96,8 +94,6 @@ class StockItemRow extends StatelessWidget {
                       child: Text(
                         item.sku!,
                         textDirection: TextDirection.ltr,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall?.copyWith(fontSize: TypeStep.zero),
                       ),
                     ),

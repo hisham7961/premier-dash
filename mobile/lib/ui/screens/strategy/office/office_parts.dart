@@ -110,7 +110,10 @@ class WaitingCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: Space.three,
               children: [
-                Text(countOf(context, count), style: FigureSize.lead.style(context)),
+                Text(
+                  isolated('${countOf(context, count)}${hasMore ? '+' : ''}'),
+                  style: FigureSize.lead.style(context),
+                ),
                 CountDots([(t('title'), count, (hues) => hues.teal)], says: t('title')),
                 if (notes.isNotEmpty) SaidLines(notes, isQuiet: true),
               ],

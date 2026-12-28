@@ -141,6 +141,7 @@ class _ShareDots extends Painted {
     final held = (percent.clamp(0, 100) * done).round();
     final wide = slot * 20;
     final across = size.width / 20;
+    final ink = (hues.block == null ? own : hues.lime).hue;
     for (var n = 0; n < 100; n++) {
       final (line, place) = (n % 5, n ~/ 5);
       final x = (place + 0.5) * (wide < size.width ? across : slot);
@@ -152,12 +153,12 @@ class _ShareDots extends Painted {
           at,
           slot * 0.30,
           Paint()
-            ..color = hues.lime.hue
+            ..color = ink
             ..style = PaintingStyle.stroke
             ..strokeWidth = slot * 0.2,
         );
       } else {
-        canvas.drawCircle(at, slot * 0.38, Paint()..color = hues.lime.hue);
+        canvas.drawCircle(at, slot * 0.38, Paint()..color = ink);
       }
     }
   }

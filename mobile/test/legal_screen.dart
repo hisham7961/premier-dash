@@ -30,7 +30,7 @@ import 'package:premier_dashboard/core/secure_store.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
-import 'package:premier_dashboard/ui/kit/kit.dart' show ScopePick, Signs, StateLine;
+import 'package:premier_dashboard/ui/kit/kit.dart' show RegisterLine, ScopePick, Signs, StateLine;
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -353,8 +353,11 @@ class LegalScreen {
     ..._texts.map(_plain),
     // What the one line of a register holds folded. A screen reader hears all of it at once and a finger
     // opens it, so it is on the screen whether or not this test has pressed it.
-    for (final one in tester.widgetList<StateLine>(find.byType(StateLine)))
-      for (final caution in one.cautions) ...[
+    for (final cautions in [
+      for (final one in tester.widgetList<StateLine>(find.byType(StateLine))) one.cautions,
+      for (final one in tester.widgetList<RegisterLine>(find.byType(RegisterLine))) one.cautions,
+    ])
+      for (final caution in cautions) ...[
         caution.title.replaceAll('\u00A0', ' '),
         for (final said in caution.body.split('\n')) said.replaceAll('\u00A0', ' '),
       ],
