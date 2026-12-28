@@ -12399,6 +12399,19 @@ export default {
      * Metadata, not a figure: it goes in the facts block as one quiet labelled line, and the
      * connection line is dropped where the account and the company read as the same words.
      */
+    /*
+     * The words every record of the product shares: what the first screen of one is made of. They live here rather
+     * than in each register's own namespace because the record pattern is one pattern, and a word that differs
+     * between an order and a bill for the same thing is read as a difference in the thing.
+     */
+    record: {
+        standing: 'Where it stands',
+        money: 'What it comes to',
+        filing: 'Filing',
+        lastRead: 'Last read from Odoo',
+        openAlone: 'Open on its own',
+        history: 'What happened to it',
+    },
     recordSource: {
         company: 'Company',
         companies: 'Companies',
@@ -12662,6 +12675,9 @@ export default {
             kind_not_said: 'Kind of line not known',
         },
         delivery: 'Delivery',
+        reference: 'Customer reference',
+        delivered: 'Delivered',
+        invoiced: 'Invoiced',
         empty: 'No orders in this period.',
         detailForbidden: 'Your role does not include order line detail.',
         states: {
@@ -12671,8 +12687,48 @@ export default {
             done: 'Completed',
             cancel: 'Cancelled',
         },
+        // Odoo's own two fields for how far an order has got, which the register and the record read as the steps it
+        // stands at. The words are its values' words and nothing is worked out from them here.
+        invoiceStates: {
+            invoiced: 'Invoiced',
+            'to invoice': 'To invoice',
+            no: 'Nothing to invoice',
+            upselling: 'Upselling opportunity',
+        },
+        deliveryStates: {
+            pending: 'Not delivered',
+            partial: 'Part delivered',
+            full: 'Delivered',
+        },
+        toInvoice: 'To invoice',
+        // What the endpoint says it listed, in its own words. Without it a register headed "Orders" that leaves
+        // quotations and cancellations out invites them to be counted among what is shown.
+        included: 'Listed here: {states}.',
+        ownCurrency: 'Each order is shown in its own currency, as Odoo recorded it. Converted totals are on the analytics pages.',
+        lenses: {
+            all: 'Confirmed and completed',
+            toInvoice: 'To invoice',
+            quotations: 'Quotations',
+            cancelled: 'Cancelled',
+        },
+        relatedInvoices: 'Invoices raised against it',
+        relatedShipments: 'Goods moved for it',
+        noInvoices: 'No invoice has been raised against this order.',
+        noShipments: 'No transfer has been recorded for this order.',
+        pickRow: 'Choose an order to read it here.',
     },
     customers: {
+        // Short words for the row of narrowings the register leads with. The sentence under it is `viewNotes`.
+        lenses: {
+            all: 'All',
+            active: 'Active',
+            with_orders: 'With orders',
+            with_invoices: 'With invoices',
+            outstanding: 'Owing',
+            dormant: 'Dormant',
+            suppliers: 'Also suppliers',
+        },
+        owing: 'Owing',
         rankingRefused: 'Too many customers to sort by {requested}: {candidates} traded in this period and the limit is {ceiling}. The list is ordered by {applied} instead. The figures shown are correct.',
         title: 'Customers',
         name: 'Customer',
@@ -12898,6 +12954,22 @@ export default {
             invoiced: 'Billed',
             no: 'Nothing to bill',
         },
+        // What the register leads with, and the narrowings behind it. Each is a filter the endpoint already takes.
+        waiting: 'Part arrived',
+        lenses: {
+            all: 'Confirmed and locked',
+            partial: 'Part arrived',
+            toBill: 'To bill',
+            draft: 'Draft',
+        },
+        included: 'Listed here: {states}.',
+        ownCurrency: 'Each order is shown in the currency it was placed in, as Odoo recorded it. Converted totals are on the supplier and analytics pages.',
+        // The papers the server already relates to this one, and which the record now shows.
+        relatedReceipts: 'Goods received against it',
+        relatedBills: 'Bills raised against it',
+        noReceipts: 'No movement of goods is recorded against this order.',
+        noBills: 'No bill is recorded against this order.',
+        pickRow: 'Choose an order to read it here.',
     },
     invoices: {
         title: 'Invoices',
@@ -12942,8 +13014,45 @@ export default {
             blocked: 'Blocked',
             invoicing_legacy: 'Legacy',
         },
+        // What the register leads with, and the narrowings behind it. Each is a filter the endpoint already takes.
+        overdue: 'Overdue',
+        // Odoo's own word for where the document itself stands, which is not where its money stands.
+        states: {
+            draft: 'Draft',
+            posted: 'Raised',
+            cancel: 'Cancelled',
+        },
+        dueOn: 'Due {when}',
+        lenses: {
+            all: 'Posted',
+            overdue: 'Overdue',
+            unpaid: 'Not paid',
+            credit: 'Credit notes',
+        },
+        included: 'Listed here: {states}.',
+        ownCurrency: 'Each document is shown in the currency it was raised in. The signed company-currency figure is beside it where the two differ.',
+        // The papers the server already relates to this one, and which the record now shows.
+        settledBy: 'What settled it',
+        noSettlement: 'Nothing has been recorded against this document yet.',
+        reversedBy: 'Credit notes against it',
+        reverses: 'It reverses',
+        noReversal: 'No credit note reverses this document.',
+        raisedFrom: 'Raised from',
+        noSource: 'No order is recorded behind this document.',
+        withheldReversals: '{n} more are not open to your role.',
+        pickRow: 'Choose a document to read it here.',
     },
     payments: {
+        state: 'Status',
+        // What the register leads with, and the narrowings behind it. Each is a filter the endpoint already takes.
+        unmatched: 'Not matched',
+        lenses: {
+            all: 'Settled',
+            unmatched: 'Not matched',
+            inbound: 'Received',
+            outbound: 'Paid out',
+        },
+        pickRow: 'Choose a payment to read it here.',
         title: 'Payments',
         number: 'Reference',
         partner: 'Paid by / paid to',
@@ -12998,6 +13107,15 @@ export default {
     },
 
     deliveries: {
+        // What the register leads with, and the narrowings behind it. Each is a filter the endpoint already takes.
+        late: 'Late',
+        lenses: {
+            all: 'Every movement',
+            late: 'Late',
+            out: 'Going out',
+            inbound: 'Coming in',
+        },
+        pickRow: 'Choose a movement to read it here.',
         title: 'Deliveries',
         number: 'Reference',
         partner: 'Customer / supplier',
@@ -13044,6 +13162,13 @@ export default {
     },
 
     products: {
+        // Short words for the row of narrowings the register leads with. Each is a filter the endpoint already takes.
+        lenses: {
+            all: 'All',
+            storable: 'Stocked',
+            unbranded: 'No brand',
+            archived: 'Including archived',
+        },
         costNotRecorded: 'No cost has been recorded for this product.',
         title: 'Products',
         sku: 'SKU',

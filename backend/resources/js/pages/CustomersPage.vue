@@ -16,17 +16,20 @@
  * segment describes the customer, and "who are my champions" should not change meaning
  * because somebody narrowed the page to last week. It is a view of this page rather than a
  * module of its own, because it answers a question about the same list.
+ *
+ * It is a register of parties and not of papers, so it keeps its table: the reader is here to compare one customer's
+ * ordered value and open balance against another's, down a column, and a list of two-line rows cannot be compared
+ * down a column. What it takes from the register pattern is the lead — how many customers there are, how many of them
+ * owe money, and the row of narrowings that used to be a dropdown nobody opened.
  */
 import { computed, onMounted, ref, watch } from 'vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
 import FilterBar from '../components/legal/FilterBar.vue';
-import NoteLine from '../components/ui/NoteLine.vue';
-import UiCard from '../components/UiCard.vue';
 import UiField from '../components/UiField.vue';
 import UiInput from '../components/UiInput.vue';
-import UiSelect from '../components/UiSelect.vue';
+import Register from '../components/layout/Register.vue';
 import DataTable from '../components/DataTable.vue';
 import TablePager from '../components/TablePager.vue';
 import MoneyText from '../components/MoneyText.vue';
@@ -74,12 +77,26 @@ const { data, state, load, blocked } = useResource((signal) =>
 
 const rows = computed(() => data.value?.data ?? []);
 
-/* Which customers: every one the mirror holds by default, not only those who ordered in the
-   period — an owner who has 300 customers must not see 2 because only 2 ordered this month. */
+/*
+ * Which customers: every one the mirror holds by default, not only those who ordered in the period — an owner who has
+ * 300 customers must not see 2 because only 2 ordered this month.
+ *
+ * The seven the server offers stand as a row of pressable words rather than inside a dropdown: there are few enough to
+ * read at once, and a reader who cannot see that "dormant" is on offer never asks for it. The sentence underneath says
+ * what the chosen one means, in the server's own terms.
+ */
 const CUSTOMER_VIEWS = ['all', 'active', 'with_orders', 'with_invoices', 'outstanding', 'dormant', 'suppliers'];
-const customerViews = computed(() => CUSTOMER_VIEWS.map((value) => ({ value, label: t(`customers.views.${value}`) })));
 const currentView = computed(() => query.view ?? 'all');
+const lenses = computed(() => CUSTOMER_VIEWS.map((value) => ({ key: value, label: t(`customers.lenses.${value}`), held: null })));
 const meta = computed(() => data.value?.meta ?? null);
+
+/*
+ * How many of them owe money: the same address under the view it already takes, asked for one row so only its count
+ * comes back. It is asked outside the period, as that view is, so the figure does not change meaning when somebody
+ * narrows the page to last week.
+ */
+const owing = useResource((signal) => records.customers({ view: 'outstanding', per_page: 1 }, signal));
+const owingCount = computed(() => owing.data.value?.meta?.total ?? null);
 
 /*
  * Loaded on first switch to the segments view and not before: an owner who only ever uses
@@ -147,7 +164,10 @@ function onSort({ sort, direction }) {
     setSort({ sort: SORT_KEYS[sort] ?? sort, direction });
 }
 
-onMounted(load);
+onMounted(() => {
+    load();
+    owing.load();
+});
 watch(() => filters.query, () => load(), { deep: true });
 </script>
 
@@ -172,27 +192,30 @@ watch(() => filters.query, () => load(), { deep: true });
             @retry="segments.load()"
         />
 
-        <template v-else>
-        <FilterBar>
-            <UiField :label="t('app.search')">
-                <UiInput
-                    :model-value="query.search ?? ''"
-                    :placeholder="t('customers.searchPlaceholder')"
-                    @update:model-value="setFilter('search', $event)"
-                    type="search"
-                />
-            </UiField>
-            <UiSelect
-                :model-value="currentView"
-                :options="customerViews"
-                :aria-label="t('customers.views.label')"
-                @update:model-value="setFilter('view', $event === 'all' ? null : $event)"
-            />
-        </FilterBar>
-        <!-- A ranking that could not be made is said first: a list quietly in another order than the one asked for reads as a fault in the sort. -->
-        <NoteLine marked :notes="[rankingRefused, t(`customers.viewNotes.${currentView}`)]" />
+        <Register
+            v-else
+            :label="t('customers.title')"
+            :noun="t('customers.title')"
+            :held="meta?.total ?? null"
+            :notes="[rankingRefused, t(`customers.viewNotes.${currentView}`)]"
+            :exception="{ key: 'outstanding', label: t('customers.owing'), held: owingCount, lens: 'outstanding' }"
+            :lenses="lenses"
+            :on="currentView"
+            @lens="(key) => setFilter('view', key === 'all' ? null : key)"
+        >
+            <template #bar>
+                <FilterBar>
+                    <UiField :label="t('app.search')">
+                        <UiInput
+                            :model-value="query.search ?? ''"
+                            :placeholder="t('customers.searchPlaceholder')"
+                            type="search"
+                            @update:model-value="setFilter('search', $event)"
+                        />
+                    </UiField>
+                </FilterBar>
+            </template>
 
-        <UiCard :padded="false">
             <!--
                 The sort arrow follows the order the rows are actually in, not the one asked
                 for: a refused ranking that still points at the column it could not sort tells
@@ -242,11 +265,10 @@ watch(() => filters.query, () => load(), { deep: true });
                 <template #cell-last_order="{ row }">{{ formatDate(row.last_order_at, locale) }}</template>
             </DataTable>
 
-            <template #footer>
+            <template #foot>
                 <TablePager :meta="meta" @page="setPage" @per-page="setPerPage" />
             </template>
-        </UiCard>
-        </template>
+        </Register>
 
         <DateFilterSheet :open="filterOpen" @close="filterOpen = false" />
     </PageBody>

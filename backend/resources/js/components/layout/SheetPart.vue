@@ -43,8 +43,9 @@ const heading = useId();
 .part--beside .part__body { display: grid; gap: var(--space-4); }
 .part--flush { padding-inline: 0; padding-block-end: 0; }
 .part--flush .part__head { padding-inline: var(--table-inset); }
-@media (min-width: 900px) {
-    .part--beside { display: grid; grid-template-columns: minmax(12rem, 1fr) minmax(0, 2.4fr); gap: var(--space-6); }
+/* The sheet's own width, not the window's: the same part stands on a page and beside a register. */
+@container (min-width: 44rem) {
+    .part--beside { display: grid; grid-template-columns: minmax(10rem, 1fr) minmax(0, 2.4fr); gap: var(--space-6); }
     .part--beside .part__head { display: block; margin: 0; }
     .part--beside .part__body:only-child { grid-column: 1 / -1; }
 }

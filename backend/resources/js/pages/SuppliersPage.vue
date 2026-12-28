@@ -10,14 +10,21 @@
  * Committed and open payable are metrics rather than plain numbers: a supplier billing in two
  * currencies on a day with no rate on file has no honest total, and the cell says so instead
  * of showing a figure that is not true.
+ *
+ * It is a register of parties and not of papers, so it keeps its table: the reader is here to compare one supplier's
+ * commitment and payable against another's, down a column. What it takes from the register pattern is the lead — how
+ * many suppliers stand under the present period, said once, in the largest figure on the screen.
+ *
+ * It carries no row of narrowings and no exception beside the count: the endpoint offers neither a view nor a filter
+ * that would make one, and a count this page worked out from the rows in hand would speak for the page and not for
+ * the register. Where the server grows one, it belongs here.
  */
 import { computed, onMounted, ref, watch } from 'vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
 import FilterBar from '../components/legal/FilterBar.vue';
-import NoteLine from '../components/ui/NoteLine.vue';
-import UiCard from '../components/UiCard.vue';
+import Register from '../components/layout/Register.vue';
 import UiField from '../components/UiField.vue';
 import UiInput from '../components/UiInput.vue';
 import DataTable from '../components/DataTable.vue';
@@ -109,19 +116,25 @@ watch(() => filters.query, () => load(), { deep: true });
     <PageBody>
         <PageHeader :title="t('suppliers.title')" show-range @open-filters="filterOpen = true" />
 
-        <FilterBar>
-            <UiField :label="t('app.search')">
-                <UiInput
-                    :model-value="query.search ?? ''"
-                    :placeholder="t('suppliers.searchPlaceholder')"
-                    @update:model-value="setFilter('search', $event)"
-                    type="search"
-                />
-            </UiField>
-        </FilterBar>
-        <NoteLine marked :notes="[t('suppliers.scopeNote'), t('suppliers.committedNote')]" />
+        <Register
+            :label="t('suppliers.title')"
+            :noun="t('suppliers.title')"
+            :held="meta?.total ?? null"
+            :notes="[t('suppliers.scopeNote'), t('suppliers.committedNote')]"
+        >
+            <template #bar>
+                <FilterBar>
+                    <UiField :label="t('app.search')">
+                        <UiInput
+                            :model-value="query.search ?? ''"
+                            :placeholder="t('suppliers.searchPlaceholder')"
+                            type="search"
+                            @update:model-value="setFilter('search', $event)"
+                        />
+                    </UiField>
+                </FilterBar>
+            </template>
 
-        <UiCard :padded="false">
             <DataTable
                 :columns="columns"
                 :rows="rows"
@@ -176,10 +189,10 @@ watch(() => filters.query, () => load(), { deep: true });
                 <template #cell-last_order="{ row }">{{ formatDate(row.last_order_at, locale) }}</template>
             </DataTable>
 
-            <template #footer>
+            <template #foot>
                 <TablePager :meta="meta" @page="setPage" @per-page="setPerPage" />
             </template>
-        </UiCard>
+        </Register>
 
         <DateFilterSheet :open="filterOpen" @close="filterOpen = false" />
     </PageBody>
