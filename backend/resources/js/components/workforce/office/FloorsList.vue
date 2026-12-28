@@ -79,10 +79,10 @@ const isHere = (id) => !props.place.building && props.place.floor === id;
 .floors--brief .floors__one { min-height: 38px; padding-block: 5px; }
 .floors__one:hover { background: var(--hq-tint); }
 .floors__one:focus-visible { outline: 2px solid var(--hq-lead); outline-offset: -2px; }
-.floors__name { min-width: 0; font-size: 14.5px; line-height: 1.5; font-weight: 700; }
-.floors__name small { display: block; font-size: 12px; line-height: 1.6; font-weight: 500; color: var(--hq-muted); }
+.floors__name { display: contents; font-size: 14.5px; line-height: 1.5; font-weight: 700; }
+.floors__name small { grid-column: 1 / -1; font-size: 12px; line-height: 1.6; font-weight: 500; color: var(--hq-muted); }
 .floors__name .floors__meets { display: flex; align-items: center; gap: 4px; font-weight: 600; color: var(--hq-lead); }
-.floors__count { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.floors__count { grid-area: 1 / 2; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
 /* Everybody of a floor in a row, each with the colour of how they stand. The words and the counts beside it say the same. */
 .floors__all { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; margin-block: 5px 2px; }
 .floors__all :deep(.sign) { width: 11px; height: 11px; }

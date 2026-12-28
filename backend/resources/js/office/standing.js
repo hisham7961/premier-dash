@@ -5,7 +5,7 @@
  *
  * The drawing itself stays a plan; `LAID` lays it down (a CSS matrix), and `UPRIGHT` puts up again what stands on it.
  */
-const [LEAN, DEEP] = [-0.3, 0.6];
+const [LEAN, DEEP] = [-0.27, 0.53];
 const HIGH = Math.sqrt(1 - DEEP * DEEP);
 const f = (n) => Math.round(n * 1000) / 1000;
 

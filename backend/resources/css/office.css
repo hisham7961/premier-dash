@@ -30,6 +30,8 @@
     --hq-on-day: #04141d;
 
     /* The drawn plan: wood, stone and glass, the light over them and the shade they throw. */
+    --hq-plan-ground: #cbdbe3;
+    --hq-plan-ground-lit: #f4f9fb;
     --hq-plan-floor: #d8b68d;
     --hq-plan-board: #c9a477;
     --hq-plan-room: #f4e8d7;
@@ -38,7 +40,8 @@
     --hq-plan-rest: #f3ebe0;
     --hq-plan-held: #ffe2a4;
     --hq-plan-wall: #5d4736;
-    --hq-plan-wall-top: #7d6350;
+    --hq-plan-wall-top: #6d523e;
+    --hq-plan-wall-side: #dcc3a2;
     --hq-plan-glass: #6fa3ad;
     --hq-plan-pane: #a9d6de;
     --hq-plan-wood: #a87a55;
@@ -84,6 +87,8 @@
     --hq-glass: rgb(9 20 26 / 0.80);
     --hq-glass-rim: rgb(200 240 248 / 0.20);
     --hq-glass-shade: 0 18px 40px -10px rgb(0 0 0 / 0.6);
+    --hq-plan-ground: #030b0f;
+    --hq-plan-ground-lit: #113a49;
     --hq-plan-floor: #6a4c35;
     --hq-plan-board: #5a3f2b;
     --hq-plan-room: #7a5d45;
@@ -92,12 +97,13 @@
     --hq-plan-rest: #705845;
     --hq-plan-held: #c08d42;
     --hq-plan-wall: #2c1f17;
-    --hq-plan-wall-top: #c9ad8d;
+    --hq-plan-wall-top: #d3b795;
+    --hq-plan-wall-side: #8a6a4e;
     --hq-plan-glass: #7fb4be;
     --hq-plan-pane: #4f8794;
-    --hq-plan-wood: #3f2b1e;
-    --hq-plan-wood-lit: #5d422f;
-    --hq-plan-wood-side: #23170f;
+    --hq-plan-wood: #55392a;
+    --hq-plan-wood-lit: #9c724f;
+    --hq-plan-wood-side: #452d1e;
     --hq-plan-line: #9d8266;
     --hq-plan-rug: #8d7257;
     --hq-plan-soft: #b39a80;

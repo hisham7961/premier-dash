@@ -24,7 +24,7 @@ const about = computed(() => props.one.doing?.title ?? saidIn(props.one.why, loc
 
 <template>
   <button type="button" class="person" :class="{ 'person--chosen': chosen, 'person--brief': brief }" :aria-pressed="chosen" @click="$emit('pick', one.id)">
-    <WhoFace :who="who" :size="38" />
+    <WhoFace :who="who" :size="brief ? 34 : 38" />
     <span class="person__words">
       <span class="person__name"><bdi>{{ inLocale(who, 'name', locale) }}</bdi><small :class="{ 'sr-only': brief }">{{ t(`workforce.parts.being.${one.being === 'ai' ? 'ai' : 'human'}`) }}</small></span>
       <span class="person__state"><MarkSign :sign="signOf(one)" :size="14" />{{ saidIn(one.said, locale) }}<template v-if="one.doing?.steps_said">{{ locale === 'ar' ? '، ' : ', ' }}{{ isolateFigures(saidIn(one.doing.steps_said, locale)) }}</template></span>

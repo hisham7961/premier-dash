@@ -110,14 +110,15 @@ test('the plate of a room leaves those who sit behind it free, and stays where i
 });
 
 test('the signs have the colours the model gives them, and the words of the page are read on every ground of it', () => {
-    const css = readFileSync(new URL('../../../css/app.css', import.meta.url), 'utf8');
+    const css = readFileSync(new URL('../../../css/office.css', import.meta.url), 'utf8');
     const read = (from) => Object.fromEntries([...css.slice(css.indexOf(from), css.indexOf('\n}', css.indexOf(from))).matchAll(/--hq-([a-z-]+):\s*(#[0-9a-f]{6})/g)].map(([, name, value]) => [name, value]));
-    const [day, evening] = [read(':root {\n    /*\n     * The Virtual Headquarters'), read(":root[data-theme='dark'] {\n    /* The Virtual Headquarters")];
+    const [day, evening] = [read(':root {\n    /* The Virtual Office by day'), read(":root[data-theme='dark'] {\n    /* The Virtual Office in the evening")];
     const light = (hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255).map((u) => (u <= 0.03928 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4)).reduce((sum, one, index) => sum + one * [0.2126, 0.7152, 0.0722][index], 0);
     const ratio = (a, b) => { const [low, high] = [light(a), light(b)].sort((x, y) => x - y); return (high + 0.05) / (low + 0.05); };
     for (const tones of [day, { ...day, ...evening }]) {
-        for (const ground of ['paper', 'card', 'plate', 'tint']) for (const ink of ['ink', 'muted', 'teal-ink']) assert.ok(ratio(tones[ink], tones[ground]) >= 4.5, `${ink} on ${ground}`);
-        for (const fill of ['teal', 'teal-deep']) assert.ok(ratio(tones['on-teal'], tones[fill]) >= 4.5, fill);
+        for (const ground of ['paper', 'card', 'plate', 'tint']) for (const ink of ['ink', 'muted', 'lead']) assert.ok(ratio(tones[ink], tones[ground]) >= 4.5, `${ink} on ${ground}`);
+        assert.ok(ratio(tones['on-chosen'], tones.chosen) >= 4.5, 'chosen');
+        for (const [ground, ink] of [['need-a', 'on-need'], ['need-b', 'on-need'], ['day-a', 'on-day'], ['day-b', 'on-day']]) assert.ok(ratio(tones[ink], tones[ground]) >= 7, `${ink} on ${ground}`);
         for (const ground of ['paper', 'card']) for (const line of ['edge', 'brass']) assert.ok(ratio(tones[line], tones[ground]) >= 3, `${line} on ${ground}`);
     }
     for (const name of ['busy', 'waits', 'review', 'stopped', 'failed', 'done', 'old', 'off']) assert.ok(ratio(day[`sign-${name}`], day['sign-paper']) >= 3, name);

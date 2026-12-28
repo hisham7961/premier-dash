@@ -81,7 +81,7 @@ function measure() {
     const isOver = getComputedStyle(side.value).position === 'absolute';
     if (!isOver || box.width === 0) { laid.value = { rims: { bottom: 64 }, form: null, above }; return; }
     const card = side.value.lastElementChild?.getBoundingClientRect();
-    const [beside, tools] = [side.value.offsetWidth, 66];
+    const [beside, tools] = [side.value.offsetWidth, 90];
     const isInCorner = card && Math.abs(card.bottom - box.bottom) < 2;
     laid.value = {
         above,
@@ -136,11 +136,11 @@ watch([house, side, dock, chosen, list, showsHouses, isRtl, covers], () => { fol
           </div>
           <aside ref="side" class="hq__side">
             <HousesCard v-if="isDrawn && showsHouses && hasHouses" class="hq__floors" :resource="housesAsked" :houses="houses" :here="`o${picture.office.id}`" @open="enter" />
-            <SideCard v-else-if="isDrawn" class="hq__floors" :title="word('floors.label')"><FloorsList :layout="picture.layout" :counts="picture.counts" :figures="picture.figures" :gatherings="picture.gatherings" :place="place" :brief="chosen !== null || list !== null" @go="(where) => { go(where); stage?.show(where); }" /></SideCard>
+            <SideCard v-else-if="isDrawn" class="hq__floors" :title="word('floors.label')" look="glass"><FloorsList :layout="picture.layout" :counts="picture.counts" :figures="picture.figures" :gatherings="picture.gatherings" :place="place" :brief="chosen !== null || list !== null" @go="(where) => { go(where); stage?.show(where); }" /></SideCard>
             <FigurePanel v-if="chosen?.kind === 'figure'" :key="picked" class="hq__panel" :figure="chosen.figure" :zone="picture.office.zone" :old="isOld" @close="close" @changed="again" />
             <RoomPanel v-else-if="chosen?.kind === 'room'" :key="picked" class="hq__panel" :room="chosen.room" :picture="picture" @close="close" @pick="choose" />
             <PeopleCard v-else-if="list && isDrawn" :key="counted" class="hq__panel" :title="list.title" :people="list.people" :none="word('counts.nobody')" closes @close="close" @pick="choose" />
-            <PeopleCard v-else-if="!(isDrawn && showsHouses)" class="hq__panel hq__needs" :title="word('needs.title')" :people="needs" :none="word('needs.none')" :most="isDrawn ? 4 : 6" :needs="needs.length > 0" @pick="choose">
+            <PeopleCard v-else-if="!(isDrawn && showsHouses)" class="hq__panel hq__needs" :title="word('needs.title')" :people="needs" :none="word('needs.none')" :most="isDrawn ? 3 : 6" :needs="needs.length > 0" @pick="choose">
               <section v-if="picture.gatherings.length > 0" class="hq__meetings">
                 <h3>{{ word('needs.meetings') }}</h3>
                 <button v-for="one in picture.gatherings" :key="one.id" type="button" class="hq__meeting" :disabled="!one.room" @click="choose(one.room)"><bdi>{{ one.subject ?? word('panel.meetingClosed') }}</bdi><small>{{ isolateFigures(tn('workforce.office.needs.sit', sitIn(one))) }}</small></button>
@@ -161,7 +161,7 @@ watch([house, side, dock, chosen, list, showsHouses, isRtl, covers], () => { fol
     --side: 316px;
     --hq-round: 28px;
 }
-.hq.hq { max-width: none; padding-block-end: 12px; }
+.hq.hq { max-width: none; padding-block: 10px 12px; }
 .hq__house { position: relative; display: grid; gap: 10px; min-width: 0; }
 .hq__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; color: var(--hq-ink); }
 .hq__head h1 { flex-basis: 100%; margin: 0; font-size: 24px; line-height: 1.35; font-weight: 700; }

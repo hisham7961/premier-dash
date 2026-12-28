@@ -71,7 +71,7 @@ const rugs = computed(() => pieces.value.filter(({ shape }) => shape === 'rug'))
       <g v-for="one in rugs" :key="one.id" class="plan__rug" :transform="`translate(${one.x} ${one.z}) rotate(${-one.turn})`"><rect :x="-one.w / 2" :y="-one.d / 2" :width="one.w" :height="one.d" rx="0.1" /></g>
       <g v-for="one in bodies" :key="one.key" :class="`body body--${one.look}`">
         <template v-if="one.look === 'plant'"><circle v-for="([x, z], n) in one.top" :key="n" :cx="x" :cy="z" :r="n === 0 ? one.size * 0.6 : one.size * (1.25 - n * 0.22)" :class="`body__leaf${n}`" /></template>
-        <template v-else-if="one.look === 'lamp'"><circle :cx="one.top[1][0]" :cy="one.top[1][1]" r="1.5" :fill="`url(#${mark}-lamp)`" /><circle :cx="one.top[1][0]" :cy="one.top[1][1]" r="0.2" class="body__bulb" /></template>
+        <template v-else-if="one.look === 'lamp'"><circle :cx="one.top[1][0]" :cy="one.top[1][1]" r="1.1" :fill="`url(#${mark}-lamp)`" /><circle :cx="one.top[1][0]" :cy="one.top[1][1]" r="0.2" class="body__bulb" /></template>
         <template v-else>
           <path class="body__side" :d="path(one.side)" /><path class="body__top" :d="path(one.top)" />
           <template v-if="one.look === 'desk'">
@@ -144,7 +144,7 @@ const rugs = computed(() => pieces.value.filter(({ shape }) => shape === 'rug'))
 /* Laid down: each thing has a side in the shade and a top in the light. */
 .body__side { fill: var(--hq-plan-wood-side); }
 .body__top { fill: var(--hq-plan-wood); }
-.body--wall .body__side { fill: var(--hq-plan-wall); }
+.body--wall .body__side { fill: var(--hq-plan-wall-side); }
 .body--wall .body__top { fill: var(--hq-plan-wall-top); }
 .body--pane .body__side { fill: var(--hq-plan-pane); opacity: 0.4; }
 .body--pane .body__top { fill: var(--hq-plan-glass); }

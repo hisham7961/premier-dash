@@ -82,7 +82,7 @@ onMounted(bring);
 <template>
   <div ref="root" class="flat" :class="{ 'flat--house': place.building && !isLaid, 'flat--laid': isLaid, 'flat--names': names }" :style="free">
     <div class="flat__free" :style="{ '--floors': sheets.length }">
-      <section v-for="sheet in sheets" :key="sheet.floor.id" class="sheet" :aria-label="sheet.name" :style="isLaid ? { aspectRatio: sheet.laid.shape, width: `calc(${near} * min(100%, (100cqh - 34px - 30px * var(--floors)) / var(--floors) * ${sheet.laid.shape}))` } : null">
+      <section v-for="sheet in sheets" :key="sheet.floor.id" class="sheet" :aria-label="sheet.name" :style="isLaid ? { aspectRatio: sheet.laid.shape, width: `calc(${near} * min(100%, (100cqh - 20px - 26px * var(--floors)) / var(--floors) * ${sheet.laid.shape}))` } : null">
         <h2 v-if="place.building" class="sheet__head"><RoomPlate size="floor" :name="sheet.name" :count="sheet.count" @click="emit('place', { floor: sheet.floor.id })" /></h2>
         <div class="sheet__paper" :style="isLaid ? { width: sheet.laid.wide, left: sheet.laid.aside, transform: LAID } : { width: `calc(${near} * min(100%, (100cqh - ${place.building ? 70 : 6}px) * ${sheet.shape}))` }">
           <PlanDrawing :floor="sheet.floor" :seats="sheet.seats" :chosen="picked" :lit="lit" :held="held" :rim="RIM" :standing="isLaid" />
@@ -107,12 +107,12 @@ onMounted(bring);
 .flat { height: 100%; overflow: auto; background: radial-gradient(75% 70% at 50% 42%, var(--hq-plan-ground-lit), var(--hq-plan-ground)); }
 .flat__free { container-type: size; display: grid; align-content: safe center; gap: 20px; height: 100%; }
 .flat--house .flat__free { grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); align-items: center; }
-.flat--laid .flat__free { justify-items: center; gap: 30px; direction: ltr; }
+.flat--laid .flat__free { justify-items: center; gap: 26px; direction: ltr; }
 .sheet { min-width: 0; }
 .sheet__head { display: flex; justify-content: center; margin: 0 0 6px; }
 .flat--laid .sheet { position: relative; }
 /* Laid down, a floor leans away from its first corner, and its name stands in the room that this leaves. */
-.flat--laid .sheet__head { position: absolute; z-index: 5; inset: -6px auto auto 0; margin: 0; }
+.flat--laid .sheet__head { position: absolute; z-index: 5; inset: -8px auto auto max(-96px, (100% - 100cqw) / 2); margin: 0; }
 /* The plan is not mirrored: the house stands in Arabic as it stands in English. */
 .sheet__paper { position: relative; container-type: inline-size; direction: ltr; margin-inline: auto; }
 .flat--laid .sheet__paper { position: absolute; top: 0; margin: 0; transform-origin: 0 0; }
@@ -135,7 +135,8 @@ onMounted(bring);
 .one--chosen .one__name { color: var(--hq-on-chosen); background: var(--hq-chosen); }
 /* The faces keep to the scale of the plan, so that two at neighbouring desks never cover one another. */
 @container (max-width: 860px) { .one { scale: 0.76; } }
-@container (max-width: 560px) { .one { scale: 0.56; } .one__face::after { content: ''; position: absolute; inset: -9px; } }
+@container (max-width: 860px) { .flat--laid .one { scale: 0.8; } }
+@container (max-width: 560px) { .one, .flat--laid .one { scale: 0.56; } .one__face::after { content: ''; position: absolute; inset: -9px; } }
 .flat__none { grid-column: 1 / -1; margin: 0; text-align: center; color: var(--hq-muted); }
 @media (max-width: 999px) { .flat { padding: 22px 10px 70px !important; } .flat__free { gap: 14px; } }
 </style>
