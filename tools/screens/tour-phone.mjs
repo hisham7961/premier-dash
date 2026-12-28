@@ -18,6 +18,7 @@
  *   --offices=trading  as for `tour.mjs`
  *   --states=...      `loading,error,forbidden,offline`: every page once more with its answers held back
  *   --press=none      open the tabs, the menu and the addresses, and press nothing on the pages
+ *   --press=pages     with --says: press only to find the pages that a press leads to, and take down each as it opens
  *   --pictures        keep a picture of every page, in each theme
  *   --workers=3       how many phones at once: each takes a processor and more than a gigabyte
  *   --serve=PORT      start the application over DB_DATABASE and stop it afterwards; without it one is
@@ -46,6 +47,7 @@ import { recordOf } from './tour/phone-says.mjs';
 import { alike, write } from './tour/report.mjs';
 import { served } from './tour/server.mjs';
 import { A_NAME, LETTERS, SIGNS } from './tour/signs.mjs';
+import { phoneNames } from '../../docs/design/surfaces.mjs';
 import { faultOf, isSaid, READ_IN, textsOf, vocabulary } from './tour/words.mjs';
 
 const MOBILE = join(BACKEND, '../mobile');
@@ -103,11 +105,12 @@ function dictionariesOf(source) {
 }
 
 /** Every page and every form of the app, by the name of its class, with the file it is in. */
+const nameOf = phoneNames(join(MOBILE, '..'), [fileURLToPath(new URL('../..', import.meta.url))]);
 const CLASSES = new Map(readdirSync(join(MOBILE, 'lib/ui'), { recursive: true }).filter((file) => file.endsWith('.dart'))
-    .flatMap((file) => [...readFileSync(join(MOBILE, 'lib/ui', file), 'utf8').matchAll(/^class (\w+(?:Screen|Sheet|Dialog)) extends State(?:less|ful)Widget/gm)].map(([, name]) => [name, `mobile/lib/ui/${file}`])));
+    .flatMap((file) => [...readFileSync(join(MOBILE, 'lib/ui', file), 'utf8').matchAll(/^class (\w+(?:Screen|Sheet|Dialog)) extends State(?:less|ful)Widget/gm)].map(([, name]) => [nameOf(name, file), `mobile/lib/ui/${file}`])));
 
 /** Every class the app has, by which it is known what of it was drawn. */
-const WRITTEN = new Set(readdirSync(join(MOBILE, 'lib/ui'), { recursive: true }).filter((file) => file.endsWith('.dart')).flatMap((file) => [...readFileSync(join(MOBILE, 'lib/ui', file), 'utf8').matchAll(/^(?:\w+ )*class (\w+)/gm)].map(([, name]) => name)));
+const WRITTEN = new Set(readdirSync(join(MOBILE, 'lib/ui'), { recursive: true }).filter((file) => file.endsWith('.dart')).flatMap((file) => [...readFileSync(join(MOBILE, 'lib/ui', file), 'utf8').matchAll(/^(?:\w+ )*class (\w+)/gm)].flatMap(([, name]) => [name, nameOf(name, file)])));
 /** The names of what the app draws with a brush of its own. */
 const PAINTERS = readdirSync(join(MOBILE, 'lib/ui'), { recursive: true }).filter((file) => file.endsWith('.dart')).flatMap((file) => [...readFileSync(join(MOBILE, 'lib/ui', file), 'utf8').matchAll(/class (\w+) extends (?:CustomPainter|\w+Painter)\b/g)].map(([, name]) => name));
 
@@ -122,8 +125,8 @@ function walk({ folder, reader, language, themes, widths, part, addresses, words
         env: {
             ...process.env, SHOT_BASE: base, SHOT_TOKENS: order.file, SHOT_AS: reader, TOUR_DIR: folder, TOUR_LANGUAGE: language, TOUR_THEMES: themes.join(','),
             TOUR_WIDTHS: widths.join(','), TOUR_PART: part, TOUR_FROM: String(from), TOUR_ADDRESSES: addresses, TOUR_WORDS: words, TOUR_STATES: states.join(','),
-            ...(flags.press === 'none' ? { TOUR_PRESS: '0' } : {}), ...(pattern ? { TOUR_ONLY: pattern } : {}), ...(list ? { TOUR_LIST: '1' } : {}), ...(flags.pictures ? { TOUR_PICTURES: join(out, 'pictures') } : {}),
-            ...(SAYS ? { TOUR_SAYS: '1', TOUR_PAINTERS: PAINTERS.join(','), ...WINDOWS[widths[0]], ...(done ? { TOUR_DONE: done.stops, TOUR_TOLD: done.forms, TOUR_LATER: done.later } : {}) } : {}), ...clock(),
+            ...(flags.press === 'none' ? { TOUR_PRESS: '0' } : flags.press === 'pages' ? { TOUR_PRESS: 'pages' } : {}), ...(pattern ? { TOUR_ONLY: pattern } : {}), ...(list ? { TOUR_LIST: '1' } : {}), ...(flags.pictures ? { TOUR_PICTURES: join(out, 'pictures') } : {}),
+            ...(SAYS ? { TOUR_SAYS: '1', TOUR_TWICE: join(LOOKS, 'twice.json'), TOUR_PAINTERS: PAINTERS.join(','), ...WINDOWS[widths[0]], ...(done ? { TOUR_DONE: done.stops, TOUR_TOLD: done.forms, TOUR_LATER: done.later } : {}) } : {}), ...clock(),
         },
     });
     running.add(child);
@@ -260,7 +263,7 @@ function take(job) {
             if (existsSync(join(job.folder, picture))) renameSync(join(job.folder, picture), kept);
         }
         for (const { state, layer, said, waits, asks } of told.sights.filter((one) => (one.state ?? 'ordinary') !== 'ordinary')) writeFileSync(join(out, 'held', `${fileName({ ...record, state })}.json`), JSON.stringify({ name: record.name, address: record.address, reader: record.reader, language: record.language, width, state, layer, waits, asked: asks.length, says: said.map(({ state: which, words }) => ({ state: which, words })) }));
-        if (!told.led) writeFileSync(join(out, 'says', `${fileName(record)}.json`), JSON.stringify({ ...record, file: name, ...(flags.press === 'none' ? { look: true } : {}) }));
+        if (!told.led) writeFileSync(join(out, 'says', `${fileName(record)}.json`), JSON.stringify({ ...record, file: name, ...(['none', 'pages'].includes(flags.press) ? { look: flags.press } : {}) }));
         else writeFileSync(join(out, 'says', `${fileName({ ...record, address: `menu ${told.name}` })}.json`), JSON.stringify({ stop: told.name, led: record.page, reader: record.reader, language: record.language, width }));
         rmSync(join(job.folder, file));
         views.push({ address: record.address, page: record.name, name: record.name, reader: record.reader, language: record.language, width, themes: job.themes, state: 'ordinary', from: null, opened: true, classes: told.sights.flatMap(({ classes }) => classes ?? []), faults: 0 });
@@ -320,10 +323,11 @@ async function tour() {
     rmSync(LOOKS, { recursive: true, force: true });
 
     mkdirSync(LOOKS, { recursive: true });
+    writeFileSync(join(LOOKS, 'twice.json'), JSON.stringify(nameOf.twice));
     if (SAYS) for (const folder of ['says', 'held']) mkdirSync(join(out, folder), { recursive: true });
     const like = flags.like === 'kept' ? keptBefore('phone') : typeof flags.like === 'string' ? toldIn(flags.like) : [];
     // A page that was only looked at is still to be pressed.
-    const before = SAYS && flags['go-on'] ? toldIn(out).filter(({ look }) => !look || flags.press === 'none') : [];
+    const before = SAYS && flags['go-on'] ? toldIn(out).filter(({ look }) => !look || flags.press === 'none' || look === flags.press) : [];
     const wordsOf = (language) => join(LOOKS, `words-${language}.json`);
     for (const [language, words] of Object.entries(ownWords)) writeFileSync(wordsOf(language), JSON.stringify([...new Set(Object.values(words))]));
 
@@ -347,8 +351,10 @@ async function tour() {
             const themes = [...new Set(mine.map(({ theme }) => theme))];
             if (!SAYS) themes.push(...themes.splice(0, at % themes.length));
             const mineBefore = before.filter((one) => one.reader === reader && one.language === language && one.width === size);
-            const done = mineBefore.length === 0 ? null : { stops: join(LOOKS, `done-${reader}-${language}-${size}.json`), forms: join(LOOKS, `forms-${reader}-${language}-${size}.json`), later: join(LOOKS, `later-${reader}-${language}-${size}.json`) };
-            if (done) { writeFileSync(done.stops, JSON.stringify(mineBefore.map(({ stop: one }) => one))); writeFileSync(done.forms, JSON.stringify(mineBefore.flatMap(({ forms = [] }) => forms))); writeFileSync(done.later, JSON.stringify(mineBefore.flatMap(({ later = [] }) => later))); }
+            // A page that only a press leads to is opened the way it was found, in whatever window that was.
+            const later = [...new Map(before.filter((one) => one.reader === reader || one.reader === 'owner').flatMap((one) => one.later ?? []).map((one) => [one.page, one])).values()];
+            const done = mineBefore.length + later.length === 0 ? null : { stops: join(LOOKS, `done-${reader}-${language}-${size}.json`), forms: join(LOOKS, `forms-${reader}-${language}-${size}.json`), later: join(LOOKS, `later-${reader}-${language}-${size}.json`) };
+            if (done) { writeFileSync(done.stops, JSON.stringify(mineBefore.map(({ stop: one }) => one))); writeFileSync(done.forms, JSON.stringify(mineBefore.flatMap(({ forms = [] }) => forms))); writeFileSync(done.later, JSON.stringify(later)); }
             for (let part = 0; part < parts; part++) {
                 const folder = join(LOOKS, [reader, language, size].filter(Boolean).join('-'));
                 mkdirSync(folder, { recursive: true });

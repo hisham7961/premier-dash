@@ -141,7 +141,7 @@ export async function register(root = ROOT, { found = together(join(HOME, 'found
     // A screen of the app that answers for a page of the web is made with it, and what is seen only in it as well.
     const bare = (name) => name.replace(/Screen$/, '').replace(/[^A-Za-z]/g, '').toLowerCase().replace(/s$/, '');
     const whose = new Map(there.pages.map(({ name, center }) => [bare(name), center]));
-    for (const one of mobile.screens) if (/^screens\/[^/]+$/.test(one.file) && one.kind === 'screen') one.center = whose.get(bare(one.name)) ?? one.center;
+    for (const one of mobile.screens) if (/^screens\/[^/]+$/.test(one.file) && one.kind === 'screen') one.center = whose.get(bare(one.name.split('/').at(-1))) ?? one.center;
     const screened = new Map(mobile.screens.map(({ id, center }) => [id, center]));
     for (const one of [...mobile.opens, ...mobile.within, ...mobile.parts]) one.center = screened.get(one.within) ?? one.center;
     const lines = [...there.pages, ...there.tabs, ...there.opens, ...there.within, ...there.outside, ...papers(root), ...there.parts, ...mobile.screens, ...mobile.opens, ...mobile.within, ...mobile.parts];

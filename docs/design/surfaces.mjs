@@ -324,12 +324,41 @@ const PHONE_CENTERS = [
     [/customers/, 'customers'], [/supplier|purchase|logistics/, 'supply'], [/outlook|what_if|budgets|reorder/, 'forecasts'],
     [/assistant|notifications|notice|ask_sheet/, 'assistant'], [/settings|users|user_form|permissions|recover|errors|odoo|sync|alert_rules|files_set|brands|data_quality|comparison/, 'settings'],
 ];
+/**
+ * What each class of the app is called here: by its own name, and where two files have a class of that name, with the
+ * folder in front of it (`strategy/plans/PlanScreen`). `also` are other trees whose names count: two releases that are
+ * compared call the same class the same.
+ *
+ * @returns {function} the name of a class in a file; its `twice` holds the names of each class that has more than one
+ */
+export function phoneNames(root, also = []) {
+    const files = new Map();
+    for (const tree of [root, ...also]) {
+        const lib = join(tree, 'mobile/lib/ui');
+        for (const file of under(lib, /\.dart$/)) for (const [, name] of readFileSync(file, 'utf8').matchAll(/^(?:\w+ )*?class (\w+)/gm)) {
+            // What is private to its file and no page or form is on no list.
+            if (name.startsWith('_') && !/(Screen|Sheet|Dialog)$/.test(name)) continue;
+            files.set(name, new Set([...(files.get(name) ?? []), relative(lib, file)]));
+        }
+    }
+    const folderOf = (file) => dirname(file).replace(/^screens\//, '');
+    const twice = {};
+    for (const [name, all] of files) {
+        if (all.size < 2) continue;
+        const beside = Map.groupBy(all, folderOf);
+        twice[name] = Object.fromEntries([...all].map((file) => [`mobile/lib/ui/${file}`, `${folderOf(file)}/${beside.get(folderOf(file)).length > 1 ? `${basename(file, '.dart')}/` : ''}${name}`]));
+    }
+
+    return Object.assign((name, file) => twice[name]?.[`mobile/lib/ui/${file.replace(/^.*mobile\/lib\/ui\//, '')}`] ?? name, { twice });
+}
+
 const phoneCenter = (file) => PHONE_CENTERS.find(([fits]) => fits.test(file))?.[1] ?? 'dashboard';
 
 export function phone(root) {
     const LIB = join(root, 'mobile/lib');
     const read = reader();
     const short = (file) => relative(root, file).replace('mobile/lib/ui/', '');
+    const nameOf = phoneNames(root);
     const files = under(join(LIB, 'ui'), /\.dart$/);
     const usersOf = (name, own) => files.filter((file) => new RegExp(`\\b${name}(?:\\.\\w+)?\\(`).test(file === own ? read(file).replace(new RegExp(`(?:const |^  )${name}(?:\\.\\w+)?\\(`, 'gm'), '') : read(file)));
     const [screens, opens, parts, within] = [[], [], [], []];
@@ -346,12 +375,12 @@ export function phone(root) {
                 const body = bodyOf(found);
                 const has = (words) => words.filter((word) => new RegExp(`\\b${word}(?:<[^>]*>)?\\(`).test(body));
                 screens.push({
-                    id: `phone:${name}`, kind: /Sheet$/.test(name) ? 'sheet' : 'screen', name, file: short(file), center, on: [name], shared: has(PHONE_SHARED), charts: has(PHONE_CHARTS),
+                    id: `phone:${nameOf(name, file)}`, kind: /Sheet$/.test(name) ? 'sheet' : 'screen', name: nameOf(name, file), file: short(file), center, on: [nameOf(name, file)], shared: has(PHONE_SHARED), charts: has(PHONE_CHARTS),
                     states: [...new Set([...(/AsyncView|Loadable|Snapshot|\.fetch\(/.test(body) ? ['loading', 'error', 'forbidden', 'offline', 'old'] : []), ...(/empty/i.test(body) ? ['empty'] : []), ...(/\bbusy\b|sending/i.test(body) ? ['sending'] : []), ...(/refus/i.test(body) ? ['refused'] : []), ...(/waiting|pending/i.test(body) ? ['waiting'] : [])])],
                 });
             } else if (!name.startsWith('_')) {
                 const by = usersOf(name, file);
-                parts.push({ id: `phonepart:${name}`, kind: PHONE_CHARTS.includes(name) || found[2] === 'CustomPainter' ? 'drawing' : 'part', name, file: short(file), center, by: by.map(short), used: by.length });
+                parts.push({ id: `phonepart:${nameOf(name, file)}`, kind: PHONE_CHARTS.includes(name) || found[2] === 'CustomPainter' ? 'drawing' : 'part', name: nameOf(name, file), file: short(file), center, by: by.map(short), used: by.length });
             }
         }
         const around = (at) => [...source.slice(0, at).matchAll(/(?:^|\n) {0,4}(?:static |late |final )*[\w<>?,\s]*?\b(\w+)\((?:[^;{}]|\{[^{}]*\})*?\)\s*(?:async\s*)?(?:\{|=>)/g)].at(-1)?.[1] ?? null;

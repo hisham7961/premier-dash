@@ -661,10 +661,34 @@ class _Tour {
 
   /// The pages, forms and dialogs that what is open is made of. A menu is none of them.
   List<String> get _classes => _parts
-      .map((element) => element.widget.runtimeType.toString())
-      .where((name) => RegExp(r'(Screen|Sheet|Dialog)$').hasMatch(name))
+      .where((one) => RegExp(r'(Screen|Sheet|Dialog)$').hasMatch('${one.widget.runtimeType}'))
+      .map(_called)
       .toSet()
       .toList();
+
+  /// Two files can have a class of one name: what each is called then (`TOUR_TWICE`).
+  late final _twice = switch (_env['TOUR_TWICE']) {
+    final file? => jsonDecode(File(file).readAsStringSync()) as Json,
+    _ => const <String, dynamic>{},
+  };
+
+  /// The name of a part of the page. Which of two it is says the file that its own parts were made in.
+  String _called(Element element) {
+    final name = '${element.widget.runtimeType}'.split('<').first;
+    final files = _twice[name] as Json?;
+    if (files == null) return name;
+    String? found;
+    var met = 0;
+    void look(Element one) {
+      if (found != null || ++met > 60) return;
+      found = files[_lineOf(one)?.file] as String?;
+      if (found == null) one.visitChildElements(look);
+    }
+
+    element.visitChildElements(look);
+
+    return found ?? name;
+  }
 
   Iterable<Element> _drawn(Finder what) => what.evaluate();
 

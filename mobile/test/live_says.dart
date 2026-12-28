@@ -13,12 +13,15 @@ part of 'live_tour.dart';
 const _mostTold = 90;
 const _mostToldAgain = 8;
 const _longestTold = Duration(minutes: 6);
+const _mostForPages = 40;
+const _longestForPages = Duration(minutes: 2);
 
 /// How many choices of a menu, and how many ways to send a form, are gone through to their end.
 const _choicesTold = 3;
 
 /// One step on the way to what is told: the line of code it is at, and what it says.
-typedef _Step = ({String way, String words});
+/// What was pressed: the lines of code it stands in, its words, and which of those lines it is.
+typedef _Step = ({String way, String words, int nth});
 
 /// What is known of a form that lies open: what offers a choice in it, and what may send it, each with
 /// the way to it.
@@ -89,7 +92,11 @@ class _Teller {
             stop: stop,
             steps: [
               for (final step in (one['steps']! as List).cast<Json>())
-                (way: step['way']! as String, words: step['words']! as String),
+                (
+                  way: step['way']! as String,
+                  words: step['words']! as String,
+                  nth: step['nth'] as int? ?? 0,
+                ),
             ],
           ),
         );
@@ -108,7 +115,7 @@ class _Teller {
           if (!await stop.open()) return false;
           for (final step in steps) {
             await _whole();
-            if (!await _again(step)) return false;
+            if (!await _again(step, inOtherWords: true)) return false;
           }
           return true;
         },
@@ -152,7 +159,7 @@ class _Teller {
         'page': other,
         'stop': stop.name,
         'steps': [
-          for (final (:way, :words) in steps) {'way': way, 'words': words},
+          for (final (:way, :words, :nth) in steps) {'way': way, 'words': words, 'nth': nth},
         ],
       });
     }
@@ -165,7 +172,11 @@ class _Teller {
     // A page that has an address was told under it. A row of the menu says no more than where it leads.
     final isFirst = tour._isFirst('page $page');
     if (stop.address == null && !isFirst) return _write(stop, page, led: true);
-    _most = isFirst ? _mostTold : _mostToldAgain;
+    _most = !isFirst
+        ? _mostToldAgain
+        : _isAfterPages
+        ? _mostForPages
+        : _mostTold;
     await _sight(const [], pictures: true);
     if (_env['TOUR_PRESS'] != '0') await _within(stop, const [], const [], _open.length, 0, {});
     if (tour._states.isNotEmpty && isFirst) await _heldBack(stop);
@@ -229,7 +240,11 @@ class _Teller {
   String _layerPage(int depth) =>
       _open.last is PageRoute<dynamic> ? _page : tour._classes.join(' ');
 
-  bool get _isOver => _presses >= _most || _clock.elapsed > _longestTold;
+  bool get _isOver =>
+      _presses >= _most || _clock.elapsed > (_isAfterPages ? _longestForPages : _longestTold);
+
+  /// Only the pages that a press leads to are looked for, and nothing of what else it opens is told.
+  late final _isAfterPages = _env['TOUR_PRESS'] == 'pages';
 
   /// Presses everything on the layer that is open and was not pressed on it yet. [steps] lead to it from
   /// the start of the page, [path] names them, and [depth] is how many layers are open.
@@ -249,7 +264,8 @@ class _Teller {
     var choices = 0;
 
     while (true) {
-      final place = _free().where((one) => _isUntried(one, tried)).firstOrNull;
+      final places = _free().toList();
+      final place = places.where((one) => _isUntried(one, tried)).firstOrNull;
       if (place == null) break;
       if (_isOver || isMenu && choices >= _choicesTold) {
         if (!isMenu) _left++;
@@ -257,7 +273,11 @@ class _Teller {
       }
       _presses++;
       _trace('press ${path.join(' > ')} > ${place.words}');
-      final step = (way: place.way, words: place.words);
+      final step = (
+        way: place.way,
+        words: place.words,
+        nth: places.where((one) => _bare(one.way) == _bare(place.way)).toList().indexOf(place),
+      );
       final now = [...path, place.words];
       final stage = tour._auth.stage;
       _client.asked.clear();
@@ -277,21 +297,23 @@ class _Teller {
       } else if (_open.length < depth) {
         // It closed what it stands on: a choice was made, or a form was left.
         choices++;
-        if (!_isElsewhere(stop, [...steps, step], now, _page)) await _sight(now);
+        if (!_isElsewhere(stop, [...steps, step], now, _page) && !_isAfterPages) await _sight(now);
         isMoved = true;
       } else {
         await _whole();
         if (_isElsewhere(stop, [...steps, step], now, _layerPage(depth))) {
           isMoved = true;
         } else if (!setEquals(tour._words(), seen)) {
-          await _sight(now);
+          if (!_isAfterPages) await _sight(now);
           if (_client.wrote.isEmpty) form.senders.add((steps: steps, path: path, step: step));
-          if (far < _deepest) {
+          if (far < (_isAfterPages ? 1 : _deepest)) {
             await _within(stop, [...steps, step], now, depth, far + 1, tried, within: form);
           }
           isMoved = true;
         } else {
-          if (_client.asked.isNotEmpty) _sights.add({'path': now, 'asks': _asks()});
+          if (_client.asked.isNotEmpty && !_isAfterPages) {
+            _sights.add({'path': now, 'asks': _asks()});
+          }
           form.senders.add((steps: steps, path: path, step: step));
         }
       }
@@ -304,7 +326,7 @@ class _Teller {
     }
 
     // A form says what it sends once it is filled in.
-    if (isMenu || within != null || _fields().isEmpty) return;
+    if (isMenu || within != null || _isAfterPages || _fields().isEmpty) return;
     for (final (steps: way, path: named, :step) in form.senders.reversed.take(_choicesTold)) {
       if (_isOver) return;
       _presses++;
@@ -329,6 +351,12 @@ class _Teller {
     final classes = tour._classes;
     final isMenu = classes.isEmpty;
     final asks = _asks();
+    if (_isAfterPages) {
+      if (isMenu) {
+        await _within(stop, steps, path, _open.length, _deepest, {}, isMenu: true);
+      }
+      return;
+    }
     await tour._dress(height: _high);
     await _whole();
     final own = tour._words().where(tour._ownWords.contains).toList()..sort();
@@ -360,17 +388,28 @@ class _Teller {
     return _open.length == depth;
   }
 
-  Future<bool> _again(_Step step) async {
+  /// Presses what was pressed before. In another language it is known by its place alone.
+  Future<bool> _again(_Step step, {bool inOtherWords = false}) async {
     final places = _free();
     final place =
         places.where((one) => one.way == step.way && one.words == step.words).firstOrNull ??
-        places.where((one) => one.words == step.words).firstOrNull;
+        places.where((one) => one.words == step.words).firstOrNull ??
+        (inOtherWords
+            ? places
+                  .where((one) => _bare(one.way) == _bare(step.way))
+                  .skip(math.max(step.nth, 0))
+                  .firstOrNull
+            : null);
     if (place == null) return false;
     await tester.tapAt(place.at);
     await tour._settle();
 
     return true;
   }
+
+  /// The lines of code of a place, without the words of the app that stand in it.
+  static String _bare(String way) =>
+      RegExp(r'^.*[A-Za-z](?:Screen|Sheet|Dialog)(?= |$)').stringMatch(way) ?? way;
 
   /// One row of many that are drawn by the same line of code stands for all of them.
   static bool _isUntried(_Place place, Set<String> tried) =>
@@ -466,8 +505,7 @@ class _Teller {
           ? 'page'
           : 'sheet',
       'tree': _treeOf(),
-      'made': {for (final element in tour._parts) '${element.widget.runtimeType}'.split('<').first}
-          .toList(),
+      'made': {for (final element in tour._parts) tour._called(element)}.toList(),
       'tall': tour._height.round(),
       'wide': _wide.round(),
       'waits': tour._parts.any(_Tour._isWaiting),
