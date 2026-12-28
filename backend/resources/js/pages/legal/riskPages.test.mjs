@@ -119,7 +119,7 @@ test('a critical breach stays at the top of a register filtered to something els
         assert.equal(query.get('open'), '0');
     });
 
-    assert.match(text, /Critical and confirmed\n4,500\.000 ?KWD ?Imposed by an authority ?\n?The return was filed late\nLegal deadline ?Dec 10\n?12 days ago\nAlways shown, whatever is chosen below\./);
+    assert.match(text, /Critical and confirmed\n4,500\.000 ?KWD ?Imposed by an authority ?\n?The return was filed late\nLegal deadline ?Dec 10, 2026\n?12 days ago\nAlways shown, whatever is chosen below\./);
     assert.match(text, /No recorded risk matches these filters\./);
 });
 

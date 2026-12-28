@@ -50,7 +50,7 @@ test('what is confirmed wrong stands above the share, however good the share is'
     const text = await status(statusReport({ rows: mixed(), confirmed_critical: findings(finding()), score: { state: 'ok', value: '98.00', meta: {} } }));
 
     assert.ok(before(text, 'Confirmed breaches', 'Duties shown to be met'));
-    assert.match(text, /Sales tax return \(example\)\nKuwait, Q3 2026\nAccepted evidence shows that the duty was not met\.\nDue Oct 30\s*53 days ago/);
+    assert.match(text, /Sales tax return \(example\)\nKuwait, Q3 2026\nAccepted evidence shows that the duty was not met\.\nDue Oct 30, 2026\s*53 days ago/);
     assert.match(text, /98\.00%/);
 });
 
@@ -77,7 +77,7 @@ test('a duty shows what it rests on, how long that lasts, and never less than it
     assert.match(text, /Commercial licence \(example\)\s*Kuwait, 2026/);
     assert.match(text, /Document, Jan 14, 2026\s*Runs out in 19 days/);
     assert.match(text, /Non-compliant\s*Accepted evidence shows that the duty was not met\./);
-    assert.match(text, /Oct 30\s*53 days ago/);
+    assert.match(text, /Oct 30, 2026\s*53 days ago/);
     assert.match(text, /No date/);
     assert.ok(!text.includes('4711'), 'the number of a row in a table says nothing to a reader');
 });
@@ -231,7 +231,7 @@ test('the amounts say when a year of books was last read for them', async () => 
 test('a duty opens on its status, why, and how far off its date is', async () => {
     const text = await duty(wholeDuty({ evidence: [evidence()] }));
 
-    assert.match(text, /Kuwait, Q3 2026\nDue\nDec 31\s*In 9 days\nPending\s*The duty applies and nothing accepted shows yet that it was met\./);
+    assert.match(text, /Kuwait, Q3 2026\nDue\nDec 31, 2026\s*In 9 days\nPending\s*The duty applies and nothing accepted shows yet that it was met\./);
     assert.match(text, /Counted from\nThe end of the period, Sep 30, 2026/);
     assert.match(text, /Dated by\nDate of the return, version 2026\.02/);
     assert.ok(!text.includes('Moved from'));
@@ -242,7 +242,7 @@ test('a date its rule moved says from which day off, and one the rule leaves the
     const moved = { day: { ...worded('working', 'Working day'), holiday: null }, moved_from: { on: '2026-12-30', day: holiday }, says: movedOn };
 
     const text = await duty(wholeDuty({ due_day: moved }));
-    assert.match(text, /Dec 31\s*In 9 days\n[^]*\nIt would have fallen on a day off there\. The rule that dates it moves it to the next working day\./);
+    assert.match(text, /Dec 31, 2026\s*In 9 days\n[^]*\nIt would have fallen on a day off there\. The rule that dates it moves it to the next working day\./);
     assert.match(text, /Dated by\nDate of the return, version 2026\.02\nMoved from\nExample holiday, Dec 30, 2026/);
 
     const kept = await duty(wholeDuty({ due_day: { day: holiday, moved_from: null, says: stays } }));
@@ -253,7 +253,7 @@ test('a date its rule moved says from which day off, and one the rule leaves the
 });
 
 test('a date that passed says how long ago, and a duty that is met says nothing of the kind', async () => {
-    assert.match(await duty(wholeDuty({ due_on: '2026-10-30', is_overdue: true, status: { status: 'at_risk' } })), /Oct 30\s*53 days ago/);
+    assert.match(await duty(wholeDuty({ due_on: '2026-10-30', is_overdue: true, status: { status: 'at_risk' } })), /Oct 30, 2026\s*53 days ago/);
     assert.ok(!(await duty(wholeDuty({ due_on: '2026-10-30', status: { status: 'compliant' } }))).includes('days ago'));
 });
 

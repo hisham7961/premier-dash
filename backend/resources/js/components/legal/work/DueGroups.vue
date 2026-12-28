@@ -27,7 +27,7 @@ const { isSaid, usual } = useUsualState(() => props.groups.flatMap(({ items }) =
 <template>
   <div class="groups">
     <section v-for="group in groups" :key="group.code" class="group" :aria-label="group.words ? said(group.words, locale) : label">
-      <h2 v-if="group.words" class="group__name" :class="{ 'group__name--late': group.code === 'overdue' }">{{ said(group.words, locale) }}</h2>
+      <p v-if="group.words" class="group__name" :class="{ 'group__name--late': group.code === 'overdue' }">{{ said(group.words, locale) }}</p>
       <FirstFew v-slot="{ rows: shown }" :rows="group.items" :most="group.code === 'overdue' ? group.items.length : 6" :named="group.items.findIndex(({ key }) => key === named)" inset>
         <ul>
           <li v-for="item in shown" :id="item.key" :key="item.key"><slot :item="item" :state="isSaid(stateOf(item))" /></li>

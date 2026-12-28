@@ -162,7 +162,7 @@ test('a decided case says what was decided, and the next step against it opens a
     });
 
     await read('/legal/cases/3', given, {}, async (page) => {
-        assert.match(page.text(), /What was decided\nDec 20\nDecided\n[^]*What was decided\nThe penalty stands\.\nWhat it is about/);
+        assert.match(page.text(), /What was decided\nDec 20, 2026\nDecided\n[^]*What was decided\nThe penalty stands\.\nWhat it is about/);
         assert.ok(!page.text().includes('Record what happened next'), 'a closed case is offered another stage');
         await page.click('Appeal this decision');
         await page.fill('Title (In English)', 'Second appeal');

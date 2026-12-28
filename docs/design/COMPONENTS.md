@@ -33,7 +33,9 @@ Added for the law and compliance centre, in `components/legal/` and `composables
 | NameCell | the naming cell: a name that opens the row, one quiet line under it |
 | NoneIn | the companies that have nothing of what a table counts, named together under it |
 | useUsualState, useQuietColumns, usePageLine | the state most rows share, a column every row agrees on, a page's own line: said once |
-| layout/LeadArea | its `facts` take `to` and `tone` (`danger`, `warning`) |
+| layout/LeadArea | its `facts` take `to` and `tone` (`danger`, `warning`); `beside-first` where what stands beside the figure is read before it |
+| DataTable | a column with `figure: true` stands beside the name on a phone |
+| legal/FilterBar | `clear` lets go of everything the bar is narrowed to |
 
 So **twelve files decide how nine pages in ten look**: `SideNav`, `TopBar`, `CenterNav`, `PageHeader`, `PageBody`, `UiButton`, `UiField` with its inputs, `StateBlock`, `StatusChip`, `PageSection`, `DataTable`, `app.css`. The page frames of the five centers (`LegalPage` 137, `StrategyPage` 73, `WorkforcePage` 70, `EnterprisePage` 66, `GroupPage` 14) are thin and all stand on `PageHeader` and `PageBody`.
 

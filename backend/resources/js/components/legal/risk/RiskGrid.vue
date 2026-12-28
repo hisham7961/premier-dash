@@ -92,7 +92,7 @@ const list = computed(() => rows.value.flatMap((row) => row.cells.filter(({ cell
 </template>
 
 <style scoped>
-.grid { display: grid; gap: var(--space-4); }
+.grid { display: grid; gap: var(--space-4); container-type: inline-size; }
 .grid__table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: var(--space-1); font-size: var(--type-1); }
 .grid__corner { width: 6rem; }
 .grid__table thead th { padding: 0 var(--space-1) var(--space-1); font-size: var(--type-0); line-height: var(--leading-head); font-weight: 400; text-align: center; vertical-align: bottom; color: var(--text-3); }
@@ -124,5 +124,12 @@ const list = computed(() => rows.value.flatMap((row) => row.cells.filter(({ cell
 .cell__count { font-size: var(--type-4); font-weight: 400; }
 .cell__remark { font-size: var(--type-0); text-align: center; }
 
-@media (max-width: 480px) { .grid__corner { width: 4rem; } }
+/* Where a cell is no wider than a word its number stands alone; the table under it says the rest. */
+@container (max-width: 400px) {
+    .grid__corner { width: 4rem; }
+    .grid__table { border-spacing: var(--space-1) var(--space-1); }
+    .grid__table thead th { padding-inline: 0; }
+    .cell__count + .cell__remark { display: none; }
+    .cell__remark { overflow-wrap: anywhere; }
+}
 </style>

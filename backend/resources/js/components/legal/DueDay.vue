@@ -5,12 +5,12 @@
  *     <DueDay :on="duty.due_on" />                   at the end of a row
  *     <template #figure><DueDay :on="…" /></template>      beside a record's name, where a figure would stand
  *
- * The year is said only where it is not this one. A matter that is over keeps its day and says nothing of how far off it
+ * The day carries its year, because a day in law is quoted and looked up again. A matter that is over keeps its day and says nothing of how far off it
  * is, because nothing is due any more (`over`). Where no day is known the slot says so in words.
  */
 import { computed } from 'vue';
 import DaysAway from './DaysAway.vue';
-import { formatDay } from '../../lib/format.js';
+import { formatDate } from '../../lib/format.js';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
@@ -23,7 +23,7 @@ const props = defineProps({
 });
 
 const { locale } = useI18n();
-const day = computed(() => formatDay(props.on, locale.value));
+const day = computed(() => formatDate(props.on, locale.value));
 </script>
 
 <template>

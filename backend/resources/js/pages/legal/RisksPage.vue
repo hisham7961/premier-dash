@@ -202,13 +202,13 @@ function recorded() {
       </ResourceState>
 
       <TileGrid>
-        <Tile :title="t('legal.risk.heat')" :wide="places.length > 1 || alternatives.length > 0 ? 7 : 12">
+        <Tile :title="t('legal.risk.heat')" :wide="places.length > 1 || alternatives.length > 0 ? 8 : 12">
           <ResourceState :resource="grid">
             <p v-if="cells.cells.length === 0" class="none">{{ t(viewed ? 'legal.view.nothing' : 'legal.risk.noneRecorded') }}</p>
             <RiskGrid v-else :grid="cells" @open="openCell" />
           </ResourceState>
         </Tile>
-        <Tile v-if="places.length > 1 || alternatives.length > 0" :title="t(alternatives.length > 0 ? 'legal.risk.onlyOne' : 'legal.risk.byPlace')" :wide="5">
+        <Tile v-if="places.length > 1 || alternatives.length > 0" :title="t(alternatives.length > 0 ? 'legal.risk.onlyOne' : 'legal.risk.byPlace')" :wide="4">
           <div v-for="group in alternatives" :key="group.group" class="group">
             <p class="none">{{ t(`legal.risk.${group.because === 'undecided' ? 'undecided' : 'governed'}`) }}</p>
             <ul class="readings">

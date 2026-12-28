@@ -27,18 +27,20 @@ this list was not needed by the first eighteen pages.
   off it is, what is due on it. `layout/LeadArea` where it is read for a sum or a share (risks, the state of the law). A
   list that is itself the work (the inbox, requests) has no figure over it: the register's own head is enough.
 - **What is confirmed wrong stands on the signal**, beside the leading figure (`ConfirmedFindings`, `CriticalBreaches`)
-  or in the register's head (`:exception`), and never both. While something stands on the signal, the page's own act is
+  or in the register's head (`:exception`), and never both. Over a share or a sum it is read first: `beside-first` on
+  `LeadArea` puts it before the figure for whoever hears the page, and above it on a phone. While something stands on the signal, the page's own act is
   `secondary`. Where nothing is wrong the one act is `primary`.
 - **`LegalRegister`** draws the count, the exception, the lenses, the bar, the rows, the pager and the way to the report.
   It takes what `useLegalList` gives. A list over every company (`useAcrossEntities`) uses `layout/Register` itself.
 - **Lenses** are the two to five narrowings worth a press, the opening first. A menu that only repeats a lens is left out.
-  Everything asked for rarely stands behind the button of `FilterBar` (`#more`, `:hidden`).
+  Everything asked for rarely stands behind the button of `FilterBar` (`#more`, `:hidden`), and
+  `:clear` gives the bar the one press that lets go of all of it.
 - **The row.** First column `NameCell`: the name, which opens the row, and one quiet line under it for what tells two of
   the same name apart. Then what differs. Last the day (`DueDay`) or the figure, at the end edge.
   `figure: true` on that column keeps it beside the name when the row folds on a phone.
 - **What every row agrees on is not a column.** `useQuietColumns` takes such a column out and says it in a line under the
   rows, and with `usual` it also empties the cells of a value most rows share; `useUsualState` does the same for a state.
-  A reason three rows give is said once with the state it belongs to. A row in the colour of danger always keeps its word.
+  A reason two rows give is said once with the state it belongs to. A row in the colour of danger always keeps its word.
 - **Companies with nothing** of what a table counts are named together under it (`NoneIn`); a table a company
   (`EachCompany`) does this by itself.
 
@@ -75,7 +77,7 @@ What a paper is about, its versions and its marks are parts of the same sheet. W
 
 ### 4. A dated obligation
 
-A day is never a column of dates alone. `DueDay` prints the day and how far off it is; it is coloured when it is close
+A day is never a column of dates alone. `DueDay` prints the day with its year and how far off it is; it is coloured when it is close
 and again when it has passed and is still open (`over` for what is finished, `left` where the server counted the days
 itself). In a register it is the last cell, in a record it is the figure of the head, over a list it is `DayLead`.
 Where no day is known the slot says so in words. Many days together are an agenda with its months in the margin

@@ -111,6 +111,7 @@ const numberOf = (on) => formatNumber(Number(on.slice(8)), { locale: locale.valu
 .day__away { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-2); }
 .day__away--missed { color: var(--critical); }
 .day > div, .day > ul { min-width: 0; }
+.day > :deep(.more-rows) { grid-column: 2; }
 .agenda__notes { padding-block-end: var(--space-5); }
 .day__what { display: grid; align-content: start; gap: var(--space-3); min-width: 0; }
 .day__holiday { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }

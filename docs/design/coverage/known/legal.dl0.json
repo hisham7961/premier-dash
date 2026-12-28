@@ -1,0 +1,20 @@
+{
+  "renamed": [],
+  "reasons": [
+    {
+      "page": "legal|frame",
+      "what": "ابحث في المركز|Search the cent|Search in the cent",
+      "why": "Every page of the centre carries one magnifier: it opens the map of the centre, and what it finds comes with the first letter typed. The tour types nothing into it, so what the old search field led to is not pressed from here."
+    },
+    {
+      "page": "legal|frame",
+      "what": "بلاغات الضرر|الأطراف ذات العلاقة|مقارنة الكيانات|Adverse events|Harm reports|Related parties",
+      "why": "Every page of the centre carries one magnifier: it opens the map of the centre, and what it finds comes with the first letter typed. The tour types nothing into it, so what the old search field led to is not pressed from here. The pages it named are in the menu of their own group."
+    },
+    {
+      "page": "legal|frame",
+      "what": "by a press$|^(gone: )?(GET|PUT|POST|PATCH) .*(/search\\?|product|related-parties|intercompany-links|choices/view)",
+      "why": "Every page of the centre carries one magnifier: it opens the map of the centre, and what it finds comes with the first letter typed. The tour types nothing into it, so what the old search field led to is not pressed from here. The requests came from the pages it led to."
+    }
+  ]
+}
