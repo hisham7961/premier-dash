@@ -66,7 +66,7 @@ async function look() {
     <ResourceState :resource="list.resource" :rows="6">
       <NothingYet v-if="rows.length === 0" :text="word(list.isNarrowed.value ? 'noneFits' : 'noCases')"><UiButton v-if="list.isNarrowed.value" size="sm" @click="list.clear()">{{ word('showAll') }}</UiButton></NothingYet>
       <template v-else>
-        <CaseTable :cases="rows" />
+        <CaseTable :cases="rows" :order="filters.sort" />
         <TablePager v-if="pages" :meta="pages" :per-page-options="[25, 50]" @page="(page) => set({ page })" @per-page="(size) => set({ per_page: size })" />
         <p class="note">{{ word('order') }}</p>
       </template>

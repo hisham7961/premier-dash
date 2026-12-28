@@ -24,7 +24,20 @@ import { formatDate } from '../../../lib/format.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
 
-const props = defineProps({ cases: { type: Array, required: true } });
+const props = defineProps({
+    cases: { type: Array, required: true },
+    /** How the page was asked to order the cases: '' largest first, 'age' oldest first, 'moved' moved last. */
+    order: { type: String, default: '' },
+});
+
+/**
+ * Which figure a case shows when the register folds to a card on a phone.
+ *
+ * Expected and Seen are two columns of which exactly one is ever filled, so neither can be the figure of a card: half
+ * the cards would carry none. The difference is on every case and is what the register is about, and where the reader
+ * asked for the oldest first it is the age they are reading by.
+ */
+const figure = computed(() => (props.order === 'age' ? 'days' : 'difference'));
 const { t, tn, locale } = useI18n();
 const route = useRoute();
 const word = (key, values) => t(`enterprise.ties.${key}`, values);
@@ -55,7 +68,7 @@ const saysNone = computed(() => props.cases.some(({ expected, observed }) => !ex
 
 <template>
   <div class="cases">
-    <DataTable :columns="columns()" :rows="cases" framed>
+    <DataTable :columns="columns()" :rows="cases" :sort="figure" framed>
       <template #cell-about="{ row }">
         <span class="about">
           <OpenableLink :to="{ path: `/enterprise/cases/${row.id}`, query: entityOf(route) }"><bdi>{{ nameOf(row) }}</bdi></OpenableLink>
