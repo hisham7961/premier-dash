@@ -167,3 +167,9 @@ test('colours are names of the stylesheet, sizes are its sizes, and nothing move
         }
     }
 });
+
+test('a board of dots has a dot for every figure, an open one under nought and a hatched one where nobody knows', async () => {
+    const page = await show(await part('HeatGrid'), { rows: things.slice(0, 1), columns: months, values: [['120', '-30', null, '0']], dots: true, title: 'When they buy' });
+    assert.deepEqual([page.marks('spot').length, page.marks('is-under').length, page.marks('is-unknown').length, page.marks('is-nought').length], [4, 1, 1, 1]);
+    page.close();
+});

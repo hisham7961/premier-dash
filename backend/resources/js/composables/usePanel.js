@@ -30,9 +30,9 @@ export function usePanel(id) {
 const dayOf = (bucket) => String(bucket).slice(0, 10);
 export const nameOf = (bucket, grain, locale) => (grain === 'day' ? formatDate(dayOf(bucket), locale) : formatBucket(bucket, grain, locale));
 /** What fits under a column. */
-export function shortOf(bucket, grain, locale) {
+export function shortOf(bucket, grain, language) {
     const at = new Date(`${dayOf(bucket)}T12:00:00Z`);
-    if (grain === 'month') return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-u-nu-latn' : 'en-GB', { month: locale === 'ar' ? 'long' : 'short', timeZone: 'UTC' }).format(at);
+    if (grain === 'month') return new Intl.DateTimeFormat(language === 'ar' ? 'ar-u-nu-latn' : 'en-GB', { month: language === 'ar' ? 'long' : 'short', timeZone: 'UTC' }).format(at);
 
-    return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(at);
+    return new Intl.DateTimeFormat(language === 'ar' ? 'ar-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(at);
 }

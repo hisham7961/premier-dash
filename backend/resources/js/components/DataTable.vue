@@ -325,6 +325,10 @@ function ariaSort(column) {
         var(--ground);
 }
 .table-wrap--framed { --inset: var(--space-5); }
+/* Inside a piece the ground is the piece's own, and the names stand under its title. */
+.tile .table-wrap { --ground: var(--table-ground, var(--tile)); border-radius: 0; }
+.tile .table-wrap:not(.table-wrap--runs) { background: none; }
+.tile .table-wrap:not(.table-wrap--runs) .table thead th { background: none; }
 .table {
     width: 100%;
     border-collapse: separate;

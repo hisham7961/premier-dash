@@ -36,7 +36,7 @@ const none = computed(() => (props.waiting.has_more ? 'onlyMore' : couldNot.valu
 <template>
   <div class="waits">
     <NeedsYou :title="word('title')" :items="rows" :nothing="word(none)">
-      <template v-if="isCut" #first><p class="all"><strong class="num">{{ formatNumber(waiting.count, { locale }) }}<small v-if="waiting.has_more">+</small></strong><span>{{ t('current.waiting') }}</span></p></template>
+      <template v-if="isCut" #first><p class="all"><strong class="num">{{ formatNumber(waiting.count, { locale }) }}<small v-if="waiting.has_more">{{ '+' }}</small></strong><span>{{ t('current.waiting') }}</span></p></template>
     </NeedsYou>
     <p v-if="isCut" class="sr-only">{{ isolateFigures(tn(`strategy.office.waiting.${waiting.has_more ? 'allAndMore' : 'all'}`, waiting.count, { shown: formatNumber(rows.length, { locale }) })) }}</p>
     <p v-if="couldNot > 0" class="note" role="status">{{ isolateFigures(tn('strategy.office.waiting.couldNot', couldNot)) }}</p>
