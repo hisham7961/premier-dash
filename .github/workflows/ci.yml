@@ -1335,7 +1335,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/home/before${{ matrix.phone && '-phone' || '' }}
-          key: proof-before-${{ env.BEFORE }}-${{ matrix.key }}-${{ hashFiles('tools/screens/proof/**', 'tools/screens/tour/**', 'tools/screens/tour*.mjs', 'mobile/test/live_*.dart') }}-${{ needs.proof-world.outputs.world }}
+          key: proof-before-${{ env.BEFORE }}-${{ matrix.key }}-${{ hashFiles('tools/screens/proof/**', '!tools/screens/proof/parts.mjs', 'tools/screens/tour/**', 'tools/screens/tour*.mjs', 'mobile/test/live_*.dart') }}-${{ needs.proof-world.outputs.world }}
 
       - name: Set up PHP
         uses: shivammathur/setup-php@v2

@@ -7,9 +7,10 @@
  *   node tools/screens/proof/parts.mjs 'phone/sales phone/legal:^Risk'   the same of the app: its screens
  *   node tools/screens/proof/parts.mjs 'everything phone/everything'
  *
- * The pages are those of the register (`docs/design/coverage/register.json`). A part has a name that says what is in it, so the
- * same pages come together again the next time, and what the release before said of them is not taken down twice.
+ * The pages are those of the register (`docs/design/coverage/register.json`). A part has a key made of the pages in it, so the
+ * same pages are the same part the next time, and what the release before said of them is not taken down twice.
  */
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -39,7 +40,12 @@ export function parts(asked, register, together = TOGETHER) {
         return Array.from({ length: many }, (_, at) => {
             const mine = names.filter((name, place) => place % many === at);
 
-            return { name: many === 1 ? title : `${title} ${at + 1} of ${many}`, key: `${key}-${at + 1}-${many}`, center, phone, only: `^(?:${mine.map((one) => one.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})$`, pages: mine.length };
+            return {
+                name: many === 1 ? title : `${title} ${at + 1} of ${many}`,
+                // Two who ask for other pages of one center at the same time are never given each other's.
+                key: `${key}-${createHash('sha256').update(mine.join()).digest('hex').slice(0, 8)}`,
+                center, phone, only: `^(?:${mine.map((one) => one.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})$`, pages: mine.length,
+            };
         });
     });
 }
