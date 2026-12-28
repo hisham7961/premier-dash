@@ -88,49 +88,51 @@ class FinancePage extends StatelessWidget {
           );
     // What was earned beside what is there and what is owed, where the window holds both. Everything is in sight there,
     // so there is no strip to go by.
-    final isBeside = MediaQuery.sizeOf(context).width - 24 >= Sides.from;
+    return LayoutBuilder(
+      builder: (context, window) {
+        final isBeside =
+            window.maxWidth - pageRoom(context, hasSides: true).horizontal >= Sides.from;
 
-    return PageBody(
-      cautions: FreshnessBanners.cautionsOf(strings, meta.freshness),
-      pieces: [
-        if (onRetry case final retry?)
-          StateBlock(state: LoadState.offline, onRetry: () async => retry()),
-        if (isBeside)
-          Sides([
-            if (earned.isNotEmpty) ...[money, statement],
-            if (cash != null) Aside(cash),
-            if (ages != null) Aside(ages),
-            if (owed != null) Aside(owed),
-            slow ?? closed,
-            if (tax != null) Aside(tax),
-          ])
-        else ...[
-          // The parts are named in one word each, so that the strip that leads to them stands whole on a phone.
-          if (earned.isNotEmpty)
-            Section(
-              strings('finance.part.profit'),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: Space.two,
-                children: [money, statement],
-              ),
-              isNamed: false,
-            ),
-          if (cash != null) Section(strings('finance.cash'), cash, isNamed: false),
-          if (owed != null)
-            Section(
-              strings('finance.part.owed'),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: Space.two,
-                children: [?ages, owed],
-              ),
-              isNamed: false,
-            ),
-          if (slow != null) Section(strings('finance.part.slow'), slow, isNamed: false) else closed,
-          ?tax,
-        ],
-      ],
+        return PageBody(
+          cautions: FreshnessBanners.cautionsOf(strings, meta.freshness),
+          pieces: [
+            if (onRetry case final retry?)
+              StateBlock(state: LoadState.offline, onRetry: () async => retry()),
+            if (isBeside)
+              Sides([
+                if (earned.isNotEmpty) ...[money, statement],
+                if (cash != null) Aside(cash),
+                if (ages != null) Aside(ages),
+                if (owed != null) Aside(owed),
+                slow ?? closed,
+                if (tax != null) Aside(tax),
+              ])
+            else ...[
+              // The parts are named in one word each, so that the strip that leads to them stands whole on a phone.
+              if (earned.isNotEmpty) ...[
+                Section(strings('finance.part.profit'), money, isNamed: false),
+                statement,
+              ],
+              if (cash != null) Section(strings('finance.cash'), cash, isNamed: false),
+              if (owed != null)
+                Section(
+                  strings('finance.part.owed'),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: Space.two,
+                    children: [?ages, owed],
+                  ),
+                  isNamed: false,
+                ),
+              if (slow != null)
+                Section(strings('finance.part.slow'), slow, isNamed: false)
+              else
+                closed,
+              ?tax,
+            ],
+          ],
+        );
+      },
     );
   }
 }

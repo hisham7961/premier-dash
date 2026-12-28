@@ -232,6 +232,7 @@ class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
+        toolbarHeight: 66,
         titleSpacing: Space.four,
         iconTheme: IconThemeData(color: of.text, size: 22),
         actionsIconTheme: IconThemeData(color: of.text, size: 22),

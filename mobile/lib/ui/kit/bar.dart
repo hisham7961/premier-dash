@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_theme.dart';
+import 'head.dart' show HeadBar;
 import 'light.dart';
 import 'rows.dart' show NameText;
 import 'signs.dart';
@@ -62,6 +63,9 @@ class PlaceBar extends StatelessWidget {
   static const double _round = 46;
   static const double _between = 4;
 
+  /// How far over the bar the page begins to go out.
+  static const double _fade = 34;
+
   /// How high the bar stands.
   static double heightOf(BuildContext context) => _round + 2 * _inset;
 
@@ -69,7 +73,9 @@ class PlaceBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final foot = MediaQuery.viewPaddingOf(context).bottom;
 
-    return Padding(
+    final page = context.shades.page;
+
+    final bar = Padding(
       padding: EdgeInsets.fromLTRB(12, 0, 12, math.max(14, foot)),
       child: SizedBox(
         height: heightOf(context),
@@ -90,7 +96,37 @@ class PlaceBar extends StatelessWidget {
         ),
       ),
     );
+
+    // The page goes out under the bar instead of being cut by it.
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned(
+          left: 0,
+          right: 0,
+          top: -_fade,
+          bottom: 0,
+          child: IgnorePointer(
+            child: DecoratedBox(
+              key: const ValueKey('fade'),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [page.withValues(alpha: 0), page.withValues(alpha: 0.86), page],
+                  stops: const [0, 0.55, 1],
+                ),
+              ),
+            ),
+          ),
+        ),
+        bar,
+      ],
+    );
   }
+
+  /// What the sign takes beside a name, and as much room before the one as after the other.
+  static const double _signed = 21 + 5 + 2 * 9;
 
   /// Every place is a round button; the chosen one is as long as the rest leave it and shows its name beside its sign where
   /// there is room for it. The others say theirs to whoever hears the page or holds a finger on them. The mark slides
@@ -104,14 +140,14 @@ class PlaceBar extends StatelessWidget {
     final scaler = _scaler(context);
     // The rest give way as far as a thumb allows before the name of the place that is open is left out.
     final name = _width(places[chosen].name, style, scaler, Directionality.of(context));
-    final asked = name + 34;
+    final asked = name + _signed;
     final round = math.min(
       math.min(_round, (width - _between * others) / places.length),
       math.max(44.0, (width - _between * others - asked) / others),
     );
     final own = width - others * (round + _between);
     // The largest text leaves room for the name alone, and then the name is what stands there.
-    final isAlone = asked > own && name + 14 <= own && places[chosen].count == 0;
+    final isAlone = asked > own && name + 16 <= own && places[chosen].count == 0;
     final isNamed = asked <= own || isAlone;
 
     return Stack(
@@ -476,6 +512,7 @@ class _WhoseKeyState extends State<WhoseKey> {
 
   Widget _atTheHead(BuildContext context, Shades shades) {
     final quiet = context.type.bodySmall?.copyWith(height: 1.3, color: shades.text2);
+    final about = widget.about?.replaceAll(' ', '\u00A0');
     final name = widget.title == null
         ? NameText(
             widget.name,
@@ -484,15 +521,16 @@ class _WhoseKeyState extends State<WhoseKey> {
             style: context.type.titleMedium?.copyWith(height: 1.2, fontWeight: FontWeight.w700),
           )
         : Text(
-            // Each keeps its own direction.
-            ['\u2068${widget.name}\u2069', ?widget.about].join(' · '),
+            // Each keeps its own direction, and the days are never broken in two.
+            ['\u2068${widget.name}\u2069', ?about].join(' · '),
             maxLines: 2,
+            textWidthBasis: TextWidthBasis.longestLine,
             overflow: TextOverflow.ellipsis,
             style: quiet,
           );
 
     return MediaQuery.withClampedTextScaling(
-      maxScaleFactor: 1.3,
+      maxScaleFactor: HeadBar.most,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 48),
         child: Row(
@@ -514,8 +552,11 @@ class _WhoseKeyState extends State<WhoseKey> {
                       Icon(Signs.upDown, size: 14, color: shades.text3),
                     ],
                   ),
-                  if (widget.title == null && widget.about != null)
-                    Text(widget.about!, style: quiet),
+                  if (widget.title == null && about != null)
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(about, style: quiet),
+                    ),
                 ],
               ),
             ),

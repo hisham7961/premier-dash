@@ -100,29 +100,27 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final customers = mapOf(data['customers']);
     final target = data['target'] is Map ? mapOf(data['target']) : null;
 
-    return PageBody(
-      cautions: FreshnessBanners.cautionsOf(strings, meta.freshness),
-      hasSides: true,
-      pieces: [
-        if (state == LoadState.offline)
-          StateBlock(state: LoadState.offline, onRetry: () async => _reload()),
-        LayoutBuilder(
-          builder: (context, room) {
-            final seesFindings = widget.auth.opensPage('insights');
-            Widget lead([Cuts? grip]) => _Lead(
-              data: data,
-              meta: meta,
-              auth: widget.auth,
-              filters: widget.filters,
-              grip: grip,
-            );
-            Widget waiting([Cuts? grip]) =>
-                _Waiting(answer: data, auth: widget.auth, filters: widget.filters, grip: grip);
-            final large = MediaQuery.textScalerOf(context).scale(10) / 10;
-            // Under each other they grip; beside each other each is whole.
-            final grips = seesFindings && room.maxWidth < Sides.from && large <= 1.3;
+    return LayoutBuilder(
+      builder: (context, window) {
+        final room = pageRoom(context, hasSides: true);
+        final isWide = window.maxWidth - room.horizontal >= Sides.from;
+        final seesFindings = widget.auth.opensPage('insights');
+        Widget lead([Cuts? grip]) =>
+            _Lead(data: data, meta: meta, auth: widget.auth, filters: widget.filters, grip: grip);
+        Widget waiting([Cuts? grip]) =>
+            _Waiting(answer: data, auth: widget.auth, filters: widget.filters, grip: grip);
+        final large = MediaQuery.textScalerOf(context).scale(10) / 10;
+        // Under each other they grip; beside each other each is whole.
+        final grips = seesFindings && !isWide && large <= 1.3;
 
-            return Sides([
+        // The first of them is what the page leads with, and what is to be known about the figures stands right under it.
+        return PageBody(
+          cautions: FreshnessBanners.cautionsOf(strings, meta.freshness),
+          hasSides: true,
+          pieces: [
+            if (state == LoadState.offline)
+              StateBlock(state: LoadState.offline, onRetry: () async => _reload()),
+            Sides([
               if (grips)
                 Gripping(above: lead, below: waiting, deep: 68 * math.max(1, large))
               else ...[
@@ -137,7 +135,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 auth: widget.auth,
                 filters: widget.filters,
               ),
-              _Flow(answer: data, headline: headline, auth: widget.auth, filters: widget.filters),
+              _Flow(
+                answer: data,
+                headline: headline,
+                auth: widget.auth,
+                filters: widget.filters,
+                isBeside: isWide,
+              ),
               Bento([
                 for (final (key, kind) in const [
                   ('order_count', MetricKind.count),
@@ -157,11 +161,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Aside(_Position(position: mapOf(data['position']))),
               if (customers.isNotEmpty || headline['active_customers'] != null)
                 Aside(_Customers(customers: customers, active: headline['active_customers'])),
-            ]);
-          },
-        ),
-        _Footnote(meta: meta),
-      ],
+            ]),
+            _Footnote(meta: meta),
+          ],
+        );
+      },
     );
   }
 }
@@ -210,7 +214,7 @@ class _Lead extends StatelessWidget {
       grip: grip,
       matter: (hues) => hues.violet,
       runsUpToNow: true,
-      high: 150,
+      high: 132,
       // Through Formats, and as one isolated run: two bare ISO dates around an arrow swap their ends in an
       // Arabic paragraph.
       about: Formats(strings.locale.languageCode).range(meta.start, meta.end),
@@ -324,7 +328,8 @@ class _Waiting extends StatelessWidget {
       kind: strings.or('insights.kind.${one.kind}', one.kind),
       due: strings.or('insights.severity.${one.severity}', one.severity),
       what: prose(one.title),
-      why: prose(one.body),
+      // What is drawn beneath is not told as well.
+      why: _compared(strings, one) == null ? prose(one.body) : null,
       yes: mayAnswer ? answer('follow_up', Signs.clock) : null,
       no: mayAnswer ? answer('dismissed', Signs.close) : null,
       figure: _compared(strings, one),
@@ -585,15 +590,7 @@ class _Kept extends StatelessWidget {
                 'limit': 60,
               }),
               builder: (context, found) {
-                final plots = [
-                  for (final row in found?.rows ?? const <AnalysisRow>[])
-                    Plot(
-                      row.bucket ?? '',
-                      row.metrics['collections']?.isAvailable ?? false
-                          ? row.metrics['collections']!.decimal
-                          : null,
-                    ),
-                ];
+                final plots = courseOf(strings, found, 'collections', grain: grain);
 
                 return SizedBox(
                   height: 92,
@@ -618,8 +615,11 @@ class _Flow extends StatelessWidget {
     required this.headline,
     required this.auth,
     required this.filters,
+    this.isBeside = false,
   });
 
+  /// In a wide window what waits stands beside it in lime. Then the current arrives in the hue of what is earned.
+  final bool isBeside;
   final Object answer;
   final Map<String, dynamic> headline;
   final AuthController auth;
@@ -722,6 +722,7 @@ class _Flow extends StatelessWidget {
       net.meta['unclassified_expenses'],
     );
     final hues = context.hues;
+    HueStep arrives(Spectrum hues) => isBeside ? hues.violet : hues.lime;
     final by = [hues.violet, hues.orchid, hues.azure, hues.sky, hues.teal, hues.mute];
     final lands =
         [
@@ -741,6 +742,7 @@ class _Flow extends StatelessWidget {
       says: strings('current.flowLabel'),
       whole: total,
       left: left,
+      end: arrives,
       sources: (whole - total).abs() > 1 || lands.isEmpty
           // By country it does not add up to the whole, or it is not known: then the whole alone is drawn.
           ? [Water(strings('current.invoiced'), total, brief(raw), hue: hues.violet)]
@@ -758,16 +760,27 @@ class _Flow extends StatelessWidget {
             ],
       leaves: [
         if (gap > 1) Water(strings('current.gap'), gap, strings('current.gapSay'), isUnsure: true),
-        if (cost != null) Water(strings('current.cost'), _at(cost), brief(cost), hue: hues.amber),
+        if (cost != null)
+          Water(
+            strings('current.cost'),
+            _at(cost),
+            brief(cost),
+            hue: hueOfLine('cost_of_sales')?.call(hues),
+          ),
         if (operating != null)
-          Water(strings('current.operating'), _at(operating), brief(operating), hue: hues.coral),
+          Water(
+            strings('current.operating'),
+            _at(operating),
+            brief(operating),
+            hue: hueOfLine('operating_expenses')?.call(hues),
+          ),
         if (_at(open) > 0)
           Water(strings('current.unclassified'), _at(open), brief(open), isUnsure: true),
       ],
       pool: (context, chosen) => Padding(
         padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
         child: Theme(
-          data: AppTheme.block(context.hues.lime),
+          data: AppTheme.block(arrives(context.hues)),
           child: Builder(
             builder: (context) => Row(
               crossAxisAlignment: CrossAxisAlignment.center,

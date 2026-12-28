@@ -4,6 +4,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_theme.dart';
+import 'signs.dart';
 
 enum ActKind {
   /// The one act this page is for, in the colour of the signal.
@@ -29,6 +30,7 @@ class Act extends StatelessWidget {
     required this.onPressed,
     this.kind = ActKind.usual,
     this.sign,
+    this.after,
     this.isUnderWay = false,
     this.isWide = false,
     this.harms = false,
@@ -38,6 +40,9 @@ class Act extends StatelessWidget {
   final VoidCallback? onPressed;
   final ActKind kind;
   final IconData? sign;
+
+  /// Behind the words: where a press leads.
+  final IconData? after;
   final bool isUnderWay;
 
   /// Over the whole line, as the acts at the foot of a sheet.
@@ -91,6 +96,11 @@ class Act extends StatelessWidget {
               child: Icon(sign, size: 18),
             ),
           Flexible(child: Text(words, textAlign: TextAlign.center)),
+          if (after != null)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: Space.one),
+              child: Icon(after, size: 16),
+            ),
         ],
       ),
     );
@@ -180,15 +190,24 @@ class RoundAct extends StatelessWidget {
   }
 }
 
-/// Words and a mark that open something, small beside a line.
+/// Words and a mark that open something, small beside a line. Where they lead on, the arrow of every way on stands
+/// after them.
 class WordLink extends StatelessWidget {
-  const WordLink(this.words, {super.key, required this.onPressed, this.sign});
+  const WordLink(this.words, {super.key, required this.onPressed, this.sign}) : isOnward = false;
+
+  const WordLink.on(this.words, {super.key, required this.onPressed, this.sign}) : isOnward = true;
 
   final String words;
   final VoidCallback? onPressed;
   final IconData? sign;
+  final bool isOnward;
 
   @override
-  Widget build(BuildContext context) =>
-      Act(words, onPressed: onPressed, kind: ActKind.plain, sign: sign);
+  Widget build(BuildContext context) => Act(
+    words,
+    onPressed: onPressed,
+    kind: ActKind.plain,
+    sign: sign,
+    after: isOnward ? Signs.onward : null,
+  );
 }
