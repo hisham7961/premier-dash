@@ -208,6 +208,12 @@ const parts = computed(() => {
                 },
     ][0].data;
 });
+/** Which of the parts that are drawn are estimates: those are hatched. */
+const unsureParts = computed(() => {
+    const { categories, series: [only] } = shaped.value;
+
+    return categories.map((_, index) => index).filter((index) => (only.data[index] ?? null) !== null).map((index) => isEstimate(only.raw[index]));
+});
 /** What each part is of the whole, where the whole is there to be divided. */
 const hasShares = computed(() => additive.value && donutUnmeasured.value === 0 && parts.value.every(({ value }) => Number(value) >= 0));
 
@@ -269,7 +275,7 @@ const latestBucket = computed(() => shaped.value.categories.at(-1)?.full ?? '');
     <div class="chart">
         <p v-if="!hasAnyValue" class="chart__empty">{{ t('table.noResults') }}</p>
 
-        <Bars v-else-if="isWhole" v-bind="told" :items="parts.map((part, index) => ({ ...part, key: index }))" whole :shares="hasShares" />
+        <Bars v-else-if="isWhole" v-bind="told" :items="parts.map((part, index) => ({ ...part, key: index, isUnsure: unsureParts[index] }))" whole :shares="hasShares" />
         <Bars v-else-if="!onTime && !multi" v-bind="told" :items="bars" :first="first"><template #figure="{ item }">{{ said(shaped.series[0], item.index) }}</template></Bars>
         <Course v-else-if="asLines" v-bind="told" :steps="steps" :lines="lines" :area="kind === 'area'" :shape="multi ? 'straight' : 'step'" :part-from="partFrom" :tell="tell" />
         <Stacks v-else-if="multi" v-bind="told" :steps="steps" :parts="lines" :add="shaped.mode === 'stacked'" :sum="sum" :tell="tell" :is-time="onTime" />
