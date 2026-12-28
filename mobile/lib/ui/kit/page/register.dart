@@ -27,7 +27,7 @@ import '../touch.dart';
 /// The count is the server's own total, named in the words of what is counted, so that "1,179" at the top of a
 /// screen is never a bare number. [shown] is how many rows have been read so far, so a reader who has pulled
 /// four pages knows both where they are and how far it goes.
-class RegisterLine extends StatelessWidget {
+class RegisterLine extends StatefulWidget {
   const RegisterLine({
     super.key,
     required this.shown,
@@ -60,44 +60,116 @@ class RegisterLine extends StatelessWidget {
   final Widget? act;
 
   @override
+  State<RegisterLine> createState() => _RegisterLineState();
+}
+
+class _RegisterLineState extends State<RegisterLine> {
+  bool _isOpen = false;
+
+  @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
+    final RegisterLine(:shown, :total, :counts, :picks, :cautions, :act) = widget;
     final said = counts == null
         ? null
         : shown >= total
         ? counts
-        : strings('list.shownOf', {'shown': '$shown', 'total': counts!});
+        : strings('list.shownOf', {'shown': '$shown', 'total': counts});
+    // What forbids to rely on the rows is said over them, and what can be put right keeps its button. Everything
+    // else that is to be known stands behind one word at the end of the count.
+    final isOver = act != null || cautions.any((one) => one.isGrave);
+    final small = context.type.bodySmall?.copyWith(
+      fontSize: TypeStep.zero,
+      color: context.shades.text3,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (cautions.isNotEmpty)
+        if (isOver && cautions.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(bottom: Space.two),
             child: StateLine(cautions, act: act),
           ),
         if (picks.isNotEmpty) ScopeLine(picks),
-        if (said case final sentence?)
+        if (said == null && (isOver || cautions.isEmpty))
+          const SizedBox(height: Space.two)
+        else
           Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(6, picks.isEmpty ? 0 : Space.two, 6, Space.two),
-            child: Semantics(
-              liveRegion: true,
-              child: Text(
-                // "4 of 545 movements", and never 4 at the end of one line with "of" at the start of
-                // the next, or 545 parted from what it counts.
-                Strings.bound(sentence),
-                style: context.type.bodySmall?.copyWith(
-                  fontSize: TypeStep.zero,
-                  color: context.shades.text3,
-                ),
+            padding: EdgeInsetsDirectional.fromSTEB(6, picks.isEmpty ? 0 : Space.one, 6, Space.one),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 32),
+              child: Row(
+                children: [
+                  if (said case final sentence?)
+                    Flexible(
+                      child: Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          // "4 of 545 movements", and never 4 at the end of one line with "of" at the start of
+                          // the next, or 545 parted from what it counts.
+                          Strings.bound(sentence),
+                          style: small,
+                        ),
+                      ),
+                    ),
+                  if (!isOver && cautions.isNotEmpty) ...[
+                    const SizedBox(width: Space.three),
+                    Expanded(child: _toKnow(context, cautions, small)),
+                  ],
+                ],
               ),
             ),
-          )
-        else
-          const SizedBox(height: Space.two),
+          ),
+        if (_isOpen && !isOver && cautions.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Space.two),
+            child: StateLine(cautions, inFull: true),
+          ),
       ],
     );
   }
+
+  /// The one word behind which stands what has to be known of the rows. Whoever hears the page is told all of it.
+  Widget _toKnow(BuildContext context, List<Caution> cautions, TextStyle? small) => Align(
+    alignment: AlignmentDirectional.centerEnd,
+    child: Semantics(
+      button: true,
+      expanded: _isOpen,
+      label: cautions
+          .map((one) => ['${one.title}.', one.body, ...one.points].join(' '))
+          .join(' '),
+      excludeSemantics: true,
+      onTap: () => setState(() => _isOpen = !_isOpen),
+      child: InkWell(
+        onTap: () => setState(() => _isOpen = !_isOpen),
+        borderRadius: BorderRadius.circular(Corner.inner),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 6,
+            children: [
+              Icon(
+                cautions.first.sign ?? cautions.first.news.sign,
+                size: 15,
+                color: cautions.first.news.of(context.shades),
+              ),
+              Flexible(
+                child: Text(
+                  cautions.first.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: small?.copyWith(color: context.shades.text2),
+                ),
+              ),
+              Icon(_isOpen ? Signs.up : Signs.down, size: 14, color: context.shades.text3),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// Searching a register from its one line.

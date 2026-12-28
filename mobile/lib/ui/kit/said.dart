@@ -19,11 +19,15 @@ import 'tile.dart';
 class Caution {
   const Caution({
     required this.title,
-    required this.body,
+    this.body = '',
+    this.points = const [],
     this.news = News.watch,
     this.sign,
     this.isGrave = false,
   });
+
+  /// Several sentences under one name: what a figure leaves out, one after another. The line says the name alone.
+  final List<String> points;
 
   final String title;
   final String body;
@@ -96,7 +100,7 @@ class _StateLineState extends State<StateLine> {
                           Text(
                             cautions.map((one) => one.title).join(' · '),
                             semanticsLabel: cautions
-                                .map((one) => '${one.title}. ${one.body}')
+                                .map((one) => ['${one.title}.', one.body, ...one.points].join(' '))
                                 .join(' '),
                             style: context.type.labelLarge?.copyWith(color: tone),
                           )
@@ -107,7 +111,17 @@ class _StateLineState extends State<StateLine> {
                               one.title,
                               style: context.type.labelLarge?.copyWith(color: one.news.of(shades)),
                             ),
-                            ProseText(one.body, style: context.type.bodySmall),
+                            for (final (at, words) in [
+                              if (one.body.isNotEmpty) one.body,
+                              ...one.points,
+                            ].indexed)
+                              Padding(
+                                padding: EdgeInsets.only(top: at == 0 ? Space.one : Space.two),
+                                child: ProseText(
+                                  words,
+                                  style: context.type.bodySmall?.copyWith(color: shades.text2),
+                                ),
+                              ),
                           ],
                       ],
                     ),

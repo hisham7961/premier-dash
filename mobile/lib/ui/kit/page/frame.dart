@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart' show ScreenTitle;
-import '../../widgets/states.dart' show SectionedPage;
+import '../../widgets/states.dart' show SectionedPage, StateBlock;
 import '../head.dart';
 import '../panes.dart';
 import '../rows.dart' show FigureColumn;
@@ -234,6 +234,30 @@ class _PageBodyState extends State<PageBody> {
 
   List<Section> get _sections => widget.pieces.whereType<Section>().toList();
 
+  /// What stands over the page, and its pieces with the rest of what is to be known among them. The answer of the page
+  /// comes first and one line about it right under it; only what forbids to rely on the figures is said before them.
+  /// Over a register it stands before the rows, for nobody reads what comes after a thousand of them.
+  (List<Caution>, List<Widget>) _said() {
+    final pieces = widget.pieces;
+    final leads = pieces.indexWhere((one) => one is! StateBlock);
+    if (leads < 0 || pieces[leads] is LongPiece || widget.cautions.any((one) => one.isGrave)) {
+      return (widget.cautions, pieces);
+    }
+    if (widget.cautions.isEmpty) return (const [], pieces);
+    final line = StateLine(widget.cautions);
+
+    return (
+      const [],
+      [
+        ...pieces.take(leads),
+        if (pieces[leads] case Sides(pieces: [final first, ...final rest], :final gap))
+          Sides([first, line, ...rest], gap: gap)
+        else ...[pieces[leads], line],
+        ...pieces.skip(leads + 1),
+      ],
+    );
+  }
+
   double? _offsetOf(String name) {
     final place = _places[name]?.currentContext?.findRenderObject();
     if (place == null || !place.attached) return null;
@@ -272,6 +296,7 @@ class _PageBodyState extends State<PageBody> {
     final sections = _sections;
     final hasWay = sections.length >= 3;
     final aside = EdgeInsets.only(left: room.left, right: room.right);
+    final (grave, pieces) = _said();
 
     Widget box(Widget child, {double above = 0}) => SliverPadding(
       padding: aside.copyWith(top: above),
@@ -283,9 +308,8 @@ class _PageBodyState extends State<PageBody> {
       slivers: [
         SliverToBoxAdapter(child: SizedBox(height: room.top)),
         if (widget.scope case final scope?) box(scope),
-        if (widget.cautions.isNotEmpty)
-          box(StateLine(widget.cautions), above: widget.scope == null ? 0 : widget.gap),
-        for (final (at, piece) in widget.pieces.indexed) ...[
+        if (grave.isNotEmpty) box(StateLine(grave), above: widget.scope == null ? 0 : widget.gap),
+        for (final (at, piece) in pieces.indexed) ...[
           if (hasWay && identical(piece, sections.first))
             PinnedHeaderSliver(
               child: ColoredBox(
@@ -310,7 +334,7 @@ class _PageBodyState extends State<PageBody> {
               piece is Section
                   ? KeyedSubtree(key: _places.putIfAbsent(piece.name, GlobalKey.new), child: piece)
                   : piece,
-              above: at == 0 && widget.scope == null && widget.cautions.isEmpty ? 0 : widget.gap,
+              above: at == 0 && widget.scope == null && grave.isEmpty ? 0 : widget.gap,
             ),
         ],
         SliverToBoxAdapter(child: SizedBox(height: room.bottom + (widget.doings.isEmpty ? 0 : 74))),
