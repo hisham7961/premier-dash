@@ -51,9 +51,14 @@ const unread = useEnterpriseResource((ask) => ask('/experiments', { state: 'ende
 const unreadCount = computed(() => unread.data.value?.meta?.total ?? null);
 watch(() => list.resource.data.value, () => unread.load(), { immediate: true });
 
-const LENSES = ['all', ...STATES];
+/* "All of them" is not a state of an experiment: it is the lens that clears the narrowing, and it is named apart. */
 const on = computed(() => (STATES.includes(filters.state) ? filters.state : 'all'));
-const lenses = computed(() => LENSES.map((key) => ({ key, label: key === 'all' ? word('lenses.all') : word(`states.${key}`), held: null })));
+const lenses = computed(() => [
+    { key: 'all', label: word('lenses.all'), held: null },
+    // The whole path, not `word`: a key a list puts together is read from the top by `i18n.test.mjs`, which cannot see
+    // what half a helper adds, and a lens whose label went missing would reach the reader as a raw dotted key.
+    ...STATES.map((key) => ({ key, label: t(`enterprise.marketing.states.${key}`), held: null })),
+]);
 const choose = (key) => set({ state: key === 'all' ? '' : key });
 
 /*

@@ -2,14 +2,18 @@
 /*
  * What waits for the reader: the first by itself on the signal, where it can be decided, and the others under it as lines.
  *
- *     <NeedsYou :title="…" :items="[{ key, kind, title, note, when, to, isLate }]">
+ *     <NeedsYou :title="…" :items="[{ key, kind, figure, title, note, when, to, isLate }]">
  *         <template #acts="{ item }"><UiButton …>…</UiButton></template>
  *     </NeedsYou>
  *
- * Nothing waiting is said in one line and takes no signal. `more` is the way to all of them.
+ * A matter is NAMED by its `kind`, which is the heading; where it has a figure of its own that figure leads, and
+ * whatever is left to say reads under it. A matter's sentence is never the heading and never carries the figure:
+ * the owner settled that on 28 December. Nothing waiting is said in one line and takes no signal. `more` is the way
+ * to all of them.
  */
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
+import FigureText from '../ui/FigureText.vue';
 import UiIcon from '../UiIcon.vue';
 import { useOpenable } from '../../composables/useOpenable.js';
 
@@ -31,8 +35,9 @@ const others = computed(() => props.items.slice(1));
 <template>
   <section class="needs" :aria-label="title">
     <article v-if="first" class="needs__first on-signal"><div>
-      <p class="needs__kind"><span>{{ first.kind ?? title }}</span><strong v-if="first.when"><bdi>{{ first.when }}</bdi></strong></p>
-      <h2 class="needs__title"><RouterLink v-if="openable(first.to)" :to="openable(first.to)">{{ first.title }}</RouterLink><template v-else>{{ first.title }}</template></h2>
+      <div class="needs__kind"><h2 class="needs__name">{{ first.kind ?? title }}</h2><strong v-if="first.when"><bdi>{{ first.when }}</bdi></strong></div>
+      <p v-if="first.figure" class="needs__figure"><FigureText :metric="first.figure.metric" :kind="first.figure.kind ?? 'money'" /></p>
+      <p v-if="first.title" class="needs__title" :class="{ 'needs__title--under': first.figure }"><RouterLink v-if="openable(first.to)" :to="openable(first.to)">{{ first.title }}</RouterLink><template v-else>{{ first.title }}</template></p>
       <p v-if="first.note" class="needs__note">{{ first.note }}</p>
       <slot name="first" :item="first" />
       <div v-if="$slots.acts" class="needs__acts"><slot name="acts" :item="first" /></div>
@@ -40,8 +45,13 @@ const others = computed(() => props.items.slice(1));
     <p v-else class="needs__nothing"><UiIcon name="done" :size="18" />{{ nothing }}</p>
     <ul v-if="others.length > 0" class="needs__others">
       <li v-for="item in others" :key="item.key">
-        <RouterLink v-if="openable(item.to)" :to="openable(item.to)" class="needs__row"><span>{{ item.title }}</span><span v-if="item.when" class="needs__when" :class="{ 'needs__when--late': item.isLate }"><bdi>{{ item.when }}</bdi></span></RouterLink>
-        <span v-else class="needs__row"><span>{{ item.title }}</span><span v-if="item.when" class="needs__when" :class="{ 'needs__when--late': item.isLate }"><bdi>{{ item.when }}</bdi></span></span>
+        <!-- A matter under the first keeps its name and its figure: the line is a row of the same register, not a sentence. -->
+        <component :is="openable(item.to) ? RouterLink : 'span'" v-bind="openable(item.to) ? { to: openable(item.to) } : {}" class="needs__row">
+          <span>{{ item.kind ?? item.title }}</span>
+          <span v-if="item.figure" class="needs__rowFigure"><FigureText :metric="item.figure.metric" :kind="item.figure.kind ?? 'money'" /></span>
+          <span v-else-if="item.when" class="needs__when" :class="{ 'needs__when--late': item.isLate }"><bdi>{{ item.when }}</bdi></span>
+        </component>
+        <p v-if="item.kind && item.title" class="needs__rowSays">{{ item.title }}</p>
       </li>
     </ul>
     <p v-if="more && openable(more.to)" class="needs__more"><RouterLink :to="openable(more.to)">{{ more.label }}</RouterLink></p>
@@ -51,11 +61,19 @@ const others = computed(() => props.items.slice(1));
 <style scoped>
 .needs { display: flex; flex-direction: column; min-width: 0; }
 .needs__first { padding: var(--space-5); border-radius: var(--corner-tile); }
-.needs__kind { display: flex; justify-content: space-between; gap: var(--space-3); margin: 0 0 var(--space-4); font-size: var(--type-1); }
+.needs__kind { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin: 0 0 var(--space-4); font-size: var(--type-1); }
+/* What the signal holds, in two or three words. The heading carries no figure and no finding. */
+.needs__name { margin: 0; font: inherit; font-weight: 500; }
+.needs__figure { margin: 0; font-size: var(--type-5); line-height: var(--leading-tight); font-weight: 300; overflow-wrap: anywhere; }
+.needs__figure :deep(.fig__code) { font-size: var(--type-3); font-weight: 400; }
 .needs__kind strong { font-weight: 500; }
 .needs__title { margin: 0; font-size: var(--type-4); line-height: var(--leading-head); font-weight: 500; overflow-wrap: anywhere; }
+/* Under a figure the sentence is a reading of it, not a second headline. */
+.needs__title--under { margin-block-start: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 400; color: var(--text-3); }
 .needs__title a { color: inherit; text-decoration: none; }
 .needs__title a:hover { text-decoration: underline; }
+.needs__rowFigure { font-variant-numeric: tabular-nums; }
+.needs__rowSays { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .needs__note { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .needs__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-5); }
 .needs__nothing { display: flex; align-items: center; gap: var(--space-2); margin: 0; padding: var(--space-5); background: var(--tile); border-radius: var(--corner-tile); color: var(--text-2); }

@@ -108,7 +108,13 @@ const end = (one) => dialog.ask({ title: word('endTitle'), action: word('end'), 
 <template>
   <EnterprisePage :title="t('enterprise.commerce.pages.priceRules')">
     <ResourceState :resource="answer" :rows="5">
-      <NothingYet v-if="lines.length === 0" :text="word('none')">{{ word('noneMeans') }}</NothingYet>
+      <!-- With no price said, the page's one purpose is to say the first: the acts stand here, not only over a register. -->
+      <NothingYet v-if="lines.length === 0" :text="word('none')" :means="word('noneMeans')">
+        <template v-if="meta.may_propose">
+          <UiButton variant="secondary" @click="propose('differs')">{{ word('differs') }}</UiButton>
+          <UiButton @click="propose('floor')">{{ word('floor') }}</UiButton>
+        </template>
+      </NothingYet>
       <Register
         v-else
         :label="word('rules')"

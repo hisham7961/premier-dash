@@ -163,15 +163,16 @@ const oldestShare = computed(() => {
 const waiting = computed(() => {
     const out = [];
     const old = ageing.value?.overdue_90_plus ?? null;
-    const amountOf = (metric) => isolateFigures(formatDecimal(metric?.value, {
-        locale: locale.value, decimals: metric?.decimals ?? money.value.decimals,
-    }) + ' ' + (metric?.currency ?? money.value.currency ?? ''));
 
+    /*
+     * Each matter is its name and its figure: "Overdue 90+" over 5,307,700.600 KWD. The sentence these two used to be
+     * written into said nothing the pair does not, so there is none -- the figure leads, as it does on every signal.
+     */
     if (old !== null && Number(old.value) > 0) {
         out.push({
             key: 'old',
             kind: t('finance.overdue_90_plus'),
-            title: t('finance.oldOwedWaits', { amount: amountOf(old) }),
+            figure: { metric: old },
             isLate: true,
             to: '/invoices',
         });
@@ -180,7 +181,9 @@ const waiting = computed(() => {
         out.push({
             key: 'kinds',
             kind: t('finance.unclassified_expenses'),
-            title: t('finance.kindsWait', { amount: amountOf(profit.value?.unclassified_expenses) }),
+            figure: { metric: profit.value?.unclassified_expenses },
+            // What the figure costs the reader: the only part of the old sentence the pair of name and figure left unsaid.
+            title: t('finance.kindsMeans'),
             to: opensKinds.value ? '/finance/account-kinds' : null,
         });
     }

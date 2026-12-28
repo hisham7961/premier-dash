@@ -108,3 +108,25 @@ After files of another branch come in: `node design/rewrite.mjs`, then the tests
 `--text-3` as `.area__reading`. Two engineers had each worked round the old behaviour in their own pages, one calling the
 class `.reads` and the other `.reading`; neither is needed any more. A page passes `finding` again and deletes its local
 sentence and its local class. Nothing else in the part changed.
+
+### What waits for the reader is named, and its figure leads (28 December)
+
+`layout/NeedsYou` carried the last heading in the product that stated a finding and held a figure, on the two
+most-read pages. Now the matter's `kind` is the `<h2>` -- two or three words for what the signal holds -- an optional
+`figure` leads under it, and whatever is left to say reads under that in `--text-3`. A matter under the first keeps
+its name and its figure too, as a row of the same register, instead of being flattened into a sentence.
+
+On `/finance` the two sentences the amounts were written into said nothing the name and the figure do not, so the
+figure is passed and the sentence is gone; `finance.kindsMeans` keeps the one part that was not said twice -- that
+some figures are worked out until every expense has a kind. The dashboard's matters come from the server already
+written as sentences, so they stand as they are, under their severity.
+
+### Three reds of the branch, mended (28 December)
+
+* A register with nothing in it offered no way to put the first thing in it: `NothingYet` was being given the
+  sentence where its acts belong. The part now takes `means` for the sentence and keeps its slot for the acts, and
+  `/enterprise/supply/rules` and `/enterprise/commerce/price-rules` offer there what they offer over a full register.
+* `/enterprise/settings/holders` had stopped saying that the owners hold every right. It says it once, over the table.
+* `/enterprise/marketing/experiments` built `states.all` out of a list that holds "all of them", which is not a state:
+  the lens that clears the narrowing is named apart, and the states are read from the top of the dictionary.
+* `/reorder` stated its own precision (`:decimals="0"`) on a quantity, so half a kilogram would have printed as one.

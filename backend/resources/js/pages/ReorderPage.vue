@@ -197,7 +197,7 @@ watch([on, only, () => filters.currency], () => {
                             :figure-label="t('reorder.suggested')"
                         >
                             <span class="amount">
-                                <FigureText :value="item.suggested_quantity" kind="quantity" :decimals="0" />
+                                <FigureText :value="item.suggested_quantity" kind="quantity" />
                                 <span v-if="item.suggested_quantity != null" class="amount__unit">{{ item.unit }}</span>
                             </span>
                             <template #under>
@@ -221,11 +221,11 @@ watch([on, only, () => filters.currency], () => {
                             <dl class="facts">
                                 <div class="facts__pair">
                                     <dt>{{ t('reorder.suggested') }}</dt>
-                                    <dd><FigureText :value="item.suggested_quantity" kind="quantity" :decimals="0" /> {{ item.unit }}</dd>
+                                    <dd><FigureText :value="item.suggested_quantity" kind="quantity" /> {{ item.unit }}</dd>
                                 </div>
                                 <div class="facts__pair">
                                     <dt>{{ t('reorder.onHand') }}</dt>
-                                    <dd><FigureText :value="item.on_hand" kind="quantity" :decimals="0" /></dd>
+                                    <dd><FigureText :value="item.on_hand" kind="quantity" /></dd>
                                 </div>
                                 <div class="facts__pair">
                                     <dt>{{ t('reorder.coverDays') }}</dt>
@@ -233,7 +233,7 @@ watch([on, only, () => filters.currency], () => {
                                 </div>
                                 <div class="facts__pair">
                                     <dt>{{ t('reorder.reorderPoint') }}</dt>
-                                    <dd><FigureText :value="item.reorder_point" kind="quantity" :decimals="0" /></dd>
+                                    <dd><FigureText :value="item.reorder_point" kind="quantity" /></dd>
                                 </div>
                                 <div class="facts__pair">
                                     <dt>{{ t('reorder.depletes') }}</dt>

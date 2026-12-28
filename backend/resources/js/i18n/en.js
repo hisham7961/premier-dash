@@ -12614,8 +12614,8 @@ export default {
         needsYou: 'Needs you',
         nothingWaits: 'Nothing on this page waits for anybody.',
         oldestOwed: 'Owed for more than 90 days',
-        oldOwedWaits: '{amount} has been owed for more than 90 days',
-        kindsWait: '{amount} of expenses has no kind yet, so some figures here are estimates',
+        seeKinds: 'Give the expenses their kinds',
+        kindsMeans: 'Until every expense has a kind, some figures here are worked out and not read.',
     },
     inventory: {
         excludedWithoutCost: {

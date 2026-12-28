@@ -53,7 +53,14 @@ const grid = computed(() => sameForAll(COLUMNS, rights.value, {
 }));
 const isQuiet = (row) => isUsual(row.who, grid.value.usual.who);
 const hasWho = computed(() => grid.value.columns.some(({ key }) => key === 'who'));
-const forAll = computed(() => grid.value.forAll.map((one) => isolateFigures(one)));
+/*
+ * Over the table: that the owners hold every right -- which is why the owners' names lead this page and not a list of
+ * what each may do -- and then whatever else every row says. Said once here, not on 26 rows.
+ */
+const forAll = computed(() => [
+    ...(owners.value.length > 0 ? [word('ownersSay')] : []),
+    ...grid.value.forAll,
+].map((one) => isolateFigures(one)));
 const differ = computed(() => rights.value.filter((one) => !isQuiet(one)).length);
 
 const finding = computed(() => (rights.value.length === 0 ? null : word('found', { people: n(everybody.value.size), rights: n(rights.value.length) })));

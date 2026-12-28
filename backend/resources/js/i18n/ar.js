@@ -13179,8 +13179,8 @@ export default {
         needsYou: 'يحتاج إليك',
         nothingWaits: 'لا شيء في هذه الصفحة ينتظر أحداً.',
         oldestOwed: 'مستحق منذ أكثر من 90 يوماً',
-        oldOwedWaits: '{amount} مستحق منذ أكثر من 90 يوماً',
-        kindsWait: '{amount} من المصروفات لم يُحدَّد صنفها بعد، فبعض الأرقام هنا تقديرات',
+        seeKinds: 'حدِّد أصناف المصروفات',
+        kindsMeans: 'ما دام لكل مصروف صنفٌ غير محدَّد، فبعض الأرقام هنا محسوبة لا مقروءة.',
     },
     inventory: {
         excludedWithoutCost: {

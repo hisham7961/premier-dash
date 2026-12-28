@@ -160,7 +160,15 @@ const look = (one) => dialog.ask({
 <template>
   <EnterprisePage :title="t('enterprise.supply.pages.rules')">
     <ResourceState :resource="answer" :rows="5">
-      <NothingYet v-if="lines.length === 0" :text="word('none')">{{ word('noneMeans') }}</NothingYet>
+      <!-- Nothing said yet is where a rule is first said: the four kinds stand here, as they stand over the register. -->
+      <NothingYet v-if="lines.length === 0" :text="word('none')" :means="word('noneMeans')">
+        <template v-if="meta.may_say">
+          <UiButton variant="secondary" @click="score">{{ word('score.act') }}</UiButton>
+          <UiButton variant="secondary" @click="shares">{{ word('shares.act') }}</UiButton>
+          <UiButton variant="secondary" @click="bill">{{ word('bill.act') }}</UiButton>
+          <UiButton v-if="meta.stores?.length" variant="secondary" @click="store">{{ word('store.act') }}</UiButton>
+        </template>
+      </NothingYet>
       <Register
         v-else
         :label="word('rules')"
