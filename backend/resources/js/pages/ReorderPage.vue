@@ -158,10 +158,10 @@ const factsOf = (row) => [
     { key: 'onHand', label: t('reorder.onHand'), value: counted(row.on_hand) },
     { key: 'cover', label: t('reorder.coverDays'), value: counted(coverOf(row)) },
     { key: 'point', label: t('reorder.reorderPoint'), value: counted(row.reorder_point) },
-    { key: 'depletes', label: t('reorder.depletes'), value: row.depletion_date ? formatDate(row.depletion_date, locale.value) : null },
+    { key: 'depletes', label: t('reorder.depletes'), value: row.depletion_date ? formatDate(row.depletion_date, locale.value) : t('metric.unavailable') },
     ...(row.estimated_cost ? [{ key: 'cost', label: t('reorder.estimatedCost'), value: row.estimated_cost }] : []),
 ];
-const counted = (value) => (value === null || value === undefined ? null : isolate(formatNumber(value, { locale: locale.value, decimals: quantityDecimals(value) })));
+const counted = (value) => (value === null || value === undefined ? t('metric.unavailable') : isolate(formatNumber(value, { locale: locale.value, decimals: quantityDecimals(value) })));
 
 /* A cover of zero days and a cover nobody could work out are different claims. The engine answers 0 for both. */
 const coverOf = (row) => (row.risk === 'not_assessable' ? null : row.cover_days);

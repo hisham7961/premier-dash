@@ -236,6 +236,7 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
 
         <template v-else-if="!isAsking">
             <LeadArea
+                :class="{ 'is-untried': !simulated }"
                 :label="simulated && lead ? lead.label : t('whatIf.resultTitle')"
                 :period="simulated ? `${t('whatIf.column.scenario')} \u00b7 ${t('whatIf.estimated')}` : null"
                 :metric="lead?.scenario ?? null"
@@ -347,6 +348,8 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
 </template>
 
 <style scoped>
+/* Before anything is tried there is one line to say, and it takes the height of a line. */
+.is-untried :deep(.area__lead) { align-self: start; }
 .levers { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
 .levers__how { margin: 0; color: var(--text-3); font-size: var(--type-1); }
 .chosen { display: grid; gap: var(--space-2); margin: var(--space-4) 0 0; padding: 0; list-style: none; }

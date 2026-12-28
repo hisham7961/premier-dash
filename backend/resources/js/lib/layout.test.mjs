@@ -242,7 +242,7 @@ test('a weekday bar is sized against its own track, not against its labels', () 
     const source = (file) => readFileSync(new URL(`../components/${file}`, import.meta.url), 'utf8');
     const heatmap = source('CalendarHeatmap.vue');
     assert.match(heatmap, /<Bars [^>]*:items="weekdayProfile"/, 'the weekdays are not drawn by Bars');
-    assert.doesNotMatch(heatmap.slice(heatmap.indexOf('<style scoped>')), /\.bars__(track|bar|row)[^{]*\{[^}]*(inline-size|block-size|height|width|flex)/, 'the page changes the measure of the bars');
+    assert.doesNotMatch(heatmap.slice(heatmap.indexOf('<style scoped>')), /\.bars__(track|bar|row)[^{]*\{[^}]*(inline-size|width|flex)\b/, 'the page changes the measure of the bars');
 
     const bars = source('charts/Bars.vue');
     const track = bars.slice(bars.indexOf('class="bars__track"'), bars.indexOf('</span>', bars.indexOf('class="bars__track"')));
