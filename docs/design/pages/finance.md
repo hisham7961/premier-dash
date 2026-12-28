@@ -96,3 +96,24 @@ away with the drawing, because it is where the engine's refusals are.
 
 **What stays.** A projected balance is not a bank balance, and the page still says so in the
 server's words. The minimum is still reported twice, with and without what somebody planned.
+
+## `/budgets` — Budgets (T2)
+
+**The question.** Are we inside the plan, and which period is going out of it?
+
+**What leads.** Each plan is a sheet, and its periods are rows of one drawing: what was spent or
+earned against the plan for that period, each on its own plan so a small month and a large one
+are read side by side, with the plan as a mark so that going past it is seen as going past it.
+
+**What moves.** The period cards — one card per period, four figures and a bar that clamps a
+reading past the plan to a full track — become those rows; the variance and the server's word for
+it stand under each row, so nothing is lost. What the server said of a period (the basis of an
+estimate, the owner's note, the version it was approved in) is gathered once under the drawing
+and no sentence is repeated. The fiscal year becomes a part of the same sheet rather than a card
+beside it. The subject's company, member, period type and currency move to the foot of its sheet.
+"A budget figure is this platform's own plan and never a posting" changes the meaning of every
+figure below it, so it stays in sight — as one line, not a full-width banner.
+
+**What stays.** Over and under are not good and bad: the direction of the plan judges a variance
+and the sign never does, and that is still the server's judgement, shown in figure, colour and
+word alike.
