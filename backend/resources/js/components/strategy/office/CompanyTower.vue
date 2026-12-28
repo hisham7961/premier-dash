@@ -193,14 +193,14 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
 .great__way { overflow-x: auto; overflow-y: clip; }
 @media (min-width: 900px) { .great__way { overflow: visible; } }
 .asked { display: block; block-size: 200px; border-radius: 16px; }
-.rosy { display: flex; align-items: center; gap: 20px; }
+.rosy { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
 .rosy__score { font-size: 25px; font-weight: 750; letter-spacing: -0.03em; }
 .rosy small { font-size: 11px; color: var(--text-3); }
-.rosy__parts, .aims, .steps, .decide { flex: 1 1 0; display: grid; gap: 7px; min-width: 0; margin: 0; padding: 0; list-style: none; font-size: var(--type-0); color: var(--text-2); }
+.rosy__parts, .aims, .steps, .decide { flex: 1 1 150px; display: grid; gap: 7px; min-width: 0; margin: 0; padding: 0; list-style: none; font-size: var(--type-0); color: var(--text-2); }
 .rosy__parts li { display: flex; align-items: center; gap: 8px; transition: opacity var(--time-base); }
 .rosy__parts i { flex: none; inline-size: 11px; block-size: 11px; border-radius: 4px; background: linear-gradient(180deg, var(--a), var(--b)); }
 .rosy__parts .is-none { background: repeating-linear-gradient(135deg, var(--hatch) 0 1.5px, transparent 1.5px 4px); box-shadow: inset 0 0 0 1px var(--hatch); }
-.rosy__parts span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rosy__parts span { min-width: 0; line-height: 1.3; }
 .rosy__parts b { flex: none; margin-inline-start: auto; color: var(--text); font-size: var(--type-1); }
 .is-quiet { opacity: 0.35; }
 .say { margin: -6px 0 6px; }
