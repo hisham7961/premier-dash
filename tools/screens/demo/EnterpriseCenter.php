@@ -64,6 +64,13 @@ final class EnterpriseCenter
     /** What the clock does with what was read. */
     private const OF_THE_CLOCK = ['premier:things-match', 'premier:ties-work --all', 'premier:trust-look'];
 
+    /**
+     * The days the registers are written on, as shares of how far the world reaches back: four rungs over its months.
+     * At the end of each day of a world the clock does its work, which costs minutes in a large one, so a register
+     * that wants its rows spread over months takes a rung and not a day of its own. What a row is *about* is free.
+     */
+    public const RUNGS = [0.08, 0.36, 0.64, 0.90];
+
     private static ?self $one = null;
 
     /** The world was made before: nothing of it is made again, and what comes now is put on top of it. */
@@ -157,6 +164,29 @@ final class EnterpriseCenter
     }
 
     /**
+     * How many days back the business of this world reaches, so that a register spreads its rows over months and not
+     * over one day. Known before the days are lived, because a section says on which day it does what.
+     */
+    public function spans(): int
+    {
+        [$size, $until] = $this->madeAs;
+
+        return $until - self::begins($until, self::SIZES[$size][0]);
+    }
+
+    /** A day of the world, as a share of how far it reaches back: `0.0` its first day, `1.0` yesterday. */
+    public function partWayBack(float $share): int
+    {
+        return max(1, (int) round($this->spans() * (1.0 - $share)));
+    }
+
+    /** One of the rungs the registers are written on, by its number, which goes round the ladder; see `RUNGS`. */
+    public function rung(int $which): int
+    {
+        return $this->partWayBack(self::RUNGS[$which % count(self::RUNGS)]);
+    }
+
+    /**
      * Something a person does or reads at the address they do it at, having just typed their password.
      *
      * @param  string  $where  behind the door of the company, or from the root where it begins with a stroke
@@ -166,6 +196,28 @@ final class EnterpriseCenter
     public function say(string $who, string $how, string $company, string $where, array $body = []): array
     {
         return $this->askAt($this->people[$who], $how, str_starts_with($where, '/') ? $where : '/enterprise/companies/'.$this->companies[$company]->id.'/'.$where, $body)['data'] ?? [];
+    }
+
+    /**
+     * A second person says yes to what waits, at the page where every request of the installation stands. The center
+     * has an address of its own for it, and that one answers 404 for a request of the center: `GuardedGrant::officeIn`
+     * looks for an office of the workforce, which no address of the center names. So the world says yes where the
+     * product says the same request is read anyway, and not where the center alone would read it.
+     *
+     * @param  string  $note  what the decider writes beside the yes
+     */
+    public function approved(string $who, int $approval, string $note): void
+    {
+        $asked = $this->askAt($this->people[$who], 'GET', '/legal/approvals/'.$approval)['data'] ?? [];
+        $this->askAt($this->people[$who], 'POST', '/legal/approvals/'.$approval.'/approval', ['seen_digest' => $asked['payload_digest'] ?? '', 'note' => $note]
+            + (($asked['needs_a_stated_qualification'] ?? false) === true ? ['qualification' => 'Read it against what it rests on, and nothing was left unread.'] : []));
+    }
+
+    /** A second person says no to what waits, where the yes is said. A refusal lets nothing through and never does. */
+    public function refused(string $who, int $approval, string $note): void
+    {
+        $asked = $this->askAt($this->people[$who], 'GET', '/legal/approvals/'.$approval)['data'] ?? [];
+        $this->askAt($this->people[$who], 'POST', '/legal/approvals/'.$approval.'/refusal', ['seen_digest' => $asked['payload_digest'] ?? '', 'note' => $note]);
     }
 
     /** Work about one company that a job does, with nobody at the screen. */
