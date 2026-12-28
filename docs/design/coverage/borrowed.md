@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The design is the Control Room alone
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 244 | 1210 | 126 |
+| Ruled paper (`paper`) | 236 | 1209 | 129 |
 | A flow in bands (`flow`) | 5 | 45 | 4 |
 | A heading that states the finding (`finding`) | 13 | 18 | 4 |
-| Any of the three | 262 | 1212 of 2841 | 127 |
+| Any of the three | 254 | 1211 of 2842 | 130 |
 
 ## Where mending reaches furthest
 
@@ -18,8 +18,8 @@ A place in a shared part goes from every surface at once.
 - paper, `screens/legal/compliance_pieces.dart:520`: a line over each row (278 lines)
 - paper, `screens/legal/searched_list.dart:678`: a line over each row (192 lines)
 - paper, `screens/legal/paper_pieces.dart:550`: a line over each row (178 lines)
-- paper, `components/charts/ChartFrame.vue:125`: .drawn__table :is(th, td) has a line of its own (121 lines)
-- paper, `components/layout/SheetPart.vue:37`: .part + .part has a line of its own (63 lines)
+- paper, `components/charts/ChartFrame.vue:125`: .drawn__table :is(th, td) has a line of its own (124 lines)
+- paper, `components/layout/SheetPart.vue:37`: .part + .part has a line of its own (65 lines)
 - paper, `screens/legal/paper_pieces.dart:629`: a line between one row and the next (61 lines)
 - flow, `components/charts/Network.vue:109`: a shape with edges that curve (43 lines)
 - flow, `components/charts/Network.vue:119`: a shape with edges that curve (43 lines)
@@ -100,19 +100,20 @@ And 14 that wait for their redesign.
 
 Built of the new parts, and not finished:
 
-- `web:budgets`: paper ×3; first components/DateFilterSheet.vue:406
-- `web:what-if`: paper ×11, flow ×2; first components/layout/SheetPart.vue:37
+- `web:outlook`: paper ×3; first components/DateFilterSheet.vue:406
+- `web:budgets`: paper ×2; first components/DateFilterSheet.vue:406
+- `web:what-if`: paper ×8, flow ×2; first components/layout/SheetPart.vue:37
 - `web:reorder`: paper ×3; first components/MetricNotes.vue:58
 
-And 2 that wait for their redesign.
+And 1 that wait for their redesign.
 
 ## Finance (41 of 75 lines)
 
 Built of the new parts, and not finished:
 
 - `web:finance`: paper ×5; first components/DateFilterSheet.vue:406
-- `web:invoices`: paper ×3; first components/records/InvoiceRecord.vue:369
-- `part:records/InvoiceRecord`: paper ×2; first components/records/InvoiceRecord.vue:369
+- `web:invoices`: paper ×3; first components/records/InvoiceRecord.vue:372
+- `part:records/InvoiceRecord`: paper ×2; first components/records/InvoiceRecord.vue:372
 
 And 38 that wait for their redesign.
 
@@ -131,16 +132,17 @@ And 2 that wait for their redesign.
 
 Built of the new parts, and not finished:
 
-- `web:orders`: paper ×3; first components/records/OrderRecord.vue:259
-- `part:records/OrderRecord`: paper ×2; first components/records/OrderRecord.vue:259
+- `web:sales`: paper ×4; first components/DateFilterSheet.vue:406
+- `web:orders`: paper ×3; first components/records/OrderRecord.vue:260
+- `part:records/OrderRecord`: paper ×2; first components/records/OrderRecord.vue:260
 
-And 2 that wait for their redesign.
+And 1 that wait for their redesign.
 
 ## Customers (3 of 4 lines)
 
 Built of the new parts, and not finished:
 
-- `web:customer`: paper ×3; first pages/CustomerDetailPage.vue:397
+- `web:customer`: paper ×3; first components/DateFilterSheet.vue:406
 - `web:customers`: paper ×3; first components/DateFilterSheet.vue:406
 - `phone:CustomersScreen`: paper ×1; first screens/legal/searched_list.dart:678
 
@@ -148,23 +150,22 @@ Built of the new parts, and not finished:
 
 Built of the new parts, and not finished:
 
-- `web:product`: paper ×5; first pages/ProductDetailPage.vue:733
+- `web:product`: paper ×4; first components/DateFilterSheet.vue:406
+- `web:inventory`: paper ×5; first components/DateFilterSheet.vue:406
 - `web:products`: paper ×1; first components/DateFilterSheet.vue:406
 - `web:stock`: paper ×2; first components/MetricNotes.vue:58
 - `phone:StockScreen`: paper ×1; first screens/legal/searched_list.dart:678
-
-And 1 that wait for their redesign.
 
 ## Supply (11 of 13 lines)
 
 Built of the new parts, and not finished:
 
-- `web:supplier`: paper ×2; first components/DateFilterSheet.vue:406
-- `web:purchase-orders`: paper ×3; first components/records/PurchaseOrderRecord.vue:202
+- `web:supplier`: paper ×3; first components/DateFilterSheet.vue:406
+- `web:purchase-orders`: paper ×3; first components/records/PurchaseOrderRecord.vue:203
 - `web:suppliers`: paper ×1; first components/DateFilterSheet.vue:406
 - `web:deliveries`: paper ×2; first components/layout/SheetPart.vue:37
 - `part:records/DeliveryRecord`: paper ×1; first components/layout/SheetPart.vue:37
-- `part:records/PurchaseOrderRecord`: paper ×2; first components/records/PurchaseOrderRecord.vue:202
+- `part:records/PurchaseOrderRecord`: paper ×2; first components/records/PurchaseOrderRecord.vue:203
 - `phone:DeliveriesScreen`: paper ×1; first screens/legal/searched_list.dart:678
 - `phone:PurchaseOrdersScreen`: paper ×1; first screens/legal/searched_list.dart:678
 - `phone:SuppliersScreen`: paper ×1; first screens/legal/searched_list.dart:678
@@ -214,11 +215,10 @@ Built of the new parts, and not finished:
 
 And 346 that wait for their redesign.
 
-## Strategy (209 of 417 lines)
+## Strategy (208 of 416 lines)
 
 Built of the new parts, and not finished:
 
-- `part:charts/Range`: paper ×1; first components/charts/ChartFrame.vue:125
 - `phonesheet:filters.title@listing`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonepart:CenterList`: paper ×1; first screens/legal/searched_list.dart:678
 
@@ -279,7 +279,7 @@ And 115 that wait for their redesign.
 
 29 that wait for their redesign.
 
-## Between the centers (75 of 342 lines)
+## Between the centers (75 of 344 lines)
 
 Built of the new parts, and not finished:
 
@@ -297,6 +297,7 @@ Built of the new parts, and not finished:
 - `part:charts/Network`: flow ×2, paper ×1; first components/charts/Network.vue:109
 - `part:charts/Points`: paper ×1; first components/charts/ChartFrame.vue:125
 - `part:charts/Radar`: paper ×1; first components/charts/ChartFrame.vue:125
+- `part:charts/Range`: paper ×1; first components/charts/ChartFrame.vue:125
 - `part:charts/SmallMultiples`: paper ×1; first components/charts/ChartFrame.vue:125
 - `part:charts/Stacks`: paper ×1; first components/charts/ChartFrame.vue:125
 - `part:charts/Timeline`: paper ×1; first components/charts/ChartFrame.vue:125
@@ -305,4 +306,4 @@ Built of the new parts, and not finished:
 - `part:legal/LegalPage`: paper ×1; first components/DateFilterSheet.vue:406
 - `phonepart:FigureStrip`: paper ×1; first widgets/figures.dart:412
 
-And 54 that wait for their redesign.
+And 53 that wait for their redesign.

@@ -9,7 +9,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Dialogs and forms over a page | 704 | 0 | 285 | 0 |
 | Questions before an act | 173 | 11 | 80 | 0 |
 | Forms in a page | 53 | 22 | 34 | 0 |
-| Filters and searches | 137 | 53 | 81 | 0 |
+| Filters and searches | 138 | 53 | 82 | 0 |
 | Side panels | 41 | 0 | 34 | 0 |
 | Steps and wizards | 27 | 0 | 12 | 0 |
 | Outside pages | 7 | 0 | 7 | 0 |
@@ -20,32 +20,32 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 0 |
 | Phone sheets | 0 | 194 | 105 | 0 |
 | Phone pickers | 0 | 5 | 3 | 0 |
-| Parts | 1092 | 815 | 1178 | 0 |
-| Tables | 33 | 0 | 19 | 0 |
-| Drawings | 16 | 10 | 24 | 0 |
-| All | 2849 | 1595 | 2841 | 0 |
+| Parts | 1094 | 815 | 1178 | 0 |
+| Tables | 33 | 0 | 20 | 0 |
+| Drawings | 16 | 10 | 23 | 0 |
+| All | 2852 | 1595 | 2842 | 0 |
 
 15 that the release before had and this one has not.
 
 | Center | Web | Phone | Parts | Open lines |
 |---|--:|--:|--:|--:|
 | Entrance (`entrance`) | 22 | 16 | 12 | 36 |
-| Dashboard and analysis (`dashboard`) | 34 | 36 | 107 | 132 |
-| Forecasts and planning (`forecasts`) | 14 | 4 | 8 | 11 |
+| Dashboard and analysis (`dashboard`) | 34 | 36 | 108 | 132 |
+| Forecasts and planning (`forecasts`) | 14 | 4 | 9 | 11 |
 | Finance (`finance`) | 54 | 26 | 38 | 75 |
 | Treasury (`treasury`) | 9 | 2 | 11 | 6 |
 | Sales (`sales`) | 7 | 2 | 5 | 6 |
 | Customers (`customers`) | 7 | 2 | 2 | 4 |
-| Stock and products (`stock`) | 7 | 3 | 4 | 7 |
+| Stock and products (`stock`) | 7 | 3 | 3 | 7 |
 | Supply (`supply`) | 10 | 5 | 2 | 13 |
 | AI assistant and notices (`assistant`) | 13 | 9 | 12 | 24 |
 | Legal: audit and closing (`closing`) | 43 | 31 | 71 | 79 |
 | Legal and compliance (`legal`) | 580 | 291 | 611 | 769 |
-| Strategy (`strategy`) | 259 | 124 | 347 | 417 |
+| Strategy (`strategy`) | 259 | 124 | 347 | 416 |
 | AI workforce and virtual office (`workforce`) | 290 | 108 | 348 | 669 |
 | Enterprise center (V7) (`enterprise`) | 211 | 72 | 87 | 214 |
 | Settings and administration (`settings`) | 84 | 38 | 24 | 48 |
-| Between the centers (`shared`) | 64 | 1 | 277 | 346 |
+| Between the centers (`shared`) | 65 | 1 | 278 | 348 |
 
 ## Entrance (18 lines, 4 surfaces within them)
 
@@ -73,7 +73,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `error:server` | error | backend/bootstrap/app.php | 404, 403, 419, 429, 500, 503 |
 | ····· | `file:GuestRoom.take` | file | `/api/v1/outside/room/documents/{document}/copy` |  |
 
-## Dashboard and analysis (16 lines, 24 surfaces within them)
+## Dashboard and analysis (16 lines, 25 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -104,20 +104,20 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:builder.addTitle`*, `dialog:DashboardBuilderPage`, `dialog:builder.settings`*, `dialog:builder.create` | dialog | in it | |
 | | `question:builder.resetConfirm`*, `question:builder.deleteConfirm`* | question | in it | |
 | | `filter:WhichPart`* | filter | in it | |
-| | `part:DashboardWidget`*, `part:enterprise/dashboard/PartOfAView`*, `part:legal/LegalBrief`*, `part:strategy/office/TowerInShort`* | part | in it | |
+| | `part:DashboardWidget`*, `part:MetricTile`, `part:enterprise/dashboard/PartOfAView`*, `part:legal/LegalBrief`*, `part:strategy/office/TowerInShort`* | part | in it | |
 | ····· | `file:Analytics.export` | file | `/api/v1/analytics/query/export` |  |
 | ····· | `file:Export.index` | file | `/api/v1/exports` |  |
 | ····· | `file:Export.store` | file | `/api/v1/exports` |  |
 | ····· | `file:Export.download` | file | `/api/v1/exports/download/{token}` |  |
 
-## Forecasts and planning (7 lines, 13 surfaces within them)
+## Forecasts and planning (7 lines, 14 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
 | ····· | `web:outlook` | T2 Analysis | `/outlook` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:OutlookPage` | filter | in it | |
 | ····· | `web:budgets` | T2 Analysis | `/budgets` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `part:VarianceText` | part | in it | |
+| | `part:VarianceText`, `part:planning/PlanPeriods`* | part | in it | |
 | ····· | `web:what-if` | T8 Workbench | `/what-if` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:AskTheBusiness.choice.value` | tabs | in it | |
 | | `dialog:enterprise.whatif.keepTitle`*, `dialog:enterprise.whatif.board`* | dialog | in it | |
@@ -205,15 +205,15 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| ····· | `web:order` | T5 Record | `/orders/:id` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| ··wk· | `web:order` | T5 Record | `/orders/:id` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:sales` | T2 Analysis | `/sales` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:HeatCalendar.told`* | question | in it | |
 | | `filter:RankingPanel` | filter | in it | |
 | | `panel:RankingPanel` | panel | in it | |
 | | `part:CalendarHeatmap`, `part:RankingPanel` | drawing | in it | |
-| | `part:charts/HeatCalendar`*, `part:charts/HeatScale`* | part | in it | |
+| | `part:charts/HeatCalendar`, `part:charts/HeatScale`* | part | in it | |
 | ····· | `web:orders` | T3 Register | `/orders` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `filter:OrdersPage` | filter | in it | |
+| | `filter:OrdersPage`* | filter | in it | |
 
 ## Customers (2 lines, 7 surfaces within them)
 
@@ -229,14 +229,13 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `filter:CustomersPage` | filter | in it | |
 | | `part:CustomerSegments` | part | in it | |
 
-## Stock and products (4 lines, 7 surfaces within them)
+## Stock and products (4 lines, 6 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
 | ····· | `web:product` | T5 Record | `/products/:id` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `part:legal/products/ProductMarketsCard` | part | in it | |
-| ····· | `web:inventory` | T2 Analysis | `/inventory` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
-| | `part:MetricGrid` | table | in it | |
+| ····· | `web:inventory` | T2 Analysis | `/inventory` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:products` | T3 Register | `/products` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:ProductsPage` | filter | in it | |
 | ····· | `web:stock` | T3 Register | `/stock` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -758,7 +757,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `file:AdviserAssigned.take` | file | `/api/v1/legal/portal/entities/{entity}/rooms/{room}/documents/{paper}/copy` |  |
 | ····· | `file:LegalTaxWorking.workpaper` | file | `/api/v1/legal/tax-workings/{working}/workpaper` |  |
 
-## Strategy (152 lines, 269 surfaces within them)
+## Strategy (152 lines, 270 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -771,6 +770,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ···k· | `web:strategy.request` | T5 Record | `/strategy/decisions/requests/:request` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.portfolioCompare` | T10 Comparison | `/strategy/portfolio/compare` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:PerformanceBeside`, `filter:ComparePage@ComparePage` | filter | in it | |
+| | `part:BarList` | drawing | in it | |
 | | `part:strategy/group/AheadBeside`, `part:strategy/group/RegionsBeside`, `part:strategy/group/ReportsOfTheGroup` | part | in it | |
 | ····· | `web:strategy.portfolioCapital` | T3 Register | `/strategy/portfolio/capital` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.portfolioRecords` | T3 Register | `/strategy/portfolio/records` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -924,8 +924,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:strategy.portfolio` | T2 Analysis | `/strategy/portfolio` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:strategy.group.portfolio.fileTitle` | dialog | in it | |
 | | `part:strategy/group/CommonGround`, `part:strategy/group/CompaniesBeside`, `part:strategy/group/FactCell`, `part:strategy/group/WhatPlanningLacks` | part | in it | |
-| ···k· | `web:strategy.warRoom` | T4 Work queue | `/strategy/war-room` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ···k· | `web:strategy.decisions` | T4 Work queue | `/strategy/decisions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| ····· | `web:strategy.warRoom` | T4 Work queue | `/strategy/war-room` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| ····· | `web:strategy.decisions` | T4 Work queue | `/strategy/decisions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:DecisionsPage.view` | tabs | in it | |
 | | `dialog:strategy.board.inbox.putOff`, `dialog:strategy.board.inbox.bring` | dialog | in it | |
 | | `dialog:strategy.board.inbox.acts.*`*, `dialog:BoardInbox.doIt`* | question | in it | |
@@ -1577,7 +1577,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `part:access/AuthenticatorSetup`*, `part:access/QrPicture`*, `part:access/RecoveryCodes`*, `part:access/SecondFactor` | part | in it | |
 | ····· | `file:Reconciliation.export` | file | `/api/v1/admin/reconciliation/export` |  |
 
-## Between the centers (64 lines, 0 surfaces within them)
+## Between the centers (65 lines, 0 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -1611,6 +1611,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `form:ReauthDialog` | form | components/ReauthDialog.vue |  |
 | ····· | `filter:ScheduleFields` | filter | components/ScheduleFields.vue, on 10 pages |  |
 | ····· | `filter:SearchBox` | filter | components/SearchBox.vue |  |
+| ···k· | `filter:SortField` | filter | components/SortField.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `filter:TablePager` | filter | components/TablePager.vue, on 143 pages |  |
 | ····· | `filter:TopBar` | filter | components/TopBar.vue |  |
 | ····· | `filter:ViewBar` | filter | components/center/ViewBar.vue |  |
@@ -1619,7 +1620,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `steps:Waterfall` | steps | components/charts/Waterfall.vue, on 13 pages, not reached: no press led to it |  |
 | ····· | `form:FormAndEffect` | form | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |
 | ····· | `panel:FormAndEffect` | panel | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |
-| ···k· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 182 pages |  |
+| ···k· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 184 pages |  |
 | ····· | `panel:Workbench` | panel | components/layout/Workbench.vue, not reached: it is no part of a page |  |
 | ····· | `form:ActDialog` | form | components/legal/ActDialog.vue, on 275 pages |  |
 | ····· | `filter:EntityPicker` | filter | components/legal/EntityPicker.vue, on 137 pages, not reached: its page has more to press than one visit presses |  |
