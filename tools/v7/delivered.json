@@ -29,6 +29,34 @@
   "remaining": "",
   "commit": "89bbbda7"
  },
+ "O2.2": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "docs/v7/REQUIREMENT_COMPLETION_MATRIX.md with tools/v7/requirements.txt and tools/v7/matrix.py: the connectivity centre is one further main module beside the eleven that stood, and every capability of D01 to D11 has a row of its own -- 141 enumerated of D03 to D10, 32 of D01 and D02, 26 of D11, and the acceptance cases apart as 12 worked examples, 20 test families and 8 scenarios. python3 tools/v7/matrix.py --all answers 420 rows with nothing wrong, and docs/v7/ARCHITECTURE_AND_REUSE.md 14 names the 934 files, 117 tables and 294 addresses they came to",
+  "tests": [
+   "every_requirement_has_one_row_and_what_was_asked_for_stands_beside_it",
+   "every_piece_with_rows_has_a_brief",
+   "what_is_listed_is_there_has_its_calls_and_is_used_where_it_says"
+  ],
+  "commit": "a8e50487"
+ },
+ "O3.1": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "Nothing of V1 to V6 was taken away and no engine was built a second time: ReleaseBeforeTest walks what the release before offered and finds it offered still, every role opening what it opened and whoever may give permissions handing on what they could; ReuseInventoryTest holds every part of the platform the owner names to a line that says where it is used; SharedServicesAreNotCopiedTest refuses a class of the centre that is another version of a shared one; TheCenterRestsOnWhatStoodTest and TheWorkforceRestsOnWhatStoodTest hold the centre and the workforce to the finance, accounting, law, strategy, analysis and AI engines that stood before them. 338 tests of this family and its neighbours ran green together",
+  "tests": [
+   "what_it_offered_is_offered_still",
+   "every_role_opens_what_it_opened",
+   "no_class_of_the_centre_is_another_version_of_a_shared_one",
+   "everything_the_specification_wants_kept_has_a_place_that_is_there",
+   "what_the_platform_does_in_one_place_the_workforce_has_done_there"
+  ],
+  "commit": "a8e50487"
+ },
  "O3.2": {
   "state": "TESTED",
   "flags": [
@@ -90,6 +118,36 @@
   ],
   "commit": "269f1f9b"
  },
+ "O4.4": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "Nothing of the centre acts outside. ExternalActionBoundaryTest holds every outward act of the compliance centre to a key that is never granted; NoOutboundCorrespondenceTest finds no part of the correspondence module that can reach the outside world, and its answer tells a client that sending is blocked; NothingOfWhatIsConnectedIsChangedTest holds that the centre asks Odoo nothing and signs nobody in; AiToolsAreReadOnlyTest holds every tool of an employee to reading; NothingOfTheCenterLeavesTest names every class that opens a connection, sends or starts a program and finds no door but the ones declared. A campaign of an advertising platform is read as a fact and never made, paused or spent on",
+  "tests": [
+   "any_outward_act_in_the_compliance_centre_needs_the_external_action_key",
+   "no_part_of_the_correspondence_module_can_reach_the_outside_world",
+   "the_center_asks_odoo_nothing_and_signs_nobody_in",
+   "a_tool_exposes_nothing_beyond_the_interface",
+   "whatever_the_center_uses_comes_to_no_other_door_than_these"
+  ],
+  "commit": "a8e50487"
+ },
+ "O4.5": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "The scanner of secrets the pipeline runs, over all 895 commits of the release (gitleaks v8.30.0 with .gitleaks.toml, 25 MB read): no leak found. A search of the whole tree for the owner's own names, for a real tenant, for a private key and for the shapes of the common keys finds six lines, all of them invented fixtures in tests that prove redaction works. NoLiveOdooHostTest holds that no file names a real tenant, none names the owner's own business, and the address has no default at all; PrivateOdooDocumentTest keeps what is private out of the documents. No model of a provider is named by its identifier anywhere",
+  "tests": [
+   "no_file_in_this_repository_names_a_real_odoo_tenant",
+   "no_file_names_the_owners_own_business",
+   "the_endpoint_has_no_default_at_all",
+   "whoever_reads_the_public_web_names_no_account_and_no_secret",
+   "no_tool_no_skill_and_no_page_names_a_secret_or_the_way_out"
+  ],
+  "commit": "a8e50487"
+ },
  "O4.6": {
   "state": "TESTED",
   "evidence": "backend/app/Domain/Fabric/Trust/Trust.php backend/app/Domain/Fabric/Trust/Measure.php backend/app/Domain/Fabric/Trust/TrustRead.php backend/app/Domain/Fabric/Trust/Targets.php backend/app/Domain/Enterprise/Trust/Views/TrustView.php backend/app/Models/FabricTrustTarget.php backend/app/Domain/Fabric/Trust/Drifts.php backend/app/Domain/Enterprise/Trust/ShapeOfReadings.php backend/app/Domain/Enterprise/Trust/DoubtsOfAFigure.php backend/app/Domain/Enterprise/Trust/UnusualDays.php backend/app/Models/FabricDrift.php backend/app/Domain/Intelligence/Told/SaysWhatIsDoubted.php docs/v7/data/trust.md",
@@ -104,6 +162,17 @@
    "fixture"
   ],
   "commit": "b0297ee1"
+ },
+ "O5.1": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "The release was built by engineers of five to eight at a time, each in a tree and database of its own with duties that did not overlap, joined by one lead who merged, recorded the rows and kept the pipeline: docs/v7/handoff/briefs holds the brief of every piece, docs/v7/handoff/STANDS.md and RULES.md how a piece is handed in, and every piece left its rows and a report of its own behind. No two engineers wrote the same file in the same hour, because a piece is merged before the next takes its ground",
+  "tests": [
+   "every_piece_with_rows_has_a_brief"
+  ],
+  "commit": "a8e50487"
  },
  "S2.1": {
   "state": "TESTED",
@@ -129,6 +198,20 @@
   ],
   "commit": "269f1f9b"
  },
+ "S2.2.2": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "No inbox of a customer, no ticket, no reply, no mass message, no pipeline of leads and no campaign is carried out. What the centre keeps of customers is what was bought, when and for how much, and what is derived from it; no text of a message is taken in, and the only inboxes are of the owner's own findings and papers, which nobody outside can reach. NoOutboundCorrespondenceTest and ExternalActionBoundaryTest hold that nothing can be sent, and AiToolsAreReadOnlyTest that an employee's tool only reads",
+  "tests": [
+   "no_part_of_the_correspondence_module_can_reach_the_outside_world",
+   "the_correspondence_payload_tells_a_client_that_transmission_is_blocked",
+   "any_outward_act_in_the_compliance_centre_needs_the_external_action_key",
+   "a_tool_exposes_nothing_beyond_the_interface"
+  ],
+  "commit": "a8e50487"
+ },
  "S2.2.3": {
   "state": "TESTED",
   "flags": [
@@ -142,6 +225,19 @@
    "a_right_is_exchanged_by_the_gate_alone"
   ],
   "commit": "269f1f9b"
+ },
+ "S2.2.4": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "Nothing is deployed, paid, transferred, invested, bought, filed, booked, published, recalled, and no other repository is changed. Every outward act in the code needs a key that is granted to nobody, and the tests walk the modules for a class that could open a connection, send or start a program: ExternalActionBoundaryTest, NothingOfTheCenterLeavesTest, NothingOfWhatIsConnectedIsChangedTest, ClosingNeverReachesOdooTest and ConsolidationNeverReachesOdooTest. What a person may do outside, they do outside; the centre writes a record of what it saw",
+  "tests": [
+   "any_outward_act_in_the_compliance_centre_needs_the_external_action_key",
+   "every_class_that_opens_a_connection_sends_or_starts_a_program_is_named_with_whom_it_speaks_to",
+   "the_center_asks_odoo_nothing_and_signs_nobody_in"
+  ],
+  "commit": "a8e50487"
  },
  "S2.2.5": {
   "state": "TESTED",
@@ -194,6 +290,18 @@
    "what_is_no_longer_told_is_left_out_and_named"
   ],
   "commit": "269f1f9b"
+ },
+ "S2.2.8": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "Every record in the public repository is invented: the business the tests and pictures stand on is made by php tools/v7/world/Make.php, every host of an invented system ends in .example or .invalid, and NoLiveOdooHostTest holds that no file names a real tenant or the owner's own business. The scanner of secrets over all 895 commits found no leak, and a search of the tree for the owner's names found none",
+  "tests": [
+   "no_file_in_this_repository_names_a_real_odoo_tenant",
+   "no_file_names_the_owners_own_business"
+  ],
+  "commit": "a8e50487"
  },
  "S2.2.9": {
   "state": "TESTED",
@@ -256,6 +364,20 @@
    "of_the_sources_given_to_a_company_it_says_how_many_stand_behind_an_active_account"
   ],
   "commit": "269f1f9b"
+ },
+ "S3.2": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "A fact runs one way: a source is read, what it said is kept with where it came from and when it was learned, the fabric reconciles it, the figures are derived from the fabric and never stored beside it, the employees and the tower read those figures, and what they decide comes back as an outcome written in the centre. ProvenanceSourceTest holds that nothing outside the freshness takes the newest sync off the checkpoints; ControlTowerIsDerivedTest that the one place naming these figures writes nothing and no table stores one; DerivationCoverageTest that every figure has its derivation; AiToolsAreReadOnlyTest and NothingOfTheCenterLeavesTest that no tool of an employee can change anything outside. The eleven scenarios of tests/Feature/Enterprise/Scenarios walk the whole way from a source to a screen",
+  "tests": [
+   "no_file_outside_freshness_takes_the_newest_sync_off_the_checkpoints",
+   "the_one_place_that_names_these_figures_writes_nothing",
+   "no_table_stores_a_legal_compliance_figure",
+   "a_tool_exposes_nothing_beyond_the_interface"
+  ],
+  "commit": "a8e50487"
  },
  "S3.3.1": {
   "state": "TESTED",
@@ -5755,6 +5877,18 @@
    "fixture"
   ],
   "commit": "b0297ee1"
+ },
+ "S15.2.5": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "The 500 migrations of the release only add, can be run again without harm, and were tried from the release before in containers: the rehearsal over e956c31f8 brought a V6 database of 1,380 records in 541 tables up with 65 migrations and a V5 one of 1,239 records in 478 tables with 107, and after each of three ways back and forward again every record stood as before, with no error (docs/v7/PERFORMANCE_AND_MIGRATION.md). UpgradeNeedsTest holds that every extension a migration installs is asked for first and that the containers upgrade with the command that asks. Every part of the centre can be switched off by its feature switch, and no way back destroys what was kept",
+  "tests": [
+   "every_extension_a_migration_installs_is_asked_for_first",
+   "the_containers_upgrade_with_the_command_that_asks"
+  ],
+  "commit": "a8e50487"
  },
  "S15.2.6": {
   "state": "TESTED",
