@@ -235,7 +235,7 @@ html:not([dir='rtl']) .fold[aria-expanded='false'] > :first-child { rotate: -90d
 .statement .is-total td.figure--leading { font-size: var(--type-3); font-weight: var(--weight-lead); }
 .statement .is-total + .is-total > * { border-block-start: 6px solid var(--tile); background-clip: padding-box; }
 .statement .is-answer > * { background: var(--bone); color: var(--on-bone); }
-.statement .is-answer :is(.said__under, .fig__after) { color: inherit; }
+.statement .is-answer .said__under, .statement .is-answer :deep(:is(.num, .num *)) { color: inherit; }
 .statement .is-memo > * { color: var(--text-3); }
 
 /* In words somebody wrote, so at the size and the width words are read at. */

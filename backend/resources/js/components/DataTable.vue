@@ -510,10 +510,9 @@ function ariaSort(column) {
        others takes a line of its own, and a state longer than the row goes on in a second line. */
     .table td:has(> * + *) { flex-wrap: wrap; row-gap: var(--space-1); }
     .table td:not(.td--primary):has(> * + *) > :deep(*) { margin-inline-start: auto; }
-    /* A figure and its unit keep together at the far end. In Arabic the cell runs the other way round, and so does the room. */
-    .table td.num:not(.td--primary) > :deep(* + *) { margin-inline-start: 0; }
-    html[dir='rtl'] .table td.num:not(.td--primary) > :deep(*) { margin-inline: 0; }
-    html[dir='rtl'] .table td.num:not(.td--primary) > :deep(:first-child) { margin-inline-end: auto; }
+    /* A figure and its unit keep together at the far end. */
+    .table td.num:not(.td--primary) > :deep(*) { margin-inline: 0; }
+    .table td.num:not(.td--primary)::before { margin-inline-end: auto; }
     /* A value and the words under it stand at the same edge as the values above and below them. */
     .table td:not(.td--primary, .num) > :deep(div:has(> *)),
     html:not([dir='rtl']) .table td.num:not(.td--primary) > :deep(div:has(> *)) { text-align: end; }
