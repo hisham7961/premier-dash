@@ -500,6 +500,7 @@ class PagedRows extends StatefulWidget {
     this.together,
     this.notes,
     this.empty,
+    this.line,
   });
 
   /// The first page as it was answered: `data` and `meta`.
@@ -521,6 +522,11 @@ class PagedRows extends StatefulWidget {
   /// In place of the rows, where there are none. Null where whoever holds this list has said so.
   final Widget? empty;
 
+  /// The one line a register opens with, over every state of it, given the rows that stand there now. A
+  /// register that is given one draws its rows in a sheet of its own and ends with [MoreRows]; one that
+  /// is not is still inside the card of the page that has not been rebuilt, and keeps the press.
+  final Widget Function(List<Json> rows)? line;
+
   @override
   State<PagedRows> createState() => PagedRowsState();
 }
@@ -529,11 +535,44 @@ class PagedRowsState extends State<PagedRows> with Acts {
   late List<Json> _rows = rowsOf(widget.first['data']);
   late int _page = _of('current_page');
 
+  /// The enclosing page's own scroll. A register inside a page does not scroll by itself, so the page is
+  /// what says when the reader has come down to the last row.
+  ScrollPosition? _scroll;
+
   /// Whether somebody has gone on past the first page, or is on the way. What reads the list again of
   /// its own accord leaves it alone then: it would take these rows away.
   bool get isReadOn => busy || _page > _of('current_page');
 
   int _of(String name) => (mapOf(widget.first['meta'])[name] as num?)?.toInt() ?? 1;
+
+  bool get _hasMore => _page < _of('last_page');
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (widget.line == null) return;
+    final position = Scrollable.maybeOf(context)?.position;
+    if (identical(position, _scroll)) return;
+    _scroll?.removeListener(_onScroll);
+    _scroll = position;
+    _scroll?.addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _scroll?.removeListener(_onScroll);
+    super.dispose();
+  }
+
+  /// The next page comes while the reader is looking at the rows above it, rather than when they find a
+  /// button at the foot. A reader who has not moved has not reached the end of anything, so nothing is
+  /// asked for before they do: the press at the foot is for the page that failed, not for every page.
+  void _onScroll() {
+    final at = _scroll;
+    if (at == null || !at.hasPixels || at.pixels <= 0) return;
+    if (at.extentAfter > 400 || busy || refused != null || !_hasMore) return;
+    _more();
+  }
 
   @override
   void didUpdateWidget(PagedRows oldWidget) {
@@ -554,41 +593,117 @@ class PagedRowsState extends State<PagedRows> with Acts {
     });
   });
 
+  /// The last row of a register: the next page in the shape of the rows it will be, what went wrong with
+  /// the press that asks again, or the end. Nothing is gained by asking again for a page this account
+  /// may not read.
+  Widget _tail(BuildContext context) {
+    final failure = refused;
+
+    return MoreRows(
+      isReading: busy && _rows.isNotEmpty,
+      isEnd: !_hasMore,
+      says: failure == null
+          ? null
+          : Strings.of(context)(
+              failure.isForbidden
+                  ? 'state.forbidden'
+                  : failure.isOffline
+                  ? 'state.offline'
+                  : 'state.error',
+            ),
+      onAgain: failure == null || failure.isForbidden || busy ? null : _more,
+    );
+  }
+
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      if (widget.empty case final said? when _rows.isEmpty)
-        Padding(padding: pageRoom(context), child: said),
-      if (_rows.isNotEmpty) ?widget.head?.call(_rows),
-      if (_rows.isEmpty ? null : widget.together?.call(_rows) case final drawn?)
-        drawn
-      else
-        for (final row in _rows) ...[const Divider(), widget.row(row)],
-      if (_page < _of('last_page')) ...[
-        const Divider(),
-        TextButton(
-          onPressed: busy ? null : _more,
-          style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-          child: Text(Strings.of(context)('app.more')),
-        ),
-      ],
-      if (refusals.isNotEmpty)
-        Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 14), child: RefusalNote(refusals)),
-      if (widget.notes?.call(_rows) case final said? when said.isNotEmpty) ...[
-        const Divider(),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 4,
-            children: [
-              for (final note in said)
-                ProseText(note, style: Theme.of(context).textTheme.bodySmall),
-            ],
+  Widget build(BuildContext context) {
+    final drawn = _rows.isEmpty ? null : widget.together?.call(_rows);
+    final notes = widget.notes?.call(_rows) ?? const <String>[];
+
+    // A register with a line of its own carries its rows on one sheet: hairlines between them, the
+    // corners kept by the first and the last, and no box drawn around each row inside the box.
+    if (widget.line case final line?) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          line(_rows),
+          if (widget.empty case final said? when _rows.isEmpty) said,
+          if (_rows.isNotEmpty) ?widget.head?.call(_rows),
+          if (drawn != null)
+            drawn
+          else if (_rows.isNotEmpty)
+            Ground(
+              child: Container(
+                decoration: BoxDecoration(
+                  color: context.shades.tile,
+                  borderRadius: BorderRadius.circular(Corner.tile),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (at, row) in _rows.indexed) ...[
+                      if (at > 0) const Divider(indent: 18, endIndent: 18, height: 1),
+                      widget.row(row),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          // What went wrong with the next page is said by the last row, with the press that asks again,
+          // rather than by a note of its own above it.
+          _tail(context),
+          if (notes.isNotEmpty)
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(6, Space.two, 6, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 4,
+                children: [
+                  for (final note in notes)
+                    ProseText(note, style: Theme.of(context).textTheme.bodySmall),
+                ],
+              ),
+            ),
+        ],
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (widget.empty case final said? when _rows.isEmpty)
+          Padding(padding: pageRoom(context), child: said),
+        if (_rows.isNotEmpty) ?widget.head?.call(_rows),
+        if (drawn case final together?)
+          together
+        else
+          for (final row in _rows) ...[const Divider(), widget.row(row)],
+        if (_hasMore) ...[
+          const Divider(),
+          TextButton(
+            onPressed: busy ? null : _more,
+            style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+            child: Text(Strings.of(context)('app.more')),
           ),
-        ),
+        ],
+        if (refusals.isNotEmpty)
+          Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 14), child: RefusalNote(refusals)),
+        if (notes.isNotEmpty) ...[
+          const Divider(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 4,
+              children: [
+                for (final note in notes)
+                  ProseText(note, style: Theme.of(context).textTheme.bodySmall),
+              ],
+            ),
+          ),
+        ],
       ],
-    ],
-  );
+    );
+  }
 }

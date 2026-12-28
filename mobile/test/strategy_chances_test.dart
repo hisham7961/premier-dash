@@ -199,7 +199,7 @@ void main() {
       expect(screen.asked.last.query, containsPair('stage', 'open'));
       expect(screen.says('Stage: Open'), isTrue);
 
-      await screen.tap('Show all');
+      await screen.widen('Stage');
       expect(screen.asked.last.query, containsPair('stage', 'all'));
     });
 

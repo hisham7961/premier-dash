@@ -30,7 +30,7 @@ import 'package:premier_dashboard/core/secure_store.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
-import 'package:premier_dashboard/ui/kit/kit.dart' show ScopePick;
+import 'package:premier_dashboard/ui/kit/kit.dart' show ScopePick, StateLine;
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -332,17 +332,33 @@ class LegalScreen {
 
   static String _written(Text text) => text.data ?? text.textSpan?.toPlainText() ?? '';
 
-  static String _plain(Text text) => _written(text).replaceAll(RegExp('[\u2066-\u2069]'), '');
+  /// Without the marks that hold a figure together and without the space that holds a count to the word
+  /// it counts. Both are typesetting and neither is a word of the sentence: a test reads what is said,
+  /// and `strings_test.dart` is where it is held that the count and its word stay on one line.
+  static String _plain(Text text) =>
+      _written(text).replaceAll(RegExp('[\u2066-\u2069]'), '').replaceAll('\u00A0', ' ');
 
   Iterable<Text> get _texts => tester.widgetList<Text>(find.byType(Text));
 
   Iterable<String> get _lines => _texts.map(_written);
 
-  /// Every line on the screen, without the invisible marks that hold a figure together, and the name of every choice
-  /// that shows only what is chosen: its name is said to whoever hears the page.
+  /// Every line on the screen, without the invisible marks that hold a figure together, and every choice of
+  /// what the page is shown for, as whoever hears the page hears it: the name of the choice, then what it
+  /// is set to. The eye reads the value in the pill and the name from its place on the line; the ear is
+  /// told both, which is what `ScopePick` puts in its own label.
   List<String> get lines => [
     ..._texts.map(_plain),
-    for (final one in tester.widgetList<ScopePick>(find.byType(ScopePick))) one.label,
+    // What the one line of a register holds folded. A screen reader hears all of it at once and a finger
+    // opens it, so it is on the screen whether or not this test has pressed it.
+    for (final one in tester.widgetList<StateLine>(find.byType(StateLine)))
+      for (final caution in one.cautions) ...[
+        caution.title.replaceAll('\u00A0', ' '),
+        for (final said in caution.body.split('\n')) said.replaceAll('\u00A0', ' '),
+      ],
+    for (final one in tester.widgetList<ScopePick>(find.byType(ScopePick))) ...[
+      one.label,
+      '${one.label}: ${one.value}',
+    ],
   ];
 
   bool says(String words) => lines.any((line) => line.contains(words));
@@ -382,6 +398,21 @@ class LegalScreen {
         widget is Text && _plain(widget) == label || widget is ScopePick && widget.label == label,
     description: 'text "$label"',
   );
+
+  /// Takes back what one choice of a register's line narrows it to, by the press that choice carries. A
+  /// register is widened from the choice that narrowed it, which is where a reader's eye and thumb are,
+  /// and no longer from a button at the head of the sheet below.
+  Future<void> widen(String label) async {
+    final pick = find.byWidgetPredicate(
+      (widget) => widget is ScopePick && widget.label == label,
+      description: 'the choice "$label"',
+    );
+    expect(pick, findsWidgets, reason: 'no choice of the line says "$label"');
+    final clear = find.descendant(of: pick.last, matching: find.byType(IconButton));
+    expect(clear, findsWidgets, reason: 'the choice "$label" is not set, so there is nothing to take back');
+    await tester.tap(clear.last);
+    await settle();
+  }
 
   Future<void> tap(String label) async {
     final found = _saying(label);
