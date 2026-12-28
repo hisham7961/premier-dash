@@ -523,6 +523,18 @@ void main() {
       }
     }
 
+    /// Opens a pick of the register's line by what it says now, and chooses one of its sheet.
+    Future<void> pick(WidgetTester tester, String stands, String choose) async {
+      await tester.tap(find.text(stands).first);
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
+      await tester.tap(find.text(choose).last);
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
+    }
+
     Future<void> openFirstRow(WidgetTester tester) async {
       await tester.tap(find.byType(ExpansionTile).first);
       for (var i = 0; i < 10; i++) {
@@ -805,10 +817,16 @@ void main() {
       await open(tester, locale: 'ar');
 
       expect(find.text('أرصدة المخزون'), findsOneWidget);
-      expect(find.widgetWithText(ChoiceChip, 'حسب الصنف'), findsOneWidget);
+      // Which of the three questions the screen is answering is one pick on the register's own line.
+      expect(find.text('حسب الصنف'), findsOneWidget);
       expect(find.text('جزء منه بلا مستودع'), findsOneWidget);
       // The server writes its scope sentence in both languages; the phone shows the reader's
-      // own rather than translating one of its own.
+      // own rather than translating one of its own. It is the line the register opens with, said in full at a
+      // touch and to a screen reader at once.
+      await tester.tap(find.text('ما يُحتسب'));
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
       expect(find.textContaining('وهذا غير القول بأن رصيده صفر'), findsOneWidget);
 
       await openFirstRow(tester);
@@ -831,25 +849,18 @@ void main() {
       });
       await open(tester);
 
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Jebel Ali DC'));
-      for (var i = 0; i < 10; i++) {
-        await tester.pump(const Duration(milliseconds: 120));
-      }
+      // The warehouses and the three views are picks on the register's own line, and each opens a sheet of its
+      // choices: four warehouses wrapped onto three lines of a phone before a figure appeared.
+      await pick(tester, 'All warehouses', 'Jebel Ali DC');
       expect(client.queriesFor('/inventory/by-item').last['warehouse_id'], '35');
 
       // Both stock views honour it, so moving between them carries the reader's question.
-      await tester.tap(find.widgetWithText(ChoiceChip, 'By location'));
-      for (var i = 0; i < 10; i++) {
-        await tester.pump(const Duration(milliseconds: 120));
-      }
+      await pick(tester, 'By item', 'By location');
       expect(client.queriesFor('/inventory/balances').last['warehouse_id'], '35');
 
       // A batch's expiry belongs to the batch and not to the shelf it stands on, and
       // `/inventory/lots` has no warehouse to filter by.
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Batches'));
-      for (var i = 0; i < 10; i++) {
-        await tester.pump(const Duration(milliseconds: 120));
-      }
+      await pick(tester, 'By location', 'Batches');
       expect(client.queriesFor('/inventory/lots').last.containsKey('warehouse_id'), isFalse);
     });
   });

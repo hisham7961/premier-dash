@@ -32,7 +32,7 @@ class RegisterLine extends StatelessWidget {
     super.key,
     required this.shown,
     required this.total,
-    required this.counts,
+    this.counts,
     this.picks = const [],
     this.cautions = const [],
     this.act,
@@ -44,8 +44,10 @@ class RegisterLine extends StatelessWidget {
   /// How many the server says there are.
   final int total;
 
-  /// What is counted, in the reader's language and already in the plural of [total]: "1,179 invoices".
-  final String counts;
+  /// What is counted, in the reader's language and already in the plural of [total]: "1,179 invoices". Null
+  /// while the first page is still on its way: a register that has not been answered yet knows of no records,
+  /// and "no records" is not what a reader waiting for them should be told.
+  final String? counts;
 
   /// Whom and what the register is shown for. The last of them opens the rest.
   final List<Widget> picks;
@@ -60,9 +62,11 @@ class RegisterLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final said = shown >= total
+    final said = counts == null
+        ? null
+        : shown >= total
         ? counts
-        : strings('list.shownOf', {'shown': '$shown', 'total': counts});
+        : strings('list.shownOf', {'shown': '$shown', 'total': counts!});
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -73,19 +77,22 @@ class RegisterLine extends StatelessWidget {
             child: StateLine(cautions, act: act),
           ),
         if (picks.isNotEmpty) ScopeLine(picks),
-        Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(6, picks.isEmpty ? 0 : Space.two, 6, Space.two),
-          child: Semantics(
-            liveRegion: true,
-            child: Text(
-              said,
-              style: context.type.bodySmall?.copyWith(
-                fontSize: TypeStep.zero,
-                color: context.shades.text3,
+        if (said case final sentence?)
+          Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(6, picks.isEmpty ? 0 : Space.two, 6, Space.two),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                sentence,
+                style: context.type.bodySmall?.copyWith(
+                  fontSize: TypeStep.zero,
+                  color: context.shades.text3,
+                ),
               ),
             ),
-          ),
-        ),
+          )
+        else
+          const SizedBox(height: Space.two),
       ],
     );
   }

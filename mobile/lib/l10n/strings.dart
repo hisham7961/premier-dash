@@ -9348,6 +9348,13 @@ const Map<String, String> _en = {
   'deliveries.countedOne': '1 delivery',
   'stock.counted': '{n} items',
   'stock.countedOne': '1 item',
+  // The short names of the sentences a register's one line folds to. The sentences themselves are the
+  // server's own and are said in full when the line is opened.
+  'list.scopeTitle': 'What is counted',
+  // The label of a batch's own quantity, where the figure stands on its own and the sentence does not.
+  'stock.batchLabel': 'In this batch',
+  'list.figuresTitle': 'What the figures are',
+  'list.withheldTitle': 'What Odoo did not say',
   'list.shownOf': '{shown} of {total}',
   'list.toTop': 'Back to the first row',
   'list.narrow': 'Narrow',
@@ -24982,6 +24989,10 @@ const Map<String, String> _ar = {
   'stock.countedTwo': 'صنفان',
   'stock.countedFew': '{n} أصناف',
   'stock.countedMany': '{n} صنفاً',
+  'list.scopeTitle': 'ما يُحتسب',
+  'stock.batchLabel': 'في هذه الدفعة',
+  'list.figuresTitle': 'ما تعنيه الأرقام',
+  'list.withheldTitle': 'ما لم يقله أودو',
   'list.shownOf': '{shown} من {total}',
   'list.toTop': 'إلى أول سطر',
   'list.narrow': 'تضييق',

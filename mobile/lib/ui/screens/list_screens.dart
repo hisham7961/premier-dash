@@ -230,19 +230,71 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
+    final room = pageRoom(context);
+    final sides = EdgeInsets.only(left: room.left, right: room.right);
+
+    // One line for the whole head of a register: what is shown of how many, the picks that narrow it, and
+    // whatever has to be known before the rows are read. What was five rows on some of these screens — a view
+    // switch, a search box, a sentence about the view, a chip for the state of the answer, a bare count — is
+    // this. It stands in every state of the register, because the reader who narrowed a register to nothing is
+    // the reader who most needs the press that widens it again.
+    final head = RegisterLine(
+      shown: _items.length,
+      total: _total,
+      counts: _items.isEmpty && (_state == LoadState.loading || _state == LoadState.idle)
+          ? null
+          : widget.counts?.call(context, _total) ??
+                strings.plural('list.count', _total, {
+                  'n': Formats(Localizations.localeOf(context).languageCode).count(_total),
+                }),
+      picks: widget.picks,
+      cautions: [
+        ...?widget.cautions?.call(context, _meta),
+        // The same words `StaleNotice` says, on the register's own line instead of in a box of its own above it.
+        if (_notRefreshed case final ended?)
+          Caution(
+            title: strings('state.notRefreshed'),
+            body: strings(switch (ended) {
+              LoadState.forbidden => 'state.notRefreshedForbidden',
+              LoadState.offline => 'state.notRefreshedOffline',
+              _ => 'state.notRefreshedError',
+            }),
+            sign: switch (ended) {
+              LoadState.forbidden => Signs.lock,
+              LoadState.offline => Signs.wifiOff,
+              _ => Signs.syncOff,
+            },
+            news: switch (ended) {
+              LoadState.forbidden => News.calm,
+              LoadState.offline => News.watch,
+              _ => News.critical,
+            },
+          )
+        else if (_error != null && _error!.isOffline)
+          Caution(
+            title: strings('state.offline'),
+            body: strings('state.offlineBody'),
+            news: News.watch,
+          ),
+      ],
+      act: _notRefreshed == null || _replacing
+          ? null
+          : WordLink(strings('app.retry'), onPressed: refresh),
+    );
 
     if (_items.isEmpty && (_state == LoadState.loading || _state == LoadState.idle)) {
-      return ListView(padding: pageRoom(context), children: [Shape.rows(8)]);
+      return ListView(padding: pageRoom(context), children: [head, Shape.rows(8)]);
     }
 
     if (_items.isEmpty) {
       return RefreshIndicator(
         onRefresh: refresh,
         child: ListView(
-          padding: const EdgeInsets.all(24),
+          padding: pageRoom(context),
           children: [
+            head,
             if (_state == LoadState.empty) ?widget.above,
-            const SizedBox(height: 60),
+            const SizedBox(height: Space.six),
             StateBlock(
               state: _state == LoadState.empty ? LoadState.empty : _state,
               title: _state == LoadState.empty ? widget.emptyText : null,
@@ -252,9 +304,6 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
         ),
       );
     }
-
-    final room = pageRoom(context);
-    final sides = EdgeInsets.only(left: room.left, right: room.right);
 
     final register = RefreshIndicator(
       onRefresh: refresh,
@@ -272,53 +321,7 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
                     Padding(padding: const EdgeInsets.only(bottom: 14), child: above),
                   if (widget.header != null) widget.header!,
                   ?widget.metaHeader?.call(context, _meta),
-                  // One line for the whole head of a register: what is shown of how many, the picks that
-                  // narrow it, and whatever has to be known before the rows are read. What was five rows on
-                  // some of these screens — a view switch, a search box, a sentence about the view, a chip for
-                  // the state of the answer, a bare count — is this.
-                  RegisterLine(
-                    shown: _items.length,
-                    total: _total,
-                    counts:
-                        widget.counts?.call(context, _total) ??
-                        strings.plural('list.count', _total, {
-                          'n': Formats(Localizations.localeOf(context).languageCode).count(_total),
-                        }),
-                    picks: widget.picks,
-                    cautions: [
-                      ...?widget.cautions?.call(context, _meta),
-                      // The same words `StaleNotice` says, on the register's own line instead of in a box
-                      // of its own above it.
-                      if (_notRefreshed case final ended?)
-                        Caution(
-                          title: strings('state.notRefreshed'),
-                          body: strings(switch (ended) {
-                            LoadState.forbidden => 'state.notRefreshedForbidden',
-                            LoadState.offline => 'state.notRefreshedOffline',
-                            _ => 'state.notRefreshedError',
-                          }),
-                          sign: switch (ended) {
-                            LoadState.forbidden => Signs.lock,
-                            LoadState.offline => Signs.wifiOff,
-                            _ => Signs.syncOff,
-                          },
-                          news: switch (ended) {
-                            LoadState.forbidden => News.calm,
-                            LoadState.offline => News.watch,
-                            _ => News.critical,
-                          },
-                        )
-                      else if (_error != null && _error!.isOffline)
-                        Caution(
-                          title: strings('state.offline'),
-                          body: strings('state.offlineBody'),
-                          news: News.watch,
-                        ),
-                    ],
-                    act: _notRefreshed == null || _replacing
-                        ? null
-                        : WordLink(strings('app.retry'), onPressed: refresh),
-                  ),
+                  head,
                 ],
               ),
             ),
