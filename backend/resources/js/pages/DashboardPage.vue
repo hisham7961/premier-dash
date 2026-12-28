@@ -362,13 +362,13 @@ watch(() => filters.query, loadAll, { deep: true });
             </TileGrid>
 
             <TileGrid>
-                <Tile :title="t('dashboard.heroLabel')" :wide="3" hue="teal" to="/orders">
+                <Tile :title="t('dashboard.heroLabel')" :wide="3" tint="teal" to="/orders">
                     <p class="say"><strong><FigureText :metric="hero?.current" :show-currency="false" reason /></strong><ChangeBadge v-if="hero" :percent="hero.percent" :points="hero.points" :direction="hero.direction" :favourable="hero.favourable" /></p>
                     <Pillars v-if="course.length" :label="t('dashboard.trend')" :items="course" :lit="best" hue="teal" :say="short" :height="74" :gap="course.length > 14 ? 2 : 4" />
                 </Tile>
 
                 <!-- What was reached against what was planned: a lap is the plan, and four times the plan goes round four times. -->
-                <Tile :title="t('targets.title')" :wide="3" hue="lime" :to="maySetTargets ? '/targets' : null">
+                <Tile :title="t('targets.title')" :wide="3" tint="lime" :to="maySetTargets ? '/targets' : null">
                     <div v-if="targets.length" class="goal">
                         <Laps :label="`${targets[0].name}: ${targets[0].percent?.value ?? ''}%`" :share="targets[0].percent?.value ? Number(targets[0].percent.value) / 100 : null" :size="136" :thick="10" />
                         <div class="goal__say">
@@ -383,33 +383,33 @@ watch(() => filters.query, loadAll, { deep: true });
                     </StateBlock>
                 </Tile>
 
-                <Tile v-if="categories.length" :title="t('current.categories')" :wide="3" hue="gold">
+                <Tile v-if="categories.length" :title="t('current.categories')" :wide="3" tint="gold">
                     <div class="ringed">
                         <Ring v-model:near="nearCategory" :label="t('current.categories')" :parts="categories" :size="136" :thick="26"><b v-if="shownCategory" class="num ringed__mid">{{ short(nearCategory === null ? sold.totals.value.revenue?.value : shownCategory.value) }}</b></Ring>
                         <ul class="keys"><li v-for="one in categories.slice(0, 6)" :key="one.key" :class="{ 'is-quiet': nearCategory !== null && nearCategory !== one.key }" @pointerenter="nearCategory = one.key" @pointerleave="nearCategory = null"><i :style="{ '--a': `var(--${one.hue}-a)`, '--b': `var(--${one.hue}-b)` }" /><span dir="auto">{{ one.name }}</span></li></ul>
                     </div>
                 </Tile>
 
-                <Tile v-if="ages.length" :title="t('dashboard.receivables')" :wide="3" hue="coral" to="/finance">
+                <Tile v-if="ages.length" :title="t('dashboard.receivables')" :wide="3" tint="coral" to="/finance">
                     <p class="say"><strong><FigureText :metric="position.receivables" :show-currency="false" reason /></strong></p>
                     <Strata class="ages" :label="t('finance.ageing')" :parts="ages" :say="short" :height="38" :columns="3" stacked />
                 </Tile>
             </TileGrid>
 
             <TileGrid>
-                <Tile v-if="cash" :title="t('current.cashAhead')" :wide="4" hue="aqua">
+                <Tile v-if="cash" :title="t('current.cashAhead')" :wide="4" tint="aqua">
                     <p class="say"><strong><FigureText :metric="position.cash" :show-currency="false" reason /></strong><span class="say__low">{{ t('current.lowest') }} <b class="num">{{ short(cash.lowest?.value) }}</b></span></p>
                     <WaterLine :label="t('current.cashAhead')" :points="cash.points" :say="short" :height="118" />
                 </Tile>
-                <Tile v-if="pairs.length > 1" :title="t('current.came')" :wide="3" hue="sky">
+                <Tile v-if="pairs.length > 1" :title="t('current.came')" :wide="3" tint="sky">
                     <Pillars :label="t('current.came')" :items="pairs" hue="sky" under-hue="gold" :say="short" :height="106" :lit="pairs[pairs.length - 1].key" :gap="4" />
                 </Tile>
-                <Tile :title="t('current.bought')" :wide="2" hue="teal" to="/customers">
+                <Tile :title="t('current.bought')" :wide="2" tint="teal" to="/customers">
                     <p class="say"><strong class="say__big"><FigureText :metric="payload?.customers?.total" kind="count" reason /></strong></p>
                     <div v-if="dots.length" class="dots" aria-hidden="true"><i v-for="(dot, n) in dots" :key="n" :class="`dot--${dot}`" :style="{ '--n': n }" /></div>
                     <p class="split"><span v-for="one in customers.slice(0, 2)" :key="one.key" :class="`split--${one.key}`">{{ one.label }} <b><FigureText :metric="one.metric" kind="count" /></b></span></p>
                 </Tile>
-                <Tile v-if="windows.length" :title="t('current.shelf')" :wide="3" hue="sand" to="/stock">
+                <Tile v-if="windows.length" :title="t('current.shelf')" :wide="3" tint="sand" to="/stock">
                     <p class="say"><strong><FigureText :metric="position.stock_value" :show-currency="false" reason /></strong></p>
                     <Strata :label="t('current.shelf')" :parts="windows" :say="short" :height="38" :columns="3" stacked />
                 </Tile>
