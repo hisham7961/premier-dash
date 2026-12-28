@@ -11,13 +11,25 @@ import { useRoute, useRouter } from 'vue-router';
 import { adoptQuery } from '../lib/listState.js';
 import { useFilterStore } from '../stores/filters.js';
 
-export function useListQuery({ defaults = {}, onChange = null } = {}) {
+/**
+ * @param {object} options
+ * @param {object} options.defaults the page's own page size, sort and filters
+ * @param {?Function} options.onChange called when any of them moves
+ * @param {string[]} options.aside words of the address that belong to somebody else — which row of the register is
+ *   open beside it (`useInAddress`) — and are neither adopted as filters nor sent to the endpoint. Without this the
+ *   list would send them as filters and write back the one it read when the page opened, long after another row was
+ *   chosen. Narrowing or turning the page drops them, because the row that was open is not in the list any more.
+ */
+export function useListQuery({ defaults = {}, onChange = null, aside = [] } = {}) {
     const route = useRoute();
     const router = useRouter();
 
     const base = { page: 1, per_page: 25, sort: null, direction: null, ...defaults };
 
-    const query = reactive({ ...base, ...adoptQuery(route.query, base) });
+    const adopted = adoptQuery(route.query, base);
+    aside.forEach((key) => { delete adopted[key]; });
+
+    const query = reactive({ ...base, ...adopted });
 
     function push() {
         const next = {};

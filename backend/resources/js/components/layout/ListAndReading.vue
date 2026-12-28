@@ -14,7 +14,7 @@
  * In a wide window the first row is open until one is chosen, and the arrows go through the rows. In a small one the row opens
  * in the place of the list, with the way back above it. Enter goes into the record, Escape back to its row.
  */
-import { computed, nextTick, ref } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import UiIcon from '../UiIcon.vue';
 import { useNarrow } from '../../composables/useNarrow.js';
 import { useI18n } from '../../i18n/index.js';
@@ -27,7 +27,7 @@ const props = defineProps({
     keyOf: { type: Function, default: (item) => item.id },
     nameOf: { type: Function, required: true },
 });
-const emit = defineEmits(['update:chosen']);
+const emit = defineEmits(['update:chosen', 'reading']);
 
 const { t } = useI18n();
 const narrow = useNarrow();
@@ -39,6 +39,13 @@ const same = (item, key) => String(props.keyOf(item)) === String(key);
 const named = computed(() => (props.chosen === null ? null : props.items.find((item) => same(item, props.chosen)) ?? null));
 const shown = computed(() => named.value ?? (narrow.value ? null : props.items[0] ?? null));
 const isOver = computed(() => narrow.value && shown.value !== null);
+
+/*
+ * Which row is being read, told to whoever has to fetch it. Not the same as `chosen`: in a wide window the first row
+ * is read before anybody chooses one, and putting that row into the address would make every link to the list a link
+ * to its first row.
+ */
+watch(shown, (item) => emit('reading', item === null ? null : props.keyOf(item)), { immediate: true });
 const rows = () => [...list.value?.querySelectorAll('[data-row]') ?? []];
 
 async function choose(item, { into = false } = {}) {
@@ -90,7 +97,7 @@ function onKeydown(event) {
 .both__bar { padding: var(--space-3); border-block-end: 1px solid var(--line); }
 .both__rows { margin: 0; padding: 0; list-style: none; }
 .both__rows li + li { border-block-start: 1px solid var(--line); }
-.both__row { display: block; inline-size: 100%; min-height: 56px; padding: var(--space-3) var(--table-inset); border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; transition: background-color var(--time-quick) var(--spring); }
+.both__row { display: block; inline-size: 100%; min-height: 52px; padding: var(--space-2) var(--table-inset); border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; transition: background-color var(--time-quick) var(--spring); }
 .both__row:hover { background: var(--control); }
 .both__row:focus-visible { outline-offset: -2px; }
 .both__foot { padding: var(--space-3) var(--table-inset); border-block-start: 1px solid var(--line); }
@@ -98,10 +105,16 @@ function onKeydown(event) {
 .both__reading:focus-visible { box-shadow: inset 0 0 0 2px var(--signal-ink); }
 html:not([dir='rtl']) .both__mark { transform: scaleX(-1); }
 .both__back { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; margin: calc(var(--space-3) * -1) 0 var(--space-2); padding: 0; border: 0; background: none; color: var(--text-2); font: inherit; font-size: var(--type-1); cursor: pointer; }
-@media (max-width: 640px) { .both { --table-inset: var(--space-4); } .both__reading { padding: var(--space-4); } }
+/* A row on a handset is the only control there is, so it keeps the height a thumb needs. */
+@media (max-width: 640px) { .both { --table-inset: var(--space-4); } .both__row { min-height: 56px; padding-block: var(--space-3); } .both__reading { padding: var(--space-4); } }
 @media (min-width: 900px) {
     .both:has(.both__reading) { display: grid; grid-template-columns: minmax(300px, 5fr) minmax(0, 8fr); align-items: start; }
-    .both__reading { position: sticky; inset-block-start: var(--space-3); max-block-size: calc(100dvh - var(--space-5)); overflow: auto; overscroll-behavior: contain; }
+    /*
+     * The record keeps its place while the list is run down, and it is not a scrolling box of its own: one page, one
+     * scrollbar. A record taller than the window simply scrolls with the page until its foot, which is what sticky
+     * does, instead of asking the reader to find out which of two boxes their wheel is over.
+     */
+    .both__reading { position: sticky; inset-block-start: var(--space-3); }
     .both:has(.both__reading) .both__list { align-self: stretch; border-inline-end: 1px solid var(--line); }
     .both__row[aria-current] { background: var(--up); }
 }

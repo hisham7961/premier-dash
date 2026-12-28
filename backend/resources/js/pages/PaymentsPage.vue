@@ -1,36 +1,42 @@
 <script setup>
 /*
- * Payments — money that actually moved.
+ * Payments (T3 register) — money that actually moved.
  *
- * The one thing this screen must not do is quietly disagree with the bank. Transfers
- * between the business's own accounts are not receipts from anybody and are left out by
- * default, so the note under the filters says so and the switch brings them back. Hiding
- * rows without saying which, or why, is how a list stops being trusted.
+ * The question: what came in, what went out, and what has not been matched to anything?
  *
- * Every amount is in the currency the payment was made in. There is deliberately no
- * converted column beside it: the mirror holds no converted figure for a payment, and the
- * collections total that is converted lives on the Finance screen, computed by the shared
- * engine. The note under the filters says both of those things rather than leaving a reader
- * to add a mixed column up.
+ * That last is what the register leads with. A payment Odoo has not matched against an invoice is money whose home
+ * nobody has found, and the server counts them under the filter it already takes.
+ *
+ * The one thing this screen must not do is quietly disagree with the bank. Transfers between the business's own
+ * accounts are not receipts from anybody and are left out by default, so the register's note says so and the switch
+ * brings them back; payments Odoo never classified either way are counted in the note rather than dropped in silence.
+ *
+ * Every amount is in the currency the payment was made in. There is deliberately no converted figure beside it: the
+ * mirror holds none for a payment, and the converted collections total lives on the Finance screen, computed by the
+ * shared engine.
+ *
+ * A row opens beside the list and stands in the address (`?open=`). `/payments/:id` draws the same record.
  */
 import { computed, onMounted } from 'vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import FilterBar from '../components/legal/FilterBar.vue';
-import NoteLine from '../components/ui/NoteLine.vue';
-import UiCard from '../components/UiCard.vue';
 import UiField from '../components/UiField.vue';
 import UiInput from '../components/UiInput.vue';
 import UiSelect from '../components/UiSelect.vue';
 import UiSwitch from '../components/UiSwitch.vue';
-import DataTable from '../components/DataTable.vue';
+import FigureText from '../components/ui/FigureText.vue';
+import ListAndReading from '../components/layout/ListAndReading.vue';
+import Register from '../components/layout/Register.vue';
+import RowLine from '../components/layout/RowLine.vue';
+import PaymentRecord from '../components/records/PaymentRecord.vue';
+import StateBlock from '../components/StateBlock.vue';
 import TablePager from '../components/TablePager.vue';
-import StatusChip from '../components/StatusChip.vue';
 import CompanyChip from '../components/CompanyChip.vue';
-import MoneyText from '../components/MoneyText.vue';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useListQuery } from '../composables/useListQuery.js';
+import { useOpened } from '../composables/useOpened.js';
 import { useCompanyChips } from '../composables/companyChips.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useI18n } from '../i18n/index.js';
@@ -40,8 +46,11 @@ import { moneyDecimals } from '../lib/money.js';
 const auth = useAuthStore();
 const { t, tn, locale } = useI18n();
 
-const { query, params, setPage, setPerPage, setSort, setFilter } = useListQuery({
+const switchedOn = (value) => value === '1' || value === 1 || value === true;
+
+const { query, params, setPage, setPerPage, setFilter } = useListQuery({
     defaults: { sort: 'date', direction: 'desc' },
+    aside: ['open'],
     onChange: () => load(),
 });
 
@@ -55,153 +64,161 @@ const { data, state, load, blocked } = useResource((signal) => {
 const rows = computed(() => data.value?.data ?? []);
 const meta = computed(() => data.value?.meta ?? null);
 
+/* How many are still unmatched: the same address under the filter it already takes, asked for one row so only its count comes back. */
+const loose = useResource((signal) => records.payments({ reconciled: 0, per_page: 1 }, signal));
+const looseCount = computed(() => loose.data.value?.meta?.total ?? null);
+
 /* The server writes these sentences in both languages; show the reader's own. */
 const note = (key) => computed(() => (locale.value === 'ar' ? meta.value?.[`${key}_ar`] : meta.value?.[key]));
 const scopeNote = note('scope_note');
 const amountsNote = note('amounts_note');
 
 /*
- * Payments Odoo never classified either way. The server withholds them from a list headed
- * "payments" unless transfers are asked for, which is the safe direction — an unclassified
- * payment cannot be added into collections — but a list that simply came back shorter would
- * disagree with the bank statement for a reason nothing on screen explained. The count is a
- * number rather than a finished sentence so it reads correctly in Arabic, where "two" is its
- * own form.
+ * Payments Odoo never classified either way. The server withholds them from a list headed "payments" unless transfers
+ * are asked for, which is the safe direction — an unclassified payment cannot be added into collections — but a list
+ * that simply came back shorter would disagree with the bank statement for a reason nothing on screen explained.
  */
 const unclassified = computed(() => meta.value?.unclassified_transfers ?? 0);
-const unclassifiedNote = computed(() =>
-    unclassified.value === 0
-        ? null
-        : tn(
-              switchedOn(query.include_internal_transfers)
-                  ? 'payments.unclassifiedShown'
-                  : 'payments.unclassifiedWithheld',
-              unclassified.value,
-          ),
-);
+const unclassifiedNote = computed(() => (unclassified.value === 0
+    ? null
+    : tn(switchedOn(query.include_internal_transfers) ? 'payments.unclassifiedShown' : 'payments.unclassifiedWithheld', unclassified.value)));
+
+const notes = computed(() => [unclassifiedNote.value, scopeNote.value, amountsNote.value]);
 
 /*
- * Note 6's company label. Money received is the figure the owner checks first and the one that
- * most needs an owner: a payment of the same amount from the same counterparty can land in
- * either of two of his companies, and the row carried nothing that said which.
- *
- * Only while the scope covers more than one company — see `composables/companyChips.js`.
+ * Note 6's company label. Money received is the figure the owner checks first and the one that most needs an owner: a
+ * payment of the same amount from the same counterparty can land in either of two of his companies.
  */
 const { showCompanyChips } = useCompanyChips();
 
-const columns = computed(() => [
-    { key: 'number', label: t('payments.number'), sortable: true, mono: true },
-    ...(showCompanyChips.value ? [{ key: 'company', label: t('recordSource.company') }] : []),
-    // Pinned: `DataTable` reads the first non-mono, non-numeric column as the heading of its
-    // phone card, and the company would otherwise displace the counterparty there.
-    { key: 'partner', label: t('payments.partner'), sortable: true, primary: true },
-    { key: 'date', label: t('payments.date'), sortable: true, nowrap: true },
-    { key: 'kind', label: t('payments.kind'), align: 'center' },
-    { key: 'amount', label: t('payments.amount'), sortable: true, align: 'end', numeric: true },
+/* The narrowings worth a press, each one a filter the endpoint already takes and a role that opens it. */
+const LENSES = computed(() => [
+    { key: 'all', set: { reconciled: null, payment_type: null } },
+    { key: 'unmatched', set: { reconciled: 0, payment_type: null } },
+    ...(auth.can('finance.view_receivables') ? [{ key: 'inbound', set: { reconciled: null, payment_type: 'inbound' } }] : []),
+    ...(auth.can('finance.view_payables') ? [{ key: 'outbound', set: { reconciled: null, payment_type: 'outbound' } }] : []),
 ]);
+
+const asText = (value) => (value === null || value === undefined || value === '' ? null : String(value));
+const on = computed(() => LENSES.value.find((lens) => Object.entries(lens.set)
+    .every(([key, value]) => asText(query[key]) === asText(value)))?.key ?? null);
+
+const lenses = computed(() => LENSES.value.map((lens) => ({ key: lens.key, label: t(`payments.lenses.${lens.key}`), held: null })));
+
+function choose(key) {
+    const lens = LENSES.value.find((one) => one.key === key);
+    if (!lens) return;
+    Object.entries(lens.set).forEach(([field, value]) => setFilter(field, value));
+}
 
 const typeOptions = computed(() => {
     const options = [];
     if (auth.can('finance.view_receivables')) options.push({ value: 'inbound', label: t('payments.inbound') });
     if (auth.can('finance.view_payables')) options.push({ value: 'outbound', label: t('payments.outbound') });
-
     // "All" only means something when there is more than one kind to choose between.
     return options.length > 1 ? [{ value: '', label: t('payments.allTypes') }, ...options] : options;
 });
 
 const stateOptions = computed(() => [
     { value: '', label: t('payments.settledOnly') },
-    ...['draft', 'in_process', 'paid', 'reconciled', 'posted', 'cancel', 'rejected'].map((key) => ({
-        value: key,
-        label: t(`payments.states.${key}`, {}, key),
-    })),
+    ...['draft', 'in_process', 'paid', 'reconciled', 'posted', 'cancel', 'rejected'].map((key) => ({ value: key, label: t(`payments.states.${key}`, {}, key) })),
 ]);
 
-const switchedOn = (value) => value === '1' || value === 1 || value === true;
+/*
+ * Which way the money went, and what is not ordinary about it. Direction is the one thing that differs between any two
+ * rows of this register, so unlike the other registers it is said on every row; the server sends a magnitude either
+ * way and nothing here turns it into a signed figure. A transfer between the business's own accounts, or one Odoo
+ * never classified, is worth its word too, because it changes what the amount means.
+ *
+ * Both stand at the end of the row's second line rather than after the reference, where a long reference and a date
+ * had already filled the line and pushed the word onto a third.
+ */
+const standingOf = (row) => [
+    t(row.payment_type === 'inbound' ? 'payments.inbound' : 'payments.outbound'),
+    row.is_internal_transfer ? t('payments.transfer') : null,
+    row.is_internal_transfer === null ? t('payments.transferUnknown') : null,
+].filter(Boolean);
 
-onMounted(load);
+const opened = useOpened('open', (id) => records.payment(id));
+const payment = computed(() => opened.data.value?.data ?? null);
+
+onMounted(() => {
+    load();
+    loose.load();
+});
 </script>
 
 <template>
     <PageBody>
         <PageHeader :title="t('payments.title')" />
 
-        <FilterBar>
-            <UiField :label="t('app.search')">
-                <UiInput
-                    :model-value="query.search ?? ''"
-                    :placeholder="t('app.search')"
-                    @update:model-value="setFilter('search', $event)"
-                    type="search"
-                />
-            </UiField>
-            <UiSelect
-                v-if="typeOptions.length > 1"
-                :model-value="query.payment_type ?? ''"
-                :options="typeOptions"
-                @update:model-value="setFilter('payment_type', $event)"
-            />
-            <UiSelect
-                :model-value="query.state ?? ''"
-                :options="stateOptions"
-                @update:model-value="setFilter('state', $event)"
-            />
-            <UiSwitch
-                :model-value="switchedOn(query.include_internal_transfers)"
-                :label="t('payments.includeTransfers')"
-                @update:model-value="setFilter('include_internal_transfers', $event ? 1 : null)"
-            />
-        </FilterBar>
-        <NoteLine marked :notes="[unclassifiedNote, scopeNote, amountsNote]" />
+        <StateBlock v-if="blocked" :state="state" page @retry="load" />
 
-        <UiCard :padded="false">
-            <DataTable
-                :columns="columns"
-                :rows="rows"
-                :sort="meta?.sort"
-                :direction="meta?.direction"
-                :loading="state === 'loading' && !rows.length"
-                :state="state"
-                :empty-text="t('payments.empty')"
-                :row-to="(row) => `/payments/${row.id}`"
-                @sort="setSort"
-                @retry="load"
-            >
-                <template #cell-company="{ row }">
-                    <CompanyChip :company-id="row.company_id" size="sm" :labelled="false" />
-                </template>
-                <template #cell-partner="{ row }"><bdi>{{ row.partner?.name ?? '—' }}</bdi></template>
-                <template #cell-date="{ row }">{{ formatDate(row.date, locale) }}</template>
-                <template #cell-kind="{ row }">
-                    <StatusChip
-                        :tone="row.payment_type === 'inbound' ? 'positive' : 'neutral'"
-                        :label="t(row.payment_type === 'inbound' ? 'payments.inbound' : 'payments.outbound')"
+        <Register
+            v-else
+            :label="t('payments.title')"
+            :noun="t('payments.title')"
+            :held="meta?.total ?? null"
+            :notes="notes"
+            :exception="{ key: 'unmatched', label: t('payments.unmatched'), held: looseCount, lens: 'unmatched' }"
+            :lenses="lenses"
+            :on="on"
+            @lens="choose"
+        >
+            <template #bar>
+                <FilterBar>
+                    <UiField :label="t('app.search')">
+                        <UiInput :model-value="query.search ?? ''" :placeholder="t('app.search')" type="search" @update:model-value="setFilter('search', $event)" />
+                    </UiField>
+                    <UiField v-if="typeOptions.length > 1" :label="t('payments.kind')">
+                        <UiSelect :model-value="query.payment_type ?? ''" :options="typeOptions" @update:model-value="setFilter('payment_type', $event)" />
+                    </UiField>
+                    <UiField :label="t('payments.state')">
+                        <UiSelect :model-value="query.state ?? ''" :options="stateOptions" @update:model-value="setFilter('state', $event)" />
+                    </UiField>
+                    <UiSwitch
+                        :model-value="switchedOn(query.include_internal_transfers)"
+                        :label="t('payments.includeTransfers')"
+                        @update:model-value="setFilter('include_internal_transfers', $event ? 1 : null)"
                     />
-                    <StatusChip
-                        v-if="row.is_internal_transfer"
-                        tone="warning"
-                        :label="t('payments.transfer')"
-                        class="chip-after"
-                    />
-                    <StatusChip
-                        v-else-if="row.is_internal_transfer === null"
-                        tone="neutral"
-                        :label="t('payments.transferUnknown')"
-                        class="chip-after"
-                    />
-                </template>
-                <template #cell-amount="{ row }">
-                    <MoneyText :value="row.amount" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals)" />
-                </template>
-            </DataTable>
-
-            <template #footer>
-                <TablePager :meta="meta" @page="setPage" @per-page="setPerPage" />
+                </FilterBar>
             </template>
-        </UiCard>
+
+            <ListAndReading
+                v-model:chosen="opened.open.value"
+                :items="rows"
+                :label="t('payments.title')"
+                :name-of="(row) => row.number"
+                @reading="opened.reads"
+            >
+                <template #item="{ item }">
+                    <RowLine
+                        :name="item.partner?.name ?? '—'"
+                        :name-label="t('payments.partner')"
+                        :mark="item.number"
+                        :when="formatDate(item.date, locale)"
+                        :standing="standingOf(item)"
+                        :figure-label="t('payments.amount')"
+                    >
+                        <FigureText :value="item.amount" :currency="item.currency" :decimals="moneyDecimals(item.currency_decimals)" />
+                        <template #under>
+                            <CompanyChip v-if="showCompanyChips" :company-id="item.company_id" size="sm" :labelled="false" />
+                        </template>
+                    </RowLine>
+                </template>
+
+                <template #nothing>
+                    <StateBlock :state="state === 'loading' ? 'loading' : 'empty'" :rows="6" :body="state === 'loading' ? null : t('payments.empty')" :retryable="false" />
+                </template>
+
+                <template #reading="{ item }">
+                    <StateBlock v-if="opened.blocked.value" :state="opened.error.value?.status === 404 ? 'missing' : opened.state.value" @retry="opened.load" />
+                    <StateBlock v-else-if="!payment || String(payment.id) !== String(item.id)" state="loading" :rows="5" />
+                    <PaymentRecord v-else :payment="payment" in-list />
+                </template>
+
+                <template #foot><TablePager :meta="meta" @page="setPage" @per-page="setPerPage" /></template>
+            </ListAndReading>
+        </Register>
     </PageBody>
 </template>
-
-<style scoped>
-.chip-after { margin-inline-start: var(--space-2); }
-</style>

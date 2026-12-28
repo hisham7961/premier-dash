@@ -1,30 +1,40 @@
 <script setup>
 /*
- * Invoices.
+ * Invoices (T3 register).
  *
- * Two currencies are in play and the table names both. The document total is what the
- * invoice itself shows; the signed total is Odoo's own conversion into the company's
- * currency and carries the sign that makes credit notes subtract. They are never put in
- * one column — an OMR invoice of 4,748 has a signed total of 45,310 AED, and a reader
- * totalling a mixed column would be adding two different currencies.
+ * The question: what is owed to this business, which of it is late, and what is this document?
+ *
+ * What leads is how much of the register is overdue — the server counts it under a filter it already takes — and not
+ * the first page of rows. A row carries what is still outstanding on the document, in the document's own currency,
+ * and the day it fell due; where the server itself counted days overdue, that is the row's one word.
+ *
+ * Two currencies are in play and neither list nor record puts them in one column: the document total is what the
+ * invoice itself shows, and the signed total is Odoo's own conversion into the company's currency with the sign that
+ * makes credit notes subtract. An OMR invoice of 4,748 has a signed total of 45,310 AED, and a reader totalling a
+ * mixed column would be adding two different currencies.
+ *
+ * A row opens beside the list and stands in the address (`?open=`). `/invoices/:id` is unchanged and draws the same
+ * record.
  */
 import { computed, onMounted } from 'vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import FilterBar from '../components/legal/FilterBar.vue';
-import UiCard from '../components/UiCard.vue';
 import UiField from '../components/UiField.vue';
 import UiInput from '../components/UiInput.vue';
 import UiSelect from '../components/UiSelect.vue';
-import UiSwitch from '../components/UiSwitch.vue';
-import DataTable from '../components/DataTable.vue';
+import FigureText from '../components/ui/FigureText.vue';
+import ListAndReading from '../components/layout/ListAndReading.vue';
+import Register from '../components/layout/Register.vue';
+import RowLine from '../components/layout/RowLine.vue';
+import InvoiceRecord from '../components/records/InvoiceRecord.vue';
+import StateBlock from '../components/StateBlock.vue';
 import TablePager from '../components/TablePager.vue';
-import StatusChip from '../components/StatusChip.vue';
 import CompanyChip from '../components/CompanyChip.vue';
-import MoneyText from '../components/MoneyText.vue';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useListQuery } from '../composables/useListQuery.js';
+import { useOpened } from '../composables/useOpened.js';
 import { useCompanyChips } from '../composables/companyChips.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useTerminologyStore } from '../stores/terminology.js';
@@ -36,16 +46,15 @@ const auth = useAuthStore();
 const { t, tn, locale } = useI18n();
 
 /*
- * What this business calls the person it invoices — V3 §15. The same word the orders list
- * heads its own column with: a retail install reads Shopper on both, a SaaS install Subscriber
- * on both, and an unclassified one Customer on both. Renaming one list and not the other is
- * the half-translated screen §15 is not worth having.
+ * What this business calls the person it invoices — V3 §15. The same word the orders list heads its own column with:
+ * renaming one list and not the other is the half-translated screen §15 is not worth having.
  */
 const terminology = useTerminologyStore();
 terminology.load();
 
-const { query, params, setPage, setPerPage, setSort, setFilter } = useListQuery({
+const { query, params, setPage, setPerPage, setFilter } = useListQuery({
     defaults: { sort: 'date', direction: 'desc' },
+    aside: ['open'],
     onChange: () => load(),
 });
 
@@ -58,31 +67,36 @@ const { data, state, load, blocked } = useResource((signal) => {
 const rows = computed(() => data.value?.data ?? []);
 const meta = computed(() => data.value?.meta ?? null);
 
+/* How many of them are late: the same address under the filter it already takes, asked for one row so only its count comes back. */
+const late = useResource((signal) => records.invoices({ overdue: 1, per_page: 1 }, signal));
+const lateCount = computed(() => late.data.value?.meta?.total ?? null);
+
 /*
- * Note 6's company label, on a list that genuinely spans companies: an invoice number is
- * unique inside one Odoo account and nothing more, so two of the owner's companies can both
- * hold a document numbered INV/2026/0041 and the reader cannot tell the rows apart.
- *
- * The column is the second one, beside the number it qualifies, rather than at the far end
- * past the money — the reader's eye is on the identifier when it asks whose row this is. It
- * appears only when the scope covers more than one company; `composables/companyChips.js`
- * holds that rule for every list in the client.
+ * Note 6's company label, on a list that genuinely spans companies: an invoice number is unique inside one Odoo
+ * account and nothing more, so two of the owner's companies can both hold a document numbered INV/2026/0041 and the
+ * reader cannot tell the rows apart.
  */
 const { showCompanyChips } = useCompanyChips();
 
-const columns = computed(() => [
-    { key: 'number', label: t('invoices.number'), sortable: true, mono: true },
-    ...(showCompanyChips.value ? [{ key: 'company', label: t('recordSource.company') }] : []),
-    // Pinned, because the column above is neither mono nor numeric and `DataTable` otherwise
-    // takes the first such column as the heading of the card it draws on a phone: the company
-    // would become the card's title and the customer a line in its body.
-    { key: 'customer', label: terminology.term('customer', t('invoices.customer')), sortable: true, primary: true },
-    { key: 'date', label: t('invoices.date'), sortable: true, nowrap: true },
-    { key: 'due_date', label: t('invoices.dueDate'), sortable: true, nowrap: true },
-    { key: 'payment_state', label: t('invoices.paymentState'), align: 'center' },
-    { key: 'amount', label: t('invoices.total'), sortable: true, align: 'end', numeric: true },
-    { key: 'outstanding', label: t('invoices.outstanding'), sortable: true, align: 'end', numeric: true },
-]);
+/* The narrowings worth a press, each one a filter the endpoint already takes. */
+const LENSES = [
+    { key: 'all', set: { overdue: null, payment_state: null, move_type: null } },
+    { key: 'overdue', set: { overdue: 1, payment_state: null, move_type: null } },
+    { key: 'unpaid', set: { overdue: null, payment_state: 'not_paid', move_type: null } },
+    { key: 'credit', set: { overdue: null, payment_state: null, move_type: 'out_refund' } },
+];
+
+const asText = (value) => (value === null || value === undefined || value === '' ? null : String(value));
+const on = computed(() => LENSES.find((lens) => Object.entries(lens.set)
+    .every(([key, value]) => asText(query[key]) === asText(value)))?.key ?? null);
+
+const lenses = computed(() => LENSES.map((lens) => ({ key: lens.key, label: t(`invoices.lenses.${lens.key}`), held: null })));
+
+function choose(key) {
+    const lens = LENSES.find((one) => one.key === key);
+    if (!lens) return;
+    Object.entries(lens.set).forEach(([field, value]) => setFilter(field, value));
+}
 
 const directionOptions = computed(() => {
     const options = [
@@ -95,114 +109,99 @@ const directionOptions = computed(() => {
 
 const paymentOptions = computed(() => [
     { value: '', label: t('app.all') },
-    ...['not_paid', 'partial', 'in_payment', 'paid', 'reversed', 'blocked'].map((key) => ({
-        value: key,
-        label: t(`invoices.paymentStates.${key}`),
-    })),
+    ...['not_paid', 'partial', 'in_payment', 'paid', 'reversed', 'blocked'].map((key) => ({ value: key, label: t(`invoices.paymentStates.${key}`) })),
 ]);
 
-const PAYMENT_TONES = {
-    paid: 'positive',
-    partial: 'warning',
-    in_payment: 'info',
-    not_paid: 'danger',
-    blocked: 'danger',
-    reversed: 'neutral',
-    invoicing_legacy: 'neutral',
-};
+/* What the server says is in this list and what its amounts are. Said in the reader's language; the endpoint words `signed_amounts` in both and the shorter sentence here says what the columns are. */
+const notes = computed(() => [
+    meta.value?.state ? t('invoices.included', { states: t(`invoices.states.${meta.value.state}`, {}, meta.value.state) }) : null,
+    t('invoices.ownCurrency'),
+]);
 
-onMounted(load);
+/*
+ * What is not ordinary about a row, in the server's own count. A credit note is never overdue, whatever its residual
+ * says: Odoo reports that residual as a positive magnitude and the payment state reads "not paid" until it is
+ * applied, so the word for what kind of document it is stands there instead.
+ */
+const standingOf = (row) => [
+    row.is_credit_note ? t('invoices.creditNote') : (row.days_overdue ? tn('invoices.daysOverdue', row.days_overdue) : null),
+].filter(Boolean);
+
+const opened = useOpened('open', (id) => records.invoice(id));
+const invoice = computed(() => opened.data.value?.data ?? null);
+
+onMounted(() => {
+    load();
+    late.load();
+});
 </script>
 
 <template>
     <PageBody>
         <PageHeader :title="t('invoices.title')" />
 
-        <FilterBar>
-            <UiField :label="t('app.search')">
-                <UiInput
-                    :model-value="query.search ?? ''"
-                    :placeholder="t('app.search')"
-                    @update:model-value="setFilter('search', $event)"
-                    type="search"
-                />
-            </UiField>
-            <UiSelect
-                :model-value="query.direction_type ?? ''"
-                :options="directionOptions"
-                @update:model-value="setFilter('direction_type', $event)"
-            />
-            <UiSelect
-                :model-value="query.payment_state ?? ''"
-                :options="paymentOptions"
-                @update:model-value="setFilter('payment_state', $event)"
-            />
-            <UiSwitch
-                :model-value="query.overdue === '1' || query.overdue === 1 || query.overdue === true"
-                :label="t('invoices.overdueOnly')"
-                @update:model-value="setFilter('overdue', $event ? 1 : null)"
-            />
-        </FilterBar>
+        <StateBlock v-if="blocked" :state="state" page @retry="load" />
 
-        <UiCard :padded="false">
-            <DataTable
-                :columns="columns"
-                :rows="rows"
-                :sort="meta?.sort"
-                :direction="meta?.direction"
-                :loading="state === 'loading' && !rows.length"
-                :state="state"
-                :empty-text="t('invoices.empty')"
-                :row-to="(row) => `/invoices/${row.id}`"
-                @sort="setSort"
-                @retry="load"
-            >
-                <template #cell-company="{ row }">
-                    <CompanyChip :company-id="row.company_id" size="sm" :labelled="false" />
-                </template>
-                <template #cell-customer="{ row }"><bdi>{{ row.customer?.name ?? '—' }}</bdi></template>
-                <template #cell-date="{ row }">{{ formatDate(row.invoice_date, locale) }}</template>
-                <template #cell-due_date="{ row }">
-                    <span>{{ formatDate(row.due_date, locale) }}</span>
-                    <!-- A credit note is never overdue, whatever its residual says — the same
-                         rule the handset's register already keeps. This is money the business
-                         owes, and the owner reads this list to chase late payers. The server
-                         answers `days_overdue: null` for one now, and the chip says which kind
-                         of document it is instead. -->
-                    <StatusChip
-                        v-if="row.is_credit_note"
-                        tone="info"
-                        :label="t('invoices.creditNote')"
-                        class="overdue"
-                    />
-                    <StatusChip
-                        v-else-if="row.days_overdue"
-                        tone="danger"
-                        :label="tn('invoices.daysOverdue', row.days_overdue)"
-                        class="overdue"
-                    />
-                </template>
-                <template #cell-payment_state="{ row }">
-                    <StatusChip
-                        :tone="PAYMENT_TONES[row.payment_state] ?? 'neutral'"
-                        :label="t(`invoices.paymentStates.${row.payment_state}`, {}, row.payment_state ?? '—')"
-                    />
-                </template>
-                <template #cell-amount="{ row }">
-                    <MoneyText :value="documentAmount(row.amount_total, row.is_credit_note)" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals)" />
-                </template>
-                <template #cell-outstanding="{ row }">
-                    <MoneyText :value="documentAmount(row.amount_outstanding, row.is_credit_note)" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals)" :show-currency="false" />
-                </template>
-            </DataTable>
-
-            <template #footer>
-                <TablePager :meta="meta" @page="setPage" @per-page="setPerPage" />
+        <Register
+            v-else
+            :label="t('invoices.title')"
+            :noun="t('invoices.title')"
+            :held="meta?.total ?? null"
+            :notes="notes"
+            :exception="{ key: 'overdue', label: t('invoices.overdue'), held: lateCount, lens: 'overdue' }"
+            :lenses="lenses"
+            :on="on"
+            @lens="choose"
+        >
+            <template #bar>
+                <FilterBar>
+                    <UiField :label="t('app.search')">
+                        <UiInput :model-value="query.search ?? ''" :placeholder="t('app.search')" type="search" @update:model-value="setFilter('search', $event)" />
+                    </UiField>
+                    <UiField :label="t('invoices.type')">
+                        <UiSelect :model-value="query.direction_type ?? ''" :options="directionOptions" @update:model-value="setFilter('direction_type', $event)" />
+                    </UiField>
+                    <UiField :label="t('invoices.paymentState')">
+                        <UiSelect :model-value="query.payment_state ?? ''" :options="paymentOptions" @update:model-value="setFilter('payment_state', $event)" />
+                    </UiField>
+                </FilterBar>
             </template>
-        </UiCard>
+
+            <ListAndReading
+                v-model:chosen="opened.open.value"
+                :items="rows"
+                :label="t('invoices.title')"
+                :name-of="(row) => row.number"
+                @reading="opened.reads"
+            >
+                <template #item="{ item }">
+                    <RowLine
+                        :name="item.customer?.name ?? '—'"
+                        :name-label="terminology.term('customer', t('invoices.customer'))"
+                        :mark="item.number"
+                        :when="formatDate(item.due_date, locale)"
+                        :standing="standingOf(item)"
+                        :figure-label="t('invoices.outstanding')"
+                    >
+                        <FigureText :value="documentAmount(item.amount_outstanding, item.is_credit_note)" :currency="item.currency" :decimals="moneyDecimals(item.currency_decimals)" />
+                        <template #under>
+                            <CompanyChip v-if="showCompanyChips" :company-id="item.company_id" size="sm" :labelled="false" />
+                        </template>
+                    </RowLine>
+                </template>
+
+                <template #nothing>
+                    <StateBlock :state="state === 'loading' ? 'loading' : 'empty'" :rows="6" :body="state === 'loading' ? null : t('invoices.empty')" :retryable="false" />
+                </template>
+
+                <template #reading="{ item }">
+                    <StateBlock v-if="opened.blocked.value" :state="opened.error.value?.status === 404 ? 'missing' : opened.state.value" @retry="opened.load" />
+                    <StateBlock v-else-if="!invoice || String(invoice.id) !== String(item.id)" state="loading" :rows="5" />
+                    <InvoiceRecord v-else :invoice="invoice" in-list />
+                </template>
+
+                <template #foot><TablePager :meta="meta" @page="setPage" @per-page="setPerPage" /></template>
+            </ListAndReading>
+        </Register>
     </PageBody>
 </template>
-
-<style scoped>
-.overdue { margin-inline-start: var(--space-2); }
-</style>

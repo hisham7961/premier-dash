@@ -49,6 +49,12 @@ provide('table.named', { 'aria-labelledby': heading });
 .sheet {
     --table-inset: var(--space-5);
     --control-ground: var(--up);
+    /*
+     * The sheet answers to its own width, not the window's. The same record stands on a page of its own and beside a
+     * register, where the column it is given is a good deal narrower than the window; a margin held open by a window
+     * measurement took 300px off a column that had 500 to give, and the lines of the document were cut.
+     */
+    container-type: inline-size;
     min-width: 0;
     overflow: clip;
     background: var(--tile);
@@ -66,8 +72,8 @@ provide('table.named', { 'aria-labelledby': heading });
 .sheet--reads .sheet__body { font-size: var(--type-3); line-height: var(--leading-read); }
 .sheet--reads .sheet__body :deep(p) { max-width: 68ch; }
 @media (max-width: 640px) { .sheet { --table-inset: var(--space-4); } }
-@media (min-width: 1100px) {
-    .sheet--margin .sheet__open { display: grid; grid-template-columns: minmax(0, 1fr) 300px; border-block-start: 1px solid var(--line); }
+@container (min-width: 60rem) {
+    .sheet--margin .sheet__open { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; border-block-start: 1px solid var(--line); }
     .sheet--margin .sheet__margin { border-block-start: 0; border-inline-start: 1px solid var(--line); }
 }
 </style>

@@ -33,7 +33,13 @@ Old parts still render, by the new ones, so that a page not yet redesigned stand
 | MetricGrid, MetricTile, FigureStrip | `facts` of `LeadArea`, or `layout/TileGrid` with `layout/Tile` | `rank="lead"` and `rank="signal"` once each on a screen; `wide`, `tall`; `to` makes the whole tile open |
 | PageSection, UiCard, BoxedRegion, CenterRegion | `layout/Sheet`, `layout/SheetPart` | one sheet ruled into parts, notes in the margin |
 | lists of what waits | `layout/NeedsYou` | `items[]`; the first stands on the signal |
-| a register that is worked through | `layout/ListAndReading` with `useInAddress('open')` | the list stays, the matter opens beside it and stands in the address |
+| a register (T3) | `layout/Register` | the count and, on the signal, the exception the server itself counted; then the lenses, the bar, the rows, the pager |
+| a row of a register that is worked through | `layout/RowLine` | the name and the figure on one line, the mark and the day under them, one word at the end for what is not ordinary; the same part at 375 |
+| a register that is worked through | `layout/ListAndReading` with `composables/useOpened` | the list stays, the matter opens beside it and stands in the address; `useListQuery({ aside: ['open'] })` keeps that word out of the filters |
+| the head of a record (T5) | `layout/RecordHead` | what it is, what it comes to, where it stands, what to do — in the first screen |
+| where a document stands | `ui/Progression` | named steps, each filled, half-filled or open; never a bar, because nobody measured the share of the way |
+| the papers behind a record | `layout/Related` | the server's own refusal stands in the list's place, because an empty list says a different thing |
+| a record drawn twice | `components/records/<Kind>Record.vue` | one part, at its own address and beside its register (`inList`) |
 | a form | `layout/FormAndEffect` | the fields, and beside them what they will do |
 | a builder | `layout/Workbench` | tools, the work, what is in hand |
 | MoneyText, FigureValue | `ui/FigureText` | in a column inside `td` or `.figure-column` |
@@ -60,6 +66,15 @@ never leave; a cell that does not print keeps its value for whoever hears the pa
 rules of `TableBlock` that want no new part: a column of words whose cells run past a line becomes
 the reading under the name of its row (`ui/NoteLine`), and a reading inside a cell is bounded so
 that it cannot widen the table past its sheet.
+
+Mended in the shared parts while the registers and the records were redrawn: `layout/Sheet` and
+`layout/SheetPart` answer to their own width and not the window's, so a record reads the same
+beside a register as on a page of its own; `layout/ListAndReading` says which row it is showing,
+and its reading pane is no longer a scrolling box of its own; `CustomerStanding` can stand bare
+inside a sheet instead of carrying two cards.
+
+Settled in `pages/registers.md`: what leads a register, where its narrowings stand, how a row
+reads and opens, which registers keep a table, and what a record says in its first screen.
 
 Shared besides: `frame/InBar` (name, scope and state go to their place in the frame), `frame/BarField`, `ui/DropMenu`, `SlidingMark`, `MovingRows`, `OpensUnder`, the class `on-signal`, and `--table-inset`, `--control-ground`, `--ground` for what lies in a container.
 

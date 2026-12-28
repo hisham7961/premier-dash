@@ -4,15 +4,22 @@
  *
  * The cost column exists only when the API says `meta.cost_visible`. Not greyed out, not
  * shown as dashes — absent, so the table does not disclose that there is a cost to see.
+ *
+ * It is a register of things and not of papers, so it keeps its table: a catalogue is read down the price and cost
+ * columns, which a list of two-line rows cannot be. What it takes from the register pattern is the lead — how many
+ * there are — and the row of narrowings.
+ *
+ * Nothing stands on the signal beside that count. Everything in a catalogue is ordinary; there is no row here that
+ * somebody has to do something about, and a figure put there to fill the place would be the opposite of what the
+ * signal is for.
  */
 import { computed, onMounted } from 'vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import FilterBar from '../components/legal/FilterBar.vue';
-import UiCard from '../components/UiCard.vue';
 import UiField from '../components/UiField.vue';
 import UiInput from '../components/UiInput.vue';
-import UiSwitch from '../components/UiSwitch.vue';
+import Register from '../components/layout/Register.vue';
 import DataTable from '../components/DataTable.vue';
 import TablePager from '../components/TablePager.vue';
 import StatusChip from '../components/StatusChip.vue';
@@ -79,6 +86,8 @@ const hasCost = (row) => row.cost != null && Number(row.cost) > 0;
  */
 const { showCompanyChips } = useCompanyChips();
 
+const asText = (value) => (value === null || value === undefined || value === '' ? null : String(value));
+
 const columns = computed(() => {
     const list = [
         { key: 'sku', label: t('products.sku'), sortable: true, mono: true, defaultDirection: 'asc' },
@@ -90,9 +99,37 @@ const columns = computed(() => {
     if (costVisible.value) {
         list.push({ key: 'cost', label: inCurrency(t('products.cost')), sortable: true, align: 'end', numeric: true });
     }
-    list.push({ key: 'active', label: t('products.active'), align: 'center' });
+    /*
+     * Whether a product is in use is a column only while the archived ones are in the list. Without that narrowing the
+     * server sends active products alone, so the column would say the same word on every row — and a word repeated on
+     * every row hides the one that differs.
+     */
+    if (asText(query.include_archived) !== null) list.push({ key: 'active', label: t('products.active'), align: 'center' });
     return list;
 });
+
+/*
+ * The narrowings worth a press, each one a filter the endpoint already takes. They were two switches before, labelled
+ * with the name of the thing they filter rather than with what they do, so the one that let archived products in read
+ * "Active" and the one that kept only products without a brand read "Brands".
+ */
+const LENSES = [
+    { key: 'all', set: { storable_only: null, unbranded: null, include_archived: null } },
+    { key: 'storable', set: { storable_only: 1, unbranded: null, include_archived: null } },
+    { key: 'unbranded', set: { storable_only: null, unbranded: 1, include_archived: null } },
+    { key: 'archived', set: { storable_only: null, unbranded: null, include_archived: 1 } },
+];
+
+const on = computed(() => LENSES.find((lens) => Object.entries(lens.set)
+    .every(([key, value]) => asText(query[key]) === asText(value)))?.key ?? null);
+
+const lenses = computed(() => LENSES.map((lens) => ({ key: lens.key, label: t(`products.lenses.${lens.key}`), held: null })));
+
+function choose(key) {
+    const lens = LENSES.find((one) => one.key === key);
+    if (!lens) return;
+    Object.entries(lens.set).forEach(([field, value]) => setFilter(field, value));
+}
 
 onMounted(load);
 </script>
@@ -101,28 +138,27 @@ onMounted(load);
     <PageBody>
         <PageHeader :title="terminology.term('products', t('products.title'))" />
 
-        <FilterBar>
-            <UiField :label="t('app.search')">
-                <UiInput
-                    :model-value="query.search ?? ''"
-                    :placeholder="t('app.search')"
-                    @update:model-value="setFilter('search', $event)"
-                    type="search"
-                />
-            </UiField>
-            <UiSwitch
-                :model-value="query.unbranded === '1' || query.unbranded === 1"
-                :label="t('admin.brands.name')"
-                @update:model-value="setFilter('unbranded', $event ? 1 : null)"
-            />
-            <UiSwitch
-                :model-value="query.include_archived === '1' || query.include_archived === 1"
-                :label="t('products.active')"
-                @update:model-value="setFilter('include_archived', $event ? 1 : null)"
-            />
-        </FilterBar>
+        <Register
+            :label="terminology.term('products', t('products.title'))"
+            :noun="terminology.term('products', t('products.title'))"
+            :held="meta?.total ?? null"
+            :lenses="lenses"
+            :on="on"
+            @lens="choose"
+        >
+            <template #bar>
+                <FilterBar>
+                    <UiField :label="t('app.search')">
+                        <UiInput
+                            :model-value="query.search ?? ''"
+                            :placeholder="t('app.search')"
+                            type="search"
+                            @update:model-value="setFilter('search', $event)"
+                        />
+                    </UiField>
+                </FilterBar>
+            </template>
 
-        <UiCard :padded="false">
             <DataTable
                 :columns="columns"
                 :rows="rows"
@@ -162,10 +198,10 @@ onMounted(load);
                 </template>
             </DataTable>
 
-            <template #footer>
+            <template #foot>
                 <TablePager :meta="meta" @page="setPage" @per-page="setPerPage" />
             </template>
-        </UiCard>
+        </Register>
     </PageBody>
 </template>
 
