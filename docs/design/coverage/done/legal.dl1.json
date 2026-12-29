@@ -194,5 +194,33 @@
       "on": "2026-12-28"
     },
     "with": {}
+  },
+  "web:legal.filings": {
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-28",
+      "question": "Which return has to be handed in next, by which day, and how far has each one come?",
+      "leads": "The day of the next return over the five steps it has to take; on the signal, how far away the day is and the way into it",
+      "why": "How many stand where became the block of the record. In the register the same five steps are marks before the word of each return"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-28"
+    },
+    "with": {}
+  },
+  "web:legal.filing": {
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-28",
+      "question": "Is this return ready, what is missing, and what was handed in and answered?",
+      "leads": "How it stands over the steps it took, with who took each and when; on the signal, its day and the one thing to do next, and once it was handed in the number the authority gave it",
+      "why": "What it still needs stands beside the form instead of above it. The facts of the return left the head for a block of their own"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-28"
+    },
+    "with": {}
   }
 }

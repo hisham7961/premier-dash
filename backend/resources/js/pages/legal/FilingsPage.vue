@@ -1,38 +1,39 @@
 <script setup>
 /*
  * What one entity, or every one the reader may open, files with each authority: the next one to hand
- * in, then every filing with where it stands and what was heard back.
+ * in with how far it has come, then every filing with where it stands and what was heard back.
  */
 import { computed, ref, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
 import DataTable from '../../components/DataTable.vue';
 import DaysAway from '../../components/legal/DaysAway.vue';
 import EachCompany from '../../components/legal/EachCompany.vue';
-import FactList from '../../components/legal/FactList.vue';
+import FilingStairs from '../../components/legal/filings/FilingStairs.vue';
 import FilingsTabs from '../../components/legal/filings/FilingsTabs.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
+import LeadArea from '../../components/layout/LeadArea.vue';
+import OpenableLink from '../../components/legal/OpenableLink.vue';
 import OpenableName from '../../components/OpenableName.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import OpenFiling from '../../components/legal/filings/OpenFiling.vue';
-import PageSection from '../../components/PageSection.vue';
 import RegisterAtRest from '../../components/legal/tax/RegisterAtRest.vue';
 import ReportLink from '../../components/legal/ReportLink.vue';
 import ResourceState from '../../components/ResourceState.vue';
-import StatusChip from '../../components/StatusChip.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
 import TablePager from '../../components/TablePager.vue';
+import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
 import UiSelect from '../../components/UiSelect.vue';
-import OpenableLink from '../../components/legal/OpenableLink.vue';
 import { filings as api } from '../../api/endpoints.js';
 import { useLegalEntity } from '../../composables/useLegalScope.js';
 import { useResting } from '../../composables/useResting.js';
 import { useLegalList } from '../../composables/useLegalList.js';
 import { inLocale } from '../../lib/bilingual.js';
 import { companyOf, underItsCompany, withCompany } from '../../lib/everyCompany.js';
-import { STATUS_TONES } from '../../lib/filings.js';
-import { formatDate, formatList } from '../../lib/format.js';
+import { stepsOf } from '../../lib/filings.js';
+import { formatDate, formatList, formatNumber } from '../../lib/format.js';
 import { refusalsOf } from '../../lib/refusals.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
@@ -55,12 +56,7 @@ const open = (row) => !['submitted', 'accepted', 'rejected'].includes(row.status
 /* ── The next one to hand in ───────────────────────────────────────────────────────────── */
 
 const next = computed(() => meta.value?.next ?? null);
-const facts = computed(() => [
-    ...(every.value ? [{ key: 'company', label: t('legal.frame.company'), value: companyOf(next.value, locale.value) }] : []),
-    { key: 'period', label: t('legal.filing.period'), value: said(next.value, 'period') },
-    { key: 'authority', label: t('legal.filing.authority'), value: said(next.value, 'authority') },
-    { key: 'stage', label: t('legal.filing.stage'), value: said(next.value, 'status_label') },
-]);
+const about = computed(() => [every.value && companyOf(next.value, locale.value), said(next.value, 'period'), said(next.value, 'authority')].filter(Boolean));
 
 /* ── The register ──────────────────────────────────────────────────────────────────────── */
 
@@ -85,6 +81,10 @@ const stages = computed(() => [
     { value: '', label: t('legal.filing.anyStage') },
     ...(meta.value?.statuses ?? []).map((row) => ({ value: row.key, label: said(row, 'label') })),
 ]);
+/** How many stand where, counted only where the whole register is in this answer. */
+const standings = computed(() => (filters.status || !(meta.value?.last_page === 1) ? [] : (meta.value.statuses ?? [])
+    .map((one) => ({ key: one.key, label: said(one, 'label'), count: rows.value.filter(({ status }) => status === one.key).length }))
+    .filter(({ count }) => count > 0)));
 const under = (row) => [
     said(row, 'period'),
     row.version > 1 && t('legal.filing.versionOf', { n: row.version }),
@@ -134,14 +134,26 @@ const opened = ({ id }) => router.push({ name: 'legal.filing', params: { filing:
     <RegisterAtRest v-if="!every" register="filings" still="filed" />
 
     <template v-if="meta">
-      <LeadFigure v-if="next" :label="t('legal.filing.next')" :statement="dated(next) ? formatDate(next.due_on, locale) : said(next, 'obligation')">
-        <FactList :facts="facts" />
-        <template #answer>
-          <p v-if="dated(next)" class="next"><OpenableName :to="page(next)"><bdi>{{ said(next, 'obligation') }}</bdi></OpenableName> <DaysAway :on="next.due_on" /></p>
-          <p v-else class="next"><OpenableLink :to="page(next)">{{ t('legal.filing.see') }}</OpenableLink> <span class="quiet">{{ t('legal.filing.noDate') }}</span></p>
+      <LeadArea v-if="next" form="step" :label="t('legal.filing.next')" :statement="dated(next) ? formatDate(next.due_on, locale) : said(next, 'obligation')" :finding="dated(next) ? null : t('legal.filing.noDate')">
+        <FilingStairs :steps="stepsOf(next.status)" />
+        <template #beside="{ grips }">
+          <Tile rank="signal" :title="said(next, 'obligation')" :grips="grips">
+            <p v-if="dated(next)" class="large"><DaysAway :on="next.due_on" /></p>
+            <p v-for="one in about" :key="one" class="says"><bdi>{{ one }}</bdi></p>
+            <p class="says"><b>{{ said(next, 'status_label') }}</b></p>
+            <p class="act"><OpenableLink :to="page(next)">{{ t('legal.filing.see') }}</OpenableLink></p>
+          </Tile>
         </template>
-      </LeadFigure>
-      <LeadFigure v-else-if="meta.total > 0 || filters.status" :label="t('legal.filing.next')" :statement="t('legal.filing.nothingNext')" />
+        <template #others>
+          <Tile :title="t('legal.filing.onRecord')" hue="sky">
+            <dl class="counts">
+              <div><dt class="sr-only">{{ t('legal.filing.onRecord') }}</dt> <dd class="num total">{{ formatNumber(meta.total, { locale, decimals: 0 }) }}</dd></div>
+              <div v-for="one in standings" :key="one.key"><dt>{{ one.label }}</dt> <dd class="num">{{ formatNumber(one.count, { locale, decimals: 0 }) }}</dd></div>
+            </dl>
+          </Tile>
+        </template>
+      </LeadArea>
+      <LeadArea v-else-if="meta.total > 0 || filters.status" :label="t('legal.filing.next')" :statement="t('legal.filing.nothingNext')" />
     </template>
 
     <EachCompany v-if="every" :meta="meta" :address="register.address" :figures="each" />
@@ -150,11 +162,11 @@ const opened = ({ id }) => router.push({ name: 'legal.filing', params: { filing:
       <NothingYet v-if="none" :text="t(closed ? 'legal.filing.notOpen' : viewed ? 'legal.view.nothing' : auth.isFromOutside ? 'legal.portal.assigned.none' : 'legal.filing.none')">
         <UiButton v-if="mayOpen" variant="primary" :loading="opening" @click="begin">{{ t('legal.filing.open.title') }}</UiButton>
       </NothingYet>
-      <PageSection v-else :title="t('legal.filing.register')" framed>
-        <template #actions>
+      <Sheet v-else :title="t('legal.filing.register')">
+        <template #acts>
           <UiSelect id="filing-stage" class="stage" :model-value="filters.status" :options="stages" :aria-label="t('legal.filing.stage')" @update:model-value="register.set({ status: $event })" />
         </template>
-        <DataTable :columns="columns" :rows="rows" :row-to="page" :empty-text="t('legal.filing.noneLike')">
+        <SheetPart flush><DataTable :columns="columns" :rows="rows" :row-to="page" :empty-text="t('legal.filing.noneLike')">
           <template #cell-what="{ row }">
             <OpenableName :to="page(row)" class="what" @click.stop><bdi>{{ said(row, 'obligation') }}</bdi></OpenableName>
             <span v-for="line in under(row)" :key="line" class="under"><bdi>{{ line }}</bdi></span>
@@ -168,10 +180,10 @@ const opened = ({ id }) => router.push({ name: 'legal.filing', params: { filing:
             </span>
             <span v-else class="quiet">{{ t(row.version > 1 ? 'legal.filing.amendmentUndated' : 'legal.filing.noDate') }}</span>
           </template>
-          <template #cell-stage="{ row }"><StatusChip :tone="STATUS_TONES[row.status]" :label="said(row, 'status_label')" /></template>
-        </DataTable>
+          <template #cell-stage="{ row }"><span class="stands" :class="{ 'stands--no': row.status === 'rejected' }"><FilingStairs small :steps="stepsOf(row.status)" /> {{ said(row, 'status_label') }}</span></template>
+        </DataTable></SheetPart>
         <TablePager v-if="meta?.last_page > 1" :meta="meta" @page="register.set({ page: $event })" @per-page="register.set({ per_page: $event })" />
-      </PageSection>
+      </Sheet>
       <ListNotes :notes="notes" />
       <ReportLink v-if="!none" report="legal_filings" :of="every ? 'every' : 'company'" />
 
@@ -183,18 +195,28 @@ const opened = ({ id }) => router.push({ name: 'legal.filing', params: { filing:
 </template>
 
 <style scoped>
-.next { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
-.next a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.large { margin: 0 0 var(--space-2); font-size: var(--figure-middle); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.large :deep(span) { font: inherit; color: inherit; }
+.says { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.act { margin: auto 0 0; padding-block-start: var(--space-3); font-size: var(--type-1); font-weight: var(--weight-name); }
+.act :deep(a) { color: inherit; }
+.counts { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3) var(--space-5); margin: 0; font-size: var(--type-1); line-height: var(--leading-head); }
+.counts dd { margin: 0; font-size: var(--figure-small); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.counts .total { font-size: var(--figure-large); }
 .stage { flex: 0 1 15rem; }
-.what { font-weight: 500; color: var(--text); text-decoration: none; }
-.what:hover { color: var(--brand-ink); text-decoration: underline; }
-.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); line-height: var(--leading-body); font-weight: 400; color: var(--text-muted); }
-.away { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); line-height: var(--leading-body); }
+.what { font-weight: var(--weight-name); color: var(--text); text-decoration: none; }
+.what:hover { text-decoration: underline; }
+.under, .away { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); line-height: var(--leading-body); }
+.under { font-weight: var(--weight-text); color: var(--text-2); }
 .cell { display: inline-block; }
-.quiet { color: var(--text-muted); }
-.note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.stands { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
+.stands--no { font-weight: var(--weight-name); color: var(--critical); }
+.stands :deep(.is-bad) { background: var(--critical); }
+.quiet { color: var(--text-2); }
+.note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 @media (max-width: 640px) {
     .cell { text-align: end; }
+    .stands { justify-content: flex-end; }
     .stage { flex-basis: 100%; }
 }
 </style>

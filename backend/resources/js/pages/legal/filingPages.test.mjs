@@ -194,7 +194,7 @@ test('a filing says what it still needs, with a way to each thing, and then what
     });
 
     inOrder(text, 'Example return', 'Government filings', 'First Trading W.L.L.', 'October to December 2098', 'Not ready for review', '4 things are still missing.', 'Jan 30, 2099',
-        'What it needs', 'Every field is settled', '1 field is still open. It is marked below.', 'No document has been made from it yet.',
+        'What it needs', 'Every field is settled', '1 field is still open. It is marked on the form.', 'No document has been made from it yet.',
         'The books behind it are closed', 'No close has been opened for December 2098.', 'October 2098', 'In review',
         'Tax for the period', 'B1', 'Tax on sales', 'Each kind of sale at its approved rate.', '73,115.884 KWD', 'Not available', 'No approved rule says how much.',
         'Declaration', 'C1', 'Not filled in', 'Head of accounts', DISCLAIMER.en);

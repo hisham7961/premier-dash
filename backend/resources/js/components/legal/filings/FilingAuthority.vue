@@ -7,7 +7,8 @@ import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import ListNotes from '../ListNotes.vue';
 import NothingYet from '../NothingYet.vue';
-import PageSection from '../../PageSection.vue';
+import Sheet from '../../layout/Sheet.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import RefusalNote from '../RefusalNote.vue';
 import ResourceState from '../../ResourceState.vue';
 import RowList from '../RowList.vue';
@@ -162,10 +163,11 @@ const amend = () => ({
 </script>
 
 <template>
-  <PageSection :title="t('legal.filing.authorityPart.title')">
-    <template v-if="one.may.record_submission && nextOf(one) !== 'handIn'" #actions><UiButton variant="secondary" size="sm" @click="emit('paper', 'handIn')">{{ t('legal.filing.authorityPart.handIn') }}</UiButton></template>
+  <Sheet :title="t('legal.filing.authorityPart.title')">
+    <template v-if="one.may.record_submission && nextOf(one) !== 'handIn'" #acts><UiButton variant="secondary" size="sm" @click="emit('paper', 'handIn')">{{ t('legal.filing.authorityPart.handIn') }}</UiButton></template>
+    <SheetPart>
     <NothingYet v-if="handedIn.length === 0" :text="t(nothingYet)" />
-    <RowList v-else :rows="handedIn">
+    <RowList bare v-else :rows="handedIn">
       <template #within="{ row: { row } }"><RefusalNote v-if="!row.outcome" class="refused" :reasons="alsoRefused(row)" /></template>
       <template #acts="{ row: { row } }">
         <UiButton v-if="row.asking?.may_ask" variant="secondary" size="sm" :loading="isAsking" @click="askAbout(row)">{{ t('legal.filing.authorityPart.asking.ask') }}</UiButton>
@@ -173,9 +175,11 @@ const amend = () => ({
         <UiButton v-if="one.may.record_outcome && !row.outcome && nextOf(one) !== 'outcome'" variant="secondary" size="sm" @click="emit('paper', 'outcome', row)">{{ t('legal.filing.authorityPart.outcome.record') }}</UiButton>
       </template>
     </RowList>
-  </PageSection>
+    </SheetPart>
+  </Sheet>
 
-  <PageSection v-if="!filed" :title="t('legal.filing.sending.title')">
+  <Sheet v-if="!filed" :title="t('legal.filing.sending.title')">
+    <SheetPart>
     <ResourceState :resource="gate" :rows="1">
       <div class="sending">
         <p class="sending__say">{{ t(missing.length > 0 ? 'legal.filing.sending.not' : 'legal.filing.sending.ready') }}</p>
@@ -187,17 +191,19 @@ const amend = () => ({
         </div>
       </div>
     </ResourceState>
-  </PageSection>
+    </SheetPart>
+  </Sheet>
 
-  <PageSection v-if="versions.length > 1 || one.may.amend" :title="t('legal.filing.versions.title')">
-    <template v-if="one.may.amend" #actions><UiButton variant="secondary" size="sm" @click="dialog.ask(amend)">{{ t('legal.filing.versions.amend') }}</UiButton></template>
-    <RowList :rows="versions" />
-  </PageSection>
+  <Sheet v-if="versions.length > 1 || one.may.amend" :title="t('legal.filing.versions.title')">
+    <template v-if="one.may.amend" #acts><UiButton variant="secondary" size="sm" @click="dialog.ask(amend)">{{ t('legal.filing.versions.amend') }}</UiButton></template>
+    <SheetPart>
+    <RowList bare :rows="versions" />
+    </SheetPart>
+  </Sheet>
 </template>
 
 <style scoped>
 .refused { max-width: 46rem; margin-block-start: var(--space-2); }
-.sending { padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
 .sending__say { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .sending__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
 </style>

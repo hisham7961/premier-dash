@@ -4,7 +4,8 @@
  * missing from the rest.
  */
 import { computed } from 'vue';
-import PageSection from '../../PageSection.vue';
+import Sheet from '../../layout/Sheet.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import RowList from '../RowList.vue';
 import { inLocale } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -20,7 +21,7 @@ const said = (reasons) => reasons.map((reason) => inLocale(reason, 'message', lo
 
 /** What each missing thing says for itself. The lines below name the fields, and the closes have links. */
 const why = {
-    fields: ({ reasons }) => (props.one.lines ? [tn('legal.filing.needs.openFields', reasons.length)] : said(reasons)),
+    fields: ({ reasons }) => (props.one.lines ? [tn('legal.filing.needs.openOnForm', reasons.length)] : said(reasons)),
     document: ({ reasons }) => said(reasons),
     validation: ({ reasons }) => (reasons[0]?.code === 'nothing_to_check' ? [] : said(reasons)),
     closes: ({ reasons }) => said(reasons.filter(({ code }) => code === 'never_closed')),
@@ -36,8 +37,9 @@ const closes = computed(() => props.one.readiness.closes.filter(({ holds }) => h
 </script>
 
 <template>
-  <PageSection :title="t('legal.filing.needs.title')">
-    <RowList :rows="rows">
+  <Sheet :title="t('legal.filing.needs.title')">
+    <SheetPart>
+    <RowList bare :rows="rows">
       <template #within="{ row }">
         <ul v-if="row.key === 'closes' && closes.length > 0" class="closes">
           <li v-for="close in closes" :key="close.id">
@@ -48,11 +50,12 @@ const closes = computed(() => props.one.readiness.closes.filter(({ holds }) => h
         </ul>
       </template>
     </RowList>
-  </PageSection>
+    </SheetPart>
+  </Sheet>
 </template>
 
 <style scoped>
-.closes { display: grid; gap: var(--space-1); margin: var(--space-1) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
+.closes { display: grid; gap: var(--space-1); margin: var(--space-1) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); }
 .closes li { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); }
-.closes a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.closes a { font-weight: var(--weight-name); color: inherit; text-decoration-line: underline; }
 </style>

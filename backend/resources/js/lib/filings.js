@@ -104,3 +104,19 @@ export function bySection(lines, heading) {
 
     return sections;
 }
+
+/** The way of a filing: prepared, reviewed, approved, handed in, answered. */
+export const STEPS = ['prepare', 'review', 'approve', 'hand_in', 'answer'];
+/** How many of them are behind it, by its status in the register or by the word of its own page (`standingOf`). */
+const BEHIND = {
+    draft: 0, in_review: 1, approved: 3, submitted: 4, accepted: 5, rejected: 4,
+    notReady: 0, invalidated: 0, ready: 1, askedReview: 1, reviewedHeld: 2, reviewed: 2, askedApproval: 2,
+};
+
+/** Each step and where it stands: `done`, `now` for the one that is not taken yet, `open`, or `bad` where the authority turned it down. */
+export const stepsOf = (standing) => STEPS.map((key, n) => {
+    if (n < BEHIND[standing]) return { key, at: 'done' };
+    if (n > BEHIND[standing]) return { key, at: 'open' };
+
+    return { key, at: standing === 'rejected' ? 'bad' : 'now' };
+});

@@ -2647,6 +2647,19 @@ export default {
             },
         },
         filing: {
+            steps: {
+                at: {
+                    bad: 'rejected',
+                    open: 'later',
+                    now: 'not yet',
+                    done: 'done',
+                },
+                answer: 'Answered',
+                hand_in: 'Handed in',
+                approve: 'Approved',
+                review: 'Reviewed',
+                prepare: 'Prepared',
+            },
             title: 'Government filings',
             subtitle: 'What is owed to each authority, how far it has come, and what was heard back.',
             one: 'Filing',
@@ -2747,7 +2760,7 @@ export default {
                 document: 'A document holds the figures as they are now',
                 validation: 'The document has passed its checks',
                 closes: 'The books behind it are closed',
-                openFields: { one: '1 field is still open. It is marked below.', other: '{n} fields are still open. They are marked below.' },
+                openOnForm: { one: '1 field is still open. It is marked on the form.', other: '{n} fields are still open. They are marked on the form.' },
             },
             lines: {
                 title: 'What it says',
