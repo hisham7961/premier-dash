@@ -116,10 +116,11 @@ class _Line extends StatelessWidget {
     // A heading, or a remark about the whole: it runs the width of the page.
     final alone = !total && !(leading != null && _has(leading!)) && !others.any(_has);
 
-    final style = (heading ? theme.labelLarge : theme.bodyLarge)?.copyWith(
-      color: heading || level == 'memo' ? muted : null,
-      fontWeight: heading || total ? FontWeight.w600 : FontWeight.w400,
-    );
+    final style = switch (level) {
+      'heading' => theme.labelLarge,
+      'total' => theme.titleMedium,
+      _ => theme.bodyLarge,
+    }?.copyWith(color: heading || level == 'memo' ? muted : null);
     final small = theme.bodySmall?.copyWith(color: muted);
 
     // The name says that it opens something, and the figures stay in line with those that do not.
