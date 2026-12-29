@@ -32,7 +32,9 @@ const props = defineProps({
 const { t, locale } = useI18n();
 const HUES = ['teal', 'violet', 'azure', 'amber', 'orchid', 'sky', 'coral'];
 const near = ref(null);
-const parts = computed(() => (props.score?.parts ?? []).map((part, n) => ({ ...part, name: props.nameOf(part.key), hue: HUES[n % HUES.length], says: part.value === null ? sentenceOf(part.missing, locale.value) : pointsOf(part.value, locale.value), counts: pointsOf(part.weight, locale.value) })));
+/** What a part counts for, of all the parts: the weights of a score need not come to a hundred. */
+const whole = computed(() => (props.score?.parts ?? []).reduce((sum, { weight }) => sum + Number(weight), 0) || 100);
+const parts = computed(() => (props.score?.parts ?? []).map((part, n) => ({ ...part, name: props.nameOf(part.key), hue: HUES[n % HUES.length], says: part.value === null ? sentenceOf(part.missing, locale.value) : pointsOf(part.value, locale.value), counts: pointsOf(String(Math.round((Number(part.weight) / whole.value) * 100)), locale.value) })));
 const said = computed(() => [
     props.score?.value === null ? sentenceOf(props.score.why_none, locale.value) : `${t('strategy.parts.coverage.says', { share: shareOf(props.score?.coverage, locale.value) })}.`, ...props.notes,
 ].filter(Boolean).join(' '));
