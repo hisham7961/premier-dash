@@ -10,6 +10,7 @@
 import { computed } from 'vue';
 import FigureText from '../../ui/FigureText.vue';
 import { isAvailable } from '../../../lib/metric.js';
+import Stretch from '../../marks/Stretch.vue';
 
 const props = defineProps({
     rows: { type: Array, required: true },
@@ -38,9 +39,9 @@ const short = computed(() => {
     <div v-for="row in drawn" :key="row.key" class="twice__one">
       <p class="twice__head"><span class="twice__name">{{ row.name }}</span><b class="twice__figure"><template v-if="row.said">{{ row.said }}</template><FigureText v-else :metric="row.metric" /></b></p>
       <div class="twice__track" :style="{ '--share': `${row.share}%` }">
-        <svg v-if="row.isKnown" class="twice__bar" aria-hidden="true"><rect width="100%" height="100%" rx="14" :fill="row.open ? `url(#hatch-${hue})` : 'var(--hue)'" /></svg>
+        <Stretch v-if="row.isKnown" class="twice__bar" :look="row.open ? 'open' : 'full'" :hue="hue" />
         <span v-if="row.key === short" class="twice__gap"><template v-if="row.share <= 45"><span>{{ gap.label }}</span> <b><FigureText :metric="gap.metric" /></b></template></span>
-        <svg v-if="!row.isKnown" class="twice__stub" aria-hidden="true"><rect width="100%" height="100%" rx="14" fill="url(#hatch-plain)" /></svg>
+        <Stretch v-if="!row.isKnown" class="twice__stub" look="unknown" />
       </div>
     </div>
     <p v-if="gap && !drawn.some(({ key, share }) => key === short && share <= 45)" class="twice__head"><span>{{ gap.label }}</span><b class="twice__figure"><FigureText :metric="gap.metric" /></b></p>
@@ -55,7 +56,7 @@ const short = computed(() => {
 .twice__track { display: flex; gap: var(--space-1); block-size: 60px; }
 .twice__bar { flex: none; inline-size: max(8px, var(--share)); block-size: 100%; transition: inline-size var(--time-base) var(--spring); }
 .twice__stub { inline-size: 72px; block-size: 100%; opacity: 0.6; }
-.twice__gap { display: flex; flex: 1; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 0 var(--space-3); min-width: 0; border: 1.5px dashed var(--hatch); border-radius: 14px; font-size: var(--type-1); color: var(--text-2); }
+.twice__gap { display: flex; flex: 1; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 0 var(--space-3); min-width: 0; border: 1.5px dashed var(--hatch); border-radius: var(--corner-small); font-size: var(--type-1); color: var(--text-2); }
 .twice__gap b { font-weight: var(--weight-figure); color: var(--text); }
 @container (max-width: 460px) { .twice__track { block-size: 48px; } .twice__gap { font-size: var(--type-0); } }
 </style>

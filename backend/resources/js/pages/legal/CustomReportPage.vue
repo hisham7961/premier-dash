@@ -78,13 +78,14 @@ const rows = computed(() => ran.data.value.data.rows.map((cells, index) => {
  * nought. The six largest.
  */
 const sizes = computed(() => {
+    if (rows.value.length === 0) return null;
     const at = columns.value.findIndex(({ type }) => type === 'money');
     const cell = (row, column, name) => ({ key: `${row.id} ${column}`, name, metric: row.figures[column], open: isEstimate(row.figures[column]) });
     const own = ran.data.value.data.columns;
     const cells = at < 1 ? [] : rows.value.length > 1
         ? rows.value.map((row) => cell(row, at, nameOf(row)))
         : own.flatMap((column, index) => (column.type === 'money' ? [cell(rows.value[0], index, column.label)] : []));
-    if (rows.value.length === 0 || cells.length < 2 || cells.some(({ name, metric }) => !name || !isAvailable(metric) || Number(metric.value) < 0)) return null;
+    if (cells.length < 2 || cells.some(({ name, metric }) => !name || !isAvailable(metric) || Number(metric.value) < 0)) return null;
 
     return { label: rows.value.length > 1 ? own[at].label : nameOf(rows.value[0]), rows: cells.toSorted((a, b) => Number(b.metric.value) - Number(a.metric.value)).slice(0, 6) };
 });

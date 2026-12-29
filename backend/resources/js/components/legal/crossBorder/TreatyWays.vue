@@ -4,6 +4,7 @@
  * force, and no line at all to a country nobody has looked at. That no line is drawn never says that there is no treaty.
  */
 import { computed } from 'vue';
+import Stretch from '../../marks/Stretch.vue';
 
 const props = defineProps({
     home: { type: String, default: null },
@@ -22,7 +23,7 @@ const others = computed(() => props.countries.filter(({ state }) => !(state in R
       <p v-if="home" class="ways__home"><bdi>{{ home }}</bdi></p>
       <ul v-if="joined.length > 0">
         <li v-for="one in joined" :key="one.key" :class="{ open: one.state !== 'in_force' }">
-          <svg aria-hidden="true"><rect width="100%" height="100%" :fill="one.state === 'in_force' ? 'var(--sky)' : 'url(#hatch-sky)'" /></svg>
+          <Stretch class="ways__way" :look="one.state === 'in_force' ? 'full' : 'open'" :round="0" />
           <p class="ways__there"><bdi>{{ one.name }}</bdi> <span>{{ one.word }}</span></p>
         </li>
       </ul>
@@ -42,7 +43,7 @@ const others = computed(() => props.countries.filter(({ state }) => !(state in R
 .ways__home { min-block-size: 72px; font-size: var(--type-3); color: var(--on-bone); background: var(--bone); }
 .ways__net > ul { display: grid; align-content: center; gap: var(--space-2); }
 .ways__net li { display: grid; grid-template-columns: minmax(24px, 2fr) minmax(0, 5fr); align-items: center; }
-.ways__net svg { inline-size: 100%; block-size: 14px; }
+.ways__way { inline-size: 100%; block-size: 14px; }
 .ways__there { min-block-size: 56px; font-size: var(--type-2); color: var(--sky-on); background: var(--sky-fill); }
 .ways__there span { font-size: var(--type-0); font-weight: var(--weight-text); }
 .open .ways__there { color: var(--text); background: none; box-shadow: inset 0 0 0 1.5px var(--sky); }

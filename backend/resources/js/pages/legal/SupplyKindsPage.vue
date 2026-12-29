@@ -8,6 +8,7 @@
 import { computed, ref, watch } from 'vue';
 import CrossBorderTabs from '../../components/legal/crossBorder/CrossBorderTabs.vue';
 import DataTable from '../../components/DataTable.vue';
+import FigureText from '../../components/ui/FigureText.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
 import KindsSaid from '../../components/legal/crossBorder/KindsSaid.vue';
 import LeadArea from '../../components/layout/LeadArea.vue';
@@ -92,7 +93,7 @@ const columns = computed(() => [
               <UiButton v-else size="sm" variant="primary" @click="acts.classify(first)">{{ t('legal.crossBorder.supply.classify') }}</UiButton>
             </div>
           </Tile>
-          <Tile v-else :title="t('legal.crossBorder.kinds.unclassified')" hue="graphite" :grips="grips"><p class="large num">{{ without ?? t('metric.unavailable') }}</p></Tile>
+          <Tile v-else :title="t('legal.crossBorder.kinds.unclassified')" hue="graphite" :grips="grips"><p class="large"><FigureText :metric="counted(without)" kind="count" /></p></Tile>
         </template>
         <template #others>
           <Tile :title="t('legal.crossBorder.kinds.inBooks')" hue="sky"><p class="says">{{ t('legal.crossBorder.kinds.note') }}</p></Tile>

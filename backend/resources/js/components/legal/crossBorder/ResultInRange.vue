@@ -7,6 +7,7 @@ import { computed } from 'vue';
 import { isolateFigures } from '../../figureText.js';
 import { measured } from '../../../lib/crossBorder.js';
 import { useI18n } from '../../../i18n/index.js';
+import Stretch from '../../marks/Stretch.vue';
 
 const props = defineProps({
     /** A pricing file: `range_low`, `range_high`, `tested_result`, `range_unit`. */
@@ -35,7 +36,7 @@ const said = (value) => measured(value, props.file.range_unit);
 <template>
   <div class="among" :class="{ 'among--small': small }">
     <div class="among__way" aria-hidden="true">
-      <svg v-if="!hasRange"><rect width="100%" height="100%" rx="10" fill="url(#hatch-plain)" /></svg>
+      <Stretch v-if="!hasRange" look="unknown" />
       <i v-else class="among__range" :style="{ insetInlineStart: at(low), inlineSize: `${((high - low) / scale.wide) * 100}%` }" />
       <i v-if="result !== null" class="among__post" :style="{ insetInlineStart: hasRange ? at(result) : '50%' }" />
     </div>
@@ -44,13 +45,13 @@ const said = (value) => measured(value, props.file.range_unit);
 </template>
 
 <style scoped>
-.among__way { position: relative; block-size: 72px; margin-block: 12px; border-radius: var(--corner-inner); box-shadow: inset 0 0 0 1px var(--line); }
-.among__way svg { inline-size: 100%; block-size: 100%; }
+.among__way { position: relative; block-size: 72px; margin-block: var(--space-3); border-radius: var(--corner-inner); box-shadow: inset 0 0 0 1px var(--line); }
+.among__way .stretch { inline-size: 100%; block-size: 100%; }
 .among__way i { position: absolute; inset-block: 0; }
 .among__range { background: var(--sky-fill); border-radius: var(--corner-inner); }
-.among .among__post { inset-block: -12px; inline-size: 4px; margin-inline-start: -2px; border-radius: var(--corner-pill); background: var(--text); box-shadow: 0 0 0 3px var(--tile); }
+.among .among__post { inset-block: -12px; inline-size: 4px; margin-inline-start: calc(var(--space-1) / -2); border-radius: var(--corner-pill); background: var(--text); box-shadow: 0 0 0 3px var(--tile); }
 .among p { margin: 0; font-size: var(--type-1); color: var(--text-2); }
 .among b { color: var(--text); }
-.among--small .among__way { block-size: 24px; margin-block: 6px; }
+.among--small .among__way { block-size: 24px; margin-block: var(--space-2); }
 .among--small .among__post { inset-block: -6px; }
 </style>
