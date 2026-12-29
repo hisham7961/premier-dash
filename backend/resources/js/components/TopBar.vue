@@ -168,6 +168,11 @@ async function signOut() {
     .bar__find > :is(span, kbd) { display: none; }
     .bar__name :deep(h1), .bar__called { font-size: var(--figure-middle); }
 }
+/* Where the companies and what is to be known of the answer both stand in the bar, the search is its mark, and the bar stays one row. */
+@media (min-width: 1240px) and (max-width: 1359px) {
+    .bar:has(.bar__state .rests) .bar__find { inline-size: var(--frame-round); padding: 0; justify-content: center; }
+    .bar:has(.bar__state .rests) .bar__find > :is(span, kbd) { display: none; }
+}
 @media (max-width: 899px) {
     .bar { gap: var(--space-2); padding: var(--space-2) var(--space-3); }
     .bar__map { display: grid; background: var(--tile); }

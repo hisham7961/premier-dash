@@ -58,6 +58,7 @@ const rests = computed(() => [
       <span v-for="one in line" :key="one" class="figures rests__word">{{ isolateFigures(one) }}</span>
     </template>
     <div class="rests__all">
+      <p class="rests__state"><StatusChip :tone="STATES[told.state] ?? 'neutral'" :label="t(`enterprise.ground.state.${told.state}`)" /></p>
       <p v-if="rests.length > 0" class="rests__asked rests__asked--first"><span v-for="one in rests" :key="one" class="figures">{{ isolateFigures(one) }}</span></p>
       <p class="rests__asked"><span v-for="one in asked" :key="one" class="figures">{{ isolateFigures(one) }}</span></p>
       <SourcesCovered v-if="told.coverage.length > 0" :sources="told.coverage" :companies="told.asked.companies" />
@@ -92,5 +93,12 @@ const rests = computed(() => [
 .rests :deep(.sources) { padding: 0; }
 .rests p { margin: 0; max-width: 68ch; }
 /* In a narrow bar the state is the word alone; what stands with it is in the menu behind it. */
-@media (max-width: 899px) { .rests__word { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); } }
+/* On a phone the mark says it in its colour and shape, as the state of the figures does on every page; its word is heard, and stands at the head of what opens. */
+.rests__state { display: none; }
+@media (max-width: 559px) {
+    .rests :deep(.drop__opener) { inline-size: var(--frame-round); padding: 0; justify-content: center; }
+    .rests :deep(.drop__opener .chip) { gap: 0; padding: 0; background: none; font-size: 0; }
+    .rests__state { display: block; margin-block-end: var(--space-2); }
+}
+@media (max-width: 1359px) { .rests__word { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); } }
 </style>
