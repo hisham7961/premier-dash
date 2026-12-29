@@ -159,6 +159,6 @@ const { columns, same, isUsual } = useQuietColumns(() => [
 @media (max-width: 640px) {
     :deep(tr:has(.acts--one)) { position: relative; min-block-size: 64px; }
     :deep(tr:has(.acts--one) > :first-child) { padding-inline-end: 6rem; }
-    :deep(td:has(.acts--one)) { position: absolute; inset-block-start: var(--space-2); inset-inline-end: 0; inline-size: auto; padding: 0; }
+    :deep(td:has(.acts--one)) { position: absolute; inset-block-start: var(--space-3); inset-inline-end: 0; inline-size: auto; padding: 0; }
 }
 </style>
