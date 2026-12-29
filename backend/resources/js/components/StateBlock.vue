@@ -120,6 +120,12 @@ if (props.page) useWindowName(() => [titled()]);
     .state--page > * { grid-column: 1; }
     .state--page > .state__icon { grid-row: auto; max-inline-size: 260px; margin-block-end: var(--space-4); }
 }
+/* In a narrow piece the drawing stands over the words, which would else stand one to a line beside it. */
+@container (max-width: 420px) {
+    .state:not(.state--line, .state--loading) { grid-template-columns: minmax(0, 1fr); padding-inline: 0; }
+    .state:not(.state--line, .state--loading) > * { grid-column: 1; }
+    .state:not(.state--line) > .state__icon { grid-row: auto; max-inline-size: 176px; margin-block-end: var(--space-3); }
+}
 .state:not(.state--line) > :deep(.btn),
 .state:not(.state--line) > .btn { margin-block-start: var(--space-3); }
 </style>

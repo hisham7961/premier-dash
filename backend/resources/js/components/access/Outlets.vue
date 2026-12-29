@@ -39,7 +39,11 @@ let sized = null;
 function measure() {
     if (!way.value?.clientWidth || !ends.value?.children) return;
     wide.value = way.value.clientWidth;
-    middles.value = [...ends.value.children].map((one) => ({ middle: one.offsetTop + one.offsetHeight / 2, end: one.offsetTop + one.offsetHeight }));
+    // A stream ends at the mark, which is not the middle of its row where the act stands under the words.
+    middles.value = [...ends.value.children].map((one) => {
+        const mark = one.firstElementChild;
+        return { middle: one.offsetTop + (mark ? mark.offsetTop + mark.offsetHeight / 2 : one.offsetHeight / 2), end: one.offsetTop + one.offsetHeight };
+    });
 }
 onMounted(() => {
     measure();

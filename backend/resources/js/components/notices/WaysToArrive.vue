@@ -28,6 +28,8 @@ const { t, locale } = useI18n();
 </template>
 
 <style scoped>
+/* The first row begins under the piece that reaches over. */
+.is-gripping .ways { margin-block-start: var(--space-5); }
 .ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .way { display: grid; align-content: start; gap: var(--space-1); min-width: 0; padding: var(--space-4); border-radius: var(--corner-inner); background: color-mix(in srgb, var(--teal-hue) 14%, transparent); }
 .way--shut { background: var(--hatched); box-shadow: inset 0 0 0 1px var(--line); }

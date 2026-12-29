@@ -223,7 +223,7 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
                     <div v-for="(figure, j) in block.items.map((one) => ({ label: one.label, ...figureOf(one.value) }))" :key="j" class="block-figures__pair" :class="j === 0 ? `block-figures__pair--first block block--${hueOf(message.sources)}` : null">
                         <dt>{{ figure.label }}</dt>
                         <dd dir="ltr"><DirectionMark v-if="figure.sign && !figure.moved" :direction="figure.sign" /> {{ together(figure.figure) }}</dd>
-                        <dd v-if="figure.moved" class="block-figures__moved"><b dir="ltr"><DirectionMark v-if="figure.sign" :direction="figure.sign" /> {{ figure.moved }}</b> <span dir="auto">{{ figure.against }}</span></dd>
+                        <dd v-if="figure.moved" class="block-figures__moved"><b><DirectionMark v-if="figure.sign" :direction="figure.sign" /> <bdi dir="ltr">{{ figure.moved }}</bdi></b> <span dir="auto">{{ figure.against }}</span></dd>
                         <!-- What it was read from, on the figure it proves. -->
                         <dd v-if="j === 0 && i === firstFigures && read.length" class="block-figures__from"><span>{{ t('assistant.restsOn') }}</span><SourcesRead :sources="read" /></dd>
                     </div>
