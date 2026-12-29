@@ -47,6 +47,10 @@ scripts as they lie in `/tmp/premier-v4/tools`. The world's database is copied t
 made from; `tmp/design/pairs/proof.json` and `tmp/design/away/proof.json` name it with the tokens of its people and the hour
 it is there.
 
+**Begin with this.** The branch has gone a hundred commits past the head the pipeline last ran green over (`2206aa11`): the
+pieces of 29 December are joined on top of it and were proven page by page, not as a whole. So the first thing whoever comes
+next does is run the whole pipeline over the head as it stands and mend what it names.
+
 **What to do next, in this order**
 1. Take up the pieces of the table above that are open, each in a tree of its own (`set/mkdesign.sh KEY`), from `notes/KEY.md`; then have each judged by somebody who did not build it (`JUDGE.md`), and begin the others (`START.md`, `pieces/KEY.md`). At most eight at once. Whoever leads keeps the register and the pictures, and runs the whole pipeline again after a joining:
    `gh api -X POST repos/hisham7961/premier-dash/actions/workflows/ci.yml/dispatches -f ref=claude/optimistic-ramanujan-uwm3kg -f 'inputs[only]=everything'`
