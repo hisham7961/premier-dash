@@ -6,19 +6,21 @@
  * the two there is.
  */
 import { computed } from 'vue';
-import StandingLead from '../StandingLead.vue';
+import AnswerLead from '../AnswerLead.vue';
+import FactGrid from '../FactGrid.vue';
+import Gripping from '../../layout/Gripping.vue';
+import Stations from '../../marks/Stations.vue';
+import Tile from '../../layout/Tile.vue';
 import { formatDateTime, formatNumber } from '../../../lib/format.js';
 import { inLocale, saidIn } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
 import { named, titleOf } from '../../../lib/legalWords.js';
 import { openPlaces, toneOf } from '../../../lib/contractTexts.js';
-import { useOpenable } from '../../../composables/useOpenable.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({ text: { type: Object, required: true } });
 
 const { t, locale } = useI18n();
-const openable = useOpenable();
 
 const says = (key, values) => t(`legal.contractText.says.${key}`, values);
 const moment = (value) => formatDateTime(value, locale.value);
@@ -44,6 +46,13 @@ const wrote = computed(() => ({
     put_aside: props.text.ended_because,
 }[props.text.state] ?? null));
 
+/** How far it is: its words, whoever approves them, and what a draft and a template are for. One that was put aside has left the way. */
+const way = computed(() => {
+    const stands = { in_work: ['now', 'ahead', 'ahead'], refused: ['done', 'late', 'ahead'], awaiting_approval: ['done', 'now', 'ahead'], approved: ['done', 'done', isDraft.value ? 'now' : 'done'], signed: ['done', 'done', 'done'] }[props.text.state];
+
+    return stands && ['wayWritten', 'wayApproved', isDraft.value ? 'waySigned' : 'wayUsed'].map((key, at) => ({ key, name: t(`legal.folder.${key}`), state: stands[at] }));
+});
+
 const open = computed(() => openPlaces(props.text, locale.value));
 const notes = computed(() => {
     const { version, version_in_use: inUse, in_the_way: lacks, erased_at: erased } = props.text;
@@ -64,37 +73,33 @@ const belongs = computed(() => {
     const at = (name, params) => ({ name, params, query: { entity } });
 
     return [
-        { key: 'kind', label: t('legal.contractText.begin.type'), text: inLocale(props.text.contract_type_label, 'name', locale.value) },
-        { key: 'language', label: t('legal.contractText.begin.language'), text: inLocale(props.text.language_label, 'name', locale.value) },
-        contract && { key: 'contract', label: t('legal.contractText.begin.record'), text: titleOf(contract, locale.value), to: contract.to },
-        template && { key: 'template', label: t('legal.contractText.begin.from'), text: versionOf(inLocale(template, 'title', locale.value), template.version), to: at('legal.contractText', { text: template.id }) },
-        signed && { key: 'signed', label: t('legal.contractText.end.paper'), text: t('legal.contractText.openPaper'), to: signed.to },
-        !signed && paper && { key: 'paper', label: t('legal.contractText.itsPaper'), text: t('legal.contractText.version', { n: number(paper.of_version) }), to: paper.to },
+        { key: 'kind', label: t('legal.contractText.begin.type'), value: inLocale(props.text.contract_type_label, 'name', locale.value) },
+        { key: 'language', label: t('legal.contractText.begin.language'), value: inLocale(props.text.language_label, 'name', locale.value) },
+        contract && { key: 'contract', label: t('legal.contractText.begin.record'), value: titleOf(contract, locale.value), to: contract.to },
+        template && { key: 'template', label: t('legal.contractText.begin.from'), value: versionOf(inLocale(template, 'title', locale.value), template.version), to: at('legal.contractText', { text: template.id }) },
+        signed && { key: 'signed', label: t('legal.contractText.end.paper'), value: t('legal.contractText.openPaper'), to: signed.to },
+        !signed && paper && { key: 'paper', label: t('legal.contractText.itsPaper'), value: t('legal.contractText.version', { n: number(paper.of_version) }), to: paper.to },
     ].filter(Boolean);
 });
 </script>
 
 <template>
-  <StandingLead :label="t('legal.contractText.stands')" :standing="inLocale(text.state_label, 'name', locale)" :tone="toneOf(text)" :why="why" :notes="notes">
-    <template v-if="wrote" #answer><blockquote class="wrote"><bdi>{{ wrote }}</bdi></blockquote></template>
-    <dl class="belongs">
-      <div v-for="one in belongs" :key="one.key">
-        <dt>{{ one.label }}</dt>
-        <dd>
-          <router-link v-if="one.to && openable(one.to)" :to="one.to"><bdi>{{ isolateFigures(one.text) }}</bdi></router-link>
-          <bdi v-else>{{ isolateFigures(one.text) }}</bdi>
-        </dd>
-      </div>
-    </dl>
-  </StandingLead>
+  <Gripping form="step" :rows="[130, 110]">
+    <template #lead="{ grips }">
+      <AnswerLead :label="t('legal.contractText.stands')" :statement="inLocale(text.state_label, 'name', locale)" :why="why" :notes="notes" :grips="grips">
+        <template v-if="wrote" #answer><blockquote class="wrote"><bdi>{{ wrote }}</bdi></blockquote></template>
+        <Stations v-if="way" :items="way" :label="t('legal.contractText.stands')" />
+      </AnswerLead>
+    </template>
+    <template #beside="{ grips }">
+      <Tile v-if="$slots.step" rank="signal" :title="t('legal.folder.nextStep')" :wide="12" :grips="grips"><slot name="step" /></Tile>
+      <Tile v-else hue="graphite" :title="t('legal.folder.nextStep')" :wide="12" :grips="grips"><p class="nothing">{{ t('legal.folder.nothingLeft') }}</p></Tile>
+    </template>
+    <Tile :title="t('legal.folder.belongs')" :wide="12"><FactGrid :facts="belongs" /></Tile>
+  </Gripping>
 </template>
 
 <style scoped>
-.wrote { margin: var(--space-2) 0 0; padding-inline-start: var(--space-3); max-width: 44rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); border-inline-start: 2px solid var(--border-strong); overflow-wrap: anywhere; }
-.belongs { display: grid; margin: 0; line-height: var(--leading-body); }
-.belongs > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-1) var(--space-3); padding-block: var(--space-2); border-block-end: 1px solid var(--border); }
-.belongs > div:last-child { border-block-end: 0; }
-.belongs dt { color: var(--text-muted); }
-.belongs dd { margin: 0; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
-.belongs a { font-weight: var(--weight-word); color: var(--brand-ink); text-decoration-line: underline; }
+.wrote { margin: var(--space-2) 0 0; max-width: 44rem; font-size: var(--type-2); line-height: var(--leading-read); overflow-wrap: anywhere; }
+.nothing { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
 </style>

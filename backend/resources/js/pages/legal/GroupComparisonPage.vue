@@ -11,10 +11,15 @@ import CrossBorderTabs from '../../components/legal/crossBorder/CrossBorderTabs.
 import EntityColumns from '../../components/legal/crossBorder/EntityColumns.vue';
 import FactList from '../../components/legal/FactList.vue';
 import FoldedRow from '../../components/legal/compliance/FoldedRow.vue';
+import Gripping from '../../components/layout/Gripping.vue';
+import Tile from '../../components/layout/Tile.vue';
+import AnswerLead from '../../components/legal/AnswerLead.vue';
+import OpenByEntity from '../../components/legal/crossBorder/OpenByEntity.vue';
+import OpenableName from '../../components/OpenableName.vue';
+import Paper from '../../components/legal/Paper.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
-import PageSection from '../../components/PageSection.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import TablePager from '../../components/TablePager.vue';
 import { crossBorder as api } from '../../api/endpoints.js';
@@ -24,9 +29,9 @@ import { useOpenable } from '../../composables/useOpenable.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useLegalEntityStore } from '../../stores/legalEntities.js';
 import { countryName } from '../../lib/countries.js';
-import { LINES, linesWithFigures, missingFigures } from '../../lib/entitiesCompared.js';
+import { LINES, hasFigure, linesWithFigures, missingFigures } from '../../lib/entitiesCompared.js';
 import { filingPeriodLabel } from '../../lib/filingPeriods.js';
-import { formatList } from '../../lib/format.js';
+import { formatList, formatNumber } from '../../lib/format.js';
 import { inLocale } from '../../lib/bilingual.js';
 import { inOneLine } from '../../lib/legalDuty.js';
 import { unavailableText } from '../../lib/metric.js';
@@ -59,6 +64,17 @@ const entities = computed(() => (answer.data.value?.data ?? []).map((entity) => 
 })));
 const meta = computed(() => answer.data.value?.meta ?? {});
 const lines = computed(() => linesWithFigures(entities.value).map((line) => ({ ...line, label: label(line.key) })));
+/* Things are counted and money is not, so what is open is drawn and the amounts are read. */
+const openLines = computed(() => lines.value.filter(({ part }) => part === 'open'));
+const moneyLines = computed(() => lines.value.filter(({ part }) => part !== 'open'));
+const statusLine = LINES.find(({ key }) => key === 'overdue');
+const late = (entity) => openLines.value.filter((line) => line.tone && hasFigure(line.of(entity)) && Number(line.of(entity).value) > 0);
+/** The company with the most that is breached or past its day. */
+const first = computed(() => {
+    const sum = (entity) => late(entity).reduce((all, line) => all + Number(line.of(entity).value), 0);
+
+    return entities.value.filter((entity) => sum(entity) > 0).sort((a, b) => sum(b) - sum(a))[0] ?? null;
+});
 const openable = useOpenable();
 const toFigure = (line, entity) => (entity.to ? openable({ name: line.opens, query: { entity: entity.id } }) : null);
 
@@ -87,11 +103,25 @@ const notes = computed(() => [
     <ResourceState :resource="answer" :rows="8">
       <NothingYet v-if="entities.length === 0" :text="t('legal.crossBorder.compare.none')" />
       <template v-else>
-        <PageSection :title="t('legal.crossBorder.compare.title')" :subtitle="inLocale(meta, 'note', locale)">
-          <EntityColumns :heading="filingPeriodLabel(period, t)" :lines="lines" :entities="entities" :to-figure="toFigure" />
-          <TablePager v-if="meta.last_page > 1 || meta.per_page !== 5" :meta="meta" :per-page-options="[5, 10]" @page="page = $event" @per-page="size = $event" />
-          <ListNotes :notes="notes" />
-        </PageSection>
+        <Gripping v-if="openLines.length > 0" form="step" :rows="[110, 260]" :wide="8">
+          <template #lead="{ grips }">
+            <AnswerLead :label="t('legal.folder.stillOpen')" :grips="grips"><OpenByEntity :lines="openLines" :entities="entities" :to-figure="toFigure" /></AnswerLead>
+          </template>
+          <template #beside="{ grips }">
+            <Tile v-if="first" rank="signal" :title="t('legal.folder.beginHere')" :wide="12" :grips="grips">
+              <p class="first"><OpenableName :to="toFigure(statusLine, first) ?? first.to"><bdi>{{ first.name }}</bdi></OpenableName></p>
+              <p v-for="line in late(first)" :key="line.key">{{ line.label }} <b>{{ formatNumber(Number(line.of(first).value), { locale }) }}</b></p>
+            </Tile>
+            <Tile v-else hue="teal" :title="t('legal.folder.beginHere')" :wide="12" :grips="grips"><p class="first">{{ t('legal.folder.allDone') }}</p></Tile>
+          </template>
+        </Gripping>
+
+        <Paper :title="t(openLines.length > 0 ? 'legal.folder.inMoney' : 'legal.crossBorder.compare.title')" :subtitle="inLocale(meta, 'note', locale)" framed>
+          <EntityColumns v-if="moneyLines.length > 0" :heading="filingPeriodLabel(period, t)" :lines="moneyLines" :entities="entities" :to-figure="toFigure" />
+          <p v-else class="none">{{ filingPeriodLabel(period, t) }}</p>
+        </Paper>
+        <TablePager v-if="meta.last_page > 1 || meta.per_page !== 5" :meta="meta" :per-page-options="[5, 10]" @page="page = $event" @per-page="size = $event" />
+        <ListNotes :notes="notes" />
 
         <div v-if="missing.length > 0" class="why">
           <FoldedRow :open="withheld">
@@ -105,5 +135,8 @@ const notes = computed(() => [
 </template>
 
 <style scoped>
-.why { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
+.first { margin: 0 0 var(--space-2); font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.first :deep(a) { color: inherit; }
+.none { margin: 0; color: var(--text-3); }
+.why { overflow: hidden; background: var(--tile); border-radius: var(--corner-tile); }
 </style>

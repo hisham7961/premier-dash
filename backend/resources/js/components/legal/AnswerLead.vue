@@ -11,6 +11,7 @@
  */
 import { computed } from 'vue';
 import FigureText from '../ui/FigureText.vue';
+import { isolateFigures } from '../figureText.js';
 import Tile from '../layout/Tile.vue';
 
 const props = defineProps({
@@ -21,6 +22,9 @@ const props = defineProps({
     statement: { type: String, default: null },
     /** The words are a day or a number: set as large as a figure. */
     large: { type: Boolean, default: false },
+    /** One sentence under the words, and others that qualify them. */
+    why: { type: String, default: null },
+    notes: { type: Array, default: () => [] },
     grips: { type: Object, default: undefined },
     rank: { type: String, default: 'lead' },
     hue: { type: String, default: null },
@@ -37,6 +41,8 @@ const isWords = computed(() => props.statement !== null && !props.large);
           <bdi v-if="statement !== null">{{ statement }}</bdi>
           <FigureText v-else :metric="metric" :kind="kind" reason />
         </p>
+        <p v-if="why" class="lead__why"><bdi>{{ isolateFigures(why) }}</bdi></p>
+        <p v-for="note in notes" :key="note" class="lead__note">{{ isolateFigures(note) }}</p>
         <slot name="answer" />
       </div>
       <div v-if="$slots.facts" class="lead__facts"><slot name="facts" /></div>
@@ -47,11 +53,14 @@ const isWords = computed(() => props.statement !== null && !props.large);
 
 <style scoped>
 .lead { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-4) var(--space-7); }
-.lead__answer { flex: 0 1 auto; min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.lead__answer { flex: 0 1 auto; max-width: 100%; min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .lead__facts { flex: 1 1 18rem; min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .lead__value { margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); overflow-wrap: anywhere; }
 [dir='rtl'] .lead__value { line-height: var(--leading-head); }
 .lead__value--words { max-width: 28ch; font-size: var(--type-5); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.lead__why, .lead__note { margin: var(--space-2) 0 0; max-width: 44rem; }
+.lead__why { font-size: var(--type-2); }
+.lead__note { color: var(--text-3); }
 .lead__drawing { margin-block-start: auto; padding-block-start: var(--space-5); }
 @media (max-width: 640px) { .lead__value--words { font-size: var(--type-4); } }
 </style>

@@ -100,6 +100,16 @@ const LABELS = {
     send: 'legal.letter.send.record',
     revise: 'legal.letter.reply.revise',
 };
+/** What each does, said beside its button. */
+const DOES = {
+    open: 'legal.folder.doesOpen',
+    prepare: 'legal.folder.doesPrepare',
+    write: 'legal.folder.doesWrite',
+    ask: 'legal.letter.approval.askBody',
+    decide: 'legal.folder.doesDecide',
+    send: 'legal.folder.doesSend',
+    revise: 'legal.contractText.approval.askBody',
+};
 const steps = {
     open: () => router.push(pageOf(replyTo(letter.value))),
     prepare: () => run(async () => changed((await api.actOnLetter(...here(), 'reply', {})).data)),
@@ -133,7 +143,7 @@ const mayRevise = computed(() => mayFile.value && letter.value.may_be_written !=
         </template>
         <template #beside="{ grips }">
           <Tile v-if="step && !writing" rank="signal" :title="t('legal.folder.nextStep')" :wide="12" :grips="grips">
-            <p class="step">{{ t(LABELS[step === 'write' && letter.replies_to_id === null ? 'writeOwn' : step]) }}</p>
+            <p class="step">{{ t(DOES[step]) }}</p>
             <div class="step__acts">
               <UiButton variant="primary" :loading="busy" @click="steps[step]()">{{ t(LABELS[step === 'write' && letter.replies_to_id === null ? 'writeOwn' : step]) }}</UiButton>
               <UiButton v-if="mayRevise" variant="ghost" @click="revising = true">{{ t('legal.letter.reply.revise') }}</UiButton>
@@ -194,6 +204,6 @@ const mayRevise = computed(() => mayFile.value && letter.value.may_be_written !=
 </template>
 
 <style scoped>
-.step { margin: 0; font-size: var(--figure-middle); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.step { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-body); }
 .step__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: auto; padding-block-start: var(--space-4); }
 </style>

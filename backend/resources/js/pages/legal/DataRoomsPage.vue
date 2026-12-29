@@ -8,19 +8,21 @@
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import AlertBanner from '../../components/AlertBanner.vue';
-import DataTable from '../../components/DataTable.vue';
-import DaysAway from '../../components/legal/DaysAway.vue';
 import EachCompany from '../../components/legal/EachCompany.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
+import Gripping from '../../components/layout/Gripping.vue';
+import Tile from '../../components/layout/Tile.vue';
+import AnswerLead from '../../components/legal/AnswerLead.vue';
+import DotCount from '../../components/layout/DotCount.vue';
+import RoomSpans from '../../components/legal/rooms/RoomSpans.vue';
+import OpenableName from '../../components/OpenableName.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import ResourceState from '../../components/ResourceState.vue';
-import StatusChip from '../../components/StatusChip.vue';
 import TablePager from '../../components/TablePager.vue';
 import UiButton from '../../components/UiButton.vue';
-import { companyOf, withCompany } from '../../lib/everyCompany.js';
 import { formatDate, formatNumber } from '../../lib/format.js';
-import { hasDaysLeft, ROOM_TONES } from '../../lib/dataRoom.js';
+import { ROOM_TONES } from '../../lib/dataRoom.js';
 import { inLocale } from '../../lib/bilingual.js';
 import { legalRooms as api } from '../../api/endpoints.js';
 import { roomFields } from '../../components/legal/rooms/roomFields.js';
@@ -45,17 +47,14 @@ const name = (row) => inLocale(row, 'name', locale.value);
 const day = (value) => formatDate(value, locale.value);
 const open = (row) => ({ name: 'legal.data-room', params: { room: row.id }, query: { entity: row.legal_entity_id ?? entityId.value } });
 
-const columns = computed(() => withCompany([
-    { key: 'room', label: t('legal.room.name'), primary: true, prose: true },
-    { key: 'days', label: t('legal.room.until') },
-    { key: 'papers', label: t('legal.room.papers'), numeric: true },
-    { key: 'links', label: t('legal.room.linksOpen'), numeric: true },
-    { key: 'state', label: t('legal.room.state') },
-], every.value, t('legal.frame.company')));
 /** A room nobody has agreed to yet, and somebody was asked to, waits: that says more than that it is being prepared. */
 const standing = (row) => (row.waits_for_approval && row.released_at === null
     ? { tone: 'warning', label: t('legal.adviser.waitsForApproval') }
     : { tone: ROOM_TONES[row.state], label: name(row.state_label) });
+
+const waiting = computed(() => rows.value.filter((row) => row.waits_for_approval && row.released_at === null));
+const standsOpen = computed(() => rows.value.filter(({ state }) => state === 'open'));
+const links = computed(() => standsOpen.value.reduce((sum, row) => sum + row.links_standing, 0));
 
 const dialog = useDialog((made) => router.push(open(made.data)));
 const make = () => ({
@@ -80,24 +79,22 @@ const make = () => ({
     <ResourceState :resource="resource" :rows="6">
       <EachCompany v-if="every" :meta="meta" :address="address" :figures="each" />
       <NothingYet v-if="rows.length === 0" :text="t(filters.document ? 'legal.room.noneWithPaper' : 'legal.room.none')" />
-      <div v-else class="framed">
-        <DataTable :columns="columns" :rows="rows" :row-to="open">
-          <template #cell-company="{ row }"><bdi>{{ companyOf(row, locale) }}</bdi></template>
-          <template #cell-room="{ row }">
-            <router-link :to="open(row)" class="name" @click.stop><bdi>{{ row.name }}</bdi></router-link>
-            <span class="under"><bdi>{{ row.recipient }}</bdi></span>
-          </template>
-          <template #cell-days="{ row }">
-            <span class="cell">
-              <bdi>{{ day(row.until) }}</bdi>
-              <span v-if="hasDaysLeft(row)" class="under"><DaysAway :on="row.until" :soon="3" /></span>
-            </span>
-          </template>
-          <template #cell-papers="{ row }">{{ formatNumber(row.papers, { locale }) }}</template>
-          <template #cell-links="{ row }">{{ formatNumber(row.links_standing, { locale }) }}</template>
-          <template #cell-state="{ row }"><StatusChip v-bind="standing(row)" /></template>
-        </DataTable>
-      </div>
+      <Gripping v-else form="step" :rows="[110, 200]" :wide="8">
+        <template #lead="{ grips }">
+          <AnswerLead :label="t('legal.folder.roomDays')" :grips="grips"><RoomSpans :rooms="rows" :today="meta.today" :open="open" :says="(row) => standing(row).label" :several="every" /></AnswerLead>
+        </template>
+        <template #beside="{ grips }">
+          <Tile v-if="waiting.length > 0" rank="signal" :title="t('legal.folder.roomsWait')" :wide="12" :grips="grips">
+            <p v-for="row in waiting" :key="row.id" class="says"><OpenableName :to="open(row)"><bdi>{{ row.name }}</bdi></OpenableName></p>
+          </Tile>
+          <Tile v-else :hue="standsOpen.length > 0 ? 'sky' : 'graphite'" :title="t('legal.folder.roomsNow')" :wide="12" :grips="grips"><p class="count">{{ formatNumber(standsOpen.length, { locale }) }}</p></Tile>
+        </template>
+        <Tile v-if="standsOpen.length > 0" :hue="waiting.length > 0 ? 'sky' : null" :title="t(waiting.length > 0 ? 'legal.folder.roomsNow' : 'legal.room.linksOpen')" :wide="12">
+          <p v-if="waiting.length > 0" class="count">{{ formatNumber(standsOpen.length, { locale }) }}</p>
+          <DotCount :count="links" :lines="2" />
+          <p>{{ t('legal.room.linksOpen') }} <b>{{ formatNumber(links, { locale }) }}</b></p>
+        </Tile>
+      </Gripping>
       <TablePager v-if="meta.last_page > 1" :meta="meta" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />
     </ResourceState>
 
@@ -106,15 +103,7 @@ const make = () => ({
 </template>
 
 <style scoped>
-.name { font-weight: var(--weight-word); color: var(--text); text-decoration: none; }
-.name:hover { text-decoration: underline; }
-.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
-.under :deep(.away) { font-size: inherit; }
-.cell { display: inline-block; }
-@media (max-width: 640px) {
-    .cell { text-align: end; }
-}
-@media (min-width: 641px) {
-    .framed { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
-}
+.count { margin: 0; font-size: var(--figure-large); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.says { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.says :deep(a) { color: inherit; }
 </style>
