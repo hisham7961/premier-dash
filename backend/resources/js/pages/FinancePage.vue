@@ -34,6 +34,7 @@ import { useFalls } from '../composables/useFalls.js';
 import Hundred from '../components/marks/Hundred.vue';
 import Pair from '../components/marks/Pair.vue';
 import Posts from '../components/marks/Posts.vue';
+import Tiny from '../components/marks/Tiny.vue';
 import Split from '../components/marks/Split.vue';
 import UiIcon from '../components/UiIcon.vue';
 import Sheet from '../components/layout/Sheet.vue';
@@ -214,6 +215,9 @@ const cameIn = computed(() => {
     return { name: t('look.collected'), values: invoiced.value.map(({ key }) => by.get(key) ?? null) };
 });
 
+/** What came in, period by period, for the block that says its sum. */
+const taken = computed(() => received.course('collections').map(({ value }) => value));
+
 /* What the balance is expected to do in the thirty days ahead: today is known, the rest is not and is drawn so. */
 const opens = useOpenable();
 const ahead = useResource((signal) => cashFlow.statement({ ...filters.query, range: undefined }, signal));
@@ -312,6 +316,12 @@ const forOne = computed(() => {
     const ours = Number(capital.value?.receivables?.value ?? NaN), theirs = Number(capital.value?.payables?.value ?? NaN);
 
     return ours > 0 && theirs >= 0 && theirs <= ours ? ((theirs / ours) * 100).toFixed(2) : null;
+});
+/** Where more is owed than is owed to the business, the hundred is what is owed, and the dots are how much of it is covered. */
+const covered = computed(() => {
+    const ours = Number(capital.value?.receivables?.value ?? NaN), theirs = Number(capital.value?.payables?.value ?? NaN);
+
+    return ours >= 0 && theirs > ours ? ((ours / theirs) * 100).toFixed(2) : null;
 });
 
 const seesLatePayers = computed(() => !auth.closedPartOf('finance', 'latePayers'));
@@ -424,6 +434,10 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
                   <Hundred class="push" hue="coral" :value="forOne" :open="isEstimate(capital?.payables)" :across="25" :label="`${t('finance.payables')} / ${t('finance.receivables')}: ${forOne}%`" />
                   <p class="owe__of">{{ formatPercent(forOne, { locale, decimals: 0 }) }} {{ t('look.ofOwedToUs') }}</p>
                 </template>
+                <template v-else-if="covered !== null">
+                  <Hundred class="push" hue="azure" :value="covered" :open="isEstimate(capital?.receivables)" :across="25" :label="`${t('finance.receivables')} / ${t('finance.payables')}: ${covered}%`" />
+                  <p class="owe__of">{{ t('look.coversOfOwed', { share: formatPercent(covered, { locale, decimals: 0 }) }) }}</p>
+                </template>
               </Tile>
 
               <!-- What waits for a decision of somebody here. -->
@@ -487,6 +501,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
                     </template>
                 </Tile>
                 <Tile :hue="isAvailable(cash?.collections) ? 'aqua' : null" :wide="ageing ? 4 : 12" :title="t('finance.collections')" :period="period">
+                    <Tiny v-if="isAvailable(cash?.collections) && taken.length > 1" class="capital__course" :values="taken" hue="chalk" :height="168" :label="t('finance.collections')" />
                     <p class="capital__in big"><FigureText :metric="cash?.collections" reason /></p>
                     <template #foot><MetricNotes source="kpis" :metrics="['receivables', 'payables', 'collections', 'cash_position', 'receivables_ageing']" /></template>
                 </Tile>
@@ -609,11 +624,13 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
 @media (max-width: 719px) { .owed { flex-direction: column; } .owed__says { flex: none; } .owed__ages { align-self: stretch; margin: 0; } }
 /* Across the whole width the last column would stand beneath the round button: it begins under the cut. */
 @media (min-width: 720px) { .owed { grid-column: 1 / -1; } .owed__ages { margin-block-start: var(--space-8); } }
-@media (min-width: 1100px) { .owed { grid-column: span 5; } .owed__ages { margin-block-start: 0; } .waits { grid-column: span 4; } }
+/* Beside the words the last column would stand beneath it as well: the drawing ends before the cut. */
+@media (min-width: 1100px) { .owed { grid-column: span 5; } .owed__ages { margin-block-start: 0; margin-inline-end: var(--space-7); } .waits { grid-column: span 4; } }
 .end__falls { margin-block-start: auto; }
 .is-gripping .end__falls { margin-inline-end: var(--clear); }
 .is-gripping .end__band { margin-inline-end: var(--clear); }
 
+.capital__course { margin-block: var(--space-2) var(--space-5); }
 .capital__in { margin: auto 0 0; font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .capital__total { display: flex; justify-content: space-between; gap: var(--space-4); margin: 0; padding-block-start: var(--space-3); border-block-start: 1px solid var(--edge); font-size: var(--type-2); font-weight: var(--weight-name); }
 

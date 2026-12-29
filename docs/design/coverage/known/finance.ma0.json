@@ -1,0 +1,15 @@
+{
+  "renamed": [],
+  "reasons": [
+    {
+      "page": "GroupsScreen",
+      "what": "جمع دفاتر عدة شركات معاً|The books of several companies added together",
+      "why": "What a consolidation is no longer stands on the black piece of the groups: the piece says the group, its head company, its latest report and what waits, and the page is named Consolidation over it."
+    },
+    {
+      "page": "GroupScreen",
+      "what": "الإصدار سارٍ من اعتمده|Version in force from approved by|^(act: )?\"(Structure|Policy|Group accounts|هيكل المجموعة|سياسة التوحيد|حسابات المجموعة) (Version|الإصدار) ",
+      "why": "Where the governing papers of a group all carry the same version, day and approver, the three rows say their names alone and the sentence stands once under them; where they differ each row keeps its own."
+    }
+  ]
+}

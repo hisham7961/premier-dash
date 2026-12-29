@@ -52,4 +52,6 @@ const day = (value) => formatDate(value, locale.value);
 .told ul { margin: 0; padding-inline-start: var(--space-4); font-size: var(--type-2); line-height: var(--leading-read); }
 .told .told__none { font-size: var(--type-1); color: var(--text-3); }
 .told .told__better { font-size: var(--type-3); }
+/* Words in the other language keep their own direction and stand where the reading begins, not across the panel from their name. */
+.told :is(p, li)[dir='auto'] { inline-size: fit-content; }
 </style>

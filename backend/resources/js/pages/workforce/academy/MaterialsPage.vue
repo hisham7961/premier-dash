@@ -55,7 +55,7 @@ const by = computed(() => [
       <ListAndReading v-model:chosen="open" :items="list.rows.value" :label="t('workforce.academy.pages.materials')" :name-of="(one) => one.title" @reading="(id) => { shown = id; }">
         <template #item="{ item }"><PaperRow :paper="item" /></template>
         <template #reading><ResourceState :resource="read" :rows="6"><PaperRead v-if="paper" :key="paper.id" :paper="paper" beside @done="changed" /></ResourceState></template>
-        <template #foot><TablePager :meta="list.meta.value" :per-page-options="[25, 50]" @page="(page) => list.set({ page })" @per-page="(size) => list.set({ per_page: size })" /></template>
+        <template v-if="list.meta.value?.last_page > 1" #foot><TablePager :meta="list.meta.value" :per-page-options="[25, 50]" @page="(page) => list.set({ page })" @per-page="(size) => list.set({ per_page: size })" /></template>
       </ListAndReading>
     </WorkforceRegion>
     <LegalDialog :dialog="dialog" />

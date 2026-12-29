@@ -40,7 +40,6 @@ const columns = computed(() => [
     { key: 'signature', label: t('legal.source.signature') },
     { key: 'acts', label: '', align: 'end' },
 ]);
-const SUPPORT_TONES = { certified: 'positive', rules_approved: 'info' };
 const TONES = { certified: 'positive', lapsed: 'warning', uncertified: 'neutral', unknown: 'neutral' };
 
 const nameOf = (row) => inLocale(row.jurisdiction, 'name', locale.value);
@@ -103,7 +102,7 @@ const form = computed(() => {
       <template #cell-place="{ row }"><bdi>{{ nameOf(row) }}</bdi></template>
       <template #cell-support="{ row }">
         <span class="cell">
-          <StatusChip :tone="SUPPORT_TONES[row.support.level.code] ?? 'neutral'" :label="said(row.support.level, locale)" />
+          <b class="level">{{ said(row.support.level, locale) }}</b>
           <span v-if="earnedBy(row)" class="under">{{ isolateFigures(earnedBy(row)) }}</span>
         </span>
       </template>
@@ -136,6 +135,8 @@ const form = computed(() => {
 </template>
 
 <style scoped>
+/* How far a place is supported is a word of its own weight: a word turns onto a second line where a mark would be cut. */
+.level { font-weight: var(--weight-name); color: var(--text); }
 .bare { display: grid; gap: var(--space-2); padding: var(--space-4); }
 .bare p { margin: 0; font-size: var(--type-1); color: var(--text-2); }
 .cell { display: inline-block; }

@@ -233,6 +233,14 @@ class _Parts extends StatelessWidget {
         if (part != GroupPart.reports && desk.opens(part)) part,
     ];
 
+    // What governs the group stands last. Where all of it was approved in one go, that is said once under it.
+    final said = {
+      for (final part in parts)
+        if (part.governs != null) inForce(part),
+    };
+    final governing = parts.where((part) => part.governs != null).length;
+    final once = governing > 1 && said.length == 1 ? said.single : null;
+
     return parts.isEmpty
         ? const SizedBox.shrink()
         : Tile(
@@ -242,10 +250,18 @@ class _Parts extends StatelessWidget {
                 for (final part in parts)
                   EntryRow(
                     name: strings('consolidation.tabs.${part.name}'),
-                    about: inForce(part),
+                    about: once == null ? inForce(part) : null,
                     lead: Icon(_signs[part], size: 20, color: context.shades.text2),
                     goesOn: true,
                     onTap: () => openAndReturn(context, groupPart(desk, part)),
+                  ),
+                if (once != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Space.one, bottom: Space.two),
+                    child: ProseText(
+                      once,
+                      style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+                    ),
                   ),
               ],
             ),

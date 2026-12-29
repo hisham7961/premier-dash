@@ -256,7 +256,7 @@ watch(includeDismissed, load);
                         <span v-if="counts.urgent" class="checks__urgent">{{ tn('insights.urgentCount', counts.urgent, { n: counts.urgent }) }}</span>
                         <span v-if="counts.notable">{{ tn('insights.notableCount', counts.notable, { n: counts.notable }) }}</span>
                     </p>
-                    <Orbit v-if="checks.length" :groups="checks" :states="STATES" :label="t('insights.checks')" :height="400">
+                    <Orbit v-if="checks.length" :groups="checks" :states="STATES" :label="t('insights.checks')" :each="t('insights.eachCheck')" :height="400">
                         <b class="checks__many big"><FigureText :value="items.length" kind="count" /></b>
                         <span class="checks__of">{{ tn('insights.found', items.length) }}</span>
                     </Orbit>

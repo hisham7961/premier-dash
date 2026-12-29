@@ -34,14 +34,18 @@ const id = useId();
 const drawn = computed(() => drawnOf(props.finding.figures));
 const named = (key) => t(`insights.figure.${key}`, {}, key);
 /** A day and an hour are written as every other one of the page is, a severity in its word, and whatever else came stands as it came. */
-const written = (value) => (/^\d{4}-\d{2}-\d{2}$/.test(value) ? formatDate(value, locale.value) : /^\d{4}-\d{2}-\d{2}T/.test(value) ? formatDateTime(value, locale.value) : t(`quality.severity.${value}`, {}, t(`admin.sync.steps.${value}`, {}, value)));
+/** The words of a figure that came as a code: the kind of period a budget runs over is said as the budgets page says it. */
+const written = (value, key) => (key === 'period_type' ? t(`budgets.periodType.${value}`, {}, String(value)) : typeof value === 'boolean' ? t(value ? 'app.yes' : 'app.no') : /^\d{4}-\d{2}-\d{2}$/.test(value) ? formatDate(value, locale.value) : /^\d{4}-\d{2}-\d{2}T/.test(value) ? formatDateTime(value, locale.value) : t(`quality.severity.${value}`, {}, t(`admin.sync.steps.${value}`, {}, value)));
 
 /*
  * Figures carry the identifiers a drilldown needs, and one value the title already says in prose, as well as the numbers a reader
  * reads. The identifiers belong in the link, and `direction` is the enum behind the title and the arrow. So are the names of how a
  * figure was worked out, which the method says in a sentence.
+ *
+ * What a budget is of, which figure, whose and which member, comes as three codes as well: the title names the figure and whose it
+ * is in words, and the codes are for the way to the budget.
  */
-const PLUMBING = ['customer_id', 'metric', 'grain', 'sort', 'view', 'direction', 'basis', 'scenario', 'chain', 'spread_basis'];
+const PLUMBING = ['customer_id', 'metric', 'grain', 'sort', 'view', 'direction', 'basis', 'scenario', 'chain', 'spread_basis', 'measure', 'scope', 'member_key', 'cover_basis', 'ceiling_basis'];
 const rows = computed(() => {
     const said = [drawn.value?.now?.key, drawn.value?.before?.key, drawn.value?.share?.key];
 
@@ -88,7 +92,7 @@ function press(state) {
         <p class="finding__action">{{ prose(finding.action) }}</p>
       </template>
       <dl v-if="rows.length" class="finding__figures">
-        <div v-for="[key, value] in rows" :key="key"><dt>{{ named(key) }}</dt><dd dir="auto">{{ written(value) }}</dd></div>
+        <div v-for="[key, value] in rows" :key="key"><dt>{{ named(key) }}</dt><dd dir="auto">{{ written(value, key) }}</dd></div>
       </dl>
       <NoteLine v-if="finding.limitations?.length" class="finding__limits" :notes="finding.limitations.map(prose)" marked />
       <FoldedPart v-if="finding.method" :key="finding.fingerprint" :label="t('insights.how')"><p class="finding__method">{{ prose(finding.method) }}</p></FoldedPart>

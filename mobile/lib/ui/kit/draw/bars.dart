@@ -302,6 +302,10 @@ class _PartsState extends State<Parts> {
       final color? => hueFor(shades, hues, color, own),
       null => index < series.length ? series[index] : hues.mute,
     };
+    // On a block of colour there is one ink: the first part is written whole, and each after it fainter.
+    final isOnBlock = hues.block != null;
+    double weight(int index) =>
+        !isOnBlock || index == _chosen ? 1 : const [1.0, 0.5, 0.3, 0.2][math.min(index, 3)];
 
     return Semantics(
       container: true,
@@ -324,17 +328,20 @@ class _PartsState extends State<Parts> {
                           flex: math.max(12, (amount / whole * 1000).round()),
                           child: GestureDetector(
                             onTap: () => setState(() => _chosen = _chosen == index ? null : index),
-                            child: DecoratedBox(
-                              decoration: Skin.of(
-                                context,
-                                stuff: Stuff.block,
-                                hue: index == _chosen ? hues.lime : tone(index),
-                                isLifted: false,
-                                shape: const RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.all(Radius.circular(14)),
+                            child: Opacity(
+                              opacity: weight(index),
+                              child: DecoratedBox(
+                                decoration: Skin.of(
+                                  context,
+                                  stuff: Stuff.block,
+                                  hue: index == _chosen ? hues.lime : tone(index),
+                                  isLifted: false,
+                                  shape: const RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.all(Radius.circular(14)),
+                                  ),
                                 ),
+                                child: const SizedBox.expand(),
                               ),
-                              child: const SizedBox.expand(),
                             ),
                           ),
                         ),
@@ -353,12 +360,15 @@ class _PartsState extends State<Parts> {
                       child: Row(
                         spacing: 10,
                         children: [
-                          Container(
-                            width: 11,
-                            height: 11,
-                            decoration: BoxDecoration(
-                              gradient: (index == _chosen ? hues.lime : tone(index)).run(),
-                              borderRadius: BorderRadius.circular(3.5),
+                          Opacity(
+                            opacity: weight(index),
+                            child: Container(
+                              width: 11,
+                              height: 11,
+                              decoration: BoxDecoration(
+                                gradient: (index == _chosen ? hues.lime : tone(index)).run(),
+                                borderRadius: BorderRadius.circular(3.5),
+                              ),
                             ),
                           ),
                           Expanded(

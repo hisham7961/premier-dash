@@ -1,0 +1,35 @@
+{
+  "phone:CashFlowScreen": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-29",
+      "question": "When does the cash go under, and how low",
+      "leads": "the lowest balance of the horizon with its week, over the stepped balance of the days; the first week under nought grips into it on coral with what goes out against what comes in",
+      "why": "Seven boxes of caution and three rows of chips stood before the first drawing. Now the answer is the first thing: lowest balance, opening balance, the course with in and out under it and a readout under the finger. How it is counted (90 days, expected, base case) is one line that opens a sheet with the three choices; what the balance does not see is one line that opens to its sentences. Then where the horizon ends, the weeks as rows that open to their documents, and the owner's own assumptions on a chain of their own. In large letters the sentence on coral grows by a quarter only, so the two bars under it stay in the window."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "phonepart:LegalPayments": "What the legal centre has to pay, laid beside the bills as rows with their day; one line where there is none.",
+      "phonepart:ScenarioPayments": "The payments of a scenario of the compliance simulator beside the bills, marked as supposed. The invented world lays none in; read in the source.",
+      "phonepart:ScenarioNotLaidIn": "Why a scenario could not be laid in, with the statement without it one press away and never shown in its place. Read in the source.",
+      "phonepart:TaxPayments": "Tax still to pay: what is counted leads, and each amount is a row with its authority, its period and its day.",
+      "phonepart:PlannedCash": "What the owner planned, each assumption a row answered on itself, with adding one under the thumb; where nothing is planned one paragraph says what can be; it runs on a second chain and is never mixed into the ledger's answer."
+    }
+  },
+  "phone:PaymentsScreen": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-29",
+      "question": "What came in and what went out",
+      "leads": "what was collected in the period as one figure over its days, the newest payments gripping into it",
+      "why": "Three sentences of the server stood over the rows and every row had a chip. The sentences are one line that opens, showing the transfers between own accounts is one pick, the collections of the days are drawn on the black piece, and a row says who, the number and day, and the amount in the colour the system keeps for money in and money out."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-29"
+    }
+  }
+}

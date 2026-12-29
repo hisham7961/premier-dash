@@ -27,8 +27,6 @@ import Way from './Way.vue';
 import RecordHead from '../layout/RecordHead.vue';
 import Sheet from '../layout/Sheet.vue';
 import SheetPart from '../layout/SheetPart.vue';
-import StateBlock from '../StateBlock.vue';
-import StatusChip from '../StatusChip.vue';
 import { saidIn } from '../../lib/bilingual.js';
 import { moneyDecimals, formatPercent } from '../../lib/money.js';
 import { useAuthStore } from '../../stores/auth.js';
@@ -213,7 +211,8 @@ const reversedBy = computed(() => {
         key: `reversal-${one.id}`,
         name: one.number,
         when: formatDate(one.invoice_date ?? one.date, locale.value),
-        standing: [one.isWhatItReverses ? t('invoices.reverses') : t('invoices.creditNote')],
+        // Where the piece is named for the one document it holds, the mark would say its name again.
+        standing: one.isWhatItReverses ? ((told.reversed_by ?? []).length ? [t('invoices.reverses')] : []) : [t('invoices.creditNote')],
         to: `/invoices/${one.id}`,
         amount: one.amount_total,
         currency: one.currency,
@@ -236,7 +235,7 @@ const raisedFrom = computed(() => (props.invoice.source_documents?.documents ?? 
 /* The papers there are stand beside each other. Of a kind there is none of, one line under them says so; what the server would not tell keeps its place and its sentence. */
 const papers = computed(() => [
     { key: 'settled', title: t('invoices.settledBy'), told: props.invoice.settlements, items: settlements.value, nothing: t('invoices.noSettlement'), icon: 'payments', hue: 'azure' },
-    { key: 'reversed', title: t('invoices.reversedBy'), told: reversals.value, items: reversedBy.value, nothing: t('invoices.noReversal'), icon: 'invoices', hue: 'coral', notes: (reversals.value?.withheld ?? 0) > 0 ? [t('invoices.withheldReversals', { n: reversals.value.withheld })] : [] },
+    { key: 'reversed', title: reversals.value?.reverses && !(reversals.value?.reversed_by ?? []).length ? t('invoices.reversesWhat') : t('invoices.reversedBy'), told: reversals.value, items: reversedBy.value, nothing: t('invoices.noReversal'), icon: 'invoices', hue: 'coral', notes: (reversals.value?.withheld ?? 0) > 0 ? [t('invoices.withheldReversals', { n: reversals.value.withheld })] : [] },
     { key: 'raised', title: t('invoices.raisedFrom'), told: props.invoice.source_documents, items: raisedFrom.value, nothing: t('invoices.noSource'), icon: 'orders', hue: 'violet' },
 ].map((one) => ({ ...one, isNone: one.items.length === 0 && (one.notes ?? []).length === 0 && (one.told?.state ?? 'ok') === 'ok' })));
 const none = computed(() => papers.value.filter(({ isNone }) => isNone).map(({ nothing }) => nothing));
@@ -297,7 +296,7 @@ const none = computed(() => papers.value.filter(({ isNone }) => isNone).map(({ n
             <Share :of="shareOf(row)" hue="violet"><FigureText :value="row.total" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals, places)" :show-currency="false" /></Share>
           </template>
         </DataTable>
-        <div v-else class="inv__none"><StateBlock state="empty" :body="t('table.noResults')" :retryable="false" /></div>
+        <p v-else class="inv__without inv__without--lines">{{ t('invoices.noLines') }}</p>
         <div v-if="remarks.length" class="inv__remarks"><NoteLine :notes="remarks" /></div>
       </SheetPart>
 
@@ -319,7 +318,6 @@ const none = computed(() => papers.value.filter(({ isNone }) => isNone).map(({ n
         </SheetPart>
         <SheetPart :title="t('record.filing')" :level="inList ? 4 : 3">
           <RecordFacts :facts="facts" />
-          <StatusChip v-if="invoice.is_credit_note" tone="info" :label="t('invoices.creditNote')" />
           <CrossingLink v-if="auth.can('legal.view')" :invoice="invoice" />
         </SheetPart>
       </template>
@@ -357,6 +355,7 @@ const none = computed(() => papers.value.filter(({ isNone }) => isNone).map(({ n
 .inv__none, .inv__remarks { padding: var(--space-4) var(--table-inset); }
 .inv :deep(.part:not(.part--flush)) .inv__none { padding-block: 0 var(--space-3); }
 .inv__without { margin: 0; padding-inline: var(--table-inset); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.inv__without--lines { padding-block-end: var(--space-4); }
 .inv__note { margin-block-start: var(--space-2); }
 .inv__ledgerFoot { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: var(--space-4) 0 0; }
 .inv__ledgerFoot > div { display: flex; align-items: baseline; gap: var(--space-2); }

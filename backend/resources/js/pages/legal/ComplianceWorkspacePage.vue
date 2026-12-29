@@ -1,7 +1,11 @@
 <script setup>
 /*
- * The front page of a compliance workspace: what has already fallen due, what applies here, and what
- * the business is asked for, by who asks.
+ * The front page of a compliance workspace. It answers: what among what this company owes is past its day or
+ * comes soon, and in which area does something want a hand.
+ *
+ * The days lead as one line with today on it: what is past stands behind today, what comes before it. Beside the line
+ * are the ones that are past, by name, and under them the next to come. One sheet follows: the areas under what is
+ * known of them, what the business is asked for by who asks, and the tools in its margin.
  *
  * `/legal/controls` and `/legal/technology` are the same page over two lists of modules, and the
  * server says which modules those are.
@@ -9,24 +13,32 @@
  * Over every company the reader may open it is what is asked of each of them. What falls due and
  * which duties apply are worked out for one company at a time.
  */
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
+import { useRouter } from 'vue-router';
 import AppliesHere from '../../components/legal/compliance/AppliesHere.vue';
-import DueTable from '../../components/legal/compliance/DueTable.vue';
+import DayLine from '../../components/DayLine.vue';
+import DueRows from '../../components/legal/compliance/DueRows.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
+import Gripping from '../../components/layout/Gripping.vue';
 import LeftOut from '../../components/legal/LeftOut.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import PageSection from '../../components/PageSection.vue';
 import RequirementGroups from '../../components/legal/compliance/RequirementGroups.vue';
 import RequirementsOfEvery from '../../components/legal/compliance/RequirementsOfEvery.vue';
 import ResourceState from '../../components/ResourceState.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
+import Tile from '../../components/layout/Tile.vue';
+import UiButton from '../../components/UiButton.vue';
 import { isolateFigures } from '../../components/figureText.js';
 import { compliance as api } from '../../api/endpoints.js';
+import { useNarrow } from '../../composables/useNarrow.js';
 import { useEntityResource, useLegalEntity, useLegalView } from '../../composables/useLegalScope.js';
 import { useLegalList } from '../../composables/useLegalList.js';
 import { useI18n } from '../../i18n/index.js';
-import { isTool, modulePlace, said, whyNothingAsked } from '../../lib/compliance.js';
+import { isTool, modulePlace, placeOfDue, said, whyNothingAsked } from '../../lib/compliance.js';
 import { EVERY } from '../../lib/everyCompany.js';
 import { formatNumber } from '../../lib/format.js';
 
@@ -36,6 +48,10 @@ const { t, tn, locale } = useI18n();
 const { entity, entityId } = useLegalEntity();
 
 const WITHIN = 90;
+/** So many of what comes next are named beside the line; the rest open on a press. */
+const NEXT = 3;
+const router = useRouter();
+const narrow = useNarrow();
 
 const list = useLegalList(
     (whose, params, signal) => api.requirements(whose, { workspace: props.workspace, ...params }, signal),
@@ -59,11 +75,24 @@ const names = computed(() => Object.fromEntries(all.value.map((module) => [modul
 const asked = list.rows;
 const items = computed(() => due.data.value?.data ?? []);
 const facts = computed(() => due.data.value?.meta ?? {});
-const passed = computed(() => ({ state: 'ok', value: String(facts.value.overdue ?? 0) }));
+const late = computed(() => items.value.filter((item) => item.days_left < 0));
+const ahead = computed(() => items.value.filter((item) => item.days_left >= 0));
+const allNext = ref(false);
+const next = computed(() => (allNext.value ? ahead.value : ahead.value.slice(0, NEXT)));
+/** Each on the line of days by its own name; the line itself says how far off it is. */
+const beads = computed(() => items.value.map((item) => ({ key: item.key, name: said(item, locale.value, 'title'), days: item.days_left })));
+const several = computed(() => (new Set(items.value.map((item) => item.module)).size > 1 ? names.value : null));
+const count = (n) => formatNumber(n, { locale: locale.value });
+function far(days) {
+    if (days === 0) return t('legal.compliance.due.today');
+
+    return isolateFigures(tn(days < 0 ? 'legal.compliance.due.daysAgo' : 'legal.compliance.due.inDays', Math.abs(days), { n: count(Math.abs(days)) }));
+}
+const openDue = (key) => { const item = items.value.find((one) => one.key === key); if (item) router.push(placeOfDue(item, props.workspace, entityId.value)); };
 
 const said90 = (key, n) => isolateFigures(tn(`legal.compliance.due.${key}`, n, { n: formatNumber(n, { locale: locale.value }), days: formatNumber(WITHIN, { locale: locale.value }) }));
 const scope = computed(() => [
-    said90('coming', (facts.value.count ?? 0) - (facts.value.overdue ?? 0)),
+    items.value.length > 0 && said90('coming', (facts.value.count ?? 0) - (facts.value.overdue ?? 0)),
     facts.value.not_confirmed > 0 && said90('notConfirmed', facts.value.not_confirmed),
     facts.value.withheld > 0 && said90('withheld', facts.value.withheld),
 ].filter(Boolean));
@@ -78,41 +107,70 @@ const notes = computed(() => {
 <template>
   <LegalPage :title="t(`legal.modules.${workspace}`)" :subtitle="t(`legal.compliance.about.${workspace}`)" entity several :follows="['place', 'activity', 'form']">
     <ResourceState v-if="!every" :resource="due" :rows="3">
-      <LeadFigure :label="t('legal.compliance.due.passed')" :metric="passed" kind="count">
-        <ul class="scope"><li v-for="line in scope" :key="line">{{ line }}</li></ul>
-      </LeadFigure>
-      <PageSection v-if="items.length > 0" :title="t('legal.compliance.due.title')" framed>
-        <DueTable :items="items" :modules="all" :workspace="workspace" :entity="entityId" :most="5" />
-      </PageSection>
+      <template #coming="{ state, told }"><PageComing :state="state" :told="told" @retry="due.load()" /></template>
+      <Gripping form="step" :wide="7">
+        <template #lead="{ grips }">
+          <Tile rank="lead" class="dates" :title="t('legal.compliance.due.title')" :wide="12" :grips="grips">
+            <DayLine v-if="beads.length > 0" class="dates__line" :items="beads" :label="t('legal.compliance.due.title')" :today="t('legal.compliance.due.today')" :write="far" :height="narrow ? 250 : 430" @choose="openDue" />
+            <p v-else class="dates__none">{{ t('legal.compliance.due.none') }}</p>
+            <ul class="dates__scope"><li v-for="line in scope" :key="line">{{ line }}</li></ul>
+          </Tile>
+        </template>
+        <template #beside="{ grips }">
+          <Tile class="past" :hue="late.length > 0 ? 'coral' : 'sky'" :title="t('legal.compliance.due.passed')" :grips="grips">
+            <p class="past__count num">{{ count(facts.overdue ?? 0) }}</p>
+            <DueRows v-if="late.length > 0" :items="late" :areas="several" :workspace="workspace" :entity="entityId" />
+          </Tile>
+        </template>
+        <Tile v-if="ahead.length > 0" hue="amber" :title="t('legal.compliance.due.next')">
+          <DueRows :items="next" :areas="several" :workspace="workspace" :entity="entityId" />
+          <template v-if="ahead.length > NEXT" #foot>
+            <UiButton size="sm" variant="ghost" @click="allNext = !allNext">{{ allNext ? t('legal.compliance.showFewer') : t('legal.compliance.showAll', { n: count(ahead.length) }) }}</UiButton>
+          </template>
+        </Tile>
+      </Gripping>
       <LeftOut :meta="facts" />
     </ResourceState>
 
-    <ResourceState v-if="!every" :resource="modules" :rows="6">
-      <PageSection :title="t('legal.compliance.duties')" framed>
-        <AppliesHere :modules="duties" :workspace="workspace" :entity="entityId" :planned="entity.kind === 'planned'" />
-      </PageSection>
-      <ListNotes :notes="viewed ? [t('legal.compliance.wholeCompany')] : []" />
-    </ResourceState>
+    <Sheet v-if="!every">
+      <SheetPart :title="t('legal.compliance.duties')">
+        <ResourceState :resource="modules" :rows="6">
+          <AppliesHere :modules="duties" :workspace="workspace" :entity="entityId" :planned="entity.kind === 'planned'" />
+          <ListNotes :notes="viewed ? [t('legal.compliance.wholeCompany')] : []" />
+        </ResourceState>
+      </SheetPart>
+      <SheetPart :title="t('legal.compliance.asked')" :note="asked.length > 0 ? t('legal.compliance.askedApart') : null">
+        <ResourceState :resource="requirements" :rows="3">
+          <p v-if="asked.length === 0" class="none">{{ t(viewed ? 'legal.view.nothing' : `legal.compliance.requirement.${whyNothingAsked(duties, entity)}`) }}</p>
+          <RequirementGroups
+            v-else
+            :requirements="asked"
+            :words="requirements.data.value.meta.words"
+            :modules="names"
+            :workspace="workspace"
+            :entity="entityId"
+            :open="false"
+          />
+          <LeftOut :meta="list.meta.value" />
+        </ResourceState>
+      </SheetPart>
+      <template v-if="tools.length > 0" #margin>
+        <section class="tools" :aria-label="t('legal.compliance.tools')">
+          <h3>{{ t('legal.compliance.tools') }}</h3>
+          <ul>
+            <li v-for="tool in tools" :key="tool.key">
+              <router-link v-if="tool.permitted" :to="modulePlace(workspace, tool.key, entityId)" class="tools__name">{{ said(tool, locale) }}</router-link>
+              <span v-else class="tools__name tools__name--closed">{{ said(tool, locale) }}</span>
+              <span class="tools__about">{{ tool.permitted ? said(tool, locale, 'about') : t('legal.compliance.closed') }}</span>
+            </li>
+          </ul>
+        </section>
+      </template>
+    </Sheet>
 
     <RequirementsOfEvery v-if="every" :asked="list" :modules="names" :workspace="workspace" />
-    <PageSection v-else :title="t('legal.compliance.asked')" :subtitle="asked.length > 0 ? t('legal.compliance.askedApart') : null">
-      <ResourceState :resource="requirements" :rows="3">
-        <p v-if="asked.length === 0" class="none">{{ t(viewed ? 'legal.view.nothing' : `legal.compliance.requirement.${whyNothingAsked(duties, entity)}`) }}</p>
-        <RequirementGroups
-          v-else
-          :requirements="asked"
-          :words="requirements.data.value.meta.words"
-          :modules="names"
-          :workspace="workspace"
-          :entity="entityId"
-          :open="false"
-        />
-        <LeftOut :meta="list.meta.value" />
-      </ResourceState>
-    </PageSection>
-
     <PageSection v-if="every && duties.length > 0" :title="t('legal.compliance.registers')">
-      <ul class="tools">
+      <ul class="registers">
         <li v-for="module in duties" :key="module.key">
           <router-link v-if="module.permitted" :to="modulePlace(workspace, module.key, EVERY)" class="tools__name">{{ said(module, locale) }}</router-link>
           <span v-else class="tools__name tools__name--closed">{{ said(module, locale) }}</span>
@@ -122,29 +180,25 @@ const notes = computed(() => {
     </PageSection>
     <ListNotes v-if="every" :notes="[t('legal.compliance.oneByOne')]" />
 
-    <PageSection v-if="!every && tools.length > 0" :title="t('legal.compliance.tools')">
-      <ul class="tools">
-        <li v-for="tool in tools" :key="tool.key">
-          <router-link v-if="tool.permitted" :to="modulePlace(workspace, tool.key, entityId)" class="tools__name">{{ said(tool, locale) }}</router-link>
-          <span v-else class="tools__name tools__name--closed">{{ said(tool, locale) }}</span>
-          <span class="tools__about">{{ tool.permitted ? said(tool, locale, 'about') : t('legal.compliance.closed') }}</span>
-        </li>
-      </ul>
-    </PageSection>
-
     <ExplainNotes :notes="notes" :title="t('legal.compliance.howToRead')" />
   </LegalPage>
 </template>
 
 <style scoped>
-.scope { margin: 0; padding: 0; list-style: none; }
-.none { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.tools { margin: 0; padding: 0; list-style: none; border-block: 1px solid var(--border); }
-.tools li { display: grid; gap: 0 var(--space-4); padding: var(--space-3) var(--space-1); }
-.tools li + li { border-block-start: 1px solid var(--border); }
-.tools__name { font-size: var(--type-2); font-weight: 500; color: var(--text); text-decoration: none; }
+.dates :deep(.tile__body) { display: flex; flex-direction: column; gap: var(--space-4); }
+.dates__line { margin-block-start: auto; }
+/* Whatever has no room for its name on the line is named beside it, on the blocks of what is past and what comes next. */
+.dates__line :deep(.line__rest) { display: none; }
+.dates__none { margin: 0; font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.dates__scope { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.past__count { margin: 0 0 var(--space-4); font-size: var(--type-7); font-weight: var(--weight-figure); line-height: var(--leading-tight); }
+.none { margin: 0; max-inline-size: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.tools h3 { margin: 0 0 var(--space-3); font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text-2); }
+.tools ul, .registers { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.tools li, .registers li { display: grid; gap: 0 var(--space-4); }
+.tools__name { font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); text-decoration: none; }
 a.tools__name:hover { text-decoration: underline; }
-.tools__name--closed { color: var(--text-muted); }
-.tools__about { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-@media (min-width: 820px) { .tools li { grid-template-columns: 16rem minmax(0, 1fr); align-items: baseline; } }
+.tools__name--closed { color: var(--text-2); }
+.tools__about { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+@media (min-width: 820px) { .registers li { grid-template-columns: 16rem minmax(0, 1fr); align-items: baseline; } }
 </style>

@@ -1,9 +1,11 @@
 <script setup>
 /*
- * Scenarios side by side, line by line.
+ * Scenarios side by side. It answers: where do they differ, and what is the same whichever is chosen.
  *
- * Nothing here is ranked: fewer duties may only mean a place with fewer rules on file, which is why
- * what is not known stands in the same table as what is.
+ * Only the lines on which they differ lie beside each other, each scenario a column. A line that reads the same under every
+ * one of them is said once, on a block under the table, and so is the day whose rules they were all asked under. Nothing here is
+ * ranked: fewer duties may only mean a place with fewer rules on file, which is why a line that is known for one and not for
+ * another counts as one on which they differ, and the server's own warning stands under the table.
  */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
@@ -12,6 +14,7 @@ import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import StateBlock from '../../components/StateBlock.vue';
+import Tile from '../../components/layout/Tile.vue';
 import { simulations as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { sayFiguresAreSupposed } from '../../composables/useEstimates.js';
@@ -36,11 +39,17 @@ const metricOf = (cell) => (typeof cell === 'number' ? counted(cell) : cell);
 /** A line nobody has an answer to says so once, beneath, and not in every cell. */
 const answered = computed(() => data.value.rows.filter(({ cells }) => cells.some((cell) => metricOf(cell).state !== 'unavailable')));
 
-/** The lines in their order, with those that count one thing together under its name. */
+/** What a cell shows: two that show the same are the same, whatever stands behind them. */
+const shown = (cell) => { const metric = metricOf(cell); return JSON.stringify([metric.state, metric.value ?? null, metric.currency ?? null]); };
+const alike = (row) => new Set(row.cells.map(shown)).size === 1;
+const same = computed(() => answered.value.filter(alike));
+const differing = computed(() => answered.value.filter((row) => !alike(row)));
+
+/** The lines on which they differ in their order, with those that count one thing together under its name. */
 const blocks = computed(() => {
     const found = [];
 
-    for (const row of answered.value) {
+    for (const row of differing.value) {
         if (found.at(-1)?.group !== row.group) found.push({ group: row.group, name: row.group ? inLanguage(locale.value, data.value.groups[row.group].en, data.value.groups[row.group].ar) : null, rows: [] });
         found.at(-1).rows.push(row);
     }
@@ -58,11 +67,13 @@ const notes = computed(() => [
     unanswered.value.length > 0 && t('legal.scenario.side.nowhere', { lines: formatList(unanswered.value.map((row) => words(row, 'label')), locale.value) }),
 ].filter(Boolean));
 
+/** The day whose rules every one of them was asked under, or null where they were asked under different days. */
+const oneDay = computed(() => { const days = new Set(data.value.scenarios.map((scenario) => scenario.definition.as_of)); return days.size === 1 ? [...days][0] : null; });
 const under = (scenario) => [
     words(scenario, 'scenario_type_label'),
     formatList(scenario.places.map((place) => nameIn(placeName(place, locale.value))), locale.value),
-    t('legal.scenario.side.rulesOf', { date: formatDate(scenario.definition.as_of, locale.value) }),
-];
+    oneDay.value === null && t('legal.scenario.side.rulesOf', { date: formatDate(scenario.definition.as_of, locale.value) }),
+].filter(Boolean);
 </script>
 
 <template>
@@ -70,79 +81,98 @@ const under = (scenario) => [
     <StateBlock v-if="asked.length < 2" state="empty" :title="t('legal.scenario.side.none')" :body="t('legal.scenario.chooseTwo')" :retryable="false" />
     <RecordState v-else :resource="matrix" :title="t('legal.scenario.side.gone')" :body="t('legal.scenario.notHereBody')">
       <template v-if="data">
-        <div class="side">
-          <table class="side__table" :style="{ '--columns': data.scenarios.length }">
-            <caption class="sr-only">{{ t('legal.scenario.side.title') }}</caption>
-            <thead>
-              <tr>
-                <th scope="col" class="side__line">{{ t('legal.scenario.side.line') }}</th>
-                <th v-for="scenario in data.scenarios" :key="scenario.id" scope="col">
-                  <router-link :to="{ name: 'legal.scenario', params: { scenario: scenario.id } }" class="side__name">{{ nameIn(scenario.name) }}</router-link>
-                  <span v-for="line in under(scenario)" :key="line" class="side__under">{{ isolateFigures(line) }}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody v-for="(block, index) in blocks" :key="index">
-              <tr v-if="block.name" class="side__group">
-                <th :colspan="data.scenarios.length + 1" scope="rowgroup">{{ block.name }}</th>
-              </tr>
-              <tr v-for="row in block.rows" :key="row.key">
-                <th scope="row" class="side__line">{{ words(row, 'label') }}</th>
-                <td v-for="(cell, at) in row.cells" :key="data.scenarios[at].id">
-                  <span class="side__of" aria-hidden="true">{{ nameIn(data.scenarios[at].name) }}</span>
-                  <span class="side__figure" :class="{ 'side__figure--nought': cell === 0 }"><FigureValue :metric="metricOf(cell)" :kind="row.kind" /></span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="beside">
+            <Tile rank="lead" class="differ" :title="t('legal.scenario.side.differ')" :wide="12">
+              <div class="side">
+                <table class="side__table" :style="{ '--columns': data.scenarios.length }">
+                  <caption class="sr-only">{{ t('legal.scenario.side.title') }}</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col" class="side__line">{{ t('legal.scenario.side.line') }}</th>
+                      <th v-for="scenario in data.scenarios" :key="scenario.id" scope="col">
+                        <router-link :to="{ name: 'legal.scenario', params: { scenario: scenario.id } }" class="side__name">{{ nameIn(scenario.name) }}</router-link>
+                        <span v-for="line in under(scenario)" :key="line" class="side__under">{{ isolateFigures(line) }}</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody v-for="(block, index) in blocks" :key="index">
+                    <tr v-if="block.name" class="side__group">
+                      <th :colspan="data.scenarios.length + 1" scope="rowgroup">{{ block.name }}</th>
+                    </tr>
+                    <tr v-for="row in block.rows" :key="row.key">
+                      <th scope="row" class="side__line">{{ words(row, 'label') }}</th>
+                      <td v-for="(cell, at) in row.cells" :key="data.scenarios[at].id">
+                        <span class="side__of" aria-hidden="true">{{ nameIn(data.scenarios[at].name) }}</span>
+                        <span class="side__figure" :class="{ 'side__figure--nought': cell === 0 }"><FigureValue :metric="metricOf(cell)" :kind="row.kind" /></span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p v-if="differing.length === 0" class="differ__none">{{ t('legal.scenario.side.noDifference') }}</p>
+              <p class="differ__note">{{ words(data, 'note') }}</p>
+            </Tile>
+            <Tile hue="sky" :title="t('legal.scenario.side.same')" :wide="12">
+              <dl class="same">
+                <div v-for="row in same" :key="row.key">
+                  <dt>{{ words(row, 'label') }}</dt>
+                  <dd :class="{ 'same--nought': row.cells[0] === 0 }"><FigureValue :metric="metricOf(row.cells[0])" :kind="row.kind" /></dd>
+                </div>
+                <div v-if="oneDay">
+                  <dt>{{ t('legal.scenario.side.rulesAsked') }}</dt>
+                  <dd><bdi>{{ formatDate(oneDay, locale) }}</bdi></dd>
+                </div>
+              </dl>
+              <p v-if="same.length === 0 && !oneDay" class="same__none">{{ t('legal.scenario.side.nothingSame') }}</p>
+            </Tile>
         </div>
         <ListNotes :notes="notes" />
-        <p class="notice">{{ words(data, 'note') }}</p>
       </template>
     </RecordState>
   </LegalPage>
 </template>
 
 <style scoped>
-.side { overflow-x: auto; background: var(--surface); border-radius: var(--radius-lg); }
-.side__table { width: 100%; min-width: calc(13rem + var(--columns) * 12rem); border-collapse: collapse; table-layout: fixed; }
-th, td { padding: var(--space-3) var(--space-4); text-align: start; vertical-align: top; }
-thead th { border-block-end: 1px solid var(--border); font-weight: 400; }
-thead .side__line { width: 13rem; vertical-align: bottom; font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
-tbody tr + tr > *, tbody + tbody tr:first-child > * { border-block-start: 1px solid var(--border); }
-.side__group th { padding-block: var(--space-4) var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text-muted); }
+.beside { display: grid; gap: var(--space-3); min-inline-size: 0; }
+.differ :deep(.tile__body) { display: flex; flex-direction: column; gap: var(--space-5); }
+.side { overflow-x: auto; min-inline-size: 0; }
+.side__table { inline-size: 100%; min-inline-size: calc(11rem + var(--columns) * 9rem); border-collapse: collapse; table-layout: fixed; }
+th, td { padding: var(--space-3) var(--space-3); text-align: start; vertical-align: top; }
+th:first-child, td:first-child { padding-inline-start: 0; }
+thead th { padding-block-start: 0; font-weight: var(--weight-text); }
+thead .side__line { inline-size: 11rem; vertical-align: bottom; font-size: var(--type-1); color: var(--text-2); }
+tbody tr > * { border-block-start: 1px solid var(--line); }
+.side__group th { padding-block: var(--space-4) var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); font-weight: var(--weight-name); color: var(--text-2); }
 .side__group + tr > * { border-block-start: 0; }
-tbody .side__line { font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
-.side__name { font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
-.side__name:hover { color: var(--brand-ink); text-decoration: underline; }
-.side__under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+tbody .side__line { font-size: var(--type-2); line-height: var(--leading-body); font-weight: var(--weight-text); color: var(--text); }
+.side__name { font-size: var(--type-2); line-height: var(--leading-head); font-weight: var(--weight-name); color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
+.side__name:hover { text-decoration: underline; }
+.side__under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-2); }
 .side__of { display: none; }
-.side__figure { font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
-.side__figure--nought { font-weight: 400; color: var(--text-muted); }
-.notice {
-    margin: 0;
-    padding: var(--space-3) var(--space-4);
-    max-width: 60rem;
-    font-size: var(--type-1);
-    line-height: var(--leading-read);
-    color: var(--text);
-    background: var(--surface);
-    border-radius: var(--radius-md);
-}
+.side__figure { font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-figure); color: var(--text); font-variant-numeric: tabular-nums; }
+.side__figure--nought { font-weight: var(--weight-text); color: var(--text-3); }
+.differ__none { margin: 0; font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.differ__note { margin: auto 0 0; max-inline-size: 46rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); }
+.same { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-8); margin: 0; }
+.same div { display: grid; gap: var(--space-1); }
+.same dt { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.same dd { margin: 0; font-size: var(--type-3); font-weight: var(--weight-figure); color: var(--text); font-variant-numeric: tabular-nums; }
+.same dd.same--nought { font-weight: var(--weight-text); }
+.same__none { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); }
 
 /* Columns do not fit a phone: each line stands as a block, and names the scenario beside its figure. */
 @media (max-width: 640px) {
-    .side { overflow: visible; background: none; border: 0; }
-    .side__table { min-width: 0; }
+    .side { overflow: visible; }
+    .side__table { min-inline-size: 0; }
     .side__table, tbody, tr, th, td { display: block; }
-    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    tbody tr { margin-block-end: var(--space-2); padding-block: var(--space-1) var(--space-2); background: var(--surface); border-radius: var(--radius-lg); }
-    tbody tr + tr > *, tbody + tbody tr:first-child > * { border-block-start: 0; }
-    .side__group { margin-block: var(--space-3) var(--space-1); padding: 0; background: none; border: 0; }
-    .side__group th { padding: 0 var(--space-1); font-size: var(--type-1); }
-    tbody .side__line { padding: var(--space-3) var(--space-4) var(--space-1); font-size: var(--type-2); }
-    td { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) var(--space-4); }
-    .side__of { display: block; min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
-    .side__figure { flex: none; max-width: 55%; text-align: end; }
+    thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+    tbody tr { padding-block: var(--space-2); border-block-start: 1px solid var(--line); }
+    tbody tr > * { border-block-start: 0; }
+    .side__group { padding: 0; border: 0; }
+    .side__group th { padding: var(--space-3) 0 0; }
+    tbody .side__line { padding: var(--space-1) 0; }
+    td { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); padding: var(--space-1) 0; }
+    .side__of { display: block; min-inline-size: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); overflow-wrap: anywhere; }
+    .side__figure { flex: none; max-inline-size: 55%; font-size: var(--type-3); text-align: end; }
 }
 </style>

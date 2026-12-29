@@ -59,9 +59,12 @@ test('each step of forming a company says where it stands, who has it and what s
 
     const text = await visit(LIFE, answers);
     inOrder(text,
-        'Becoming a registered company', NOTE.text, 'There is no decision on record to form this company.', 'Forming the company', '2 of 5 steps finished, started on Nov 12, 2026',
+        // The work that is open leads: how far it has come, the step it waits at beside it, then every step, and last what the company still lacks to be registered.
+        'Forming the company', 'Steps finished', 'of 5', 'started on Nov 12, 2026', 'Held up', 'Capital deposited', 'Second clerk, was due on Dec 19, 2026', 'The steps',
         'Name reserved', 'Ended on Nov 20, 2026', 'Done', 'Reservation letter', 'Capital deposited', 'Second clerk, was due on Dec 19, 2026', 'Held up', 'What it needs', 'A document that shows it was done', 'The bank asked for more',
-        'Commercial register', 'Nobody has it, due on Jan 15, 2027', 'Not started', 'A decision the registrar entered', 'Waits for', 'Capital deposited', 'Licence issued', 'Second clerk, was due on Dec 20, 2026', 'Late', 'Chamber of commerce', 'Not needed', 'Not asked for here');
+        'Commercial register', 'Nobody has it, due on Jan 15, 2027', 'Not started', 'A decision the registrar entered', 'Waits for', 'Capital deposited', 'Licence issued', 'Second clerk, was due on Dec 20, 2026', 'Late', 'Chamber of commerce', 'Not needed', 'Not asked for here',
+        'Becoming a registered company', NOTE.text, 'There is no decision on record to form this company.');
+    assert.match(text, /Steps finished\s*2\s*of 5/);
     assert.doesNotMatch(text, /Its standing|Closing the company|Mergers and takeovers/, 'a company that does not exist has no standing to change and nothing to close');
 
     const arabic = await visit(LIFE, answers, { locale: 'ar' }, (page) => assert.deepEqual(page.driftingFigures(), []));
@@ -199,8 +202,9 @@ test('closing a company names what still stands in the way, and only while it is
     const read = (data) => visit(LIFE, recordOf({ '/lifecycle': lifecycle(data) }));
 
     const under = await read({ closing, cases: [work('dissolution', [stage('Debts settled')])] });
-    inOrder(under, 'Closing the company', '0 of 1 steps finished', 'Debts settled', 'Registrations to end first', 'Value added tax EXAMPLE-VAT-1', 'Its standing');
-    assert.equal(times(under, 'Debts settled'), 2, 'a step is drawn on the way and stands in the list of steps, and is not listed again as in the way');
+    inOrder(under, 'Closing the company', 'Steps finished', 'of 1', 'Debts settled', 'The next step', 'Debts settled', 'The steps', 'Debts settled', 'Registrations to end first', 'Value added tax EXAMPLE-VAT-1', 'Its standing');
+    assert.match(under, /Steps finished\s*0\s*of 1/);
+    assert.equal(times(under, 'Debts settled'), 3, 'a step is drawn on the way, waits beside it and stands in the list of steps, and is not listed again as in the way');
 
     const quiet = await read({ closing });
     assert.doesNotMatch(quiet, /Registrations to end first/, 'nobody is closing it');

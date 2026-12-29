@@ -1,0 +1,22 @@
+# dn1 — the connected companies (13 pages), second hand on the piece
+
+Tree /tmp/premier-v4/wt/dn1 (branch wt/dn1). Not judged; `judged` is not mine to write.
+
+## What the proof under `away` said (read on 29 December)
+- Compared again with the reasons as they stood: 669 pages, 373 whole, about 3,300 open lines. Sheets: `away/sheets/dn1/enterprise/{whole,faults,clothes}.md` (the sheet pictures were taken away again, the disk is short).
+- One reason of the first hand could never match (it leaned on the printed ending ", N times before and M now", which is no part of what a reason is tested against). Written anew by the words of the note sentences: 1,595 lines.
+- Mechanisms seen with my own eyes and given a reason: a column alike in every row said once; rows of many facts read one at a time beside their list (data.trust, tower.alerts, commerce.audit), ordered by a choice over them; no figure twice in a window (supply.lots, supply.landed); the four gravest of what needs a look, the rest behind "and N more"; kinds that have nothing named in one sentence under the bars (catalogue, lots); the closed page in two sentences with the request to copy; the costs of an order drawn with their sign.
+- Put back on the page because it was truly gone: the switch of one company on a phone (CenterSwitch hid the cell of its button); the order of a folded table on a phone (only two heads are left to press, so the choice of order stands over the rows).
+- Open still and why: what lay behind "a row" in the walk before (the view of the order, product, campaign). Rows lead where they led (pressed by hand: campaigns, orders, consignments, payouts). The new pages have more to press (areas, More, each chosen filter and its removal) and the walk's count of presses ends before the row. A reason can only be tested against the thing's own words, not against the press it lay behind, so these have no reason. The same holds for requests "by a press" (sort=…, page=…).
+
+## Faults
+- Mended in the client: order offered only where the view lists it (422 on commerce.order_360 sort=name); page 104px wider than the window at treasury.plan (read-out words in a table that runs sideways); machine-written day in "Said by … on 2026-11-22" (lib/metric.js basisText); the two bare keys (words `enterprise_tower.blocks.law`, `enterprise_commerce.products.by_chance` were missing in both languages); Split pieces without colour at the first moment (contrast on the weights page).
+- Not the client's: tower.health answers 500 and commerce.audit&state=fee_rose 422 for the reader enterprise_marketing, and did before the redesign in the same way; plural sentences and code values (`paid_search`, `last_click`, `invented_analytics`, campaign names) are written by the server; SideNav and DayLine contrast stands in every centre's faults (read at the first moment of an entrance).
+
+## Design, sent back and mended
+- Walls of note prose: NoteLine folds by sentences (shared, own commit).
+- Half-empty colour blocks: a figure of up to four signs is type-6 from 240px and type-7 from 420px of block.
+- A name in six lines beside a table that runs sideways: long names keep 18rem.
+## Weak still
+- The lead of several views draws the same counts as the colour blocks beside it (audit, connected systems, campaigns: two or three giant columns for two or three numbers).
+- The settings page says "Company by company" on the teal block and again over the table.

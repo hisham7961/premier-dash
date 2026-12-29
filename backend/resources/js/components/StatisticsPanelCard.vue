@@ -39,8 +39,8 @@ const { t, locale } = useI18n();
 const isPhone = useNarrow('row');
 const filters = useFilterStore();
 
-/** The great answer of the wall has its ground filled: one line over so much room is thin. */
-const view = ref(props.leads && props.panel.visualisation === 'line' ? 'area' : props.panel.visualisation ?? 'table');
+/** The great answer of the wall stands as columns: a period is a sum, and a line through sums joins days that have nothing to do with each other. */
+const view = ref(props.leads && props.panel.visualisation === 'line' ? 'bar' : props.panel.visualisation ?? 'table');
 const sort = ref(props.panel.sort ?? null);
 const direction = ref('desc');
 

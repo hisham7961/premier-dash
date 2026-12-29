@@ -298,7 +298,8 @@ Future<void> showMetricHints(BuildContext context, List<KpiDefinition> entries, 
           ),
           const SizedBox(height: Space.three),
           MetricDefinitionBody(definition: entry, locale: locale),
-          if (entry != entries.last) const Divider(height: 28),
+          // The next one begins with its own name: room parts them, and no line.
+          if (entry != entries.last) const SizedBox(height: 28),
         ],
         const SizedBox(height: Space.one),
         Text(

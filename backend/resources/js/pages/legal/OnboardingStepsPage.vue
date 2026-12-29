@@ -127,8 +127,9 @@ const missing = computed(() => onboarding.error.value?.status === 404);
         </nav>
 
         <div class="entering__part">
-          <Tile rank="lead" :title="isolateFigures(t('legal.onboarding.partOf', { n: formatNumber(at + 1, { locale }), all: formatNumber(steps.length, { locale }) }))" :wide="12">
+          <Tile rank="lead" :title="t('legal.onboarding.thisPart')" :wide="12">
             <h2 class="entering__title">{{ nameOf(step, locale) }}</h2>
+            <p class="entering__of">{{ isolateFigures(t('legal.onboarding.partOf', { n: formatNumber(at + 1, { locale }), all: formatNumber(steps.length, { locale }) })) }}</p>
             <p v-if="step.state === 'later'" class="entering__later">{{ step.note_masked ? t('legal.record.noteWithheld') : isolateFigures(t('legal.onboarding.putOff', { on: formatDate(step.at, locale), why: nameIn(step.note) })) }}</p>
             <ol class="gone" :aria-label="t('legal.folder.partsDone')"><li v-for="one in steps" :key="one.key" :class="[`is-${one.state}`, { 'is-here': one.key === step.key }]"><span class="sr-only">{{ nameOf(one, locale) }}: {{ t(`legal.onboarding.state.${one.state}`) }}</span></li></ol>
           </Tile>
@@ -170,6 +171,7 @@ const missing = computed(() => onboarding.error.value?.status === 404);
 .gone .is-done { background: var(--teal-hue); box-shadow: none; }
 .gone .is-later { background: var(--rest-lit); box-shadow: none; }
 .gone .is-here { background: var(--signal); box-shadow: none; }
+.entering__of { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .entering__later { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .entering__foot { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .rail { display: none; padding: var(--space-3); border-radius: var(--corner-tile); background: var(--tile); }
