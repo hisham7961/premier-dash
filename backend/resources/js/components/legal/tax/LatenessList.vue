@@ -21,6 +21,8 @@ import { KIND_TONES } from './balanceRemarks.js';
 const props = defineProps({
     /** The whole answer of `/tax-lateness`. */
     answer: { type: Object, required: true },
+    /** It stands under the tax it is about, which is not named again. */
+    nameless: { type: Boolean, default: false },
 });
 
 const { t, tn, locale } = useI18n();
@@ -86,7 +88,7 @@ const notes = computed(() => [
 <template>
   <div class="late">
     <section v-for="tax in taxes" :key="tax.key" class="late__tax">
-      <h3 class="late__name">{{ tax.name }} <StatusChip v-if="tax.kind" :tone="KIND_TONES[tax.kind.key]" :label="inLocale(tax.kind, 'label', locale)" /></h3>
+      <h3 v-if="!nameless" class="late__name">{{ tax.name }} <StatusChip v-if="tax.kind" :tone="KIND_TONES[tax.kind.key]" :label="inLocale(tax.kind, 'label', locale)" /></h3>
       <RowList :rows="tax.rows">
         <template #aside="{ row }"><FigureValue v-if="row.figure && known(row.figure)" class="late__figure" :metric="row.figure" /></template>
       </RowList>
