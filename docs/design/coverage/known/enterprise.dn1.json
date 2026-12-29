@@ -1,0 +1,51 @@
+{
+  "renamed": [
+    {
+      "before": "enterprise_tower.health.names.commerce",
+      "after": "جانب البيع",
+      "why": "The score stands under the name the center gives it."
+    },
+    {
+      "before": "enterprise_tower.health.names.finance",
+      "after": "جانب المال",
+      "why": "The score stands under the name the center gives it."
+    },
+    {
+      "before": "enterprise_tower.health.names.marketing",
+      "after": "جانب التسويق",
+      "why": "The score stands under the name the center gives it."
+    },
+    {
+      "before": "enterprise_tower.health.names.technology",
+      "after": "جانب التقنية",
+      "why": "The score stands under the name the center gives it."
+    },
+    {
+      "before": "أنشطة متعددة",
+      "after": "حال شركة متعددة الأنشطة",
+      "why": "The score stands under its whole name, as the others do."
+    }
+  ],
+  "reasons": [
+    {
+      "page": "enterprise.data",
+      "what": "^\"(الرقم|المجموعة)\" (\\(button\\)|is )|[?&]sort=(name|group)&|[?&]page=2&|^إرسال هذا التقرير دورياً$|^سيُنتَج معنى الأرقام|^يُرسَل بتوقيت الكويت|^\"حفظ\" \\(button\\)|^\"(الاسم|الصيغة|التكرار)\" \\((text|choice)\\)|views/data\\.figures/file with",
+      "why": "The order is chosen over the names, by figure or by group, both ways. The pages, the file and the regular file stand under them. The list has more names to open than one walk through a page presses, so these were pressed by hand on 2026-12-29, and each asks the server for the same as before."
+    },
+    {
+      "page": "enterprise.data",
+      "what": "^(146|79) \"إجمالاً\"$",
+      "why": "How many figures the center knows is the server's to say, and it knows more of them now."
+    },
+    {
+      "page": "enterprise.(settings|weights|alert|request)",
+      "what": "^\"(الشركات المعروضة: .*|اليوم|أمس|آخر (7 أيام|(14|30|60|90|180|365) يوماً)|هذا الأسبوع|الأسبوع الماضي|الشهر حتى تاريخه|هذا الشهر|الشهر الماضي|هذا الربع|الربع الماضي|السنة حتى تاريخها|هذه السنة|السنة الماضية|مخصص|كل الشركات|Cedarline (Medical Supplies|Trading FZ|Laboratories)|تطبيق|إلغاء)\" \\(button\\)|^\"(غير )?شامل الضريبة\" \\(tab\\)|^\"عملة التقارير\" \\(choice\\)|^(7 \"آخر أيام\"|(14|30|60|90|180|365) \"آخر يوماً\")|^الفترة$|^الافتراضية — |^تغيير الشركات التي تشملها الأرقام$|^\"إلغاء\"|^\"(اليوم|إلغاء|كل الشركات|الشركات المعروضة: [^\"]*)\" is \"",
+      "why": "No figure here follows the days, the currency or the tax. The company is chosen in the command bar, by the names the center knows."
+    },
+    {
+      "page": "enterprise(.(integrations|data|marketing|commerce|treasury|supply|technology|excellence))?",
+      "what": "^\"(الشركات المعروضة: .*|اليوم|أمس|آخر (7 أيام|(14|30|60|90|180|365) يوماً)|هذا الأسبوع|الأسبوع الماضي|الشهر حتى تاريخه|هذا الشهر|الشهر الماضي|هذا الربع|الربع الماضي|السنة حتى تاريخها|هذه السنة|السنة الماضية|مخصص|كل الشركات|Cedarline (Medical Supplies|Trading FZ|Laboratories)|تطبيق|إلغاء)\" \\(button\\)|^\"(غير )?شامل الضريبة\" \\(tab\\)|^\"عملة التقارير\" \\(choice\\)|^(7 \"آخر أيام\"|(14|30|60|90|180|365) \"آخر يوماً\")|^الفترة$|^الافتراضية — |^تغيير الشركات التي تشملها الأرقام$|^\"إلغاء\"|^\"(اليوم|إلغاء|كل الشركات|الشركات المعروضة: [^\"]*)\" is \"",
+      "why": "A view carries its own question: the days, the comparison, the currency and the tax stand in its filters, and only where it follows them. The company is chosen in the command bar, by the names the center knows."
+    }
+  ]
+}
