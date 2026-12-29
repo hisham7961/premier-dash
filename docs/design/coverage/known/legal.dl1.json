@@ -223,7 +223,7 @@
     },
     {
       "page": "legal.supply-kinds",
-      "what": "^(0 \\\")?(منتجات سُجِّل نوعها|Products with a kind on record)\\\"?$",
+      "what": "^(0 \\\")?(منتجات سُجِّل نوعها|Products with a kind on record)(\\\" stands under another name: \\\"(بلدان لها معاهدة سارية مسجَّلة|Countries with a treaty in force on record))?\\\"?$",
       "why": "Where the books hold nothing that is sold there is nothing to count: the page says that no product is there."
     },
     {
@@ -250,6 +250,16 @@
       "page": "legal.tax",
       "what": "^النسبة الأساسية، ونسبة مخفّضة",
       "why": "The lines of the return that are in use are a list, a line each, in place of one sentence."
+    },
+    {
+      "page": "legal.supply-kinds",
+      "what": "^(نوع كل منها|لا يوجد شيء هنا بعد|لا نتائج لهذا البحث\\.|كل ما يُباع|\\\"عرض\\\" \\(choice\\)|What each one is|Nothing here yet|Nothing matches this search\\.|Everything sold|\\\"Show\\\" \\(choice\\))$",
+      "why": "Only for a company whose books hold no product: the page says so in one line, and there is nothing to search, choose from or list. For a company that sells something the list, its search and its choice stand, which crossBorderPages.test.mjs holds."
+    },
+    {
+      "page": "legal.supply-kinds",
+      "what": "^GET /legal/entities/3/crossings/classifications\\?\\S*(search=ar|only=classified)\\S*, by a press$",
+      "why": "Only for a company whose books hold no product: the page says so in one line, and there is nothing to search, choose from or list. For a company that sells something the list, its search and its choice stand, which crossBorderPages.test.mjs holds."
     }
   ]
 }
