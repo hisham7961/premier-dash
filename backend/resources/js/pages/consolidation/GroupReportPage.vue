@@ -3,22 +3,23 @@
  * One report on a group, as it was worked out and kept. A change made afterwards to what it rests on
  * leaves it as it is, and the same question can be asked again.
  *
- * What is wrong with it stands over its figures: a figure read first and doubted later has done its
- * harm by then.
+ * What is wrong with it stands with its figures: that it does not reconcile over them, and what it lacks in the block that grips into
+ * them. While it is worked out, and where it has no figures, the page says how far it is and what has to be settled first.
  */
-import { computed, onBeforeUnmount, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import AlertBanner from '../../components/AlertBanner.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
 import FactList from '../../components/legal/FactList.vue';
-import FigureStrip from '../../components/FigureStrip.vue';
 import GroupPage from '../../components/consolidation/GroupPage.vue';
 import GroupReasons from '../../components/consolidation/GroupReasons.vue';
 import GroupRecord from '../../components/consolidation/GroupRecord.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
 import ReportAgreement from '../../components/consolidation/ReportAgreement.vue';
 import ReportBasis from '../../components/consolidation/ReportBasis.vue';
+import ReportLead from '../../components/consolidation/ReportLead.vue';
+import Tile from '../../components/layout/Tile.vue';
+import Way from '../../components/records/Way.vue';
 import ReportCompanies from '../../components/consolidation/ReportCompanies.vue';
 import ReportStatement from '../../components/consolidation/ReportStatement.vue';
 import SegmentedTabs from '../../components/SegmentedTabs.vue';
@@ -66,10 +67,7 @@ watch(() => report.value?.is_over, (isOver, before) => {
 }, { immediate: true });
 onBeforeUnmount(stopAsking);
 
-/* ── What it comes to ── */
-const totalOf = (what) => report.value.totals?.find((total) => total.what.code === what);
-const figures = computed(() => ['income', 'gross_profit', 'expenses', 'assets', 'liabilities', 'net_worth'].map(totalOf).filter(Boolean)
-    .map((total) => ({ key: total.what.code, label: said(total.what, locale.value), metric: total.all })));
+/* ── What it is of ── */
 /** How many counted. Without figures none did, and what matters is how many were asked about. */
 const companies = computed(() => {
     const n = report.value.companies.filter((one) => one.counts || !isDone.value).length;
@@ -81,10 +79,6 @@ const facts = computed(() => [
     { key: 'currency', label: word('currency'), value: report.value.currency, note: report.value.rests_on.policy ? word('byPolicy', { n: number(report.value.rests_on.policy.version) }) : null },
     { key: 'asked', label: word('asked'), value: word('askedBy', { name: asWritten(report.value.asked_by), on: formatDateTime(report.value.finished_at ?? report.value.asked_at, locale.value) }), sentence: true },
 ]);
-const ours = computed(() => (report.value.owners ? [
-    { key: 'ours', label: word('ours'), metric: report.value.owners.result.group },
-    { key: 'theirs', label: word('theirs'), metric: report.value.owners.result.outside },
-] : []));
 
 /** What makes it incomplete. A company that is not in the figures can be what they lack. */
 const lacking = computed(() => report.value.companies.flatMap((one) => one.reasons));
@@ -96,6 +90,14 @@ const notes = computed(() => [
     ...(report.value.coverage?.notes ?? []).map((note) => said(note, locale.value)),
     report.value.currency ? word('rounded', { currency: report.value.currency }) : null,
 ]);
+
+/** The parts of the report stand under its first window, and what it lacks is told company by company in one of them. */
+const parts = ref(null);
+async function showLacks() {
+    set({ view: 'companies' });
+    await nextTick();
+    parts.value?.scrollIntoView({ block: 'start' });
+}
 
 /* ── What may be done with it ── */
 const again = () => act(async () => {
@@ -122,8 +124,23 @@ const save = () => dialog.ask({
     },
 });
 
+/** How far it has come: asked for, being worked out, ready. One that ended without figures ended at the second. */
+const way = computed(() => {
+    const code = report.value.state.code;
+    const step = (key, label, at) => ({ key, label, at });
+
+    return [
+        step('asked', word('steps.asked'), code === 'queued' ? 'here' : 'done'),
+        step('running', word('steps.running'), code === 'running' ? 'here' : code === 'queued' ? 'none' : 'late'),
+        step('ready', word('steps.ready'), 'none'),
+    ];
+});
+
 const title = computed(() => (report.value ? said(report.value.kind, locale.value) : t('consolidation.tabs.reports')));
-const subtitle = computed(() => (report.value ? formatDateRange(report.value.period.from, report.value.period.to, locale.value) : null));
+const subtitle = computed(() => (report.value ? formatFacts([
+    formatDateRange(report.value.period.from, report.value.period.to, locale.value), said(report.value.reach, locale.value),
+    report.value.chosen.length > 0 ? formatList(report.value.chosen.map(asWritten), locale.value) : companies.value, report.value.currency,
+], locale.value) : null));
 </script>
 
 <template>
@@ -134,45 +151,40 @@ const subtitle = computed(() => (report.value ? formatDateRange(report.value.per
     </template>
 
     <RefusalNote :reasons="refusals" />
-    <GroupRecord :resource="opened" :rows="9">
+    <GroupRecord :resource="opened" form="bay" :reach="176">
       <template v-if="isDone">
         <AlertBanner v-if="!report.is_reconciled" tone="danger" :title="word('unreconciledTitle')" :body="word('unreconciledBody')">
           <template #actions><UiButton v-if="view !== 'agreement'" size="sm" @click="set({ view: 'agreement' })">{{ word('seeDifferences') }}</UiButton></template>
         </AlertBanner>
-        <AlertBanner v-if="!report.is_complete" tone="warning" :title="word('incompleteTitle')" :body="lacking.length === 0 ? word('incompleteBody') : null">
-          <GroupReasons v-if="lacking.length > 0" :reasons="lacking" class="lacking" />
-        </AlertBanner>
+        <ReportLead :report="report" :lacking="lacking" @lacks="showLacks" />
 
-        <LeadFigure :label="word('result')" :metric="totalOf('result')?.all">
-          <template #answer><p class="is">{{ word(`is.${report.kind.code}`) }}</p></template>
-          <FactList :facts="facts" />
-        </LeadFigure>
-        <FigureStrip v-if="figures.length > 0" :figures="figures" />
-        <FigureStrip v-if="ours.length > 0" :figures="ours" />
-
-        <SegmentedTabs :model-value="view" :options="views" :aria-label="word('view')" class="views" @update:model-value="set({ view: $event === 'statement' ? null : $event })" />
+        <div ref="parts" class="views">
+          <SegmentedTabs :model-value="view" :options="views" :aria-label="word('view')" @update:model-value="set({ view: $event === 'statement' ? null : $event })" />
+          <ExplainNotes :notes="notes" />
+        </div>
         <component :is="VIEWS[view]" :report="report" />
-        <ExplainNotes :notes="notes" />
       </template>
 
-      <LeadFigure v-else :label="word('standing')" :statement="said(report.state, locale)">
-        <template #answer>
-          <p v-if="!report.is_over" class="is" role="status">{{ word('working') }}</p>
-          <p v-else-if="report.failure" class="is">{{ said(report.failure, locale) }}</p>
-          <template v-else>
-            <p class="is">{{ word('withheld') }}</p>
-            <GroupReasons :reasons="report.withheld" class="lacking" />
-          </template>
+      <Tile v-else rank="lead" :wide="12" :title="word('standing')">
+        <p class="stands big">{{ said(report.state, locale) }}</p>
+        <Way class="stands__way" :label="word('standing')" :steps="way" hue="azure" />
+        <p v-if="!report.is_over" class="is" role="status">{{ word('working') }}</p>
+        <p v-else-if="report.failure" class="is">{{ said(report.failure, locale) }}</p>
+        <template v-else-if="report.withheld.length > 0">
+          <p class="is">{{ word('withheld') }}</p>
+          <GroupReasons :reasons="report.withheld" class="lacking" />
         </template>
-        <FactList :facts="facts" />
-      </LeadFigure>
+        <template #foot><FactList :facts="facts" /></template>
+      </Tile>
     </GroupRecord>
     <LegalDialog :dialog="dialog" />
   </GroupPage>
 </template>
 
 <style scoped>
-.is { margin: var(--space-2) 0 0; max-width: 34rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.lacking { margin-block-start: var(--space-2); }
-.views { align-self: flex-start; }
+.is { margin: var(--space-4) 0 0; max-inline-size: 62ch; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text-2); }
+.stands { margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); }
+.stands__way { max-inline-size: 640px; margin-block-start: var(--space-5); }
+.lacking { margin-block-start: var(--space-4); }
+.views { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); scroll-margin-block-start: 72px; }
 </style>
