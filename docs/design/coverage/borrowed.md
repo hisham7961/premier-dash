@@ -256,7 +256,7 @@ Built of the new parts, and not finished:
 - `web:legal.filing.report`: paper ×1; first components/layout/SheetPart.vue:37
 - `web:legal.taxReconciliation`: finding ×1, paper ×2; first pages/legal/TaxReconciliationPage.vue:142
 - `web:legal.taxWorkings`: paper ×2; first components/legal/tax/WorkingBody.vue:71
-- `web:legal.taxAlternatives`: paper ×1; first pages/legal/TaxAlternativesPage.vue:116
+- `web:legal.taxAlternatives`: paper ×1; first pages/legal/TaxAlternativesPage.vue:125
 - `web:legal.withholding`: finding ×1; first pages/legal/TaxWithholdingPage.vue:131
 - `web:legal.taxMatters`: paper ×1, finding ×1; first pages/legal/TaxMattersPage.vue:160
 - `web:legal.outside`: paper ×1; first components/layout/SheetPart.vue:37
