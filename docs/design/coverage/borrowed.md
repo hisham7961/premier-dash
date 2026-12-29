@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The design is the Control Room alone
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 224 | 754 | 176 |
+| Ruled paper (`paper`) | 224 | 755 | 177 |
 | A flow in bands (`flow`) | 35 | 323 | 74 |
 | A heading that states the finding (`finding`) | 26 | 56 | 17 |
-| Any of the three | 285 | 899 of 3249 | 224 |
+| Any of the three | 285 | 900 of 3250 | 225 |
 
 ## Where mending reaches furthest
 
@@ -38,12 +38,12 @@ A place in a shared part goes from every surface at once.
 - paper, `screens/legal/market_pieces.dart:246`: a line between one row and the next (20 lines)
 - paper, `screens/legal/audit_pieces.dart:514`: a line between one row and the next (18 lines)
 - paper, `components/enterprise/SourcesCovered.vue:50`: .source + .source has a line of its own (17 lines)
+- paper, `components/enterprise/opening/OpeningNeeds.vue:51`: .needs-of__others li has a line of its own (16 lines)
 - paper, `components/enterprise/blocks/FoundBlock.vue:41`: .one + .one has a line of its own (15 lines)
 - paper, `components/enterprise/blocks/StepsBlock.vue:48`: .line has a line of its own (15 lines)
-- paper, `components/enterprise/opening/OpeningNeeds.vue:51`: .needs-of__others li has a line of its own (15 lines)
 - paper, `kit/rows.dart:160`: a line between one row and the next (14 lines)
 - paper, `screens/consolidation/group_pieces.dart:482`: a line between one row and the next (14 lines)
-- paper, `components/enterprise/opening/RegisterOpening.vue:89`: .register__first li + li has a line of its own (11 lines)
+- paper, `components/enterprise/opening/RegisterOpening.vue:90`: .register__first li + li has a line of its own (11 lines)
 - paper, `screens/workforce/parts/further_pages.dart:58`: a line between one row and the next (11 lines)
 - paper, `components/legal/compliance/RequirementGroups.vue:116`: .group + .group has a line of its own (10 lines)
 - paper, `components/legal/compliance/RequirementGroups.vue:122`: .row has a line of its own (10 lines)
@@ -262,7 +262,7 @@ And 2 that wait for their redesign.
 
 36 that wait for their redesign.
 
-## Legal and compliance (280 of 777 lines)
+## Legal and compliance (280 of 778 lines)
 
 Built of the new parts, and not finished:
 
@@ -344,7 +344,7 @@ Built of the new parts, and not finished:
 
 And 67 that wait for their redesign.
 
-## Enterprise center (V7) (67 of 228 lines)
+## Enterprise center (V7) (68 of 228 lines)
 
 Built of the new parts, and not finished:
 
@@ -352,6 +352,7 @@ Built of the new parts, and not finished:
 - `web:enterprise.account`: finding ×1, paper ×1; first components/enterprise/builder/PreviewResult.vue:38
 - `web:enterprise.source`: paper ×1; first components/layout/SheetPart.vue:37
 - `web:enterprise.experiment`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:enterprise.request`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:51
 - `web:enterprise.catalogue`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:enterprise.keeping`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:enterprise.holders`: paper ×2; first components/layout/LeadArea.vue:132
@@ -365,11 +366,11 @@ Built of the new parts, and not finished:
 - `web:enterprise.authority`: paper ×2; first components/layout/LeadArea.vue:132
 - `part:enterprise/AreasOfTheCenter`: paper ×1; first components/layout/SheetPart.vue:37
 - `part:enterprise/CompaniesOfTheCenter`: paper ×1; first components/layout/SheetPart.vue:37
-- `part:enterprise/ViewPage`: paper ×6, flow ×3; first components/enterprise/opening/RegisterOpening.vue:89
+- `part:enterprise/ViewPage`: paper ×6, flow ×3; first components/enterprise/opening/RegisterOpening.vue:90
 - `part:enterprise/opening/NoAnswer`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:51
 - `part:enterprise/opening/OpeningDrawing`: flow ×1, paper ×1; first lib/pieces.js:92
 - `part:enterprise/opening/OpeningNeeds`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:51
-- `part:enterprise/opening/RegisterOpening`: paper ×3, flow ×1; first components/enterprise/opening/RegisterOpening.vue:89
+- `part:enterprise/opening/RegisterOpening`: paper ×3, flow ×1; first components/enterprise/opening/RegisterOpening.vue:90
 - `part:enterprise/opening/UnknownOpening`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:51
 - `part:enterprise/opening/ViewOpening`: paper ×2, flow ×1; first components/enterprise/opening/OpeningNeeds.vue:51
 - `phone:AccountsScreen`: finding ×1, paper ×1; first screens/enterprise/treasury/accounts_screen.dart:215
