@@ -24,7 +24,7 @@
 | `enterprise/opening/*` | the first window of a view of the connected companies, set out from the blocks the server gives: `lib/enterprise/composition.js` says which, `matters.js` what a single view needs besides | `opening` of `composed(blocks, view)` |
 | `ListAndReading`, `enterprise/SplitView` | a list, and the chosen one in full beside it; under 1080 the chosen one leads, what waits stands under it and the names follow | |
 | `Workbench`, `FormAndEffect` | what is built, and what it comes to | |
-| `Register`, `RecordHead`, `Sheet`, `SheetPart` | many rows (`opening="line"`: name and count in one line, where another piece of the page leads); the head of one record; a paper and its parts | |
+| `Register`, `RecordHead`, `Sheet`, `SheetPart` | many rows (`opening="line"`: name and count in one line, where another piece of the page leads); the head of one record, with `#course` for one drawing under its figure and `#beside` for sentences beside it (in the legal centre by `legal/RecordLead`); a paper and its parts | |
 
 A tile `hue` makes the whole piece a block of that matter; `tint` only gives its sign the hue. What stands on a block writes with `--on` and never with a hue of its own.
 

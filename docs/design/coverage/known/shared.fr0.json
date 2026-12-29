@@ -19,6 +19,10 @@
       "page": "frame",
       "what": "^the link to /legal was called \"Legal & Compliance Center \\d+ wait for you\" and is \"Control tower\"$",
       "why": "The centre is a block of the map with what waits in it beside its name, and pressing it opens the list of its pages; the first of them is the control tower, which is the page the link always led to."
+    },
+    {
+      "what": "^(?:(?:تحتاج هذه الصفحة إلى صلاحي(?:ة ليست|ات ليست) لديك|تكفي لفتح هذه الصفحة أي صلاحية من هذه، وليست لديك أي منها): [^.]+\\. إذا كنت بحاجة إليها فاطلبها من Owner\\.|This page (?:needs|opens with) [^.]+\\. If you need it, ask Owner\\.)$",
+      "why": "To whom a page does not belong the two sentences stand in two lines, what is missing first and whom to ask below it, and an account that is only called after its role is asked for in the reader's own word: \"the owner\"."
     }
   ]
 }

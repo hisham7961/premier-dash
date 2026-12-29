@@ -6,7 +6,7 @@
  * page says which of the two has been done.
  */
 import { computed } from 'vue';
-import AnswerLead from '../AnswerLead.vue';
+import RecordLead from '../RecordLead.vue';
 import OpenableName from '../../OpenableName.vue';
 import { answerBy, named, subjectOf } from '../../../lib/legalWords.js';
 import { formatDate, formatDateTime } from '../../../lib/format.js';
@@ -14,7 +14,8 @@ import { isolateFigures } from '../../figureText.js';
 import { useLegalVocabulary } from '../../../stores/legalVocabulary.js';
 import { useI18n } from '../../../i18n/index.js';
 
-const props = defineProps({ letter: { type: Object, required: true }, grips: { type: Object, default: undefined } });
+defineOptions({ inheritAttrs: false });
+const props = defineProps({ letter: { type: Object, required: true } });
 
 const { t, tn, locale } = useI18n();
 const words = useLegalVocabulary();
@@ -51,7 +52,7 @@ const due = computed(() => waiting.value && answerBy(waiting.value.deadline, { t
 </script>
 
 <template>
-  <AnswerLead :label="t('legal.letter.stands')" :statement="state" :grips="grips">
+  <RecordLead :label="t('legal.letter.stands')" :statement="state" v-bind="$attrs">
     <template #answer>
       <p v-for="line in lines" :key="line" class="line" :class="{ 'tone--warning': held }">{{ isolateFigures(line) }}</p>
     </template>
@@ -68,7 +69,8 @@ const due = computed(() => waiting.value && answerBy(waiting.value.deadline, { t
         </OpenableName>
       </p>
     </template>
-  </AnswerLead>
+    <template v-if="$slots.standing" #standing><slot name="standing" /></template>
+  </RecordLead>
 </template>
 
 <style scoped>

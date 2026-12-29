@@ -123,7 +123,7 @@ defineExpose({ found, width });
         </div>
       </div>
       <div
-        class="plot__hold" tabindex="0" role="slider" :aria-label="label" aria-orientation="horizontal" aria-valuemin="1" :aria-valuemax="count" :aria-valuenow="found === null ? undefined : found + 1" :aria-valuetext="spoken"
+        class="plot__hold" tabindex="0" role="slider" :aria-label="label" aria-orientation="horizontal" aria-valuemin="0" :aria-valuemax="count" :aria-valuenow="found === null ? 0 : found + 1" :aria-valuetext="spoken"
         @pointermove="on.pointermove" @pointerleave="on.pointerleave" @pointerdown="on.pointerdown" @click="on.click" @keydown="on.keydown" @focus="isAsked = true" @blur="isAsked = false"
       />
     </div>

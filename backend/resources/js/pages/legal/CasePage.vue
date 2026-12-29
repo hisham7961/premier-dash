@@ -27,7 +27,7 @@ import { isolateFigures } from '../../components/figureText.js';
 import { cases as api, risks } from '../../api/endpoints.js';
 import { useCaseCorrection } from '../../components/legal/case/useCaseCorrection.js';
 import { useDialog } from '../../composables/useDialog.js';
-import { useEntityResource, useRecordId } from '../../composables/useLegalScope.js';
+import { useRecordResource, useRecordId } from '../../composables/useLegalScope.js';
 import { useFineActs } from '../../components/legal/risk/useFineActs.js';
 import { useOpenable } from '../../composables/useOpenable.js';
 import { useResource } from '../../composables/useResource.js';
@@ -43,8 +43,8 @@ const router = useRouter();
 const opens = useOpenable();
 const id = useRecordId('case');
 
-const record = useEntityResource((entity, signal) => api.one(entity, id.value, signal), () => id.value);
-const trail = useEntityResource((entity, signal) => api.history(entity, id.value, signal), () => id.value);
+const record = useRecordResource((entity, signal) => api.one(entity, id.value, signal), () => id.value);
+const trail = useRecordResource((entity, signal) => api.history(entity, id.value, signal), () => id.value);
 
 const one = computed(() => record.data.value?.data ?? null);
 const mayWrite = computed(() => auth.can('legal.manage_obligations'));
