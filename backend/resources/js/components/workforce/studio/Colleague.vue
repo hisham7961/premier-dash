@@ -36,7 +36,7 @@ const money = computed(() => {
 
     return most ? t(`workforce.studio.told.budget.${most}`, { value: `\u2066${budget[most]} ${budget.currency ?? ''}\u2069` }) : t('workforce.studio.told.budget.none');
 });
-const cloth = computed(() => (props.who?.look?.cloth ? { '--cloth': SWATCHES.cloth[props.who.look.cloth], '--accent': SWATCHES.accent[props.who.look.accent] } : {}));
+const cloth = computed(() => (props.who?.look?.cloth ? { '--cloth': SWATCHES.cloth[props.who.look.cloth], '--accent': SWATCHES.accent[props.who.look.accent] } : { '--accent': 'transparent' }));
 </script>
 
 <template>
