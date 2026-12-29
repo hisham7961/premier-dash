@@ -1,7 +1,10 @@
 <script setup>
-/* Changed texts, one to a row: what moved in it, from which day, whom it concerns and who has it. */
+/*
+ * Changed texts, one under the other: the text, what moved in it in large, and under it from which day, whom it concerns and who has it.
+ * In a wide place these three stand beside it in a line.
+ */
 import { computed } from 'vue';
-import DataTable from '../../DataTable.vue';
+import FirstFew from '../../FirstFew.vue';
 import OpenableName from '../../OpenableName.vue';
 import StatusChip from '../../StatusChip.vue';
 import { isolateFigures } from '../../figureText.js';
@@ -15,17 +18,10 @@ const props = defineProps({
     changes: { type: Array, required: true },
     /** They are all of one source, so a row is named by the day it was found on. */
     ofOne: { type: Boolean, default: false },
+    most: { type: Number, default: 10 },
 });
 
 const { t, tn, locale } = useI18n();
-
-const columns = computed(() => [
-    { key: 'text', label: t(props.ofOne ? 'legal.change.change' : 'legal.change.text'), primary: true, prose: true },
-    { key: 'what', label: t('legal.change.what') },
-    { key: 'takes_effect_on', label: t('legal.change.from'), nowrap: true },
-    { key: 'whom', label: t('legal.change.whom') },
-    { key: 'with', label: t('legal.change.with') },
-]);
 
 const addressOf = (row) => ({ name: 'legal.change', params: { change: row.id } });
 const day = (value) => formatDate(value, locale.value);
@@ -44,34 +40,40 @@ function heldBy(row) {
 </script>
 
 <template>
-  <DataTable :columns="columns" :rows="changes" :row-to="addressOf">
-    <template #cell-text="{ row }">
-      <OpenableName :to="addressOf(row)" class="name" @click.stop>{{ ofOne ? isolateFigures(found(row)) : inLocale(row.source, 'name', locale) }}</OpenableName>
-      <StatusChip v-if="!ofOne && row.source.review_state?.code === 'observed'" tone="info" :label="t('legal.lawSearch.found.states.observed')" />
-      <span v-if="!ofOne" class="under">{{ isolateFigures(inOneLine([placeName(row.source, locale), found(row)], locale)) }}</span>
-    </template>
-    <template #cell-what="{ row }">
-      <span class="cell">
-        {{ isolateFigures(howItDiffers(row.size, { t, tn, locale })) }}
-        <span class="under">{{ said(row.kind, locale) }}</span>
-      </span>
-    </template>
-    <template #cell-takes_effect_on="{ value }">
-      <bdi v-if="value">{{ day(value) }}</bdi>
-      <span v-else class="quiet">{{ t('legal.change.noDay') }}</span>
-    </template>
-    <template #cell-whom="{ row }">{{ row.entities_concerned === 0 ? t('legal.change.noEntity') : isolateFigures(tn('legal.change.entities', row.entities_concerned)) }}</template>
-    <template #cell-with="{ row }">{{ isolateFigures(heldBy(row)) }}</template>
-  </DataTable>
+  <FirstFew v-slot="{ rows }" :rows="changes" :most="most">
+    <ul class="changes">
+      <li v-for="row in rows" :key="row.id" class="change">
+        <div class="change__is">
+          <p class="change__name"><OpenableName :to="addressOf(row)">{{ ofOne ? isolateFigures(found(row)) : inLocale(row.source, 'name', locale) }}</OpenableName></p>
+          <StatusChip v-if="!ofOne && row.source.review_state?.code === 'observed'" tone="info" :label="t('legal.lawSearch.found.states.observed')" />
+          <p v-if="!ofOne" class="change__under">{{ isolateFigures(inOneLine([placeName(row.source, locale), found(row)], locale)) }}</p>
+        </div>
+        <div class="change__what">
+          <p>{{ isolateFigures(howItDiffers(row.size, { t, tn, locale })) }}</p>
+          <p class="change__under">{{ said(row.kind, locale) }}</p>
+        </div>
+        <dl class="change__told">
+          <div><dt>{{ t('legal.change.from') }}</dt><dd>{{ row.takes_effect_on ? day(row.takes_effect_on) : t('legal.change.noDay') }}</dd></div>
+          <div><dt>{{ t('legal.change.whom') }}</dt><dd>{{ row.entities_concerned === 0 ? t('legal.change.noEntity') : isolateFigures(tn('legal.change.entities', row.entities_concerned)) }}</dd></div>
+          <div><dt>{{ t('legal.change.with') }}</dt><dd>{{ isolateFigures(heldBy(row)) }}</dd></div>
+        </dl>
+      </li>
+    </ul>
+  </FirstFew>
 </template>
 
 <style scoped>
-.name { font-weight: 500; color: var(--text); text-decoration: none; }
-.name:hover { color: var(--brand-ink); text-decoration: underline; }
-.cell { display: inline-block; }
-.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
-.quiet { color: var(--text-muted); }
-@media (max-width: 640px) {
-    .cell { text-align: end; }
-}
+.changes { container-type: inline-size; margin: 0; padding: 0; list-style: none; }
+.change { display: grid; gap: var(--space-3); padding-block: var(--space-4); }
+.change:first-child { padding-block-start: 0; }
+.change + .change { border-block-start: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+.change p, .change__told, .change__told dd { margin: 0; }
+.change__name { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.change__name :deep(a) { color: inherit; }
+.change__what { font-size: var(--type-2); font-weight: var(--weight-name); }
+.change__under { margin-block-start: var(--space-1); font-size: var(--type-1); font-weight: var(--weight-text); line-height: var(--leading-body); opacity: .78; }
+.change__told { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: var(--space-3); font-size: var(--type-1); }
+.change__told dt { opacity: .78; }
+.change__told dd { font-weight: var(--weight-name); }
+@container (min-width: 780px) { .change { grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 5fr); align-items: start; gap: var(--space-5); } }
 </style>

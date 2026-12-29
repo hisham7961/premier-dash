@@ -13,7 +13,7 @@ const { locale } = useI18n();
 <template>
   <ul class="names">
     <li v-for="place in places" :key="place.id">
-      <OpenableName :to="{ name: 'legal.jurisdiction', params: { place: place.id } }" class="names__one"><bdi>{{ inLocale(place, 'name', locale) }}</bdi><small>{{ said(place.level_name, locale) }}</small></OpenableName>
+      <OpenableName :to="{ name: 'legal.jurisdiction', params: { place: place.id } }" class="names__one"><bdi>{{ inLocale(place, 'name', locale) }}</bdi><small v-if="place.level_name">{{ said(place.level_name, locale) }}</small></OpenableName>
       <PlaceWord v-if="place.is_switched_off" :place="place" is-usual />
     </li>
   </ul>

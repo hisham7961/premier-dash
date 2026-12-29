@@ -9,6 +9,7 @@
  */
 import { computed, ref } from 'vue';
 import ActForm from '../ActForm.vue';
+import BarePlaces from '../law/BarePlaces.vue';
 import DataTable from '../../DataTable.vue';
 import ExplainNotes from '../../ExplainNotes.vue';
 import PageSection from '../../PageSection.vue';
@@ -46,6 +47,10 @@ const nameOf = (row) => inLocale(row.jurisdiction, 'name', locale.value);
 /** A place somebody has to look at comes first: a signature that lapsed or is asked for, a source read too late, a rule on a text nobody compared. */
 const needsALook = (row) => row.state.code === 'lapsed' || Boolean(row.request) || row.sources.stale > 0 || row.rules_on_uncompared_texts > 0;
 const rows = computed(() => props.places.map((row) => ({ ...row, id: row.jurisdiction.id })).sort((a, b) => needsALook(b) - needsALook(a)));
+/** A place with nothing on record is a name among the others like it, not a row that says it four times. */
+const isBare = (row) => row.sources.total === 0 && row.support.rule_versions.length === 0 && textsOf(row) === 0 && !row.request && row.state.code === 'unknown';
+const onFile = computed(() => rows.value.filter((row) => !isBare(row)));
+const bare = computed(() => rows.value.filter(isBare).map(({ jurisdiction }) => jurisdiction));
 const count = (n) => formatNumber(n, { locale: locale.value });
 const onRecord = ({ sources }) => formatList([
     sources.total === 0 ? t('legal.source.noSource') : tn('legal.source.sourcesOf', sources.total),
@@ -94,7 +99,7 @@ const form = computed(() => {
 
 <template>
   <PageSection :title="t('legal.source.places')" :subtitle="t('legal.source.placesIntro')" framed>
-    <DataTable :columns="columns" :rows="rows" :most="8">
+    <DataTable v-if="onFile.length > 0" :columns="columns" :rows="onFile" :most="8">
       <template #cell-place="{ row }"><bdi>{{ nameOf(row) }}</bdi></template>
       <template #cell-support="{ row }">
         <span class="cell">
@@ -124,12 +129,15 @@ const form = computed(() => {
         </span>
       </template>
     </DataTable>
+    <div v-if="bare.length > 0" class="bare"><p>{{ said(rows.find(isBare).worded.state, locale) }}</p><BarePlaces :places="bare" /></div>
     <ActForm v-if="form" open v-bind="form" @close="doing = null" @done="emit('changed')" />
   </PageSection>
   <ExplainNotes :title="t('legal.source.supportMeans')" :notes="levels.map((level) => t('legal.source.supportIs', { word: said(level, locale), means: said(level.means, locale) }))" />
 </template>
 
 <style scoped>
+.bare { display: grid; gap: var(--space-2); padding: var(--space-4); }
+.bare p { margin: 0; font-size: var(--type-1); color: var(--text-2); }
 .cell { display: inline-block; }
 .under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
 .quiet { color: var(--text-muted); }

@@ -8497,6 +8497,7 @@ export default {
             saveDraftNote: 'A draft applies to nobody. On its own page you name the text it rests on, and ask for it to be approved.',
         },
         source: {
+            inTime: 'Read on time',
             title: 'Official sources',
             subtitle: 'Where the law is published, what was read there, and what has changed.',
             waiting: 'Changed texts waiting for a decision',

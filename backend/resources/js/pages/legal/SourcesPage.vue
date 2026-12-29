@@ -13,7 +13,7 @@ import CompanySearch from '../../components/legal/search/CompanySearch.vue';
 import DisagreeingRules from '../../components/legal/source/DisagreeingRules.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
 import FoundPages from '../../components/legal/search/FoundPages.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
+import FigureText from '../../components/ui/FigureText.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import PageSection from '../../components/PageSection.vue';
 import PlacesSigned from '../../components/legal/source/PlacesSigned.vue';
@@ -24,8 +24,11 @@ import SettledEarlier from '../../components/legal/source/SettledEarlier.vue';
 import SourceTable from '../../components/legal/source/SourceTable.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import TextsAskedFor from '../../components/legal/source/TextsAskedFor.vue';
+import Tile from '../../components/layout/Tile.vue';
+import TileGrid from '../../components/layout/TileGrid.vue';
 import UiButton from '../../components/UiButton.vue';
 import UncomparedTexts from '../../components/legal/source/UncomparedTexts.vue';
+import WatchLanes from '../../components/legal/source/WatchLanes.vue';
 import { legalSources as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { counted } from '../../lib/legalDuty.js';
@@ -55,16 +58,21 @@ const mayDecide = computed(() => auth.can('legal.approve_rules'));
 
 /* ── What waits, and what nobody can rely on ───────────────────────────────────────────── */
 
-const waiting = computed(() => sources.value.reduce((sum, row) => sum + row.undecided_changes, 0));
 const inState = (code) => sources.value.filter((row) => row.health.code === code).length;
+/** What is not read as it should be, each with the way to those in the list. */
 const lines = computed(() => [
-    ['onTime', inState('current')],
-    ['overdue', inState('overdue')],
-    ['outOfReach', inState('out_of_reach')],
-    ['notWatched', inState('not_watched')],
-].filter(([, n]) => n > 0).map(([words, n]) => isolateFigures(tn(`legal.source.${words}`, n))));
+    ['overdue', 'overdue'],
+    ['out_of_reach', 'outOfReach'],
+    ['not_watched', 'notWatched'],
+].map(([code, words]) => ({ code, count: inState(code), words })).filter(({ count }) => count > 0).map(({ code, count, words }) => ({ code, words: isolateFigures(tn(`legal.source.${words}`, count)) })));
 
-const { filters, set, address } = useAddressFilters(['changes', 'part']);
+const { filters, set, address } = useAddressFilters(['changes', 'part', 'state']);
+const onList = ref(null);
+/** The list under them, narrowed to those a line speaks of. */
+async function see(state) {
+    await set({ state: filters.value.state === state ? '' : state });
+    onList.value?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+}
 
 /** What a person entered, what was found without anybody, and where that is looked for. One asks nothing for another. */
 const PARTS = ['record', 'found', 'looking'];
@@ -93,10 +101,6 @@ function changed() {
 
 <template>
   <LegalPage :title="t('legal.source.title')" :subtitle="t('legal.source.subtitle')" :follows="['place']">
-    <template v-if="mayKeep && known.length > 0 && part === 'record'" #actions>
-      <UiButton variant="secondary" @click="add">{{ t('legal.source.add') }}</UiButton>
-    </template>
-
     <SegmentedTabs v-if="!auth.isFromOutside" class="parts" :model-value="part" :options="PARTS.map((value) => ({ value, label: t(`legal.lawSearch.parts.${value}`) }))" :aria-label="t('legal.lawSearch.partsLabel')" @update:model-value="turnTo" />
 
     <FoundPages v-if="part === 'found'" :within="view">
@@ -108,18 +112,27 @@ function changed() {
     </template>
     <template v-else>
       <ResourceState :resource="list" :rows="6">
-        <LeadFigure v-if="sources.length > 0" :label="t('legal.source.waiting')" :metric="counted(waiting)" kind="count">
-          <ul class="lines figures"><li v-for="line in lines" :key="line">{{ line }}</li></ul>
-        </LeadFigure>
+        <TileGrid v-if="sources.length > 0">
+          <Tile rank="lead" :wide="7" :title="t('legal.source.inTime')">
+            <template v-if="mayKeep && known.length > 0" #acts><UiButton size="sm" variant="secondary" @click="add">{{ t('legal.source.add') }}</UiButton></template>
+            <div class="watch">
+              <p class="watch__held big"><FigureText :metric="counted(inState('current'))" kind="count" /></p>
+              <ul class="watch__rest">
+                <li v-for="line in lines" :key="line.code"><button type="button" :aria-pressed="filters.state === line.code" @click="see(line.code)">{{ line.words }}</button></li>
+              </ul>
+            </div>
+            <WatchLanes v-if="inState('not_watched') < sources.length" :sources="sources" />
+          </Tile>
+          <ChangeFeed :within="view" :model-value="filters.changes || 'open'" @update:model-value="set({ changes: $event === 'open' ? '' : $event })" />
+        </TileGrid>
         <StateBlock v-else state="empty" :title="t(viewed ? 'legal.source.noneMatch' : 'legal.source.none')" :body="t(viewed ? 'legal.view.nothing' : known.length > 0 ? 'legal.source.noneBody' : 'legal.source.noPlaceBody')" :retryable="false" />
       </ResourceState>
 
       <template v-if="sources.length > 0">
-        <ChangeFeed :within="view" :model-value="filters.changes || 'open'" @update:model-value="set({ changes: $event === 'open' ? '' : $event })" />
         <!-- Texts still to be found, and what a new one reaches back to, are the business's own work. -->
         <TextsAskedFor v-if="!auth.isFromOutside" :within="view" :may-bring="mayKeep" @changed="changed" />
-        <UncomparedTexts v-if="!auth.isFromOutside" :within="view" />
         <DisagreeingRules :within="view" />
+        <UncomparedTexts v-if="!auth.isFromOutside" :within="view" />
         <SettledEarlier v-if="!auth.isFromOutside" :within="view" :may-answer="auth.can('legal.approve_actions')" />
       </template>
 
@@ -128,7 +141,7 @@ function changed() {
         <PlacesSigned v-if="places.length > 0" :places="places" :levels="levels" :may-sign="mayDecide" @changed="signed.load()" />
       </ResourceState>
 
-      <PageSection v-if="sources.length > 0" :title="t('legal.source.list')"><SourceTable :sources="sources" :worded="worded" /></PageSection>
+      <div v-if="sources.length > 0" ref="onList"><PageSection :title="t('legal.source.list')"><SourceTable :sources="sources" :worded="worded" /></PageSection></div>
 
       <ExplainNotes v-if="sources.length > 0" :title="t('legal.source.howItWorks')" :notes="[t('legal.source.howRead'), t('legal.source.howClosed'), t('legal.source.howRules')]" />
     </template>
@@ -148,7 +161,12 @@ function changed() {
 </template>
 
 <style scoped>
-.lines { margin: 0; padding: 0; list-style: none; }
 .parts { width: fit-content; max-width: 100%; margin-block-end: var(--space-4); }
-.go { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.watch { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-6); margin-block-end: var(--space-5); }
+.watch__held { margin: 0; font-size: var(--type-7); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.watch__rest { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.watch__rest button { min-block-size: 36px; padding: var(--space-1) var(--space-4); font: inherit; font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text); background: var(--up); border: 0; border-radius: var(--corner-pill); cursor: pointer; }
+.watch__rest button[aria-pressed="true"] { color: var(--ground); background: var(--text); }
+@media (max-width: 640px) { .watch__rest button { min-block-size: 44px; } }
+.go { font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text); text-decoration-line: underline; }
 </style>

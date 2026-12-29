@@ -2,9 +2,9 @@
 /* Changed texts: those waiting for a person, those announced and not in force yet, and those settled. */
 import { computed } from 'vue';
 import ChangeRows from './ChangeRows.vue';
-import PageSection from '../../PageSection.vue';
 import ResourceState from '../../ResourceState.vue';
 import SegmentedTabs from '../../SegmentedTabs.vue';
+import Tile from '../../layout/Tile.vue';
 import { legalChanges as api } from '../../../api/endpoints.js';
 import { useCompanyResource } from '../../../composables/useLegalScope.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -30,25 +30,16 @@ const rows = computed(() => (feed.data.value?.data ?? []).filter(({ state }) => 
 </script>
 
 <template>
-  <PageSection :title="t('legal.change.title')" :framed="rows.length > 0">
-    <template #actions>
-      <SegmentedTabs :model-value="shown" :options="FEEDS.map((value) => ({ value, label: t(`legal.change.feed.${value}`) }))" :aria-label="t('legal.change.title')" @update:model-value="which = $event" />
-    </template>
+  <Tile :rank="shown === 'open' && rows.length > 0 ? 'signal' : null" :wide="5" :title="t('legal.change.title')">
+    <SegmentedTabs class="feeds" :model-value="shown" :options="FEEDS.map((value) => ({ value, label: t(`legal.change.feed.${value}`) }))" :aria-label="t('legal.change.title')" @update:model-value="which = $event" />
     <ResourceState :resource="feed" :rows="3">
-      <ChangeRows v-if="rows.length > 0" :changes="rows" :most="10" />
+      <ChangeRows v-if="rows.length > 0" :changes="rows" :most="rows.length > 3 ? 2 : 3" />
       <p v-else class="none">{{ t(`legal.change.none.${shown}`) }}</p>
     </ResourceState>
-  </PageSection>
+  </Tile>
 </template>
 
 <style scoped>
-.none {
-    margin: 0;
-    padding: var(--space-4) var(--space-4);
-    font-size: var(--type-1);
-    line-height: var(--leading-body);
-    color: var(--text-muted);
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-}
+.feeds { margin-block-end: var(--space-5); }
+.none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 </style>
