@@ -7,7 +7,7 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | Ruled paper (`paper`) | 177 | 813 | 300 |
 | A flow in bands (`flow`) | 38 | 352 | 110 |
 | A heading that states the finding (`finding`) | 53 | 102 | 52 |
-| Any of the three | 268 | 990 of 3330 | 378 |
+| Any of the three | 268 | 990 of 3328 | 378 |
 
 ## Where mending reaches furthest
 
@@ -145,7 +145,7 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/legal/scenario_payments.dart:195`: "This scenario cannot be laid beside your bills" (1 lines)
 - finding, `screens/record_detail_screens.dart:446`: "{shown} of the {total} lines of this entry are shown" (1 lines)
 - finding, `screens/reports_screen.dart:750`: "This report cannot be answered yet" (1 lines)
-- finding, `screens/subscriptions_screen.dart:726`: "No movement can be measured yet" (1 lines)
+- finding, `screens/subscriptions_screen.dart:729`: "No movement can be measured yet" (1 lines)
 - finding, `screens/targets_screen.dart:116`: "No target has been set for this period." (3 lines)
 
 ## Entrance (4 of 52 lines)
@@ -158,7 +158,7 @@ Built of the new parts, and not finished:
 
 And 1 that wait for their redesign.
 
-## Dashboard and analysis (51 of 162 lines)
+## Dashboard and analysis (51 of 161 lines)
 
 Built of the new parts, and not finished:
 
@@ -173,6 +173,7 @@ Built of the new parts, and not finished:
 - `phone:ConcentrationScreen`: flow ×4; first kit/draw/carry.dart:92
 - `phone:DashboardScreen`: flow ×12; first kit/draw/drawing.dart:495
 - `phone:DashboardsScreen`: flow ×2; first kit/draw/drawing.dart:495
+- `phone:screens/DecisionsScreen`: flow ×2; first kit/draw/drawing.dart:495
 - `phone:DefinitionsScreen`: finding ×1; first screens/definitions_screen.dart:83
 - `phone:ExplorerScreen`: flow ×2; first kit/draw/drawing.dart:495
 - `phone:ExportsScreen`: finding ×1; first screens/exports_screen.dart:302
@@ -183,7 +184,7 @@ Built of the new parts, and not finished:
 - `phone:SearchScreen`: paper ×1; first kit/rows.dart:160
 - `phone:StatisticsScreen`: flow ×2; first kit/draw/drawing.dart:495
 - `phone:PanelScreen`: flow ×2; first kit/draw/drawing.dart:495
-- `phone:SubscriptionsScreen`: finding ×1, flow ×2; first screens/subscriptions_screen.dart:726
+- `phone:SubscriptionsScreen`: finding ×1, flow ×2; first screens/subscriptions_screen.dart:729
 - `phone:TargetsScreen`: finding ×1, flow ×2, paper ×1; first screens/targets_screen.dart:116
 - `phone:_TargetSheet`: paper ×1; first kit/rows.dart:160
 - `phonesheet:legal.letter.write.leave@steps`: paper ×1; first kit/rows.dart:160
@@ -209,7 +210,6 @@ Built of the new parts, and not finished:
 - `phonepart:Gauge`: flow ×2; first kit/draw/drawing.dart:495
 - `phonepart:Dots`: flow ×2; first kit/draw/drawing.dart:495
 - `phonepart:LeadTile`: flow ×2; first kit/draw/drawing.dart:495
-- `phonepart:LeadWords`: flow ×2; first kit/draw/drawing.dart:495
 - `phonepart:StepForm`: paper ×1; first kit/rows.dart:160
 - `phonepart:StatisticsPanelCard`: flow ×2; first kit/draw/drawing.dart:495
 
@@ -226,7 +226,7 @@ Built of the new parts, and not finished:
 
 And 2 that wait for their redesign.
 
-## Finance (43 of 79 lines)
+## Finance (43 of 78 lines)
 
 Built of the new parts, and not finished:
 
