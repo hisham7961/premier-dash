@@ -312,9 +312,9 @@ const WITHHOLDING = '/legal/other-taxes/withholding';
 test('each supplier document says who was paid, the rate that governs it and what to hold back', async () => {
     const text = await read(WITHHOLDING, schedule([document({ paid_for: { key: 'royalty', label: 'Royalty', label_ar: 'إتاوة' }, withheld_on_document: money('25.000') })]));
 
-    assert.match(text, /Tax to hold back\s+600\.000\s*KWD/);
+    assert.match(text, /Tax to hold back Q4 2026\s+600\.000\s*KWD/);
     assert.match(text, /Documents of suppliers at home\s+4/);
-    assert.match(text, /BILL\/2026-11\/0077\s+Example Works \(United Arab Emirates\), Nov 6, 2026\.\s+For: Royalty\.\s+25\.000 KWD was already taken off on the document\.\s+3,000\.000\s*KWD\s+10%\s+300\.000/);
+    assert.match(text, /BILL\/2026-11\/0077\s+Example Works \(United Arab Emirates\) · Nov 6, 2026\s+To hold back\s+300\.000[\s\S]*Amount\s*3,000\.000\s*KWD[\s\S]*Rate\s*10%[\s\S]*For: Royalty\.\s+25\.000 KWD was already taken off on the document\./);
 });
 
 test('a document no rule covers, or nobody can settle, is not one with nothing to hold back', async () => {
@@ -322,7 +322,7 @@ test('a document no rule covers, or nobody can settle, is not one with nothing t
         document({ state: 'not_covered', label: 'Not covered by any approved rule', rate: null, rule: null, tax: unavailable('no_legal_coverage', 'No approved rule covers this payment.', 'لا قاعدة تشمل هذه الدفعة.'), why: { en: 'No approved rule covers this payment.', ar: 'لا قاعدة تشمل هذه الدفعة.' } }),
     ], { figures: { left_out: estimate('3000.000') } }));
 
-    assert.match(text, /Not covered by any approved rule[\s\S]*No approved rule covers this payment\.\s+3,000\.000\s*KWD[\s\S]*Not available/);
+    assert.match(text, /Not available[\s\S]*Amount\s*3,000\.000\s*KWD[\s\S]*Not covered by any approved rule\s+No approved rule covers this payment\./);
     assert.match(text, /Left out of the figure\s+3,000\.000/);
     assert.equal(text.match(/No approved rule covers this payment\./g).length, 1);
 });

@@ -82,5 +82,19 @@
       "on": "2026-12-28"
     },
     "with": {}
+  },
+  "web:legal.withholding": {
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-28",
+      "question": "What do I hold back from suppliers abroad, from whom, and may one of them claim less?",
+      "leads": "The tax to hold back, on one scale with what was billed and what the documents took off already; on the signal, the first supplier whose treaty nobody has asked about",
+      "why": "The table with six remarks in every row became a list with the document beside it: whom it is from and what is held back in the row, the rate, the amount, the reason and the question of the treaty in the reading. How many documents stand where is a piece of the first window"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-28"
+    },
+    "with": {}
   }
 }
