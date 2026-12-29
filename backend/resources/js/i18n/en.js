@@ -14007,6 +14007,7 @@ export default {
         notObserving: 'Not observing',
         periodsTitle: 'How a contract can recur',
         monthsPerCycle: '{n} months per cycle',
+        cycleMonths: { one: '1 month per cycle', other: '{n} months per cycle' },
         cycleExact: 'Exact in months',
         cycleApproximate: 'Approximate in months',
         unnamedConnection: 'Unnamed connection',

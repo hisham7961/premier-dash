@@ -92,7 +92,7 @@ const undo = (step) => ({
           <li v-for="row in steps" :key="row.key" :class="{ 'is-done': row.done, 'is-held': row.step.held_by }">
             <span class="steps__mark" aria-hidden="true"><UiIcon v-if="row.done" name="check" :size="16" /></span>
             <div>
-              <h3>{{ row.name }}<span class="sr-only"> {{ t(row.done ? 'legal.frame.done' : 'legal.frame.notDone') }}</span></h3>
+              <h3>{{ row.name }}<span class="sr-only">{{ ' ' }}{{ t(row.done ? 'legal.frame.done' : 'legal.frame.notDone') }}</span></h3>
               <p v-for="line in row.about" :key="line">{{ isolateFigures(line) }}</p>
               <p v-if="row.step.held_by" class="steps__held">{{ isolateFigures(t('legal.closing.work.heldBy', { what: inLocale(row.step.held_by, 'detail', locale) })) }}</p>
               <blockquote v-if="row.quote"><bdi>{{ row.quote }}</bdi></blockquote>

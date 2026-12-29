@@ -72,7 +72,7 @@ import { useUiStore } from '../stores/ui.js';
 import { useOpenable } from '../composables/useOpenable.js';
 import { isOfAView, planFrom, planned } from '../lib/reportSchedule.js';
 import { useI18n } from '../i18n/index.js';
-import { formatDate, formatFacts } from '../lib/format.js';
+import { formatDate, formatDateRange, formatFacts } from '../lib/format.js';
 import { isLack, LEDGER, RECORDS, STATEMENT, passageOf, shapeOf, sidesOf } from '../lib/reportShape.js';
 import { agesOf } from '../lib/owedByAge.js';
 import { definitionFrom, stateFrom } from '../lib/savedReport.js';
@@ -273,6 +273,12 @@ const most = computed(() => {
 watch([moneyColumn, () => answer.data.value], () => { if (moneyColumn.value && isRecords.value && answerable.value) largest.load(); });
 /** A shortened amount has one place, as in the heads of the registers. */
 const SHORT = 1;
+/** The days of a period, which come as two dates in one word, as the reader's language writes them. Anything else stays as it is. */
+const daysOf = (value) => {
+    const two = /^(\d{4}-\d{2}-\d{2}) – (\d{4}-\d{2}-\d{2})$/.exec(String(value ?? ''));
+
+    return two ? formatDateRange(two[1], two[2], locale.value) : value;
+};
 const short = (value) => (value === null || value === undefined ? '–' : formatDecimal(String(value), { compact: true, decimals: SHORT, locale: locale.value }));
 /** In a small window the list of reports stands behind one press that names the report being read. */
 const isChoosing = ref(false);
@@ -962,7 +968,7 @@ watch(() => filters.analyticsQuery, () => {
                                 <span v-else-if="column.type === 'date'">{{ formatDate(row[column.id], locale) }}</span>
                                 <bdi v-else-if="column.localised">{{ inLocale(row, column.id) ?? row[column.id] ?? '—' }}</bdi>
                                 <Party v-else-if="WHO[column.id] && row[column.id]" :name="String(row[column.id])" :hue="WHO[column.id]" :icon="column.id === 'product' ? 'products' : null" />
-                                <bdi v-else>{{ row[column.id] ?? '—' }}</bdi>
+                                <bdi v-else>{{ daysOf(row[column.id]) ?? '—' }}</bdi>
                             </template>
                         </DataTable>
 

@@ -39,7 +39,7 @@ const near = ref(null);
       <!-- The volumes are the names under them once more, for a hand that points: whoever reads by key or by ear has the names. -->
       <div class="shelves__all" aria-hidden="true">
         <div v-for="category in categories" :key="category.id" class="shelf" :class="`hue-${hueOf(category.id)}`" :style="{ '--of': category.reports.length }">
-          <i v-for="report in category.reports" :key="report.id" class="volume" :class="{ 'volume--none': !report.available, 'is-near': near?.id === report.id }" @pointerenter="near = report" @click="emit('open', report)" />
+          <button v-for="report in category.reports" :key="report.id" type="button" tabindex="-1" class="volume" :class="{ 'volume--none': !report.available, 'is-near': near?.id === report.id }" @pointerenter="near = report" @click="emit('open', report)" />
         </div>
       </div>
     </Piece>
@@ -84,7 +84,7 @@ const near = ref(null);
 .shelves__says p { max-inline-size: 72ch; margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .shelves__all { grid-column: 1 / -1; display: flex; gap: var(--space-3); block-size: 190px; border-block-end: 6px solid var(--rest); }
 .shelf { display: flex; flex: var(--of) 1 0; gap: var(--space-1); }
-.volume { flex: 1 1 0; align-self: flex-end; block-size: 88%; border-radius: var(--corner-mark) var(--corner-mark) 0 0; background: linear-gradient(to top, var(--hue-deep, var(--hue)), var(--hue)); cursor: pointer; transition: block-size var(--time-quick) var(--spring); }
+.volume { flex: 1 1 0; min-inline-size: 0; padding: 0; border: 0; align-self: flex-end; block-size: 88%; border-radius: var(--corner-mark) var(--corner-mark) 0 0; background: linear-gradient(to top, var(--hue-deep, var(--hue)), var(--hue)); cursor: pointer; transition: block-size var(--time-quick) var(--spring); }
 .volume--none { background: repeating-linear-gradient(115deg, var(--rest-lit) 0 2px, transparent 2px 8px); }
 .volume.is-near { block-size: 100%; }
 .names { columns: 3 300px; column-gap: var(--space-2); }

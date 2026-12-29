@@ -537,7 +537,7 @@ function ariaSort(column) {
     .table td.mono:not(.td--primary) { font-size: var(--type-0); word-break: normal; overflow-wrap: normal; }
     .table td.td--nowrap { white-space: normal; }
     /* Why there is no amount is a sentence, and one that ran on would leave the row. */
-    .table td.td--nowrap > *:not(.money--unavailable) { white-space: nowrap; }
+    .table td.td--nowrap > *:not(.money--unavailable, .fig__none--why) { white-space: nowrap; }
     /* The words under a figure, such as the span it lies in, go on in a new line. */
     .table td.td--nowrap :deep(small) { white-space: normal; }
     .table tfoot td,
@@ -554,6 +554,7 @@ function ariaSort(column) {
     /* One heading by itself says nothing the row does not. */
     .table--folded thead:not(:has(.th--figure)) { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
     .table--folded th { padding: 0; border: 0; }
+    .table--folded .th__button { min-block-size: 44px; }
     .table--folded .th--name { flex: 1 1 0; min-width: 0; }
     .table--folded .th--figure { flex: 0 1 auto; width: auto; text-align: end; }
     .table--folded th:not(.th--name, .th--figure) { display: none; }
