@@ -5,6 +5,7 @@ import NoteLine from '../ui/NoteLine.vue';
 import { isolateFigures } from '../figureText.js';
 import { figureNotes } from '../../lib/figureNotes.js';
 import { formatList, formatNumber } from '../../lib/format.js';
+import { sentencesIn } from '../../lib/sentences.js';
 import { useI18n } from '../../i18n/index.js';
 
 /** Beyond these the others are counted: a reason that is true of forty rows is not a list of forty names. */
@@ -15,7 +16,9 @@ const props = defineProps({
     figures: { type: Array, required: true },
 });
 const { t, tn, locale } = useI18n();
-const notes = computed(() => figureNotes(props.figures, { t, locale: locale.value, basis: true }));
+/** A reason that names every day it is true of is taken sentence by sentence, so that the first of it is read and the rest is a press away. */
+const notes = computed(() => figureNotes(props.figures, { t, locale: locale.value, basis: true })
+    .flatMap((note) => sentencesIn(note.text).map((text, at) => ({ ...note, text, goesOn: at > 0 }))));
 
 function about({ labels }) {
     const names = [...new Set(labels)];
@@ -27,7 +30,7 @@ function about({ labels }) {
 
 <template>
   <NoteLine :notes="notes" marked>
-    <template #default="{ note }"><strong v-if="!note.all" class="why__about">{{ isolateFigures(about(note)) }}</strong>{{ ' ' }}{{ isolateFigures(note.text) }}</template>
+    <template #default="{ note }"><strong v-if="!note.all && !note.goesOn" class="why__about">{{ isolateFigures(about(note)) }}</strong>{{ ' ' }}{{ isolateFigures(note.text) }}</template>
   </NoteLine>
 </template>
 

@@ -1,0 +1,41 @@
+# ma0: the app, what the owner opens every day (dashboard, finance, treasury on the phone)
+
+Kept by whoever works in `/tmp/premier-v4/wt/ma0`. Newest state first.
+
+## How far it is (29 December, afternoon)
+
+- All 32 screens were rebuilt by the builder before (commits `906eff1a` … `41a720b7`). No line in `coverage/done` was written and no proof was run. This round: see each as Flutter draws it, mend, write the lines, prove.
+- The phone's proof runs on this machine: `prove.mjs CENTER --phone --only='^(A|B)$' --quick` through `loud.sh`, 2 to 4 minutes for five to ten screens. Names for `--only` are those of `coverage/phone.md` (`DashboardScreen`, `consolidation/PaperScreen`, `screens/DecisionsScreen`); the pictures are called by the address (`owner.finance-consolidation-1…`, `owner.insights…`).
+- Locally the release before was taken down over another copy of the world, so `whole.md` here names figures "changed" that are the world's and not the design's (a report worked out anew, `2026-12-28` against `2026-12-29`). The proof of GitHub (`proof.sh`) holds both over one world: trust that one for "changed".
+- `GroupPartScreen`, `GroupLineScreen`, `PanelScreen`, `FinancePage`: the tour reaches them by no address and no press ("not reached" in `phone.md`).
+
+## Seen and held (Arabic, light and dark, the phone)
+
+Home, finance, account kinds, invoices, insights, decisions (empty), explorer, statistics, definitions, concentration, subscriptions, targets, the groups, a group, its report, its reports, matches, entries, a paper of each kind, versions.
+
+## Mended in this round
+
+- `kit/draw/bars.dart` `Parts`: on a block of colour the first part is written whole and each after it fainter (they were all the one ink, so nobody saw where one ended).
+- `kit/page/against.dart`: the two columns of a walked statement stand at the reader's end, the one that stands still at the edge (in Arabic it stood in the middle of the line).
+- Entries of the group lead with how many still want a decision.
+- A group: what the three governing papers agree on is said once under them.
+- Definitions: the two sentences left the lead and are one line under the search.
+- Statistics: a lone "how counted" under the drawing takes a line.
+
+## Left
+
+## Second round (29 December, evening)
+
+Committed in wt/ma0, on top of 14b3f247: 244aca4d (kit: `Parts` on a block, `Against` columns at the end), a6b68b86 (entries lead, record without lines, definitions, statistics), f613498d (kit: `Falls` in large letters, the sentence of `Matters` grows by a quarter), 11f39782 (pairs, entries and groups lead without a sentence; a finding says three figures and no name of the code; coral headline of the cash plan; planned cash), 68808979 (done lines of the three centres, `docs/design/pages/phone-daily.md`, `docs/design/PHONE.md`), fed13053 (86 kit part lines).
+
+Seen besides the tour: `test/live_pages.dart` over `xserve.sh ma0 8508` draws any address, a tab (`tab:0`) or a row of the menu (`menu:nav.invoices`) in any corner (`SHOT_CORNERS=en-light-390,ar-light-360-1.5,ar-dark-1024`). That is how the line and the part of a report (`/finance/consolidation/1/reports/3/lines/31`, `…/parts/97`) and the search were seen, which the tour does not reach.
+
+Handed over: RUN 52525304108 (phone/finance, twelve screens), RUN 52525490027 (phone/dashboard twelve, phone/treasury two).
+
+Tests: `flutter test` over 18 files of the touched screens and `test/left_test.dart`: "+558: All tests passed!". `flutter analyze` over the kit and the touched screens: "No issues found!". `node design/phone/measures.mjs --check`: "0 files would turn." `guards.sh ma0 200`: nothing named.
+
+## Left
+
+- Lines not written in `done/dashboard.ma0.json`: the sheets of the kit (`LongSheet`, `RowsSheet`, `RowSheet`, `phonesheet:sheet`, `SheetFoot.Act`), `ReauthSheet` with its form, the parts of sign-in (`access_pieces.dart`), of the accounts (`account_pieces.dart`), of the centres' frame (`CenterFrame`, `KeptViews`, `center_nav._choose`), `WaitingRequest`, and the drawings not met on these screens (`Bodies`, `BrandWater`, `WasNow`, `DaysAround`, `WeekShares`, `FlowDown`, `Gauge`, `Dots`), `Skinned`, `Once`, `MoreAside`, `Moved`, `Basis`, `Unfold`, `Panes`, `SignMark`, `AreaSwitch`.
+- `known/` reasons for what `whole.md` of the proof names as gone and was meant.
+- Weak: a supplier's bill says "customer" for its counterparty; the registers of invoices and payments put their pick over the black piece; the sheets that ask a regular sending and a kind of account hold more than two questions on one sheet; decisions, subscriptions and the owner's dashboards were seen only empty.

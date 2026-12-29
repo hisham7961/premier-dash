@@ -204,7 +204,7 @@ async function make() {
 .many { margin: var(--space-4) 0 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .choose, .finish { display: grid; gap: var(--space-3); }
 .finish .btn { justify-self: start; }
-.picked { display: grid; justify-items: start; gap: var(--space-2); padding: var(--space-3); background: var(--brand-50); border-radius: var(--radius-md); }
+.picked { display: grid; justify-items: start; gap: var(--space-2); padding: var(--space-3); background: var(--well); border-radius: var(--corner-inner); }
 .picked p { margin: 0; max-height: 6.8em; overflow: auto; font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
 .typed { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2); }
 .typed .field { flex: 1 1 12rem; min-width: 0; }

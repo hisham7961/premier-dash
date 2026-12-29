@@ -70,7 +70,9 @@ const grid = computed(() => sameForAll(ALL.value, rows.value, {
 }));
 const everySame = computed(() => !grid.value.columns.some(({ key }) => key === 'state'));
 const isQuiet = (row) => everySame.value || isUsual(say(row.state), grid.value.usual.state);
-const columns = computed(() => ALL.value.map((one) => ({ ...one, nothing: (row) => (one.key === 'state' ? isQuiet(row) : !row[one.key]) })));
+/** Whether a company can be turned from here: the cell of its button is never one that says nothing. */
+const canTurn = (row) => mayTurn(row) && (props.now.is_on || row.is_on);
+const columns = computed(() => ALL.value.map((one) => ({ ...one, nothing: (row) => (one.key === 'state' ? isQuiet(row) : one.key === 'act' ? !canTurn(row) : !row[one.key]) })));
 
 /** What is about to be turned: `{ on, company }`, with no company for the whole center. */
 const turning = ref(null);
@@ -137,7 +139,7 @@ async function go() {
         <StatusChip v-else :tone="row.state === 'on' ? 'positive' : row.state === 'paused' ? 'warning' : 'neutral'" :label="say(row.state)" />
       </template>
       <template #cell-act="{ row }">
-        <UiButton v-if="mayTurn(row) && (now.is_on || row.is_on)" class="turn" size="sm" @click="ask(!row.is_on, row)">{{ say(row.is_on ? 'turnOff' : 'turnOn') }}</UiButton>
+        <UiButton v-if="canTurn(row)" class="turn" size="sm" @click="ask(!row.is_on, row)">{{ say(row.is_on ? 'turnOff' : 'turnOn') }}</UiButton>
       </template>
     </DataTable>
   </PageSection>

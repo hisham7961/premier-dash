@@ -56,7 +56,8 @@ const said = computed(() => `${props.label}: ${drawn.value.map((one) => `${one.n
 .split > svg { display: block; direction: ltr; overflow: visible; font-family: var(--face); }
 .split__part { transition: opacity var(--time-quick); animation: lay var(--time-slow) var(--spring) both; animation-delay: calc(var(--i) * 70ms); }
 .split__part.quiet { opacity: 0.4; }
-@keyframes lay { from { opacity: 0; transform: translateY(14px); } }
+/* The pieces are laid down, and are never without their colour: a share is written on its piece from the first moment. */
+@keyframes lay { from { transform: translateY(14px); } }
 .split__ground { fill: color-mix(in srgb, var(--hue) 20%, transparent); }
 .split__share { text-anchor: middle; font-size: var(--type-1); font-weight: var(--weight-name); fill: var(--share-ink); }
 .split__share.big { font-size: var(--type-5); }

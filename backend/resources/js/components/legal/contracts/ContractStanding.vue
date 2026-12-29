@@ -91,15 +91,15 @@ const belongs = computed(() => {
         <Stations v-if="way" :items="way" :label="t('legal.contractText.stands')" />
       </AnswerLead>
     </template>
+    <!-- Where nothing is left to do, how it stands says so, and what it belongs to takes the place beside it. -->
     <template #beside="{ grips }">
       <Tile v-if="$slots.step" rank="signal" :title="t('legal.folder.nextStep')" :wide="12" :grips="grips"><slot name="step" /></Tile>
-      <Tile v-else hue="graphite" :title="t('legal.folder.nextStep')" :wide="12" :grips="grips"><p class="nothing">{{ t('legal.folder.nothingLeft') }}</p></Tile>
+      <Tile v-else :title="t('legal.folder.belongs')" :wide="12" :grips="grips"><FactGrid :facts="belongs" /></Tile>
     </template>
-    <Tile :title="t('legal.folder.belongs')" :wide="12"><FactGrid :facts="belongs" /></Tile>
+    <Tile v-if="$slots.step" :title="t('legal.folder.belongs')" :wide="12"><FactGrid :facts="belongs" /></Tile>
   </Gripping>
 </template>
 
 <style scoped>
 .wrote { margin: var(--space-2) 0 0; max-width: 44rem; font-size: var(--type-2); line-height: var(--leading-read); overflow-wrap: anywhere; }
-.nothing { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
 </style>

@@ -88,6 +88,9 @@ const others = computed(() => props.items.slice(1));
 .needs__title a:hover { text-decoration: underline; }
 .needs__under { display: flex; flex: 1; align-items: flex-end; gap: var(--space-4); padding: 0 var(--space-5) var(--space-4); }
 .needs__says { flex: 1; min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: flex-end; }
+/* The reading of a figure stands under its figure; what else the matter carries keeps the foot of the block. */
+.needs__says:has(> .needs__title--under) { justify-content: flex-start; }
+.needs__says:has(> .needs__title--under) > :not(.needs__title, .needs__note) { margin-block-start: auto; }
 .needs__note { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .needs__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-block-start: var(--space-3); }
 .needs__way { flex: none; inline-size: 52px; block-size: 52px; }

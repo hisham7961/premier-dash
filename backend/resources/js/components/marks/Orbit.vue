@@ -7,6 +7,9 @@
  *     <Orbit :groups="[{ key, name, items: [{ key, name, state, count, say, to }] }]" :states="[{ key, name, hue }]" :label="…">…</Orbit>
  *
  * `states` go from what presses most to what presses least. Two to five groups; about eight matters in each.
+ *
+ * In a narrow place the bodies stand too near each other for a finger. With `each`, the name of a fold, the drawing is then a
+ * picture alone and every matter is read by its name behind that fold, group by group: its state, and what is said of it.
  */
 import { computed, ref } from 'vue';
 import { useOpening } from '../charts/pointer.js';
@@ -15,8 +18,9 @@ import { settled } from './orbit.js';
 import { known } from '../charts/scale.js';
 import { useWidth } from '../charts/width.js';
 import { useI18n } from '../../i18n/index.js';
+import FoldedPart from '../legal/FoldedPart.vue';
 
-const props = defineProps({ groups: { type: Array, required: true }, states: { type: Array, required: true }, label: { type: String, required: true }, height: { type: Number, default: 430 }, largest: { type: Number, default: 48 } });
+const props = defineProps({ groups: { type: Array, required: true }, states: { type: Array, required: true }, label: { type: String, required: true }, height: { type: Number, default: 430 }, largest: { type: Number, default: 48 }, each: { type: String, default: null } });
 const { locale } = useI18n();
 const { opens } = useOpening();
 const host = ref(null);
@@ -24,6 +28,8 @@ const width = useWidth(host, 740);
 const near = ref(null);
 const isRtl = computed(() => locale.value === 'ar');
 const slim = computed(() => width.value < 620);
+/** Read by name behind a fold, and no longer by a touch on the body. */
+const folded = computed(() => slim.value && props.each !== null);
 const r = computed(() => Math.min(props.height / 2 - 30, slim.value ? width.value / 2 - 28 : width.value * 0.26));
 const field = computed(() => ({ wide: slim.value ? width.value : r.value * 2 + 60, tall: slim.value ? r.value * 2 + 60 : props.height }));
 const centre = computed(() => [field.value.wide / 2, field.value.tall / 2]);
@@ -63,14 +69,25 @@ const counts = (group) => props.states.map((state) => ({ ...state, n: group.item
         <line v-for="(cut, n) in cuts" :key="n" class="orbit__cut" :x1="cut[0][0]" :y1="cut[0][1]" :x2="cut[1][0]" :y2="cut[1][1]" />
       </svg>
       <component
-        :is="opens(one.to) ? 'router-link' : 'button'" v-for="(one, n) in bodies" :key="one.id" :type="opens(one.to) ? null : 'button'" :to="opens(one.to) ?? undefined" class="orbit__body" :class="{ 'is-none': one.count === null, 'is-quiet': near !== null && near !== one.id }"
+        :is="opens(one.to) ? 'router-link' : 'button'" v-for="(one, n) in bodies" :key="one.id" :type="opens(one.to) ? null : 'button'" :to="opens(one.to) ?? undefined" class="orbit__body" :class="{ 'is-none': one.count === null, 'is-quiet': near !== null && near !== one.id, 'is-shown': folded }" :tabindex="folded ? -1 : undefined" :aria-hidden="folded ? 'true' : undefined"
         :style="{ left: `${one.x}px`, top: `${one.y}px`, inlineSize: `${one.size}px`, blockSize: `${one.size}px`, '--of': one.hue ? groundOf(one.hue) : 'var(--rest-lit)', '--ink-of': one.hue ? `var(--${one.hue}-on)` : 'var(--text)', '--n': n }"
         :aria-label="`${one.group}. ${one.name}. ${stateName(one.state)}. ${one.say ?? ''}`" @pointerenter="near = one.id" @pointerleave="near = null" @focus="near = one.id" @blur="near = null"
       ><b v-if="one.count !== null && one.size > 21" class="num" aria-hidden="true">{{ one.count }}</b></component>
       <div class="orbit__middle" :style="{ left: `${centre[0]}px`, top: `${centre[1]}px`, inlineSize: `${r * 0.78}px` }"><slot :radius="r * 0.4" /></div>
       <p v-if="told" class="orbit__says mk-says" dir="auto" :style="{ left: `${Math.min(field.wide - 110, Math.max(110, told.x))}px`, top: `${told.y - told.size / 2 - 8}px` }" aria-hidden="true"><b>{{ told.name }}</b><em>{{ stateName(told.state) }}</em><span v-if="told.say">{{ told.say }}</span></p>
     </div>
-    <section v-for="(group, g) in groups" :key="group.key" class="orbit__side" :class="{ 'is-end': g >= Math.ceil(groups.length / 2) }" :style="slim ? null : { gridRow: (g < Math.ceil(groups.length / 2) ? g : groups.length - 1 - g) + 1 }">
+    <FoldedPart v-if="folded" class="orbit__each" :label="each">
+      <section v-for="group in groups" :key="group.key" class="orbit__named">
+        <h3>{{ group.name }}</h3>
+        <ul>
+          <li v-for="one in group.items" :key="one.key">
+            <svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="6" :style="{ fill: hueOf.get(one.state) ? `var(--${hueOf.get(one.state)}-hue)` : 'url(#hatch-plain)' }" /></svg>
+            <span><b dir="auto">{{ one.name }}</b><em>{{ stateName(one.state) }}</em><small v-if="one.say" dir="auto">{{ one.say }}</small></span>
+          </li>
+        </ul>
+      </section>
+    </FoldedPart>
+    <section v-for="(group, g) in folded ? [] : groups" :key="group.key" class="orbit__side" :class="{ 'is-end': g >= Math.ceil(groups.length / 2) }" :style="slim ? null : { gridRow: (g < Math.ceil(groups.length / 2) ? g : groups.length - 1 - g) + 1 }">
       <h3>{{ group.name }}</h3>
       <ul><li v-for="state in counts(group)" :key="state.key"><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="6" :style="{ fill: state.hue ? `var(--${nameOf(state.hue)}-hue)` : 'url(#hatch-plain)' }" /></svg><b class="num">{{ state.n }}</b>{{ state.name }}</li></ul>
     </section>
@@ -103,6 +120,19 @@ const counts = (group) => props.states.map((state) => ({ ...state, n: group.item
 .orbit--slim { grid-template-columns: 1fr 1fr; gap: 18px var(--space-3); }
 .orbit--slim .orbit__field { grid-column: 1 / -1; grid-row: 1; }
 .orbit--slim .orbit__side { grid-column: auto; align-self: start; }
+/* Behind the fold: every matter by its name, under the name of its group. */
+.orbit__body.is-shown { pointer-events: none; }
+.orbit__body.is-shown::after { content: none; }
+.orbit__each { grid-column: 1 / -1; }
+.orbit__named + .orbit__named { margin-block-start: var(--space-4); }
+.orbit__named h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.orbit__named ul { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.orbit__named li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: var(--space-2); font-size: var(--type-1); line-height: var(--leading-head); }
+.orbit__named li svg { translate: 0 1px; }
+.orbit__named li b { font-weight: 500; }
+.orbit__named li em { margin-inline-start: var(--space-2); font-style: normal; font-size: var(--type-0); color: var(--text-2); }
+.orbit__named li small { display: block; font-size: var(--type-0); color: var(--text-3); }
+.orbit__named li :is(b, small) { text-align: start; }
 @media (prefers-reduced-motion: no-preference) { .orbit__body { animation: orbit-in var(--time-slow) var(--spring) calc(var(--n) * var(--time-quick)) both; } }
 @keyframes orbit-in { from { opacity: 0; transform: scale(0.3); } }
 </style>

@@ -149,12 +149,14 @@ const mayRevise = computed(() => mayFile.value && letter.value.may_be_written !=
               <UiButton v-if="mayRevise" variant="ghost" @click="revising = true">{{ t('legal.letter.reply.revise') }}</UiButton>
             </div>
           </Tile>
-          <Tile v-else hue="graphite" :title="t('legal.folder.nextStep')" :wide="12" :grips="grips">
-            <p class="step">{{ writing ? t('legal.letter.write.title') : t('legal.folder.nothingLeft') }}</p>
+          <Tile v-else-if="writing || mayRevise" hue="graphite" :title="t('legal.folder.nextStep')" :wide="12" :grips="grips">
+            <p class="step">{{ t(writing ? 'legal.letter.write.title' : 'legal.folder.nothingLeft') }}</p>
             <div v-if="mayRevise && !writing" class="step__acts"><UiButton variant="secondary" @click="revising = true">{{ t('legal.letter.reply.revise') }}</UiButton></div>
           </Tile>
+          <!-- A letter nothing is left to do about says so by how it stands, and what it is stands beside that. -->
+          <LetterDetails v-else :letter="letter" :grips="grips" @changed="changed" />
         </template>
-        <LetterDetails :letter="letter" @changed="changed" />
+        <LetterDetails v-if="(step && !writing) || writing || mayRevise" :letter="letter" @changed="changed" />
       </Gripping>
       <OfficerMark :trace="letter.from_the_officer" />
 

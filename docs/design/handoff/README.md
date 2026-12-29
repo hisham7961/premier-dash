@@ -4,40 +4,53 @@
 
 Read `../OWNER_DIRECTIVE.md` (the owner's words, the last ones at its end), then `../SYSTEM.md` (binding) and `../COVERAGE.md` (when a surface is done, and how it is proven). What is done is counted by nobody by hand: `node docs/design/coverage.mjs` writes the register from the source and from `../coverage/done`.
 
-## Where it stood when the first account stopped (29 December 2026, 06:20 UTC)
+## Where it stands (29 December 2026, 13:20 UTC)
 
-The builders were stopped in the middle by the limit of the account. All they had, open work too, is joined in this branch ("Open work of KEY, kept as it stood"). Nothing is lost, and nothing is in `main` or deployed. V7 is finished and merged.
+The whole pipeline is green over `2206aa11` (run 52517531750: web, phone, Android bundle, the image of the deployment, the
+secrets, the advisories and all eight parts of the server's tests). Nothing is in `main` and nothing is deployed.
 
-**The look** is settled: "black, chalk and colour" joined with "the living current" (`foundation/FUSION.md`, `../SYSTEM.md`). Where an older brief says "the Control Room alone", SYSTEM.md holds.
+What was mended for it, over what the earlier account left: the reader's fault on the main dashboard; the question to the
+engine of the payments page; the four tests of the sources page and the drawings of the law (`LawSeal` is now the shared
+`components/marks/Seal.vue`); the example in the comment of the journal's sides; three tests of the phone (the scope control,
+the way from a panel of the dashboard to its screen); the recognition of scanned papers, which gave nothing back while the
+process that asked held more memory than a program may have (`BoundedProgram` bounds the child alone now, through `prlimit`,
+and the image carries `util-linux-misc` for it); and a test that looked for a short figure which the name of a made-up person
+spelled by chance in a long run.
+
+Settled with the owner's last word (28 December, 21:43): the drawing of a flow, a statement ruled like a ledger and a heading
+that says the finding serve a page where it has a question for them, so none of them keeps a line of the register open; they
+are still counted for whoever judges (`docs/design/COVERAGE.md`, `coverage/borrowed.md`).
 
 | Piece | Pages | Stands |
 |---|---|---|
 | foundation (frame, drawings, registers, forms, office, phone kit) | | finished and mended |
 | `dl1` taxes and filings | 29 | finished, judged; ten pages its judge changed much want a second look |
-| `df0` finance, group, treasury | 22 | built; judging had begun |
-| `ds1` brands, rivals, presence | 28 | built, last mending open (Latin commas in Arabic lines, the counting rule on accountability); not judged |
-| `dw1` academy, studio, skills, rooms | 24 | built, dialogs being gone through; not judged |
-| `dn1` nine enterprise areas | 13, 102 views | built, last proof to be read; not judged |
-| `dc0` dashboard tools, closing, audit | 20 | built, no lines in `done/` yet, reasons to be written; not judged |
-| `dl3` companies, papers, contracts | 23 | in large part built, no lines in `done/` yet; not judged |
-| `dl2` rules and what keeps them | 32 | begun: sources, rules, places |
-| `ma0` phone, everyday screens | 32 | in large part built, the group's screens and the lines in `done/` open |
+| `dl2` rules, controls, what would happen if | 32 | taken up again on 29 December; `notes/dl2.md` says how far |
+| `dl3` companies, papers, contracts | 23 | taken up again; `notes/dl3.md` |
+| `dc0` dashboard tools, closing, audit | 20 | all twenty looked at and mended on 29 December; `notes/dc0.md` |
+| `ds1` brands, rivals, presence | 28 | last mending taken up again; `notes/ds1.md` |
+| `dw1` academy, studio, skills, rooms | 24 | the dialogs taken up again; `notes/dw1.md` |
+| `dn1` nine enterprise areas | 13, 102 views | the last proof read and mended; `notes/dn1.md` |
+| `df0` finance, group, treasury | 22 | built; its judging was begun anew on 29 December by somebody else |
+| `ma0` phone, everyday screens | 32 | taken up again; `notes/ma0.md` |
 | `dl0` `ds0` `dw0` `dt0` `de0` `dg0` | | built in the first round and given the new look by the foundation; to be judged against it |
 | `dl4` `ds2` `dw2` `dn2` `dn3` `dp0`, `mb0` `mc0` `ml0`-`ml4` `ms0`-`ms2` `mw0`-`mw2` `mn0` `mn1` | | not begun |
 
-**The look in pictures** lies in `pictures/`: open them before building or judging a page.
+`notes/KEY.md` is what each of them wrote down as they worked: what stands, what is left, what was settled, and how they look
+at a page quickly. Whoever takes a piece up reads it first, and keeps it current.
+
+**The machine does not come along.** Every account works on a machine of its own: `/tmp/premier-v4` with its trees, the
+invented world and the pictures is made anew each time, and the pictures of earlier proofs are fetched from the artifacts of
+the runs on GitHub. `docs/v7/RESUME_HERE.md` says how the folder is laid out, `tools/screens/README.md` how the world is made
+(some forty minutes; `tools/screens/proof/world.sh` wants no Docker if PostgreSQL answers at 127.0.0.1), and `set/` holds the
+scripts as they lie in `/tmp/premier-v4/tools`. The world's database is copied to `pd_dcover`, which every tree's `pd_KEY` is
+made from; `tmp/design/pairs/proof.json` and `tmp/design/away/proof.json` name it with the tokens of its people and the hour
+it is there.
 
 **What to do next, in this order**
-1. Mend what the whole pipeline names (run 52463605703 over `0f31c98df`; the open work was joined unproven, so most of it is unfinished work), then run it again: `gh api -X POST repos/hisham7961/premier-dash/actions/workflows/ci.yml/dispatches -f ref=claude/optimistic-ramanujan-uwm3kg -f 'inputs[only]=everything'`.
-   - Web, a fault a reader meets: `pages/DashboardPage.vue` calls `unavailableText` without bringing it in from `lib/metric.js` (`names.test.mjs`).
-   - Web: `pages/PaymentsPage.vue` asks the engine and also builds from `filters.query`; look whether the question to the engine carries the tax presentation, `analyticsQuery` (`stores/filters.test.mjs`).
-   - Web, `dl2` begun: four tests of `pages/legal/sourcePages.test.mjs`; own numbers in `LawSeal`, `RuleLines`, `WatchLanes`; `LawGrid` as a table of its own; `LawSeal` as a drawing of its own.
-   - Web, small: the example in the comment of `components/records/JournalSides.vue` states a number of decimals (`moneyPrecision.test.mjs`).
-   - Phone: `company_chip_test` (the scope control opens on the period), `data_quality_test` (two: from a dashboard panel to its screen), `strategy_office_test` (a dashboard draws that panel).
-   - Server: `TextRecognitionTest::a_program_is_given_no_key_of_ours…` failed on GitHub for the second time in the same group (part 2 of 8) and passes alone. It is not chance: seek what stands beside it there. Never skip or weaken it, it guards our keys.
-   - Parts 1 and 5 of the server's tests were still running when this was written: read them.
-2. Finish the pieces marked open, then have each judged by somebody else (`JUDGE.md`), then begin the others (`START.md`, `pieces/KEY.md`). At most eight at once.
-3. "After the pieces" below. The owner looks and approves before anything goes into `main`; deploying needs the owner's own word.
+1. Take up the pieces of the table above that are open, each in a tree of its own (`set/mkdesign.sh KEY`), from `notes/KEY.md`; then have each judged by somebody who did not build it (`JUDGE.md`), and begin the others (`START.md`, `pieces/KEY.md`). At most eight at once. Whoever leads keeps the register and the pictures, and runs the whole pipeline again after a joining:
+   `gh api -X POST repos/hisham7961/premier-dash/actions/workflows/ci.yml/dispatches -f ref=claude/optimistic-ramanujan-uwm3kg -f 'inputs[only]=everything'`
+2. "After the pieces" below. The owner looks and approves before anything goes into `main`; deploying needs the owner's own word.
 
 **Known and open.** Not yet settled: the "frame: round every page" findings of the tour; SideNav's contrast is measured while its mark still moves; `EachCompany` is an old table on phones; `/admin/integrations` is weak on the phone; four centres stand in one column on tablets; the look of the office was shown to the owner before and after, and they have not objected; nothing was tried on a real device. `foundation/asks/` holds what the foundation asked for.
 

@@ -36,7 +36,8 @@ const papers = computed(() => Object.entries(GOVERNS).map(([kind, what]) => {
 </template>
 
 <style scoped>
-.papers { display: grid; gap: var(--space-2); margin: auto 0 0; padding: 0; list-style: none; }
+/* The three papers share the height of the piece between them. */
+ul.papers { display: grid; flex: 1 1 auto; grid-auto-rows: 1fr; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .papers a { display: flex; align-items: center; gap: var(--space-4); min-block-size: 56px; color: inherit; text-decoration: none; }
 .papers a:hover b { text-decoration: underline; text-underline-offset: 4px; }
 .papers__version { flex: none; display: grid; place-items: center; inline-size: 52px; block-size: 52px; border-radius: var(--corner-small); background: var(--violet-fill); color: var(--violet-on); font-size: var(--type-4); font-weight: var(--weight-lead); }

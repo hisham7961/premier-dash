@@ -5,6 +5,7 @@ import OpenableName from '../../OpenableName.vue';
 import ActForm from '../ActForm.vue';
 import FactList from '../FactList.vue';
 import Paper from '../Paper.vue';
+import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
 import { changedFields } from '../../../lib/documentUpload.js';
 import { formatDate } from '../../../lib/format.js';
@@ -17,12 +18,18 @@ import { useLegalVocabulary } from '../../../stores/legalVocabulary.js';
 import { useLetterActs } from './useLetterActs.js';
 import { useI18n } from '../../../i18n/index.js';
 
-const props = defineProps({ letter: { type: Object, required: true } });
+const props = defineProps({
+    letter: { type: Object, required: true },
+    /** It stands beside what leads, where nothing waits: the corner the lead gives away is its own. */
+    grips: { type: Object, default: undefined },
+});
 const emit = defineEmits(['changed']);
 
 const { t, locale } = useI18n();
 const words = useLegalVocabulary();
 const { here, answered, mayFile } = useLetterActs(props, emit);
+/** A piece calls the place of its acts by another name than a paper does. */
+const acts = computed(() => (props.grips ? 'acts' : 'actions'));
 
 const incoming = computed(() => props.letter.direction === 'incoming');
 const day = (value) => (value ? formatDate(value, locale.value) : null);
@@ -101,8 +108,8 @@ function save(body) {
 </script>
 
 <template>
-  <Paper :title="t('legal.letter.about')">
-    <template #actions>
+  <component :is="grips ? Tile : Paper" :title="t('legal.letter.about')" v-bind="grips ? { wide: 12, grips } : {}">
+    <template #[acts]>
       <UiButton v-if="mayFile && !letter.masked && mayChange(letter)" size="sm" variant="ghost" @click="open">{{ t('app.edit') }}</UiButton>
     </template>
     <FactList :facts="facts" />
@@ -110,7 +117,7 @@ function save(body) {
       {{ t(`legal.letter.case.${letter.about.kind}`) }}
       <OpenableName :to="letter.about.link" class="num">{{ letter.about.reference }}</OpenableName>
     </p>
-  </Paper>
+  </component>
 
   <ActForm :open="editing" :title="t('legal.letter.form.edit')" :action="t('app.save')" :fields="fields" :held="held" :send="save" @close="editing = false" @done="answered" />
 </template>

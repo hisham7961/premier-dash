@@ -38,6 +38,7 @@ const GRIDS = [
     'components/legal/guardrails/PolicyWords.vue',
     'components/legal/law/LawGrid.vue', // the law on record: a subject a line, a place a column, and the version held where they meet
     'components/legal/risk/RiskGrid.vue',
+    'components/legal/rooms/WhoSaw.vue', // who saw what: a paper a line, a guest a column, and whether they opened it where they meet
     'components/legal/scenario/FigureTable.vue',
     'pages/legal/ScenarioComparePage.vue',
 ];

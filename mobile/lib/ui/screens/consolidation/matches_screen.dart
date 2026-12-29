@@ -370,11 +370,19 @@ class _GroupMatchesScreenState extends State<GroupMatchesScreen> {
                 ? _word('between')
                 : strings.plural('consolidation.overview.matches', countOf(_counts['candidate'])),
             about: desk.nameIn(strings),
-            reading: _word('subtitle'),
             under: [
-              if (desk.prepares) GroupActs([_finding], fill: true, done: _found),
+              if (desk.prepares) GroupActs([_finding], done: _found),
             ],
           ),
+          // What a pair is and what verifying one does is read once: it opens under the piece.
+          StateLine([
+            Caution(
+              title: strings('accountKinds.how'),
+              body: _word('subtitle'),
+              news: News.calm,
+              sign: Signs.info,
+            ),
+          ]),
           _states(),
           if (_state != _contacts)
             NarrowedBy(

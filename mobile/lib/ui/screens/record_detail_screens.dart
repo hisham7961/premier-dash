@@ -530,17 +530,16 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
     // than invent an empty document.
     final withheld = data['items'] == null;
 
+    // A document without lines says so in one line, and keeps the room of a piece for what has some.
+    if (!withheld && items.isEmpty) return _NoLines(strings('orders.noLines'));
+
     return Tile(
-      title: withheld || items.isEmpty
-          ? strings('orders.linesTitle')
-          : strings.plural('orders.lines', items.length),
+      title: withheld ? strings('orders.linesTitle') : strings.plural('orders.lines', items.length),
       child: withheld
           ? _Unavailable(
               title: strings('state.forbidden'),
               body: _withheldReason(strings, data['items_unavailable_reason']),
             )
-          : items.isEmpty
-          ? _Unavailable(title: strings('state.empty'), body: strings('orders.noLines'))
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -811,17 +810,18 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
             NewsMark(strings.or('deliveries.states.$state', state), news: deliveryNews(state)),
         ],
       ),
-      Tile(
-        title: strings('deliveries.lines'),
-        child: lines.isEmpty
-            ? _Unavailable(title: strings('state.empty'), body: strings('deliveries.noLines'))
-            : Column(
-                children: [
-                  for (final line in lines.whereType<Map>())
-                    _Movement(line: line.cast<String, dynamic>()),
-                ],
-              ),
-      ),
+      if (lines.isEmpty)
+        _NoLines(strings('deliveries.noLines'))
+      else
+        Tile(
+          title: strings('deliveries.lines'),
+          child: Column(
+            children: [
+              for (final line in lines.whereType<Map>())
+                _Movement(line: line.cast<String, dynamic>()),
+            ],
+          ),
+        ),
       _facts(context, data, [
         // The day it was done leads; the day it was due is among the facts.
         if (data['completed_at'] != null)
@@ -1017,6 +1017,19 @@ class _Totals extends StatelessWidget {
 /// Used where a list could have been rendered empty instead. "Nothing was allocated" and
 /// "we cannot tell what was allocated" are different facts about the business, and an empty
 /// list says the first whichever one is true.
+/// That a document has no lines: one line, and not the room of a piece.
+class _NoLines extends StatelessWidget {
+  const _NoLines(this.says);
+
+  final String says;
+
+  @override
+  Widget build(BuildContext context) => Tile(
+    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: Space.one),
+    child: Blank(title: says, room: Room.row),
+  );
+}
+
 class _Unavailable extends StatelessWidget {
   const _Unavailable({required this.title, required this.body});
 
