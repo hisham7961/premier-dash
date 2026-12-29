@@ -255,6 +255,46 @@
       "page": "legal.entities",
       "what": "^(لم تتأسس بعد، فلا يُستحق عليها شيء|They do not exist yet\\.|Nothing is due from them and no other count includes them\\.)",
       "why": "The sentence stands under the count of the registered companies, so it names the ones it speaks of: companies not formed yet owe nothing and are in no other count."
+    },
+    {
+      "page": "legal.agreement",
+      "what": "^\"(اسم الاتفاق \\*|مع|دور هذا الكيان \\*|يبدأ \\*|ينتهي|العملة \\*|أصل القرض \\*|النسبة السنوية \\(%\\) \\*|حساب الأيام \\*|ما يشمله|حفظ)\" \\(|^اختر$|^(PATCH|DELETE) /legal/entities/\\d+/arrangements/\\d+|^GET /legal/entities/\\d+\\?companies",
+      "why": "Correcting the terms, recording an entry and removing one are the same dialogs on every agreement and in the register, with the same boxes, and each sends the same. The tour goes through each form once and met them at another agreement."
+    },
+    {
+      "page": "legal.agreement|legal.entity-access|legal.entity-day|legal.documents|legal.document|legal.letter",
+      "what": "^PUT /companies/selection sends ",
+      "why": "The choice of companies is the bar of the frame over every page and is sent by it as before; nothing of this page asks or sends it. The tour left one company out of its choice there."
+    },
+    {
+      "page": "legal.agreement",
+      "what": "^\"(By country|Presence abroad)\" to /legal/cross-border/|^the link to /legal/cross-border/\\S+ was called \"[^\"]+\" and is \"",
+      "why": "The tabs over the page are those of the centre and are named in the language of the page as before. On this page the tour switched the frame to Arabic before it read them: the links of the frame beside them are named in Arabic there too."
+    },
+    {
+      "page": "legal.documents",
+      "what": "^GET /legal/entities/\\d+/documents\\?[^ ]*held=1",
+      "why": "The bar over the list is the same in every view of it and asks the same; the tour typed into it and chose from it once, in the view it met first."
+    },
+    {
+      "page": "legal.documents",
+      "what": "^0 \"(للمراجعة|To check)\"",
+      "why": "A count of none is not offered as a way on; the views that hold nothing are named together in one line under the list."
+    },
+    {
+      "page": "legal.entity-access",
+      "what": "^\"(سحب الإذن|Take it back)\"|^(غير مدوَّن|Not recorded|بلا يوم أخير|No last day)$|^the table \"(مسموح لهم بالاسم|Let in by name)\" had \\d+ rows and has \\d+|^the column \"[^\"]*\" of the table \"(مسموح لهم بالاسم|Let in by name)\"",
+      "why": "Whoever was let in without a purpose and without a last day is a name under those words, said once, in place of a row that says of each that nothing is recorded; the table keeps the rows that have one. Beside each name stands the act that takes the leave back, named with the person so that it is heard whose leave it is."
+    },
+    {
+      "page": "legal.entities",
+      "what": "^(لا شيء مسجَّل لما اختير أعلاه\\.|Nothing on record for what was chosen above\\.)$",
+      "why": "The sentence stands as before where the choice above leaves no company. The bar of countries is the same over every page of the centre, and the tour chose in it once, on another page."
+    },
+    {
+      "page": "legal.document",
+      "what": "^(تاريخ الإصدار|الدولة|الجهة|دون جهة|الرقم المرجعي|غير مدوَّن|Issue date|Country|Authority|No authority|Reference number|Not recorded)$",
+      "why": "The particulars nobody recorded are named together in one line under those that are, in place of a box for each that says it is not recorded."
     }
   ]
 }
