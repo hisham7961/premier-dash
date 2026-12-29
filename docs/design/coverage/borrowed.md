@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The design is the Control Room alone
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 214 | 826 | 268 |
+| Ruled paper (`paper`) | 200 | 825 | 268 |
 | A flow in bands (`flow`) | 36 | 342 | 89 |
 | A heading that states the finding (`finding`) | 40 | 85 | 35 |
-| Any of the three | 290 | 991 of 3318 | 330 |
+| Any of the three | 276 | 990 of 3320 | 330 |
 
 ## Where mending reaches furthest
 
@@ -47,12 +47,12 @@ A place in a shared part goes from every surface at once.
 - paper, `components/enterprise/SourcesCovered.vue:50`: .source + .source has a line of its own (17 lines)
 - finding, `pages/strategy/fetch/ReadPage.vue:88`: "The last {n} versions" (17 lines)
 - finding, `pages/strategy/presence/ChannelsPage.vue:53`: "A channel nobody can open" (17 lines)
-- paper, `components/consolidation/ChartPlacings.vue:205`: .accounts li + li has a line of its own (16 lines)
 - paper, `components/enterprise/opening/OpeningNeeds.vue:54`: .needs-of__others li has a line of its own (16 lines)
-- paper, `components/consolidation/ChartPaper.vue:116`: .kinds li has a line of its own (15 lines)
 - paper, `components/enterprise/blocks/FoundBlock.vue:41`: .one + .one has a line of its own (15 lines)
 - paper, `components/enterprise/blocks/StepsBlock.vue:48`: .line has a line of its own (15 lines)
-- paper, `components/consolidation/PolicyFacts.vue:41`: .policy__rates > div + div has a line of its own (14 lines)
+- paper, `kit/rows.dart:160`: a line between one row and the next (14 lines)
+- paper, `screens/consolidation/group_pieces.dart:482`: a line between one row and the next (14 lines)
+- paper, `components/enterprise/opening/RegisterOpening.vue:90`: .register__first li + li has a line of its own (11 lines)
 
 ## A flow, or a heading that states the finding
 
@@ -195,51 +195,51 @@ Built of the new parts, and not finished:
 
 And 2 that wait for their redesign.
 
-## Finance (48 of 77 lines)
+## Finance (47 of 78 lines)
 
 Built of the new parts, and not finished:
 
 - `web:consolidation.line`: paper ×3; first components/layout/LeadArea.vue:132
-- `web:consolidation.part`: paper ×3; first pages/consolidation/GroupPartPage.vue:130
-- `web:consolidation.report`: paper ×6, flow ×1; first components/layout/SheetPart.vue:37
-- `web:consolidation.entry`: paper ×4; first components/consolidation/ChartPaper.vue:116
-- `web:consolidation.structure`: paper ×4; first components/consolidation/ChartPaper.vue:116
-- `web:consolidation.policy`: paper ×4; first components/consolidation/ChartPaper.vue:116
-- `web:consolidation.chart`: paper ×4; first components/consolidation/ChartPaper.vue:116
-- `web:consolidation.matches`: paper ×4; first components/consolidation/GroupContacts.vue:127
+- `web:consolidation.part`: paper ×2; first components/layout/LeadArea.vue:132
+- `web:consolidation.report`: paper ×4, flow ×1; first components/layout/SheetPart.vue:37
+- `web:consolidation.entry`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:consolidation.structure`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:consolidation.policy`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:consolidation.chart`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:consolidation.matches`: paper ×1; first components/layout/SheetPart.vue:37
 - `web:consolidation.entries`: paper ×1; first components/layout/SheetPart.vue:37
-- `web:consolidation.structures`: paper ×5; first pages/consolidation/VersionsPage.vue:132
-- `web:consolidation.policies`: paper ×5; first pages/consolidation/VersionsPage.vue:132
-- `web:consolidation.charts`: paper ×5; first pages/consolidation/VersionsPage.vue:132
-- `web:consolidation.group`: paper ×4; first pages/consolidation/GroupOverviewPage.vue:267
+- `web:consolidation.structures`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:consolidation.policies`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:consolidation.charts`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:consolidation.group`: paper ×3; first components/layout/LeadArea.vue:132
 - `web:account-kinds`: finding ×1; first pages/AccountKindsPage.vue:183
-- `web:invoice`: paper ×3; first components/records/Sums.vue:56
+- `web:invoice`: paper ×2; first components/records/Sums.vue:56
 - `web:finance`: paper ×4, flow ×2; first components/layout/SheetPart.vue:37
-- `web:invoices`: paper ×3; first components/records/Sums.vue:56
-- `dialog:consolidation.chart.changeTitle`: paper ×3; first components/consolidation/ChartPaper.vue:116
-- `dialog:consolidation.chart.removeTitle`: paper ×3; first components/consolidation/ChartPaper.vue:116
+- `web:invoices`: paper ×2; first components/records/Sums.vue:56
+- `dialog:consolidation.chart.changeTitle`: paper ×1; first components/layout/SheetPart.vue:37
+- `dialog:consolidation.chart.removeTitle`: paper ×1; first components/layout/SheetPart.vue:37
 - `dialog:consolidation.structure.stateTitle`: paper ×1; first components/layout/SheetPart.vue:37
 - `dialog:consolidation.structure.newPair`: paper ×1; first components/layout/SheetPart.vue:37
 - `dialog:consolidation.structure.forgetTitle`: paper ×1; first components/layout/SheetPart.vue:37
-- `dialog:consolidation.paper.putUpTitle`: paper ×4; first components/consolidation/ChartPaper.vue:116
-- `dialog:consolidation.paper.takeBackTitle`: paper ×4; first components/consolidation/ChartPaper.vue:116
-- `dialog:consolidation.paper.approveTitle`: paper ×4; first components/consolidation/ChartPaper.vue:116
-- `dialog:consolidation.paper.refuseTitle`: paper ×4; first components/consolidation/ChartPaper.vue:116
-- `dialog:consolidation.paper.dropTitle`: paper ×4; first components/consolidation/ChartPaper.vue:116
-- `filter:ChartPlacings`: paper ×2; first components/consolidation/ChartPlacings.vue:205
-- `part:consolidation/ChartPaper`: paper ×3; first components/consolidation/ChartPaper.vue:116
+- `dialog:consolidation.paper.putUpTitle`: paper ×1; first components/layout/SheetPart.vue:37
+- `dialog:consolidation.paper.takeBackTitle`: paper ×1; first components/layout/SheetPart.vue:37
+- `dialog:consolidation.paper.approveTitle`: paper ×1; first components/layout/SheetPart.vue:37
+- `dialog:consolidation.paper.refuseTitle`: paper ×1; first components/layout/SheetPart.vue:37
+- `dialog:consolidation.paper.dropTitle`: paper ×1; first components/layout/SheetPart.vue:37
+- `filter:ChartPlacings`: paper ×1; first components/layout/SheetPart.vue:37
+- `part:consolidation/ChartPaper`: paper ×1; first components/layout/SheetPart.vue:37
 - `part:consolidation/EntryPaper`: paper ×1; first components/layout/SheetPart.vue:37
 - `part:consolidation/StructurePaper`: paper ×1; first components/layout/SheetPart.vue:37
-- `part:records/InvoiceRecord`: paper ×3; first components/records/Sums.vue:56
+- `part:records/InvoiceRecord`: paper ×2; first components/records/Sums.vue:56
 
-And 16 that wait for their redesign.
+And 15 that wait for their redesign.
 
 ## Treasury (6 of 6 lines)
 
 Built of the new parts, and not finished:
 
 - `web:payment`: paper ×1; first components/layout/SheetPart.vue:37
-- `web:cash-flow`: paper ×6; first pages/CashFlowPage.vue:421
+- `web:cash-flow`: paper ×3; first components/layout/LeadArea.vue:132
 - `web:payments`: paper ×1; first components/layout/SheetPart.vue:37
 - `part:records/PaymentRecord`: paper ×1; first components/layout/SheetPart.vue:37
 - `phone:PaymentsScreen`: paper ×1; first screens/legal/searched_list.dart:678
@@ -251,8 +251,8 @@ And 1 that wait for their redesign.
 Built of the new parts, and not finished:
 
 - `web:sales`: paper ×5; first components/MetricNotes.vue:58
-- `web:orders`: paper ×3; first components/records/Sums.vue:56
-- `part:records/OrderRecord`: paper ×3; first components/records/Sums.vue:56
+- `web:orders`: paper ×2; first components/records/Sums.vue:56
+- `part:records/OrderRecord`: paper ×2; first components/records/Sums.vue:56
 - `phone:SalesScreen`: paper ×1, flow ×2; first kit/rows.dart:160
 - `phone:OrdersScreen`: flow ×2; first kit/draw/drawing.dart:495
 
@@ -282,10 +282,10 @@ Built of the new parts, and not finished:
 Built of the new parts, and not finished:
 
 - `web:supplier`: paper ×3; first components/layout/NeedsYou.vue:98
-- `web:purchase-orders`: paper ×3; first components/records/Sums.vue:56
+- `web:purchase-orders`: paper ×2; first components/records/Sums.vue:56
 - `web:deliveries`: paper ×1; first components/layout/SheetPart.vue:37
 - `part:records/DeliveryRecord`: paper ×1; first components/layout/SheetPart.vue:37
-- `part:records/PurchaseOrderRecord`: paper ×3; first components/records/Sums.vue:56
+- `part:records/PurchaseOrderRecord`: paper ×2; first components/records/Sums.vue:56
 - `phone:DeliveriesScreen`: paper ×1; first screens/legal/searched_list.dart:678
 - `phone:PurchaseOrdersScreen`: paper ×1; first screens/legal/searched_list.dart:678
 - `phone:SuppliersScreen`: paper ×1; first screens/legal/searched_list.dart:678
@@ -489,7 +489,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (217 of 1278 lines)
+## Between the centers (217 of 1279 lines)
 
 Built of the new parts, and not finished:
 

@@ -133,7 +133,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `phonepart:SearchButton` | part | screens/search_screen.dart, on 4 pages |  |
 | ····· | `phonepart:StatisticsPanelCard` | part | screens/statistics_screen.dart, on 2 pages |  |
 
-## Finance (24 lines, 0 surfaces within them)
+## Finance (25 lines, 0 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -150,6 +150,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:consolidation/StructurePaper` | part | components/consolidation/StructurePaper.vue, on 7 pages |  |
 | ····· | `part:legal/crossBorder/CrossingLink` | part | components/legal/crossBorder/CrossingLink.vue, on 2 pages |  |
 | ····· | `part:records/InvoiceRecord` | part | components/records/InvoiceRecord.vue, on 2 pages, not reached: no press led to it |  |
+| ····· | `part:records/JournalSides` | part | components/records/JournalSides.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `phonepart:NewPaper` | part | screens/consolidation/drafting.dart, on 2 pages |  |
 | ····· | `phonepart:GroupRecord` | part | screens/consolidation/group_pieces.dart, on 6 pages |  |
 | ····· | `phonepart:GroupActs` | part | screens/consolidation/group_pieces.dart, on 7 pages |  |
@@ -831,7 +832,7 @@ A part that only one page uses stands in the line of that page.
 | ···k· | `part:recovery/AskedOfYou` | part | components/recovery/AskedOfYou.vue, on 2 pages |  |
 | ···k· | `part:recovery/RecoveryLink` | part | components/recovery/RecoveryLink.vue, on 2 pages, not reached: no press led to it |  |
 
-## Between the centers (815 lines, 0 surfaces within them)
+## Between the centers (816 lines, 0 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -928,6 +929,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:charts/Stacks` | part | components/charts/Stacks.vue, on 7 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `part:charts/Timeline` | part | components/charts/Timeline.vue, not reached: it is no part of a page |  |
 | ····· | `part:charts/Treemap` | part | components/charts/Treemap.vue, not reached: it is no part of a page |  |
+| ····· | `part:consolidation/GroupResult` | part | components/consolidation/GroupResult.vue, not reached: it is no part of a page |  |
 | ····· | `part:current/Falls` | part | components/current/Falls.vue, on 12 pages, not reached: no press led to it |  |
 | ····· | `part:current/Laps` | part | components/current/Laps.vue, not reached: it is no part of a page |  |
 | ····· | `part:current/Rose` | part | components/current/Rose.vue, on 5 pages |  |
@@ -1042,7 +1044,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:marks/StandMark` | part | components/marks/StandMark.vue, on 4 pages, not reached: no press led to it |  |
 | ····· | `part:marks/Stretch` | part | components/marks/Stretch.vue, on 41 pages |  |
 | ····· | `part:marks/TaskArc` | part | components/marks/TaskArc.vue, on 4 pages |  |
-| ····· | `part:marks/Tiny` | part | components/marks/Tiny.vue, on 13 pages, not reached: no press led to it |  |
+| ····· | `part:marks/Tiny` | part | components/marks/Tiny.vue, on 14 pages, not reached: no press led to it |  |
 | ····· | `part:marks/Twin` | part | components/marks/Twin.vue, not reached: it is no part of a page |  |
 | ····· | `part:marks/ValueCourse` | part | components/marks/ValueCourse.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:marks/VisitMark` | part | components/marks/VisitMark.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
