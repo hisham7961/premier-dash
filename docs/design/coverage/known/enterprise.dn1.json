@@ -161,6 +161,11 @@
       "page": "enterprise.weights",
       "what": "PUT /companies/selection|POST /strategy/companies/\\d+/score-models/tower\\.commerce/proposals",
       "why": "The company is chosen in the command bar and goes with each question, so no choice is stored first. The proposal of other weights was sent by hand on 2026-12-29 from its dialog: the same address, the same weights, share and words, and the same request for the password as in the release before."
+    },
+    {
+      "page": "enterprise.settings",
+      "what": "PUT /companies/selection|PUT /enterprise/center/switch|PUT /enterprise/companies/\\d+/switch|^\"Cedarline Medical Supplies\" is ",
+      "why": "The company is chosen in the command bar and goes with each question. The switch of the center and that of one company were pressed by hand on 2026-12-29, each with its dialog and its reason: the same addresses and the same words are sent, and the password is asked for as before."
     }
   ]
 }
