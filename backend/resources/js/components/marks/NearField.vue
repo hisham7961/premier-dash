@@ -83,7 +83,7 @@ const sayOf = (one) => [one.name, one.kind, one.fit === null || one.fit === unde
       <span v-if="told && !told.isNamed" class="nears__told" :style="{ left: `${Math.min(width - 90, Math.max(90, told.x))}px`, top: `${told.y}px`, '--under': told.y < 60 ? 1 : 0 }" :class="{ 'nears__told--under': told.y < 60 }" aria-hidden="true"><bdi>{{ told.name }}</bdi></span>
     </div>
     <ul v-if="isNarrow && marks.length > 0" class="nears__key">
-      <li v-for="one in marks" :key="one.key" :class="`hue-${one.hue}`"><i aria-hidden="true" /><bdi>{{ one.name }}</bdi><b class="num">{{ one.words }}</b></li>
+      <li v-for="one in marks" :key="one.key" :class="`hue-${one.hue}`"><i aria-hidden="true" /><span><bdi>{{ one.name }}</bdi></span><b class="num">{{ one.words }}</b></li>
     </ul>
   </div>
 </template>

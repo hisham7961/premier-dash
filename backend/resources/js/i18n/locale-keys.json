@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35370,
-    "web_count": 32588,
+    "count": 35372,
+    "web_count": 32590,
     "handset_count": 22613,
     "keys": [
         "abc.bandCount",
@@ -28778,6 +28778,7 @@
         "strategy.rivals.changes.down",
         "strategy.rivals.changes.effect",
         "strategy.rivals.changes.from",
+        "strategy.rivals.changes.light",
         "strategy.rivals.changes.line",
         "strategy.rivals.changes.movers",
         "strategy.rivals.changes.none",
@@ -29032,6 +29033,7 @@
         "strategy.rivals.item.period",
         "strategy.rivals.item.prices",
         "strategy.rivals.item.pricesNote",
+        "strategy.rivals.item.readings",
         "strategy.rivals.item.seen",
         "strategy.rivals.item.size",
         "strategy.rivals.item.verdict",

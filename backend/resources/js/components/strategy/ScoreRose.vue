@@ -36,7 +36,8 @@ const near = ref(null);
 const whole = computed(() => (props.score?.parts ?? []).reduce((sum, { weight }) => sum + Number(weight), 0) || 100);
 const parts = computed(() => (props.score?.parts ?? []).map((part, n) => ({ ...part, name: props.nameOf(part.key), hue: HUES[n % HUES.length], says: part.value === null ? sentenceOf(part.missing, locale.value) : pointsOf(part.value, locale.value), counts: pointsOf(String(Math.round((Number(part.weight) / whole.value) * 100)), locale.value) })));
 const said = computed(() => [
-    props.score?.value === null ? sentenceOf(props.score.why_none, locale.value) : `${t('strategy.parts.coverage.says', { share: shareOf(props.score?.coverage, locale.value) })}.`, ...props.notes,
+    props.score?.value === null ? sentenceOf(props.score.why_none, locale.value) : `${t('strategy.parts.coverage.says', { share: shareOf(props.score?.coverage, locale.value) })}.`,
+    props.score?.value !== null && parts.value.some(({ value }) => value === null) ? t('strategy.parts.score.note') : null, ...props.notes,
 ].filter(Boolean).join(' '));
 const blockers = computed(() => sentencesOf(props.score?.blockers ?? [], locale.value));
 </script>
