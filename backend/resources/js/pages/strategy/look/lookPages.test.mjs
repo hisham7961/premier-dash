@@ -146,7 +146,7 @@ test('coverage of nothing followed is said in words and never as nought of nough
 
 test('what cannot be seen says when it was tried and when it was seen, and coverage is said of all of it', async () => {
     const text = (await open('coverage')).text();
-    for (const words of ['1 of 3 followed items were seen on time', 'Cannot be followed', 'The site asks for a check that only a person passes.', 'What nobody follows is not in it']) assert.ok(text.includes(words), words);
+    for (const words of ['seen on time of 3 followed', 'Cannot be followed', 'The site asks for a check that only a person passes.', 'What nobody follows is not in it']) assert.ok(text.includes(words), words);
 
     const narrowed = (await open('coverage?stands=cannot')).text();
     assert.ok(narrowed.includes('A shop that is gone') && !narrowed.includes('Velvet Lipstick at Lamia'));

@@ -13,23 +13,22 @@ import CrossBorderTabs from '../../components/legal/crossBorder/CrossBorderTabs.
 import DataTable from '../../components/DataTable.vue';
 import EvidenceTable from '../../components/legal/crossBorder/EvidenceTable.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
-import Gripping from '../../components/layout/Gripping.vue';
-import Tile from '../../components/layout/Tile.vue';
-import AnswerLead from '../../components/legal/AnswerLead.vue';
 import Desk from '../../components/legal/Desk.vue';
-import FactGrid from '../../components/legal/FactGrid.vue';
 import FigureText from '../../components/ui/FigureText.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import MoneyText from '../../components/MoneyText.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import Paper from '../../components/legal/Paper.vue';
+import FactList from '../../components/legal/FactList.vue';
+import LifeSpan from '../../components/legal/LifeSpan.vue';
+import RecordLead from '../../components/legal/RecordLead.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import UiButton from '../../components/UiButton.vue';
 import WithholdingAnswer from '../../components/legal/crossBorder/WithholdingAnswer.vue';
 import { crossBorder as api } from '../../api/endpoints.js';
 import { useDialog } from '../../composables/useDialog.js';
-import { useEntityResource, useFilingPeriod, useLegalEntity } from '../../composables/useLegalScope.js';
+import { useRecordResource, useFilingPeriod, useLegalEntity } from '../../composables/useLegalScope.js';
 import { useAgreementActs } from '../../components/legal/crossBorder/useAgreementActs.js';
 import { isAvailable } from '../../lib/metric.js';
 import { useI18n } from '../../i18n/index.js';
@@ -53,19 +52,19 @@ const id = computed(() => Number(route.params.id));
 const { entityId } = useLegalEntity();
 const { period } = useFilingPeriod();
 const span = () => ({ from: period.value.from, to: period.value.to });
-const resource = useEntityResource((entity, signal) => api.agreement(entity, id.value, span(), signal), () => `${id.value}-${period.value.key}`);
+const resource = useRecordResource((entity, signal) => api.agreement(entity, id.value, span(), signal), () => `${id.value}-${period.value.key}`);
 const one = computed(() => resource.data.value?.data ?? null);
 
 const dialog = useDialog(() => resource.load());
 const { opening } = dialog;
 const acts = useAgreementActs(dialog, entityId);
 
-const title = computed(() => (one.value ? word('titled', { name: asWritten(agreementName(one.value, t)) }) : t('legal.crossBorder.title')));
+const title = computed(() => (one.value ? asWritten(agreementName(one.value, t)) : t('legal.crossBorder.title')));
 const partyName = (party) => party?.name ?? t('legal.crossBorder.party.withheld');
 
+/** With whom, in the head. What kind of agreement it is stands over its name there. */
+const under = computed(() => (one.value?.party ? partyName(one.value.party) : null));
 const facts = computed(() => [
-    { key: 'kind', label: word('kindLabel'), value: word(`kind.${one.value.kind}`) },
-    { key: 'party', label: word('party'), value: one.value.party ? partyName(one.value.party) : null },
     { key: 'side', label: word('sideLabel'), value: word(`side.${one.value.our_side}`) },
     { key: 'covers', label: word('covers'), value: one.value.covers },
     { key: 'dates', label: t('legal.crossBorder.pricing.period'), value: periodText(one.value, { t, locale: locale.value }) },
@@ -77,6 +76,10 @@ const figures = computed(() => [
     { key: 'total', label: word(`total.${one.value.kind}`), metric: worked.value.total },
     ...(worked.value.outstanding ? [{ key: 'outstanding', label: word('outstanding'), metric: worked.value.outstanding }] : []),
 ]);
+
+/** What it came to leads as soon as it can be measured. Until then the page is led by where the agreement stands, and says why there is no figure. */
+const cameTo = computed(() => figures.value.find(({ metric }) => isAvailable(metric)) ?? null);
+const others = computed(() => figures.value.filter((figure) => figure !== cameTo.value));
 
 const steps = computed(() => (worked.value.stretches.length > 0 ? {
     columns: [
@@ -111,32 +114,39 @@ const notes = computed(() => [
 </script>
 
 <template>
-  <LegalPage :title="title" :subtitle="word('oneSubtitle')" entity period>
+  <LegalPage :title="title" :record="one ? word(`kind.${one.kind}`) : word('name')" :under="under" entity period>
     <template v-if="one && mayWrite" #actions>
       <UiButton size="sm" :loading="opening === 'change'" @click="acts.change(one)">{{ word('change') }}</UiButton>
     </template>
     <CrossBorderTabs />
 
     <RecordState :resource="resource" :title="word('missingTitle')" :body="word('missingBody')">
-      <Gripping form="step" :rows="[130, 150]">
-        <template #lead="{ grips }">
-          <AnswerLead :label="word('standing')" :statement="word(`status.${one.status}`)" :notes="one.reasons.map((reason) => inLocale(reason, 'text', locale))" :grips="grips">
-            <FactGrid :facts="facts" />
-          </AnswerLead>
+      <RecordLead
+        :label="cameTo ? cameTo.label : word('standing')"
+        :metric="cameTo?.metric"
+        kind="money"
+        :statement="cameTo ? null : word(`status.${one.status}`)"
+        :standing-title="t('legal.folder.lacksOne')"
+        :stands-in="one.missing.length > 0 ? 'lime' : null"
+      >
+        <template #answer>
+          <p v-if="cameTo" class="stands__of">{{ word('standing') }}</p>
+          <p v-if="cameTo" class="stands">{{ word(`status.${one.status}`) }}</p>
+          <p v-for="reason in one.reasons" :key="reason.text">{{ isolateFigures(inLocale(reason, 'text', locale)) }}</p>
         </template>
-        <template #beside="{ grips }">
-          <Tile v-if="one.missing.length > 0" rank="signal" :title="t('legal.folder.lacksOne')" :wide="12" :grips="grips">
+        <template #facts>
+          <dl v-if="others.length > 0" class="worth"><div v-for="figure in others" :key="figure.key"><dt>{{ figure.label }}</dt><dd><FigureText :metric="figure.metric" kind="money" reason /></dd></div></dl>
+          <p v-if="worked.total.basis && steps.rows.length === 0">{{ isolateFigures(inLocale(worked.total, 'basis', locale)) }}</p>
+        </template>
+        <template v-if="one.effective_to" #default><LifeSpan :from="one.effective_from" :to="one.effective_to" :first-name="t('legal.room.from')" :last-name="t('legal.room.until')" /></template>
+        <template #standing>
+          <p v-if="one.missing.length === 0" class="lacks">{{ t('legal.folder.complete') }}</p>
+          <template v-else>
             <ul class="lacks"><li v-for="purpose in one.missing" :key="purpose">{{ word(`purpose.${purpose}`) }}</li></ul>
             <div v-if="mayWrite" class="acts"><UiButton variant="primary" :loading="opening === 'attach'" @click="acts.attach(one, period)">{{ word('attach') }}</UiButton></div>
-          </Tile>
-          <Tile v-else hue="teal" :title="t('legal.folder.lacksOne')" :wide="12" :grips="grips"><p class="lacks">{{ t('legal.folder.complete') }}</p></Tile>
+          </template>
         </template>
-        <!-- A block of colour holds a figure. Where nothing can be measured the piece is plain and says why. -->
-        <Tile :hue="figures.some(({ metric }) => isAvailable(metric)) ? 'violet' : null" :title="t('legal.folder.cameTo')" :wide="12">
-          <dl class="worth"><div v-for="figure in figures" :key="figure.key"><dt>{{ figure.label }}</dt><dd><FigureText :metric="figure.metric" kind="money" reason /></dd></div></dl>
-          <p v-if="worked.total.basis && steps.rows.length === 0">{{ isolateFigures(inLocale(worked.total, 'basis', locale)) }}</p>
-        </Tile>
-      </Gripping>
+      </RecordLead>
 
       <Desk>
         <Paper v-if="steps.rows.length > 0" :title="word('workedOut')" :subtitle="worked.total.basis ? isolateFigures(inLocale(worked.total, 'basis', locale)) : null">
@@ -186,6 +196,7 @@ const notes = computed(() => [
           <EvidenceTable :evidence="one.evidence" :missing="one.missing" :may-write="mayWrite" @detach="(paper) => acts.detach(one, paper)" />
         </Paper>
         <template #side>
+          <Paper :title="t('legal.crossBorder.agreement.about')"><FactList :facts="facts" /></Paper>
           <Paper v-if="PAID_UNDER.includes(one.kind)" :title="t('legal.crossBorder.withhold.title')">
             <template #actions>
               <UiButton v-if="mayWorkOut && one.withholding" size="sm" @click="acts.withhold(one, period)">{{ t('legal.crossBorder.withhold.workAgain') }}</UiButton>
@@ -215,7 +226,10 @@ const notes = computed(() => [
 
 <style scoped>
 .lacks { margin: 0; padding: 0; list-style: none; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-body); }
-.acts { margin-block-start: auto; padding-block-start: var(--space-4); }
+.acts { margin-block-start: var(--space-3); }
+p { margin: 0; }
+.stands__of { color: var(--text-2); }
+.stands { font-size: var(--type-2); font-weight: var(--weight-name); }
 .worth { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin: 0; }
 .worth dt { font-size: var(--type-1); line-height: var(--leading-body); }
 .worth dd { margin: 0; font-size: var(--figure-middle); font-weight: var(--weight-lead); line-height: var(--leading-head); }

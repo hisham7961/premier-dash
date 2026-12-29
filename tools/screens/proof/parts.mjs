@@ -6,6 +6,7 @@
  *   node tools/screens/proof/parts.mjs 'legal:^legal\.(risk|duty)'       some pages of one, by a pattern of their names
  *   node tools/screens/proof/parts.mjs 'phone/sales phone/legal:^Risk'   the same of the app: its screens
  *   node tools/screens/proof/parts.mjs 'everything phone/everything'
+ *   node tools/screens/proof/parts.mjs --telephones 'device/android device/ios'   the telephones the app itself is gone through on
  *
  * The pages are those of the register (`docs/design/coverage/register.json`). A part has a key made of the pages in it, so the
  * same pages are the same part the next time, and what the release before said of them is not taken down twice.
@@ -17,12 +18,28 @@ import { fileURLToPath } from 'node:url';
 /** So many pages take one machine about a quarter of an hour, opened in every window as they were and as they are. */
 const TOGETHER = 10;
 const PHONE = 'phone/';
+/** The app itself on a telephone (`tools/screens/device`), which is no page of the register. Both are asked for with `device`. */
+const TELEPHONES = {
+    'device/android': { name: "Android's emulator", system: 'android', machine: 'ubuntu-latest' },
+    'device/ios': { name: "Apple's simulator", system: 'ios', machine: 'macos-latest' },
+};
+const isTelephone = (word) => word === 'device' || word.startsWith('device/');
+
+export function telephones(asked) {
+    return [...new Set(asked.split(/\s+/).filter(isTelephone).flatMap((word) => (word === 'device' ? Object.keys(TELEPHONES) : [word])))].map((word) => {
+        if (!TELEPHONES[word]) throw new Error(`There is no telephone "${word}": ${Object.keys(TELEPHONES).join(', ')}.`);
+
+        return TELEPHONES[word];
+    });
+}
 
 /** @param {{id: string, kind: string, name: string, center: string, gone?: boolean}[]} register */
 export function parts(asked, register, together = TOGETHER) {
     const [pages, screens] = ['page', 'screen'].map((of) => register.filter(({ kind, gone }) => kind === of && !gone));
     const centersOf = (some) => [...new Set(some.map(({ center }) => center))];
-    const words = asked.split(/\s+/).filter(Boolean).flatMap((word) => (word === 'everything' ? centersOf(pages) : word === `${PHONE}everything` ? centersOf(screens).map((one) => PHONE + one) : [word]));
+    const [phones, some] = [telephones(asked), asked.split(/\s+/).filter((word) => word && !isTelephone(word))];
+    const words = some.flatMap((word) => (word === 'everything' ? centersOf(pages) : word === `${PHONE}everything` ? centersOf(screens).map((one) => PHONE + one) : [word]));
+    if (words.length === 0 && phones.length > 0) return [];
     if (words.length === 0) throw new Error(`Say what is to be proven: everything, or ${centersOf(pages).join(', ')}.`);
 
     return words.flatMap((word) => {
@@ -53,7 +70,8 @@ export function parts(asked, register, together = TOGETHER) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const register = JSON.parse(readFileSync(new URL('../../../docs/design/coverage/register.json', import.meta.url), 'utf8'));
     try {
-        console.log(JSON.stringify(parts(process.argv.slice(2).join(' '), register)));
+        const [asked, isOfTelephones] = [process.argv.slice(2).filter((one) => one !== '--telephones').join(' '), process.argv.includes('--telephones')];
+        console.log(JSON.stringify(isOfTelephones ? telephones(asked) : parts(asked, register)));
     } catch (error) {
         console.error(error.message);
         process.exit(2);

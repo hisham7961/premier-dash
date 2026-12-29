@@ -1,8 +1,11 @@
 <script setup>
-/* The addresses, accounts, names and words of the company: narrowed in the address, side by side by what is asked for. */
+/*
+ * The addresses, accounts, names and words of the company. The doors over the list say where nobody comes in; in the list each stands with what
+ * it is and what the last visit found, and whose it is only where that is not what most of them are. They stand by their nature, or side by side by what
+ * is asked for in the bar.
+ */
 import { computed, useId } from 'vue';
 import AssetBoard from './AssetBoard.vue';
-import DataTable from '../../DataTable.vue';
 import DecideChosen from './DecideChosen.vue';
 import FilterBar from '../../legal/FilterBar.vue';
 import Gripping from '../../layout/Gripping.vue';
@@ -16,6 +19,8 @@ import TablePager from '../../TablePager.vue';
 import Tile from '../../layout/Tile.vue';
 import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
+import VisitMark from '../../marks/VisitMark.vue';
+import { RouterLink } from 'vue-router';
 import { countryName, languageName, languageOptions } from '../../../lib/countries.js';
 import { formatDate, formatFacts, formatNumber } from '../../../lib/format.js';
 import { groupsOf, shortAddress } from '../../../lib/strategy/know.js';
@@ -61,13 +66,6 @@ function called({ key, rows }) {
 
     return { brand: () => inLocale(rows[0].brand, 'name', locale.value), activity: () => know.nameOf('activities', key), role: () => know.nameOf('asset_roles', key), country: () => countryName(key, locale.value), language: () => languageName(key, locale.value), audience: () => know.nameOf('audiences', key) }[by]();
 }
-const groups = computed(() => (list.filters.value.by ? groupsOf(list.rows.value, list.filters.value.by).map((group) => ({ ...group, name: called(group) })) : [{ key: null, name: null, rows: list.rows.value }]));
-
-const columns = computed(() => [
-    ...(mayDecide.value ? [{ key: 'chosen', label: word('choose'), pick: true, width: '64px' }] : []),
-    { key: 'address', label: word('address'), primary: true, prose: true }, { key: 'brand', label: word('groups.brand'), nothing: (row) => !row.brand },
-    { key: 'ours', label: word('ours'), nothing: (row) => ours(row) === null }, { key: 'look', label: word('look'), nothing: isWords },
-]);
 const TONES = { proposed: 'warning', confirmed: 'positive' };
 /** Most are confirmed: that is said once under the table, and only another state stands beside the name. */
 const { isSaid, usual } = useUsualState(() => list.rows.value.map((one) => ({ state: know.nameOf('states', one.state), tone: TONES[one.state] ?? 'neutral' })));
@@ -75,24 +73,28 @@ const stateOf = (row) => ({ state: know.nameOf('states', row.state), tone: TONES
 /** A name and a word to search by are no place: nobody owns them and nothing is read there. */
 const isWords = (row) => ['alias', 'keyword'].includes(row.kind);
 const ours = (row) => (isWords(row) ? null : row.role === 'reseller' ? word('ofReseller') : word(row.is_supported ? 'supported' : 'ownWord'));
-const looked = (row) => (isWords(row) ? '—' : row.looked_at ? formatFacts([know.nameOf('look_states', row.look_state), formatDate(row.looked_at, locale.value)], locale.value) : word('neverLooked'));
-const place = (row) => formatFacts([know.nameOf('asset_kinds', row.kind), row.address ? inLocale(row, 'name', locale.value) : null, row.country ? countryName(row.country, locale.value) : null, row.language ? languageName(row.language, locale.value) : null], locale.value);
+const looked = (row) => (isWords(row) ? null : row.looked_at ? formatFacts([know.nameOf('look_states', row.look_state), formatDate(row.looked_at, locale.value)], locale.value) : word('neverLooked'));
+const place = (row) => formatFacts([know.nameOf('asset_kinds', row.kind), row.address ? inLocale(row, 'name', locale.value) : null, row.brand ? inLocale(row.brand, 'name', locale.value) : null, row.country ? countryName(row.country, locale.value) : null, row.language ? languageName(row.language, locale.value) : null], locale.value);
 
 const FAMILIES = { accounts: ['instagram', 'facebook', 'tiktok', 'snapchat', 'youtube', 'x', 'linkedin'], names: ['alias', 'keyword'] };
 const familyOf = ({ kind }) => Object.keys(FAMILIES).find((key) => FAMILIES[key].includes(kind)) ?? 'places';
 const lookOf = (row) => (isWords(row) ? 'word' : ['read', 'unchanged'].includes(row.look_state) ? 'read' : ['gone', 'failed'].includes(row.look_state) ? 'gone' : row.look_state ? 'held' : 'never');
-const board = computed(() => ['places', 'accounts', 'names'].map((key) => {
-    const items = list.rows.value.filter((one) => familyOf(one) === key);
-
-    return { key, name: word(`families.${key}`), held: formatNumber(items.length, { locale: locale.value }), items: items.map((one) => ({ id: one.id, name: one.address ? shortAddress(one.address) : inLocale(one, 'name', locale.value), to: opened.at(one.id), look: lookOf(one), says: isWords(one) ? know.nameOf('asset_kinds', one.kind) : formatFacts([know.nameOf('asset_kinds', one.kind), looked(one)], locale.value) })) };
-}).filter(({ items }) => items.length > 0));
+const nameOf = (one) => (one.address ? shortAddress(one.address) : inLocale(one, 'name', locale.value));
+const board = computed(() => ['places', 'accounts'].map((key) => ({ key, name: word(`families.${key}`), items: list.rows.value.filter((one) => familyOf(one) === key).map((one) => ({ id: one.id, name: nameOf(one), to: opened.at(one.id), look: lookOf(one), says: formatFacts([know.nameOf('asset_kinds', one.kind), looked(one)], locale.value) })) })).filter(({ items }) => items.length > 0));
+/** How many of them the last visit read; a list of several pages has no such figure, because only one page of it is here. */
+const read = computed(() => { const all = board.value.flatMap(({ items }) => items); return { n: all.filter(({ look }) => look === 'read').length, all: all.length, isWhole: !(list.meta.value?.last_page > 1) }; });
+const inPlace = computed(() => (list.filters.value.by
+    ? groupsOf(list.rows.value, list.filters.value.by).map((group) => ({ ...group, name: called(group) }))
+    : ['places', 'accounts', 'names'].map((key) => ({ key, name: word(`families.${key}`), rows: list.rows.value.filter((one) => familyOf(one) === key) })).filter(({ rows }) => rows.length > 0)));
 /** A place of ours nobody can open is what a visitor meets first. */
-const lost = computed(() => list.rows.value.filter((one) => one.state === 'confirmed' && lookOf(one) === 'gone').map((one) => ({ key: one.id, kind: know.nameOf('look_states', one.look_state), title: one.address ? shortAddress(one.address) : inLocale(one, 'name', locale.value), when: one.looked_at ? formatDate(one.looked_at, locale.value) : null, to: opened.at(one.id) })));
+const lost = computed(() => list.rows.value.filter((one) => one.state === 'confirmed' && lookOf(one) === 'gone').map((one) => ({ key: one.id, kind: know.nameOf('look_states', one.look_state), title: nameOf(one), when: one.looked_at ? formatDate(one.looked_at, locale.value) : null, to: opened.at(one.id) })));
 const whose = computed(() => {
     const real = list.rows.value.filter((one) => !isWords(one));
 
     return ['supported', 'ownWord', 'ofReseller'].map((key) => ({ key, name: word(key), held: real.filter((one) => ours(one) === word(key)).length })).filter(({ held }) => held > 0);
 });
+/** Whose most of them are is said over the list; a row says it where it is another. */
+const usualOurs = computed(() => [...whose.value].sort((one, other) => other.held - one.held)[0]?.name ?? null);
 const most = computed(() => Math.max(1, ...whose.value.map(({ held }) => held)));
 
 defineExpose({ reload: () => list.resource.load() });
@@ -101,9 +103,13 @@ defineExpose({ reload: () => list.resource.load() });
 <template>
   <div class="list">
     <Gripping v-if="board.length > 0" form="step" :rows="[190, 130]" :wide="8">
-      <template #lead="{ grips }"><Tile rank="lead" :title="word('board')" :wide="12" :grips="grips"><AssetBoard :groups="board" :label="word('board')" /></Tile></template>
+      <template #lead="{ grips }"><Tile rank="lead" :title="word('board')" :wide="12" :grips="grips">
+        <p v-if="read.isWhole" class="read"><b class="num">{{ formatNumber(read.n, { locale }) }}</b> <span>{{ isolateFigures(t('strategy.know.assets.read', { all: formatNumber(read.all, { locale }) })) }}</span></p>
+        <AssetBoard :groups="board" :label="word('board')" /></Tile></template>
       <template v-if="mayDecide" #beside><DecideChosen :count="chosen.length" :waiting="list.rows.value.filter((one) => one.state === 'proposed').length" :is-all="isAll" :busy="busy" :refusals="refusals" @all="all" @confirm="decide('/assets', chosen, 'confirm', { is_public: $event })" @refuse="decide('/assets', chosen, 'refuse')" /></template>
-      <template v-else #beside="{ grips }"><NeedsYou :title="word('lost')" :items="lost.slice(0, 1)" :nothing="word('noneLost')" :grips="grips" /></template>
+      <template v-else #beside="{ grips }"><NeedsYou :title="word('lost')" :items="lost.slice(0, 1)" :nothing="word('noneLost')" :grips="grips">
+        <template v-if="lost.length > 1" #first><ul class="also"><li v-for="one in lost.slice(1, 4)" :key="one.key"><RouterLink :to="one.to"><bdi>{{ one.title }}</bdi></RouterLink><small>{{ isolateFigures(formatFacts([one.kind, one.when], locale)) }}</small></li></ul></template>
+      </NeedsYou></template>
       <Tile :title="word('ours')" :wide="12">
         <ul class="whose"><li v-for="one in whose" :key="one.key" :class="`is-${one.key}`"><b class="num">{{ formatNumber(one.held, { locale }) }}</b><span>{{ one.name }}<i :style="{ inlineSize: `${(one.held / most) * 100}%` }" aria-hidden="true" /></span></li></ul>
         <template #foot><p class="more">{{ word('noPassword') }}</p></template>
@@ -119,19 +125,18 @@ defineExpose({ reload: () => list.resource.load() });
     <ResourceState :resource="list.resource">
       <NothingHere v-if="list.rows.value.length === 0" :list="shownBy" :none="word('none')" :none-so="word('noneSo')" :opens-with="word('alive')" />
       <template v-else>
-        <section v-for="group in groups" :key="group.key ?? 'none'" class="group">
-          <h3 v-if="group.name"><bdi>{{ group.name }}</bdi></h3>
-          <DataTable framed :columns="columns" :rows="group.rows" :row-to="(row) => opened.at(row.id)">
-            <template #cell-chosen="{ row }"><input v-if="row.state === 'proposed'" type="checkbox" class="tick" :aria-label="`${word('choose')}: ${row.address ?? inLocale(row, 'name', locale)}`" :checked="chosen.includes(row.id)" @click.stop @change="tick(row.id, $event.target.checked)" /></template>
-            <template #cell-address="{ row }">
-              <router-link class="name" :to="opened.at(row.id)" @click.stop><bdi>{{ row.address ? shortAddress(row.address) : inLocale(row, 'name', locale) }}</bdi></router-link><StatusChip v-if="isSaid(stateOf(row))" class="how" :tone="stateOf(row).tone" :label="stateOf(row).state" />
-              <span class="more">{{ isolateFigures(place(row)) }}</span>
-            </template>
-            <template #cell-brand="{ row }"><bdi>{{ row.brand ? inLocale(row.brand, 'name', locale) : '—' }}</bdi></template>
-            <template #cell-ours="{ row }">{{ ours(row) ?? '—' }}</template>
-            <template #cell-look="{ row }">{{ isolateFigures(looked(row)) }}</template>
-          </DataTable>
-        </section>
+        <div class="ground">
+          <section v-for="group in inPlace" :key="group.key ?? 'none'" class="group">
+            <h3 v-if="group.name"><bdi>{{ group.name }}</bdi> <span class="num">{{ formatNumber(group.rows.length, { locale }) }}</span></h3>
+            <ul>
+              <li v-for="row in group.rows" :key="row.id">
+                <input v-if="mayDecide && row.state === 'proposed'" type="checkbox" class="tick" :aria-label="`${word('choose')}: ${nameOf(row)}`" :checked="chosen.includes(row.id)" @change="tick(row.id, $event.target.checked)" />
+                <VisitMark v-else :look="lookOf(row)" />
+                <span class="one"><RouterLink :to="opened.at(row.id)"><bdi>{{ nameOf(row) }}</bdi></RouterLink><StatusChip v-if="isSaid(stateOf(row))" :tone="stateOf(row).tone" :label="stateOf(row).state" /><small>{{ isolateFigures(place(row)) }}</small><small v-if="looked(row)" class="one__look">{{ isolateFigures(looked(row)) }}</small><small v-if="ours(row) && ours(row) !== usualOurs">{{ ours(row) }}</small></span>
+              </li>
+            </ul>
+          </section>
+        </div>
         <ListNotes v-if="usual.length > 0" :notes="usual" />
       </template>
       <TablePager v-if="list.meta.value?.last_page > 1" :meta="list.meta.value" :per-page-options="[list.meta.value.per_page]" @page="list.set({ page: $event })" />
@@ -141,12 +146,25 @@ defineExpose({ reload: () => list.resource.load() });
 
 <style scoped>
 .list { display: grid; gap: var(--space-3); min-width: 0; }
-.tick { width: 18px; height: 18px; accent-color: var(--bone); }
-.name { font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.read { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin: 0 0 var(--space-4); font-size: var(--type-3); font-weight: var(--weight-word); line-height: var(--leading-head); }
+.read b { font-size: var(--type-7); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.ground { display: grid; gap: var(--space-5); padding: var(--space-5); border-radius: var(--corner-tile); background: var(--tile); }
+.group + .group { padding-block-start: var(--space-4); border-block-start: 1px solid var(--line); }
+.group h3 { margin: 0 0 var(--space-3); font-size: var(--type-2); font-weight: var(--weight-name); }
+.group h3 span { color: var(--text-3); font-weight: var(--weight-text); }
+.group ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: var(--space-4) var(--space-5); margin: 0; padding: 0; list-style: none; }
+.group li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: var(--space-3); }
+.tick { width: 18px; height: 18px; margin: 0; accent-color: var(--bone); }
+.one { min-width: 0; font-size: var(--type-1); line-height: var(--leading-head); }
+.one a { margin-inline-end: var(--space-2); font-size: var(--type-2); font-weight: var(--weight-word); color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
+.one a:hover { text-decoration: underline; }
+.one small { display: block; font-size: var(--type-1); color: var(--text-3); }
+.one .one__look { color: var(--text-2); }
+.also { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-2); line-height: var(--leading-head); }
+.also a { font-weight: var(--weight-name); color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+.also a:hover { text-decoration: underline; }
+.also small { display: block; font-size: var(--type-1); }
 .more { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.group + .group { margin-block-start: var(--space-4); }
-.group h3 { margin: 0 0 var(--space-2); font-size: var(--type-2); font-weight: 500; color: var(--text); }
-.how { margin-inline-start: var(--space-2); }
 .whose { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-head); }
 .whose li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); align-items: center; gap: var(--space-2); }
 .whose b { font-size: var(--type-4); font-weight: var(--weight-lead); }

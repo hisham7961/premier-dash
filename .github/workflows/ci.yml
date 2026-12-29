@@ -41,7 +41,7 @@ on:
         default: everything
         options: [everything, backend, backend-tests, frontend, mobile, android, secrets, dependencies, deployment, upgrade, proof]
       pages:
-        description: 'With "proof": which pages, as "sales customers", "legal:^legal\.risk", "phone/sales" or "everything"'
+        description: 'With "proof": which pages, as "sales customers", "legal:^legal\.risk", "phone/sales" or "everything"; "device" is the app itself on two telephones'
         type: string
         default: ''
       clock:
@@ -1193,6 +1193,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && inputs.only == 'proof'
     outputs:
       parts: ${{ steps.parts.outputs.parts }}
+      telephones: ${{ steps.parts.outputs.telephones }}
       world: ${{ steps.name.outputs.world }}
     env:
       REDIS_PASSWORD: ''
@@ -1226,6 +1227,7 @@ jobs:
         run: |
           parts=$(node tools/screens/proof/parts.mjs "$PAGES")
           echo "parts=$parts" >> "$GITHUB_OUTPUT"
+          echo "telephones=$(node tools/screens/proof/parts.mjs --telephones "$PAGES")" >> "$GITHUB_OUTPUT"
           echo "$parts" | jq -r '.[] | "\(.name): \(.pages) pages"'
 
       - name: What this world is called
@@ -1303,6 +1305,7 @@ jobs:
   proof:
     name: Proof — ${{ matrix.name }}
     needs: proof-world
+    if: needs.proof-world.outputs.parts != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
@@ -1432,4 +1435,94 @@ jobs:
             ${{ runner.temp }}/home/found/*.jpg
             ${{ runner.temp }}/home/found/*.png
           compression-level: 0
+          retention-days: 5
+
+  # ─── The app on a telephone ─────────────────────────────────────────────────────────────
+  #
+  # The app itself, built for a telephone and gone through on one as a person would: signed in by typing, page after page, with larger
+  # letters, on white, away and back, while no answer comes. Android has its emulator, and Apple a simulator that only a Mac has. The world
+  # and the server stand beside it. It ends red where a page broke, was not there or came out empty; what it looked like is for the eye.
+  #
+  #   gh workflow run ci.yml --ref BRANCH -f only=proof -f pages=device          # or device/android, device/ios
+  device:
+    name: On a telephone — ${{ matrix.name }}
+    needs: proof-world
+    if: needs.proof-world.outputs.telephones != '[]'
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.proof-world.outputs.telephones) }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Named as the machine that kept it names it: a folder is laid where it lay from the checkout, on whichever machine.
+      - uses: actions/cache/restore@v4
+        with:
+          path: /home/runner/work/_temp/world
+          key: ${{ needs.proof-world.outputs.world }}
+          fail-on-cache-miss: true
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_pgsql, mbstring, intl, zip, redis, bcmath, pcntl
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/setup-java@v4
+        if: matrix.system == 'android'
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+
+      - name: The programs it takes
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends redis-server postgresql-16 > /dev/null
+            sudo systemctl stop postgresql redis-server
+            echo /usr/lib/postgresql/16/bin >> "$GITHUB_PATH"
+            echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+            # The emulator runs on the processor itself where it may.
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules > /dev/null
+            sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          else
+            HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install --quiet postgresql@16 redis gnu-sed > /dev/null
+            echo "$(brew --prefix postgresql@16)/bin" >> "$GITHUB_PATH"
+            echo "$(brew --prefix gnu-sed)/libexec/gnubin" >> "$GITHUB_PATH"
+          fi
+
+      - name: The world and its server, and beside them the telephone with the app on it
+        run: |
+          mkdir -p "$RUNNER_TEMP/device"
+          PHONE=1 tools/screens/proof/tree.sh . "$RUNNER_TEMP/world"
+          tools/screens/device/server.sh "$RUNNER_TEMP/world" "$RUNNER_TEMP/device" & server=$!
+          tools/screens/device/phone.sh ${{ matrix.system }} "$RUNNER_TEMP/device"
+          wait "$server"
+
+      - name: Through the app
+        run: node tools/screens/device/walk.mjs ${{ matrix.system }} "$RUNNER_TEMP/device"
+
+      - name: What it looked like
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: device-${{ matrix.system }}
+          path: |
+            ${{ runner.temp }}/device/pictures
+            ${{ runner.temp }}/device/*.md
+            ${{ runner.temp }}/device/*.log
+            ${{ runner.temp }}/device/phone.txt
           retention-days: 5

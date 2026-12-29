@@ -32,7 +32,7 @@ import { useAct } from '../../composables/useAct.js';
 import { useChoices } from '../../composables/useChoices.js';
 import { useContractBeginning } from '../../composables/useContractBeginning.js';
 import { useDialog } from '../../composables/useDialog.js';
-import { useEntityResource, useRecordId } from '../../composables/useLegalScope.js';
+import { useRecordResource, useRecordId } from '../../composables/useLegalScope.js';
 import { useResource } from '../../composables/useResource.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -41,7 +41,7 @@ const word = (key, values) => t(`legal.contractText.${key}`, values);
 const number = (value) => formatNumber(value, { locale: locale.value });
 
 const id = useRecordId('text');
-const record = useEntityResource((entity, signal) => api.one(entity, id.value, signal), () => id.value);
+const record = useRecordResource((entity, signal) => api.one(entity, id.value, signal), () => id.value);
 const text = computed(() => record.data.value?.data ?? null);
 const isDraft = computed(() => text.value.kind === 'draft');
 
@@ -159,7 +159,7 @@ const makePaper = () => at('paper', () => act('paper'));
 </script>
 
 <template>
-  <LegalPage :title="title" :subtitle="subtitle" whose>
+  <LegalPage :title="title" :record="subtitle ?? word('title')" whose>
     <template #actions>
       <template v-if="text && !writing">
         <template v-if="text.may_write">
@@ -215,7 +215,7 @@ const makePaper = () => at('paper', () => act('paper'));
 </template>
 
 <style scoped>
-.next { margin: 0 0 auto; padding-block-end: var(--space-4); font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-body); }
+.next { margin: 0 0 auto; padding-block-end: var(--space-3); font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-body); }
 .older { margin-block-end: var(--space-3); }
 .none, .foot { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .foot { margin-block-start: var(--space-2); font-size: var(--type-1); }

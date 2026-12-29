@@ -30,7 +30,7 @@ import UiButton from '../../components/UiButton.vue';
 import WorkOn from '../../components/legal/work/WorkOn.vue';
 import { compliance as api } from '../../api/endpoints.js';
 import { useComplianceActions } from '../../composables/useComplianceActions.js';
-import { useEntityResource, useLegalEntity, useRecordId } from '../../composables/useLegalScope.js';
+import { useRecordResource, useLegalEntity, useRecordId } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 import { useStepsAbout } from '../../components/legal/compliance/useStepsAbout.js';
 import { entryName, quoted, recordPlace, said, toneOf, wordFor } from '../../lib/compliance.js';
@@ -50,7 +50,7 @@ const version = ref(0);
 const actions = useComplianceActions(() => { version.value += 1; });
 const { form, mayWrite, busy } = actions;
 
-const answer = useEntityResource((entity, signal) => api.record(entity, id.value, signal), () => id.value);
+const answer = useRecordResource((entity, signal) => api.record(entity, id.value, signal), () => id.value);
 watch(version, () => answer.load());
 
 const record = computed(() => answer.data.value?.data ?? null);

@@ -1,13 +1,14 @@
 <script setup>
 /*
- * The related parties of a company, each on a plate: who it is and why it is one, what was done with it in the period by kind, each
- * a band on the scale of the largest of its currency, and whether a person has reviewed it against a paper.
+ * The related parties of a company, a line each on the piece that leads: who it is and why it is one, and beside it what was
+ * done with it in the period by kind, each a band on the scale of the largest of its currency. Whether a person has reviewed it against a
+ * paper stands under its name.
  */
 import { computed } from 'vue';
+import OpenableName from '../../OpenableName.vue';
 import MoneyText from '../../MoneyText.vue';
 import StatusChip from '../../StatusChip.vue';
 import Stretch from '../../marks/Stretch.vue';
-import Tile from '../../layout/Tile.vue';
 import { asFigure } from '../../../lib/crossBorder.js';
 import { isolateFigures } from '../../figureText.js';
 import { periodText, provenanceOf, provenanceTone } from '../../../lib/records.js';
@@ -28,40 +29,42 @@ const page = (row) => `/legal/cross-border/related-parties/${row.id}`;
 </script>
 
 <template>
-  <ul class="plates">
+  <ul class="parties">
     <li v-for="row in parties" :key="row.id">
-      <Tile :title="row.name ?? t('legal.crossBorder.party.withheld')" :to="page(row)" :wide="12" :level="3">
-        <p class="why">{{ t(`legal.crossBorder.party.basis.${row.basis}`) }}</p>
+      <div class="who">
+        <OpenableName class="who__name" :to="page(row)"><bdi>{{ row.name ?? t('legal.crossBorder.party.withheld') }}</bdi></OpenableName>
+        <p>{{ t(`legal.crossBorder.party.basis.${row.basis}`) }}</p>
         <p v-if="row.basis_note" class="under"><bdi>{{ row.basis_note }}</bdi></p>
         <p class="under">{{ isolateFigures(periodText(row, { t, locale })) }}</p>
-        <dl v-if="row.dealings.length > 0" class="done">
-          <div v-for="one in row.dealings" :key="`${one.flow}-${one.currency}`">
-            <dt>{{ t(`legal.crossBorder.flow.${one.flow}`) }}</dt>
-            <dd>
-              <MoneyText v-if="one.amount" :metric="asFigure(one.amount)" />
-              <template v-else>{{ isolateFigures(tn('legal.crossBorder.ledger.is', one.count)) }}</template>
-            </dd>
-            <span v-if="one.amount" class="done__way" aria-hidden="true"><Stretch :hue="HUES[one.flow] ?? 'graphite'" :style="{ inlineSize: part(one) }" /></span>
-          </div>
-        </dl>
-        <p v-else class="under none">{{ t(bookless ? 'legal.crossBorder.supply.notSaid' : 'legal.crossBorder.party.nothingDone') }}</p>
-        <div class="foot"><StatusChip :tone="provenanceTone(row)" :label="t(`legal.shared.${provenanceOf(row)}`)" /></div>
-      </Tile>
+        <StatusChip :tone="provenanceTone(row)" :label="t(`legal.shared.${provenanceOf(row)}`)" />
+      </div>
+      <dl v-if="row.dealings.length > 0" class="done">
+        <div v-for="one in row.dealings" :key="`${one.flow}-${one.currency}`">
+          <dt>{{ t(`legal.crossBorder.flow.${one.flow}`) }}</dt>
+          <dd>
+            <MoneyText v-if="one.amount" :metric="asFigure(one.amount)" />
+            <template v-else>{{ isolateFigures(tn('legal.crossBorder.ledger.is', one.count)) }}</template>
+          </dd>
+          <span v-if="one.amount" class="done__way" aria-hidden="true"><Stretch :hue="HUES[one.flow] ?? 'graphite'" :style="{ inlineSize: part(one) }" /></span>
+        </div>
+      </dl>
+      <p v-else class="under">{{ t(bookless ? 'legal.crossBorder.supply.notSaid' : 'legal.crossBorder.party.nothingDone') }}</p>
     </li>
   </ul>
 </template>
 
 <style scoped>
-.plates { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--frame-gap); margin: 0; padding: 0; list-style: none; }
-.plates > li { display: grid; min-width: 0; }
-.why { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); }
-.under { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.none { margin-block-start: var(--space-4); }
-.done { display: grid; gap: var(--space-3); margin: var(--space-4) 0 0; font-size: var(--type-2); line-height: var(--leading-body); }
+.parties { container-type: inline-size; display: grid; gap: var(--space-6); margin: 0; padding: 0; list-style: none; }
+.parties > li { display: grid; gap: var(--space-3) var(--space-5); min-width: 0; }
+.parties p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.who { display: grid; justify-items: start; align-content: start; min-width: 0; }
+.who__name { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); color: var(--text); overflow-wrap: anywhere; }
+.parties .under { color: var(--text-3); }
+.done { display: grid; gap: var(--space-3); margin: 0; font-size: var(--type-2); line-height: var(--leading-body); }
 .done > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-3); }
 .done dt { color: var(--text-2); }
 .done dd { margin: 0; font-weight: var(--weight-name); }
-.done__way { flex: 1 0 100%; block-size: 14px; }
+.done__way { flex: 1 0 100%; block-size: 20px; }
 .done__way > :deep(*) { block-size: 100%; }
-.foot { margin-block-start: auto; padding-block-start: var(--space-4); }
+@container (min-width: 40rem) { .parties > li { grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); } }
 </style>

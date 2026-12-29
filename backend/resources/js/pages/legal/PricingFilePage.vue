@@ -28,7 +28,7 @@ import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
 import { crossBorder as api } from '../../api/endpoints.js';
 import { useDialog } from '../../composables/useDialog.js';
-import { useEntityResource, useLegalEntity } from '../../composables/useLegalScope.js';
+import { useRecordResource, useLegalEntity } from '../../composables/useLegalScope.js';
 import { usePricingActs } from '../../components/legal/crossBorder/usePricingActs.js';
 import { useI18n } from '../../i18n/index.js';
 import { useAuthStore } from '../../stores/auth.js';
@@ -46,7 +46,7 @@ const word = (key, values) => t(`legal.crossBorder.pricing.${key}`, values);
 
 const id = computed(() => Number(route.params.id));
 const { entityId } = useLegalEntity();
-const resource = useEntityResource((entity, signal) => api.workpaper(entity, id.value, signal), () => id.value);
+const resource = useRecordResource((entity, signal) => api.workpaper(entity, id.value, signal), () => id.value);
 const paper = computed(() => resource.data.value?.data ?? null);
 
 const dialog = useDialog(() => resource.load());
