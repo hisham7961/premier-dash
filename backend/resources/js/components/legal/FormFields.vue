@@ -134,15 +134,15 @@ function tick(field, value, on) {
             <UiInput :id="idOf(field)" v-model="values[field.key]" inputmode="decimal" numeric />
             <span class="share__sign" aria-hidden="true">%</span>
           </div>
-          <CodeInput v-else-if="field.type === 'code'" :id="idOf(field)" v-model="values[field.key]" :invalid="Boolean(errors[field.key])" />
+          <CodeInput v-else-if="field.type === 'code' && field.oneTime" :id="idOf(field)" v-model="values[field.key]" :invalid="Boolean(errors[field.key])" />
           <template v-else>
             <UiInput
               :id="idOf(field)"
               v-model="values[field.key]"
               :type="{ date: 'date', password: 'password', moment: 'datetime-local' }[field.type] ?? 'text'"
-              :inputmode="{ number: 'decimal' }[field.type] ?? null"
+              :inputmode="{ number: 'decimal', code: 'numeric' }[field.type] ?? null"
               :autocomplete="field.autocomplete ?? { password: 'current-password' }[field.type] ?? null"
-              :numeric="field.type === 'number'"
+              :numeric="['number', 'code'].includes(field.type)"
               :placeholder="field.placeholder"
               :dir="field.type === 'text' ? 'auto' : null"
               :list="field.options ? `${idOf(field)}-known` : null"

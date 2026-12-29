@@ -4,7 +4,8 @@ import { computed, ref } from 'vue';
 import ActDialog from '../ActDialog.vue';
 import FileChoice from '../FileChoice.vue';
 import NothingYet from '../NothingYet.vue';
-import PageSection from '../../PageSection.vue';
+import Sheet from '../../layout/Sheet.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import RowList from '../RowList.vue';
 import UiButton from '../../UiButton.vue';
 import UiField from '../../UiField.vue';
@@ -67,9 +68,10 @@ const drop = (row) => props.dialog.ask({
 </script>
 
 <template>
-  <PageSection :title="t(`legal.filing.${kind}.files`)" :subtitle="t(`legal.filing.${kind}.filesNote`)">
-    <template v-if="mayChange && rows.length > 0" #actions><UiButton size="sm" @click="begin">{{ t('legal.filing.published.addFiles') }}</UiButton></template>
-    <RowList v-if="rows.length > 0" :rows="rows">
+  <Sheet :title="t(`legal.filing.${kind}.files`)" :notes="[t(`legal.filing.${kind}.filesNote`)]">
+    <template v-if="mayChange && rows.length > 0" #acts><UiButton size="sm" @click="begin">{{ t('legal.filing.published.addFiles') }}</UiButton></template>
+    <SheetPart>
+    <RowList bare v-if="rows.length > 0" :rows="rows">
       <template v-if="mayChange" #acts="{ row }"><UiButton size="sm" variant="ghost" @click="drop(row)">{{ t('legal.filing.forms.remove') }}</UiButton></template>
     </RowList>
     <NothingYet v-else :text="t(`legal.filing.${kind}.noFiles`)">
@@ -82,5 +84,6 @@ const drop = (row) => props.dialog.ask({
         <UiInput id="published-path" v-model="path" dir="ltr" />
       </UiField>
     </ActDialog>
-  </PageSection>
+    </SheetPart>
+  </Sheet>
 </template>

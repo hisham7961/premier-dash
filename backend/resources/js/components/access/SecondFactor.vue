@@ -37,8 +37,8 @@ const left = computed(() => auth.user?.security?.recovery_codes_left ?? null);
 const password = computed(() => ({ key: 'current_password', type: 'password', label: t('auth.currentPassword'), required: true, wide: true }));
 const code = computed(() => (byRecoveryCode.value
     ? { key: 'recovery_code', type: 'text', label: t('auth.recoveryCode'), hint: t('reauth.recoveryHint'), required: true, wide: true }
-    : { key: 'code', type: 'code', label: t('auth.code'), hint: t('reauth.codeHint'), required: true, wide: true }));
-const shown = computed(() => ({ key: 'code', type: 'code', label: word('code'), hint: word('codeHint'), required: true, wide: true }));
+    : { key: 'code', type: 'code', oneTime: true, label: t('auth.code'), hint: t('reauth.codeHint'), required: true, wide: true }));
+const shown = computed(() => ({ key: 'code', type: 'code', oneTime: true, label: word('code'), hint: word('codeHint'), required: true, wide: true }));
 
 const acts = computed(() => ({
     on: { title: t('settings.enableTwoFactor'), body: word('onLead'), action: word('next'), fields: [password.value], send: authApi.twoFactorBegin },

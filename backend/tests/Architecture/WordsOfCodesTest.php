@@ -79,6 +79,7 @@ use App\Domain\Legal\Tax\TaxDomain;
 use App\Domain\Legal\Tax\TaxRegistrations;
 use App\Domain\Legal\Tax\TaxRelief;
 use App\Domain\Legal\Tax\TaxType;
+use App\Domain\Legal\Tax\WithholdingRates;
 use App\Domain\Legal\Work\Inbox;
 use App\Domain\Reporting\AuditFindingsView;
 use App\Domain\Support\CharacterSet;
@@ -155,6 +156,8 @@ final class WordsOfCodesTest extends TestCase
         'legal.portal.requests',
         'legal.portal.tabs',
         'legal.portal.*.none',
+        // The colour a bead of the day stands for; every one of them has its word in the client's own list.
+        'notifications.severities',
         // One of several sentences, chosen by looking at more than one thing.
         'legal.tower',
         'legal.compliance.requirement',
@@ -499,6 +502,7 @@ final class WordsOfCodesTest extends TestCase
             // Tax
             'legal.otherTax.chargedOn' => array_diff(TaxDomain::CHARGED, TaxType::ON_SALES),
             'legal.otherTax.tax' => TaxDomain::CHARGED,
+            'legal.tax.appliesTo' => [...RuleEvaluator::ANSWERS, WithholdingRates::BY_PAYMENT],
             'legal.tax.attribute' => SaleAttribute::all(),
             'legal.tax.missing' => [TaxMissingData::BOOKS, TaxMissingData::TAX_LINES, TaxMissingData::EXCHANGE_RATE, TaxMissingData::APPROVED_RULE, TaxMissingData::SALES, TaxMissingData::LINE_KINDS, TaxMissingData::TAXES, TaxMissingData::REGISTRATION],
             'legal.tax.state' => [RateDecision::DECIDED, RateDecision::RELIEVED, RateDecision::NO_RULE_APPLIES, RateDecision::SEVERAL_RATES_APPLY, RateDecision::NOT_SETTLED],

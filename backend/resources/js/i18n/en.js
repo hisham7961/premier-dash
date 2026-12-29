@@ -2154,6 +2154,7 @@ export default {
                 fiscal_position: 'Fiscal position',
             },
             missing: {
+                none: 'Nothing is known to be missing from these books.',
                 title: 'What is missing',
                 books: 'Books to read',
                 tax_lines: 'Tax lines of posted documents',
@@ -2646,6 +2647,19 @@ export default {
             },
         },
         filing: {
+            steps: {
+                at: {
+                    bad: 'rejected',
+                    open: 'later',
+                    now: 'not yet',
+                    done: 'done',
+                },
+                answer: 'Answered',
+                hand_in: 'Handed in',
+                approve: 'Approved',
+                review: 'Reviewed',
+                prepare: 'Prepared',
+            },
             title: 'Government filings',
             subtitle: 'What is owed to each authority, how far it has come, and what was heard back.',
             one: 'Filing',
@@ -2746,7 +2760,7 @@ export default {
                 document: 'A document holds the figures as they are now',
                 validation: 'The document has passed its checks',
                 closes: 'The books behind it are closed',
-                openFields: { one: '1 field is still open. It is marked below.', other: '{n} fields are still open. They are marked below.' },
+                openOnForm: { one: '1 field is still open. It is marked on the form.', other: '{n} fields are still open. They are marked on the form.' },
             },
             lines: {
                 title: 'What it says',
@@ -3035,6 +3049,8 @@ export default {
             },
             // What a form, a layout and a taxonomy have in common: a version, described here and then approved.
             published: {
+                places: 'Authorities',
+                inUse: { one: '1 version for filings to use', other: '{n} versions for filings to use' },
                 noAuthority: 'No authority is on record here yet, so there is nobody to file with.',
                 version: 'Version',
                 versionHint: 'As the authority names it, such as 2026.1.',
@@ -3328,6 +3344,14 @@ export default {
                 identified: 'The entity is identified by: {number}. Scheme: {scheme}',
             },
             connections: {
+                sendingIs: 'Sending',
+                without: 'Without an address',
+                withAddress: 'With an address',
+                pins: {
+                    allowed: 'Allowed',
+                    confirmed: 'Confirmed',
+                    recorded: 'Address recorded',
+                },
                 subtitle: 'Whether this platform can hand a filing to an authority by itself, and what that still needs.',
                 lead: 'Connected authorities',
                 none: 'None',
@@ -4520,6 +4544,7 @@ export default {
             },
         },
         otherTax: {
+                leftOut: 'Left out',
             title: 'Other taxes',
             subtitle: 'Withholding, payroll, customs, corporate income and digital services over a filing period.',
             credits: 'Tax credits',
@@ -4607,6 +4632,9 @@ export default {
                 alsoUnknown: { one: 'What 1 other comes to is not known.', other: 'What {n} others come to is not known.' },
             },
             balances: {
+                openLedger: 'Open this company’s ledger',
+                others: 'On record for other taxes',
+                another: 'Another tax, or a refund',
                 title: 'Tax by tax',
                 tax: 'Tax',
                 dueOn: 'Due on',
@@ -4903,6 +4931,7 @@ export default {
             none: 'There is no approved result to work a schedule out from.',
         },
         taxRegister: {
+            numberOf: 'Number',
             title: 'Tax registrations',
             subtitle: 'Where the company is registered, where the rules say it may owe tax, and which tax matters they cover.',
             tabs: {
@@ -5053,6 +5082,8 @@ export default {
                 withholding_tax: 'Withholding tax',
             },
             working: {
+                againTitle: 'Done again',
+                noughts: 'Lines with no amount',
                 which: 'Which tax',
                 lead: 'What it comes to',
                 refused: 'It cannot be worked out',
@@ -5093,6 +5124,8 @@ export default {
                 conversions: 'Amounts converted from another currency',
             },
             alternatives: {
+                restsOn: 'What they rest on',
+                lacking: 'Not on record',
                 lead: 'Reliefs the approved rules name',
                 some: { one: '1 to review', other: '{n} to review' },
                 none: 'None named',
@@ -8158,8 +8191,7 @@ export default {
             waitsFor: 'What it waits for',
             waitsTimes: '{what} ({rules})',
             rules: { one: '1 rule', other: '{n} rules' },
-            nothingWaits: 'Nothing',
-            invented: 'Invented, for trying the software',
+                invented: 'Invented, for trying the software',
             inventedMeans: 'These rules are made up. They never reach a company, whatever is approved here.',
             howTitle: 'How a rule comes into force',
             howShips: 'No law comes with this platform. Every rule here was written, brought in or approved by somebody you work with.',
@@ -12685,7 +12717,6 @@ export default {
         waitsAnyDay: 'Since the beginning, not in these days alone.',
         lateGoods: 'Late goods',
         quotations: { one: '1 quotation', other: '{n} quotations' },
-        nothingWaits: 'Nothing in sales waits for you.',
         openThem: 'Show them',
         totals: 'Totals',
         trendNote: 'Daily revenue in {currency}. {basis}.',
@@ -12782,7 +12813,6 @@ export default {
         leftOfHundred: 'Of every 100 invoiced, {share} was left',
         ageingFinding: '{share} of what is owed is over 90 days old',
         needsYou: 'Needs you',
-        nothingWaits: 'Nothing on this page waits for anybody.',
         oldestOwed: 'Owed for more than 90 days',
         seeKinds: 'Give the expenses their kinds',
         kindsMeans: 'Until every expense has a kind, some figures here are worked out and not read.',
@@ -12793,7 +12823,6 @@ export default {
             other: 'Excludes {n} products with no recorded cost.',
         },
         pastDate: 'Batches past their date',
-        nothingWaits: 'No batch is past its date, no item is at its minimum, and every item has one.',
         estimateNote: 'The estimate values each product at its cost today, not at the cost it was bought for.',
         lastDay: 'Today is the last day',
         lot: 'Batch number',
@@ -12898,7 +12927,6 @@ export default {
     },
     customers: {
         inPeriod: 'From order to cash',
-        nothingWaits: 'No invoice is late, and they still order.',
         openInvoices: 'Show their late invoices',
         ofBalance: 'The oldest of what is late in their balance.',
         usually: 'Their state: {state}, except where another is written.',
@@ -12991,7 +13019,6 @@ export default {
         scored: 'Customers scored',
         notPeriod: 'A segment describes the customer over these days and does not follow the period chosen on other pages.',
         showThem: 'Show them',
-        nothingWaits: 'Nobody who used to buy often has stopped.',
         title: 'Segments',
         standing: 'Where they stand',
         distribution: 'Distribution',
@@ -13064,7 +13091,6 @@ export default {
     suppliers: {
         inPeriod: 'From order to payment',
         owed: 'Owed to them,',
-        nothingWaits: 'No order waits to arrive, and none of their bills is late.',
         lateIn: 'Late to arrive',
         title: 'Suppliers',
         name: 'Supplier',
@@ -15577,6 +15603,7 @@ export default {
             priority: 'Rule priority',
         },
         tax: {
+            noTaxes: 'Odoo has no tax on record for this company.',
             title: 'Tax settings',
             lead: 'What you have said about each company’s tax, and which line of a return each tax is reported on.',
             states: {

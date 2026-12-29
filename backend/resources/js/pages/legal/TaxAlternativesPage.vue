@@ -6,16 +6,13 @@
  */
 import { computed } from 'vue';
 import BookPicker from '../../components/legal/filings/BookPicker.vue';
-import ExplainNotes from '../../components/ExplainNotes.vue';
-import FactList from '../../components/legal/FactList.vue';
-import FigureValue from '../../components/FigureValue.vue';
+import LeadArea from '../../components/layout/LeadArea.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
-import PageSection from '../../components/PageSection.vue';
+import ReliefOffer from '../../components/legal/tax/ReliefOffer.vue';
 import ResourceState from '../../components/ResourceState.vue';
-import StandingLead from '../../components/legal/StandingLead.vue';
-import StatusChip from '../../components/StatusChip.vue';
 import TaxPositionTabs from '../../components/legal/tax/TaxPositionTabs.vue';
+import Tile from '../../components/layout/Tile.vue';
 import { isolateFigures } from '../../components/figureText.js';
 import { taxFigures as api } from '../../api/endpoints.js';
 import { useEntityBooks } from '../../composables/useEntityBooks.js';
@@ -49,6 +46,10 @@ function source({ rule, treaty }) {
     return rule && word('byRule', { rule: asWritten(rule.rule_key), version: asWritten(rule.rule_version_label) });
 }
 
+/** How large each is beside the largest, where one currency makes that fair. */
+const worths = computed(() => found.value.alternatives.map((one) => one.takes_off ?? one.would_take_off).filter(isAvailable));
+const most = computed(() => (new Set(worths.value.map(({ currency }) => currency)).size === 1 ? Math.max(...worths.value.map(({ value }) => Math.abs(Number(value)))) : 0));
+
 const rows = computed(() => found.value.alternatives.map((one) => {
     const worth = one.takes_off ?? one.would_take_off;
 
@@ -65,17 +66,17 @@ const rows = computed(() => found.value.alternatives.map((one) => {
         standing: said(one, 'standing_label'),
         tone: TONES[one.standing],
         review: said(one.review, 'label'),
-        conditions: one.conditions.map((condition) => ({ key: condition.input, line: word('condition', { what: said(condition, 'label'), state: said(condition, 'record_label') }) })),
+        conditions: one.conditions.map((condition) => ({ key: condition.input, isMet: condition.record === 'on_record', name: said(condition, 'label'), line: word('condition', { what: said(condition, 'label'), state: said(condition, 'record_label') }) })),
         worth,
+        isSure: Boolean(one.takes_off),
+        share: worth && isAvailable(worth) && most.value > 0 ? (Math.abs(Number(worth.value)) / most.value) * 100 : null,
         worthLabel: worth && word(one.takes_off ? 'takesOff' : 'wouldTakeOff'),
         why: worth && !known(worth) ? unavailableText(worth, t, locale.value) : null,
     };
 }));
 
-const facts = computed(() => [
-    { key: 'period', label: t('legal.filing.period'), value: filingPeriodLabel(period.value, t) },
-    { key: 'books', label: t('legal.filing.books'), value: book.value.name },
-]);
+/** What the record does not hold of all that these rules read: each once, for one paper may settle several. */
+const lacking = computed(() => [...new Map(rows.value.flatMap(({ conditions }) => conditions.filter(({ isMet }) => !isMet).map((one) => [one.line, one]))).values()]);
 const standing = computed(() => (rows.value.length > 0
     ? tn('legal.taxWork.alternatives.some', rows.value.length, { n: formatNumber(rows.value.length, { locale: locale.value }) })
     : word('none')));
@@ -91,42 +92,31 @@ const notes = computed(() => [...new Set(found.value.alternatives.flatMap((one) 
     <ResourceState :resource="offered" :rows="6">
       <NothingYet v-if="found === null" :text="t(closed ? 'legal.frame.closedBooks' : 'legal.taxWork.noBooks')" />
       <template v-else>
-        <StandingLead :label="word('lead')" :standing="standing" :why="why"><FactList :facts="facts" /></StandingLead>
+        <LeadArea :rows="[150, 120]" :form="lacking.length > 0 && notes.length > 0 ? 'step' : null" :label="word('lead')" :period="filingPeriodLabel(period, t)" :statement="standing" :finding="why">
+          <p class="books">{{ isolateFigures(asWritten(book.name)) }}</p>
+          <template v-if="lacking.length > 0" #beside="{ grips }">
+            <Tile rank="signal" :title="word('lacking')" :grips="notes.length > 0 ? grips : undefined">
+              <ul class="lacking"><li v-for="one in lacking" :key="one.key">{{ isolateFigures(one.name) }}</li></ul>
+            </Tile>
+          </template>
+          <template v-if="notes.length > 0" #others>
+            <Tile :title="word('restsOn')" hue="sky"><p v-for="note in notes" :key="note" class="rests">{{ isolateFigures(note) }}</p></Tile>
+          </template>
+        </LeadArea>
 
-        <PageSection v-for="row in rows" :key="row.key" :title="row.title">
-          <template #actions><StatusChip :tone="row.tone" :label="row.standing" /></template>
-          <div class="offer">
-            <div class="offer__what">
-              <p v-for="line in row.about" :key="line">{{ isolateFigures(line) }}</p>
-              <p class="offer__review">{{ row.review }}.</p>
-            </div>
-            <div v-if="row.conditions.length > 0" class="offer__reads">
-              <h3>{{ word('conditions') }}</h3>
-              <ul><li v-for="condition in row.conditions" :key="condition.key">{{ isolateFigures(condition.line) }}</li></ul>
-            </div>
-            <div v-if="row.worth" class="offer__worth">
-              <h3>{{ row.worthLabel }}</h3>
-              <p class="offer__figure"><FigureValue :metric="row.worth" /></p>
-              <p v-if="row.why" class="offer__why">{{ isolateFigures(row.why) }}</p>
-            </div>
-          </div>
-        </PageSection>
-
-        <ExplainNotes :notes="notes" />
+        <div class="offers" :class="{ 'offers--one': rows.length === 1 }"><ReliefOffer v-for="row in rows" :key="row.key" :offer="row" /></div>
       </template>
     </ResourceState>
   </LegalPage>
 </template>
 
 <style scoped>
-.offer { display: grid; gap: var(--space-3) var(--space-6); padding: var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); background: var(--surface); border-radius: var(--radius-lg); }
-.offer p, .offer ul { margin: 0; }
-.offer h3 { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
-.offer ul { padding: 0; list-style: none; }
-.offer .offer__review { margin-block-start: var(--space-2); font-weight: 500; }
-.offer__figure { font-size: var(--type-4); font-weight: 500; }
-.offer__why { font-size: var(--type-1); color: var(--text-muted); }
-@media (min-width: 900px) {
-    .offer { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 4fr); }
-}
+.books { margin: 0; font-size: var(--type-2); color: var(--text-2); }
+.lacking { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.lacking li + li { padding-block-start: var(--space-2); border-block-start: 1px solid currentColor; }
+.rests { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.rests + .rests { margin-block-start: var(--space-2); }
+.offers { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--frame-gap); }
+.offers:empty { display: none; }
+@media (min-width: 1100px) { .offers:not(.offers--one) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>

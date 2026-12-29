@@ -6,7 +6,8 @@
 import { computed } from 'vue';
 import FormSheet from './FormSheet.vue';
 import NothingYet from '../NothingYet.vue';
-import PageSection from '../../PageSection.vue';
+import Sheet from '../../layout/Sheet.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import UiButton from '../../UiButton.vue';
 import { filingForms as api } from '../../../api/endpoints.js';
 import { inLocale } from '../../../lib/bilingual.js';
@@ -79,8 +80,8 @@ const drop = (line) => props.dialog.ask({
 </script>
 
 <template>
-  <PageSection :title="t('legal.filing.forms.fields')" :subtitle="t('legal.filing.forms.fieldsNote')">
-    <template v-if="mayChange && lines.length > 0" #actions><UiButton size="sm" @click="ask()">{{ t('legal.filing.forms.add') }}</UiButton></template>
+  <Sheet :title="t('legal.filing.forms.fields')" :notes="[t('legal.filing.forms.fieldsNote')]">
+    <template v-if="mayChange && lines.length > 0" #acts><UiButton size="sm" @click="ask()">{{ t('legal.filing.forms.add') }}</UiButton></template>
     <FormSheet v-if="lines.length > 0" :lines="lines" :caption="t('legal.filing.forms.fields')" :heads="[t('legal.filing.lines.field'), t('legal.filing.forms.source')]">
       <template #value="{ line }">
         <span class="from" :class="{ 'from--none': line.source === 'none' }"><bdi>{{ filledFrom(line) }}</bdi></span>
@@ -91,14 +92,14 @@ const drop = (line) => props.dialog.ask({
         <UiButton size="sm" variant="ghost" @click="drop(line)">{{ t('legal.filing.forms.remove') }}</UiButton>
       </template>
     </FormSheet>
-    <NothingYet v-else :text="t('legal.filing.forms.noFields')">
+    <SheetPart v-else><NothingYet :text="t('legal.filing.forms.noFields')">
       <UiButton v-if="mayChange" size="sm" @click="ask()">{{ t('legal.filing.forms.add') }}</UiButton>
-    </NothingYet>
-  </PageSection>
+    </NothingYet></SheetPart>
+  </Sheet>
 </template>
 
 <style scoped>
 .from { display: block; }
-.from--none { font-weight: 500; color: var(--warning-text); }
-.whence { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.from--none { font-weight: var(--weight-name); color: var(--watch); }
+.whence { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-2); }
 </style>

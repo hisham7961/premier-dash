@@ -8,7 +8,8 @@
 import { computed } from 'vue';
 import FormSheet from './FormSheet.vue';
 import NothingYet from '../NothingYet.vue';
-import PageSection from '../../PageSection.vue';
+import Sheet from '../../layout/Sheet.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import UiButton from '../../UiButton.vue';
 import { figure, isolateFigures } from '../../figureText.js';
 import { filings as api } from '../../../api/endpoints.js';
@@ -68,13 +69,13 @@ async function chooseForm() {
 </script>
 
 <template>
-  <PageSection :title="t('legal.filing.lines.title')" :subtitle="one.lines && t(filed ? 'legal.filing.lines.asFiled' : one.form_definition_id ? 'legal.filing.lines.asNow' : 'legal.filing.lines.withoutForm')">
-    <template v-if="one.may.change" #actions>
+  <Sheet :title="t('legal.filing.lines.title')" :notes="[one.lines && t(filed ? 'legal.filing.lines.asFiled' : one.form_definition_id ? 'legal.filing.lines.asNow' : 'legal.filing.lines.withoutForm')].filter(Boolean)">
+    <template v-if="one.may.change" #acts>
       <UiButton variant="ghost" size="sm" :loading="dialog.opening.value === 'form'" @click="dialog.ask(chooseForm, 'form')">{{ t('legal.filing.lines.chooseForm') }}</UiButton>
       <UiButton v-if="answered(one).length > 0 && nextOf(one) !== 'fill'" variant="secondary" size="sm" @click="dialog.ask(acts.fill)">{{ t('legal.filing.lines.fill') }}</UiButton>
     </template>
 
-    <NothingYet v-if="one.lines === null" :text="saidIn(one.withheld, locale)" />
+    <SheetPart v-if="one.lines === null"><NothingYet :text="saidIn(one.withheld, locale)" /></SheetPart>
     <FormSheet v-else :lines="lines" :caption="t('legal.filing.lines.title')" :heads="[t('legal.filing.lines.field'), t('legal.filing.lines.value')]">
       <template #value="{ line }">
         <bdi v-if="line.state === 'filled'" class="filled" :class="{ num: line.type === 'money' || line.type === 'number' }">{{ shown(line.type, line) }}</bdi>
@@ -85,14 +86,14 @@ async function chooseForm() {
         <span v-if="line.differs_from" class="beside">{{ beside(line) }}</span>
       </template>
     </FormSheet>
-  </PageSection>
+  </Sheet>
 </template>
 
 <style scoped>
-.filled { font-weight: 500; }
+.filled { font-size: var(--type-3); font-weight: var(--weight-figure); }
 .filled.num { white-space: nowrap; }
-.open { display: block; color: var(--text-muted); }
-.open--must { font-weight: 500; color: var(--warning-text); }
-.note, .beside { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
-.beside { color: var(--warning-text); }
+.open { display: block; color: var(--text-2); }
+.open--must { font-weight: var(--weight-name); color: var(--watch); }
+.note, .beside { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-2); }
+.beside { color: var(--watch); }
 </style>

@@ -11,16 +11,18 @@ import ContestedRules from '../../components/legal/ContestedRules.vue';
 import CreditsTaken from '../../components/legal/tax/CreditsTaken.vue';
 import DataTable from '../../components/DataTable.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
-import FigureStrip from '../../components/FigureStrip.vue';
+import FigureLines from '../../components/legal/tax/FigureLines.vue';
+import FigureText from '../../components/ui/FigureText.vue';
 import FigureValue from '../../components/FigureValue.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
+import LeadArea from '../../components/layout/LeadArea.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
+import NoteLine from '../../components/ui/NoteLine.vue';
 import OpenableLink from '../../components/legal/OpenableLink.vue';
 import OtherTaxTabs from '../../components/legal/tax/OtherTaxTabs.vue';
-import PageSection from '../../components/PageSection.vue';
-import RatesTable from '../../components/legal/RatesTable.vue';
+import RateOfBase from '../../components/legal/tax/RateOfBase.vue';
+import RatesInForce from '../../components/legal/tax/RatesInForce.vue';
 import ResourceState from '../../components/ResourceState.vue';
-import StateBlock from '../../components/StateBlock.vue';
+import Tile from '../../components/layout/Tile.vue';
 import { isolateFigures } from '../../components/figureText.js';
 import { legal as api } from '../../api/endpoints.js';
 import { useEntityResource, useFilingPeriod } from '../../composables/useLegalScope.js';
@@ -77,13 +79,13 @@ const figuresOf = (row) => [
 const nameOf = (tax) => t(`legal.otherTax.tax.${tax}`);
 const inThisLanguage = (english, arabic) => (locale.value === 'ar' ? (arabic ?? english) : english);
 
-/** What the amounts beneath the estimate rest on or are missing, less what the estimate has said. */
+/** What the figures rest on, and why one is missing that the lead does not say of itself. */
 const scopeNotes = computed(() => {
     const { base, estimated, excluded } = lead.value;
     const say = (...metrics) => figureNotes(metrics.filter(Boolean).map((metric) => ({ label: '', metric })), { t, locale: locale.value, basis: true })
         .map((note) => note.text);
 
-    return say(base, excluded?.amount).filter((text) => !say(estimated).includes(text));
+    return isAvailable(estimated) ? say(estimated, base, excluded?.amount) : say(base, excluded?.amount).filter((text) => !say(estimated).includes(text));
 });
 
 const rateChanged = computed(() => {
@@ -91,6 +93,19 @@ const rateChanged = computed(() => {
 
     return dates.length > 0 ? t('legal.otherTax.rateChanged', { dates: formatList(dates, locale.value) }) : null;
 });
+
+/** One rate over all of the base is drawn. Several, or one that holds for a part of it, are only listed. */
+const only = computed(() => {
+    const { base, estimated, rules } = lead.value;
+
+    return isAvailable(base) && isAvailable(estimated) && rules.length === 1 && !rules[0].charged_on && rules[0].applies !== 'by_payment' ? rules[0] : null;
+});
+
+/** What somebody here can say, and until then a figure waits for it. */
+const waiting = computed(() => rows.value.flatMap((row) => row.waiting.map((one) => ({ key: `${row.tax} ${one.key}`, tax: nameOf(row.tax), text: inThisLanguage(one.text, one.text_ar) }))));
+
+/** One that waits for the reader stands on the signal already, and is not listed again where there is nothing more to say of it. */
+const listed = computed(() => silent.value.filter((row) => lead.value.excluded || row.waiting.length === 0 || row.rules.length > 0 || row.contested.length > 0));
 
 /** The taxes with no rate on record, which is another silence than having nothing to apply one to. */
 const withoutRules = computed(() => formatList(
@@ -111,58 +126,75 @@ function whyNone(row) {
   <LegalPage :title="t('legal.otherTax.title')" :subtitle="t('legal.otherTax.subtitle')" entity period>
     <OtherTaxTabs />
     <ResourceState :resource="position">
-      <LeadFigure :label="nameOf(lead.tax)" :metric="lead.estimated">
-        <p class="scope__period">{{ filingPeriodLabel(period, t) }}</p>
-        <p class="scope__base">{{ t('legal.otherTax.base') }} <FigureValue :metric="lead.base" /></p>
-        <template v-if="lead.excluded">
-          <p class="scope__base">{{ tn('legal.otherTax.excludedDocuments', lead.excluded.documents) }} <FigureValue :metric="lead.excluded.amount" /></p>
-          <p class="scope__line">{{ inThisLanguage(lead.excluded.reason, lead.excluded.reasonAr) }}</p>
+      <LeadArea form="step" :label="nameOf(lead.tax)" :period="filingPeriodLabel(period, t)" :metric="lead.estimated">
+        <RateOfBase v-if="only" :rate="only.rate" :name="t('legal.otherTax.base')" :base="lead.base" />
+        <p v-else class="base">{{ t('legal.otherTax.base') }} <b><FigureText :metric="lead.base" /></b></p>
+        <template #beside="{ grips }">
+          <Tile v-if="lead.excluded" rank="signal" :title="t('legal.otherTax.leftOut')" :grips="grips">
+            <p class="figure"><FigureText :metric="lead.excluded.amount" /></p>
+            <p class="said">{{ tn('legal.otherTax.excludedDocuments', lead.excluded.documents) }}</p>
+            <p class="said">{{ inThisLanguage(lead.excluded.reason, lead.excluded.reasonAr) }}</p>
+          </Tile>
+          <Tile v-else-if="waiting.length > 0" rank="signal" :title="waiting[0].tax" :grips="grips">
+            <p v-for="one in waiting" :key="one.key" class="asks">{{ isolateFigures(one.text) }}</p>
+            <p v-if="classifying" class="way"><router-link :to="classifying">{{ t('legal.otherTax.classify') }}</router-link></p>
+          </Tile>
+          <Tile v-else :title="t('legal.otherTax.tax.sales_tax')" hue="graphite" :grips="grips">
+            <p v-if="payload?.sales_tax_is_elsewhere" class="said">{{ inThisLanguage(payload.sales_tax_is_elsewhere.note, payload.sales_tax_is_elsewhere.note_ar) }}</p>
+            <p class="way ways"><OpenableLink :to="{ name: 'legal.taxPosition' }">{{ t('legal.otherTax.openSalesTax') }}</OpenableLink><router-link v-if="ledger" :to="ledger">{{ t('legal.otherTax.openLedger') }}</router-link></p>
+          </Tile>
         </template>
-        <p v-for="note in scopeNotes" :key="note" class="scope__line">{{ note }}</p>
-      </LeadFigure>
+        <template #others>
+          <Tile :title="t('legal.tax.ratesInForce')" hue="sky">
+            <p v-if="lead.rules.length === 0" class="said">{{ t('legal.otherTax.noRules') }}</p>
+            <RatesInForce v-else :rates="lead.rules" />
+            <p v-if="rateChanged" class="said">{{ rateChanged }}</p>
+          </Tile>
+        </template>
+      </LeadArea>
 
+      <NoteLine marked :notes="scopeNotes" />
       <ContestedRules :rules="lead.contested" />
-
       <CreditsTaken :held="lead.credits" />
 
-      <PageSection :title="t('legal.tax.ratesInForce')" :subtitle="rateChanged" framed>
-        <StateBlock v-if="lead.rules.length === 0" state="empty" :body="t('legal.otherTax.noRules')" :retryable="false" />
-        <RatesTable v-else :rates="lead.rules" />
-      </PageSection>
-
-      <PageSection v-for="row in worked" :key="row.tax" :title="nameOf(row.tax)" :subtitle="row.places.length > 1 ? t('legal.otherTax.onlyByPlace') : null" :framed="row.places.length > 0">
-        <DataTable v-if="row.places.length > 0" class="places" :columns="placeColumns(row)" :rows="placeRows(row)">
-          <template #cell-name="{ row: place }">
-            {{ place.name }}
-            <p v-for="why in place.reasons" :key="why" class="other__why">{{ isolateFigures(why) }}</p>
-          </template>
-          <template v-for="key in ['base', 'estimated', 'after_credits']" :key="key" #[`cell-${key}`]="{ value }"><FigureValue :metric="value" /></template>
-        </DataTable>
-        <FigureStrip v-else :figures="figuresOf(row)" basis />
-        <ContestedRules :rules="row.contested" />
-        <RatesTable v-if="row.rules.length > 0" class="other__rates" :rates="row.rules" />
-        <p v-for="one in row.waiting" :key="one.key" class="places__left">{{ isolateFigures(inThisLanguage(one.text, one.text_ar)) }} <router-link v-if="classifying" :to="classifying">{{ t('legal.otherTax.classify') }}</router-link></p>
-      </PageSection>
+      <div v-if="worked.length > 0" class="taxes">
+        <Tile v-for="row in worked" :key="row.tax" :title="nameOf(row.tax)" :wide="12">
+          <NoteLine v-if="row.places.length > 1" :notes="[t('legal.otherTax.onlyByPlace')]" />
+          <DataTable v-if="row.places.length > 0" class="places" :columns="placeColumns(row)" :rows="placeRows(row)">
+            <template #cell-name="{ row: place }">
+              {{ place.name }}
+              <p v-for="why in place.reasons" :key="why" class="why">{{ isolateFigures(why) }}</p>
+            </template>
+            <template v-for="key in ['base', 'estimated', 'after_credits']" :key="key" #[`cell-${key}`]="{ value }"><FigureValue :metric="value" /></template>
+          </DataTable>
+          <FigureLines v-else :figures="figuresOf(row).toReversed()" basis />
+          <ContestedRules :rules="row.contested" />
+          <RatesInForce v-if="row.rules.length > 0" class="rates" :rates="row.rules" />
+          <p v-for="one in row.waiting" :key="one.key" class="why">{{ isolateFigures(inThisLanguage(one.text, one.text_ar)) }} <router-link v-if="classifying" :to="classifying">{{ t('legal.otherTax.classify') }}</router-link></p>
+        </Tile>
+      </div>
       <CreditsTaken v-for="row in worked" :key="`credits ${row.tax}`" :held="row.credits" :title="t('legal.otherTax.creditsOf', { tax: nameOf(row.tax) })" />
 
-      <PageSection v-if="silent.length > 0" :title="t('legal.otherTax.others')" :subtitle="t('legal.otherTax.othersNote')">
-        <ul class="others">
-          <li v-for="row in silent" :key="row.tax" class="other">
-            <div class="other__head"><h3 class="other__name">{{ nameOf(row.tax) }}</h3></div>
-            <p class="other__why">{{ isolateFigures(whyNone(row)) }}</p>
-            <p v-if="classifying && row.waiting.length > 0" class="other__why"><router-link :to="classifying">{{ t('legal.otherTax.classify') }}</router-link></p>
+      <section v-if="silent.length > 0" class="silent">
+        <header><h2>{{ t('legal.otherTax.others') }}</h2><NoteLine :notes="[t('legal.otherTax.othersNote')]" /></header>
+        <div class="taxes">
+          <Tile v-for="row in listed" :key="row.tax" :title="nameOf(row.tax)" :level="3">
+            <p class="why">{{ isolateFigures(whyNone(row)) }}</p>
+            <p v-if="classifying && row.waiting.length > 0" class="why"><router-link :to="classifying">{{ t('legal.otherTax.classify') }}</router-link></p>
             <ContestedRules :rules="row.contested" />
-            <RatesTable v-if="row.rules.length > 0" class="other__rates" :rates="row.rules" />
-          </li>
-        </ul>
+            <RatesInForce v-if="row.rules.length > 0" class="rates" :rates="row.rules" />
+          </Tile>
+        </div>
         <p v-if="withoutRules" class="elsewhere">{{ t('legal.otherTax.noRulesFor', { taxes: withoutRules }) }}</p>
-      </PageSection>
+      </section>
 
-      <p v-if="payload?.sales_tax_is_elsewhere" class="elsewhere">
-        {{ inThisLanguage(payload.sales_tax_is_elsewhere.note, payload.sales_tax_is_elsewhere.note_ar) }}
-        <OpenableLink :to="{ name: 'legal.taxPosition' }">{{ t('legal.otherTax.openSalesTax') }}</OpenableLink>
+      <p v-if="lead.excluded || waiting.length > 0" class="elsewhere">
+        <template v-if="payload?.sales_tax_is_elsewhere">
+          {{ inThisLanguage(payload.sales_tax_is_elsewhere.note, payload.sales_tax_is_elsewhere.note_ar) }}
+          <OpenableLink :to="{ name: 'legal.taxPosition' }">{{ t('legal.otherTax.openSalesTax') }}</OpenableLink>
+        </template>
+        <router-link v-if="ledger" :to="ledger">{{ t('legal.otherTax.openLedger') }}</router-link>
       </p>
-      <p v-if="ledger" class="elsewhere"><router-link :to="ledger">{{ t('legal.otherTax.openLedger') }}</router-link></p>
 
       <ExplainNotes :notes="[meta.withholding_note, meta.estimate_note, meta.unmeasured_note]" />
     </ResourceState>
@@ -170,58 +202,22 @@ function whyNone(row) {
 </template>
 
 <style scoped>
-.scope__period {
-    margin: 0 0 var(--space-1);
-    font-size: var(--type-2);
-    font-weight: 500;
-    color: var(--text);
-}
-.scope__line { margin: 0 0 var(--space-2); }
-.scope__base {
-    margin: 0 0 var(--space-1);
-    font-weight: 500;
-    color: var(--text);
-}
-.others {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    overflow: hidden;
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-}
-.other { padding: var(--space-4) var(--space-4); }
-.other + .other { border-block-start: 1px solid var(--border); }
-.other__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-1) var(--space-4);
-}
-.other__name {
-    margin: 0;
-    font-size: var(--type-2);
-    line-height: var(--leading-body);
-    font-weight: 500;
-    color: var(--text);
-}
-.other__why {
-    margin: var(--space-1) 0 0;
-    max-width: 46rem;
-    font-size: var(--type-1);
-    line-height: var(--leading-body);
-    color: var(--text-muted);
-}
-.other__rates { margin-block-start: var(--space-2); }
-.elsewhere {
-    margin: 0;
-    font-size: var(--type-1);
-    line-height: var(--leading-body);
-    color: var(--text-muted);
-}
-.elsewhere a, .other__why a, .places__left a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.figure { margin: 0 0 var(--space-2); font-size: var(--figure-large); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.said { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.asks { margin: 0 0 var(--space-3); font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-4); margin: 0; font-size: var(--type-2); color: var(--text-2); }
+.base b { color: var(--text); }
+.ways { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
+.way { margin: auto 0 0; font-size: var(--type-1); font-weight: var(--weight-name); }
+.way a { color: inherit; }
+.silent { display: grid; gap: var(--space-3); margin-block-start: var(--space-3); }
+.silent > header { display: grid; gap: var(--space-1); }
+.silent h2 { margin: 0; font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); color: var(--text); }
+.taxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--frame-gap); }
+.taxes > :deep(*) { grid-column: auto; }
+.why { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.rates { margin-block-start: var(--space-5); }
 .places :deep(td) { vertical-align: top; }
-.places__left { margin: var(--space-2) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.others + .elsewhere { margin-block-start: var(--space-2); }
+.elsewhere { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.elsewhere a, .why a { font-weight: var(--weight-word); color: var(--text); }
 </style>

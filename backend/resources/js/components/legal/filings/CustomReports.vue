@@ -4,9 +4,10 @@ import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import CustomReportForm from './CustomReportForm.vue';
 import NothingYet from '../NothingYet.vue';
-import PageSection from '../../PageSection.vue';
 import ResourceState from '../../ResourceState.vue';
 import RowList from '../RowList.vue';
+import Sheet from '../../layout/Sheet.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import UiButton from '../../UiButton.vue';
 import { customReports as api } from '../../../api/endpoints.js';
 import { useCompanyResource } from '../../../composables/useLegalScope.js';
@@ -42,17 +43,17 @@ const rows = computed(() => (list.data.value?.data ?? []).map((report) => {
 </script>
 
 <template>
-  <PageSection :title="t('legal.filing.reports.own')" :subtitle="t('legal.filing.reports.ownNote')">
-    <template v-if="rows.length > 0" #actions>
+  <Sheet :title="t('legal.filing.reports.own')" :notes="[t('legal.filing.reports.ownNote')]">
+    <template v-if="rows.length > 0" #acts>
       <UiButton size="sm" :loading="opening !== null" @click="ask()">{{ t('legal.filing.reports.make') }}</UiButton>
     </template>
-    <ResourceState :resource="list" :rows="2">
-      <RowList v-if="rows.length > 0" :rows="rows" />
+    <SheetPart><ResourceState :resource="list" :rows="2">
+      <RowList bare v-if="rows.length > 0" :rows="rows" />
       <NothingYet v-else :text="t('legal.filing.reports.ownNone')">
         <UiButton size="sm" :loading="opening !== null" @click="ask()">{{ t('legal.filing.reports.make') }}</UiButton>
       </NothingYet>
-    </ResourceState>
+    </ResourceState></SheetPart>
 
     <CustomReportForm :dialog="dialog" />
-  </PageSection>
+  </Sheet>
 </template>

@@ -39,6 +39,14 @@ test('each company can be taken out and brought back, and what was chosen is sen
         const request = page.asked.find(({ method }) => method === 'PATCH');
         assert.equal(request?.body?.is_selected, false);
     });
+
+    await open({ ...patch(2) }, {}, async (page) => {
+        await page.click('Edit: Second Trading');
+        await page.fire(shown(page), 'change', { target: { checked: true } });
+        assert.doesNotMatch(page.text(), /out of Premier\?/, 'bringing one back asks nothing');
+        await page.click('Save');
+        assert.equal(page.asked.find(({ method }) => method === 'PATCH')?.body?.is_selected, true);
+    });
 });
 
 test('a refusal puts the switch back to what the server holds, and says why where it was asked', async () => {

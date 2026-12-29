@@ -7,6 +7,7 @@ namespace Tests;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Access\ScopeSelection;
+use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Odoo\CapabilityLadder;
 use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\HostApprovals;
@@ -54,6 +55,14 @@ abstract class TestCase extends BaseTestCase
                 return ['93.184.216.34'];
             }
         });
+    }
+
+    protected function tearDown(): void
+    {
+        // How many places a currency has is kept as long as the process runs, and the next test has other accounts.
+        CurrencyPrecision::flush();
+
+        parent::tearDown();
     }
 
     /**
