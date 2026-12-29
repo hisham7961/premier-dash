@@ -48,7 +48,7 @@ const week = computed(() => {
     const counts = one.value.rhythm.weekdays ?? {};
     const most = Math.max(1, ...Object.values(counts));
 
-    return [1, 2, 3, 4, 5, 6, 7].map((day) => ({ day, name: weekdayName(day, locale.value), n: counts[day] ?? 0, tall: `${((counts[day] ?? 0) / most) * 100}%` }));
+    return [1, 2, 3, 4, 5, 6, 7].map((day) => ({ day, name: weekdayName(day, locale.value, 'short'), inFull: weekdayName(day, locale.value), n: counts[day] ?? 0, tall: `${((counts[day] ?? 0) / most) * 100}%` }));
 });
 const reactions = computed(() => one.value.reactions.map((row) => ({ ...row, id: row.format + row.metric, says: isolateFigures(sentenceOf(row.said, locale.value)) })));
 /** What there is nothing of is one line, and no piece of its own. */
@@ -69,7 +69,7 @@ const nothing = computed(() => [one.value.beside_peers.length === 0 ? word('noPe
         <Tile rank="lead" :title="word('rhythm')" :wide="12" :grips="grips">
           <div class="rhythm">
             <p class="rhythm__lead"><b class="num">{{ one.rhythm.a_week }}</b><span>{{ word('inTheMiddle') }}</span></p>
-            <ol class="week" :aria-label="word('weekdays')"><li v-for="day in week" :key="day.day" :class="{ 'is-bare': day.n === 0 }"><span class="week__room"><i :style="{ blockSize: day.tall }" /></span><b class="num">{{ count(day.n) }}</b><span>{{ day.name }}</span></li></ol>
+            <ol class="week" :aria-label="word('weekdays')"><li v-for="day in week" :key="day.day" :class="{ 'is-bare': day.n === 0 }"><span class="week__room"><i :style="{ blockSize: day.tall }" /></span><b class="num">{{ count(day.n) }}</b><span :title="day.inFull">{{ day.name }}</span></li></ol>
           </div>
           <template #foot><SaidLines :said="one.rhythm.said" /></template>
         </Tile>
@@ -108,9 +108,9 @@ const nothing = computed(() => [one.value.beside_peers.length === 0 ? word('noPe
 .unread p { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); }
 .rhythm { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: var(--space-5) var(--space-6); margin-block: auto; }
 .rhythm__lead { display: grid; margin: 0; font-size: var(--type-1); color: var(--text-2); }
-.rhythm__lead b { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: 1.1; color: var(--text); }
+.rhythm__lead b { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); color: var(--text); }
 .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-0); text-align: center; color: var(--text-3); }
-.week li { display: grid; gap: 2px; min-width: 0; }
+.week li { display: grid; gap: var(--space-1); min-width: 0; }
 .week li > span:last-child { overflow: hidden; text-overflow: ellipsis; }
 .week b { font-size: var(--type-1); font-weight: var(--weight-figure); color: var(--text); }
 .week .is-bare b { color: var(--text-3); }
@@ -124,9 +124,9 @@ const nothing = computed(() => [one.value.beside_peers.length === 0 ? word('noPe
 .reactions .is-hidden b { font-size: var(--type-3); font-weight: var(--weight-name); color: var(--text-3); }
 .reactions small { font-size: var(--type-0); color: var(--text-3); }
 .reactions span small { margin-inline-start: var(--space-2); }
-.reactions__of { display: flex; flex-wrap: wrap; gap: 3px; }
-.reactions__of i { inline-size: 10px; block-size: 10px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--rest-lit); }
+.reactions__of { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.reactions__of i { inline-size: 10px; block-size: 10px; border-radius: var(--corner-pill); box-shadow: inset 0 0 0 2px var(--rest-lit); }
 .reactions__of .is-shown { background: var(--sky-hue); box-shadow: none; }
-@media (max-width: 560px) { .rhythm { grid-template-columns: minmax(0, 1fr); } .week__room { block-size: 84px; } .week li > span:last-child { font-size: 10px; } }
+@media (max-width: 560px) { .rhythm { grid-template-columns: minmax(0, 1fr); } .week__room { block-size: 84px; } .week li > span:last-child { font-size: var(--type-0); } }
 .nothing { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

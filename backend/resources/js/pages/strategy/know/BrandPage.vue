@@ -4,6 +4,7 @@
  * under it and where it is found. No role is concluded from sales, and one without a paper says so.
  */
 import { computed } from 'vue';
+import BrandLands from '../../../components/strategy/know/BrandLands.vue';
 import DecisionBar from '../../../components/strategy/DecisionBar.vue';
 import FactList from '../../../components/legal/FactList.vue';
 import FirstFew from '../../../components/FirstFew.vue';
@@ -78,6 +79,10 @@ const alive = computed(() => one.value.rights.filter((role) => !role.withdrawn_a
 /** The first role that stands without a document: what this brand asks for. */
 const unproven = computed(() => alive.value.find((role) => !role.is_proven) ?? null);
 const TONES = { proposed: 'warning', confirmed: 'positive' };
+const lands = computed(() => alive.value.map((role) => ({
+    id: role.id, isProven: role.is_proven, place: role.country ? countryName(role.country, locale.value) : word('everywhere'),
+    role: know.nameOf('roles', role.role), says: word(role.is_proven ? 'isProven' : role.has_lapsed ? 'hasLapsed' : 'notProven'),
+})));
 </script>
 
 <template>
@@ -87,7 +92,7 @@ const TONES = { proposed: 'warning', confirmed: 'positive' };
         <RecordSides v-if="one" :evidence="one.evidence" :history="one.history">
           <RecordHead :name="one.role ? know.nameOf('roles', one.role) : word('noRole')" :about="word('roleIs')" :state="one.state" :state-name="know.nameOf('states', one.state)" :why="one.why">
             <template v-if="alive.length > 0" #draw>
-              <ul class="lands"><li v-for="role in alive" :key="role.id" :class="{ 'is-proven': role.is_proven }"><b>{{ role.country ? countryName(role.country, locale) : word('everywhere') }}</b><span>{{ know.nameOf('roles', role.role) }}</span><small>{{ word(role.is_proven ? 'isProven' : role.has_lapsed ? 'hasLapsed' : 'notProven') }}</small></li></ul>
+              <BrandLands :lands="lands" />
             </template>
             <div class="acts">
               <UiButton v-if="may" class="acts__first" @click="dialog.ask(forms.changeBrand(one))">{{ t('strategy.know.record.change') }}</UiButton>
@@ -119,11 +124,11 @@ const TONES = { proposed: 'warning', confirmed: 'positive' };
               <p class="prove"><b>{{ word(unproven.has_lapsed ? 'proofLapsed' : 'noProof') }}</b><span>{{ isolateFigures(formatFacts([know.nameOf('roles', unproven.role), unproven.country ? countryName(unproven.country, locale) : word('everywhere')], locale)) }}</span></p>
               <template v-if="may" #foot><UiButton size="sm" :aria-label="`${t('strategy.know.form.changeRole')}: ${word('noProof')}`" @click="dialog.ask(forms.changeRole(one, unproven))">{{ word('nameProof') }}</UiButton></template>
             </Tile>
-          <PageSection :title="word('assets')">
-            <template v-if="know.may.value.assets && one.state === 'confirmed'" #actions><UiButton size="sm" @click="dialog.ask(forms.addAsset({ strategy_brand_id: one.id }))">{{ t('strategy.know.form.addAsset') }}</UiButton></template>
-            <RowList v-if="assets.length > 0" :rows="assets" />
-            <NothingYet v-else :text="word('noAssets')" />
-          </PageSection>
+            <PageSection :title="word('assets')">
+              <template v-if="know.may.value.assets && one.state === 'confirmed'" #actions><UiButton size="sm" @click="dialog.ask(forms.addAsset({ strategy_brand_id: one.id }))">{{ t('strategy.know.form.addAsset') }}</UiButton></template>
+              <RowList v-if="assets.length > 0" :rows="assets" />
+              <NothingYet v-else :text="word('noAssets')" />
+            </PageSection>
             <PageSection :title="word('about')"><FactList :facts="facts" /></PageSection>
           </template>
         </RecordSides>
@@ -137,18 +142,12 @@ const TONES = { proposed: 'warning', confirmed: 'positive' };
 .acts { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2); }
 @media (pointer: coarse) { .acts__first { min-height: 44px; } }
 .way { justify-self: start; font-size: var(--type-1); font-weight: 500; color: var(--text); }
-.lands { display: flex; flex-wrap: wrap; gap: var(--space-2); inline-size: 100%; margin: var(--space-2) 0 0; padding: 0; list-style: none; }
-.lands li { flex: 1 1 9rem; display: grid; align-content: end; gap: 2px; min-block-size: 118px; padding: var(--space-4); border-radius: var(--corner-inner); background: repeating-linear-gradient(135deg, var(--teal-hue) 0 2px, transparent 2px 12px), var(--ring-rest); font-size: var(--type-1); line-height: var(--leading-head); }
-.lands .is-proven { background: linear-gradient(var(--teal-lit), var(--teal-deep)); color: var(--teal-on); }
-.lands li > * { justify-self: start; padding-inline: var(--space-2); border-radius: var(--corner-mark); background: var(--tile); }
-.lands .is-proven > * { padding-inline: 0; background: none; }
-.lands b { font-size: var(--type-3); font-weight: var(--weight-name); }
-.lands small { font-size: var(--type-0); }
-.goods { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--space-3) var(--space-4); margin: 0; padding: 0; list-style: none; }
-.goods a { display: grid; gap: 2px; color: var(--text); text-decoration: none; font-size: var(--type-1); line-height: var(--leading-body); }
+.goods { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.goods li { display: grid; align-content: space-between; justify-items: start; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-radius: var(--corner-inner); background: var(--tile); }
+.goods a { display: grid; gap: var(--space-1); color: var(--text); text-decoration: none; font-size: var(--type-1); line-height: var(--leading-body); }
 .goods b { font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
 .goods a:hover b { text-decoration: underline; }
-.goods span { color: var(--text-3); }
+.goods a span { color: var(--text-3); }
 .prove { display: grid; gap: var(--space-1); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .prove b { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
 </style>

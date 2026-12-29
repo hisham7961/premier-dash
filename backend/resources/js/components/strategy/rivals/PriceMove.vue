@@ -40,7 +40,7 @@ const way = computed(() => (props.percent === null ? null : wayOf(props.percent)
   <span v-else-if="lines.length > 0" class="move">
     <template v-if="lines.length === 2"><span class="move__was num">{{ lines[0].amount }}</span><UiIcon name="chevron" class="mirror move__to" :size="14" /></template>
     <b class="num">{{ lines.at(-1).amount }}</b>
-    <span v-if="way && way !== 'same'" class="move__by" :class="`move__by--${way}`"><i aria-hidden="true">{{ way === 'below' ? '▼' : '▲' }}</i> <span class="num">{{ distanceOf(percent, locale) }}</span></span>
+    <span v-if="way && way !== 'same'" class="move__by" :class="`move__by--${way}`"><UiIcon :name="way === 'below' ? 'down' : 'up'" :size="13" /> <span class="num">{{ distanceOf(percent, locale) }}</span></span>
   </span>
 </template>
 
@@ -58,5 +58,4 @@ const way = computed(() => (props.percent === null ? null : wayOf(props.percent)
 .move__was { color: var(--text-3); white-space: nowrap; }
 .move__to { color: var(--text-3); }
 .move__by { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text-2); }
-.move__by i { font-size: 0.7em; font-style: normal; }
 </style>

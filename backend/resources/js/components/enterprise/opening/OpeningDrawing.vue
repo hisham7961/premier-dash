@@ -119,6 +119,16 @@ const table = computed(() => {
         rows: block.value.activities.map((one) => ({ id: one.key, name: words(one.title), number: isolate(formatNumber(one.number, { locale: locale.value })), takes: one.takes ? cellOf(one.takes) : '–' })),
     };
 
+    // Broad blocks and parts round their figures: whoever needs the last digit finds it under them.
+    if ((props.drawing.kind === 'bars' && !lies.value && !isMany.value) || props.drawing.kind === 'shares') {
+        const all = props.drawing.kind === 'shares' ? block.value.parts : ofBars.value.bars;
+
+        return {
+            columns: [{ key: 'name', label: title.value ?? props.lead.label }, { key: 'value', label: words(block.value.measure) || t('enterprise.ground.sum') }],
+            rows: all.map((one) => ({ id: one.key, name: words(one.title), value: cellOf(one.value) })),
+        };
+    }
+
     return null;
 });
 </script>

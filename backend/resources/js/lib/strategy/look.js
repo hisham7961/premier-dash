@@ -3,9 +3,10 @@
  * `{ code, en, ar }`; here is what stands around those names, and nothing of their meaning.
  */
 import { countryName, languageName } from '../countries.js';
-import { decimalsOf, formatDecimal } from '../money.js';
+import { decimalsOf, formatDecimal, formatPercent } from '../money.js';
 import { formatDate, formatList, formatNumber } from '../format.js';
 import { said } from '../legalDuty.js';
+import { sentenceOf } from './words.js';
 
 export const RUN_TONES = { waiting: 'info', running: 'info', paused: 'warning', finished: 'positive', stopped: 'neutral', failed: 'danger' };
 export const STEP_TONES = { waiting: 'neutral', running: 'info', done: 'positive', not_done: 'warning' };
@@ -56,4 +57,29 @@ export function shownOf(now) {
     const [n, all] = [now?.pages?.length ?? 0, now?.known ?? 0];
 
     return n > 0 && n < all ? { n, all } : null;
+}
+
+/** How a followed thing stands, from what is worst to what is well: the order it is read in, its hue and its mark. */
+export const STANDS = {
+    cannot: { hue: 'coral', mark: 'out' }, held: { hue: 'amber', mark: 'held' }, stale: { hue: 'amber', mark: 'late' }, not_seen_yet: { hue: 'sky', mark: 'open' },
+    fresh: { hue: 'teal', mark: 'lit' }, suggested: { hue: 'sky', mark: 'asks' }, snoozed: { hue: 'graphite', mark: 'rests' }, paused: { hue: 'graphite', mark: 'rests' }, stopped: { hue: 'graphite', mark: 'rests' },
+};
+export const standOrder = (code) => { const at = Object.keys(STANDS).indexOf(code); return at < 0 ? 99 : at; };
+
+/**
+ * A change outside as the step it took, for `MovedField`: two amounts of one kind stand on one scale, and what cannot be measured keeps its
+ * sentence. At its head stands the followed
+ * thing where the list is of many (`leads`), and what changed at it on its own page.
+ */
+export function moveOf(one, locale, { leads = true } = {}) {
+    const [before, now] = [one.before, one.now].map((value) => (value !== null && value !== '' && /^-?\d+(\.\d+)?$/.test(value) ? Number(value) : null));
+    const measured = before !== null && now !== null && one.percent !== null && before >= 0 && now >= 0;
+    const most = Math.max(before ?? 0, now ?? 0) || 1;
+    const written = (value) => readValue({ value, currency: one.currency, decimals: one.decimals, unit: one.unit }, locale);
+
+    return {
+        id: one.id, name: (leads ? one.item : null) ?? one.about ?? said(one.kind, locale), to: leads ? `/strategy/watched/${one.item_id}` : null, says: sentenceOf(one.said, locale), weight: one.weight.code,
+        day: formatDate(one.observed_at, locale), was: measured ? before / most : null, is: measured ? now / most : null,
+        before: measured ? written(one.before) : null, now: measured ? written(one.now) : null, change: measured ? formatPercent(one.percent, { locale, signed: true, decimals: Math.min(1, decimalsOf(one.percent, 0)) }) : null,
+    };
 }

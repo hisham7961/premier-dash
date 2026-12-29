@@ -11,7 +11,7 @@ import ResourceState from '../../../components/ResourceState.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import Tile from '../../../components/layout/Tile.vue';
 import { dayOf, labelOf, lookOf } from '../../../lib/strategy/presence.js';
-import { formatDateTime } from '../../../lib/format.js';
+import { formatDateTime, formatFacts } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { inOneLine } from '../../../lib/legalDuty.js';
 import { isolateFigures } from '../../../components/figureText.js';
@@ -35,7 +35,7 @@ const rows = computed(() => all.value.map((one) => ({
 })));
 /** A channel of the profile that is not there or did not answer wants somebody; one whose network shows nothing to strangers does not. */
 const broken = computed(() => all.value.filter((one) => lookOf(one).tone === 'danger').map((one) => ({
-    key: one.id, kind: stateOf(one), to: opened.at(one.id), said: `${nameOf(one)}, ${labelOf(one.kind, locale.value)}`, line: [sentenceOf(one.why, locale.value), one.tried_at ? t('strategy.presence.home.lastLook', { when: formatDateTime(one.tried_at, locale.value) }) : null].filter(Boolean).join(' '),
+    key: one.id, kind: stateOf(one), to: opened.at(one.id), said: formatFacts([nameOf(one), labelOf(one.kind, locale.value)], locale.value), line: [sentenceOf(one.why, locale.value), one.tried_at ? t('strategy.presence.home.lastLook', { when: formatDateTime(one.tried_at, locale.value) }) : null].filter(Boolean).join(' '),
 })));
 </script>
 

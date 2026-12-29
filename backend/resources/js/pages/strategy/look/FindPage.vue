@@ -1,34 +1,36 @@
 <script setup>
 /*
- * One thing that was found: how well it fits and what is missing for saying more, what its pages say with
- * both sides where they disagree, what that rests on, and the answer a person gives.
+ * One thing that was found. How well it fits leads, part by part with what is missing for saying more, and the answer a person gives stands beside
+ * it. Then what speaks for it and against it, who it may be the same as, what its pages say with both sides where they disagree, and what all
+ * of that rests on.
  */
 import { computed } from 'vue';
-import { useRoute } from 'vue-router';
 import CenterRegion from '../../../components/strategy/CenterRegion.vue';
 import DecisionBar from '../../../components/strategy/DecisionBar.vue';
 import EvidenceList from '../../../components/strategy/EvidenceList.vue';
-import FactList from '../../../components/legal/FactList.vue';
 import FoundClaims from '../../../components/strategy/look/FoundClaims.vue';
+import Gripping from '../../../components/layout/Gripping.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
+import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import RowList from '../../../components/legal/RowList.vue';
-import SaidLines from '../../../components/strategy/SaidLines.vue';
-import ScoreCard from '../../../components/strategy/ScoreCard.vue';
-import StatusChip from '../../../components/StatusChip.vue';
+import ScoreRose from '../../../components/strategy/ScoreRose.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
+import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
 import WatchedRows from '../../../components/strategy/look/WatchedRows.vue';
 import { countryName } from '../../../lib/countries.js';
-import { DECISION_TONES, saysSomething, STRENGTH_TONES, webAddress } from '../../../lib/strategy/look.js';
 import { formatDate, formatList } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
+import { isolateFigures } from '../../../components/figureText.js';
 import { pointsOf, sentenceOf, sentencesOf } from '../../../lib/strategy/words.js';
 import { said } from '../../../lib/legalDuty.js';
+import { saysSomething, webAddress } from '../../../lib/strategy/look.js';
 import { strategy } from '../../../api/strategy.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useRoute } from 'vue-router';
 import { useStrategyApi, useStrategyResource, useStrategyView } from '../../../composables/useStrategyView.js';
 
 const { t, locale } = useI18n();
@@ -93,14 +95,13 @@ const before = computed(() => {
     return points.length > 1 && last.value !== null ? word('before', { value: pointsOf(last.value, locale.value), day: day(last.on) }) : null;
 });
 const facts = computed(() => [
-    { key: 'kind', label: t('strategy.look.kind'), value: said(one.value.kind, locale.value), sentence: true },
-    { key: 'closeness', label: t('strategy.look.finds.closeness'), value: said(one.value.closeness, locale.value), sentence: true },
-    { key: 'places', label: word('places'), value: one.value.places.length > 0 ? formatList(one.value.places.map((code) => countryName(code, locale.value)), locale.value) : word('placesUnknown'), sentence: true },
-    { key: 'found', label: word('foundOn'), value: day(one.value.found_on), sentence: true },
-    { key: 'seen', label: word('seenOn'), value: day(one.value.seen_on), sentence: true },
-    { key: 'run', label: word('run'), value: one.value.last_run_id === null ? null : word('runOf'), to: `/strategy/research/runs/${one.value.last_run_id}` },
+    { key: 'closeness', label: t('strategy.look.finds.closeness'), value: said(one.value.closeness, locale.value) },
+    { key: 'places', label: word('places'), value: one.value.places.length > 0 ? formatList(one.value.places.map((code) => countryName(code, locale.value)), locale.value) : word('placesUnknown') },
+    { key: 'found', label: word('foundOn'), value: day(one.value.found_on) },
+    { key: 'seen', label: word('seenOn'), value: one.value.seen_on === one.value.found_on ? null : day(one.value.seen_on) },
     { key: 'group', label: word('ofTheGroup'), value: one.value.is_company_of_the_group ? inLocale(one.value.is_company_of_the_group, 'name', locale.value) : null },
-]);
+].filter(({ value }) => value));
+const isWaiting = computed(() => one.value.decision.code === 'suggested');
 const claims = computed(() => one.value.claims.filter(saysSomething));
 const same = computed(() => one.value.may_be_the_same.map((other) => ({ key: other.party_id, other, name: other.name, about: sentencesOf(other.why, locale.value) })));
 </script>
@@ -108,50 +109,62 @@ const same = computed(() => one.value.may_be_the_same.map((other) => ({ key: oth
 <template>
   <RecordState page :resource="find" :title="word('missing')" :body="word('missingBody')">
     <StrategyPage v-if="one" :title="name" :subtitle="said(one.kind, locale)">
-      <section class="stands">
-        <StatusChip :tone="STRENGTH_TONES[one.strength.code]" :label="said(one.strength, locale)" />
-        <StatusChip :tone="DECISION_TONES[one.decision.code]" :label="said(one.decision, locale)" />
-        <a v-if="webAddress(one.address)" class="way" :href="one.address" target="_blank" rel="noopener noreferrer" :aria-label="t('strategy.parts.evidence.goOf', { what: one.host })"><bdi>{{ one.host }}</bdi></a>
-        <p v-if="one.decided_by">{{ word('decidedBy', { name: one.decided_by.name, day: day(one.decided_at) }) }}</p>
-        <p v-if="one.decided_because"><bdi>{{ one.decided_because }}</bdi></p>
-      </section>
-      <p v-if="one.strength.code === 'weak'" class="note">{{ t('strategy.look.finds.weak') }}</p>
-      <p v-if="one.is_exploratory" class="note">{{ t('strategy.look.exploratory') }}</p>
-      <DecisionBar :acts="acts" :act="act" @done="find.load()" />
-
-      <CenterRegion :title="word('fit')" :subtitle="word('fitSubtitle')">
-        <ScoreCard :title="word('fitIs')" :score="score" :name-of="nameOfPart" :confidence="one.confidence" :as-of="one.score?.worked_on ?? null"><p v-if="before" class="note">{{ before }}</p></ScoreCard>
-        <div class="sides">
-          <SaidLines v-if="one.why.length > 0" :said="one.why" :title="t('strategy.parts.evidence.roles.supports')" />
-          <SaidLines v-if="one.against.length > 0" :said="one.against" :title="t('strategy.parts.evidence.roles.contradicts')" />
-        </div>
-      </CenterRegion>
+      <Gripping form="step" :rows="[190, 176]" :wide="8">
+        <template #lead="{ grips }">
+          <ScoreRose :title="word('fit')" :period="said(one.strength, locale)" :score="score" :none="t('strategy.look.finds.noFit')" :name-of="nameOfPart" :confidence="one.confidence" :notes="[word('fitSubtitle'), before].filter(Boolean)" :grips="grips"><p v-if="one.strength.code === 'weak'" class="note">{{ t('strategy.look.finds.weak') }}</p><p v-if="one.is_exploratory" class="note">{{ t('strategy.look.exploratory') }}</p></ScoreRose>
+        </template>
+        <template #beside="{ grips }">
+          <Tile :rank="isWaiting && mayDecide ? 'signal' : null" :title="word('answer')" :wide="12" :grips="grips">
+            <div class="answer">
+              <p class="answer__state">{{ said(one.decision, locale) }}</p>
+              <p v-if="one.decided_by">{{ isolateFigures(word('decidedBy', { name: one.decided_by.name, day: day(one.decided_at) })) }}</p>
+              <p v-if="one.decided_because"><q><bdi>{{ one.decided_because }}</bdi></q></p>
+              <DecisionBar :acts="acts" :act="act" @done="find.load()" />
+            </div>
+          </Tile>
+        </template>
+        <Tile :title="word('about')" hue="sky" :wide="12">
+          <dl class="about"><div v-for="fact in facts" :key="fact.key"><dt>{{ fact.label }}</dt><dd>{{ isolateFigures(fact.value) }}</dd></div></dl>
+          <template #foot><p class="ways"><a v-if="webAddress(one.address)" :href="one.address" target="_blank" rel="noopener noreferrer" :aria-label="t('strategy.parts.evidence.goOf', { what: one.host })"><bdi>{{ one.host }}</bdi></a><OpenableLink v-if="one.last_run_id !== null" :to="`/strategy/research/runs/${one.last_run_id}`">{{ word('runOf') }}</OpenableLink></p></template>
+        </Tile>
+      </Gripping>
+      <div v-if="one.why.length + one.against.length > 0" class="sides">
+        <Tile v-if="one.why.length > 0" :title="t('strategy.parts.evidence.roles.supports')" hue="teal" :wide="12"><ul class="says"><li v-for="line in sentencesOf(one.why, locale)" :key="line">{{ isolateFigures(line) }}</li></ul></Tile>
+        <Tile v-if="one.against.length > 0" :title="t('strategy.parts.evidence.roles.contradicts')" :wide="12"><ul class="says says--no"><li v-for="line in sentencesOf(one.against, locale)" :key="line">{{ isolateFigures(line) }}</li></ul></Tile>
+      </div>
 
       <CenterRegion v-if="same.length > 0" :title="word('mayBeSame')" :subtitle="word('mayBeSameSubtitle')">
         <RowList :rows="same"><template v-if="mayDecide" #acts="{ row }"><UiButton size="sm" @click="joins(row.other)">{{ word('thisOne') }}</UiButton></template></RowList>
       </CenterRegion>
 
-      <CenterRegion framed :title="word('claims')" :subtitle="word('claimsSubtitle')" :is-empty="() => claims.length === 0" :empty="word('noClaims')"><div class="inside"><FoundClaims :claims="claims" /></div></CenterRegion>
+      <CenterRegion :title="word('claims')" :subtitle="claims.length > 0 ? word('claimsSubtitle') : null" :is-empty="() => claims.length === 0" :empty="word('noClaims')"><FoundClaims :claims="claims" /></CenterRegion>
 
-      <CenterRegion framed :title="word('evidence')" :subtitle="word('evidenceSubtitle')">
-        <EvidenceList class="inside" :evidence="one.evidence">
+      <CenterRegion :title="word('evidence')" :subtitle="word('evidenceSubtitle')">
+        <EvidenceList :evidence="one.evidence">
           <template v-if="mayDecide" #acts="{ one: row }"><UiButton v-if="row.kind === 'public_observation' && !row.stale" size="sm" variant="ghost" @click="corrects(row)">{{ word('correct') }}</UiButton></template>
         </EvidenceList>
       </CenterRegion>
 
       <CenterRegion v-if="one.followed.length > 0" :title="word('followed')"><WatchedRows :items="one.followed" lists /></CenterRegion>
-      <CenterRegion :title="word('about')"><FactList :facts="facts" /></CenterRegion>
       <LegalDialog :dialog="dialog" />
     </StrategyPage>
   </RecordState>
 </template>
 
 <style scoped>
-.stands { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
-.stands p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); text-decoration-line: underline; }
 .note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.inside { padding: var(--space-4) var(--space-5); }
-@media (max-width: 640px) { .inside { padding: 0; } }
-.sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-3) var(--space-5); margin-block-start: var(--space-4); }
+.answer { display: grid; gap: var(--space-2); align-content: start; }
+.answer p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.answer .answer__state { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.about { display: grid; gap: var(--space-1); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.about div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-3); }
+.about dd { margin: 0; font-weight: var(--weight-figure); }
+.ways { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; font-size: var(--type-1); font-weight: var(--weight-name); }
+.ways a { color: inherit; overflow-wrap: anywhere; }
+.sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--space-2); }
+.sides > * { grid-column: auto; }
+.says { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-2); line-height: var(--leading-body); }
+.says li { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: var(--space-3); }
+.says li::before { content: ''; inline-size: 12px; block-size: 12px; margin-block-start: .4em; border-radius: var(--corner-pill); background: currentColor; }
+.says--no li::before { background: none; box-shadow: inset 0 0 0 2.5px var(--amber-hue); }
 </style>

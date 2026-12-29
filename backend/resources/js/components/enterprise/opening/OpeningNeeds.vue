@@ -6,6 +6,7 @@
 import { computed, ref } from 'vue';
 import OpenableName from '../../OpenableName.vue';
 import Tile from '../../layout/Tile.vue';
+import ToneMark from '../ToneMark.vue';
 import { isolateFigures } from '../../figureText.js';
 import { formatNumber } from '../../../lib/format.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
@@ -20,7 +21,7 @@ const isAll = ref(false);
 const words = (one) => isolateFigures(sentenceOf(one, locale.value));
 const all = computed(() => (props.block.kind === 'leads'
     ? props.block.leads.filter(({ link }) => opens(link)).map(({ title, says, link }) => ({ said: words(title), more: words(says), link }))
-    : props.block.sentences.map(({ said, link }) => ({ said: words(said), link }))));
+    : props.block.sentences.map(({ said, link, tone }) => ({ said: words(said), link, tone }))));
 const first = computed(() => all.value[0] ?? null);
 const others = computed(() => all.value.slice(1, isAll.value ? undefined : 1 + FIRST));
 const hidden = computed(() => all.value.length - 1 - FIRST);
@@ -29,10 +30,10 @@ const hidden = computed(() => all.value.length - 1 - FIRST);
 <template>
   <Tile :title="words(block.title)" rank="signal" :wide="12" :to="first?.link" :grips="grips">
     <template v-if="first">
-      <p class="needs-of__first" :class="{ 'needs-of__first--long': first.said.length > 90 }"><OpenableName :to="first.link">{{ first.said }}</OpenableName></p>
+      <p class="needs-of__first" :class="{ 'needs-of__first--long': first.said.length > 90 }"><ToneMark v-if="first.tone" :tone="first.tone" class="needs-of__tone" /><OpenableName :to="first.link">{{ first.said }}</OpenableName></p>
       <p v-if="first.more" class="needs-of__more">{{ first.more }}</p>
       <ul v-if="others.length > 0" class="needs-of__others">
-        <li v-for="(one, at) in others" :key="at"><OpenableName :to="one.link">{{ one.said }}</OpenableName></li>
+        <li v-for="(one, at) in others" :key="at"><ToneMark v-if="one.tone" :tone="one.tone" class="needs-of__tone" /><OpenableName :to="one.link">{{ one.said }}</OpenableName></li>
       </ul>
       <button v-if="hidden > 0" type="button" class="needs-of__all" :aria-expanded="isAll ? 'true' : 'false'" @click="isAll = !isAll">{{ isAll ? t('app.less') : tn('enterprise.ground.others', hidden, { n: formatNumber(hidden, { locale }) }) }}</button>
     </template>
@@ -42,6 +43,8 @@ const hidden = computed(() => all.value.length - 1 - FIRST);
 </template>
 
 <style scoped>
+/* On a coloured block the mark is told by its shape and its word, in the ink of the block. */
+.needs-of__tone { margin-inline-end: var(--space-1); color: inherit; vertical-align: middle; }
 .needs-of__first { margin: 0; font-size: var(--type-3); line-height: var(--leading-head); font-weight: var(--weight-name); overflow-wrap: anywhere; }
 .needs-of__first--long { font-size: var(--type-2); line-height: var(--leading-body); }
 .needs-of__first :deep(a), .needs-of__others :deep(a) { color: inherit; text-decoration: none; }

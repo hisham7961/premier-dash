@@ -1,30 +1,36 @@
 <script setup>
 /*
- * What was found outside. How well each fits is worked out; whether it is one of ours to follow is a
- * person's answer. A weak lead is called one, and a fit that could not be worked out is no nought.
+ * What was found outside. Everything stands on one scale of how well it fits, with the best that waits for an answer on the signal. Then all of it
+ * by name under what its fit comes to. How well each fits is worked out; whether it is one of ours to follow is a person's answer. A weak lead is
+ * called one, and a fit that could not be worked out is no nought.
  */
 import { computed } from 'vue';
 import CenterRegion from '../../../components/strategy/CenterRegion.vue';
 import FilterBar from '../../../components/legal/FilterBar.vue';
+import FitField from '../../../components/strategy/look/FitField.vue';
+import Gripping from '../../../components/layout/Gripping.vue';
+import NeedsYou from '../../../components/layout/NeedsYou.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import RefusalNote from '../../../components/legal/RefusalNote.vue';
-import RowList from '../../../components/legal/RowList.vue';
+import RowsByKind from '../../../components/strategy/RowsByKind.vue';
 import SearchField from '../../../components/legal/SearchField.vue';
 import SegmentedTabs from '../../../components/SegmentedTabs.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import TablePager from '../../../components/TablePager.vue';
+import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
 import UiField from '../../../components/UiField.vue';
 import UiSelect from '../../../components/UiSelect.vue';
 import { DECISION_TONES, optionsFrom } from '../../../lib/strategy/look.js';
-import { formatDate, formatNumber } from '../../../lib/format.js';
+import { formatDate, formatFacts, formatNumber } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
+import { isolateFigures } from '../../../components/figureText.js';
 import { pointsOf, sentencesOf, shareOf } from '../../../lib/strategy/words.js';
 import { said } from '../../../lib/legalDuty.js';
 import { useAct } from '../../../composables/useAct.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
-import { useStrategyApi } from '../../../composables/useStrategyView.js';
+import { useStrategyApi, useStrategyResource } from '../../../composables/useStrategyView.js';
 import { useStrategyList } from '../../../composables/useStrategyList.js';
 import { useUiStore } from '../../../stores/ui.js';
 
@@ -48,22 +54,37 @@ const any = computed(() => ({ value: '', label: t('strategy.look.any') }));
 const choices = (name) => [any.value, ...optionsFrom(meta.value?.[name], locale.value)];
 const orders = computed(() => [{ value: '', label: word('newest') }, { value: 'relevance', label: word('best') }]);
 
-const fits = (one) => (one.relevance === null
-    ? word('noFit')
-    : word('fit', { strength: said(one.strength, locale.value), value: pointsOf(one.relevance, locale.value), share: shareOf(one.coverage, locale.value) }));
+/** Everything there is, whatever the list under it is narrowed to; of one research where the page was opened for that. */
+const lately = useStrategyResource((ask) => ask('/finds', { per_page: 100, ...(filters.value.run_id ? { run_id: filters.value.run_id } : {}) }), { also: () => filters.value.run_id });
+const all = computed(() => lately.data.value?.data ?? []);
+const nameOf = (one) => inLocale(one, 'name', locale.value);
+const ANSWERS = { confirmed: 'yes', suggested: 'waits' };
+const answerOf = ({ decision }) => ANSWERS[decision.code] ?? 'no';
+const field = computed(() => all.value.map((one) => ({
+    id: one.id, to: `/strategy/finds/${one.id}`, answer: answerOf(one), fit: one.relevance === null ? null : Number(one.relevance),
+    name: [nameOf(one), one.relevance === null ? word('noFit') : `${pointsOf(one.relevance, locale.value)} ${word('outOf')}`, said(one.decision, locale.value)].join('. '),
+})));
+const legend = computed(() => ['yes', 'waits', 'no'].filter((key) => all.value.some((one) => answerOf(one) === key)).map((key) => ({ key, name: word(`answers.${key}`) })));
+/** The one that fits best of those nobody has answered. */
+const waiting = computed(() => all.value.filter((one) => answerOf(one) === 'waits').sort((some, other) => Number(other.relevance ?? -1) - Number(some.relevance ?? -1)));
+const first = computed(() => waiting.value.slice(0, 1).map((one) => ({ key: one.id, kind: said(one.decision, locale.value), title: nameOf(one), to: `/strategy/finds/${one.id}`, note: isolateFigures([formatFacts([said(one.kind, locale.value), one.host], locale.value), ...sentencesOf(one.why, locale.value).slice(0, 2)].map((line) => line.replace(/\.$/, '')).join('. ')) })));
+const yes = computed(() => all.value.filter((one) => answerOf(one) === 'yes').length);
+const isWaiting = computed(() => lately.data.value === null && lately.error.value === null);
+
 /** Enough to know which one to open. The page of a find says all of it. */
-const lines = (all, most) => sentencesOf(all, locale.value).slice(0, most).join(' ');
-const rows = computed(() => list.rows.value.map((one) => ({
-    key: one.id, name: inLocale(one, 'name', locale.value), to: `/strategy/finds/${one.id}`, state: said(one.decision, locale.value), tone: DECISION_TONES[one.decision.code],
+const lines = (some, most) => sentencesOf(some, locale.value).slice(0, most).join(' ');
+const rowOf = (one) => ({
+    key: one.id, name: nameOf(one), to: `/strategy/finds/${one.id}`, state: said(one.decision, locale.value), tone: DECISION_TONES[one.decision.code], fit: one.relevance === null ? null : pointsOf(one.relevance, locale.value),
     about: [
-        [said(one.kind, locale.value), one.host, word('foundOn', { day: formatDate(one.found_on, locale.value) })].filter(Boolean).join('. '),
-        fits(one),
-        one.strength.code === 'weak' ? word('weak') : null,
+        [said(one.kind, locale.value), one.host, word('foundOn', { day: formatDate(one.found_on, locale.value) }), one.relevance === null ? null : word('known', { share: shareOf(one.coverage, locale.value) })].filter(Boolean).join('. '),
+        one.relevance === null ? word('noFit') : null,
         one.why.length > 0 ? word('for', { why: lines(one.why, 2) }) : null,
         one.against.length > 0 ? word('against', { why: lines(one.against, 1) }) : null,
         one.is_exploratory ? t('strategy.look.exploratory') : null,
     ],
-})));
+});
+const HUES = { strong: 'teal', weak: 'amber', set_aside: 'graphite' };
+const strengths = computed(() => (meta.value?.strengths ?? []).map((one) => ({ key: one.code, name: said(one, locale.value), means: one.code === 'weak' ? word('weak') : null, hue: HUES[one.code] ?? 'sky', open: one.code !== 'strong', rows: list.rows.value.filter(({ strength }) => strength.code === one.code).map(rowOf) })));
 
 async function matchAgain() {
     if (await run(() => center.post('/finds/match-again', {}))) useUiStore().toast(word('matching'), 'success');
@@ -78,9 +99,15 @@ async function matchAgain() {
     </template>
     <RefusalNote :reasons="refusals" />
 
+    <Gripping v-if="isWaiting || all.length > 0" form="step" :rows="[176, 150]" :wide="8">
+      <template #lead="{ grips }"><Tile rank="lead" :title="word('field')" :wide="12" :grips="grips" :loading="isWaiting"><FitField :finds="field" :label="word('field')" :ends="[word('least'), word('mostly')]" :unknown="word('unknown')" :legend="legend" /></Tile></template>
+      <template #beside="{ grips }"><NeedsYou v-if="!isWaiting" :title="word('answers.waits')" :items="first" :nothing="word('noneWaits')" :grips="grips" :more="first.length > 0 ? { label: word('waiting'), to: { path: '/strategy/finds', query: { decision: 'suggested' } } } : null" /></template>
+      <Tile :title="word('counted')" hue="teal" :wide="12" :loading="isWaiting"><p class="yes"><b class="num">{{ count(yes) }}</b><span>{{ isolateFigures(word('ofFound', { all: count(all.length) })) }}</span></p></Tile>
+    </Gripping>
+
     <CenterRegion :title="word('title')" :resource="resource">
       <div v-if="meta" class="tabs"><SegmentedTabs :options="tabs" :model-value="filters.strength" :aria-label="word('strength')" @update:model-value="set({ strength: $event })" /></div>
-      <FilterBar :hidden="[filters.kind, filters.closeness, filters.sort].filter(Boolean).length">
+      <FilterBar class="filters" :hidden="[filters.kind, filters.closeness, filters.sort].filter(Boolean).length">
         <SearchField id="finds-search" :label="word('search')" :model-value="filters.search" @update:model-value="set({ search: $event })" />
         <UiField :label="word('decision')" for-id="finds-decision"><UiSelect id="finds-decision" :options="choices('decisions')" :model-value="filters.decision" @update:model-value="set({ decision: $event })" /></UiField>
         <template #more>
@@ -90,7 +117,7 @@ async function matchAgain() {
         </template>
       </FilterBar>
       <p v-if="filters.run_id" class="note">{{ word('ofOneRun') }} <UiButton size="sm" variant="ghost" @click="set({ run_id: null })">{{ word('ofAll') }}</UiButton></p>
-      <RowList v-if="rows.length > 0" :rows="rows" />
+      <RowsByKind v-if="list.rows.value.length > 0" :kinds="strengths"><template #aside="{ row }"><span class="fit"><template v-if="row.fit !== null"><b class="num">{{ row.fit }}</b><small>{{ word('outOf') }}</small></template><small v-else>{{ word('unknown') }}</small></span></template></RowsByKind>
       <div v-else class="nothing">
         <p class="note">{{ isNarrowed ? t('strategy.parts.region.narrowed') : word('none') }}</p>
         <UiButton v-if="isNarrowed" size="sm" @click="clear()">{{ word('ofAll') }}</UiButton>
@@ -102,8 +129,14 @@ async function matchAgain() {
 </template>
 
 <style scoped>
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text); }
 .tabs { margin-block-end: var(--space-3); max-width: 100%; overflow-x: auto; }
+.filters { margin-block-end: var(--space-4); }
 .note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .nothing { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding-block: var(--space-3); }
+.yes { display: flex; align-items: baseline; gap: var(--space-2); margin: auto 0 0; font-size: var(--type-2); }
+.yes b { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.fit { display: inline-grid; justify-items: end; line-height: var(--leading-tight); }
+.fit b { font-size: var(--type-3); font-weight: var(--weight-lead); }
+.fit small { font-size: var(--type-0); color: var(--text-3); white-space: nowrap; }
 </style>

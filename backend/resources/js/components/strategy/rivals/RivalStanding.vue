@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import DecisionBar from '../DecisionBar.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import StatusChip from '../../StatusChip.vue';
+import { formatFacts } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { labelOf, PARTY_TONES } from '../../../lib/strategy/rivals.js';
 import { useAuthStore } from '../../../stores/auth.js';
@@ -21,7 +22,7 @@ const state = computed(() => props.rival.state.value);
 
 const acts = computed(() => {
     if (!auth.can('strategy.evaluate_sources') || state.value === 'merged') return [];
-    const twins = props.rival.may_be_the_same.map(({ id, name: called, domain }) => ({ value: id, label: [called, domain].filter(Boolean).join(', ') }));
+    const twins = props.rival.may_be_the_same.map(({ id, name: called, domain }) => ({ value: id, label: formatFacts([called, domain], locale.value) }));
 
     return [
         state.value === 'confirmed' ? null : { key: 'confirm', label: word('confirm'), main: true },

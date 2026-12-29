@@ -3,6 +3,7 @@
 import { computed } from 'vue';
 import FirstFew from '../../FirstFew.vue';
 import { asWritten } from '../../../lib/bilingual.js';
+import { formatFacts } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useKnow } from '../../../composables/useKnow.js';
@@ -13,12 +14,12 @@ const props = defineProps({
     /** How many others this reader may not see. */
     hidden: { type: Number, default: 0 },
 });
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const know = useKnow();
 const word = (key, more) => t(`strategy.know.changes.${key}`, more);
 
 const rows = computed(() => props.changes.map(({ section, what, key, before, after }) => {
-    const said = (one) => { const words = know.wordsOf({ ...one, section }); return [words.text ?? t('strategy.parts.notKnown'), ...words.notes].map(asWritten).join(', '); };
+    const said = (one) => { const words = know.wordsOf({ ...one, section }); return formatFacts([words.text ?? t('strategy.parts.notKnown'), ...words.notes].map(asWritten), locale.value); };
     const market = (after ?? before).market;
     // The same words can stand on something else now: a paper instead of somebody's word.
     const isSame = what === 'changed' && said(before) === said(after);
@@ -54,7 +55,7 @@ const rows = computed(() => props.changes.map(({ section, what, key, before, aft
 .changes ul { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
 .changes li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .changes li p { margin: 0; }
-.mark { inline-size: 26px; block-size: 26px; border-radius: 9px; background: var(--teal-hue); }
+.mark { inline-size: 26px; block-size: 26px; border-radius: var(--corner-inner); background: var(--teal-hue); }
 .is-changed .mark { background: linear-gradient(135deg, var(--rest-lit) 50%, var(--azure-hue) 50%); }
 .is-removed .mark { background: repeating-linear-gradient(135deg, var(--coral-hue) 0 2px, transparent 2px 6px); }
 .head b { font-size: var(--type-2); font-weight: var(--weight-name); }

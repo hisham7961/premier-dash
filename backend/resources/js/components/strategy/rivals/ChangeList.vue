@@ -16,8 +16,8 @@ import PriceMove from './PriceMove.vue';
 import TablePager from '../../TablePager.vue';
 import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
-import UiIcon from '../../UiIcon.vue';
 import UiField from '../../UiField.vue';
+import UiIcon from '../../UiIcon.vue';
 import UiInput from '../../UiInput.vue';
 import UiSelect from '../../UiSelect.vue';
 import { changeAsMatter, DIMENSIONS, inTheWayOfThePage, labelOf } from '../../../lib/strategy/rivals.js';
@@ -27,8 +27,8 @@ import { isolateFigures } from '../../figureText.js';
 import { sentenceOf, sentencesOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useRivalForms } from '../../../composables/useRivalForms.js';
-import { useStrategyResource } from '../../../composables/useStrategyView.js';
 import { useStrategyList } from '../../../composables/useStrategyList.js';
+import { useStrategyResource } from '../../../composables/useStrategyView.js';
 
 const props = defineProps({
     /** Of one competitor only. */
@@ -76,7 +76,7 @@ const days = computed(() => {
     <template #lead="{ grips }">
       <Tile rank="lead" :title="word('line')" :wide="12" :grips="grips">
         <MoveLine class="moves" :items="drawn" :label="word('line')" />
-        <template #foot><p class="key"><span class="key__up">▲ {{ word('up') }}</span><span class="key__down">▼ {{ word('down') }}</span><span class="key__offer"><i aria-hidden="true" />{{ word('offer') }}</span><span class="key__other"><i aria-hidden="true" />{{ word('other') }}</span></p></template>
+        <template #foot><p class="key"><span class="key__up"><UiIcon name="up" :size="13" /> {{ word('up') }}</span><span class="key__down"><UiIcon name="down" :size="13" /> {{ word('down') }}</span><span class="key__offer"><i aria-hidden="true" />{{ word('offer') }}</span><span class="key__other"><i aria-hidden="true" />{{ word('other') }}</span></p></template>
       </Tile>
     </template>
     <template #beside="{ grips }">
@@ -122,21 +122,21 @@ const days = computed(() => {
 .key span { display: inline-flex; align-items: center; gap: var(--space-2); }
 .key__up { color: var(--teal-ink); }
 .key__down { color: var(--coral-ink); }
-.key i { inline-size: 12px; block-size: 12px; border-radius: 50%; background: var(--sky-hue); }
+.key i { inline-size: 12px; block-size: 12px; border-radius: var(--corner-pill); background: var(--sky-hue); }
 .key__offer i { background: repeating-linear-gradient(135deg, var(--coral-hue) 0 2px, transparent 2px 4px); }
 .movers { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); }
 .movers li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 1.5rem; align-items: center; gap: var(--space-3); }
-.movers a { overflow: hidden; color: var(--text); font-weight: var(--weight-word); text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
+.movers a { color: var(--text); font-weight: var(--weight-word); line-height: var(--leading-head); text-decoration: none; overflow-wrap: anywhere; }
 .movers a:hover, .days__name:hover { text-decoration: underline; }
 .movers li > i { display: block; }
-.movers i i { display: block; block-size: 14px; border-radius: 7px; background: var(--sky-hue); }
+.movers i i { display: block; block-size: 14px; border-radius: var(--corner-inner); background: var(--sky-hue); }
 .movers b { font-weight: var(--weight-figure); text-align: end; }
 .days { display: grid; gap: var(--space-5); }
 .days__one { display: grid; gap: var(--space-2); }
 .days h3 { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
 .days ol { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .days li { display: grid; gap: var(--space-1) var(--space-4); align-items: center; padding: var(--space-3) var(--space-4); border-radius: var(--corner-inner); background: var(--up); }
-.days__heavy { display: inline-block; inline-size: 10px; block-size: 10px; margin-inline-end: var(--space-2); border-radius: 50%; background: var(--signal-ink); }
+.days__heavy { display: inline-block; inline-size: 10px; block-size: 10px; margin-inline-end: var(--space-2); border-radius: var(--corner-pill); background: var(--signal-ink); }
 .days__says { min-inline-size: 0; }
 .days__name { color: var(--text); font-size: var(--type-2); font-weight: var(--weight-word); line-height: var(--leading-head); text-decoration: none; overflow-wrap: anywhere; }
 .days__says > p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }

@@ -36,7 +36,7 @@ const shown = computed(() => all.value.filter((one) => !nothings.value.includes(
       <li v-for="one in shown" :key="one.key" class="long__one">
         <span class="long__name"><OpenableName :to="one.link"><bdi>{{ one.name }}</bdi></OpenableName></span>
         <span class="long__track" :class="{ 'long__track--none': one.length === null }" aria-hidden="true"><i v-if="one.length !== null" :class="{ 'is-below': one.isBelow }" :style="{ inlineSize: `${Math.max(1.5, one.length)}%` }" /></span>
-        <span class="long__value big"><ViewFigure :metric="one.value" /></span>
+        <span class="long__value"><ViewFigure :metric="one.value" /></span>
       </li>
     </ol>
     <p v-if="nothings.length > 0" class="long__none">{{ t('enterprise.ground.noneOf', { names: isolateFigures(formatList(nothings.map(({ name }) => name), locale)) }) }}</p>
@@ -57,7 +57,7 @@ const shown = computed(() => all.value.filter((one) => !nothings.value.includes(
 .long__track i { display: block; block-size: 100%; border-radius: var(--corner-inner); background: var(--hue); }
 .long__track i.is-below { border: 1px solid var(--coral-hue); background: repeating-linear-gradient(135deg, var(--coral-hue) 0 2px, transparent 2px 7px); }
 .long__track--none { block-size: 0; border-block-start: 1px dashed var(--edge); }
-.long__value { font-size: var(--type-1); white-space: nowrap; text-align: var(--side-of-figures); }
+.long__value { font-size: var(--type-1); font-weight: var(--weight-figure); white-space: nowrap; text-align: var(--side-of-figures); }
 @container (max-width: 460px) {
     .long__unknown { display: flex; align-items: center; gap: var(--space-2); }
 .long__unknown i { flex: none; inline-size: 34px; block-size: 14px; border-radius: var(--corner-mark); background: repeating-linear-gradient(135deg, var(--text-3) 0 1.5px, transparent 1.5px 5px); }
