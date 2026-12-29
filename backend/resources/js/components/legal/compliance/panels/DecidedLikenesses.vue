@@ -3,13 +3,11 @@
  * What somebody decided about each similar name: who it was compared with, what was decided, by whom,
  * when and why.
  *
- * A party confirmed to be the listed one stands first and stays marked until somebody takes the mark
- * off and says why. Its risk is opened and closed on the register of risks. A name set aside is said
+ * It draws no ground of its own: what still asks something stands on a block of coral, what is settled on the sheet, folded. A party
+ * confirmed to be the listed one stays marked until somebody takes the mark off and says why. Its risk is opened and closed on the register of risks. A name set aside is said
  * to be somebody else, and never to be clear.
  */
-import { computed } from 'vue';
 import FoldedPart from '../../FoldedPart.vue';
-import PageSection from '../../../PageSection.vue';
 import StatusChip from '../../../StatusChip.vue';
 import UiButton from '../../../UiButton.vue';
 import { compliance as api } from '../../../../api/endpoints.js';
@@ -26,14 +24,12 @@ const props = defineProps({
     /** `meta.decisions` and `meta.words` of the comparisons. */
     decisions: { type: Array, required: true },
     words: { type: Object, required: true },
+    /** They are settled: behind a line that says how many. */
+    folded: { type: Boolean, default: false },
 });
 
 const { t, locale } = useI18n();
 const auth = useAuthStore();
-
-/** What still asks something of somebody, before what was set aside. */
-const standing = computed(() => props.decisions.filter((one) => one.marked || one.adjudication === 'inconclusive'));
-const settled = computed(() => props.decisions.filter((one) => !standing.value.includes(one)));
 
 /** One whose mark was taken off is no longer said in the colour of one that stands. */
 const toneFor = (one) => (one.lifted ? 'neutral' : toneOf(one.adjudication));
@@ -62,57 +58,41 @@ const lift = (one) => props.actions.ask({
 </script>
 
 <template>
-  <PageSection :title="t('legal.compliance.screening.decided')">
-    <template v-for="group in [{ key: 'standing', rows: standing, folded: false }, { key: 'settled', rows: settled, folded: true }]" :key="group.key">
-      <component
-        :is="group.folded ? FoldedPart : 'div'"
-        v-if="group.rows.length > 0"
-        :label="group.folded ? t('legal.compliance.screening.settled', { n: formatNumber(group.rows.length, { locale }) }) : undefined"
-      >
-        <ul class="said">
-          <li v-for="one in group.rows" :key="one.id">
-            <div class="said__what">
-              <p class="said__who">
-                <bdi class="said__name">{{ one.subject_label }}</bdi>
-                <span class="said__as">{{ wordFor(words.subject_kinds, one.subject_kind, locale) }}</span>
-                <StatusChip :tone="toneFor(one)" :label="wordFor(words.adjudications, one.adjudication, locale)" />
-              </p>
-              <p v-for="line in lines(one)" :key="line" class="said__line">{{ isolateFigures(line) }}</p>
-              <blockquote class="said__why" dir="auto">{{ one.reason }}</blockquote>
-              <template v-if="one.lifted">
-                <p class="said__line">{{ isolateFigures(t('legal.compliance.screening.liftedBy', { name: quoted(one.lifted.by), when: formatDateTime(one.lifted.at, locale) })) }}</p>
-                <blockquote class="said__why" dir="auto">{{ one.lifted.reason }}</blockquote>
-              </template>
-              <router-link v-if="one.open_risk_id ?? one.risk_id" class="said__go" :to="`/legal/risks/${one.open_risk_id ?? one.risk_id}?entity=${entity}`">{{ t('legal.compliance.listed.risk') }}</router-link>
-            </div>
-            <div v-if="one.marked" class="said__acts">
-              <UiButton v-if="!one.open_risk_id && actions.mayWrite.value" size="sm" variant="primary" @click="recordRisk(one)">{{ t('legal.compliance.screening.recordRisk') }}</UiButton>
-              <UiButton v-if="auth.can('legal.approve_actions')" size="sm" variant="ghost" @click="lift(one)">{{ t('legal.compliance.screening.lift') }}</UiButton>
-            </div>
-          </li>
-        </ul>
-      </component>
-    </template>
-  </PageSection>
+  <component :is="folded ? FoldedPart : 'div'" :label="folded ? t('legal.compliance.screening.settled', { n: formatNumber(decisions.length, { locale }) }) : undefined">
+    <ul class="said">
+      <li v-for="one in decisions" :key="one.id">
+        <div class="said__what">
+          <p class="said__who">
+            <bdi class="said__name">{{ one.subject_label }}</bdi>
+            <span class="said__as">{{ wordFor(words.subject_kinds, one.subject_kind, locale) }}</span>
+            <StatusChip :tone="toneFor(one)" :label="wordFor(words.adjudications, one.adjudication, locale)" />
+          </p>
+          <p v-for="line in lines(one)" :key="line" class="said__line">{{ isolateFigures(line) }}</p>
+          <blockquote class="said__why" dir="auto">{{ one.reason }}</blockquote>
+          <template v-if="one.lifted">
+            <p class="said__line">{{ isolateFigures(t('legal.compliance.screening.liftedBy', { name: quoted(one.lifted.by), when: formatDateTime(one.lifted.at, locale) })) }}</p>
+            <blockquote class="said__why" dir="auto">{{ one.lifted.reason }}</blockquote>
+          </template>
+          <router-link v-if="one.open_risk_id ?? one.risk_id" class="said__go" :to="`/legal/risks/${one.open_risk_id ?? one.risk_id}?entity=${entity}`">{{ t('legal.compliance.listed.risk') }}</router-link>
+        </div>
+        <div v-if="one.marked" class="said__acts">
+          <UiButton v-if="!one.open_risk_id && actions.mayWrite.value" size="sm" variant="primary" @click="recordRisk(one)">{{ t('legal.compliance.screening.recordRisk') }}</UiButton>
+          <UiButton v-if="auth.can('legal.approve_actions')" size="sm" variant="ghost" @click="lift(one)">{{ t('legal.compliance.screening.lift') }}</UiButton>
+        </div>
+      </li>
+    </ul>
+  </component>
 </template>
 
 <style scoped>
-.said {
-    container-type: inline-size;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-}
-.said li { display: grid; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-4); }
-.said li + li { border-block-start: 1px solid var(--border); }
+.said { container-type: inline-size; display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.said li { display: grid; gap: var(--space-2) var(--space-4); }
 .said p { margin: 0; }
 .said__what { min-width: 0; max-width: 46rem; }
 .said__who { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); font-size: var(--type-2); line-height: var(--leading-body); color: var(--text); }
-.said__name { font-weight: 500; overflow-wrap: anywhere; }
-.said__as { font-size: var(--type-1); color: var(--text-muted); }
-.said__line { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.said__name { font-weight: var(--weight-name); overflow-wrap: anywhere; }
+.said__as { font-size: var(--type-1); color: var(--text-2); }
+.said__line { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .said__why {
     margin: var(--space-1) 0;
     padding-inline-start: var(--space-3);
@@ -120,9 +100,9 @@ const lift = (one) => props.actions.ask({
     line-height: var(--leading-body);
     color: var(--text);
     overflow-wrap: anywhere;
-    border-inline-start: 2px solid var(--border-strong);
+    border-inline-start: 2px solid currentcolor;
 }
-.said__go { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.said__go { font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text); text-decoration-line: underline; }
 .said__acts { display: flex; flex-wrap: wrap; align-content: start; gap: var(--space-2); }
 @container (min-width: 33rem) {
     .said li { grid-template-columns: minmax(0, 1fr) auto; }

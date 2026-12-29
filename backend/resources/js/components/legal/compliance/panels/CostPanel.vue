@@ -3,18 +3,21 @@
  * What legal work cost, what is owed for it, and what the recorded months say about the next ones.
  *
  * Spent, owed and forecast are three different kinds of figure. They stand beside one another and are
- * added to nothing.
+ * added to nothing. What was spent leads, over what it was spent for; what is owed stands beside it and the forecast under that.
+ * The budget of the year and every cost that was written down follow.
  */
 import { computed, ref, watch } from 'vue';
 import CostBudget from './CostBudget.vue';
 import DataTable from '../../../DataTable.vue';
-import FigureStrip from '../../../FigureStrip.vue';
-import LeadFigure from '../../../LeadFigure.vue';
+import DotCount from '../../../layout/DotCount.vue';
+import FigureText from '../../../ui/FigureText.vue';
+import Gripping from '../../../layout/Gripping.vue';
 import MoneyText from '../../../MoneyText.vue';
-import PageSection from '../../../PageSection.vue';
 import ResourceState from '../../../ResourceState.vue';
+import Sheet from '../../../layout/Sheet.vue';
 import StateBlock from '../../../StateBlock.vue';
 import TablePager from '../../../TablePager.vue';
+import Tile from '../../../layout/Tile.vue';
 import UiButton from '../../../UiButton.vue';
 import MethodsTried from './MethodsTried.vue';
 import { compliance as api } from '../../../../api/endpoints.js';
@@ -23,7 +26,7 @@ import { useAuthStore } from '../../../../stores/auth.js';
 import { useI18n } from '../../../../i18n/index.js';
 import { pagerOf, said, together, wordFor } from '../../../../lib/compliance.js';
 import { costFields, costHeld, costPayload } from '../../../../lib/complianceForms.js';
-import { formatDate } from '../../../../lib/format.js';
+import { formatDate, formatNumber } from '../../../../lib/format.js';
 
 const props = defineProps({
     entity: { type: Number, required: true },
@@ -50,14 +53,11 @@ const columns = computed(() => [
     { key: 'amount', label: t('legal.compliance.cost.amount'), numeric: true },
     ...(props.actions.mayWrite.value ? [{ key: 'do', label: t('legal.compliance.actions') }] : []),
 ]);
-const others = computed(() => {
-    const { committed, forecast } = costs.data.value.data;
-
-    return [
-        { key: 'committed', label: t('legal.compliance.cost.committed'), metric: committed },
-        { key: 'forecast', label: t('legal.compliance.cost.forecast', { months: costs.data.value.meta.horizon_months }), metric: forecast },
-    ];
-});
+const sums = computed(() => costs.data.value.data);
+/** What it was spent for: how many costs of each kind, the most first. */
+const kinds = computed(() => Object.entries(sums.value.incurred.meta?.rows_by_category ?? {}).sort((a, b) => b[1] - a[1])
+    .map(([key, n]) => ({ key, n, name: wordFor(meta.value.categories ?? [], key, locale.value) })));
+const mostOfKind = computed(() => Math.max(1, ...kinds.value.map(({ n }) => n)));
 const about = (row) => together([
     said(row, locale.value, 'description'),
     row.obligation && said(row.obligation, locale.value, 'title'),
@@ -83,21 +83,32 @@ const remove = (row) => props.actions.ask({
 
 <template>
   <ResourceState :resource="costs" :rows="3">
-    <StateBlock v-if="costs.data.value.data.currency === null" state="empty" :title="t('legal.compliance.cost.noCurrency')" :body="said(costs.data.value.meta, locale, 'reason')" />
-    <template v-else>
-      <LeadFigure :label="t('legal.compliance.cost.incurred')" :metric="costs.data.value.data.incurred">
-        <p class="line">{{ t('legal.compliance.cost.since', { date: formatDate(costs.data.value.data.window.from, locale) }) }}</p>
-        <p class="line">{{ t('legal.compliance.cost.apart') }}</p>
-      </LeadFigure>
-      <FigureStrip :figures="others" basis />
-      <MethodsTried :metric="costs.data.value.data.forecast" />
-    </template>
+    <StateBlock v-if="sums.currency === null" state="empty" :title="t('legal.compliance.cost.noCurrency')" :body="said(costs.data.value.meta, locale, 'reason')" />
+    <Gripping v-else form="step" :wide="7" :rows="[130, 130]">
+      <template #lead="{ grips }">
+        <Tile rank="lead" :title="t('legal.compliance.cost.incurred')" :wide="12" :grips="grips">
+          <p class="figure"><FigureText :metric="sums.incurred" kind="money" reason /></p>
+          <p class="line">{{ t('legal.compliance.cost.since', { date: formatDate(sums.window.from, locale) }) }}</p>
+          <p class="line">{{ t('legal.compliance.cost.apart') }}</p>
+          <ul v-if="kinds.length > 0 && meta.categories" class="kinds">
+            <li v-for="kind in kinds" :key="kind.key"><span>{{ kind.name }}</span><DotCount :count="kind.n" :of="mostOfKind" hue="sky" /><span class="num">{{ formatNumber(kind.n, { locale }) }}</span></li>
+          </ul>
+        </Tile>
+      </template>
+      <template #beside="{ grips }">
+        <Tile hue="amber" :title="t('legal.compliance.cost.committed')" :grips="grips"><p class="next"><FigureText :metric="sums.committed" kind="money" reason /></p></Tile>
+      </template>
+      <Tile :title="t('legal.compliance.cost.forecast', { months: costs.data.value.meta.horizon_months })">
+        <p class="next" :class="{ 'next--word': sums.forecast.state !== 'ok' }"><FigureText :metric="sums.forecast" kind="money" reason /></p>
+        <MethodsTried :metric="sums.forecast" />
+      </Tile>
+    </Gripping>
   </ResourceState>
 
   <CostBudget v-if="auth.can('targets.view') && auth.can('finance.view_expenses')" :entity="entity" :actions="actions" :version="version" />
 
-  <PageSection :title="t('legal.compliance.cost.entries')" framed>
-    <template v-if="actions.mayWrite.value && entries.state.value === 'ready'" #actions><UiButton size="sm" @click="write()">{{ t('legal.compliance.cost.add') }}</UiButton></template>
+  <Sheet :title="t('legal.compliance.cost.entries')">
+    <template v-if="actions.mayWrite.value && entries.state.value === 'ready'" #acts><UiButton size="sm" @click="write()">{{ t('legal.compliance.cost.add') }}</UiButton></template>
     <ResourceState :resource="entries" :rows="4">
       <DataTable :columns="columns" :rows="rows" :empty-text="t('legal.compliance.cost.none')">
         <template #cell-category="{ row }">
@@ -119,11 +130,16 @@ const remove = (row) => props.actions.ask({
       </DataTable>
       <TablePager v-if="(meta.pages ?? 1) > 1" :meta="pagerOf(meta)" @page="page = $event" @per-page="perPage = $event" />
     </ResourceState>
-  </PageSection>
+  </Sheet>
 </template>
 
 <style scoped>
-.line { margin: 0; }
-.quiet { display: block; font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
+.figure { margin: 0; font-size: var(--type-6); line-height: var(--leading-tight); font-weight: var(--weight-lead); color: var(--text); }
+.next { margin: 0; font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-lead); color: var(--text); }
+.next--word { font-size: var(--type-1); line-height: var(--leading-read); font-weight: var(--weight-text); color: var(--text-2); }
+.line { margin: 0; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); }
+.kinds { display: grid; gap: var(--space-2); margin: auto 0 0; padding: var(--space-5) 0 0; list-style: none; font-size: var(--type-1); color: var(--text); }
+.kinds li { display: grid; grid-template-columns: minmax(6rem, 11rem) minmax(0, 1fr) auto; align-items: center; gap: var(--space-4); }
+.quiet { display: block; font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-2); }
 .do { display: inline-flex; gap: var(--space-1); }
 </style>
