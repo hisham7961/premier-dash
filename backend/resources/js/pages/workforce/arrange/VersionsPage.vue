@@ -3,6 +3,8 @@
 import { computed, nextTick, ref, watch } from 'vue';
 import HousePlan from '../../../components/workforce/arrange/HousePlan.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
+import ResourceState from '../../../components/ResourceState.vue';
+import SegmentedTabs from '../../../components/SegmentedTabs.vue';
 import TablePager from '../../../components/TablePager.vue';
 import UiButton from '../../../components/UiButton.vue';
 import UiField from '../../../components/UiField.vue';
@@ -55,6 +57,7 @@ function beside(one) {
     nextTick(() => shown.value?.$el?.scrollIntoView?.({ block: 'start' }));
 }
 const told = computed(() => compared.data.value?.data ?? null);
+const floorOf = (room) => ['to', 'from'].map((side) => told.value[side].layout.floors.find((one) => one.rooms.some(({ id }) => id === room))?.id).find(Boolean) ?? null;
 const lines = computed(() => {
     if (told.value === null) return [];
     const [before, after] = ['from', 'to'].map((side) => namesIn(told.value[side].layout, locale.value));
@@ -62,27 +65,50 @@ const lines = computed(() => {
     const { floors, rooms, building } = told.value;
 
     return [
-        ...floors.added.map((id) => word('floorAdded', { name: nameOf(id) })), ...floors.removed.map((id) => word('floorRemoved', { name: nameOf(id) })),
-        ...building.map((what) => word(`building.${what}`)).filter(Boolean),
-        ...rooms.map((one) => `${nameOf(one.room)}: ${formatList(one.changes.map((change) => word(`change.${change}`)), locale.value)}${one.desks.from !== one.desks.to ? `, ${word('desks', { from: formatNumber(one.desks.from ?? 0), to: formatNumber(one.desks.to ?? 0) })}` : ''}`),
+        ...floors.added.map((id) => ({ key: id, floor: id, said: word('floorAdded', { name: nameOf(id) }) })), ...floors.removed.map((id) => ({ key: id, floor: id, said: word('floorRemoved', { name: nameOf(id) }) })),
+        ...building.map((what) => ({ key: what, said: word(`building.${what}`) })).filter(({ said }) => Boolean(said)),
+        ...rooms.map((one) => ({ key: one.room, room: one.room, floor: floorOf(one.room), said: `${nameOf(one.room)}: ${formatList(one.changes.map((change) => word(`change.${change}`)), locale.value)}${one.desks.from !== one.desks.to ? `, ${word('desks', { from: formatNumber(one.desks.from ?? 0), to: formatNumber(one.desks.to ?? 0) })}` : ''}` })),
     ];
 });
+/** The rooms that differ, marked in both plans, and the one whose line was pressed. */
+const marked = computed(() => new Set((told.value?.rooms ?? []).map(({ room }) => room)));
+const asked = ref(null);
+/** One choice of the floor for both plans. It begins where something changed. */
+const floor = ref(null);
+const floors = computed(() => { const all = new Map(); for (const side of ['to', 'from']) for (const one of told.value?.[side].layout.floors ?? []) if (!all.has(one.id)) all.set(one.id, inLocale(one, 'label', locale.value) || one.id); return [...all].map(([value, label]) => ({ value, label })); });
+const has = (side) => told.value[side].layout.floors.some(({ id }) => id === floor.value);
+watch(told, (now) => { asked.value = null; floor.value = now === null ? null : lines.value.find((line) => line.floor)?.floor ?? floors.value[0]?.value ?? null; }, { immediate: true });
+function go(line) { floor.value = line.floor; asked.value = line.room ?? null; }
 </script>
 
 <template>
   <WorkforcePage :title="t('workforce.arrange.pages.versions')" :subtitle="word('subtitle')">
-    <WorkforceRegion :title="word('compare')" :subtitle="word('compareHow')">
-      <div class="pick">
-        <UiField :label="word('from')" for-id="v-from"><UiSelect id="v-from" :model-value="list.filters.value.older" :options="numbers" :placeholder="word('choose')" @update:model-value="(older) => list.set({ older })" /></UiField>
-        <UiField :label="word('to')" for-id="v-to"><UiSelect id="v-to" :model-value="list.filters.value.newer" :options="numbers" :placeholder="word('choose')" @update:model-value="(newer) => list.set({ newer })" /></UiField>
-      </div>
-    </WorkforceRegion>
-    <WorkforceRegion v-if="both" ref="shown" class="shown" :title="word('between')" :resource="compared">
-      <div v-if="told" class="between">
-        <p v-if="lines.length === 0">{{ word('same') }}</p>
-        <ul v-else class="between__lines"><li v-for="(line, n) in lines" :key="n">{{ isolateFigures(line) }}</li></ul>
-        <div class="between__two">
-          <section v-for="side in ['from', 'to']" :key="side"><h3>{{ isolateFigures(word('one', { n: formatNumber(told[side].version.number) })) }}</h3><HousePlan :layout="told[side].layout" :label="word('one', { n: formatNumber(told[side].version.number) })" /></section>
+    <WorkforceRegion ref="shown" class="shown" :title="word('compare')" :subtitle="word('compareHow')">
+      <div class="compare" :class="{ 'compare--both': both }">
+        <div class="compare__side">
+          <div class="pick">
+            <UiField :label="word('from')" for-id="v-from"><UiSelect id="v-from" :model-value="list.filters.value.older" :options="numbers" :placeholder="word('choose')" @update:model-value="(older) => list.set({ older })" /></UiField>
+            <UiField :label="word('to')" for-id="v-to"><UiSelect id="v-to" :model-value="list.filters.value.newer" :options="numbers" :placeholder="word('choose')" @update:model-value="(newer) => list.set({ newer })" /></UiField>
+          </div>
+          <template v-if="both">
+            <h3>{{ word('between') }}</h3>
+            <ResourceState :resource="compared" :rows="3">
+              <p v-if="lines.length === 0">{{ word('same') }}</p>
+              <ul v-else class="lines">
+                <li v-for="line in lines" :key="line.key"><button v-if="line.floor" type="button" class="lines__one" :aria-pressed="line.room ? asked === line.room : undefined" @click="go(line)">{{ isolateFigures(line.said) }}</button><p v-else class="lines__one">{{ isolateFigures(line.said) }}</p></li>
+              </ul>
+            </ResourceState>
+          </template>
+        </div>
+        <div v-if="both && told" class="compare__plans">
+          <SegmentedTabs v-if="floors.length > 1" v-model="floor" :options="floors" :aria-label="t('workforce.arrange.rooms.floors')" />
+          <div class="compare__two">
+            <section v-for="side in ['from', 'to']" :key="side">
+              <h3>{{ isolateFigures(word('one', { n: formatNumber(told[side].version.number) })) }}</h3>
+              <HousePlan v-if="has(side)" bare :floor="floor" :layout="told[side].layout" :marked="marked" :chosen="asked" :label="word('one', { n: formatNumber(told[side].version.number) })" />
+              <p v-else>{{ word(side === 'from' ? 'floorAdded' : 'floorRemoved', { name: floors.find(({ value }) => value === floor)?.label ?? '' }) }}</p>
+            </section>
+          </div>
         </div>
       </div>
     </WorkforceRegion>
@@ -108,23 +134,30 @@ const lines = computed(() => {
 </template>
 
 <style scoped>
-.pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 260px)); gap: var(--space-3) var(--space-4); }
 .shown { scroll-margin-block-start: 140px; }
-.between { display: grid; gap: var(--space-4); }
-.between p { margin: 0; }
-.between__lines { margin: 0; padding-inline-start: var(--space-4); font-size: var(--type-1); line-height: var(--leading-read); }
-.between__two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--space-2); }
-.between__two > section { padding: var(--space-4) var(--space-5) var(--space-6); border-radius: var(--corner-tile); background: radial-gradient(75% 70% at 50% 45%, var(--hq-plan-ground-lit), var(--hq-plan-ground)); color: var(--hq-ink); }
+/* The choice and what it says on one side, both plans beside it, all of it in one window. */
+.compare { display: grid; gap: var(--space-5); }
+.compare__side { display: grid; align-content: start; gap: var(--space-3); min-width: 0; }
+.compare__side p, .compare__two p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 280px)); gap: var(--space-3) var(--space-4); }
+.lines { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.lines__one { width: 100%; padding: var(--space-2) var(--space-4); font: inherit; font-size: var(--type-1); line-height: var(--leading-body); text-align: start; color: var(--text); background: var(--control); border: 0; border-radius: var(--corner-small); overflow-wrap: anywhere; }
+button.lines__one { cursor: pointer; }
+button.lines__one:hover { background: var(--control-lit); }
+.lines__one[aria-pressed='true'], button.lines__one[aria-pressed='true']:hover { color: var(--on-bone); background: var(--bone); }
+.lines__one:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.compare__plans { display: grid; align-content: start; justify-items: start; gap: var(--space-3); min-width: 0; }
+.compare__two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--space-2); width: 100%; }
+.compare__two > section { min-width: 0; padding: var(--space-4) var(--space-4) var(--space-6); border-radius: var(--corner-tile); background: var(--hq-plan-sky); color: var(--hq-ink); }
+@media (min-width: 1000px) { .compare--both { grid-template-columns: 280px minmax(0, 1fr); } }
 h3 { margin: 0 0 var(--space-2); font-size: var(--type-3); font-weight: var(--weight-lead); }
-.versions { margin: 0; padding: 0; list-style: none; }
-.versions li { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-4); padding: var(--space-3) 0; }
+.versions { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.versions li { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-4); padding-block: var(--space-3); padding-inline: var(--space-5) var(--space-4); background: var(--control); border-radius: var(--corner-inner); }
 /* The number leads, and the version in force is a block of its own. */
 .versions__number { font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-lead); }
-.versions .versions__now { padding: var(--space-5); color: var(--hq-on-day); background: linear-gradient(165deg, var(--hq-day-a), var(--hq-day-b)); border: 0; border-radius: var(--corner-inner); }
+.versions .versions__now { grid-column: 1 / -1; padding: var(--space-5); color: var(--hq-on-day); background: var(--hq-day); border: 0; border-radius: var(--corner-inner); }
 .versions__now .versions__number { font-size: var(--type-6); }
-.versions .versions__now + li { border-block-start: 0; }
 .versions .versions__now small { color: inherit; }
-.versions li + li { border-block-start: 1px solid var(--border); }
 .versions p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .versions strong { margin-inline-start: var(--space-2); padding: var(--space-1) var(--space-3); border-radius: var(--corner-pill); background: var(--hq-on-day); color: var(--hq-day-a); font-size: var(--type-0); }
 .versions small { font-size: var(--type-0); color: var(--text-muted); }

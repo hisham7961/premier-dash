@@ -140,6 +140,24 @@ export function createStage(canvas, options = {}) {
         tellPlace();
     }
 
+    /** The room that is looked into from near: that of whoever or whatever is chosen. Its people alone carry signs then. */
+    function nearRoom() {
+        if (!chosen || !world || !current || next || tower?.on() || !rig.nearBy()) return null;
+        const room = world.rooms.get(chosen);
+        if (room) return room.floor === current.id ? room : null;
+        const at = people().find((p) => p.id === chosen);
+        return (at && current.rooms.find((r) => at.x >= r.x && at.x <= r.x + r.w && at.z >= r.z && at.z <= r.z + r.d)) ?? null;
+    }
+    /** Whose sign is drawn: from near only those of the room, and none that would lie half under a panel of the page. */
+    function signed(id, m) {
+        const room = near;
+        if (!room || id === chosen) return true;
+        if (m.x < room.x - 0.2 || m.x > room.x + room.w + 0.2 || m.z < room.z - 0.2 || m.z > room.z + room.d + 0.2) return false;
+        const [p, open] = [project(m.floor, m.x, 1.9, m.z), free()];
+        return p.x > open.x + 12 && p.x < open.x + open.w - 12 && p.y > open.y + 12 && p.y < open.y + open.h - 4;
+    }
+    let near = null;
+
     const watch = createWatch(step, (lower) => { step = lower; fitQuality(); });
 
     const invalidate = () => { wanted = true; if (!frame && !asleep && !lost && !closed && !document.hidden) frame = requestAnimationFrame(draw); };
@@ -240,7 +258,9 @@ export function createStage(canvas, options = {}) {
         if (relit) { relit = false; light_(); }
         if (whole && world && canvas.clientWidth) {
             marks.people(here);
-            if (ringsStale || chosen) { marks.rings(tower?.on() ? null : current.id, chosen, tower?.on() ? null : here.find((p) => p.id === chosen)); ringsStale = false; }
+            const was = near;
+            near = nearRoom();
+            if (ringsStale || chosen || near !== was) { marks.rings(tower?.on() ? null : current.id, chosen, tower?.on() ? null : here.find((p) => p.id === chosen), signed); ringsStale = false; }
             const care = STEPS[step];
             const all = outside() && tower.part() === 0; // tower: the lamps of every floor have their halo while the house stands whole
             if (all !== haloed) { haloed = all; halos(); glow.strength(light.mood().halo * (all ? 0.45 : 1)); } // from the street a lamp is a point, not a disc
@@ -522,6 +542,10 @@ export function createStage(canvas, options = {}) {
         floorSpots: () => (outside() ? tower.spots(free()) : []),
         /** So much of the picture lies under the panels of the page, in CSS pixels; the house glides into what is left. */
         setRims(next) { if (['top', 'right', 'bottom', 'left'].every((side) => (next[side] ?? 0) === rims[side])) return; rims = { top: 0, right: 0, bottom: 0, left: 0, ...next }; size(); if (still) { rig.jump(); tower?.street()?.jump(); } },
+        /** How high the head of whoever is there reaches. Their sign stands a little above it. */
+        reaches,
+        /** The room one looks into from near, or null where the whole floor or the house is seen. */
+        near: () => near?.id ?? null,
         tower: () => tower, // for the look tool and tests
         door(id, part) { if (rooms.door(id, part)) recast(); },
         lift(floorId, part) { if (rooms.lift(floorId, part)) recast(); },

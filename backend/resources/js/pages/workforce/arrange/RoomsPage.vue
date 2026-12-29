@@ -97,19 +97,19 @@ const arrange = () => run(async () => {
 .stands {
     --tall: max(380px, calc(100dvh - 428px));
     display: grid; grid-template-columns: minmax(0, 1fr) 316px; gap: var(--space-2); }
-.stands__house { min-width: 0; padding: var(--space-5) var(--space-5) var(--space-6); border-radius: var(--corner-tile); background: radial-gradient(75% 70% at 50% 45%, var(--hq-plan-ground-lit), var(--hq-plan-ground)); color: var(--hq-ink); }
+.stands__house { min-width: 0; padding: var(--space-5) var(--space-5) var(--space-6); border-radius: var(--corner-tile); background: var(--hq-plan-sky); color: var(--hq-ink); }
 .stands__house h2 { margin: 0 0 var(--space-3); font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-lead); }
 .stands__side { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 .stands__side p { margin: 0; overflow-wrap: anywhere; }
-.stands__version { flex: 1; display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); border-radius: var(--corner-tile); font-size: var(--type-2); line-height: var(--leading-read); font-weight: var(--weight-name); background: linear-gradient(165deg, var(--hq-day-a), var(--hq-day-b)); color: var(--hq-on-day); }
+.stands__version { flex: 1; display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); border-radius: var(--corner-tile); font-size: var(--type-2); line-height: var(--leading-read); font-weight: var(--weight-name); background: var(--hq-day); color: var(--hq-on-day); }
 .stands__size { font-size: var(--type-1); font-weight: 500; }
 .stands__version q { padding-block-start: var(--space-3); border-block-start: 1px solid currentColor; font-weight: 500; quotes: none; overflow-wrap: anywhere; }
 .stands__version ul { display: grid; gap: var(--space-2); margin: 0; padding-inline-start: var(--space-4); font-size: var(--type-1); font-weight: 500; }
 /* The number of the version, as large as the block has room. */
 .stands__number { margin-block: auto calc(-1 * var(--space-4)); padding-block-start: var(--space-3); font-size: calc(var(--type-7) * 1.9); line-height: var(--leading-tight); font-weight: var(--weight-lead); }
 .stands__draft { display: grid; gap: var(--space-3); }
-.stands__draft--open { padding: var(--space-5); border-radius: var(--corner-tile); font-size: var(--type-2); line-height: var(--leading-read); font-weight: var(--weight-name); background: linear-gradient(165deg, var(--hq-need-a), var(--hq-need-b)); color: var(--hq-on-need); }
-.stands__go { min-height: 48px; padding: var(--space-2) var(--space-5); font: inherit; font-size: var(--type-2); font-weight: var(--weight-lead); border: 0; border-radius: var(--corner-pill); cursor: pointer; color: var(--hq-on-need); background: linear-gradient(165deg, var(--hq-need-a), var(--hq-need-b)); transition: scale var(--time-quick); }
+.stands__draft--open { padding: var(--space-5); border-radius: var(--corner-tile); font-size: var(--type-2); line-height: var(--leading-read); font-weight: var(--weight-name); background: var(--hq-need); color: var(--hq-on-need); }
+.stands__go { min-height: 48px; padding: var(--space-2) var(--space-5); font: inherit; font-size: var(--type-2); font-weight: var(--weight-lead); border: 0; border-radius: var(--corner-pill); cursor: pointer; color: var(--hq-on-need); background: var(--hq-need); transition: scale var(--time-quick); }
 .stands__draft--open .stands__go { color: var(--hq-need-a); background: var(--hq-on-need); }
 .stands__go:hover { scale: 1.02; }
 .stands__go:focus-visible { outline: 3px solid var(--hq-ink); outline-offset: 2px; }

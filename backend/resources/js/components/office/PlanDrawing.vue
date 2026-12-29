@@ -14,6 +14,8 @@ const props = defineProps({
     seats: { type: Array, default: () => [] },
     /** The number of a chosen room. */
     chosen: { type: String, default: null },
+    /** Rooms that are told apart by an outline, as those that differ from another plan. */
+    marked: { type: Set, default: () => new Set() },
     /** Seats somebody works at now: the lamp of the desk is lit there, as in the model. */
     lit: { type: Set, default: () => new Set() },
     /** Rooms a meeting is held in now. */
@@ -64,7 +66,7 @@ const rugs = computed(() => pieces.value.filter(({ shape }) => shape === 'rug'))
     <polygon class="plan__floor" :points="points(floor.outline)" />
     <polygon class="plan__wooden" :points="points(floor.outline)" :fill="`url(#${mark}-boards)`" />
     <template v-for="room in floor.rooms" :key="room.id">
-      <polygon class="plan__room" :class="[`plan__room--${room.kind}`, { 'plan__room--held': held.has(room.id), 'plan__room--bright': bright.has(room.id), 'plan__room--chosen': room.id === chosen }]" :points="points(room.outline)" />
+      <polygon class="plan__room" :class="[`plan__room--${room.kind}`, { 'plan__room--held': held.has(room.id), 'plan__room--bright': bright.has(room.id), 'plan__room--marked': marked.has(room.id), 'plan__room--chosen': room.id === chosen }]" :points="points(room.outline)" />
       <polygon class="plan__light" :points="points(room.outline)" :fill="`url(#${mark}-light)`" />
     </template>
     <template v-if="standing">
@@ -115,7 +117,8 @@ const rugs = computed(() => pieces.value.filter(({ shape }) => shape === 'rug'))
 .plan__room--reception, .plan__room--lounge { fill: var(--hq-plan-rest); }
 .plan__room--bright { fill: var(--hq-plan-lit); }
 .plan__room--held { fill: var(--hq-plan-held); }
-.plan__room--chosen { stroke: var(--hq-chosen); stroke-width: 0.2; }
+.plan__room--marked { stroke: var(--hq-chosen); stroke-width: 0.16; stroke-dasharray: 0.5 0.26; }
+.plan__room--chosen { stroke-dasharray: none; stroke: var(--hq-chosen); stroke-width: 0.2; }
 .plan__light { pointer-events: none; }
 .plan__lightA { stop-color: #fff; stop-opacity: 0.42; }
 .plan__lightB { stop-color: #5b3a1c; stop-opacity: 0.10; }

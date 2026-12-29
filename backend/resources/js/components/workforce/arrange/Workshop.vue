@@ -225,5 +225,12 @@ const drawnAs = computed(() => `${as.value} ${isWide.value}`);
 .shop__side { display: grid; align-content: start; gap: var(--space-3); height: var(--stage-height); padding: var(--space-4); overflow: auto; border-radius: var(--corner-tile); background: var(--surface); scrollbar-width: thin; }
 .shop__note a { color: inherit; font-weight: var(--weight-name); }
 .shop__note { margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--corner-inner); background: var(--surface); font-size: var(--type-1); line-height: var(--leading-body); }
-@media (max-width: 999px) { .shop { --stage-height: 60dvh; } .shop__work { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 999px) {
+    .shop { --stage-height: 56dvh; }
+    .shop__work { grid-template-columns: minmax(0, 1fr); }
+    /* In a small window the tools stand over the picture and the floors beneath it, and nothing lies on the house. */
+    .shop__stage { display: grid; gap: var(--space-2); }
+    .shop__bar { position: static; }
+    .shop__floors { position: static; max-width: 100%; box-shadow: none; }
+}
 </style>

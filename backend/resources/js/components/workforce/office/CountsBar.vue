@@ -80,5 +80,10 @@ const seen = computed(() => (props.model ? ['lamp', 'folders', 'cards', 'carries
     .counts__all { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-1); }
     .counts__why { max-width: none; }
 }
-@media (max-width: 599px) { .counts__all { grid-template-columns: repeat(2, minmax(0, 1fr)); } .counts__one { justify-content: start; padding-inline: var(--space-4); } }
+@media (max-width: 599px) {
+    .counts__one { grid-template-columns: auto minmax(0, 1fr); align-content: start; justify-content: start; gap: 0 var(--space-1); }
+    .counts__one > strong { grid-area: 1 / 1; }
+    .counts__one > .sign { grid-area: 1 / 2; justify-self: start; }
+    .counts__one > span { grid-column: 1 / 3; line-height: var(--leading-head); }
+}
 </style>

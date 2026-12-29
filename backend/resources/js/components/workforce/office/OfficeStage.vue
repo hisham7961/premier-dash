@@ -3,7 +3,7 @@
  * The picture in the middle of the page: the model where this device can draw it, else the light plan, and
  * either of them by choice. It holds what belongs to looking, and never what belongs to the office.
  */
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import FlatPlan from './FlatPlan.vue';
 import HousesTable from './HousesTable.vue';
 import OfficeModel from './OfficeModel.vue';
@@ -40,7 +40,6 @@ const isTender = () => !motionAllowed() || globalThis.navigator?.connection?.sav
 const isModel = computed(() => cannot.value === null && (store.drawing === null ? !isTender() : store.drawing === 'model'));
 const said = ref(cannot.value);
 const model = ref(null);
-/** The table with all houses has no ground that goes on beneath the panels: it stands whole in what they leave. */
 /** Until the model stands the house is seen as its plan, and can be used as that. */
 const stands = ref(false);
 watch([isModel, () => props.picture.office.id, locale, houses], () => { stands.value = false; });
@@ -77,13 +76,22 @@ function pick(what) {
     if (what.kind === 'floor') { emit('place', { floor: what.id }); show({ floor: what.id }); return; }
     emit('choose', what.id);
 }
+/** The model stands and is what the tools act on; until then they act on the plan that is seen. */
+const isSeen = computed(() => isModel.value && stands.value);
+/** Whoever was in the plan with the keyboard goes on in the model, at the same person, room or floor. */
+function ready() {
+    const at = document.activeElement?.closest?.('.stage__first [data-at]')?.dataset.at;
+    stands.value = true;
+    if (near.value > 1) { model.value?.nearer(1); near.value = 1; }
+    if (at) nextTick(() => model.value?.take({ kind: at.split(':')[0], id: at.slice(at.indexOf(':') + 1) }));
+}
 function nearer(steps) {
-    if (isModel.value) model.value?.nearer(steps);
+    if (isSeen.value) model.value?.nearer(steps);
     else near.value = Math.max(1, Math.min(NEAREST, near.value + steps * STEP));
 }
 function whole() {
     near.value = 1;
-    model.value?.whole();
+    if (isSeen.value) model.value?.whole();
 }
 
 /* A round through the house: from one who works to the next, until the last of them or until somebody touches the picture. */
@@ -112,15 +120,15 @@ defineExpose({ isModel, goTo, show, bring: (errand) => model.value?.bring(errand
     <HousesTable v-if="houses && all !== null" :key="isModel" :houses="all" :here="`o${picture.office.id}`" :model="isModel" :rims="rims" @open="(house) => emit('open', house)" @trouble="trouble" />
     <OfficeModel
       v-else-if="isModel" :key="`${picture.office.id}/${locale}`" ref="model" :picture="picture" :picked="picked" :start="place.building ? { building: true } : { floor: place.floor }" :names="names" :narrowed="narrowed" :rims="rims"
-      @pick="pick" @place="(where) => emit('place', where)" @trouble="trouble" @slow="slow" @touched="stop" @ready="stands = true"
+      @pick="pick" @place="(where) => emit('place', where)" @trouble="trouble" @slow="slow" @touched="stop" @ready="ready"
     />
     <FlatPlan v-else :picture="picture" :picked="picked" :place="place" :names="names" :narrowed="narrowed" :near="near" :rims="rims" @pick="pick" @place="(where) => emit('place', where)" />
 
-    <Transition name="stage__first"><FlatPlan v-if="isModel && !stands && !(houses && all !== null)" class="stage__first" :picture="picture" :picked="picked" :place="place" :narrowed="narrowed" :rims="rims" @pick="pick" @place="(where) => emit('place', where)" /></Transition>
+    <Transition name="stage__first"><FlatPlan v-if="isModel && !stands && !(houses && all !== null)" class="stage__first" :picture="picture" :picked="picked" :place="place" :names="names" :near="near" :narrowed="narrowed" :rims="rims" @pick="pick" @place="(where) => emit('place', where)" /></Transition>
 
     <p v-if="said" class="stage__said" role="status">{{ word(`trouble.${said}`) }} <button type="button" @click="said = null">{{ word('understood') }}</button></p>
     <StageTools
-      v-model:names="names" v-model:rounds="rounds" v-model:houses="houses" v-model:full="isFull" class="stage__tools" :style="{ '--from': `${rims.top ?? 0}px`, '--to': `${rims.bottom ?? 0}px` }" :drawing="isModel ? 'model' : 'plan'" :can-round="canRound" :has-houses="all !== null"
+      v-model:names="names" v-model:rounds="rounds" v-model:houses="houses" v-model:full="isFull" class="stage__tools" :style="{ '--from': `${rims.top ?? 0}px`, '--to': houses && all !== null && !isModel ? '38%' : `${rims.bottom ?? 0}px` }" :drawing="isModel ? 'model' : 'plan'" :can-round="canRound" :has-houses="all !== null"
       @nearer="nearer" @whole="whole" @draw="draw"
     />
   </section>
@@ -138,6 +146,6 @@ defineExpose({ isModel, goTo, show, bring: (errand) => model.value?.bring(errand
 @media (min-width: 1000px) {
     /* At the edge the reading starts from, one above another. */
     .stage__tools { inset-block: var(--from) var(--to); inset-inline: 14px auto; margin-block: auto; height: fit-content; }
-    .stage__said { inset-block-start: 132px; inset-inline: 80px 336px; }
+    .stage__said { inset-block-start: 132px; inset-inline: 116px 336px; }
 }
 </style>

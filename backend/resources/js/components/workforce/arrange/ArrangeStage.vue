@@ -10,6 +10,7 @@ import PlanDrawing from '../../office/PlanDrawing.vue';
 import PlanMarks from '../../office/PlanMarks.vue';
 import UiIcon from '../../UiIcon.vue';
 import { asSitting, nameAt } from '../../../lib/workforce/arrange.js';
+import { withoutCovering } from '../../../lib/workforce/plates.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { motionAllowed } from '../../../lib/motion.js';
 import { readPlan } from '../../../office/plan.js';
@@ -40,6 +41,9 @@ const word = (key, values) => t(`workforce.arrange.stage.${key}`, values);
 const [root, box, canvas, over, bar] = [ref(null), ref(null), ref(null), ref(null), ref(null)];
 const plates = new Map();
 const signs = new Map();
+const lastPlaces = new Map();
+/** Nothing has to be left free but the other names, and they may still give way along their wall. */
+const NOBODY = [{ x: -1, y: -1, width: 0, height: 0 }];
 const drawn = shallowRef(null);
 const wrong = shallowRef([]);
 const chosen = shallowRef(null);
@@ -73,12 +77,15 @@ const put = (plate, at, { up = 0, down = -up } = {}) => {
 /** Written past Vue: it happens with every picture. */
 const lay = {
     rooms(spots) {
+        const frame = { width: box.value?.clientWidth ?? 0, height: box.value?.clientHeight ?? 0 };
+        const sizeOf = (id) => ({ width: plates.get(id)?.offsetWidth ?? 0, height: plates.get(id)?.offsetHeight ?? 0 });
+        // Each where it belongs, and a little aside where another stands there already.
+        const wanted = spots.filter(({ id, seen }) => seen && plates.has(id)).map((one) => { const size = sizeOf(one.id); const { x, y } = nameAt(one, size, frame.width, isPlan.value); return { id: one.id, seen: true, x: x + size.width / 2, y: y + size.height }; });
+        const shown = new Map(withoutCovering(wanted, sizeOf, frame, [], 40, { free: NOBODY, last: lastPlaces }).map((one) => [one.id, one]));
         for (const [id, plate] of plates) {
-            const at = spots.find((one) => one.id === id);
-            plate.style.visibility = at?.seen ? 'visible' : 'hidden';
-            if (!at?.seen) continue;
-            const { x, y } = nameAt(at, { width: plate.offsetWidth, height: plate.offsetHeight }, box.value?.clientWidth ?? 0, isPlan.value);
-            plate.style.transform = `translate(${x}px, ${y}px)`;
+            const at = shown.get(id);
+            plate.style.visibility = at ? 'visible' : 'hidden';
+            if (at) plate.style.transform = `translate(${at.x}px, ${at.y}px)`;
         }
     },
     tools(spots) {
@@ -182,7 +189,7 @@ const rooms = computed(() => (drawn.value && isPlan.value ? drawn.value.floor.ro
 
 <style scoped>
 .stage { position: relative; overflow: hidden; display: grid; place-items: center; min-height: 0; border-radius: var(--corner-tile); background: var(--hq-paper); }
-.stage--plan { padding-block: var(--space-8) var(--space-8); background: radial-gradient(75% 70% at 50% 45%, var(--hq-plan-ground-lit), var(--hq-plan-ground)); }
+.stage--plan { padding-block: var(--space-8) var(--space-8); background: var(--hq-plan-sky); }
 .stage__box { position: relative; width: 100%; height: 100%; }
 .stage--plan .stage__box { width: min(100% - 32px, calc((var(--stage-height) - 128px) * var(--wide, 1.4))); height: auto; aspect-ratio: var(--wide, 1.4); }
 .stage__first { position: absolute; inset: 0; margin: auto; width: min(100% - 32px, calc((var(--stage-height) - 128px) * var(--wide))); height: fit-content; aspect-ratio: var(--wide); opacity: 0.6; }
@@ -192,4 +199,10 @@ const rooms = computed(() => (drawn.value && isPlan.value ? drawn.value.floor.ro
 .stage__wrong { position: absolute; top: 0; left: 0; visibility: hidden; display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid var(--surface); border-radius: var(--corner-pill); background: var(--danger-fill); color: var(--text-on-brand); pointer-events: none; }
 .stage__bar { position: absolute; top: 0; left: 0; visibility: hidden; display: flex; gap: var(--space-1); padding: var(--space-1); border-radius: var(--corner-pill); background: var(--surface); box-shadow: 0 8px 22px -6px rgb(6 30 40 / 0.5); }
 .stage__wait { position: absolute; inset-block-end: 70px; margin: 0; padding: var(--space-2) var(--space-4); border-radius: var(--corner-pill); background: var(--hq-card); color: var(--hq-muted); font-size: var(--type-1); }
+/* In a small window a name goes on in a second line. */
+@media (max-width: 999px) {
+    .stage--plan { padding-block: var(--space-5); }
+    .stage--plan .stage__box { width: calc(100% - var(--space-5)); }
+    .stage__name { max-width: 116px; padding: var(--space-1) var(--space-2); line-height: var(--leading-head); text-align: center; white-space: normal; border-radius: var(--corner-small); }
+}
 </style>
