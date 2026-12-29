@@ -11,7 +11,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Forms in a page | 57 | 21 | 36 | 0 |
 | Filters and searches | 139 | 53 | 107 | 0 |
 | Side panels | 39 | 0 | 34 | 0 |
-| Steps and wizards | 30 | 0 | 17 | 0 |
+| Steps and wizards | 31 | 0 | 17 | 0 |
 | Outside pages | 19 | 0 | 19 | 0 |
 | Pages of an error | 1 | 0 | 1 | 0 |
 | Files made by an act | 37 | 0 | 37 | 0 |
@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 0 |
 | Phone sheets | 0 | 195 | 106 | 0 |
 | Phone pickers | 0 | 5 | 3 | 0 |
-| Parts | 1280 | 845 | 1479 | 0 |
-| Tables | 33 | 0 | 23 | 0 |
+| Parts | 1296 | 845 | 1485 | 0 |
+| Tables | 34 | 0 | 24 | 0 |
 | Drawings | 16 | 10 | 24 | 0 |
-| All | 3046 | 1625 | 3270 | 0 |
+| All | 3064 | 1625 | 3277 | 0 |
 
 15 that the release before had and this one has not.
 
@@ -40,12 +40,12 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Supply (`supply`) | 10 | 5 | 3 | 13 |
 | AI assistant and notices (`assistant`) | 12 | 9 | 17 | 24 |
 | Legal: audit and closing (`closing`) | 43 | 31 | 71 | 79 |
-| Legal and compliance (`legal`) | 580 | 291 | 647 | 782 |
+| Legal and compliance (`legal`) | 581 | 291 | 663 | 788 |
 | Strategy (`strategy`) | 77 | 124 | 130 | 286 |
 | AI workforce and virtual office (`workforce`) | 73 | 108 | 146 | 250 |
 | Enterprise center (V7) (`enterprise`) | 211 | 72 | 101 | 228 |
 | Settings and administration (`settings`) | 78 | 38 | 46 | 52 |
-| Between the centers (`shared`) | 465 | 1 | 778 | 1248 |
+| Between the centers (`shared`) | 465 | 1 | 779 | 1249 |
 
 ## Entrance (30 lines, 4 surfaces within them)
 
@@ -327,7 +327,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `file:ClosingPackage.download` | file | `/api/v1/legal/closing/packages/{package}/download` |  |
 | ····· | `file:ClosingFigures.taxWorkingPaper` | file | `/api/v1/legal/closing/periods/{period}/tax-working-paper` |  |
 
-## Legal and compliance (269 lines, 561 surfaces within them)
+## Legal and compliance (269 lines, 572 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -428,6 +428,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r··k· | `web:legal.legalHistory` | T12 Calendar and timeline | `/legal/workspace/history` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `filter:HistoryPage` | filter | in it | |
 | ····· | `web:legal.contractTexts` | T6 Paper | `/legal/documents/contracts` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
+| | `steps:TextStages`* | steps | in it | |
 | | `part:legal/contracts/ContractRows`* | part | in it | |
 | ····· | `web:legal.product-recalls` | T3 Register | `/legal/products/recalls` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | ····· | `web:legal.product-reports` | T6 Paper | `/legal/products/reports` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
@@ -443,11 +444,12 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:legal.crossBorder.presence.correct`, `dialog:legal.crossBorder.presence.askConclusion@usePresenceActs`* | dialog | in it | |
 | | `dialog:legal.crossBorder.presence.conclude@usePresenceActs`* | question | in it | |
 | ····· | `web:legal.related-parties` | T3 Register | `/legal/cross-border/related-parties` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
-| | `part:legal/crossBorder/LinkRows`* | part | in it | |
-| ····· | `web:legal.agreements` | T3 Register | `/legal/cross-border/agreements` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| | `part:legal/crossBorder/LinkRows`*, `part:legal/crossBorder/PartyPlates`* | part | in it | |
+| ····· | `web:legal.agreements` | T3 Register | `/legal/cross-border/agreements` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
+| | `part:legal/crossBorder/AgreementPlates`*, `part:legal/crossBorder/LacksBars`* | part | in it | |
 | ····· | `web:legal.transfer-pricing` | T3 Register | `/legal/cross-border/transfer-pricing` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | ····· | `web:legal.entities-compared` | T10 Comparison | `/legal/cross-border/entities` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
-| | `part:legal/crossBorder/EntityColumns` | part | in it | |
+| | `part:legal/crossBorder/EntityColumns`, `part:legal/crossBorder/OpenByEntity`* | part | in it | |
 | ····· | `web:legal.treaties` | T3 Register | `/legal/cross-border/treaties` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `dialog:legal.crossBorder.treaty.record`, `dialog:legal.crossBorder.treaty.addVersion`, `dialog:legal.crossBorder.treaty.changeVersion`, `dialog:legal.crossBorder.treaty.withdraw` | dialog | in it | |
 | | `part:legal/crossBorder/TreatyVersions`, `part:legal/crossBorder/TreatyWays`* | part | in it | |
@@ -489,7 +491,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:legal.bank.ask`, `dialog:legal.bank.papers`*, `dialog:legal.bank.answer`*, `dialog:legal.books.rights.give`, `dialog:legal.books.rights.takeBack`, `dialog:legal.books.rights.rule`*, `dialog:legal.books.complete.expect`, `dialog:legal.books.complete.noLonger`, `dialog:legal.books.add`, `dialog:legal.books.close.*`*, `dialog:legal.books.complete.*`*, `dialog:legal.books.entry.add`, `dialog:legal.books.entry.reverse`, `dialog:legal.books.months.quiet`, `dialog:legal.books.months.takeBack`*, `dialog:legal.owners.transfer.title@OwnershipPart~2`*, `dialog:useLifecycleActs.open`*, `dialog:legal.lifecycle.giveUp`, `dialog:useLifecycleActs.isBlocked`*, `dialog:useLifecycleActs.saysWhy`*, `dialog:legal.lifecycle.promote.title`*, `dialog:legal.succession.add@useLifecycleActs~2`, `dialog:legal.record.never.title@useLifecycleActs` | dialog | in it | |
 | | `dialog:legal.books.hand.*`*, `dialog:legal.books.hand.hand-in`, `dialog:legal.owners.transfer.title@OwnershipPart`*, `dialog:legal.succession.add@useLifecycleActs` | question | in it | |
 | | `filter:BooksComplete`, `filter:ChangesSection`, `filter:MonthsSection` | filter | in it | |
-| | `part:legal/entity/ActivitiesPart`*, `part:legal/entity/BankRequests`*, `part:legal/entity/BookLines`, `part:legal/entity/BookRights`, `part:legal/entity/BooksInHand`, `part:legal/entity/BooksSection`, `part:legal/entity/CaseSection`, `part:legal/entity/DecisionsPart`*, `part:legal/entity/EntryLines`*, `part:legal/entity/LifecyclePart`, `part:legal/entity/MoneyPart`, `part:legal/entity/MonthEntries`, `part:legal/entity/MonthEvidence`, `part:legal/entity/OwnBooks`*, `part:legal/entity/OwnershipPart`*, `part:legal/entity/PeoplePart`*, `part:legal/entity/RecordKinds`, `part:legal/entity/StandingPart`, `part:legal/entity/StatementsSection`, `part:legal/entity/TimelineSection`, `part:legal/entity/WhoPart`* | part | in it | |
+| | `part:legal/entity/ActivitiesPart`*, `part:legal/entity/BankRequests`*, `part:legal/entity/BookLines`, `part:legal/entity/BookRights`, `part:legal/entity/BooksInHand`, `part:legal/entity/BooksSection`, `part:legal/entity/CaseSection`, `part:legal/entity/DecisionsPart`*, `part:legal/entity/EndsFirst`*, `part:legal/entity/EntryLines`*, `part:legal/entity/LifecyclePart`, `part:legal/entity/MoneyPart`, `part:legal/entity/MonthEntries`, `part:legal/entity/MonthEvidence`, `part:legal/entity/OwnBooks`*, `part:legal/entity/OwnershipPart`*, `part:legal/entity/PeoplePart`*, `part:legal/entity/RecordBoard`*, `part:legal/entity/RecordKinds`, `part:legal/entity/SignersTile`*, `part:legal/entity/StandingPart`, `part:legal/entity/StatementsSection`, `part:legal/entity/TimelineSection`, `part:legal/entity/WhoPart`*, `part:legal/entity/YearOfMonths`* | part | in it | |
 | ····· | `web:legal.onboarding.steps` | T7 Form and steps | `/legal/onboarding/:entity/:step?` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:legal.onboarding.done`*, `dialog:legal.onboarding.finish` | question | in it | |
 | | `dialog:legal.onboarding.later` | dialog | in it | |
@@ -598,6 +600,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:legal.taxRegistrations` | T3 Register | `/legal/tax-registrations` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `part:legal/tax/RegistrationPlates`* | part | in it | |
 | ····· | `web:legal.entities` | T3 Register | `/legal/entities` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| | `part:legal/entity/CompanyPlates`* | part | in it | |
 | ····· | `web:legal.onboarding` | T7 Form and steps | `/legal/onboarding` | loading, error, forbidden, offline, old, off, sending, done, refused, waiting |
 | | `part:legal/entity/AlikeCompanies`* | part | in it | |
 | ····· | `web:legal.risks` | T3 Register | `/legal/risks` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
@@ -636,8 +639,9 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:legal.cross-border` | T3 Register | `/legal/cross-border` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | ····· | `web:legal.advisors` | T3 Register | `/legal/advisors` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:legal.adviser.invite.title` | dialog | in it | |
-| ····· | `web:legal.data-rooms` | T3 Register | `/legal/data-room` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| ····· | `web:legal.data-rooms` | T3 Register | `/legal/data-room` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `dialog:legal.room.make.title` | dialog | in it | |
+| | `part:legal/rooms/RoomSpans`* | part | in it | |
 | ····· | `web:legal.portal` | T15 Gate | `/legal/portal` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | ····· | `web:legal.filings` | T3 Register | `/legal/filings` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:legal.filing.open.title` | dialog | in it | |
@@ -1567,7 +1571,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `filter:ViewPicker` | filter | components/legal/ViewPicker.vue, on 137 pages |  |
 | ···k· | `filter:DocumentChoice` | filter | components/legal/documents/DocumentChoice.vue, on 5 pages |  |
 | ···k· | `filter:FilePicker` | filter | components/legal/documents/FilePicker.vue, on 7 pages |  |
-| ···k· | `steps:Stations` | steps | components/marks/Stations.vue, on 4 pages, not reached: its page has more to press than one visit presses |  |
+| ···k· | `steps:Stations` | steps | components/marks/Stations.vue, on 6 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `form:SavedViews` | form | components/strategy/SavedViews.vue |  |
 | ··wk· | `steps:StageBar` | steps | components/strategy/StageBar.vue, on 5 pages |  |
 | ···k· | `filter:DecisionList` | filter | components/strategy/board/DecisionList.vue, on 2 pages |  |
