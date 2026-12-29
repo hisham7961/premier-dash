@@ -11,7 +11,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Forms in a page | 58 | 21 | 36 | 0 |
 | Filters and searches | 140 | 47 | 105 | 0 |
 | Side panels | 41 | 0 | 35 | 0 |
-| Steps and wizards | 30 | 0 | 15 | 0 |
+| Steps and wizards | 29 | 0 | 14 | 0 |
 | Outside pages | 19 | 0 | 19 | 0 |
 | Pages of an error | 1 | 0 | 1 | 0 |
 | Files made by an act | 37 | 0 | 37 | 0 |
@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 0 |
 | Phone sheets | 0 | 196 | 106 | 0 |
 | Phone pickers | 0 | 5 | 3 | 0 |
-| Parts | 1370 | 850 | 1543 | 0 |
+| Parts | 1374 | 850 | 1547 | 0 |
 | Tables | 33 | 0 | 22 | 0 |
 | Drawings | 16 | 10 | 24 | 0 |
-| All | 3136 | 1623 | 3327 | 3 |
+| All | 3139 | 1623 | 3330 | 3 |
 
 15 that the release before had and this one has not.
 
@@ -40,7 +40,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Supply (`supply`) | 10 | 5 | 3 | 13 |
 | AI assistant and notices (`assistant`) | 12 | 9 | 17 | 24 |
 | Legal: audit and closing (`closing`) | 43 | 31 | 81 | 84 |
-| Legal and compliance (`legal`) | 582 | 291 | 678 | 791 |
+| Legal and compliance (`legal`) | 581 | 291 | 682 | 794 |
 | Strategy (`strategy`) | 77 | 124 | 130 | 286 |
 | AI workforce and virtual office (`workforce`) | 73 | 108 | 147 | 250 |
 | Enterprise center (V7) (`enterprise`) | 211 | 72 | 102 | 229 |
@@ -336,7 +336,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `file:ClosingPackage.download` | file | `/api/v1/legal/closing/packages/{package}/download` |  |
 | ····· | `file:ClosingFigures.taxWorkingPaper` | file | `/api/v1/legal/closing/periods/{period}/tax-working-paper` |  |
 
-## Legal and compliance (268 lines, 585 surfaces within them)
+## Legal and compliance (267 lines, 585 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -561,10 +561,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:legal.filing.versions.amend`, `dialog:legal.filing.lines.chooseForm`, `dialog:legal.filing.documents.make`, `dialog:PaperForm`, `dialog:legal.filing.lines.fill`, `dialog:legal.filing.signing.do`*, `dialog:legal.filing.signing.sendBack`, `dialog:legal.filing.authorityPart.handIn`*, `dialog:legal.filing.authorityPart.outcome.record`* | dialog | in it | |
 | | `dialog:legal.filing.signing.ask`*, `dialog:legal.filing.authorityPart.addReceipt` | question | in it | |
 | | `part:legal/filings/FilingAuthority`, `part:legal/filings/FilingDocuments`*, `part:legal/filings/FilingLines`, `part:legal/filings/FilingNeeds`, `part:legal/filings/FilingSigning`*, `part:legal/filings/FilingStanding`, `part:legal/filings/MakeDocument`, `part:legal/filings/PaperForm` | part | in it | |
-| ····· | `web:legal.controls.record` | T5 Record | `/legal/controls/:module/records/:record` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
-| ····· | `web:legal.controls.requirement` | T5 Record | `/legal/controls/:module/requirements/:requirement` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
-| ····· | `web:legal.technology.record` | T5 Record | `/legal/technology/:module/records/:record` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
-| ····· | `web:legal.technology.requirement` | T5 Record | `/legal/technology/:module/requirements/:requirement` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
+| r···· | `web:legal.controls.record` | T5 Record | `/legal/controls/:module/records/:record` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
+| r···· | `web:legal.controls.requirement` | T5 Record | `/legal/controls/:module/requirements/:requirement` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
+| r···· | `web:legal.technology.record` | T5 Record | `/legal/technology/:module/records/:record` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
+| r···· | `web:legal.technology.requirement` | T5 Record | `/legal/technology/:module/requirements/:requirement` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | r···· | `web:legal.controls.module` | T5 Record | `/legal/controls/:module` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | r···· | `web:legal.technology.module` | T5 Record | `/legal/technology/:module` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | ···k· | `web:legal.status` | T3 Register | `/legal/status` | loading, error, forbidden, offline, old, empty, unknown, off, sending, done, refused, waiting |
@@ -757,7 +757,6 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `filter:RequirementsOfEvery` | filter | components/legal/compliance/RequirementsOfEvery.vue, on 4 pages, not reached: no press led to it |  |
 | ····· | `filter:StepsInput` | filter | components/legal/compliance/StepsInput.vue, on 7 pages, not reached: no press led to it |  |
 | ····· | `steps:StepsInput` | steps | components/legal/compliance/StepsInput.vue, on 7 pages, not reached: no press led to it |  |
-| ····· | `steps:WorkflowRun` | steps | components/legal/compliance/WorkflowRun.vue, on 6 pages, not reached: no press led to it |  |
 | ····· | `panel:CasesPanel` | panel | components/legal/compliance/panels/CasesPanel.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `panel:ChangesPanel` | panel | components/legal/compliance/panels/ChangesPanel.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `panel:ControlsPanel` | panel | components/legal/compliance/panels/ControlsPanel.vue, on 2 pages |  |
@@ -1565,7 +1564,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `filter:TableBlock` | filter | components/enterprise/blocks/TableBlock.vue, on 12 pages |  |
 | ····· | `form:FormAndEffect` | form | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |
 | ····· | `panel:FormAndEffect` | panel | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |
-| ····· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 239 pages |  |
+| ····· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 251 pages |  |
 | ····· | `form:ActDialog` | form | components/legal/ActDialog.vue, on 287 pages |  |
 | ····· | `panel:ActForm` | panel | components/legal/ActForm.vue, on 253 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `filter:EntityPicker` | filter | components/legal/EntityPicker.vue, on 137 pages, not reached: its page has more to press than one visit presses |  |
@@ -1578,7 +1577,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `filter:ViewPicker` | filter | components/legal/ViewPicker.vue, on 137 pages |  |
 | ···k· | `filter:DocumentChoice` | filter | components/legal/documents/DocumentChoice.vue, on 5 pages |  |
 | ···k· | `filter:FilePicker` | filter | components/legal/documents/FilePicker.vue, on 7 pages |  |
-| ····· | `steps:Stations` | steps | components/marks/Stations.vue, on 8 pages |  |
+| ····· | `steps:Stations` | steps | components/marks/Stations.vue, on 14 pages |  |
 | ····· | `form:SavedViews` | form | components/strategy/SavedViews.vue |  |
 | ····· | `steps:StageBar` | steps | components/strategy/StageBar.vue, on 5 pages |  |
 | ···k· | `filter:DecisionList` | filter | components/strategy/board/DecisionList.vue, on 2 pages |  |
