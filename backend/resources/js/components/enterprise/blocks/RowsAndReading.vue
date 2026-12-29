@@ -49,7 +49,7 @@ const nameOf = (row) => isolateFigures(written(row, name.value) ?? t('enterprise
 
 <template>
   <ListAndReading v-model:chosen="chosen" class="worked" :items="rows" :label="label" :key-of="({ key }) => key" :name-of="nameOf">
-    <template v-if="orders.length > 1" #bar><UiSelect :model-value="sorted ?? orders[0].value" :options="orders" :placeholder="t('enterprise.ground.order')" :aria-label="t('enterprise.ground.order')" @update:model-value="emit('order', $event)" /></template>
+    <template v-if="orders.length > 1" #bar><UiSelect :model-value="sorted" :options="orders" :placeholder="t('enterprise.ground.order')" :aria-label="t('enterprise.ground.order')" @update:model-value="emit('order', $event)" /></template>
     <template #item="{ item }">
       <span class="worked__row">
         <span class="worked__name" dir="auto">{{ nameOf(item) }}</span>

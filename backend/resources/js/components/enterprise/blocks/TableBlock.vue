@@ -16,6 +16,7 @@ import RowsAndReading from './RowsAndReading.vue';
 import StatusChip from '../../StatusChip.vue';
 import TablePager from '../../TablePager.vue';
 import ToneMark from '../ToneMark.vue';
+import UiSelect from '../../UiSelect.vue';
 import ViewFigure from '../ViewFigure.vue';
 import WhyMissing from '../WhyMissing.vue';
 import { isolateFigures } from '../../figureText.js';
@@ -156,11 +157,13 @@ const figures = computed(() => props.block.columns.filter(({ type }) => type ===
 const isWorked = computed(() => view !== null && isTight?.value === false && READ_ONE_BY_ONE.includes(`${view}/${props.block.key}`));
 const orders = computed(() => (question === null ? [] : props.block.columns.filter(({ sort }) => sort !== null).flatMap((column) => {
     const [title, isTop] = [sentenceOf(column.title, locale.value), FROM_THE_TOP.includes(column.type)];
+    if (column.type === 'words') return [{ value: column.sort, label: t('enterprise.ground.orderFrom', { column: title }) }, { value: `-${column.sort}`, label: t('enterprise.ground.orderBack', { column: title }) }];
 
     return [{ value: isTop ? column.sort : `-${column.sort}`, label: t('enterprise.ground.orderDown', { column: title }) }, { value: isTop ? `-${column.sort}` : column.sort, label: t('enterprise.ground.orderUp', { column: title }) }];
 })));
-/** Nothing but names: they stand beside each other, and not one to a line across the whole window. */
-const isNames = computed(() => columns.value.length === 1 && asNotes.value.length === 0 && props.block.rows.length > 5 && !columns.value[0].sortable);
+/** Nothing but names, or names to choose from with one figure each: they stand beside each other, and not one to a line across the whole window. */
+const isNames = computed(() => asNotes.value.length === 0 && props.block.rows.length > 5 && totals.value === null
+    && (columns.value.length === 1 || (columns.value.length === 2 && columns.value[1].type === 'figure' && measured.value === null && props.block.rows.every(({ link }) => link))));
 const isNought = (column, value) => column.type === 'figure' && placeOf(value) === 0;
 /** A row is called by its first cell. */
 const nameOf = (cells) => {
@@ -172,8 +175,14 @@ const nameOf = (cells) => {
 
 <template>
   <div class="rows">
-    <RowsAndReading v-if="isWorked" :columns="grid.columns" :rows="block.rows" :label="sentenceOf(block.title, locale)" :text-of="textOf" :is-missing="isMissing" :sorted="question?.asked.value.sort ?? null" :orders="orders" @order="question.narrow({ sort: $event, page: null })" />
-    <ul v-else-if="isNames" class="rows__names"><li v-for="row in rows" :key="row[' key']"><OpenableName :to="row[' link']"><bdi>{{ isolateFigures(textOf(columns[0], row[columns[0].key]) ?? t('enterprise.ground.unnamed')) }}</bdi></OpenableName></li></ul>
+    <RowsAndReading v-if="isWorked" :columns="grid.columns" :rows="block.rows" :label="sentenceOf(block.title, locale)" :text-of="textOf" :is-missing="isMissing" :sorted="question?.asked.value.sort ?? null" :orders="orders" @order="question.narrow({ sort: $event || null, page: null })" />
+    <template v-else-if="isNames">
+      <div v-if="orders.length > 1 || columns[1]" class="rows__over">
+        <UiSelect v-if="orders.length > 1" class="rows__order" :model-value="question.asked.value.sort ?? null" :options="orders" :placeholder="t('enterprise.ground.order')" :aria-label="t('enterprise.ground.order')" @update:model-value="question.narrow({ sort: $event || null, page: null })" />
+        <span v-if="columns[1]" aria-hidden="true">{{ columns[1].label }}</span>
+      </div>
+      <ul class="rows__names"><li v-for="row in rows" :key="row[' key']"><OpenableName :to="row[' link']"><bdi>{{ isolateFigures(textOf(columns[0], row[columns[0].key]) ?? t('enterprise.ground.unnamed')) }}</bdi></OpenableName><span v-if="columns[1] && row[columns[1].key]" class="rows__beside"><span class="sr-only">{{ columns[1].label }}</span>{{ ' ' }}<ViewFigure :metric="row[columns[1].key]" /></span></li></ul>
+    </template>
     <DataTable v-else :columns="columns" :rows="rows" row-key=" key" :row-to="(row) => row[' link']" :sort="sorted.key" :direction="sorted.direction" :totals="totals" :totals-label="t('enterprise.ground.sum')" :empty-text="t('enterprise.ground.pastTheEnd')" @sort="sortBy">
       <template v-for="(column, at) in columns" :key="column.key" #[`cell-${column.key}`]="{ row, value, isTotal }">
         <ToneMark v-if="at === 0 && row[' tone']" :tone="row[' tone']" class="rows__tone" />
@@ -207,7 +216,10 @@ const nameOf = (cells) => {
 .rows__none { margin: 0; font-size: var(--type-1); color: var(--text-3); }
 .rows__nought { color: var(--text-3); }
 .rows__names { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
-.rows__names li { display: flex; align-items: center; min-block-size: 48px; padding: var(--space-2) var(--space-4); border-radius: var(--corner-inner); background: var(--up); font-size: var(--type-1); line-height: var(--leading-head); }
+.rows__over { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); color: var(--text-3); font-size: var(--type-1); }
+.rows__order { flex: 0 1 260px; }
+.rows__beside { color: var(--text-2); font-weight: var(--weight-lead); }
+.rows__names li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-block-size: 48px; padding: var(--space-2) var(--space-4); border-radius: var(--corner-inner); background: var(--up); font-size: var(--type-1); line-height: var(--leading-head); }
 .rows__forAll { color: var(--text-3); }
 /*
  * A reading under a name is one line long and never widens the table: a cell that does not wrap makes the grid as wide

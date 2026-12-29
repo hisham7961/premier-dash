@@ -12,6 +12,8 @@ export default {
     order: 'الترتيب',
     orderDown: '{column}: الأعلى أولاً',
     orderUp: '{column}: الأدنى أولاً',
+    orderFrom: '{column}: من الألف إلى الياء',
+    orderBack: '{column}: من الياء إلى الألف',
     notKnownOf: 'غير معروف: {names}.',
     noneOf: 'لا شيء في: {names}.',
     ofThem: '{n} من {all}',

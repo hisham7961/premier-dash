@@ -14,7 +14,7 @@
     "with": {
       "dialog:reports.scheduleTitle@PlanAView": {
         "words": "One dialog at the foot of every view: what is asked now is what every file is asked, and it says of which view",
-        "looked": "dn1, in the test of the page"
+        "looked": "dn1, opened wide and on a phone, in both languages, black and chalk"
       }
     }
   },
@@ -150,7 +150,7 @@
     "with": {
       "dialog:enterprise.tower.propose": {
         "words": "The weights of one score as fields, the least that has to be known and why; it says that somebody else approves them",
-        "looked": "dn1, in the test of the page"
+        "looked": "dn1, opened wide and on a phone, in both languages, black and chalk"
       }
     }
   },
@@ -169,11 +169,11 @@
     "with": {
       "dialog:enterprise.tower.putOff": {
         "words": "Until when and why, with the last day it can be put off to",
-        "looked": "dn1, in the test of the page"
+        "looked": "dn1, opened wide and on a phone, in both languages, black and chalk"
       },
       "dialog:enterprise.tower.close": {
         "words": "What it came to and why, and what closing it means",
-        "looked": "dn1, in the test of the page"
+        "looked": "dn1, in the test of the page; the matter that was photographed ends elsewhere and cannot be closed"
       }
     }
   }

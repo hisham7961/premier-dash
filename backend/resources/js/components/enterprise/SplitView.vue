@@ -90,7 +90,7 @@ const first = computed(() => props.waits?.rows[0] ?? null);
       <p class="split__says split__foot">{{ words(waits.says) }}</p>
       <DotCount :count="waits.all" :across="12" class="split__dots" />
     </Tile>
-    <Tile v-if="said" :title="words(said.title)" :wide="12" hue="amber" :to="said.sentences.find(({ link }) => link)?.link">
+    <Tile v-if="said" :title="words(said.title)" :wide="12" :hue="said.sentences.some(({ tone }) => ['act', 'watch'].includes(tone)) ? 'amber' : 'teal'" :to="said.sentences.find(({ link }) => link)?.link">
       <p v-for="one in said.sentences" :key="one.said.text" class="split__waits">{{ words(one.said) }}</p>
     </Tile>
   </Gripping>
@@ -99,7 +99,7 @@ const first = computed(() => props.waits?.rows[0] ?? null);
 <style scoped>
 .split__says { margin: 0; color: var(--text-2); font-size: var(--type-1); }
 .split__list { display: flex; flex: 1 1 auto; flex-direction: column; gap: var(--space-1); margin: var(--space-3) calc(-1 * var(--space-3)) 0; }
-.split__one { display: flex; flex: 1 1 auto; align-items: center; justify-content: space-between; gap: var(--space-3); min-block-size: 58px; padding: var(--space-2) var(--space-3); border: 0; border-radius: var(--corner-inner); background: none; color: var(--text); font: inherit; font-size: var(--type-1); text-align: start; cursor: pointer; transition: background-color var(--time-quick) var(--spring); }
+.split__one { display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: var(--space-3); min-block-size: 58px; padding: var(--space-2) var(--space-3); border: 0; border-radius: var(--corner-inner); background: none; color: var(--text); font: inherit; font-size: var(--type-1); text-align: start; cursor: pointer; transition: background-color var(--time-quick) var(--spring); }
 .split__one:hover { background: var(--up); }
 .split__one[aria-checked='true'] { background: var(--bone); color: var(--on-bone); }
 .split__one[aria-checked='true'] .split__name { font-weight: var(--weight-name); }

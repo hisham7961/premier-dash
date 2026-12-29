@@ -59,7 +59,7 @@ const hue = computed(() => (props.opening.drawing?.block?.columns ? hueOfFigure(
         <template v-if="soonest">
           <p class="register__soon big">{{ soonest.name }}</p>
           <p class="register__far">{{ far(soonest.days) }}</p>
-          <DayLine class="register__drawing" :items="ahead" :label="words(block.title)" :today="t('legal.when.today')" :write="far" :height="250" />
+          <DayLine class="register__days" :items="ahead" :label="words(block.title)" :today="t('legal.when.today')" :write="far" :height="250" />
         </template>
         <Blocks v-else-if="stands.length > 1" class="register__drawing" :items="stands" :label="words(block.title)" :height="230" />
         <DotCount v-else-if="!opening.drawing" class="register__drawing" :count="all" :across="28" :most="400" />
@@ -81,6 +81,7 @@ const hue = computed(() => (props.opening.drawing?.block?.columns ? hueOfFigure(
 .register__all { margin: 0; font-size: var(--type-7); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .register__soon { margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .register__far { margin: var(--space-2) 0 0; color: var(--text-2); font-size: var(--type-3); }
+.register__days { margin-block-start: var(--space-5); }
 .register__drawing { margin-block-start: auto; padding-block-start: var(--space-5); }
 .register :deep(.stage__track) { block-size: 30px; }
 .register :deep(.stage__fill) { border-radius: var(--corner-inner); }

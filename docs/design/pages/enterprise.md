@@ -57,7 +57,8 @@ state of the data keeps its place in the command bar, and the file stays at the 
   the figures) are a list and, beside it, everything of the one that is open, with its name in
   display size (`RowsAndReading`). The order is chosen over the list, for every column the server
   can sort. On a phone the row opens under itself.
-- A table of nothing but names is a wall of names, not a column down an empty page.
+- A table of nothing but names, or of names to choose from with one figure each, is a wall of names
+  and not a column down an empty page.
 - A sentence is still not a column: it is the reading under the name of its row.
 
 ## The pages

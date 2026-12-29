@@ -13,8 +13,10 @@ import EnterprisePage from '../../components/enterprise/EnterprisePage.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import UiButton from '../../components/UiButton.vue';
 import StateBlock from '../../components/StateBlock.vue';
+import NoAnswer from '../../components/enterprise/opening/NoAnswer.vue';
 import ViewContents from '../../components/enterprise/ViewContents.vue';
 import ViewPage from '../../components/enterprise/ViewPage.vue';
+import WaitingOpening from '../../components/enterprise/opening/WaitingOpening.vue';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { formatList } from '../../lib/format.js';
 import { pagesWithin } from '../../lib/enterprise/center.js';
@@ -84,17 +86,19 @@ watch([open, views], () => { if (views.value.some((one) => one.key === open.valu
     <StateBlock v-if="area === null" state="missing" :title="t('enterprise.base.area.missing')" />
     <div v-else class="area" :class="{ 'area--listed': isListed }">
       <ViewContents v-if="isListed" :views="views" :besides="besides" :open="open" />
-      <StateBlock v-if="area.state === 'closed'" state="forbidden" :title="t('enterprise.base.area.closed')" :body="said(area.needs)" />
+      <NoAnswer v-if="area.state === 'closed'" state="forbidden" :title="t('enterprise.base.area.closed')" :body="said(area.needs)" />
       <!--
           Nothing here yet: what the area would answer, then why it cannot answer it for each company it is true of,
           each on its own line, and then the one step that changes it. Where this is the place systems are connected,
           that step is connecting one, and not a way back to the page the reader is already on.
       -->
-      <StateBlock v-else-if="area.state === 'empty'" state="empty" :title="t('enterprise.base.area.emptyTitle')" :body="wouldHold">
+      <NoAnswer v-else-if="area.state === 'empty'" state="empty" :title="t('enterprise.base.area.emptyTitle')" :body="wouldHold">
         <ul class="area__waits"><li v-for="one in waits" :key="one.why">{{ one.said }}</li></ul>
         <UiButton v-if="begins" size="sm" variant="primary" @click="router.push(begins)">{{ t('enterprise.center.pages.catalogue') }}</UiButton>
         <UiButton v-else-if="hasFirstStep && opens('/enterprise/integrations')" size="sm" variant="primary" @click="router.push('/enterprise/integrations')">{{ t('enterprise.base.area.toIntegrations') }}</UiButton>
-      </StateBlock>
+      </NoAnswer>
+      <!-- Which views there are is asked first, and the answer after it: both are waited for in the one shape. -->
+      <WaitingOpening v-else-if="offered.data.value === null && ['idle', 'loading'].includes(offered.state.value)" />
       <ResourceState v-else :resource="offered" :rows="6">
         <ViewPage v-if="open !== null && whose !== null" :key="open" class="area__view" :view="open" :companies="whose" :about="wouldHold" />
       </ResourceState>

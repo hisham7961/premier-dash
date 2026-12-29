@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 34752,
-    "web_count": 32083,
+    "count": 34754,
+    "web_count": 32085,
     "handset_count": 22556,
     "keys": [
         "abc.bandCount",
@@ -5839,7 +5839,9 @@
         "enterprise.ground.ofBefore",
         "enterprise.ground.ofThem",
         "enterprise.ground.order",
+        "enterprise.ground.orderBack",
         "enterprise.ground.orderDown",
+        "enterprise.ground.orderFrom",
         "enterprise.ground.orderUp",
         "enterprise.ground.others.one",
         "enterprise.ground.others.other",
