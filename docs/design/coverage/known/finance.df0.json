@@ -130,6 +130,16 @@
       "page": "invoices",
       "what": "called \\\"a row\\\"|had 100 rows|^لا توجد فواتير في هذه الفترة|^No invoices",
       "why": "The register is read as lines with the document beside them, and what opens a document in full says so. Where nothing is found, the page says that nothing fits what was chosen and lets everything in again."
+    },
+    {
+      "page": "consolidation\\.part",
+      "what": "called \\\"(Date|التاريخ)\\\"|^2026-\\d\\d-\\d\\d \\\"(Date|التاريخ)\\\"",
+      "why": "On a phone an entry is one row: what it is, the side it is on over its amount, and under them its day, whose it is and its number. A day needs no name before it."
+    },
+    {
+      "page": "consolidation\\.matches",
+      "what": "^لم يُسجَّل أي زوج هكذا|^No pair was recorded",
+      "why": "The sentence stands on its line where the state that holds no pair is chosen; the count of nought stands on the choice itself before it is pressed."
     }
   ]
 }

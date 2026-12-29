@@ -48,6 +48,6 @@ function along(event) {
 .list__one[aria-checked='true'] { background: var(--bone); color: var(--on-bone); }
 .list__one[aria-checked='true'] .list__name { font-weight: var(--weight-name); }
 .list__one[aria-checked='true'] :deep(.list__state), .list__one[aria-checked='true'] :deep(.list__state *) { color: inherit; }
-.list__name { display: -webkit-box; overflow: hidden; line-height: var(--leading-body); -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.list__name { min-width: 0; line-height: var(--leading-body); overflow-wrap: anywhere; }
 .list__state { flex: none; }
 </style>

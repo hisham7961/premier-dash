@@ -128,8 +128,8 @@ const asNotes = computed(() => {
     return moved.length >= grid.value.columns.length - 1 ? moved.slice(0, -1) : moved;
 });
 const notesOf = (row) => asNotes.value
-    .map((column) => (isQuiet(column.key, row[column.key]) ? null : textOf(column, row[column.key] ?? null)))
-    .filter(Boolean).map((one) => isolateFigures(one));
+    .map((column) => [column, isQuiet(column.key, row[column.key]) ? null : textOf(column, row[column.key] ?? null)])
+    .filter(([, said]) => said).map(([column, said]) => isolateFigures(`${sentenceOf(column.title, locale.value)}: ${said}`));
 
 /** The first figure the server calls a main one has a bar under it, on one scale and in one currency. */
 const measured = computed(() => {
