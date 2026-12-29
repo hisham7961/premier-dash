@@ -98,7 +98,7 @@ const file = computed(() => ({ name: 'legal.entity', params: { entity: entityId.
       <LeadArea :label="word('lead')" :period="formatDate(meta.as_of, locale)" :statement="word('some', { n: count(covered), all: count(found.domains.length) })" :finding="inLocale(meta, 'coverage_note', locale)">
         <MatterStates v-model="kept" :states="states" :label="word('lead')" />
         <template v-if="lacking.length > 0 || meta.asks_us_classification" #beside>
-          <Tile v-if="lacking.length > 0" rank="signal" :title="word('state.no_source')">
+          <Tile v-if="lacking.length > 0" class="fills" rank="signal" :title="word('state.no_source')">
             <p class="large">{{ inLocale(lacking[0], 'label', locale) }}</p>
             <p v-if="lacking[0].why" class="says">{{ inLocale(lacking[0], 'why', locale) }}</p>
             <p v-if="lacking.length > 1" class="also">{{ formatList(lacking.slice(1).map((matter) => inLocale(matter, 'label', locale)), locale) }}</p>
@@ -145,9 +145,10 @@ const file = computed(() => ({ name: 'legal.entity', params: { entity: entityId.
 </template>
 
 <style scoped>
+.fills { flex: 1 1 auto; }
 .large { margin: 0; font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .says { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
-.also { margin: var(--space-3) 0 0; padding-block-start: var(--space-3); border-block-start: 1px solid currentcolor; font-size: var(--type-2); font-weight: var(--weight-name); }
+.also { margin: var(--space-4) 0 0; font-size: var(--type-2); font-weight: var(--weight-name); }
 .go { font-weight: var(--weight-name); color: inherit; }
 .board { columns: 320px; column-gap: var(--space-7); padding: var(--space-2) var(--table-inset) var(--space-5); }
 .group { margin-block-end: var(--space-5); break-inside: avoid-column; }
@@ -157,8 +158,10 @@ const file = computed(() => ({ name: 'legal.entity', params: { entity: entityId.
 .forms > li { break-inside: avoid-column; }
 .forms .why { padding-inline-start: 0; }
 .why--open { color: var(--watch); }
-:is(.group > ul, .forms) > li { padding-block: var(--space-2); border-block-start: 1px solid var(--line); transition: opacity var(--time-quick) var(--spring); }
-.steps-back { opacity: 0.6; }
+:is(.group > ul, .forms) > li { padding-block: var(--space-2); }
+/* What the chosen part of the band does not hold stays to be read: its marks go out, and its name is as quiet as what is said of it. */
+.steps-back .name, .steps-back .name :deep(a) { font-weight: var(--weight-text); color: var(--text-3); }
+.steps-back .name i { border-color: var(--hatch); background: none; }
 .name { display: flex; align-items: baseline; gap: var(--space-2); margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
 /* The mark says what the band above it says: solid is answered for, outlined is not. */
 .name i { flex: none; align-self: center; inline-size: 12px; block-size: 12px; border: 1.5px dashed var(--text-3); border-radius: var(--corner-mark); }
