@@ -37,11 +37,11 @@ const { t } = useI18n();
 
 const titled = () => {
     if (props.title !== null) return props.title;
-    if (props.stateblock === 'missing') return t('states.notFound');
+    if (props.state === 'missing') return t('states.notFound');
 
-    return t(props.stateblock === 'loading' ? 'states.loading' : `states.${props.state}Title`);
+    return t(props.state === 'loading' ? 'states.loading' : `states.${props.state}Title`);
 };
-const told = () => props.body ?? (props.stateblock === 'missing' ? t('legal.decision.notHereBody') : t(`states.${props.state}Body`, {}, ''));
+const told = () => props.body ?? (props.state === 'missing' ? t('legal.decision.notHereBody') : t(`states.${props.state}Body`, {}, ''));
 
 if (props.page) useWindowName(() => [titled()]);
 </script>
