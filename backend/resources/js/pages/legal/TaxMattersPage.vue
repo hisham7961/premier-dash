@@ -118,7 +118,7 @@ const file = computed(() => ({ name: 'legal.entity', params: { entity: entityId.
             <h3>{{ group.title }}</h3>
             <ul>
               <li v-for="row in group.rows" :key="row.key" :class="[`is-${row.look}`, { 'steps-back': !row.isKept }]">
-                <p class="name"><i aria-hidden="true" /><OpenableName v-if="row.to" :to="row.to">{{ row.name }}</OpenableName><span v-else>{{ row.name }}</span> <span class="state">{{ row.state }}</span></p>
+                <p class="name"><i aria-hidden="true" /><OpenableName v-if="row.to" :to="row.to">{{ row.name }}</OpenableName><span v-else>{{ row.name }}</span> <span class="stands">{{ row.state }}</span></p>
                 <p v-for="line in row.about.filter(Boolean)" :key="line" class="why">{{ line }}</p>
                 <details v-if="row.rules.length > 0" class="rules">
                   <summary>{{ tn('legal.taxRegister.matters.rules', row.rules.length, { n: count(row.rules.length) }) }}</summary>
@@ -168,7 +168,7 @@ const file = computed(() => ({ name: 'legal.entity', params: { entity: entityId.
 :is(.is-rule_in_force, .is-on_record) .name i { border-style: solid; border-color: var(--sky); }
 .is-rule_in_force .name i { background: var(--sky); }
 .is-no_source .name i { border: 0; background: var(--watch); }
-.state { margin-inline-start: auto; font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-2); white-space: nowrap; }
+.stands { margin-inline-start: auto; font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-2); white-space: nowrap; }
 .why { margin: var(--space-1) 0 0; padding-inline-start: var(--space-5); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .rules { padding-inline-start: var(--space-5); font-size: var(--type-1); color: var(--text-2); }
 .rules summary { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 44px; cursor: pointer; }
