@@ -18,6 +18,7 @@ import StructurePaper from '../../components/consolidation/StructurePaper.vue';
 import TablePager from '../../components/TablePager.vue';
 import Tile from '../../components/layout/Tile.vue';
 import TileGrid from '../../components/layout/TileGrid.vue';
+import DotCount from '../../components/layout/DotCount.vue';
 import UiButton from '../../components/UiButton.vue';
 import PageComing from '../../components/layout/PageComing.vue';
 import { consolidation as api } from '../../api/endpoints.js';
@@ -54,6 +55,9 @@ watch(() => governs.value?.id, (paper) => {
     if (paper) current.load();
 }, { immediate: true });
 
+/** How many accounts of the companies stand nowhere in the chart in force, as the server counts them by company. */
+const unplaced = computed(() => (props.kind === 'charts' ? (current.data.value?.data.companies ?? []).reduce((all, one) => all + (one.not_placed ?? 0), 0) : 0));
+
 const listed = useResource((signal) => api.papers(id.value, props.kind, asked.value, signal));
 watch(asked, () => { if (holdsAll.value) listed.load(); }, { immediate: true });
 const meta = computed(() => listed.data.value.meta);
@@ -72,12 +76,12 @@ const versions = computed(() => listed.data.value.data.map((paper) => ({
 <template>
   <GroupPage :subtitle="word(`subtitle.${kind}`)">
     <template #actions>
-      <UiButton v-if="drafts" size="sm" variant="primary" :loading="dialog.opening.value === kind" @click="draftVersion(kind)">{{ t(`consolidation.drafting.new.${kind}`) }}</UiButton>
+      <UiButton v-if="drafts && unplaced === 0" size="sm" variant="primary" :loading="dialog.opening.value === kind" @click="draftVersion(kind)">{{ t(`consolidation.drafting.new.${kind}`) }}</UiButton>
     </template>
 
     <template v-if="holdsAll">
       <TileGrid>
-        <Tile rank="lead" :wide="inHand ? 8 : 12" :title="word('inForce')" :to="governs ? pageOf(governs) : null">
+        <Tile rank="lead" :wide="inHand || unplaced > 0 ? 8 : 12" :title="word('inForce')" :to="governs ? pageOf(governs) : null">
           <div v-if="governs" class="now">
             <span class="now__number big num"><span class="sr-only">{{ t('consolidation.overview.versionWord') }}</span>{{ number(governs.number) }}</span>
             <p><b>{{ t('consolidation.paper.names.' + kind, { n: number(governs.number) }) }}</b><span>{{ t('consolidation.overview.inForceSince', { from: formatDate(governs.effective_from, locale), name: asWritten(governs.decided_by) }) }}</span><span v-if="current.data.value">{{ t('consolidation.overview.writtenBy', { name: asWritten(current.data.value.data.prepared_by), on: formatDate(current.data.value.data.prepared_at, locale) }) }}</span></p>
@@ -87,6 +91,15 @@ const versions = computed(() => listed.data.value.data.map((paper) => ({
         <Tile v-if="inHand" rank="signal" :wide="4" :title="word('inHand')" :to="pageOf(inHand)">
           <p class="hand big">{{ said(inHand.status, locale) }}</p>
           <template #foot><p class="hand__by">{{ t(`consolidation.paper.names.${kind}`, { n: number(inHand.number) }) }}. {{ t('consolidation.overview.writtenBy', { name: asWritten(inHand.prepared_by), on: formatDate(inHand.prepared_at, locale) }) }}</p></template>
+        </Tile>
+        <!-- Accounts the chart in force has no place for stand on their own in every report: only a new version changes that, so it is begun from here. -->
+        <Tile v-if="!inHand && unplaced > 0" rank="signal" :wide="4" :title="word('unplaced')">
+          <p class="hand big num">{{ number(unplaced) }}</p>
+          <DotCount :count="unplaced" :lines="2" />
+          <template #foot>
+            <p class="hand__by">{{ word('unplacedBody') }}</p>
+            <UiButton v-if="drafts" size="sm" variant="primary" class="hand__act" :loading="dialog.opening.value === kind" @click="draftVersion(kind)">{{ t(`consolidation.drafting.new.${kind}`) }}</UiButton>
+          </template>
         </Tile>
       </TileGrid>
 
@@ -106,7 +119,7 @@ const versions = computed(() => listed.data.value.data.map((paper) => ({
                   <span class="versions__number num" :class="{ 'is-now': one.isNow }"><span class="sr-only">{{ t('consolidation.overview.versionWord') }}</span>{{ one.number }}</span>
                   <span class="versions__from"><small>{{ word('from') }}</small><b>{{ one.from }}</b></span>
                   <span class="versions__by"><span>{{ one.prepared }}</span><span v-if="one.decided">{{ one.decided }}</span></span>
-                  <StatusChip :tone="STATUS_TONES[one.status.code]" :label="said(one.status, locale)" />
+                  <StatusChip v-if="one.status.code !== 'approved'" :tone="STATUS_TONES[one.status.code]" :label="said(one.status, locale)" />
                 </router-link>
               </li>
             </ul>
@@ -121,6 +134,7 @@ const versions = computed(() => listed.data.value.data.map((paper) => ({
 </template>
 
 <style scoped>
+.hand__act { margin-block-start: var(--space-3); }
 .now { display: flex; align-items: center; gap: var(--space-5); }
 .now__number { flex: none; display: grid; place-items: center; min-inline-size: 132px; block-size: 132px; padding-inline: var(--space-4); border-radius: var(--corner-inner); background: var(--violet-fill); color: var(--violet-on); font-size: var(--type-7); font-weight: var(--weight-lead); }
 .now p { display: grid; gap: var(--space-1); margin: 0; min-inline-size: 0; line-height: var(--leading-head); }
