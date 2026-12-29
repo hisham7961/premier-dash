@@ -109,13 +109,77 @@ export function judge({ locale, theme, phone, signs, aName, letters }) {
     const written = (rgb) => `#${rgb.slice(0, 3).map((part) => Math.round(part).toString(16).padStart(2, '0')).join('')}`;
 
     const grounded = new Map();
+    /** What an svg is filled with: one colour, each of a gradient's, or each of a pattern's and what is seen between them. */
+    const fillsOf = (el) => {
+        const { fill, fillOpacity } = styleOf(el);
+        if (fill === 'none') return [];
+        const covers = (rgba, part) => [rgba[0], rgba[1], rgba[2], rgba[3] * part * Number(fillOpacity)];
+        const named = /url\(["']?#([^"')]+)/.exec(fill);
+        if (!named) return [covers(colour(fill), 1)];
+        const what = document.getElementById(named[1]);
+        const stops = [...what?.querySelectorAll('stop') ?? []].map((stop) => covers(colour(styleOf(stop).stopColor), Number(styleOf(stop).stopOpacity)));
+        if (what?.localName !== 'pattern') return stops;
+
+        return [...[...what.querySelectorAll('rect, path, circle')].flatMap((one) => (styleOf(one).fill.startsWith('url') || styleOf(one).fill === 'none' ? [] : [covers(colour(styleOf(one).fill), Number(styleOf(one).opacity))])), [0, 0, 0, 0]];
+    };
     const laid = new Map();
-    /** What is laid under its neighbours, as the mark that moves to the page that is open: placed, coloured and without a word. */
+    const colours = (image) => (image.match(/(?:rgba?|color|oklch|oklab|lab|lch|hsla?|hwb)\((?:[^()]|\([^()]*\))*\)/g) ?? []).map(colour);
+    /** The colour a plain gradient of a box has at a spot. All of its colours where it is of another kind, for then the worst of them counts. */
+    const colourAt = (image, { left, top, width, height }, x, y) => {
+        const all = colours(image);
+        const parts = /^linear-gradient\((.*)\)$/.exec(image) ? listOf(image.slice(16, -1)) : [];
+        const turn = /^(-?[\d.]+)deg$/.exec(parts[0] ?? '')?.[1] ?? { 'to top': 0, 'to right': 90, 'to bottom': 180, 'to left': 270 }[parts[0]] ?? (/^to /.test(parts[0] ?? '') ? null : 180);
+        const places = parts.slice(-all.length).map((one) => / (-?[\d.]+)%$/.exec(one)?.[1] ?? null);
+        if (all.length < 2 || turn === null || parts.length < all.length || parts.some((one) => /px$/.test(one))) return all;
+        const [sin, cos] = [Math.sin(turn * Math.PI / 180), Math.cos(turn * Math.PI / 180)];
+        const at = 0.5 + ((x - left - width / 2) * sin - (y - top - height / 2) * cos) / (Math.abs(width * sin) + Math.abs(height * cos));
+        const stands = places.map((one, i) => (one === null ? i / (all.length - 1) : Number(one) / 100));
+        const next = stands.findIndex((one) => one >= at);
+        if (next <= 0) return [all[next === 0 ? 0 : all.length - 1]];
+        const far = (at - stands[next - 1]) / Math.max(1e-6, stands[next] - stands[next - 1]);
+
+        return [all[next].map((part, i) => all[next - 1][i] + (part - all[next - 1][i]) * far)];
+    };
+    /** What is laid under its neighbours, as the mark that moves to the page that is open or the bar a share is written on: placed, coloured and without a word. */
     const laidIn = (parent) => {
-        if (!laid.has(parent)) laid.set(parent, [...parent.children].filter((one) => styleOf(one).position === 'absolute' && one.textContent.trim() === '' && colour(styleOf(one).backgroundColor)[3] > 0 && styleOf(one).visibility === 'visible').map((one) => [colour(styleOf(one).backgroundColor), one.getBoundingClientRect(), one]));
+        if (!laid.has(parent)) laid.set(parent, [...parent.children].filter((one) => styleOf(one).position === 'absolute' && one.textContent.trim() === '' && styleOf(one).visibility === 'visible').map((one) => {
+            const [flat, part, box] = [colour(styleOf(one).backgroundColor), Number(styleOf(one).opacity), one.getBoundingClientRect()];
+            const [sizes, repeats] = [listOf(styleOf(one).backgroundSize), listOf(styleOf(one).backgroundRepeat)];
+            // A strip along an edge, as the line under the page that is open, lies under no word.
+            const isStrip = (i) => /no-repeat/.test(repeats[i % repeats.length]) && /(^| )[\d.]+px/.test(sizes[i % sizes.length] ?? '');
+            const images = listOf(styleOf(one).backgroundImage).filter((image, i) => image !== 'none' && !/^url\(/.test(image) && !isStrip(i)).reverse();
+            const seen = (x, y) => images.reduce((under, image) => colourAt(image, box, x, y).flatMap((at) => under.map((below) => (at[3] === 1 ? at : below[3] === 0 ? at : [...over(at, below), 1]))), [flat]).slice(0, 12).map(([r, g, b, a]) => [r, g, b, a * part]);
+
+            return [seen, box, one, flat[3] > 0 || images.length > 0];
+        }).filter(([, , , isSeen]) => isSeen));
 
         return laid.get(parent);
     };
+    /** Where the words of an element stand: at both their ends and in their middle, so that a word that runs off what lies under it is judged against both. */
+    const spotsOf = (el) => {
+        const own = [...el.childNodes].filter((one) => one.nodeType === Node.TEXT_NODE && one.data.trim() !== '');
+        const boxes = own.length === 0 ? [el.getBoundingClientRect()] : own.flatMap((one) => { const range = document.createRange(); range.selectNodeContents(one); return [...range.getClientRects()]; });
+
+        return boxes.filter(({ width }) => width > 0).slice(0, 4).flatMap(({ left, right, top, bottom }) => [left + Math.min(1, (right - left) / 4), (left + right) / 2, right - Math.min(1, (right - left) / 4)].map((x) => [x, (top + bottom) / 2]));
+    };
+    /** What a drawing paints under a word of its own, spot by spot: the shapes that come before it and are filled there, the last of them on top. */
+    const paintedUnder = (word, grounds) => {
+        // A word with a rim of its own is read against the rim.
+        const rim = styleOf(word);
+        if (/^stroke/.test(rim.paintOrder) && rim.stroke !== 'none' && !rim.stroke.startsWith('url') && parseFloat(rim.strokeWidth) >= 3) return grounds.map((ground) => over(colour(rim.stroke), ground));
+        const svg = word.ownerSVGElement;
+        const shapes = [...svg.querySelectorAll('rect, path, circle, ellipse, polygon')].filter((one) => one.compareDocumentPosition(word) & Node.DOCUMENT_POSITION_FOLLOWING && !one.closest('defs, pattern, clipPath, mask, symbol') && shown(one));
+        const seen = spotsOf(word).flatMap(([x, y]) => shapes.reduce((under, one) => {
+            const away = one.getScreenCTM();
+            const fills = away === null || !one.isPointInFill(new DOMPoint(x, y).matrixTransform(away.inverse())) ? [] : fillsOf(one);
+            const part = fills.length === 0 ? 0 : fadedIn(one, svg);
+
+            return fills.length === 0 ? under : fills.flatMap((fill) => under.map((below) => over([fill[0], fill[1], fill[2], fill[3] * part], below))).slice(0, 24);
+        }, grounds));
+
+        return seen.length > 0 ? [...new Map(seen.map((one) => [written(one), one])).values()] : grounds;
+    };
+    const fadedIn = (el, svg) => { let part = 1; for (let at = el; at && at !== svg; at = at.parentElement) part *= Number(styleOf(at).opacity); return part; };
 
     /** The shape a piece draws under everything in it, where it is no plain box: the path, and the colours it is filled with. */
     const drawn = new Map();
@@ -147,9 +211,12 @@ export function judge({ locale, theme, phone, signs, aName, letters }) {
         const under = flat[3] < 1 && el.parentElement ? drawnIn(el.parentElement) : null;
         let grounds = flat[3] === 1 ? [flat] : behind(under && !isOn(under.path, el) ? el.parentElement.parentElement : el.parentElement);
         if (flat[3] < 1 && grounds !== null && el.parentElement) {
-            const box = el.getBoundingClientRect();
-            const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
-            for (const [under, { left, right, top, bottom }, one] of laidIn(el.parentElement)) if (one !== el && x > left && x < right && y > top && y < bottom) grounds = grounds.map((ground) => over(under, ground));
+            const marks = laidIn(el.parentElement).filter(([, , one]) => one !== el);
+            const spots = marks.length > 0 ? spotsOf(el) : [];
+            if (spots.length > 0) {
+                const seen = spots.flatMap(([x, y]) => marks.reduce((under, [fills, { left, right, top, bottom }]) => (x > left && x < right && y > top && y < bottom ? fills(x, y).flatMap((fill) => under.map((ground) => over(fill, ground))) : under), grounds));
+                grounds = [...new Map(seen.map((one) => [written(one), one])).values()].slice(0, 24);
+            }
         }
         if (grounds !== null && flat[3] > 0 && flat[3] < 1) grounds = grounds.map((ground) => over(flat, ground));
         const sizes = listOf(style.backgroundSize);
@@ -175,8 +242,10 @@ export function judge({ locale, theme, phone, signs, aName, letters }) {
     function contrast(el, text, css, style) {
         if (isDrawnOnly(el) || outOfUse(el) || !/[\p{L}\p{N}]/u.test(text)) return;
         const ink = colour(css);
-        const grounds = behind(el);
-        if (grounds === null || ink[3] === 0) return;
+        const inDrawing = ['text', 'tspan'].includes(el.localName);
+        const around = behind(inDrawing ? el.ownerSVGElement : el);
+        if (around === null || ink[3] === 0) return;
+        const grounds = inDrawing ? paintedUnder(el, around) : around;
         const seen = [ink[0], ink[1], ink[2], ink[3] * faded(el)];
         const large = parseFloat(style.fontSize) >= 24 || (parseFloat(style.fontSize) >= 18.66 && Number(style.fontWeight) >= 700);
         const asked = large ? 3 : 4.5;
