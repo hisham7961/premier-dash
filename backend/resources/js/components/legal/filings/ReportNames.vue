@@ -21,7 +21,6 @@ const { t } = useI18n();
 .about { margin: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .names { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
 .names li { padding-block: var(--space-2); }
-.names li + li { border-block-start: 1px solid color-mix(in srgb, currentcolor 22%, transparent); }
 .names :deep(a) { font-size: var(--type-2); font-weight: var(--weight-name); color: inherit; }
 .names p { margin: 0; }
 </style>

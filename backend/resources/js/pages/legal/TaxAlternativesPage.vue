@@ -121,8 +121,7 @@ const notes = computed(() => [...new Set(found.value.alternatives.flatMap((one) 
 .reads div { display: flex; gap: var(--space-1); }
 .reads .stretch { flex: 1; inline-size: 0; block-size: 32px; }
 .books { margin: 0; font-size: var(--type-2); color: var(--text-2); }
-.lacking { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
-.lacking li + li { padding-block-start: var(--space-2); border-block-start: 1px solid currentColor; }
+.lacking { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .rests { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .rests + .rests { margin-block-start: var(--space-2); }
 .offers { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--frame-gap); }

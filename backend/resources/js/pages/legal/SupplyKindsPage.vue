@@ -14,6 +14,8 @@ import KindsSaid from '../../components/legal/crossBorder/KindsSaid.vue';
 import LeadArea from '../../components/layout/LeadArea.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
+import ListNotes from '../../components/legal/ListNotes.vue';
+import NoteLine from '../../components/ui/NoteLine.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import SearchField from '../../components/legal/SearchField.vue';
 import Sheet from '../../components/layout/Sheet.vue';
@@ -27,6 +29,7 @@ import UiSelect from '../../components/UiSelect.vue';
 import { crossBorder as api } from '../../api/endpoints.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { useEntityResource, useLegalEntity } from '../../composables/useLegalScope.js';
+import { useQuietColumns } from '../../composables/useQuietColumns.js';
 import { useListQuery } from '../../composables/useListQuery.js';
 import { useSupplyActs } from '../../components/legal/crossBorder/useSupplyActs.js';
 import { useI18n } from '../../i18n/index.js';
@@ -69,12 +72,14 @@ const shown = computed(() => [
     { value: 'classified', label: t('legal.crossBorder.kinds.classified') },
 ]);
 
-const columns = computed(() => [
+/** What the books call a thing, and that nobody has said its kind, stands once under the list where most of the page has it. */
+const booksName = (row) => t(`legal.crossBorder.kinds.books.${row.books_type}`, {}, row.books_type);
+const { columns, same, isUsual } = useQuietColumns(() => [
     { key: 'name', label: terminology.term('product', t('legal.products.product')), primary: true, width: '30%' },
-    { key: 'books', label: t('legal.crossBorder.kinds.inBooks') },
-    { key: 'kind', label: t('legal.crossBorder.kinds.forTax'), sentence: true },
+    { key: 'books', label: t('legal.crossBorder.kinds.inBooks'), usual: true, of: booksName },
+    { key: 'kind', label: t('legal.crossBorder.kinds.forTax'), sentence: true, usual: true, of: (row) => (row.classification ? null : t('legal.crossBorder.supply.notClassified')) },
     ...(mayWrite.value ? [{ key: 'act', label: '' }] : []),
-]);
+], () => rows.value);
 </script>
 
 <template>
@@ -82,10 +87,10 @@ const columns = computed(() => [
     <CrossBorderTabs />
 
     <ResourceState :resource="list" :rows="6">
-      <LeadArea form="step" :label="t('legal.crossBorder.kinds.lead')" :metric="counted(meta.classified)" kind="count">
+      <LeadArea v-if="everything !== 0" :label="t('legal.crossBorder.kinds.lead')" :metric="counted(meta.classified)" kind="count">
         <KindsSaid v-if="everything > 0" :said="meta.classified" :all="everything" :names="[t('legal.crossBorder.kinds.classified'), t('legal.crossBorder.kinds.unclassified')]" />
         <template #beside="{ grips }">
-          <Tile v-if="first" :rank="mayWrite ? 'signal' : null" :hue="mayWrite ? null : 'graphite'" :title="first.classification ? t(`legal.shared.${provenanceOf(first.classification)}`) : t('legal.crossBorder.supply.notClassified')" :grips="grips">
+          <Tile v-if="first" class="fills" :rank="mayWrite ? 'signal' : null" :hue="mayWrite ? null : 'graphite'" :title="first.classification ? t(`legal.shared.${provenanceOf(first.classification)}`) : t('legal.crossBorder.supply.notClassified')" :grips="grips">
             <p class="large"><bdi>{{ first.name }}</bdi></p>
             <p v-if="first.classification" class="says">{{ t(`legal.crossBorder.moves.${first.classification.kind}`) }}</p>
             <div v-if="mayWrite" class="tile-acts">
@@ -95,10 +100,8 @@ const columns = computed(() => [
           </Tile>
           <Tile v-else :title="t('legal.crossBorder.kinds.unclassified')" hue="graphite" :grips="grips"><p class="large"><FigureText :metric="counted(without)" kind="count" /></p></Tile>
         </template>
-        <template #others>
-          <Tile :title="t('legal.crossBorder.kinds.inBooks')" hue="sky"><p class="says">{{ t('legal.crossBorder.kinds.note') }}</p></Tile>
-        </template>
       </LeadArea>
+      <NoteLine marked :notes="[t('legal.crossBorder.kinds.note')]" />
 
       <Sheet :title="t('legal.crossBorder.kinds.title')">
         <SheetPart>
@@ -115,7 +118,7 @@ const columns = computed(() => [
               <bdi class="name">{{ row.name }}</bdi>
               <span v-if="row.reference" class="under"><bdi>{{ row.reference }}</bdi></span>
             </template>
-            <template #cell-books="{ row }">{{ t(`legal.crossBorder.kinds.books.${row.books_type}`, {}, row.books_type) }}</template>
+            <template #cell-books="{ row }"><span :class="{ 'sr-only': isUsual('books', row) }">{{ booksName(row) }}</span></template>
             <template #cell-kind="{ row }">
               <div v-if="row.classification">
                 {{ t(`legal.crossBorder.moves.${row.classification.kind}`) }}
@@ -124,15 +127,16 @@ const columns = computed(() => [
                 <span v-if="!row.classification.legal_source_version_id" class="under">{{ t('legal.crossBorder.kinds.noText') }}</span>
                 <span class="under">{{ isolateFigures(periodText(row.classification, { t, locale })) }}</span>
               </div>
-              <span v-else class="under">{{ t('legal.crossBorder.supply.notClassified') }}</span>
+              <span v-else class="under" :class="{ 'sr-only': isUsual('kind', row) }">{{ t('legal.crossBorder.supply.notClassified') }}</span>
             </template>
             <template #cell-act="{ row }">
-              <div class="acts">
+              <div class="acts" :class="{ 'acts--one': !row.classification }">
                 <UiButton v-if="row.classification && !row.classification.is_confirmed" size="sm" @click="acts.confirmKind(row.classification)">{{ t('legal.shared.confirm') }}</UiButton>
                 <UiButton size="sm" variant="ghost" @click="acts.classify(row)">{{ t('legal.crossBorder.supply.classify') }}</UiButton>
               </div>
             </template>
           </DataTable>
+          <ListNotes :notes="same" />
         </SheetPart>
         <template v-if="meta.total > 0" #foot><TablePager :meta="meta" @page="setPage" @per-page="setPerPage" /></template>
       </Sheet>
@@ -143,6 +147,7 @@ const columns = computed(() => [
 </template>
 
 <style scoped>
+.fills { flex: 1 1 auto; }
 .large { margin: 0; font-size: var(--figure-small); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .says { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .tile-acts { margin-block-start: auto; padding-block-start: var(--space-3); }
@@ -150,4 +155,10 @@ const columns = computed(() => [
 .under { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-2); }
 .standing { margin-inline-start: var(--space-2); }
 .acts { display: flex; justify-content: flex-end; gap: var(--space-1); }
+/* On a phone the one act of a row that has no kind stands beside its name, and the row is as high as the name. */
+@media (max-width: 640px) {
+    :deep(tr:has(.acts--one)) { position: relative; min-block-size: 64px; }
+    :deep(tr:has(.acts--one) > :first-child) { padding-inline-end: 6rem; }
+    :deep(td:has(.acts--one)) { position: absolute; inset-block-start: var(--space-3); inset-inline-end: 0; inline-size: auto; padding: 0; }
+}
 </style>

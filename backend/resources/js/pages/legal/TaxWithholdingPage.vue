@@ -88,8 +88,9 @@ const options = computed(() => [
 /* ── Document by document ──────────────────────────────────────────────────────────────── */
 
 const open = useInAddress('open');
+const nameOf = ({ supplier }) => (supplier.name_withheld ? word('supplier') : asWritten(supplier.name ?? ''));
 const supplierOf = ({ supplier }) => {
-    const name = supplier.name_withheld ? word('supplier') : asWritten(supplier.name ?? '');
+    const name = nameOf({ supplier });
 
     return supplier.country ? `${name} (${countryName(supplier.country, locale.value)})` : name;
 };
@@ -101,6 +102,8 @@ const rows = computed(() => (found.value.lines ?? []).map((line) => ({
     id: line.document.id,
     number: line.document.number,
     from: supplierOf(line),
+    who: nameOf(line),
+    country: line.supplier.country ? countryName(line.supplier.country, locale.value) : null,
     standing: line.state === 'withheld' ? [] : [said(line)],
     remarks: [
         line.document.is_credit && word('credit'),
@@ -158,7 +161,7 @@ const acts = useStandingActs(dialog, entityId);
             <template #bar><label class="sr-only" for="which-documents">{{ word('which') }}</label><UiSelect id="which-documents" v-model="state" :options="options" /></template>
             <template #nothing><NothingYet :text="word('none')" /></template>
             <template #item="{ item: row }">
-              <RowLine :name="row.from" :mark="row.number" :day="row.document.date" :when="formatDate(row.document.date, locale)" :standing="row.standing" :figure-label="word('tax')"><FigureText :metric="row.tax" /></RowLine>
+              <RowLine :name="row.who" :also="row.country" :mark="row.number" :day="row.document.date" :when="formatDate(row.document.date, locale)" :standing="row.standing" :figure-label="word('tax')"><FigureText :metric="row.tax" /></RowLine>
             </template>
             <template #reading="{ item: row }">
               <RecordHead
