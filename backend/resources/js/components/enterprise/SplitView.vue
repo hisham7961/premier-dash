@@ -81,7 +81,7 @@ const first = computed(() => props.waits?.rows[0] ?? null);
       <p class="split__says split__foot">{{ words(waits.says) }}</p>
       <DotCount :count="allOf(waits)" class="split__dots" />
     </Tile>
-    <Tile v-if="said" :title="words(said.title)" :wide="12" hue="amber" :to="said.sentences.find(({ link }) => link)?.link">
+    <Tile v-if="said" :title="words(said.title)" :wide="12" :hue="said.sentences.some(({ tone }) => ['act', 'watch'].includes(tone)) ? 'amber' : 'teal'" :to="said.sentences.find(({ link }) => link)?.link">
       <p v-for="one in said.sentences" :key="one.said.text" class="split__waits">{{ words(one.said) }}</p>
     </Tile>
     <SplitList v-if="tight" v-model="chosen" :now="now" :name="NAME" :state="STATE" />

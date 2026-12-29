@@ -3,16 +3,17 @@
  * The studio: who is on the way to work and what each waits for, who could be taken in and why, and who approves the
  * fields that weigh most. A name here is no employee at work: tests and an approval stand between.
  */
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { useAdvice } from '../../../composables/useAdvice.js';
 import { useRoute, useRouter } from 'vue-router';
 import ApproversPart from '../../../components/workforce/studio/ApproversPart.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
-import NothingYet from '../../../components/legal/NothingYet.vue';
+import Gripping from '../../../components/layout/Gripping.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import ProposalsPart from '../../../components/workforce/studio/ProposalsPart.vue';
-import SegmentedTabs from '../../../components/SegmentedTabs.vue';
-import StageRows from '../../../components/workforce/studio/StageRows.vue';
+import RoundWay from '../../../components/layout/RoundWay.vue';
+import Piece from '../../../components/layout/Piece.vue';
+import StageRoad from '../../../components/workforce/studio/StageRoad.vue';
 import UiButton from '../../../components/UiButton.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
@@ -31,11 +32,6 @@ const resource = useWorkforceResource((ask) => ask('/studio'));
 const now = computed(() => resource.data.value?.data ?? null);
 const begins = computed(() => now.value?.may.includes('begin') ?? false);
 
-const chosen = ref(null);
-/** The first stage where somebody waits, until one is chosen. */
-const at = computed(() => chosen.value ?? now.value?.stages.find(({ count }) => count > 0)?.key ?? 'draft');
-const stage = computed(() => now.value?.stages.find(({ key }) => key === at.value) ?? null);
-const tabs = computed(() => (now.value?.stages ?? []).map(({ key, count }) => ({ value: key, label: word('tab', { stage: t(`workforce.parts.states.deployment.${key}`), n: count }) })));
 const held = computed(() => (now.value?.held ?? []).filter(({ count }) => count > 0));
 
 /** What somebody at work does is changed by a new version, which is tested and approved like the first. */
@@ -81,27 +77,35 @@ if (/^\d+$/.test(String(route.query.change ?? ''))) {
     </template>
 
     <div class="parts">
-      <WorkforceRegion :title="word('waits')" :resource="resource" :rows="5">
-        <p v-if="held.length > 0" class="held">
-          <template v-for="one in held" :key="one.state"><span>{{ tn(`workforce.studio.held.${one.state}`, one.count) }}</span>{{ ' ' }}</template>
-          <OpenableLink to="/workforce/employees">{{ word('held.open') }}</OpenableLink>
-        </p>
-        <SegmentedTabs v-if="tabs.length > 0" :model-value="at" :options="tabs" :aria-label="word('waits')" @update:model-value="(key) => { chosen = key; }" />
-        <StageRows v-if="stage?.count > 0" :key="at" :rows="stage.employees" />
-        <NothingYet v-else :text="word(`none.${at}`)"><UiButton v-if="begins && at === 'draft'" @click="router.push('/workforce/studio/new')">{{ word('begin') }}</UiButton></NothingYet>
-        <p class="ways"><OpenableLink to="/workforce/studio/templates">{{ now.templates === 0 ? word('templatesNone') : tn('workforce.studio.templatesHere', now.templates) }}</OpenableLink></p>
+      <WorkforceRegion :title="word('waits')" plain quiet :resource="resource" :rows="6">
+        <Gripping form="bay" :wide="4" :reach="64" :rows="[260, 120]">
+          <template #lead="{ grips }">
+            <StageRoad :title="word('waits')" :stages="now.stages" :grips="grips">
+              <template v-if="held.length > 0" #default><template v-for="one in held" :key="one.state">{{ tn(`workforce.studio.held.${one.state}`, one.count) }}{{ ' ' }}</template><OpenableLink to="/workforce/employees">{{ word('held.open') }}</OpenableLink></template>
+            </StageRoad>
+          </template>
+          <template #beside>
+            <Piece class="patterns" hue="orchid" :cuts="{ te: [60, 60] }">
+              <!-- As many sheets as there are templates; beyond six the sentence counts them. -->
+              <span v-if="now.templates > 0" class="patterns__sheets" aria-hidden="true"><i v-for="n in Math.min(now.templates, 6)" :key="n" /></span>
+              <p>{{ now.templates === 0 ? word('templatesNone') : tn('workforce.studio.templatesHere', now.templates) }}</p>
+              <template #cut><RoundWay to="/workforce/studio/templates" :label="word('pages.templates')" /></template>
+            </Piece>
+          </template>
+          <ApproversPart />
+        </Gripping>
       </WorkforceRegion>
       <ProposalsPart v-if="begins" @changed="resource.load()" />
-      <ApproversPart />
     </div>
     <LegalDialog :dialog="dialog" />
   </WorkforcePage>
 </template>
 
 <style scoped>
-.parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
-.held { margin: 0 0 var(--space-3); line-height: var(--leading-body); }
-.held a, .ways a { color: var(--brand-ink); text-decoration-line: underline; font-weight: 500; }
-.ways { margin: var(--space-3) 0 0; }
-.ways a { display: inline-flex; align-items: center; min-height: 40px; }
+.parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--frame-gap); }
+.patterns { display: grid; align-content: space-between; gap: var(--space-4); padding: var(--space-5); }
+.patterns p { margin: 0; padding-inline-end: var(--space-7); font-size: var(--figure-middle); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.patterns__sheets { display: flex; }
+.patterns__sheets i { inline-size: 84px; block-size: 108px; margin-inline-end: -44px; border-radius: var(--corner-inner); background: linear-gradient(color-mix(in srgb, currentcolor 26%, transparent) 0 0) 16px 22px / 34px 6px no-repeat, linear-gradient(color-mix(in srgb, currentcolor 26%, transparent) 0 0) 16px 38px / 50px 6px no-repeat, linear-gradient(color-mix(in srgb, currentcolor 26%, transparent) 0 0) 16px 54px / 42px 6px no-repeat, var(--orchid-soft, rgb(255 255 255 / 45%)); box-shadow: 0 0 0 2px color-mix(in srgb, currentcolor 70%, transparent); }
+.parts a { text-decoration-line: underline; }
 </style>

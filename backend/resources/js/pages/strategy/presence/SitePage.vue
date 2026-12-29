@@ -1,23 +1,26 @@
 <script setup>
-/* One of our sites: what was found on it first, then how it answers, how long it takes, its pages, and those of competitors beside it. */
+/* One of our sites: how it answers with what to mend first beside it, how long it takes, all that was found, its pages, and those of competitors beside it. */
 import { computed } from 'vue';
-import { useRoute } from 'vue-router';
 import CenterRegion from '../../../components/strategy/CenterRegion.vue';
 import FindingList from '../../../components/strategy/presence/FindingList.vue';
 import FindingRecord from '../../../components/strategy/presence/FindingRecord.vue';
+import Gripping from '../../../components/layout/Gripping.vue';
 import LookNow from '../../../components/strategy/presence/LookNow.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
+import SiteAnswers from '../../../components/strategy/presence/SiteAnswers.vue';
 import SiteBeside from '../../../components/strategy/presence/SiteBeside.vue';
 import SitePages from '../../../components/strategy/presence/SitePages.vue';
-import SiteStanding from '../../../components/strategy/presence/SiteStanding.vue';
+import SiteSpeed from '../../../components/strategy/presence/SiteSpeed.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import WebLink from '../../../components/strategy/presence/WebLink.vue';
+import WorstFinding from '../../../components/strategy/presence/WorstFinding.vue';
 import { countryName, languageName } from '../../../lib/countries.js';
 import { formatFacts } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useOpened } from '../../../composables/useKnow.js';
+import { useRoute } from 'vue-router';
 import { useStrategyResource } from '../../../composables/useStrategyView.js';
 
 const { t, locale } = useI18n();
@@ -40,8 +43,12 @@ const about = computed(() => formatFacts([countryName(one.value.country, locale.
       <p class="about"><WebLink :address="one.address" /><span v-if="about">{{ about }}</span></p>
       <FindingRecord v-if="opened.id.value" :id="opened.id.value" @back="opened.close()" />
       <template v-else>
+        <Gripping form="step" :rows="[232, 214]">
+          <template #lead="{ grips }"><SiteAnswers :site="one" :grips="grips" /></template>
+          <template #beside="{ grips }"><WorstFinding :site="one.id" :grips="grips" /></template>
+          <SiteSpeed :speed="one.speed" />
+        </Gripping>
         <FindingList :site="one.id" />
-        <SiteStanding :site="one" />
         <SitePages :site="one.id" />
         <CenterRegion :title="t('strategy.presence.site.beside')" :subtitle="one.beside_peers.peers.length > 0 ? t('strategy.presence.site.besideSubtitle') : null"><SiteBeside :beside="one.beside_peers" /></CenterRegion>
       </template>

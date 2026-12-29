@@ -8,6 +8,7 @@ export default {
     first: 'First seen',
     last: 'Last seen',
     seen: 'Seen from {first} to {last}',
+    since: 'Since {day}',
     seenOnce: 'Seen on {day}',
     decidedBy: '{state} by {name} on {day}',
     asksLaw: 'A question for the compliance center',
@@ -17,6 +18,7 @@ export default {
     kind: 'Kind',
     words: 'Search',
     natures: { fact: 'Fact', possible_issue: 'Possible issue', question: 'Question' },
+    efforts: { small: 'Little work', medium: 'Some days', large: 'A project' },
     severities: { critical: 'Critical', high: 'High', medium: 'Medium', low: 'Low' },
     wait: { ms: '{n} ms', s: '{n} s' },
     weight: { kb: '{n} KB', mb: '{n} MB' },
@@ -24,6 +26,12 @@ export default {
     look: { now: 'Look now', asked: 'It is being looked at. The page has it in a few minutes.' },
 
     home: {
+        mendFirst: 'To mend first',
+        found: 'How somebody finds our sites',
+        openCount: { one: '{n} open finding', other: '{n} open findings' },
+        read: 'Read through on {day}: {pages}',
+        until: 'Certificate until {day}',
+        known: '{share} of what counts is known',
         subtitle: 'How our sites and channels stand for somebody who does not know us, as our own visits found them.',
         exploratory: 'The profile leaves something open, so some of it cannot be held against it yet.',
         nothing: 'The profile names no site and no channel yet, so there is nothing to look at.',
@@ -71,6 +79,8 @@ export default {
         isOpen: 'It is open again.',
     },
     site: {
+        lacksMost: 'Not found, where a line says nothing else: {what}',
+        dayWas: '{answered} of {visits} answered',
         subtitle: 'Read from the public pages only. Nothing is put into a cart, sent or tried out.',
         advice: 'Advice for this site',
         answers: 'How it answers',
@@ -119,6 +129,8 @@ export default {
     },
     stock: { in_stock: 'in stock', out_of_stock: 'sold out', limited: 'few left', in_store_only: 'only in the shop', pre_order: 'to be ordered ahead', back_order: 'delivered later', made_to_order: 'made to order', reserved: 'reserved', discontinued: 'no longer sold' },
     channels: {
+        weeksNote: 'As many weeks are lit as had something published in them. Which weeks they were is not said here.',
+        broken: 'A channel nobody can open',
         subtitle: 'What anybody can see of our channels, and the statistics you bring. Nothing is posted, answered or followed from here.',
         none: 'The profile names no channel. Add them under digital assets.',
         toAssets: 'Open digital assets',
@@ -205,6 +217,8 @@ export default {
     topics: { how_to: 'How to use it', offer: 'Offers', launch: 'New articles', answer: 'Answers to questions', behind: 'Behind the scenes', customers: 'Customers and their words', other: 'Something else' },
     metrics: { views: 'Views', likes: 'Likes', comments: 'Comments', shares: 'Shares', followers: 'Followers', posts: 'Posts', reach: 'People reached', impressions: 'Times shown', saves: 'Saved', clicks: 'Clicks', spend: 'Spent on advertising', conversions: 'Orders from advertising' },
     mentions: {
+        noneWaits: 'Nothing waits to be looked into.',
+        noneRecurs: 'No concern stands on more than one site.',
         subtitle: 'Public pages of others that name us. What is written there is theirs, and nobody is written to from here.',
         add: 'Name a page',
         addTitle: 'Name a page that speaks of us',
@@ -263,6 +277,7 @@ export default {
         isParty: 'It is in the list and waits there.',
     },
     score: {
+        lowest: 'The part that stands lowest',
         subtitle: 'One figure for how we stand on the web, worked out from six parts. It is neither sales nor what people think of us.',
         title: 'Digital brand score',
         company: 'The whole company',
@@ -283,6 +298,10 @@ export default {
         span: 'Days', d30: '30 days', d90: '90 days', d365: 'A year',
     },
     advice: {
+        field: 'What it weighs and what it takes',
+        first: 'To take up first',
+        noneWaits: 'Nothing waits for a decision here.',
+        noneTaken: 'Nobody has taken any of it up yet.',
         subtitle: 'What could be done on our sites and channels. Every step is for a person, and nothing is published, sent or scheduled from here.',
         title: 'Advice',
         none: 'Nothing is advised. It follows from what is found.',

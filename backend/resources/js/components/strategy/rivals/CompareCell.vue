@@ -1,10 +1,9 @@
 <script setup>
-/* One of theirs beside one of ours: how far apart on the basis both share, or why that cannot be said. The recorded price stands in either case. */
+/* One of theirs beside one of ours, as a row: whose it is and what, how far apart on the basis both share or why that cannot be said, and the recorded price, which stands in either case. */
 import { computed } from 'vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import RivalPrice from './RivalPrice.vue';
 import SaidLines from '../SaidLines.vue';
-import StatusChip from '../../StatusChip.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { distanceOf, labelOf, moneyOf, wayOf } from '../../../lib/strategy/rivals.js';
 import { isolateFigures } from '../../figureText.js';
@@ -12,6 +11,8 @@ import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
     cell: { type: Object, required: true },
+    /** Whose it is. */
+    name: { type: String, required: true },
     /** list | offer */
     kind: { type: String, required: true },
 });
@@ -20,30 +21,46 @@ const word = (key, values) => t(`strategy.rivals.compare.${key}`, values);
 const pair = computed(() => (props.cell.state === 'compares' ? props.cell.pair : null));
 /** What limits the comparison before what merely differs. */
 const mind = computed(() => [...props.cell.limits, ...props.cell.differences]);
+const way = computed(() => (pair.value ? wayOf(pair.value.percent) : null));
+/** How the two belong together, and that nobody has looked at it where that is so. */
+const known = computed(() => [labelOf(props.cell.match.verdict, locale.value), props.cell.match.state.value === 'suggested' ? labelOf(props.cell.match.state, locale.value) : null].filter(Boolean).join('. '));
 const price = computed(() => props.cell.item?.prices[props.kind] ?? null);
 </script>
 
 <template>
   <div class="cell">
-    <p v-if="pair" class="cell__far"><strong>{{ isolateFigures(word(wayOf(pair.percent), { share: distanceOf(pair.percent, locale) })) }}</strong></p>
-    <p v-if="pair" class="cell__basis">{{ isolateFigures(word('basis', { basis: labelOf(pair.basis, locale), ours: moneyOf(pair.ours, locale), theirs: moneyOf(pair.theirs, locale) })) }}</p>
-    <SaidLines v-else :said="cell.why" />
-    <template v-if="cell.item">
-      <OpenableLink class="cell__item" :to="`/strategy/competitors/${cell.party_id}?tab=items&item=${cell.item.id}`"><bdi>{{ inLocale(cell.item, 'name', locale) }}</bdi></OpenableLink>
-      <div class="cell__chips"><StatusChip :label="labelOf(cell.match.verdict, locale)" /><StatusChip v-if="cell.match.state.value === 'suggested'" tone="warning" :label="labelOf(cell.match.state, locale)" /></div>
-      <RivalPrice v-if="price" :price="price" />
-      <StatusChip v-if="cell.is_far_off" tone="warning" :label="word('farOff')" />
-      <details v-if="mind.length > 0" class="cell__more"><summary :aria-label="word('differencesOf', { what: asWritten(cell.item.name) })">{{ word('differences') }}</summary><SaidLines :said="mind" /></details>
-    </template>
+    <div class="cell__who">
+      <OpenableLink :to="`/strategy/competitors/${cell.party_id}`"><bdi>{{ name }}</bdi></OpenableLink>
+      <OpenableLink v-if="cell.item" class="cell__item" :to="`/strategy/competitors/${cell.party_id}?tab=items&item=${cell.item.id}`"><bdi>{{ inLocale(cell.item, 'name', locale) }}</bdi></OpenableLink>
+      <p v-if="cell.item" class="cell__quiet">{{ known }}</p>
+    </div>
+    <div class="cell__far">
+      <template v-if="pair">
+        <strong :class="`is-${way}`"><i v-if="way !== 'same'" aria-hidden="true">{{ way === 'below' ? '▼' : '▲' }}</i> {{ isolateFigures(word(way, { share: distanceOf(pair.percent, locale) })) }}</strong>
+        <p class="cell__quiet">{{ isolateFigures(word('basis', { basis: labelOf(pair.basis, locale), ours: moneyOf(pair.ours, locale), theirs: moneyOf(pair.theirs, locale) })) }}</p>
+      </template>
+      <SaidLines v-else :said="cell.why" />
+      <p v-if="cell.is_far_off" class="cell__mind">{{ word('farOff') }}</p>
+    </div>
+    <RivalPrice v-if="price" class="cell__price" :price="price" />
+    <details v-if="mind.length > 0" class="cell__more"><summary :aria-label="word('differencesOf', { what: asWritten(cell.item.name) })">{{ word('differences') }}</summary><SaidLines :said="mind" /></details>
   </div>
 </template>
 
 <style scoped>
-.cell { display: grid; justify-items: start; gap: var(--space-1); min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.cell { display: grid; gap: var(--space-1) var(--space-5); min-width: 0; padding: var(--space-3) var(--space-4); border-radius: var(--corner-inner); background: var(--up); font-size: var(--type-1); line-height: var(--leading-body); }
 .cell p { margin: 0; }
-.cell__far { font-size: var(--type-2); }
-.cell__basis { color: var(--text-3); }
-.cell__chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.cell__item { color: var(--text); overflow-wrap: anywhere; }
-.cell__more summary { width: fit-content; padding-block: var(--space-1); font-weight: 500; color: var(--text-3); cursor: pointer; }
+.cell__who { min-inline-size: 0; display: grid; justify-items: start; }
+.cell a { color: var(--text); font-size: var(--type-2); font-weight: var(--weight-name); text-decoration: none; overflow-wrap: anywhere; }
+.cell a.cell__item { font-size: var(--type-1); font-weight: var(--weight-text); }
+.cell a:hover { text-decoration: underline; }
+.cell strong { font-size: var(--type-3); font-weight: var(--weight-figure); line-height: var(--leading-head); }
+.cell strong i { font-size: 0.6em; font-style: normal; }
+.is-below i { color: var(--coral-ink); }
+.is-above i { color: var(--teal-ink); }
+.cell__quiet { color: var(--text-3); }
+.cell__mind { color: var(--warning); font-weight: var(--weight-word); }
+.cell__more { grid-column: 1 / -1; }
+.cell__more summary { width: fit-content; padding-block: var(--space-1); font-weight: var(--weight-word); color: var(--text-3); cursor: pointer; }
+@media (min-width: 900px) { .cell { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr); } }
 </style>

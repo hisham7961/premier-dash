@@ -1,8 +1,11 @@
 <script setup>
-/* An exercise this office set: the question, what has to come, how that was worked out, and what may be done with it. */
+/*
+ * An exercise this office set, as it is thought: the question, the one right answer beside it, and how that was worked out. What may be
+ * done with it stands at its foot; the one that waits for a yes (`leads`) lies on the signal.
+ */
 import { computed } from 'vue';
-import FoldedPart from '../../legal/FoldedPart.vue';
 import ForWhom from './ForWhom.vue';
+import Piece from '../../layout/Piece.vue';
 import StateMark from '../shared/StateMark.vue';
 import UiButton from '../../UiButton.vue';
 import WhatStands from './WhatStands.vue';
@@ -10,7 +13,7 @@ import { isolateFigures } from '../../figureText.js';
 import { markOf } from '../../../lib/workforce/academy.js';
 import { useI18n } from '../../../i18n/index.js';
 
-const props = defineProps({ one: { type: Object, required: true } });
+const props = defineProps({ one: { type: Object, required: true }, leads: { type: Boolean, default: false } });
 defineEmits(['act']);
 
 const { t, locale } = useI18n();
@@ -20,29 +23,37 @@ const says = computed(() => [props.one.skill?.name[locale.value], props.one.kind
 </script>
 
 <template>
-  <li class="own">
-    <div class="own__head"><strong dir="auto">{{ isolateFigures(one.title) }}</strong><StateMark :told="markOf('state', one.state)" /></div>
-    <ForWhom :one="one" :says="says" />
-    <p v-if="one.state.key === 'draft'" class="own__note">{{ word('draftWaits') }}</p>
-    <FoldedPart :label="word('expects')">
-      <dl>
-        <div v-for="its in one.asked" :key="its.key"><dt>{{ word('asked') }}: {{ its.name[locale] }}</dt><dd><WhatStands :is="its.is" :said="its.said" /></dd></div>
-        <div v-for="point in one.expects" :key="point.at"><dt>{{ point.what[locale] }}</dt><dd><WhatStands :is="point.is" :said="point.said" /></dd></div>
-      </dl>
-      <p class="own__note"><strong>{{ word('reckoning') }}</strong> <span dir="auto">{{ isolateFigures(one.reckoning) }}</span></p>
-    </FoldedPart>
-    <div v-if="acts.length > 0" class="own__acts"><UiButton v-for="act in acts" :key="act" size="sm" :variant="act === 'approve' ? 'primary' : act === 'end' ? 'danger-quiet' : 'secondary'" @click="$emit('act', act)">{{ word(`act.${act}`) }}</UiButton></div>
-  </li>
+  <Piece as="li" class="own" :hue="leads ? 'lime' : null" :class="{ 'on-signal': leads }">
+    <div class="own__asks">
+      <StateMark :told="markOf('state', one.state)" />
+      <h3 dir="auto">{{ isolateFigures(one.title) }}</h3>
+      <p v-for="its in one.asked" :key="its.key">{{ word('asked') }}: {{ its.name[locale] }}{{ t('workforce.academy.list.sep') }}<WhatStands :is="its.is" :said="its.said" /></p>
+    </div>
+    <dl class="own__answer" :aria-label="word('expects')">
+      <div v-for="point in one.expects" :key="point.at"><dt>{{ point.what[locale] }}</dt><dd><WhatStands :is="point.is" :said="point.said" /></dd></div>
+    </dl>
+    <div class="own__how">
+      <p><span class="sr-only">{{ word('reckoning') }}</span> <span dir="auto" class="own__reckons">{{ isolateFigures(one.reckoning) }}</span></p>
+      <ForWhom :one="one" :says="says" />
+      <p v-if="one.state.key === 'draft'">{{ word('draftWaits') }}</p>
+    </div>
+    <div v-if="acts.length > 0" class="own__acts"><UiButton v-for="act in acts" :key="act" :variant="act === 'approve' ? 'primary' : act === 'end' ? (leads ? 'ghost' : 'danger-quiet') : leads ? 'ghost' : 'secondary'" @click="$emit('act', act)">{{ word(`act.${act}`) }}</UiButton></div>
+  </Piece>
 </template>
 
 <style scoped>
-.own { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); padding: var(--space-4) var(--table-inset, var(--space-4)); }
-.own__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-1) var(--space-4); font-size: var(--type-2); line-height: var(--leading-body); }
-.own__note { margin: 0; max-width: 72ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.own__note strong { color: var(--text); }
-.own dl { display: grid; gap: var(--space-1); margin: 0 0 var(--space-2); }
-.own dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-4); max-width: 36rem; font-size: var(--type-1); line-height: var(--leading-body); }
-.own dt { color: var(--text-muted); }
-.own dd { margin: 0; font-weight: 500; }
-.own__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-block-start: var(--space-2); }
+.own { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding: var(--space-5); }
+.own :is(p, h3) { margin: 0; line-height: var(--leading-body); }
+.own p { font-size: var(--type-1); }
+.own__asks { display: grid; align-content: start; justify-items: start; gap: var(--space-2); }
+.own__asks h3 { font-size: var(--figure-middle); font-weight: var(--weight-lead); line-height: var(--leading-head); overflow-wrap: anywhere; }
+.own__answer { display: grid; gap: var(--space-2); margin: 0; }
+.own__answer > div { padding: var(--space-3) var(--space-4); border-radius: var(--corner-small); background: var(--up); }
+.on-signal .own__answer > div { background: color-mix(in srgb, var(--on) 12%, transparent); }
+.own__answer dt { font-size: var(--type-1); line-height: var(--leading-body); }
+.own__answer dd { margin: 0; font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.own__how { display: grid; gap: var(--space-1); }
+.own__reckons { display: block; }
+.own__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.own__asks, .own__how { max-inline-size: 64ch; }
 </style>

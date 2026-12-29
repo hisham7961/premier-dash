@@ -4,7 +4,7 @@ import test from 'node:test';
 import { OPENINGS, READ_ONE_BY_ONE, hueOfFigure } from './matters.js';
 
 globalThis.window = {};
-const { byCurrency, comesOut, composed, standsOf, wayOf } = await import('./composition.js');
+const { barsOfTable, byCurrency, comesOut, composed, standsOf, wayOf } = await import('./composition.js');
 
 const said = (text) => ({ key: text, text, text_ar: text });
 const money = (value, currency = 'KWD') => ({ state: 'ok', value, currency, decimals: 3 });
@@ -85,4 +85,12 @@ test('what comes on a day is laid along the days, the first of them first, and i
     const { opening, rest } = composed([coming], 'marketing.seasons');
     assert.deepEqual(opening.days.map(({ key }) => key), ['Soon', 'Late']);
     assert.deepEqual(rest, [coming]);
+});
+
+test('rows that share a name are told apart on a picture by the words beside it', () => {
+    const row = (key, name, between, value) => ({ key, cells: { name: said(name), between: said(between), share: { state: 'ok', value } }, link: null });
+    const block = (rows) => ({ kind: 'table', key: 'holdups', columns: [{ key: 'name', type: 'words', is_main: true, title: said('Process') }, { key: 'between', type: 'words', is_main: true, title: said('Between') }, { key: 'share', type: 'figure', is_main: true, title: said('Share') }], rows });
+    const names = (rows) => barsOfTable(block(rows)).bars.map(({ title }) => title.text);
+    assert.deepEqual(names([row('a', 'Order', 'Paid to sent', 3), row('b', 'Order', 'Sent to there', 5)]), ['Order, Paid to sent', 'Order, Sent to there']);
+    assert.deepEqual(names([row('a', 'Order', 'Paid to sent', 3), row('b', 'Return', 'Sent to there', 5)]), ['Order', 'Return']);
 });
