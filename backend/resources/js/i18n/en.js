@@ -12858,6 +12858,7 @@ export default {
         cash: 'Cash position',
         stock_value: 'Stock value',
         gross_margin_percent: 'Gross margin (books)',
+        ordered: { revenue: 'Revenue (orders)', gross_profit: 'Gross profit (orders)' },
         newCustomers: 'New',
         returningCustomers: 'Returning',
         totalCustomers: 'Total',

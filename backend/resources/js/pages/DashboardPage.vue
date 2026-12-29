@@ -256,7 +256,7 @@ const byHouse = computed(() => (houses.rows.value.length > 1 ? houses.rows.value
     share: isAvailable(row.metrics.margin_percent) ? formatPercent(row.metrics.margin_percent.value, { locale: locale.value, decimals: 1 }) : null,
 })) : []));
 /** The two figures by the names the panel itself gives them, so that the basis is the server's word. */
-const houseNames = computed(() => ['revenue', 'gross_profit'].map((id) => { const one = (houses.answer.value?.meta?.definitions ?? []).find((each) => each.id === id); return (locale.value === 'ar' ? one?.label_ar : one?.label) ?? t(`dashboard.${id}`); }));
+const houseNames = computed(() => ['revenue', 'gross_profit'].map((id) => { const one = (houses.answer.value?.meta?.definitions ?? []).find((each) => each.id === id); return (locale.value === 'ar' ? one?.label_ar : one?.label) ?? t(`dashboard.ordered.${id}`); }));
 const housesEstimated = computed(() => houses.rows.value.some((row) => row.metrics.gross_profit?.state === 'estimated'));
 /* In a small window what else waits follows the matter on the signal, and is not four screens further down. */
 const narrow = useNarrow();

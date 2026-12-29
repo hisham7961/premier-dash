@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35368,
-    "web_count": 32586,
+    "count": 35370,
+    "web_count": 32588,
     "handset_count": 22613,
     "keys": [
         "abc.bandCount",
@@ -4372,6 +4372,8 @@
         "dashboard.newCustomers",
         "dashboard.noCompanySelectedBody",
         "dashboard.order_count",
+        "dashboard.ordered.gross_profit",
+        "dashboard.ordered.revenue",
         "dashboard.payables",
         "dashboard.position",
         "dashboard.receivables",

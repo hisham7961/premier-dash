@@ -13422,6 +13422,7 @@ export default {
         cash: 'الرصيد النقدي',
         stock_value: 'قيمة المخزون',
         gross_margin_percent: 'هامش الربح (حسب الدفاتر)',
+        ordered: { revenue: 'الإيراد (حسب أوامر البيع)', gross_profit: 'إجمالي الربح (حسب أوامر البيع)' },
         newCustomers: 'جدد',
         returningCustomers: 'عائدون',
         totalCustomers: 'الإجمالي',
