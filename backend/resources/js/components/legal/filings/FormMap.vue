@@ -5,6 +5,7 @@
  */
 import { computed } from 'vue';
 import { useI18n } from '../../../i18n/index.js';
+import Stretch from '../../marks/Stretch.vue';
 
 const props = defineProps({
     /** `[{ key, label, section, source }]` in the order of the form. */
@@ -22,10 +23,10 @@ const kinds = computed(() => SOURCES.map((source) => ({ source, count: props.fie
     <div class="map__form">
       <section v-for="[name, all] in sections" :key="name">
         <h3 v-if="name"><bdi>{{ name }}</bdi></h3>
-        <ul><li v-for="field in all" :key="field.key" :class="`is-${field.source}`" :title="field.label"><svg v-if="field.source === 'none'" aria-hidden="true"><rect width="100%" height="100%" rx="12" fill="url(#hatch-plain)" /></svg><bdi>{{ field.key }}</bdi></li></ul>
+        <ul><li v-for="field in all" :key="field.key" :class="`is-${field.source}`" :title="field.label"><Stretch v-if="field.source === 'none'" class="map__none" look="unknown" /><bdi>{{ field.key }}</bdi></li></ul>
       </section>
     </div>
-    <p class="map__key"><span v-for="kind in kinds" :key="kind.source"><i :class="`is-${kind.source}`" aria-hidden="true"><svg v-if="kind.source === 'none'"><rect width="100%" height="100%" fill="url(#hatch-plain)" /></svg></i>{{ t(`legal.filing.forms.sources.${kind.source}`) }} <b class="num">{{ kind.count }}</b></span></p>
+    <p class="map__key"><span v-for="kind in kinds" :key="kind.source"><i :class="`is-${kind.source}`" aria-hidden="true"><Stretch v-if="kind.source === 'none'" class="map__none" look="unknown" :round="0" /></i>{{ t(`legal.filing.forms.sources.${kind.source}`) }} <b class="num">{{ kind.count }}</b></span></p>
   </div>
 </template>
 
@@ -34,16 +35,16 @@ const kinds = computed(() => SOURCES.map((source) => ({ source, count: props.fie
 .map h3 { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-2); }
 .map ul { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .map li { position: relative; display: grid; place-items: center; min-inline-size: 58px; block-size: 52px; padding-inline: var(--space-2); overflow: clip; border-radius: var(--corner-small); font-size: var(--type-2); font-weight: var(--weight-figure); }
-.map li svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+.map li .map__none { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
 .map li bdi { position: relative; }
 .is-figure { background: var(--sky-fill); color: var(--sky-on); }
 .is-fact { background: var(--bone); color: var(--on-bone); }
 .is-answer { box-shadow: inset 0 0 0 1.5px var(--hatch); }
 .map li.is-none { box-shadow: inset 0 0 0 1.5px var(--hatch); }
-.map li.is-none bdi { padding: 1px var(--space-2); border-radius: var(--corner-mark); background: var(--tile); color: var(--text); }
+.map li.is-none bdi { padding-inline: var(--space-2); border-radius: var(--corner-mark); background: var(--tile); color: var(--text); }
 .map__key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin: var(--space-4) 0 0; font-size: var(--type-1); color: var(--text-2); }
 .map__key span { display: inline-flex; align-items: center; gap: var(--space-2); }
 .map__key i { inline-size: 14px; block-size: 14px; overflow: clip; border-radius: var(--corner-mark); }
-.map__key svg { display: block; inline-size: 14px; block-size: 14px; }
+.map__key .map__none { inline-size: 14px; block-size: 14px; }
 .map__key b { color: var(--text); }
 </style>

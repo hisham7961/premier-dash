@@ -45,6 +45,7 @@ import { decimalSign, decimalsOf, formatDecimal, formatPercent } from '../../lib
 import { useI18n } from '../../i18n/index.js';
 
 const { t, locale } = useI18n();
+const comma = computed(() => (locale.value === 'ar' ? '، ' : ', '));
 const { entityId, books, book, closed, choose } = useEntityBooks();
 const { period } = useFilingPeriod();
 const word = (key, params) => t(`legal.taxWork.withholding.${key}`, params);
@@ -161,7 +162,7 @@ const acts = useStandingActs(dialog, entityId);
             </template>
             <template #reading="{ item: row }">
               <RecordHead
-                :level="3" :name="row.number" :under="`${row.from} · ${formatDate(row.document.date, locale)}`" :figure-label="word('tax')"
+                :level="3" :name="row.number" :under="[row.from, formatDate(row.document.date, locale)].join(comma)" :figure-label="word('tax')"
                 :told="[{ key: 'base', label: word('amount'), metric: row.base }, { key: 'rate', label: word('rate'), value: row.rate === null ? null : percent(row.rate) }]"
               >
                 <template #figure><FigureText :metric="row.tax" /></template>

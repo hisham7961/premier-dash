@@ -70,7 +70,7 @@ const working = computed(() => worked.data.value.data);
 
 const inThisLanguage = (said) => (locale.value === 'ar' ? said.ar : said.en);
 /** Whose books, and where: what the answer is about, in one line under it. */
-const about = computed(() => [working.value.place && asWritten(inLocale(working.value.place, 'name', locale.value)), book.value.name].filter(Boolean).join(' · '));
+const about = computed(() => [working.value.place && asWritten(inLocale(working.value.place, 'name', locale.value)), book.value.name].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', '));
 /** There is a figure, or the words of why there is none. */
 const answer = computed(() => {
     const none = working.value.refused ?? working.value.not_applicable;

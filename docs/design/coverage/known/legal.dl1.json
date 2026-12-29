@@ -1,0 +1,180 @@
+{
+  "renamed": [],
+  "reasons": [
+    {
+      "page": "legal.taxPosition|legal.otherTaxes",
+      "what": "the (column|table) \\\"|^(\\*|\\d)[-\\d]* \\\"(In force in this period|سريانها في هذه الفترة)|^[\\d.]+% \\\"(Rate|النسبة)|\\\"(These goods fall under|تخضع هذه السلع)",
+      "why": "A rate is a line of its own now: the figure, the rule it comes from, its days and whether it applies, in place of a table with a column for each."
+    },
+    {
+      "page": "legal.taxReconciliation",
+      "what": "the (column|table) \\\"",
+      "why": "Each measure has the two figures under one another on one scale, with their difference; the three that need no line by line stand as blocks above the list."
+    },
+    {
+      "page": "legal.taxWorkings|legal.taxWorking|legal.taxPosition|legal.taxAlternatives|legal.taxLedger|legal.withholding",
+      "what": "^من دفاتر|^From the books of|^الاحتسابات المحفوظة|^Kept workings|^الكيان القانوني|^Legal entity",
+      "why": "Whose books they are is said under the name of the page, and the entity by the choice in the bar."
+    },
+    {
+      "page": "legal.taxWorking",
+      "what": "the (column|table) \\\"|^(5%|2012941\\.535|100647\\.077) \\\"",
+      "why": "The figure that leads is not said a second time in the line that made it, and a step of nothing is no row."
+    },
+    {
+      "page": "legal.taxLedger",
+      "what": "^(ما لا يُعرف|What is not known|ما غيّر المستحق دون سداد|What changed it without a payment|ضرائب طُلب استردادها|Tax asked back)$|^(لا يوجد ربط|لم يُطلب استرداد|لا سداد مسجَّل|No assessment|Nothing has been asked back|No payment is)",
+      "why": "What nobody recorded has no part of its own; the acts that record a payment, a change or a claim stand on the tax and under the list."
+    },
+    {
+      "page": "legal.withholding",
+      "what": "^(غير متاح|Not available|الضريبة الواجب استقطاعها|المبلغ المحتسَب عليه غير متاح)|^2026 \\\"",
+      "why": "The day a document was written stands with its name, and what is not known is said once with its reason."
+    },
+    {
+      "page": "legal.otherTaxes",
+      "what": "^(يحتاج هذا الرقم إلى بيانات|This figure needs data).*(خدمة لم يصنّفها|nobody has classified)",
+      "why": "It stands on the signal in its own words, with the way to say what those services are."
+    },
+    {
+      "page": "legal(\\..*)?",
+      "what": "^(تحتاج هذه الصفحة إلى|This page needs) ",
+      "why": "What the reader lacks is said on the page of the closed door, which is one for the whole house."
+    },
+    {
+      "page": "legal.taxAlternatives|legal.taxWorking",
+      "what": "^\\\"?(كيف تُحسب هذه الأرقام|How these figures are worked out)",
+      "why": "What was behind the press is written out: what the reliefs rest on is a block of its own, and how lines are rounded is the last line of the paper."
+    },
+    {
+      "page": "legal.taxWorking|legal.taxWorkings",
+      "what": "^(2026-09-30|2025-12-31|\\*-0[17]-01) \\\"",
+      "why": "The period of a working is said once, in its name."
+    },
+    {
+      "page": "legal.taxPosition|legal.otherTaxes",
+      "what": "^لا يوجد شيء هنا بعد",
+      "why": "With no rate in force there is no block of rates, and what no approved rule states is said by name."
+    },
+    {
+      "page": "legal.withholding",
+      "what": "^المبلغ المحتسَب عليه",
+      "why": "The amount it is charged on stands under its own name in the drawing."
+    },
+    {
+      "page": "legal.taxLedger",
+      "what": "POST /legal/entities/\\d+/tax-payments",
+      "why": "The payment is recorded from the tax it is of, so that tax is chosen in the form already; the form and its boxes are as they were."
+    },
+    {
+      "page": "legal.filing.adjustments",
+      "what": "^(Costs in the books|Income in the books|مصروفات في الدفاتر|تكاليف في الدفاتر|إيرادات? في الدفاتر|دخل في الدفاتر)",
+      "why": "A side with nothing on it says that nothing is there, in place of what would be."
+    },
+    {
+      "page": "legal.filing.form|legal.filing.layout|legal.filing.taxonomy",
+      "what": "^(Authority|الجهة)$",
+      "why": "The authority names the block its facts stand in, so the word before its name is not needed."
+    },
+    {
+      "page": "legal.filing.layout",
+      "what": "^[A-C]\\d: ",
+      "why": "The boxes without a place wait behind one line, which counts them; the tour did not press it here."
+    },
+    {
+      "page": "legal.tax",
+      "what": "^(Company currency|عملة الشركة)|^(No results|Nothing here yet|لا نتائج|لا يوجد شيء هنا بعد)",
+      "why": "The currency stands with the name of the company, and a company with no taxes in its books says so in one line."
+    },
+    {
+      "page": "legal.taxMatters|legal.taxStanding|legal.taxRegistrations",
+      "what": "^(As of|كما في|حتى)$|^2026-12-29 \\\"",
+      "why": "The day stands beside the name of what leads."
+    },
+    {
+      "page": "legal.taxStanding",
+      "what": "^(0 \\\"|(Questions asked|الأسئلة المطروحة|أسئلة طُرحت)$)",
+      "why": "A count of none is not a figure: the page says that nobody has asked and gives the act."
+    },
+    {
+      "page": "legal.taxLedger.register",
+      "what": "^0 \\\"|^(In force|سارية?|Not approved yet|لم يُعتمد بعد|لم تُعتمد بعد|Results on record|النتائج المسجَّلة)$|^(No provision is recorded|No result is recorded|لا مخصص|لا نتيجة)",
+      "why": "An empty register says in one line what is not recorded and gives the act that records it, in place of a nought for each standing."
+    },
+    {
+      "page": "legal.taxRegistrations",
+      "what": "^(No tax registration is on record|لا تسجيل ضريبي)",
+      "why": "What leads says that none is on record, and the list that would say it again is left out."
+    },
+    {
+      "page": "legal.thresholds",
+      "what": "^(Measured over|Not available|المدة المحتسَبة|غير متاح)$",
+      "why": "What is measured and over how long stand in one line under the figure, and what is not known is said with its reason."
+    },
+    {
+      "page": "legal.filing.report",
+      "what": "^(Nothing here yet|لا يوجد شيء هنا بعد)$",
+      "why": "A report without a line says so where its size would lead."
+    },
+    {
+      "page": "legal.filing.form|legal.filing.connections",
+      "what": "^(POST|DELETE) /legal/filing-(forms|layouts|connections)",
+      "why": "The acts stand and open the same questions as before; they come in another order on the page, and the tour, which presses so many and no more, did not come to these."
+    },
+    {
+      "page": "legal.filing.connections",
+      "what": "^حيث تستقبل هذه الجهة",
+      "why": "The form of an address says so still, once it is open; the tour did not open it here."
+    },
+    {
+      "page": "legal.filing.connections",
+      "what": "^PUT /companies/selection",
+      "why": "The tour chose other companies in the same menu."
+    },
+    {
+      "page": "legal(\\..*)?",
+      "what": "^GET /legal/entities\\?",
+      "why": "Every page of the centre carries one magnifier in the command bar; what it asked for with a word typed into it is not asked for here."
+    },
+    {
+      "page": "legal.tax",
+      "what": "Cedarline Trading FZ|^PUT /tax/settings|^1 \\\"(الإقرارات|ما سُدِّد)|^النسبة الأساسية",
+      "why": "The company is chosen in the bar in place of a row of tabs, and the tour stays with the first; the other shows the same parts."
+    },
+    {
+      "page": "legal.taxStanding",
+      "what": "^ما صدر فيه استنتاج$",
+      "why": "With nothing asked, nothing is concluded, and the page says the first."
+    },
+    {
+      "page": "legal.filing",
+      "what": "/legal/(filings|entities)/|^(لا نموذج|أُعدّ على|إرسال|إصدارات|التقديم|بانتظار|بطلب|لا يمكن|لا يوجد|لم يُ|ما لا يجيب|ما وُقِّع)|^(2026-12-28|\\d\\d:\\d\\d) \\\"بطلب",
+      "why": "It stands under its own part of the filing still, as on the other filings; the tour did not press that part of this one."
+    },
+    {
+      "page": "legal.filing.report",
+      "what": "^محتواه$",
+      "why": "With no line in it there is no list to head: what leads says so."
+    },
+    {
+      "page": "legal.taxRegistrations",
+      "what": "^بتاريخ$|كما كان في",
+      "why": "The day stands beside the name of what leads."
+    },
+    {
+      "page": "legal.taxMatters|legal.taxStanding",
+      "what": "^بتاريخ$",
+      "why": "The day stands beside the name of what leads."
+    },
+    {
+      "page": "legal.thresholds",
+      "what": "^فترة القياس$",
+      "why": "What is measured and over how long stand in one line under the figure."
+    },
+    {
+      "page": "legal.taxLedger.register",
+      "what": "^(السارية|سارية|لا مخصص|لا نتيجة|النتائج المسجَّلة)",
+      "why": "An empty register says in one line what is not recorded and gives the act that records it."
+    }
+  ]
+}

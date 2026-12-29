@@ -7,6 +7,7 @@
 import { computed } from 'vue';
 import MoneyText from '../../MoneyText.vue';
 import { useI18n } from '../../../i18n/index.js';
+import Stretch from '../../marks/Stretch.vue';
 
 const props = defineProps({
     /** `[{ direction, title, about, none, rows: [{ key, name, value, currency, isOpen }] }]`: the first is put back, the second left out. */
@@ -25,7 +26,7 @@ const drawn = computed(() => props.sides.map((side) => ({ ...side, rows: side.ro
       <h3>{{ side.title }}</h3>
       <p>{{ side.rows.length > 0 ? side.about : side.none }}</p>
       <div v-for="row in side.rows" :key="row.key" class="one">
-        <svg aria-hidden="true" :style="{ inlineSize: row.share === null ? '34%' : `max(8px, ${row.share}%)` }"><rect width="100%" height="100%" rx="10" :fill="row.isOpen ? 'url(#hatch-sky)' : 'var(--sky)'" /></svg>
+        <Stretch class="one__bar" :look="row.isOpen ? 'open' : 'full'" :style="{ inlineSize: row.share === null ? '34%' : `max(8px, ${row.share}%)` }" />
         <span><bdi>{{ row.name }}</bdi></span> <b v-if="row.value !== null"><MoneyText :value="row.value" :currency="row.currency" /></b><b v-else>{{ t('metric.unavailable') }}</b>
       </div>
       <div class="act"><slot name="act" :side="side" /></div>
@@ -43,8 +44,8 @@ const drawn = computed(() => props.sides.map((side) => ({ ...side, rows: side.ro
 .side--added_back { order: 2; padding-inline-end: 0; border-inline-start: 3px solid var(--text); }
 .side--left_out { order: 1; align-items: flex-end; padding-inline-start: 0; text-align: end; }
 .one { inline-size: 100%; }
-.one svg { display: block; block-size: 32px; margin-block-end: var(--space-1); }
-.side--left_out .one svg { margin-inline-start: auto; }
+.one__bar { block-size: 32px; margin-block-end: var(--space-1); }
+.side--left_out .one__bar { margin-inline-start: auto; }
 .one span { color: var(--text-2); }
 .one b { font-weight: var(--weight-figure); }
 .act { margin-block-start: auto; padding-block-start: var(--space-2); }

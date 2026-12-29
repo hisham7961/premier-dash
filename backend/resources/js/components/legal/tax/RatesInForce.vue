@@ -46,7 +46,7 @@ const percent = (rate) => formatPercent(rate, { locale: locale.value, decimals: 
 .rates__rate { justify-self: start; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); color: var(--text); }
 .rates__one--open .rates__rate { color: var(--text-2); }
 .rates__one--off .rates__rate { color: var(--text-3); font-weight: var(--weight-text); }
-.rates__says { display: grid; justify-items: start; gap: 2px; min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.rates__says { display: grid; justify-items: start; gap: var(--space-1); min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .rates__says p { margin: 0; overflow-wrap: anywhere; }
 .rates__name { font-weight: var(--weight-name); color: var(--text); font-size: var(--type-2); }
 .rates__applies { color: var(--text-3); }

@@ -64,7 +64,7 @@ const shown = computed(() => steps.value.filter((step) => step.isBefore || says(
     text-decoration: none;
 }
 .trail__step:hover { color: var(--text); text-decoration: underline; }
-.trail__whose { margin: 0; color: var(--text-3); }
+.trail__whose { display: flex; align-items: center; min-block-size: 44px; margin: 0; color: var(--text-3); }
 
 /* The chevron points the way the page reads, and this one leads back. */
 .trail__mark { transform: scaleX(-1); }

@@ -19,6 +19,7 @@ import { formatDate } from '../../../lib/format.js';
 import { said } from '../../../lib/legalDuty.js';
 import { decimalsOf, formatDecimal } from '../../../lib/money.js';
 import { useI18n } from '../../../i18n/index.js';
+import Stretch from '../../marks/Stretch.vue';
 
 const props = defineProps({
     entityId: { type: [String, Number], required: true },
@@ -128,7 +129,7 @@ const calls = (key, row, figure) => word(`places.${key}`, { what: said(measureOf
       <template #within="{ row }">
         <RowList v-if="row.figures.length > 0" bare class="figures" :rows="row.figures">
           <template #within="{ row: { figure } }">
-            <svg v-if="Number(figure.everywhere) > 0" class="of" aria-hidden="true"><rect width="100%" height="100%" rx="5" fill="var(--up)" /><rect :width="`${Math.min(100, (Number(figure.here) / Number(figure.everywhere)) * 100)}%`" height="100%" rx="5" fill="var(--sky)" /></svg>
+            <div v-if="Number(figure.everywhere) > 0" class="of" aria-hidden="true"><Stretch look="rest" :round="5" /><Stretch :round="5" :style="{ inlineSize: `${Math.min(100, (Number(figure.here) / Number(figure.everywhere)) * 100)}%` }" /></div>
           </template>
           <template #aside="{ row: { figure } }">
             <template v-if="figure.id !== null">
@@ -157,7 +158,7 @@ const calls = (key, row, figure) => word(`places.${key}`, { what: said(measureOf
 <style scoped>
 .amount { font-size: var(--type-3); font-weight: var(--weight-figure); color: var(--text); }
 .figures { margin-block-start: var(--space-2); }
-.of { inline-size: min(100%, 22rem); block-size: 10px; margin-block: var(--space-1); }
-html[dir='rtl'] .of { transform: scaleX(-1); }
+.of { display: grid; inline-size: min(100%, 22rem); block-size: 10px; margin-block: var(--space-1); }
+.of > * { grid-area: 1 / 1; inline-size: 100%; block-size: 100%; }
 .other { justify-self: start; margin-block-start: var(--space-2); }
 </style>

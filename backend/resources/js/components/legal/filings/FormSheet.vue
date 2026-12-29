@@ -59,7 +59,7 @@ const sections = computed(() => bySection(props.lines, (line) => line.section));
 .sheet .sheet__section bdi { display: inline-block; }
 .sheet__field { display: grid; gap: 0 var(--space-3); }
 .sheet__field--numbered { grid-template-columns: 4rem minmax(0, 1fr); align-items: baseline; }
-.sheet__key { justify-self: start; min-inline-size: 2.75rem; max-inline-size: 100%; padding: 2px var(--space-2); border: 1.5px solid var(--hatch); border-radius: var(--corner-mark); font-size: var(--type-1); font-weight: var(--weight-figure); text-align: center; overflow-wrap: anywhere; }
+.sheet__key { justify-self: start; min-inline-size: 2.75rem; max-inline-size: 100%; padding-inline: var(--space-2); border: 1.5px solid var(--hatch); border-radius: var(--corner-mark); font-size: var(--type-1); font-weight: var(--weight-figure); text-align: center; overflow-wrap: anywhere; }
 .sheet__label { color: var(--text); }
 .sheet__field--numbered .sheet__note { grid-column: 2; }
 .sheet__note { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }

@@ -348,5 +348,61 @@
       "on": "2026-12-28"
     },
     "with": {}
+  },
+  "web:legal.treaties": {
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-28",
+      "question": "With which countries is there a treaty in force on record, and which has nobody looked at?",
+      "leads": "How many, over a line from the country to each one it has a treaty with, hatched where the treaty is not in force, and the countries nobody looked at without a line; on the signal, the version that waits and its next step",
+      "why": "The country it is seen from stands in the bar, and the list of pairs became the drawing"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-28"
+    },
+    "with": {}
+  },
+  "web:legal.supply-kinds": {
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-28",
+      "question": "Of what is sold, what has nobody said the kind of for tax and customs?",
+      "leads": "How many have a kind, over a dot for each thing sold, filled where somebody said what it is; on the signal, the first that waits with its act",
+      "why": "The search and the choice of what is shown stand with the list they narrow"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-28"
+    },
+    "with": {}
+  },
+  "web:legal.transfer-pricing": {
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-28",
+      "question": "Which files on prices between related parties has nobody approved, and where do their results stand?",
+      "leads": "How many, over each file as the range that was found with a post at its own result; on the signal, the first draft",
+      "why": "The act that draws up a file stands with the list of files"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-28"
+    },
+    "with": {}
+  },
+  "web:legal.pricing-file": {
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-28",
+      "question": "Where does this price stand in the range of others, and what keeps the file from being approved?",
+      "leads": "The result that was tested, large, over the range with a post where it stands; on the signal, how the file stands, what it lacks and the next step of its approval",
+      "why": "The totals of what was sold and bought come before the documents, drawn by size"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-28"
+    },
+    "with": {}
   }
 }

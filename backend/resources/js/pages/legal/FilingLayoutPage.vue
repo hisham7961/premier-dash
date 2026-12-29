@@ -69,5 +69,6 @@ const places = computed(() => inOrder(one.value).map((place, at) => ({
 </template>
 
 <style scoped>
-.go { color: inherit; font-size: var(--type-1); font-weight: var(--weight-name); }
+/* As tall as a finger, because the way back stands right above it. */
+.go { display: inline-flex; align-items: center; min-block-size: 44px; color: inherit; font-size: var(--type-1); font-weight: var(--weight-name); }
 </style>
