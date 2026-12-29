@@ -5,6 +5,170 @@
       "page": "InsightsScreen",
       "what": "فترة الموازنة|عنصر النطاق|المؤشر|أيام الفترة|موازنات فُحصت|Scope member|Measure|Budget period|Days in period|Budgets checked",
       "why": "The finding that leads says three of its figures; the others come with how it was decided, one press under it. A value that is a name of the code (the measure, the scope, its member, the kind of period) is not printed: the title of the finding says the company and the line in words."
+    },
+    {
+      "page": "InsightsScreen",
+      "what": "^\\S+(?: [A-Z]{3})? \"(?:Actual|As at|Balance then|Budget|Budget consumed %|Change %|Change in points|Collection rate %|Compared period|Compared period %|Conditions not evaluated|Confirmed findings|Days ahead|Days elapsed|Days since|Deviation score|Expected|First order|First shortfall|From in the previous period to in this one|Gap vs typical %|Gaps missed|KWD against a typical KWD for this period such days were fou|KWD مقابل المعتاد KWD لهذه الفترة عُثر على حالة|Last order|Lowest balance|Lowest on|Opening balance|Orders|Owed on KWD On KWD Of what was invoiced in this period has b|Period|Periods below nothing|Periods flagged|Previously as at|Recorded|Remaining|Share %|Spent KWD of KWD and the period is over|The balance today is KWD The lowest point forecast is KWD on|Their last order was Across orders they have averaged one ev|This period|This period %|This period KWD The period before KWD|Usual gap days|Value of stock records with no currency at all invoices have|Variance|آخر طلب|آخر طلب لهم في وعلى مدى طلباً بلغ معدّلهم طلباً كل يوماً|أدنى رصيد|أول طلب|أول عجز|أيام إلى الأمام|أُنفق KWD من أصل KWD والفترة منتهية|الأيام المنقضية|الأيام منذ ذلك|التغير بالنقاط|الحصة|الرصيد الافتتاحي|الرصيد اليوم KWD وأدنى نقطة متوقعة KWD في ويهبط الرصيد دون ا|الرصيد حينها|الفاصل المعتاد بالأيام|الفترة|الفترة المقارَنة|الفرق|الفعلي|المتبقّي|المتوقَّع|المستحق في KWD وفي KWD ومن المفوتر في هذه الفترة سُدِّد حتى |المسجَّل|الموازنة|تاريخ أدنى رصيد|حالات لم تُقيَّم|دانة الشمري accounts for of revenue this period|دانة الشمري يمثّل من إيراد هذه الفترة|درجة الانحراف|عدد الطلبات|فترات دون الصفر|فترات مُعلَّمة|فواصل فائتة|في تاريخ|قيمة المخزون سجلات بلا أي عملة وعددها فاتورة بلا سطور إطلاقا|من في الفترة السابقة إلى في هذه الفترة|نتائج مؤكَّدة|نسبة استهلاك الموازنة|نسبة التحصيل|نسبة التغير|نسبة الفترة المقارَنة|نسبة الفجوة إلى المعتاد %|نسبة هذه الفترة|هذه الفترة|هذه الفترة KWD الفترة السابقة KWD|وفي تاريخ)",
+      "why": "Only the finding that leads is told whole. Each of the others is a row with its name and weight, and a press opens under it the same sentence, its figures, how it was decided and its three answers. A figure that the sentence says is not listed under it a second time."
+    },
+    {
+      "page": "InsightsScreen",
+      "what": "^(?:Actual|As at|Balance then|Budget consumed %|Change %|Change in points|Collection rate %|Compared period|Compared period %|Conditions not evaluated|Confirmed findings|Critical|Days ahead|Deviation score|Expected|First order|First shortfall|From \\S+ in the previous period to \\S+ in this one\\.|Gap vs typical %|Last order|Lowest balance|Lowest on|Most severe|Opening balance|Owed on \\S+ : \\S+ KWD\\. On \\S+ : \\S+ KWD\\. Of what was invoiced in this period, \\S+ has be|Periods below nothing|Periods flagged|Previously as at|Recorded|Scope|Share %|The balance today is \\S+ KWD\\. The lowest point forecast is \\S+ KWD on \\S+ \\. \\S+ periods |Their last order was \\S+ \\. Across \\S+ orders they have averaged one every \\S+ days\\.|This period|This period %|This period: \\S+ KWD\\. The period before: \\S+ KWD\\.|Value of stock: \\S+ records with no currency at all\\. \\S+ invoices have no lines at all\\. |\\S+ KWD against a typical \\S+ KWD for this period\\. \\S+ such days were found\\.|\\S+ KWD مقابل المعتاد \\S+ KWD لهذه الفترة\\. عُثر على \\S+ حالة\\.|ad_spend|company|month|operating_expenses|أدنى رصيد|أول عجز|أيام إلى الأمام|الأشدّ خطورة|التغير بالنقاط|الحصة|الرصيد الافتتاحي|الرصيد اليوم \\S+ KWD\\. وأدنى نقطة متوقعة \\S+ KWD في \\S+ \\. ويهبط الرصيد دون الصفر في \\S+ ف|الرصيد حينها|العميل|الفترة|الفترة المقارَنة|الفعلي|المتوقَّع|المستحق في \\S+ : \\S+ KWD\\. وفي \\S+ : \\S+ KWD\\. ومن المفوتر في هذه الفترة، سُدِّد \\S+ حتى ا|المسجَّل|تاريخ أدنى رصيد|حالات لم تُقيَّم|حرجة|دانة الشمري|دانة الشمري accounts for \\S+ of revenue this period\\.|دانة الشمري يمثّل \\S+ من إيراد هذه الفترة\\.|درجة الانحراف|فترات دون الصفر|فترات مُعلَّمة|في تاريخ|قيمة المخزون: سجلات بلا أي عملة، وعددها \\S+ \\. \\S+ فاتورة بلا سطور إطلاقاً\\. صنف بعض المصر|من \\S+ في الفترة السابقة إلى \\S+ في هذه الفترة\\.|نتائج مؤكَّدة|نسبة استهلاك الموازنة|نسبة التغير|نسبة الفترة المقارَنة|نسبة الفجوة إلى المعتاد %|نسبة هذه الفترة|هذه الفترة|هذه الفترة: \\S+ KWD\\. الفترة السابقة: \\S+ KWD\\.|وفي تاريخ)",
+      "why": "The sentences and the names of the figures of every finding but the first stand in the row of that finding and come with the press that opens it."
+    },
+    {
+      "page": "InsightsScreen",
+      "what": "^\"(كيف تقرّر هذا|للمتابعة|احفظ|استبعِد|How this was decided|Follow up|Save|Dismiss)\", \\d+ times before and \\d+ now",
+      "why": "The three answers and how it was decided stand on the finding that leads, and on each of the others once its row is opened."
+    },
+    {
+      "page": "DefinitionsScreen",
+      "what": "^\"[^\"]+ [a-z]+(?:_[a-z]+)*\" is \"[^\"]+\" now",
+      "why": "The name the code gives a figure is no longer read with every row; it stands in the row once it is opened, beside where the figure comes from."
+    },
+    {
+      "page": "SearchScreen|DashboardsScreen|ReportsScreen|TargetsScreen|InsightsScreen|DefinitionsScreen|ExportsScreen|SubscriptionsScreen",
+      "what": "^GET /(customers/payment-behaviour|analytics/metrics|analytics/dimensions)\\?companies\\[\\]=1|^POST /analytics/query$",
+      "why": "Asked by the places of the bar, which stand built behind every page opened from the menu: the slowest payers of the finance place and the ranking of the sales place ask once the reader comes to them, and no longer while another page is read. This page never asked them itself."
+    },
+    {
+      "page": "SearchScreen",
+      "what": "^/SearchScreen$",
+      "why": "The search stands behind the round button of every head and in the menu, and the page is the same in every window."
+    },
+    {
+      "page": "DashboardScreen|DashboardsScreen|ReportsScreen|DefinitionsScreen|InsightsScreen|ExportsScreen|SubscriptionsScreen",
+      "what": "الشركات المعروضة|Companies shown",
+      "why": "On a tablet the company on show stands in the rail with its mark, where it is changed; the head keeps the days alone."
+    },
+    {
+      "page": "DashboardScreen",
+      "what": "^\"[^\"]*(?:كيف (?:يُحتسب هذا الرقم|تُحتسب هذه الأرقام)|How (?:is this figure|are these figures) (?:worked out|counted))|^كيف تُحتسب هذه الأرقام",
+      "why": "A figure and the round press that says how it is counted are two targets now: a press on the figure opens where it comes from, and the mark beside it tells how, without the figure in its name."
+    },
+    {
+      "page": "DashboardScreen",
+      "what": "لا يُعرف ما نوع المصروف|It is not known what kind of expense",
+      "why": "What a figure rests on stands under its tile as one line with the names, and the sentence comes with a press; one that is true of several figures is said once and not under each."
+    },
+    {
+      "page": "DashboardScreen",
+      "what": "المتبقي|^(?:Remaining|Left)|\"(?:Remaining|Left)\"",
+      "why": "A target that is passed says by how much it was passed, as an amount over nought under that name; one that is not says what is left."
+    },
+    {
+      "page": "DashboardScreen",
+      "what": "\"المسار\"|\"Trend\"",
+      "why": "The days stand under the columns as they fit the width, and the finger names each day with its amount."
+    },
+    {
+      "page": "DashboardScreen",
+      "what": "^\"?(?:المساعد|Assistant)\"|^GET /ai/(?:status|conversations)|علامة التبويب \\d من \\d|, tab \\d of \\d",
+      "why": "The assistant is the round press beside the places and belongs to the frame of the app: it stands over every page and is walked through with its own."
+    },
+    {
+      "page": "ExportsScreen",
+      "what": "^\"(?:التقرير|Report) ",
+      "why": "The pick says its name and what is chosen; what a report holds stands under the pick once it is chosen, and in the sheet each report is a row with its name and its sentence."
+    },
+    {
+      "page": "ExportsScreen",
+      "what": "^\"(?:XML|JSON)\"|^\"(?:حفظ أو مشاركة|Save or share)\"|^(?:جاهز|Ready)$",
+      "why": "The files a report comes in are the buttons of the report that was chosen. A file that is ready is told by the sign for saving at its row, and the whole row opens it."
+    },
+    {
+      "page": "ExportsScreen",
+      "what": "\"HTTP\"|^HTTP",
+      "why": "An answer to a stop that came too late is told in words and not by the number of the protocol."
+    },
+    {
+      "page": "RecordDetailScreen",
+      "what": "المتبقي|الإجمالي الفرعي|مرحّلة|^الحالة|Subtotal|Remaining|Posted",
+      "why": "What is still owed leads the paper as one figure. A line that is the whole of its paper does not say the same amount again before and after tax."
+    },
+    {
+      "page": "SubscriptionsScreen",
+      "what": "^\"(?:الحركة|النمو|التجديدات|الأفواج|Movement|Growth|Renewals|Cohorts)\"",
+      "why": "The four tabs became one page that is read from what falls due down to what cannot be measured yet."
+    },
+    {
+      "page": "SubscriptionsScreen",
+      "what": "^(?:كم كان الدفتر يساوي|نقطة لكل تاريخ|What the book was worth|A point for)|^\"(?:أسبوعي|شهري|ربع سنوي|Weekly|Monthly|Quarterly)\"|subscriptions/series\\?",
+      "why": "What the book was worth over time is drawn, with its weeks, months and quarters, as soon as there are two days to draw it between; one day alone makes no course and is not given an empty drawing."
+    },
+    {
+      "page": "DashboardScreen",
+      "what": "آخر تحديث|^30 \"يوماً\"|last update",
+      "why": "How old the figures are is said once at the head, in the words of the line that every page has for it."
+    },
+    {
+      "page": "ExportsScreen",
+      "what": "^\"(?:أداء المورّدين|تحليل ABC|توصيات إعادة الطلب|توقع الإيرادات|توقع التدفق النقدي|مقارنة السيناريوهات) ",
+      "why": "The sheet of the reports is longer than the window, and its lower rows come as it is drawn up; every report the server names is a row of it."
+    },
+    {
+      "page": "RecordDetailScreen",
+      "what": "^\\S+(?: KWD)? \"(?:بند واحد|الضريبة)",
+      "why": "A line that is the whole of its paper says its amount once; how many and at what price stand with it only where they tell more than that."
+    },
+    {
+      "page": "InsightsScreen",
+      "what": "^\\d+ figures called ",
+      "why": "The dates and amounts of a sentence stand in the finding the sentence belongs to, which opens from its row."
+    },
+    {
+      "page": "DashboardsScreen",
+      "what": "^GET /(?:dashboard|sales|finance|inventory)\\?.*tax_basis=including_tax",
+      "why": "Another currency or tax basis is chosen in a sheet that asks once it is confirmed. The places behind an opened page wait until the reader comes back to them."
+    },
+    {
+      "page": "ReportsScreen",
+      "what": "^\"?(?:التقرير|Report) ",
+      "why": "The reports are the rows of the page by their subject, and no longer names in a sheet behind one pick."
+    },
+    {
+      "page": "ReportsScreen",
+      "what": ".",
+      "after": "^(?:التقرير|Report) |اختر تقريراً|احتفاظ الأفواج",
+      "why": "A report opens from its row onto a page of its own, with its picks, its figures and how they are counted. One that cannot be answered yet stands under the reason it shares with others, said once, and has no empty page of columns."
+    },
+    {
+      "page": "TargetsScreen",
+      "what": "^\"(?:الشركة|يُقاس بـ|الفترة|العملة|Company|Measured by|Period|Currency) |^قائمة منبثقة$",
+      "why": "A field of the sheet carries its name over it, and what is chosen is a pill among its fellows, so that the name is not read with every choice."
+    },
+    {
+      "page": "TargetsScreen",
+      "what": ".",
+      "after": "^(?:تعديل|حذف|Edit|Remove|Delete)$",
+      "why": "Changing a target and removing it stand in the sheet its row opens, with what it was and how far it has come; the sheet asks once more before a target is removed."
+    },
+    {
+      "page": "TargetsScreen",
+      "what": ".",
+      "after": "^(?:تعيين مستهدف|Set a target)$",
+      "why": "Setting a target asks one thing at a step, by the same questions and with the same refusal of an amount that is none; what was chosen stands above the step that is open."
+    },
+    {
+      "page": "TargetsScreen",
+      "what": "-01-01 \"|2026-12-31 \"",
+      "why": "The stretch a target is for stands in its row as one phrase, from its first day to its last."
+    },
+    {
+      "page": "DashboardScreen|DashboardsScreen",
+      "what": "^الفترة$|^Period$|^\"(?:غير )?شامل الضريبة\" is |^\"1 ديسمبر",
+      "after": "الشركات المعروضة|Companies shown",
+      "why": "The sheet of company, days and tax is one shape on every page: each question has its name over its pills, and the days somebody chose stand under the pill for days of their own."
+    },
+    {
+      "page": "ReportsScreen",
+      "what": "^GET /reports/subscription_retention\\?",
+      "why": "A report the server says cannot be answered yet is not asked for; its row tells why."
+    },
+    {
+      "page": "TargetsScreen",
+      "what": "^(?:DELETE|POST) /targets|^\"(?:تعديل|حذف|Edit|Remove|Delete)\"|^\\S+ \"(?:شهري|سنوي)\"",
+      "why": "Changing and removing a target stand in the sheet its row opens, one press further in, and send what they sent."
     }
   ]
 }
