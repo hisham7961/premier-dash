@@ -67,7 +67,12 @@
    "by": "dw1",
    "on": "2026-12-29"
   },
-  "with": {}
+  "with": {
+   "dialog:workforce.academy.papers.act.replaceTitle": "The new file, and what happens to the one it replaces",
+   "dialog:workforce.academy.papers.act.readTitle": "How the paper reads, then what was looked at",
+   "dialog:workforce.academy.papers.act.approveTitle": "Who learns from it once it is approved",
+   "dialog:workforce.academy.papers.act.endTitle": "Asks why, and says who learns from it no longer"
+  }
  },
  "web:workforce.exercises": {
   "rethought": {
@@ -81,7 +86,16 @@
    "by": "dw1",
    "on": "2026-12-29"
   },
-  "with": {}
+  "with": {
+   "filter:NarrowBy": "One row of choices over the list, the same on every list of the academy",
+   "dialog:workforce.academy.exercises.act.skillTitle": "Only the skill is asked, the rest follows on the page",
+   "dialog:workforce.academy.exercises.act.changeTitle": "The question before what a right answer holds",
+   "dialog:workforce.academy.exercises.act.approveCurriculumTitle": "Says what is counted by it from then on",
+   "dialog:workforce.academy.exercises.act.endTitle": "Asks why, and says what stays",
+   "dialog:workforce.academy.exercises.act.curriculumTitle": "For whom, then what belongs to it",
+   "dialog:useExerciseActs.describe": "The question before what a right answer holds",
+   "dialog:useExerciseActs.box": "The question before what a right answer holds"
+  }
  },
  "web:workforce.feedback": {
   "rethought": {
@@ -95,7 +109,10 @@
    "by": "dw1",
    "on": "2026-12-29"
   },
-  "with": {}
+  "with": {
+   "dialog:workforce.academy.remarks.act.title": "What is made of the remark, with the remark in sight behind it",
+   "dialog:workforce.academy.exercises.add": "The exercise begins with what the remark was about"
+  }
  },
  "web:workforce.lessons": {
   "rethought": {
@@ -123,7 +140,13 @@
    "by": "dw1",
    "on": "2026-12-29"
   },
-  "with": {}
+  "with": {
+   "dialog:workforce.academy.lessons.act.change": "In the order it is told: what was noticed, why, what to do, what should come of it",
+   "dialog:workforce.academy.lessons.act.reviewTitle": "Opened from the next step of the lesson",
+   "dialog:workforce.academy.lessons.act.proposeTitle": "Opened from the next step of the lesson",
+   "dialog:workforce.academy.lessons.act.endTitle": "Asks why, and says what stays",
+   "dialog:workforce.academy.lessons.act.offerTitle": "Opened from the next step of the lesson"
+  }
  },
  "web:workforce.studio": {
   "rethought": {
@@ -137,7 +160,15 @@
    "by": "dw1",
    "on": "2026-12-29"
   },
-  "with": {}
+  "with": {
+   "dialog:workforce.studio.approvers.nameTitle": "The person, then why, and beside the button that nobody else approves from then on",
+   "dialog:workforce.studio.approvers.endTitle": "Says what holds where nobody is named",
+   "dialog:workforce.studio.proposals.asideTitle": "Asks why, and says when the proposal comes back",
+   "dialog:workforce.studio.proposals.renewTitle": "Says that the present terms go on until the draft is approved",
+   "dialog:workforce.studio.proposals.backTitle": "One sentence and the button",
+   "dialog:workforce.studio.change.title@StudioPage": "Only who it is, and that they go on as they are until the new version is approved",
+   "dialog:workforce.studio.change.title@StudioPage~2": "Only who it is, and that they go on as they are until the new version is approved"
+  }
  },
  "web:workforce.studio.new": {
   "rethought": {
@@ -151,7 +182,12 @@
    "by": "dw1",
    "on": "2026-12-29"
   },
-  "with": {}
+  "with": {
+   "tabs:BeginWith.way": "Five ways as five choices under the question, the chosen one on lime with why one would take it",
+   "filter:RoleChoice": "Search and department over the roles, each with a face",
+   "dialog:workforce.studio.new.whose": "Asked once somebody shared was chosen",
+   "dialog:workforce.studio.department.title": "Opened under the departments when the one that is needed is not there yet"
+  }
  },
  "web:workforce.studio.version": {
   "rethought": {
@@ -165,7 +201,14 @@
    "by": "dw1",
    "on": "2026-12-29"
   },
-  "with": {}
+  "with": {
+   "filter:LinesEditor": "Its lines are written where they stand in the paper",
+   "filter:SkillsEditor": "Search and shelf over the skills, those chosen first",
+   "filter:StepsBoard": "The part that is written unfolds in its place, and its name stands in the address",
+   "dialog:useStudioActs.version": "Each step of the way asks in one dialog and says what cannot be changed meanwhile",
+   "dialog:workforce.studio.acts.discard.title": "One sentence says that the present version goes on",
+   "dialog:workforce.studio.acts.next_version.title": "Says that the present version holds until the new one is approved"
+  }
  },
  "web:workforce.studio.compare": {
   "rethought": {
@@ -179,7 +222,9 @@
    "by": "dw1",
    "on": "2026-12-29"
   },
-  "with": {}
+  "with": {
+   "filter:ComparePage@ComparePage~2": "The other version is chosen on the piece that says what follows from the difference"
+  }
  },
  "web:workforce.studio.preview": {
   "rethought": {
@@ -207,7 +252,10 @@
    "by": "dw1",
    "on": "2026-12-29"
   },
-  "with": {}
+  "with": {
+   "tabs:TemplatesPage.which": "Offered and closed over the sheets",
+   "dialog:workforce.studio.templates.make": "What it begins from, then its title and what it is for in both languages"
+  }
  },
  "web:workforce.studio.template": {
   "rethought": {
@@ -221,7 +269,10 @@
    "by": "dw1",
    "on": "2026-12-29"
   },
-  "with": {}
+  "with": {
+   "dialog:workforce.studio.templates.rename": "The title and what it is for in both languages side by side",
+   "dialog:workforce.studio.templates.title": "Says that whoever began from it goes on"
+  }
  },
  "web:workforce.skills": {
   "rethought": {
@@ -264,6 +315,96 @@
    "question": "Which skills wait for my reading, and may I put them on?",
    "leads": "What waits as a list, and beside it the skill with everything a reviewer has to know, the tick at the end of what was read; what was ticked is put on together from the lime bar",
    "why": "Each skill unfolded inside the list and pushed the next away. It is read beside the list now, and the tick stands where the reading ends"
+  },
+  "seen": {
+   "by": "dw1",
+   "on": "2026-12-29"
+  },
+  "with": {}
+ },
+ "web:workforce.rooms": {
+  "rethought": {
+   "by": "dw1",
+   "on": "2026-12-29",
+   "question": "Who sits where, and what does the office keep by hand?",
+   "leads": "The house with everybody at their desk; beside it the version that holds and, on lime, the draft that waits",
+   "why": "The house and its pieces stay as they are; seen again in four windows and both languages, and they hold"
+  },
+  "seen": {
+   "by": "dw1",
+   "on": "2026-12-29"
+  },
+  "with": {
+   "tabs:HousePlan.floor": "The whole house or one floor, over the picture",
+   "dialog:workforce.arrange.seats.title": "The desk is chosen in one field and where it goes from there is said beside the button",
+   "dialog:workforce.arrange.hand.giveBackTitle@ModesPart": "Says before the button that what was placed by hand is lost and that earlier versions stay",
+   "dialog:workforce.arrange.sets.rename": "The name in both languages side by side",
+   "dialog:workforce.arrange.sets.copyTitle": "The other office first, then the name it gets there",
+   "dialog:workforce.arrange.sets.removeTitle": "One sentence says what stays, and the button is the red one"
+  }
+ },
+ "web:workforce.rooms.arrange": {
+  "rethought": {
+   "by": "dw1",
+   "on": "2026-12-29",
+   "question": "How should the office stand, and is it ready for everybody?",
+   "leads": "The model itself with what is moved into it at its side; the draft, with publish, over it",
+   "why": "The workshop stays as it is. A handset looks at the draft and publishes it, and says that furniture is moved in a wider window"
+  },
+  "seen": {
+   "by": "dw1",
+   "on": "2026-12-29"
+  },
+  "with": {
+   "tabs:CataloguePart.group": "The kinds of furniture over their pictures",
+   "tabs:StageBar.as": "Model or plan, on the picture",
+   "tabs:StageBar.wide": "Arrange, by day, in the evening or from outside, on the picture",
+   "tabs:Workshop.place.floor": "The floors under the picture",
+   "tabs:Workshop.tab": "Add, chosen, floors and building at the side",
+   "dialog:workforce.arrange.publish.title": "Says first who published meanwhile, then asks for the note, and names what the button replaces",
+   "dialog:workforce.arrange.workshop.dropTitle": "One sentence says what is lost and what stays",
+   "dialog:workforce.arrange.workshop.removeTitle": "A question in the same dialog as the others",
+   "dialog:workforce.arrange.hand.giveBackTitle@Workshop": "The same question as on the page of the rooms",
+   "dialog:workforce.arrange.workshop.keepTitle": "The name in both languages, as where it is renamed"
+  }
+ },
+ "web:workforce.rooms.versions": {
+  "rethought": {
+   "by": "dw1",
+   "on": "2026-12-29",
+   "question": "How did the office stand before, and do we want it back?",
+   "leads": "The version in force across the whole width, every earlier one by its number with what made it",
+   "why": "The versions stay as they are; two of them lie side by side once they are compared"
+  },
+  "seen": {
+   "by": "dw1",
+   "on": "2026-12-29"
+  },
+  "with": {
+   "tabs:VersionsPage.floor": "The floor whose two pictures are compared"
+  }
+ },
+ "web:workforce.employee.look": {
+  "rethought": {
+   "by": "dw1",
+   "on": "2026-12-29",
+   "question": "How does this colleague appear in the office?",
+   "leads": "The colleague standing, changing with every choice beside them",
+   "why": "The figure and its choices stay as they are; seen again in every window, and they hold"
+  },
+  "seen": {
+   "by": "dw1",
+   "on": "2026-12-29"
+  },
+  "with": {}
+ },
+ "web:workforce.look": {
+  "rethought": {
+   "by": "dw1",
+   "on": "2026-12-29",
+   "question": "How do the others see me in the office?",
+   "leads": "The figure standing, changing with every choice beside it, and one line where the reader is in no office yet",
+   "why": "The same as the look of an employee, and it stays as it is"
   },
   "seen": {
    "by": "dw1",
