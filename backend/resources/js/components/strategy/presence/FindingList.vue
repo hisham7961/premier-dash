@@ -39,6 +39,6 @@ const kindsOf = (rows) => SEVERITIES.map((severity) => ({ key: severity, name: t
 
 <template>
   <PresenceList :title="word('title')" :subtitle="word('subtitle')" :list="list" :filters="filters" :none="word('none')" :none-so="word('noneSo')" :opens-with="word('open')">
-    <template #default="{ rows }"><RowsByKind :kinds="kindsOf(rows)" /></template>
+    <template #default="{ rows }"><RowsByKind pairs :kinds="kindsOf(rows)" /></template>
   </PresenceList>
 </template>

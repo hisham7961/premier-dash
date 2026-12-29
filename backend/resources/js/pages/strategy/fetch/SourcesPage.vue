@@ -56,9 +56,10 @@ const turn = async () => { if (await run(() => center.put('/sources/pause', { pa
     <ResourceState :resource="sources" :rows="8">
       <Gripping form="step" :rows="[176, 190]" :wide="8">
         <template #lead="{ grips }">
-          <Tile rank="lead" :title="t('strategy.fetch.ways.title')" :period="t('strategy.fetch.ways.subtitle')" :wide="12" :grips="grips">
+          <Tile rank="lead" :title="t('strategy.fetch.ways.title')" :wide="12" :grips="grips">
             <dl class="counts"><div v-for="one in counted" :key="one.key"><dd class="num">{{ one.value }}</dd><dt>{{ one.label }}</dt></div></dl>
             <WebRoads v-model="chosen" :ways="roads" :label="t('strategy.fetch.ways.title')" />
+            <template #foot><p class="order">{{ t('strategy.fetch.ways.subtitle') }}</p></template>
           </Tile>
         </template>
         <template #beside="{ grips }">
@@ -96,6 +97,7 @@ const turn = async () => { if (await run(() => center.put('/sources/pause', { pa
 .pair > div { display: grid; min-inline-size: 0; }
 .pair__way { scroll-margin-block: 90px var(--space-4); }
 @media (min-width: 1180px) { .pair { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+.order { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .counts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: 0 0 var(--space-3); }
 .counts div { display: flex; align-items: baseline; gap: var(--space-2); }
 .counts dd { margin: 0; font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-lead); }

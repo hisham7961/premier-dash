@@ -1,7 +1,8 @@
 <script setup>
 /*
- * The digital brand score, of the company or of one brand: the value or why there is none, every part with its
- * weight and what it was worked out from, and its course for as long as it was worked out the same way.
+ * The digital brand score, of the company or of one brand: the value in the middle of its parts, or, where none can be worked out now, the last
+ * one that was with its day over them. Every part has its weight and what it was worked out from, and the course is drawn for as long as it was
+ * worked out the same way.
  */
 import { computed, ref } from 'vue';
 import EvidenceDialog from '../../../components/strategy/EvidenceDialog.vue';
@@ -46,25 +47,25 @@ const placesOf = (part) => (part.key === 'feedback'
     ? (part.value === null ? [] : [{ id: 'said', name: t('strategy.presence.pages.reputation'), to: '/strategy/reputation?kind=review' }])
     : (now.value.basis[part.key]?.places ?? []).map(placeOf).filter(Boolean));
 const notes = computed(() => [
-    last.value ? word('last', { value: pointsOf(last.value.value, locale.value), day: dayOf(last.value.on, locale.value) }) : null,
     now.value.brand ? word('ofABrand') : now.value.score.value !== null && now.value.trend ? t('strategy.parts.fresh.asOf', { day: dayOf(now.value.trend.points.at(-1)?.on, locale.value) }) : null, word('partsSubtitle'),
 ].filter(Boolean).map((one) => (one.endsWith('.') ? one : `${one}.`)));
 /** What stops it stands first; where nothing does, the part that stands lowest. */
 const holds = computed(() => {
     const { blockers, parts } = now.value.score;
-    if (blockers?.length > 0) return sentencesOf(blockers, locale.value).map((one, at) => ({ key: at, kind: t('strategy.parts.score.blockers'), said: one, line: null, to: '/strategy/presence' }));
+    if (blockers?.length > 0) return sentencesOf(blockers, locale.value).map((one, at) => ({ key: at, kind: t('strategy.parts.score.blockers'), title: one, to: '/strategy/presence' }));
     const lowest = parts.filter(({ value }) => value !== null).sort((one, other) => Number(one.value) - Number(other.value))[0];
 
-    return lowest ? [{ key: lowest.key, kind: word('lowest'), said: `${word(`names.${lowest.key}`)}: ${pointsOf(lowest.value, locale.value)}`, line: said(lowest), to: placesOf(lowest)[0]?.to ?? '/strategy/presence' }] : [];
+    return lowest ? [{ key: lowest.key, kind: word('lowest'), title: `${word(`names.${lowest.key}`)}: ${pointsOf(lowest.value, locale.value)}`, note: said(lowest), to: placesOf(lowest)[0]?.to ?? '/strategy/presence' }] : [];
 });
 </script>
 
 <template>
   <StrategyPage :title="t('strategy.presence.pages.brandScore')" :subtitle="word('subtitle')">
     <ResourceState :resource="score" :rows="6">
-      <Gripping form="step" :rows="[200, 300]">
+      <Gripping form="step" :rows="[150, 340]">
         <template #lead="{ grips }">
-          <ScoreRose :title="word('title')" :period="whose" :score="{ ...now.score, blockers: [] }" :name-of="(key) => word(`names.${key}`)" :notes="notes" :grips="grips" :size="232">
+          <ScoreRose :title="word('title')" :period="whose" :score="{ ...now.score, blockers: [] }" :name-of="(key) => word(`names.${key}`)" :notes="notes" :grips="grips" :size="300">
+            <template v-if="last" #before><p class="last"><b class="num">{{ pointsOf(last.value, locale) }}</b> <span>{{ isolateFigures(word('lastSays', { day: dayOf(last.on, locale) })) }}</span></p></template>
             <template #part="{ part }">
               <small>{{ isolateFigures(said(part) ?? t('strategy.presence.notKnown')) }}</small>
               <small v-if="placesOf(part).length > 0" class="places"><OpenableLink v-for="one in placesOf(part)" :key="one.id" :to="one.to"><bdi>{{ one.name }}</bdi></OpenableLink></small>
@@ -73,7 +74,9 @@ const holds = computed(() => {
           </ScoreRose>
         </template>
         <template v-if="holds.length > 0" #beside="{ grips }">
-          <NeedsYou :title="word('lowest')" :items="holds" :nothing="word('noCourse')" :grips="grips"><template #first="{ item }"><OpenableLink class="holds" :to="item.to">{{ isolateFigures(item.said) }}</OpenableLink><p v-if="item.line" class="holds__line">{{ isolateFigures(item.line) }}</p></template></NeedsYou>
+          <NeedsYou :title="word('lowest')" :items="holds" :nothing="word('noCourse')" :grips="grips">
+            <template v-if="holds.length > 1" #first><ul class="holds"><li v-for="one in holds.slice(1)" :key="one.key">{{ isolateFigures(one.title) }}</li></ul></template>
+          </NeedsYou>
         </template>
         <ScoreCourse v-if="now.trend" :trend="now.trend">
           <SegmentedTabs :options="spans" :model-value="days" :aria-label="word('span')" @update:model-value="days = $event" />
@@ -87,8 +90,8 @@ const holds = computed(() => {
 <style scoped>
 .places { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); }
 .places a { color: var(--text-2); font-weight: var(--weight-word); }
-.holds { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); color: inherit; text-decoration: none; }
-.holds:hover { text-decoration: underline; }
-.holds__line { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.last { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin: 0 0 var(--space-3); font-size: var(--type-3); font-weight: var(--weight-word); line-height: var(--leading-head); }
+.last b { font-size: var(--type-7); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.holds { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-2); line-height: var(--leading-body); }
 .open { justify-self: start; }
 </style>
