@@ -22,8 +22,8 @@ const props = defineProps({
     held: { type: Object, default: () => ({}) },
     /** `(body) => Promise`: the request. */
     send: { type: Function, required: true },
-    /** One line said once it is done. */
-    said: { type: String, default: null },
+    /** One line said once it is done, or `(answer) => line` where not every answer means that it is. */
+    said: { type: [String, Function], default: null },
 });
 const emit = defineEmits(['close', 'done', 'typed']);
 
