@@ -24,6 +24,11 @@ const colours = (list) => list.map((value) => ({ value, label: word(`colours.${v
 const [cloths, accents] = [colours(cast.cloths), colours(cast.accents)];
 const chosen = computed(() => look.value?.cast ?? null);
 
+/** Each as it is worn: `office/cast/dress.js` dyes with the same. */
+const SWATCHES = {
+    cloth: { navy: 'var(--hq-cloth-navy)', charcoal: 'var(--hq-cloth-charcoal)', sand: 'var(--hq-cloth-sand)', slate: 'var(--hq-cloth-slate)', olive: 'var(--hq-cloth-olive)', burgundy: 'var(--hq-cloth-burgundy)', ivory: 'var(--hq-cloth-ivory)', black: 'var(--hq-cloth-black)' },
+    accent: { teal: 'var(--hq-accent-teal)', white: 'var(--hq-accent-white)', sky: 'var(--hq-accent-sky)', sand: 'var(--hq-accent-sand)', rose: 'var(--hq-accent-rose)', silver: 'var(--hq-accent-silver)' },
+};
 /** Somebody else begins in what suits them. */
 const choose = ({ key, usual: [cloth, accent] }) => { look.value = { cast: key, cloth, accent }; };
 </script>
@@ -44,7 +49,7 @@ const choose = ({ key, usual: [cloth, accent] }) => { look.value = { cast: key, 
         <div class="look__colours">
           <label v-for="one in list" :key="one.value" class="look__colour">
             <input type="radio" class="sr-only" :name="`${id}-${part}`" :value="one.value" :checked="look[part] === one.value" @change="look = { ...look, [part]: one.value }" />
-            <span class="look__swatch" :style="{ background: `var(--hq-${part}-${one.value})` }" aria-hidden="true" /><span>{{ one.label }}</span>
+            <span class="look__swatch" :style="{ background: SWATCHES[part][one.value] }" aria-hidden="true" /><span>{{ one.label }}</span>
           </label>
         </div>
       </fieldset>

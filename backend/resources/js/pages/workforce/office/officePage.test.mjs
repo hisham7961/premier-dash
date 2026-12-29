@@ -51,7 +51,8 @@ test('somebody who is pressed is told beside the plan: what they do, the steps, 
     const said = clean(page.text());
     for (const line of [/Week of the bank/, /3 of 5 steps/, /Now: ?Read the books/, /Decide on the approval/, /Close the month/, /Work began/, /Lina Haddad/]) assert.match(said, line);
     assert.equal(askedFor(page, `${O}/figures/d1`), 1);
-    for (const act of ['Talk', 'Give work', 'Pause', 'Pause this work', 'Stop this work']) assert.ok(buttons(page).includes(act), act);
+    const acts = ['Talk', 'Give work', 'Pause', 'Pause this work', 'Stop this work'];
+    assert.deepEqual(buttons(page).filter((name) => acts.includes(name)), acts, 'what stops somebody stands last');
     await press(page, /^Close$/);
     assert.doesNotMatch(clean(page.text()), /Now: ?Read the books/);
     page.close();
@@ -263,6 +264,41 @@ test('the houses of all offices are drawn without a model too, and are asked for
     assert.equal(askedFor(page, '/workforce/mine/houses'), 1);
     assert.match(clean(page.text()), /Gulf Harbour ?Nobody works here yet/);
     page.close();
+});
+
+test('over all houses the page says that all are shown, and what is counted of one names it and leads back into it', async () => {
+    const page = await open();
+    assert.match(clean(page.text()), /1 of 5 are at work now/);
+    await press(page, /^All houses$/);
+    await page.settle();
+    const said = clean(page.text());
+    assert.equal(clean(page.all('h1').at(-1).text()), 'All houses');
+    assert.doesNotMatch(said, /are at work now|Waiting for someone ?\d|Headquarters of Rosalie/);
+    await press(page, /^2 ?Needs somebody in Rosalie Trading/);
+    assert.match(clean(page.text()), /Headquarters of Rosalie Trading[\s\S]*Needs somebody/);
+    page.close();
+});
+
+test('what waits for the reader stands right under how somebody stands, before every other act', async () => {
+    const waits = (state, over = {}) => figure('d2', 'Omar', { state, mark: 'waits', seat: 'r1.d2:1', said: { en: 'Waits', ar: 'ينتظر' }, doing: { ...FIGURES[0].doing, to: '/workforce/work/31?office=21' }, ...over });
+    for (const [state, told, asks] of [['waiting_approval', panel('d2'), 'Decide on the approval'], ['waiting_answer', panel('d2', { approvals: [] }), 'Answer its question']]) {
+        const page = await open('/workforce/office?office=21&at=f1&picked=d2', { [`${O}/now`]: now({ figures: [waits(state)] }), [`${O}/figures/d2`]: told }, { pages: ['workforce.work', 'workforce.work.item'] });
+        const said = clean(page.text());
+        assert.ok(said.indexOf(asks) > 0 && said.indexOf(asks) < said.indexOf('Talk') && said.indexOf('Talk') < said.indexOf('Pause'), `${asks}: ${said.slice(-600)}`);
+        page.close();
+    }
+    const idle = await open('/workforce/office?office=21&at=f1&picked=d4', { [`${O}/figures/d4`]: panel('d4', { approvals: [] }) });
+    assert.doesNotMatch(clean(idle.text()), /Decide on the approval|Answer its question/);
+    idle.close();
+});
+
+test('what kind of being needs somebody is written once where all are alike, and at each where they are not', async () => {
+    const page = await open();
+    assert.equal(clean(page.text()).match(/All of them AI employees/g)?.length, 1);
+    page.close();
+    const mixed = await open(undefined, { [`${O}/now`]: now({ figures: [...FIGURES, figure('u8', 'Nora', { state: 'waiting_answer', mark: 'waits', said: { en: 'Waits for an answer', ar: 'ينتظر جواباً' } })] }) });
+    assert.doesNotMatch(clean(mixed.text()), /All of them/);
+    mixed.close();
 });
 
 test('every house stands in the list however many pages they fill, each with its own count and none added up', async () => {

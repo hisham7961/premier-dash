@@ -103,6 +103,7 @@ function lay() {
         plate.style.visibility = at ? 'visible' : 'hidden';
         if (at) plate.style.transform = `translate(${at.x + left}px, ${at.y + top}px)`;
     }
+    handOn(shown);
 }
 
 function show(picture) {
@@ -166,13 +167,21 @@ watch(hovered, () => nextTick(lay));
 watch(() => props.rims, (rims) => { office?.setRims(rims); nextTick(lay); });
 
 /** The keyboard was on somebody or something in the plan: it is given the same here. */
+let wanted = null;
 async function take({ kind, id }) {
     if (kind === 'figure') held.value = id;
+    wanted = `${kind === 'figure' ? 'who' : kind}:${id}`;
+    canvas.value?.focus?.({ preventScroll: true });
     await nextTick();
     lay();
-    const plate = plates.get(`${kind === 'figure' ? 'who' : kind}:${id}`);
-    plate?.focus?.({ preventScroll: true });
-    if (document.activeElement !== plate) canvas.value?.focus?.({ preventScroll: true });
+}
+/** Their plate has the keyboard as soon as it is written, unless it was taken elsewhere meanwhile. */
+function handOn(shown) {
+    if (wanted === null || !shown.has(wanted)) return;
+    const plate = plates.get(wanted);
+    wanted = null;
+    // A plate can be entered from the picture after the one it is first shown in.
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (document.activeElement === canvas.value) plate?.focus?.({ preventScroll: true }); }));
 }
 
 defineExpose({

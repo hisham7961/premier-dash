@@ -183,6 +183,9 @@ const plateAt = (room) => { const at = laid.value.get(room.id); return at ? { le
 .one__face :deep(.face__mark) { display: none; }
 .flat__none { grid-column: 1 / -1; margin: 0; text-align: center; color: var(--hq-muted); }
 /* Where little room is left beside the floors, the count stands under the name. */
+@container (max-width: 960px) {
+    .flat--laid .sheet__head { inset-block-start: -24px; }
+}
 @container (max-width: 700px) {
     .flat--laid .sheet__head { inset-block-start: -22px; }
     .flat--laid .sheet__head :deep(.plate) { flex-direction: column; align-items: center; gap: 0; min-width: 0; padding: var(--space-1) var(--space-4) var(--space-2); border-radius: var(--corner-small); font-size: var(--type-1); }
