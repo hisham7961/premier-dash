@@ -171,6 +171,6 @@ const remove = (row) => dialog.ask({
 .bare h4 { margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-2); }
 .bare ul { margin: 0; padding: 0; list-style: none; }
 .bare li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-block-size: 44px; }
-.bare li + li { border-block-start: 1px solid var(--line); }
 .bare li > span:first-child { font-weight: var(--weight-name); }
+.bare li :deep(button) { flex: none; white-space: nowrap; }
 </style>

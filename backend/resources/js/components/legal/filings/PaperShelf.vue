@@ -34,5 +34,5 @@ defineProps({
 .shelf h3 { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .shelf h3 :deep(a) { color: inherit; }
 .shelf p { margin: var(--space-1) 0 0; max-width: 52ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
-@media (max-width: 640px) { .shelf li { gap: var(--space-3); } .shelf__paper { block-size: 84px; padding-block-start: var(--space-4); } }
+@media (max-width: 640px) { .shelf li { grid-template-columns: 84px minmax(0, 1fr); align-items: start; gap: var(--space-4); } .shelf__paper { block-size: 84px; padding-block-start: var(--space-4); } }
 </style>

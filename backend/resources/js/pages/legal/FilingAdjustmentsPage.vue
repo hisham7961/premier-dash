@@ -268,7 +268,7 @@ const takeOut = (row) => dialog.ask({
 .others__one { min-height: 32px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: var(--figure-small); font-weight: var(--weight-lead); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .others__one--plain { display: inline-flex; align-items: center; text-decoration: none; cursor: auto; }
 .both { display: grid; }
-@media (min-width: 1100px) { .both--two { grid-template-columns: 1fr 1fr; } .both--two > :deep(.part + .part) { border-block-start: 0; border-inline-start: 1px solid var(--line); } }
+@media (min-width: 1100px) { .both--two { grid-template-columns: 1fr 1fr; } }
 .amount { font-size: var(--type-3); font-weight: var(--weight-figure); color: var(--text); }
 .note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .note a { color: inherit; font-weight: var(--weight-name); }
