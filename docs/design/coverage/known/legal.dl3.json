@@ -225,6 +225,31 @@
       "page": "legal.entity-access",
       "what": "^\"(الغرض|اليوم الأخير|Purpose|Last day)\" is no column of the table",
       "why": "A purpose and a last day stand with the people who have one. What every row agrees on is said once over the list, and whoever was let in with neither is a name under what such names share."
+    },
+    {
+      "page": "legal.letter",
+      "what": "^\"(التفاصيل|الجهة تشترطه|الجهة|المبلغ المذكور فيها|المبلغ المذكور فيها: العملة|المسؤول|المطلوب \\(بالإنجليزية\\)|المطلوب \\(بالعربية\\)|المهمة \\*|الموضوع \\(بالإنجليزية\\)|الموضوع \\(بالعربية\\)|تاريخ الاستلام|تاريخ الرسالة|تُنجز قبل|رقم رسالتهم|ما تطلبه الرسالة \\*|موضع طلبه في الرسالة|نوع الرسالة \\*|حفظ)\"|^(اختر|دون جهة|دون ربطه بموضع|لم تُسند بعد|تعديل البيانات|تكفي لغة واحدة\\.)$|^\"إسناد\" is \"إسناد مهمة\" now",
+      "why": "Editing the particulars, writing what is asked another way, adding an item and giving a task are the same dialogs on every letter, with the same boxes and the same words. The tour goes through each form once and opened them at the letter it met first."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^\"(الأساس|ملاحظة|السبب \\*|سارٍ منذ \\*|الدولة \\*|Basis|Note|Why \\*|True since \\*|Country \\*)\"$",
+      "why": "A registration, a tax standing and a bank account are written in the same form on every company and every tab. The tour goes through each form once, at the record it met first, and the basis and the note are among what can be added and stand behind the line that names them."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^(ما يمكن أن يتغير في وضعها|Changes of standing it could make)$",
+      "why": "A work the company could start stands as a sheet under its own name, the closing or the forming, with the sentence of what starting it does; a heading over one sheet said nothing more."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^POST /legal/entities/\\d+/lifecycle/cases/\\d+/give-up\\?companies",
+      "why": "Giving up an open work is the same question on every company and sends the same; the tour asked it once, at the company whose life it met first."
+    },
+    {
+      "page": "legal.entities",
+      "what": "^PUT /companies/selection sends ",
+      "why": "The choice of companies is the bar of the frame over every page and is sent by it as before; nothing of this page asks or sends it. The tour left one company out of its choice there."
     }
   ]
 }
