@@ -1,89 +1,145 @@
 <script setup>
 /*
- * What was decided and foretold beside what came of it: whether it was done, the outcome against what was agreed,
- * how the other parts of the center did, how useful the recommendations were, and what was learned.
+ * What was decided and foretold beside what came of it: each outcome that was measured on a lane with what was expected. What waits for a word,
+ * a lesson or a kind of advice that was often wrong, stands on the signal, and whether the decisions were carried out beside it. Then how the
+ * other parts of the center did, how useful the recommendations were, and what was learned.
  */
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import CalibrationRows from '../../../components/strategy/board/CalibrationRows.vue';
+import CameOf from '../../../components/strategy/board/CameOf.vue';
+import CarriedOut from '../../../components/strategy/board/CarriedOut.vue';
 import CenterRegion from '../../../components/strategy/CenterRegion.vue';
-import DataTable from '../../../components/DataTable.vue';
-import FactList from '../../../components/legal/FactList.vue';
+import FirstFew from '../../../components/FirstFew.vue';
+import Gripping from '../../../components/layout/Gripping.vue';
+import HeldTrue from '../../../components/strategy/board/HeldTrue.vue';
 import LessonRows from '../../../components/strategy/board/LessonRows.vue';
+import NeedsYou from '../../../components/layout/NeedsYou.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
+import ResourceState from '../../../components/ResourceState.vue';
 import RowList from '../../../components/legal/RowList.vue';
 import SaidLines from '../../../components/strategy/SaidLines.vue';
-import StatusChip from '../../../components/StatusChip.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
+import Tile from '../../../components/layout/Tile.vue';
+import UiButton from '../../../components/UiButton.vue';
 import { amountOf, decisionAt, OUTCOME_TONES, titleOf } from '../../../lib/strategy/board.js';
 import { asWritten, saidIn } from '../../../lib/bilingual.js';
 import { daysOf, pointsOf, sentenceOf } from '../../../lib/strategy/words.js';
-import { formatNumber } from '../../../lib/format.js';
+import { formatDate, formatNumber } from '../../../lib/format.js';
 import { formatPercent } from '../../../lib/money.js';
 import { isolateFigures } from '../../../components/figureText.js';
+import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useStrategyResource } from '../../../composables/useStrategyView.js';
 
 const { t, tn, locale } = useI18n();
+const auth = useAuthStore();
 const word = (key, values) => t(`strategy.board.account.${key}`, values);
 const read = useStrategyResource((ask) => ask('/accountability'));
 const all = computed(() => read.data.value?.data ?? null);
 const number = (value) => formatNumber(value, { locale: locale.value });
-const counted = (counts) => counts.map((one) => ({ key: one.key, label: sentenceOf(one.name, locale.value), value: number(one.count), sentence: true }));
+const carried = computed(() => all.value.decisions.carried_out.map((one) => ({ key: one.key, name: sentenceOf(one.name, locale.value), count: one.count })));
 
-const columns = computed(() => [['decision', { primary: true, prose: true }], ['expected', { numeric: true, sentence: true }], ['real', { numeric: true, sentence: true }], ['apart', { numeric: true, sentence: true }], ['outcome', { prose: true }]].map(([key, more]) => ({ key, label: word(key), ...more })));
 const outcomes = computed(() => all.value.decisions.outcomes.map((one, index) => {
     const amount = (value) => amountOf(value, one.measure, locale.value);
+    const aim = Number(one.expected);
 
     return {
-        id: index, one, decision: one.decision ? titleOf(one.decision, locale.value) : t('strategy.board.notOpen'),
+        id: index, name: one.decision ? titleOf(one.decision, locale.value) : t('strategy.board.notOpen'), to: one.decision ? `${decisionAt(one.decision_id)}?tab=work` : null,
         measure: word('measured', { what: asWritten(saidIn(one.measure.name, locale.value)), days: daysOf({ start: one.from, end: one.to }, locale.value) }),
+        aim, at: one.after.value ?? null, room: (Math.abs(aim) * Number(one.measure.tolerance ?? 0)) / 100,
         expected: amount(one.expected), real: amount(one.after.value) ?? sentenceOf(one.after.why_none, locale.value) ?? t('strategy.parts.notKnown'),
-        apart: one.off_percent === null ? amount(one.variance) ?? '' : formatPercent(one.off_percent, { locale: locale.value, signed: true, decimals: 1 }), outcome: sentenceOf(one.outcome_name, locale.value),
+        apart: one.off_percent === null ? amount(one.variance) : formatPercent(one.off_percent, { locale: locale.value, signed: true, decimals: 1 }),
+        outcome: one.outcome, tone: OUTCOME_TONES[one.outcome], said: sentenceOf(one.outcome_name, locale.value),
         beside: one.beside.length > 0 ? tn('strategy.board.outcome.beside', one.beside.length) : one.beside_withheld ? t('strategy.board.outcome.besideWithheld') : null,
     };
 }));
+/** How they came, only what there is: "1 as expected, 2 worse than expected". */
+const cameSo = computed(() => all.value.decisions.counts.filter(({ count }) => count > 0).map((one) => ({ key: one.key, name: sentenceOf(one.name, locale.value), count: number(one.count) })));
+const foot = computed(() => [sentenceOf(all.value.is_no_proof, locale.value), outcomes.value.length > 0 ? tn('strategy.board.account.alone', all.value.decisions.nothing_else_moved) : null].filter(Boolean).join(' '));
 const waiting = computed(() => all.value.decisions.not_measured_yet.map((one) => ({ key: one.id, name: titleOf(one, locale.value), to: decisionAt(one.id), about: [sentenceOf(one.waits_for, locale.value) ?? word('waitsForItsDays'), one.holder ? t('strategy.board.work.forWhom', { name: asWritten(one.holder.name) }) : null] })));
+/** The reason several share is said once under all of them. */
+const tooFew = computed(() => {
+    const whys = all.value.accounts.map(({ why_none: why }) => sentenceOf(why, locale.value)).filter(Boolean);
+
+    return whys.find((why, at) => whys.indexOf(why) !== at) ?? null;
+});
 const accounts = computed(() => all.value.accounts.map((one) => ({
-    key: one.key, name: sentenceOf(one.title, locale.value), to: one.link,
-    about: [one.value === null ? null : pointsOf(one.value, locale.value), sentenceOf(one.why_none, locale.value), ...one.counts.map(({ name, count }) => word('count', { what: sentenceOf(name, locale.value), n: number(count) }))],
+    key: one.key, name: sentenceOf(one.title, locale.value), to: one.link, value: one.value === null ? null : pointsOf(one.value, locale.value), why: sentenceOf(one.why_none, locale.value) === tooFew.value ? null : sentenceOf(one.why_none, locale.value),
+    counts: one.counts.map(({ key, name, count }) => ({ key, name: sentenceOf(name, locale.value), count })),
 })));
+const marks = computed(() => all.value.marks.filter(({ count }) => count > 0).map((one) => ({ key: one.key, name: sentenceOf(one.name, locale.value), count: one.count })));
+
+/** What waits for a word: a kind of advice that was often wrong, then a lesson nobody has read. */
+const learned = ref(null);
+const measured = ref(null);
+const asks = computed(() => [
+    ...all.value.calibrations.filter(({ state }) => state === 'suggested').map((one) => ({ key: `c${one.id}`, one, isAdvice: true, kind: t('strategy.board.account.oftenWrong'), title: sentenceOf(one.kind_name, locale.value), note: isolateFigures(sentenceOf(one.does, locale.value) ?? '') })),
+    ...all.value.lessons.filter(({ state }) => state === 'proposed').map((one) => ({ key: `l${one.id}`, one, kind: t('strategy.board.account.lessonWaits'), title: one.text, to: decisionAt(one.decision_id), note: t('strategy.board.lessons.writtenBy', { who: asWritten(one.written_by?.name ?? t('strategy.board.lessons.somebody')), day: formatDate(one.written_at, locale.value) }) })),
+].slice(0, 1));
+/** What stands on the signal is not said again below. */
+const others = (list, kind) => list.filter(({ id }) => asks.value[0]?.key !== `${kind}${id}`);
 </script>
 
 <template>
   <StrategyPage :title="t('strategy.board.pages.accountability')" :subtitle="word('subtitle')">
-    <CenterRegion :title="word('done')" :subtitle="word('doneNote')" :resource="read" :rows="6" :withheld="(answer) => answer.data.decisions.some_are_withheld">
-      <div class="counts">
-        <FactList :facts="counted(all.decisions.carried_out)" />
-        <div><FactList :facts="counted(all.decisions.counts)" /><p v-if="outcomes.length > 0" class="note">{{ tn('strategy.board.account.alone', all.decisions.nothing_else_moved) }}</p></div>
-      </div>
-      <SaidLines v-if="all.could_not_say" tone="danger" :said="all.could_not_say" />
-    </CenterRegion>
-    <template v-if="all">
-      <CenterRegion framed :title="word('outcomes')" :subtitle="sentenceOf(all.is_no_proof, locale)">
-        <NothingYet v-if="outcomes.length === 0" :text="word('noOutcomes')" />
-        <DataTable v-else :columns="columns" :rows="outcomes" :most="15" :row-to="(row) => (row.one.decision ? `${decisionAt(row.one.decision_id)}?tab=work` : null)">
-          <template #cell-decision="{ row }"><span class="what"><strong>{{ isolateFigures(row.decision) }}</strong><span>{{ isolateFigures(row.measure) }}</span></span></template>
-          <template #cell-outcome="{ row }"><span class="what"><StatusChip :tone="OUTCOME_TONES[row.one.outcome]" :label="row.outcome" /><span v-if="row.beside">{{ isolateFigures(row.beside) }}</span></span></template>
-        </DataTable>
-      </CenterRegion>
+    <ResourceState :resource="read" :rows="6">
+      <Gripping form="step" :rows="[190, 176]" :wide="8">
+        <template #lead="{ grips }">
+          <Tile rank="lead" :title="word('outcomes')" :wide="12" :grips="grips">
+            <template v-if="outcomes.length > 0">
+              <p v-if="outcomes.length > 1" class="so"><span v-for="one in cameSo" :key="one.key"><b class="num">{{ one.count }}</b> {{ one.name }}</span></p>
+              <FirstFew v-slot="{ rows }" :rows="outcomes" :most="3"><CameOf :outcomes="rows" /></FirstFew>
+            </template>
+            <template v-else><p class="none">{{ word('noOutcomes') }}</p><p class="note">{{ word('doneNote') }}</p></template>
+            <template #foot>
+              <p class="note">{{ isolateFigures(foot) }}</p>
+              <p v-if="all.decisions.some_are_withheld" class="note">{{ t('strategy.parts.region.withheld') }}</p>
+            </template>
+          </Tile>
+        </template>
+        <template #beside="{ grips }">
+          <CarriedOut v-if="asks.length === 0" :steps="carried" :grips="grips" />
+          <NeedsYou v-else :title="word('waitsForWord')" :items="asks" :nothing="word('nothingWaits')" :grips="grips">
+            <template #acts="{ item }">
+              <template v-if="item.isAdvice && auth.can('strategy.administer')">
+                <UiButton size="sm" variant="primary" @click="measured.decide(item.one, true)">{{ t('strategy.board.calibration.take') }}</UiButton>
+                <UiButton size="sm" variant="ghost" @click="measured.decide(item.one, false)">{{ t('strategy.board.calibration.leave') }}</UiButton>
+              </template>
+              <template v-else-if="!item.isAdvice && auth.can('strategy.approve')">
+                <UiButton size="sm" variant="primary" @click="learned.review(item.one, 'approved')">{{ t('strategy.board.lessons.approved') }}</UiButton>
+                <UiButton size="sm" variant="ghost" @click="learned.review(item.one, 'retired')">{{ t('strategy.board.lessons.retired') }}</UiButton>
+              </template>
+            </template>
+          </NeedsYou>
+        </template>
+        <CarriedOut v-if="asks.length > 0" :steps="carried" />
+        <NeedsYou v-else :title="word('waitsForWord')" :nothing="word('nothingWaits')" />
+      </Gripping>
+      <SaidLines v-if="all.could_not_say" class="failed" tone="danger" :said="all.could_not_say" />
+
       <CenterRegion v-if="waiting.length > 0" :title="word('waiting')"><RowList :rows="waiting" /></CenterRegion>
       <CenterRegion :title="word('others')" :subtitle="word('othersNote')">
-        <RowList v-if="accounts.length > 0" :rows="accounts" />
+        <template v-if="accounts.length > 0"><HeldTrue :parts="accounts" /><p v-if="tooFew" class="note few">{{ isolateFigures(tooFew) }}</p></template>
         <NothingYet v-else :text="word('noOthers')" />
       </CenterRegion>
-      <CenterRegion :title="word('marks')" :subtitle="word('marksNote')">
-        <FactList :facts="counted(all.marks)" />
-        <CalibrationRows class="under" :calibrations="all.calibrations" @done="read.load()" />
-      </CenterRegion>
-      <CenterRegion :title="word('lessons')" :subtitle="word('lessonsNote')"><LessonRows leads :lessons="all.lessons" :empty="t('strategy.board.work.noLessons')" @done="read.load()" /></CenterRegion>
-    </template>
+      <div class="pair">
+        <CenterRegion :title="word('lessons')" :subtitle="word('lessonsNote')"><LessonRows ref="learned" leads :lessons="others(all.lessons, 'l')" :empty="all.lessons.length === 0 ? t('strategy.board.work.noLessons') : null" @done="read.load()" /></CenterRegion>
+        <CenterRegion :title="word('marks')" :subtitle="word('marksNote')">
+          <HeldTrue v-if="marks.length > 0" :parts="[{ key: 'marks', name: null, to: null, value: null, why: null, counts: marks }]" />
+          <NothingYet v-else :text="word('noMarks')" />
+          <CalibrationRows ref="measured" :calibrations="others(all.calibrations, 'c')" @done="read.load()" />
+        </CenterRegion>
+      </div>
+    </ResourceState>
   </StrategyPage>
 </template>
 
 <style scoped>
-.counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-3) var(--space-6); }
-.note { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.under { margin-block-start: var(--space-3); }
-.what { display: flex; flex-direction: column; align-items: start; gap: var(--space-1); }
-.what > span { font-size: var(--type-1); line-height: var(--leading-body); }
+.so { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin: 0 0 var(--space-4); font-size: var(--type-3); font-weight: var(--weight-figure); line-height: var(--leading-head); }
+.so b { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.none { margin: 0; max-inline-size: 30rem; font-size: var(--type-4); font-weight: var(--weight-figure); line-height: var(--leading-head); }
+.note { margin: 0; max-inline-size: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.few { margin-block-start: var(--space-4); }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+@media (min-width: 1000px) { .pair { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
 </style>

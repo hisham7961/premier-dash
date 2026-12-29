@@ -1,15 +1,17 @@
 <script setup>
 /*
- * What research may take besides money and what it took: by unit, by kind of work and by source. Each part says
- * its first line while it is folded, and the limits stand open once one of them is reached.
+ * What research may take besides money and what it took: each limit as a scale of the month, with the day and one run in its line; what each
+ * kind of work took; how the reading went; and each source, whether it may be paid and what it cost. What is reached stands coral.
  */
 import { computed } from 'vue';
-import DataTable from '../../DataTable.vue';
-import FoldedPart from '../../legal/FoldedPart.vue';
-import FactList from '../../legal/FactList.vue';
-import FigureValue from '../../FigureValue.vue';
-import StatusChip from '../../StatusChip.vue';
+import CenterRegion from '../CenterRegion.vue';
+import FactGrid from '../../legal/FactGrid.vue';
+import FigureText from '../../ui/FigureText.vue';
+import NothingYet from '../../legal/NothingYet.vue';
+import RowList from '../../legal/RowList.vue';
+import UseScales from '../look/UseScales.vue';
 import WaysOut from '../WaysOut.vue';
+import WorkTook from './WorkTook.vue';
 import { amountIn } from '../../../lib/strategy/spend.js';
 import { basisText } from '../../../lib/metric.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
@@ -21,80 +23,66 @@ const props = defineProps({
     now: { type: Object, required: true },
 });
 const { t, locale } = useI18n();
-
-const columnsOf = (part, keys, ends = []) => keys.map((key) => ({ key, label: t(`strategy.spend.${part}.${key}`), ...(ends.includes(key) ? { align: 'end', numeric: true, sentence: part === 'limits' } : {}) }));
+const word = (key, values) => t(`strategy.spend.${key}`, values);
+const count = (value) => formatNumber(value, { locale: locale.value });
 const amount = (unit, taken) => amountIn(unit, taken, t, locale.value);
-const of = (unit, { taken, most }) => (most === null ? amount(unit, taken) : t('strategy.spend.limits.of', { taken: amount(unit, taken), most: amount(unit, most) }));
 
-const limitColumns = computed(() => columnsOf('limits', ['unit', 'month', 'left', 'day', 'run', 'expected'], ['month', 'left', 'day', 'run', 'expected']));
+const isTold = (expected) => expected.state !== 'unavailable';
 const limits = computed(() => props.now.units.map(({ unit, month, day, run_most: run, expected }) => ({
-    id: unit, unit: t(`strategy.spend.units.${unit}`), month: of(unit, month), left: amount(unit, month.left), day: of(unit, day), run: amount(unit, run),
-    isOver: month.left === 0, expected: expected.state === 'unavailable' ? null : amount(unit, expected.value), basis: basisText(expected, t, locale.value),
-    why: expected.state === 'unavailable' ? inLocale(expected, 'detail', locale.value) : null,
+    key: unit, name: word(`units.${unit}`), count: amount(unit, month.taken), used: month.taken, most: month.most, expected: isTold(expected) ? expected.value : null,
+    says: [
+        month.most === null ? null : word('limits.ofMost', { most: amount(unit, month.most), left: amount(unit, month.left) }),
+        day.most === null ? null : word('limits.today', { taken: amount(unit, day.taken), most: amount(unit, day.most) }),
+        run === null ? null : word('limits.oneRun', { most: amount(unit, run) }), isTold(expected) ? word('limits.due', { amount: amount(unit, expected.value) }) : null,
+    ].filter(Boolean).join(' '),
 })));
-/** Why nothing is expected yet, or by which method it is, said once beneath the table. */
-const method = computed(() => limits.value.find(({ basis }) => basis)?.basis ?? limits.value.find(({ why }) => why)?.why);
-
-const told = computed(() => Object.entries(props.now.told).map(([key, count]) => ({ key, label: t(`strategy.spend.told.${key}`), value: formatNumber(count, { locale: locale.value }) })));
-
-const workColumns = computed(() => columnsOf('work', ['module', 'cost', 'calls', 'tokens', 'pages', 'searches'], ['cost', 'calls', 'tokens', 'pages', 'searches']));
-/** What took most of the money first, and of what took none, what read most. */
-const byUse = (one, other) => (other.cost?.value ?? 0) - (one.cost?.value ?? 0) || other.pages - one.pages || other.searches - one.searches;
-const work = computed(() => props.now.by_module.toSorted(byUse).map((one) => ({
-    id: one.module.key, module: inLocale(one.module, 'name', locale.value), cost: one.cost,
-    ...Object.fromEntries(['calls', 'tokens', 'pages', 'searches'].map((key) => [key, formatNumber(one[key], { locale: locale.value })])),
-})));
+/** By which method the month is foretold, or why it is not yet, said once beneath all of them. */
+const method = computed(() => props.now.units.filter(({ expected }) => isTold(expected)).map(({ expected }) => basisText(expected, t, locale.value)).find(Boolean) ?? props.now.units.filter(({ expected }) => !isTold(expected)).map(({ expected }) => inLocale(expected, 'detail', locale.value))[0]);
+const told = computed(() => Object.entries(props.now.told).map(([key, value]) => ({ key, label: word(`told.${key}`), value: count(value) })));
 
 function standing({ key, is_on: isOn, is_allowed: isAllowed, rests_seconds: rests }) {
-    if (key === 'free') return ['positive', t('strategy.spend.sources.free')];
-    if (isOn === false) return ['neutral', t('strategy.spend.sources.off')];
-    if (rests) return ['danger', t('strategy.spend.sources.rests', { minutes: Math.ceil(rests / 60) })];
+    if (key === 'free') return ['positive', word('sources.free')];
+    if (isOn === false) return ['neutral', word('sources.off')];
+    if (rests) return ['danger', word('sources.rests', { minutes: Math.ceil(rests / 60) })];
 
-    return isAllowed ? ['positive', t('strategy.spend.sources.allowed')] : ['neutral', t('strategy.spend.sources.notAllowed')];
+    return isAllowed ? ['positive', word('sources.allowed')] : ['neutral', word('sources.notAllowed')];
 }
-const sourceColumns = computed(() => columnsOf('sources', ['name', 'state', 'cost', 'calls', 'last', 'failures'], ['cost', 'calls', 'failures']));
 const sources = computed(() => props.now.sources.map((one) => {
     const [tone, state] = standing(one);
 
     return {
-        id: one.key, name: inLocale(one, 'name', locale.value), tone, state, cost: one.cost, calls: formatNumber(one.calls, { locale: locale.value }),
-        last: one.last_used_on && formatDate(one.last_used_on, locale.value), failures: one.failures === null ? null : formatNumber(one.failures, { locale: locale.value }),
+        key: one.key, name: inLocale(one, 'name', locale.value), tone, state, cost: Number(one.cost?.value) > 0 ? one.cost : null,
+        about: [[
+            one.calls > 0 ? `${word('sources.calls')}: ${count(one.calls)}` : word('sources.notUsed'), one.last_used_on ? `${word('sources.last')}: ${formatDate(one.last_used_on, locale.value)}` : null,
+            one.failures > 0 ? `${word('sources.failures')}: ${count(one.failures)}` : null,
+        ].filter(Boolean).join(' · ')],
     };
 }));
 </script>
 
 <template>
-  <div class="uses">
-  <FoldedPart :label="t('strategy.spend.limits.title')" :says="limits.length > 0 ? `${limits[0].unit}: ${limits[0].month}` : ''" :open="limits.some(({ isOver }) => isOver)">
-    <p class="note note--first">{{ t('strategy.spend.limits.note') }}</p>
-    <DataTable framed :columns="limitColumns" :rows="limits" state="ready">
-      <template #cell-left="{ row }"><span :class="{ over: row.isOver }">{{ row.left }}</span></template>
-    </DataTable>
+  <CenterRegion :title="word('limits.title')" :subtitle="word('limits.note')">
+    <UseScales class="limits" :scales="limits" />
     <p v-if="method" class="note">{{ method }}</p>
-  </FoldedPart>
-  <FoldedPart :label="t('strategy.spend.told.title')" :says="told.length > 0 ? `${told.at(-1).label}: ${told.at(-1).value}` : ''"><FactList :facts="told" /></FoldedPart>
-
-  <FoldedPart :label="t('strategy.spend.work.title')" :says="work[0]?.module ?? t('strategy.spend.work.none')">
-    <DataTable framed :columns="workColumns" :rows="work" :most="4" :state="work.length === 0 ? 'empty' : 'ready'" :empty-text="t('strategy.spend.work.none')">
-      <template #cell-cost="{ row }"><FigureValue :metric="row.cost" /></template>
-    </DataTable>
-  </FoldedPart>
-
-  <FoldedPart :label="t('strategy.spend.sources.title')" :says="t('strategy.spend.sources.note')">
-    <DataTable framed :columns="sourceColumns" :rows="sources" state="ready">
-      <template #cell-name="{ row }"><bdi>{{ row.name }}</bdi></template>
-      <template #cell-state="{ row }"><StatusChip :tone="row.tone" :label="row.state" /></template>
-      <template #cell-cost="{ row }"><FigureValue v-if="row.cost" :metric="row.cost" /></template>
-    </DataTable>
-    <div class="ways"><WaysOut :ways="now.ways" /></div>
-  </FoldedPart>
-  </div>
+  </CenterRegion>
+  <CenterRegion :title="word('work.title')">
+    <WorkTook v-if="now.by_module.length > 0" :works="now.by_module" />
+    <NothingYet v-else :text="word('work.none')" />
+    <div class="told"><h3>{{ word('told.title') }}</h3><FactGrid :facts="told" /></div>
+  </CenterRegion>
+  <CenterRegion :title="word('sources.title')" :subtitle="word('sources.note')">
+    <RowList :rows="sources"><template #aside="{ row }"><b v-if="row.cost" class="cost"><FigureText :metric="row.cost" /></b></template></RowList>
+    <WaysOut :ways="now.ways" />
+  </CenterRegion>
 </template>
 
 <style scoped>
-.over { color: var(--critical); font-weight: 500; }
-.uses { display: grid; gap: var(--space-2); }
-.ways { padding: var(--space-1) var(--space-4); border-block-start: 1px solid var(--line); }
-.note { margin: 0; padding: var(--space-3) 0; border-block-start: 1px solid var(--line); color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
-.note--first { padding: 0 0 var(--space-3); border: 0; }
+.limits { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--space-5) var(--space-6); margin: 0; }
+/* The scales stand on one line, also where a name takes two. */
+.limits > :deep(li) { grid-row: span 3; grid-template-rows: subgrid; row-gap: var(--space-2); }
+.limits :deep(p) { align-items: last baseline; align-self: end; }
+.note { margin: var(--space-4) 0 0; color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
+.told { margin-block-start: var(--space-5); }
+.told h3 { margin: 0 0 var(--space-3); font-size: var(--type-2); font-weight: var(--weight-name); }
+.cost { font-size: var(--type-3); font-weight: var(--weight-figure); }
 </style>

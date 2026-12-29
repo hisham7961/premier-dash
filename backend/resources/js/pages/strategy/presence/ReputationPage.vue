@@ -8,6 +8,7 @@ import MentionRecord from '../../../components/strategy/presence/MentionRecord.v
 import NeedsYou from '../../../components/layout/NeedsYou.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import Posts from '../../../components/marks/Posts.vue';
+import ResourceState from '../../../components/ResourceState.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
@@ -55,7 +56,7 @@ const name = () => dialog.ask({
   <StrategyPage :title="t('strategy.presence.pages.reputation')" :subtitle="word('subtitle')">
     <template v-if="auth.can('strategy.manage_watchlists') && opened.id.value === null" #actions><UiButton variant="primary" @click="name">{{ word('add') }}</UiButton></template>
     <MentionRecord v-if="opened.id.value" :id="opened.id.value" :key="opened.id.value" @back="opened.close(); list.resource.load()" />
-    <template v-else>
+    <ResourceState v-else :resource="list.resource" :rows="8">
       <Gripping v-if="months.length > 0" form="step" :rows="[200, 130]">
         <template #lead="{ grips }">
           <Tile rank="lead" :title="word('months')" :wide="12" :grips="grips"><Posts :items="months" hue="orchid" kind="count" :label="word('months')" :axis="false" :height="230" :now="-1" /><template #foot><p class="note">{{ isolateFigures(`${word('toAsk')}: ${count(asks)}`) }}. {{ word('monthsNote') }}</p></template></Tile>
@@ -66,7 +67,7 @@ const name = () => dialog.ask({
         <Tile :title="word('recurring')" :wide="12"><ul v-if="concerns.length > 0" class="concerns"><li v-for="one in concerns" :key="one">{{ isolateFigures(one) }}</li></ul><p v-else class="note">{{ word('noneRecurs') }}</p></Tile>
       </Gripping>
       <MentionList :list="list" :to="opened.at" />
-    </template>
+    </ResourceState>
     <LegalDialog :dialog="dialog" />
   </StrategyPage>
 </template>

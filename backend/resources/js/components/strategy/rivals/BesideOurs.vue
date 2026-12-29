@@ -8,6 +8,7 @@
  */
 import { computed } from 'vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
+import UiIcon from '../../UiIcon.vue';
 import { distanceOf, wayOf } from '../../../lib/strategy/rivals.js';
 import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -30,7 +31,7 @@ const drawn = computed(() => props.groups.map((group) => ({ ...group, rows: grou
 
 <template>
   <div class="beside" role="group" :aria-label="label" :style="{ '--zero': `${zero}%` }">
-    <p class="beside__ends" aria-hidden="true"><span>▼ {{ word('cheaper') }}</span><b>{{ word('ours') }}</b><span>{{ word('dearer') }} ▲</span></p>
+    <p class="beside__ends" aria-hidden="true"><span><UiIcon name="down" :size="13" /> {{ word('cheaper') }}</span><b>{{ word('ours') }}</b><span>{{ word('dearer') }} <UiIcon name="up" :size="13" /></span></p>
     <section v-for="group in drawn" :key="group.key" class="beside__group">
       <h3><OpenableLink v-if="group.to" :to="group.to">{{ group.name }}</OpenableLink><span v-else>{{ group.name }}</span><small v-if="group.note" class="num">{{ group.note }}</small></h3>
       <ul>
@@ -48,10 +49,10 @@ const drawn = computed(() => props.groups.map((group) => ({ ...group, rows: grou
 .beside { position: relative; display: grid; gap: var(--space-3); padding-block-end: var(--space-2); }
 .beside::before { content: ''; position: absolute; z-index: 1; inset-block: 26px 0; inset-inline-start: calc(var(--zero) - 4px); inline-size: 8px; border-radius: 4px; background: var(--text); }
 .beside__ends { position: relative; block-size: 24px; margin: 0; font-size: var(--type-1); color: var(--text-3); }
-.beside__ends > * { position: absolute; white-space: nowrap; }
+.beside__ends > * { position: absolute; display: inline-flex; align-items: center; gap: var(--space-1); white-space: nowrap; }
 .beside__ends > span:first-child { inset-inline-start: 0; }
 .beside__ends > span:last-child { inset-inline-end: 0; }
-.beside__ends b { inset-inline: calc(var(--zero) - 60px) calc(100% - var(--zero) - 60px); text-align: center; color: var(--text); font-weight: var(--weight-lead); }
+.beside__ends b { display: block; inset-inline: calc(var(--zero) - 60px) calc(100% - var(--zero) - 60px); text-align: center; color: var(--text); font-weight: var(--weight-lead); }
 .beside__group { display: grid; gap: var(--space-1); }
 .beside h3 { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-2); line-height: var(--leading-head); }
 .beside h3 > :first-child { max-inline-size: calc(var(--zero) - 14px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -66,10 +67,10 @@ const drawn = computed(() => props.groups.map((group) => ({ ...group, rows: grou
 .is-above .beside__reach { inset-inline-start: calc(var(--zero) + 8px); background: linear-gradient(var(--teal-lit), var(--teal-deep)); }
 .is-same .beside__reach { inset-inline-start: calc(var(--zero) + 8px); inline-size: 24px !important; background: var(--rest-lit); }
 .beside__reach.is-unchecked { opacity: 0.55; }
-.beside__far { inset-block-start: 5px; font-size: var(--type-2); font-weight: var(--weight-figure); line-height: 22px; white-space: nowrap; }
+.beside__far { inset-block-start: 5px; font-size: var(--type-2); font-weight: var(--weight-figure); line-height: var(--leading-body); white-space: nowrap; }
 .is-below .beside__far { inset-inline-end: calc(100% - var(--zero) + var(--wide) + 16px); }
 .is-above .beside__far, .is-same .beside__far { inset-inline-start: calc(var(--zero) + var(--wide) + 16px); }
-.beside__name { inset-block-start: 5px; max-inline-size: calc(100% - var(--zero) - 14px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--type-2); font-weight: var(--weight-word); line-height: 22px; }
+.beside__name { inset-block-start: 5px; max-inline-size: calc(100% - var(--zero) - 14px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--type-2); font-weight: var(--weight-word); line-height: var(--leading-body); }
 .is-below .beside__name { inset-inline-start: calc(var(--zero) + 14px); }
 .is-above .beside__name, .is-same .beside__name { inset-inline-end: calc(100% - var(--zero) + 14px); max-inline-size: calc(var(--zero) - 14px); }
 </style>

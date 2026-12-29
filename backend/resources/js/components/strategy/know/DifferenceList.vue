@@ -54,7 +54,7 @@ const rows = computed(() => props.changes.map(({ section, what, key, before, aft
 .changes ul { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
 .changes li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .changes li p { margin: 0; }
-.mark { inline-size: 26px; block-size: 26px; border-radius: 9px; background: var(--teal-hue); }
+.mark { inline-size: 26px; block-size: 26px; border-radius: var(--corner-inner); background: var(--teal-hue); }
 .is-changed .mark { background: linear-gradient(135deg, var(--rest-lit) 50%, var(--azure-hue) 50%); }
 .is-removed .mark { background: repeating-linear-gradient(135deg, var(--coral-hue) 0 2px, transparent 2px 6px); }
 .head b { font-size: var(--type-2); font-weight: var(--weight-name); }

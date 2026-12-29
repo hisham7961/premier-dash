@@ -37,8 +37,8 @@ const drawn = computed(() => [...props.brands].sort((one, other) => other.offers
 .brands b { font-size: var(--type-3); font-weight: var(--weight-name); overflow-wrap: anywhere; }
 .brands b.is-long { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: var(--type-2); }
 .brands__role { color: var(--text-2); }
-.brands__marks { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-block: auto var(--space-1); padding-block-start: var(--space-3); min-block-size: 16px; }
-.brands__marks i { inline-size: 16px; block-size: 16px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--hue-lit), var(--hue-deep)); }
+.brands__marks { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); margin-block: auto var(--space-1); padding-block-start: var(--space-3); min-block-size: 16px; }
+.brands__marks i { inline-size: 16px; block-size: 16px; border-radius: var(--corner-pill); background: radial-gradient(circle at 35% 30%, var(--hue-lit), var(--hue-deep)); }
 .brands__marks em { font-style: normal; color: var(--text-2); }
 .brands__says { color: var(--text-3); }
 .brands__bare { position: absolute; inset-inline: 0; inset-block-end: 0; block-size: 9px; background: repeating-linear-gradient(135deg, var(--hue) 0 2px, transparent 2px 7px); }

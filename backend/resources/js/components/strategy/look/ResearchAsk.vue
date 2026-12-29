@@ -4,9 +4,9 @@
  * plan: nothing leaves before the words were read (`ResearchPlanned`).
  */
 import { computed, ref } from 'vue';
-import FoldedPart from '../../legal/FoldedPart.vue';
 import PlainForm from '../../legal/PlainForm.vue';
 import ResearchPlanned from './ResearchPlanned.vue';
+import Tile from '../../layout/Tile.vue';
 import { countryOptions } from '../../../lib/countries.js';
 import { optionsFrom } from '../../../lib/strategy/look.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -16,7 +16,7 @@ const emit = defineEmits(['begun']);
 const props = defineProps({
     /** The answer of `research`: kinds, public words, limits. */
     known: { type: Object, required: true },
-    /** Unfolded from the beginning. */
+    /** In view. What was filled in stays while it is closed. */
     open: { type: Boolean, default: false },
 });
 
@@ -56,8 +56,12 @@ async function plan({ own_limits: _own, searches, pages, sites, renders, ...rest
 </script>
 
 <template>
-  <FoldedPart :label="word('title')" :says="word('subtitle')" :open="open">
-    <PlainForm :action="word('plan')" :fields="fields" :send="plan" about="ask" />
-  </FoldedPart>
-  <ResearchPlanned v-if="planned" :asked="planned.asked" :plan="planned.plan" @begun="(id) => emit('begun', id)" />
+  <div v-show="open" class="ask">
+    <Tile :title="word('title')" :period="word('subtitle')" :wide="12"><PlainForm :action="word('plan')" :fields="fields" :send="plan" about="ask" /></Tile>
+    <ResearchPlanned v-if="planned" :asked="planned.asked" :plan="planned.plan" @begun="(id) => emit('begun', id)" />
+  </div>
 </template>
+
+<style scoped>
+.ask { display: flex; flex-direction: column; gap: var(--space-2); }
+</style>
