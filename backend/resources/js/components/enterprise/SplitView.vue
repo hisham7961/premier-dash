@@ -18,6 +18,7 @@ import RoundWay from '../layout/RoundWay.vue';
 import SplitList from './SplitList.vue';
 import StatusChip from '../StatusChip.vue';
 import Tile from '../layout/Tile.vue';
+import ToneMark from './ToneMark.vue';
 import { isolateFigures } from '../figureText.js';
 import { useOpenable } from '../../composables/useOpenable.js';
 import { allOf } from '../../lib/enterprise/blocks.js';
@@ -82,13 +83,14 @@ const first = computed(() => props.waits?.rows[0] ?? null);
       <DotCount :count="allOf(waits)" class="split__dots" />
     </Tile>
     <Tile v-if="said" :title="words(said.title)" :wide="12" :hue="said.sentences.some(({ tone }) => ['act', 'watch'].includes(tone)) ? 'amber' : 'teal'" :to="said.sentences.find(({ link }) => link)?.link">
-      <p v-for="one in said.sentences" :key="one.said.text" class="split__waits">{{ words(one.said) }}</p>
+      <p v-for="one in said.sentences" :key="one.said.text" class="split__waits"><ToneMark v-if="one.tone" :tone="one.tone" class="split__tone" />{{ words(one.said) }}</p>
     </Tile>
     <SplitList v-if="tight" v-model="chosen" :now="now" :name="NAME" :state="STATE" />
   </Gripping>
 </template>
 
 <style scoped>
+.split__tone { margin-inline-end: var(--space-1); color: inherit; vertical-align: middle; }
 .split__says { margin: 0; color: var(--text-2); font-size: var(--type-1); }
 .split__record { display: flex; flex-direction: column; padding: 0 var(--space-6) var(--space-5); }
 .split__kind { display: flex; align-items: center; gap: var(--space-4); min-block-size: 82px; margin: 0; padding-inline-end: var(--space-8); font-size: var(--type-2); }

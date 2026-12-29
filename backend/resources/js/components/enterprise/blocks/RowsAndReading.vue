@@ -44,6 +44,8 @@ const isLong = (row, column) => column.type === 'words' && (written(row, column)
 const readings = (row) => others.value.filter((column) => isLong(row, column));
 const facts = (row) => others.value.filter((column) => !isLong(row, column) && !props.isMissing(row.cells[column.key] ?? null));
 const none = (row) => others.value.filter((column) => props.isMissing(row.cells[column.key] ?? null)).map(({ title }) => sentenceOf(title, locale.value));
+/** How the row stands, where no state beside its name says the same already. */
+const toneOf = (row) => (row.tone && row.tone !== (state.value && row.cells[state.value.key]?.tone) ? row.tone : null);
 const nameOf = (row) => isolateFigures(written(row, name.value) ?? t('enterprise.ground.unnamed'));
 </script>
 
@@ -52,14 +54,14 @@ const nameOf = (row) => isolateFigures(written(row, name.value) ?? t('enterprise
     <template v-if="orders.length > 1" #bar><UiSelect :model-value="sorted" :options="orders" :placeholder="t('enterprise.ground.order')" :aria-label="t('enterprise.ground.order')" @update:model-value="emit('order', $event)" /></template>
     <template #item="{ item }">
       <span class="worked__row">
-        <span class="worked__name" dir="auto">{{ nameOf(item) }}</span>
+        <span class="worked__name" dir="auto"><ToneMark v-if="toneOf(item)" :tone="toneOf(item)" class="worked__tone" />{{ nameOf(item) }}</span>
         <StatusChip v-if="state && item.cells[state.key]" class="worked__state" :tone="chipOf(item.cells[state.key].tone)" :label="sentenceOf(item.cells[state.key].said, locale)" />
         <span v-if="day && item.cells[day.key]" class="worked__day figures">{{ textOf(day, item.cells[day.key]) }}</span>
       </span>
     </template>
     <template #reading="{ item }">
       <div class="worked__one ink">
-        <p class="worked__kind"><StatusChip v-if="state && item.cells[state.key]" :tone="chipOf(item.cells[state.key].tone)" :label="sentenceOf(item.cells[state.key].said, locale)" /><ToneMark v-else-if="item.tone" :tone="item.tone" /></p>
+        <p class="worked__kind"><StatusChip v-if="state && item.cells[state.key]" :tone="chipOf(item.cells[state.key].tone)" :label="sentenceOf(item.cells[state.key].said, locale)" /><ToneMark v-if="toneOf(item)" :tone="toneOf(item)" /></p>
         <h3 class="worked__title" dir="auto"><OpenableName :to="item.link">{{ nameOf(item) }}</OpenableName></h3>
         <div v-for="column in readings(item)" :key="column.key" class="worked__reading"><h4>{{ sentenceOf(column.title, locale) }}</h4><p>{{ isolateFigures(written(item, column)) }}</p></div>
         <dl class="worked__facts">
@@ -73,6 +75,7 @@ const nameOf = (row) => isolateFigures(written(row, name.value) ?? t('enterprise
 </template>
 
 <style scoped>
+.worked__tone { margin-inline-end: var(--space-1); vertical-align: middle; }
 .worked__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 var(--space-3); }
 .worked__name { min-width: 0; font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-body); overflow-wrap: anywhere; }
 .worked__state { grid-row: span 2; }
