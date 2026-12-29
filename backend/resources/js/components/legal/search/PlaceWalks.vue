@@ -6,6 +6,7 @@
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import ActForm from '../ActForm.vue';
+import FoldedPart from '../FoldedPart.vue';
 import NothingYet from '../NothingYet.vue';
 import OpenableLink from '../OpenableLink.vue';
 import PageSection from '../../PageSection.vue';
@@ -141,12 +142,12 @@ function turn(to) {
           <p v-if="walk.is_under_way" class="run__about">{{ words('underWay') }}</p>
         </div>
         <template v-if="walk && !walk.is_under_way">
-          <section v-for="group in groups" :key="group.state" class="group">
-            <h3 class="title">{{ group.title }}</h3>
+          <component :is="group.state === 'refused' ? FoldedPart : 'section'" v-for="group in groups" :key="group.state" :label="group.state === 'refused' ? inOneLine([group.title, count(group.of)], locale) : null" class="group">
+            <h3 v-if="group.state !== 'refused'" class="title">{{ group.title }}</h3>
             <RowList :rows="group.rows">
               <template #within="{ row }"><p class="where"><a :href="row.address" target="_blank" rel="noopener noreferrer" dir="ltr">{{ row.address }}</a></p></template>
             </RowList>
-          </section>
+          </component>
           <!-- Where no site was read there is nothing to say of what they hold, and why stands above. -->
           <NothingYet v-if="groups.length === 0 && walk.sites_known > walk.sites_not_read" :text="words('nothing')" />
           <UiButton v-if="isCut || all" size="sm" variant="ghost" class="more" @click="all = !all">{{ all ? t('legal.compliance.showFewer') : t('legal.compliance.showAll', { n: count(walk.finds.length) }) }}</UiButton>

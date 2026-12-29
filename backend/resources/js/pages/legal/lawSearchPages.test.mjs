@@ -202,7 +202,7 @@ test('a walk says what it read, what is new, what was known and what was refused
     assert.match(text, /Somebody asked, Example officer, Dec 20, 2026[^\n]*\s*12 pages read, 1 search/);
     assert.match(text, /New, and only observed\s*Act on value added tax/);
     assert.match(text, /Known already\s*Older act\s*In the list of pages the site gives itself\s*Accepted as a source/);
-    assert.match(text, /Not kept\s*A law blog\s*A search\s*Nobody has said that a public body publishes on this site\./);
+    assert.match(text, /Not kept, 1\s*A law blog\s*A search\s*Nobody has said that a public body publishes on this site\./);
 });
 
 test('a site that could not be read says why, and a walk for a company names no company', async () => {

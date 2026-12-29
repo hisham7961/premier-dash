@@ -4,6 +4,9 @@
  * when it was last read, the rules in force on the chosen day, and who applies them.
  *
  * A subject with nothing on record is said to have nothing on record. It is not said to ask nothing.
+ *
+ * The seal of the place leads, a field for each subject; the subjects are then a list whose rules open beside it, and what is looked for
+ * on the sites of its authorities stands beside those authorities.
  */
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -14,7 +17,10 @@ import DraftsFromTexts from '../../components/legal/law/DraftsFromTexts.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
 import FactList from '../../components/legal/FactList.vue';
 import FormsOfPlace from '../../components/legal/law/FormsOfPlace.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
+import FigureText from '../../components/ui/FigureText.vue';
+import LawOfPlace from '../../components/legal/law/LawOfPlace.vue';
+import LawSeal from '../../components/legal/law/LawSeal.vue';
+import NoteLine from '../../components/ui/NoteLine.vue';
 import OpenableName from '../../components/OpenableName.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
@@ -23,11 +29,10 @@ import PlaceWalks from '../../components/legal/search/PlaceWalks.vue';
 import PublishedRates from '../../components/legal/law/PublishedRates.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import RowList from '../../components/legal/RowList.vue';
-import RulesOfPlace from '../../components/legal/law/RulesOfPlace.vue';
 import SourcesLookedFor from '../../components/legal/law/SourcesLookedFor.vue';
 import StateBlock from '../../components/StateBlock.vue';
-import StatusChip from '../../components/StatusChip.vue';
-import SubjectTable from '../../components/legal/law/SubjectTable.vue';
+import Tile from '../../components/layout/Tile.vue';
+import TileGrid from '../../components/layout/TileGrid.vue';
 import UiButton from '../../components/UiButton.vue';
 import OpenableLink from '../../components/legal/OpenableLink.vue';
 import UntouchedSubjects from '../../components/legal/law/UntouchedSubjects.vue';
@@ -36,7 +41,7 @@ import { isolateFigures } from '../../components/figureText.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { formatNumber } from '../../lib/format.js';
 import { counted, inOneLine, said } from '../../lib/legalDuty.js';
-import { howSwitchedOff, inTree, placeBody, placeFields, SUPPORT_TONES, yearOpens } from '../../lib/legalLaw.js';
+import { howSwitchedOff, inTree, placeBody, placeFields, yearOpens } from '../../lib/legalLaw.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useCompanyResource, useLegalView, useRecordId } from '../../composables/useLegalScope.js';
 import { useLegalPlaceStore } from '../../stores/legalPlaces.js';
@@ -170,62 +175,73 @@ function done(answer) {
 
 <template>
   <LegalPage :title="title" :follows="['day']">
-    <template v-if="mayKeep && place" #actions>
-      <UiButton variant="ghost" @click="begin('correct')">{{ t('legal.source.correct') }}</UiButton>
-      <UiButton v-if="place.is_active" variant="ghost" @click="begin('off')">{{ t('legal.place.off.act') }}</UiButton>
-      <UiButton v-else variant="secondary" @click="begin('on')">{{ t('legal.place.on.act') }}</UiButton>
-      <UiButton v-if="isFree" variant="ghost" @click="begin('remove')">{{ t('legal.place.remove') }}</UiButton>
-    </template>
-
     <StateBlock v-if="record.error.value?.status === 404" state="empty" :title="t('legal.place.notHere')" :body="t('legal.place.notHereBody')" :retryable="false" />
     <template v-else>
       <AlertBanner v-if="off.length > 0" class="off" :title="t('legal.place.off.is')">
         <p v-for="line in off" :key="line" class="off__line">{{ isolateFigures(line) }}</p>
       </AlertBanner>
       <ResourceState :resource="law" :rows="8">
-        <LeadFigure :label="t('legal.place.withRules')" :metric="counted(held.summary.in_force)" kind="count">
-          <ul class="lines"><li v-for="line in scope" :key="line">{{ isolateFigures(line) }}</li></ul>
-          <template #answer>
-            <p class="support"><StatusChip :tone="SUPPORT_TONES[held.support.code] ?? 'neutral'" :label="said(held.support, locale)" /></p>
-            <p class="means">{{ said(held.support.means, locale) }}</p>
-          </template>
-        </LeadFigure>
+        <TileGrid class="top">
+          <Tile :hue="held.summary.in_force > 0 ? 'sky' : null" :wide="8" :title="t('legal.place.withRules')">
+            <template v-if="mayKeep && place" #acts>
+              <UiButton size="sm" variant="ghost" @click="begin('correct')">{{ t('legal.source.correct') }}</UiButton>
+              <UiButton v-if="place.is_active" size="sm" variant="ghost" @click="begin('off')">{{ t('legal.place.off.act') }}</UiButton>
+              <UiButton v-else size="sm" variant="secondary" @click="begin('on')">{{ t('legal.place.on.act') }}</UiButton>
+              <UiButton v-if="isFree" size="sm" variant="ghost" @click="begin('remove')">{{ t('legal.place.remove') }}</UiButton>
+            </template>
+            <div class="seal-and-says">
+              <LawSeal class="great" :held="held.summary.in_force" :begun="held.summary.in_preparation" :of="held.summary.of" :label="isolateFigures(scope.join('. '))">
+                <b class="great__held big"><FigureText :metric="counted(held.summary.in_force)" kind="count" /></b>
+              </LawSeal>
+              <div class="stands">
+                <p class="support">{{ said(held.support, locale) }}</p>
+                <p class="means">{{ said(held.support.means, locale) }}</p>
+                <ul class="lines"><li v-for="line in scope" :key="line">{{ isolateFigures(line) }}</li></ul>
+              </div>
+            </div>
+          </Tile>
+          <Tile v-if="untouched.length > 0" :wide="4" :title="t('legal.place.untouched')">
+            <NoteLine :notes="[t('legal.place.untouchedNote')]" />
+            <UntouchedSubjects v-if="place" :place="place" :subjects="untouched" :may-begin="mayKeep" />
+          </Tile>
+          <Tile v-else-if="place" :wide="4" :title="t('legal.place.about')"><FactList :facts="facts" /></Tile>
+        </TileGrid>
 
-        <PageSection :title="t('legal.place.bySubject')" :framed="begun.length > 0">
-          <SubjectTable v-if="begun.length > 0" :subjects="begun" />
-          <NothingYet v-else :text="t('legal.place.nothingBegun')" />
-        </PageSection>
+        <LawOfPlace v-if="begun.length > 0" :place-id="id" :subjects="begun" :on="view.as_of ?? null" :above="above" />
+        <NothingYet v-else :text="t('legal.place.nothingBegun')" />
 
         <PageSection v-if="unread.length > 0" :title="t('legal.place.unreadShares')" :subtitle="t('legal.place.unreadSharesNote')">
           <RowList :rows="unread" />
         </PageSection>
-
-        <PageSection v-if="untouched.length > 0" :title="t('legal.place.untouched')" :subtitle="t('legal.place.untouchedNote')">
-          <UntouchedSubjects v-if="place" :place="place" :subjects="untouched" :may-begin="mayKeep" />
-        </PageSection>
       </ResourceState>
 
-      <RulesOfPlace :place-id="id" :on="view.as_of ?? null" :above="above" />
-      <!-- None of them is among what an engagement opens. -->
-      <template v-if="!auth.isFromOutside">
-        <FormsOfPlace :place-id="id" :on="view.as_of ?? null" />
-        <DraftsFromTexts v-if="place" :place="place" :may-keep="mayKeep" @changed="law.load()" />
-        <PlaceWalks v-if="place" :place="place" />
-        <SourcesLookedFor v-if="place" :place="place" :kinds="record.data.value.meta.authority_kinds" :may-keep="mayKeep" @changed="record.load()" />
-      </template>
-
-      <ResourceState :resource="record" :rows="4">
-        <PageSection v-if="place.children.length > 0" :title="t('legal.place.partsOfIt')">
-          <p class="parts"><OpenableName v-for="part in place.children" :key="part.id" :to="{ name: 'legal.jurisdiction', params: { place: part.id } }"><bdi>{{ nameOf(part) }}</bdi></OpenableName></p>
-        </PageSection>
-        <Authorities :place="place" :kinds="record.data.value.meta.authority_kinds" :may-keep="mayKeep" @changed="record.load()" />
-        <PublishedRates :place-id="id" :may-keep="mayKeep" :may-decide="auth.can('legal.approve_rules')" />
-        <PageSection :title="t('legal.place.about')"><div class="boxed"><FactList :facts="facts" /></div></PageSection>
-        <p class="onward">
-          <OpenableLink :to="{ name: 'legal.sources', query: { jurisdiction_id: id } }">{{ t('legal.place.toSources') }}</OpenableLink>
-          <OpenableLink :to="{ name: 'legal.calendar', query: { jurisdiction_id: id } }">{{ t('legal.place.toCalendar') }}</OpenableLink>
-        </p>
-      </ResourceState>
+      <!-- None of what is looked for is among what an engagement opens. -->
+      <FormsOfPlace v-if="!auth.isFromOutside" :place-id="id" :on="view.as_of ?? null" />
+      <div class="sides">
+        <div v-if="!auth.isFromOutside && place" class="sides__one">
+          <PlaceWalks :place="place" />
+          <DraftsFromTexts :place="place" :may-keep="mayKeep" @changed="law.load()" />
+        </div>
+        <div class="sides__one">
+          <ResourceState :resource="record" :rows="4">
+            <PageSection v-if="place.children.length > 0" :title="t('legal.place.partsOfIt')">
+              <ul class="parts"><li v-for="part in place.children" :key="part.id"><OpenableName :to="{ name: 'legal.jurisdiction', params: { place: part.id } }"><bdi>{{ nameOf(part) }}</bdi></OpenableName></li></ul>
+            </PageSection>
+            <Authorities :place="place" :kinds="record.data.value.meta.authority_kinds" :may-keep="mayKeep" @changed="record.load()" />
+          </ResourceState>
+          <template v-if="!auth.isFromOutside && place">
+            <SourcesLookedFor :place="place" :kinds="record.data.value.meta.authority_kinds" :may-keep="mayKeep" @changed="record.load()" />
+          </template>
+          <template v-if="place">
+            <PublishedRates :place-id="id" :may-keep="mayKeep" :may-decide="auth.can('legal.approve_rules')" />
+            <PageSection v-if="!held || untouched.length > 0" :title="t('legal.place.about')"><div class="boxed"><FactList :facts="facts" /></div></PageSection>
+            <p class="onward">
+              <OpenableLink :to="{ name: 'legal.sources', query: { jurisdiction_id: id } }">{{ t('legal.place.toSources') }}</OpenableLink>
+              <OpenableLink :to="{ name: 'legal.calendar', query: { jurisdiction_id: id } }">{{ t('legal.place.toCalendar') }}</OpenableLink>
+            </p>
+          </template>
+        </div>
+      </div>
 
       <ExplainNotes :title="t('legal.place.howItWorks')" :notes="[t('legal.place.howWord'), t('legal.place.howInForce'), t('legal.place.howRead')]" />
     </template>
@@ -237,10 +253,21 @@ function done(answer) {
 <style scoped>
 .off { margin-block-end: var(--space-4); }
 .off__line { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.lines { margin: 0; padding: 0; list-style: none; }
-.support { margin: var(--space-2) 0 0; }
-.means { margin: var(--space-2) 0 0; max-width: 34rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.boxed { padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
-.parts, .onward { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; font-size: var(--type-1); line-height: var(--leading-read); }
-.parts a, .onward a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.top { margin-block-end: var(--space-2); }
+.seal-and-says { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-6); }
+.block--sky { --hue: var(--on); --rest-ring: color-mix(in srgb, var(--on) 20%, transparent); }
+.great { --seal: 232px; }
+.great__held { font-size: var(--type-7); font-weight: var(--weight-lead); }
+.stands { display: grid; flex: 1 1 240px; gap: var(--space-2); min-inline-size: 0; }
+.stands p, .lines { margin: 0; }
+.support { font-size: var(--type-4); font-weight: var(--weight-figure); line-height: var(--leading-tight); }
+.means { max-inline-size: 34rem; font-size: var(--type-2); line-height: var(--leading-body); }
+.lines { padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
+.sides { display: grid; gap: var(--space-5); margin-block-start: var(--space-5); }
+.sides__one { display: grid; align-content: start; gap: var(--space-5); min-inline-size: 0; }
+@media (min-width: 1100px) { .sides { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; } }
+.boxed { padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--corner-inner); }
+.parts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.onward { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-4) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.parts a, .onward a { font-weight: var(--weight-name); color: var(--text); }
 </style>

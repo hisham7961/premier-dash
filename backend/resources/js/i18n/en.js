@@ -7845,6 +7845,7 @@ export default {
             howPassed: 'Whatever was due and is not settled stays at the top, whichever days are chosen.',
         },
         place: {
+            otherRules: 'Other rules in force here',
             title: 'Countries & places',
             subtitle: 'Every country and place on record, and how much of its law is held here.',
             withLaw: 'Places with rules in force',
@@ -8248,6 +8249,11 @@ export default {
             others: 'Searched before',
         },
         law: {
+            readyOf: '{n} of {total} rules ready',
+            gridEmpty: 'An empty place is a subject nobody has recorded there. It does not mean that nothing is owed.',
+            gridOpen: 'What is hatched is not in force.',
+            subjects: 'Subjects',
+            inForceNow: 'versions in force today. Open any of them where it stands in the sheet.',
             title: 'Rules',
             subtitle: 'What each country asks, written as rules a person has approved.',
             inHand: 'Versions being prepared',
@@ -8480,6 +8486,7 @@ export default {
             saveDraftNote: 'A draft applies to nobody. On its own page you name the text it rests on, and ask for it to be approved.',
         },
         source: {
+            inTime: 'Read on time',
             title: 'Official sources',
             subtitle: 'Where the law is published, what was read there, and what has changed.',
             waiting: 'Changed texts waiting for a decision',
