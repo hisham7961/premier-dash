@@ -39,8 +39,8 @@ const openable = useOpenable();
 const begins = computed(() => (may('begin') ? openable({ path: '/workforce/studio/new', query: { from: `template:${id}` } }) : null));
 const { words, choices, office: here } = useStudioWords({ writes: () => may('change'), ready: () => told.value !== null });
 
-/** The same steps as an employee has, without its name and place, its money and the people in it. */
-const steps = computed(() => choices.value.steps.filter(({ key }) => key in TERMS_OF).map((one) => ({ ...one, ...(one.key === 'where' ? { name: word('madeFor'), name_ar: word('madeFor') } : {}), terms: Object.fromEntries(TERMS_OF[one.key].map((key) => [key, told.value.terms[key]])), missing: [], thoughts: [] })));
+/** The same steps as an employee has, without its name and place, its money and the people in it. What it does leads; whom it is made for, often left open, closes it. */
+const steps = computed(() => choices.value.steps.filter(({ key }) => key in TERMS_OF).sort((a, b) => (a.key === 'where') - (b.key === 'where')).map((one) => ({ ...one, ...(one.key === 'where' ? { name: word('madeFor'), name_ar: word('madeFor') } : {}), terms: Object.fromEntries(TERMS_OF[one.key].map((key) => [key, told.value.terms[key]])), missing: [], thoughts: [] })));
 const office = computed(() => ({ ...here.value, skills: withNamed(here.value.skills, told.value.names.skills), people: [], termsOnly: true, withoutMoney: true, keepsInstructions: told.value.has_instructions && told.value.terms.instructions === null }));
 
 /** What is in the boxes and not saved yet. */

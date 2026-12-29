@@ -190,6 +190,16 @@
             "page": "workforce\\.(studio\\.templates)",
             "what": "^(لم يُغلق أي قالب|No template was closed)\\.?$",
             "why": "It is said in the tab of the closed ones as before; the tour looked while the answer was on its way."
+        },
+        {
+            "page": "workforce\\.(rooms\\.arrange)",
+            "what": "^(التخلص من المسودة؟|يضيع كل ما غيّرته منذ بدأتها.*|نشر المكتب|تصبح المسودة هي المكتب للجميع فوراً\\.|يبقى كل شخص في مقعده\\.|ما تغيّر ولماذا، لقائمة النسخ\\.)$|^\"ملاحظة\" \\(text\\)$|^\"(تخلّص من المسودة|انشر)\", 2 times before and 1 now$",
+            "why": "Publishing and dropping the draft ask in the same dialogs with the same words. The tour did not reach their buttons while the model of the office was still being built."
+        },
+        {
+            "page": "workforce\\.(rooms\\.arrange)",
+            "what": "^(لم يُفتح مكتب .* بعد|افتح مكتباً لها من الإعدادات.*)$|/workforce/settings was called \"فتح الإعدادات\"",
+            "why": "An office that was never opened says so on every page of the centre, with the way to the settings; the tour stood in an office that is open the second time."
         }
     ]
 }
