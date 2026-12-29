@@ -77,8 +77,7 @@ const history = (clause) => {
     background: var(--surface);
     border-radius: var(--radius-lg);
 }
-.clause { display: grid; gap: var(--space-2); padding: var(--space-4) var(--space-4); border-block-end: 1px solid var(--border); }
-.clause:last-child { border-block-end: 0; }
+.clause { display: grid; gap: var(--space-2); padding: var(--space-4) var(--space-4); }
 .clause__sides { display: grid; gap: var(--space-3) var(--space-6); }
 .side { min-width: 0; }
 .side__heading { margin: 0 0 var(--space-1); font-size: var(--type-2); line-height: var(--leading-body); font-weight: var(--weight-word); color: var(--text); overflow-wrap: anywhere; }

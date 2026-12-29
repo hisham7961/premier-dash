@@ -57,7 +57,6 @@ const who = ({ by, through }) => by ?? (through ? t('legal.room.log.through', { 
     border-radius: var(--radius-lg);
 }
 .log li { padding-block: var(--space-3); }
-.log li + li { border-block-start: 1px solid var(--border); }
 .log p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .log .quiet { font-size: var(--type-1); color: var(--text-muted); }
 .log .log__who { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--type-0); color: var(--text-muted); }
