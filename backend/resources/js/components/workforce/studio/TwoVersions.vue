@@ -60,14 +60,14 @@ const steps = computed(() => [...new Set(props.changes.map(({ step }) => step))]
 .two h3 { font-weight: var(--weight-name); font-size: var(--type-3); }
 .change { display: grid; gap: var(--space-2); min-width: 0; }
 .change__what { font-size: var(--type-1); color: var(--text-2); }
-.change__material { margin-inline-start: var(--space-2); padding: 2px var(--space-2); border-radius: 8px; background: var(--amber); color: var(--amber-on); font-size: var(--type-0); }
+.change__material { margin-inline-start: var(--space-2); padding: var(--space-1) var(--space-2); border-radius: var(--corner-inner); background: var(--amber); color: var(--amber-on); font-size: var(--type-0); }
 .change__kept { color: var(--text-2); }
 .change__sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1); }
 .change__sides > * { padding: var(--space-3) var(--space-4) !important; min-width: 0; overflow-wrap: anywhere; white-space: pre-line; font-size: var(--type-2); }
-.was { border-radius: var(--corner-inner) 6px 6px var(--corner-inner); background: var(--up); color: var(--text-2); }
-.is { border-radius: 6px var(--corner-inner) var(--corner-inner) 6px; background: color-mix(in srgb, var(--sky) 26%, var(--tile)); }
-html[dir='rtl'] .was { border-radius: 6px var(--corner-inner) var(--corner-inner) 6px; }
-html[dir='rtl'] .is { border-radius: var(--corner-inner) 6px 6px var(--corner-inner); }
+.was { border-radius: var(--corner-inner) var(--corner-mark) var(--corner-mark) var(--corner-inner); background: var(--up); color: var(--text-2); }
+.is { border-radius: var(--corner-mark) var(--corner-inner) var(--corner-inner) var(--corner-mark); background: color-mix(in srgb, var(--sky) 26%, var(--tile)); }
+html[dir='rtl'] .was { border-radius: var(--corner-mark) var(--corner-inner) var(--corner-inner) var(--corner-mark); }
+html[dir='rtl'] .is { border-radius: var(--corner-inner) var(--corner-mark) var(--corner-mark) var(--corner-inner); }
 .is-nothing { background: repeating-linear-gradient(135deg, var(--hatch) 0 2px, transparent 2px 8px); opacity: 0.5; }
 .change small { display: block; font-size: var(--type-0); color: var(--text-3); }
 .change ul { display: grid; align-content: start; gap: var(--space-1); }

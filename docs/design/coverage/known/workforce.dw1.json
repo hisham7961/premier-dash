@@ -1,0 +1,30 @@
+{
+    "renamed": [],
+    "reasons": [
+        {
+            "page": "workforce\\.(academy|academyEmployee|lessons|lesson|materials|material|exercises|trial|feedback|studio(\\.\\w+)?|skills|skill|skillReviews|rooms(\\.\\w+)?|employee\\.look|look)",
+            "what": "^GET /workforce/.*by a press$",
+            "why": "What the search of the office finds is asked for in the sheet of the centre, which opens from the sign beside the pages and waits for a word; the tour opens the sheet and types none. The rest is read by the page itself at another moment."
+        },
+        {
+            "page": "workforce\\.(academy|academyEmployee|lessons|lesson|materials|material|exercises|trial|feedback|studio(\\.\\w+)?|skills|skill|skillReviews|rooms(\\.\\w+)?|employee\\.look|look)",
+            "what": "^GET .* is GET .*companies\\[\\]=1 now$",
+            "why": "The office stands in the address, so the answer is the same. The tour had several companies chosen the first time and one the second."
+        },
+        {
+            "page": "workforce\\.(academy|academyEmployee|lessons|lesson|materials|material|exercises|trial|feedback|studio(\\.\\w+)?|skills|skill|skillReviews|rooms(\\.\\w+)?|employee\\.look|look)",
+            "what": "^POST /workforce/offices/1/views",
+            "why": "The form of the saved views is the same on every page and sends the name of the page it stands on; the tour writes each form once."
+        },
+        {
+            "page": "workforce\\.(academy|academyEmployee|lessons|lesson|materials|material|exercises|trial|feedback|studio(\\.\\w+)?|skills|skill|skillReviews|rooms(\\.\\w+)?|employee\\.look|look)",
+            "what": "^\"?(المكتب|العروض المحفوظة|Office|Saved views)\"?$|^(تحتاج هذه الصفحة إلى صلاحي|This page needs)",
+            "why": "The office and the views are chosen once, in the head of the page. The sentence for a reader who may not read the page is two sentences now: what it needs, and whom to ask."
+        },
+        {
+            "page": "workforce\\.academy",
+            "what": "مهار|skill|موظف ذكاء اصطناعي|AI employee|عرض تمارينه|See its exercises|/workforce/employees/",
+            "why": "The towers show every AI employee with a brick for each skill and as many filled as it showed, and lead to its exercises, from where its own page opens. Those who were never tested stand by name with their skills as marks, so no row says how many are missing."
+        }
+    ]
+}

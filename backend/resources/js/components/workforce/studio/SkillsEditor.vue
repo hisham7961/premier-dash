@@ -65,6 +65,7 @@ const drop = (key) => { skills.value = skills.value.filter((one) => one !== key)
     </div>
     <FoldedPart :label="word('ceiling')" :says="tn('workforce.studio.skills.rights', permissions.length)">
       <p class="skills__note">{{ word('ceilingNote') }}</p>
+      <label class="sr-only" :for="`${id}-rights`">{{ word('ceiling') }}</label>
       <PickSeveral :id="`${id}-rights`" v-model="permissions" :options="rights" />
     </FoldedPart>
   </div>

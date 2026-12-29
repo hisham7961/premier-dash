@@ -14,7 +14,7 @@ import StateMark from '../shared/StateMark.vue';
 import UiButton from '../../UiButton.vue';
 import UiIcon from '../../UiIcon.vue';
 import { asWritten } from '../../../lib/bilingual.js';
-import { formatDate, formatList } from '../../../lib/format.js';
+import { formatDate, formatDateTime, formatList } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { markOf } from '../../../lib/workforce/academy.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -40,6 +40,7 @@ const acts = computed(() => ['read', 'approve'].filter((one) => props.paper.may[
 const text = computed(() => props.paper.text ?? props.paper.proposed?.text ?? null);
 const orders = computed(() => props.paper.attempts_to_give_orders || props.paper.proposed?.attempts_to_give_orders || 0);
 const isOnItsWay = computed(() => ['draft', 'read'].includes(props.paper.state.key));
+const moment = (value) => (value ? formatDateTime(value, locale.value) : null);
 const day = (value) => (value ? formatDate(value, locale.value) : null);
 const by = (who) => (who ? asWritten(who.name) : null);
 /** Who did each step and when. A step nobody took yet is ahead, and the one that waits is where it stands now. */
@@ -48,10 +49,10 @@ const way = computed(() => {
     const over = !isOnItsWay.value && Boolean(it.ended_at);
 
     return [
-        { key: 'added', name: word('step.added'), when: day(it.created_at), note: by(it.made_by), state: 'done' },
-        { key: 'read', name: word('step.read'), when: day(it.read_at), note: by(it.read_by), state: it.read_at ? 'done' : over ? 'unknown' : 'now' },
-        { key: 'used', name: word('step.used'), when: day(it.approved_at), note: by(it.approved_by), state: it.approved_at ? 'done' : over ? 'unknown' : it.read_at ? 'now' : 'ahead' },
-        ...(over ? [{ key: 'ended', name: word('step.ended'), when: day(it.ended_at), note: it.ended_why === 'replaced' ? t('workforce.academy.replaced') : it.ended_why, state: 'done' }] : []),
+        { key: 'added', name: word('step.added'), when: moment(it.created_at), note: by(it.made_by), state: 'done' },
+        { key: 'read', name: word('step.read'), when: moment(it.read_at), note: by(it.read_by), state: it.read_at ? 'done' : over ? 'unknown' : 'now' },
+        { key: 'used', name: word('step.used'), when: moment(it.approved_at), note: by(it.approved_by), state: it.approved_at ? 'done' : over ? 'unknown' : it.read_at ? 'now' : 'ahead' },
+        ...(over ? [{ key: 'ended', name: word('step.ended'), when: moment(it.ended_at), note: it.ended_why === 'replaced' ? t('workforce.academy.replaced') : it.ended_why, state: 'done' }] : []),
     ];
 });
 const facts = computed(() => {

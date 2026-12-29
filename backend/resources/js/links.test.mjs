@@ -52,6 +52,7 @@ const NO_MORE_THAN_ITSELF = {
     'pages/workforce/memory/MemoryPage.vue': ['workforce.memory', ['workforce.memory']],
     'pages/workforce/gov/ApprovalsPage.vue': ['workforce.approvals', ['workforce.approvals.one']],
     'pages/workforce/studio/NewEmployeePage.vue': ['workforce.studio.new', ['workforce.studio.new', 'workforce.studio.version']],
+    'pages/workforce/academy/MaterialPage.vue': ['workforce.material', ['workforce.material']],
     'components/workforce/studio/StepsBoard.vue': ['workforce.studio.version', ['workforce.studio.version']],
     'components/workforce/plan/KeepPart.vue': ['workforce.ask', ['workforce.projects.item']],
     'components/workforce/arrange/PublishDialog.vue': ['workforce.rooms.arrange', ['workforce.rooms.versions']],
