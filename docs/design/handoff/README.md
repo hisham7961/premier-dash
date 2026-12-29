@@ -25,6 +25,8 @@ The builders were stopped in the middle by the limit of the account. All they ha
 | `dl0` `ds0` `dw0` `dt0` `de0` `dg0` | | built in the first round and given the new look by the foundation; to be judged against it |
 | `dl4` `ds2` `dw2` `dn2` `dn3` `dp0`, `mb0` `mc0` `ml0`-`ml4` `ms0`-`ms2` `mw0`-`mw2` `mn0` `mn1` | | not begun |
 
+**The look in pictures** lies in `pictures/`: open them before building or judging a page.
+
 **What to do next, in this order**
 1. Run the whole pipeline over the branch: `gh api -X POST repos/hisham7961/premier-dash/actions/workflows/ci.yml/dispatches -f ref=claude/optimistic-ramanujan-uwm3kg -f 'inputs[only]=everything'`, and mend what is red. The open work was joined without a full run. The run before (52439247814) was red in the web guards listed in `set/guards.txt`, most of them mended since, and once in `TextRecognitionTest::a_program_is_given_no_key…`, which passed every time after.
 2. Finish the pieces marked open, then have each judged by somebody else (`JUDGE.md`), then begin the others (`START.md`, `pieces/KEY.md`). At most eight at once.
