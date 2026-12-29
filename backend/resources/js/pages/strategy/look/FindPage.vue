@@ -146,7 +146,7 @@ const same = computed(() => one.value.may_be_the_same.map((other) => ({ key: oth
 
       <CenterRegion v-if="claims.length > 0" :title="word('claims')" :subtitle="word('claimsSubtitle')"><FoundClaims :claims="claims" /></CenterRegion>
       <!-- That its pages said nothing is a line, and takes the room of no panel. -->
-      <p v-else class="calm"><b>{{ word('claims') }}</b>{{ word('noClaims') }}</p>
+      <p v-else class="calm"><b>{{ word('claims') }}</b> <span>{{ word('noClaims') }}</span></p>
 
       <CenterRegion :title="word('evidence')" :subtitle="word('evidenceSubtitle')">
         <EvidenceList :evidence="one.evidence">
