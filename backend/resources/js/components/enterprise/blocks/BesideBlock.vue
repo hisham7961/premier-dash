@@ -26,7 +26,7 @@ const figures = computed(() => lines.value.flatMap(({ label, facts }) => things.
 </template>
 
 <style scoped>
-.beside { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.beside { --box-inset: 0px; --box-ground: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .beside__value { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); }
-.beside__better { font-size: var(--type-0); font-weight: 500; color: var(--positive-text); }
+.beside__better { font-size: var(--type-0); font-weight: var(--weight-name); color: var(--good); }
 </style>

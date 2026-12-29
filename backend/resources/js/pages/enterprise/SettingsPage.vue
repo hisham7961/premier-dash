@@ -4,8 +4,8 @@
  * read while the center is off.
  *
  * What is set on pages of its own and what is set elsewhere were two boxes of the same size under the switch, which made
- * three things of equal weight on a page whose one answer is whether the center is on. They are now the later parts of
- * one sheet, under the switch they belong to.
+ * three things of equal weight on a page whose one answer is whether the center is on. The switch leads, and what is set on other
+ * pages stands under it as names.
  */
 import { computed } from 'vue';
 import CenterSwitch from '../../components/center/CenterSwitch.vue';
@@ -13,8 +13,8 @@ import EnterprisePage from '../../components/enterprise/EnterprisePage.vue';
 import OpenableLink from '../../components/legal/OpenableLink.vue';
 import RowList from '../../components/legal/RowList.vue';
 import ResourceState from '../../components/ResourceState.vue';
-import Sheet from '../../components/layout/Sheet.vue';
-import SheetPart from '../../components/layout/SheetPart.vue';
+import Tile from '../../components/layout/Tile.vue';
+import TileGrid from '../../components/layout/TileGrid.vue';
 import { enterprise } from '../../api/enterprise.js';
 import { pagesWithin } from '../../lib/enterprise/center.js';
 import { LEADS_TO } from '../../lib/enterprise/sitemap.js';
@@ -46,16 +46,16 @@ const links = computed(() => LEADS_TO.filter(({ to }) => opens(to) !== null));
     <ResourceState :resource="center">
       <CenterSwitch :now="switches" :turn="turn" :reread="reread" :own="OWN" />
     </ResourceState>
-    <Sheet v-if="own.length > 0 || links.length > 0" :title="t('enterprise.center.settings.title')">
-      <SheetPart v-if="own.length > 0"><RowList :rows="own" bare /></SheetPart>
-      <SheetPart v-if="links.length > 0" :title="t('enterprise.base.settings.elsewhere')">
+    <TileGrid v-if="own.length > 0 || links.length > 0">
+      <Tile v-if="own.length > 0" :title="t('enterprise.center.settings.title')" :wide="links.length > 0 ? 8 : 12"><RowList :rows="own" bare /></Tile>
+      <Tile v-if="links.length > 0" :title="t('enterprise.base.settings.elsewhere')" :wide="own.length > 0 ? 4 : 12">
         <ul class="links"><li v-for="{ to, name } in links" :key="to"><OpenableLink :to="to">{{ t(name) }}</OpenableLink></li></ul>
-      </SheetPart>
-    </Sheet>
+      </Tile>
+    </TileGrid>
   </EnterprisePage>
 </template>
 
 <style scoped>
-.links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); }
-.links a { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); text-decoration-line: underline; font-weight: 500; }
+.links { display: grid; margin: 0; padding: 0; list-style: none; }
+.links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text); font-weight: var(--weight-name); text-decoration-color: var(--edge); text-underline-offset: 0.3em; }
 </style>

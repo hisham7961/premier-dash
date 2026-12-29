@@ -18,6 +18,7 @@
 | `marks/Stretch` | one bar in a box its parent gives it: `full` holds, `open` is an estimate or waits, `unknown`, `empty`, and `rest` is what a full one is measured against. For a page's own drawing that needs hatching; a whole chart is one of `CHARTS.md` | `look hue round` |
 | `Story`, `StoryPart` | one paper read from top to foot, its parts hung on a thread | `title note count hue open` |
 | `Wall` | many answers of one weight, no two rows alike | `count`; slot `{ index, wide, tall }` |
+| `enterprise/opening/*` | the first window of a view of the connected companies, set out from the blocks the server gives: `lib/enterprise/composition.js` says which, `matters.js` what a single view needs besides | `opening` of `composed(blocks, view)` |
 | `ListAndReading`, `enterprise/SplitView` | a list, and the chosen one in full beside it | |
 | `Workbench`, `FormAndEffect` | what is built, and what it comes to | |
 | `Register`, `RecordHead`, `Sheet`, `SheetPart` | many rows; the head of one record; a paper and its parts | |

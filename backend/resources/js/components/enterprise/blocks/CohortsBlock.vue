@@ -62,18 +62,18 @@ const steps = computed(() => props.block.after.map((step) => (Number(step) === 0
 </template>
 
 <style scoped>
-.cohorts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.cohorts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 /* What is said only aloud is placed by its nearest place, and without one it would widen the page. */
 .cohorts__scroll { position: relative; overflow-x: auto; }
 .cohorts__scroll:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
 table { width: 100%; border-collapse: separate; border-spacing: 2px; font-size: var(--type-1); line-height: var(--leading-body); }
-th { padding: var(--space-2) var(--space-2); font-weight: 500; text-align: start; white-space: nowrap; color: var(--text-muted); }
+th { padding: var(--space-2) var(--space-2); font-weight: var(--weight-name); text-align: start; white-space: nowrap; color: var(--text-3); }
 tbody th { color: var(--text); }
 td { padding: var(--space-2) var(--space-2); white-space: nowrap; color: var(--text); border-radius: var(--corner-mark); }
 .cohorts__end { text-align: end; }
-.cohorts__none { color: var(--text-muted); }
-.cohorts__cell--1 { background: color-mix(in srgb, var(--brand-500) 8%, var(--surface)); }
-.cohorts__cell--2 { background: color-mix(in srgb, var(--brand-500) 15%, var(--surface)); }
-.cohorts__cell--3 { background: color-mix(in srgb, var(--brand-500) 22%, var(--surface)); }
-.cohorts__cell--4 { background: color-mix(in srgb, var(--brand-500) 30%, var(--surface)); }
+.cohorts__none { color: var(--text-3); }
+.cohorts__cell--1 { background: color-mix(in srgb, var(--teal-hue) 8%, var(--tile)); }
+.cohorts__cell--2 { background: color-mix(in srgb, var(--teal-hue) 15%, var(--tile)); }
+.cohorts__cell--3 { background: color-mix(in srgb, var(--teal-hue) 22%, var(--tile)); }
+.cohorts__cell--4 { background: color-mix(in srgb, var(--teal-hue) 30%, var(--tile)); }
 </style>

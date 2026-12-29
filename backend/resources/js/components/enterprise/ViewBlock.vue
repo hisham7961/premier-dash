@@ -3,7 +3,7 @@
  * One part of a view, by its kind. The kinds are a closed list on both sides. One this client does not know is told
  * by its name and says so: a newer server may not make an older page fall apart, nor leave something out in silence.
  */
-import { computed, defineAsyncComponent, h } from 'vue';
+import { computed, defineAsyncComponent, h, provide } from 'vue';
 import BarsBlock from './blocks/BarsBlock.vue';
 import BesideBlock from './blocks/BesideBlock.vue';
 import CohortsBlock from './blocks/CohortsBlock.vue';
@@ -12,12 +12,13 @@ import FoundBlock from './blocks/FoundBlock.vue';
 import FunnelBlock from './blocks/FunnelBlock.vue';
 import LeadsBlock from './blocks/LeadsBlock.vue';
 import NothingYet from '../legal/NothingYet.vue';
-import PageSection from '../PageSection.vue';
+import NoteLine from '../ui/NoteLine.vue';
 import PathsBlock from './blocks/PathsBlock.vue';
 import SaidBlock from './blocks/SaidBlock.vue';
 import SharesBlock from './blocks/SharesBlock.vue';
 import StateBlock from '../StateBlock.vue';
 import TableBlock from './blocks/TableBlock.vue';
+import Tile from '../layout/Tile.vue';
 import TimelineBlock from './blocks/TimelineBlock.vue';
 import TrustBlock from './blocks/TrustBlock.vue';
 import { isolateFigures } from '../figureText.js';
@@ -40,17 +41,34 @@ const props = defineProps({
     companies: { type: Array, default: () => [] },
     /** On a dashboard its frame has the title already. */
     quiet: { type: Boolean, default: false },
+    /** Of twelve columns, where parts stand beside each other. */
+    wide: { type: Number, default: 12 },
+    /** It is the first of the page, on the piece that leads. */
+    leads: { type: Boolean, default: false },
+    /** Its name was said over a picture of it: what follows are its rows. */
+    isNamed: { type: Boolean, default: false },
 });
 const { t, locale } = useI18n();
+const title = computed(() => sentenceOf(props.block.title, locale.value));
+const says = computed(() => isolateFigures(sentenceOf(props.block.says, locale.value)));
+/** What a table in it is called for whoever hears it. */
+provide('table.named', computed(() => ({ 'aria-label': title.value })));
 const drawn = computed(() => KINDS[props.block.kind] ?? null);
 /** Only this one names companies by itself. */
 const own = computed(() => (props.block.kind === 'trust' ? { companies: props.companies } : {}));
 </script>
 
 <template>
-  <PageSection :title="sentenceOf(block.title, locale)" :subtitle="isolateFigures(sentenceOf(block.says, locale))" :quiet="quiet">
+  <component :is="quiet ? 'section' : Tile" v-bind="quiet ? { 'aria-label': title } : { title: isNamed ? t('enterprise.ground.rowByRow') : title, wide, rank: leads ? 'lead' : null }" class="part" :class="`part--${block.kind}`">
+    <h2 v-if="quiet" class="sr-only">{{ title }}</h2>
+    <NoteLine v-if="says" class="part__says" :notes="[says]" />
     <NothingYet v-if="drawn === null" :text="t('enterprise.ground.unknownKind')" />
     <NothingYet v-else-if="holdsNothing(block)" :text="t('enterprise.ground.nothingHere')" />
     <component :is="drawn" v-else v-bind="own" :block="block" />
-  </PageSection>
+  </component>
 </template>
+
+<style scoped>
+.part { min-width: 0; }
+.part__says { margin-block: calc(-1 * var(--space-1)) var(--space-4); color: var(--text-3); }
+</style>

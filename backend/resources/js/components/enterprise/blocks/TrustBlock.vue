@@ -10,5 +10,5 @@ defineProps({ block: { type: Object, required: true }, companies: { type: Array,
 </template>
 
 <style scoped>
-.trust { padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.trust { }
 </style>

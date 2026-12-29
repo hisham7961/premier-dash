@@ -37,16 +37,16 @@ const isFirst = (rows, at) => at === 0 || rows[at - 1].day !== rows[at].day;
 </template>
 
 <style scoped>
-.happened { container-type: inline-size; padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.happened { container-type: inline-size; }
 .happened__all { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .entry { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: var(--space-1) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
-.entry__day { grid-column: 1 / -1; margin: var(--space-1) 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text); }
-.entry__time { justify-self: start; color: var(--text-muted); font-size: var(--type-1); line-height: var(--leading-body); text-align: start; }
+.entry__day { grid-column: 1 / -1; margin: var(--space-1) 0 var(--space-1); font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text); }
+.entry__time { justify-self: start; color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); text-align: start; }
 .entry__title { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; color: var(--text); }
 .entry__title > :last-child { min-width: 0; overflow-wrap: anywhere; }
 .entry__what { grid-column: 2; min-width: 0; }
-.entry__says { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: var(--space-1) 0 0; font-size: var(--type-1); color: var(--text-muted); }
-.entry__source { font-weight: 500; }
+.entry__says { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: var(--space-1) 0 0; font-size: var(--type-1); color: var(--text-3); }
+.entry__source { font-weight: var(--weight-name); }
 @container (max-width: 18rem) {
     .entry { grid-template-columns: minmax(0, 1fr); }
     .entry__what { grid-column: 1; }

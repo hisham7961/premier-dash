@@ -29,7 +29,7 @@ const ways = computed(() => [...props.block.ways].sort((one, other) => other.num
 
 <template>
   <div class="paths">
-    <StepGraph v-if="named.length > 1" :columns="columns" :edges="layers.forward.map(({ from, to }) => [from, to])" :label="sentenceOf(block.title, locale)">
+    <StepGraph v-if="named.length > 1 && !block.isDrawn" :columns="columns" :edges="layers.forward.map(({ from, to }) => [from, to])" :label="sentenceOf(block.title, locale)">
       <template #default="{ node }">
         <div class="activity">
           <span class="activity__name"><bdi>{{ node.name }}</bdi></span>
@@ -57,9 +57,9 @@ const ways = computed(() => [...props.block.ways].sort((one, other) => other.num
 </template>
 
 <style scoped>
-.paths { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
-.activity { display: grid; gap: 0; padding: var(--space-3) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: var(--radius-md); }
-.activity__name { font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
-.activity__number { justify-self: start; font-size: var(--type-2); font-weight: 500; color: var(--text); }
-.activity__takes { color: var(--text-muted); }
+.paths { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.activity { display: grid; gap: 0; padding: var(--space-3) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); background: var(--up); border: 1px solid var(--edge); border-radius: var(--corner-inner); }
+.activity__name { font-weight: var(--weight-name); color: var(--text); overflow-wrap: anywhere; }
+.activity__number { justify-self: start; font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); }
+.activity__takes { color: var(--text-3); }
 </style>
