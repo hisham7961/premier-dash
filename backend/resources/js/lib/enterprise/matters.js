@@ -28,23 +28,35 @@ export function hueOfFigure(key, taken = []) {
  * waits for somebody, `drawn` the part it is drawn from: the key of a part, `figures` for the figures beside each other, `percent`
  * for itself, `none`. `register` is a table that opens a page,
  * drawn by one of its columns, and `asks` one whose first rows wait for somebody; `isCounted`
- * where nothing of its rows can be drawn but how many they are. `row` is a table of which a single row is told by its figures, and
+ * where nothing of its rows can be drawn but how many they are. `waits` is a table whose rows, or those of one state or tone, stand on
+ * the block of lime by name, with `signal` as their figure; `needs` a part of sentences that waits although its name says it is read. `row` is a table of which a single row is told by its figures, and
  * `currencies` one with a currency to a row, of which the figures `of` stand beside each other.
  */
 export const OPENINGS = {
-    'tower.alerts': { lead: 'open', signal: 'critical', drawn: 'figures' },
-    'tower.targets': { lead: 'good', signal: 'bad', drawn: 'figures' },
-    'tower.health': { drawn: 'dimensions' },
-    'tower.risks': { asks: 'grave' },
-    'integrations.connected': { lead: 'well', signal: 'to_do', drawn: 'figures' },
-    'integrations.sources_today': { lead: 'old', signal: 'never', drawn: 'figures' },
+    'tower.alerts': { lead: 'open', signal: 'critical', waits: { of: 'alerts', said: 'critical', says: ['why'] }, drawn: { kind: 'of', tiles: ['high', 'nobody', 'put_off'] } },
+    'tower.targets': { lead: 'good', signal: 'bad', waits: { of: 'results', said: 'behind', says: ['due', 'who'] }, drawn: { kind: 'targets', of: 'results', now: 'actual', goal: 'wanted', from: 'baseline', soon: 'forecast', other: 'figures' } },
+    'tower.health': { needs: 'to_know', drawn: { kind: 'rose', of: 'dimensions', other: 'dimensions' } },
+    'tower.risks': { asks: 'grave', bands: { of: 'by_area', parts: ['critical', 'high', 'medium'], whole: 'all' } },
+    'tower.chances': { isFirst: true },
+    'integrations.connected': { lead: 'well', signal: 'to_do', waits: { of: 'to_do' }, drawn: { kind: 'weave', of: 'connected', by: 'area', state: 'state', tiles: ['gaps', 'unknown', 'silent'], other: 'figures' } },
+    'integrations.sources_today': { lead: 'old', signal: 'never', waits: { of: 'sources', said: 'never', says: [] }, drawn: { kind: 'parts', tiles: ['answering', 'old', 'never'] } },
+    'data.trust': { lead: 'below', drawn: { kind: 'among', of: 'matrix' } },
+    'marketing.budget': { needs: 'says', signal: 'left' },
+    'marketing.campaigns': { waits: { of: 'changed' }, points: { across: 'ad_spend', up: 'platform_roas' } },
     'marketing.claims': { drawn: 'figures' },
-    'marketing.funnel': { register: 'site' },
+    'marketing.creatives': { waits: { of: 'tired', tone: 'watch', says: ['often', 'clicks', 'cost'] } },
+    'marketing.funnel': { lead: 'store_order_count', drawn: { kind: 'way', of: ['ads', 'site'] }, isFigures: true },
     'marketing.seasons': { register: 'coming', days: 'from' },
-    'marketing.customers': { drawn: 'countries' },
-    'commerce.catalogue': { lead: 'whole', drawn: 'gaps' },
-    'commerce.customers': { drawn: 'groups' },
-    'commerce.prices': { drawn: 'figures' },
+    'marketing.customers': { lead: 'new', drawn: { kind: 'parts', tiles: ['new', 'again'] } },
+    'commerce.audit': { lead: 'open', signal: 'wrong', waits: { of: 'findings', tone: 'act', says: ['why', 'worth'] }, beside: ['to_finance', 'to_commerce'], drawn: { table: 'findings', by: 'worth', most: 6 } },
+    'commerce.catalogue': { lead: 'whole', waits: { of: 'gap_articles' }, drawn: 'gaps' },
+    'commerce.channels': { bands: { of: 'taken_by_costs', parts: ['goods', 'marketplace_fee', 'payment_fee', 'delivery', 'way_back', 'dispute'], whole: 'kept', share: 'share', note: 'unknown' } },
+    'commerce.customers': { drawn: { kind: 'among', tile: 'store_new_customers' } },
+    'commerce.customer_360': { isChosenFrom: true },
+    'commerce.marketplaces': { lead: 'settled', drawn: { kind: 'steps', of: 'fee_kinds', by: 'amount', to: 'settled', other: 'figures' } },
+    'commerce.order_360': { isChosenFrom: true },
+    'commerce.prices': { drawn: { kind: 'among', tile: 'apart' } },
+    'commerce.product_360': { isChosenFrom: true },
     'commerce.products': { drawn: 'articles' },
     'treasury.committed': { register: 'commitments', asks: 'commitments', isCounted: true },
     'treasury.currencies': { currencies: 'by_currency', of: ['owned', 'owed'] },

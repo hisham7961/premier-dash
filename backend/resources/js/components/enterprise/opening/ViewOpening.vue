@@ -31,6 +31,7 @@ const heading = useId();
 const lead = computed(() => read(props.opening.lead));
 const beside = computed(() => props.opening.beside.map(read));
 const signal = computed(() => (props.opening.signal ? read(props.opening.signal) : null));
+const figure = computed(() => (props.opening.figure ? read(props.opening.figure) : null));
 const strip = computed(() => props.opening.strip.map(read));
 /** One or two that are over stand beside the figure that leads; three and more have a strip of their own. */
 const facts = computed(() => (strip.value.length < 3 ? strip.value : []));
@@ -71,13 +72,13 @@ const form = computed(() => (isAlone.value ? 'plain' : 'step'));
         </Tile>
       </template>
       <template v-if="!isAlone" #beside="{ grips }">
-        <OpeningNeeds v-if="opening.needs" :block="opening.needs" :grips="grips" />
+        <OpeningNeeds v-if="opening.needs" :block="opening.needs" :figure="figure" :grips="grips" />
         <FigureTile v-else-if="signal" :tile="signal" rank="signal" :grips="grips" />
         <FigureTile v-else :tile="first" :grips="grips" />
       </template>
       <template v-if="others.length > 0 || fills" #default>
         <FigureTile v-for="one in others" :key="one.key" :tile="one" />
-        <FactStrip v-if="fills" :facts="inStrip" />
+        <FactStrip v-if="fills" :facts="inStrip" narrow />
       </template>
     </Gripping>
 

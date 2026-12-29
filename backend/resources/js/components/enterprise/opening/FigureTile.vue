@@ -42,6 +42,7 @@ const course = computed(() => (props.tile.course ?? []).map((value) => (value ==
 .block-of__note { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .block-of__mark { margin-block-start: auto; padding-block-start: var(--space-3); }
 @container (min-width: 300px) { .block-of__figure--long { font-size: var(--type-5); } }
+@container (min-width: 420px) { .block-of__figure--long { font-size: var(--type-6); } }
 /* A figure of a few signs in a block with room for more is as loud as the block: its colour is not left to say it alone. */
 @container (min-width: 240px) { .block-of__figure--short { font-size: var(--type-6); line-height: var(--leading-tight); } }
 @container (min-width: 420px) { .block-of__figure--short { font-size: var(--type-7); line-height: var(--leading-tight); } }
