@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The design is the Control Room alone
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 221 | 732 | 150 |
+| Ruled paper (`paper`) | 221 | 734 | 154 |
 | A flow in bands (`flow`) | 33 | 313 | 66 |
-| A heading that states the finding (`finding`) | 21 | 52 | 13 |
-| Any of the three | 275 | 867 of 3219 | 192 |
+| A heading that states the finding (`finding`) | 22 | 53 | 14 |
+| Any of the three | 276 | 869 of 3221 | 196 |
 
 ## Where mending reaches furthest
 
@@ -17,7 +17,7 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/drawing.dart:473`: a shape with edges that curve (238 lines)
 - paper, `screens/legal/searched_list.dart:678`: a line over each row (192 lines)
 - paper, `components/charts/ChartFrame.vue:131`: .drawn__table :is(th, td) has a line of its own (165 lines)
-- paper, `components/layout/SheetPart.vue:37`: .part + .part has a line of its own (92 lines)
+- paper, `components/layout/SheetPart.vue:37`: .part + .part has a line of its own (96 lines)
 - paper, `screens/legal/paper_pieces.dart:632`: a line between one row and the next (61 lines)
 - paper, `components/layout/NeedsYou.vue:98`: .needs__others li + li has a line of its own (50 lines)
 - flow, `components/charts/Network.vue:109`: a shape with edges that curve (44 lines)
@@ -100,10 +100,11 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/admin/ReconciliationPage.vue:361`: "The comparison did not begin" (1 lines)
 - finding, `pages/admin/SyncPage.vue:437`: "This account is not synchronised for now" (1 lines)
 - finding, `pages/admin/SyncPage.vue:443`: "Data sets are failing for one reason" (1 lines)
+- finding, `pages/legal/PricingFilesPage.vue:64`: "Files nobody has approved" (1 lines)
 - finding, `pages/legal/RisksPage.vue:211`: "Only one of these can be charged" (1 lines)
 - finding, `pages/legal/TaxMattersPage.vue:101`: "A record is missing" (1 lines)
 - finding, `pages/legal/TaxReconciliationPage.vue:142`: "Tax on purchases, by what it was declared to be" (1 lines)
-- finding, `pages/legal/TaxWithholdingPage.vue:130`: "Tax to hold back" (1 lines)
+- finding, `pages/legal/TaxWithholdingPage.vue:131`: "Tax to hold back" (1 lines)
 - finding, `screens/enterprise/treasury/accounts_screen.dart:215`: "{n} that ended" (1 lines)
 - finding, `screens/legal/approvals_screen.dart:181`: "{n} waiting" (1 lines)
 - finding, `screens/legal/company_books.dart:313`: "{n} entries" (1 lines)
@@ -244,20 +245,24 @@ And 2 that wait for their redesign.
 
 36 that wait for their redesign.
 
-## Legal and compliance (275 of 776 lines)
+## Legal and compliance (277 of 778 lines)
 
 Built of the new parts, and not finished:
 
 - `web:legal.taxWorking`: paper ×2; first components/legal/tax/WorkingBody.vue:71
 - `web:legal.review`: paper ×1; first components/layout/SheetPart.vue:37
 - `web:legal.officerRun`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:legal.pricing-file`: paper ×2; first pages/legal/PricingFilePage.vue:191
 - `web:legal.filing.report`: paper ×1; first components/layout/SheetPart.vue:37
 - `web:legal.taxReconciliation`: finding ×1, paper ×2; first pages/legal/TaxReconciliationPage.vue:142
 - `web:legal.taxWorkings`: paper ×2; first components/legal/tax/WorkingBody.vue:71
 - `web:legal.taxAlternatives`: paper ×1; first pages/legal/TaxAlternativesPage.vue:116
-- `web:legal.withholding`: finding ×1; first pages/legal/TaxWithholdingPage.vue:130
+- `web:legal.withholding`: finding ×1; first pages/legal/TaxWithholdingPage.vue:131
 - `web:legal.taxMatters`: paper ×1, finding ×1; first pages/legal/TaxMattersPage.vue:160
 - `web:legal.outside`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:legal.supply-kinds`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:legal.transfer-pricing`: finding ×1, paper ×1; first pages/legal/PricingFilesPage.vue:64
+- `web:legal.treaties`: paper ×2; first components/layout/SheetPart.vue:37
 - `web:legal.filing.reports`: paper ×2; first components/legal/filings/ReportNames.vue:24
 - `web:legal.filing.adjustments`: paper ×1; first components/layout/SheetPart.vue:37
 - `web:legal.filing.connections`: paper ×2; first pages/legal/FilingConnectionsPage.vue:174
@@ -290,7 +295,7 @@ Built of the new parts, and not finished:
 - `phonepart:legal/PagedList`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonepart:PagedRows`: paper ×1; first screens/legal/searched_list.dart:678
 
-And 234 that wait for their redesign.
+And 232 that wait for their redesign.
 
 ## Strategy (131 of 286 lines)
 
