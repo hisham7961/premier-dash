@@ -74,7 +74,7 @@ const foundIn = (row) => t('legal.document.matched', {
 
     <template #cell-severity="{ row }">
       <StatusChip v-if="row.severity && !settled(row)" :tone="SEVERITY_TONES[row.severity]" :label="words.label('letters', 'severity_labels', row.severity)" />
-      <span v-else class="quiet usual" aria-hidden="true">{{ row.withheld ? '' : '—' }}</span>
+      <span v-else class="usual" />
     </template>
 
     <template #cell-state="{ row }">
