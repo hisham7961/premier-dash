@@ -169,6 +169,11 @@
       "page": "TargetsScreen",
       "what": "^(?:DELETE|POST) /targets|^\"(?:تعديل|حذف|Edit|Remove|Delete)\"|^\\S+ \"(?:شهري|سنوي)\"",
       "why": "Changing and removing a target stand in the sheet its row opens, one press further in, and send what they sent."
+    },
+    {
+      "page": "SubscriptionsScreen",
+      "what": "^(?:التجديدات|Renewals)\\b.*0|^0 \"[^\"]*(?:التجديدات|العملاء|Renewals|Customers)",
+      "why": "Where nothing falls due in the chosen span the leading piece says so in words beside its nought, and two more noughts are not listed under it."
     }
   ]
 }
