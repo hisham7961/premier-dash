@@ -14386,6 +14386,20 @@ export default {
         synced: 'Mirrored {at}.',
     },
     insights: {
+        checks: 'Checks',
+        clean: 'Nothing found',
+        decide: 'Your decision',
+        found: {
+            one: 'finding',
+            other: 'findings',
+        },
+        group: {
+            sales: 'Sales',
+            money: 'Money',
+            customers: 'Customers',
+            goods: 'Goods',
+            data: 'Data',
+        },
         title: 'What needs you',
         subtitle: 'Computed from your own figures. Most urgent first.',
         ranChecks: {
@@ -14420,7 +14434,8 @@ export default {
             follow_up: 'Follow up',
             dismissed: 'Dismiss',
             withdrawn: 'Decision withdrawn',
-            whenPrompt: 'A date to come back to this, as YYYY-MM-DD. Leave it empty to follow up without one.',
+            when: 'Come back to it on',
+            whenHint: 'Leave it empty to follow up without a date.',
             filed: {
                 saved: 'Saved',
                 follow_up: 'Marked for follow-up',

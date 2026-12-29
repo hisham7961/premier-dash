@@ -14994,6 +14994,24 @@ export default {
         synced: 'آخر نسخ {at}.',
     },
     insights: {
+        checks: 'الفحوص',
+        clean: 'لا شيء',
+        decide: 'قرارك',
+        found: {
+            zero: 'ملاحظة',
+            one: 'ملاحظة',
+            two: 'ملاحظتان',
+            few: 'ملاحظات',
+            many: 'ملاحظة',
+            other: 'ملاحظة',
+        },
+        group: {
+            sales: 'المبيعات',
+            money: 'المال',
+            customers: 'العملاء',
+            goods: 'البضاعة',
+            data: 'البيانات',
+        },
         title: 'ما يستحق الانتباه',
         subtitle: 'محسوب من أرقامك أنت. الأعجل أولاً.',
         ranChecks: {
@@ -15046,7 +15064,8 @@ export default {
             follow_up: 'للمتابعة',
             dismissed: 'استبعِد',
             withdrawn: 'سُحب القرار',
-            whenPrompt: 'موعد للعودة إلى هذه الملاحظة بصيغة سنة-شهر-يوم. اتركه فارغاً للمتابعة بلا موعد.',
+            when: 'موعد العودة إليها',
+            whenHint: 'اتركه فارغاً للمتابعة بلا موعد.',
             filed: {
                 saved: 'حُفظت',
                 follow_up: 'وُسمت للمتابعة',

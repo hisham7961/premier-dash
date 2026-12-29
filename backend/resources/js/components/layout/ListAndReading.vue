@@ -4,12 +4,16 @@
  *
  *     const open = useInAddress('open');
  *     <ListAndReading v-model:chosen="open" :items="rows" :label="t('legal.inbox')" :name-of="(row) => row.title">
+ *         <template #over> a piece of its own over the list: the drawing of the same rows </template>
  *         <template #bar><FilterBar … /></template>
  *         <template #item="{ item, isChosen }"> two lines </template>
  *         <template #reading="{ item }"> the record, its acts </template>
  *         <template #nothing><StateBlock … /></template>
  *         <template #foot><TablePager … /></template>
  *     </ListAndReading>
+ *
+ * `under` stands beneath the list, on a piece of its own. `--both-columns` on the part gives the two sides other widths, where the
+ * list is drawn and the record is short.
  *
  * In a wide window the first row is open until one is chosen, and the arrows go through the rows. In a small one the row opens
  * in the place of the list, with the way back above it. Enter goes into the record, Escape back to its row. The head of the record
@@ -82,7 +86,9 @@ function onKeydown(event) {
 
 <template>
   <div class="both" :class="{ 'both--over': isOver }">
-    <div v-show="!isOver" class="both__list">
+    <div v-show="!isOver" class="both__side">
+      <slot name="over" />
+      <div class="both__list">
       <div v-if="$slots.bar" class="both__bar"><slot name="bar" /></div>
       <slot v-if="items.length === 0" name="nothing" />
       <ul v-else ref="list" class="both__rows" :aria-label="label" @keydown="onKeydown">
@@ -91,6 +97,8 @@ function onKeydown(event) {
         </li>
       </ul>
       <div v-if="$slots.foot" class="both__foot"><slot name="foot" /></div>
+      </div>
+      <slot name="under" />
     </div>
     <article v-if="shown" ref="pane" class="both__reading" tabindex="-1" :aria-label="nameOf(shown)" @keydown.esc="back">
       <button v-if="isOver" ref="backWay" type="button" class="both__back" @click="back"><UiIcon name="chevron" class="both__mark" :size="18" />{{ label }}</button>
@@ -107,6 +115,8 @@ function onKeydown(event) {
  */
 .both { --table-inset: var(--space-3); min-width: 0; }
 .both__bar { padding: 0 0 var(--space-3); }
+.both__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--frame-gap); align-content: start; min-width: 0; }
+.both__side > :deep(*) { grid-column: 1; }
 .both__list { min-width: 0; }
 .both__rows { margin: 0; padding: 0; list-style: none; }
 .both__row { position: relative; display: block; inline-size: 100%; min-height: 64px; padding: var(--space-2) var(--table-inset); border: 0; border-radius: var(--corner-inner); background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; transition: background-color var(--time-quick) var(--spring); }
@@ -126,7 +136,7 @@ html:not([dir='rtl']) .both__mark { transform: scaleX(-1); }
 }
 @media (min-width: 900px) {
     .both__list { padding: var(--space-2); border-radius: var(--corner-tile); background: linear-gradient(165deg, var(--fill-a), var(--fill-b)); box-shadow: inset 0 0 0 1px var(--lit-b), var(--sheet-shade); }
-    .both:has(.both__reading) { display: grid; grid-template-columns: minmax(320px, 5fr) minmax(0, 8fr); gap: var(--frame-gap); align-items: start; }
+    .both:has(.both__reading) { display: grid; grid-template-columns: var(--both-columns, minmax(320px, 5fr) minmax(0, 8fr)); gap: var(--frame-gap); align-items: start; }
     /* The record keeps its place while the list is run down, and scrolls with the page once it is taller than the window. */
     .both__reading { position: sticky; inset-block-start: var(--space-3); }
     .both__row[aria-current] { background: linear-gradient(165deg, var(--up), color-mix(in srgb, var(--up) 40%, var(--tile))); color: var(--text); }
