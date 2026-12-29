@@ -2,6 +2,27 @@
 
 Kept by whoever works in `/tmp/premier-v4/wt/ma0`. Newest state first.
 
+## Third round (29 December, late evening)
+
+What holds now:
+
+- A register with a leading piece has nothing before that piece: its pick, the field to find in and the one line of cautions stand in the head of the rows they narrow (`list_screens.dart` `PagedList`, for every register that has a `lead`).
+- What waits is answered in the first window at 844: home, findings, decisions, pairs. Whose a finding is stands under its sentence (`Matter.whose`, `Insight.whose`).
+- Five lists of one page are wrapped pills on the black piece, never a line that runs out at the edge (`matches_screen.dart`; the rule is in `PHONE.md`).
+- A drawing over days whose last day is not the answer waits for the finger (`Columns.atRest`).
+- Decisions and subscriptions lead with words where there is nothing, and with one act where there is one to take.
+- Two columns on 834 and 1194: home and finance, seen in both.
+- Lines are written for the sheets and parts of the kit that these pages use.
+- RUN 52625026097, the parts for Dashboard, Reports, Targets, Dashboards, Exports, Subscriptions, Record, Definitions, Findings, Search are read; what was meant is in `known/dashboard.ma0.json`. Its one mark of old clothes was two rules in the sheet that asks about a page (`screens/ask_sheet.dart`); room parts them now.
+
+Left:
+
+- RUN 52625026097: `phone-dashboard-6989f46b`, `phone-finance-72c048b7`, `-b9ece70b`, `-0f93085f`, `phone-treasury-aadf09d0` had not come when this was written. Read them against the pages as they are now.
+- `prove.mjs --compare` walks through the release before again where its says are missing: on a loaded machine it does not end. Reading `whole.md` against the patterns of `known/` told the same.
+- Without a line: `LongSheet`, `ReauthSheet`, `Gauge`, `Dots`, `FlowDown`, `Spark`, `Reach` (not met on a page of these three centres), and the parts of sign-in and accounts, which still stand in their old look and belong to whoever builds those pages.
+- Looked at and not touched: Statistics, Explorer (half empty before a question), Definitions, Concentration, Targets, Dashboards (seen only without one of the owner's own), Reports, Exports, Search, CashFlow, AccountKinds, Groups, Group, Entries, GroupReport(s). Not looked at: Panel, FinancePage by itself, RecordDetail, GroupPart, GroupLine, Paper, Versions.
+- Weak: every payment says "Received"; a supplier's bill says "customer"; the sheets of a regular sending and of a kind of account hold more than two questions; the report of a group has its line on what is missing before the figure; the sheet that asks about a page is not yet on the kit (it belongs to the assistant).
+
 ## How far it is (29 December, afternoon)
 
 - All 32 screens were rebuilt by the builder before (commits `906eff1a` … `41a720b7`). No line in `coverage/done` was written and no proof was run. This round: see each as Flutter draws it, mend, write the lines, prove.
