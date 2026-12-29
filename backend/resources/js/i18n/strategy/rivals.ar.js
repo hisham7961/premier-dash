@@ -51,7 +51,7 @@ export default {
         twins: 'قد يكون هو نفسه:', ourCompany: '{name} من شركاتك.',
     },
     overview: {
-        lately: 'آخر ما غيّروه', counts: 'وزنه {n} من 100',
+        lately: 'آخر ما غيّروه',
         who: 'موقعهم منّا', somebody: 'شخص ما',
         kind: 'النوع', because: 'السبب', reckoned: 'بحسب الحساب', alsoSaid: 'ما قيل قبل الضم', markets: 'الدول', scope: 'ينافسنا في', terms: 'أسعارهم', address: 'الموقع', aliases: 'أسماء أخرى',
         saidBy: 'حدّده {name} في {day}.', workedOut: 'حُسب مما يقدّمه الطرفان وأين ولمن.', termsNote: 'ينطبق حين لا تذكر الصفحة ذلك.', termsDisputed: 'قيل غير ذلك قبل ضم منافسين اثنين. إلى أن يُحدَّد أيّهما ينطبق، تُحفظ الأسعار الجديدة دون ذكره.', twoAnswers: 'جوابان متعارضان: {said}.', twoToSettle: 'جوابان متعارضان: {said}. ما يُختار هنا يحسم الأمر.',

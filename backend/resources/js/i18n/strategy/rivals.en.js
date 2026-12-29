@@ -51,7 +51,7 @@ export default {
         twins: 'May be the same as:', ourCompany: '{name} is a company of yours.',
     },
     overview: {
-        lately: 'What they changed last', counts: 'Counts for {n} of 100',
+        lately: 'What they changed last',
         who: 'Who they are to us', somebody: 'somebody',
         kind: 'Kind', because: 'Why', reckoned: 'Worked out', alsoSaid: 'Said before they were joined', markets: 'Countries', scope: 'Competes in', terms: 'Their prices', address: 'Site', aliases: 'Also called',
         saidBy: 'Said by {name} on {day}.', workedOut: 'Worked out from what both offer, where and to whom.', termsNote: 'Holds where a page does not say it itself.', termsDisputed: 'Something else was said before two competitors were joined. Until somebody says which holds, new prices are kept without saying it.', twoAnswers: 'Two answers stand against each other: {said}.', twoToSettle: 'Two answers stand against each other: {said}. What is chosen here settles it.',

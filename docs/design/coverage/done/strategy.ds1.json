@@ -77,5 +77,104 @@
       "dialog:ResponseChoices.actsOn@ResponseChoices": "Each way to answer has its act under it; why, how one would see that it worked and the day to look again are asked.",
       "dialog:ResponseChoices.actsOn@ResponseChoices~2": "The same form from an outlook."
     }
+  },
+  "web:strategy.presence": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-29",
+      "question": "What does somebody find who looks for us, and what is to be mended first?",
+      "leads": "each site as the lights of our visits, lit where it answered, with its findings as marks under it",
+      "why": "Four facts stood over a table and two lists, and the site that is down was one row among three. It is seen now before anything is read, and each finding says its nature, its place and its days in one line."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "filter:PresenceList": "State, severity and nature stay in one bar over the findings, and what is typed stands first where there is something to type."
+    }
+  },
+  "web:strategy.presenceSite": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-29",
+      "question": "Does this site answer, and what is wrong on it?",
+      "leads": "every visit of ours on its day, lit where the site answered",
+      "why": "Two columns of facts said how it answers, and the days were folded away as a table. The days are the drawing now, the time of each page is a bar, and what everybody has in common left the comparison as one line."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "filter:SitePages": "The kind of page over the list, as before.",
+      "dialog:strategy.presence.advice.edit": "The draft opens in the large window, language first and the text under it.",
+      "dialog:strategy.presence.advice.word": "One question, the language, and who words it is said over it.",
+      "dialog:strategy.presence.advice.giveTitle": "Who does it and until when, and it may be nobody yet."
+    }
+  },
+  "web:strategy.presenceAdvice": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-29",
+      "question": "What do we take up first?",
+      "leads": "all advice on one field, by what it weighs and what it takes",
+      "why": "Ten pieces of advice were ten alike rows that each repeated its priority, its effort and its state. Weight and work are two directions now, and a mark is open until somebody takes it up."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "steps:AdviceRecord": "The steps stand beside the advice, each with its number large, and what is supposed to come of them under them."
+    }
+  },
+  "web:strategy.brandScore": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-29",
+      "question": "How do we stand on the web, and what holds it back?",
+      "leads": "the six parts of the score as petals, as wide as each counts and as long as it stands",
+      "why": "The figure, a table of its parts and the course stood under one another. A part nobody knows is hatched and says why in its place."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "tabs:BrandScorePage.days": "30 days, 90 days or a year at the head of the course they belong to."
+    }
+  },
+  "web:strategy.channels": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-29",
+      "question": "Do our channels speak, and can anybody hear them?",
+      "leads": "each channel as a run of its last weeks, lit for those in which something was published",
+      "why": "A channel that is gone and one that sleeps were two rows of the same shape. A sleeping one is a dark run now, and one nobody can read is hatched and says why."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:strategy.presence.channels.bringTitle": "What is in the table, where it is from and the file, in this order; what is left out is said before the file is chosen."
+    }
+  },
+  "web:strategy.reputation": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-29",
+      "question": "Who speaks of us, and is there something to look into?",
+      "leads": "the pages that name us by the month they were found",
+      "why": "The months were folded away as a table and every row carried its nature as a chip. The nature stands once at the head of its own, and the words of others are quoted."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:strategy.presence.mentions.addTitle": "One field, the address, and over it what is kept of the page and what is not."
+    }
   }
 }

@@ -2,15 +2,14 @@
 /* The statistics somebody exported from the account and brought here, with their origin and their days, and what stays unknown without them. */
 import { computed } from 'vue';
 import CenterRegion from '../CenterRegion.vue';
-import DataTable from '../../DataTable.vue';
 import FoldedPart from '../../legal/FoldedPart.vue';
 import LegalDialog from '../../legal/LegalDialog.vue';
 import ResourceState from '../../ResourceState.vue';
 import RowList from '../../legal/RowList.vue';
 import SaidLines from '../SaidLines.vue';
 import UiButton from '../../UiButton.vue';
-import { daysOf, sentenceOf } from '../../../lib/strategy/words.js';
 import { dayOf, figureOf, labelOf } from '../../../lib/strategy/presence.js';
+import { daysOf, sentenceOf } from '../../../lib/strategy/words.js';
 import { formatList, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { useAuthStore } from '../../../stores/auth.js';
@@ -29,7 +28,6 @@ const word = (key, values) => t(`strategy.presence.channels.${key}`, values);
 const count = (n) => formatNumber(n, { locale: locale.value });
 
 const own = computed(() => props.channel.own_statistics);
-const columns = computed(() => [{ key: 'name', label: word('figure'), primary: true }, { key: 'value', label: word('value'), numeric: true }, { key: 'over', label: word('counted') }]);
 const totals = computed(() => (own.value?.totals ?? []).map((one, at) => ({
     id: at, name: labelOf(one, locale.value), value: figureOf(one, locale.value),
     over: one.is_the_last ? word('lastValue') : tn('strategy.presence.channels.days', one.days),
@@ -64,7 +62,7 @@ const bring = () => dialog.ask({
     <div class="part">
       <template v-if="own">
         <p class="note"><span v-for="line in originOf(own)" :key="line">{{ isolateFigures(line) }}</span></p>
-        <DataTable v-if="totals.length > 0" :columns="columns" :rows="totals" />
+        <dl v-if="totals.length > 0" class="totals"><div v-for="one in totals" :key="one.id"><dt>{{ one.name }}</dt><dd><b>{{ isolateFigures(one.value ?? t('strategy.presence.notKnown')) }}</b><small>{{ isolateFigures(one.over) }}</small></dd></div></dl>
         <SaidLines :said="problemsOf(own)" />
       </template>
       <p v-else class="note">{{ word('noOwn') }}</p>
@@ -80,4 +78,9 @@ const bring = () => dialog.ask({
 <style scoped>
 .part { display: grid; gap: var(--space-2); min-width: 0; }
 .note { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: var(--space-4); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.totals dt { color: var(--text-2); }
+.totals dd { display: grid; margin: 0; }
+.totals b { font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.totals small { font-size: var(--type-0); color: var(--text-3); }
 </style>
