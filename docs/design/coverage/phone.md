@@ -26,16 +26,17 @@ Counts of everything are in `web.md`.
 | ····· | `phoneform:login_screen` | form | screens/login_screen.dart, on 2 pages |  |
 | ····· | `phoneform:way_back_screens` | form | screens/way_back_screens.dart, on 2 pages |  |
 
-## Dashboard and analysis (33 lines, 25 surfaces within them)
+## Dashboard and analysis (34 lines, 25 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
 | ····· | `phone:LongSheet` | sheet | kit/page/frame.dart, not reached: its screen was not opened | empty |
 | | `phonepart:ThumbBar`*, `phonepart:FigureColumn`* | part | in it | |
+| ····· | `phone:RowsSheet` | sheet | kit/page/grip.dart, not reached: its screen was not opened |  |
 | ····· | `phone:RowSheet` | sheet | kit/rows.dart, not reached: its screen was not opened | empty |
 | ····· | `phone:ConcentrationScreen` | screen | screens/concentration_screen.dart | loading, error, forbidden, offline, old, empty, refused |
 | ····· | `phone:DashboardScreen` | screen | screens/dashboard_screen.dart | loading, error, forbidden, offline, old, empty, refused, waiting |
-| | `phonepart:Parts`*, `phonepart:Course`*, `phonepart:WasNow`*, `phonepart:Capsules`*, `phonepart:River`*, `phonepart:Swipe`*, `phonepart:Matters`*, `phonepart:LeadShape`* | part | in it | |
+| | `phonepart:Parts`*, `phonepart:Course`*, `phonepart:Pillars`*, `phonepart:WasNow`*, `phonepart:Capsules`*, `phonepart:River`*, `phonepart:Swipe`*, `phonepart:Matters`*, `phonepart:LeadShape`* | part | in it | |
 | ····· | `phone:DashboardsScreen` | screen | screens/dashboards_screen.dart | loading, error, forbidden, offline, old, empty, sending, refused |
 | | `phonepart:WidgetCard`*, `phonepart:PartOfAView`*, `phonepart:LegalBrief`*, `phonepart:TowerInShort`* | part | in it | |
 | ····· | `phone:screens/DecisionsScreen` | screen | screens/decisions_screen.dart | loading, error, forbidden, offline, old, empty |
@@ -58,7 +59,6 @@ Counts of everything are in `web.md`.
 | | `phoneform:reports_screen` | form | in it | |
 | | `phonepart:LedgerView`* | part | in it | |
 | ····· | `phone:SearchScreen` | screen | screens/search_screen.dart | empty, waiting |
-| | `phoneform:search_screen` | form | in it | |
 | ····· | `phone:StatisticsScreen` | screen | screens/statistics_screen.dart | loading, error, forbidden, offline, old, empty |
 | ····· | `phone:PanelScreen` | screen | screens/statistics_screen.dart, not reached: no address and no press led to it | loading, error, forbidden, offline, old |
 | ····· | `phone:SubscriptionsScreen` | screen | screens/subscriptions_screen.dart | loading, error, forbidden, offline, old, empty |
@@ -135,14 +135,14 @@ Counts of everything are in `web.md`.
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
 | ····· | `phone:SalesScreen` | screen | screens/analytics_screens.dart | empty, refused |
-| ····· | `phone:OrdersScreen` | screen | screens/list_screens.dart | empty |
+| ····· | `phone:OrdersScreen` | screen | screens/list_screens.dart | empty, refused |
 
 ## Customers (2 lines, 0 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
 | ····· | `phone:CustomersScreen` | screen | screens/customers_screen.dart | loading, error, forbidden, offline, old, empty |
-| ····· | `phone:CustomerDetailScreen` | screen | screens/customers_screen.dart | loading, error, forbidden, offline, old, empty, refused |
+| ····· | `phone:CustomerDetailScreen` | screen | screens/customers_screen.dart | loading, error, forbidden, offline, old, empty |
 
 ## Stock and products (3 lines, 0 surfaces within them)
 
