@@ -3,7 +3,7 @@
 import { computed, ref } from 'vue';
 import OpenableName from '../../OpenableName.vue';
 import FactList from '../FactList.vue';
-import PageSection from '../../PageSection.vue';
+import Paper from '../Paper.vue';
 import ResourceState from '../../ResourceState.vue';
 import UiButton from '../../UiButton.vue';
 import { entityRecord as api } from '../../../api/endpoints.js';
@@ -42,10 +42,10 @@ const meta = computed(() => timeline.data.value.meta);
 </script>
 
 <template>
-  <PageSection :title="t('legal.timeline.title')">
+  <Paper :title="t('legal.timeline.title')">
     <ResourceState :resource="timeline" :rows="5">
       <ol v-if="events.length > 0" class="timeline">
-        <li v-for="event in shown" :key="event.key" class="timeline__one">
+        <li v-for="event in shown" :key="event.key" class="timeline__one" :class="{ 'timeline__one--over': event.over }">
           <span class="timeline__on">{{ isolateFigures(event.on) }}</span>
           <span class="timeline__what">
             {{ event.what }}
@@ -66,20 +66,26 @@ const meta = computed(() => timeline.data.value.meta);
       <p v-if="meta.taxes_withheld_because" class="timeline__left">{{ t('legal.timeline.taxesLeftOut', { why: saidIn(meta.taxes_withheld_because, locale) }) }}</p>
       <p v-if="all && meta.total > meta.shown" class="timeline__none timeline__cut">{{ t('legal.timeline.cut', { shown: formatNumber(meta.shown, { locale }), total: formatNumber(meta.total, { locale }) }) }}</p>
     </ResourceState>
-  </PageSection>
+  </Paper>
 </template>
 
 <style scoped>
-.timeline { margin: 0; padding: var(--space-1) var(--space-4); list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
+.timeline { margin: 0; padding: 0; list-style: none; }
 .timeline__one { display: grid; grid-template-columns: minmax(7rem, auto) minmax(0, 1fr); gap: var(--space-1) var(--space-4); padding-block: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
-.timeline__one + .timeline__one { border-block-start: 1px solid var(--border); }
+/* One line runs down the days, and every event is a bead on it. */
+.timeline__one { position: relative; padding-inline-start: var(--space-6); }
+.timeline__one::before { position: absolute; inset-block: 0; inset-inline-start: 6px; inline-size: 3px; background: var(--ring-rest); content: ''; }
+.timeline__one:first-child::before { inset-block-start: 20px; }
+.timeline__one:last-child::before { inset-block-end: calc(100% - 20px); }
+.timeline__one::after { position: absolute; inset-block-start: 15px; inset-inline-start: 0; inline-size: 15px; block-size: 15px; border-radius: var(--corner-pill); background: var(--sky-hue); content: ''; }
+.timeline__one--over::after { background: var(--fill-b); box-shadow: inset 0 0 0 2px var(--rest-lit); }
 .timeline__on { color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.timeline__what { color: var(--text); font-weight: 500; }
+.timeline__what { color: var(--text); font-weight: var(--weight-word); }
 .timeline__about { display: block; font-weight: 400; color: var(--text-muted); overflow-wrap: anywhere; }
 .timeline__about a { color: var(--brand-ink); text-decoration-line: underline; }
 .timeline__before summary { width: fit-content; cursor: pointer; }
 .timeline__before summary:hover { color: var(--text); }
-.timeline__none { margin: 0; padding: var(--space-3) var(--space-4); border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.timeline__none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .timeline__more, .timeline__cut, .timeline__left { margin-block-start: var(--space-2); }
 .timeline__left { margin-block-end: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 @media (max-width: 480px) { .timeline__one { grid-template-columns: minmax(0, 1fr); gap: 0; } }

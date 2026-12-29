@@ -6,14 +6,13 @@ import FactList from '../../legal/FactList.vue';
 import FoldedPart from '../../legal/FoldedPart.vue';
 import PageSection from '../../PageSection.vue';
 import RefusalNote from '../../legal/RefusalNote.vue';
-import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
 import { formatDateTime, formatNumber } from '../../../lib/format.js';
 import { said } from '../../../lib/legalDuty.js';
 import { useAct } from '../../../composables/useAct.js';
+import { useI18n } from '../../../i18n/index.js';
 import { useStrategyApi } from '../../../composables/useStrategyView.js';
 import { useUiStore } from '../../../stores/ui.js';
-import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
     ways: { type: Array, required: true },
@@ -27,7 +26,6 @@ const center = useStrategyApi();
 const ui = useUiStore();
 const { busy, refusals, run } = useAct();
 
-const TONES = { ready: 'positive', off: 'neutral', not_ready: 'warning' };
 const number = (value) => formatNumber(value, { locale: locale.value });
 const when = (value) => (value ? formatDateTime(value, locale.value) : null);
 const priceOf = (way) => (way.is_paid
@@ -55,6 +53,8 @@ const facts = (way) => [
     { key: 'older', label: t('strategy.fetch.ways.readOlder'), value: way.read_by_an_older_version ? number(way.read_by_an_older_version) : null },
 ];
 
+/** The free ones first, as they are asked. */
+const inOrder = computed(() => [...props.ways].sort((one, other) => one.is_paid - other.is_paid));
 /** The way whose form is open. */
 const open = ref(null);
 const limit = computed(() => ({ key: 'searches_a_day', type: 'number', label: t('strategy.fetch.ways.searchesADay'), hint: t('strategy.fetch.ways.searchesADayHint') }));
@@ -81,12 +81,12 @@ const forgetKey = (way) => act('forget', () => change(way, { secret: null, is_on
 </script>
 
 <template>
-  <PageSection :title="t('strategy.fetch.ways.title')" :subtitle="t('strategy.fetch.ways.subtitle')">
+  <PageSection :title="t('strategy.fetch.ways.each')">
     <ul class="ways">
-      <li v-for="way in ways" :key="way.key" class="way">
+      <li v-for="way in inOrder" :id="`way-${way.key}`" :key="way.key" class="way" :class="`is-${way.is_held ? 'held' : way.state}`">
         <div class="way__head">
           <h3>{{ t(`strategy.fetch.ways.${way.key}.name`) }}</h3>
-          <StatusChip :tone="way.is_held ? 'warning' : TONES[way.state]" :label="t(way.is_held ? 'strategy.fetch.ways.states.held' : `strategy.fetch.ways.states.${way.state}`)" />
+          <span class="way__state"><i aria-hidden="true" />{{ t(way.is_held ? 'strategy.fetch.ways.states.held' : `strategy.fetch.ways.states.${way.state}`) }}</span>
         </div>
         <p class="way__does">{{ t(`strategy.fetch.ways.${way.key}.does`) }}</p>
         <p v-if="way.reason && way.state === 'not_ready'" class="way__why">{{ said(way.reason, locale) }}</p>
@@ -114,12 +114,18 @@ const forgetKey = (way) => act('forget', () => change(way, { secret: null, is_on
 </template>
 
 <style scoped>
-.ways { margin: 0; padding: 0; list-style: none; background: var(--tile); border-radius: var(--corner-tile); }
-.way { display: grid; gap: var(--space-2); padding: var(--space-4) var(--space-4); }
-.way__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-2); }
-.way__head h3 { margin: 0; font-size: var(--type-2); font-weight: 500; }
-.way__does, .way__why { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.ways { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.way { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-5); border-radius: var(--corner-tile); background: var(--tile); scroll-margin-block-start: var(--space-5); }
+.way__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2) var(--space-3); }
+.way__head h3 { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.way__state { flex: none; display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--type-1); color: var(--text-2); }
+.way__state i { inline-size: 12px; block-size: 12px; border-radius: 50%; background: var(--sky-hue); }
+.is-off .way__state i { background: none; box-shadow: inset 0 0 0 2px var(--rest-lit); }
+.is-held .way__state i { background: var(--amber-hue); }
+.is-not_ready .way__state i { background: none; box-shadow: inset 0 0 0 2.5px var(--coral-hue); }
+.way__does, .way__why { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .way__why { color: var(--text); }
-.way__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-block: var(--space-1); }
+.way__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.way > :last-child { margin-block-start: auto; }
 .way__terms { display: inline-block; padding-block: var(--space-2); font-size: var(--type-1); }
 </style>

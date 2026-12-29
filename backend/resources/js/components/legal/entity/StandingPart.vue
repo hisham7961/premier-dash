@@ -7,19 +7,25 @@
  * What is recorded and withheld from this reader is not missing, and is said to be withheld.
  */
 import { computed } from 'vue';
-import FactList from '../FactList.vue';
+import DotCount from '../../layout/DotCount.vue';
+import EndsFirst from './EndsFirst.vue';
 import FigureStrip from '../../FigureStrip.vue';
-import LackList from './LackList.vue';
-import LeadFigure from '../../LeadFigure.vue';
-import OpeningRows from '../OpeningRows.vue';
+import Gripping from '../../layout/Gripping.vue';
 import OwnBooks from './OwnBooks.vue';
-import PageSection from '../../PageSection.vue';
+import OwnersBand from './OwnersBand.vue';
+import PageComing from '../../layout/PageComing.vue';
+import RecordBoard from './RecordBoard.vue';
 import RecordKinds from './RecordKinds.vue';
 import ResourceState from '../../ResourceState.vue';
+import SignersTile from './SignersTile.vue';
+import Split from '../../marks/Split.vue';
+import Tile from '../../layout/Tile.vue';
+import TileGrid from '../../layout/TileGrid.vue';
+import UiButton from '../../UiButton.vue';
 import { entityRecord as api } from '../../../api/endpoints.js';
-import { formatDate, formatDateRange, formatList } from '../../../lib/format.js';
+import { formatDate, formatDateRange, formatList, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
-import { lacking, nameOf, PART_TONES } from '../../../lib/entityWords.js';
+import { endingOf, lacking, nameOf } from '../../../lib/entityWords.js';
 import { partOf, partPath } from '../../../lib/entityParts.js';
 import { useAbout, useEntityRecord } from '../../../composables/useEntityRecord.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -27,7 +33,7 @@ import { useOpenable } from '../../../composables/useOpenable.js';
 
 const { t, tn, locale } = useI18n();
 const opens = useOpenable();
-const { entityId } = useEntityRecord();
+const { entityId, words } = useEntityRecord();
 
 const twin = useAbout((entity, signal) => api.twin(entity, signal));
 const data = computed(() => twin.data.value.data);
@@ -51,19 +57,16 @@ const lacks = computed(() => {
 /** How many of what is recorded. Out of nothing, a count says nothing and is left out. */
 const outOf = (some) => (data.value.evidence.recorded > 0 ? t('legal.twin.papersOf', { with: some, all: data.value.evidence.recorded }) : null);
 
-const COUNTS = [
-    ['falls_short', 'fallsShort'], ['not_recorded', 'notRecorded'], ['withheld', 'withheld'], ['to_check', 'toCheck'], ['on_record', 'onRecord'],
-];
-const parts = computed(() => data.value.sections.map((section) => ({
-    key: section.key,
-    name: nameOf(section, locale.value),
-    about: formatList(COUNTS.filter(([count]) => section[count] > 0).map(([count, word]) => tn(`legal.twin.${word}`, section[count])), locale.value) || t('legal.twin.partEmpty'),
-    state: t(`legal.twin.state.${section.state}`),
-    tone: PART_TONES[section.state],
-    // What is missing is named above. What is wrong is opened, because it has to be put right.
-    open: section.state === 'confirmed',
-    section,
-})));
+/** What runs out, whatever part of the record holds it. */
+const ending = computed(() => endingOf(
+    data.value.sections.flatMap(({ facts }) => facts ?? []),
+    data.value.sections.flatMap(({ registrations }) => registrations ?? []),
+    words.value,
+    (kind) => partPath(entityId.value, kind === 'registration' ? 'who' : 'activities'),
+));
+const register = computed(() => data.value.sections.find(({ key }) => key === 'ownership')?.register ?? null);
+/** The part to begin with: the first where something is wrong, else the first with something missing. */
+const begin = computed(() => data.value.sections.find(({ state }) => state === 'confirmed') ?? data.value.sections.find((one) => one.not_recorded + one.falls_short > 0) ?? null);
 
 /* ── What its books say ───────────────────────────────────────────────────────────────── */
 
@@ -94,69 +97,81 @@ const figures = computed(() => [
 /* ── What it owes ─────────────────────────────────────────────────────────────────────── */
 
 const duties = computed(() => data.value.obligations);
-const DUTY_STATES = ['non_compliant', 'at_risk', 'pending', 'under_review', 'unknown', 'compliant', 'not_applicable'];
-const dutyFacts = computed(() => [
-    ...DUTY_STATES.filter((state) => duties.value.counts[state] > 0)
-        .map((state) => ({ key: state, label: t(`legal.twin.duty.${state}`), value: String(duties.value.counts[state]) })),
-    { key: 'next', label: t('legal.twin.nextDue'), value: duties.value.next_due_on ? formatDate(duties.value.next_due_on, locale.value) : null },
-    {
-        key: 'uncovered', label: t('legal.twin.noRules'), sentence: true,
-        value: duties.value.places_without_rules.length > 0 ? formatList(duties.value.places_without_rules.map((place) => nameOf(place, locale.value)), locale.value) : null,
-    },
-]);
+const DUTY_STATES = [['non_compliant', 'coral'], ['at_risk', 'amber'], ['pending', 'sky'], ['under_review', 'azure'], ['unknown', 'graphite', true], ['compliant', 'teal'], ['not_applicable', 'petrol']];
+const byStanding = computed(() => DUTY_STATES.filter(([state]) => duties.value.counts[state] > 0)
+    .map(([state, hue, open]) => ({ key: state, name: t(`legal.twin.duty.${state}`), value: String(duties.value.counts[state]), hue, open: open === true })));
+const uncovered = computed(() => formatList(duties.value.places_without_rules.map((place) => nameOf(place, locale.value)), locale.value));
 </script>
 
 <template>
   <ResourceState :resource="twin" :rows="8">
-    <LeadFigure :label="t('legal.twin.lead')" :statement="lead">
-      <template #answer>
-        <p v-if="lacks" class="twin__lacks">{{ lacks }}</p>
-        <p v-if="data.record.to_check > 0" class="twin__also">{{ tn('legal.twin.alsoToCheck', data.record.to_check) }}</p>
-        <p v-if="data.record.withheld > 0" class="twin__also">{{ tn('legal.twin.alsoWithheld', data.record.withheld) }}</p>
+    <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" @retry="again" /></template>
+    <Gripping form="step" :rows="[232, 236]">
+      <template #lead="{ grips }"><EndsFirst :things="ending" :grips="grips" /></template>
+      <template #beside="{ grips }">
+        <Tile :title="t(missing > 0 ? 'legal.folder.gap' : 'legal.twin.lead')" :rank="missing > 0 ? 'signal' : null" :hue="missing > 0 ? null : 'graphite'" :wide="12" :grips="grips">
+          <p class="gap__lead">{{ lead }}</p>
+          <DotCount v-if="missing > 0" :count="missing" :lines="2" />
+          <p v-if="lacks" class="gap__names">{{ lacks }}</p>
+          <p v-if="data.record.to_check > 0" class="gap__also">{{ tn('legal.twin.alsoToCheck', data.record.to_check) }}</p>
+          <p v-if="data.record.withheld > 0" class="gap__also">{{ tn('legal.twin.alsoWithheld', data.record.withheld) }}</p>
+          <div v-if="missing > 0 && begin" class="gap__act"><UiButton variant="primary" size="sm" :to="partPath(entityId, partOf(begin.key))">{{ t('legal.twin.open', { part: nameOf(begin, locale) }) }}</UiButton></div>
+        </Tile>
       </template>
-      <FactList
-        :facts="[
-          { key: 'papers', label: t('legal.twin.papers'), value: outOf(data.evidence.with_a_paper), sentence: true },
-          { key: 'checked', label: t('legal.twin.checked'), value: outOf(data.evidence.checked), sentence: true },
-          { key: 'proposed', label: t('legal.twin.proposed'), value: data.evidence.proposed_by_a_model > 0 ? String(data.evidence.proposed_by_a_model) : null },
-          { key: 'on', label: t('legal.shared.asOf'), value: formatDate(data.as_of, locale) },
-        ]"
-      />
-    </LeadFigure>
+      <Tile :title="t('legal.owners.title')" hue="orchid" :to="partPath(entityId, 'ownership')"><OwnersBand :register="register" /></Tile>
+      <SignersTile />
+    </Gripping>
 
-    <PageSection :title="t('legal.twin.parts')">
-      <OpeningRows v-slot="{ row }" :rows="parts">
-        <LackList v-if="row.section.findings.length > 0" :findings="row.section.findings" />
-        <p v-else-if="row.section.state === 'healthy'" class="twin__also">{{ t('legal.twin.partWhole') }}</p>
-        <router-link class="twin__go" :to="partPath(entityId, partOf(row.key))">{{ t('legal.twin.open', { part: row.name }) }}</router-link>
-      </OpeningRows>
-    </PageSection>
+    <Tile :title="t('legal.twin.parts')" :wide="12">
+      <RecordBoard :sections="data.sections" :entity="entityId" />
+      <template #foot>
+        <dl class="proof">
+          <div v-if="outOf(data.evidence.with_a_paper)"><dt>{{ t('legal.twin.papers') }}</dt> <dd>{{ outOf(data.evidence.with_a_paper) }}</dd></div>
+          <div v-if="outOf(data.evidence.checked)"><dt>{{ t('legal.twin.checked') }}</dt> <dd>{{ outOf(data.evidence.checked) }}</dd></div>
+          <div v-if="data.evidence.proposed_by_a_model > 0"><dt>{{ t('legal.twin.proposed') }}</dt> <dd>{{ formatNumber(data.evidence.proposed_by_a_model, { locale }) }}</dd></div>
+          <div><dt>{{ t('legal.shared.asOf') }}</dt> <dd>{{ formatDate(data.as_of, locale) }}</dd></div>
+        </dl>
+      </template>
+    </Tile>
 
-    <PageSection :title="t(ownEntries ? 'legal.twin.booksOwn' : 'legal.twin.books')" :subtitle="position.companies_to_confirm > 0 ? tn('legal.twin.toConfirm', position.companies_to_confirm) : null">
-      <FigureStrip v-if="position.companies_counted > 0 || ownEntries" :figures="figures" />
-      <p v-else class="twin__none">{{ t('legal.twin.noBooks') }}</p>
-      <p v-if="saidOfBooks && (ownEntries || position.companies_counted > 0)" class="twin__also">{{ saidOfBooks }}</p>
-    </PageSection>
+    <TileGrid>
+      <Tile :title="t('legal.twin.duties')" :wide="6" :to="{ name: 'legal.status', query: { entity: entityId } }">
+        <template v-if="duties.on_record > 0">
+          <p v-if="duties.next_due_on" class="next"><span>{{ t('legal.twin.nextDue') }}</span> <b>{{ formatDate(duties.next_due_on, locale) }}</b></p>
+          <Split :parts="byStanding" :label="t('legal.twin.duties')" :height="72" />
+        </template>
+        <p v-else class="says">{{ t('legal.twin.noDuties') }}</p>
+        <p v-if="uncovered" class="says">{{ t('legal.twin.noRules') }} <b>{{ uncovered }}</b></p>
+        <p v-if="duties.unanswered > 0" class="says">{{ isolateFigures(tn('legal.twin.unanswered', duties.unanswered)) }}</p>
+      </Tile>
+      <Tile :title="t(ownEntries ? 'legal.twin.booksOwn' : 'legal.twin.books')" :wide="6">
+        <p v-if="position.companies_to_confirm > 0" class="says">{{ tn('legal.twin.toConfirm', position.companies_to_confirm) }}</p>
+        <FigureStrip v-if="position.companies_counted > 0 || ownEntries" :figures="figures" />
+        <p v-else class="says">{{ t('legal.twin.noBooks') }}</p>
+        <p v-if="saidOfBooks && (ownEntries || position.companies_counted > 0)" class="says">{{ saidOfBooks }}</p>
+      </Tile>
+    </TileGrid>
     <OwnBooks :books="position.own_books" />
 
-    <PageSection :title="t('legal.twin.duties')">
-      <div class="twin__card">
-        <FactList v-if="duties.on_record > 0" :facts="dutyFacts" />
-        <p v-else class="twin__also">{{ t('legal.twin.noDuties') }}</p>
-        <p v-if="duties.unanswered > 0" class="twin__also">{{ isolateFigures(tn('legal.twin.unanswered', duties.unanswered)) }}</p>
-      </div>
-    </PageSection>
-
-    <PageSection :title="t('legal.twin.kinds')" :subtitle="t('legal.twin.kindsBody')">
-      <div class="twin__card"><RecordKinds :records="data.records" /></div>
-    </PageSection>
+    <Tile :title="t('legal.twin.kinds')" :wide="12">
+      <p class="says says--first">{{ t('legal.twin.kindsBody') }}</p>
+      <RecordKinds :records="data.records" />
+    </Tile>
   </ResourceState>
 </template>
 
 <style scoped>
-.twin__lacks { margin: var(--space-2) 0 0; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text); }
-.twin__also { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.twin__go { display: inline-block; margin-block-start: var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.twin__card { padding: var(--space-2) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
-.twin__none { margin: 0; padding: var(--space-3) var(--space-4); border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.gap__lead { margin: 0 0 var(--space-3); font-size: var(--figure-middle); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.gap__names { margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.gap__also { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.gap__act { margin-block-start: auto; padding-block-start: var(--space-3); }
+.proof { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.proof > div { display: flex; gap: var(--space-2); }
+.proof dt { color: var(--text-3); }
+.proof dd { margin: 0; font-weight: var(--weight-name); }
+.next { margin: 0 0 var(--space-4); font-size: var(--type-1); color: var(--text-2); }
+.next b { display: block; font-size: var(--figure-small); font-weight: var(--weight-lead); line-height: var(--leading-head); color: var(--text); }
+.says { margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.says--first { margin: 0 0 var(--space-4); }
+.says b { font-weight: var(--weight-name); color: var(--text); }
 </style>

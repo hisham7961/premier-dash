@@ -5,7 +5,7 @@
  */
 import { computed } from 'vue';
 import FoldedPart from '../FoldedPart.vue';
-import PageSection from '../../PageSection.vue';
+import Paper from '../Paper.vue';
 import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
 import { formatDateTime, formatNumber } from '../../../lib/format.js';
@@ -48,7 +48,7 @@ const earlier = computed(() => props.text.versions.slice(1));
 </script>
 
 <template>
-  <PageSection v-if="text.filled?.length > 0" :title="t('legal.contractText.filled')">
+  <Paper v-if="text.filled?.length > 0" :title="t('legal.contractText.filled')">
     <dl class="filled">
       <div v-for="(one, at) in text.filled" :key="at">
         <dt>{{ saidIn(one.name, locale) }}</dt>
@@ -61,18 +61,18 @@ const earlier = computed(() => props.text.versions.slice(1));
         </dd>
       </div>
     </dl>
-  </PageSection>
+  </Paper>
 
-  <PageSection v-if="!text.erased_at" :title="t('legal.letter.approval.title')">
+  <Paper v-if="!text.erased_at" :title="t('legal.letter.approval.title')">
     <template v-if="approval" #actions><UiButton size="sm" variant="ghost" @click="emit('decide')">{{ t('legal.letter.approval.read') }}</UiButton></template>
     <p v-if="!approval" class="quiet">{{ t('legal.letter.approval.none') }}</p>
     <template v-else>
       <StatusChip :tone="TONES[approval.status]" :label="t(`legal.approval.state.${approval.status}`)" />
       <p v-for="line in decided" :key="line" class="quiet">{{ isolateFigures(line) }}</p>
     </template>
-  </PageSection>
+  </Paper>
 
-  <PageSection :title="t('legal.contractText.versions')">
+  <Paper :title="t('legal.contractText.versions')">
     <p class="version">{{ isolateFigures(versionLine(text.versions[0])) }}<span class="quiet">{{ inLocale(text.versions[0].how_label, 'name', locale) }}</span></p>
     <FoldedPart v-if="earlier.length > 0" :label="t('legal.letter.reply.older')">
       <ul class="older">
@@ -86,7 +86,7 @@ const earlier = computed(() => props.text.versions.slice(1));
         </li>
       </ul>
     </FoldedPart>
-  </PageSection>
+  </Paper>
 </template>
 
 <style scoped>

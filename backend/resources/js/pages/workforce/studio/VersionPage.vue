@@ -1,11 +1,13 @@
 <script setup>
 /*
- * One version of an employee as it is written: what comes next and what is still in the way, its ten steps in words or
- * one of them as a question, and beside them what it will do, see and cost. Each step is saved by itself; a draft can
- * be left at any time.
+ * One version of an employee as it is written: what comes next and what is still in the way, then the whole of it as one paper in
+ * which each part is changed where it stands. Beside it stands the colleague as they will be, changing with every answer, and what
+ * they will do, see and cost. Each part is saved by itself; a draft can be left at any time.
  */
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import Colleague from '../../../components/workforce/studio/Colleague.vue';
+import FoldedPart from '../../../components/legal/FoldedPart.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import NextStage from '../../../components/workforce/studio/NextStage.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
@@ -15,7 +17,6 @@ import RoleStands from '../../../components/workforce/studio/RoleStands.vue';
 import SaysPart from '../../../components/workforce/studio/SaysPart.vue';
 import StepsBoard from '../../../components/workforce/studio/StepsBoard.vue';
 import UiButton from '../../../components/UiButton.vue';
-import WhoFace from '../../../components/workforce/shared/WhoFace.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import { inLocale } from '../../../lib/bilingual.js';
@@ -69,6 +70,15 @@ async function send({ words: named, place, terms }) {
         await record.load();
     }
 }
+/** What is in the boxes and not saved yet: the colleague beside them is shown with it. */
+const saying = ref(null);
+const shown = computed(() => {
+    const { name_en: name, name_ar: nameAr, title_en: title, title_ar: titleAr, look } = saying.value?.words ?? {};
+
+    return { ...who.value, ...(saying.value?.words ? { name, name_ar: nameAr, title, title_ar: titleAr, look: look ?? who.value.look } : {}) };
+});
+const terms = computed(() => ({ ...Object.assign({}, ...told.value.steps.map((one) => one.terms)), ...saying.value?.terms }));
+const notes = computed(() => [word('build.version', { n: told.value.version.number }), told.value.begun_from?.of ? word('new.from', { what: inLocale(told.value.begun_from.what, 'name', locale.value), name: inLocale(told.value.begun_from.of, 'name', locale.value) }) : null].filter(Boolean));
 const isWriting = computed(() => writes.value && steps.value.some(({ key }) => key === route.query.step));
 </script>
 
@@ -84,20 +94,24 @@ const isWriting = computed(() => writes.value && steps.value.some(({ key }) => k
           <UiButton v-if="told.version.may.includes('next_version')" variant="primary" :loading="dialog.opening.value === 'next_version'" @click="goOnFrom(told, (answer) => router.push(`/workforce/studio/versions/${answer.data.id}`))">{{ word('acts.next_version.act') }}</UiButton>
           <OpenableLink v-if="told.version.number > 1" class="way" :to="`/workforce/studio/versions/${id}/compare`">{{ word('build.compare') }}</OpenableLink>
         </NextStage>
-        <ResourceState :resource="words" :rows="8">
-          <div v-if="choices" class="build__steps">
-            <p v-if="!writes" class="build__note">{{ word(`build.closed.${told.version.state === 'draft' ? 'draft' : 'other'}`) }}</p>
-            <p v-else-if="goesOn && !isWriting" class="build__note">{{ word('build.laterVersion') }}</p>
-            <StepsBoard ref="board" :steps="steps" :choices="choices" :office="office" :names="told.names" :writes="writes" :send="send" may-reset @opened="words.load()" />
-          </div>
-        </ResourceState>
+        <div class="build__steps">
+          <p v-if="!writes" class="build__note">{{ word(`build.closed.${told.version.state === 'draft' ? 'draft' : 'other'}`) }}</p>
+          <p v-else-if="goesOn && !isWriting" class="build__note">{{ word('build.laterVersion') }}</p>
+          <ResourceState :resource="words" :rows="8">
+            <StepsBoard v-if="choices" ref="board" :steps="steps" :choices="choices" :office="office" :names="told.names" :writes="writes" :send="send" may-reset @opened="words.load()" @saying="(said) => { saying = said; }" />
+          </ResourceState>
+        </div>
         <aside class="build__beside">
-          <div class="build__face"><WhoFace :who="who" :size="72" /><p><strong><bdi>{{ inLocale(who, 'name', locale) }}</bdi></strong><span>{{ word('build.version', { n: told.version.number }) }}</span><small v-if="told.begun_from?.of">{{ word('new.from', { what: inLocale(told.begun_from.what, 'name', locale), name: inLocale(told.begun_from.of, 'name', locale) }) }}</small></p></div>
-          <WorkforceRegion :title="word('new.does')" :resource="preview" :rows="4">
-            <SaysPart :says="preview.data.value.data.says" />
-            <OpenableLink class="way" :to="`/workforce/studio/versions/${id}/preview`">{{ word('build.wholePreview') }}</OpenableLink>
-          </WorkforceRegion>
-          <WorkforceRegion v-if="told.role.needs.length > 0 || told.role.skills.of > 0" :title="word('new.needs')"><RoleStands :role="told.role" /></WorkforceRegion>
+          <Colleague :who="shown" :terms="terms" :levels="choices?.levels ?? []" :notes="notes">
+            <FoldedPart v-if="isWriting" :label="word('new.does')"><SaysPart v-if="preview.data.value" :says="preview.data.value.data.says" /></FoldedPart>
+          </Colleague>
+          <template v-if="!isWriting">
+            <WorkforceRegion v-if="told.role.needs.length > 0 || told.role.skills.of > 0" :title="word('new.needs')"><RoleStands :role="told.role" /></WorkforceRegion>
+            <WorkforceRegion :title="word('new.does')" :resource="preview" :rows="4">
+              <SaysPart :says="preview.data.value.data.says" />
+              <OpenableLink class="way" :to="`/workforce/studio/versions/${id}/preview`">{{ word('build.wholePreview') }}</OpenableLink>
+            </WorkforceRegion>
+          </template>
         </aside>
       </div>
     </RecordState>
@@ -106,14 +120,12 @@ const isWriting = computed(() => writes.value && steps.value.some(({ key }) => k
 </template>
 
 <style scoped>
-.build { display: grid; grid-template-columns: minmax(0, 7fr) minmax(280px, 3fr); gap: var(--space-5) var(--space-6); align-items: start; }
+.build { display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto 1fr; gap: var(--frame-gap); align-items: start; }
 .build__next, .build__steps { grid-column: 1; min-width: 0; }
-.build__beside { grid-column: 2; grid-row: 1 / span 3; display: grid; gap: var(--space-5); min-width: 0; padding: var(--space-5); border-radius: var(--radius-lg); background: var(--surface); }
-.build__face { display: flex; align-items: center; gap: var(--space-4); }
-.build__face p { display: grid; gap: var(--space-1); margin: 0; line-height: var(--leading-body); }
-.build__face strong { font-size: var(--type-3); }
-.build__face small, .build__note { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.build__note { margin: 0 0 var(--space-2); }
-.way { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 500; }
-@media (max-width: 1100px) { .build { grid-template-columns: minmax(0, 1fr); } .build__beside { grid-column: 1; grid-row: auto; } }
+.build__beside { grid-column: 2; grid-row: 1 / span 2; align-self: stretch; display: grid; align-content: start; gap: var(--frame-gap); min-width: 0; }
+/* While something is written the colleague goes down the paper with the question. */
+.build--writing .build__beside > * { position: sticky; inset-block-start: calc(var(--frame-bar) + var(--space-6)); }
+.build__note { margin: 0 0 var(--space-3); padding-inline: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.way { display: inline-flex; align-items: center; min-height: 40px; color: var(--text); font-weight: var(--weight-name); text-decoration-line: underline; }
+@media (max-width: 1100px) { .build { grid-template-columns: minmax(0, 1fr); } .build__beside { grid-column: 1; grid-row: auto; } .build--writing .build__beside > * { position: static; } }
 </style>

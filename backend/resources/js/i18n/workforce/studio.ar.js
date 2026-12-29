@@ -48,6 +48,7 @@ export default {
     },
     role: { fits: 'مُعدّ لنشاط الشركة', doesNotFit: 'مُعدّ لأنشطة غير نشاط الشركة', there: '{name}: متوفر', lacks: '{name}: غير متوفر', notKnown: '{name}: غير معروف، فلا يحق لك الاطلاع عليه', skill: '{name}: {why}', allReady: 'كل مهاراته جاهزة' },
     department: { notThere: 'القسم ليس في القائمة؟', open: 'افتح قسماً', title: 'فتح قسم', body: 'يحصل القسم على غرفة في المكتب.', which: 'القسم', isOpen: 'فُتح القسم' },
+    stand: { skills: 'المهارات', sees: 'ما يراه', times: 'المواعيد' },
     build: {
         steps: 'الخطوات', of: 'الخطوة {n} من {all}', all: 'كل الخطوات', change: 'تغيير', save: 'احفظ وتابع', saveLast: 'احفظ', back: 'كل الخطوات', reset: 'استعادة ما بدأ به',
         asItBegan: 'كما بدأ، لم يتغيّر', asUsual: 'المعتاد لكل موظف جديد', nothingSaid: 'لم يُذكر شيء', missing: { zero: 'لا ينقص شيء', one: 'ينقص أمر واحد', two: 'ينقص أمران', few: 'تنقص {n} أمور', many: 'ينقص {n} أمراً', other: 'ينقص {n} أمر' },
@@ -113,6 +114,7 @@ export default {
         limits: { at_once: 'أعمال في الوقت نفسه', depth: 'مرات إسناد العمل', children: 'أجزاء العمل الواحد', attempts: 'المحاولات', seconds: 'ثواني المحاولة', pages: 'صفحات عامة للعمل الواحد', tokens: 'وحدات النماذج للعمل الواحد' },
     },
     compare: {
+        stays: 'بقي كما هو: {parts}.',
         of: 'ما الذي يتغير لدى {name}', back: 'العودة إلى خطواته', sides: 'الإصدارات', version: 'الإصدار {n}', madeBy: 'كتبه {name} في {when}', approvedBy: 'اعتمده {name} في {when}', beside: 'مقارنة مع', usual: 'الساري أو السابق', one: 'الإصدار {n}، {state}',
         changes: 'الإصدار {n} مقارنةً بالإصدار {with}', first: 'الإصدار الأول', firstNote: 'لا يوجد ما يقارن به بعد. وهذا كل ما فيه.', same: 'لا اختلاف.', material: 'يلزم اختباره واعتماده من جديد.', light: 'لا شيء فيه يستدعي اختباراً جديداً.',
     },

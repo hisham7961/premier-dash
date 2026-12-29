@@ -32,9 +32,10 @@ function pressables({ openers, one = null }) {
         const isOver = el.closest('[role="dialog"], [role="alertdialog"], dialog') !== null;
         const isFrame = !isOver && !el.closest('main') && document.querySelector('main') !== null;
         if (!shown(el) || isHeard(el) || el.matches('a[href], summary, :disabled, [aria-disabled="true"]') || (dialog ? !dialog.contains(el) && !el.closest('[role="menu"], [role="listbox"]') : false)) continue;
-        // A choice in a form is made when it is sent. On a page it is a way to another sight of it.
+        // A choice in a form is made when it is sent. On a page it is a way to another sight of it. A field that looks for something answers
+        // as it is typed into, and so it does where a dialog holds it: the search of a centre lies over its page.
         const does = el.matches('select') ? 'choose' : el.matches('input[type="search"]') ? 'look for' : 'press';
-        if (does !== 'press' && (isOver || el.closest('main form') || (does === 'choose' && el.options.length < 2))) continue;
+        if (does !== 'press' && (el.closest(isOver ? 'form' : 'main form') || (does === 'choose' && (isOver || el.options.length < 2)))) continue;
         const isRow = el.matches('tr');
         if (isRow && (getComputedStyle(el).cursor !== 'pointer' || el.matches('tr ~ tr'))) continue;
         const label = () => [...el.labels ?? []].map((one) => [...one.querySelectorAll('*'), one].flatMap((part) => (part.closest('select') ? [] : [...part.childNodes].filter((node) => node.nodeType === 3).map((node) => node.textContent))).join(' ')).join(' ');

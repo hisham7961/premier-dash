@@ -20,6 +20,7 @@ import UiButton from '../../components/UiButton.vue';
 import UiSelect from '../../components/UiSelect.vue';
 import WorkingBody from '../../components/legal/tax/WorkingBody.vue';
 import WorkingDrawing from '../../components/legal/tax/WorkingDrawing.vue';
+import WorkingHeld from '../../components/legal/tax/WorkingHeld.vue';
 import { taxFigures as api } from '../../api/endpoints.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { useEntityBooks } from '../../composables/useEntityBooks.js';
@@ -27,8 +28,9 @@ import { useEntityResource, useFilingPeriod } from '../../composables/useLegalSc
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { filingPeriodLabel } from '../../lib/filingPeriods.js';
 import { formatDate } from '../../lib/format.js';
+import { isAvailable, unavailableText } from '../../lib/metric.js';
 import { choices } from '../../lib/legalRisk.js';
-import { KINDS, isDrawn, keptTitle, resultOf } from '../../lib/taxWorking.js';
+import { KINDS, heldBy, isDrawn, keptTitle, resultOf } from '../../lib/taxWorking.js';
 import { useI18n } from '../../i18n/index.js';
 
 const { t, locale } = useI18n();
@@ -71,13 +73,15 @@ const working = computed(() => worked.data.value.data);
 const inThisLanguage = (said) => (locale.value === 'ar' ? said.ar : said.en);
 /** Whose books, and where: what the answer is about, in one line under it. */
 const about = computed(() => [working.value.place && asWritten(inLocale(working.value.place, 'name', locale.value)), book.value.name].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', '));
+/** What is not known is said in a word as large as the figure would be, and why under it. */
+const unknown = (metric) => (isAvailable(metric) ? { finding: about.value } : { statement: t('legal.taxLedger.each.notKnown'), finding: `${unavailableText(metric, t, locale.value)} ${about.value}` });
 /** There is a figure, or the words of why there is none. */
 const answer = computed(() => {
     const none = working.value.refused ?? working.value.not_applicable;
 
     return none
         ? { statement: word(working.value.refused ? 'refused' : 'notApplicable'), finding: `${inThisLanguage(none)} ${about.value}` }
-        : { metric: resultOf(working.value), finding: about.value };
+        : { metric: resultOf(working.value), ...unknown(resultOf(working.value)) };
 });
 
 const dialog = useDialog(() => kept.load());
@@ -109,17 +113,17 @@ const rows = computed(() => (kept.data.value?.data ?? []).map((one) => ({
     <ResourceState :resource="worked" :rows="8">
       <NothingYet v-if="working === null" :text="t(closed ? 'legal.frame.closedBooks' : 'legal.taxWork.noBooks')" />
       <template v-else>
-        <LeadArea :form="answer.metric && isDrawn(working) ? 'step' : null" :label="t(`legal.taxWork.kind.${kind}`)" :period="filingPeriodLabel(period, t)" v-bind="answer">
+        <LeadArea :form="answer.metric ? 'step' : null" :label="t(`legal.taxWork.kind.${kind}`)" :period="filingPeriodLabel(period, t)" v-bind="answer">
           <WorkingDrawing v-if="answer.metric && isDrawn(working)" :working="working" />
+          <WorkingHeld v-else-if="answer.metric && heldBy(working).length > 0" :working="working" />
           <template v-if="answer.metric" #beside="{ grips }">
             <Tile rank="signal" :title="word('keep')" :grips="grips">
               <p class="said">{{ word('keepBody') }}</p>
               <UiButton class="keep" @click="keep">{{ word('keep') }}</UiButton>
             </Tile>
-            <KeptWorkings v-if="!isDrawn(working)" :resource="kept" :rows="rows" />
           </template>
           <template v-else #beside><KeptWorkings :resource="kept" :rows="rows" /></template>
-          <template v-if="answer.metric && isDrawn(working)" #others><KeptWorkings :resource="kept" :rows="rows" /></template>
+          <template v-if="answer.metric" #others><KeptWorkings :resource="kept" :rows="rows" /></template>
         </LeadArea>
         <WorkingBody v-if="answer.metric" :working="working"><template v-if="working.rules.length > 0" #margin><RulesBehind :rules="working.rules" /></template></WorkingBody>
       </template>

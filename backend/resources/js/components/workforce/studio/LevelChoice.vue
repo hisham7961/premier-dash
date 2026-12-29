@@ -45,6 +45,6 @@ fieldset { display: grid; gap: var(--space-2); margin: 0; padding: 0; border: 0;
 .level__one--on { background: var(--up); }
 .level__one input { margin-block-start: var(--space-1); }
 .level__words { display: grid; gap: var(--space-1); line-height: var(--leading-body); }
-.level__words span { font-size: var(--type-1); color: var(--text-muted); }
-.level__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.level__words span { font-size: var(--type-1); color: var(--text-2); }
+.level__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 </style>

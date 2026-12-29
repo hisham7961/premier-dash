@@ -21,6 +21,8 @@
     .tiles { grid-auto-flow: row dense; }
     /* And where only halves stand, the odd one at the end takes its row. */
     .tiles:not(:has(> .tile--row)) > :deep(:last-child:nth-child(odd)) { grid-column: 1 / -1; }
+    /* So does the one that stands alone under a tile of a whole row. */
+    .tiles > :deep(.tile--row:first-child + :last-child) { grid-column: 1 / -1; }
 }
 @media (min-width: 1100px) { .tiles { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
 </style>

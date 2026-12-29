@@ -1,7 +1,7 @@
 <script setup>
 /*
- * One skill: whether it can be used in this office now and what is in the way, what it does and under which terms,
- * who of the office has it, how it was used, and what was looked at before it was put on.
+ * One skill: what it takes, leaves and gives, and beside it whether it can be used in this office now and what is in the way, then who of
+ * the office has it, how it was used, and what was looked at before it was put on.
  *
  * Nobody runs a skill from here. An employee who has it uses it inside work, under the rights of whoever asked.
  */
@@ -10,6 +10,8 @@ import { useRoute } from 'vue-router';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
+import Piece from '../../../components/layout/Piece.vue';
+import { standingOf } from '../../../lib/workforce/skills.js';
 import SkillStands from '../../../components/workforce/skills/SkillStands.vue';
 import SkillTerms from '../../../components/workforce/skills/SkillTerms.vue';
 import SkillUses from '../../../components/workforce/skills/SkillUses.vue';
@@ -39,6 +41,7 @@ const mayPutOn = computed(() => may('review') && !known.value.on && known.value.
 /** One that is off already is not turned off. What waits can be: it then waits for nobody. */
 const mayTurnOff = computed(() => may('turn_off') && known.value.why !== 'skill_is_off');
 
+const isReady = computed(() => standingOf(skill.value) === 'ready');
 const holders = computed(() => (skill.value?.holders ?? []).map((one) => ({ ...one, who: { id: `d${one.deployment}`, being: 'ai', ...one, to: `/workforce/employees/${one.deployment}` } })));
 </script>
 
@@ -51,18 +54,20 @@ const holders = computed(() => (skill.value?.holders ?? []).map((one) => ({ ...o
 
     <RecordState :resource="here" :title="word('page.notThere')" :body="word('page.notThereBody')">
       <div class="parts">
-        <WorkforceRegion :title="word('here.title')"><SkillStands :skill="skill" /></WorkforceRegion>
-        <WorkforceRegion :title="word('terms.title')" :subtitle="word('terms.note')"><SkillTerms :skill="skill" /></WorkforceRegion>
-        <WorkforceRegion :title="word('holders.title')" :is-empty="() => holders.length === 0" :empty="word('holders.none')" :subtitle="word('holders.how')">
-          <template #actions><OpenableLink class="ask" to="/workforce/work">{{ word('holders.toWork') }}</OpenableLink></template>
-          <ul class="holders">
-            <li v-for="one in holders" :key="one.deployment">
-              <WhoLine :who="one.who" />
-              <StateMark of="deployment" :state="one.state" :why="one.is_older ? word('holders.older', { n: one.version, now: skill.version }) : null" />
-            </li>
-          </ul>
-        </WorkforceRegion>
-        <WorkforceRegion :title="word('uses.title')"><SkillUses :uses="skill.uses" /></WorkforceRegion>
+        <WorkforceRegion class="does" :title="word('terms.title')" :subtitle="word('terms.note')"><SkillTerms :skill="skill" /></WorkforceRegion>
+        <div class="beside">
+          <Piece as="section" class="here" :hue="isReady ? 'ink' : 'amber'"><h2>{{ word('here.title') }}</h2><SkillStands :skill="skill" /></Piece>
+          <WorkforceRegion :title="word('holders.title')" :is-empty="() => holders.length === 0" :empty="word('holders.none')" :subtitle="word('holders.how')">
+            <ul class="holders">
+              <li v-for="one in holders" :key="one.deployment">
+                <WhoLine :who="one.who" />
+                <StateMark v-if="one.state !== 'active' || one.is_older" of="deployment" :state="one.state" :why="one.is_older ? word('holders.older', { n: one.version, now: skill.version }) : null" />
+              </li>
+            </ul>
+            <OpenableLink class="ask" to="/workforce/work">{{ word('holders.toWork') }}</OpenableLink>
+          </WorkforceRegion>
+        </div>
+        <WorkforceRegion :title="word('uses.title')"><SkillUses :uses="skill.uses" :version="skill.version" /></WorkforceRegion>
         <WorkforceRegion :title="word('versions.title')" :subtitle="word('versions.note')" :resource="shared" :rows="2"><SkillVersions v-if="known" :skill="known" /></WorkforceRegion>
       </div>
     </RecordState>
@@ -71,8 +76,12 @@ const holders = computed(() => (skill.value?.holders ?? []).map((one) => ({ ...o
 </template>
 
 <style scoped>
-.parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
-.holders { list-style: none; margin: 0; padding: 0; }
-.holders li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-3) 0; }
-.ask { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 500; }
+.parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--frame-gap); align-items: start; }
+.beside { display: grid; gap: var(--frame-gap); min-width: 0; }
+.here { display: grid; gap: var(--space-3); padding: var(--space-5); }
+.here h2 { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
+.holders { display: grid; gap: var(--space-4); list-style: none; margin: 0; padding: 0; }
+.holders li { display: grid; justify-items: start; gap: var(--space-1); }
+.ask { display: inline-flex; align-items: center; min-height: 40px; margin-block-start: var(--space-3); color: var(--text); font-weight: var(--weight-name); text-decoration-line: underline; }
+@media (min-width: 1100px) { .parts { grid-template-columns: minmax(0, 1fr) 372px; } }
 </style>

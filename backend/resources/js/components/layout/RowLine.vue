@@ -44,6 +44,8 @@ const props = defineProps({
     hue: { type: String, default: 'teal' },
     /** Said of the figure where the column needs naming, for a screen reader. */
     figureLabel: { type: String, default: null },
+    /** What stands at its end is words and no figure: they may break, and in a narrow window they have a line of their own under the name. */
+    words: { type: Boolean, default: false },
 });
 
 const { locale } = useI18n();
@@ -59,7 +61,7 @@ const leaf = computed(() => {
 </script>
 
 <template>
-  <span class="line" :class="[`hue-${hue}`, { 'line--day': leaf, 'line--long': standing.filter(Boolean).length === 0 && !$slots.beside }]">
+  <span class="line" :class="[`hue-${hue}`, { 'line--day': leaf, 'line--words': words, 'line--long': standing.filter(Boolean).length === 0 && !$slots.beside }]">
     <span v-if="leaf" class="line__leaf" aria-hidden="true"><b class="num">{{ leaf.number }}</b><span>{{ leaf.month }}</span></span>
     <span class="line__name" dir="auto"><span v-if="nameLabel" class="sr-only">{{ nameLabel }}</span><bdi>{{ name }}</bdi></span>
     <span class="line__figure figure-column">
@@ -110,5 +112,11 @@ const leaf = computed(() => {
 .line__beside { font-weight: var(--weight-word); color: var(--text); white-space: nowrap; }
 .line__standing > .is-resting::before { background: none; box-shadow: inset 0 0 0 1.5px var(--text-3); }
 /* A card stands by itself: its name has the room, and its amount is as wide as it is. */
-@media (max-width: 640px) { .line__figure { min-inline-size: 0; } }
+.line--words .line__figure { min-inline-size: 0; max-inline-size: 16rem; font-size: var(--type-1); font-weight: var(--weight-word); text-align: end; white-space: normal; }
+@media (max-width: 640px) {
+    .line__figure { min-inline-size: 0; }
+    .line--words { grid-template-columns: minmax(0, 1fr); }
+    .line--words.line--day { grid-template-columns: 52px minmax(0, 1fr); }
+    .line--words :is(.line__figure, .line__standing) { grid-column: -2 / -1; justify-content: flex-start; max-inline-size: none; text-align: start; }
+}
 </style>

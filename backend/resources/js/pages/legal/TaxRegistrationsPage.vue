@@ -151,11 +151,11 @@ const facts = computed(() => [
             </NeedsYou>
           </template>
           <template #others>
-            <Tile :title="others.length > 0 ? t('legal.taxRegister.findings.title') : t('legal.taxRegister.list')" hue="sky">
+            <Tile :title="t('legal.taxRegister.list')" hue="sky">
+              <dl class="counts"><div v-for="fact in facts" :key="fact.key"><dt>{{ fact.label }}</dt> <dd class="num">{{ fact.value }}</dd></div></dl>
               <ul v-if="others.length > 0" class="others">
                 <li v-for="one in others" :key="one.key"><b>{{ one.title }}</b> <span>{{ one.note }}</span> <router-link v-if="one.settings && settings" class="go" :to="settings">{{ t('legal.taxRegister.findings.settings') }}</router-link></li>
               </ul>
-              <dl class="counts"><div v-for="fact in facts" :key="fact.key"><dt>{{ fact.label }}</dt> <dd class="num">{{ fact.value }}</dd></div></dl>
             </Tile>
           </template>
         </LeadArea>
@@ -170,7 +170,7 @@ const facts = computed(() => [
 <style scoped>
 .go { font-size: var(--type-1); font-weight: var(--weight-name); color: inherit; }
 .act { margin: auto 0 0; padding-block-start: var(--space-4); }
-.others { display: grid; gap: var(--space-3); margin: 0 0 var(--space-4); padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
+.others { display: grid; gap: var(--space-3); margin: var(--space-4) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
 .others b { display: block; font-weight: var(--weight-name); }
 .counts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-7); margin: 0; font-size: var(--type-1); }
 .counts dd { margin: 0; font-size: var(--figure-large); font-weight: var(--weight-lead); line-height: var(--leading-tight); }

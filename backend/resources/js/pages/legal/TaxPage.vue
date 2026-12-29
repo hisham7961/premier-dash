@@ -124,6 +124,8 @@ const undecided = computed(() => (current.value?.taxes ?? []).filter(({ category
 const lines = computed(() => (current.value.settings.enabled_categories ?? []).map((key) => ({
     key, name: categoryName(key), taxes: (current.value.taxes ?? []).filter(({ category }) => category === key).map(({ name }) => name),
 })));
+/** The signal asks for the registration, and then the act stands there and not in the head as well. */
+const asksHere = computed(() => mayChange.value && Boolean(current.value) && undecided.value.length === 0 && isUnsaid.value);
 const isUnsaid = computed(() => !['registered', 'not_registered'].includes(current.value.settings.registration_state));
 
 /** `amount` has four places in the column, and an invoice says 5%. */
@@ -208,7 +210,7 @@ const decide = (row) => dialog.ask({
 <template>
   <LegalPage :title="t('admin.tax.title')" :subtitle="t('admin.tax.lead')">
     <template #actions>
-      <UiButton v-if="mayChange" variant="primary" size="sm" @click="changeSettings">{{ t('app.edit') }}</UiButton>
+      <UiButton v-if="mayChange && !asksHere" variant="primary" size="sm" @click="changeSettings">{{ t('app.edit') }}</UiButton>
     </template>
 
     <template v-if="companies.length > 1" #choices>
@@ -230,7 +232,7 @@ const decide = (row) => dialog.ask({
             <Tile v-else :rank="isUnsaid ? 'signal' : null" :hue="isUnsaid ? null : 'graphite'" :title="t('admin.tax.registration')" :grips="grips">
               <p v-if="isUnsaid" class="asks">{{ isolateFigures(t('legal.taxRegister.findings.unsaid', { company: asWritten(current.company) })) }}</p>
               <p v-else class="large">{{ current.settings.registration_number ?? t(`admin.tax.states.${current.settings.registration_state}`) }}</p>
-              <UiButton v-if="isUnsaid && mayChange" class="act" size="sm" @click="changeSettings">{{ t('app.edit') }}</UiButton>
+              <UiButton v-if="asksHere" class="act" size="sm" @click="changeSettings">{{ t('app.edit') }}</UiButton>
             </Tile>
           </template>
           <template #others>

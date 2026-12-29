@@ -68,7 +68,6 @@ const rounded = computed(() => placesRounded(props.working).map((places) => word
 
 <style scoped>
 .part { display: grid; gap: var(--space-3); padding: var(--space-5) var(--table-inset); }
-.part + .part { border-block-start: 1px solid var(--line); }
 .part__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-5); }
 .part__head h3 { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); color: var(--text); }
 .part__total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin: 0; margin-inline-start: auto; font-size: var(--type-1); color: var(--text-2); }

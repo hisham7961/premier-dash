@@ -172,7 +172,7 @@ const method = computed(() => {
           </p>
           <template #beside="{ grips }">
             <Tile :rank="wantsSomebody ? 'signal' : null" :hue="wantsSomebody ? null : 'graphite'" :title="titleOf(nearest)" :grips="grips">
-              <p class="state">{{ t(`legal.threshold.state.${nearest.state}`) }}</p>
+              <p class="stands">{{ t(`legal.threshold.state.${nearest.state}`) }}</p>
               <p v-if="whose(nearest)" class="line">{{ [whose(nearest), whyHere(nearest)].filter(Boolean).join('. ') }}</p>
               <p v-if="nearest.crossed" class="line">{{ meta.crossing_note }}</p>
               <p v-else-if="nearest.state === 'near'" class="line">{{ isolateFigures(meta.near_note) }}</p>
@@ -251,7 +251,7 @@ const method = computed(() => {
 .share { margin: var(--space-2) 0 0; font-size: var(--type-3); font-weight: var(--weight-name); }
 .outlook { margin: 0; max-width: 34rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .outlook__tag { padding: var(--space-1) var(--space-2); font-size: var(--type-0); font-weight: var(--weight-word); border: 1px dashed var(--hatch); border-radius: var(--corner-pill); }
-.state { margin: 0; font-size: var(--figure-middle); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.stands { margin: 0; font-size: var(--figure-middle); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .line { margin: var(--space-1) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); }
 .ways { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: auto 0 0; padding-block-start: var(--space-3); font-size: var(--type-1); font-weight: var(--weight-name); }
 .ways a { color: inherit; }
@@ -263,7 +263,6 @@ const method = computed(() => {
 .because { display: block; }
 .others { margin: 0; padding: 0 var(--table-inset) var(--space-3); list-style: none; }
 .others > li { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--space-3) var(--space-7); padding-block: var(--space-4); }
-.others > li + li { border-block-start: 1px solid var(--line); }
 .others h3 { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); }
 .others .line { color: var(--text-2); }
 .ends { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-5); margin: 0; font-size: var(--type-1); color: var(--text-2); }

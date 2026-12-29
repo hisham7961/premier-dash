@@ -5,7 +5,7 @@
  */
 import { computed, ref } from 'vue';
 import ApprovalDialog from './ApprovalDialog.vue';
-import PageSection from '../PageSection.vue';
+import Paper from './Paper.vue';
 import RequestSummary from './RequestSummary.vue';
 import UiButton from '../UiButton.vue';
 import { historyOf } from '../../lib/legalRequests.js';
@@ -38,7 +38,7 @@ const rows = computed(() => (props.changes ?? []).map((one) => {
 </script>
 
 <template>
-  <PageSection v-if="rows.length > 0" :title="t('legal.approval.changes.title')" :subtitle="t('legal.approval.changes.note')">
+  <Paper v-if="rows.length > 0" :title="t('legal.approval.changes.title')" :subtitle="t('legal.approval.changes.note')">
     <ul class="changes">
       <li v-for="row in rows" :key="row.id">
         <header>
@@ -54,15 +54,18 @@ const rows = computed(() => (props.changes ?? []).map((one) => {
       </li>
     </ul>
     <ApprovalDialog :approval="opened" :desk="desk" @close="opened = null" @decided="emit('changed')" />
-  </PageSection>
+  </Paper>
 </template>
 
 <style scoped>
-.changes { display: grid; gap: var(--space-6); margin: 0; padding: var(--space-5); list-style: none; background: var(--tile); border-radius: var(--corner-tile); }
+.changes { display: grid; gap: var(--space-6); margin: 0; padding: 0; list-style: none; }
+.changes li + li { padding-block-start: var(--space-5); border-block-start: 1px solid var(--line); }
 .changes li { display: grid; gap: var(--space-3); min-width: 0; font-size: var(--type-1); }
 .changes header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2) var(--space-4); }
-.changes h3 { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
+.changes h3 { margin: 0; font-size: var(--type-2); font-weight: var(--weight-word); line-height: var(--leading-body); color: var(--text); }
 .changes p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .changes .changes__note { color: var(--text); overflow-wrap: anywhere; }
-@media (max-width: 640px) { .changes { padding: var(--space-4); } }
+/* What it would make different, its label over it, beside each other as far as there is room. */
+.changes :deep(.about) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); gap: var(--space-3) var(--space-5); }
+.changes :deep(.about__row) { display: block; }
 </style>

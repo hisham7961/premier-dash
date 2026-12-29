@@ -9,7 +9,7 @@
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import DeclaredForm from '../compliance/DeclaredForm.vue';
-import PageSection from '../../PageSection.vue';
+import Paper from '../Paper.vue';
 import RefusalNote from '../RefusalNote.vue';
 import UiButton from '../../UiButton.vue';
 import { compliance as api } from '../../../api/endpoints.js';
@@ -64,7 +64,7 @@ const record = () => beginning.run(async () => {
 </script>
 
 <template>
-  <PageSection v-if="uses.length > 0 || withheld > 0 || unrecorded" :title="t('legal.document.restsOn.title')">
+  <Paper v-if="uses.length > 0 || withheld > 0 || unrecorded" :title="t('legal.document.restsOn.title')">
     <div v-if="unrecorded" class="unrecorded">
       <p>{{ t('legal.document.contract.unrecorded') }}</p>
       <UiButton v-if="auth.can('legal.manage_obligations')" size="sm" variant="secondary" :loading="beginning.busy.value" @click="record">{{ t('legal.document.contract.record') }}</UiButton>
@@ -81,7 +81,7 @@ const record = () => beginning.run(async () => {
       </li>
       <li v-if="withheld > 0" class="quiet">{{ isolateFigures(tn('legal.document.restsOn.withheld', withheld)) }}</li>
     </ul>
-  </PageSection>
+  </Paper>
 
   <DeclaredForm v-bind="form" :entity="document.legal_entity_id" @close="form.open = false" />
 </template>
@@ -92,8 +92,8 @@ const record = () => beginning.run(async () => {
 .uses { display: grid; margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
 .uses li { display: grid; min-width: 0; padding-block: var(--space-2); border-block-end: 1px solid var(--border); }
 .uses li:last-child { border-block-end: 0; }
-.uses a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; overflow-wrap: anywhere; }
-.uses__name { font-weight: 500; overflow-wrap: anywhere; }
+.uses a { font-weight: var(--weight-word); color: var(--brand-ink); text-decoration-line: underline; overflow-wrap: anywhere; }
+.uses__name { font-weight: var(--weight-word); overflow-wrap: anywhere; }
 .quiet { font-size: var(--type-1); color: var(--text-muted); overflow-wrap: anywhere; }
 .uses__other { font-size: var(--type-1); color: var(--warning-text); }
 </style>

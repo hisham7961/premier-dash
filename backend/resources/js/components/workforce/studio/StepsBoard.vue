@@ -1,14 +1,15 @@
 <script setup>
 /*
- * An employee or a template in its steps: all of them in words, or one of them as a question. Which one is open stands
- * in the address (`?step=skills`), so that a line of what is missing leads to its question and can be handed on.
+ * An employee or a template from its name to who reviews its work, as one paper read from top to foot. Whatever is changed is changed
+ * where it stands: its question opens in that place, and the parts before and after it stay in sight. Which one is open stands in the
+ * address (`?step=skills`), so that a line of what is missing leads to its question and can be handed on.
  */
-import { computed, ref } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import StepForm from './StepForm.vue';
+import Story from '../../layout/Story.vue';
+import StoryPart from '../../layout/StoryPart.vue';
 import UiButton from '../../UiButton.vue';
-import UiIcon from '../../UiIcon.vue';
-import UiSelect from '../../UiSelect.vue';
 import { inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
 import { toldIn } from '../../../lib/workforce/studio.js';
@@ -28,7 +29,7 @@ const props = defineProps({
     send: { type: Function, required: true },
     mayReset: { type: Boolean, default: false },
 });
-const emit = defineEmits(['opened']);
+const emit = defineEmits(['opened', /** What is being written now, or null once nothing is. */ 'saying']);
 
 const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`workforce.studio.${key}`, values);
@@ -41,16 +42,27 @@ const at = computed(() => (props.writes ? props.steps.findIndex(({ key }) => key
 const step = computed(() => props.steps[at.value] ?? null);
 const terms = computed(() => Object.assign({}, ...props.steps.map((one) => one.terms)));
 const told = (one) => toldIn(one, { word, locale: locale.value, choices: props.choices, names: props.names, office: props.office });
-const options = computed(() => props.steps.map((one, n) => ({ value: one.key, label: `${n + 1}. ${inLocale(one, 'name', locale.value)}` })));
-const stands = (one) => (one.missing?.length > 0 ? tn('workforce.studio.build.missing', one.missing.length) : { as_it_began: word('build.asItBegan'), as_usual: word('build.asUsual') }[one.state] ?? null);
+const lacks = (one) => (one.missing?.length ?? 0) > 0;
+/** What was written here stands in colour; what is as its role says, or as for anybody new, rests. */
+const rests = (one) => ['as_it_began', 'as_usual'].includes(one.state);
+const stands = (one) => (lacks(one) ? tn('workforce.studio.build.missing', one.missing.length) : { as_it_began: word('build.asItBegan'), as_usual: word('build.asUsual') }[one.state] ?? null);
+/** What several one after another agree on is said with the first of them. */
+const noteOf = (one, n) => (lacks(one) || stands(one) !== (props.steps[n - 1] ? stands(props.steps[n - 1]) : null) ? stands(one) : null);
+/** The skills are names of things, so each stands by itself. */
+const namesOf = (one) => (one.key === 'skills' ? (props.names.skills ?? []).map((it) => inLocale(it, 'name', locale.value)).filter(Boolean) : []);
+const linesOf = (one) => (namesOf(one).length > 0 ? told(one).slice(1) : told(one));
 
-const mayLeave = useUnsaved(() => form.value?.isChanged() === true);
+const mayLeave = useUnsaved(() => form.value?.[0]?.isChanged() === true);
+const showIt = (key) => nextTick(() => document.getElementById(`step-${key}`)?.scrollIntoView?.({ block: 'start' }));
+onMounted(() => { if (step.value && at.value > 0) showIt(step.value.key); });
 
-/** @param {string|null} key null for all of them */
+/** @param {string|null} key null for none of them */
 function open(key) {
     if (!mayLeave()) return;
     theirs.value = [];
-    router.push({ query: { ...route.query, step: key ?? undefined } });
+    emit('saying', null);
+    const from = step.value?.key;
+    router.push({ query: { ...route.query, step: key ?? undefined } }).then(() => showIt(key ?? from));
 }
 
 async function send(said) {
@@ -64,81 +76,49 @@ async function send(said) {
 }
 function goOn() {
     theirs.value = [];
+    emit('saying', null);
     const after = props.steps[at.value + 1]?.key ?? null;
-    router.push({ query: { ...route.query, step: after ?? undefined } });
+    router.push({ query: { ...route.query, step: after ?? undefined } }).then(() => { if (after) showIt(after); });
 }
 defineExpose({ open });
 </script>
 
 <template>
-  <div v-if="step" class="fits"><div class="board">
-    <nav class="board__steps" :aria-label="word('build.steps')">
-      <ol>
-        <li v-for="(one, n) in steps" :key="one.key">
-          <button type="button" class="rail" :class="{ 'rail--on': n === at, 'rail--lacks': one.missing?.length > 0 }" :aria-current="n === at ? 'step' : null" @click="open(one.key)">
-            <span class="rail__n" aria-hidden="true">{{ n + 1 }}</span>
-            <span class="rail__words">{{ inLocale(one, 'name', locale) }}<small v-if="one.missing?.length > 0">{{ stands(one) }}</small></span>
-          </button>
-        </li>
-      </ol>
-      <UiButton size="sm" variant="ghost" @click="open(null)">{{ word('build.all') }}</UiButton>
-    </nav>
-    <div class="board__jump"><UiSelect :model-value="step.key" :options="options" :aria-label="word('build.steps')" @update:model-value="open" /></div>
-    <section class="board__one" :aria-label="inLocale(step, 'name', locale)">
-      <p class="board__count">{{ word('build.of', { n: at + 1, all: steps.length }) }}</p>
-      <h2>{{ word(`asks.${step.key}.ask`) }}</h2>
-      <StepForm
-        :key="step.key" ref="form" :step="step" :terms="terms" :choices="choices" :office="office" :send="send" :theirs="theirs" :may-reset="mayReset"
-        :action="word(at === steps.length - 1 ? 'build.saveLast' : 'build.save')" @done="goOn" @opened="emit('opened')"
-      >
-        <template #aside><UiButton @click="open(null)">{{ word('build.back') }}</UiButton></template>
-      </StepForm>
-    </section>
-  </div></div>
-  <ol v-else class="all">
-    <li v-for="one in steps" :key="one.key" class="all__one">
-      <div class="all__head">
-        <h3>{{ inLocale(one, 'name', locale) }}</h3>
-        <span v-if="stands(one)" class="all__stands" :class="{ 'all__stands--lacks': one.missing?.length > 0 }"><UiIcon v-if="one.missing?.length > 0" name="alert" :size="14" />{{ stands(one) }}</span>
+  <Story :label="word('build.steps')">
+    <StoryPart v-for="(one, n) in steps" :id="`step-${one.key}`" :key="one.key" :title="inLocale(one, 'name', locale)" :note="n === at ? word('build.of', { n: n + 1, all: steps.length }) : noteOf(one, n)" :hue="lacks(one) ? 'amber' : n === at ? 'lime' : rests(one) ? 'graphite' : 'sky'" :open="lacks(one)">
+      <div v-if="n === at" class="asks">
+        <h3>{{ word(`asks.${one.key}.ask`) }}</h3>
+        <StepForm
+          ref="form" :step="one" :terms="terms" :choices="choices" :office="office" :send="send" :theirs="theirs" :may-reset="mayReset"
+          :action="word(at === steps.length - 1 ? 'build.saveLast' : 'build.save')" @done="goOn" @opened="emit('opened')" @saying="(said) => emit('saying', said)"
+        >
+          <template #aside><UiButton @click="open(null)">{{ word('build.back') }}</UiButton></template>
+        </StepForm>
+      </div>
+      <div v-else class="tells">
+        <div class="tells__what">
+          <p v-for="missing in one.missing ?? []" :key="missing.key" class="tells__lacks">{{ inLocale(missing, 'said', locale) }}</p>
+          <ul v-if="namesOf(one).length > 0" class="tells__names"><li v-for="name in namesOf(one)" :key="name"><bdi>{{ name }}</bdi></li></ul>
+          <p v-for="line in linesOf(one)" :key="line"><bdi>{{ isolateFigures(line) }}</bdi></p>
+          <p v-if="told(one).length === 0 && !lacks(one)" class="tells__none">{{ word('build.nothingSaid') }}</p>
+          <p v-for="thought in one.thoughts ?? []" :key="thought.key" class="tells__none">{{ inLocale(thought, 'said', locale) }}</p>
+          <slot name="step" :step="one" />
+        </div>
         <UiButton v-if="writes" size="sm" :aria-label="`${word('build.change')}: ${inLocale(one, 'name', locale)}`" @click="open(one.key)">{{ word('build.change') }}</UiButton>
       </div>
-      <p v-for="line in told(one)" :key="line" class="all__line"><bdi>{{ isolateFigures(line) }}</bdi></p>
-      <p v-if="told(one).length === 0 && !(one.missing?.length > 0)" class="all__none">{{ word('build.nothingSaid') }}</p>
-      <p v-for="lacks in one.missing ?? []" :key="lacks.key" class="all__lacks">{{ inLocale(lacks, 'said', locale) }}</p>
-      <p v-for="thought in one.thoughts ?? []" :key="thought.key" class="all__none">{{ inLocale(thought, 'said', locale) }}</p>
-      <slot name="step" :step="one" />
-    </li>
-  </ol>
+    </StoryPart>
+  </Story>
 </template>
 
 <style scoped>
-/* The list of the steps stands beside the question where there is room for both, wherever the board is put. */
-.fits { container-type: inline-size; }
-.board { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--space-6); align-items: start; }
-.board__steps ol, .all { list-style: none; margin: 0 0 var(--space-2); padding: 0; }
-.board__jump { display: none; }
-.board__one { min-width: 0; max-width: 720px; }
-.board__one h2 { font-weight: 500; margin: var(--space-1) 0 var(--space-2); font-size: var(--type-4); line-height: var(--leading-head); }
-.board__count { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
-.rail { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: var(--space-2); align-items: start; width: 100%; min-height: 40px; padding: var(--space-2); border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-muted); font: inherit; font-size: var(--type-1); line-height: var(--leading-body); text-align: start; cursor: pointer; }
-.rail:hover { background: var(--surface-sunken); color: var(--text); }
-.rail--on, .rail--on:hover { background: var(--bone); color: var(--on-bone); font-weight: 500; }
-.rail__n { display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--border-strong); border-radius: var(--corner-pill); font-size: var(--type-0); font-variant-numeric: tabular-nums; }
-.rail--on .rail__n { border-color: currentcolor; }
-.rail__words small { display: block; font-weight: 400; font-size: var(--type-0); color: var(--warning-text); }
-.rail--on .rail__words small { color: inherit; }
-.all__one { padding: var(--space-4) 0; }
-.all__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin-block-end: var(--space-1); }
-.all__head h3 { margin: 0; font-size: var(--type-2); font-weight: 500; }
-.all__head > button { margin-inline-start: auto; }
-.all__stands { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--type-0); color: var(--text-muted); }
-.all__stands--lacks { color: var(--warning-text); font-weight: 500; }
-.all__line, .all__none, .all__lacks { margin: 0; max-width: 78ch; line-height: var(--leading-read); }
-.all__none { font-size: var(--type-1); color: var(--text-muted); }
-.all__lacks { color: var(--warning-text); }
-@container (max-width: 760px) {
-    .board { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
-    .board__steps { display: none; }
-    .board__jump { display: block; }
-}
+.story :deep(.part) { scroll-margin-block-start: calc(var(--frame-bar) + var(--space-7)); }
+.asks { display: grid; gap: var(--space-2); max-width: 760px; }
+.asks h3 { margin: 0; font-size: var(--figure-middle); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.tells { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--space-3) var(--space-5); }
+.tells__what { display: grid; gap: var(--space-1); min-width: 0; }
+.tells p { margin: 0; max-width: 72ch; line-height: var(--leading-read); overflow-wrap: anywhere; }
+.tells .tells__none { font-size: var(--type-1); color: var(--text-2); }
+.tells .tells__lacks { color: var(--warning-text); font-weight: var(--weight-name); }
+.tells__names { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-2); padding: 0; list-style: none; line-height: var(--leading-body); }
+.tells__names li { padding: var(--space-1) var(--space-3); border-radius: var(--corner-inner); background: var(--up); }
 </style>

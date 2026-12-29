@@ -383,7 +383,7 @@ test('an agreement says what it lacks, what it came to and how, and the other si
     const text = await read('/agreements/12', { [LOAN]: { data: loan(), meta: note } });
 
     inOrder(text, 'What stands behind it', 'Something is missing', 'There is no signed agreement on file.', '100,000.000 KWD', '4.5%', 'Actual days over 365');
-    inOrder(text, 'What it came to', 'Simple interest at 4.5% a year.', 'Interest for the period', '1,134.247', 'Estimate', 'Still owed at the end', '100,000.000', '92');
+    inOrder(text, 'What it came to', 'Interest for the period', '1,134.247', 'Estimate', 'Still owed at the end', '100,000.000', 'Simple interest at 4.5% a year.', '92');
     inOrder(text, 'What proves it', 'Signed agreement', 'Not on file', 'Attached from the other side, which is not open to you.');
     assert.match(text, /Nobody has worked it out for this agreement yet\./);
     assert.match(text, /Nobody has drawn up a file for its price\./);
@@ -422,7 +422,7 @@ test('nothing recorded under an agreement is not a fee of nought', async () => {
     });
     const text = await read('/agreements/12', { [LOAN]: { data: fee, meta: note } });
 
-    inOrder(text, 'Fee for the period', 'Not available', 'Nothing was recorded under it in this period.');
+    inOrder(text, 'Fee for the period', 'Nothing was recorded under it in this period.');
     assert.doesNotMatch(text, /0\.000/);
 });
 
@@ -560,7 +560,7 @@ test('a pricing file explains what the books hold, and what nobody stated is sai
 
     const text = await read('/transfer-pricing/21', { [`${FILES}/21`]: wholeFile() });
     inOrder(text, 'Goods with Second Trading FZ', 'A draft', 'Drawn up by Owner on Dec 20, 2026.');
-    inOrder(text, 'Result tested', '22.5%', '18% to 26%', 'Conclusion', 'Not stated', 'Resale price', 'Side tested', 'Not stated', 'A file for related prices', 'A file is required', 'INV/SYN/51', '3,000.000');
+    inOrder(text, 'Result tested', '22.5%', 'Conclusion', 'Not stated', '18% to 26%', 'Resale price', 'Side tested', 'Not stated', 'A file for related prices', 'A file is required', 'INV/SYN/51', '3,000.000');
 });
 
 /* Whoever typed the name of an agreement often named the other side in it. */
@@ -715,8 +715,8 @@ test('each entity owes its own: a column for every one of them, and no figure fo
     });
 
     inOrder(text, 'What each entity owes', 'What the page rests on.', 'First Trading Company W.L.L.', 'Kuwait, KWD', 'Second Trading FZ-LLC', 'United Arab Emirates, AED');
-    inOrder(text, 'Net sales tax on record', '120.500', 'KWD', '880.25', 'AED', 'Estimated withholding tax', 'Penalties imposed or agreed', '15.000', '7.00', '100.000', '900.50');
-    inOrder(text, 'Duties in breach', 'Cross-border questions to settle', 'An estimate is not on a return.', 'One planned entity is not here.');
+    inOrder(text, 'Duties in breach', 'Cross-border questions to settle', 'Net sales tax on record');
+    inOrder(text, 'Net sales tax on record', '120.500', 'KWD', '880.25', 'AED', 'Estimated withholding tax', 'Penalties imposed or agreed', '15.000', '7.00', '100.000', '900.50', 'An estimate is not on a return.', 'One planned entity is not here.');
     // Neither what the two columns come to, nor a word for it.
     assert.doesNotMatch(text, /1,000\.75|22\.00|\nTotal\n|All entities/);
 });
@@ -731,7 +731,7 @@ test('what no entity has a figure for is said once beneath with its reason, and 
     // A reason that holds for one of them names it, and one that holds for them all does not.
     inOrder(text, 'Why some figures are missing', 'Estimated sales tax', 'No company’s books are linked to it.', 'Second Trading FZ-LLC', 'Estimated payroll tax', 'No payroll is read here.');
     assert.equal(times(text, 'No payroll is read here.'), 1);
-    assert.equal(times(text, 'Second Trading FZ-LLC'), 2);
+    assert.equal(times(text, 'Second Trading FZ-LLC'), 3, 'once over what it has open, once over its amounts and once with its reason');
 });
 
 test('why the records give no figure waits to be asked, and what the reader may not see is open', async () => {
