@@ -168,7 +168,7 @@ export function composed(blocks, view) {
         const drawn = register.kind === 'table' && barsOfTable(register, { by: hint.by, most: 6 }) ? { kind: 'table', block: register, by: hint.by ?? null, most: 6 } : null;
         if (register.kind !== 'table' || register.rows.length < 3 || READ_ONE_BY_ONE.includes(`${view}/${register.key}`) || (stands === null && drawn === null && !hint.isCounted)) return { opening: null, rest: blocks };
 
-        return { opening: { register, needs, asks: full.find(({ key }) => key === hint.asks) ?? null, stands, drawing: stands ? null : drawn, isCounted: stands !== null || drawn === null || (register.all ?? register.rows.length) > 9 }, rest: blocks.filter((block) => block !== needs) };
+        return { opening: { register, needs, asks: full.find(({ key }) => key === hint.asks) ?? null, stands, drawing: stands ? null : drawn, isCounted: hint.isCounted ?? (stands !== null || drawn === null || (register.all ?? register.rows.length) > 9) }, rest: blocks.filter((block) => block !== needs) };
     }
     if (figures === null) return { opening: null, rest: blocks };
 
