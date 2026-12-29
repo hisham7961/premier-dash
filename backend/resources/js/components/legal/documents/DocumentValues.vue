@@ -8,7 +8,7 @@
 import { computed, ref } from 'vue';
 import ActDialog from '../ActDialog.vue';
 import CorrectDialog from './CorrectDialog.vue';
-import PageSection from '../../PageSection.vue';
+import Paper from '../Paper.vue';
 import ReadList from '../ReadList.vue';
 import ReadRow from '../ReadRow.vue';
 import RefusalNote from '../RefusalNote.vue';
@@ -81,7 +81,7 @@ function open(dialog, row) {
 </script>
 
 <template>
-  <PageSection v-if="values.length > 0" :title="t('legal.document.values.title')" :subtitle="isolateFigures(subtitle)">
+  <Paper v-if="values.length > 0" :title="t('legal.document.values.title')" :subtitle="isolateFigures(subtitle)">
     <ReadList>
       <ReadRow v-for="row in values" :key="row.id" :name="t(`legal.document.valueKind.${row.kind}`)" :passage="row">
         <template #marks>
@@ -102,7 +102,7 @@ function open(dialog, row) {
         </template>
       </ReadRow>
     </ReadList>
-  </PageSection>
+  </Paper>
 
   <CorrectDialog :row="correcting" :read-as="correcting ? text(correcting) : null" :busy="busy" :refusals="refusals" @close="correcting = null" @corrected="correct" />
 

@@ -132,7 +132,7 @@ const one = computed(() => (props.text.language === 'ar' ? { heading: 'heading_a
     border-radius: var(--radius-lg);
 }
 .one__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
-.one__head h3 { margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.one__head h3 { margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text); }
 .one__acts { display: flex; flex-wrap: wrap; margin-inline: auto calc(-1 * var(--space-3)); }
 .one__rule { max-width: 28rem; }
 /* It stays in reach while a long contract is being written. */

@@ -95,6 +95,6 @@ const facts = computed(() => [
 .proof__form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2); }
 .proof__digest { flex: 1 1 18rem; min-width: 0; }
 .proof__answer { padding-block-start: var(--space-3); border-block-start: 1px solid var(--border); }
-.proof__answer > p { margin: 0 0 var(--space-2); max-width: 46rem; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
+.proof__answer > p { margin: 0 0 var(--space-2); max-width: 46rem; font-size: var(--type-2); font-weight: var(--weight-word); line-height: var(--leading-body); color: var(--text); }
 .proof__answer > .proof__says--left_by { color: var(--warning-text); }
 </style>

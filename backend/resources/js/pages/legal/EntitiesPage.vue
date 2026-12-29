@@ -7,24 +7,27 @@
  */
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
-import DataTable from '../../components/DataTable.vue';
+import CompanyPlates from '../../components/legal/entity/CompanyPlates.vue';
+import LeadArea from '../../components/layout/LeadArea.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import OnboardingList from '../../components/legal/entity/OnboardingList.vue';
-import PageSection from '../../components/PageSection.vue';
+import NoteLine from '../../components/ui/NoteLine.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import SearchField from '../../components/legal/SearchField.vue';
-import StatusChip from '../../components/StatusChip.vue';
+import StateBlock from '../../components/StateBlock.vue';
+import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
-import { nameOf, SOURCE_TONES, whereOf } from '../../lib/entityWords.js';
+import { counted } from '../../lib/legalRisk.js';
 import { formatNumber } from '../../lib/format.js';
 import { isolateFigures } from '../../components/figureText.js';
-import { legal as api } from '../../api/endpoints.js';
-import { partPath } from '../../lib/entityParts.js';
+import { entityRecord, legal as api } from '../../api/endpoints.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useCompanyResource, useLegalView } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
+import { useResource } from '../../composables/useResource.js';
 
-const { t, tn, locale } = useI18n();
+const { t, locale } = useI18n();
 const router = useRouter();
 const mayWrite = useAuthStore().can('legal.manage_entities');
 
@@ -34,61 +37,50 @@ const { view, viewed } = useLegalView(['place', 'form']);
 const list = useCompanyResource((signal) => api.entities({ ...view.value, ...(search.value ? { search: search.value } : {}) }, signal), () => JSON.stringify(view.value));
 watch(search, () => list.load());
 
-const rows = (kind) => (list.data.value?.data ?? []).filter((row) => row.kind === kind).map((row) => ({
-    ...row, name: nameOf(row, locale.value), where: whereOf(row, locale.value),
-}));
-const groups = computed(() => ['registered', 'planned'].map((kind) => ({
-    kind, rows: rows(kind),
-    columns: [
-        { key: 'name', label: t('legal.entities.company'), primary: true },
-        // A company that is not formed yet is registered nowhere and has no standing.
-        ...(kind === 'planned' ? [{ key: 'where', label: t('legal.entities.plannedIn') }] : [
-            { key: 'where', label: t('legal.entities.where') },
-            { key: 'registration_number', label: t('legal.entities.number') },
-            { key: 'source', label: t('legal.entities.books') },
-            { key: 'status', label: t('legal.entities.standing') },
-        ]),
-    ],
-})).filter(({ rows: held }) => held.length > 0));
+const all = computed(() => list.data.value?.data ?? []);
+const standing = computed(() => all.value.filter(({ kind }) => kind === 'registered'));
+const planned = computed(() => all.value.filter(({ kind }) => kind === 'planned'));
+/** Those whose figures come from Odoo. The others are read from their own books. */
+const onOdoo = computed(() => standing.value.filter(({ source }) => ['odoo_linked', 'multi_source'].includes(source)).length);
+const isNarrowed = computed(() => search.value !== '' || viewed.value);
+
+/** What somebody began to enter waits for them on the signal; without it there is none. */
+const begun = useResource((signal) => entityRecord.onboardings(signal));
+if (mayWrite) begun.load();
+const waits = computed(() => mayWrite && (begun.blocked.value || (begun.data.value?.data.unfinished ?? []).length > 0));
+
+const facts = computed(() => [
+    { key: 'odoo', label: t('legal.folder.onOdoo'), metric: counted(onOdoo.value), kind: 'count' },
+    ...(planned.value.length > 0 ? [{ key: 'planned', label: t('legal.entities.source.planned'), metric: counted(planned.value.length), kind: 'count' }] : []),
+]);
 
 const connections = computed(() => list.data.value?.meta?.scope?.connection_ids?.length ?? 0);
 </script>
 
 <template>
   <LegalPage :title="t('legal.entities.title')" :subtitle="t('legal.entities.subtitle')" :follows="['place', 'form']">
-    <template v-if="mayWrite" #actions>
-      <UiButton variant="primary" @click="router.push({ name: 'legal.onboarding' })">{{ t('legal.entities.add') }}</UiButton>
-    </template>
     <template #choices>
       <SearchField id="company-search" v-model="search" class="companies__search" :label="t('legal.entities.search')" :placeholder="t('legal.entities.searchHint')" />
+      <UiButton v-if="mayWrite" :variant="waits ? 'secondary' : 'primary'" @click="router.push({ name: 'legal.onboarding' })">{{ t('legal.entities.add') }}</UiButton>
     </template>
 
-    <OnboardingList v-if="mayWrite" />
-
     <ResourceState :resource="list" :rows="6">
-      <PageSection
-        v-for="group in groups"
-        :key="group.kind"
-        :title="tn(`legal.entities.group.${group.kind}`, group.rows.length)"
-        :subtitle="group.kind === 'planned' ? t('legal.entities.plannedBody') : null"
-        framed
-      >
-        <DataTable :columns="group.columns" :rows="group.rows" :row-to="(row) => partPath(row.id, 'standing')">
-          <template #cell-name="{ value }"><bdi>{{ value }}</bdi></template>
-          <template #cell-registration_number="{ value }"><bdi v-if="value">{{ value }}</bdi><span v-else class="companies__none">{{ t('legal.record.notRecorded') }}</span></template>
-          <template #cell-source="{ value }"><StatusChip :tone="SOURCE_TONES[value] ?? 'neutral'" :label="t(`legal.entities.source.${value}`)" /></template>
-          <template #cell-status="{ value }"><StatusChip :tone="value === 'active' ? 'neutral' : 'warning'" :label="t(`legal.governance.entityStatus.${value}`)" /></template>
-        </DataTable>
-      </PageSection>
-      <p v-if="groups.length === 0" class="companies__empty">{{ search ? t('table.noResults') : t(viewed ? 'legal.view.nothing' : 'legal.entities.noneBody') }}</p>
-      <p v-if="connections > 1" class="companies__note">{{ isolateFigures(t('legal.entities.manyConnections', { n: formatNumber(connections, { locale }) })) }}</p>
+      <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="step" @retry="again" /></template>
+      <LeadArea v-if="standing.length > 0" :label="t('legal.entities.title')" :metric="counted(standing.length)" kind="count" :finding="planned.length > 0 && !isNarrowed ? t('legal.entities.plannedBody') : null" :facts="facts">
+        <template v-if="waits" #beside="{ grips }">
+          <Tile rank="signal" :title="t('legal.onboarding.unfinished')" :grips="grips">
+            <StateBlock v-if="begun.blocked.value" :state="begun.state.value" @retry="begun.load" />
+            <OnboardingList v-else :answer="begun.data.value" />
+          </Tile>
+        </template>
+      </LeadArea>
+      <CompanyPlates v-if="all.length > 0" :companies="all" />
+      <StateBlock v-else state="empty" :title="isNarrowed ? t('table.noResults') : t('legal.entities.noneBody')" :body="viewed && !search ? t('legal.view.nothing') : null" :retryable="false" />
+      <NoteLine v-if="connections > 1" marked :notes="[isolateFigures(t('legal.entities.manyConnections', { n: formatNumber(connections, { locale }) }))]" />
     </ResourceState>
   </LegalPage>
 </template>
 
 <style scoped>
 .companies__search { flex: 1 1 280px; max-width: 480px; }
-.companies__none { color: var(--text-muted); }
-.companies__empty { margin: 0; padding: var(--space-3) var(--space-4); border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.companies__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

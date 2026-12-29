@@ -5,7 +5,7 @@
  *
  * What was typed stays while the record behind it is read again, so nothing is lost where somebody else saved first.
  */
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import FormFields from '../../legal/FormFields.vue';
 import LevelChoice from './LevelChoice.vue';
 import LinesEditor from './LinesEditor.vue';
@@ -37,7 +37,7 @@ const props = defineProps({
     /** It may begin again as its role or template says. */
     mayReset: { type: Boolean, default: false },
 });
-const emit = defineEmits(['done', 'opened']);
+const emit = defineEmits(['done', 'opened', /** What stands in the boxes now, before it is saved: who stands beside the form changes with it. */ 'saying']);
 
 const { t, locale } = useI18n();
 const word = (key, values) => t(`workforce.studio.${key}`, values);
@@ -74,6 +74,8 @@ async function save() {
     }
 }
 
+watch(values, () => emit('saying', saidIn(props.step.key, fields.value, values.value, begun.held)), { deep: true });
+
 defineExpose({ isChanged });
 </script>
 
@@ -103,6 +105,7 @@ defineExpose({ isChanged });
       <p>{{ word('build.mineOver') }}</p>
     </div>
     <RefusalNote :reasons="refusals" />
+    <slot name="before" />
     <div class="step__foot">
       <UiButton type="submit" variant="primary" :loading="busy">{{ action }}</UiButton>
       <slot name="aside" />
@@ -113,11 +116,11 @@ defineExpose({ isChanged });
 
 <style scoped>
 .step { display: grid; gap: var(--space-4); min-width: 0; }
-.step__why { margin: 0; max-width: 62ch; line-height: var(--leading-body); color: var(--text-muted); }
+.step__why { margin: 0; max-width: 62ch; line-height: var(--leading-body); color: var(--text-2); }
 .step__missing, .step__thoughts, .step__theirs ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-1); line-height: var(--leading-body); }
-.step__missing { padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); background: var(--warning-tint); color: var(--warning-text); font-weight: 500; }
-.step__thoughts { font-size: var(--type-1); color: var(--text-muted); }
-.step__theirs { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); }
-.step__theirs p { margin: 0; font-weight: 500; }
+.step__missing { padding: var(--space-3) var(--space-4); border-radius: var(--corner-inner); background: var(--warning-tint); color: var(--warning-text); font-weight: var(--weight-name); }
+.step__thoughts { font-size: var(--type-1); color: var(--text-2); }
+.step__theirs { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4); background: var(--up); border-radius: var(--corner-inner); }
+.step__theirs p { margin: 0; font-weight: var(--weight-name); }
 .step__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 </style>

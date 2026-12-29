@@ -93,6 +93,6 @@ async function withdraw(row) {
 .boxes__one:last-child { border-block-end: 0; }
 .boxes__name { flex: 1 1 14rem; min-width: 0; }
 .boxes__name p { margin: 0; }
-.boxes__name > :first-child { font-weight: 500; color: var(--text); }
+.boxes__name > :first-child { font-weight: var(--weight-word); color: var(--text); }
 .boxes__address { overflow-wrap: anywhere; }
 </style>

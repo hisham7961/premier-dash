@@ -14,9 +14,10 @@ import ClauseWriting from '../../components/legal/contracts/ClauseWriting.vue';
 import ContractAside from '../../components/legal/contracts/ContractAside.vue';
 import ContractStanding from '../../components/legal/contracts/ContractStanding.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
+import Desk from '../../components/legal/Desk.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import OfficerMark from '../../components/legal/officer/OfficerMark.vue';
-import PageSection from '../../components/PageSection.vue';
+import Paper from '../../components/legal/Paper.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
 import ResourceState from '../../components/ResourceState.vue';
@@ -90,11 +91,12 @@ const act = (name, payload) => api.act(text.value.legal_entity_id, text.value.id
 const asItStands = () => ({ based_on_version: text.value.version });
 
 const steps = {
-    decide: { label: 'legal.letter.approval.decide', does: () => { deciding.value = text.value.approval.id; } },
-    write: { label: 'legal.contractText.write', does: () => { read(null); writing.value = true; } },
-    draft: { label: 'legal.contractText.begin.draft', does: () => beginning.draft(text.value.legal_entity_id, { template: text.value.id }) },
+    decide: { label: 'legal.letter.approval.decide', says: 'legal.folder.doesDecide', does: () => { deciding.value = text.value.approval.id; } },
+    write: { label: 'legal.contractText.write', says: 'legal.folder.doesWrite', does: () => { read(null); writing.value = true; } },
+    draft: { label: 'legal.contractText.begin.draft', says: 'legal.folder.doesDraft', does: () => beginning.draft(text.value.legal_entity_id, { template: text.value.id }) },
     fill: {
         label: 'legal.contractText.fill.do',
+        says: 'legal.contractText.fill.body',
         does: () => dialog.ask({
             title: word('fill.do'),
             action: word('fill.do'),
@@ -105,6 +107,7 @@ const steps = {
     },
     ask: {
         label: 'legal.letter.approval.ask',
+        says: 'legal.contractText.approval.askBody',
         does: () => dialog.ask({
             title: t('legal.letter.approval.ask'),
             action: t('legal.letter.approval.ask'),
@@ -116,6 +119,7 @@ const steps = {
     },
     signed: {
         label: 'legal.contractText.end.signed',
+        says: 'legal.contractText.end.signedBody',
         does: () => dialog.ask({
             title: word('end.signed'),
             action: word('end.signed'),
@@ -158,7 +162,6 @@ const makePaper = () => at('paper', () => act('paper'));
   <LegalPage :title="title" :subtitle="subtitle" whose>
     <template #actions>
       <template v-if="text && !writing">
-        <UiButton v-if="step" variant="primary" :loading="step === 'draft' && beginning.dialog.opening.value !== null" @click="steps[step].does()">{{ t(steps[step].label) }}</UiButton>
         <template v-if="text.may_write">
           <UiButton v-if="step !== 'write'" variant="secondary" @click="steps.write.does()">{{ word('write') }}</UiButton>
           <UiButton v-if="text.may_make_its_paper" variant="secondary" :loading="busy && doing === 'paper'" @click="makePaper">{{ word('makePaper') }}</UiButton>
@@ -171,11 +174,16 @@ const makePaper = () => at('paper', () => act('paper'));
       <RefusalNote :reasons="refusals" />
       <AlertBanner v-for="one in beside" :key="one.key" tone="info" :title="inLocale(one, 'text', locale)" />
 
-      <ContractStanding :text="text" />
+      <ContractStanding :text="text">
+        <template v-if="step && !writing" #step>
+          <p class="next">{{ t(steps[step].says) }}</p>
+          <UiButton variant="primary" :loading="step === 'draft' && beginning.dialog.opening.value !== null" @click="steps[step].does()">{{ t(steps[step].label) }}</UiButton>
+        </template>
+      </ContractStanding>
       <OfficerMark :trace="text.from_the_officer" />
 
-      <div class="columns" :class="{ 'columns--one': writing }">
-        <PageSection :title="word('words')" class="column">
+      <Desk>
+        <Paper :title="word('words')">
           <ClauseWriting v-if="writing" :text="text" @close="writing = false" @changed="changed" />
           <template v-else>
             <p v-if="text.withheld_because || text.erased_at" class="none">{{ text.erased_at ? word('erased') : saidIn(text.withheld_because, locale) }}</p>
@@ -193,11 +201,11 @@ const makePaper = () => at('paper', () => act('paper'));
               <p v-if="text.may_write && older === null && !text.model.can_be_asked" class="foot">{{ word('model.notNow', { why: saidIn(text.model.why_not, locale) }) }}</p>
             </template>
           </template>
-        </PageSection>
-        <div v-if="!writing" class="column column--beside">
+        </Paper>
+        <template v-if="!writing" #side>
           <ContractAside :text="text" :reading="older" @read="read" @decide="deciding = text.approval.id" />
-        </div>
-      </div>
+        </template>
+      </Desk>
 
       <LegalDialog :dialog="dialog" />
       <LegalDialog :dialog="beginning.dialog" />
@@ -207,18 +215,8 @@ const makePaper = () => at('paper', () => act('paper'));
 </template>
 
 <style scoped>
-.columns { display: grid; gap: var(--space-5); }
-.column { min-width: 0; }
-.column--beside { display: grid; align-content: start; gap: var(--space-5); }
-/* A narrow column: the button stays at the end of its heading, level with it, and its words end
-   where the column does. */
-.column--beside :deep(.section__names) { flex-basis: 7rem; }
-.column--beside :deep(.section__head) { align-items: center; }
-.column--beside :deep(.section__head > .btn) { margin-block: calc(-1 * var(--space-1)); margin-inline-end: calc(-1 * var(--space-3)); }
+.next { margin: 0 0 auto; padding-block-end: var(--space-4); font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-body); }
 .older { margin-block-end: var(--space-3); }
 .none, .foot { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .foot { margin-block-start: var(--space-2); font-size: var(--type-1); }
-@media (min-width: 1100px) {
-    .columns:not(.columns--one) { grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr); gap: var(--space-6); }
-}
 </style>

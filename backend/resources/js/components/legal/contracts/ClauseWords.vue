@@ -81,14 +81,14 @@ const history = (clause) => {
 .clause:last-child { border-block-end: 0; }
 .clause__sides { display: grid; gap: var(--space-3) var(--space-6); }
 .side { min-width: 0; }
-.side__heading { margin: 0 0 var(--space-1); font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.side__heading { margin: 0 0 var(--space-1); font-size: var(--type-2); line-height: var(--leading-body); font-weight: var(--weight-word); color: var(--text); overflow-wrap: anywhere; }
 .side__words { margin: 0; max-width: 44rem; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); white-space: pre-line; overflow-wrap: anywhere; }
 .side__none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--warning-text); }
 /* Under an open place, a line as on the paper, so that it is found without its colour. */
-mark { padding-block-end: var(--space-1); color: var(--warning-text); font-weight: 500; background: none; border-block-end: 1.5px dotted currentColor; }
+mark { padding-block-end: var(--space-1); color: var(--warning-text); font-weight: var(--weight-word); background: none; border-block-end: 1.5px dotted currentColor; }
 .clause__about { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .clause__about p { margin: 0; }
-.clause__about a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.clause__about a { font-weight: var(--weight-word); color: var(--brand-ink); text-decoration-line: underline; }
 .clause__old { color: var(--warning-text); }
 .clause__acts { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-inline-start: auto; margin-block: calc(-1 * var(--space-1)); }
 .clause__acts:empty { display: none; }

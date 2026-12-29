@@ -7,7 +7,7 @@
  * somebody takes one over. The same button settles it on the document.
  */
 import { computed, ref } from 'vue';
-import PageSection from '../../PageSection.vue';
+import Paper from '../Paper.vue';
 import ReadList from '../ReadList.vue';
 import ReadRow from '../ReadRow.vue';
 import RefusalNote from '../RefusalNote.vue';
@@ -41,7 +41,7 @@ function settle(row, none) {
 </script>
 
 <template>
-  <PageSection v-if="waiting" :title="t('legal.letter.read.title')" :subtitle="withheld ? null : t('legal.letter.read.subtitle')">
+  <Paper v-if="waiting" :title="t('legal.letter.read.title')" :subtitle="withheld ? null : t('legal.letter.read.subtitle')">
     <p v-if="withheld" class="quiet">{{ t('legal.letter.read.withheld') }} {{ saidIn(withheld.withheld_because, locale) }}</p>
     <ReadList v-else>
       <ReadRow v-for="row in amounts" :key="row.id" :name="t(`legal.document.valueKind.${row.kind}`)" :passage="row">
@@ -54,7 +54,7 @@ function settle(row, none) {
         </template>
       </ReadRow>
     </ReadList>
-  </PageSection>
+  </Paper>
 </template>
 
 <style scoped>

@@ -8,6 +8,7 @@ import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import AlertBanner from '../../components/AlertBanner.vue';
 import AskButton from '../../components/AskButton.vue';
+import Desk from '../../components/legal/Desk.vue';
 import DocumentClauses from '../../components/legal/documents/DocumentClauses.vue';
 import DocumentCopies from '../../components/legal/documents/DocumentCopies.vue';
 import DocumentDetails from '../../components/legal/documents/DocumentDetails.vue';
@@ -19,14 +20,17 @@ import DocumentStanding from '../../components/legal/documents/DocumentStanding.
 import DocumentUses from '../../components/legal/documents/DocumentUses.vue';
 import DocumentValues from '../../components/legal/documents/DocumentValues.vue';
 import DocumentVersions from '../../components/legal/documents/DocumentVersions.vue';
+import DotCount from '../../components/layout/DotCount.vue';
+import Gripping from '../../components/layout/Gripping.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import OpenableLink from '../../components/legal/OpenableLink.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
+import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
 import UploadDialog from '../../components/legal/documents/UploadDialog.vue';
 import { legal as api } from '../../api/endpoints.js';
-import { formatDate, formatNumber } from '../../lib/format.js';
+import { formatDate, formatList, formatNumber } from '../../lib/format.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { saveResponse } from '../../lib/download.js';
 import { FILE_NOTE, named, titleOf } from '../../lib/legalWords.js';
@@ -69,6 +73,16 @@ const ends = computed(() => !paper.value.drafted_as && (paper.value.expires_on !
 
 /** Whether anything was read off it. A paper that gave nothing is its details, across the page. */
 const says = computed(() => paper.value.values.length > 0 || paper.value.clauses.length > 0);
+
+/** Everything that was read off it, each named once, and of those what nobody has settled. */
+const read = computed(() => [...new Set([
+    ...paper.value.values.map(({ kind: key }) => t(`legal.document.valueKind.${key}`)),
+    ...paper.value.clauses.filter(({ found }) => found).map(({ clause }) => words.label('documents', 'clause_labels', clause)),
+])]);
+const toSettle = computed(() => [...new Set([
+    ...paper.value.values.filter(({ state }) => state === 'proposed').map(({ kind: key }) => t(`legal.document.valueKind.${key}`)),
+    ...paper.value.clauses.filter(({ found, review_state: state }) => found && state === 'proposed').map(({ clause }) => words.label('documents', 'clause_labels', clause)),
+])]);
 
 /** Where what follows can be wrong or is not all there: words out of a picture, pages nobody read. */
 const doubt = computed(() => {
@@ -149,24 +163,34 @@ function replaced(document) {
       <AlertBanner v-if="doubt" v-bind="doubt" />
       <AlertBanner v-for="warning in paper.file?.warnings ?? []" :key="warning" :title="t('legal.document.file.instructions')" :body="warning" />
 
-      <DocumentStanding v-if="ends" :document="paper" @changed="changed" />
+      <Gripping form="step" :rows="[150, 130]">
+        <template #lead="{ grips }">
+          <DocumentStanding v-if="ends" :document="paper" :grips="grips" @changed="changed" />
+          <DocumentDetails v-else :document="paper" leads :grips="grips" @changed="changed" />
+        </template>
+        <template v-if="read.length > 0" #beside="{ grips }">
+          <Tile :rank="toSettle.length > 0 ? 'signal' : null" :hue="toSettle.length > 0 ? null : 'teal'" :title="t(toSettle.length > 0 ? 'legal.folder.toSettle' : 'legal.folder.settled')" :wide="12" :grips="grips">
+            <DotCount :count="toSettle.length || read.length" :of="read.length" :lines="2" />
+            <p class="settle">{{ formatList(toSettle.length > 0 ? toSettle : read, locale) }}</p>
+          </Tile>
+        </template>
+        <DocumentLinks :document="paper" @changed="changed" />
+      </Gripping>
 
-      <div class="columns">
-        <div v-if="says" class="column">
-          <DocumentValues :document="paper" @changed="changed" />
-          <DocumentClauses :document="paper" @changed="changed" />
-        </div>
-        <div class="column">
-          <DocumentDetails :document="paper" @changed="changed" />
-          <DocumentLinks :document="paper" @changed="changed" />
-          <DocumentUses :document="paper" />
-          <DocumentVersions :document="paper" />
+      <Desk>
+        <DocumentValues :document="paper" @changed="changed" />
+        <DocumentClauses :document="paper" @changed="changed" />
+        <DocumentUses :document="paper" />
+        <DocumentVersions :document="paper" />
+        <DocumentFile v-if="!says" :document="paper" @changed="changed" />
+        <template #side>
+          <DocumentDetails v-if="ends" :document="paper" @changed="changed" />
           <DocumentCopies :document="paper" />
           <DocumentKeeping :document="paper" @changed="changed" />
-          <DocumentFile :document="paper" @changed="changed" />
+          <DocumentFile v-if="says" :document="paper" @changed="changed" />
           <DocumentHistory :document="paper" />
-        </div>
-      </div>
+        </template>
+      </Desk>
 
       <UploadDialog :open="replacing" :entity="paper.legal_entity_id" :replaces="paper" @close="replacing = false" @added="replaced" />
     </RecordState>
@@ -174,16 +198,6 @@ function replaced(document) {
 </template>
 
 <style scoped>
-.newest { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
-.columns { display: grid; gap: var(--space-5); }
-.column { display: grid; align-content: start; gap: var(--space-5); min-width: 0; }
-/* A narrow column: the button stays at the end of its heading, level with it, and its words end
-   where the column does. */
-.column :deep(.section__names) { flex-basis: 7rem; }
-.column :deep(.section__head) { align-items: center; }
-.column :deep(.section__head > .btn) { margin-block: calc(-1 * var(--space-1)); margin-inline-end: calc(-1 * var(--space-3)); }
-@media (min-width: 1100px) {
-    .columns { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: var(--space-6); }
-    .column:only-child { grid-column: 1 / -1; }
-}
+.newest { font-size: var(--type-1); font-weight: var(--weight-word); color: var(--brand-ink); }
+.settle { margin: var(--space-3) 0 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); }
 </style>

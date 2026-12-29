@@ -6,7 +6,8 @@
 import { computed } from 'vue';
 import CaseSection from './CaseSection.vue';
 import ChangesSection from './ChangesSection.vue';
-import PageSection from '../../PageSection.vue';
+import Desk from '../Desk.vue';
+import Paper from '../Paper.vue';
 import RecordRows from './RecordRows.vue';
 import ResourceState from '../../ResourceState.vue';
 import StandingSection from '../governance/StandingSection.vue';
@@ -57,7 +58,7 @@ const passed = (standing) => (successions.data.value?.data ?? []).filter((row) =
 
 <template>
   <ResourceState :resource="work" :rows="4">
-    <PageSection v-if="data.formation" :title="t('legal.lifecycle.formation')" :subtitle="textOf(work.data.value.meta.note, locale)">
+    <Paper v-if="data.formation" :title="t('legal.lifecycle.formation')" :subtitle="textOf(work.data.value.meta.note, locale)">
       <div class="forming">
         <p v-if="data.formation.ready" class="forming__says">{{ t('legal.lifecycle.readyToRegister') }}</p>
         <ul v-else class="forming__why"><li v-for="reason in data.formation.reasons" :key="reason.key">{{ textOf(reason, locale) }}</li></ul>
@@ -67,26 +68,24 @@ const passed = (standing) => (successions.data.value?.data ?? []).filter((row) =
           <OpenableLink v-else class="forming__go" :to="{ name: 'legal.decision', params: { act: data.formation.decision.id }, query: { entity: company.id } }">{{ t('legal.decision.open') }}</OpenableLink>
         </div>
       </div>
-    </PageSection>
+    </Paper>
 
     <CaseSection v-for="one in data.cases.filter(({ state }) => state === 'open')" :key="one.id" :one="one" />
 
-    <PageSection v-if="mayOpen && plan.kind === 'incorporation'" :title="nameOf(plan, locale)" :subtitle="t('legal.lifecycle.open.incorporation')">
+    <Paper v-if="mayOpen && plan.kind === 'incorporation'" :title="nameOf(plan, locale)" :subtitle="t('legal.lifecycle.open.incorporation')">
       <template #actions><UiButton size="sm" @click="open(plan)">{{ t('legal.lifecycle.open.action') }}</UiButton></template>
-    </PageSection>
+    </Paper>
 
-    <PageSection v-if="isClosing && inTheWay.length > 0" :title="t('legal.lifecycle.inTheWay')" :subtitle="t('legal.lifecycle.inTheWayBody')">
+    <Paper v-if="isClosing && inTheWay.length > 0" :title="t('legal.lifecycle.inTheWay')" :subtitle="t('legal.lifecycle.inTheWayBody')">
       <ul class="forming forming__why"><li v-for="one in inTheWay" :key="one">{{ one }}</li></ul>
-    </PageSection>
+    </Paper>
   </ResourceState>
 
-  <!-- What a planned company still needs to exist is said above, and it has no standing to change. -->
-  <StandingSection v-if="company.kind !== 'planned'" />
-
-  <TimelineSection />
-
-  <!-- An engagement opens what happened to a company, and not who wrote what in its record here. -->
-  <ChangesSection v-if="!auth.isFromOutside" />
+  <Desk>
+    <TimelineSection />
+    <!-- What a planned company still needs to exist is said above, and it has no standing to change. -->
+    <template v-if="company.kind !== 'planned'" #side>
+      <StandingSection />
 
   <ResourceState v-if="company.kind !== 'planned'" :resource="successions" :rows="1">
     <RecordRows :title="t('legal.succession.title')" :subtitle="t('legal.succession.body')" :rows="passed(true)" :earlier="passed(false)" :empty="t('legal.succession.none')">
@@ -98,22 +97,27 @@ const passed = (standing) => (successions.data.value?.data ?? []).filter((row) =
       </template>
     </RecordRows>
   </ResourceState>
+    </template>
+  </Desk>
+
+  <!-- An engagement opens what happened to a company, and not who wrote what in its record here. -->
+  <ChangesSection v-if="!auth.isFromOutside" />
 
   <template v-if="work.data.value">
     <CaseSection v-for="one in data.cases.filter(({ state }) => state !== 'open')" :key="one.id" :one="one" />
 
     <!-- Few companies are ever closed, so the way to start on it comes last. -->
-    <PageSection v-if="mayOpen && plan.kind === 'dissolution'" :title="nameOf(plan, locale)" :subtitle="`${t('legal.lifecycle.open.dissolution')} ${textOf(work.data.value.meta.note, locale)}`">
+    <Paper v-if="mayOpen && plan.kind === 'dissolution'" :title="nameOf(plan, locale)" :subtitle="`${t('legal.lifecycle.open.dissolution')} ${textOf(work.data.value.meta.note, locale)}`">
       <template #actions><UiButton size="sm" @click="open(plan)">{{ t('legal.lifecycle.open.action') }}</UiButton></template>
-    </PageSection>
+    </Paper>
   </template>
 </template>
 
 <style scoped>
-.forming { padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); }
+.forming { font-size: var(--type-1); line-height: var(--leading-body); }
 .forming__says { margin: 0; color: var(--text); }
 .forming__why { margin: 0; list-style: none; color: var(--text); }
-.forming > .forming__why { padding: 0; }
+.forming__why { padding: 0; }
 .forming__acts { margin-block-start: var(--space-2); }
-.forming__go { font-weight: 500; color: var(--brand-ink); }
+.forming__go { font-weight: var(--weight-word); color: var(--brand-ink); }
 </style>

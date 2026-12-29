@@ -7,7 +7,7 @@
  */
 import { ref } from 'vue';
 import OpenableName from '../../OpenableName.vue';
-import PageSection from '../../PageSection.vue';
+import Paper from '../Paper.vue';
 import RefusalNote from '../RefusalNote.vue';
 import UiButton from '../../UiButton.vue';
 import { fileKey, titleOf } from '../../../lib/legalWords.js';
@@ -44,7 +44,7 @@ function take(paper) {
 </script>
 
 <template>
-  <PageSection :title="t('legal.letter.evidence.title')" :subtitle="letter.evidence.some(kept) ? t('legal.letter.evidence.kept') : null">
+  <Paper :title="t('legal.letter.evidence.title')" :subtitle="letter.evidence.some(kept) ? t('legal.letter.evidence.kept') : null">
     <p v-if="letter.evidence.length === 0" class="none">{{ t('legal.letter.evidence.none') }}</p>
     <ul v-else class="papers">
       <li v-for="paper in letter.evidence" :key="paper.id">
@@ -61,7 +61,7 @@ function take(paper) {
         <UiButton v-if="paper.may_download" size="sm" variant="ghost" :loading="busy && taking === paper.id" @click="take(paper)">{{ t('legal.document.download') }}</UiButton>
       </li>
     </ul>
-  </PageSection>
+  </Paper>
 </template>
 
 <style scoped>
@@ -71,7 +71,7 @@ function take(paper) {
 .papers li:last-child { border-block-end: 0; }
 .papers li > .btn { margin-block: calc(-1 * var(--space-1)); margin-inline-end: calc(-1 * var(--space-3)); }
 .papers__what { min-width: 0; }
-.papers a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; overflow-wrap: anywhere; }
+.papers a { font-weight: var(--weight-word); color: var(--brand-ink); text-decoration-line: underline; overflow-wrap: anywhere; }
 .papers p { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
 .papers .papers__unread { color: var(--warning-text); }
 </style>

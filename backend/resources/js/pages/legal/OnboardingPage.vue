@@ -8,9 +8,10 @@
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import AlikeCompanies from '../../components/legal/entity/AlikeCompanies.vue';
+import Tile from '../../components/layout/Tile.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import OnboardingList from '../../components/legal/entity/OnboardingList.vue';
-import PageSection from '../../components/PageSection.vue';
+import Paper from '../../components/legal/Paper.vue';
 import PlainForm from '../../components/legal/PlainForm.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import { countryOptions } from '../../lib/countries.js';
@@ -79,30 +80,28 @@ function use(id) {
 <template>
   <LegalPage :title="t('legal.onboarding.title')" :subtitle="t('legal.onboarding.subtitle')">
     <ResourceState :resource="start" :rows="6">
-      <OnboardingList :answer="start.data.value" />
+      <Paper v-if="start.data.value.data.unfinished.length > 0" :title="t('legal.onboarding.unfinished')"><OnboardingList :answer="start.data.value" /></Paper>
 
-      <PageSection :title="t('legal.onboarding.how')">
-        <div class="ways" role="radiogroup" :aria-label="t('legal.onboarding.how')">
+      <Tile rank="lead" :title="t('legal.onboarding.how')" :wide="12">
+        <div class="ways ways--large" role="radiogroup" :aria-label="t('legal.onboarding.how')">
           <label v-for="one in ways" :key="one.key" class="ways__one" :class="{ 'ways__one--on': one.key === way }">
             <input type="radio" name="way-in" :value="one.key" :checked="one.key === way" :disabled="one.key === 'in_odoo' && companies.length === 0" @change="chosen = one.key" />
-            <span>
-              <span class="ways__name">{{ nameOf(one, locale) }}</span>
-              <span class="ways__text">{{ one.key === 'in_odoo' && companies.length === 0 ? t('legal.onboarding.noneLeft') : textOf(one, locale) }}</span>
-            </span>
+            <span class="ways__name">{{ nameOf(one, locale) }}</span>
+            <span class="ways__text">{{ one.key === 'in_odoo' && companies.length === 0 ? t('legal.onboarding.noneLeft') : textOf(one, locale) }}</span>
           </label>
         </div>
-      </PageSection>
+      </Tile>
 
-      <PageSection v-if="way === 'in_odoo'" :title="t('legal.onboarding.which')">
-        <div class="ways" role="radiogroup" :aria-label="t('legal.onboarding.which')">
+      <Paper v-if="way === 'in_odoo'" :title="t('legal.onboarding.which')">
+        <div class="ways ways--many" role="radiogroup" :aria-label="t('legal.onboarding.which')">
           <label v-for="one in companies" :key="one.id" class="ways__one" :class="{ 'ways__one--on': String(one.id) === company }">
             <input v-model="company" type="radio" name="odoo-company" :value="String(one.id)" />
             <span class="ways__name"><bdi>{{ one.name }}</bdi></span>
           </label>
         </div>
-      </PageSection>
+      </Paper>
 
-      <PageSection v-if="isReady" :title="t('legal.onboarding.who')">
+      <Paper v-if="isReady" :title="t('legal.onboarding.who')">
         <PlainForm
           :action="t(alike.found.length > 0 ? 'legal.onboarding.alike.another' : 'legal.onboarding.begin')"
           :fields="fields"
@@ -113,20 +112,24 @@ function use(id) {
         >
           <template v-if="alike.found.length > 0" #before-sending><AlikeCompanies :found="alike.found" @use="use" /></template>
         </PlainForm>
-      </PageSection>
+      </Paper>
     </ResourceState>
   </LegalPage>
 </template>
 
 <style scoped>
-.ways { display: grid; background: var(--surface); border-radius: var(--radius-lg); }
-.ways__one { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--space-1) var(--space-3); padding: var(--space-4) var(--space-4); cursor: pointer; }
-.ways__one + .ways__one { border-block-start: 1px solid var(--border); }
-.ways__one:hover .ways__name { color: var(--brand-ink); }
-.ways__one:has(input:focus-visible) { outline: 2px solid var(--brand-ink); outline-offset: -2px; border-radius: var(--radius-lg); }
-.ways__one:has(input:disabled) { cursor: default; }
-.ways__one:has(input:disabled) .ways__name { color: var(--text-muted); }
-.ways__one input { width: 18px; height: 18px; margin: var(--space-1) 0 0; accent-color: var(--brand-500); }
-.ways__name { display: block; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
-.ways__text { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.ways { display: grid; gap: var(--space-3); }
+.ways--many { grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
+.ways__one { display: grid; align-content: start; gap: var(--space-1); min-width: 0; padding: var(--space-4); border-radius: var(--corner-tile); background: var(--up); cursor: pointer; }
+.ways--many .ways__one { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-3); }
+.ways__one:has(input:focus-visible) { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.ways__one--on { background: var(--signal); color: var(--on-signal); }
+.ways__one:has(input:disabled) { cursor: default; background: none; box-shadow: inset 0 0 0 1px var(--line); }
+.ways__one input { width: 20px; height: 20px; margin: 0 0 var(--space-3); accent-color: currentColor; }
+.ways--many .ways__one input { margin: 0; }
+.ways__name { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
+.ways--many .ways__name { font-size: var(--type-2); }
+.ways__text { font-size: var(--type-1); line-height: var(--leading-body); }
+.ways__one:not(.ways__one--on) .ways__text { color: var(--text-2); }
+@media (min-width: 760px) { .ways--large { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ways--large .ways__one { min-block-size: 11rem; } }
 </style>

@@ -3,9 +3,11 @@
 import { computed, ref } from 'vue';
 import ActDialog from '../ActDialog.vue';
 import DocumentFields from './DocumentFields.vue';
+import FactGrid from '../FactGrid.vue';
 import FactList from '../FactList.vue';
-import PageSection from '../../PageSection.vue';
+import Paper from '../Paper.vue';
 import RefusalNote from '../RefusalNote.vue';
+import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
 import { changedFields } from '../../../lib/documentUpload.js';
 import { formatDate } from '../../../lib/format.js';
@@ -14,13 +16,19 @@ import { useDocumentActs } from './useDocumentActs.js';
 import { useLegalVocabulary } from '../../../stores/legalVocabulary.js';
 import { useI18n } from '../../../i18n/index.js';
 
-const props = defineProps({ document: { type: Object, required: true } });
+const props = defineProps({
+    document: { type: Object, required: true },
+    /** It is the first thing of the page: a paper that never ends is known by what it is. */
+    leads: { type: Boolean, default: false },
+    grips: { type: Object, default: undefined },
+});
 const emit = defineEmits(['changed']);
 
 const { t, locale } = useI18n();
 const words = useLegalVocabulary();
 const { busy, refusals, edit, forget, mayFile } = useDocumentActs(props, emit);
 
+const acts = computed(() => (props.leads ? 'acts' : 'actions'));
 const NONE = computed(() => t('legal.document.field.notRecorded'));
 const kind = computed(() => words.label('documents', 'category_labels', props.document.classification));
 
@@ -59,11 +67,11 @@ async function save() {
 </script>
 
 <template>
-  <PageSection :title="t('legal.document.details')">
-    <template #actions>
+  <component :is="leads ? Tile : Paper" :title="t('legal.document.details')" v-bind="leads ? { rank: 'lead', wide: 12, grips } : {}">
+    <template #[acts]>
       <UiButton v-if="mayFile && !document.masked && !document.drafted_as" size="sm" variant="ghost" @click="open">{{ t('legal.document.edit') }}</UiButton>
     </template>
-    <FactList :facts="facts" />
+    <component :is="leads ? FactGrid : FactList" :facts="facts" />
     <UiButton
       v-if="document.classification_is_suggested && !document.bytes_discarded_at && mayFile"
       class="kind"
@@ -73,7 +81,7 @@ async function save() {
       @click="edit({ classification: document.classification })"
     >{{ t('legal.document.confirmKind') }}</UiButton>
     <RefusalNote v-if="!editing" :reasons="refusals" />
-  </PageSection>
+  </component>
 
   <ActDialog :open="editing" :title="t('legal.document.edit')" :action="t('app.save')" :busy="busy" :refusals="refusals" :disabled="!named" @close="editing = false" @done="save">
     <DocumentFields v-model="fields" />

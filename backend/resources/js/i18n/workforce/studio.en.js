@@ -48,6 +48,7 @@ export default {
     },
     role: { fits: 'Made for what the company does', doesNotFit: 'Made for other activities than those of the company', there: '{name}: there', lacks: '{name}: not there', notKnown: '{name}: not known, you may not look it up', skill: '{name}: {why}', allReady: 'All its skills are ready' },
     department: { notThere: 'The department is not in the list?', open: 'Open a department', title: 'Open a department', body: 'It gets a room in the office.', which: 'Department', isOpen: 'The department is open' },
+    stand: { skills: 'Skills', sees: 'May see', times: 'Set times' },
     build: {
         steps: 'Steps', of: 'Step {n} of {all}', all: 'All steps', change: 'Change', save: 'Save and go on', saveLast: 'Save', back: 'All steps', reset: 'Back to how it began',
         asItBegan: 'As it began, unchanged', asUsual: 'The usual for anybody new', nothingSaid: 'Nothing was said', missing: { one: '{n} thing is missing', other: '{n} things are missing' },
@@ -113,6 +114,7 @@ export default {
         limits: { at_once: 'Pieces of work at once', depth: 'Times a piece may be handed on', children: 'Parts of one piece', attempts: 'Attempts', seconds: 'Seconds for an attempt', pages: 'Public pages for a piece', tokens: 'Tokens for a piece' },
     },
     compare: {
+        stays: 'Stayed as it was: {parts}.',
         of: 'What changes for {name}', back: 'Back to its steps', sides: 'The versions', version: 'Version {n}', madeBy: 'Written by {name} on {when}', approvedBy: 'Approved by {name} on {when}', beside: 'Beside', usual: 'The one in force or before', one: 'Version {n}, {state}',
         changes: 'Version {n} beside version {with}', first: 'The first version', firstNote: 'There is nothing to put beside it yet. This is all it says.', same: 'Nothing is different.', material: 'It has to be tested and approved anew.', light: 'Nothing in it asks for new tests.',
     },

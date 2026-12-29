@@ -106,6 +106,6 @@ if (/^\d+$/.test(String(route.query.change ?? ''))) {
 .patterns { display: grid; align-content: space-between; gap: var(--space-4); padding: var(--space-5); }
 .patterns p { margin: 0; padding-inline-end: var(--space-7); font-size: var(--figure-middle); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .patterns__sheets { display: flex; }
-.patterns__sheets i { inline-size: 84px; block-size: 108px; margin-inline-end: -44px; border-radius: var(--corner-inner); background: linear-gradient(color-mix(in srgb, currentcolor 26%, transparent) 0 0) 16px 22px / 34px 6px no-repeat, linear-gradient(color-mix(in srgb, currentcolor 26%, transparent) 0 0) 16px 38px / 50px 6px no-repeat, linear-gradient(color-mix(in srgb, currentcolor 26%, transparent) 0 0) 16px 54px / 42px 6px no-repeat, var(--orchid-soft, rgb(255 255 255 / 45%)); box-shadow: 0 0 0 2px color-mix(in srgb, currentcolor 70%, transparent); }
+.patterns__sheets i { inline-size: 84px; block-size: 108px; margin-inline-end: -44px; border-radius: var(--corner-inner); background: linear-gradient(color-mix(in srgb, currentcolor 26%, transparent) 0 0) 16px 22px / 34px 6px no-repeat, linear-gradient(color-mix(in srgb, currentcolor 26%, transparent) 0 0) 16px 38px / 50px 6px no-repeat, linear-gradient(color-mix(in srgb, currentcolor 26%, transparent) 0 0) 16px 54px / 42px 6px no-repeat, rgb(255 255 255 / 45%); box-shadow: 0 0 0 2px color-mix(in srgb, currentcolor 70%, transparent); }
 .parts a { text-decoration-line: underline; }
 </style>

@@ -85,7 +85,7 @@ const foundIn = (row) => t('legal.document.matched', {
 </template>
 
 <style scoped>
-.name { font-weight: 500; color: var(--text); text-decoration: none; }
+.name { font-weight: var(--weight-word); color: var(--text); text-decoration: none; }
 .name:hover { text-decoration: underline; }
 .about {
     display: flex;
@@ -100,8 +100,8 @@ const foundIn = (row) => t('legal.document.matched', {
 .withheld { margin: 0; font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
 .stack { display: grid; justify-items: start; gap: var(--space-1); }
 .quiet { color: var(--text-muted); }
-.tone--danger { font-weight: 500; color: var(--danger-text); }
-.tone--warning { font-weight: 500; color: var(--warning-text); }
+.tone--danger { font-weight: var(--weight-word); color: var(--danger-text); }
+.tone--warning { font-weight: var(--weight-word); color: var(--warning-text); }
 @media (max-width: 640px) {
     .stack { justify-items: end; text-align: end; }
     :deep(td:has(.usual)) { display: none; }

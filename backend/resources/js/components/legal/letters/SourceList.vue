@@ -32,6 +32,6 @@ const placeIn = (one) => ({ quote: one.quote ?? null, cited_page: one.page ?? nu
 .sources { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .sources li { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-2); }
 .sources__what { min-width: 0; }
-.sources__name { margin: 0; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
+.sources__name { margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
 a.sources__name { color: var(--brand-ink); }
 </style>

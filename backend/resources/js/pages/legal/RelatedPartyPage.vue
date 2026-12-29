@@ -10,17 +10,18 @@
  */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
-import BoxedRegion from '../../components/legal/BoxedRegion.vue';
 import CrossBorderTabs from '../../components/legal/crossBorder/CrossBorderTabs.vue';
 import DatedRecords from '../../components/legal/DatedRecords.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
 import LedgerTable from '../../components/legal/crossBorder/LedgerTable.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
+import Gripping from '../../components/layout/Gripping.vue';
+import Tile from '../../components/layout/Tile.vue';
+import AnswerLead from '../../components/legal/AnswerLead.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
-import PageSection from '../../components/PageSection.vue';
 import PairRows from '../../components/legal/crossBorder/PairRows.vue';
+import Paper from '../../components/legal/Paper.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import UiButton from '../../components/UiButton.vue';
@@ -28,6 +29,7 @@ import { crossBorder as api } from '../../api/endpoints.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { useEntityResource, useFilingPeriod, useLegalEntity } from '../../composables/useLegalScope.js';
 import { usePartyActs } from '../../components/legal/crossBorder/usePartyActs.js';
+import { periodText, provenanceOf } from '../../lib/records.js';
 import { useI18n } from '../../i18n/index.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { isolateFigures } from '../../components/figureText.js';
@@ -84,6 +86,13 @@ const declaration = computed(() => [{
     says: t(`legal.crossBorder.party.basis.${party.value.basis}`),
     note: party.value.basis_note ?? party.value.source_note,
 }]);
+/** What reads the figure: how many agree, what the two were linked for, and what is not known. */
+const said = computed(() => [
+    open.value && agreeing.value > 0 && tn('legal.crossBorder.ledger.agree', agreeing.value),
+    open.value && compared.value.other_side.purpose && t('legal.crossBorder.ledger.linkedFor', { purpose: asWritten(compared.value.other_side.purpose) }),
+    ...gaps.value.map((gap) => inLocale(gap, 'text', locale.value)),
+    inLocale(ledgers.data.value.meta, 'note', locale.value),
+].filter(Boolean));
 const facts = computed(() => party.value.facts.map((fact) => ({
     ...fact,
     says: fact.withheld ? t(`legal.crossBorder.party.factKind.${fact.kind}`) : partyFactText(fact, { t, locale: locale.value }),
@@ -104,26 +113,44 @@ const notes = computed(() => [
     <CrossBorderTabs />
 
     <RecordState :resource="ledgers" :title="t('legal.crossBorder.party.missingTitle')" :body="t('legal.crossBorder.party.missingBody')">
-      <LeadFigure
-        :label="t(open ? 'legal.crossBorder.ledger.lead' : 'legal.crossBorder.ledger.leadClosed')"
-        :metric="lead"
-        kind="count"
-      >
-        <p v-if="open && agreeing > 0" class="scope">{{ isolateFigures(tn('legal.crossBorder.ledger.agree', agreeing)) }}</p>
-        <p v-if="open && compared.other_side.purpose" class="scope">{{ t('legal.crossBorder.ledger.linkedFor', { purpose: asWritten(compared.other_side.purpose) }) }}</p>
-        <p v-for="gap in gaps" :key="`${gap.side}-${gap.key}`" class="scope">{{ inLocale(gap, 'text', locale) }}</p>
-        <p class="scope">{{ inLocale(ledgers.data.value.meta, 'note', locale) }}</p>
-      </LeadFigure>
+      <Gripping form="step" :rows="[130, 130]">
+        <template #lead="{ grips }">
+          <AnswerLead :label="t(open ? 'legal.crossBorder.ledger.lead' : 'legal.crossBorder.ledger.leadClosed')" :metric="lead" :notes="said" :grips="grips">
+            <template v-if="flows.length > 0" #default>
+              <h2 class="sr-only">{{ t(open ? 'legal.crossBorder.ledger.sideBySide' : 'legal.crossBorder.ledger.oneSide') }}</h2>
+              <LedgerTable class="ledger" :flows="flows" :open="open" :withheld="ledgers.data.value.meta.amounts_withheld" />
+            </template>
+          </AnswerLead>
+        </template>
+        <template #beside="{ grips }">
+          <Tile :rank="party && !party.is_confirmed ? 'signal' : null" :hue="party && !party.is_confirmed ? null : 'orchid'" :title="t('legal.crossBorder.party.declaration')" :loading="!party && !register.isReady.value" :wide="12" :grips="grips">
+            <template v-if="party && mayWrite" #acts><UiButton size="sm" variant="ghost" :loading="opening === 'party'" @click="acts.declare(party)">{{ t('legal.crossBorder.party.correct') }}</UiButton></template>
+            <template v-if="party">
+              <p class="basis">{{ t(`legal.crossBorder.party.basis.${party.basis}`) }}</p>
+              <p v-if="party.basis_note ?? party.source_note"><bdi>{{ party.basis_note ?? party.source_note }}</bdi></p>
+              <p>{{ isolateFigures(periodText(party, { t, locale })) }}</p>
+              <p>{{ t(`legal.shared.${provenanceOf(party)}`) }}</p>
+              <div v-if="mayWrite" class="acts">
+                <UiButton v-if="!party.is_confirmed" size="sm" variant="primary" @click="acts.confirm(declaration[0])">{{ t('legal.shared.confirm') }}</UiButton>
+                <UiButton v-if="party.effective_to === null" size="sm" variant="ghost" @click="acts.end(declaration[0])">{{ t('legal.shared.end') }}</UiButton>
+              </div>
+            </template>
+          </Tile>
+        </template>
+        <Tile v-if="party" :title="t('legal.crossBorder.party.facts')" :wide="12">
+          <template v-if="mayWrite" #acts><UiButton size="sm" variant="ghost" @click="acts.learn(party)">{{ t('legal.crossBorder.party.addFact') }}</UiButton></template>
+          <DatedRecords v-if="facts.length > 0" :records="facts" :may-write="mayWrite" @confirm="(fact) => acts.confirmFact(party, fact)" @end="(fact) => acts.endFact(party, fact)" />
+          <p v-else class="quiet">{{ t('legal.crossBorder.party.noFacts') }}</p>
+          <p class="quiet">{{ t('legal.crossBorder.party.factsNote') }}</p>
+        </Tile>
+      </Gripping>
 
       <NothingYet v-if="flows.length === 0 && lead.state === 'ok'" :text="t(open ? 'legal.crossBorder.ledger.nobody' : 'legal.crossBorder.ledger.nobodyHere')" />
-      <PageSection v-if="flows.length > 0" :title="t(open ? 'legal.crossBorder.ledger.sideBySide' : 'legal.crossBorder.ledger.oneSide')" framed>
-        <LedgerTable :flows="flows" :open="open" :withheld="ledgers.data.value.meta.amounts_withheld" />
-      </PageSection>
       <ListNotes :notes="notes" />
 
-      <PageSection v-if="wrong.length > 0" :title="t('legal.crossBorder.ledger.toLookAt')">
+      <Paper v-if="wrong.length > 0" :title="t('legal.crossBorder.ledger.toLookAt')">
         <PairRows :rows="wrong" :open="open" :may-pair="mayPair" :among="entries" @pair="(row, ends) => acts.pair({ id }, row, ends)" @unpair="(row) => acts.unpair({ id }, row)" />
-      </PageSection>
+      </Paper>
       <details v-if="right.length > 0" class="agree">
         <summary>{{ isolateFigures(tn(open ? 'legal.crossBorder.ledger.matched' : 'legal.crossBorder.ledger.is', right.length)) }}</summary>
         <PairRows :rows="right" :open="open" :may-pair="mayPair" @unpair="(row) => acts.unpair({ id }, row)" />
@@ -134,35 +161,17 @@ const notes = computed(() => [
       </details>
     </RecordState>
 
-    <ResourceState v-if="ledgers.error.value?.status !== 404" :resource="register" :rows="3">
-      <template v-if="party">
-        <PageSection :title="t('legal.crossBorder.party.facts')" :subtitle="t('legal.crossBorder.party.factsNote')">
-          <template #actions>
-            <UiButton v-if="mayWrite && facts.length > 0" size="sm" @click="acts.learn(party)">{{ t('legal.crossBorder.party.addFact') }}</UiButton>
-          </template>
-          <BoxedRegion v-if="facts.length > 0">
-            <DatedRecords :records="facts" :may-write="mayWrite" @confirm="(fact) => acts.confirmFact(party, fact)" @end="(fact) => acts.endFact(party, fact)" />
-          </BoxedRegion>
-          <NothingYet v-else :text="t('legal.crossBorder.party.noFacts')">
-            <UiButton v-if="mayWrite" size="sm" @click="acts.learn(party)">{{ t('legal.crossBorder.party.addFact') }}</UiButton>
-          </NothingYet>
-        </PageSection>
-
-        <PageSection :title="t('legal.crossBorder.party.declaration')">
-          <template #actions>
-            <UiButton v-if="mayWrite" size="sm" :loading="opening === 'party'" @click="acts.declare(party)">{{ t('legal.crossBorder.party.correct') }}</UiButton>
-          </template>
-          <BoxedRegion><DatedRecords :records="declaration" :may-write="mayWrite" @confirm="acts.confirm" @end="acts.end" /></BoxedRegion>
-        </PageSection>
-      </template>
-    </ResourceState>
+    <ResourceState v-if="register.error.value && !ledgers.error.value" :resource="register" :rows="3" />
 
     <LegalDialog :dialog="dialog" />
   </LegalPage>
 </template>
 
 <style scoped>
-.scope { margin: 0 0 var(--space-2); }
-.agree > summary { padding-block: var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); cursor: pointer; }
+.basis { margin: 0 0 var(--space-1); font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: auto; padding-block-start: var(--space-4); }
+.quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.ledger { --table-ground: transparent; --surface: transparent; --table-inset: 0; }
+.agree > summary { padding-block: var(--space-2); font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-muted); cursor: pointer; }
 .agree > summary:hover { color: var(--text); }
 </style>
