@@ -40,7 +40,7 @@ Inside: `walls.js` (what walls are made of, and how far one sinks), `rooms.js` (
 - **Whoever is chosen or followed is seen**: where the wall of a room stands before him one looks more steeply, over it (`overWalls` in `camera.js`), also while the picture is turned about him, and as before once he has come out.
 - The usual look (`whole` in `camera.js`) comes from 36 degrees with a lens of 22, so that whoever stands is at least 70 pixels tall at every place of a floor on 1600 by 900; a test holds this.
 - The sign over a head has a size in metres between two in pixels (`SIGN` in `quality.js`): never too small to read, from near never larger than it has to be.
-- **The page lies over the picture**: `setRims({ top, right, bottom, left })` says how much of it, in pixels. The house, the camera and what is told of places keep to the rest, sky and ground go on beneath. A walk to another place sets out and arrives softly; what the hand moves is followed at once. The table of several houses (`openTable`) knows the same `setRims`, and at night lies under the night of the one house.
+- **The page lies over the picture**: `setRims({ top, right, bottom, left })` says how much of it, in pixels. The house, the camera and what is told of places keep to the rest, sky and ground go on beneath. From near a room, `onSpots` says which one it is (`near`), and signs and rings are drawn for whoever is in it alone. A walk to another place sets out and arrives softly; what the hand moves is followed at once. The table of several houses (`openTable`) knows the same `setRims`, and at night lies under the night of the one house.
 - The sky, the sun in it and where the light comes from are those of the hour of the office (`setHour`, `skyAt` in `tower/look.js`, `sunAt` in `light.js`).
 - Shadows are drawn again when something moved or the camera turned, on the middle quality at every third picture while people move. On the lowest there are none, only the shade under things.
 - Mouse: drag moves, right button or shift turns, wheel goes nearer to where it points. Fingers: one moves, two go nearer, turn and move. Keys on the canvas: arrows move, with shift turn and tilt, `+` `-` nearer and further, `0` or Home the whole, Page Up and Down the floors. `moveBy` goes as it is seen, `follow` ends when somebody moves the picture.
@@ -123,7 +123,7 @@ How `motion` is made, and what it asks of the others:
 - **`catalogue.js`** the kinds in groups, **`pictures.js`** their pictures (`node tools/office/pictures.mjs`): both need nothing of the engine.
 - **`../flat.js`** `arrangeFlat(host, {layout, floor, onDraw, …})` the same tools over the light plan, without a canvas and without three: the page draws the plan (`components/office/PlanDrawing.vue`) and the marks (`PlanMarks.vue`) from what `onDraw` says. `arrange/index.js` is given what draws (`drawing`), so that the plan loads nothing of the model.
 - **`../roomsets.js`** the rooms the product offers; `asRoomSet(name)` gives one with a door of its own.
-- **`wardrobe.js`** (door: `../wardrobe.js`) one person from near, in a light of its own.
+- **`wardrobe.js`** (door: `../wardrobe.js`) one person from near, in a light of its own, on the ground of the plan (`--hq-plan-sky`).
 
 ## Who sits where at a table
 

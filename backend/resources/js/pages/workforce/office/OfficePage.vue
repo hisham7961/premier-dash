@@ -223,7 +223,7 @@ watch([house, side, dock, isStreet, chosen, list, showsHouses, isRtl, covers], (
     .hq--drawn .hq__side { position: absolute; inset-block: 0; inset-inline-end: 0; width: var(--side); z-index: 3; pointer-events: none; }
     .hq--drawn .hq__side > * { pointer-events: auto; }
     /* Beside the tools, which reach up to it in a low window. */
-    .hq--drawn .hq__old { margin-inline-start: 64px; }
+    .hq--drawn .hq__old { margin-inline-start: var(--space-8); }
     .hq--drawn .hq__floors { flex: 0 1 auto; margin-block-start: var(--space-3); margin-inline-end: var(--space-3); min-height: 150px; }
     .hq--drawn .hq__floors--brief { flex-shrink: 0; }
     /* From near there is wood and glass beneath the name of the house, and not the sky. */

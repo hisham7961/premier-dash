@@ -55,8 +55,8 @@ take is in the `README.md` there.
 
 | Page | It answers | What leads | What moved where |
 |---|---|---|---|
-| `/workforce`, `/workforce/office` | Who is at which desk, and does anybody need me | The house in its own light, with its name and how many work now over the sky | At one side the floors, each with everybody of it as a row of signs, and beneath them in lime whoever needs somebody; whoever is chosen stands there in their place. At the foot how everybody stands, at the other edge the tools. The house keeps to the part that is free (`rims`), sky and street go on beneath the glass |
-| `/workforce/rooms`, `/arrange`, `/versions` | How does the house stand, and how should it | The house with all its floors in one window; in the workshop the table one works at, tools on glass over it, the things on their shelf beside it | Which version it is in sky; a draft that waits in lime, with the way on |
+| `/workforce`, `/workforce/office` | Who is at which desk, and does anybody need me | The house in its own light, with its name and how many work now over the sky | At one side the floors, each with everybody of it as a row of signs, and beneath them in lime whoever needs somebody; whoever is chosen stands there in their place. At the foot how everybody stands, at the other edge the tools. The house keeps to the part that is free (`rims`), sky and street go on beneath the glass. What waits for the reader stands right under how somebody stands, in lime and before every other act; what pauses or stops them stands last. Over all houses the page says so, and no number of one house stands as the sum. On a phone one lime row says how many need somebody, office and scope share a row, and the management view is a card for each person |
+| `/workforce/rooms`, `/arrange`, `/versions` | How does the house stand, and how should it | The house with all its floors in one window; in the workshop the table one works at, tools on glass over it, the things on their shelf beside it | Which version it is in sky; a draft that waits in lime, with the way on. Two versions are compared on the floor where something changed: the rooms that differ have an outline and a word in both plans, and a line leads to its room. In a window below 1000 pixels the tools stand above the picture and not on it |
 | `/workforce/tower` | Who is at work now, and what waits for me | How many are at work, their faces by state; beside it the first matter on the signal | The other matters stand under the first; what is wrong, finished and next share a row; the numbers of the clock went to the foot |
 | `/workforce/tower/:count` | Which are they | The number that was pressed, and what it counts | The rows are those of their kind everywhere |
 | `/workforce/organisation` | Who stands under whom, and where is somebody missing | The gaps, each with its sign | The tree has faces and one hairline instead of boxes; `active` is not said |
@@ -81,4 +81,12 @@ take is in the `README.md` there.
 | `costs`, `costs.load`, `performance.advice`, `health`, `academy` | The moment | `LeadArea` with the one figure, its drawing under it, `NeedsYou` where something waits |
 | `studio.new`, `studio.compare`, `studio.preview`, `rooms.arrange` | A form that is a page | The field that decides comes first; what will be is beside the button |
 | `governance`, `quality.rules`, `settings`, `preferences`, `models`, `costs.budgets`, `emergency` | Rules | A panel for each thing that is ruled, a sentence under its name, the change behind one press. On `emergency` what rests now leads, and stopping is `danger` and never on the signal |
-| `look`, `employee.look`, `rooms`, `rooms.versions` | A picture | The figure or the plan leads, the choices stand beside it |
+| `look`, `employee.look`, `rooms`, `rooms.versions` | A picture | The figure or the plan leads, the choices stand beside it. A figure stands free, feet and all, with its buttons beneath; a colour is a swatch with its word (`--hq-cloth-…`, `--hq-accent-…`, the same as `office/cast/dress.js`; a test holds them together) |
+
+## Names and plates over the house
+
+1. A plate covers no face, no sign and no other plate, at any width. `lib/workforce/plates.js` finds the places: `namesOver` for people, `inTheirRoom` for the rooms of a plan, `onTheirBoards` for houses, `withoutCovering` and `besideTheHouse` for rooms and floors of the model.
+2. Where a name has no room at the head it goes aside and a fine line leads back. Nobody who is to be named is left out.
+3. People at facing desks are drawn apart (`standApart` of `office/standing.js`), as near as can be to where they sit.
+4. From near only the chosen room and whoever is in it have signs and plates (`near` in what `onSpots` gives).
+5. While the model is on its way the plan stands in its place, takes the same tools, and hands the keyboard over to the same person or room.

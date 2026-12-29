@@ -56,7 +56,9 @@ const sheets = computed(() => (isHouse.value ? [...world.value.floors].reverse()
 /* The names stand where they cover nobody. They are measured, so that they are laid once they are there. */
 const root = ref(null);
 const plates = new Map();
-const keep = (id) => (plate) => { if (plate) plates.set(id, plate); else plates.delete(id); };
+let watching = null;
+/** A name that becomes smaller or larger is laid again. */
+const keep = (id) => (plate) => { if (plate) { if (plates.get(id) !== plate) watching?.observe(plate); plates.set(id, plate); } else plates.delete(id); };
 const laid = ref(new Map());
 function lay() {
     const paper = root.value?.querySelector?.('.house__plan');
@@ -71,11 +73,11 @@ function lay() {
         sheet.people.map(({ x, z }) => ({ x: (x + RIM) * m - half, y: (z + RIM) * m - half, width: 2 * half, height: 2 * half })), { width: paper.offsetWidth, height: paper.offsetHeight },
     );
 }
-let watching = null;
 onMounted(() => {
     lay();
     if (typeof ResizeObserver === 'undefined') return;
     watching = new ResizeObserver(lay);
+    for (const plate of plates.values()) watching.observe(plate);
     watch(sheets, () => { for (const paper of root.value?.querySelectorAll('.house__plan') ?? []) watching.observe(paper); }, { immediate: true, flush: 'post' });
 });
 onBeforeUnmount(() => watching?.disconnect());

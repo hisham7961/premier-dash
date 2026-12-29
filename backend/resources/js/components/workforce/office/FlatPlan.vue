@@ -91,7 +91,9 @@ onMounted(bring);
 
 /* The plates of the rooms of a floor stand where they cover nobody. They are measured, so that they are laid once they are there. */
 const plates = new Map();
-const keep = (id) => (plate) => { if (plate) plates.set(id, plate); else plates.delete(id); };
+let watching = null;
+/** A plate that becomes smaller or larger, as with its letters, is laid again. */
+const keep = (id) => (plate) => { if (plate) { if (plates.get(id) !== plate) watching?.observe(plate); plates.set(id, plate); } else plates.delete(id); };
 const laid = ref(new Map());
 function lay() {
     const paper = root.value?.querySelector?.('.sheet__paper');
@@ -109,13 +111,12 @@ function lay() {
     });
     laid.value = inTheirRoom(sheet.floor.rooms.map((room) => ({ id: room.id, x: (room.x + RIM) * m, y: (room.z + RIM) * m, w: room.w * m, h: room.d * m })), (id) => ({ width: plates.get(id)?.offsetWidth ?? 0, height: plates.get(id)?.offsetHeight ?? 0 }), seen, { width: paper.offsetWidth, height: paper.offsetHeight });
 }
-let watching = null;
 onMounted(() => {
     lay();
     if (typeof ResizeObserver === 'undefined') return;
     watching = new ResizeObserver(lay);
     // What the panels leave of the picture changes without the picture itself changing.
-    for (const one of [root.value, root.value.firstElementChild]) watching.observe(one);
+    for (const one of [root.value, root.value.firstElementChild, ...plates.values()]) watching.observe(one);
     watch(sheets, () => { for (const paper of root.value?.querySelectorAll('.sheet__paper') ?? []) watching.observe(paper); }, { immediate: true, flush: 'post' });
 });
 onBeforeUnmount(() => watching?.disconnect());
