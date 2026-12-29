@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 0 |
 | Phone sheets | 0 | 195 | 106 | 0 |
 | Phone pickers | 0 | 5 | 3 | 0 |
-| Parts | 1350 | 845 | 1527 | 0 |
+| Parts | 1355 | 845 | 1530 | 0 |
 | Tables | 34 | 0 | 23 | 0 |
 | Drawings | 16 | 10 | 24 | 0 |
-| All | 3117 | 1625 | 3315 | 0 |
+| All | 3122 | 1625 | 3318 | 0 |
 
 15 that the release before had and this one has not.
 
@@ -40,7 +40,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Supply (`supply`) | 10 | 5 | 3 | 13 |
 | AI assistant and notices (`assistant`) | 12 | 9 | 17 | 24 |
 | Legal: audit and closing (`closing`) | 43 | 31 | 81 | 84 |
-| Legal and compliance (`legal`) | 582 | 291 | 665 | 788 |
+| Legal and compliance (`legal`) | 582 | 291 | 670 | 791 |
 | Strategy (`strategy`) | 77 | 124 | 130 | 286 |
 | AI workforce and virtual office (`workforce`) | 73 | 108 | 146 | 250 |
 | Enterprise center (V7) (`enterprise`) | 211 | 72 | 101 | 228 |
@@ -334,7 +334,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `file:ClosingPackage.download` | file | `/api/v1/legal/closing/packages/{package}/download` |  |
 | ····· | `file:ClosingFigures.taxWorkingPaper` | file | `/api/v1/legal/closing/periods/{period}/tax-working-paper` |  |
 
-## Legal and compliance (269 lines, 575 surfaces within them)
+## Legal and compliance (269 lines, 577 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -509,8 +509,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:legal.jurisdiction` | T5 Record | `/legal/jurisdictions/:place` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:legal.place.addAuthority`, `dialog:legal.source.correctOf@Authorities`, `dialog:legal.drafting.ask`, `dialog:legal.law.writeRule`, `dialog:legal.place.rates.record`, `dialog:legal.source.correctOf@PublishedRates`, `dialog:legal.place.rates.approveOf`*, `dialog:legal.place.rates.refuseOf`*, `dialog:legal.place.rates.withdrawOf`*, `dialog:legal.lookedFor.ask`*, `dialog:legal.lookedFor.makeSource`*, `dialog:legal.lookedFor.makeAuthority`*, `dialog:legal.lookedFor.asideOf`, `dialog:legal.lawSearch.walks.ask`, `dialog:legal.source.correctOf@JurisdictionPage`, `dialog:legal.place.off.of` | dialog | in it | |
 | | `dialog:legal.place.removeOf@Authorities`, `dialog:legal.place.on.of`, `dialog:legal.place.removeOf@JurisdictionPage` | question | in it | |
-| | `part:legal/law/Authorities`, `part:legal/law/DraftsFromTexts`, `part:legal/law/FormsOfPlace`*, `part:legal/law/PublishedRates`, `part:legal/law/RulesOfPlace`, `part:legal/law/SourcesLookedFor`, `part:legal/law/UntouchedSubjects`, `part:legal/search/BesideTheLaw`*, `part:legal/search/PlaceWalks` | part | in it | |
-| | `part:legal/law/SubjectTable` | table | in it | |
+| | `part:legal/law/Authorities`, `part:legal/law/DraftsFromTexts`, `part:legal/law/FormsOfPlace`*, `part:legal/law/LawOfPlace`*, `part:legal/law/PublishedRates`, `part:legal/law/RuleLines`*, `part:legal/law/SourcesLookedFor`, `part:legal/law/UntouchedSubjects`, `part:legal/search/BesideTheLaw`*, `part:legal/search/PlaceWalks` | part | in it | |
 | ····· | `web:legal.source` | T5 Record | `/legal/sources/:source` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:legal.lawSearch.one.takeUp`*, `dialog:legal.lawSearch.one.setAside`*, `dialog:legal.source.nameReader`, `dialog:legal.source.review.*`*, `dialog:legal.source.recordText`, `dialog:legal.source.compareOf`, `dialog:legal.source.*Of`*, `dialog:legal.source.correctOf@SourcePage` | dialog | in it | |
 | | `dialog:legal.source.*`* | question | in it | |
@@ -583,16 +582,17 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:PartsOfTheCenter` | dialog | in it | |
 | | `filter:HowOften` | filter | in it | |
 | | `part:legal/settings/NeededFromOutside`*, `part:legal/settings/PartsOfTheCenter`, `part:legal/settings/TwoPeople`, `part:legal/settings/WhatStaysOwed`* | part | in it | |
-| ····· | `web:legal.jurisdictions` | T3 Register | `/legal/jurisdictions` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···· | `web:legal.jurisdictions` | T3 Register | `/legal/jurisdictions` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:legal.place.add` | dialog | in it | |
-| ····· | `web:legal.rules` | T3 Register | `/legal/rules` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| ····· | `web:legal.rules` | T3 Register | `/legal/rules` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `dialog:legal.law.bringIn` | dialog | in it | |
 | | `part:legal/law/BringPack` | part | in it | |
+| | `part:legal/law/LawGrid`* | table | in it | |
 | ····· | `web:legal.sources` | T3 Register | `/legal/sources` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `tabs:FoundPages.state`, `tabs:ChangeFeed.shown`, `tabs:SourcesPage.part` | tabs | in it | |
 | | `dialog:legal.lawSearch.company.form`, `dialog:legal.lawSearch.company.ask`, `dialog:legal.lawSearch.rules.form`, `dialog:legal.lawSearch.sites.add`*, `dialog:legal.lawSearch.sites.removeOf`, `dialog:legal.source.signFor`, `dialog:legal.source.askToSignFor`, `dialog:SettledEarlier.versions`*, `dialog:legal.source.add` | dialog | in it | |
 | | `filter:FoundPages`, `filter:SourceTable` | filter | in it | |
-| | `part:legal/search/CompanySearch`, `part:legal/search/SearchRules`, `part:legal/source/ChangeFeed`, `part:legal/source/DisagreeingRules`, `part:legal/source/PlacesSigned`, `part:legal/source/SettledEarlier`*, `part:legal/source/TextsAskedFor`*, `part:legal/source/UncomparedTexts` | part | in it | |
+| | `part:legal/search/CompanySearch`, `part:legal/search/SearchRules`, `part:legal/source/ChangeFeed`, `part:legal/source/DisagreeingRules`, `part:legal/source/PlacesSigned`, `part:legal/source/SettledEarlier`*, `part:legal/source/TextsAskedFor`*, `part:legal/source/UncomparedTexts`, `part:legal/source/WatchLanes`* | part | in it | |
 | | `part:legal/source/SourceTable` | table | in it | |
 | ····j | `web:legal.tax` | T3 Register | `/legal/tax` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:admin.tax.title`, `dialog:admin.tax.assignTitle` | dialog | in it | |
@@ -1564,7 +1564,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `filter:TableBlock` | filter | components/enterprise/blocks/TableBlock.vue, on 12 pages |  |
 | ····· | `form:FormAndEffect` | form | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |
 | ····· | `panel:FormAndEffect` | panel | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |
-| ····· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 231 pages |  |
+| ····· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 232 pages |  |
 | ····· | `form:ActDialog` | form | components/legal/ActDialog.vue, on 287 pages |  |
 | ····· | `filter:EntityPicker` | filter | components/legal/EntityPicker.vue, on 137 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `filter:PeriodPicker` | filter | components/legal/PeriodPicker.vue, on 137 pages, not reached: its page has more to press than one visit presses |  |

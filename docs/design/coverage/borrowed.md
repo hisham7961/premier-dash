@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The design is the Control Room alone
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 213 | 823 | 265 |
+| Ruled paper (`paper`) | 214 | 826 | 268 |
 | A flow in bands (`flow`) | 36 | 342 | 89 |
 | A heading that states the finding (`finding`) | 40 | 85 | 35 |
-| Any of the three | 289 | 988 of 3315 | 327 |
+| Any of the three | 290 | 991 of 3318 | 330 |
 
 ## Where mending reaches furthest
 
@@ -17,9 +17,9 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/drawing.dart:496`: a shape with edges that curve (239 lines)
 - paper, `screens/legal/searched_list.dart:678`: a line over each row (192 lines)
 - paper, `components/charts/ChartFrame.vue:131`: .drawn__table :is(th, td) has a line of its own (161 lines)
-- paper, `components/layout/SheetPart.vue:37`: .part + .part has a line of its own (120 lines)
+- paper, `components/layout/SheetPart.vue:37`: .part + .part has a line of its own (121 lines)
 - paper, `components/layout/NeedsYou.vue:98`: .needs__others li + li has a line of its own (100 lines)
-- paper, `components/layout/LeadArea.vue:132`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (90 lines)
+- paper, `components/layout/LeadArea.vue:132`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (91 lines)
 - paper, `screens/legal/paper_pieces.dart:632`: a line between one row and the next (61 lines)
 - flow, `components/charts/Network.vue:109`: a shape with edges that curve (44 lines)
 - flow, `components/charts/Network.vue:119`: a shape with edges that curve (44 lines)
@@ -319,7 +319,7 @@ Built of the new parts, and not finished:
 
 And 31 that wait for their redesign.
 
-## Legal and compliance (273 of 786 lines)
+## Legal and compliance (276 of 789 lines)
 
 Built of the new parts, and not finished:
 
@@ -346,6 +346,7 @@ Built of the new parts, and not finished:
 - `web:legal.redacted-copy`: paper ×1; first pages/legal/RedactedCopyPage.vue:214
 - `web:legal.onboarding.steps`: finding ×1, paper ×1; first pages/legal/OnboardingStepsPage.vue:130
 - `web:legal.duty`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:legal.jurisdiction`: paper ×3; first components/legal/law/RuleLines.vue:61
 - `web:legal.taxLedger.register`: paper ×3; first components/layout/LeadArea.vue:132
 - `web:legal.risk`: paper ×1; first components/layout/SheetPart.vue:37
 - `web:legal.case`: paper ×1; first components/layout/SheetPart.vue:37
@@ -355,6 +356,8 @@ Built of the new parts, and not finished:
 - `web:legal.status`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:legal.calendar`: paper ×2; first components/legal/calendar/AgendaDays.vue:117
 - `web:legal.settings`: paper ×4; first components/legal/settings/HowOften.vue:49
+- `web:legal.rules`: paper ×1; first components/layout/LeadArea.vue:132
+- `web:legal.sources`: paper ×3; first components/legal/source/SettledEarlier.vue:73
 - `web:legal.tax`: paper ×3; first components/layout/LeadArea.vue:132
 - `web:legal.taxPosition`: paper ×3; first components/layout/LeadArea.vue:132
 - `web:legal.otherTaxes`: paper ×1; first components/layout/LeadArea.vue:132
