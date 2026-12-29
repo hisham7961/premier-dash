@@ -97,6 +97,8 @@ const form = computed(() => (stands.value ? 'step' : 'plain'));
 
 <style scoped>
 .opening { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+/* How wide a piece asks to be is for a grid of twelve. */
+.opening > .opening__band { grid-column: auto; }
 .opening__lead { container-type: inline-size; }
 .opening__top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-4) var(--space-6); }
 .opening__answer { flex: 1 0 auto; max-inline-size: 100%; }
@@ -115,6 +117,7 @@ const form = computed(() => (stands.value ? 'step' : 'plain'));
 .opening__facts dd { margin: var(--space-1) 0 0; font-size: var(--type-4); }
 .opening__facts .opening__small, .opening__small { margin: var(--space-1) 0 0; color: var(--text-3); font-size: var(--type-0); line-height: var(--leading-body); }
 .opening__drawing { margin-block-start: auto; padding-block-start: var(--space-5); }
+.opening__drawing:has(.long) { flex: 1 1 auto; }
 .opening__facts :deep(a) { color: inherit; text-decoration-color: var(--edge); text-underline-offset: 0.3em; }
 .opening__why { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); color: var(--text-3); font-size: var(--type-1); }
 .opening__why:not(:has(*)) { display: none; }

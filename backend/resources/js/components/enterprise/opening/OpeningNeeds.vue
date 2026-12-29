@@ -61,7 +61,7 @@ const hidden = computed(() => all.value.length - 1 - FIRST);
 </script>
 
 <template>
-  <Tile :class="{ 'needs-of--whole': block.kind === 'rows' && block.isWhole }" :title="figure?.label ?? words(block.title)" rank="signal" :wide="12" :to="first?.link" :grips="grips">
+  <Tile :class="{ 'needs-of--one': figure && others.length === 0 && facts.length === 0, 'needs-of--whole': block.kind === 'rows' && block.isWhole }" :title="figure?.label ?? words(block.title)" rank="signal" :wide="12" :to="first?.link" :grips="grips">
     <p v-if="figure" class="needs-of__figure big"><BigFigure :metric="figure.value" /></p>
     <p v-if="figure?.note" class="needs-of__more">{{ isolateFigures(figure.note) }}</p>
     <template v-if="first">
@@ -82,6 +82,7 @@ const hidden = computed(() => all.value.length - 1 - FIRST);
 /* On a coloured block the mark is told by its shape and its word, in the ink of the block. */
 .needs-of__tone { margin-inline-end: var(--space-1); color: inherit; vertical-align: middle; }
 .needs-of__figure { margin: 0 0 var(--space-3); font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.needs-of--one .needs-of__first { margin-block-start: auto; }
 .needs-of__under { display: block; font-size: var(--type-0); }
 .needs-of__first { margin: 0; font-size: var(--type-3); line-height: var(--leading-head); font-weight: var(--weight-name); overflow-wrap: anywhere; }
 .needs-of__first--long { font-size: var(--type-2); line-height: var(--leading-body); }

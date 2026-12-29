@@ -71,6 +71,13 @@ const shown = computed(() => all.value.filter((one) => !nothings.value.includes(
 
 <style scoped>
 .long { display: grid; gap: var(--space-3); container-type: inline-size; }
+/* A few bars part the height that a tall piece leaves them, and grow with it up to a measure. */
+@media (min-width: 900px) {
+    .long { display: flex; flex-direction: column; }
+    .long__all { flex: 1 1 auto; grid-auto-rows: minmax(min-content, 88px); align-content: center; }
+    .long .long__track { block-size: 100%; min-block-size: 30px; max-block-size: 52px; }
+    .long .long__track--none { block-size: 0; min-block-size: 0; }
+}
 .long__measure, .long__none { margin: 0; color: var(--text-3); font-size: var(--type-0); line-height: var(--leading-body); }
 .long__unknown { display: flex; align-items: center; gap: var(--space-2); }
 .long__unknown i { flex: none; inline-size: 34px; block-size: 14px; border-radius: var(--corner-mark); background: repeating-linear-gradient(135deg, var(--text-3) 0 1.5px, transparent 1.5px 5px); }

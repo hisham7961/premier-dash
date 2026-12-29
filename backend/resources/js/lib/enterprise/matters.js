@@ -46,6 +46,8 @@ export const OPENINGS = {
     'marketing.claims': { drawn: 'figures' },
     'marketing.creatives': { waits: { of: 'tired', tone: 'watch', says: ['often', 'clicks', 'cost'] } },
     'marketing.funnel': { lead: 'store_order_count', drawn: { kind: 'way', of: ['ads', 'site'] }, isFigures: true },
+    // Where it cannot be said yet the sentence that says so is the answer, and what may be asked instead stands beside it.
+    'marketing.scaling': { isSaidFirst: 'advice' },
     'marketing.seasons': { register: 'coming', days: 'from' },
     'marketing.customers': { lead: 'new', drawn: { kind: 'parts', tiles: ['new', 'again'] } },
     'commerce.audit': { lead: 'open', signal: 'wrong', waits: { of: 'findings', tone: 'act', says: ['why', 'worth'] }, beside: ['to_finance', 'to_commerce'], drawn: { table: 'findings', by: 'worth', most: 6 } },

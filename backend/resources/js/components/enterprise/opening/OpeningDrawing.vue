@@ -226,6 +226,8 @@ const table = computed(() => {
 
 <style scoped>
 .drawn { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.drawn:has(> .long) { display: flex; flex-direction: column; }
+.drawn > :deep(.long) { flex: 1 1 auto; }
 .drawn__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-4); }
 .drawn__title { margin: 0; color: var(--text-2); font-size: var(--type-1); font-weight: var(--weight-word); line-height: var(--leading-head); }
 .drawn__unit { margin-inline-start: var(--space-2); color: var(--text-3); font-size: var(--type-0); }
