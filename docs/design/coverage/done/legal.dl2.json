@@ -163,5 +163,294 @@
         "looked": "dl2, in the browser and in the test of the page"
       }
     }
+  },
+  "web:legal.rule": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-29",
+      "question": "What does this rule lay down and on whom, does it bind yet, and what keeps it from binding?",
+      "leads": "The rule as a clause: on whom it falls, a stem, and what it lays down as the large figure, with its standing, its days and the way to force as a bar of steps under it. Beside it on lime the next step with its act; in force, the day it has held since and who put it there; replaced, the version that holds now.",
+      "why": "The head of facts, the list of eleven steps and five boxes of one sentence each became one clause and one sheet. The step that is next left the list for the signal, where its button is. That a model wrote it is a block of its own with how sure it was. What the rule reads and its other versions went into the margin; the cases, the texts and the bench to try it on are parts of the sheet, and the whole way stands in it as stations."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:legal.law.cite": {
+        "words": "Opens from the part of the texts, and from the signal when citing is the next step",
+        "looked": "dl2 opened it in the browser from the part"
+      },
+      "dialog:legal.law.unciteOf": {
+        "words": "From the row of the text, as it was",
+        "looked": "dl2: not opened; the invented rule that has a text is in force and may not change"
+      },
+      "dialog:legal.law.answerFor": {
+        "words": "From the signal, where the step is named and what it asks is said above the button",
+        "looked": "dl2 opened it in the browser"
+      },
+      "steps:RuleLead": {
+        "words": "The steps are a bar in the lead, one stretch a step, solid where done and lime where it stands; their names, who took each and when are the stations of the sheet",
+        "looked": "dl2, in the pictures of a draft, a rule in force and a replaced one"
+      },
+      "part:legal/law/TextsBehind": {
+        "words": "A part of the sheet; how far the texts were checked is said once where every text says the same",
+        "looked": "dl2, in the pictures and in the test of the page"
+      },
+      "part:legal/law/TryRule": {
+        "words": "A part of the sheet; its answer stands beside a line and in no box",
+        "looked": "dl2, in the pictures"
+      }
+    }
+  },
+  "web:legal.sources": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-29",
+      "question": "Is the law being read where it is published, and what changed there that nobody has decided on?",
+      "leads": "How many sources were read in time, over a lane for each watched source from its last reading to today with the day the next was due as a post; what is late, out of reach or unwatched is a press that narrows the list. Beside it on lime the texts that changed and wait.",
+      "why": "The count of states and the table of changes became the lanes and the block of what waits. Rules that contradict each other, texts nobody compared, the places somebody signed for and the list follow in that order; what was found by itself and where it is looked for stay parts behind the tabs of the page."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "tabs:SourcesPage.part": "The three parts stay tabs, because one asks nothing for another and each is read alone",
+      "tabs:ChangeFeed.shown": "Waiting, accepted and refused are a switch in the head of the lime block",
+      "tabs:FoundPages.state": "As it was; this part was not laid out anew",
+      "filter:FoundPages": "As it was; this part was not laid out anew",
+      "filter:SourceTable": "State and kind stand over the list; a press on a line of the lead sets the state",
+      "dialog:legal.source.add": {
+        "words": "Opens from the head of the lead",
+        "looked": "dl2 opened it in the browser"
+      },
+      "dialog:legal.source.signFor": {
+        "words": "From the row of the place",
+        "looked": "dl2: not opened; the tour presses it"
+      },
+      "dialog:legal.source.askToSignFor": {
+        "words": "From the row of the place",
+        "looked": "dl2: not opened; the tour presses it"
+      },
+      "dialog:SettledEarlier.versions": {
+        "words": "As it was",
+        "looked": "dl2: not opened; nothing was settled earlier in the invented world"
+      },
+      "dialog:legal.lawSearch.company.form": {
+        "words": "As it was, behind the third tab",
+        "looked": "dl2: not opened"
+      },
+      "dialog:legal.lawSearch.company.ask": {
+        "words": "As it was, behind the third tab",
+        "looked": "dl2: not opened"
+      },
+      "dialog:legal.lawSearch.rules.form": {
+        "words": "As it was, behind the third tab",
+        "looked": "dl2: not opened"
+      },
+      "dialog:legal.lawSearch.sites.add": {
+        "words": "As it was, behind the third tab",
+        "looked": "dl2: not opened"
+      },
+      "dialog:legal.lawSearch.sites.removeOf": {
+        "words": "As it was, behind the third tab",
+        "looked": "dl2: not opened"
+      },
+      "part:legal/source/WatchLanes": {
+        "words": "New: the drawing of the lead",
+        "looked": "dl2, in the pictures"
+      },
+      "part:legal/source/ChangeFeed": {
+        "words": "The block on lime",
+        "looked": "dl2, in the pictures and in the test of the page"
+      },
+      "part:legal/source/DisagreeingRules": {
+        "words": "Pairs by place under the first window; they still stand as boxes within a box",
+        "looked": "dl2, in the pictures"
+      },
+      "part:legal/source/UncomparedTexts": {
+        "words": "As it was",
+        "looked": "dl2, in the pictures"
+      },
+      "part:legal/source/TextsAskedFor": {
+        "words": "As it was",
+        "looked": "dl2: nothing is asked for in the invented world"
+      },
+      "part:legal/source/SettledEarlier": {
+        "words": "As it was",
+        "looked": "dl2: nothing of it in the invented world"
+      },
+      "part:legal/source/PlacesSigned": {
+        "words": "The table of places, with those that have nothing on record as names under it",
+        "looked": "dl2, in the pictures"
+      },
+      "part:legal/source/SourceTable": {
+        "words": "The list, last on the page",
+        "looked": "dl2, in the pictures"
+      },
+      "part:legal/search/CompanySearch": {
+        "words": "As it was, behind the third tab",
+        "looked": "dl2: not looked at"
+      },
+      "part:legal/search/SearchRules": {
+        "words": "As it was, behind the third tab",
+        "looked": "dl2: not looked at"
+      }
+    },
+    "exceptions": [
+      {
+        "what": "the parts 'found by itself' and 'where it is looked for'",
+        "why": "They were not laid out anew: they wear the new parts and keep their old order."
+      }
+    ]
+  },
+  "web:legal.source": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-29",
+      "question": "Is this source read in time, has it changed, and what of it is on record?",
+      "leads": "How its reading stands in words, over one lane of days from the last reading to today with a post where the next is due, and every reading under it. Beside it on lime the change that waits, or else what the source is.",
+      "why": "Five boxes under a head became a first window and one sheet. The changes left their table: what waits is on the signal with its way in, what was settled is a part of the sheet. Last read and how often are the captions of the lane. What the source is became a block of sky with the act that corrects it; texts, copies and how it is looked after are parts of one sheet."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:legal.source.correctOf@SourcePage": {
+        "words": "Opens from the block that says what the source is",
+        "looked": "dl2: not opened"
+      },
+      "dialog:legal.source.recordText": {
+        "words": "From the head of the texts",
+        "looked": "dl2 opened it in the browser"
+      },
+      "dialog:legal.source.compareOf": {
+        "words": "From the row of the text",
+        "looked": "dl2: not opened; the test of the page opens it"
+      },
+      "dialog:legal.source.*Of": {
+        "words": "From the row of the text",
+        "looked": "dl2: not opened; the test of the page opens them"
+      },
+      "dialog:legal.source.nameReader": {
+        "words": "From the row of who gets its changes",
+        "looked": "dl2: not opened; the test of the page opens it"
+      },
+      "dialog:legal.source.*": {
+        "words": "From the row of the network",
+        "looked": "dl2: not opened"
+      },
+      "dialog:legal.source.review.*": {
+        "words": "From the row that says whether it may be quoted",
+        "looked": "dl2: not opened; the test of the page opens it"
+      },
+      "dialog:legal.lawSearch.one.takeUp": {
+        "words": "As it was, on a source that was found and not entered",
+        "looked": "dl2: not opened; no such source was looked at"
+      },
+      "dialog:legal.lawSearch.one.setAside": {
+        "words": "As it was",
+        "looked": "dl2: not opened"
+      },
+      "part:legal/source/ReadingLane": {
+        "words": "New: the drawing of the lead",
+        "looked": "dl2, in the pictures of a source read in time and of one never read"
+      },
+      "part:legal/source/Looks": {
+        "words": "Came up from the foot of the page into the lead, under the lane",
+        "looked": "dl2, in the pictures"
+      },
+      "part:legal/source/SourceFacts": {
+        "words": "New: the facts on the block of sky, with the address",
+        "looked": "dl2, in the pictures"
+      },
+      "part:legal/source/TextsOnRecord": {
+        "words": "The first part of the sheet, its table to the edges",
+        "looked": "dl2, in the pictures and in the test of the page"
+      },
+      "part:legal/source/Copies": {
+        "words": "A part of the sheet",
+        "looked": "dl2, in the pictures"
+      },
+      "part:legal/source/SourceCare": {
+        "words": "A part of the sheet, its three rows without a ground of their own",
+        "looked": "dl2, in the pictures and in the test of the page"
+      },
+      "part:legal/search/FoundSource": {
+        "words": "As it was: for a source found by itself it is still the whole first window",
+        "looked": "dl2: not looked at"
+      }
+    },
+    "exceptions": [
+      {
+        "what": "a source that was found by itself and not taken up",
+        "why": "Its page is still what the search made it; it was not laid out anew here."
+      }
+    ]
+  },
+  "web:legal.change": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-29",
+      "question": "What does the text say now that it did not, what does that mean, and what do I decide?",
+      "leads": "The two texts as one paper on the leading piece: how much differs as its first line, each passage with what went out struck and what came in marked. Beside it on lime how the change is read and the act of this reader: say what changed, accept or refuse.",
+      "why": "The head of four facts over a table of passages became the paper itself. What it means was the third box down with its button at the far edge and is the signal now, with the standing as its largest word. Where it was found and with whom it lies is a block of sky. What to do about it comes first in the sheet, before whom it concerns and the work about it."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:legal.change.correct": {
+        "words": "From the signal; while nobody has read it, it is the one act there",
+        "looked": "dl2 opened it in the browser"
+      },
+      "dialog:legal.change.ask": {
+        "words": "From the signal",
+        "looked": "dl2: not opened; the test of the page opens it"
+      },
+      "dialog:legal.change.accept": {
+        "words": "From the signal, first of two",
+        "looked": "dl2: not opened; the test of the page opens it"
+      },
+      "dialog:legal.change.refuse": {
+        "words": "From the signal, second of two",
+        "looked": "dl2: not opened; the test of the page opens it"
+      },
+      "dialog:legal.change.recordNew": {
+        "words": "From its row in what to do",
+        "looked": "dl2: not opened; the test of the page opens it"
+      },
+      "dialog:legal.change.propose": {
+        "words": "From the head of what to do",
+        "looked": "dl2: not opened; the test of the page opens it"
+      },
+      "dialog:legal.change.followOf": {
+        "words": "From the row of the rule",
+        "looked": "dl2: not opened; the test of the page opens it"
+      },
+      "dialog:legal.change.leaveOf": {
+        "words": "From the row of the rule",
+        "looked": "dl2: not opened; the test of the page opens it"
+      },
+      "panel:ChangePage": {
+        "words": "What an assistant makes of the change stands under the paper behind a broken line, named as that",
+        "looked": "dl2, in the test of the page; the invented change has none"
+      },
+      "part:legal/source/ChangeReading": {
+        "words": "It is the piece beside the paper now, on lime while it waits for this reader and on graphite once it is settled",
+        "looked": "dl2, in the pictures and in the test of the page"
+      },
+      "part:legal/source/WhatToDo": {
+        "words": "The first part of the sheet, rows without a ground of their own",
+        "looked": "dl2, in the pictures and in the test of the page"
+      },
+      "part:legal/source/WhomItConcerns": {
+        "words": "A part of the sheet; what it would cost opens under the company asked about",
+        "looked": "dl2, in the pictures"
+      }
+    }
   }
 }

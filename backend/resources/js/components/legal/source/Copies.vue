@@ -6,7 +6,7 @@
 import { computed, ref } from 'vue';
 import BringText from './BringText.vue';
 import DataTable from '../../DataTable.vue';
-import PageSection from '../../PageSection.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import ReadWords from './ReadWords.vue';
 import ResourceState from '../../ResourceState.vue';
 import StatusChip from '../../StatusChip.vue';
@@ -41,8 +41,8 @@ const open = (row) => { reading.value = { title: inOneLine([inLocale(props.sourc
 </script>
 
 <template>
-  <PageSection :title="t('legal.source.copiesIn')" :subtitle="!source.text_is_permitted ? t('legal.source.copyNotAllowed') : null" :framed="rows.length > 0">
-    <template v-if="mayBring && source.text_is_permitted" #actions>
+  <SheetPart :title="t('legal.source.copiesIn')" :note="!source.text_is_permitted ? t('legal.source.copyNotAllowed') : null" :flush="rows.length > 0" :beside="rows.length === 0">
+    <template v-if="mayBring && source.text_is_permitted" #acts>
       <UiButton size="sm" @click="bringing = source">{{ t('legal.source.bring') }}</UiButton>
     </template>
     <ResourceState :resource="copies" :rows="3">
@@ -62,11 +62,11 @@ const open = (row) => { reading.value = { title: inOneLine([inLocale(props.sourc
     </ResourceState>
     <ReadWords :text="reading" @close="reading = null" />
     <BringText :source="bringing" @close="bringing = null" @brought="emit('changed')" />
-  </PageSection>
+  </SheetPart>
 </template>
 
 <style scoped>
-.under { display: block; font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
+.under { display: block; font-size: var(--type-0); font-weight: var(--weight-text); line-height: var(--leading-body); color: var(--text-2); overflow-wrap: anywhere; }
 .flag { display: block; margin-block-start: var(--space-1); }
-.none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 </style>

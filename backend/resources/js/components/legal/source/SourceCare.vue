@@ -7,7 +7,7 @@
  */
 import { computed, ref } from 'vue';
 import ActForm from '../ActForm.vue';
-import PageSection from '../../PageSection.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import RefusalNote from '../RefusalNote.vue';
 import UiButton from '../../UiButton.vue';
 import { legalSources as api, legalWork } from '../../../api/endpoints.js';
@@ -122,7 +122,7 @@ const form = computed(() => {
 </script>
 
 <template>
-  <PageSection :title="t('legal.source.care')">
+  <SheetPart :title="t('legal.source.care')" beside>
     <dl class="care">
       <div v-for="row in rows" :key="row.key" class="care__row">
         <dt>{{ row.label }}</dt>
@@ -137,18 +137,18 @@ const form = computed(() => {
     </dl>
     <RefusalNote :reasons="refusals" />
     <ActForm v-if="form" open v-bind="form" @close="doing = null" @done="emit('changed')" />
-  </PageSection>
+  </SheetPart>
 </template>
 
 <style scoped>
-.care { margin: 0; background: var(--surface); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); }
-.care__row { display: grid; gap: var(--space-1) var(--space-4); padding: var(--space-3) var(--space-4); }
-.care__row + .care__row { border-block-start: 1px solid var(--border); }
-.care dt { color: var(--text-muted); }
-.care dd { margin: 0; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
-.care__note { display: block; font-size: var(--type-1); color: var(--text-muted); }
+.care { display: grid; gap: var(--space-3); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.care__row { display: grid; gap: var(--space-1) var(--space-4); }
+.care dt { color: var(--text-2); }
+.care dd { margin: 0; min-width: 0; font-weight: var(--weight-name); color: var(--text); overflow-wrap: anywhere; }
+.care__note { font-weight: var(--weight-text); }
+.care__note { display: block; font-size: var(--type-1); color: var(--text-2); }
 .care__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 @media (min-width: 720px) {
-    .care__row { grid-template-columns: minmax(0, 13rem) minmax(0, 1fr) auto; align-items: center; min-height: 58px; }
+    .care__row { grid-template-columns: minmax(0, 13rem) minmax(0, 1fr) auto; align-items: center; }
 }
 </style>
