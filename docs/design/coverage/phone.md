@@ -4,7 +4,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 
 Counts of everything are in `web.md`.
 
-## Entrance (13 lines, 10 surfaces within them)
+## Entrance (13 lines, 11 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -18,7 +18,7 @@ Counts of everything are in `web.md`.
 | ····· | `phone:SetupScreen` | screen | screens/setup_screen.dart |  |
 | | `phoneform:setup_screen` | form | in it | |
 | ····· | `phone:ShellScreen` | screen | screens/shell_screen.dart | empty, refused, waiting |
-| | `phonepart:PlaceBar`*, `phonepart:PlaceKey`*, `phonepart:WhoseKey`*, `phonepart:Dock`*, `phonepart:WaysList`*, `phonepart:WaitingCount`*, `phonepart:CompanySwitch`* | part | in it | |
+| | `phonepart:PlaceBar`*, `phonepart:AskDisc`*, `phonepart:PlaceKey`*, `phonepart:WhoseKey`*, `phonepart:Dock`*, `phonepart:WaysList`*, `phonepart:WaitingCount`*, `phonepart:CompanySwitch`* | part | in it | |
 | ····· | `phone:UnreachedScreen` | screen | screens/unreached_screen.dart |  |
 | ····· | `phone:UpdateScreen` | screen | screens/update_screen.dart | refused |
 | ····· | `phone:WayBackScreen` | screen | screens/way_back_screens.dart, not reached: no address and no press led to it | empty, sending, refused |
@@ -26,7 +26,7 @@ Counts of everything are in `web.md`.
 | ····· | `phoneform:login_screen` | form | screens/login_screen.dart, on 2 pages |  |
 | ····· | `phoneform:way_back_screens` | form | screens/way_back_screens.dart, on 2 pages |  |
 
-## Dashboard and analysis (33 lines, 24 surfaces within them)
+## Dashboard and analysis (33 lines, 25 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -35,7 +35,7 @@ Counts of everything are in `web.md`.
 | ····· | `phone:RowSheet` | sheet | kit/rows.dart, not reached: its screen was not opened | empty |
 | ····· | `phone:ConcentrationScreen` | screen | screens/concentration_screen.dart | loading, error, forbidden, offline, old, empty, refused |
 | ····· | `phone:DashboardScreen` | screen | screens/dashboard_screen.dart | loading, error, forbidden, offline, old, empty, refused, waiting |
-| | `phonepart:Parts`*, `phonepart:Span`*, `phonepart:Bento`*, `phonepart:Aside`*, `phonepart:Swipe`*, `phonepart:Matters`*, `phonepart:LeadShape`* | part | in it | |
+| | `phonepart:Parts`*, `phonepart:Course`*, `phonepart:WasNow`*, `phonepart:Capsules`*, `phonepart:River`*, `phonepart:Swipe`*, `phonepart:Matters`*, `phonepart:LeadShape`* | part | in it | |
 | ····· | `phone:DashboardsScreen` | screen | screens/dashboards_screen.dart | loading, error, forbidden, offline, old, empty, sending, refused |
 | | `phonepart:WidgetCard`*, `phonepart:PartOfAView`*, `phonepart:LegalBrief`*, `phonepart:TowerInShort`* | part | in it | |
 | ····· | `phone:screens/DecisionsScreen` | screen | screens/decisions_screen.dart | loading, error, forbidden, offline, old, empty |
@@ -134,7 +134,7 @@ Counts of everything are in `web.md`.
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| ····· | `phone:SalesScreen` | screen | screens/analytics_screens.dart | empty |
+| ····· | `phone:SalesScreen` | screen | screens/analytics_screens.dart | empty, refused |
 | ····· | `phone:OrdersScreen` | screen | screens/list_screens.dart | empty |
 
 ## Customers (2 lines, 0 surfaces within them)
@@ -148,7 +148,7 @@ Counts of everything are in `web.md`.
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| ····· | `phone:InventoryScreen` | screen | screens/analytics_screens.dart | empty |
+| ····· | `phone:InventoryScreen` | screen | screens/analytics_screens.dart | empty, refused |
 | ····· | `phone:screens/ProductsScreen` | screen | screens/list_screens.dart | empty |
 | ····· | `phone:StockScreen` | screen | screens/logistics_screens.dart | empty, sending, waiting |
 
@@ -536,7 +536,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonesheet:UnderWay.build` | gone | screens/legal/act_sheet.dart |  |
 | ····· | `phonesheet:DigestFact.showLinkOnce` | gone | screens/legal/adviser_pieces.dart |  |
 
-## Strategy (112 lines, 44 surfaces within them)
+## Strategy (112 lines, 45 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -615,7 +615,7 @@ Counts of everything are in `web.md`.
 | ····· | `phone:strategy/office/OfficeScreen` | screen | screens/strategy/office/meeting_screen.dart | empty, sending, refused, waiting |
 | | `phonesheet:Reports._add` | sheet | in it | |
 | ····· | `phone:strategy/office/TowerScreen` | screen | screens/strategy/office/tower_screen.dart | empty, sending, refused, waiting |
-| | `phonepart:TowerTile` | part | in it | |
+| | `phonepart:StandingDots`*, `phonepart:TowerTile` | part | in it | |
 | ····· | `phone:AnalysesScreen` | screen | screens/strategy/plans/analyses_screen.dart | waiting |
 | ····· | `phone:AnalysisScreen` | screen | screens/strategy/plans/analysis_screen.dart | empty |
 | | `phonepart:DrawnAnalysis`* | part | in it | |
