@@ -112,7 +112,7 @@ const steps = computed(() => {
             key: 'due',
             icon: 'calendar',
             label: invoice.days_overdue ? tn('invoices.daysOverdue', invoice.days_overdue) : t('invoices.dueOn', { when: formatDate(invoice.due_date, locale.value) }),
-            at: invoice.days_overdue ? 'none' : 'done',
+            at: invoice.days_overdue ? 'late' : 'done',
         },
         { key: 'settled', icon: 'payments', label: t(`invoices.paymentStates.${invoice.payment_state}`, {}, invoice.payment_state ?? '—'), at: SETTLED_AT[invoice.payment_state] ?? 'none' },
     ];
@@ -125,7 +125,7 @@ const steps = computed(() => {
 const columns = computed(() => {
     const line = [
         { key: 'description', label: terminology.term('product', t('orders.product')), primary: true, prose: true },
-        { key: 'quantity', label: t('orders.quantity'), align: 'end', numeric: true, sentence: true },
+        { key: 'quantity', label: t('orders.quantity'), align: 'end', numeric: true, sentence: true, beside: true },
     ];
 
     /*
@@ -137,7 +137,7 @@ const columns = computed(() => {
     if (!props.inList) line.push({ key: 'unit_price', label: inCurrency(t('orders.unitPrice')), align: 'end', numeric: true });
     line.push({ key: 'discount_percent', label: t('orders.discount'), align: 'end', numeric: true });
     line.push({ key: 'net_unit_price', label: inCurrency(t('orders.netUnitPrice')), align: 'end', numeric: true });
-    if (!props.inList) line.push({ key: 'subtotal', label: inCurrency(t('orders.subtotal')), align: 'end', numeric: true });
+    if (!props.inList) line.push({ key: 'subtotal', label: inCurrency(t('orders.subtotal')), align: 'end', numeric: true, sentence: true, figure: true });
     line.push({ key: 'tax', label: inCurrency(t('sales.tax')), align: 'end', numeric: true, sentence: true });
     line.push({ key: 'total', label: inCurrency(t('orders.totalWithTax')), align: 'end', numeric: true });
 
@@ -362,6 +362,8 @@ const raisedFrom = computed(() => (props.invoice.source_documents?.documents ?? 
 </template>
 
 <style scoped>
+/* What is noted here is read whole. */
+:deep(.note__lines) { white-space: normal; }
 .inv { display: grid; gap: var(--frame-gap); min-width: 0; }
 .inv__none, .inv__remarks { padding: var(--space-4) var(--table-inset); }
 .inv__note { margin-block-start: var(--space-2); }

@@ -98,12 +98,12 @@ const showsBilled = computed(() => props.order.invoice_status === 'to invoice');
 
 const columns = computed(() => {
     const list = [{ key: 'description', label: t('purchases.product'), primary: true, prose: true }];
-    list.push({ key: 'quantity', label: t('purchases.quantity'), align: 'end', numeric: true });
+    list.push({ key: 'quantity', label: t('purchases.quantity'), align: 'end', numeric: true, beside: true });
     if (showsReceived.value) list.push({ key: 'received', label: t('purchases.received'), align: 'end', numeric: true });
     if (showsBilled.value) list.push({ key: 'billed', label: t('purchases.billed'), align: 'end', numeric: true });
     if (showsPricing.value) {
         list.push({ key: 'unit_price', label: inCurrency(t('purchases.unitPrice')), align: 'end', numeric: true });
-        list.push({ key: 'subtotal', label: inCurrency(t('purchases.subtotal')), align: 'end', numeric: true });
+        list.push({ key: 'subtotal', label: inCurrency(t('purchases.subtotal')), align: 'end', numeric: true, figure: true });
     }
     return list;
 });
@@ -192,6 +192,8 @@ const bills = computed(() => (props.order.bills?.documents ?? []).map((one) => (
 </template>
 
 <style scoped>
+/* What is noted here is read whole. */
+:deep(.note__lines) { white-space: normal; }
 .po { display: grid; gap: var(--frame-gap); min-width: 0; }
 .po__withheld { padding: var(--space-4) var(--table-inset); }
 </style>

@@ -5,8 +5,7 @@
  *
  * A movement has no money on it, so nothing here pretends to a figure: what leads is the day it was scheduled for —
  * the only date a pending movement has — and where it stands. Lateness is the server's own count of days and stands
- * among the steps rather than in a banner above the record, because it is part of where the movement stands and not
- * news about it.
+ * at that day rather than in a banner above the record: it is said of the day and is no place on the way.
  */
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
@@ -54,7 +53,7 @@ const sourceFacts = computed(() => {
 });
 
 const told = computed(() => [
-    { key: 'scheduled', label: t('deliveries.scheduled'), value: formatDateTime(props.shipment.scheduled_at, locale.value) },
+    { key: 'scheduled', label: t('deliveries.scheduled'), value: formatDateTime(props.shipment.scheduled_at, locale.value), late: props.shipment.is_late ? tn('deliveries.daysLate', props.shipment.days_late ?? 0) : null },
     { key: 'completed', label: t('deliveries.completed'), value: props.shipment.completed_at ? formatDateTime(props.shipment.completed_at, locale.value) : t('deliveries.notYet') },
 ]);
 
@@ -78,25 +77,23 @@ const orderTo = computed(() => {
     return opens(order.kind === 'purchase' ? `/purchase-orders/${order.id}` : `/orders/${order.id}`);
 });
 
-/* Where it stands: that it is booked, the day it was due, and whether it has been carried out. */
+/*
+ * Where it stands: the states a movement goes through in Odoo, and the one it is in now lit. Odoo has two words for the second, which are one
+ * place on the way. One that was called off has no way on, and says only that. Which kind of movement it is stands in the head, and that it is
+ * late stands at the day it was due.
+ */
+const PLACES = [['draft'], ['confirmed', 'waiting'], ['assigned'], ['done']];
 const steps = computed(() => {
-    const shipment = props.shipment;
+    const { state } = props.shipment;
+    const at = PLACES.findIndex((words) => words.includes(state));
+    if (at < 0) return [{ key: 'state', label: t(`deliveries.states.${state}`, {}, state ?? '—'), at: 'off' }];
 
-    return [
-        { key: 'kind', icon: 'stock', label: t(`deliveries.kinds.${shipment.kind}`, {}, shipment.kind ?? '—'), at: 'done' },
-        {
-            key: 'due',
-            icon: 'calendar',
-            label: shipment.is_late ? tn('deliveries.daysLate', shipment.days_late ?? 0) : formatDate(shipment.scheduled_at, locale.value),
-            at: shipment.is_late ? 'none' : 'done',
-        },
-        {
-            key: 'state',
-            icon: 'deliveries',
-            label: t(`deliveries.states.${shipment.state}`, {}, shipment.state ?? '—'),
-            at: shipment.state === 'done' ? 'done' : (shipment.state === 'cancel' ? 'off' : 'none'),
-        },
-    ];
+    return PLACES.map((words, n) => ({
+        key: words[0],
+        icon: words[0] === 'done' ? 'deliveries' : null,
+        label: t(`deliveries.states.${n === at ? state : words[0]}`),
+        at: n < at || state === 'done' ? 'done' : (n === at ? 'here' : 'none'),
+    }));
 });
 
 const columns = computed(() => [

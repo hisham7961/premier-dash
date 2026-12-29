@@ -36,6 +36,7 @@ import MoneyText from '../components/MoneyText.vue';
 import ChangeBadge from '../components/ChangeBadge.vue';
 import EstimateMark from '../components/EstimateMark.vue';
 import RowNotes from '../components/RowNotes.vue';
+import RecordAway from '../components/records/RecordAway.vue';
 import StateBlock from '../components/StateBlock.vue';
 import StatusChip from '../components/StatusChip.vue';
 import CompanyChip from '../components/CompanyChip.vue';
@@ -437,7 +438,7 @@ watch(() => route.params.id, () => load());
 
 <template>
     <PageBody>
-        <StateBlock v-if="blocked" :state="error?.status === 404 ? 'missing' : state" page @retry="load" />
+        <RecordAway v-if="blocked" kind="product" :state="state" :error="error" page back="/products" :list="terminology.term('products', t('products.title'))" @retry="load" />
         <StateBlock v-else-if="!product" state="loading" page :rows="5" />
 
         <template v-else>
@@ -553,6 +554,10 @@ watch(() => route.params.id, () => load());
 </template>
 
 <style scoped>
+/* The signal stands for what wants somebody here; what is now on a chart is bone. */
+:deep(.tile) { --now: var(--bone); --on-now: var(--on-bone); --now-fill: var(--bone); }
+/* What is noted here is read whole. */
+:deep(.note__lines) { white-space: normal; }
 .left { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 0 var(--space-6); }
 .left__name { grid-column: 1 / -1; margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
 .left__figure { margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); white-space: nowrap; }

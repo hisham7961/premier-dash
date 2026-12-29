@@ -111,6 +111,8 @@ const members = computed(() => {
 
 const chosenSegment = computed(() => segments.value.find((row) => row.id === chosen.value) ?? null);
 
+const SCORES = ['recency', 'frequency', 'monetary'];
+
 const columns = computed(() => [
     { key: 'name', label: terminology.term('customer', t('customers.name')), sortable: false },
     { key: 'days', label: t('segments.daysSince'), align: 'end', numeric: true },
@@ -121,8 +123,7 @@ const columns = computed(() => [
         align: 'end',
         numeric: true,
     },
-    // The three chips are meaningless without saying which is which, and a legend under the
-    // table would be read after the chips rather than before them.
+    // Each score stands with its own name, so that the order they are read in says nothing by itself.
     { key: 'scores', label: t('segments.scoresColumn'), numeric: true },
 ]);
 
@@ -247,7 +248,7 @@ function bandFor(cuts, score, descending) {
                     <FigureText :value="row.revenue" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals, places)" :show-currency="false" />
                 </template>
                 <template #cell-scores="{ row }">
-                    <span class="scores num"><span v-for="(score, index) in [row.scores.recency, row.scores.frequency, row.scores.monetary]" :key="index">{{ score }}</span></span>
+                    <span class="scores"><span v-for="of in SCORES" :key="of"><small>{{ t(`segments.${of}`) }}</small>{{ ' ' }}<b class="num">{{ whole(row.scores[of]) }}</b></span></span>
                 </template>
             </DataTable>
                 </SheetPart>
@@ -266,6 +267,8 @@ function bandFor(cuts, score, descending) {
 </template>
 
 <style scoped>
+/* What is noted here is read whole. */
+:deep(.note__lines) { white-space: normal; }
 .segments { display: grid; gap: var(--space-4); min-width: 0; }
 /* What wants somebody ends on the line of the drawing beside it, and its figure is as large as that room. */
 .segments :deep(.gripping__beside > .needs) { flex: 1 1 auto; }
@@ -282,7 +285,8 @@ function bandFor(cuts, score, descending) {
 .sized { display: grid; grid-template-columns: 3rem minmax(0, 1fr); align-items: baseline; column-gap: var(--space-4); }
 .sized__money { justify-content: flex-start; color: var(--text-2); font-weight: 400; }
 .member { font-weight: 500; }
-.scores { display: inline-grid; grid-auto-flow: column; gap: var(--space-4); }
+.scores { display: inline-flex; gap: var(--space-4); white-space: nowrap; }
+.scores small { font-size: var(--type-0); color: var(--text-3); }
 .how summary { min-block-size: 44px; align-content: center; color: var(--text-2); cursor: pointer; }
 .how summary:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; border-radius: var(--corner-mark); }
 .how__intro { margin: 0 0 var(--space-4); color: var(--text-2); font-size: var(--type-1); max-width: 44rem; }

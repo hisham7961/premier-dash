@@ -8,8 +8,11 @@
  *       <SearchField .../> <UiField label="..."><UiSelect .../></UiField>
  *       <template #more><UiField .../></template>
  *     </FilterBar>
+ *
+ * The bar is one line. Where its controls do not fit beside what is typed they fold behind one button all together, and stand in rows of
+ * their own while it is pressed; what is set in them stands as a chip meanwhile.
  */
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import UiIcon from '../UiIcon.vue';
 import { formatNumber } from '../../lib/format.js';
 import { useFilterBar } from '../../composables/useNarrowing.js';
@@ -25,8 +28,45 @@ defineProps({
 const { t, locale } = useI18n();
 const more = ref(null);
 const controls = useFilterBar();
-const chosen = computed(() => [...controls].filter(({ el, said }) => said.value !== null && more.value?.contains?.(el.value))
+const bar = ref(null);
+const isFolded = ref(false);
+const isOpen = ref(false);
+/** What stands out of sight and is set. */
+const isAway = (el) => (more.value?.contains?.(el) ?? false) || (isFolded.value && !isOpen.value && !el?.matches?.("[type='search']"));
+const set = computed(() => [...controls].filter(({ said }) => said.value !== null));
+const chosen = computed(() => set.value.filter(({ el }) => isAway(el.value))
     .map((control) => ({ control, what: [control.label(), control.said.value].filter(Boolean).join(': ') })));
+
+/*
+ * Whether the bar holds in one line. It folds at the width at which something fell under it, or at which what the search looks in could no
+ * longer be read, and is tried again once there is more room.
+ */
+function isUnread(input) {
+    const pen = input?.placeholder ? document.createElement('canvas').getContext?.('2d') : null;
+    if (!pen) return false;
+    const drawn = getComputedStyle(input);
+    pen.font = `${drawn.fontWeight} ${drawn.fontSize} ${drawn.fontFamily}`;
+    return pen.measureText(input.placeholder).width > input.clientWidth - parseFloat(drawn.paddingInlineStart) - parseFloat(drawn.paddingInlineEnd);
+}
+let tooNarrow = 0;
+const folds = (one) => !one.querySelector?.("[type='search']") && one.matches?.('.field, .switch, .select, details');
+function measure() {
+    const el = bar.value;
+    if (!el?.clientWidth || isOpen.value) return;
+    if (isFolded.value) { if (el.clientWidth > tooNarrow) isFolded.value = false; return; }
+    const all = [...el.children].filter((one) => one.offsetHeight > 0 && !one.matches('.filters__chosen, .filters__clear, .filters__fold'));
+    if (all.filter(folds).length === 0 || all.length < 2) return;
+    if (isUnread(el.querySelector("[type='search']")) || all.some((one) => one.offsetTop >= all[0].offsetTop + all[0].offsetHeight)) { tooNarrow = el.clientWidth; isFolded.value = true; }
+}
+let sized = null;
+onMounted(() => {
+    measure();
+    if (typeof ResizeObserver === 'undefined' || !bar.value) return;
+    sized = new ResizeObserver(measure);
+    sized.observe(bar.value);
+});
+onBeforeUnmount(() => sized?.disconnect());
+watch([isFolded, () => controls.size], async () => { await nextTick(); measure(); }, { flush: 'post' });
 
 /** A press beside what floats closes it, and so does Escape, which leads back to the button. */
 function beside(event) {
@@ -43,7 +83,11 @@ onBeforeUnmount(() => document.removeEventListener?.('pointerdown', beside));
 </script>
 
 <template>
-  <div class="filters">
+  <div ref="bar" class="filters" :class="{ 'filters--folded': isFolded, 'is-open': isFolded && isOpen }">
+    <button v-if="isFolded" type="button" class="filters__fold" :aria-expanded="isOpen" :aria-label="t('records.filters')" @click="isOpen = !isOpen">
+      <UiIcon name="sliders" :size="18" /><span class="filters__word">{{ t('records.filters') }}</span>
+      <span v-if="set.length > 0" class="filters__set num">{{ formatNumber(set.length, { locale }) }}</span>
+    </button>
     <slot />
     <details v-if="$slots.more" ref="more" class="filters__more" @keydown.esc="onEscape">
       <summary>
@@ -100,7 +144,18 @@ onBeforeUnmount(() => document.removeEventListener?.('pointerdown', beside));
 .filters > :deep(.select) { flex: 0 1 auto; max-width: 280px; }
 .filters > :deep(.switch) { min-height: 44px; padding-inline: var(--space-4); border-radius: var(--corner-tile); background: var(--control-ground, var(--tile)); }
 
+/* Folded: what is typed, the button and the order keep the line; pressed, the rest stands in rows under them. */
+.filters--folded > :deep(.field:has(> [type='search'])) { order: -2; }
+.filters--folded > .filters__fold { order: -1; }
+.filters--folded:not(.is-open) > :deep(:is(.field:not(:has(> [type='search'])), .switch, .select)), .filters--folded:not(.is-open) > .filters__more { display: none; }
+.filters--folded.is-open::before { content: ''; order: 1; flex: 1 0 100%; block-size: 0; margin-block-start: calc(var(--space-2) * -1); }
+.filters--folded.is-open > :deep(:is(.field:not(:has(> [type='search'])), .switch, .select)), .filters--folded.is-open > .filters__more { order: 2; }
+.filters--folded > :is(.filters__chosen, .filters__clear) { order: 3; }
+.filters__fold[aria-expanded='true'] { background: var(--bone); color: var(--on-bone); }
+.filters__fold[aria-expanded='true'] .filters__set { background: var(--on-bone); color: var(--bone); }
+
 .filters__more { min-width: 0; }
+.filters__fold,
 .filters__more summary,
 .filters__chosen {
     display: inline-flex;
@@ -117,6 +172,7 @@ onBeforeUnmount(() => document.removeEventListener?.('pointerdown', beside));
     cursor: pointer;
 }
 .filters__more summary::before { content: none; }
+.filters__fold:not([aria-expanded='true']):hover,
 .filters__more summary:hover,
 .filters__more[open] summary { color: var(--text); background: var(--up); }
 .filters__set { min-width: 20px; padding-inline: var(--space-1); border-radius: var(--corner-pill); background: var(--bone); color: var(--on-bone); font-size: var(--type-0); text-align: center; }
@@ -138,11 +194,15 @@ onBeforeUnmount(() => document.removeEventListener?.('pointerdown', beside));
 }
 /* On a phone what is typed keeps the width, the choices stand two by two, and what is opened stands in the page. */
 @media (max-width: 640px) {
-    .filters > :deep(.field:has(> [type='search'])),
+    .filters:not(.filters--folded) > :deep(.field:has(> [type='search'])),
     .filters > :deep(.input) { flex-basis: 100%; }
+    .filters--folded > :deep(.field:has(> [type='search'])) { flex: 1 1 140px; }
+    .filters__word { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+    .filters--folded:not(.is-open) > :deep(.order) { display: none; }
+    .filters--folded.is-open > :deep(.order) { order: 2; flex: 1 1 100%; }
     .filters > :deep(.field:not(:has(> [type='search']))) { flex: 1 1 calc(50% - var(--space-2)); flex-flow: column; align-items: stretch; padding: var(--space-2) var(--space-2) 0 var(--space-4); padding-inline: var(--space-3) var(--space-1); }
     .filters > :deep(.field) > .field__label { font-size: var(--type-0); }
-    .filters > :deep(.field:not(:has(> [type='search']))) > :is(.select, .input) { min-height: 36px; max-width: none; padding-inline-start: 0; }
+    .filters > :deep(.field:not(:has(> [type='search']))) > :is(.select, .input) { min-height: 36px; max-width: none; padding-inline: 0 var(--space-6); text-overflow: ellipsis; }
     .filters > :deep(.select) { flex: 1 1 calc(50% - var(--space-2)); }
     .filters__more[open] { flex-basis: 100%; }
     .filters__rest { position: static; width: 100%; margin-block-start: var(--space-2); box-shadow: none; background: var(--tile); }

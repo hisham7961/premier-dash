@@ -19,6 +19,7 @@
  */
 import { computed, onMounted, watch } from 'vue';
 import NothingFound from '../components/records/NothingFound.vue';
+import RecordAway from '../components/records/RecordAway.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import FilterBar from '../components/legal/FilterBar.vue';
@@ -31,13 +32,15 @@ import ListAndReading from '../components/layout/ListAndReading.vue';
 import Register from '../components/layout/Register.vue';
 import RowLine from '../components/layout/RowLine.vue';
 import PaymentRecord from '../components/records/PaymentRecord.vue';
-import Beads from '../components/records/Beads.vue';
+import Counted from '../components/records/Counted.vue';
+import SortField from '../components/SortField.vue';
 import HeadFigure from '../components/records/HeadFigure.vue';
 import StateBlock from '../components/StateBlock.vue';
 import TablePager from '../components/TablePager.vue';
 import CompanyChip from '../components/CompanyChip.vue';
 import { analytics, records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
+import { useComing } from '../composables/useComing.js';
 import { useListQuery } from '../composables/useListQuery.js';
 import { useOpened } from '../composables/useOpened.js';
 import { useCounts } from '../composables/useCounts.js';
@@ -54,7 +57,7 @@ const filters = useFilterStore();
 
 const switchedOn = (value) => value === '1' || value === 1 || value === true;
 
-const { query, params, setPage, setPerPage, setFilter, isNarrowed, letAll } = useListQuery({
+const { query, params, setPage, setPerPage, setSort, setFilter, isNarrowed, letAll } = useListQuery({
     defaults: { sort: 'date', direction: 'desc' },
     aside: ['open'],
     onChange: () => load(),
@@ -75,14 +78,12 @@ const loose = useResource((signal) => records.payments({ reconciled: 0, per_page
 const looseCount = computed(() => loose.data.value?.meta?.total ?? null);
 
 /*
- * What came in and what went out, one bead for a payment, and among them those nobody has matched: each count is the endpoint's own, and
- * only the directions this reader may see are asked for.
+ * What came in and what went out, each with the endpoint's own count, and only the directions this reader may see are asked for.
  */
 const WAYS = [['inbound', 'azure', 'finance.view_receivables'], ['outbound', 'coral', 'finance.view_payables']].filter(([, , right]) => auth.can(right));
-const ways = useCounts(records.payments, Object.fromEntries(WAYS.flatMap(([way]) => [[way, { payment_type: way }], [`${way}Loose`, { payment_type: way, reconciled: 0 }]])));
+const ways = useCounts(records.payments, Object.fromEntries(WAYS.map(([way]) => [way, { payment_type: way }])));
 const groups = computed(() => WAYS.filter(([way]) => ways.counts.value[way] !== null).map(([way, hue]) => ({
     key: way, hue, name: t(`payments.${way}`), held: ways.counts.value[way],
-    part: { held: ways.counts.value[`${way}Loose`], hue: 'lime', name: t('payments.unmatched') },
 })));
 const type = computed({ get: () => query.payment_type ?? null, set: (way) => setFilter('payment_type', way) });
 const cash = useResource((signal) => analytics.finance({ ...filters.query, range: 'this_year' }, signal));
@@ -145,6 +146,14 @@ const typeOptions = computed(() => {
     return options.length > 1 ? [{ value: '', label: t('payments.allTypes') }, ...options] : options;
 });
 
+/** The orders the endpoint takes. The rows are lines, so what was a heading to press stands in the bar. */
+const sorts = computed(() => [
+    { key: 'date', label: t('payments.date') },
+    { key: 'amount', label: t('payments.amount') },
+    { key: 'partner', label: t('payments.partner'), first: 'asc' },
+    { key: 'number', label: t('payments.number') },
+]);
+
 const stateOptions = computed(() => [
     { value: '', label: t('payments.settledOnly') },
     ...['draft', 'in_process', 'paid', 'reconciled', 'posted', 'cancel', 'rejected'].map((key) => ({ value: key, label: t(`payments.states.${key}`, {}, key) })),
@@ -160,10 +169,15 @@ const stateOptions = computed(() => [
  * had already filled the line and pushed the word onto a third.
  */
 const standingOf = (row) => [
-    { word: t(row.payment_type === 'inbound' ? 'payments.inbound' : 'payments.outbound'), rests: true },
+    { word: t(row.payment_type === 'inbound' ? 'payments.inbound' : 'payments.outbound'), hue: row.payment_type === 'inbound' ? 'azure' : 'coral' },
     row.is_internal_transfer ? { word: t('payments.transfer'), rests: true } : null,
     row.is_internal_transfer === null ? t('payments.transferUnknown') : null,
 ].filter(Boolean);
+
+/** Whether Odoo has matched it, in a word with a short bar before it. */
+const goneOf = (row) => [row.is_reconciled ? { word: t('payments.lenses.matched'), at: 'done' } : { word: t('payments.unmatched'), at: 'none', waits: true }];
+
+const isComing = useComing(cash, loose, ways);
 
 const opened = useOpened('open', (id) => records.payment(id));
 const payment = computed(() => opened.data.value?.data ?? null);
@@ -192,11 +206,13 @@ watch(() => filters.query, () => { ways.load(); cash.load(); }, { deep: true });
             :exception="{ key: 'unmatched', label: t('payments.unmatched'), held: looseCount, lens: 'unmatched' }"
             :lenses="lenses"
             :on="on"
-            :drawn="t('records.inAndOut')"
+            opening="blocks"
+            second-hue="azure"
+            :coming="isComing"
             @lens="choose"
         >
-            <template v-if="groups.length" #drawing><Beads v-model="type" :label="t('records.inAndOut')" :groups="groups" :deep="8" :picks="groups.length > 1" :each="(n) => t('records.eachBead', { n })" /></template>
-            <template v-if="groups.length && collected" #second><HeadFigure :label="t('records.collectedThisYear')" :metric="collected" /></template>
+            <template v-if="groups.length" #drawing><Counted v-model="type" :label="t('records.inAndOut')" :parts="groups" :picks="groups.length > 1" /></template>
+            <template v-if="collected" #second><HeadFigure :label="t('records.collectedThisYear')" :metric="collected" /></template>
             <template #bar>
                 <FilterBar>
                     <UiField :label="t('app.search')">
@@ -208,6 +224,7 @@ watch(() => filters.query, () => { ways.load(); cash.load(); }, { deep: true });
                     <UiField :label="t('payments.state')">
                         <UiSelect :model-value="query.state ?? ''" :options="stateOptions" @update:model-value="setFilter('state', $event)" />
                     </UiField>
+                    <SortField :sort="query.sort" :direction="query.direction" :fields="sorts" @sort="setSort" />
                     <UiSwitch
                         :model-value="switchedOn(query.include_internal_transfers)"
                         :label="t('payments.includeTransfers')"
@@ -230,8 +247,7 @@ watch(() => filters.query, () => { ways.load(); cash.load(); }, { deep: true });
                         :mark="item.number"
                         :when="formatDate(item.date, locale)"
                         :day="item.date"
-                        :gone="[item.is_reconciled ? 'done' : 'none']"
-                        :gone-said="item.is_reconciled ? t('payments.reconciled') : t('payments.unmatched')"
+                        :gone="goneOf(item)"
                         :hue="item.payment_type === 'inbound' ? 'azure' : 'coral'"
                         :standing="standingOf(item)"
                         :figure-label="t('payments.amount')"
@@ -249,7 +265,7 @@ watch(() => filters.query, () => { ways.load(); cash.load(); }, { deep: true });
                 </template>
 
                 <template #reading="{ item }">
-                    <StateBlock v-if="opened.blocked.value" :state="opened.error.value?.status === 404 ? 'missing' : opened.state.value" @retry="opened.load" />
+                    <RecordAway v-if="opened.blocked.value" kind="payment" :state="opened.state.value" :error="opened.error.value" :list="t('payments.title')" @retry="opened.load" @back="opened.open.value = null" />
                     <StateBlock v-else-if="!payment || String(payment.id) !== String(item.id)" state="loading" :rows="5" />
                     <PaymentRecord v-else :payment="payment" in-list />
                 </template>
