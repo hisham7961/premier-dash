@@ -74,7 +74,7 @@ const days = computed(() => {
     return [...groups].map(([on, all]) => {
         const some = [...all].sort((row, other) => Number(other.isHeavy) - Number(row.isHeavy));
         const light = some.filter(({ isLight }) => isLight);
-        const isFolded = light.length > 1 && filters.weight !== 'minor';
+        const isFolded = light.length > 1 && filters.value.weight !== 'minor';
 
         return { on, name: day(on), isHeavy: some.some(({ isHeavy }) => isHeavy), some: isFolded ? some.filter(({ isLight }) => !isLight) : some, light: isFolded ? light : [] };
     });

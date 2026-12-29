@@ -20,15 +20,15 @@
       "by": "ds1",
       "on": "2026-12-29",
       "question": "Where are we found, and can everybody open it?",
-      "leads": "every site, account and name on one board with the mark of the last visit",
-      "why": "Two accounts that are gone were two rows like the others. The coral cross is seen before anything is read."
+      "leads": "a door for each site and account, lit where the last visit read it and crossed where nobody comes in, under how many of them were read",
+      "why": "A board and a table said the same eight things, and half the cells of the table were dashes. The doors answer the question, and the list says of each what it is and what was found there; whose it is stands only where it is not what most of them are."
     },
     "seen": {
       "by": "ds1",
       "on": "2026-12-29"
     },
     "with": {
-      "filter:AssetList": "Search, state and what to stand by, the rest folded, between the board and the list."
+      "filter:AssetList": "Search, state and what to stand by, the rest folded, between the doors and the list."
     }
   },
   "web:strategy.brand": {
@@ -122,15 +122,15 @@
       "by": "ds1",
       "on": "2026-12-29",
       "question": "How much of what we follow do we really see?",
-      "leads": "how many were seen on time of all, over a column of balls for each standing that narrows the list when it is pressed",
-      "why": "Five columns of dates had to be compared to know what is late. The amber part of a lane says it."
+      "leads": "how many were seen on time of all, as the one large figure over a column of balls for each standing",
+      "why": "The figure was a sentence like the others and the balls were beads in a tall black piece. A press on a column is the one filter now, the lanes have the first day and today over them, and what nobody is to look at stands as names at the end, because no day is missed there."
     },
     "seen": {
       "by": "ds1",
       "on": "2026-12-29"
     },
     "with": {
-      "filter:CoveragePage": "How it stands, also by pressing a column of the drawing."
+      "filter:CoveragePage": "A press on a column leaves only what is in it, and the press that takes it off stands over the list."
     }
   },
   "web:strategy.exclusions": {
@@ -419,15 +419,15 @@
       "by": "ds1",
       "on": "2026-12-29",
       "question": "How do we read the web, what does it cost, and does it work?",
-      "leads": "each way to the web as a road, whole where it is ready, broken off where something is missing, a trace where it is off",
-      "why": "Seven ways were seven rows with a chip, and eighteen sites a list as long. What costs money is told from what is free before anything is opened."
+      "leads": "seven roads to the web, whole where one is ready and broken off where something is missing; a press on a road opens it in full under them",
+      "why": "Seven cards with the same headings stood one under another, and what is wrong with one had to be looked for. One way is read at a time beside the public lists, and the sites that went wrong or were closed come first with their reason."
     },
     "seen": {
       "by": "ds1",
       "on": "2026-12-29"
     },
     "with": {
-      "dialog:strategy.fetch.lists.add": "Kind, name, address, then what it leads to.",
+      "dialog:strategy.fetch.lists.add": "The act stands in the head of the lists it adds to; kind, name, address, then what it leads to.",
       "dialog:strategy.fetch.lists.removeOne": "One sentence: what was read of it stays.",
       "dialog:strategy.fetch.sites.close": "The site, the reason, and whether its subdomains go with it.",
       "dialog:strategy.fetch.ways.*.name": "The service, its key and its price; without a price nothing is asked."

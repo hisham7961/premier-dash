@@ -1,12 +1,11 @@
 <script setup>
 /*
- * What is followed and how far it is really seen: a column for on time, late, never yet, refused and waiting, which can be pressed to see only
- * what is in it. What is seen on time is said of all of it, so that a list with gaps is never read as a full view. What nobody can open stands
- * on the signal. Then each thing up to today: when it was seen, and since when it should have been.
+ * How much of what is followed is really seen: the figure of all of it, so that a list with gaps is never read as a full view, and under it a
+ * column of balls for each standing. A press on one leaves only what is in it, and that is the one filter here. What nobody can open stands on
+ * the signal. Then each thing on the days up to now, and what nobody is to look at as names at the end, because no day is missed there.
  */
 import { computed } from 'vue';
 import CenterRegion from '../../../components/strategy/CenterRegion.vue';
-import FilterBar from '../../../components/legal/FilterBar.vue';
 import FirstFew from '../../../components/FirstFew.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
 import NeedsYou from '../../../components/layout/NeedsYou.vue';
@@ -17,8 +16,9 @@ import SeenLanes from '../../../components/strategy/look/SeenLanes.vue';
 import StandColumns from '../../../components/strategy/look/StandColumns.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import Tile from '../../../components/layout/Tile.vue';
-import UiField from '../../../components/UiField.vue';
-import UiSelect from '../../../components/UiSelect.vue';
+import StandMark from '../../../components/marks/StandMark.vue';
+import UiButton from '../../../components/UiButton.vue';
+import UiIcon from '../../../components/UiIcon.vue';
 import { formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { paidOf, standOrder } from '../../../lib/strategy/look.js';
@@ -40,13 +40,14 @@ const all = computed(() => coverage.data.value?.data ?? null);
 const stands = computed(() => (all.value?.stands ?? []).filter(({ count: n }) => n > 0));
 const followed = computed(() => stands.value.filter(({ code }) => code !== 'suggested').reduce((sum, one) => sum + one.count, 0));
 const fresh = computed(() => stands.value.find(({ code }) => code === 'fresh')?.count ?? 0);
-/** Nothing that is followed is no share of nothing: it is said, and no count stands for it. */
-const lead = computed(() => word(followed.value === 0 ? 'noneFollowed' : 'lead', { fresh: count(fresh.value), all: count(followed.value) }));
-
-const options = computed(() => [{ value: '', label: t('strategy.look.any') }, ...stands.value.map((one) => ({ value: one.code, label: t('strategy.look.run.each', { what: said(one, locale.value), n: count(one.count) }) }))]);
+/** What nobody is to look at now: a suggestion, and what rests. */
+const RESTS = ['suggested', 'snoozed', 'paused', 'stopped'];
+const picked = computed(() => stands.value.find(({ code }) => code === filters.value.stands) ?? null);
 const columns = computed(() => stands.value.map((one) => ({ key: one.code, name: said(one, locale.value), count: one.count, says: word('pick', { what: said(one, locale.value) }) })).sort((one, other) => standOrder(one.key) - standOrder(other.key)));
 const lanes = computed(() => (all.value?.items ?? []).filter((item) => filters.value.stands === '' || item.stands.code === filters.value.stands).sort((one, other) => standOrder(one.stands.code) - standOrder(other.stands.code)).map((item) => words.lane(item, { list: true, tries: true })));
-const refused = computed(() => lanes.value.map(({ item }) => item).filter(({ stands: { code } }) => ['cannot', 'held'].includes(code)).slice(0, 1).map((item) => ({ key: item.id, kind: said(item.stands, locale.value), title: item.name, note: isolateFigures(words.trouble(item) ?? words.seen(item)), to: `/strategy/watched/${item.id}` })));
+const looked = computed(() => lanes.value.filter(({ stand }) => !RESTS.includes(stand)));
+const resting = computed(() => lanes.value.filter(({ stand }) => RESTS.includes(stand)));
+const refused = computed(() => (all.value?.items ?? []).filter(({ stands: { code } }) => ['cannot', 'held'].includes(code)).slice(0, 1).map((item) => ({ key: item.id, kind: said(item.stands, locale.value), title: item.name, note: isolateFigures(words.trouble(item) ?? words.seen(item)), to: `/strategy/watched/${item.id}` })));
 const cost = computed(() => [
     { key: 'renders', label: word('renders'), value: count(all.value.cost.renders) },
     { key: 'searches', label: word('searches'), value: count(all.value.cost.searches) },
@@ -64,10 +65,11 @@ const cost = computed(() => [
     <ResourceState :resource="coverage" :rows="6">
       <NothingYet v-if="all.items.length === 0" :text="word('none')" />
       <template v-else>
-        <Gripping form="step" :rows="[190, 176]" :wide="8">
+        <Gripping form="step" :rows="[150, 200]" :wide="8">
           <template #lead="{ grips }">
             <Tile rank="lead" :title="word('title')" :wide="12" :grips="grips">
-              <p class="lead">{{ isolateFigures(lead) }}</p>
+              <p v-if="followed === 0" class="lead">{{ word('noneFollowed') }}</p>
+              <p v-else class="lead"><b class="num">{{ count(fresh) }}</b> <span>{{ isolateFigures(word('leadSays', { all: count(followed) })) }}</span></p>
               <StandColumns :columns="columns" :label="word('stands')" :picked="filters.stands" @pick="set({ stands: $event })" />
               <template #foot><p class="note">{{ word('note') }}</p></template>
             </Tile>
@@ -80,9 +82,13 @@ const cost = computed(() => [
         </Gripping>
 
         <CenterRegion :title="word('each')" :subtitle="word('eachSubtitle')">
-          <FilterBar class="filters"><UiField :label="word('stands')" for-id="coverage-stands"><UiSelect id="coverage-stands" :options="options" :model-value="filters.stands" @update:model-value="set({ stands: $event })" /></UiField></FilterBar>
-          <FirstFew v-if="lanes.length > 0" v-slot="{ rows }" :rows="lanes" :most="25"><SeenLanes :items="rows" :label="word('each')" /></FirstFew>
-          <NothingYet v-else :text="t('strategy.parts.region.narrowed')" />
+          <template v-if="picked" #actions><UiButton size="sm" :aria-label="t('app.takeOff', { what: said(picked, locale) })" @click="set({ stands: '' })">{{ said(picked, locale) }} <UiIcon name="close" :size="14" /></UiButton></template>
+          <FirstFew v-if="looked.length > 0" v-slot="{ rows }" :rows="looked" :most="25"><SeenLanes class="each" :items="rows" :label="word('each')" :now="word('now')" /></FirstFew>
+          <section v-if="resting.length > 0" class="rests" :class="{ 'rests--alone': looked.length === 0 }">
+            <h3>{{ word('rests') }}</h3><p class="note">{{ word('restsNote') }}</p>
+            <ul><li v-for="one in resting" :key="one.id"><StandMark :code="one.stand" /><span><OpenableLink :to="one.to"><bdi>{{ one.name }}</bdi></OpenableLink><small>{{ isolateFigures(one.says) }}</small></span></li></ul>
+          </section>
+          <NothingYet v-if="lanes.length === 0" :text="t('strategy.parts.region.narrowed')" />
         </CenterRegion>
       </template>
     </ResourceState>
@@ -91,8 +97,17 @@ const cost = computed(() => [
 
 <style scoped>
 .way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text); }
-.filters { margin-block-end: var(--space-4); }
-.lead { margin: 0; max-inline-size: 30rem; font-size: var(--type-4); font-weight: var(--weight-figure); line-height: var(--leading-head); }
+.lead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin: 0 0 var(--space-4); font-size: var(--type-3); font-weight: var(--weight-word); line-height: var(--leading-head); }
+.lead b { font-size: var(--type-7); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.each { --lane-name: 26rem; }
+.rests { display: grid; gap: var(--space-1); margin-block-start: var(--space-5); padding-block-start: var(--space-4); border-block-start: 1px solid var(--line); }
+.rests--alone { margin: 0; padding: 0; border: 0; }
+.rests h3 { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
+.rests ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: var(--space-4) var(--space-5); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+.rests li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--space-3); font-size: var(--type-1); line-height: var(--leading-head); }
+.rests a { font-size: var(--type-2); font-weight: var(--weight-word); color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
+.rests a:hover { text-decoration: underline; }
+.rests small { display: block; font-size: var(--type-1); color: var(--text-3); }
 .note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .cost__lead { display: flex; align-items: baseline; gap: var(--space-2); margin: 0 0 var(--space-3); font-size: var(--type-2); }
 .cost__lead b { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }

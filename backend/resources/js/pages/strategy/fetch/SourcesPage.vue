@@ -3,7 +3,7 @@
  * How the public web is read for every company here: whether it is read at all, each way to it with its
  * state, the public lists that are searched, and the sites that were read.
  */
-import { computed } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import ClosedPart from '../../../components/ClosedPart.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
 import NeedsYou from '../../../components/layout/NeedsYou.vue';
@@ -20,6 +20,7 @@ import { formatNumber } from '../../../lib/format.js';
 import { said } from '../../../lib/legalDuty.js';
 import { useAct } from '../../../composables/useAct.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useUiStore } from '../../../stores/ui.js';
 import { useStrategyApi, useStrategyResource } from '../../../composables/useStrategyView.js';
 
 const { t, locale } = useI18n();
@@ -39,6 +40,14 @@ const roads = computed(() => [...now.value.adapters].sort((one, other) => one.is
 /** A way that is turned on and cannot be used: what this page asks somebody to mend. One that is off is off on purpose. */
 const broken = computed(() => now.value.adapters.filter(({ state }) => state === 'not_ready').map((way) => ({ key: way.key, kind: t('strategy.fetch.ways.states.not_ready'), title: t(`strategy.fetch.ways.${way.key}.name`), note: said(way.reason, locale.value) })));
 
+/** The way that is read in full: the one that was pressed, else the one that waits, else the first. */
+const pressed = ref(null);
+const detail = ref(null);
+const chosen = computed({
+    get: () => pressed.value ?? broken.value[0]?.key ?? roads.value[0]?.key ?? null,
+    set: async (key) => { pressed.value = key; await nextTick(); detail.value?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }); },
+});
+const look = async () => { if (await run(() => center.post('/sources/browser/look'))) { useUiStore().toast(t('strategy.fetch.ways.lookedAt')); await sources.load(); } };
 const turn = async () => { if (await run(() => center.put('/sources/pause', { paused: !now.value.is_paused }))) await sources.load(); };
 </script>
 
@@ -49,7 +58,7 @@ const turn = async () => { if (await run(() => center.put('/sources/pause', { pa
         <template #lead="{ grips }">
           <Tile rank="lead" :title="t('strategy.fetch.ways.title')" :period="t('strategy.fetch.ways.subtitle')" :wide="12" :grips="grips">
             <dl class="counts"><div v-for="one in counted" :key="one.key"><dd class="num">{{ one.value }}</dd><dt>{{ one.label }}</dt></div></dl>
-            <WebRoads :ways="roads" :label="t('strategy.fetch.ways.title')" />
+            <WebRoads v-model="chosen" :ways="roads" :label="t('strategy.fetch.ways.title')" />
           </Tile>
         </template>
         <template #beside="{ grips }">
@@ -57,7 +66,9 @@ const turn = async () => { if (await run(() => center.put('/sources/pause', { pa
             <p class="says">{{ t(now.is_allowed_here ? 'strategy.fetch.isHeldNote' : 'strategy.fetch.notAllowedNote') }}</p>
             <template v-if="now.may_manage && now.is_allowed_here" #foot><UiButton size="sm" :loading="busy" @click="turn">{{ t('strategy.fetch.resume') }}</UiButton></template>
           </Tile>
-          <NeedsYou v-else :title="t('strategy.fetch.ways.states.not_ready')" :items="broken" :nothing="t('strategy.fetch.allReady')" :grips="grips" />
+          <NeedsYou v-else :title="t('strategy.fetch.ways.states.not_ready')" :items="broken" :nothing="t('strategy.fetch.allReady')" :grips="grips">
+            <template v-if="now.may_manage && broken[0]?.key === 'browser'" #acts><UiButton size="sm" :loading="busy" @click="look">{{ t('strategy.fetch.ways.look') }}</UiButton></template>
+          </NeedsYou>
         </template>
         <Tile :title="t(isRead ? 'strategy.fetch.isRead' : 'strategy.fetch.isHeld')" :wide="12">
           <p v-if="isRead" class="says">{{ t('strategy.fetch.isReadNote') }}</p>
@@ -67,8 +78,10 @@ const turn = async () => { if (await run(() => center.put('/sources/pause', { pa
         </Tile>
       </Gripping>
 
-      <WaysToTheWeb :ways="now.adapters" :services="now.services" :may-manage="now.may_manage" @changed="sources.load()" />
-      <PublicLists :lists="now.lists" :known="now.known_lists" :may-manage="now.may_manage" @changed="sources.load()" />
+      <div class="pair">
+        <div ref="detail" class="pair__way"><WaysToTheWeb :ways="now.adapters" :services="now.services" :may-manage="now.may_manage" :chosen="chosen" :waiting="isRead ? broken.map(({ key }) => key) : []" @changed="sources.load()" /></div>
+        <div class="pair__lists"><PublicLists :lists="now.lists" :known="now.known_lists" :may-manage="now.may_manage" @changed="sources.load()" /></div>
+      </div>
     </ResourceState>
 
     <ClosedPart part="sites" />
@@ -79,6 +92,10 @@ const turn = async () => { if (await run(() => center.put('/sources/pause', { pa
 </template>
 
 <style scoped>
+.pair { display: grid; gap: var(--space-2); margin-block-start: var(--space-2); }
+.pair > div { display: grid; min-inline-size: 0; }
+.pair__way { scroll-margin-block: 90px var(--space-4); }
+@media (min-width: 1180px) { .pair { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
 .counts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: 0 0 var(--space-3); }
 .counts div { display: flex; align-items: baseline; gap: var(--space-2); }
 .counts dd { margin: 0; font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-lead); }
