@@ -6,23 +6,24 @@
  * A figure over a limit is not a duty to register: residency, activities and exemptions decide
  * that, and the page says so wherever a limit was passed. A projected month is an estimate from
  * another question, asked on its own and drawn quieter than what the books measured.
+ *
+ * The nearest limit leads, drawn as the way that has been gone to it; the others stand on the same drawing, a row each.
  */
 import { computed } from 'vue';
 import ClosedPart from '../../components/ClosedPart.vue';
 import ContestedRules from '../../components/legal/ContestedRules.vue';
-import DataTable from '../../components/DataTable.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
-import FigureValue from '../../components/FigureValue.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
+import FigureText from '../../components/ui/FigureText.vue';
+import LeadArea from '../../components/layout/LeadArea.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
+import LimitReach from '../../components/legal/tax/LimitReach.vue';
 import LimitsLeftOut from '../../components/legal/tax/LimitsLeftOut.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import MoneyText from '../../components/MoneyText.vue';
-import PageSection from '../../components/PageSection.vue';
-import ProgressBar from '../../components/ProgressBar.vue';
 import ResourceState from '../../components/ResourceState.vue';
+import Sheet from '../../components/layout/Sheet.vue';
 import StateBlock from '../../components/StateBlock.vue';
-import StatusChip from '../../components/StatusChip.vue';
+import Tile from '../../components/layout/Tile.vue';
 import { legal as api } from '../../api/endpoints.js';
 import { figure, isolateFigures } from '../../components/figureText.js';
 import { useEntityResource } from '../../composables/useLegalScope.js';
@@ -51,8 +52,6 @@ const meta = computed(() => position.data.value?.meta ?? {});
 const rows = computed(() => limitRows(payload.value, forecast.data.value?.data ?? null));
 const nearest = computed(() => nearestLimit(rows.value));
 const others = computed(() => rows.value.filter((row) => row !== nearest.value));
-
-const TONES = { crossed: 'warning', near: 'info', under: 'neutral', unknown: 'neutral' };
 
 const inThisLanguage = (english, arabic) => (locale.value === 'ar' ? (arabic ?? english) : english);
 const titleOf = (row) => inThisLanguage(row.title, row.title_ar) ?? row.rule_key;
@@ -131,13 +130,11 @@ function outlook(row) {
  */
 const converted = (row) => broughtIn(row.projected?.converted ?? row.converted, { t, locale: locale.value });
 
-const columns = computed(() => [
-    { key: 'title', label: t('legal.threshold.limitName'), primary: true, prose: true },
-    { key: 'figure', label: t('legal.threshold.figure'), numeric: true },
-    { key: 'limit', label: t('legal.threshold.limit'), numeric: true },
-    { key: 'share', label: t('legal.threshold.used'), numeric: true },
-    { key: 'state', label: t('legal.threshold.stateLabel') },
-]);
+/** The share it may be at most, for the drawing alone. */
+const mostShare = (row) => (!row.atLeast ? null : row.upTo && Number(row.amount) > 0 ? (Number(row.upTo.value) / Number(row.amount)) * 100 : true);
+const drawnAs = (row) => (row.share === null ? t('legal.threshold.state.unknown') : t(row.atLeast ? 'legal.threshold.shareAtLeast' : 'legal.threshold.shareUsed', { share: shareOf(row) }));
+/** Somebody has to look: it was passed, it is near, or a day to register by is running. */
+const wantsSomebody = computed(() => ['crossed', 'near'].includes(nearest.value.state) || daysOf(nearest.value).some(({ key }) => key === 'lastDay'));
 
 const method = computed(() => {
     const projection = nearest.value?.projected?.projection;
@@ -162,82 +159,74 @@ const method = computed(() => {
       />
 
       <template v-else>
-        <LeadFigure :label="measured(nearest)" :metric="nearest.figure" :kind="kindOf(nearest)">
-          <template #answer>
-            <div v-if="nearest.share !== null" class="used">
-              <ProgressBar :percent="nearest.share" :tone="nearest.over ? 'warning' : 'brand'" :label="t('legal.threshold.used')" />
-              <p class="used__share">{{ isolateFigures(t(nearest.atLeast ? 'legal.threshold.shareAtLeast' : 'legal.threshold.shareUsed', { share: shareOf(nearest) })) }}</p>
-            </div>
-            <p v-if="nearest.atLeast" class="outlook">{{ apart(nearest).join(' ') }}</p>
-            <p v-if="['error', 'offline'].includes(forecast.state.value)" class="outlook">{{ t('legal.threshold.outlookFailed') }}</p>
-            <p v-else-if="outlook(nearest)" class="outlook">
-              {{ isolateFigures(outlook(nearest)) }}
-              <span v-if="nearest.projected.crossing" class="outlook__tag">{{ t('metric.estimate') }}</span>
-            </p>
-          </template>
-
-          <div class="limit__head">
-            <p class="limit__name"><bdi>{{ titleOf(nearest) }}</bdi></p>
-            <StatusChip :tone="TONES[nearest.state]" :label="t(`legal.threshold.state.${nearest.state}`)" />
+        <LeadArea form="step" :label="measured(nearest)" :period="windowOf(nearest)" :metric="nearest.figure" :kind="kindOf(nearest)" :statement="nearest.figure ? null : t('metric.unavailable')">
+          <div>
+            <LimitReach :share="nearest.share" :most="mostShare(nearest)" :label="t('legal.threshold.used')" />
+            <p v-if="nearest.share !== null" class="share">{{ isolateFigures(drawnAs(nearest)) }}</p>
           </div>
-          <p v-if="whose(nearest)" class="limit__of">{{ [whose(nearest), whyHere(nearest)].filter(Boolean).join('. ') }}</p>
-          <dl class="limit">
-            <dt>{{ t('legal.threshold.limit') }}</dt>
-            <dd><MoneyText :metric="nearest.limit" /></dd>
-            <template v-if="nearest.room">
-              <dt>{{ roomOf(nearest) }}</dt>
-              <dd><MoneyText :metric="nearest.room" /></dd>
-            </template>
-            <template v-if="windowOf(nearest)">
-              <dt>{{ t('legal.threshold.windowLabel') }}</dt>
-              <dd class="figures">{{ windowOf(nearest) }}</dd>
-            </template>
-            <template v-for="day in daysOf(nearest)" :key="day.key">
-              <dt>{{ day.label }}</dt>
-              <dd :class="day.why ? 'limit__words' : 'figures'">
-                <MoneyText v-if="day.metric" :metric="day.metric" />
-                <template v-else>{{ isolateFigures(day.said) }}</template>
-                <span v-if="day.because" class="note">{{ isolateFigures(day.because) }}</span>
-              </dd>
-            </template>
-            <dt>{{ t('legal.tax.packVersion') }}</dt>
-            <dd><bdi>{{ nearest.pack_version }}</bdi></dd>
-          </dl>
-          <p v-if="converted(nearest).length > 0" class="limit__line">{{ isolateFigures(converted(nearest).join(' ')) }}</p>
-          <p v-if="nearest.crossed" class="limit__line">{{ meta.crossing_note }}</p>
-          <p v-else-if="nearest.state === 'near'" class="limit__line">{{ isolateFigures(meta.near_note) }}</p>
-          <p v-else-if="reasonFor(nearest) && !saidByFigure(nearest)" class="limit__line">{{ reasonFor(nearest) }}</p>
-          <p v-if="dutyOf(nearest) || registrations" class="limit__line limit__ways">
-            <router-link v-if="dutyOf(nearest)" class="limit__link" :to="dutyOf(nearest)">{{ t('legal.threshold.openDuty') }}</router-link>
-            <router-link v-if="registrations" class="limit__link" :to="registrations">{{ t('legal.threshold.openRegistrations') }}</router-link>
+          <p v-if="nearest.atLeast" class="outlook">{{ apart(nearest).join(' ') }}</p>
+          <p v-if="['error', 'offline'].includes(forecast.state.value)" class="outlook">{{ t('legal.threshold.outlookFailed') }}</p>
+          <p v-else-if="outlook(nearest)" class="outlook">
+            {{ isolateFigures(outlook(nearest)) }}
+            <span v-if="nearest.projected.crossing" class="outlook__tag">{{ t('metric.estimate') }}</span>
           </p>
-        </LeadFigure>
+          <template #beside="{ grips }">
+            <Tile :rank="wantsSomebody ? 'signal' : null" :hue="wantsSomebody ? null : 'graphite'" :title="titleOf(nearest)" :grips="grips">
+              <p class="state">{{ t(`legal.threshold.state.${nearest.state}`) }}</p>
+              <p v-if="whose(nearest)" class="line">{{ [whose(nearest), whyHere(nearest)].filter(Boolean).join('. ') }}</p>
+              <p v-if="nearest.crossed" class="line">{{ meta.crossing_note }}</p>
+              <p v-else-if="nearest.state === 'near'" class="line">{{ isolateFigures(meta.near_note) }}</p>
+              <p v-else-if="reasonFor(nearest) && !saidByFigure(nearest)" class="line">{{ reasonFor(nearest) }}</p>
+              <p v-if="dutyOf(nearest) || registrations" class="ways">
+                <router-link v-if="dutyOf(nearest)" :to="dutyOf(nearest)">{{ t('legal.threshold.openDuty') }}</router-link>
+                <router-link v-if="registrations" :to="registrations">{{ t('legal.threshold.openRegistrations') }}</router-link>
+              </p>
+            </Tile>
+          </template>
+          <template #others>
+            <Tile :title="t('legal.threshold.limit')" hue="sky">
+              <p class="limit"><MoneyText :metric="nearest.limit" /></p>
+              <dl class="facts">
+                <div v-if="nearest.room"><dt>{{ roomOf(nearest) }}</dt><dd><MoneyText :metric="nearest.room" /></dd></div>
+                <div v-for="day in daysOf(nearest)" :key="day.key" :class="{ 'facts--long': day.why || day.because }">
+                  <dt>{{ day.label }}</dt>
+                  <dd>
+                    <MoneyText v-if="day.metric" :metric="day.metric" />
+                    <template v-else>{{ isolateFigures(day.said) }}</template>
+                    <span v-if="day.because" class="because">{{ isolateFigures(day.because) }}</span>
+                  </dd>
+                </div>
+                <div><dt>{{ t('legal.tax.packVersion') }}</dt><dd><bdi>{{ nearest.pack_version }}</bdi></dd></div>
+              </dl>
+            </Tile>
+          </template>
+        </LeadArea>
+        <ListNotes v-if="converted(nearest).length > 0" :notes="[isolateFigures(converted(nearest).join(' '))]" />
 
         <ClosedPart part="forecast" />
-        <PageSection v-if="others.length > 0" :title="t('legal.threshold.others')" framed>
-          <DataTable :columns="columns" :rows="others" row-key="rule_version_id">
-            <template #cell-title="{ row }">
-              <bdi>{{ titleOf(row) }}</bdi>
-              <p v-if="whose(row)" class="note">{{ [whose(row), whyHere(row)].filter(Boolean).join('. ') }}</p>
-              <p class="note">{{ measured(row) }}</p>
-              <p v-if="row.upTo" class="note">{{ inThisLanguage(row.because, row.because_ar) }}</p>
-              <p v-if="reasonFor(row)" class="note">{{ reasonFor(row) }}</p>
-              <p v-if="converted(row).length > 0" class="note">{{ isolateFigures(converted(row).join(' ')) }}</p>
-              <p v-if="outlook(row)" class="note">{{ isolateFigures(outlook(row)) }}</p>
-            </template>
-            <template #cell-figure="{ row, value }">
-              <FigureValue :metric="value" :kind="kindOf(row)" />
-              <p v-if="row.atLeast" class="note">{{ row.upTo ? t('legal.threshold.upToMost', { most: mostOf(row) }) : t('legal.threshold.orMore') }}</p>
-            </template>
-            <template #cell-limit="{ value }"><FigureValue :metric="value" /></template>
-            <template #cell-share="{ row }">{{ row.share === null ? '—' : shareOf(row) }}</template>
-            <template #cell-state="{ row }">
-              <StatusChip :tone="TONES[row.state]" :label="t(`legal.threshold.state.${row.state}`)" />
-              <p v-for="day in shortly(row)" :key="day.key" class="note">{{ isolateFigures(t('legal.threshold.dated', { what: day.label, day: day.said })) }}</p>
-              <p v-if="dutyOf(row)" class="note"><router-link class="limit__link" :to="dutyOf(row)">{{ t('legal.threshold.openDuty') }}</router-link></p>
-            </template>
-          </DataTable>
-        </PageSection>
+        <Sheet v-if="others.length > 0" :title="t('legal.threshold.others')">
+          <ul class="others">
+            <li v-for="row in others" :key="row.rule_version_id">
+              <div class="others__is">
+                <h3><bdi>{{ titleOf(row) }}</bdi></h3>
+                <p v-if="whose(row)" class="line">{{ [whose(row), whyHere(row)].filter(Boolean).join('. ') }}</p>
+                <p v-if="row.upTo" class="line">{{ inThisLanguage(row.because, row.because_ar) }}</p>
+                <p v-if="reasonFor(row)" class="line">{{ reasonFor(row) }}</p>
+                <p v-if="converted(row).length > 0" class="line">{{ isolateFigures(converted(row).join(' ')) }}</p>
+                <p v-if="outlook(row)" class="line">{{ isolateFigures(outlook(row)) }}</p>
+              </div>
+              <div class="others__reach">
+                <p class="ends"><span>{{ measured(row) }}<b><FigureText :metric="row.figure" :kind="kindOf(row)" /><small v-if="row.atLeast"> {{ row.upTo ? t('legal.threshold.upToMost', { most: mostOf(row) }) : t('legal.threshold.orMore') }}</small></b></span> <span>{{ t('legal.threshold.limit') }}<b><FigureText :metric="row.limit" /></b></span></p>
+                <LimitReach small :share="row.share" :most="mostShare(row)" :label="t('legal.threshold.used')" />
+                <p class="line">
+                  <b>{{ t(`legal.threshold.state.${row.state}`) }}</b><template v-if="row.share !== null">. {{ isolateFigures(drawnAs(row)) }}</template>
+                  <span v-for="day in shortly(row)" :key="day.key">. {{ isolateFigures(t('legal.threshold.dated', { what: day.label, day: day.said })) }}</span>
+                </p>
+                <p v-if="dutyOf(row)" class="ways"><router-link :to="dutyOf(row)">{{ t('legal.threshold.openDuty') }}</router-link></p>
+              </div>
+            </li>
+          </ul>
+        </Sheet>
       </template>
 
       <ListNotes :notes="notSaid" />
@@ -259,61 +248,25 @@ const method = computed(() => {
 </template>
 
 <style scoped>
-.used { margin-block-start: var(--space-3); }
-.used__share {
-    margin: var(--space-2) 0 0;
-    font-size: var(--type-1);
-    color: var(--text-muted);
-}
-.outlook {
-    margin: var(--space-3) 0 0;
-    max-width: 34rem;
-    font-size: var(--type-1);
-    line-height: var(--leading-body);
-    color: var(--text-muted);
-}
-.outlook__tag {
-    padding: var(--space-1) var(--space-2);
-    font-size: var(--type-0);
-    font-weight: 500;
-    border: 1px solid var(--border);
-    border-radius: var(--corner-pill);
-}
-.limit__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-1) var(--space-3);
-}
-.limit__name {
-    margin: 0;
-    font-size: var(--type-2);
-    font-weight: 500;
-    color: var(--text);
-}
-.limit {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: var(--space-1) var(--space-4);
-    margin: var(--space-2) 0 0;
-}
-.limit dd {
-    margin: 0;
-    font-weight: 500;
-    color: var(--text);
-}
-.limit__of { margin: var(--space-1) 0 0; font-size: var(--type-1); color: var(--text-muted); }
-.limit .limit__words { font-weight: 400; line-height: var(--leading-body); }
-.limit__line { margin: var(--space-2) 0 0; }
-.limit__ways { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
-.limit__link { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.note {
-    display: block;
-    margin: var(--space-1) 0 0;
-    font-size: var(--type-1);
-    line-height: var(--leading-body);
-    font-weight: 400;
-    color: var(--text-muted);
-}
+.share { margin: var(--space-2) 0 0; font-size: var(--type-3); font-weight: var(--weight-name); }
+.outlook { margin: 0; max-width: 34rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.outlook__tag { padding: var(--space-1) var(--space-2); font-size: var(--type-0); font-weight: var(--weight-word); border: 1px dashed var(--hatch); border-radius: var(--corner-pill); }
+.state { margin: 0; font-size: var(--figure-middle); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.line { margin: var(--space-1) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); }
+.ways { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: auto 0 0; padding-block-start: var(--space-3); font-size: var(--type-1); font-weight: var(--weight-name); }
+.ways a { color: inherit; }
+.limit { margin: 0; font-size: var(--figure-large); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: var(--space-2) var(--space-5); margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.facts dd { margin: 0; font-weight: var(--weight-name); }
+.facts--long { grid-column: 1 / -1; }
+.facts--long dd, .because { font-weight: var(--weight-text); }
+.because { display: block; }
+.others { margin: 0; padding: 0 var(--table-inset) var(--space-3); list-style: none; }
+.others > li { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--space-3) var(--space-7); padding-block: var(--space-4); }
+.others > li + li { border-block-start: 1px solid var(--line); }
+.others h3 { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); }
+.others .line { color: var(--text-2); }
+.ends { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-5); margin: 0; font-size: var(--type-1); color: var(--text-2); }
+.ends b { display: block; font-size: var(--type-3); font-weight: var(--weight-figure); color: var(--text); }
+.ends small { font-size: var(--type-1); font-weight: var(--weight-text); }
 </style>

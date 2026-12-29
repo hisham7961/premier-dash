@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 34715,
-    "web_count": 32046,
+    "count": 34716,
+    "web_count": 32047,
     "handset_count": 22556,
     "keys": [
         "abc.bandCount",
@@ -2368,6 +2368,7 @@
         "admin.tax.kept.returns",
         "admin.tax.kept.title",
         "admin.tax.lead",
+        "admin.tax.noTaxes",
         "admin.tax.none",
         "admin.tax.notConfigured",
         "admin.tax.notShown",

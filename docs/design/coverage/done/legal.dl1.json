@@ -166,5 +166,33 @@
       "on": "2026-12-28"
     },
     "with": {}
+  },
+  "web:legal.thresholds": {
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-28",
+      "question": "How near is the company to a limit at which it has to register, and by which day?",
+      "leads": "The nearest limit as the way gone towards it, solid up to where the business stands and hatched where some of it is not known; on the signal, how it stands and the way to the duty",
+      "why": "The other limits left their table and stand on the same drawing, a row each with its figure, its limit and why it was or was not compared. The days that hang on the limit stand with it"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-28"
+    },
+    "with": {}
+  },
+  "web:legal.tax": {
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-28",
+      "question": "What did we say about each company’s tax, and which taxes has nobody decided about?",
+      "leads": "How the company is registered, over the lines of its return with the taxes that fall on each; on the signal, the taxes with no line, or the registration nobody has stated",
+      "why": "The company is chosen in the bar of the page. What is on record about its tax became figures in the first window, and the declaration stands beside the taxes it is about"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-28"
+    },
+    "with": {}
   }
 }

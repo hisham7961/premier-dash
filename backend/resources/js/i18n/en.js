@@ -15580,6 +15580,7 @@ export default {
             priority: 'Rule priority',
         },
         tax: {
+            noTaxes: 'Odoo has no tax on record for this company.',
             title: 'Tax settings',
             lead: 'What you have said about each company’s tax, and which line of a return each tax is reported on.',
             states: {
