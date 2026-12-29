@@ -71,6 +71,8 @@ const ways = computed(() => [['work', 'order_id', '/workforce/work'], ['result',
 .lesson { container-type: inline-size; }
 .lesson__in { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--frame-gap); }
 .lesson :is(h2, h3, p) { margin: 0; line-height: var(--leading-body); }
+/* Words in the other language keep their own direction and stand where the reading begins, not across the panel from their name. */
+.lesson h2[dir='auto'] { inline-size: fit-content; max-inline-size: 100%; }
 .lesson__head { display: grid; justify-items: start; gap: var(--space-3); padding: var(--space-5); }
 .lesson__head h2 { padding-inline-end: var(--space-7); font-size: var(--figure-middle); font-weight: var(--weight-lead); line-height: var(--leading-head); overflow-wrap: anywhere; }
 .lesson__state { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); font-size: var(--type-2); }

@@ -80,12 +80,13 @@ export function useExerciseActs(after) {
 
     /** First the skill, then the exercise for it. `more` is what the form says and does. */
     const forASkill = (more) => dialog.ask(async () => {
-        const { data } = await office.get('/skills');
+        // The office answers with its skills among what else its library holds.
+        const { data: { skills } } = await office.get('/skills');
 
         return {
             title: word('skillTitle'), body: word('skillBody'), action: word('next'), said: '',
             // What leaves something behind or reaches outside has no answer that could be worked out beforehand.
-            fields: [{ key: 'skill', type: 'choice', label: t('workforce.academy.exercises.skill'), required: true, options: data.filter(({ effect, reach }) => effect === 'none' && reach !== 'public').map((one) => ({ value: one.key, label: (locale.value === 'ar' && one.name_ar) || one.name })) }],
+            fields: [{ key: 'skill', type: 'choice', label: t('workforce.academy.exercises.skill'), required: true, options: skills.filter(({ effect, reach }) => effect === 'none' && reach !== 'public').map((one) => ({ value: one.key, label: (locale.value === 'ar' && one.name_ar) || one.name })) }],
             send: ({ skill }) => open(skill, null, more), after: () => {},
         };
     }, 'exercise');
@@ -123,12 +124,13 @@ export function useExerciseActs(after) {
             held: { title_en: one?.title.en, title_en_ar: one?.title.ar, knows: one?.knows.map(({ en, ar }) => ({ en, en_ar: ar })), materials: ids(one?.materials), exercises: ids(one?.exercises), comes_first: ids(one?.comes_first), holds_days: one?.holds_days ?? '', ...whoseIs(one?.for ?? {}) },
             fields: [
                 { key: 'title_en', type: 'both', label: word('name'), required: 'either' },
+                // For whom it is decides what belongs into it; what it follows and how long its test holds have their usual answer and wait behind one line.
+                ...fields,
                 { key: 'knows', type: 'rows', label: t('workforce.academy.exercises.knows'), add: word('knowsAdd'), startsEmpty: true, of: [{ key: 'en', type: 'both', label: word('knowsOne'), required: 'either' }] },
                 { key: 'materials', type: 'several', label: word('papers'), options: picks(papers.data, one?.materials), hint: closed > 0 ? `${tn('workforce.academy.exercises.papersClosed', closed)}. ${word('closedStay')}` : undefined },
                 { key: 'exercises', type: 'several', label: word('exercises'), options: picks(exercises.data, one?.exercises) },
-                { key: 'comes_first', type: 'several', label: word('first'), options: picks(curricula.data.filter(({ id }) => id !== one?.id), one?.comes_first, (its) => its.title[locale.value]) },
-                { key: 'holds_days', type: 'number', label: word('holds'), hint: word('holdsHint') },
-                ...fields,
+                { key: 'comes_first', type: 'several', label: word('first'), rest: true, options: picks(curricula.data.filter(({ id }) => id !== one?.id), one?.comes_first, (its) => its.title[locale.value]) },
+                { key: 'holds_days', type: 'number', label: word('holds'), hint: word('holdsHint'), rest: true },
             ],
             send: ({ title_en: en, title_en_ar: ar, knows, materials, exercises: tasks, comes_first: first, ...rest }) => {
                 const body = {
