@@ -17,14 +17,21 @@
 /// `SHOT_DRAG`     how far to scroll once the page is up
 /// `SHOT_RANGE`    the days the figures are of, `last_30_days` unless said otherwise
 /// `SHOT_NAME`     put before the name of every picture
+/// `SHOT_ASK`      a file that says all of these, `{"SHOT_PAGES": "tab:0"}`, read again at every start. It is for an app that stays
+///                 up and is started anew with what was changed since (`docs/design/handoff/set/phone.sh`): two or three
+///                 seconds a picture where a run of the tests takes a minute. What was drawn and what broke comes into `SHOT_ASK.done`
+/// `SHOT_SCALE`    how many points of the picture one of the page is, with `SHOT_ASK`: 1.5 unless said otherwise
 ///
 /// Not named `*_test.dart`: it asserts nothing about how a page looks.
 library;
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:flutter/rendering.dart' show OffsetLayer;
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
@@ -42,11 +49,42 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'fonts.dart';
 import 'live_app.dart';
 
-final _env = Platform.environment;
+final _ask = Platform.environment['SHOT_ASK'];
+final _env = {
+  ...Platform.environment,
+  if (_ask case final file?)
+    ...(jsonDecode(File(file).readAsStringSync()) as Map).cast<String, String>(),
+};
 final _directory = _env['SHOT_DIR'] ?? '${Directory.current.path}/test/shots';
+
+/// What is said of a page: printed, and kept for whoever asked by a file.
+final _said = <String>[];
+void _say(String words) {
+  _said.add(words);
+  // ignore: avoid_print
+  print(words);
+}
+
+/// The picture of the whole app as it stands, written by this program itself.
+Future<void> _keep(WidgetTester tester, String path) => tester.runAsync(() async {
+  final layer = tester.binding.renderViews.first.debugLayer! as OffsetLayer;
+  final image = await layer.toImage(
+    tester.binding.renderViews.first.paintBounds,
+    pixelRatio: double.parse(_env['SHOT_SCALE'] ?? '1.5') / tester.view.devicePixelRatio,
+  );
+  final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+  File(path)
+    ..parent.createSync(recursive: true)
+    ..writeAsBytesSync(bytes!.buffer.asUint8List());
+  image.dispose();
+});
 
 void main() {
   setUpAll(loadTestFonts);
+  if (_ask != null) {
+    tearDown(() => _said.isEmpty ? null : File('$_ask.said').writeAsStringSync(_said.join('\n')));
+    tearDownAll(() => File('$_ask.done').writeAsStringSync(_said.join('\n')));
+  }
 
   final corners = (_env['SHOT_CORNERS'] ?? 'ar-dark-390').split(',');
   final height = double.parse(_env['SHOT_HEIGHT'] ?? '844');
@@ -185,22 +223,20 @@ void main() {
           await tester.pump(const Duration(milliseconds: 60));
         }
 
-        await expectLater(
-          find.byType(MaterialApp),
-          matchesGoldenFile(
-            Uri.file(
-              '$_directory/${_env['SHOT_NAME'] ?? ''}${name.replaceAll(RegExp(r'[\s/:]+'), '-')}-$corner.png',
-            ),
-          ),
-        );
+        final picture =
+            '$_directory/${_env['SHOT_NAME'] ?? ''}${name.replaceAll(RegExp(r'[\s/:]+'), '-')}-$corner.png';
+        if (_ask != null) {
+          await _keep(tester, picture);
+          _say('DREW $picture');
+        } else {
+          await expectLater(find.byType(MaterialApp), matchesGoldenFile(Uri.file(picture)));
+        }
         // What a page broke is said, and the picture is there all the same.
         for (Object? wrong; (wrong = tester.takeException()) != null;) {
-          // ignore: avoid_print
-          print('BROKE $name ($corner): ${'$wrong'.split('\n').take(6).join(' / ')}');
+          _say('BROKE $name ($corner): ${'$wrong'.split('\n').take(6).join(' / ')}');
         }
         for (final one in client.refused) {
-          // ignore: avoid_print
-          print('REFUSED $name ($corner): $one');
+          _say('REFUSED $name ($corner): $one');
         }
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pump(const Duration(minutes: 3));
