@@ -110,5 +110,19 @@
       "on": "2026-12-28"
     },
     "with": {}
+  },
+  "web:legal.taxLedger.register": {
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-28",
+      "question": "Which credits, provisions and losses count now, which wait for somebody, and what does each rest on?",
+      "leads": "What the register comes to, with every entry on one scale: solid where it counts, hatched where it waits; for the results, the way from each loss through what every year used of it to what is left; on the signal the entry that waits for approval",
+      "why": "Three lists by standing became one, with the entry beside it, its reason, its proof and its acts. The choice of the tax a schedule is about went into the bar of the page. A register with nothing in it says so once and offers the first entry"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-28"
+    },
+    "with": {}
   }
 }
