@@ -24,7 +24,7 @@ import { useI18n } from '../../../i18n/index.js';
 import { useStrategyApi, useStrategyResource } from '../../../composables/useStrategyView.js';
 import { useUiStore } from '../../../stores/ui.js';
 
-const TABS = ['overview', 'items', 'prices', 'offers', 'changes', 'evidence'];
+const TABS = ['overview', 'items', 'offers', 'changes', 'evidence'];
 const { t, locale } = useI18n();
 const auth = useAuthStore();
 const center = useStrategyApi();
@@ -36,8 +36,9 @@ const word = (key, values) => t(`strategy.rivals.one.${key}`, values);
 const id = computed((before) => route.params.party ?? before);
 const rival = useStrategyResource((ask) => ask(`/rivals/${id.value}`), { also: () => id.value });
 const one = computed(() => rival.data.value?.data ?? null);
-const tab = computed(() => (TABS.includes(route.query.tab) ? route.query.tab : 'overview'));
-const item = computed(() => (['items', 'prices', 'offers'].includes(tab.value) && /^\d+$/.test(route.query.item ?? '') ? route.query.item : null));
+/** What they offer and what it costs is one list: an address of the prices leads to it. */
+const tab = computed(() => (route.query.tab === 'prices' ? 'items' : TABS.includes(route.query.tab) ? route.query.tab : 'overview'));
+const item = computed(() => (['items', 'offers'].includes(tab.value) && /^\d+$/.test(route.query.item ?? '') ? route.query.item : null));
 const tabs = computed(() => TABS.map((value) => ({ value, label: word(`tabs.${value}`) })));
 /** What another tab was narrowed by means nothing on this one. */
 const at = (name) => ({ path: route.path, query: { ...(route.query.entity ? { entity: route.query.entity } : {}), ...(name === 'overview' ? {} : { tab: name }) } });
@@ -65,7 +66,7 @@ async function readNow() {
         <OpenableLink class="way" :to="at(tab)">{{ word('allItems') }}</OpenableLink>
         <RivalItem :id="item" :key="item" :rival="one" />
       </template>
-      <RivalItems v-else-if="['items', 'prices'].includes(tab)" :key="tab" :rival="one" :shows="tab" @changed="rival.load()" />
+      <RivalItems v-else-if="tab === 'items'" key="items" :rival="one" shows="items" @changed="rival.load()" />
       <template v-else-if="tab === 'offers'">
         <RivalItems key="offers" :rival="one" shows="offers" @changed="rival.load()" />
         <RivalSightings key="marketing" :rival="one" only="marketing" @changed="rival.load()" />

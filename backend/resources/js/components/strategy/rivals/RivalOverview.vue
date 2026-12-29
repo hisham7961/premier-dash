@@ -1,24 +1,28 @@
 <script setup>
-/* Who they are to us and why, how much is known of each side of them, and the pages that are read. */
+/* How near they are and what that is made of, what they changed last, how much was seen of each side of them, and then who they are to us and the pages that are read. */
 import { computed } from 'vue';
 import CenterRegion from '../CenterRegion.vue';
-import DataTable from '../../DataTable.vue';
+import ClosenessTile from './ClosenessTile.vue';
 import FactList from '../../legal/FactList.vue';
+import Gripping from '../../layout/Gripping.vue';
 import LegalDialog from '../../legal/LegalDialog.vue';
-import NothingYet from '../../legal/NothingYet.vue';
+import NeedsYou from '../../layout/NeedsYou.vue';
+import PriceMove from './PriceMove.vue';
+import ResourceState from '../../ResourceState.vue';
 import RivalPages from './RivalPages.vue';
-import ScoreCard from '../ScoreCard.vue';
+import SidesSeen from './SidesSeen.vue';
+import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
 import { asWritten } from '../../../lib/bilingual.js';
 import { countryName } from '../../../lib/countries.js';
-import { formatDate, formatList, formatNumber } from '../../../lib/format.js';
-import { labelOf } from '../../../lib/strategy/rivals.js';
+import { formatDate, formatList } from '../../../lib/format.js';
+import { changeAsMatter, labelOf } from '../../../lib/strategy/rivals.js';
 import { sentenceOf, sentencesOf } from '../../../lib/strategy/words.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useRivalForms } from '../../../composables/useRivalForms.js';
-import { useStrategyApi } from '../../../composables/useStrategyView.js';
+import { useStrategyApi, useStrategyResource } from '../../../composables/useStrategyView.js';
 
 const props = defineProps({ rival: { type: Object, required: true } });
 const emit = defineEmits(['changed']);
@@ -63,19 +67,9 @@ const facts = computed(() => {
         line('aliases', aliases?.length ? aliases.map(asWritten).join(locale.value === 'ar' ? '، ' : ', ') : null),
     ];
 });
-const score = computed(() => (props.rival.fit ? { ...props.rival.fit, blockers: [] } : null));
-const partName = (key) => sentenceOf(props.rival.fit.parts.find((part) => part.key === key)?.label, locale.value) ?? key;
-
-const columns = computed(() => [
-    { key: 'label', label: word('side'), primary: true }, { key: 'count', label: word('known'), sentence: true }, { key: 'last', label: word('lastSeen') },
-]);
-/** Products and prices are counted by their items: a price is no saying beside them. */
-const sides = computed(() => props.rival.dimensions.map((one) => {
-    const byItem = ['product', 'price'].includes(one.value) && one.count > 0;
-    const count = one.count > 0 ? word(byItem ? 'items' : 'seen', { n: formatNumber(one.count, { locale: locale.value }) }) : sentenceOf(one.why_none, locale.value);
-
-    return { id: one.value, label: labelOf(one, locale.value), count, last: one.last_seen_on ? formatDate(one.last_seen_on, locale.value) : null, to: byItem ? { product: 'items', price: 'prices' }[one.value] : one.count > 0 ? `evidence&dimension=${one.value}` : null };
-}));
+/** What they changed last, whatever it weighs. */
+const news = useStrategyResource((ask) => ask('/rival-changes', { rival: props.rival.id, per_page: 1 }), { also: () => props.rival.id });
+const lately = computed(() => (news.data.value?.data ?? []).slice(0, 1).map((one) => changeAsMatter(one, locale.value, word('lately'))));
 
 const sayKind = () => dialog.ask(() => ({
     title: word('changeKind'), body: word('changeKindNote'), fields: fields.kind.value, held: props.rival.kind.is_said_by_a_person ? { kind: props.rival.kind.value, because: props.rival.kind.said_because } : {},
@@ -96,25 +90,32 @@ const sayTerms = () => dialog.ask(() => {
 </script>
 
 <template>
-  <CenterRegion :title="word('who')">
-    <template v-if="mayJudge" #actions>
-      <UiButton size="sm" @click="sayKind">{{ word('changeKind') }}</UiButton>
-      <UiButton size="sm" @click="sayTerms">{{ word('changeTerms') }}</UiButton>
+  <Gripping form="step" :rows="[232, 190]">
+    <template #lead="{ grips }"><ClosenessTile :rival="rival" :grips="grips" /></template>
+    <template #beside="{ grips }">
+      <NeedsYou v-if="news.data.value" :title="word('lately')" :items="lately" :nothing="t('strategy.rivals.changes.none')" :grips="grips" :more="{ label: t('strategy.rivals.directory.allChanges'), to: `/strategy/competitors/${rival.id}?tab=changes` }">
+        <template #first="{ item }"><PriceMove v-if="item.one.is?.amount" class="moved" :was="item.one.was" :is="item.one.is" :percent="item.one.percent" bars /></template>
+      </NeedsYou>
+      <Tile v-else :title="word('lately')" :wide="12"><ResourceState :resource="news" :rows="2" /></Tile>
     </template>
-    <FactList :facts="facts" />
-  </CenterRegion>
+    <SidesSeen :rival="rival" />
+  </Gripping>
 
-  <ScoreCard v-if="score" :title="word('fit')" :score="score" :name-of="partName" :confidence="rival.confidence"><p v-if="rival.fit.out_of_date" class="note" role="status">{{ sentenceOf(rival.fit.out_of_date, locale) }}</p><p class="note">{{ word('fitNote') }}</p></ScoreCard>
-  <NothingYet v-else :text="word('noFit')" />
-
-  <CenterRegion :title="word('sides')" :subtitle="word('sidesNote')" framed>
-    <DataTable :columns="columns" :rows="sides" :row-to="(row) => (row.to ? `/strategy/competitors/${rival.id}?tab=${row.to}` : null)" />
-  </CenterRegion>
-
-  <RivalPages :rival="rival" @changed="emit('changed')" />
+  <div class="pair">
+    <CenterRegion :title="word('who')">
+      <template v-if="mayJudge" #actions>
+        <UiButton size="sm" @click="sayKind">{{ word('changeKind') }}</UiButton>
+        <UiButton size="sm" @click="sayTerms">{{ word('changeTerms') }}</UiButton>
+      </template>
+      <FactList :facts="facts" />
+    </CenterRegion>
+    <RivalPages :rival="rival" @changed="emit('changed')" />
+  </div>
   <LegalDialog :dialog="dialog" />
 </template>
 
 <style scoped>
-.note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.moved { margin-block-start: var(--space-3); }
+.pair { display: grid; align-items: start; gap: var(--space-2); }
+@media (min-width: 1100px) { .pair { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
 </style>

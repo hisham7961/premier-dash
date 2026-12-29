@@ -25,6 +25,8 @@ export default {
         outlook_states: { current: 'Stands now', replaced: 'Replaced by a later one', settled: 'Its days have come' },
     },
     directory: {
+        near: 'How near to us', us: 'Us', nearNote: 'Nearer means more in common: offers, markets and what is said of both. It says nothing of who is better.', notNear: 'Not worked out: {n}', newest: 'And before that', allChanges: 'All changes at them',
+        namedOnly: { title: 'Named, and nothing seen of them yet', note: 'None of what they offer was seen, no page of theirs is followed, and how near they are is not worked out.' }, seenOf: 'What was seen', itemsSeen: 'Items seen: {n}', moved: 'Weighty changes in 30 days: {n}',
         subtitle: 'Who competes with the company, and what changed at them lately.',
         title: 'Whom the company follows', news: 'What weighed most at them lately', noNews: 'Nothing that weighs much was seen at them.',
         state: 'Which competitors', live: 'Followed',
@@ -49,6 +51,7 @@ export default {
         twins: 'May be the same as:', ourCompany: '{name} is a company of yours.',
     },
     overview: {
+        lately: 'What they changed last',
         who: 'Who they are to us', somebody: 'somebody',
         kind: 'Kind', because: 'Why', reckoned: 'Worked out', alsoSaid: 'Said before they were joined', markets: 'Countries', scope: 'Competes in', terms: 'Their prices', address: 'Site', aliases: 'Also called',
         saidBy: 'Said by {name} on {day}.', workedOut: 'Worked out from what both offer, where and to whom.', termsNote: 'Holds where a page does not say it itself.', termsDisputed: 'Something else was said before two competitors were joined. Until somebody says which holds, new prices are kept without saying it.', twoAnswers: 'Two answers stand against each other: {said}.', twoToSettle: 'Two answers stand against each other: {said}. What is chosen here settles it.',
@@ -66,7 +69,7 @@ export default {
         titles: { items: 'What they offer', prices: 'Their prices now', offers: 'On offer now' },
         notes: { items: 'Products, services and plans as they show them in public.', prices: 'As recorded on the last day a price was seen. Prices in another currency are converted at the rate of that day.', offers: 'A price for a time, beside the list price it is measured by.' },
         none: { items: 'Nothing they offer has been seen yet.', prices: 'No price of theirs has been seen yet.', offers: 'Nothing was on offer when their prices were last seen.' },
-        columns: { name: 'Item', category: 'Category', beside: 'Beside ours', first: 'First seen', last: 'Last seen', list: 'List price', offer: 'Offer price', range: 'Price range', until: 'Until' },
+        columns: { scale: 'On one scale', name: 'Item', category: 'Category', beside: 'Beside ours', first: 'First seen', last: 'Last seen', list: 'List price', offer: 'Offer price', range: 'Price range', until: 'Until' },
         search: 'Name', kind: 'Kind', besideOurs: 'Beside one of ours', besideNone: 'We have none like it', noRange: 'No range', noEnd: 'No end stated', goneSince: 'Gone since {day}',
         beside: { yes: 'Beside one of ours', no: 'We have none like it' }, goneToo: 'No longer shown', gone: { yes: 'Show them too', no: 'Leave them out' },
         add: 'Enter an item', addNote: 'For what you saw yourself, in a shop or on paper. It is kept as entered by a person.',
@@ -87,11 +90,13 @@ export default {
         tooShort: 'There are readings from one month only. A line over time needs at least two.',
     },
     match: {
+        ourSide: 'Ours',
         title: 'What belongs together', note: 'Identifiers count first, then brand, name, size and unit. Look at those nobody has checked.', none: 'No offer of ours has been laid beside one of theirs yet.',
         state: 'Checked', verdict: 'Result', pair: '{ours} and {theirs}', of: 'Of {who}', against: 'Against it: {why}', decided: 'Decided by {name} on {day}', somebody: 'somebody', alsoSaid: 'Decided otherwise before two competitors were joined: {what}, by {name} on {day}. {why}',
         exact: 'The same', substitute: 'Could stand instead', refuse: 'Does not match', refuseTitle: 'Do these two not match?', refuseNote: 'They are no longer compared, and are not suggested again.',
     },
     seen: {
+        quoted: '“{words}”',
         title: 'What was seen', note: 'With the day it was seen and what it rests on.', onlyTitle: 'Campaigns and channels', onlyNote: 'What they show in public to be seen by customers.',
         none: 'Nothing beside items and prices has been seen yet.', onlyNone: 'No campaign and no channel has been seen yet.',
         side: 'Side', gone: 'No longer seen', nowOnly: 'Leave out', goneToo: 'Show them too', byHand: 'Entered by hand',
@@ -100,6 +105,7 @@ export default {
         add: 'Enter what you saw', addNote: 'Only what is public. A figure they give of themselves is kept as their claim, with its page.',
     },
     changes: {
+        line: 'What moved, and when', up: 'Price rose', down: 'Price fell', offer: 'Price of an offer', other: 'Something else changed', movers: 'Who changes most often', before: 'Before that seen on {day}.',
         subtitle: 'What was seen to change, what may follow, and what was done about it.', view: 'View', views: { changes: 'Changes', ahead: 'What may follow', answers: 'Our answers' },
         all: { changes: 'Back to the changes', ahead: 'Back to what may follow', answers: 'Back to our answers' },
         title: 'Changes', note: 'Two readings that differ. When it really changed may lie between them.', none: 'No change has been seen yet. It takes two readings on different days.',
@@ -140,6 +146,8 @@ export default {
         effectWithheld: 'What was expected names an offer of yours that is not shown to you, so it is left out.',
     },
     compare: {
+        theirs: 'Theirs', ownOnly: 'Ours that nothing of theirs matches',
+        cheaper: 'Cheaper than ours', dearer: 'Dearer than ours', scale: 'Theirs beside ours', deepest: 'Furthest below us', atLess: 'On the same basis', noneBelow: 'None of theirs that compares is below ours.', reaches: 'Prices that compare: {n}, lying below ours: {below}.', unchecked: 'Pale: nobody has checked that the two match.', nothingLike: 'Nothing like it is known at: {names}.', noneCompares: 'No price of theirs compares with one of ours yet.',
         subtitle: 'What we offer beside what they offer, on the same basis.', view: 'View', views: { prices: 'Prices', matches: 'What belongs together' },
         nothingAt: 'Nothing that matches it is known at: {names}.',
         title: 'List prices side by side', titleOffer: 'Offer prices side by side', asOf: 'As of {day}', ours: 'Ours', chooseOffers: 'Our offers', chooseRivals: 'Competitors', priceKind: 'Which of their prices',
