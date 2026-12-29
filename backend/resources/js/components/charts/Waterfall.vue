@@ -104,8 +104,8 @@ const across = (step, scale) => ({ insetInlineStart: percent(1 - down(Math.max(s
                 <b aria-hidden="true">{{ isolateFigures(step.short ?? step.name) }}</b>
               </component>
             </li>
-            <i v-if="run.scale.low < 0" class="fall__nought" :style="{ insetBlockStart: `calc(28px + ${(run.scale.high / run.scale.span).toFixed(4)} * (100% - 28px - 44px))` }" aria-hidden="true" />
-            <i v-if="drifted !== null && part === placed.length - 1" class="fall__drift" :style="{ insetBlockStart: `calc(28px + ${drifted.toFixed(4)} * (100% - 28px - 44px))` }" aria-hidden="true" />
+            <i v-if="run.scale.low < 0" class="fall__nought" :style="{ insetBlockStart: `calc(var(--space-5) + ${(run.scale.high / run.scale.span).toFixed(4)} * (100% - var(--space-5) - 44px))` }" aria-hidden="true" />
+            <i v-if="drifted !== null && part === placed.length - 1" class="fall__drift" :style="{ insetBlockStart: `calc(var(--space-5) + ${drifted.toFixed(4)} * (100% - var(--space-5) - 44px))` }" aria-hidden="true" />
           </ol>
         </template>
       </div>
@@ -131,7 +131,7 @@ const across = (step, scale) => ({ insetInlineStart: percent(1 - down(Math.max(s
 .fall__wide { display: flex; }
 .fall__run { position: relative; display: grid; grid-template-columns: repeat(var(--steps), minmax(0, 1fr)); flex: 1 1 0; min-inline-size: 0; }
 .fall__run li { min-inline-size: 0; }
-.fall__step { display: grid; grid-template-rows: minmax(0, 1fr) 44px; inline-size: 100%; block-size: 100%; padding: 28px 0 0; border: 0; background: none; color: inherit; font: inherit; text-align: center; cursor: default; }
+.fall__step { display: grid; grid-template-rows: minmax(0, 1fr) 44px; inline-size: 100%; block-size: 100%; padding: var(--space-5) 0 0; border: 0; background: none; color: inherit; font: inherit; text-align: center; cursor: default; }
 button.fall__step { cursor: pointer; }
 .fall__shaft { position: relative; }
 .fall__bar { position: absolute; border-radius: var(--corner-small); --round: 14px; transition: filter var(--time-quick); }
@@ -147,25 +147,25 @@ button.fall__step { cursor: pointer; }
 .fall__shaft em { position: absolute; inset-inline: -8px; font-style: normal; font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-tight); color: var(--text); white-space: nowrap; transform: translateY(calc(-100% - 8px)); }
 .is-unknown .fall__shaft em { inset-inline: 0; inline-size: fit-content; max-inline-size: 100%; margin-inline: auto; padding: 0 var(--space-2); border-radius: var(--corner-mark); background: var(--behind); color: var(--text-2); font-size: var(--type-0); white-space: normal; line-height: var(--leading-head); transform: translateY(-50%); }
 li.is-at .fall__shaft em { font-size: var(--type-2); }
-.fall__step b { padding: var(--space-2) 3px 0; font-size: var(--type-0); font-weight: 400; line-height: var(--leading-head); color: var(--text-3); display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow-wrap: anywhere; }
+.fall__step b { padding: var(--space-2) var(--space-1) 0; font-size: var(--type-0); font-weight: 400; line-height: var(--leading-head); color: var(--text-3); display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow-wrap: anywhere; }
 .is-at .fall__step b { color: var(--text); font-weight: var(--weight-name); }
 .fall__step:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: -2px; border-radius: var(--corner-inner); }
 @media (hover: hover) { button.fall__step:hover b { color: var(--text); } }
-.fall__glass { position: relative; flex: 0 0 clamp(36px, 6%, 72px); margin-block: 28px 44px; }
-.fall__glass i { position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--b) 34%, transparent), color-mix(in srgb, var(--b) 10%, transparent)); }
+.fall__glass { position: relative; flex: 0 0 clamp(36px, 6%, 72px); margin-block: var(--space-5) 44px; }
+.fall__glass i { position: absolute; inset: 0; background: color-mix(in srgb, var(--b) 22%, transparent); }
 :dir(rtl) > .fall__glass i { transform: scaleX(-1); }
 .fall__glass span { position: absolute; inset-inline: 0; inset-block-end: 12px; text-align: center; font-size: var(--type-0); color: var(--text-2); direction: ltr; }
 .fall__nought { position: absolute; inset-inline: 0; block-size: 1.5px; background: var(--rest-lit); }
 .fall__drift { position: absolute; inset-inline: 0; border-block-start: 1.5px dashed var(--watch); }
 /* The steps read down one edge of names and one of amounts; the room between them is what parts them, not a rule. */
-.fall__ladder li > :is(a, div) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px var(--space-3); padding-block: 9px; color: inherit; text-decoration: none; }
+.fall__ladder li > :is(a, div) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-3); padding-block: var(--space-2); color: inherit; text-decoration: none; }
 .fall__ladder li + li > :is(a, div) { padding-block-start: var(--space-4); }
 .fall__name { min-inline-size: 0; color: var(--text-2); overflow-wrap: anywhere; }
 a > .fall__name { text-decoration: underline; text-underline-offset: 4px; }
 .fall__amount { font-weight: var(--weight-name); white-space: nowrap; }
 .fall__rail { position: relative; grid-column: 1 / -1; block-size: 18px; }
-.fall__rail .fall__bar { inset-block: 0; border-radius: 9px; }
-.fall__rail .fall__none { inset-inline: 0; border-radius: 9px; }
+.fall__rail .fall__bar { inset-block: 0; border-radius: var(--corner-mark); }
+.fall__rail .fall__none { inset-inline: 0; border-radius: var(--corner-mark); }
 .fall__ladder .is-at :is(.fall__name, .fall__amount) { color: var(--text); font-weight: var(--weight-name); }
 .fall__lens { display: flex; align-items: center; gap: var(--space-3); padding-block: 6px; color: var(--text-3); font-size: var(--type-0); }
 .fall__lens::before, .fall__lens::after { content: ''; flex: 1; border-block-start: 1px dashed var(--edge); }

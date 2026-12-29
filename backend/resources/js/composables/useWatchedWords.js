@@ -41,7 +41,7 @@ export function useWatchedWords() {
     /** One followed thing as a lane of `SeenLanes`: when it was seen, when it was due, and what there is to say of it (`tries`: with what became of the last try also where it is only late). */
     const lane = (item, { list = false, tries = false } = {}) => ({
         id: item.id, name: item.name, to: `/strategy/watched/${item.id}`, stand: item.stands.code, item, seen: item.seen_at ? Date.parse(item.seen_at) : null, due: item.next_at ? Date.parse(item.next_at) : null,
-        says: [said(item.kind, locale.value), list && item.list ? inLocale(item.list, 'name', locale.value) : null, item.stands.code === 'fresh' ? null : said(item.stands, locale.value), ['suggested', 'snoozed', 'paused', 'stopped'].includes(item.stands.code) ? null : seen(item), item.stands.code === 'stale' && !tries ? null : trouble(item), item.stands.code === 'fresh' ? next(item) : null].filter(Boolean).map((text) => text.replace(/\.$/, '')).join('. '),
+        says: [said(item.kind, locale.value), list && item.list ? inLocale(item.list, 'name', locale.value) : null, item.stands.code === 'fresh' ? null : said(item.stands, locale.value), ['suggested', 'snoozed', 'paused', 'stopped'].includes(item.stands.code) ? null : seen(item), item.stands.code === 'stale' && !tries ? null : trouble(item), item.stands.code === 'fresh' ? next(item) : null, item.changed_at ? word('changed', { when: at(item.changed_at) }) : null].filter(Boolean).map((text) => text.replace(/\.$/, '')).join('. '),
     });
 
     return { row, trouble, seen, next, at, lane };

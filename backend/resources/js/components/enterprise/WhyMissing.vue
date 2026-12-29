@@ -29,7 +29,7 @@ function about({ labels }) {
 </script>
 
 <template>
-  <NoteLine :notes="notes" marked>
+  <NoteLine :notes="notes" marked :most="2">
     <template #default="{ note }"><strong v-if="!note.all && !note.goesOn" class="why__about">{{ isolateFigures(about(note)) }}</strong>{{ ' ' }}{{ isolateFigures(note.text) }}</template>
   </NoteLine>
 </template>

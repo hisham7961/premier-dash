@@ -1,12 +1,12 @@
 <script setup>
 /*
  * A score as a leading piece: what it came to in the middle, and round it a petal for each part, as wide as the part counts and as long as it
- * stands. The names of the parts stand beside it with their figures. A part nobody knows is hatched and says why; a score that cannot be worked
+ * stands. The names of the parts stand beside it with their figures. Parts nobody knows are hatched and say why together; a score that cannot be worked
  * out keeps its parts and says what is missing.
  *
  *     <ScoreRose :title :score="{ value, coverage, parts: [{ key, weight, value, missing }], blockers, why_none }" :name-of :confidence :notes :grips />
  *
- * `more` of a part (slot, `{ part }`) is what it rests on.
+ * The slot `part` (`{ part }`) is what a part rests on, and `before` stands over the drawing.
  */
 import { computed, ref } from 'vue';
 import ConfidenceNote from './ConfidenceNote.vue';
@@ -36,20 +36,29 @@ const near = ref(null);
 const whole = computed(() => (props.score?.parts ?? []).reduce((sum, { weight }) => sum + Number(weight), 0) || 100);
 const parts = computed(() => (props.score?.parts ?? []).map((part, n) => ({ ...part, name: props.nameOf(part.key), hue: HUES[n % HUES.length], says: part.value === null ? sentenceOf(part.missing, locale.value) : pointsOf(part.value, locale.value), counts: pointsOf(String(Math.round((Number(part.weight) / whole.value) * 100)), locale.value) })));
 const said = computed(() => [
-    props.score?.value === null ? sentenceOf(props.score.why_none, locale.value) : `${t('strategy.parts.coverage.says', { share: shareOf(props.score?.coverage, locale.value) })}.`, ...props.notes,
+    props.score?.value === null ? sentenceOf(props.score.why_none, locale.value) : `${t('strategy.parts.coverage.says', { share: shareOf(props.score?.coverage, locale.value) })}.`,
+    props.score?.value !== null && parts.value.some(({ value }) => value === null) ? t('strategy.parts.score.note') : null, ...props.notes,
 ].filter(Boolean).join(' '));
+const known = computed(() => parts.value.filter(({ value }) => value !== null));
+/** Those nobody knows for one and the same reason stand together, and the reason once under them. */
+const unknown = computed(() => Object.entries(Object.groupBy(parts.value.filter(({ value }) => value === null), ({ says }) => says ?? t('strategy.parts.score.notKnown'))).map(([why, some]) => ({ why, parts: some })));
 const blockers = computed(() => sentencesOf(props.score?.blockers ?? [], locale.value));
 </script>
 
 <template>
   <Tile rank="lead" :title="title" :period="period" :wide="12" :grips="grips">
     <template v-if="$slots.acts" #acts><slot name="acts" /></template>
+    <slot name="before" />
     <div v-if="score" class="score">
       <Rose v-model:near="near" :label="title" :parts="parts" :hues="HUES" :size="size"><template v-if="score.value !== null"><b class="num score__value">{{ pointsOf(score.value, locale) }}</b><small>{{ t('strategy.parts.score.value') }}</small></template><small v-else>{{ t('strategy.parts.score.notKnown') }}</small></Rose>
       <ul class="score__parts">
-        <li v-for="part in parts" :key="part.key" :class="[`hue-${part.hue}`, { 'is-unknown': part.value === null, 'is-near': near === part.key }]" @pointerenter="near = part.key" @pointerleave="near = null">
-          <i aria-hidden="true" /><div><span>{{ part.name }}</span><small>{{ isolateFigures(t('strategy.parts.score.counts', { n: part.counts })) }}<template v-if="part.value === null && !$slots.part">. {{ part.says }}</template></small><slot name="part" :part="part" /></div><b v-if="part.value !== null" class="num">{{ part.says }}</b>
+        <li v-for="part in known" :key="part.key" :class="[`hue-${part.hue}`, { 'is-near': near === part.key }]" @pointerenter="near = part.key" @pointerleave="near = null">
+          <i aria-hidden="true" /><div><span>{{ part.name }}</span><small>{{ isolateFigures(t('strategy.parts.score.counts', { n: part.counts })) }}</small><slot name="part" :part="part" /></div><b v-if="part.value !== null" class="num">{{ part.says }}</b>
         </li>
+        <li v-for="one in unknown" :key="one.why" class="is-unknown"><i aria-hidden="true" /><div>
+          <span v-for="part in one.parts" :key="part.key" class="score__name" :class="{ 'is-near': near === part.key }" @pointerenter="near = part.key" @pointerleave="near = null"><b>{{ part.name }}</b> <small>{{ isolateFigures(t('strategy.parts.score.counts', { n: part.counts })) }}</small></span>
+          <small>{{ isolateFigures(one.why) }}</small>
+        </div></li>
       </ul>
     </div>
     <p v-else class="score__none">{{ none }}</p>
@@ -73,8 +82,11 @@ const blockers = computed(() => sentencesOf(props.score?.blockers ?? [], locale.
 .score__parts .is-unknown i { background: repeating-linear-gradient(135deg, var(--text-3) 0 1.5px, transparent 1.5px 4px); }
 .score__parts li > div > span { font-weight: var(--weight-word); }
 .score__parts small { display: block; }
-.score__parts b { font-size: var(--type-3); font-weight: var(--weight-figure); }
-.score__parts .is-near > div > span { text-decoration: underline; }
+.score__parts li > b { font-size: var(--type-3); font-weight: var(--weight-figure); }
+.score__name { display: block; margin-block-end: var(--space-1); }
+.score__name small { display: inline; margin-inline-start: var(--space-1); }
+.score__name b { font-size: inherit; font-weight: var(--weight-word); }
+.score__name.is-near b, .score__parts .is-near > div > span { text-decoration: underline; }
 .score__none { margin: auto 0; max-width: 34rem; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text-2); }
 .score__note, .score__stops { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .score__stops { color: var(--text); }

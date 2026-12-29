@@ -8,6 +8,7 @@ import { computed } from 'vue';
 import GroupReasons from './GroupReasons.vue';
 import Tile from '../layout/Tile.vue';
 import TileGrid from '../layout/TileGrid.vue';
+import UiIcon from '../UiIcon.vue';
 import UiButton from '../UiButton.vue';
 import Way from '../records/Way.vue';
 import FigureText from '../ui/FigureText.vue';
@@ -28,6 +29,7 @@ const { t, locale } = useI18n();
 const word = (key, params) => t(`consolidation.paper.${key}`, params);
 const code = computed(() => props.paper.status.code);
 const may = computed(() => props.paper.may ?? {});
+const isInForce = computed(() => code.value === 'approved' && turn.value === null);
 const lacks = computed(() => props.paper.still_missing ?? []);
 
 /** A name in the other script leads the line, and the line still runs the way of the page. */
@@ -63,12 +65,18 @@ const turn = computed(() => {
 
 <template>
   <TileGrid>
-    <Tile rank="lead" :wide="8" :title="word('standing')">
-      <p class="stands big">{{ said(paper.status, locale) }}</p>
+    <!-- A paper that counts is past its way: the day it counts from leads, and that it is approved stands beside it. -->
+    <Tile rank="lead" :wide="isInForce ? 12 : 8" :title="isInForce ? word(isEntry ? 'on' : 'from') : word('standing')" :class="{ 'is-in-force': isInForce }">
+      <div class="lead">
+      <div class="lead__says">
+      <p class="stands big">{{ isInForce ? from : said(paper.status, locale) }}</p>
+      <p v-if="isInForce" class="counts"><UiIcon name="done" :size="18" />{{ said(paper.status, locale) }}</p>
       <p class="means">{{ paper.decided_by_another ? said(paper.decided_by_another, locale) : word(`means.${paper.status.code}`) }}</p>
       <p v-if="paper.reverses" class="about"><router-link :to="other(paper.reverses)">{{ isolateFigures(word('reverses', { n: number(paper.reverses.number) })) }}</router-link></p>
       <p v-if="paper.reversed_by" class="about"><router-link :to="other(paper.reversed_by)">{{ isolateFigures(word(paper.reversed_by.status?.code === 'approved' ? 'reversedBy' : 'beingReversed', { n: number(paper.reversed_by.number) })) }}</router-link></p>
+      </div>
       <Way class="goes" :label="word('standing')" :steps="steps" hue="violet" />
+      </div>
       <div v-if="lacks.length > 0 && turn?.key !== 'lacks'" class="notes"><p class="means">{{ word('lacks') }}</p><GroupReasons :reasons="lacks" /></div>
       <dl v-if="notes.length > 0" class="notes">
         <div v-for="step in notes" :key="step.key"><dt>{{ step.label }}</dt><dd><bdi>{{ step.note }}</bdi></dd></div>
@@ -89,7 +97,7 @@ const turn = computed(() => {
         </div>
       </template>
     </Tile>
-    <Tile v-else :hue="code === 'approved' ? 'azure' : null" :wide="4" :title="word(isEntry ? 'on' : 'from')">
+    <Tile v-else-if="!isInForce" :wide="4" :title="word(isEntry ? 'on' : 'from')">
       <p class="from big">{{ from }}</p>
       <template v-if="isEntry" #foot><FigureText class="sum" :metric="paper.total" /></template>
     </Tile>
@@ -101,6 +109,11 @@ const turn = computed(() => {
 .means, .about { margin: var(--space-1) 0 0; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text-2); }
 .about a { color: var(--text); font-weight: var(--weight-word); text-underline-offset: 4px; }
 .goes { margin-block-start: var(--space-6); }
+.counts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-2) 0 0; font-size: var(--type-2); font-weight: var(--weight-word); }
+@media (min-width: 900px) {
+    .is-in-force .lead { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: end; gap: var(--space-7); }
+    .is-in-force .goes { margin-block-start: 0; }
+}
 .notes { display: grid; gap: var(--space-3); margin: var(--space-5) 0 0; padding-block-start: var(--space-4); border-block-start: 1px solid var(--line); }
 .notes dt { font-size: var(--type-1); color: var(--text-3); }
 .notes dd { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); overflow-wrap: anywhere; }

@@ -5,9 +5,9 @@ import ActDialog from '../../legal/ActDialog.vue';
 import ActForm from '../../legal/ActForm.vue';
 import FoldedPart from '../../legal/FoldedPart.vue';
 import NothingYet from '../../legal/NothingYet.vue';
-import PageSection from '../../PageSection.vue';
 import RefusalNote from '../../legal/RefusalNote.vue';
 import RowList from '../../legal/RowList.vue';
+import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
 import { formatDateTime } from '../../../lib/format.js';
 import { said } from '../../../lib/legalDuty.js';
@@ -60,10 +60,11 @@ const remove = async () => { if (await act(() => center.delete(`/sources/lists/$
 </script>
 
 <template>
-  <PageSection :title="t('strategy.fetch.lists.title')" :subtitle="t('strategy.fetch.lists.subtitle')">
-    <template v-if="mayManage" #actions><UiButton size="sm" @click="isAdding = true">{{ t('strategy.fetch.lists.add') }}</UiButton></template>
+  <Tile :title="t('strategy.fetch.lists.title')">
+    <p class="whose">{{ t('strategy.fetch.lists.subtitle') }}</p>
+    <template v-if="mayManage" #acts><UiButton size="sm" @click="isAdding = true">{{ t('strategy.fetch.lists.add') }}</UiButton></template>
     <RefusalNote v-if="removing === null" :reasons="refusals" />
-    <RowList v-if="rows.length > 0" class="lists" :rows="rows">
+    <RowList v-if="rows.length > 0" bare :rows="rows">
       <template v-if="mayManage" #acts="{ row }">
         <UiButton size="sm" variant="ghost" @click="turn(row.list)">{{ t(row.list.is_on ? 'strategy.fetch.ways.turnOff' : 'strategy.fetch.ways.turnOn') }}</UiButton>
         <UiButton size="sm" variant="danger-quiet" @click="forget(); removing = row.list">{{ t('strategy.fetch.lists.remove') }}</UiButton>
@@ -72,17 +73,16 @@ const remove = async () => { if (await act(() => center.delete(`/sources/lists/$
     <NothingYet v-else :text="t('strategy.fetch.lists.none')" />
 
     <FoldedPart v-if="mayManage && offered.length > 0" :label="t('strategy.fetch.lists.known')">
-      <RowList :rows="offered">
+      <RowList bare :rows="offered">
         <template #acts="{ row }"><UiButton size="sm" :loading="busy" @click="act(() => add(row.list))">{{ t('strategy.fetch.lists.take') }}</UiButton></template>
       </RowList>
     </FoldedPart>
 
     <ActForm v-if="isAdding" open :title="t('strategy.fetch.lists.add')" :body="t('strategy.fetch.lists.addNote')" :action="t('strategy.fetch.lists.add')" :fields="fields" :send="add" @close="isAdding = false" @done="isAdding = false; emit('changed')" />
     <ActDialog v-if="removing" open danger :title="t('strategy.fetch.lists.removeOne', { name: removing.name })" :body="t('strategy.fetch.lists.removeNote')" :action="t('strategy.fetch.lists.remove')" :busy="busy" :refusals="refusals" @close="removing = null" @done="remove" />
-  </PageSection>
+  </Tile>
 </template>
 
 <style scoped>
-.offered { display: grid; gap: var(--space-2); margin-block-start: var(--space-4); }
-.offered h3 { margin: 0; font-size: var(--type-1); font-weight: 500; }
+.whose { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

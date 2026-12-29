@@ -1194,6 +1194,7 @@ jobs:
     outputs:
       parts: ${{ steps.parts.outputs.parts }}
       telephones: ${{ steps.parts.outputs.telephones }}
+      looks: ${{ steps.parts.outputs.looks }}
       world: ${{ steps.name.outputs.world }}
     env:
       REDIS_PASSWORD: ''
@@ -1228,6 +1229,7 @@ jobs:
           parts=$(node tools/screens/proof/parts.mjs "$PAGES")
           echo "parts=$parts" >> "$GITHUB_OUTPUT"
           echo "telephones=$(node tools/screens/proof/parts.mjs --telephones "$PAGES")" >> "$GITHUB_OUTPUT"
+          echo "looks=$(node tools/screens/proof/parts.mjs --looks "$PAGES")" >> "$GITHUB_OUTPUT"
           echo "$parts" | jq -r '.[] | "\(.name): \(.pages) pages"'
 
       - name: What this world is called
@@ -1525,4 +1527,84 @@ jobs:
             ${{ runner.temp }}/device/*.md
             ${{ runner.temp }}/device/*.log
             ${{ runner.temp }}/device/phone.txt
+          retention-days: 5
+
+  # ─── Both releases, for what they do not say ─────────────────────────────────────────────
+  #
+  # What a reader without eyes meets on every page, how quickly the pages come beside the release before, and the same way through both
+  # on film. What is found is for whoever designs the pages: a part ends red only where it could not look.
+  #
+  # Asked for with `only=proof` and `pages=look`, or look/access, look/speed, look/films alone.
+  look:
+    name: Both releases — ${{ matrix.name }}
+    needs: proof-world
+    if: needs.proof-world.outputs.looks != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.proof-world.outputs.looks) }}
+    env:
+      BEFORE: 954a9be3a024ac0c39b7da665e3a86cca5a7ad68
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_USERNAME: premier
+      DB_PASSWORD: premier
+      REDIS_PASSWORD: ''
+
+    services: *world-services
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/world
+          key: ${{ needs.proof-world.outputs.world }}
+          fail-on-cache-miss: true
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_pgsql, mbstring, intl, zip, redis, bcmath, pcntl
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache
+          key: composer-${{ hashFiles('backend/composer.lock') }}
+          restore-keys: composer-
+
+      - name: Make both releases and the world ready
+        env:
+          DATABASE: ${{ job.services.postgres.id }}
+        run: |
+          if [ '${{ matrix.look }}' = films ]; then sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg > /dev/null; fi
+          tools/screens/proof/database.sh
+          tools/screens/proof/tree.sh . "$RUNNER_TEMP/world" & here=$!
+          tools/screens/proof/prepare.sh "$RUNNER_TEMP/home" "$RUNNER_TEMP/world" "$RUNNER_TEMP/before" & home=$!
+          if [ '${{ matrix.look }}' != access ]; then
+            git fetch -q --depth 1 origin "$BEFORE"
+            git worktree add -q "$RUNNER_TEMP/before" FETCH_HEAD
+            tools/screens/proof/tree.sh "$RUNNER_TEMP/before" "$RUNNER_TEMP/world"
+          fi
+          wait "$here"; wait "$home"
+
+      - name: Look
+        run: tools/screens/looks/look.sh ${{ matrix.look }} ${{ matrix.part }} "$RUNNER_TEMP/home" "$RUNNER_TEMP/looked"
+
+      - name: Hand it over
+        uses: actions/upload-artifact@v4
+        with:
+          name: look-${{ matrix.key }}
+          path: ${{ runner.temp }}/looked
           retention-days: 5

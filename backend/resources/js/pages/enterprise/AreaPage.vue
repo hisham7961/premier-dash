@@ -25,10 +25,12 @@ import { useCompaniesInView, useEnterpriseResource, useEnterpriseView } from '..
 import { useEnterpriseStore } from '../../stores/enterprise.js';
 import { useEnterpriseViewsStore } from '../../stores/enterpriseViews.js';
 import { useI18n } from '../../i18n/index.js';
+import { useNarrow } from '../../composables/useNarrow.js';
 import { useOpenable } from '../../composables/useOpenable.js';
 
 const { t, locale } = useI18n();
 const opens = useOpenable();
+const isNarrow = useNarrow();
 const store = useEnterpriseStore();
 const read = useEnterpriseViewsStore();
 const route = useRoute();
@@ -82,10 +84,10 @@ watch([open, views], () => { if (views.value.some((one) => one.key === open.valu
 <template>
   <!-- Where the area cannot answer, its question is said once, by the state that explains why; not twice, 150px apart. -->
   <EnterprisePage :title="t(`enterprise.base.pages.${key}`)" :subtitle="area?.state === 'closed' ? wouldHold : null">
-    <template v-if="begins" #actions><UiButton size="sm" variant="primary" @click="router.push(begins)">{{ t('enterprise.center.pages.catalogue') }}</UiButton></template>
+    <template v-if="begins && (!isListed || isNarrow)" #actions><UiButton size="sm" variant="primary" @click="router.push(begins)">{{ t('enterprise.center.pages.catalogue') }}</UiButton></template>
     <StateBlock v-if="area === null" state="missing" :title="t('enterprise.base.area.missing')" />
     <div v-else class="area" :class="{ 'area--listed': isListed }">
-      <ViewContents v-if="isListed" :views="views" :besides="besides" :open="open"><template #end><div id="view-acts" class="area__acts" /></template></ViewContents>
+      <ViewContents v-if="isListed" :views="views" :besides="besides" :open="open"><template #end><div class="area__end"><UiButton v-if="begins && !isNarrow" size="sm" variant="primary" @click="router.push(begins)">{{ t('enterprise.center.pages.catalogue') }}</UiButton><div id="view-acts" class="area__acts" /></div></template></ViewContents>
       <NoAnswer v-if="area.state === 'closed'" state="forbidden" :title="t('enterprise.base.area.closed')" :body="said(area.needs)" />
       <!--
           Nothing here yet: what the area would answer, then why it cannot answer it for each company it is true of,
@@ -116,5 +118,6 @@ watch([open, views], () => { if (views.value.some((one) => one.key === open.valu
 .area__waits li + li { margin-block-start: var(--space-2); }
 .area { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .area__view { min-width: 0; }
-.area__acts { display: flex; flex: none; gap: var(--space-1); margin-inline-start: auto; }
+.area__end { display: flex; flex: none; align-items: center; gap: var(--space-2); margin-inline-start: auto; }
+.area__acts { display: flex; flex: none; gap: var(--space-1); }
 </style>
