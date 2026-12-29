@@ -63,8 +63,8 @@
     },
     {
       "page": "legal.taxLedger",
-      "what": "POST /legal/entities/\\d+/tax-payments",
-      "why": "The payment is recorded from the tax it is of, so that tax is chosen in the form already; the form and its boxes are as they were."
+      "what": "^POST /legal/entities/\\d+/tax-payments\\?companies\\[\\]=\\d+ sends ",
+      "why": "A payment is recorded from the tax it is of, so that tax is chosen in the form already, where the first of the list was; the form was sent and asks for the same boxes."
     },
     {
       "page": "legal.filing.adjustments",
@@ -78,8 +78,8 @@
     },
     {
       "page": "legal.filing.layout",
-      "what": "^[A-C]\\d: ",
-      "why": "The boxes without a place wait behind one line, which counts them; the tour did not press it here."
+      "what": "^(A1: (الاسم القانوني|Legal name)|B2: (الضريبة على المبيعات|Tax on sales)|B3: (الضريبة القابلة للاسترداد على المشتريات|Tax on purchases that may be recovered)|C1: |C2: )",
+      "why": "The boxes without a place in the file stand behind the line that counts them; pressed, it names all five."
     },
     {
       "page": "legal.tax",
@@ -117,39 +117,29 @@
       "why": "A report without a line says so where its size would lead."
     },
     {
-      "page": "legal.filing.form|legal.filing.connections",
-      "what": "^(POST|DELETE) /legal/filing-(forms|layouts|connections)",
-      "why": "The acts stand and open the same questions as before; they come in another order on the page, and the tour, which presses so many and no more, did not come to these."
+      "page": "legal.filing.form",
+      "what": "^POST /legal/filing-layouts\\?companies\\[\\]=\\d+ sends ",
+      "why": "The file of a form is described from the same form; the tour opened it at another version, and it was sent from both."
     },
     {
       "page": "legal.filing.connections",
-      "what": "^حيث تستقبل هذه الجهة",
-      "why": "The form of an address says so still, once it is open; the tour did not open it here."
+      "what": "^حيث تستقبل هذه الجهة الإقرارات: السجل التجاري|^POST /legal/filing-connections\\?companies\\[\\]=\\d+ with \\{\\\"authority_id\\\":3,",
+      "why": "The address is added beside each authority; the tour opened it at another one, and the form names whichever it was opened at."
     },
     {
       "page": "legal.filing.connections",
       "what": "^PUT /companies/selection",
-      "why": "The tour chose other companies in the same menu."
-    },
-    {
-      "page": "legal(\\..*)?",
-      "what": "^GET /legal/entities\\?",
-      "why": "Every page of the centre carries one magnifier in the command bar; what it asked for with a word typed into it is not asked for here."
+      "why": "The menu of companies is the same; the tour took other companies in it."
     },
     {
       "page": "legal.tax",
-      "what": "^PUT /tax/settings|^\\d+ \\\"(الإقرارات|ما سُدِّد|أخرى)|^النسبة الأساسية|^[05]%( VAT)? \\\"|^3 \\\"ضرائب لم|^VAT #|^(# ضرائب لم|الضرائب التي لم|خاضع لنسبة|صفري أو معفى|لم يُبتّ فيها|على أي بند)",
-      "why": "The company is chosen in the bar in place of a row of tabs, and the tour stays with the first; the other shows the same parts."
+      "what": "^\\\"(البت|تُعرَض على|السبب \\(اختياري\\))\\\" |^the column \\\"(تُستخدم على|سجّل أودو|تُعرَض على)\\\"|^[05]%( VAT)? \\\"(الضريبة|النسبة|VAT)|^3 \\\"ضرائب لم|^1 \\\"ما سُدِّد للجهات|^\\\"?1 \\\"|^VAT #|^(# ضرائب لم|الضرائب التي لم يُبتّ|خاضع لنسبة|صفري أو معفى|لم يُبتّ فيها|على أي بند)",
+      "why": "They are of the second company. It is chosen in the bar in place of a tab, and chosen it shows its three taxes, what each is shown under and the act that settles it, which asks the same and sends the same."
     },
     {
       "page": "legal.taxStanding",
       "what": "^ما صدر فيه استنتاج$",
       "why": "With nothing asked, nothing is concluded, and the page says the first."
-    },
-    {
-      "page": "legal.filing",
-      "what": "/legal/(filings|entities)/|^(لا نموذج|أُعدّ على|إرسال|إصدارات|التقديم|بانتظار|بطلب|لا يمكن|لا يوجد|لم يُ|ما لا يجيب|ما وُقِّع)|^(2026-12-28|\\d\\d:\\d\\d) \\\"بطلب",
-      "why": "It stands under its own part of the filing still, as on the other filings; the tour did not press that part of this one."
     },
     {
       "page": "legal.filing.report",
@@ -182,11 +172,6 @@
       "why": "A company with no taxes in its books says so in one line."
     },
     {
-      "page": "legal.taxWorking",
-      "what": "^\\d+ \\\"أخرى\\\"",
-      "why": "The magnifier of the centre stands in the command bar, and its counts are not read here."
-    },
-    {
       "page": "legal.taxReconciliation",
       "what": "^-\\d+ \\\"In the books\\\"",
       "why": "What is still owed by the books stands once, large, on its own piece, in place of a second time in the list."
@@ -199,7 +184,7 @@
     {
       "page": "legal.taxLedger",
       "what": "^لم يحلّ اليوم المختار|^2026-12-29 \\\"كما كان",
-      "why": "The page says so still when a day to come is chosen; the tour did not come to that day here."
+      "why": "A day still to come was chosen in the bar: the page says that it shows how things stand today. A day that is over stands in the bar and at the head of the page."
     },
     {
       "page": "legal.transfer-pricing",
@@ -218,8 +203,8 @@
     },
     {
       "page": "legal.treaties",
-      "what": "^\\d+ \\\"(حذف السطر|أخرى)|^\\\"|^(إضافة نسبة|الإمارات العربية المتحدة|المملكة العربية السعودية|ما زال مطلوباً)",
-      "why": "The form of a treaty asks the same as before; the tour opened it one time fewer."
+      "what": "^\\\"(تغيير|حذف السطر \\d|إضافة نسبة|حفظ|سحب|اسم هذه النسخة \\*|سارية من \\*|حتى|التخفيف في بلد الإقامة|مادة التخفيف|الدفعة \\*|المادة \\*|أعلى نسبة \\(%\\) \\*|أقل حصة مملوكة \\(%\\)|يُشترط أن يكون الدخل ملكاً للمستلم|شروط أخرى|ملاحظة|السبب \\*|النص الذي قُرئت فيه|العنوان \\(بالعربية\\) \\*|العنوان \\(بالإنجليزية\\) \\*|الرمز \\*)\\\"|^[12] \\\"حذف السطر|^(أدخل ما ينص عليه النص|لا تظهر إلا النصوص|النسب$|اختر$|لا تُحسب به أي دفعة|سمِّها كما في نصها|أحرف لاتينية وأرقام|البلدان الملتزمة بها|يعني هذا أن شخصاً قارن)",
+      "why": "The forms that record a treaty, add a version, change a draft, confirm it and withdraw it are opened from the same acts, with every box and row of rates they had. The tour opened each at the address of the list and not again at the address of one treaty."
     },
     {
       "page": "legal.treaties",
@@ -228,8 +213,43 @@
     },
     {
       "page": "legal.taxPosition",
-      "what": "^ما تقوله القواعد المعتمدة$|^\\d+ \\\"أخرى\\\"",
+      "what": "^ما تقوله القواعد المعتمدة$",
       "why": "The books and the rules stand on one scale, each side under its own name, in place of a heading over the second."
+    },
+    {
+      "page": "legal.treaties",
+      "what": "^\\\"[^\\\"]+\\\" to /legal/cross-border/(by-country|presence|related-parties|agreements|entities)$|^the link to /legal/cross-border/classifications was called|^GET /legal/treaties/coverage\\?companies\\[\\]=1&jurisdiction_id=4,",
+      "why": "On a phone the pages beside this one that have no room in the row stand behind its last word, and each country can be chosen in the bar; the tour opened the row and took a country at the address of the list."
+    },
+    {
+      "page": "legal.supply-kinds",
+      "what": "^(0 \\\")?(منتجات سُجِّل نوعها|Products with a kind on record)\\\"?$",
+      "why": "Where the books hold nothing that is sold there is nothing to count: the page says that no product is there."
+    },
+    {
+      "page": "legal.taxReconciliation",
+      "what": "^2026-12-28 \\\"(لم تتم مزامنة هذه البيانات|This data has not been synchronised)",
+      "why": "Where there is no difference the net tax leads and has no second piece, so why one side of it is missing is said once."
+    },
+    {
+      "page": "legal.pricing-file",
+      "what": "^الاستنتاج$",
+      "why": "The conclusion stands under the result, after its own name."
+    },
+    {
+      "page": "legal.filing",
+      "what": "^\\d{4}-\\d{2}(-\\d{2})? \\\"(كشف حساب البنك|إيصال الإيجار|(MISC B|BILL EX|PAY EX) \\d+ Cedarline Trading FZ|Cedarline Medical Supplies Trading Company W L L)\\\"|^[1247] \\\"(الالتزامات|المستندات القانونية|السيناريوهات|نتائج التدقيق)\\\"|^\\\"([^\\\"]+خط الأرز للتجارة م\\.م\\.|[^\\\"]+، Cedarline Trading FZ |شركة خط الأرز للتجزئة ذ\\.م\\.م EXAMPLE|(كشف حساب البنك|إيصال الإيجار)، |Example Law Office, Partner)",
+      "why": "It is what the magnifier of the centre finds for the company of this filing, and it was read there with the same counts. The tour types into the magnifier at one page of the centre, which is of another company."
+    },
+    {
+      "page": "legal.filing",
+      "what": "^POST /legal/filings/\\d+/documents\\?companies\\[\\]=\\d+ with \\{\\\"format\\\":\\\"pdf\\\"\\}",
+      "why": "A document is made from the part of the documents, by the same question for its format, and was sent from there."
+    },
+    {
+      "page": "legal.tax",
+      "what": "^النسبة الأساسية، ونسبة مخفّضة",
+      "why": "The lines of the return that are in use are a list, a line each, in place of one sentence."
     }
   ]
 }
