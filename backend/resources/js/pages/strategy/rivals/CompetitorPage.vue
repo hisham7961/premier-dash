@@ -15,7 +15,9 @@ import RivalStanding from '../../../components/strategy/rivals/RivalStanding.vue
 import SegmentedTabs from '../../../components/SegmentedTabs.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import UiButton from '../../../components/UiButton.vue';
-import { inLocale } from '../../../lib/bilingual.js';
+import { asWritten, inLocale } from '../../../lib/bilingual.js';
+import { countryName } from '../../../lib/countries.js';
+import { formatFacts, formatList } from '../../../lib/format.js';
 import { labelOf } from '../../../lib/strategy/rivals.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useAct } from '../../../composables/useAct.js';
@@ -43,6 +45,13 @@ const tabs = computed(() => TABS.map((value) => ({ value, label: word(`tabs.${va
 /** What another tab was narrowed by means nothing on this one. */
 const at = (name) => ({ path: route.path, query: { ...(route.query.entity ? { entity: route.query.entity } : {}), ...(name === 'overview' ? {} : { tab: name }) } });
 
+/** Whether they are followed is settled: it is a word among those that say who they are, and what else may be done stands with the other acts. */
+const isSettled = computed(() => one.value?.state.value === 'confirmed');
+const who = computed(() => formatFacts([
+    labelOf(one.value.kind, locale.value), isSettled.value ? labelOf(one.value.state, locale.value) : null,
+    one.value.markets?.length ? formatList(one.value.markets.map((code) => countryName(code, locale.value)), locale.value) : null, one.value.scope ? asWritten(one.value.scope) : null, one.value.domain ? asWritten(one.value.domain) : null,
+], locale.value));
+const decided = (answer) => (answer?.data && answer.data.id !== one.value.id ? router.push(`/strategy/competitors/${answer.data.id}`) : rival.load());
 const mayRead = computed(() => auth.can('strategy.manage_watchlists') && ['suggested', 'confirmed'].includes(one.value?.state.value) && one.value.pages.length > 0);
 async function readNow() {
     let answer = null;
@@ -52,13 +61,14 @@ async function readNow() {
 
 <template>
   <RecordState page :resource="rival" :title="word('missing')" :body="word('missingBody')">
-    <StrategyPage v-if="one" :title="inLocale(one, 'name', locale)" :subtitle="labelOf(one.kind, locale)">
+    <StrategyPage v-if="one" :title="inLocale(one, 'name', locale)" :subtitle="who">
       <template #actions>
         <OpenableLink class="way" :to="`/strategy/comparisons?rivals=${one.id}`">{{ word('compare') }}</OpenableLink>
         <UiButton v-if="mayRead" :loading="busy" @click="readNow">{{ word('readNow') }}</UiButton>
+        <RivalStanding v-if="isSettled" :rival="one" shows="acts" @done="decided" />
       </template>
       <RefusalNote :reasons="refusals" />
-      <RivalStanding :rival="one" @done="(answer) => (answer?.data && answer.data.id !== one.id ? router.push(`/strategy/competitors/${answer.data.id}`) : rival.load())" />
+      <RivalStanding :rival="one" :shows="isSettled ? 'notes' : 'all'" @done="decided" />
       <div class="tabs"><SegmentedTabs :options="tabs" :model-value="tab" :aria-label="word('parts')" @update:model-value="router.push(at($event))" /></div>
 
       <RivalOverview v-if="tab === 'overview'" :rival="one" @changed="rival.load()" />

@@ -106,6 +106,7 @@ export default {
         enter: { brands: 'Add a brand', offers: 'Add a product or service', assets: 'Add an address', aliases: 'Add a name or a keyword' }, toRegister: 'Open the list', mayNot: 'You can read this. Answers come from those who may write the profile.',
     },
     assets: {
+        read: 'read at the last visit of {all}',
         board: 'Where the company is found',
         lost: 'Nobody can open it',
         noneLost: 'Every place that was read could be opened.',

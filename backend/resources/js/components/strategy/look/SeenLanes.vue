@@ -3,19 +3,24 @@
  * When each followed thing was last seen, a lane each up to now on the right: a mark on the day of the last visit, and from there a line that is
  * calm as long as the next visit was not due and turns amber where nobody has looked since it was. What was never seen is hatched all along, and
  * what rests or is only suggested has a grey mark on its last visit and nothing after it.
- * Time runs from the left in both languages.
+ * Time runs from the left in both languages. With `now` the first day and today stand over the lanes.
  *
  *     <SeenLanes :items="[{ id, name, to, stand, seen, due, says }]" :label />   `seen` and `due` are times in milliseconds, or null.
  */
 import { computed } from 'vue';
+import { formatDate } from '../../../lib/format.js';
+import { useI18n } from '../../../i18n/index.js';
 import StandMark from '../../marks/StandMark.vue';
 import { isolateFigures } from '../../figureText.js';
 import { RouterLink } from 'vue-router';
 
-const props = defineProps({ items: { type: Array, required: true }, label: { type: String, required: true } });
+const props = defineProps({ items: { type: Array, required: true }, label: { type: String, required: true }, now: { type: String, default: null } });
+const { locale } = useI18n();
+const firstOf = (now) => Math.min(now - 86400000, ...props.items.map(({ seen }) => seen ?? now));
+const first = computed(() => formatDate(new Date(firstOf(Date.now())).toISOString().slice(0, 10), locale.value));
 const lanes = computed(() => {
     const now = Date.now();
-    const from = Math.min(now - 86400000, ...props.items.map(({ seen }) => seen ?? now));
+    const from = firstOf(now);
     const at = (time) => Math.max(0, Math.min(100, ((time - from) / (now - from)) * 100));
 
     return props.items.map((one) => {
@@ -32,6 +37,7 @@ const lanes = computed(() => {
 
 <template>
   <ul class="lanes" :aria-label="label">
+    <li v-if="now" class="lanes__ends" aria-hidden="true"><bdi>{{ first }}</bdi><b><bdi>{{ now }}</bdi></b></li>
     <li v-for="one in lanes" :key="one.id">
       <StandMark :code="one.stand" />
       <span class="lanes__name"><RouterLink :to="one.to"><bdi>{{ one.name }}</bdi></RouterLink><small>{{ isolateFigures(one.says) }}</small></span>
@@ -46,7 +52,10 @@ const lanes = computed(() => {
 
 <style scoped>
 .lanes { display: grid; gap: var(--space-3); margin: auto 0; padding: 0; list-style: none; container-type: inline-size; }
-.lanes li { display: grid; grid-template-columns: 20px minmax(0, 18rem) minmax(0, 1fr); align-items: center; gap: var(--space-3); font-size: var(--type-1); line-height: var(--leading-head); }
+.lanes li { display: grid; grid-template-columns: 20px minmax(0, var(--lane-name, 18rem)) minmax(0, 1fr); align-items: center; gap: var(--space-3); font-size: var(--type-1); line-height: var(--leading-head); }
+/* The two ends of the time they lie on, over the tracks alone. */
+.lanes .lanes__ends { display: flex; justify-content: space-between; direction: ltr; margin-inline-start: 0; color: var(--text-3); }
+.lanes__ends b { color: var(--text); font-weight: var(--weight-name); }
 /* The name has a line of its own, and what is said of it stands under it. */
 .lanes__name { display: grid; justify-items: start; gap: 2px; min-width: 0; }
 .lanes a { overflow-wrap: anywhere; font-size: var(--type-2); font-weight: var(--weight-word); color: var(--text); text-decoration: none; }

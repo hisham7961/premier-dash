@@ -425,6 +425,10 @@ export default {
         names: 'All of them: {names}',
     },
     coverage: {
+        leadSays: 'seen on time of {all} followed',
+        rests: 'Not looked at now',
+        restsNote: 'Suggested, resting or paused. None of them is late.',
+        now: 'Now',
         allSeen: 'Nothing that is followed is out of reach.',
         pick: 'Show only: {what}',
         subtitle: 'How much of what you follow is really seen, and what is late, refused or waiting.',

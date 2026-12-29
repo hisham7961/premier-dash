@@ -7,7 +7,6 @@ import NothingYet from '../../legal/NothingYet.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import PageSection from '../../PageSection.vue';
 import ResourceState from '../../ResourceState.vue';
-import RowList from '../../legal/RowList.vue';
 import SearchField from '../../legal/SearchField.vue';
 import TablePager from '../../TablePager.vue';
 import UiButton from '../../UiButton.vue';
@@ -40,14 +39,17 @@ const isNarrowed = computed(() => Object.keys(asked.value).some((name) => name !
 const isWrong = (one) => one.last_error && (one.last_success_at === null || one.last_error_at > one.last_success_at);
 const all = computed(() => sites.data.value?.data ?? []);
 const lineOf = (one) => (one.pages === 0 ? t('strategy.fetch.sites.notRead') : t('strategy.fetch.sites.readLast', { pages: tn('strategy.fetch.sites.pages', one.pages, { n: formatNumber(one.pages, { locale: locale.value }) }), date: one.last_success_at ? formatDate(one.last_success_at, locale.value) : t('strategy.fetch.neverYet') }));
-/** What went wrong or was closed says so first; the others stand by name, each as wide as what was read of it. */
-const wrong = computed(() => all.value.filter((one) => one.standing.code !== 'open' || isWrong(one)).map((one) => ({
-    key: one.id, name: one.host, to: `/strategy/sources/sites/${one.id}`, state: one.standing.code === 'open' ? null : said(one.standing, locale.value), tone: one.standing.code === 'paused' ? 'warning' : 'neutral',
-    about: [isWrong(one) ? { text: said(one.last_error, locale.value), tone: 'danger' } : null, one.because ? said(one.because, locale.value) : null, lineOf(one)],
-})));
-const fine = computed(() => all.value.filter((one) => one.standing.code === 'open' && !isWrong(one)).map((one) => ({
-    key: one.id, host: one.host, to: `/strategy/sources/sites/${one.id}`, kind: [one.kind.code === 'unknown' ? null : said(one.kind, locale.value), one.publisher].filter(Boolean).join('. '), line: lineOf(one), share: one.pages / Math.max(1, ...all.value.map(({ pages }) => pages)),
-})));
+/** One field of all of them, each as wide as what was read of it. What went wrong or was closed comes first and says why; the others go by name. */
+const shown = computed(() => {
+    const most = Math.max(1, ...all.value.map(({ pages }) => pages));
+    const each = all.value.map((one) => ({
+        key: one.id, host: one.host, to: `/strategy/sources/sites/${one.id}`, share: one.pages / most, line: lineOf(one), isClosed: one.standing.code !== 'open',
+        kind: [one.kind.code === 'unknown' ? null : said(one.kind, locale.value), one.publisher].filter(Boolean).join('. '),
+        trouble: isWrong(one) ? said(one.last_error, locale.value) : null, closed: one.standing.code === 'open' ? null : [said(one.standing, locale.value), one.because ? said(one.because, locale.value) : null].filter(Boolean).join(': '),
+    }));
+
+    return [each.filter(({ trouble, closed: is }) => trouble || is), each.filter(({ trouble, closed: is }) => !trouble && !is)].filter((some) => some.length > 0);
+});
 
 const isClosing = ref(false);
 const fields = computed(() => [
@@ -75,8 +77,12 @@ function closed(answer) {
     </FilterBar>
     <ResourceState :resource="sites">
       <div v-if="all.length > 0" class="parts">
-        <RowList v-if="wrong.length > 0" :rows="wrong" />
-        <ul v-if="fine.length > 0" class="sites"><li v-for="one in fine" :key="one.key"><OpenableLink :to="one.to"><b><bdi>{{ one.host }}</bdi></b></OpenableLink><i aria-hidden="true"><em :style="{ inlineSize: `${one.share * 100}%` }" /></i><span>{{ isolateFigures(one.line) }}</span><span v-if="one.kind">{{ one.kind }}</span></li></ul>
+        <ul v-for="(some, at) in shown" :key="at" class="sites">
+          <li v-for="one in some" :key="one.key" :class="{ 'is-closed': one.isClosed, 'is-wrong': one.trouble }">
+            <OpenableLink :to="one.to"><b><bdi>{{ one.host }}</bdi></b></OpenableLink><i aria-hidden="true"><em v-if="one.share > 0" :style="{ inlineSize: `${one.share * 100}%` }" /></i>
+            <span v-if="one.trouble" class="sites__why">{{ one.trouble }}</span><span v-if="one.closed" class="sites__why">{{ one.closed }}</span><span>{{ isolateFigures(one.line) }}</span><span v-if="one.kind">{{ one.kind }}</span>
+          </li>
+        </ul>
       </div>
       <NothingYet v-else :text="t(isNarrowed ? 'strategy.fetch.sites.noneSo' : 'strategy.fetch.sites.none')"><UiButton v-if="isNarrowed" size="sm" @click="clear()">{{ t('strategy.fetch.sites.showAll') }}</UiButton></NothingYet>
       <TablePager v-if="meta.last_page > 1" :meta="meta" :per-page-options="[meta.per_page]" @page="set({ page: $event })" />
@@ -87,7 +93,12 @@ function closed(answer) {
 
 <style scoped>
 .filters { margin-block-end: var(--space-3); }
-.parts { display: grid; gap: var(--space-5); min-width: 0; }
+.parts { display: grid; gap: var(--space-5); min-width: 0; padding: var(--space-5); border-radius: var(--corner-tile); background: var(--tile); }
+.sites + .sites { padding-block-start: var(--space-5); border-block-start: 1px solid var(--line); }
+.sites__why { color: var(--text); font-weight: var(--weight-word); }
+.is-wrong em { background: var(--coral-hue); }
+.is-closed em { background: var(--rest-lit); }
+.is-wrong i:empty { box-shadow: inset 0 0 0 2px var(--coral-hue); background: none; }
 .sites { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--space-4) var(--space-5); margin: 0; padding: 0; list-style: none; }
 .sites li { display: grid; align-content: start; gap: var(--space-1); min-width: 0; font-size: var(--type-1); line-height: var(--leading-head); color: var(--text-3); }
 .sites a { color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
