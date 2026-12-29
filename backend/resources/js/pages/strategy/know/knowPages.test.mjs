@@ -119,10 +119,12 @@ test('a role of a brand is said with its country and its proof, and a role witho
     const view = await open('/strategy/brands/1?entity=7', { [`${at}/brands/1`]: fixture('brands-one') });
     const text = view.text();
 
-    assert.match(text, /Agent, Kuwait/);
-    assert.match(text, /Proven by: .*Agency agreement for the Gulf/);
-    assert.match(text, /Distributor, United Arab Emirates/);
-    assert.match(text, /No proof named/);
+    // Each place is a field: the role that leads is the head of all of them, and another one is named in its own.
+    assert.match(text, /What the company is to this brand\nAgent/);
+    assert.match(text, /Kuwait\s*Proven[^\n]*[\s\S]*Proven by: .*Agency agreement for the Gulf/);
+    assert.match(text, /United Arab Emirates\s*Not proven\s*Distributor/);
+    // What waits names the role that no document proves.
+    assert.match(text, /Not proven\s*Distributor, United Arab Emirates/);
     view.close();
 });
 
