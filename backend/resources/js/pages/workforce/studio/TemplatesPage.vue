@@ -6,6 +6,8 @@ import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import OpenableName from '../../../components/OpenableName.vue';
 import SegmentedTabs from '../../../components/SegmentedTabs.vue';
+import Piece from '../../../components/layout/Piece.vue';
+import RoundWay from '../../../components/layout/RoundWay.vue';
 import UiButton from '../../../components/UiButton.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
@@ -50,17 +52,17 @@ const make = () => dialog.ask(async () => {
   <WorkforcePage :title="t('workforce.studio.pages.templates')" :subtitle="word('subtitle')">
     <template v-if="may" #actions><UiButton variant="primary" :loading="dialog.opening.value === 'make'" @click="make">{{ word('make') }}</UiButton></template>
     <SegmentedTabs v-model="which" :options="tabs" :aria-label="t('workforce.studio.pages.templates')" />
-    <WorkforceRegion quiet :title="word(which)" :resource="resource" :is-empty="(answer) => answer.data.length === 0" :empty="word(which === 'open' ? 'none' : 'noneClosed')">
+    <WorkforceRegion quiet plain :title="word(which)" :resource="resource" :is-empty="(answer) => answer.data.length === 0" :empty="word(which === 'open' ? 'none' : 'noneClosed')">
       <template #empty><UiButton v-if="may && which === 'open'" @click="make">{{ word('make') }}</UiButton></template>
       <ul class="templates">
-        <li v-for="one in resource.data.value.data" :key="one.id">
-          <div class="templates__words">
-            <strong><OpenableName :to="`/workforce/studio/templates/${one.id}`">{{ own(one, 'title') }}</OpenableName></strong>
-            <span v-if="own(one, 'about')">{{ own(one, 'about') }}</span>
-            <small>{{ isolateFigures([one.department ? own(one.department, 'name') : null, word('version', { n: one.version }), word('changed', { when: formatDate(one.changed_at, locale) })].filter(Boolean).join(locale === 'ar' ? '، ' : ', ')) }}</small>
-          </div>
-          <OpenableLink v-if="one.may.includes('begin')" class="way" :to="{ path: '/workforce/studio/new', query: { from: `template:${one.id}` } }" :aria-label="`${word('begin')}: ${own(one, 'title')}`">{{ word('begin') }}</OpenableLink>
-        </li>
+        <Piece v-for="one in resource.data.value.data" :key="one.id" as="li" class="paper" :cuts="{ te: [60, 60] }">
+          <span class="paper__sheet hue-orchid" aria-hidden="true"><i v-for="n in 4" :key="n" /></span>
+          <strong><OpenableName :to="`/workforce/studio/templates/${one.id}`">{{ own(one, 'title') }}</OpenableName></strong>
+          <span v-if="own(one, 'about')">{{ own(one, 'about') }}</span>
+          <small>{{ isolateFigures([one.department ? own(one.department, 'name') : null, word('version', { n: one.version }), word('changed', { when: formatDate(one.changed_at, locale) })].filter(Boolean).join(locale === 'ar' ? '، ' : ', ')) }}</small>
+          <OpenableLink v-if="one.may.includes('begin')" class="begin" :to="{ path: '/workforce/studio/new', query: { from: `template:${one.id}` } }" :aria-label="`${word('begin')}: ${own(one, 'title')}`">{{ word('begin') }}</OpenableLink>
+          <template #cut><RoundWay :to="`/workforce/studio/templates/${one.id}`" :label="own(one, 'title')" /></template>
+        </Piece>
       </ul>
     </WorkforceRegion>
     <LegalDialog :dialog="dialog" />
@@ -68,10 +70,14 @@ const make = () => dialog.ask(async () => {
 </template>
 
 <style scoped>
-.templates { list-style: none; margin: 0; padding: 0; }
-.templates li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-5); padding: var(--space-3) 0; }
-.templates__words { display: grid; gap: var(--space-1); flex: 1 1 320px; min-width: 0; line-height: var(--leading-body); }
-.templates__words span, .templates__words small { font-size: var(--type-1); color: var(--text-muted); }
-.templates__words a { color: var(--text); }
-.way { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 500; }
+.templates { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: var(--frame-gap); margin: 0; padding: 0; list-style: none; }
+.paper { display: grid; align-content: start; justify-items: start; gap: var(--space-2); padding: var(--space-5); line-height: var(--leading-body); overflow-wrap: anywhere; }
+.paper strong { padding-inline-end: var(--space-5); font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.paper > span { color: var(--text-2); }
+.paper small { font-size: var(--type-1); color: var(--text-3); }
+/* The sheet it is written on. */
+.paper__sheet { display: grid; align-content: start; gap: 9px; inline-size: 88px; block-size: 112px; margin-block-end: var(--space-3); padding: 18px 14px; border-radius: var(--corner-inner); background: var(--orchid); }
+.paper__sheet i { block-size: 6px; border-radius: 3px; background: rgb(0 0 0 / 38%); }
+.paper__sheet i:nth-child(1) { inline-size: 60%; } .paper__sheet i:nth-child(3) { inline-size: 80%; } .paper__sheet i:nth-child(4) { inline-size: 45%; }
+.begin { display: inline-flex; align-items: center; min-height: 40px; margin-block-start: var(--space-2); color: var(--text); font-weight: var(--weight-name); text-decoration-line: underline; }
 </style>

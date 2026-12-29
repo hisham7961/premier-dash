@@ -65,7 +65,7 @@ const still = (row) => [
 </template>
 
 <style scoped>
-.name { font-weight: 500; color: var(--text); text-decoration: none; }
+.name { font-weight: var(--weight-word); color: var(--text); text-decoration: none; }
 .name:hover { text-decoration: underline; }
 .about { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin-block-start: var(--space-1); font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
 .stack { display: grid; justify-items: start; gap: var(--space-1); }

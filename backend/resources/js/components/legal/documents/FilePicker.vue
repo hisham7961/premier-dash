@@ -67,7 +67,7 @@ function picked(event) {
     min-height: 36px;
     padding: 0 var(--space-4);
     font-size: var(--type-1);
-    font-weight: 500;
+    font-weight: var(--weight-word);
     color: var(--text);
     background: var(--surface);
     border: 1px solid var(--border-strong);
@@ -79,7 +79,7 @@ function picked(event) {
 .picker__name {
     margin: 0;
     font-size: var(--type-1);
-    font-weight: 500;
+    font-weight: var(--weight-word);
     overflow-wrap: anywhere;
 }
 .picker__size { font-weight: 400; color: var(--text-muted); }

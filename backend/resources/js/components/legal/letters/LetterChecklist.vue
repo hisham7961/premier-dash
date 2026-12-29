@@ -10,7 +10,7 @@ import OpenableName from '../../OpenableName.vue';
 import ActDialog from '../ActDialog.vue';
 import ActForm from '../ActForm.vue';
 import DocumentChoice from '../documents/DocumentChoice.vue';
-import PageSection from '../../PageSection.vue';
+import Paper from '../Paper.vue';
 import ReadList from '../ReadList.vue';
 import ReadRow from '../ReadRow.vue';
 import RefusalNote from '../RefusalNote.vue';
@@ -88,7 +88,7 @@ const add = (body) => api.actOnLetter(...here(), 'requirements', {
 </script>
 
 <template>
-  <PageSection :title="t('legal.letter.checklist.title')" :subtitle="progress ? isolateFigures(progress) : null">
+  <Paper :title="t('legal.letter.checklist.title')" :subtitle="progress ? isolateFigures(progress) : null">
     <template #actions>
       <UiButton v-if="mayDecide" size="sm" variant="ghost" @click="adding = true">{{ t('legal.letter.checklist.add') }}</UiButton>
     </template>
@@ -121,7 +121,7 @@ const add = (body) => api.actOnLetter(...here(), 'requirements', {
         </template>
       </ReadRow>
     </ReadList>
-  </PageSection>
+  </Paper>
 
   <ActDialog
     :open="choosing !== null"
@@ -145,7 +145,7 @@ const add = (body) => api.actOnLetter(...here(), 'requirements', {
 
 <style scoped>
 .line { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
-.line a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.line a { font-weight: var(--weight-word); color: var(--brand-ink); text-decoration-line: underline; }
 .line--stale { color: var(--warning-text); }
 .optional { font-size: var(--type-1); color: var(--text-muted); }
 </style>

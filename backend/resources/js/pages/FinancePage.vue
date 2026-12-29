@@ -301,19 +301,6 @@ const ageingBars = computed(() => (ageing.value === null ? [] : AGEING_ROWS.map(
     };
 })));
 
-const CAPITAL = [
-    { key: 'receivables', band: 'working_capital' },
-    { key: 'payables', band: 'working_capital' },
-    { key: 'collections', band: 'cash' },
-    { key: 'cash_position', band: 'cash' },
-];
-
-const capitalFigures = computed(() => CAPITAL.map((one) => ({
-    key: one.key,
-    label: t(`finance.${one.key}`),
-    metric: (one.band === 'cash' ? cash.value : capital.value)?.[one.key] ?? null,
-})));
-
 /** Beside the profit: what was sold and what the work itself earned. */
 const beside = computed(() => [
     { key: 'net_invoiced_sales', metric: revenue.value?.net_invoiced_sales, change: against.value?.net_invoiced_sales },
@@ -476,9 +463,6 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
 
                 <SheetPart>
                     <NoteLine v-if="sharedBasis" :notes="[isolateFigures(sharedBasis)]" marked />
-                    <p v-if="opensKinds" class="statement__act">
-                        <router-link to="/finance/account-kinds">{{ t('accountKinds.give') }}</router-link>
-                    </p>
                     <MetricNotes
                         source="kpis"
                         :metrics="[
@@ -492,39 +476,21 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
             </Sheet>
 
             <!--
-                What the business is owed and owes, and how old the first of those is. The ageing keeps its bands, its
-                total as the server sent it, and the word for a band that is in credit.
+                Beside what is owed stands what came in. How old it is keeps its bands to the last figure, its total as the server sent it,
+                and the word for a band that is in credit. What is owed, what is owing and the balance stand above and are not said again.
             -->
-            <Sheet :title="t('finance.workingCapital')" :period="period">
-                <SheetPart>
-                    <dl class="capital">
-                        <div v-for="one in capitalFigures" :key="one.key">
-                            <dt>{{ one.label }}</dt>
-                            <dd class="figure-column"><FigureText :metric="one.metric" reason /></dd>
-                        </div>
-                    </dl>
-                </SheetPart>
-
-                <SheetPart v-if="ageing" class="capital__ages" :title="t('finance.ageing')">
-                    <Bars
-                        hue="coral"
-                        :items="ageingBars"
-                        :currency="money.currency"
-                        :decimals="money.decimals"
-                        :label="t('finance.ageing')"
-                        :notes="oldestShare === null ? [] : [t('finance.ageingFinding', { share: formatPercent(oldestShare, { locale, decimals: 0 }) })]"
-                        shares
-                    />
-                    <p class="capital__total">
-                        <span>{{ t('finance.ageingTotal') }}</span>
-                        <span class="figure-column"><FigureText :metric="ageing.total" /></span>
-                    </p>
-                </SheetPart>
-
-                <SheetPart>
-                    <MetricNotes source="kpis" :metrics="['receivables', 'payables', 'collections', 'cash_position', 'receivables_ageing']" />
-                </SheetPart>
-            </Sheet>
+            <TileGrid>
+                <Tile v-if="ageing" :wide="8" :title="t('finance.ageing')">
+                    <Bars hue="coral" :items="ageingBars" :currency="money.currency" :decimals="money.decimals" :label="t('finance.ageing')" shares />
+                    <template #foot>
+                        <p class="capital__total"><span>{{ t('finance.ageingTotal') }}</span><span class="figure-column"><FigureText :metric="ageing.total" /></span></p>
+                    </template>
+                </Tile>
+                <Tile :hue="isAvailable(cash?.collections) ? 'aqua' : null" :wide="ageing ? 4 : 12" :title="t('finance.collections')" :period="period">
+                    <p class="capital__in big"><FigureText :metric="cash?.collections" reason /></p>
+                    <template #foot><MetricNotes source="kpis" :metrics="['receivables', 'payables', 'collections', 'cash_position', 'receivables_ageing']" /></template>
+                </Tile>
+            </TileGrid>
 
             <ClosedPart part="latePayers" />
             <Sheet v-if="seesLatePayers" :title="t('payment.slowest')">
@@ -647,27 +613,9 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
 .end__falls { margin-block-start: auto; }
 .is-gripping .end__falls { margin-inline-end: var(--clear); }
 .is-gripping .end__band { margin-inline-end: var(--clear); }
-.statement__act { margin: var(--space-2) 0 0; font-size: var(--type-1); }
-.statement__act a { color: inherit; text-decoration-line: underline; }
 
-.capital {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-    gap: var(--space-5) var(--space-6);
-    margin: 0;
-}
-.capital div { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
-.capital dt { font-size: var(--type-1); color: var(--text-2); }
-.capital dd { margin: 0; font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-name); }
-.capital__total {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-4);
-    margin: var(--space-4) var(--table-inset) 0;
-    padding-block-start: var(--space-3);
-    border-block-start: 1px solid var(--edge);
-    font-weight: 500;
-}
+.capital__in { margin: auto 0 0; font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.capital__total { display: flex; justify-content: space-between; gap: var(--space-4); margin: 0; padding-block-start: var(--space-3); border-block-start: 1px solid var(--edge); font-size: var(--type-2); font-weight: var(--weight-name); }
 
 .page__footnote {
     display: flex;

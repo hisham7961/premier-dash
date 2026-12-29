@@ -17,6 +17,9 @@ import ListNotes from './ListNotes.vue';
 
 defineOptions({ inheritAttrs: false });
 
+/** So many letters of a state leave the name its room beside them on a phone. A longer one stands under the name there. */
+const SHORT = 16;
+
 const props = defineProps({
     /**
      * `{ key, id?, marked?, name?, to?, followed?, about?, quote?, state?, tone?, done? }`. `about` is a list of
@@ -50,7 +53,7 @@ const lines = (row) => (row.about ?? []).filter(Boolean).map((line) => (typeof l
         <p v-if="row.quote" class="rows__quote"><bdi>{{ row.quote }}</bdi></p>
         <slot name="within" :row="row" />
         <!-- Of what the row is about, and so beside its name: on a phone too, where the buttons drop beneath. -->
-        <StatusChip v-if="isSaid(row)" class="rows__state" :tone="row.tone" :label="row.state" />
+        <StatusChip v-if="isSaid(row)" class="rows__state" :class="{ 'rows__state--long': row.state.length > SHORT }" :tone="row.tone" :label="row.state" />
         <span v-else-if="row.state" class="sr-only">{{ row.state }}</span>
       </div>
       <slot name="aside" :row="row" />
@@ -93,6 +96,9 @@ const lines = (row) => (row.about ?? []).filter(Boolean).map((line) => (typeof l
 /* On the narrowest phones a name keeps the whole line, and its mark stands beneath. */
 @media (max-width: 350px) {
     .rows__text > .rows__state { grid-area: auto / 1 / auto / -1; justify-self: start; margin: var(--space-1) 0 0; }
+}
+@container (max-width: 420px) {
+    .rows__text > .rows__state--long { grid-area: auto / 1 / auto / -1; justify-self: start; margin: var(--space-1) 0 0; }
 }
 /* Beside its mark, on a phone too. */
 .rows__mark + .rows__text { flex-basis: 11rem; }

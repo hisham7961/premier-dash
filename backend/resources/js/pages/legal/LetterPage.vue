@@ -11,6 +11,8 @@ import { useRouter } from 'vue-router';
 import AlertBanner from '../../components/AlertBanner.vue';
 import ApprovalDialog from '../../components/legal/ApprovalDialog.vue';
 import ActForm from '../../components/legal/ActForm.vue';
+import Desk from '../../components/legal/Desk.vue';
+import Gripping from '../../components/layout/Gripping.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import LetterAmounts from '../../components/legal/letters/LetterAmounts.vue';
 import LetterApproval from '../../components/legal/letters/LetterApproval.vue';
@@ -28,6 +30,7 @@ import OfficerMark from '../../components/legal/officer/OfficerMark.vue';
 import MoveDialog from '../../components/legal/letters/MoveDialog.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
+import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
 import { eventsOf, nextStep, replyTo } from '../../lib/letterSteps.js';
 import { FILE_NOTE, fileKey, nameOf, subjectOf } from '../../lib/legalWords.js';
@@ -97,6 +100,16 @@ const LABELS = {
     send: 'legal.letter.send.record',
     revise: 'legal.letter.reply.revise',
 };
+/** What each does, said beside its button. */
+const DOES = {
+    open: 'legal.folder.doesOpen',
+    prepare: 'legal.folder.doesPrepare',
+    write: 'legal.folder.doesWrite',
+    ask: 'legal.letter.approval.askBody',
+    decide: 'legal.folder.doesDecide',
+    send: 'legal.folder.doesSend',
+    revise: 'legal.contractText.approval.askBody',
+};
 const steps = {
     open: () => router.push(pageOf(replyTo(letter.value))),
     prepare: () => run(async () => changed((await api.actOnLetter(...here(), 'reply', {})).data)),
@@ -113,12 +126,8 @@ const mayRevise = computed(() => mayFile.value && letter.value.may_be_written !=
 
 <template>
   <LegalPage :title="title" :subtitle="subtitle" whose>
-    <template #actions>
-      <template v-if="letter && !writing">
-        <UiButton v-if="step" variant="primary" :loading="busy" @click="steps[step]()">{{ t(LABELS[step === 'write' && letter.replies_to_id === null ? 'writeOwn' : step]) }}</UiButton>
-        <UiButton v-if="events.length > 0" variant="secondary" @click="moving = 'event'">{{ t(events.length === 1 ? `legal.letter.move.to.${events[0]}` : 'legal.letter.move.title') }}</UiButton>
-        <UiButton v-if="mayRevise" variant="ghost" @click="revising = true">{{ t('legal.letter.reply.revise') }}</UiButton>
-      </template>
+    <template v-if="letter && !writing && events.length > 0" #actions>
+      <UiButton variant="secondary" @click="moving = 'event'">{{ t(events.length === 1 ? `legal.letter.move.to.${events[0]}` : 'legal.letter.move.title') }}</UiButton>
     </template>
 
     <RecordState :resource="record" :title="t('legal.letter.notFoundTitle')" :body="t('legal.letter.notFoundBody')">
@@ -127,30 +136,45 @@ const mayRevise = computed(() => mayFile.value && letter.value.may_be_written !=
       <AlertBanner v-else-if="paper?.read_from_a_picture" :title="t('legal.document.file.recognised')" :body="t('legal.letter.recognised')" />
       <AlertBanner v-if="commands" :title="t('legal.document.file.instructions')" :body="t('legal.letter.commands')" />
 
-      <LetterDeadline v-if="incoming" :letter="letter" @changed="changed" />
-      <LetterStanding v-else :letter="letter" />
+      <Gripping form="step" :rows="[130, 130]">
+        <template #lead="{ grips }">
+          <LetterDeadline v-if="incoming" :letter="letter" :grips="grips" @changed="changed" />
+          <LetterStanding v-else :letter="letter" :grips="grips" />
+        </template>
+        <template #beside="{ grips }">
+          <Tile v-if="step && !writing" rank="signal" :title="t('legal.folder.nextStep')" :wide="12" :grips="grips">
+            <p class="step">{{ t(DOES[step]) }}</p>
+            <div class="step__acts">
+              <UiButton variant="primary" :loading="busy" @click="steps[step]()">{{ t(LABELS[step === 'write' && letter.replies_to_id === null ? 'writeOwn' : step]) }}</UiButton>
+              <UiButton v-if="mayRevise" variant="ghost" @click="revising = true">{{ t('legal.letter.reply.revise') }}</UiButton>
+            </div>
+          </Tile>
+          <Tile v-else hue="graphite" :title="t('legal.folder.nextStep')" :wide="12" :grips="grips">
+            <p class="step">{{ writing ? t('legal.letter.write.title') : t('legal.folder.nothingLeft') }}</p>
+            <div v-if="mayRevise && !writing" class="step__acts"><UiButton variant="secondary" @click="revising = true">{{ t('legal.letter.reply.revise') }}</UiButton></div>
+          </Tile>
+        </template>
+        <LetterDetails :letter="letter" @changed="changed" />
+      </Gripping>
       <OfficerMark :trace="letter.from_the_officer" />
 
-      <div class="columns">
-        <div class="column">
-          <template v-if="incoming">
-            <LetterDemand :letter="letter" @changed="changed" />
-            <LetterAmounts :letter="letter" @changed="changed" />
-            <LetterChecklist :letter="letter" @changed="changed" />
-          </template>
-          <template v-else>
-            <LetterReply :key="letter.id" v-model:writing="writing" :letter="letter" @changed="changed" />
-            <LetterApproval :letter="letter" @read="deciding = letter.approval.id" />
-          </template>
+      <Desk>
+        <template v-if="incoming">
+          <LetterDemand :letter="letter" @changed="changed" />
+          <LetterAmounts :letter="letter" @changed="changed" />
+          <LetterChecklist :letter="letter" @changed="changed" />
+        </template>
+        <template v-else>
+          <LetterReply :key="letter.id" v-model:writing="writing" :letter="letter" @changed="changed" />
+          <LetterApproval :letter="letter" @read="deciding = letter.approval.id" />
+        </template>
+        <template #side>
           <LetterTasks :letter="letter" @changed="changed" />
-          <LetterTimeline :letter="letter" />
-        </div>
-        <div class="column">
-          <LetterDetails :letter="letter" @changed="changed" />
           <LetterExchange :letter="letter" />
           <LetterPapers :letter="letter" />
-        </div>
-      </div>
+          <LetterTimeline :letter="letter" />
+        </template>
+      </Desk>
 
       <MoveDialog :open="moving !== null" :sending="moving === 'send'" :letter="letter" @close="moving = null" @changed="changed" />
       <ActForm
@@ -180,14 +204,6 @@ const mayRevise = computed(() => mayFile.value && letter.value.may_be_written !=
 </template>
 
 <style scoped>
-.columns { display: grid; gap: var(--space-5); }
-.column { display: grid; align-content: start; gap: var(--space-5); min-width: 0; }
-/* A narrow column: the button stays at the end of its heading, level with it, and its words end
-   where the column does. */
-.column :deep(.section__names) { flex-basis: 9rem; }
-.column :deep(.section__head) { align-items: center; }
-.column :deep(.section__head > .btn) { margin-block: calc(-1 * var(--space-1)); margin-inline-end: calc(-1 * var(--space-3)); }
-@media (min-width: 1100px) {
-    .columns { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: var(--space-6); }
-}
+.step { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-body); }
+.step__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: auto; padding-block-start: var(--space-4); }
 </style>

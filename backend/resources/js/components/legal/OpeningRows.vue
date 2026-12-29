@@ -55,6 +55,9 @@ const { isSaid, usual } = useUsualState(() => props.rows);
     background: var(--table-ground, var(--tile));
     border-radius: var(--corner-tile);
 }
+/* A long list of short rows, where a wide window has room for two of them beside each other. */
+.opening--two { display: grid; align-items: start; column-gap: var(--space-6); }
+@media (min-width: 1000px) { .opening--two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .opening > li[id] { scroll-margin-block: 80px; }
 .opening summary {
     position: relative;
@@ -75,6 +78,8 @@ const { isSaid, usual } = useUsualState(() => props.rows);
 .opening__state { grid-column: 2; grid-row: 1; justify-self: end; }
 .opening__within { padding: var(--space-1) var(--table-inset, var(--space-5)) var(--space-5); padding-inline-start: calc(var(--table-inset, var(--space-5)) + var(--space-5)); }
 .opening__within > :slotted(*) { --table-inset: 0px; }
+/* In the narrowest column the name keeps its line, and how it stands is said beneath. */
+@container (max-width: 17rem) { .opening summary { grid-template-columns: minmax(0, 1fr); } .opening__state { grid-area: auto / 1; justify-self: start; } }
 @container (min-width: 40rem) {
     .opening summary { grid-template-columns: minmax(0, 1fr) auto auto; }
     .opening__aside { grid-column: 2; }

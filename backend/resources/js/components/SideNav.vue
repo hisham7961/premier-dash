@@ -43,6 +43,9 @@ watch(() => here.value?.key, async () => { await nextTick(); list.value?.querySe
 
 const isOpen = computed(() => ui.navOpen);
 
+/** The name of a place for whoever hears the rail: beside the mark it is drawn only while the place is pointed at. */
+const calledOf = (area) => (area.waiting > 0 ? `${area.name}, ${tn('nav.waiting', area.waiting)}` : area.name);
+
 /** What hangs under the place being read: its pages, or the groups of a center, each leading to the first page of it. */
 const under = (area) => (area.groups.length > 0
     ? area.groups.map((one) => ({ key: one.key, to: one.pages[0].to, label: one.name, current: one.pages.some((page) => page.current) }))
@@ -57,7 +60,7 @@ const under = (area) => (area.groups.length > 0
     <ul ref="list" class="dock__list">
       <span v-show="ready" ref="mark" class="dock__mark" :style="place" aria-hidden="true" />
       <li v-for="area in areas" :key="area.key">
-        <router-link :to="area.to" class="dock__place" :class="{ 'dock__place--now': area.current, 'dock__place--bare': area.current && !ready }" :aria-current="area.current ? 'true' : undefined">
+        <router-link :to="area.to" class="dock__place" :class="{ 'dock__place--now': area.current, 'dock__place--bare': area.current && !ready }" :aria-current="area.current ? 'true' : undefined" :aria-label="calledOf(area)">
           <UiIcon :name="area.icon" :size="20" />
           <span class="dock__name">{{ area.name }}
             <!-- How much waits, where anything does. A nought would only be one more thing to read. -->
@@ -70,11 +73,11 @@ const under = (area) => (area.groups.length > 0
         </ul>
       </li>
     </ul>
-    <button type="button" class="dock__place dock__keep" :aria-expanded="ui.railOpen" @click="ui.keepRail(!ui.railOpen)">
+    <button type="button" class="dock__place dock__keep" :aria-expanded="ui.railOpen" :aria-label="t(ui.railOpen ? 'nav.railClose' : 'nav.railOpen')" @click="ui.keepRail(!ui.railOpen)">
       <span class="dock__turn" :class="{ 'dock__turn--back': ui.railOpen }"><UiIcon name="chevron" class="mirror" :size="20" /></span>
       <span class="dock__name">{{ t(ui.railOpen ? 'nav.railClose' : 'nav.railOpen') }}</span>
     </button>
-    <button type="button" class="dock__place" aria-haspopup="dialog" :aria-expanded="isOpen" @click="ui.openMap()">
+    <button type="button" class="dock__place" aria-haspopup="dialog" :aria-expanded="isOpen" :aria-label="t('nav.map')" @click="ui.openMap()">
       <UiIcon name="menu" :size="20" />
       <span class="dock__name">{{ t('nav.map') }}</span>
     </button>

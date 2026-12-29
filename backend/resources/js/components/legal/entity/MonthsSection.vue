@@ -11,10 +11,11 @@ import { computed, reactive, ref } from 'vue';
 import FactList from '../FactList.vue';
 import MonthEntries from './MonthEntries.vue';
 import OpeningRows from '../OpeningRows.vue';
-import PageSection from '../../PageSection.vue';
+import Paper from '../Paper.vue';
 import ResourceState from '../../ResourceState.vue';
 import UiButton from '../../UiButton.vue';
 import UiSelect from '../../UiSelect.vue';
+import YearOfMonths from './YearOfMonths.vue';
 import { currencyOptions } from '../../../lib/entityForms.js';
 import { entityRecord as api } from '../../../api/endpoints.js';
 import { formatBucket, formatDate, formatDateRange, formatNumber } from '../../../lib/format.js';
@@ -207,7 +208,7 @@ defineExpose({ change: (draft) => add(null, draft) });
 </script>
 
 <template>
-  <PageSection v-if="keeps" :title="t('legal.books.months.title')" :subtitle="meta ? inLanguage(locale, meta.books.said, meta.books.said_ar) : null">
+  <Paper v-if="keeps" :title="t('legal.books.months.title')" :subtitle="meta ? inLanguage(locale, meta.books.said, meta.books.said_ar) : null">
     <template v-if="mayType && meta" #actions>
       <UiButton size="sm" @click="add()">{{ t('legal.books.entry.add') }}</UiButton>
     </template>
@@ -218,7 +219,7 @@ defineExpose({ change: (draft) => add(null, draft) });
       </label>
       <p v-if="meta.why_no_months" class="months__closed">{{ isolateFigures(t('legal.books.months.noMonths', { why: unavailableText(meta.why_no_months, t, locale) })) }}</p>
       <p v-for="one in closed" :key="one.key" class="months__closed">{{ isolateFigures(one.text) }}</p>
-      <OpeningRows v-if="rows.length > 0" v-slot="{ row }" :rows="rows" @opened="opened.add($event.key)">
+      <YearOfMonths v-if="rows.length > 0" v-slot="{ row }" :rows="rows" @opened="opened.add($event.key)">
         <MonthEntries v-if="row.month.state === 'booked' && opened.has(row.key)" :month="row.key" @reverse="reverse" />
         <template v-else-if="row.quiet">
           <FactList :facts="factsOf(row.quiet)" />
@@ -231,11 +232,11 @@ defineExpose({ change: (draft) => add(null, draft) });
             <UiButton v-if="row.month.state === 'unknown'" size="sm" variant="ghost" @click="sayQuiet(row.key)">{{ t('legal.books.months.quiet') }}</UiButton>
           </div>
         </template>
-      </OpeningRows>
+      </YearOfMonths>
       <p v-else-if="!meta.why_no_months" class="months__none">{{ t('legal.books.months.none') }}</p>
     </ResourceState>
-  </PageSection>
-  <PageSection v-else-if="before" :title="t('legal.books.before.title')" :subtitle="t('legal.books.before.intro')">
+  </Paper>
+  <Paper v-else-if="before" :title="t('legal.books.before.title')" :subtitle="t('legal.books.before.intro')">
     <template v-if="mayType && before.length > 0" #actions>
       <UiButton size="sm" @click="sayQuiet('', before)">{{ t('legal.books.months.quiet') }}</UiButton>
     </template>
@@ -244,7 +245,7 @@ defineExpose({ change: (draft) => add(null, draft) });
       <div v-if="mayApprove" class="months__acts"><UiButton size="sm" variant="ghost" @click="takeBack(row.word)">{{ t('legal.books.months.takeBack') }}</UiButton></div>
     </OpeningRows>
     <p v-else class="months__none">{{ t('legal.books.before.none') }}</p>
-  </PageSection>
+  </Paper>
 </template>
 
 <style scoped>
@@ -252,5 +253,5 @@ defineExpose({ change: (draft) => add(null, draft) });
 .months__year { display: grid; grid-template-columns: auto minmax(0, 9rem); align-items: center; gap: var(--space-2); margin-block-end: var(--space-2); font-size: var(--type-1); color: var(--text-muted); justify-content: start; }
 .months__why { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .months__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
-.months__none { margin: 0; padding: var(--space-3) var(--space-4); border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.months__none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

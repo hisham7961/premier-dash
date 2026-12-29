@@ -7,7 +7,7 @@ import { computed } from 'vue';
 import OpenableName from '../../OpenableName.vue';
 import FactList from '../FactList.vue';
 import PageCertainty from '../../PageCertainty.vue';
-import PageSection from '../../PageSection.vue';
+import Paper from '../Paper.vue';
 import RefusalNote from '../RefusalNote.vue';
 import UiButton from '../../UiButton.vue';
 import { formatDate, formatNumber } from '../../../lib/format.js';
@@ -52,7 +52,7 @@ const facts = computed(() => {
 </script>
 
 <template>
-  <PageSection :title="t('legal.document.about.title')">
+  <Paper :title="t('legal.document.about.title')">
     <p v-if="!document.file" class="line">{{ t('legal.document.about.none') }}</p>
     <template v-else>
       <!-- Words that came out of a picture are announced at the top of the page. -->
@@ -75,12 +75,12 @@ const facts = computed(() => {
       <UiButton v-if="mayFile && document.bytes_available && !isShut(document) && document.file.state !== 'waiting' && wasRead" class="again" size="sm" variant="ghost" :loading="busy" @click="act('readings')">{{ t('legal.document.about.again') }}</UiButton>
       <RefusalNote :reasons="refusals" />
     </template>
-  </PageSection>
+  </Paper>
 </template>
 
 <style scoped>
 .line { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .same { display: grid; justify-items: start; gap: var(--space-1); margin-block-start: var(--space-2); font-size: var(--type-1); }
-.same a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.same a { font-weight: var(--weight-word); color: var(--brand-ink); text-decoration-line: underline; }
 .again { margin-block-start: var(--space-2); margin-inline-start: calc(-1 * var(--space-3)); }
 </style>

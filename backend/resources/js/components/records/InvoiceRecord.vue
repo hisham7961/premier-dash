@@ -238,6 +238,14 @@ const raisedFrom = computed(() => (props.invoice.source_documents?.documents ?? 
     // In this document's own places where the two are in one currency, and the platform's stated fallback otherwise.
     decimals: moneyDecimals(one.currency_decimals, one.currency === props.invoice.currency ? places.value : undefined),
 })));
+
+/* The papers there are stand beside each other. Of a kind there is none of, one line under them says so; what the server would not tell keeps its place and its sentence. */
+const papers = computed(() => [
+    { key: 'settled', title: t('invoices.settledBy'), told: props.invoice.settlements, items: settlements.value, nothing: t('invoices.noSettlement'), icon: 'payments', hue: 'azure' },
+    { key: 'reversed', title: t('invoices.reversedBy'), told: reversals.value, items: reversedBy.value, nothing: t('invoices.noReversal'), icon: 'invoices', hue: 'coral', notes: (reversals.value?.withheld ?? 0) > 0 ? [t('invoices.withheldReversals', { n: reversals.value.withheld })] : [] },
+    { key: 'raised', title: t('invoices.raisedFrom'), told: props.invoice.source_documents, items: raisedFrom.value, nothing: t('invoices.noSource'), icon: 'orders', hue: 'violet' },
+].map((one) => ({ ...one, isNone: one.items.length === 0 && (one.notes ?? []).length === 0 && (one.told?.state ?? 'ok') === 'ok' })));
+const none = computed(() => papers.value.filter(({ isNone }) => isNone).map(({ nothing }) => nothing));
 </script>
 
 <template>
@@ -299,27 +307,16 @@ const raisedFrom = computed(() => (props.invoice.source_documents?.documents ?? 
         <div v-if="remarks.length" class="inv__remarks"><NoteLine :notes="remarks" /></div>
       </SheetPart>
 
-      <div class="papers">
-      <SheetPart :title="t('invoices.settledBy')" :level="inList ? 4 : 3">
-        <Related :title="t('invoices.settledBy')" :told="invoice.settlements" :items="settlements" :nothing="t('invoices.noSettlement')" icon="payments" hue="azure">
-          <template #figure="{ item }"><FigureText :value="item.amount" :currency="item.currency" :decimals="companyPlaces" :show-currency="false" /></template>
-        </Related>
-      </SheetPart>
-
-      <SheetPart :title="t('invoices.reversedBy')" :level="inList ? 4 : 3">
-        <Related :title="t('invoices.reversedBy')" :told="reversals" :items="reversedBy" :nothing="t('invoices.noReversal')" hue="coral">
-          <template #figure="{ item }"><FigureText :value="item.amount" :currency="item.currency" :decimals="item.decimals" :show-currency="false" /></template>
-        </Related>
-        <!-- A related document of the other direction is withheld and counted rather than dropped, so a figure is never quietly short. -->
-        <NoteLine v-if="(reversals?.withheld ?? 0) > 0" :notes="[t('invoices.withheldReversals', { n: reversals.withheld })]" />
-      </SheetPart>
-
-      <SheetPart :title="t('invoices.raisedFrom')" :level="inList ? 4 : 3">
-        <Related :title="t('invoices.raisedFrom')" :told="invoice.source_documents" :items="raisedFrom" :nothing="t('invoices.noSource')" icon="orders" hue="violet">
-          <template #figure="{ item }"><FigureText :value="item.amount" :currency="item.currency" :decimals="item.decimals" :show-currency="false" /></template>
-        </Related>
-      </SheetPart>
+      <div v-if="papers.some(({ isNone }) => !isNone)" class="papers">
+        <SheetPart v-for="paper in papers.filter(({ isNone }) => !isNone)" :key="paper.key" :title="paper.title" :level="inList ? 4 : 3">
+          <Related :title="paper.title" :told="paper.told" :items="paper.items" :nothing="paper.nothing" :icon="paper.icon" :hue="paper.hue">
+            <template #figure="{ item }"><FigureText :value="item.amount" :currency="item.currency" :decimals="item.decimals ?? companyPlaces" :show-currency="false" /></template>
+          </Related>
+          <!-- A related document of the other direction is withheld and counted rather than dropped, so a figure is never quietly short. -->
+          <NoteLine v-if="paper.notes?.length" :notes="paper.notes" />
+        </SheetPart>
       </div>
+      <p v-if="none.length" class="inv__without">{{ none.join(' ') }}</p>
 
       <SheetPart v-if="ledger" :title="t('ledger.items')" :note="t('ledger.note')" :level="inList ? 4 : 3" flush>
         <div v-if="ledger.state !== 'ok'" class="inv__none">
@@ -368,6 +365,7 @@ const raisedFrom = computed(() => (props.invoice.source_documents?.documents ?? 
 :deep(.note__lines) { white-space: normal; }
 .inv { display: grid; gap: var(--frame-gap); min-width: 0; }
 .inv__none, .inv__remarks { padding: var(--space-4) var(--table-inset); }
+.inv__without { margin: 0; padding-inline: var(--table-inset); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .inv__note { margin-block-start: var(--space-2); }
 .inv__ledgerFoot { display: grid; gap: var(--space-2); margin: 0; padding: var(--space-4) var(--table-inset); border-block-start: 1px solid var(--line); }
 .inv__ledgerFoot > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-4); }

@@ -123,7 +123,10 @@ test('the bucket table is not behind the chart\'s condition', () => {
 
     // And the sheet the table sits in opens on there being buckets, not on there being a line.
     assert.match(page, /<Sheet\s*\n\s*v-if="buckets\.length"/);
-    assert.match(page, /<DataTable :columns="bucketColumns" :rows="buckets"/);
+    assert.match(page, /<DataTable v-if="!isNarrow" :columns="bucketColumns" :rows="listed"/);
+
+    // The rows are the periods in which something moves, or every one of them. A period that could not be worked out always moves.
+    assert.match(page, /const listed = computed\(\(\) => \(every\.value \? buckets\.value : buckets\.value\.filter\(\(row\) => !isStill\(row\)\)\)\);/);
 });
 
 test('the truncation is said in words, in both languages', () => {
