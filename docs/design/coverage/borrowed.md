@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The design is the Control Room alone
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 222 | 813 | 243 |
-| A flow in bands (`flow`) | 35 | 338 | 84 |
-| A heading that states the finding (`finding`) | 34 | 78 | 28 |
-| Any of the three | 291 | 969 of 3288 | 296 |
+| Ruled paper (`paper`) | 220 | 812 | 250 |
+| A flow in bands (`flow`) | 36 | 339 | 86 |
+| A heading that states the finding (`finding`) | 38 | 80 | 30 |
+| Any of the three | 294 | 969 of 3291 | 304 |
 
 ## Where mending reaches furthest
 
@@ -16,9 +16,9 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/drawing.dart:495`: a shape with edges that curve (239 lines)
 - flow, `kit/draw/drawing.dart:496`: a shape with edges that curve (239 lines)
 - paper, `screens/legal/searched_list.dart:678`: a line over each row (192 lines)
-- paper, `components/charts/ChartFrame.vue:131`: .drawn__table :is(th, td) has a line of its own (163 lines)
-- paper, `components/layout/SheetPart.vue:37`: .part + .part has a line of its own (121 lines)
-- paper, `components/layout/LeadArea.vue:132`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (92 lines)
+- paper, `components/charts/ChartFrame.vue:131`: .drawn__table :is(th, td) has a line of its own (162 lines)
+- paper, `components/layout/SheetPart.vue:37`: .part + .part has a line of its own (120 lines)
+- paper, `components/layout/LeadArea.vue:132`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (90 lines)
 - paper, `components/layout/NeedsYou.vue:98`: .needs__others li + li has a line of its own (85 lines)
 - paper, `screens/legal/paper_pieces.dart:632`: a line between one row and the next (61 lines)
 - flow, `components/charts/Network.vue:109`: a shape with edges that curve (44 lines)
@@ -56,6 +56,7 @@ A place in a shared part goes from every surface at once.
 
 ## A flow, or a heading that states the finding
 
+- flow, `components/abc/FewAndMuch.vue:47`: a shape with edges that curve (1 lines)
 - flow, `components/access/DataLoom.vue:54`: a shape with edges that curve (1 lines)
 - flow, `components/access/Outlets.vue:68`: a shape with edges that curve (4 lines)
 - finding, `components/access/RoleRecord.vue:59`: "{n} permissions" (1 lines)
@@ -63,7 +64,7 @@ A place in a shared part goes from every surface at once.
 - flow, `components/charts/flow.js:136`: a shape with edges that curve (1 lines)
 - flow, `components/charts/Network.vue:109`: a shape with edges that curve (44 lines)
 - flow, `components/charts/Network.vue:119`: a shape with edges that curve (44 lines)
-- flow, `components/current/river.js:42`: a shape with edges that curve (1 lines)
+- flow, `components/current/river.js:44`: a shape with edges that curve (1 lines)
 - flow, `components/current/Rose.vue:28`: a shape with edges that curve (30 lines)
 - flow, `components/current/Shoal.vue:93`: a shape with edges that curve (1 lines)
 - flow, `components/current/streams.js:31`: a shape with edges that curve (1 lines)
@@ -71,6 +72,7 @@ A place in a shared part goes from every surface at once.
 - finding, `components/enterprise/builder/PreviewResult.vue:38`: "{n} rows refused" (4 lines)
 - finding, `components/enterprise/builder/ProposedLines.vue:48`: "Filled in by themselves: {n}. Look at them." (1 lines)
 - flow, `components/frame/CenterLight.vue:25`: a shape with edges that curve (5 lines)
+- finding, `components/legal/closing/ClosingStanding.vue:190`: "{n} things are holding it." (1 lines)
 - finding, `components/legal/entity/ActivitiesPart.vue:87`: "All it does is licensed" (1 lines)
 - finding, `components/legal/law/TriedOut.vue:50`: "{n} cases came out wrong" (1 lines)
 - flow, `components/marks/Ranks.vue:31`: a shape with edges that curve (1 lines)
@@ -116,6 +118,9 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/strategy/fetch/ReadPage.vue:88`: "The last {n} versions" (17 lines)
 - finding, `pages/strategy/presence/ChannelsPage.vue:53`: "A channel nobody can open" (17 lines)
 - finding, `pages/strategy/presence/ReputationPage.vue:61`: "Pages by the month they were found" (18 lines)
+- finding, `pages/SubscriptionsPage.vue:380`: "No movement can be measured yet" (1 lines)
+- finding, `pages/SubscriptionsPage.vue:432`: "Amounts no rate could convert" (1 lines)
+- finding, `pages/SubscriptionsPage.vue:475`: "Amounts no rate could convert" (1 lines)
 - finding, `pages/workforce/academy/AcademyEmployeePage.vue:90`: "The test has begun" (20 lines)
 - finding, `pages/workforce/academy/TrialPage.vue:69`: "It is at work on them" (20 lines)
 - finding, `pages/workforce/skills/SkillsPage.vue:63`: "Skills nobody has yet" (22 lines)
@@ -142,8 +147,11 @@ Built of the new parts, and not finished:
 
 - `web:dashboard`: paper ×2, flow ×3; first components/MetricNotes.vue:58
 - `web:statistics`: paper ×2; first components/AnalysisView.vue:381
-- `web:abc`: paper ×3; first components/layout/LeadArea.vue:132
-- `web:subscriptions`: paper ×2; first components/layout/LeadArea.vue:132
+- `web:explorer`: paper ×2; first components/AnalysisView.vue:381
+- `web:abc`: flow ×1, paper ×1; first components/abc/FewAndMuch.vue:47
+- `web:subscriptions`: finding ×3, paper ×1; first pages/SubscriptionsPage.vue:380
+- `web:reports`: paper ×4; first pages/ReportsPage.vue:1102
+- `web:dashboards`: paper ×5, flow ×2; first components/AnalysisView.vue:381
 - `phone:RowSheet`: paper ×1; first kit/rows.dart:160
 - `phone:DashboardScreen`: flow ×12; first kit/draw/drawing.dart:495
 - `phone:FinancePage`: paper ×1, flow ×2; first kit/rows.dart:160
@@ -172,7 +180,7 @@ Built of the new parts, and not finished:
 - `phonepart:LeadWords`: flow ×2; first kit/draw/drawing.dart:495
 - `phonepart:StepForm`: paper ×1; first kit/rows.dart:160
 
-And 13 that wait for their redesign.
+And 10 that wait for their redesign.
 
 ## Forecasts and planning (6 of 11 lines)
 
@@ -293,11 +301,20 @@ Built of the new parts, and not finished:
 
 And 2 that wait for their redesign.
 
-## Legal: audit and closing (36 of 78 lines)
+## Legal: audit and closing (37 of 83 lines)
 
-36 that wait for their redesign.
+Built of the new parts, and not finished:
 
-## Legal and compliance (277 of 786 lines)
+- `web:legal.audit.finding`: paper ×1; first components/legal/audit/RequestList.vue:66
+- `web:legal.audit.year`: paper ×1; first components/legal/audit/ReasonList.vue:36
+- `web:legal.audit.comparison`: paper ×2; first components/legal/audit/ReasonList.vue:36
+- `web:legal.audit.check`: paper ×1; first components/legal/audit/CheckAgain.vue:116
+- `web:legal.closing.period`: finding ×1; first components/legal/closing/ClosingStanding.vue:190
+- `part:legal/audit/AuditOutcomes`: paper ×1; first components/legal/audit/ReasonList.vue:36
+
+And 31 that wait for their redesign.
+
+## Legal and compliance (277 of 787 lines)
 
 Built of the new parts, and not finished:
 
@@ -457,7 +474,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (204 of 1256 lines)
+## Between the centers (203 of 1253 lines)
 
 Built of the new parts, and not finished:
 
@@ -488,7 +505,6 @@ Built of the new parts, and not finished:
 - `part:charts/Dots`: paper ×1; first components/charts/ChartFrame.vue:131
 - `part:charts/Flow`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:131
 - `part:charts/Gauge`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:131
-- `part:charts/HeatGrid`: paper ×1; first components/charts/ChartFrame.vue:131
 - `part:charts/Network`: flow ×2, paper ×1; first components/charts/Network.vue:109
 - `part:charts/Points`: paper ×1; first components/charts/ChartFrame.vue:131
 - `part:charts/Radar`: paper ×1; first components/charts/ChartFrame.vue:131
