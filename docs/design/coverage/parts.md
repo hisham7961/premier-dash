@@ -763,7 +763,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `phonepart:WorkQuality` | part | screens/workforce/work/work_quality.dart, on 2 pages |  |
 | ····· | `phonepart:ResultRow` | part | screens/workforce/work/work_words.dart, on 6 pages |  |
 
-## Enterprise center (V7) (62 lines, 0 surfaces within them)
+## Enterprise center (V7) (63 lines, 0 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -795,6 +795,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:enterprise/opening/NoAnswer` | part | components/enterprise/opening/NoAnswer.vue, on 10 pages, not reached: no press led to it |  |
 | ····· | `part:enterprise/opening/OpeningDrawing` | part | components/enterprise/opening/OpeningDrawing.vue, on 9 pages, not reached: no press led to it |  |
 | ····· | `part:enterprise/opening/OpeningNeeds` | part | components/enterprise/opening/OpeningNeeds.vue, on 10 pages, not reached: no press led to it |  |
+| ····· | `part:enterprise/opening/PartBands` | part | components/enterprise/opening/PartBands.vue, on 9 pages, not reached: no press led to it |  |
 | ····· | `part:enterprise/opening/RegisterOpening` | part | components/enterprise/opening/RegisterOpening.vue, on 9 pages, not reached: no press led to it |  |
 | ····· | `part:enterprise/opening/UnknownOpening` | part | components/enterprise/opening/UnknownOpening.vue, on 9 pages, not reached: no press led to it |  |
 | ····· | `part:enterprise/opening/ViewOpening` | part | components/enterprise/opening/ViewOpening.vue, on 9 pages, not reached: no press led to it |  |
@@ -864,7 +865,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:EstimateMark` | part | components/EstimateMark.vue, on 323 pages |  |
 | ····· | `part:ExplainNotes` | part | components/ExplainNotes.vue, on 163 pages |  |
 | ···k· | `part:FigureStrip` | part | components/FigureStrip.vue, on 25 pages |  |
-| ····· | `part:FigureValue` | part | components/FigureValue.vue, on 99 pages |  |
+| ····· | `part:FigureValue` | part | components/FigureValue.vue, on 100 pages |  |
 | ···k· | `part:FileNeeds` | part | components/FileNeeds.vue, on 14 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `part:FirstFew` | part | components/FirstFew.vue, on 83 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `part:ForecastChart` | drawing | components/ForecastChart.vue, on 8 pages, not reached: its page has more to press than one visit presses |  |
@@ -940,9 +941,9 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:charts/Treemap` | part | components/charts/Treemap.vue, not reached: it is no part of a page |  |
 | ··w·· | `part:current/Falls` | part | components/current/Falls.vue, on 12 pages |  |
 | ····· | `part:current/Laps` | part | components/current/Laps.vue, not reached: it is no part of a page |  |
-| ····· | `part:current/Rose` | part | components/current/Rose.vue, on 5 pages |  |
+| ····· | `part:current/Rose` | part | components/current/Rose.vue, on 14 pages |  |
 | ····· | `part:current/Streams` | part | components/current/Streams.vue, not reached: it is no part of a page |  |
-| ··wk· | `part:current/Weave` | part | components/current/Weave.vue, on 2 pages, not reached: no press led to it |  |
+| ··wk· | `part:current/Weave` | part | components/current/Weave.vue, on 11 pages, not reached: no press led to it |  |
 | ····· | `part:enterprise/AsTable` | table | components/enterprise/AsTable.vue, on 12 pages, not reached: no press led to it |  |
 | ····· | `part:enterprise/AxisUnit` | part | components/enterprise/AxisUnit.vue, on 12 pages |  |
 | ····· | `part:enterprise/CourseChart` | drawing | components/enterprise/CourseChart.vue, on 12 pages |  |
@@ -950,7 +951,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:enterprise/SourcesCovered` | part | components/enterprise/SourcesCovered.vue, on 12 pages |  |
 | ····· | `part:enterprise/ToneMark` | part | components/enterprise/ToneMark.vue, on 13 pages |  |
 | ····· | `part:enterprise/ViewBlock` | part | components/enterprise/ViewBlock.vue, on 12 pages, not reached: no press led to it |  |
-| ····· | `part:enterprise/ViewFigure` | part | components/enterprise/ViewFigure.vue, on 29 pages, not reached: no press led to it |  |
+| ····· | `part:enterprise/ViewFigure` | part | components/enterprise/ViewFigure.vue, on 30 pages, not reached: no press led to it |  |
 | ····· | `part:enterprise/WhyMissing` | part | components/enterprise/WhyMissing.vue, on 12 pages |  |
 | ····· | `part:enterprise/blocks/BarsBlock` | part | components/enterprise/blocks/BarsBlock.vue, on 12 pages, not reached: no press led to it |  |
 | ····· | `part:enterprise/blocks/BesideBlock` | part | components/enterprise/blocks/BesideBlock.vue, on 12 pages, not reached: no press led to it |  |
@@ -968,7 +969,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:enterprise/blocks/TableBlock` | table | components/enterprise/blocks/TableBlock.vue, on 12 pages |  |
 | ····· | `part:enterprise/blocks/TimelineBlock` | part | components/enterprise/blocks/TimelineBlock.vue, on 12 pages |  |
 | ····· | `part:enterprise/blocks/TrustBlock` | part | components/enterprise/blocks/TrustBlock.vue, on 12 pages, not reached: no press led to it |  |
-| ····· | `part:enterprise/opening/BigFigure` | part | components/enterprise/opening/BigFigure.vue, on 13 pages, not reached: no press led to it |  |
+| ····· | `part:enterprise/opening/BigFigure` | part | components/enterprise/opening/BigFigure.vue, on 14 pages, not reached: no press led to it |  |
 | ····· | `part:frame/BarField` | part | components/frame/BarField.vue, on 138 pages |  |
 | ····· | `part:frame/CenterLight` | part | components/frame/CenterLight.vue |  |
 | ····· | `part:frame/DataState` | part | components/frame/DataState.vue, on 4 pages |  |

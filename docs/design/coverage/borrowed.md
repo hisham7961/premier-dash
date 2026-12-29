@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 183 | 819 | 287 |
+| Ruled paper (`paper`) | 184 | 819 | 287 |
 | A flow in bands (`flow`) | 38 | 352 | 110 |
 | A heading that states the finding (`finding`) | 50 | 96 | 46 |
-| Any of the three | 271 | 996 of 3325 | 365 |
+| Any of the three | 272 | 996 of 3326 | 365 |
 
 ## Where mending reaches furthest
 
@@ -21,13 +21,14 @@ A place in a shared part goes from every surface at once.
 - paper, `components/layout/NeedsYou.vue:101`: .needs__others li + li has a line of its own (99 lines)
 - paper, `components/layout/LeadArea.vue:132`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (91 lines)
 - paper, `screens/legal/paper_pieces.dart:632`: a line between one row and the next (61 lines)
+- flow, `components/current/Rose.vue:28`: a shape with edges that curve (46 lines)
 - flow, `components/charts/Network.vue:109`: a shape with edges that curve (44 lines)
 - flow, `components/charts/Network.vue:119`: a shape with edges that curve (44 lines)
 - flow, `lib/pieces.js:92`: a shape with edges that curve (39 lines)
 - flow, `lib/pieces.js:70`: a shape with edges that curve (38 lines)
 - paper, `components/layout/StoryPart.vue:35`: .part--open::before lies on ruled paper (35 lines)
+- flow, `components/current/Weave.vue:63`: a shape with edges that curve (34 lines)
 - paper, `components/strategy/RowsByKind.vue:47`: .kinds--pairs section + section has a line of its own (34 lines)
-- flow, `components/current/Rose.vue:28`: a shape with edges that curve (33 lines)
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
 - finding, `components/strategy/know/DecideChosen.vue:28`: "{n} wait for your word" (27 lines)
 - paper, `components/strategy/rivals/MatchRows.vue:66`: .match:not(.is-waiting) + .match:not(.is-waiting) has a line of its own (26 lines)
@@ -37,7 +38,6 @@ A place in a shared part goes from every surface at once.
 - paper, `components/workforce/arrange/ModesPart.vue:64`: li + li has a line of its own (22 lines)
 - paper, `components/workforce/office/FigurePanel.vue:201`: .part has a line of its own (22 lines)
 - finding, `pages/workforce/skills/SkillsPage.vue:63`: "Skills nobody has yet" (22 lines)
-- flow, `components/current/Weave.vue:63`: a shape with edges that curve (21 lines)
 - paper, `components/strategy/look/SeenLanes.vue:67`: .lanes__track .is-late lies on ruled paper (21 lines)
 - paper, `components/strategy/rivals/ChangeList.vue:162`: .days li + li has a line of its own (21 lines)
 - finding, `components/strategy/look/ResearchPlanned.vue:69`: "These words would be sent" (20 lines)
@@ -50,7 +50,7 @@ A place in a shared part goes from every surface at once.
 - paper, `kit/rows.dart:160`: a line between one row and the next (18 lines)
 - finding, `pages/strategy/presence/ReputationPage.vue:67`: "Pages by the month they were found" (18 lines)
 - paper, `screens/legal/audit_pieces.dart:514`: a line between one row and the next (18 lines)
-- paper, `components/enterprise/SourcesCovered.vue:50`: .source + .source has a line of its own (17 lines)
+- paper, `components/enterprise/SourcesCovered.vue:70`: .source + .source has a line of its own (17 lines)
 - finding, `pages/strategy/fetch/ReadPage.vue:88`: "The last {n} versions" (17 lines)
 - finding, `pages/strategy/presence/ChannelsPage.vue:53`: "A channel nobody can open" (17 lines)
 
@@ -65,10 +65,10 @@ A place in a shared part goes from every surface at once.
 - flow, `components/charts/Network.vue:109`: a shape with edges that curve (44 lines)
 - flow, `components/charts/Network.vue:119`: a shape with edges that curve (44 lines)
 - flow, `components/current/river.js:44`: a shape with edges that curve (1 lines)
-- flow, `components/current/Rose.vue:28`: a shape with edges that curve (33 lines)
+- flow, `components/current/Rose.vue:28`: a shape with edges that curve (46 lines)
 - flow, `components/current/Shoal.vue:93`: a shape with edges that curve (1 lines)
 - flow, `components/current/streams.js:31`: a shape with edges that curve (1 lines)
-- flow, `components/current/Weave.vue:63`: a shape with edges that curve (21 lines)
+- flow, `components/current/Weave.vue:63`: a shape with edges that curve (34 lines)
 - finding, `components/enterprise/builder/PreviewResult.vue:38`: "{n} rows refused" (4 lines)
 - finding, `components/enterprise/builder/ProposedLines.vue:48`: "Filled in by themselves: {n}. Look at them." (1 lines)
 - flow, `components/frame/CenterLight.vue:25`: a shape with edges that curve (5 lines)
@@ -476,7 +476,7 @@ Built of the new parts, and not finished:
 
 And 69 that wait for their redesign.
 
-## Enterprise center (V7) (64 of 228 lines)
+## Enterprise center (V7) (64 of 229 lines)
 
 Built of the new parts, and not finished:
 
@@ -484,7 +484,7 @@ Built of the new parts, and not finished:
 - `web:enterprise.account`: finding ×1, paper ×1; first components/enterprise/builder/PreviewResult.vue:38
 - `web:enterprise.source`: paper ×1; first components/layout/SheetPart.vue:37
 - `web:enterprise.experiment`: paper ×1; first components/layout/SheetPart.vue:37
-- `web:enterprise.request`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:54
+- `web:enterprise.request`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:102
 - `web:enterprise.catalogue`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:enterprise.keeping`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:enterprise.holders`: paper ×2; first components/layout/LeadArea.vue:132
@@ -498,13 +498,13 @@ Built of the new parts, and not finished:
 - `web:enterprise.authority`: paper ×2; first components/layout/LeadArea.vue:132
 - `part:enterprise/AreasOfTheCenter`: paper ×1; first components/layout/SheetPart.vue:37
 - `part:enterprise/CompaniesOfTheCenter`: paper ×1; first components/layout/SheetPart.vue:37
-- `part:enterprise/ViewPage`: paper ×6, flow ×3; first components/enterprise/opening/RegisterOpening.vue:90
-- `part:enterprise/opening/NoAnswer`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:54
-- `part:enterprise/opening/OpeningDrawing`: flow ×1, paper ×1; first lib/pieces.js:92
-- `part:enterprise/opening/OpeningNeeds`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:54
-- `part:enterprise/opening/RegisterOpening`: paper ×3, flow ×1; first components/enterprise/opening/RegisterOpening.vue:90
-- `part:enterprise/opening/UnknownOpening`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:54
-- `part:enterprise/opening/ViewOpening`: paper ×2, flow ×1; first components/enterprise/opening/OpeningNeeds.vue:54
+- `part:enterprise/ViewPage`: paper ×7, flow ×5; first components/enterprise/opening/RegisterOpening.vue:97
+- `part:enterprise/opening/NoAnswer`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:102
+- `part:enterprise/opening/OpeningDrawing`: paper ×2, flow ×3; first components/enterprise/opening/OpeningDrawing.vue:246
+- `part:enterprise/opening/OpeningNeeds`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:102
+- `part:enterprise/opening/RegisterOpening`: paper ×4, flow ×3; first components/enterprise/opening/RegisterOpening.vue:97
+- `part:enterprise/opening/UnknownOpening`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:102
+- `part:enterprise/opening/ViewOpening`: paper ×3, flow ×3; first components/enterprise/opening/OpeningDrawing.vue:246
 - `phone:AccountsScreen`: finding ×1, paper ×1; first screens/enterprise/treasury/accounts_screen.dart:215
 - `phonepart:LengthBar`: flow ×2; first kit/draw/drawing.dart:495
 
