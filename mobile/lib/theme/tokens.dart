@@ -89,6 +89,8 @@ class Shades {
     required this.onAccent,
     required this.accentInk,
     required this.now,
+    required this.trunk,
+    required this.onTrunk,
   });
 
   /// The ground under everything.
@@ -172,6 +174,12 @@ class Shades {
   /// The mark that stands now, in a drawing on a plain piece.
   final Color now;
 
+  /// The trunk of what was sold, where words stand on it.
+  final Color trunk;
+
+  /// A word or a figure on the trunk.
+  final Color onTrunk;
+
   static const dark = Shades(
     page: Color(0xFF000000),
     tile: Color(0xFF1A1B1E),
@@ -200,6 +208,8 @@ class Shades {
     onAccent: Color(0xFF0D1000),
     accentInk: Color(0xFFD2FB28),
     now: Color(0xFFD2FB28),
+    trunk: Color(0xFF7D42F4),
+    onTrunk: Color(0xFFFFFFFF),
   );
 
   static const light = Shades(
@@ -230,6 +240,8 @@ class Shades {
     onAccent: Color(0xFF0D1000),
     accentInk: Color(0xFF4A5F00),
     now: Color(0xFF0A0A0C),
+    trunk: Color(0xFF7D42F4),
+    onTrunk: Color(0xFFFFFFFF),
   );
 }
 

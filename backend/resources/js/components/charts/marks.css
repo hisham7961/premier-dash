@@ -16,8 +16,8 @@
  *
  * On a piece that is a whole block of colour everything is drawn in the one ink of the block, stronger and weaker.
  */
-:root { --foot-amber: #1f1200; --foot-teal: #00201b; --foot-aqua: #00201b; --foot-sky: #001a2b; --foot-lime: #0d1000; }
-:root[data-theme='light'] { --foot-amber: #ffffff; --foot-teal: #ffffff; --foot-aqua: #ffffff; --foot-sky: #ffffff; }
+:root { --ground-violet: var(--violet-from); --ground-azure: var(--azure-from); --foot-amber: #1f1200; --foot-teal: #00201b; --foot-aqua: #00201b; --foot-sky: #001a2b; --foot-lime: #0d1000; }
+:root[data-theme='light'] { --ground-graphite: var(--graphite-deep); --foot-amber: #ffffff; --foot-teal: #ffffff; --foot-aqua: #ffffff; --foot-sky: #ffffff; }
 .drawn, .marks {
     --a: var(--hue-lit, var(--center-a, var(--violet-lit))); --b: var(--hue, var(--center-b, var(--violet-hue))); --c: var(--hue-deep, color-mix(in oklab, var(--b) 68%, black)); --foot: #ffffff; --ink-b: var(--center-on, #ffffff); 
     --behind: var(--fill-b, var(--tile));
@@ -38,11 +38,11 @@
 .mk.is-foot { background: linear-gradient(0deg, var(--a), var(--b) 42%, var(--c)); }
 .mk.is-along { background: linear-gradient(90deg, var(--c), var(--b) 50%, var(--a)); }
 .mk.is-along:dir(rtl) { background: linear-gradient(270deg, var(--c), var(--b) 50%, var(--a)); }
-.mk.is-now { background: var(--now); }
+.mk.is-now, .mk.is-along.is-now:dir(rtl) { background: var(--now); }
 .mk.is-now::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--water); clip-path: inset(0 round var(--round, 8px)); }
-.mk.is-ahead { background: var(--hatching-own); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--b) 55%, transparent); }
-.mk.is-ahead.is-now { background: repeating-linear-gradient(135deg, var(--now) 0 2.6px, transparent 2.6px 7px); box-shadow: inset 0 0 0 1.5px var(--now); }
-.mk.is-none { background: var(--hatching); opacity: 0.55; }
+.mk.is-ahead, .mk.is-along.is-ahead:dir(rtl) { background: var(--hatching-own); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--b) 55%, transparent); }
+.mk.is-ahead.is-now, .mk.is-along.is-ahead.is-now:dir(rtl) { background: repeating-linear-gradient(135deg, var(--now) 0 2.6px, transparent 2.6px 7px); box-shadow: inset 0 0 0 1.5px var(--now); }
+.mk.is-none, .mk.is-along.is-none:dir(rtl) { background: var(--hatching); opacity: 0.55; }
 .is-found > .mk:not(.is-now, .is-none) { filter: brightness(1.14); }
 /* The bead: a light that lies in a bite of the ground. */
 .mk.has-bead::before { content: ''; position: absolute; z-index: 1; inset-block-start: -3px; inset-inline-start: calc(50% - 5px); inline-size: 10px; block-size: 10px; border-radius: 50%; background: var(--a); box-shadow: 0 0 0 4.5px var(--behind); }

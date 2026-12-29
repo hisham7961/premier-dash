@@ -17,6 +17,7 @@ import MonthsAhead from '../../components/legal/calendar/MonthsAhead.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import DotCount from '../../components/layout/DotCount.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import Gripping from '../../components/layout/Gripping.vue';
 import Story from '../../components/layout/Story.vue';
 import StoryPart from '../../components/layout/StoryPart.vue';
@@ -33,7 +34,7 @@ import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { useI18n } from '../../i18n/index.js';
 import { useOpenable } from '../../composables/useOpenable.js';
 import { formatDate, toApiDate } from '../../lib/format.js';
-import { byMonth, daysFrom, leftThere, SPANS, whyNotCertain } from '../../lib/legalCalendar.js';
+import { byCompany, byMonth, daysFrom, leftThere, SPANS, whyNotCertain } from '../../lib/legalCalendar.js';
 import { inOneLine, said } from '../../lib/legalDuty.js';
 
 const { t, tn, locale } = useI18n();
@@ -81,6 +82,9 @@ const reasonsFor = (entries) => [
     leftThere(entries) > 0 && tn('legal.calendar.leftThere', leftThere(entries)),
 ].filter(Boolean);
 
+/** What has no day, under whose it is. */
+const undated = computed(() => byCompany([{ on: null, holidays: [], entries: dates.value.undated }]).map(({ key, entity, days }) => ({ key, entity, entries: days.flatMap(({ entries }) => entries) })));
+
 const cut = computed(() => meta.value.counts.entries > dates.value.entries.length);
 
 /* ── Narrowing it ──────────────────────────────────────────────────────────────────────── */
@@ -113,7 +117,7 @@ const chooseSpan = (span) => list.set(span === OWN
       <template v-if="meta.counts.missed > 0" #beside="{ grips }">
         <Tile class="missed" :title="t('legal.calendar.missed')" rank="signal" :wide="12" :grips="grips" :to="{ query: $route.query, hash: '#passed' }">
           <p class="missed__figure big"><FigureText :value="meta.counts.missed" kind="count" /></p>
-          <DotCount :count="meta.counts.missed" :across="16" />
+          <DotCount :count="meta.counts.missed" />
         </Tile>
       </template>
       <Tile v-if="meta.counts.undated > 0" class="undatedBlock" :title="t('legal.calendar.noDate')" hue="sky" :wide="12">
@@ -146,6 +150,7 @@ const chooseSpan = (span) => list.set(span === OWN
     </div>
 
     <ResourceState v-if="wrongDays === null" :resource="list.resource" :rows="6">
+      <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" :rows="[232, 236]" @retry="again" /></template>
       <div class="lists">
         <Story>
           <StoryPart v-if="dates.missed.length > 0" id="passed" :title="t('legal.calendar.passed')" :note="t('legal.calendar.passedIntro')" hue="coral">
@@ -160,11 +165,14 @@ const chooseSpan = (span) => list.set(span === OWN
             />
           </StoryPart>
           <StoryPart v-if="dates.undated.length > 0" :title="t('legal.calendar.noDate')" :note="t('legal.calendar.noDateIntro')" open>
-            <FirstFew v-slot="{ rows: shown }" :rows="dates.undated" :most="8">
-              <ul class="undated">
-                <li v-for="entry in shown" :key="entry.key"><DatedItem :entry="entry" :whose="whose" /></li>
-              </ul>
-            </FirstFew>
+            <section v-for="part in undated" :key="part.key" class="undatedPart">
+              <h4 v-if="whose && part.entity" class="undatedPart__whose"><bdi>{{ asWritten(inLocale(part.entity, 'name', locale)) }}</bdi></h4>
+              <FirstFew v-slot="{ rows: shown }" :rows="part.entries" :most="6">
+                <ul class="undated">
+                  <li v-for="entry in shown" :key="entry.key"><DatedItem :entry="entry" /></li>
+                </ul>
+              </FirstFew>
+            </section>
           </StoryPart>
         </Story>
 
@@ -182,5 +190,7 @@ const chooseSpan = (span) => list.set(span === OWN
 .undatedBlock__says { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .narrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
 .lists { display: grid; gap: var(--space-5); min-width: 0; }
+.undatedPart__whose { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: var(--weight-name); }
+.undatedPart + .undatedPart { margin-block-start: var(--space-5); }
 .undated { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--space-4) var(--space-6); margin: 0; padding: 0; list-style: none; }
 </style>

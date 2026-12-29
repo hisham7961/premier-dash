@@ -67,6 +67,35 @@ void main() {
     await tester.binding.setSurfaceSize(null);
   });
 
+  testWidgets('few places are all written, and the page goes out over them', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 400));
+    final chosen = <int>[];
+    await tester.pumpWidget(
+      inTheme(
+        Scaffold(
+          extendBody: true,
+          bottomNavigationBar: PlaceBar(
+            places: [
+              for (final name in const ['Home', 'More']) (name: name, sign: Signs.home, count: 0),
+            ],
+            chosen: 0,
+            onChoose: chosen.add,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Home'), findsOneWidget);
+    await tester.tap(find.text('More'));
+    expect(chosen, [1]);
+    expect(
+      tester.getRect(find.byKey(const ValueKey('fade'))).top,
+      lessThan(tester.getRect(find.text('More')).top - 20),
+    );
+    await tester.binding.setSurfaceSize(null);
+  });
+
   group('the companies under the thumb', () {
     FiltersController held({bool combines = true}) => FiltersController()
       ..setCanCombine(combines)

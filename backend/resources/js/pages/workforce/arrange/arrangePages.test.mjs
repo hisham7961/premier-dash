@@ -355,25 +355,39 @@ test('two versions are compared in words, and going back says which was the newe
     });
     const said = clean(page.text());
     for (const line of [/Finance: furnished differently, another number of seats, desks 2 to 3/, /Stone, wood or metal/, /In force/, /Law sits beside finance/, /made by the office itself/]) assert.match(said, line);
+    const line = () => page.all('button').find((piece) => clean(piece.text()).startsWith('Finance: furnished'));
+    assert.equal(String(line().props['aria-pressed']), 'false');
+    await page.fire(line(), 'click');
+    assert.equal(String(line().props['aria-pressed']), 'true', 'a line leads to its room');
     await press(page, /^Go back to this: 2/);
     assert.match(page.text(), /Nothing is lost/);
+    assert.equal(page.all('span').filter((one) => /house__name--marked/.test(String(one.props.class)) || one.props.class?.['house__name--marked']).length, 2, 'the room that differs is told in both plans');
     await page.fire(page.all('button').filter((piece) => clean(piece.text()) === 'Go back to this').at(-1), 'click');
     assert.deepEqual(sent(page).at(-1), ['POST', `${O}/layout/versions/2/restore`, { seen: 3, note: null }]);
     page.close();
 });
 
+/** A colour is chosen by its word, and the one that is worn is told. */
+async function wearBurgundy(page) {
+    const clothes = page.all('fieldset').find((one) => clean(one.all('legend')[0]?.text() ?? '') === 'Clothes');
+    const at = (name) => clothes.all('label').find((one) => clean(one.text()) === name).all('input')[0];
+    assert.ok(at('Navy').props.checked);
+    await page.fire(at('Burgundy'), 'change');
+    assert.ok(!at('Navy').props.checked && at('Burgundy').props.checked);
+}
+
 test('an employee is dressed with the state it was read in, and a person dresses themselves for every office', async () => {
     const one = { id: 13, kind: 'standard', name: 'Majed', name_ar: 'ماجد', title: 'Accountant', title_ar: 'محاسب', look: { cast: 'w03', cloth: 'navy', accent: 'white' }, lock_version: 6 };
     const page = await open('/workforce/employees/13/look', { [`${O}/deployments/13`]: { data: one }, [`PUT ${O}/deployments/13/look`]: ({ body }) => ({ data: { ...one, look: body?.look ?? one.look, lock_version: 7 } }) });
     assert.match(page.text(), /Appearance of Majed/);
-    await page.fill('Clothes', 'burgundy');
+    await wearBurgundy(page);
     await page.fire(page.all('form').at(-1), 'submit');
     assert.deepEqual(sent(page).at(-1), ['PUT', `${O}/deployments/13/look`, { lock_version: 6, look: { cast: 'w03', cloth: 'burgundy', accent: 'white' } }]);
     page.close();
     const mine = { who: OMAR, offices: [{ office: { id: 21, name: 'Harbour', name_ar: 'الميناء' }, person: 4, look: { cast: 'm02', cloth: 'navy', accent: 'white' }, chosen: false }] };
     const own = await open('/workforce/my-look', { '/workforce/mine/look': { data: mine }, 'PUT /workforce/mine/look': { data: mine } });
     assert.match(own.text(), /Until you choose, the office gives you a figure/);
-    await own.fill('Clothes', 'burgundy');
+    await wearBurgundy(own);
     await own.fire(own.all('form').at(-1), 'submit');
     assert.deepEqual(sent(own).at(-1), ['PUT', '/workforce/mine/look', { look: { cast: 'm02', cloth: 'burgundy', accent: 'white' } }]);
     own.close();

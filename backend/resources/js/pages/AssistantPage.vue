@@ -649,7 +649,7 @@ watch(() => filters.companies, () => {
             :rows="isReading ? 1 : 3"
             maxlength="4000"
             :dir="question ? 'auto' : null"
-            :placeholder="dragging ? t('assistant.dropHere') : t('assistant.placeholder')"
+            :placeholder="dragging ? t('assistant.dropHere') : notReady ? t('assistant.shut') : t(isReading ? 'assistant.askOn' : 'assistant.placeholder')"
             :disabled="sending || notReady"
             @keydown.enter.exact.prevent="ask"
           ></textarea>
@@ -680,14 +680,16 @@ watch(() => filters.companies, () => {
         <template v-if="!isReading">
           <!-- They fill the box, and are switched off with it: an example nothing can be sent from is no invitation. -->
           <div class="offers">
-            <QuestionStreams :hues="ABOUT" />
+            <QuestionStreams :hues="ABOUT" :still="notReady" />
             <ul class="examples">
               <li v-for="n in 4" :key="n" :class="`hue-${ABOUT[n - 1]}`"><button type="button" class="example" :disabled="notReady" @click="example(n)">{{ t(`assistant.example${n}`) }}</button></li>
             </ul>
           </div>
           <p class="about">{{ t('assistant.openerBody') }}</p>
         </template>
-        <p class="about">{{ t('assistant.caution') }}{{ voiceBlocker ? ` ${voiceBlocker}` : '' }}</p>
+        <!-- Said whole before the first question. Once a conversation has begun it is known, and one press says it again. -->
+        <p v-if="!isReading" class="about">{{ t('assistant.caution') }}{{ voiceBlocker ? ` ${voiceBlocker}` : '' }}</p>
+        <details v-else class="about about--folded"><summary>{{ t('assistant.beforeActing') }}</summary>{{ t('assistant.caution') }}{{ voiceBlocker ? ` ${voiceBlocker}` : '' }}</details>
         <p v-if="!isReading" class="about"><OpenableLink to="/strategy/workspace" class="way">{{ t('strategy.cso.fromAssistant') }}</OpenableLink></p>
       </section>
 
@@ -732,7 +734,9 @@ watch(() => filters.companies, () => {
 @media (min-width: 900px) { .examples { grid-template-columns: repeat(4, minmax(0, 1fr)); } .example { min-height: 128px; } }
 @media (max-width: 899px) { .offers { margin-block-start: 0; } .example { border-block-start: 0; border-inline-start: 3px solid var(--hue); border-radius: var(--corner-small); } }
 /* A box nothing can be sent from looks like one. */
-.composer__input:disabled, .example:disabled { opacity: 0.55; cursor: not-allowed; }
+.composer:has(.composer__input:disabled) { border-color: var(--on-shut); border-style: dashed; background: var(--shut); }
+.composer__input:disabled, .composer__input:disabled::placeholder { color: var(--on-shut); -webkit-text-fill-color: currentColor; opacity: 1; cursor: not-allowed; }
+.example:disabled { border-color: var(--on-shut); background: var(--shut); color: var(--on-shut); cursor: not-allowed; }
 
 .composer { display: grid; gap: var(--space-2); padding: var(--space-4) var(--space-4) var(--space-3) var(--space-5); border: 1px solid var(--edge); border-radius: var(--corner-tile); background: var(--float); transition: border-color var(--time-quick) var(--spring), box-shadow var(--time-quick) var(--spring); }
 html[dir='rtl'] .composer { padding: var(--space-4) var(--space-5) var(--space-3) var(--space-4); }
@@ -764,7 +768,7 @@ html[dir='rtl'] .composer { padding: var(--space-4) var(--space-5) var(--space-3
 .open__back:hover { background: var(--control); color: var(--text); }
 .open__turned { transform: rotate(180deg); }
 html[dir='rtl'] .open__turned { transform: none; }
-.open__name { margin: 0; overflow: hidden; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-body); text-align: match-parent; text-overflow: ellipsis; white-space: nowrap; }
+.open__name { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); text-align: match-parent; text-wrap: balance; overflow-wrap: anywhere; }
 .open__acts { display: flex; gap: var(--space-2); }
 .read { min-width: 0; padding: var(--space-6); border-radius: var(--corner-tile); background: var(--tile); box-shadow: inset 0 0 0 1px var(--lit-b), inset 0 1px 0 var(--lit-a); }
 .thread { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); min-width: 0; }
@@ -776,6 +780,8 @@ html[dir='rtl'] .open__turned { transform: none; }
 .assistant--reads .ask { position: sticky; inset-block-end: 0; z-index: 5; gap: var(--space-2); padding-block: var(--space-2) var(--space-3); background: var(--page); }
 .assistant--reads .composer { grid-template-columns: minmax(0, 1fr) auto; align-items: end; padding-block: var(--space-2); }
 .assistant--reads .composer__input { max-height: 30vh; font-size: var(--type-2); }
+.about--folded summary { display: inline-flex; align-items: center; min-block-size: 32px; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; cursor: pointer; list-style: none; }
+.about--folded summary::-webkit-details-marker { display: none; }
 .assistant--reads .about { max-width: none; }
 .assistant--reads .files { grid-column: 1 / -1; }
 
@@ -784,11 +790,13 @@ html[dir='rtl'] .open__turned { transform: none; }
 }
 @media (max-width: 899px) {
     .open { grid-template-columns: minmax(0, 1fr) auto; }
-    .open__name { grid-row: 2; grid-column: 1 / -1; white-space: normal; }
+    .open__name { grid-row: 2; grid-column: 1 / -1; }
 }
 @media (max-width: 640px) {
     .assistant--asks .ask, .read { padding: var(--space-5) var(--space-4); }
-    .assistant--reads .about { font-size: var(--type-0); }
+    .assistant--reads .composer { padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4); align-items: center; }
+    html[dir='rtl'] .assistant--reads .composer { padding: var(--space-1) var(--space-4) var(--space-1) var(--space-2); }
+    .assistant--reads .composer__send { min-width: 0; }
     .assistant--reads .files :deep(.files__list) { max-height: 20vh; }
     .assistant--reads .composer:has(.files) { grid-template-columns: minmax(0, 1fr); }
 }

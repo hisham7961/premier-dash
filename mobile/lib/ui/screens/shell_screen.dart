@@ -712,7 +712,12 @@ class _ShellScreenState extends State<ShellScreen> {
   /// where it has its own. The search does not find itself.
   List<NamedPage> _named() {
     final strings = Strings.of(context);
-    NamedPage called(String key, String group, void Function(BuildContext context) open) {
+    NamedPage called(
+      IconData sign,
+      String key,
+      String group,
+      void Function(BuildContext context) open,
+    ) {
       final own = _destination(strings, key);
 
       return NamedPage.called(
@@ -720,6 +725,7 @@ class _ShellScreenState extends State<ShellScreen> {
         [key],
         within: [group],
         title: own == strings(key) ? null : own,
+        sign: sign,
         open: open,
       );
     }
@@ -734,12 +740,14 @@ class _ShellScreenState extends State<ShellScreen> {
     };
 
     return [
-      for (final (name, _, _) in _tabs()) called(name, 'nav.groupAnalytics', (_) => _toTab(name)),
+      for (final (name, _, sign) in _tabs())
+        called(sign, name, 'nav.groupAnalytics', (_) => _toTab(name)),
       for (final (group, entries) in menu)
-        for (final (_, key, id, page) in entries)
-          if (key != 'nav.search') called(key, group, to(() => _own(id, page()))),
-      for (final (_, name, _, page) in administrationPages(widget.auth))
-        if (!inTheMenu.contains(strings(name))) called(name, 'settings.administration', to(page)),
+        for (final (sign, key, id, page) in entries)
+          if (key != 'nav.search') called(sign, key, group, to(() => _own(id, page()))),
+      for (final (sign, name, _, page) in administrationPages(widget.auth))
+        if (!inTheMenu.contains(strings(name)))
+          called(sign, name, 'settings.administration', to(page)),
     ];
   }
 

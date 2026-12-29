@@ -152,7 +152,7 @@ function added(document) {
       :on="view"
       @lens="goTo($event === view ? null : $event)"
     >
-      <template v-if="hasAny && groups.length" #drawing><Beads :model-value="view" :label="t('records.papersByView')" :groups="groups" :deep="7" picks :each="(n) => t('records.eachBead', { n })" @update:model-value="goTo" /></template>
+      <template v-if="hasAny && groups.length" #drawing><Beads :model-value="view" :label="t('records.papersByView')" :groups="groups" :deep="7" picks :each="(n) => tn('records.eachBead', n)" @update:model-value="goTo" /></template>
       <template #bar>
     <FilterBar v-if="meta && (hasAny || narrowed)" :hidden="list.narrowed(BEHIND)">
       <SearchField

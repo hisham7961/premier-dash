@@ -496,37 +496,42 @@ class RowsCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(18, 14, 10, 10),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (title case final title?)
-                Row(
-                  children: [
-                    Expanded(child: Headline(title)),
-                    if (action case (final words, final onTap)?) _EndButton(words, onTap),
-                  ],
-                ),
-              if (note case final words? when words.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(top: 2, end: 8),
-                  child: ProseText(words, style: small),
-                ),
-              for (final (at, part) in head.indexed)
-                Padding(
-                  // A field's name stands on its top edge, so the first keeps clear of the words above.
-                  padding: EdgeInsetsDirectional.only(top: at == 0 ? clear : 10, end: 8),
-                  child: part,
-                ),
-              if (empty case final words? when rows.isEmpty)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(top: 6, end: 8, bottom: 2),
-                  child: ProseText(words, style: theme.textTheme.bodyMedium),
-                ),
-            ],
+        // Where nothing is said over the rows there is no head, and no hollow in its place.
+        if (title != null ||
+            (note ?? '').isNotEmpty ||
+            head.isNotEmpty ||
+            empty != null && rows.isEmpty)
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(18, 14, 10, 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (title case final title?)
+                  Row(
+                    children: [
+                      Expanded(child: Headline(title)),
+                      if (action case (final words, final onTap)?) _EndButton(words, onTap),
+                    ],
+                  ),
+                if (note case final words? when words.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(top: 2, end: 8),
+                    child: ProseText(words, style: small),
+                  ),
+                for (final (at, part) in head.indexed)
+                  Padding(
+                    // A field's name stands on its top edge, so the first keeps clear of the words above.
+                    padding: EdgeInsetsDirectional.only(top: at == 0 ? clear : 10, end: 8),
+                    child: part,
+                  ),
+                if (empty case final words? when rows.isEmpty)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(top: 6, end: 8, bottom: 2),
+                    child: ProseText(words, style: theme.textTheme.bodyMedium),
+                  ),
+              ],
+            ),
           ),
-        ),
         if (most case final few?)
           FewRows(rows, most: few)
         else
@@ -847,6 +852,7 @@ class _FirstFewState extends State<FirstFew> {
               ? strings('legal.compliance.showFewer')
               : strings('legal.compliance.showAll', {'n': formatsOf(context).count(widget.count)}),
           () => setState(() => _all = !_all),
+          after: _all ? Signs.up : Signs.down,
         ),
     ]);
   }
@@ -913,12 +919,15 @@ List<Widget> restOf(
 
 /// Something to do with the list above it: more of it, or less.
 class FootButton extends StatelessWidget {
-  const FootButton(this.words, this.onTap, {super.key});
+  const FootButton(this.words, this.onTap, {super.key, this.after});
 
   final String words;
 
   /// Null while it is being done.
   final VoidCallback? onTap;
+
+  /// Behind the words: onward where they open a page, down where they open the rest of a list.
+  final IconData? after;
 
   @override
   Widget build(BuildContext context) => Align(
@@ -926,7 +935,16 @@ class FootButton extends StatelessWidget {
     child: TextButton(
       onPressed: onTap,
       style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8)),
-      child: Text(words),
+      child: after == null
+          ? Text(words)
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: Space.one,
+              children: [
+                Flexible(child: Text(words)),
+                Icon(after, size: 16),
+              ],
+            ),
     ),
   );
 }

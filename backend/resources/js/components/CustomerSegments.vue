@@ -89,8 +89,8 @@ const waiting = computed(() => wanted.value.map((row) => ({
 const pressed = ref(null);
 const chosen = computed(() => pressed.value ?? wanted.value[0]?.id ?? segments.value.find((row) => row.customers > 0)?.id ?? null);
 const over = ref(null);
-/** The bar a finger is over, and where none is, the one that was chosen. */
-const at = computed({ get: () => over.value ?? chosen.value, set: (key) => { over.value = key; } });
+/** The bar a finger is over. The one that was chosen is told by its word, and takes no colour from the others. */
+const at = computed({ get: () => over.value, set: (key) => { over.value = key; } });
 
 const bars = computed(() => segments.value.map((row) => ({ key: row.id, name: name(row), value: String(row.customers), row })));
 const scored = computed(() => (coverage.value ? { state: 'ok', value: String(coverage.value.customers_scored) } : null));
@@ -111,6 +111,8 @@ const members = computed(() => {
 
 const chosenSegment = computed(() => segments.value.find((row) => row.id === chosen.value) ?? null);
 
+const SCORES = ['recency', 'frequency', 'monetary'];
+
 const columns = computed(() => [
     { key: 'name', label: terminology.term('customer', t('customers.name')), sortable: false },
     { key: 'days', label: t('segments.daysSince'), align: 'end', numeric: true },
@@ -121,8 +123,7 @@ const columns = computed(() => [
         align: 'end',
         numeric: true,
     },
-    // The three chips are meaningless without saying which is which, and a legend under the
-    // table would be read after the chips rather than before them.
+    // Each score stands with its own name, so that the order they are read in says nothing by itself.
     { key: 'scores', label: t('segments.scoresColumn'), numeric: true },
 ]);
 
@@ -247,7 +248,7 @@ function bandFor(cuts, score, descending) {
                     <FigureText :value="row.revenue" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals, places)" :show-currency="false" />
                 </template>
                 <template #cell-scores="{ row }">
-                    <span class="scores num"><span v-for="(score, index) in [row.scores.recency, row.scores.frequency, row.scores.monetary]" :key="index">{{ score }}</span></span>
+                    <span class="scores"><span v-for="of in SCORES" :key="of"><small>{{ t(`segments.${of}`) }}</small>{{ ' ' }}<b class="num">{{ whole(row.scores[of]) }}</b></span></span>
                 </template>
             </DataTable>
                 </SheetPart>
@@ -266,10 +267,17 @@ function bandFor(cuts, score, descending) {
 </template>
 
 <style scoped>
+/* What is noted here is read whole. */
+:deep(.note__lines) { white-space: normal; }
 .segments { display: grid; gap: var(--space-4); min-width: 0; }
 /* What wants somebody ends on the line of the drawing beside it, and its figure is as large as that room. */
 .segments :deep(.gripping__beside > .needs) { flex: 1 1 auto; }
-.segments :deep(.needs__rest) { flex: 0.7 1 auto; }
+.segments :deep(.needs__rest) { flex: 0.7 1 auto; display: flex; flex-direction: column; padding-block: var(--space-3); }
+/* What waits after it has the same figure over the same kind of sentence, at the ends of its own piece. */
+.segments :deep(.needs__others) { flex: 1; display: flex; flex-direction: column; }
+.segments :deep(.needs__others li) { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+.segments :deep(.needs__rowFigure) { font-size: var(--figure-large); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.segments :deep(.needs__row) { align-items: flex-start; }
 /* One of them is always chosen, so the others keep their words and only their bars step back. */
 .segments :deep(.bars__row.is-away) { opacity: 1; }
 .segments :deep(.bars__row.is-away .bars__bar) { opacity: 0.5; }
@@ -282,7 +290,8 @@ function bandFor(cuts, score, descending) {
 .sized { display: grid; grid-template-columns: 3rem minmax(0, 1fr); align-items: baseline; column-gap: var(--space-4); }
 .sized__money { justify-content: flex-start; color: var(--text-2); font-weight: 400; }
 .member { font-weight: 500; }
-.scores { display: inline-grid; grid-auto-flow: column; gap: var(--space-4); }
+.scores { display: inline-flex; gap: var(--space-4); white-space: nowrap; }
+.scores small { font-size: var(--type-0); color: var(--text-3); }
 .how summary { min-block-size: 44px; align-content: center; color: var(--text-2); cursor: pointer; }
 .how summary:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; border-radius: var(--corner-mark); }
 .how__intro { margin: 0 0 var(--space-4); color: var(--text-2); font-size: var(--type-1); max-width: 44rem; }

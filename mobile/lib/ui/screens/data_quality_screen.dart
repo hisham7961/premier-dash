@@ -671,8 +671,6 @@ class _FindingCard extends StatelessWidget {
                     fontSize: TypeStep.zero,
                     color: colors.subtle,
                   ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
 

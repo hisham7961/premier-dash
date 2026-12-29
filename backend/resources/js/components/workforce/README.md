@@ -110,7 +110,7 @@ Who: `{ id: 'd12'|'u7', being: 'ai'|'human', name, name_ar, title, title_ar, dep
 | `CostOf` | `what` (`order, deployment, department, project, run`), `id` | What one part of the work cost, with its limits. A section of its page; not there for whoever may not see costs |
 | `ApprovalRow` | `approval` `{ id, title, title_ar, status, by, on_behalf_of, risk, amount, currency, asked_at, expires_at, may_decide, kind, why_not, to }`; emits `open(id)` | A request in a `ul`, with why it is not the reader's (`why_not`) and the page it is decided on instead (`to`). `asRow` of `lib/workforce/gov.js` makes one out of what `/approvals` answers. It is decided in `ApprovalDialog` with a `desk` |
 | `EventLine` | `events` `[{ seq, type, at, who, about, facts }]`, `most` | What happened. A new type gets its words in `parts.{en,ar}.js` under `events`. Of another place `facts` says what of it changed (`manager_changed`, `reviewer_changed`, `responsible_changed`, `days_changed`, `leads`), and `why` what it came of, worded under `events.because` |
-| `LookChoice` | `v-model` `{ cast, cloth, accent }`, `legend` | The face and clothes of an AI employee, out of the cast of the engine. Nothing of the engine is loaded for it |
+| `LookChoice` | `v-model` `{ cast, cloth, accent }`, `legend` | The face and clothes of an AI employee, out of the cast of the engine, each colour as a swatch with its word. Nothing of the engine is loaded for it |
 | `VersionChanges` | `changes`, `isFirst` | What differs between two versions of an employee, by step: `changes` of `GET versions/{v}/compare`, and `about.compared` of an approval |
 | `ChooseWho` | `legend, people, several`, `v-model` (an id, with `several` a list of them) | Choose somebody. `held` `{ text, text_ar }` on one says why not |
 | `TalkWith` | `employee` (number), `plain, alone`, `@given` (work), `@speaking` (bool) | The talk beside an AI employee: the one conversation about them, starter questions, what they do, what holds it up, what came out, what it cost, and work offered and given after a press. `plain` where the page says who it is, `alone` without what stands beside it. It is as wide as its place. `speaking` moves the lips in the picture |
@@ -126,16 +126,16 @@ Who: `{ id: 'd12'|'u7', being: 'ai'|'human', name, name_ar, title, title_ar, dep
 | `WhoWorksOn` | `kind` (`specialist, officer, task, decision`), `which`, `entity` | On a page outside the workforce: which employees stand behind it. Nothing where nobody does or the workforce is closed to the reader |
 
 `WhoFace` takes `pictured` and `LookChoice` takes `being="human"` where a colleague chooses the figure they are drawn as.
-The house of an office (`arrange/`): `HousePlan` (`layout, seats, label`; `--tall` in the style of whoever holds it) is the house to look at, all floors above one another or one with the names of its rooms, by plan alone; `lib/workforce/arrange.js` names its rooms (`namesIn`: two of one name are numbered) and counts its desks (`desksOf`); `useOfficeDraft` keeps a draft by itself, one request at a time, and says whether it is kept; `useHouseWords` says a version in a sentence.
+The house of an office (`arrange/`): `HousePlan` (`layout, seats, label`; `--tall` in the style of whoever holds it) is the house to look at, all floors above one another or one with the names of its rooms, by plan alone; with `bare` and `v-model:floor` the page chooses the floor, `marked` (a Set of rooms) says which differ and `chosen` which one is asked for; `lib/workforce/arrange.js` names its rooms (`namesIn`: two of one name are numbered) and counts its desks (`desksOf`); `useOfficeDraft` keeps a draft by itself, one request at a time, and says whether it is kept; `useHouseWords` says a version in a sentence.
 
 The page of the office (`office/`) is drawn with parts another picture of an office takes as they are. They speak no word and stand on the palette `--hq-…` of `css/office.css`:
 
 | Part | Takes | When |
 |---|---|---|
 | `components/office/MarkSign` | `sign` (a mark of `office/contract.js`, or `free`), `size` | The sign of a state as the model draws it. Always with its word beside it |
-| `components/office/PlanDrawing` | `floor` of `readPlan`, `seats, chosen, lit, held, rim, standing` | A floor from above, in metres. What can be pressed is laid over it. `standing`: the page lays it down with `LAID` of `office/standing.js`, and walls and furniture stand on it as high as they are; what is laid over it is put upright with `UPRIGHT` |
-| `components/office/HouseFront` | `lit` (a share for each floor), `height` | A house from outside without a model |
-| `components/office/LeadLines` | `lines` as `lib/workforce/plates.js` lays them | The lines from floors to their plates |
+| `components/office/PlanDrawing` | `floor` of `readPlan`, `seats, chosen, marked, lit, held, rim, standing` | A floor from above, in metres. What can be pressed is laid over it. `standing`: the page lays it down with `LAID` of `office/standing.js`, and walls and furniture stand on it as high as they are; what is laid over it is put upright with `UPRIGHT` |
+| `components/office/HouseFront` | `lit` (a share for each floor) | A house from outside without a model, on a street that goes on to its neighbour |
+| `components/office/LeadLines` | `lines` as `lib/workforce/plates.js` lays them, each with `short` for one from a person | The lines from floors and people to their plates |
 
 From `components/strategy/`: `SaidLines, GapsNote, CoverageNote, ConfidenceNote, EvidenceList, CompareTable, CenterFigure, ChartFigure`, and `DecisionBar` with its `desk`.
 From the application: `DataTable, FirstFew, FoldedPart, PlainForm, LegalDialog` with `useDialog`, `RecordState` for a record that is not there, `OpenableLink` and `OpenableName` for every way elsewhere.

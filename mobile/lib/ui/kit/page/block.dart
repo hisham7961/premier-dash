@@ -104,7 +104,16 @@ class HueMark extends StatelessWidget {
 /// A drawing that is asked for after the page is there: nothing stands still for it, and where it cannot be had the
 /// figure beside it says what there is to say. [builder] is given null until the answer is here.
 class Later<T> extends StatefulWidget {
-  const Later({super.key, required this.load, required this.beside, required this.builder});
+  const Later({
+    super.key,
+    required this.load,
+    required this.beside,
+    required this.builder,
+    this.refused,
+  });
+
+  /// Where it cannot be had: without the room that was kept for it. Without it [builder] stands as it is.
+  final WidgetBuilder? refused;
 
   final Future<T> Function() load;
 
@@ -118,6 +127,7 @@ class Later<T> extends StatefulWidget {
 
 class _LaterState<T> extends State<Later<T>> {
   T? _found;
+  bool _isRefused = false;
   int _asked = 0;
 
   @override
@@ -131,6 +141,7 @@ class _LaterState<T> extends State<Later<T>> {
     super.didUpdateWidget(old);
     if (identical(old.beside, widget.beside)) return;
     _found = null;
+    _isRefused = false;
     _ask();
   }
 
@@ -141,9 +152,13 @@ class _LaterState<T> extends State<Later<T>> {
       if (mounted && own == _asked) setState(() => _found = found);
     } on Exception {
       // The figure it belongs to stands without its drawing.
+      if (mounted && own == _asked) setState(() => _isRefused = true);
     }
   }
 
   @override
-  Widget build(BuildContext context) => widget.builder(context, _found);
+  Widget build(BuildContext context) => switch (widget.refused) {
+    final without? when _isRefused => without(context),
+    _ => widget.builder(context, _found),
+  };
 }

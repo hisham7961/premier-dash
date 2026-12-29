@@ -9,6 +9,7 @@ import FilterBar from '../legal/FilterBar.vue';
 import SearchField from '../legal/SearchField.vue';
 import UiButton from '../UiButton.vue';
 import UiField from '../UiField.vue';
+import UiIcon from '../UiIcon.vue';
 import UiInput from '../UiInput.vue';
 import UiSelect from '../UiSelect.vue';
 import { COMPARISONS, FILTERS, TAX } from '../../lib/enterprise/filters.js';
@@ -25,6 +26,8 @@ const props = defineProps({
     view: { type: Object, required: true },
     choices: { type: Object, required: true },
     folded: { type: Boolean, default: false },
+    /** The row over the page has a place for the way to them, where none of them is an everyday one. */
+    beside: Boolean,
 });
 const { t, tn, locale } = useI18n();
 const id = useId();
@@ -68,6 +71,8 @@ const others = computed(() => lists.value.slice(AT_ONCE));
 const hidden = computed(() => others.value.filter(({ name }) => asked.value[name]).length + Number(Boolean(asked.value.currency)) + Number(asked.value.tax_basis === 'including_tax'));
 
 const isOpen = ref(false);
+/** Nothing of it is chosen every day: the way to it is one button in the row of the pages, and it opens under that row. */
+const isRare = computed(() => props.beside && !props.view.is_of_days && first.value.length === 0 && !props.view.filters.includes('search'));
 /** Everything that is set besides the days, wherever it stands. */
 const set = computed(() => FILTERS.filter((name) => props.view.filters.includes(name) && asked.value[name]).length
     + Number(props.view.is_of_days && Boolean(asked.value.against)) + Number(Boolean(asked.value.currency)) + Number(asked.value.tax_basis === 'including_tax'));
@@ -78,10 +83,13 @@ const line = computed(() => [
 </script>
 
 <template>
-  <UiButton v-if="folded" variant="secondary" class="filters__line" :aria-expanded="isOpen ? 'true' : 'false'" :aria-controls="`${id}-all`" @click="isOpen = !isOpen">
+  <Teleport v-if="isRare" defer to="#view-acts">
+    <button type="button" class="filters__way" :aria-expanded="isOpen ? 'true' : 'false'" :aria-controls="`${id}-all`" :aria-label="t('enterprise.ground.filters')" :title="t('enterprise.ground.filters')" @click="isOpen = !isOpen"><UiIcon name="sliders" :size="18" /><span v-if="set > 0" class="filters__count num">{{ formatNumber(set, { locale }) }}</span></button>
+  </Teleport>
+  <UiButton v-else-if="folded" variant="secondary" class="filters__line" :aria-expanded="isOpen ? 'true' : 'false'" :aria-controls="`${id}-all`" @click="isOpen = !isOpen">
     <span class="filters__word">{{ t('enterprise.ground.filters') }}</span><span class="filters__is figures">{{ isolateFigures(line) }}</span>
   </UiButton>
-  <FilterBar v-show="!folded || isOpen" :id="`${id}-all`" class="filters__all" :hidden="hidden">
+  <FilterBar v-show="(!folded && !isRare) || isOpen" :id="`${id}-all`" class="filters__all" :hidden="hidden">
     <template v-if="view.is_of_days">
       <UiField :label="word('days')" :for-id="`${id}-days`"><UiSelect :id="`${id}-days`" :model-value="isCustom ? 'custom' : asked.range" :options="ranges" @update:model-value="chooseRange" /></UiField>
       <template v-if="isCustom">
@@ -93,8 +101,12 @@ const line = computed(() => [
     <UiField v-for="one in first" :key="one.name" :label="one.label" :for-id="`${id}-${one.name}`"><UiSelect :id="`${id}-${one.name}`" :model-value="asked[one.name] ?? ''" :options="one.options" @update:model-value="question.narrow({ [one.name]: $event || null })" /></UiField>
     <SearchField v-if="view.filters.includes('search')" :id="`${id}-search`" :label="word('search')" :placeholder="word('searchFor')" :model-value="asked.search ?? ''" @update:model-value="question.narrow({ search: $event || null })" />
     <UiButton v-if="question.isNarrowed.value" variant="ghost" class="filters__clear" @click="question.widen()">{{ t('enterprise.ground.widen') }}</UiButton>
-    <template #more>
+    <template v-if="!isRare" #more>
       <UiField v-for="one in others" :key="one.name" :label="one.label" :for-id="`${id}-${one.name}`"><UiSelect :id="`${id}-${one.name}`" :model-value="asked[one.name] ?? ''" :options="one.options" @update:model-value="question.narrow({ [one.name]: $event || null })" /></UiField>
+      <UiField :label="word('currency')" :for-id="`${id}-currency`"><UiSelect :id="`${id}-currency`" :model-value="asked.currency ?? ''" :options="currencies" @update:model-value="question.chooseMoney({ currency: $event || null })" /></UiField>
+      <UiField :label="word('tax_basis')" :for-id="`${id}-tax`"><UiSelect :id="`${id}-tax`" :model-value="asked.tax_basis ?? 'excluding_tax'" :options="taxes" @update:model-value="question.chooseMoney({ tax_basis: $event })" /></UiField>
+    </template>
+    <template v-if="isRare">
       <UiField :label="word('currency')" :for-id="`${id}-currency`"><UiSelect :id="`${id}-currency`" :model-value="asked.currency ?? ''" :options="currencies" @update:model-value="question.chooseMoney({ currency: $event || null })" /></UiField>
       <UiField :label="word('tax_basis')" :for-id="`${id}-tax`"><UiSelect :id="`${id}-tax`" :model-value="asked.tax_basis ?? 'excluding_tax'" :options="taxes" @update:model-value="question.chooseMoney({ tax_basis: $event })" /></UiField>
     </template>
@@ -106,6 +118,9 @@ const line = computed(() => [
 @media (min-width: 481px) { .filters__all :deep(.filters__row) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); } }
 .filters__clear { align-self: end; }
 .filters__line { justify-content: space-between; width: 100%; height: auto; min-height: 44px; padding-block: var(--space-2); line-height: var(--leading-body); white-space: normal; text-align: start; }
+.filters__way { position: relative; display: grid; place-items: center; inline-size: 40px; block-size: 40px; padding: 0; border: 0; border-radius: var(--corner-pill); background: none; color: var(--text-2); cursor: pointer; }
+.filters__way:hover, .filters__way[aria-expanded='true'] { background: var(--up); color: var(--text); }
+.filters__count { position: absolute; inset-block-start: 0; inset-inline-end: 0; display: grid; place-items: center; min-inline-size: 18px; block-size: 18px; border-radius: var(--corner-pill); background: var(--bone); color: var(--on-bone); font-size: var(--type-0); line-height: var(--leading-tight); }
 .filters__word { color: var(--text-muted); font-weight: 500; }
 .filters__is { min-width: 0; text-align: end; }
 </style>

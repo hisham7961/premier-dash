@@ -22,7 +22,7 @@ import StepsOf from './StepsOf.vue';
 import UiButton from '../../UiButton.vue';
 import WhoFace from '../shared/WhoFace.vue';
 import WhoLine from '../shared/WhoLine.vue';
-import { formatDateTime } from '../../../lib/format.js';
+import { formatDateTime, formatNumber } from '../../../lib/format.js';
 import { inLocale, saidIn } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
 import { handsOf, signOf, whoIs } from '../../../lib/workforce/office.js';
@@ -59,6 +59,26 @@ const lines = computed(() => [['next', others.value], ['heldUp', (told.value?.he
 const over = computed(() => ['manager', 'reviewer', 'answers_for_it'].map((key) => ({ key, who: told.value?.[key] ?? null })).filter((one) => one.who !== null));
 const spent = computed(() => (told.value?.cost ? ['actual', 'estimated'].flatMap((key) => told.value.cost[key].map((one) => ({ ...one, key }))) : []));
 
+/** What waits for somebody: a decision, an answer, a result to look at. It stands right under how they stand, and before all else. */
+const asks = computed(() => {
+    if (told.value === null && props.figure.state === 'waiting_approval') return [{ key: 'due', isDue: true }];
+    const list = (told.value?.approvals ?? []).map((one) => ({ key: `a${one.id}`, to: one.to, word: 'decide', isFirst: true }));
+    if (props.figure.state === 'waiting_answer' && doing.value?.to) list.push({ key: 'answer', to: doing.value.to, word: 'answer', isFirst: true });
+
+    return [...list, ...(told.value?.reviews ?? []).map((one) => ({ key: `r${one.id}`, to: one.to, word: one.is_yours ? 'reviewYours' : one.what === 'gives' ? 'reviewGives' : 'reviewGets', isFirst: one.is_yours, order: one.order }))];
+});
+/** Lime goes to what waits for the reader, and to talking only where nothing does. */
+const first = computed(() => asks.value.filter(({ isFirst, isDue }) => isFirst || isDue));
+/** What is only to be looked at stands among the other acts. */
+const looks = computed(() => asks.value.filter((one) => !first.value.includes(one)));
+/** Several ways of one name say which piece of work each is about, or their number where that is not told. */
+function called(one) {
+    const alike = asks.value.filter((other) => other.word === one.word);
+    if (alike.length < 2) return word(one.word);
+    const work = [doing.value && { ...doing.value, id: doing.value.order }, ...['doing', 'held_up', 'done'].flatMap((key) => told.value?.[key] ?? [])].find((of) => of && of.id === one.order);
+
+    return `${word(one.word)}: ${(work && inLocale(work, 'title', locale.value)) || formatNumber(alike.indexOf(one) + 1)}`;
+}
 /** What the server says that this reader may do with them. */
 const may = (act) => props.figure.may.includes(act);
 const deployment = computed(() => (props.figure.being === 'ai' ? Number(props.figure.id.slice(1)) : null));
@@ -102,6 +122,12 @@ function changed() {
         <p class="who__state"><MarkSign :sign="signOf(figure)" :size="16" />{{ saidIn(figure.said, locale) }}</p>
       </div>
     </div>
+    <ul v-if="first.length > 0" class="asks"><li v-for="one in first" :key="one.key"><span v-if="one.isDue" class="asks__due" /><OpenableLink v-else class="asks__way" :to="one.to">{{ isolateFigures(called(one)) }}</OpenableLink></li></ul>
+    <div v-if="may('talk') || may('give_work') || looks.length > 0" class="acts">
+      <UiButton v-if="may('talk')" size="sm" :variant="first.length > 0 ? 'secondary' : 'primary'" @click="talk">{{ word('talk') }}</UiButton>
+      <UiButton v-if="may('give_work')" size="sm" @click="opened = 'give'">{{ word('give') }}</UiButton>
+      <OpenableLink v-for="one in looks" :key="one.key" class="acts__look" :to="one.to">{{ isolateFigures(called(one)) }}</OpenableLink>
+    </div>
     <p v-if="figure.why" class="why">{{ isolateFigures(saidIn(figure.why, locale)) }}</p>
     <SinceWhen v-if="figure.since || figure.last_heard" class="when" :since="figure.since" :heard="figure.last_heard" :zone="zone" :stale="old" />
     <p v-if="figure.elsewhere" class="why">{{ isolateFigures(saidIn(figure.elsewhere, locale) ?? '') }}</p>
@@ -116,20 +142,8 @@ function changed() {
     </section>
     <p v-else-if="hands === 'nothing' || hands === 'waiting'" class="part part__small">{{ hands === 'nothing' ? word('nothing') : isolateFigures(tn('workforce.office.panel.waiting', figure.waiting)) }}</p>
 
-    <div v-if="figure.may.length > 0 || mayCallOff" class="acts">
-      <UiButton v-if="may('talk')" size="sm" variant="primary" @click="talk">{{ word('talk') }}</UiButton>
-      <UiButton v-if="may('give_work')" size="sm" @click="opened = 'give'">{{ word('give') }}</UiButton>
-      <UiButton v-if="may('pause')" size="sm" variant="ghost" @click="opened = 'pause'">{{ word('pause') }}</UiButton>
-      <UiButton v-if="may('pause') && doing && !isOver" size="sm" variant="ghost" @click="openFor('rest')">{{ word('pauseWork') }}</UiButton>
-      <UiButton v-if="mayCallOff" size="sm" variant="danger-quiet" @click="openFor('stop')">{{ word('stop') }}</UiButton>
-    </div>
-
     <ResourceState :resource="resource" :rows="3">
       <div v-if="told">
-        <ul v-if="told.approvals.length + told.reviews.length > 0" class="part asks">
-          <li v-for="one in told.approvals" :key="`a${one.id}`"><OpenableLink class="asks__way" :to="one.to">{{ word('decide') }}</OpenableLink></li>
-          <li v-for="one in told.reviews" :key="`r${one.id}`"><OpenableLink class="asks__way" :to="one.to">{{ word(one.is_yours ? 'reviewYours' : one.what === 'gives' ? 'reviewGives' : 'reviewGets') }}</OpenableLink></li>
-        </ul>
         <section v-if="told.gathering" class="part"><h3>{{ word('meeting') }}</h3><p class="part__lead"><OpenableName :to="told.gathering.to"><bdi>{{ told.gathering.subject ?? word('meetingClosed') }}</bdi></OpenableName></p></section>
         <StepsOf v-if="told.steps.length > 0" class="part" :steps="told.steps" />
         <section v-for="[key, list] in lines" :key="key" class="part">
@@ -154,6 +168,14 @@ function changed() {
       </div>
     </ResourceState>
 
+    <template v-if="may('pause') || mayCallOff" #foot>
+      <div class="rests">
+        <UiButton v-if="may('pause')" size="sm" variant="ghost" @click="opened = 'pause'">{{ word('pause') }}</UiButton>
+        <UiButton v-if="may('pause') && doing && !isOver" size="sm" variant="ghost" @click="openFor('rest')">{{ word('pauseWork') }}</UiButton>
+        <UiButton v-if="mayCallOff" size="sm" variant="danger-quiet" @click="openFor('stop')">{{ word('stop') }}</UiButton>
+      </div>
+    </template>
+
     <GiveWork v-if="opened === 'give'" :to="figure.id" @close="opened = null" @done="opened = null; changed()" />
     <RestDialog v-else-if="opened === 'pause'" scope="employee" :target="deployment" :name="name" @close="opened = null" @done="opened = null; changed()" />
     <StopDialog v-else-if="opened === 'stop'" kind="work" :name="held.title" :note="movedOn" :send="callOff" @close="opened = null" @done="opened = null; changed()" />
@@ -162,7 +184,7 @@ function changed() {
 </template>
 
 <style scoped>
-.who { display: flex; align-items: center; gap: var(--space-3); }
+.who { display: flex; align-items: center; gap: var(--space-4); }
 .who__words { display: grid; gap: var(--space-1); min-width: 0; }
 .who__words p, .why, .part p { margin: 0; }
 .who__name { font-size: var(--type-3); line-height: var(--leading-head); font-weight: var(--weight-figure); overflow-wrap: anywhere; }
@@ -173,13 +195,21 @@ function changed() {
 .why { margin-block-start: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); }
 .when { margin-block-start: var(--space-2); }
 .acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
+.acts__look { display: inline-flex; align-items: center; min-height: 32px; padding: var(--space-1) var(--space-3); font-size: var(--type-1); line-height: var(--leading-head); font-weight: var(--weight-word); color: var(--text); text-decoration: none; background: var(--control); border-radius: var(--corner-pill); }
+.acts__look:hover { background: var(--control-lit); }
+.acts__look:focus-visible { outline: 2px solid var(--hq-lead); outline-offset: 2px; }
 .part { display: grid; gap: var(--space-2); margin-block-start: var(--space-3); padding-block-start: var(--space-4); border-block-start: 1px solid var(--hq-line); }
 .part h3 { margin: 0; font-size: var(--type-0); line-height: var(--leading-body); font-weight: var(--weight-name); color: var(--hq-muted); }
 .part__lead { font-size: var(--type-2); line-height: var(--leading-body); font-weight: var(--weight-figure); overflow-wrap: anywhere; }
 .part__small { font-size: var(--type-1); line-height: var(--leading-body); color: var(--hq-muted); }
 .part__now { font-size: var(--type-1); line-height: var(--leading-body); }
-.asks { list-style: none; margin-inline: 0; padding-inline: 0; }
-.asks__way { display: flex; align-items: center; min-height: 44px; padding: var(--space-2) var(--space-4); font-size: var(--type-2); font-weight: var(--weight-lead); color: var(--hq-on-chosen) !important; background: var(--hq-chosen); border-radius: var(--corner-pill); text-decoration: none !important; }
+.asks { display: grid; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+.asks li:empty { display: none; }
+.asks__way, .asks__due { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: var(--space-2) var(--space-4); font-size: var(--type-2); line-height: var(--leading-head); font-weight: var(--weight-lead); text-align: center; color: var(--on-accent); background: var(--accent); border-radius: var(--corner-pill); text-decoration: none; }
+.asks__due { background: var(--hq-tint); }
+.asks__way:hover { box-shadow: inset 0 0 0 2px var(--hq-ink); }
+.asks__way:focus-visible { outline: 2px solid var(--hq-lead); outline-offset: 2px; }
+.rests { display: flex; flex-wrap: wrap; gap: 0; margin-inline: calc(-1 * var(--space-3)); }
 .lines { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
 .lines li { display: grid; overflow-wrap: anywhere; }
 .lines small { font-size: var(--type-0); color: var(--hq-muted); }

@@ -221,6 +221,9 @@ class _PageBodyState extends State<PageBody> {
   final _places = <String, GlobalKey>{};
   String? _now;
 
+  /// The page runs beneath the strip.
+  bool _isOver = false;
+
   @override
   void initState() {
     super.initState();
@@ -280,7 +283,13 @@ class _PageBodyState extends State<PageBody> {
     }
     // The last one may be too short to reach the top.
     if (_scroll.position.extentAfter < 4) now = sections.last.name;
-    if (now != _now) setState(() => _now = now);
+    final isOver = _scroll.offset > (_offsetOf(sections.first.name) ?? 0) + 2;
+    if (now != _now || isOver != _isOver) {
+      setState(() {
+        _now = now;
+        _isOver = isOver;
+      });
+    }
   }
 
   Future<void> _go(String name) async {
@@ -319,11 +328,28 @@ class _PageBodyState extends State<PageBody> {
         for (final (at, piece) in pieces.indexed) ...[
           if (hasWay && identical(piece, sections.first))
             PinnedHeaderSliver(
-              child: ColoredBox(
-                color: context.shades.page,
+              // Clear where it stands in its place. The page goes out behind it once it runs beneath.
+              child: DecoratedBox(
+                decoration: _isOver
+                    ? BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            context.shades.page,
+                            context.shades.page,
+                            context.shades.page.withValues(alpha: 0),
+                          ],
+                          stops: const [0, 0.8, 1],
+                        ),
+                      )
+                    : const BoxDecoration(),
                 child: Padding(
-                  padding: aside.copyWith(top: widget.gap, bottom: Space.one),
+                  padding: aside.copyWith(
+                    top: at == 0 && widget.scope == null && grave.isEmpty ? 0 : widget.gap,
+                  ),
                   child: Segments<String>(
+                    isWide: true,
                     choices: [for (final one in sections) (one.name, one.name)],
                     chosen: _now ?? sections.first.name,
                     onChoose: _go,
@@ -341,7 +367,7 @@ class _PageBodyState extends State<PageBody> {
               piece is Section
                   ? KeyedSubtree(key: _places.putIfAbsent(piece.name, GlobalKey.new), child: piece)
                   : piece,
-              above: at == 0 && widget.scope == null && grave.isEmpty ? 0 : widget.gap,
+              above: at == 0 && widget.scope == null && grave.isEmpty && !hasWay ? 0 : widget.gap,
             ),
         ],
         SliverToBoxAdapter(child: SizedBox(height: room.bottom + (widget.doings.isEmpty ? 0 : 74))),

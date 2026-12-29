@@ -130,6 +130,6 @@ const table = computed(() => props.table ?? { head: [t('chart.table.period'), t(
 .cal__grid i { inline-size: var(--cell); block-size: var(--cell); border-radius: calc(var(--cell) * 0.32); }
 .cal__grid i.is-at { position: relative; z-index: 1; box-shadow: 0 0 0 2px var(--behind), 0 0 0 4px var(--now); }
 .cal__hold { position: absolute; inset-block: 0; inset-inline: var(--side) 0; cursor: crosshair; touch-action: pan-y; }
-.cal__hold:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 4px; border-radius: 4px; }
+.cal__hold:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 4px; border-radius: var(--corner-mark); }
 .cal__foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px var(--space-4); min-block-size: 20px; margin: var(--space-3) 0 0; color: var(--text-2); }
 </style>

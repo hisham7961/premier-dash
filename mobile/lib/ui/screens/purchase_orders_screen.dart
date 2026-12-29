@@ -237,7 +237,7 @@ class PurchaseOrderDetailScreen extends StatelessWidget {
       auth: auth,
       page: 'purchase-order',
       child: Scaffold(
-        appBar: HeadBar(title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis)),
+        appBar: HeadBar(title: ScreenTitle(title)),
         body: AsyncView<Map<String, dynamic>>(
           load: () => auth.records.purchaseOrder(id),
           builder: (context, data, state) {

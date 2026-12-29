@@ -17,6 +17,7 @@
  */
 import { computed, onMounted } from 'vue';
 import NothingFound from '../components/records/NothingFound.vue';
+import RecordAway from '../components/records/RecordAway.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import FilterBar from '../components/legal/FilterBar.vue';
@@ -35,6 +36,7 @@ import TablePager from '../components/TablePager.vue';
 import CompanyChip from '../components/CompanyChip.vue';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
+import { useComing } from '../composables/useComing.js';
 import { useListQuery } from '../composables/useListQuery.js';
 import { useOpened } from '../composables/useOpened.js';
 import { useCounts } from '../composables/useCounts.js';
@@ -138,14 +140,21 @@ const basisOptions = computed(() => [
 ]);
 
 /*
- * What is not ordinary about a row: how late it is, in the server's own count of days, or the state where it is not
- * one a movement passes through on its way. A movement that is simply booked and on time says nothing.
+ * What is not ordinary about a row: how late it is, in the server's own count of days. A movement that is simply booked and on time says
+ * only where it stands.
  */
 const standingOf = (row) => {
-    if (row.is_late) return [tn('deliveries.daysLate', row.days_late ?? 0)];
-    if (['cancel', 'draft'].includes(row.state)) return [{ word: t(`deliveries.states.${row.state}`, {}, row.state), rests: true }];
+    if (row.is_late) return [{ word: tn('deliveries.daysLate', row.days_late ?? 0), hue: 'coral' }];
     return [];
 };
+
+/** Where it stands: Odoo's own word, with a short bar before it. */
+const goneOf = (row) => (row.state ? [{ word: t(`deliveries.states.${row.state}`, {}, row.state), at: { done: 'done', assigned: 'part', cancel: 'off' }[row.state] ?? 'none', hue: row.state === 'done' ? 'teal' : 'amber' }] : []);
+
+/** The leaf of a row is the day the list is sorted by; where that is the day it was carried out, the day it was booked for stands in words. */
+const byDone = computed(() => query.sort === 'completed');
+const leafOf = (row) => (byDone.value ? row.completed_at : row.scheduled_at);
+const isComing = useComing(ways, late);
 
 const opened = useOpened('open', (id) => records.delivery(id));
 const shipment = computed(() => opened.data.value?.data ?? null);
@@ -172,10 +181,11 @@ onMounted(() => {
             :exception="{ key: 'late', label: t('deliveries.late'), held: lateCount, lens: 'late' }"
             :lenses="lenses"
             :on="on"
+            :coming="isComing"
             :drawn="t('records.whatMoves')"
             @lens="choose"
         >
-            <template v-if="groups.length" #drawing><Beads v-model="kind" :label="t('records.whatMoves')" :groups="groups" :deep="7" :picks="groups.length > 1" :each="(n) => t('records.eachBead', { n })" /></template>
+            <template v-if="groups.length" #drawing><Beads v-model="kind" :label="t('records.whatMoves')" :groups="groups" :deep="7" :picks="groups.length > 1" :each="(n) => tn('records.eachBead', n)" /></template>
             <template v-if="groups.length && ways.counts.value.done !== null" #second><HeadFigure :label="t('deliveries.states.done')" :metric="{ state: 'ok', value: ways.counts.value.done }" kind="count" /></template>
             <template #bar>
                 <FilterBar>
@@ -207,10 +217,10 @@ onMounted(() => {
                         :name="item.partner?.name ?? '—'"
                         :name-label="t('deliveries.partner')"
                         :mark="item.number"
-                        :when="item.scheduled_at ? formatDate(item.scheduled_at, locale) : null"
-                        :day="item.scheduled_at"
-                        :gone="[{ done: 'done', cancel: 'off' }[item.state] ?? 'none']"
-                        :gone-said="t(`deliveries.states.${item.state}`, {}, item.state ?? '')"
+                        :when="leafOf(item) ? formatDate(leafOf(item), locale) : null"
+                        :day="leafOf(item)"
+                        :also="byDone && item.scheduled_at ? t('deliveries.scheduledOn', { when: formatDate(item.scheduled_at, locale) }) : null"
+                        :gone="goneOf(item)"
                         :hue="item.is_late ? 'coral' : 'teal'"
                         :standing="standingOf(item)"
                     >
@@ -227,7 +237,7 @@ onMounted(() => {
                 </template>
 
                 <template #reading="{ item }">
-                    <StateBlock v-if="opened.blocked.value" :state="opened.error.value?.status === 404 ? 'missing' : opened.state.value" @retry="opened.load" />
+                    <RecordAway v-if="opened.blocked.value" kind="delivery" :state="opened.state.value" :error="opened.error.value" :list="t('deliveries.title')" @retry="opened.load" @back="opened.open.value = null" />
                     <StateBlock v-else-if="!shipment || String(shipment.id) !== String(item.id)" state="loading" :rows="5" />
                     <DeliveryRecord v-else :shipment="shipment" in-list />
                 </template>

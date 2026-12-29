@@ -32,7 +32,7 @@ export default {
     },
     versions: {
         subtitle: 'Every arrangement of the office that ever held.', compare: 'Compare two versions', compareHow: 'Choose two versions to see what changed between them.', from: 'Earlier version', to: 'Later version', choose: 'Choose a version', one: 'Version {n}',
-        between: 'What changed', same: 'The two versions are the same.', all: 'All versions', none: 'The office has no version yet.', holds: 'In force', beside: 'Compare with now', back: 'Go back to this', backTitle: 'Go back to version {n}?',
+        between: 'What changed', altered: 'Changed', same: 'The two versions are the same.', all: 'All versions', none: 'The office has no version yet.', holds: 'In force', beside: 'Compare with now', back: 'Go back to this', backTitle: 'Go back to version {n}?',
         backBody: 'That is in force now. The one you go back to becomes the office at once, as a new version. Nothing is lost: the present one stays in this list. People whose desk is not there get another.', went: 'The earlier version holds again',
         floorAdded: '{name}: a new floor', floorRemoved: '{name}: the floor was removed', building: { character: 'Stone, wood or metal of the building changed', measures: 'The building changed its size', mode: 'The office changed between by hand and by itself' },
         change: { added: 'new', removed: 'removed', moved: 'moved', resized: 'another size', grown: 'another number of seats', furnished: 'furnished differently', renamed: 'renamed', of_another_department: 'of another department', mode: 'changed between by hand and by itself' }, desks: 'desks {from} to {to}',

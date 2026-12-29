@@ -63,10 +63,10 @@ const parts = computed(() => [
 </template>
 
 <style scoped>
-.strip { position: relative; block-size: 36px; margin-block-start: var(--space-2); border-radius: 12px; background: color-mix(in srgb, var(--ring-rest) 45%, transparent); touch-action: pan-y; }
+.strip { position: relative; block-size: 36px; margin-block-start: var(--space-2); border-radius: var(--corner-small); background: color-mix(in srgb, var(--ring-rest) 45%, transparent); touch-action: pan-y; }
 .strip svg { position: absolute; inset: 4px 0; inline-size: 100%; block-size: calc(100% - 8px); overflow: visible; }
 .strip path { fill: none; stroke: var(--b, var(--edge)); stroke-width: 1.8; vector-effect: non-scaling-stroke; }
-.strip__held { position: absolute; inset-block: 0; border-radius: 12px; background: color-mix(in srgb, var(--text) 9%, transparent); cursor: grab; }
+.strip__held { position: absolute; inset-block: 0; border-radius: var(--corner-small); background: color-mix(in srgb, var(--text) 9%, transparent); cursor: grab; }
 .strip__held:active { cursor: grabbing; }
 .strip__end { position: absolute; inset-block: 0; inline-size: 24px; margin-inline-start: -12px; padding: 0; border: 0; background: none; cursor: ew-resize; touch-action: none; }
 .strip__end::before { content: ''; position: absolute; inset-block: 6px; inset-inline: 9px; border-radius: 3px; background: var(--bone); }

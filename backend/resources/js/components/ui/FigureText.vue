@@ -111,7 +111,8 @@ const hue = computed(() => props.tone ?? 'neutral');
 }
 .fig__free { display: none; }
 .fig__none { color: var(--text-3); }
-.fig__none--why { line-height: var(--leading-body); }
+/* A sentence in the place of a figure is read and not looked at: it is never set in the size of the figure, and takes the lines it needs. */
+.fig__none--why { display: block; font-size: clamp(var(--type-0), 0.5em, var(--type-2)); line-height: var(--leading-head); white-space: normal; overflow-wrap: anywhere; }
 /*
  * In a column (a cell of a table, or whatever is named `figure-column`) the figure keeps to the right in both languages, and
  * what a row lacks is kept free, so that the points stand under each other.

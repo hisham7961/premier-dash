@@ -182,16 +182,16 @@ word with it — `orders.title` is "Orders" / "الطلبات", while `dashboard
 | Web key | Default label | Registry word | Where it is written |
 |---|---|---|---|
 | `nav.orders` | Orders / الطلبات | `orders` | side navigation |
-| `orders.title` | Orders / الطلبات | `orders` | the Orders register: its page heading, the name it answers to for a screen reader, the word over its count, and the name of its list |
+| `orders.title` | Orders / الطلبات | `orders` | the Orders register: its page heading, the name it answers to for a screen reader, the word over its count, the name of its list, and the way back to it from an order that cannot be shown |
 | `customers.recentOrders` | Orders / الطلبات | `orders` | a customer's orders tab |
 | `customers.orders` | Orders / الطلبات | `orders` | the order-count column on Customers and on a segment's member list |
 | `orders.number` | Order / الطلب | `order` | the order record's heading, the window's name at its address, a customer's orders table |
 | `orders.customer` | Customer / العميل | `customer` | what the name on a row of the Orders register is, said to a screen reader where a column heading used to say it |
-| `invoices.customer` | Customer / العميل | `customer` | what the name on a row of the Invoices register is, and the direction picker above it |
+| `invoices.customer` | Customer / العميل | `customer` | what the name on a row of the Invoices register is, the choice of what the list is ordered by, and the direction picker above it |
 | `customers.name` | Customer / العميل | `customer` | Customers table, a customer record's heading and the name of the window it stands in, a segment's member list, the payment-behaviour table on Finance |
 | `subscriptions.column.customer` | Customer / العميل | `customer` | the renewals table on Subscriptions |
 | `nav.products` | Products / المنتجات | `products` | side navigation |
-| `products.title` | Products / المنتجات | `products` | the Products register: its page heading, the name it answers to, the word over its count; and a customer's products tab |
+| `products.title` | Products / المنتجات | `products` | the Products register: its page heading, the name it answers to, the word over its count; a customer's products tab; and the way back from a product that cannot be shown |
 | `products.name` | Product / المنتج | `product` | Products table, stock balances, lots |
 | `orders.product` | Product / المنتج | `product` | order lines, invoice lines, delivery lines — written once in each record part, which stands both at the record's own address and beside its register |
 | `legal.products.product` | Product / المنتج | `product` | the market files, recalls, reports of harm and kinds of supply of the legal center |

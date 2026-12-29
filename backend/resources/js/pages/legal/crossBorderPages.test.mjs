@@ -560,7 +560,7 @@ test('a pricing file explains what the books hold, and what nobody stated is sai
 
     const text = await read('/transfer-pricing/21', { [`${FILES}/21`]: wholeFile() });
     inOrder(text, 'Goods with Second Trading FZ', 'A draft', 'Drawn up by Owner on Dec 20, 2026.');
-    inOrder(text, 'Resale price', 'Side tested', 'Not stated', '18% to 26%', '22.5%', 'Conclusion', 'Not stated', 'INV/SYN/51', '3,000.000', 'A file for related prices', 'A file is required');
+    inOrder(text, 'Result tested', '22.5%', '18% to 26%', 'Conclusion', 'Not stated', 'Resale price', 'Side tested', 'Not stated', 'A file for related prices', 'A file is required', 'INV/SYN/51', '3,000.000');
 });
 
 /* Whoever typed the name of an agreement often named the other side in it. */

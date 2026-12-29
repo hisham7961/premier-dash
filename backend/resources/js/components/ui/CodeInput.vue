@@ -40,12 +40,12 @@ function type(event) {
 </template>
 
 <style scoped>
-.code { position: relative; display: grid; grid-template-columns: repeat(var(--of), minmax(0, 1fr)); gap: var(--space-2); }
-.code__cell { display: grid; place-items: center; min-block-size: 62px; border: 1px solid var(--well-rim); border-radius: var(--space-4); background: var(--well); box-shadow: var(--well-shade); font-size: var(--type-5); font-weight: var(--weight-figure); transition: border-color var(--time-quick) var(--spring), background-color var(--time-quick) var(--spring); }
+.code { position: relative; display: grid; grid-template-columns: repeat(var(--of), minmax(0, 1fr)); gap: clamp(3px, 2cqi, var(--space-2)); container-type: inline-size; min-inline-size: 13rem; }
+.code__cell { display: grid; place-items: center; min-block-size: clamp(46px, 17cqi, 62px); border: 1px solid var(--well-rim); border-radius: var(--corner-small); background: var(--well); box-shadow: var(--well-shade); font-size: clamp(var(--type-3), 9cqi, var(--type-5)); font-weight: var(--weight-figure); transition: border-color var(--time-quick) var(--spring), background-color var(--time-quick) var(--spring); }
 .code__cell--full { background: var(--control-lit); }
 .code__cell--now { border-color: var(--reached); outline: 1px solid var(--reached); box-shadow: var(--halo); }
 .code--wrong .code__cell { border-color: var(--critical); }
-.code--off { opacity: 0.45; }
+.code--off .code__cell { border-style: dashed; background: var(--shut); color: var(--on-shut); box-shadow: none; }
 .code__box { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; padding: 0; border: 0; background: none; color: transparent; caret-color: transparent; font: inherit; font-size: var(--type-3); outline: none; cursor: text; }
 .code__box::selection { background: transparent; }
 </style>

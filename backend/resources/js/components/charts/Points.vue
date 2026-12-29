@@ -52,8 +52,14 @@ const largest = computed(() => Math.max(0, ...props.items.map((one) => known(one
 const reachOf = (one) => (one.number ? 26 : !props.size ? 16 : Math.max(9, Math.sqrt((known(one.size) ?? 0) / (largest.value || 1)) * Math.min(76, width.value / 8, props.height / 4)));
 /** Names beside the bodies, the largest first, each only where it covers no other name and no other body. */
 const named = computed(() => {
+    /* A line across the field runs through no name. */
+    const [px, py] = [known(props.across.line), known(props.up.line)].map((v, n) => (v === null ? null : n === 0 ? (1 - down(v, wide.value)) * width.value : down(v, tall.value) * field2.value));
+    const crossed = (box) => (px !== null && box.x < px + 3 && box.x + box.w > px - 3) || (py !== null && box.y < py + 2 && box.y + box.h > py - 2);
     const taken = marks.value.map((mark) => ({ index: mark.index, x: mark.x * width.value - mark.wide / 2, y: mark.y * field2.value - mark.wide / 2, w: mark.wide, h: mark.wide }));
-    const clear = (box, own) => box.x >= -4 && box.x + box.w <= width.value + 10 && !taken.some((other) => other.index !== own && box.x < other.x + other.w && box.x + box.w > other.x && box.y < other.y + other.h && box.y + box.h > other.y);
+    // What the two lines are called has its place first.
+    const calls = [[px, props.across.lineName], [py, props.up.lineName]].map(([v, words], n) => (v === null || !words ? null : ((w) => (n === 0 ? { x: v > width.value * 0.7 ? v - 6 - w : v + 6, y: -6, w, h: 20 } : { x: width.value - w, y: v - 22, w, h: 20 }))(wideAs(words, 6.9) + 6)));
+    calls.forEach((box, n) => { if (box) taken.push({ ...box, index: `l${n}` }); });
+    const clear = (box, own) => !crossed(box) && box.x >= -4 && box.x + box.w <= width.value + 10 && !taken.some((other) => other.index !== own && box.x < other.x + other.w && box.x + box.w > other.x && box.y < other.y + other.h && box.y + box.h > other.y);
     const out = new Map();
     [...marks.value].filter(({ one }) => !one.number).sort((a, b) => b.wide - a.wide).slice(0, 24).forEach((mark) => {
         const wide = wideAs(mark.one.name, 6.9) + 6;
@@ -125,7 +131,7 @@ const table = computed(() => (props.bare ? null : props.table ?? { head: [t('cha
 .cloud__axis span { display: block; block-size: 0; }
 .cloud__axis b { position: absolute; inset-inline-start: 0; font-weight: 400; line-height: var(--leading-tight); transform: translateY(-50%); white-space: nowrap; }
 .cloud__axis i { display: block; block-size: 0; overflow: hidden; white-space: nowrap; visibility: hidden; font-style: normal; }
-.cloud__field { grid-area: 2 / 2; position: relative; container-type: size; margin-inline-end: 14px; }
+.cloud__field { grid-area: 2 / 2; position: relative; container-type: size; margin-inline-end: var(--space-3); }
 .cloud__rule { position: absolute; inset-inline: -14px; block-size: 1px; background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--edge) 42%, transparent) 0 2px, transparent 2px 7px); }
 .cloud__line { position: absolute; font-style: normal; }
 .cloud__line.is-x { inset-block: -14px 0; border-inline-start: 1.5px dashed var(--text-3); }
@@ -142,7 +148,7 @@ const table = computed(() => (props.bare ? null : props.table ?? { head: [t('cha
 .cloud__mark b { font-size: var(--type-0); font-weight: var(--weight-name); line-height: var(--leading-tight); }
 .cloud__mark.is-away { opacity: 0.35; }
 .cloud__mark.is-at { z-index: 1; box-shadow: 0 0 0 3px var(--behind), 0 0 0 5.5px var(--now); }
-.cloud__name { position: absolute; white-space: nowrap; color: var(--text-2); line-height: 18px; }
+.cloud__name { position: absolute; white-space: nowrap; color: var(--text-2); line-height: var(--leading-body); }
 .cloud__name.is-end { inset-inline-start: calc(100% + 6px); }
 .cloud__name.is-start { inset-inline-end: calc(100% + 6px); }
 .cloud__name.is-over { inset-block-end: calc(100% + 2px); }
@@ -151,11 +157,11 @@ const table = computed(() => (props.bare ? null : props.table ?? { head: [t('cha
 .cloud__reading.is-back { transform: translate(clamp(0px, calc(var(--x) * 100cqw - 100% - var(--side)), calc(100cqw - 100%)), calc(var(--y) * 100cqh + 8px)); }
 .cloud__reading.is-low { transform: translate(clamp(0px, calc(var(--x) * 100cqw + var(--side)), calc(100cqw - 100%)), calc(var(--y) * 100cqh - 100% - 8px)); }
 .cloud__reading.is-back.is-low { transform: translate(clamp(0px, calc(var(--x) * 100cqw - 100% - var(--side)), calc(100cqw - 100%)), calc(var(--y) * 100cqh - 100% - 8px)); }
-.cloud .cloud__reading p { margin: 0 0 4px; font-size: var(--type-1); font-weight: var(--weight-name); }
+.cloud .cloud__reading p { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: var(--weight-name); }
 .cloud__hold { position: absolute; inset: -14px; cursor: crosshair; touch-action: pan-y; }
-.cloud__hold:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; border-radius: 12px; }
-.cloud__ticks { grid-area: 3 / 2; position: relative; block-size: 30px; margin-inline-end: 14px; container-type: inline-size; }
-.cloud .cloud__ticks { margin-inline-end: 14px; }
+.cloud__hold:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; border-radius: var(--corner-small); }
+.cloud__ticks { grid-area: 3 / 2; position: relative; block-size: 30px; margin-inline-end: var(--space-3); container-type: inline-size; }
+.cloud .cloud__ticks { margin-inline-end: var(--space-3); }
 .cloud__ticks span { position: absolute; inset-block-start: 16px; inset-inline-start: 0; white-space: nowrap; line-height: var(--leading-tight); transform: translateX(clamp(0px, calc(var(--x) * 100cqw - 50%), calc(100cqw - 100%))); }
 .cloud__across { grid-area: 4 / 2; padding-block-start: 6px; text-align: center; color: var(--text-2); }
 </style>

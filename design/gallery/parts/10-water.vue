@@ -5,6 +5,7 @@ import Laps from '../../../backend/resources/js/components/current/Laps.vue';
 import River from '../../../backend/resources/js/components/current/River.vue';
 import Rose from '../../../backend/resources/js/components/current/Rose.vue';
 import Shoal from '../../../backend/resources/js/components/current/Shoal.vue';
+import Streams from '../../../backend/resources/js/components/current/Streams.vue';
 import Weave from '../../../backend/resources/js/components/current/Weave.vue';
 import { L, dice, names } from '../figures.js';
 
@@ -28,6 +29,10 @@ const well = {
     goal: { key: 'left', name: L('صافي الربح', 'Net profit'), say: '757.8K', share: '43.4%' }, total: '1744916.709',
 };
 const roll = dice(271);
+const year = Array.from({ length: 12 }, (_, i) => ({ key: i, name: L(`${i + 1}/2026`, `${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][i]} 2026`), short: L(String(i + 1), ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][i]) }));
+const piece = dice(97), laid = [['care', L('العناية', 'Care'), 52, 'violet'], ['devices', L('الأجهزة', 'Devices'), 38, 'azure'], ['tests', L('الفحوص', 'Tests'), 24, 'orchid'], ['food', L('التغذية', 'Nutrition'), 14, 'amber'], ['rest', L('غيرها', 'Others'), 8, 'graphite']]
+    .map(([key, name, size, hue]) => ({ key, name, hue, isRest: key === 'rest', values: year.map((_, i) => String(Math.round(size * (700 + piece() * 700) * (1 + i * 0.03)))) }));
+const holed = laid.map((one, n) => ({ ...one, values: one.values.map((value, i) => ((i === 4 || i === 6) && n === 1 ? null : value)) }));
 const kinds = [['good', 'teal'], ['slow', 'amber'], ['late', 'coral'], ['none', null]];
 const swarm = (count) => Array.from({ length: count }, (_, n) => { const [kind, hue] = kinds[Math.min(3, Math.floor(roll() * 4.2))]; const worth = 900 + (roll() ** 5) * 420000; return { key: n, name: names[n % names.length].split(' ').slice(0, 1 + (n % 3)).join(' '), along: 1 + (roll() ** 2.2) * 480, up: roll() < 0.14 ? -worth * 0.2 * roll() : worth * roll() * 0.7, worth, kind, hue, facts: [{ name: L('اشترى', 'Bought'), value: `${short(worth)} KWD` }] }; });
 const many = swarm(100), few = swarm(3);
@@ -50,6 +55,8 @@ const PETAL = ['azure', 'violet', 'orchid', 'amber', 'sky'];
     <div class="g__tile" data-wide="5"><h3>{{ L('الشلال في مكان ضيق', 'The falls in a narrow place') }}</h3><Falls :label="L('الشلال', 'The falls')" v-bind="well" :height="380" /></div>
     <div class="g__tile" data-wide="7"><h3>{{ L('ثلاثة عملاء فقط', 'Three customers only') }}</h3><Shoal :label="L('ثلاثة', 'Three')" :bodies="few" :say="short" :say-along="(d) => L(`${d} يوم`, `${d} days`)" :height="350" /></div>
     <div class="g__tile" data-wide="12"><h3>{{ L('مئة عميل', 'A hundred customers') }}</h3><Shoal :label="L('مئة', 'A hundred')" :bodies="many" :say="short" :say-along="(d) => L(`${d} يوم`, `${d} days`)" :height="460" /></div>
+    <div class="g__tile" data-wide="8"><h3>{{ L('مم تكوّن كل شهر', 'What every month was made of') }}</h3><Streams :label="L('التيارات', 'The currents')" :steps="year" :parts="laid" :open="1" currency="KWD" :height="280" /></div>
+    <div class="g__tile" data-wide="4"><h3>{{ L('شهران لا يُعرفان كاملين', 'Two months not known whole') }}</h3><Streams :label="L('التيارات', 'The currents')" :steps="year" :parts="holed" currency="KWD" :height="220" /></div>
     <div class="g__tile" data-wide="8"><h3>{{ L('مم سألنا وأين يقف', 'What was asked and how it stands') }}</h3><Weave :label="L('الخيوط', 'The threads')" :groups="groups" :states="states" :row="23" /></div>
     <div class="g__tile" data-wide="4"><h3>{{ L('الصحة وأجزاؤها', 'Health and its parts') }}</h3>
       <div class="w__row"><Rose :label="L('الصحة', 'Health')" :parts="petals" :hues="PETAL" :size="216"><b class="w__fig">71</b></Rose><ul class="w__key"><li v-for="(one, n) in petals" :key="one.key"><svg width="12" height="12"><rect width="12" height="12" rx="4.5" :style="{ fill: one.value === null ? 'url(#hatch-plain)' : `var(--${PETAL[n]}-hue)` }" /></svg>{{ one.name }}<b>{{ one.value ?? L('غير متاح', 'Not known') }}</b></li></ul></div></div>

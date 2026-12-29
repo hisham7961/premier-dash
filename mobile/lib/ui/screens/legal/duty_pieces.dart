@@ -42,7 +42,16 @@ class StatusWord extends StatelessWidget {
 /// Above every share and every filter. A share can be high while one of these stands, and a filter
 /// that hid one would look exactly like its being over.
 class ConfirmedFindings extends StatelessWidget {
-  const ConfirmedFindings(this.found, {super.key, required this.link, this.named = false});
+  const ConfirmedFindings(
+    this.found, {
+    super.key,
+    required this.link,
+    this.named = false,
+    this.grip,
+  });
+
+  /// The corner taken out of its foot, where the share under it grips in. What is said of that share stands beside it.
+  final Cuts? grip;
 
   /// The `confirmed_critical` block of an answer.
   final Json found;
@@ -64,6 +73,7 @@ class ConfirmedFindings extends StatelessWidget {
     // What is known to be wrong is the block of coral of the page. Where nothing is, there is none.
     return Tile(
       padding: EdgeInsets.zero,
+      grip: grip,
       block: (hues) => hues.coral,
       child: Builder(builder: (context) => _within(context, strings, items, count)),
     );
@@ -82,13 +92,15 @@ class ConfirmedFindings extends StatelessWidget {
             spacing: 3,
             children: [
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: Space.two,
                 children: [
                   const Icon(Signs.alert, size: 20),
                   Expanded(child: Headline(strings('legal.duty.confirmed'))),
                 ],
               ),
-              Text(strings('legal.duty.confirmedNote'), style: theme.textTheme.bodySmall),
+              if (grip == null)
+                Text(strings('legal.duty.confirmedNote'), style: theme.textTheme.bodySmall),
             ],
           ),
         ),
@@ -103,6 +115,13 @@ class ConfirmedFindings extends StatelessWidget {
             ),
           ),
         ],
+        if (grip?.bottomEnd case final notch?)
+          Container(
+            constraints: BoxConstraints(minHeight: notch.height),
+            alignment: AlignmentDirectional.centerStart,
+            padding: EdgeInsetsDirectional.fromSTEB(18, Space.two, notch.width + 6, 14),
+            child: Text(strings('legal.duty.confirmedNote'), style: theme.textTheme.bodySmall),
+          ),
       ],
     );
   }

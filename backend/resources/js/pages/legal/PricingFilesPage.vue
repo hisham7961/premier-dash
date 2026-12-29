@@ -3,13 +3,16 @@
 import { computed } from 'vue';
 import CrossBorderTabs from '../../components/legal/crossBorder/CrossBorderTabs.vue';
 import DataTable from '../../components/DataTable.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
+import LeadArea from '../../components/layout/LeadArea.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
-import PageSection from '../../components/PageSection.vue';
 import ResourceState from '../../components/ResourceState.vue';
+import ResultInRange from '../../components/legal/crossBorder/ResultInRange.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
 import StatusChip from '../../components/StatusChip.vue';
+import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
 import { crossBorder as api } from '../../api/endpoints.js';
 import { useDialog } from '../../composables/useDialog.js';
@@ -19,8 +22,8 @@ import { useI18n } from '../../i18n/index.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { counted } from '../../lib/legalRisk.js';
-import { formatDateRange } from '../../lib/format.js';
-import { inLocale } from '../../lib/bilingual.js';
+import { formatDate, formatDateRange } from '../../lib/format.js';
+import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { PRICING_TONES, measured } from '../../lib/crossBorder.js';
 
 const { t, tn, locale } = useI18n();
@@ -33,6 +36,12 @@ const list = useEntityResource((entity, signal) => api.workpapers(entity, { from
 /* A version that was replaced is reached from the one that replaced it. */
 const rows = computed(() => (list.data.value?.data ?? []).filter((row) => row.state !== 'superseded'));
 const meta = computed(() => list.data.value?.meta ?? null);
+
+const named = (row) => row.arrangement?.title ?? t(`legal.crossBorder.pricing.category.${row.category}`);
+const party = (row) => row.party?.name ?? t('legal.crossBorder.party.withheld');
+const drafts = computed(() => rows.value.filter(({ state }) => state === 'draft'));
+/** The drawing shows the files nobody approved, and where every one is approved it shows those. */
+const drawn = computed(() => (drafts.value.length > 0 ? drafts.value : rows.value).slice(0, 4));
 
 const dialog = useDialog(() => list.load());
 const { opening } = dialog;
@@ -52,19 +61,35 @@ const columns = computed(() => [
     <CrossBorderTabs />
 
     <ResourceState :resource="list" :rows="5">
-      <LeadFigure :label="t('legal.crossBorder.pricing.lead')" :metric="counted(rows.filter((row) => row.state === 'draft').length)" kind="count">
-        <p class="scope">{{ isolateFigures(tn('legal.crossBorder.pricing.outOf', rows.length)) }}</p>
-        <p class="scope">{{ inLocale(meta, 'note', locale) }}</p>
-        <template #answer>
-          <UiButton v-if="mayWrite && rows.length > 0" class="draft" size="sm" :loading="opening === 'draft'" @click="acts.draft(period)">{{ t('legal.crossBorder.pricing.draft') }}</UiButton>
+      <LeadArea v-if="rows.length > 0" form="step" :label="t('legal.crossBorder.pricing.lead')" :metric="counted(drafts.length)" kind="count" :finding="tn('legal.crossBorder.pricing.outOf', rows.length)">
+        <ul class="ranges">
+          <li v-for="row in drawn" :key="row.id">
+            <p class="ranges__what"><span><bdi>{{ named(row) }}</bdi>, <bdi>{{ party(row) }}</bdi></span> <b v-if="row.tested_result">{{ isolateFigures(measured(row.tested_result, row.range_unit)) }}</b></p>
+            <ResultInRange :file="row" :small="drawn.length > 1" />
+          </li>
+        </ul>
+        <template #beside="{ grips }">
+          <Tile v-if="drafts.length > 0" rank="signal" :title="t('legal.crossBorder.pricing.state.draft')" :to="`/legal/cross-border/transfer-pricing/${drafts[0].id}`" :grips="grips">
+            <p class="large"><bdi>{{ party(drafts[0]) }}</bdi></p>
+            <p class="says">{{ formatDateRange(drafts[0].period_from, drafts[0].period_to, locale) }}</p>
+            <p v-if="drafts[0].drafted_by" class="says">{{ isolateFigures(t('legal.crossBorder.pricing.draftedBy', { who: asWritten(drafts[0].drafted_by), on: formatDate(drafts[0].drafted_at, locale) })) }}</p>
+          </Tile>
+          <Tile v-else :title="t('legal.crossBorder.pricing.state.approved')" hue="graphite" :grips="grips"><p class="large num">{{ rows.length }}</p></Tile>
         </template>
-      </LeadFigure>
+        <template #others>
+          <Tile :title="t('legal.crossBorder.pricing.onDealings')" hue="sky"><p class="says">{{ inLocale(meta, 'note', locale) }}</p></Tile>
+        </template>
+      </LeadArea>
 
-      <PageSection :title="t('legal.crossBorder.pricing.list')" :framed="rows.length > 0">
-        <DataTable v-if="rows.length > 0" :columns="columns" :rows="rows" :row-to="(row) => `/legal/cross-border/transfer-pricing/${row.id}`">
+      <Sheet :title="t('legal.crossBorder.pricing.list')">
+        <template #acts>
+          <UiButton v-if="mayWrite && rows.length > 0" size="sm" :loading="opening === 'draft'" @click="acts.draft(period)">{{ t('legal.crossBorder.pricing.draft') }}</UiButton>
+        </template>
+        <SheetPart v-if="rows.length > 0" flush>
+        <DataTable :columns="columns" :rows="rows" :row-to="(row) => `/legal/cross-border/transfer-pricing/${row.id}`">
           <template #cell-what="{ row }">
-            <router-link :to="`/legal/cross-border/transfer-pricing/${row.id}`" class="name" @click.stop><bdi>{{ row.arrangement?.title ?? t(`legal.crossBorder.pricing.category.${row.category}`) }}</bdi></router-link>
-            <span class="under"><bdi>{{ row.party?.name ?? t('legal.crossBorder.party.withheld') }}</bdi></span>
+            <router-link :to="`/legal/cross-border/transfer-pricing/${row.id}`" class="name" @click.stop><bdi>{{ named(row) }}</bdi></router-link>
+            <span class="under"><bdi>{{ party(row) }}</bdi></span>
           </template>
           <template #cell-period="{ row }">{{ formatDateRange(row.period_from, row.period_to, locale) }}</template>
           <template #cell-method="{ row }">
@@ -82,10 +107,14 @@ const columns = computed(() => [
             </div>
           </template>
         </DataTable>
-        <NothingYet v-else :text="t('legal.crossBorder.pricing.none')">
-          <UiButton v-if="mayWrite" size="sm" :loading="opening === 'draft'" @click="acts.draft(period)">{{ t('legal.crossBorder.pricing.draft') }}</UiButton>
-        </NothingYet>
-      </PageSection>
+        </SheetPart>
+        <SheetPart v-else>
+          <NothingYet :text="t('legal.crossBorder.pricing.none')">
+            <UiButton v-if="mayWrite" size="sm" :loading="opening === 'draft'" @click="acts.draft(period)">{{ t('legal.crossBorder.pricing.draft') }}</UiButton>
+          </NothingYet>
+          <p class="note">{{ inLocale(meta, 'note', locale) }}</p>
+        </SheetPart>
+      </Sheet>
     </ResourceState>
 
     <LegalDialog :dialog="dialog" />
@@ -93,9 +122,13 @@ const columns = computed(() => [
 </template>
 
 <style scoped>
-.scope { margin: 0 0 var(--space-2); }
-.draft { margin-block-start: var(--space-3); }
-.name { color: var(--text); font-weight: 500; text-decoration: none; }
-.name:hover { color: var(--brand-ink); text-decoration: underline; }
-.under { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.ranges { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.ranges__what { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin: 0; font-size: var(--type-2); line-height: var(--leading-head); }
+.ranges__what b { font-size: var(--figure-middle); font-weight: var(--weight-lead); }
+.large { margin: 0; font-size: var(--figure-small); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.says, .note { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.note { margin-block-start: var(--space-3); color: var(--text-2); }
+.name { color: var(--text); font-weight: var(--weight-name); text-decoration: none; }
+.name:hover { text-decoration: underline; }
+.under { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-2); }
 </style>

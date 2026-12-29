@@ -2,20 +2,20 @@
 /*
  * The files a malware scan found something in, and what becomes of each: kept shut, or destroyed.
  *
- * What waits for a decision leads, as a count and as the first rows. Beside it stands the scanner itself, because an empty
- * list means one thing where every file is looked at and nothing at all where none is. Nothing here opens a file.
+ * What leads is the scanner itself, because an empty list means one thing where every file is looked at and nothing at all where
+ * none is. The file that waits longest for a decision rises into it and can be decided there. Nothing here opens a file.
  */
 import { computed, onMounted, ref } from 'vue';
 import ActForm from '../../components/legal/ActForm.vue';
 import FactList from '../../components/legal/FactList.vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
-import NothingYet from '../../components/legal/NothingYet.vue';
-import Register from '../../components/layout/Register.vue';
+import Gripping from '../../components/layout/Gripping.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import UiIcon from '../../components/UiIcon.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import Sieve from '../../components/access/Sieve.vue';
 import Tile from '../../components/layout/Tile.vue';
-import StatusChip from '../../components/StatusChip.vue';
 import TablePager from '../../components/TablePager.vue';
 import UiButton from '../../components/UiButton.vue';
 import { filesAside as api } from '../../api/endpoints.js';
@@ -42,7 +42,6 @@ const together = (...parts) => parts.filter(Boolean).join(locale.value === 'ar' 
 
 /* ── The scanner ────────────────────────────────────────────────────────────────────────── */
 
-const TONES = { off: 'neutral', connected: 'info', answering: 'positive', silent: 'danger' };
 const scanner = computed(() => meta.value.scanner);
 
 const about = computed(() => {
@@ -64,6 +63,13 @@ const about = computed(() => {
 /* ── What it found ──────────────────────────────────────────────────────────────────────── */
 
 const undecided = computed(() => rows.value.filter((row) => row.standing.key === 'undecided'));
+/** With none connected, the last thing it found is also the last that is known of any file. */
+const lastFind = computed(() => {
+    const last = rows.value.map((row) => row.found_at).filter(Boolean).sort().at(-1);
+    if (!last) return null;
+
+    return t(scanner.value.state.key === 'off' ? 'filesAside.lastFindOff' : 'filesAside.lastFind', { at: at(last) });
+});
 const parts = computed(() => [
     { key: 'undecided', label: t('filesAside.undecided'), rows: undecided.value },
     { key: 'decided', label: t('filesAside.decided'), rows: rows.value.filter((row) => row.standing.key !== 'undecided') },
@@ -98,30 +104,47 @@ const facts = computed(() => {
     <PageHeader :title="t('filesAside.title')" />
 
     <ResourceState :resource="list" :rows="6">
-      <Tile rank="lead" :title="t('filesAside.scanner')" :wide="12">
-        <div class="looks">
-          <Sieve :state="scanner.state.key === 'connected' ? 'answering' : scanner.state.key" :waiting="undecided.length" :decided="rows.length - undecided.length" />
-          <div>
-            <p class="looks__state"><StatusChip :tone="TONES[scanner.state.key]" :label="called(scanner.state)" /></p>
-            <p class="tells">{{ said(scanner.state) }}</p>
-            <p v-if="scanner.warning" class="tells tells--strong" role="status">{{ said(scanner.warning) }}</p>
-            <FactList :facts="about" />
-          </div>
-        </div>
-      </Tile>
+      <Gripping form="bay" :wide="7" :reach="120" :rows="[330, 150]">
+        <template #lead="{ grips }">
+          <Tile rank="lead" :title="t('filesAside.scanner')" :wide="12" :grips="grips">
+            <div class="looks">
+              <Sieve :state="scanner.state.key === 'connected' ? 'answering' : scanner.state.key" :waiting="undecided.length" :decided="rows.length - undecided.length" :words="{ waits: t('filesAside.undecided'), over: t('filesAside.decided') }" />
+              <div>
+                <p class="looks__state">{{ called(scanner.state) }}</p>
+                <p class="tells">{{ said(scanner.state) }}</p>
+                <p v-if="lastFind" class="tells">{{ lastFind }}</p>
+                <p v-if="scanner.warning" class="tells tells--strong" role="status"><UiIcon name="alert" :size="16" /> {{ said(scanner.warning) }}</p>
+              </div>
+            </div>
+          </Tile>
+        </template>
+        <template #beside>
+          <!-- The one that has waited longest is decided here; the others stand in the list. -->
+          <Tile v-if="undecided.length > 0" rank="signal" :title="t('filesAside.undecided')" :period="formatNumber(undecided.length, { locale })" :wide="12">
+            <p class="first__finding"><bdi>{{ undecided.at(-1).finding }}</bdi></p>
+            <p><bdi v-if="undecided.at(-1).name">{{ undecided.at(-1).name }}</bdi><template v-else>{{ fileOf(undecided.at(-1)) }}</template></p>
+            <p class="first__quiet">{{ together(called(undecided.at(-1).place), asWritten(undecided.at(-1).brought_by), at(undecided.at(-1).brought_at)) }}</p>
+            <template #foot>
+              <div class="first__acts">
+                <UiButton v-if="undecided.at(-1).may.keep" variant="primary" @click="deciding = { row: undecided.at(-1), decision: 'kept' }">{{ t('filesAside.keep') }}</UiButton>
+                <UiButton v-if="undecided.at(-1).may.destroy" @click="deciding = { row: undecided.at(-1), decision: 'destroyed' }">{{ t('filesAside.destroy') }}</UiButton>
+              </div>
+              <p v-for="why in undecided.at(-1).why_not_destroyed" :key="why.key" class="first__quiet">{{ said(why) }}</p>
+            </template>
+          </Tile>
+          <Tile v-else hue="teal" :title="t('filesAside.found')" :wide="12"><p class="first__finding">{{ t(rows.length > 0 ? 'filesAside.allDecided' : scanner.state.key === 'off' ? 'filesAside.noneOff' : 'filesAside.none') }}</p></Tile>
+        </template>
+        <Tile :title="t('filesAside.whatFor')" :wide="12">
+          <p class="tells">{{ t('filesAside.subtitle') }}</p>
+          <FactList :facts="about" />
+        </Tile>
+      </Gripping>
 
-      <Register
-        :label="t('filesAside.found')"
-        :noun="t('filesAside.found')"
-        :held="meta.total"
-        :notes="[t('filesAside.subtitle')]"
-        :exception="undecided.length > 0 ? { key: 'undecided', label: t('filesAside.undecided'), held: undecided.length } : null"
-      >
-        <template #acts><UiButton variant="ghost" :loading="list.isLoading.value" @click="list.load()">{{ t('app.refresh') }}</UiButton></template>
+      <Sheet v-if="rows.length > 0" :title="t('filesAside.found')">
+        <template #acts><UiButton variant="ghost" icon="refresh" :loading="list.isLoading.value" @click="list.load()">{{ t('app.refresh') }}</UiButton></template>
         <div class="ground">
-          <NothingYet v-if="rows.length === 0" :text="t(scanner.state.key === 'off' ? 'filesAside.noneOff' : 'filesAside.none')" />
           <section v-for="part in parts" :key="part.key">
-            <h2 class="ground__part">{{ part.label }}</h2>
+            <h3 class="ground__part">{{ part.label }}</h3>
             <ul>
               <li v-for="row in part.rows" :key="row.id" class="file">
                 <div class="file__is">
@@ -137,8 +160,8 @@ const facts = computed(() => {
                     <p v-if="row.reason" class="file__quiet"><bdi>{{ row.reason }}</bdi></p>
                   </template>
                   <div v-if="row.may.keep || row.may.destroy" class="file__acts">
-                    <UiButton v-if="row.may.keep" size="sm" @click="deciding = { row, decision: 'kept' }">{{ t('filesAside.keep') }}</UiButton>
-                    <UiButton v-if="row.may.destroy" size="sm" variant="danger-quiet" @click="deciding = { row, decision: 'destroyed' }">{{ t('filesAside.destroy') }}</UiButton>
+                    <UiButton v-if="row.may.keep" @click="deciding = { row, decision: 'kept' }">{{ t('filesAside.keep') }}</UiButton>
+                    <UiButton v-if="row.may.destroy" variant="danger-quiet" @click="deciding = { row, decision: 'destroyed' }">{{ t('filesAside.destroy') }}</UiButton>
                   </div>
                   <p v-for="why in row.why_not_destroyed" :key="why.key" class="file__quiet">{{ said(why) }}</p>
                 </div>
@@ -147,7 +170,7 @@ const facts = computed(() => {
           </section>
         </div>
         <template v-if="meta.total > meta.per_page" #foot><TablePager :meta="meta" @page="setPage" @per-page="setPerPage" /></template>
-      </Register>
+      </Sheet>
 
       <ActForm
         v-if="deciding"
@@ -170,9 +193,14 @@ const facts = computed(() => {
 
 <style scoped>
 .looks { display: grid; gap: var(--space-5); align-items: center; }
-@media (min-width: 1000px) { .looks { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); } }
-.looks__state { margin: 0 0 var(--space-3); }
-.ground { display: grid; gap: var(--space-5); padding: var(--space-4) var(--space-5); background: var(--tile); border-radius: var(--corner-tile); --control-ground: var(--up); }
+@media (min-width: 1000px) { .looks { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+.looks__state { margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.is-gripping .looks { padding-block-end: calc(var(--space-7) + var(--space-6)); }
+.first__finding { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); overflow-wrap: anywhere; }
+.first__finding, .first__quiet, .first__finding + p { margin: 0; }
+.first__quiet { color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
+.first__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.ground { display: grid; gap: var(--space-5); padding: var(--space-2) var(--table-inset) var(--space-5); }
 .ground__part { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text-3); }
 .ground ul { margin: 0; padding: 0; list-style: none; }
 .file { display: grid; gap: var(--space-2) var(--space-6); padding-block: var(--space-3); }

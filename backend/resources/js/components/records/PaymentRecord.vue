@@ -157,6 +157,8 @@ const columns = computed(() => [
 </template>
 
 <style scoped>
+/* What is noted here is read whole. */
+:deep(.note__lines) { white-space: normal; }
 .pay { display: grid; gap: var(--frame-gap); min-width: 0; }
 .pay__none { padding: var(--space-4) var(--table-inset); }
 .line__word { display: block; font-size: var(--type-0); color: var(--text-2); margin-top: var(--space-1); }

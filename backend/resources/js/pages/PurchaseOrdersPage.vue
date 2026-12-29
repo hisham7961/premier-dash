@@ -13,6 +13,7 @@
  */
 import { computed, onMounted } from 'vue';
 import NothingFound from '../components/records/NothingFound.vue';
+import RecordAway from '../components/records/RecordAway.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import FilterBar from '../components/legal/FilterBar.vue';
@@ -32,6 +33,7 @@ import TablePager from '../components/TablePager.vue';
 import CompanyChip from '../components/CompanyChip.vue';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
+import { useComing } from '../composables/useComing.js';
 import { useListQuery } from '../composables/useListQuery.js';
 import { useOpened } from '../composables/useOpened.js';
 import { useCounts } from '../composables/useCounts.js';
@@ -133,19 +135,23 @@ const notes = computed(() => [
 ]);
 
 /*
- * What is not ordinary about a row, in one word at most. The state comes first where it is not the ordinary confirmed
- * or locked; otherwise what is still owed on it — goods not arrived, or a bill not raised. A word on every row hides
- * the one that differs, so the ordinary case says nothing.
+ * What is not ordinary about a row: its state, where that is not the ordinary confirmed or locked.
  */
 const standingOf = (row) => {
     if (!['purchase', 'done'].includes(row.state)) return [{ word: t(`purchases.states.${row.state}`, {}, row.state), rests: true }];
-    if (row.receipt_status === 'pending') return [t('purchases.receiptStates.pending')];
-    if (row.invoice_status === 'to invoice') return [t('purchases.invoiceStates.to invoice')];
     return [];
 };
 
-/** How far it has come in two short bars, its goods and its bill. The words stand in the record. */
-const goneOf = (row) => [{ full: 'done', partial: 'part' }[row.receipt_status] ?? 'none', { invoiced: 'done', no: 'off' }[row.invoice_status] ?? 'none'];
+/** How far it has come, its goods and its bill: Odoo's own words, each with a short bar before it. What is still owed on it is read first. */
+const goneOf = (row) => (['purchase', 'done'].includes(row.state) ? [
+    row.receipt_status ? { word: t(`purchases.receiptStates.${row.receipt_status}`, {}, row.receipt_status), at: { full: 'done', partial: 'part' }[row.receipt_status] ?? 'none', hue: row.receipt_status === 'full' ? 'teal' : 'amber', waits: row.receipt_status === 'pending' } : null,
+    row.invoice_status ? { word: t(`purchases.invoiceStates.${row.invoice_status}`, {}, row.invoice_status), at: { invoiced: 'done', no: 'off' }[row.invoice_status] ?? 'none', hue: 'graphite', waits: row.invoice_status === 'to invoice' } : null,
+].filter(Boolean) : []);
+
+/** The leaf of a row is the day the list is sorted by: the day it was ordered, or the day the goods are expected, which is then said. */
+const byExpected = computed(() => query.sort === 'expected');
+const said = (word, day) => (day ? t(`purchases.${word}`, { when: formatDate(day, locale.value) }) : null);
+const isComing = useComing(came, waiting);
 
 const opened = useOpened('open', (id) => records.purchaseOrder(id));
 const order = computed(() => opened.data.value?.data ?? null);
@@ -172,6 +178,8 @@ onMounted(() => {
             :exception="{ key: 'partial', label: t('purchases.waiting'), held: waitingCount, lens: 'partial' }"
             :lenses="lenses"
             :on="on"
+            opening="across"
+            :coming="isComing"
             :drawn="t('records.howFarCame')"
             @lens="choose"
         >
@@ -204,8 +212,9 @@ onMounted(() => {
                         :name="item.supplier?.name ?? '—'"
                         :name-label="t('purchases.supplier')"
                         :mark="item.number"
-                        :when="item.expected_date ? formatDate(item.expected_date, locale) : null"
-                        :day="item.expected_date"
+                        :when="byExpected ? said('expectedOn', item.expected_date) : said('orderedOn', item.date_order)"
+                        :day="byExpected ? item.expected_date : item.date_order"
+                        :also="byExpected ? null : said('expectedOn', item.expected_date)"
                         :gone="goneOf(item)"
                         hue="amber"
                         :standing="standingOf(item)"
@@ -224,7 +233,7 @@ onMounted(() => {
                 </template>
 
                 <template #reading="{ item }">
-                    <StateBlock v-if="opened.blocked.value" :state="opened.error.value?.status === 404 ? 'missing' : opened.state.value" @retry="opened.load" />
+                    <RecordAway v-if="opened.blocked.value" kind="purchase" :state="opened.state.value" :error="opened.error.value" :list="t('purchases.title')" @retry="opened.load" @back="opened.open.value = null" />
                     <StateBlock v-else-if="!order || String(order.id) !== String(item.id)" state="loading" :rows="5" />
                     <PurchaseOrderRecord v-else :order="order" in-list />
                 </template>

@@ -85,7 +85,7 @@ watch([open, views], () => { if (views.value.some((one) => one.key === open.valu
     <template v-if="begins" #actions><UiButton size="sm" variant="primary" @click="router.push(begins)">{{ t('enterprise.center.pages.catalogue') }}</UiButton></template>
     <StateBlock v-if="area === null" state="missing" :title="t('enterprise.base.area.missing')" />
     <div v-else class="area" :class="{ 'area--listed': isListed }">
-      <ViewContents v-if="isListed" :views="views" :besides="besides" :open="open" />
+      <ViewContents v-if="isListed" :views="views" :besides="besides" :open="open"><template #end><div id="view-acts" class="area__acts" /></template></ViewContents>
       <NoAnswer v-if="area.state === 'closed'" state="forbidden" :title="t('enterprise.base.area.closed')" :body="said(area.needs)" />
       <!--
           Nothing here yet: what the area would answer, then why it cannot answer it for each company it is true of,
@@ -100,7 +100,7 @@ watch([open, views], () => { if (views.value.some((one) => one.key === open.valu
       <!-- Which views there are is asked first, and the answer after it: both are waited for in the one shape. -->
       <WaitingOpening v-else-if="offered.data.value === null && ['idle', 'loading'].includes(offered.state.value)" />
       <ResourceState v-else :resource="offered" :rows="6">
-        <ViewPage v-if="open !== null && whose !== null" :key="open" class="area__view" :view="open" :companies="whose" :about="wouldHold" />
+        <ViewPage v-if="open !== null && whose !== null" :key="open" class="area__view" :view="open" :companies="whose" :about="wouldHold" :beside="isListed" />
       </ResourceState>
     </div>
 
@@ -116,4 +116,5 @@ watch([open, views], () => { if (views.value.some((one) => one.key === open.valu
 .area__waits li + li { margin-block-start: var(--space-2); }
 .area { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .area__view { min-width: 0; }
+.area__acts { display: flex; flex: none; gap: var(--space-1); margin-inline-start: auto; }
 </style>

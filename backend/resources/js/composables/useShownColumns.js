@@ -2,12 +2,14 @@
  * Which columns of a list this reader wants to see. The choice is kept in this browser for each list and sent nowhere.
  *
  *     const choice = useShownColumns('suppliers', columns, () => meta.value?.sort);
+ * One place that shows one list after another gives the name as a getter, and each list has its own choice.
+ *
  *     <ColumnsMenu :choice="choice" />   <DataTable :columns="choice.shown.value" … />
  *
  * The column that names the row cannot leave, and the one the rows are in the order of stays as long as they are: an order whose reason is
  * out of sight reads as none. What is kept is what was put away, so that a column which is new, or newly this reader's, is seen.
  */
-import { computed, ref } from 'vue';
+import { computed, ref, toValue, watch } from 'vue';
 
 const KEY = 'premier.columns.';
 
@@ -19,10 +21,11 @@ function read(list) {
 }
 
 export function useShownColumns(list, columns, sort = () => null) {
-    const away = ref(read(list));
+    const away = ref(read(toValue(list)));
+    if (typeof list === 'function') watch(list, (name) => { away.value = read(name); }, { flush: 'sync' });
     const keep = (keys) => {
         away.value = keys;
-        try { globalThis.localStorage?.setItem(KEY + list, JSON.stringify(keys)); } catch { /* A browser that keeps nothing keeps the choice for this page. */ }
+        try { globalThis.localStorage?.setItem(KEY + toValue(list), JSON.stringify(keys)); } catch { /* A browser that keeps nothing keeps the choice for this page. */ }
     };
     const names = (column, at) => column.primary || (at === 0 && !columns.value.some(({ primary }) => primary));
     const choices = computed(() => columns.value.map((column, at) => {

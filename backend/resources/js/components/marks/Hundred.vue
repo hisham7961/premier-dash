@@ -36,7 +36,7 @@ const looks = (dot) => (!dot.on ? 'off' : (dot.part ? dot.part.open : props.open
 <style scoped>
 .hundred { display: block; inline-size: 100%; }
 [dir='rtl'] .hundred { transform: scaleX(-1); }
-circle { transition: opacity var(--time-quick); animation: come 300ms var(--spring) both; animation-delay: calc(var(--i) * 4ms); }
+circle { transition: opacity var(--time-quick); animation: come var(--time-slow) var(--spring) both; animation-delay: calc(var(--i) * 4ms); }
 @keyframes come { from { opacity: 0; } }
 .quiet { opacity: 0.3; }
 .on { fill: var(--hue); }

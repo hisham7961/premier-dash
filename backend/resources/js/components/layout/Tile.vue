@@ -63,7 +63,8 @@ const ground = computed(() => props.hue ?? ({ lead: 'ink', signal: 'lime', glass
 <style scoped>
 .tile { --control-ground: var(--up); --table-inset: 0px; display: flex; flex-direction: column; min-width: 0; padding: var(--space-4) var(--space-5) var(--space-5); }
 .tile__head { display: flex; align-items: center; gap: var(--space-2) var(--space-2); min-height: 36px; margin-block-end: var(--space-2); }
-.tile--opens > .tile__head { padding-inline-end: var(--space-7); }
+/* The room for the round button, and under its cut the same distance as from any other edge. */
+.tile--opens > .tile__head { padding-inline-end: var(--space-7); margin-block-end: var(--space-5); }
 .tile__mark { display: grid; place-items: center; flex: none; inline-size: 36px; block-size: 36px; border-radius: var(--corner-small); background: color-mix(in srgb, var(--hue, var(--text)) 18%, transparent); color: var(--hue-ink, var(--text)); }
 .block > .tile__head .tile__mark { background: var(--control); color: var(--on); }
 .tile__title { min-width: 0; margin: 0; margin-inline-end: auto; font-size: var(--type-2); line-height: var(--leading-head); font-weight: var(--weight-name); overflow-wrap: anywhere; }

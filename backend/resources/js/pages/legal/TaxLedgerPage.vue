@@ -250,7 +250,7 @@ const hasRest = computed(() => Object.values(rest.value).some((rows) => rows.len
           <UiButton size="sm" :loading="dialog.opening.value === 'refund'" @click="act.askBack()">{{ t('legal.taxLedger.refund.record') }}</UiButton>
         </div>
 
-        <ExplainNotes :title="t('legal.taxLedger.balances.kinds')" :notes="kindNotes" />
+        <ExplainNotes :title="t('legal.taxLedger.balances.kinds')" :notes="found.events ? [...kindNotes, t('legal.taxLedger.event.note')] : kindNotes" />
       </template>
     </ResourceState>
 

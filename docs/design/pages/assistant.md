@@ -8,7 +8,9 @@ The page has two faces, and which one is open is in the address (`?conversation=
 
 **With nothing open** the box to ask in leads, on the ink tile, with four questions that fill it. Each has the colour of the matter it is about, and a stream runs from it into the box (`assistant/QuestionStreams.vue`). What was asked before stands beside it as rows: the question, the day, how long it is, and only where it is near when it goes or what keeps it.
 
-**With one open** it is read, not chatted. The question is quiet; the answer is large: its first figure at the size of a page's figure, then its words, its tables without lines between the rows, and its warnings where the server put them. In the margin of each answer stands what it rests on: the records that were read, how many times something was looked up, who answered, with which model and when. An answer for which nothing was looked up says so. In a narrow window, and in the panel beside a record, the margin follows the answer: it is the width of the answer that decides, since `AnswerTurn.vue` is drawn in both.
+**With one open** it is read, not chatted. The question is quiet; the answer is large: its first figure at the size of a page's figure, then its words, its tables without lines between the rows, and its warnings where the server put them. The first figure stands on a block in the colour of the matter it was read from, with how it moved under it (`lib/answerFigure.js`: a triangle, the sign and the server's own words) and at its foot the records it rests on, each a way to its page (`assistant/SourcesRead.vue`). An answer without a figure names them under its words. Last and small stand how many times something was looked up, who answered, with which model and when. An answer for which nothing was looked up says so. A figure and its currency are never parted by the end of a line. The width of the answer decides how it is laid out, since `AnswerTurn.vue` is drawn on the page and in the panel beside a record.
+
+The box is one line while a conversation is read. What to check before acting on an answer is said whole before the first question, and is one press away once a conversation has begun.
 
 A new question brings itself to the top of the window, so its answer is read from its beginning. The box stays at the foot.
 
@@ -28,4 +30,4 @@ While an answer is being made, threads run together for as long as it takes (`as
 
 **The rules.** First how an alert reaches this person at all, because a rule that is on reaches nobody by a way that is not connected. Then what is switched off, counted, and the rules by the side of the business they speak of, in as many columns as there is room for. A limit stands under its own rule, and an empty one says that it lets every case through. What cannot be switched off comes last.
 
-Where the assistant is not ready, the reason stands in the tile over the box, where one would type, and over the conversation when one is open.
+Where the assistant is not ready, the box says so itself, the examples are shut and no stream runs from them; the reason stands in the tile over the box, where one would type, and over the conversation when one is open.

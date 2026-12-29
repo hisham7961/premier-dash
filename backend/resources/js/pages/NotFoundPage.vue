@@ -34,8 +34,8 @@ const meant = computed(() => (auth.isFromOutside ? [] : nearestPages(asked, ever
     </nav>
 
     <div class="ways">
-      <UiButton v-if="!auth.isFromOutside" variant="primary" @click="ui.openMap({ looks: true })">{{ t('states.lookForIt') }}</UiButton>
-      <router-link to="/" class="ways__start">{{ t(auth.isFromOutside ? 'legal.portal.title' : 'nav.dashboard') }}</router-link>
+      <UiButton to="/" variant="primary">{{ t(auth.isFromOutside ? 'legal.portal.title' : 'nav.dashboard') }}</UiButton>
+      <UiButton v-if="!auth.isFromOutside" @click="ui.openMap({ looks: true })">{{ t('states.lookForIt') }}</UiButton>
     </div>
   </StateBlock>
 </template>
@@ -47,5 +47,4 @@ const meant = computed(() => (auth.isFromOutside ? [] : nearestPages(asked, ever
 .meant__page { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); min-height: 44px; align-content: center; color: var(--text); font-size: var(--type-3); }
 .meant__within { color: var(--text-3); font-size: var(--type-1); }
 .ways { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); margin-block-start: var(--space-5); }
-.ways__start { display: inline-flex; align-items: center; min-height: 44px; color: var(--text); }
 </style>

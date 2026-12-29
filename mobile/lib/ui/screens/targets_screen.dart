@@ -291,8 +291,6 @@ class _TargetCard extends StatelessWidget {
                         textAlign: readersEdge(context),
                         textDirection: directionOf(scope),
                         style: Theme.of(context).textTheme.titleMedium,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
                       ),
                       if (within != null)
                         Text(

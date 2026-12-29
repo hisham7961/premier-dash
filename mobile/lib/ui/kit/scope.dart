@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/strings.dart';
 import '../../theme/app_theme.dart';
+import 'more.dart';
 import 'signs.dart';
 import 'tile.dart';
 
@@ -130,21 +131,23 @@ class ScopeLine extends StatelessWidget {
       children: [
         if (picks.isNotEmpty)
           LayoutBuilder(
-            builder: (context, room) => SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              clipBehavior: Clip.none,
-              child: Row(
-                spacing: 6,
-                children: [
-                  for (final pick in picks)
-                    // A long name goes on two lines, and leaves the next choice in sight.
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxWidth: picks.length == 1 ? room.maxWidth : room.maxWidth * 0.66,
+            builder: (context, room) => MoreAside(
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                clipBehavior: Clip.none,
+                child: Row(
+                  spacing: 6,
+                  children: [
+                    for (final pick in picks)
+                      // A long name goes on two lines, and leaves the next choice in sight.
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: picks.length == 1 ? room.maxWidth : room.maxWidth * 0.66,
+                        ),
+                        child: pick,
                       ),
-                      child: pick,
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -162,4 +165,90 @@ class ScopeLine extends StatelessWidget {
       ],
     );
   }
+}
+
+/// One thing that can be chosen, with its name over what is chosen now.
+class NamedPick extends StatelessWidget {
+  const NamedPick({super.key, required this.label, required this.value, required this.onTap});
+
+  final String label;
+  final String value;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final shades = context.shades;
+
+    return Semantics(
+      button: onTap != null,
+      label: '$label: $value',
+      excludeSemantics: true,
+      onTap: onTap,
+      child: Material(
+        color: Ground.raised(context),
+        borderRadius: BorderRadius.circular(Corner.inner),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 52),
+            padding: const EdgeInsets.symmetric(horizontal: Space.three, vertical: Space.two),
+            child: Row(
+              spacing: Space.one,
+              children: [
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        label,
+                        style: context.type.bodySmall?.copyWith(
+                          fontSize: TypeStep.zero,
+                          color: shades.text2,
+                        ),
+                      ),
+                      Text(value, style: context.type.labelLarge?.copyWith(fontSize: TypeStep.one)),
+                    ],
+                  ),
+                ),
+                if (onTap != null) Icon(Signs.down, size: 16, color: shades.text2),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// All the choices of one piece, every one in sight by its name: two beside each other, and four where there is room.
+class NamedPicks extends StatelessWidget {
+  const NamedPicks(this.picks, {super.key});
+
+  final List<NamedPick> picks;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, room) {
+      final beside = room.maxWidth >= 620 ? 4 : 2;
+
+      return Column(
+        spacing: 6,
+        children: [
+          for (var at = 0; at < picks.length; at += beside)
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 6,
+                children: [
+                  for (var one = at; one < at + beside; one++)
+                    Expanded(child: one < picks.length ? picks[one] : const SizedBox.shrink()),
+                ],
+              ),
+            ),
+        ],
+      );
+    },
+  );
 }

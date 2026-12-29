@@ -101,21 +101,21 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), t('cha
 .time__scale { position: relative; block-size: 24px; container-type: inline-size; color: var(--text-3); font-size: var(--type-0); }
 .time__scale span { position: absolute; inset-inline-start: 0; white-space: nowrap; transform: translateX(clamp(0px, calc(var(--x) * 100cqw), calc(100cqw - 100%))); }
 .time ul { position: relative; z-index: 1; display: grid; gap: var(--space-3); margin: 0; padding: var(--space-2) 0 0; list-style: none; }
-.time li p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-3); margin-block-end: 4px; }
-.time__name, .time__dates { padding-inline: 4px; margin-inline: -4px; border-radius: 4px; background: var(--behind); }
+.time li p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-3); margin-block-end: var(--space-1); }
+.time__name, .time__dates { padding-inline: var(--space-1); margin-inline: -4px; border-radius: var(--corner-mark); background: var(--behind); }
 .time__name { min-inline-size: 0; color: var(--text); overflow-wrap: anywhere; }
 a.time__name { text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; }
 .time__dates { color: var(--text-3); font-size: var(--type-0); }
 .time li div { position: relative; block-size: 28px; }
-.time__bar { position: absolute; inset-block: 0; min-inline-size: 8px; border-radius: 14px; background: var(--hatching-own), var(--behind); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--b) 60%, transparent); overflow: hidden; }
-.time__bar i { display: block; block-size: 100%; border-radius: 14px 6px 6px 14px; }
+.time__bar { position: absolute; inset-block: 0; min-inline-size: 8px; border-radius: var(--corner-small); background: var(--hatching-own), var(--behind); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--b) 60%, transparent); overflow: hidden; }
+.time__bar i { display: block; block-size: 100%; border-radius: var(--corner-small) var(--corner-mark) var(--corner-mark) var(--corner-small); }
 .is-late { --a: var(--coral-lit); --b: var(--coral-hue); --c: var(--coral-deep); }
 .time__one { position: absolute; inset-block-start: 5px; inline-size: 18px; block-size: 18px; margin-inline-start: -9px; border-radius: 50%; background: var(--behind); box-shadow: 0 0 0 3px var(--behind), inset 0 0 0 4px var(--b); }
 .time__one.is-done { background: var(--b); }
-.is-late .time__one { border-radius: 5px; rotate: 45deg; background: var(--b); }
+.is-late .time__one { border-radius: var(--corner-mark); rotate: 45deg; background: var(--b); }
 .time .time__rules { position: absolute; inset: 24px 0 0; }
 .time__rules i { position: absolute; inset-block: 0 22px; border-inline-start: 1.5px dotted var(--rest); }
 .time__rules b { position: absolute; inset-block: 0 0; border-inline-start: 2px solid var(--now); font-weight: var(--weight-name); }
-.time__rules b span { position: absolute; inset-block-end: 0; inset-inline-start: -1px; white-space: nowrap; padding: 1px 10px; border-radius: 10px; background: var(--now); font-size: var(--type-0); line-height: var(--leading-head); color: var(--on-now); }
+.time__rules b span { position: absolute; inset-block-end: 0; inset-inline-start: -1px; white-space: nowrap; padding: 1px 10px; border-radius: var(--corner-small); background: var(--now); font-size: var(--type-0); line-height: var(--leading-head); color: var(--on-now); }
 .time__rules b span.is-back { inset-inline: auto -1px; }
 </style>

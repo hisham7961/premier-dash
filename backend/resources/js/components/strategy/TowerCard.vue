@@ -19,8 +19,10 @@ import { useUsual } from '../../composables/useUsual.js';
 const props = defineProps({
     /** `{ key, title, state, said, figure, count, as_of, coverage, link }`. */
     card: { type: Object, required: true },
-    /** What presses first in its panel: its figure is set large. */
-    first: { type: Boolean, default: false },
+    /** The question it answers, in words, where cards of several stand together. */
+    asks: { type: String, default: null },
+    /** A line among lines: its count stands at the end and no piece of colour before the name. */
+    line: { type: Boolean, default: false },
 });
 
 const TONES = { watch: 'warning', act: 'danger' };
@@ -35,15 +37,16 @@ const isWhole = computed(() => Number(props.card.coverage ?? 0) >= 100);
 </script>
 
 <template>
-  <article class="tower" :class="[`tower--${card.state}`, { 'tower--opens': to, 'tower--mute': !holds }]">
+  <article class="tower" :class="[`tower--${card.state}`, { 'tower--opens': to, 'tower--mute': !holds, 'tower--line': line }]">
     <header>
       <h3><router-link v-if="to" :to="to">{{ sentenceOf(card.title, locale) }}</router-link><template v-else>{{ sentenceOf(card.title, locale) }}</template></h3>
-      <StatusChip v-if="TONES[card.state]" :tone="TONES[card.state]" :label="t(`strategy.parts.tower.${card.state}`)" />
+      <StatusChip v-if="TONES[card.state] && !line" :tone="TONES[card.state]" :label="t(`strategy.parts.tower.${card.state}`)" />
       <span v-else-if="['good', 'unknown'].includes(card.state)" class="tower__quiet">{{ t(`strategy.parts.tower.${card.state}`) }}</span>
     </header>
-    <span v-if="!holds" class="tower__mark" aria-hidden="true" />
+    <span v-if="!holds || line" class="tower__mark" aria-hidden="true" />
     <FactValue v-if="holds" class="tower__figure" :fact="{ figure: card.figure, count: card.count }" />
     <SaidLines :said="card.said" />
+    <p v-if="asks" class="tower__asks">{{ asks }}</p>
     <footer v-if="card.as_of || (card.coverage !== null && card.coverage !== undefined)">
       <CoverageNote v-if="card.coverage !== null && card.coverage !== undefined" :class="{ 'sr-only': isWhole }" :percent="card.coverage" plain />
       <FreshNote v-if="card.as_of" :class="{ 'sr-only': card.as_of === usual.as_of }" :as-of="card.as_of" />
@@ -52,11 +55,11 @@ const isWhole = computed(() => Number(props.card.coverage ?? 0) >= 100);
 </template>
 
 <style scoped>
-/* The figure stands before its name, on the hue of how the matter stands. */
-.tower { --of: var(--aqua-b); position: relative; display: grid; grid-template-columns: 58px minmax(0, 1fr); align-content: start; gap: var(--space-1) var(--space-3); min-width: 0; }
-.tower--act { --of: var(--coral-a); }
-.tower--watch { --of: var(--amber-b); }
-.tower--good { --of: var(--lime-b); }
+/* The figure stands before its name, on the hue of how the matter stands: the same as its thread has in the tower. */
+.tower { --of: var(--sky-hue); position: relative; display: grid; grid-template-columns: 58px minmax(0, 1fr); align-content: start; gap: var(--space-1) var(--space-3); min-width: 0; }
+.tower--act { --of: var(--coral-hue); }
+.tower--watch { --of: var(--amber-hue); }
+.tower--good { --of: var(--teal-hue); }
 .tower--unknown { --of: var(--hatch); }
 .tower > :not(.tower__figure, .tower__mark) { grid-column: 2; }
 .tower header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); min-width: 0; }
@@ -73,6 +76,12 @@ const isWhole = computed(() => Number(props.card.coverage ?? 0) >= 100);
 .tower__figure, .tower__mark { grid-column: 1; grid-row: 1 / span 3; display: grid; place-items: center; align-self: start; min-block-size: 46px; border-radius: var(--corner-inner); background: color-mix(in srgb, var(--of) 17%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--of) 45%, transparent); }
 .tower__figure :deep(.fact__value) { font-size: var(--type-4); line-height: var(--leading-tight); font-weight: var(--weight-lead); }
 .tower__mark::before { content: ''; inline-size: 13px; block-size: 13px; border-radius: var(--corner-pill); background: var(--of); }
+.tower__asks { margin: 0; font-size: var(--type-0); line-height: var(--leading-head); color: var(--text-3); }
+.tower--line { grid-template-columns: 11px minmax(0, 1fr) auto; }
+.tower--line .tower__mark { min-block-size: 0; padding-block-start: var(--space-2); border-radius: 0; background: none; box-shadow: none; }
+.tower--line .tower__mark::before { inline-size: 11px; block-size: 11px; }
+.tower--line .tower__figure { grid-column: 3; grid-row: 1 / span 2; min-block-size: 0; background: none; box-shadow: none; }
+.tower--line .tower__figure :deep(.fact__value) { font-size: var(--type-3); }
 .tower footer { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); }
 .tower footer :deep(p), .tower footer :deep(.fresh) { font-size: var(--type-0); color: var(--text-3); }
 </style>

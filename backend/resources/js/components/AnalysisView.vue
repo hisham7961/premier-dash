@@ -17,13 +17,14 @@
 import { computed, defineAsyncComponent } from 'vue';
 import DataTable from './DataTable.vue';
 import EstimateMark from './EstimateMark.vue';
+import Hundred from './marks/Hundred.vue';
 import FigureText from './ui/FigureText.vue';
 import MoneyText from './MoneyText.vue';
 import RowNotes from './RowNotes.vue';
 import StateBlock from './StateBlock.vue';
 import { formatDate, formatFacts, formatList, formatNumber } from '../lib/format.js';
 import { formatPercent } from '../lib/money.js';
-import { isAvailable, unavailableText } from '../lib/metric.js';
+import { isAvailable, isEstimate, unavailableText } from '../lib/metric.js';
 import { decimalsFor, metricColumns, rowKey, rowLabel, totalIsASum } from '../lib/analysis.js';
 import { useI18n } from '../i18n/index.js';
 
@@ -234,6 +235,9 @@ const truncated = computed(() => {
     return grouped.value && total > rows.value.length ? total : 0;
 });
 
+/** The one share among the figures of a single row that lies between nought and a hundred. */
+const shareColumn = computed(() => columns.value.slice(1).find(({ key, kind }) => { const one = tableRows.value[0]?.[key]; return kind === 'percent' && isAvailable(one) && Number(one.value) >= 0 && Number(one.value) <= 100; })?.key ?? null);
+
 const sources = computed(() => {
     const described = props.meta?.sources ?? {};
     return Object.values(described).map((source) => (locale.value === 'ar' ? source.ar : source.en));
@@ -281,9 +285,11 @@ function onSort(event) {
             <div v-else-if="figures && tableRows.length === 1" class="figures-of">
                 <p v-if="grouped" class="figures-of__whose"><bdi>{{ tableRows[0].__label }}</bdi></p>
                 <dl>
-                    <div v-for="column in columns.slice(1)" :key="column.key" :class="{ 'figures-of__none': !isAvailable(tableRows[0][column.key]) }">
+                    <div v-for="column in columns.slice(1)" :key="column.key" :class="{ 'figures-of__none': !isAvailable(tableRows[0][column.key]), 'figures-of__share': column.key === shareColumn }">
                         <dt>{{ column.name }}</dt>
                         <dd class="big"><FigureText :metric="tableRows[0][column.key]" :kind="column.kind" /></dd>
+                        <!-- A share of a hundred is drawn as one, in rings where it is an estimate. -->
+                        <dd v-if="column.key === shareColumn" class="figures-of__drawn"><Hundred :value="tableRows[0][column.key].value" :label="column.name" :open="isEstimate(tableRows[0][column.key])" :across="25" /></dd>
                     </div>
                 </dl>
             </div>
@@ -322,7 +328,7 @@ function onSort(event) {
                 {{ t('explorer.showingOf', { shown: rows.length, total: truncated }) }}
             </p>
 
-            <p v-if="recounted.length && grouped && view === 'table'" class="analysis__note">
+            <p v-if="recounted.length && grouped && view === 'table' && !(figures && tableRows.length === 1)" class="analysis__note">
                 {{ t('explorer.recounted', { columns: formatList(recounted, locale) }) }}
             </p>
 
@@ -369,11 +375,16 @@ function onSort(event) {
 }
 /* The first figure leads and the others stand under it, side by side where there is room. */
 .figures-of__whose { margin: 0 0 var(--space-2); font-size: var(--type-2); font-weight: var(--weight-name); }
-.figures-of dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: var(--space-3) var(--space-4); margin: 0; }
-.figures-of dl > :first-child { grid-column: 1 / -1; }
-.figures-of dt { color: var(--text-2); font-size: var(--type-0); line-height: var(--leading-head); }
-.figures-of dd { margin: var(--space-1) 0 0; font-size: var(--figure-small); }
-.figures-of dl > :first-child dd { font-size: var(--figure-middle); }
+.figures-of { display: flex; flex: 1 1 auto; flex-direction: column; }
+.figures-of dl { display: flex; flex: 1 1 auto; flex-direction: column; margin: 0; }
+.figures-of dl > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-3); padding-block: var(--space-2); }
+.figures-of dl > :nth-child(n + 3) { border-block-start: 1px solid var(--line); }
+.figures-of dt { color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
+.figures-of dd { margin: 0; font-size: var(--figure-small); }
+.figures-of dl > :first-child { display: block; padding-block: 0 var(--space-4); }
+.figures-of dl > :first-child dd { font-size: var(--type-5); }
+.figures-of .figures-of__share { order: 1; margin-block-start: auto; }
+.figures-of .figures-of__drawn { flex: 1 0 100%; margin-block-start: var(--space-2); }
 .figures-of .figures-of__none dd { color: var(--text-3); }
 /* The figure keeps its own direction; the mark beside it is a word of the page and follows the page's. */
 .cell {

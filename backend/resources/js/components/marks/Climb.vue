@@ -39,7 +39,7 @@ const thick = computed(() => Math.max(3, slot.value - (slot.value > 26 ? 6 : 2))
 const steps = computed(() => walk.value.map((one, i) => {
     const x = slot.value * i + (slot.value - thick.value) / 2;
     const [top, foot] = [Math.min(y(one.from), y(one.to)), Math.max(y(one.from), y(one.to))];
-    const tall = Math.max(3, foot - top);
+    const tall = one.v === 0 ? 0 : Math.max(3, foot - top);
     const r = Math.min(12, thick.value / 2.6, tall / 2);
 
     return { ...one, i, x, mid: x + thick.value / 2, top, tall, d: barOf(x, one.v === null ? y(one.from) - 26 : top, thick.value, one.v === null ? 26 : tall, r, r), isLast: i === props.items.length - 1 };
@@ -64,7 +64,7 @@ const said = computed(() => `${props.label}: ${props.items.map((one) => `${one.n
       <path v-for="step in steps.slice(0, -1)" :key="`w${step.key}`" class="climb__way" :d="`M${step.x + thick} ${y(step.to)}H${step.x + slot}`" />
       <path v-if="past" :d="past" class="climb__before" />
       <g v-for="step in steps" :key="step.key" class="climb__step" :class="{ 'is-quiet': at !== null && at !== step.i, 'is-now': step.isLast, 'is-down': step.v < 0, 'is-ahead': step.isOpen || step.v === null }" :style="{ '--i': step.i }">
-        <path :d="step.d" :fill="step.v === null ? 'url(#hatch-plain)' : step.isOpen ? `url(#hatch-${step.v < 0 ? 'coral' : hue})` : null" />
+        <path v-if="step.v !== 0" :d="step.d" :fill="step.v === null ? 'url(#hatch-plain)' : step.isOpen ? `url(#hatch-${step.v < 0 ? 'coral' : hue})` : null" />
       </g>
       <g v-if="told" class="climb__says"><path :d="`M${told.mid - 6} ${told.up + 24}l6 7l6 -7z`" /><rect :x="told.left" :y="told.up" :width="told.w" height="25" rx="12.5" /><text :x="told.left + told.w / 2" :y="told.up + 17">{{ told.words }}</text></g>
       <text v-for="step in steps" v-show="written.has(step.i)" :key="`n${step.key}`" class="climb__name" :class="{ 'is-at': step.i === (at ?? steps.length - 1) }" :x="Math.min(width - 16, Math.max(16, step.mid))" :y="height - 5">{{ step.short ?? step.name }}</text>
@@ -79,7 +79,7 @@ svg { display: block; direction: ltr; overflow: visible; font-family: var(--face
 .climb__way { fill: none; stroke: var(--hue); stroke-width: 2; stroke-dasharray: 0.1 5; stroke-linecap: round; }
 .climb__before { fill: none; stroke: var(--text-3); stroke-width: 1.6; stroke-dasharray: 5 5; }
 .climb__step { transition: opacity var(--time-quick); }
-.climb__step path { transform-box: fill-box; transform-origin: 50% 100%; animation: rise 460ms var(--spring) both; animation-delay: calc(var(--i) * var(--pace)); }
+.climb__step path { transform-box: fill-box; transform-origin: 50% 100%; animation: rise var(--time-slow) var(--spring) both; animation-delay: calc(var(--i) * var(--pace)); }
 .climb__step:not(.is-ahead) path { fill: var(--hue); }
 .climb__step.is-down:not(.is-ahead) path { fill: var(--coral-hue); }
 .climb__step.is-now:not(.is-ahead, .is-down) path { fill: var(--now-fill); }
@@ -87,7 +87,7 @@ svg { display: block; direction: ltr; overflow: visible; font-family: var(--face
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
 .climb__says { pointer-events: none; }
 .climb__says :is(rect, path) { fill: var(--now); }
-.climb__says text { font-size: 13px; font-weight: var(--weight-name); text-anchor: middle; fill: var(--on-now); }
-.climb__name { font-size: 12px; text-anchor: middle; fill: var(--text-3); }
+.climb__says text { font-size: var(--type-1); font-weight: var(--weight-name); text-anchor: middle; fill: var(--on-now); }
+.climb__name { font-size: var(--type-0); text-anchor: middle; fill: var(--text-3); }
 .climb__name.is-at { fill: var(--text); font-weight: var(--weight-name); }
 </style>

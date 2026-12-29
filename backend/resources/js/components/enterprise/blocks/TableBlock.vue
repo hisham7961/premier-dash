@@ -231,5 +231,7 @@ const nameOf = (cells) => {
 /* Where the reading is all the row has beside its name, it has the width the columns were taking. */
 .rows:has(.rows__notes) :deep(tr > td:first-child:last-child) .rows__notes { max-inline-size: 110ch; }
 /* Said under the table, so here it is for the ear alone. */
-.rows__asUsual { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); }
+@media (min-width: 641px) { .rows__asUsual { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); } }
+/* On a phone the name of the column stands beside it, and a name is never without what it says. */
+@media (max-width: 640px) { .rows__asUsual { color: var(--text-2); } }
 </style>

@@ -475,8 +475,6 @@ class _AccountRow extends StatelessWidget {
                       // The owner's own label for the account, in whichever script he typed
                       // it, without dragging the row's alignment with it.
                       isolated(account.name),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleSmall
                           ?.copyWith(fontWeight: selected ? FontWeight.w500 : FontWeight.w500),
                     ),

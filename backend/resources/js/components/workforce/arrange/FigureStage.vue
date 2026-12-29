@@ -59,12 +59,14 @@ const nearer = () => { isNear.value = !isNear.value; figure?.view(isNear.value ?
 </template>
 
 <style scoped>
-.figure { position: relative; margin: 0; }
-.figure__ground { position: relative; display: grid; place-items: center; aspect-ratio: 3 / 4; max-height: 560px; overflow: hidden; border-radius: var(--corner-tile); background: radial-gradient(75% 70% at 50% 45%, var(--hq-plan-ground-lit), var(--hq-plan-ground)); }
-.figure__ground.is-portrait { aspect-ratio: 3 / 2; }
+.figure { display: grid; gap: var(--space-2); margin: 0; min-width: 0; }
+.figure__ground { position: relative; display: grid; place-items: center; height: clamp(420px, calc(100dvh - 340px), 680px); overflow: hidden; border-radius: var(--corner-tile); background: var(--hq-plan-sky); }
+.figure__ground.is-portrait { height: 300px; }
 canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
 canvas:focus-visible { outline: 3px solid var(--hq-chosen); outline-offset: -3px; }
-figcaption { position: absolute; inset-inline: 0; inset-block-end: 14px; display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: center; }
-figcaption :deep(.btn) { background: var(--hq-glass); box-shadow: inset 0 0 0 1px var(--hq-glass-rim), var(--hq-glass-shade); }
+/* Beneath the figure, so that the ground it stands on is free. */
+figcaption { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: center; }
+figcaption :deep(.btn) { min-height: 40px; padding-inline: var(--space-4); }
 figcaption p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+@media (max-width: 860px) { .figure__ground { height: clamp(320px, 52dvh, 480px); } }
 </style>

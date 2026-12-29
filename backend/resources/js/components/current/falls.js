@@ -18,7 +18,7 @@ export function fallsOf({ sources, drops, total }, { width, height, start = 150,
     const bend = 24;
     const xNet = xEnd - bend - amountLeft(drops, whole, k, amount);
     // As much room between any two of them, whatever each carries: a wide fall does not run over the next.
-    const wides = drops.map((one) => Math.max(amount(one) * k, 2.5));
+    const wides = drops.map((one) => (amount(one) > 0 ? Math.max(amount(one) * k, 2.5) : 0));
     const first = x0 + (xNet - x0) * 0.16;
     const between = Math.max(4, (xNet - first - wides.reduce((sum, one) => sum + one, 0)) / Math.max(1, drops.length));
     let next = first;
@@ -47,7 +47,7 @@ export function fallsOf({ sources, drops, total }, { width, height, start = 150,
         streams.push(lane ? run(head + d, lane.x, lane.y2, lane.key, d) : run(head + d, xNet, head + left, 'left', d));
     }
 
-    return { k, x0, xEnd, xNet, yFoot, head, whole: whole * k, left, line, lanes, inlets, streams, goal: { mid: xNet + bend + left / 2, thick: left } };
+    return { k, x0, xEnd, xNet, yFoot, head, whole: whole * k, left, line, lanes, inlets, streams, goal: { mid: xNet + bend + left / 2, thick: left }, edgeAt: (down) => xNet + Math.sqrt(Math.max(0, outer ** 2 - Math.max(0, outer - down) ** 2)) };
 }
 
 const amountLeft = (drops, whole, k, amount) => Math.max(1, whole * k - drops.reduce((sum, one) => sum + amount(one) * k, 0));

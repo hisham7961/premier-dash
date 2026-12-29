@@ -11,11 +11,14 @@
 /// not look" are different sentences and both are written here.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
 
 import '../../core/formats.dart';
+import '../../core/money.dart';
 import '../../l10n/strings.dart';
 import '../../models/insights.dart';
 import '../../state/app_state.dart';
@@ -188,65 +191,11 @@ class _Body extends StatelessWidget {
       );
     }
 
-    return ListView(
-      padding: pageRoom(context),
-      children: [
-        // What was looked at, before what was found: it is the frame the findings sit in.
-        Tile(
-          rank: Rank.lead,
-          child: Builder(
-            builder: (context) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: Space.three,
-              children: [
-                Text(
-                  strings.plural('insights.ranChecks', answer.ran),
-                  style: context.type.headlineSmall,
-                ),
-                Text(
-                  strings('insights.subtitle'),
-                  style: context.type.bodySmall?.copyWith(color: context.shades.text2),
-                ),
-                if (answer.urgent + answer.notable > 0)
-                  CountDots([
-                    (strings('insights.severity.urgent'), answer.urgent, (hues) => hues.coral),
-                    (strings('insights.severity.notable'), answer.notable, (hues) => hues.amber),
-                  ], says: strings('insights.subtitle')),
-                Wrap(
-                  spacing: Space.four,
-                  runSpacing: Space.one,
-                  children: [
-                    for (final (count, words, hue) in [
-                      (
-                        answer.urgent,
-                        strings.plural('insights.urgentCount', answer.urgent),
-                        (Spectrum hues) => hues.coral,
-                      ),
-                      (
-                        answer.notable,
-                        strings.plural('insights.notableCount', answer.notable),
-                        (Spectrum hues) => hues.amber,
-                      ),
-                    ])
-                      if (count > 0)
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          spacing: Space.two,
-                          children: [
-                            HueMark(hue),
-                            Text(words, style: context.type.labelLarge),
-                          ],
-                        ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: Space.two),
-
-        if (answer.quiet) ...[
-          Padding(
+    final (first, rest) = (answer.insights.firstOrNull, answer.insights.skip(1).toList());
+    // Looked at and quiet.
+    final quiet = !answer.quiet
+        ? null
+        : Padding(
             padding: const EdgeInsets.symmetric(vertical: 28),
             child: StateBlock(
               state: LoadState.empty,
@@ -257,23 +206,12 @@ class _Body extends StatelessWidget {
                 'n': '${answer.completed}',
               }),
             ),
-          ),
-        ],
-
-        for (final insight in answer.insights) ...[
-          _Finding(
-            insight: insight,
-            auth: auth,
-            onDecide: onDecide,
-            isFirst: identical(insight, answer.insights.first) && insight.severity == 'urgent',
-          ),
-          const SizedBox(height: Space.two),
-        ],
-
-        // What could not be checked. Never folded away: its absence is what lets an empty
-        // list read as reassurance.
-        if (answer.unavailable.isNotEmpty || answer.withheld.isNotEmpty)
-          SectionCard(
+          );
+    // What could not be checked. Never folded away: its absence is what lets an empty
+    // list read as reassurance.
+    final gaps = answer.unavailable.isEmpty && answer.withheld.isEmpty
+        ? null
+        : SectionCard(
             title: strings('insights.notCheckedTitle'),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -284,8 +222,105 @@ class _Body extends StatelessWidget {
                   _Gap(kind: kind, why: strings('insights.notPermitted'), muted: true),
               ],
             ),
-          ),
+          );
+    Widget looked([Cuts? grip]) => _Looked(answer: answer, grip: grip);
+    Widget foremost([Cuts? grip]) =>
+        _Finding(insight: first!, auth: auth, onDecide: onDecide, isFirst: true, grip: grip);
+
+    return PageBody(
+      hasSides: true,
+      pieces: [
+        Sides([
+          if (first == null)
+            looked()
+          else if (Gripping.isFor(context))
+            Gripping(above: looked, below: foremost)
+          else ...[
+            looked(),
+            foremost(),
+          ],
+          ?quiet,
+          for (final insight in rest)
+            Aside(_Finding(insight: insight, auth: auth, onDecide: onDecide)),
+          ?gaps,
+        ]),
       ],
+    );
+  }
+}
+
+/// What was looked at, before what was found: it is the frame the findings sit in.
+class _Looked extends StatelessWidget {
+  const _Looked({required this.answer, this.grip});
+
+  final InsightsAnswer answer;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final notch = grip?.bottomEnd;
+
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      padding: notch == null ? Tile.room : Tile.room.copyWith(bottom: 0),
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            Text(
+              strings.plural('insights.ranChecks', answer.ran),
+              style: context.type.headlineSmall,
+            ),
+            Text(
+              strings('insights.subtitle'),
+              style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+            ),
+            if (answer.urgent + answer.notable > 0)
+              CountDots([
+                (strings('insights.severity.urgent'), answer.urgent, (hues) => hues.coral),
+                (strings('insights.severity.notable'), answer.notable, (hues) => hues.amber),
+              ], says: strings('insights.subtitle')),
+            Container(
+              constraints: BoxConstraints(minHeight: notch?.height ?? 0),
+              padding: EdgeInsetsDirectional.only(
+                end: notch?.width ?? 0,
+                bottom: notch == null ? 0 : 14,
+              ),
+              alignment: AlignmentDirectional.topStart,
+              child: Wrap(
+                spacing: Space.four,
+                runSpacing: Space.one,
+                children: [
+                  for (final (count, words, hue) in [
+                    (
+                      answer.urgent,
+                      strings.plural('insights.urgentCount', answer.urgent),
+                      (Spectrum hues) => hues.coral,
+                    ),
+                    (
+                      answer.notable,
+                      strings.plural('insights.notableCount', answer.notable),
+                      (Spectrum hues) => hues.amber,
+                    ),
+                  ])
+                    if (count > 0)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: Space.two,
+                        children: [
+                          HueMark(hue),
+                          Flexible(child: Text(words, style: context.type.labelLarge)),
+                        ],
+                      ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -326,10 +361,14 @@ class _Finding extends StatefulWidget {
     required this.auth,
     required this.onDecide,
     this.isFirst = false,
+    this.grip,
   });
 
-  /// The one to begin with, on the one block of lime.
+  /// The one to begin with: large, with a drawing of its own, and on the one block of lime where it is urgent.
   final bool isFirst;
+
+  /// The corner taken out of its head for the foot of what leads.
+  final Cuts? grip;
 
   final Insight insight;
   final AuthController auth;
@@ -342,7 +381,7 @@ class _Finding extends StatefulWidget {
 /// Figure keys the card does not print, kept in step with `PLUMBING` in `InsightsPage.vue`
 /// so the two screens show the owner the same rows.
 const _notForTheCard = {
-  'customer_id', 'metric', 'grain', 'sort', 'view', 'direction', //
+  'customer_id', 'metric', 'grain', 'sort', 'view', 'direction', 'dataset', //
   'basis', 'scenario', 'chain', 'spread_basis',
 };
 
@@ -361,36 +400,43 @@ class _FindingState extends State<_Finding> {
 
   @override
   Widget build(BuildContext context) => Tile(
-    rank: widget.isFirst ? Rank.signal : Rank.usual,
+    rank: widget.isFirst && widget.insight.isUrgent ? Rank.signal : Rank.usual,
+    grip: widget.grip,
+    padding: Tile.room.copyWith(top: widget.grip == null ? null : 0),
     child: Builder(builder: _told),
   );
 
+  /// A day as every other day of the app is written, a severity in its word, and nothing for the rest.
+  static String? _inWords(Strings strings, String value) =>
+      RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value)
+      ? Formats(strings.locale.languageCode).date(value)
+      : RegExp(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}').hasMatch(value)
+      ? Formats(strings.locale.languageCode).dateTime(value)
+      : const {'critical', 'high', 'medium', 'low'}.contains(value)
+      ? strings('quality.severity.$value')
+      : null;
+
+  /// Whether [text] says it already: the same words, the same digits, or the same day written out. What a sentence says
+  /// is not said again under it.
+  static bool _says(String text, String value) {
+    final day = RegExp(r'(?<!\d)0?(\d{1,2})\D+(\d{4})(?!\d)').firstMatch(value);
+    if (day != null && RegExp(r'^\d{1,2}\s').hasMatch(value)) {
+      return RegExp('(?<!\\d)0?${day.group(1)}\\D{1,16}${day.group(2)}').hasMatch(text);
+    }
+    final digits = RegExp(r'\d[\d,.]*').firstMatch(value)?.group(0);
+    if (digits == null) {
+      return text.toLowerCase().contains(value.toLowerCase().replaceAll('_', ' '));
+    }
+
+    return RegExp('(?<![\\d,.])${RegExp.escape(digits)}(?![\\d,]|\\.\\d)').hasMatch(text);
+  }
+
   Widget _told(BuildContext context) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
+    final shades = context.shades;
     final insight = widget.insight;
-
-    final tone = switch (insight.severity) {
-      'urgent' => PremierColors.of(context).negative,
-      'notable' => PremierColors.of(context).warning,
-      _ => colors.muted,
-    };
-
-    // The figures a reader reads, which is not every figure the finding carries. The rest are
-    // the identifiers the drilldown needs, `direction`, the enum behind the arrow and the
-    // title, and the names of how it was worked out, which the method says in a sentence:
-    // 'unusually_low' and 'records_only' have no spelling in either dictionary and would print
-    // as themselves. The payload keeps them for an export.
-    final figures = insight.figures.where((f) => !_notForTheCard.contains(f.key)).toList();
-
-    /// A day as every other day of the app is written, a severity in its word, and nothing for the rest.
-    String? inWords(String value) => RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value)
-        ? Formats(strings.locale.languageCode).date(value)
-        : RegExp(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}').hasMatch(value)
-        ? Formats(strings.locale.languageCode).dateTime(value)
-        : const {'critical', 'high', 'medium', 'low'}.contains(value)
-        ? strings('quality.severity.$value')
-        : null;
+    final isFirst = widget.isFirst;
+    final quiet = context.type.bodySmall?.copyWith(color: shades.text2);
 
     /*
      * A sentence the server composed, with its figures fenced off.
@@ -407,121 +453,123 @@ class _FindingState extends State<_Finding> {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     String prose(String text) => rtl ? isolateFiguresInProse(text) : text;
 
-    // A direction is an arrow and a word, never a colour on its own.
-    final arrow = switch (insight.direction) {
-      'up' => Signs.up,
-      'down' => Signs.down,
-      _ => Signs.remove,
+    final drawn = isFirst ? twoAmountsOf(insight) : null;
+    // Where the two amounts are drawn, the sentence that says them goes with how it was decided.
+    final told = drawn == null ? '${insight.title} ${insight.body}' : insight.title;
+
+    // The figures a reader reads, which is not every figure the finding carries. The rest are
+    // the identifiers the drilldown needs, `direction`, the enum behind the arrow and the
+    // title, and the names of how it was worked out, which the method says in a sentence:
+    // 'unusually_low' and 'records_only' have no spelling in either dictionary and would print
+    // as themselves. The payload keeps them for an export. Nor is a figure told twice: what the
+    // sentence or the drawing says is not listed again under it.
+    final figures = [
+      for (final one in insight.figures)
+        if (!_notForTheCard.contains(one.key) &&
+            !(drawn != null && _drawn.contains(one.key)) &&
+            !_says(told, _inWords(strings, one.value) ?? one.value))
+          one,
+    ];
+
+    final hue = switch (insight.severity) {
+      'urgent' => (Spectrum hues) => hues.coral,
+      'notable' => (Spectrum hues) => hues.amber,
+      _ => (Spectrum hues) => hues.teal,
     };
+    final kind = Text(
+      [
+        strings('insights.severity.${insight.severity}'),
+        strings.or('insights.kind.${insight.kind}', insight.kind),
+      ].join('  ·  '),
+      style: quiet,
+    );
+    final title = Text(
+      prose(insight.title),
+      style: isFirst ? context.type.headlineSmall : context.type.titleMedium,
+    );
+    final follow = _accountOf(context, insight);
+    final mayDecide = insight.periodStart != null && insight.periodEnd != null;
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: Space.three,
-          children: [
-            // A direction is an arrow and stands in the words beside it, never a colour alone.
-            SignMark(
-              insight.direction == 'up' || insight.direction == 'down' ? arrow : Signs.flag,
-              size: 44,
-              hue: (hues) => switch (insight.severity) {
-                'urgent' => hues.coral,
-                'notable' => hues.amber,
-                _ => hues.teal,
-              },
+        if (isFirst) ...[
+          if (widget.grip == null) kind else BesideGrip(widget.grip, child: kind),
+          const SizedBox(height: Space.one),
+          title,
+        ] else
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: Space.three,
+            children: [
+              _Way(insight.direction, hue: hue),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [kind, title],
+                ),
+              ),
+            ],
+          ),
+        if (drawn != null)
+          Padding(
+            padding: const EdgeInsets.only(top: Space.four),
+            child: _TwoAmounts(drawn, insight: insight),
+          )
+        else
+          Padding(
+            padding: const EdgeInsets.only(top: Space.two),
+            child: Text(
+              prose(insight.body),
+              style: context.type.bodyMedium?.copyWith(color: shades.text2),
             ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Wrap(
-                    spacing: Space.two,
+          ),
+        if (figures.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: Space.three),
+            child: Wrap(
+              spacing: Space.five,
+              runSpacing: Space.two,
+              children: [
+                for (final figure in figures)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        strings('insights.severity.${insight.severity}'),
-                        style: context.type.labelLarge?.copyWith(color: tone),
-                      ),
-                      Text(
-                        strings.or('insights.kind.${insight.kind}', insight.kind),
-                        style: context.type.bodySmall?.copyWith(color: colors.muted),
+                      Text(strings.or('insights.figure.${figure.key}', figure.key), style: quiet),
+                      // Left to right whichever way the page runs: without the isolation a
+                      // currency code or a minus sign lands at the wrong end of the figure.
+                      Directionality(
+                        textDirection: _inWords(strings, figure.value) == null
+                            ? TextDirection.ltr
+                            : Directionality.of(context),
+                        child: Text(
+                          _inWords(strings, figure.value) ?? figure.value,
+                          style: context.type.titleSmall,
+                        ),
                       ),
                     ],
                   ),
-                  Text(prose(insight.title), style: context.type.titleLarge),
-                ],
-              ),
+              ],
             ),
-          ],
-        ),
-        const SizedBox(height: 4),
-        Text(
-          prose(insight.body),
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colors.muted),
-        ),
-
-        if (figures.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          const Divider(height: 1),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 20,
-            runSpacing: 10,
-            children: [
-              for (final figure in figures)
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      strings.or('insights.figure.${figure.key}', figure.key),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-                    ),
-                    const SizedBox(height: 2),
-                    // Left to right whichever way the page runs: without the isolation a
-                    // currency code or a minus sign lands at the wrong end of the figure.
-                    Directionality(
-                      textDirection: inWords(figure.value) == null
-                          ? TextDirection.ltr
-                          : Directionality.of(context),
-                      child: Text(
-                        inWords(figure.value) ?? figure.value,
-                        style: Theme.of(context).textTheme.titleSmall
-                            ?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
-                      ),
-                    ),
-                  ],
-                ),
-            ],
           ),
-        ],
-
-        const SizedBox(height: 6),
-        Wrap(
-          children: [
-            // A finding about one Odoo account leads to that account.
-            if (_accountOf(context, insight) case final follow?)
-              TextButton(onPressed: follow, child: Text(strings('insights.look'))),
-            TextButton(
-              onPressed: () => setState(() => _method = !_method),
-              child: Text(strings('insights.how')),
-            ),
-          ],
-        ),
         if (_method)
-          Text(
-            prose(insight.method),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
+          Padding(
+            padding: const EdgeInsets.only(top: Space.three),
+            child: Text(
+              prose(drawn == null ? insight.method : '${insight.body}\n\n${insight.method}'),
+              style: quiet,
+            ),
           ),
+        const SizedBox(height: Space.two),
 
         // What the owner decided. A finding is a computation; a decision is theirs, and the
         // same choice pressed again withdraws it. Only offered where the finding carries
         // the period and scope the server files a decision against.
-        if (insight.periodStart != null && insight.periodEnd != null) ...[
-          const SizedBox(height: 6),
+        if (isFirst && mayDecide)
           Wrap(
-            spacing: 8,
+            spacing: Space.two,
             children: [
-              for (final choice in ['saved', 'follow_up', 'dismissed'])
+              for (final (choice, _) in _choices)
                 ChoiceChip(
                   label: Text(strings('insights.decision.$choice')),
                   selected: insight.decision?.state == choice,
@@ -529,14 +577,174 @@ class _FindingState extends State<_Finding> {
                 ),
             ],
           ),
-          if (insight.decision case final InsightDecision decided) ...[
-            const SizedBox(height: 6),
-            Text(
-              strings.or('insights.decision.is.${decided.state}', decided.state),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.subtle),
+        // On one line where both have room, and under one another where not.
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Transform.translate(
+              // The words stand under the words above them, and not their button.
+              offset: Offset(rtl ? Space.three : -Space.three, 0),
+              child: Wrap(
+                children: [
+                  // A finding about one Odoo account leads to that account.
+                  if (follow != null) WordLink.on(strings('insights.look'), onPressed: follow),
+                  Act(
+                    strings('insights.how'),
+                    kind: ActKind.plain,
+                    after: _method ? Signs.up : Signs.down,
+                    onPressed: () => setState(() => _method = !_method),
+                  ),
+                ],
+              ),
+            ),
+            if (!isFirst && mayDecide)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final (choice, sign) in _choices)
+                    Semantics(
+                      selected: insight.decision?.state == choice,
+                      child: RoundAct(
+                        sign,
+                        ground: shades.tile.withValues(alpha: 0),
+                        isChosen: insight.decision?.state == choice,
+                        says: strings('insights.decision.$choice'),
+                        onPressed: () => widget.onDecide(insight, choice),
+                      ),
+                    ),
+                ],
+              ),
+          ],
+        ),
+        if (insight.decision case final InsightDecision decided)
+          Text(strings.or('insights.decision.is.${decided.state}', decided.state), style: quiet),
+      ],
+    );
+  }
+
+  static const _choices = [
+    ('saved', Signs.bookmark),
+    ('follow_up', Signs.clock),
+    ('dismissed', Signs.close),
+  ];
+
+  /// What the two amounts are drawn with.
+  static const _drawn = {'current', 'previous', 'as_at', 'previously_as_at'};
+}
+
+/// Which way it went: a filled triangle, or a flag where nothing rose or fell. The word stands in the title beside it.
+class _Way extends StatelessWidget {
+  const _Way(this.way, {required this.hue});
+
+  final String way;
+  final HueStep Function(Spectrum hues) hue;
+
+  @override
+  Widget build(BuildContext context) {
+    final arrow = switch (way) {
+      'up' => '▲',
+      'down' => '▼',
+      _ => null,
+    };
+    if (arrow == null) return SignMark(Signs.flag, size: 44, hue: hue);
+    final own = hue(context.hues);
+
+    return ExcludeSemantics(
+      child: Container(
+        width: 44,
+        height: 44,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: Color.lerp(context.shades.tile, own.hue, 0.2),
+          borderRadius: BorderRadius.circular(Corner.small),
+        ),
+        child: Text(
+          arrow,
+          textScaler: TextScaler.noScaling,
+          style: context.type.headlineSmall?.copyWith(color: own.ink, height: 1),
+        ),
+      ),
+    );
+  }
+}
+
+final _amount = RegExp(r'^(-?[\d,]+(?:\.\d+)?) [A-Z]{3}$');
+
+/// The two amounts a finding compares, now and before, where it compares two of one currency and neither is below
+/// nought.
+(Decimal, Decimal)? twoAmountsOf(Insight one) {
+  Decimal? amount(String key) {
+    final text = one.figures.where((own) => own.key == key).firstOrNull?.value ?? '';
+    final found = _amount.firstMatch(text)?.group(1);
+
+    return found == null ? null : Decimal.tryParse(found.replaceAll(',', ''));
+  }
+
+  final (now, was) = (amount('current'), amount('previous'));
+
+  return now == null || was == null || now.negative || was.negative ? null : (now, was);
+}
+
+/// The two amounts of the first finding, each as the server wrote it over a bar as long as it is.
+class _TwoAmounts extends StatelessWidget {
+  const _TwoAmounts(this.each, {required this.insight});
+
+  final (Decimal, Decimal) each;
+  final Insight insight;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    String? of(String key) => insight.figures.where((one) => one.key == key).firstOrNull?.value;
+    final (now, was) = (double.parse('${each.$1}'), double.parse('${each.$2}'));
+    final most = math.max(now, was);
+    Widget bar(String name, String? day, String says, double value, {required bool isNow}) =>
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 6,
+          children: [
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.end,
+              spacing: Space.three,
+              children: [
+                Text(
+                  [
+                    name,
+                    if (day != null) Formats(strings.locale.languageCode).date(day),
+                  ].join('  ·  '),
+                  style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+                ),
+                Text(
+                  says,
+                  textDirection: TextDirection.ltr,
+                  style: isNow ? context.type.titleLarge : context.type.titleSmall,
+                ),
+              ],
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: FractionallySizedBox(
+                widthFactor: most == 0 ? 0.02 : math.max(0.02, value / most),
+                child: Container(
+                  height: isNow ? 26 : 14,
+                  decoration: BoxDecoration(
+                    color: isNow ? context.shades.bone : context.shades.text3,
+                    borderRadius: BorderRadius.circular(Corner.mark),
+                  ),
+                ),
+              ),
             ),
           ],
-        ],
+        );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.three,
+      children: [
+        bar(strings('current.now'), of('as_at'), of('current')!, now, isNow: true),
+        bar(strings('current.was'), of('previously_as_at'), of('previous')!, was, isNow: false),
       ],
     );
   }

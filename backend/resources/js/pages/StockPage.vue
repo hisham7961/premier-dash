@@ -35,7 +35,7 @@
  * what they do. It also said the wrong thing: the server leaves out items with nothing on the shelf unless it is asked
  * otherwise, so the switch stood unpressed over a list that was already narrowed.
  */
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import NothingFound from '../components/records/NothingFound.vue';
 import PageBody from '../components/PageBody.vue';
@@ -45,10 +45,11 @@ import UiField from '../components/UiField.vue';
 import UiInput from '../components/UiInput.vue';
 import UiSelect from '../components/UiSelect.vue';
 import SegmentedTabs from '../components/SegmentedTabs.vue';
-import Beads from '../components/records/Beads.vue';
+import Shelves from '../components/records/Shelves.vue';
 import HeadFigure from '../components/records/HeadFigure.vue';
 import Party from '../components/records/Party.vue';
 import DataTable from '../components/DataTable.vue';
+import ColumnsMenu from '../components/records/ColumnsMenu.vue';
 import TablePager from '../components/TablePager.vue';
 import StatusChip from '../components/StatusChip.vue';
 import MoneyText from '../components/MoneyText.vue';
@@ -59,6 +60,8 @@ import Register from '../components/layout/Register.vue';
 import StockItemRow from '../components/inventory/StockItemRow.vue';
 import { analytics, records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
+import { useShownColumns } from '../composables/useShownColumns.js';
+import { useComing } from '../composables/useComing.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useCounts } from '../composables/useCounts.js';
 import { useListQuery } from '../composables/useListQuery.js';
@@ -247,6 +250,10 @@ const lotColumns = computed(() => [
     { key: 'quantity', label: t('stock.quantity'), sortable: true, align: 'end', numeric: true },
 ]);
 
+/** The columns of the two tables; the list of items is not one. */
+const tableColumns = computed(() => (tab.value === 'lots' ? lotColumns.value : balanceColumns.value));
+const choice = useShownColumns(() => `stock.${tab.value}`, tableColumns, () => meta.value?.sort);
+
 const DEFAULT_SORT = {
     items: { sort: 'quantity', direction: 'desc' },
     balances: { sort: 'quantity', direction: 'desc' },
@@ -298,17 +305,24 @@ const expired = useResource((signal) => records.lots({ expired_only: 1, per_page
 const expiredCount = computed(() => expired.data.value?.meta?.total ?? null);
 
 /*
- * The three views drawn as what they are made of, one bead for a line of each: pressed, one of them is the view that is read. Among the
- * batches those past their day are apart. What the stock is worth stands beside it for whoever may see a valuation.
+ * What lies in each warehouse, drawn as its shelves: a box for a line of stock, by the server's own count of the lines there. A shelf is
+ * pressed to read that warehouse; the batches have no warehouse to be asked by, so there the press goes on to the places. How many rows each
+ * of the three views holds stands in its name.
  */
+const MOST_PLACES = 8;
 const all = { items: useCounts(records.stockByItem, { n: {} }), balances: useCounts(records.balances, { n: {} }), lots: useCounts(records.lots, { n: {} }) };
-const groups = computed(() => [['items', 'amber'], ['balances', 'teal'], ['lots', 'sky']].map(([key, hue]) => ({
-    key, hue, name: tabs.value.find(({ value }) => value === key).label, held: all[key].counts.value.n,
-    part: key === 'lots' ? { held: expiredCount.value, hue: 'coral', name: t('inventory.expired') } : null,
-})).filter(({ held }) => held !== null));
-const drawnView = computed({ get: () => tab.value, set: (key) => { if (key && key !== tab.value) switchTab(key); } });
+const views = computed(() => tabs.value.map(({ value, label }) => { const n = all[value].counts.value.n; return { value, label: n === null ? label : `${label} \u2068${formatNumber(n, { locale: locale.value, decimals: 0 })}\u2069` }; }));
+const lies = useResource((signal) => Promise.all(warehouseRows.value.slice(0, MOST_PLACES).map(async ({ id }) => ({ id: String(id), held: (await records.balances({ warehouse_id: id, per_page: 1 }, signal)).meta?.total ?? null }))));
+watch(warehouseRows, (found) => { if (found.length > 0) lies.load(); });
+const shelves = computed(() => (lies.data.value ?? []).map(({ id, held }) => ({ key: id, name: warehouseOptions.value.find(({ value }) => value === id)?.label ?? id, held })));
+const shelf = computed({
+    get: () => (query.warehouse_id ? String(query.warehouse_id) : null),
+    set: (id) => { if (tab.value === 'lots') switchTab('balances'); setFilter('warehouse_id', id); },
+});
 const position = useResource((signal) => analytics.inventory({ ...filters.query, range: 'this_year' }, signal));
 const worth = computed(() => (auth.can('inventory.view_valuation') ? position.data.value?.data?.position?.stock_value ?? null : null));
+
+const isComing = useComing(expired, position, warehouses, lies);
 
 function choose(key) {
     if (key === 'expired' && tab.value !== 'lots') switchTab('lots');
@@ -368,13 +382,15 @@ onMounted(() => {
             :exception="{ key: 'expired', label: t('inventory.pastDate'), held: expiredCount, lens: 'expired' }"
             :lenses="lenses"
             :on="on"
+            opening="across"
+            :coming="isComing"
             :drawn="t('records.inStock')"
             @lens="choose"
         >
-            <template v-if="groups.length" #drawing><Beads v-model="drawnView" :label="t('records.inStock')" :groups="groups" :deep="7" picks always :each="(n) => t('records.eachBead', { n })" /></template>
-            <template v-if="groups.length && worth" #second><HeadFigure :label="t('stock.value')" :metric="worth" /></template>
+            <template v-if="shelves.length" #drawing><Shelves v-model="shelf" :label="t('records.inStock')" :places="shelves" :each="(n) => tn('records.eachBox', n)" /></template>
+            <template v-if="worth" #second><HeadFigure :label="t('stock.value')" :metric="worth" /></template>
 
-            <template #views><SegmentedTabs class="views" :model-value="tab" :options="tabs" :aria-label="t('stock.pageTitle')" @update:model-value="switchTab" /></template>
+            <template #views><SegmentedTabs class="views" :model-value="tab" :options="views" :aria-label="t('stock.pageTitle')" @update:model-value="switchTab" /></template>
             <template #bar>
                 <FilterBar>
                     <UiField :label="t('app.search')">
@@ -400,6 +416,7 @@ onMounted(() => {
                             @update:model-value="setSort({ sort: $event, direction: 'desc' })"
                         />
                     </UiField>
+                    <ColumnsMenu v-if="tab !== 'items'" :choice="choice" />
                 </FilterBar>
             </template>
 
@@ -433,7 +450,7 @@ onMounted(() => {
 
             <DataTable
                 v-else
-                :columns="tab === 'balances' ? balanceColumns : lotColumns"
+                :columns="choice.shown.value"
                 :rows="rows"
                 :sort="meta?.sort"
                 :direction="meta?.direction"

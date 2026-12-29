@@ -31,6 +31,7 @@ import DataTable from '../../components/DataTable.vue';
 import AskOnce from '../../components/legal/AskOnce.vue';
 import FactList from '../../components/legal/FactList.vue';
 import FoldedPart from '../../components/legal/FoldedPart.vue';
+import Gripping from '../../components/layout/Gripping.vue';
 import DataLoom from '../../components/access/DataLoom.vue';
 import Sheet from '../../components/layout/Sheet.vue';
 import SheetPart from '../../components/layout/SheetPart.vue';
@@ -229,7 +230,21 @@ const isWell = ({ state }) => state === 'fresh' || state === 'healthy';
 const onTime = computed(() => steps.value.filter(isWell).length);
 /** The same for the drawing of what comes in: on time, late, failing, or never here. */
 const LOOM = { fresh: 'on', healthy: 'on', failing: 'wrong', never: 'never', never_synced: 'never' };
-const loom = computed(() => (payload.value?.steps ?? []).map(({ step_key: key, state }) => ({ key, state: LOOM[state] ?? 'late' })));
+/** The matters what is read is about, by the first part of the name Odoo gives the table. */
+const MATTERS = [['money', /^account\./], ['sales', /^(sale|crm)\./], ['purchases', /^purchase\./], ['goods', /^(stock|product|uom)\./], ['people', /./]];
+const matterOf = (model) => MATTERS.find(([, holds]) => holds.test(model ?? ''))?.[0] ?? 'people';
+const loom = computed(() => {
+    const all = (payload.value?.steps ?? []).map(({ step_key: key, model, state }) => ({ key, name: stepName(key), matter: matterOf(model), state: LOOM[state] ?? 'late' }));
+
+    return MATTERS.map(([key]) => ({ key, name: t(`admin.sync.matters.${key}`), sets: all.filter(({ matter }) => matter === key) })).filter(({ sets }) => sets.length > 0);
+});
+/** The ones whose last success is furthest back, the never-read before all others. */
+const longest = computed(() => {
+    if (meta.value?.overall === 'healthy') return [];
+    const waited = ({ seconds_since_success: age }) => age ?? Number.POSITIVE_INFINITY;
+
+    return steps.value.filter((step) => !isWell(step)).sort((a, b) => waited(b) - waited(a)).slice(0, NAMED);
+});
 const loomWords = computed(() => ({ on: t('admin.sync.onTime'), late: t('admin.sync.stale'), wrong: t('admin.sync.failing'), never: t('admin.sync.never_synced') }));
 /** Seconds since anything of this account arrived, or null where nothing ever did. */
 const newest = computed(() => {
@@ -237,10 +252,8 @@ const newest = computed(() => {
 
     return ages.length ? Math.min(...ages) : null;
 });
-const late = computed(() => meta.value?.stale_steps ?? []);
-/** So many names are read in a sentence. */
-const NAMED = 5;
-const wrong = computed(() => blocking.value !== null || dominantFailure.value !== null || (meta.value?.overall !== 'healthy' && late.value.length > 0));
+/** So many names are taken in at a glance; the table under it holds them all. */
+const NAMED = 3;
 
 /** What is known of the account itself. That it is read live and answers is the usual state, and is said by the figure. */
 const about = computed(() => {
@@ -396,8 +409,9 @@ onMounted(async () => {
         <StateBlock v-else-if="!payload" state="loading" :rows="5" />
 
         <template v-else>
-            <div class="first">
-                <Tile :title="accountOptions.length > 1 ? t('admin.sync.account') : payload.connection?.name ?? t('admin.sync.account')" rank="lead" :wide="wrong ? 8 : 12">
+            <Gripping form="step" :wide="8" :rows="[230, 180]">
+                <template #lead="{ grips }">
+                <Tile :title="accountOptions.length > 1 ? t('admin.sync.account') : payload.connection?.name ?? t('admin.sync.account')" rank="lead" :wide="12" :grips="grips">
                     <!--
                         Which account this page is about. Drawn only when more than one is connected: with one, every figure
                         below is already about it.
@@ -415,13 +429,12 @@ onMounted(async () => {
                     </template>
 
                     <div class="comes">
-                        <div>
+                        <div class="comes__says">
                             <p class="lead"><bdi>{{ n(onTime) }}</bdi><span class="lead__of">{{ t('admin.sync.ofAll', { total: n(steps.length) }) }}</span></p>
                             <p>{{ t('admin.sync.onTime') }}</p>
-                            <p class="quiet">{{ newest === null ? t('admin.sync.diagnosis.neverSynchronised') : t('admin.sync.newest', { age: formatAge(newest, tn) }) }}</p>
-                            <AccountHealth class="health" :health="payload.connection?.health" />
+                            <p>{{ newest === null ? t('admin.sync.diagnosis.neverSynchronised') : t('admin.sync.newest', { age: formatAge(newest, tn) }) }}</p>
                         </div>
-                        <DataLoom v-if="loom.length > 0" :sets="loom" :words="loomWords" />
+                        <DataLoom v-if="loom.length > 0" :groups="loom" :words="loomWords" />
                     </div>
 
                     <template #foot>
@@ -429,39 +442,40 @@ onMounted(async () => {
                             <UiButton variant="primary" :loading="running" :disabled="!!activeRun" :title="t('admin.sync.control.incrementalHint')" @click="runNow">{{ t('admin.sync.control.incremental') }}</UiButton>
                             <UiButton v-if="failedSteps.length" :loading="running" :disabled="!!activeRun" @click="retryFailed">{{ t('admin.sync.retryFailed', { n: failedSteps.length }) }}</UiButton>
                         </div>
-                        <FactList :facts="about" class="about" />
                     </template>
                 </Tile>
+                </template>
+                <template #beside="{ grips }">
 
                 <!-- Nothing is read until this is done, by hand or on schedule. The rest below follows from it. -->
-                <Tile v-if="blocking" rank="signal" :title="t('admin.sync.diagnosis.blockedTitle')" :wide="4">
+                <Tile v-if="blocking" rank="signal" :title="t('admin.sync.diagnosis.blockedTitle')" :wide="12" :grips="grips">
                     <p class="wrong">{{ said(blocking.step_title) }}</p>
                     <p>{{ said(blocking.reason_text) }}</p>
-                    <template v-if="auth.can('admin.manage_odoo')" #foot><UiButton variant="primary" @click="router.push(setupLink)">{{ t('admin.sync.diagnosis.open') }}</UiButton></template>
+                    <UiButton v-if="auth.can('admin.manage_odoo')" class="acts--foot" variant="primary" @click="router.push(setupLink)">{{ t('admin.sync.diagnosis.open') }}</UiButton>
                 </Tile>
                 <!-- One cause, said once: how many data sets are on it, whether it mends itself, and what to do. -->
-                <Tile v-else-if="dominantFailure" rank="signal" :title="t('admin.sync.diagnosis.failingTitle')" :wide="4">
+                <Tile v-else-if="dominantFailure" rank="signal" :title="t('admin.sync.diagnosis.failingTitle')" :wide="12" :grips="grips">
                     <p class="wrong">{{ said(dominantFailure.title) }}</p>
                     <p>{{ tn('admin.sync.diagnosis.datasets', dominantFailure.datasets, { n: dominantFailure.datasets }) }}. {{ t(`admin.sync.diagnosis.${dominantFailure.permanent ? 'permanent' : 'transient'}`) }}.</p>
                     <p>{{ t('admin.sync.diagnosis.whatToDo') }}: {{ said(dominantFailure.fix) }}</p>
                     <!-- The evidence that advice points at, already redacted where it is stored. -->
-                    <template v-if="evidence.length" #foot>
-                        <details class="evidence">
+                        <details v-if="evidence.length" class="evidence at-foot">
                             <summary>{{ t('admin.sync.diagnosis.message') }}</summary>
                             <dl><div v-for="one in evidence" :key="one.key"><dt>{{ one.label }}</dt><dd><bdi>{{ one.value }}</bdi></dd></div></dl>
                         </details>
-                    </template>
                 </Tile>
-                <Tile v-else-if="wrong" hue="amber" :title="t('admin.sync.stale')" :wide="4">
-                    <!-- Few are named. Many are counted, because the table under it begins with them. -->
-                    <p v-if="late.length <= NAMED">{{ formatList(late.map(stepName), locale) }}</p>
-                    <template v-else>
-                        <p class="lead"><bdi>{{ n(late.length) }}</bdi></p>
-                        <p>{{ t('admin.sync.lateFirst') }}</p>
-                    </template>
-                    <template v-if="staleAfter" #foot><p class="quiet">{{ staleAfter }}</p></template>
+                <!-- Which of them have waited longest. How many are late stands in the figure that leads. -->
+                <Tile v-else-if="longest.length" hue="amber" :title="t('admin.sync.latest')" :wide="12" :grips="grips">
+                    <ol class="latest"><li v-for="row in longest" :key="row.step_key"><span>{{ stepName(row.step_key) }}</span><bdi>{{ row.seconds_since_success === null ? t('admin.sync.never_synced') : formatAge(row.seconds_since_success, tn) }}</bdi></li></ol>
+                    <p v-if="staleAfter" class="at-foot">{{ staleAfter }}</p>
                 </Tile>
-            </div>
+                <Tile v-else hue="teal" :title="t('admin.sync.healthy')" :wide="12" :grips="grips"><p>{{ newest === null ? '' : t('admin.sync.newest', { age: formatAge(newest, tn) }) }}</p></Tile>
+                </template>
+                <Tile :title="t('admin.sync.account')" :period="payload.connection?.name" :wide="12">
+                    <AccountHealth :health="payload.connection?.health" />
+                    <FactList :facts="about" />
+                </Tile>
+            </Gripping>
 
             <!--
                 Processed is not succeeded. `steps_done` counts the data sets that finished, failures included, which is progress
@@ -591,21 +605,23 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.first { display: grid; gap: var(--space-2); }
+.at-foot { align-self: start; margin: auto 0 0; padding-block-start: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
+p:has(+ .at-foot) { margin-block-end: var(--space-3); }
 .comes { display: grid; gap: var(--space-5); }
-@media (min-width: 900px) { .comes { grid-template-columns: minmax(12rem, 1fr) minmax(0, 3fr); align-items: center; } }
-@media (min-width: 1100px) { .first { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
-.first p { margin: 0; line-height: var(--leading-body); }
-.first p + p { margin-block-start: var(--space-1); }
+@media (min-width: 900px) { .comes { grid-template-columns: minmax(10rem, 1fr) minmax(0, 4fr); align-items: center; } }
+.comes p, .wrong, .wrong ~ p { margin: 0; line-height: var(--leading-body); }
+.comes p + p, .wrong ~ p { margin-block-start: var(--space-1); }
 .pick { width: auto; min-width: 180px; }
-.first .lead { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.comes .lead { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .lead__of { font-size: var(--type-3); font-weight: 400; color: var(--text-3); }
 .quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.health { margin-block-start: var(--space-4); }
-.about { margin-block-start: var(--space-5); }
+.latest { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.latest li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-3); font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.latest bdi { font-size: var(--type-1); font-weight: var(--weight-text); }
 .wrong { font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .acts--after { margin-block-start: var(--space-4); }
+.acts--foot { align-self: start; margin-block-start: auto; }
 .evidence summary { min-height: 32px; font-size: var(--type-1); cursor: pointer; }
 .evidence dl { display: grid; gap: var(--space-2); margin: var(--space-2) 0 0; font-size: var(--type-1); }
 .evidence dd { margin: 0; overflow-wrap: anywhere; }

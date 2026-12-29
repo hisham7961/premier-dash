@@ -102,7 +102,7 @@ const views = computed(() => VIEWS.map((value) => ({ value, label: word(`views.$
 <template>
   <section class="bar" :class="{ 'bar--wide': page.drawn }" :aria-label="word('label')">
     <div v-if="isAboutAnOffice" class="bar__one">
-      <div class="bar__pill"><label :for="officeId">{{ word('office') }}</label><UiSelect :id="officeId" :model-value="keyOf(store.office)" :options="options" @update:model-value="choose" /></div>
+      <div class="bar__pill"><label :for="officeId">{{ word('office') }}</label><UiSelect :id="officeId" :model-value="keyOf(store.office)" :options="options" @update:model-value="choose" /><span aria-hidden="true" class="bar__caret bar__caret--over" /></div>
       <p v-if="isGroup" class="bar__what">{{ word('groupOf', { companies: formatList(store.office.companies.map((one) => asWritten(nameOf(one))), locale) }) }}</p>
     </div>
     <div v-if="takes.length > 0" class="bar__one bar__pill">
@@ -136,13 +136,24 @@ const views = computed(() => VIEWS.map((value) => ({ value, label: word(`views.$
 .bar__pill :focus-visible { outline: none; }
 .bar__words { min-width: 0; overflow-wrap: anywhere; }
 .bar__caret { flex: none; inline-size: 7px; block-size: 7px; margin-inline: var(--space-1) var(--space-2); margin-block-start: calc(-1 * var(--space-1)); border: solid var(--text-3); border-width: 0 1.8px 1.8px 0; rotate: 45deg; }
+.bar__caret--over { display: none; }
 .bar__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-height: 44px; margin-inline-start: auto; }
 @media (max-width: 899px) { .bar { padding-inline: var(--space-4); } }
 @media (max-width: 599px) {
-    .bar__one { flex: 1 1 100%; }
+    /* The office and what the page is narrowed to share a row. A long name goes on in a second line, and the mark stands beside it. */
+    .bar { align-items: stretch; }
+    .bar__one { flex: 5 1 0; }
+    .bar__one.bar__pill { flex: 3 1 0; }
+    .bar__one > .bar__pill { height: 100%; }
+    .bar__one:only-of-type { flex: 1 1 100%; }
     .bar__pill { flex-wrap: wrap; padding: var(--space-2) 0 0 0; border-radius: var(--corner-tile); }
     .bar__pill label { flex-basis: 100%; padding-inline: var(--space-4); font-size: var(--type-0); line-height: var(--leading-body); }
-    .bar__pill :deep(select), .bar__open { min-height: 36px; padding-inline: var(--space-4) var(--space-4); font-size: var(--type-1); }
+    .bar__pill { align-content: start; }
+    .bar__pill :deep(select), .bar__open { min-height: 40px; padding-block: 0 var(--space-1); padding-inline: var(--space-4) var(--space-3); font-size: var(--type-1); line-height: var(--leading-head); white-space: normal; }
+    .bar__pill :deep(select) { padding-inline-end: var(--space-6); background-image: none; }
+    .bar__pill :deep(select::picker-icon) { display: none; }
+    .bar__pill:has(.bar__caret--over) { position: relative; }
+    .bar__caret--over { display: block; position: absolute; inset-block-end: 24px; inset-inline-end: var(--space-3); pointer-events: none; }
     .bar__acts { flex: 1 1 100%; justify-content: space-between; }
 }
 </style>

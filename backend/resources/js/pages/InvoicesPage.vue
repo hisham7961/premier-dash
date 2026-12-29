@@ -4,9 +4,10 @@
  *
  * The question: what is owed to this business, which of it is late, and what is this document?
  *
- * What leads is how much of the register is overdue — the server counts it under a filter it already takes — and not
- * the first page of rows. A row carries what is still outstanding on the document, in the document's own currency,
- * and the day it fell due; where the server itself counted days overdue, that is the row's one word.
+ * What leads is what is owed, by its age across the whole width, and beside it how many are overdue — the server counts
+ * them under a filter it already takes. A row carries what the document comes to and what is still outstanding on it
+ * where that differs, in the document's own currency, the day the list is sorted by and the day it is due; where the
+ * server itself counted days overdue, that is the row's one word.
  *
  * Two currencies are in play and neither list nor record puts them in one column: the document total is what the
  * invoice itself shows, and the signed total is Odoo's own conversion into the company's currency with the sign that
@@ -18,6 +19,7 @@
  */
 import { computed, onMounted, watch } from 'vue';
 import NothingFound from '../components/records/NothingFound.vue';
+import RecordAway from '../components/records/RecordAway.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import FilterBar from '../components/legal/FilterBar.vue';
@@ -30,12 +32,14 @@ import Register from '../components/layout/Register.vue';
 import RowLine from '../components/layout/RowLine.vue';
 import HeadFigure from '../components/records/HeadFigure.vue';
 import InvoiceRecord from '../components/records/InvoiceRecord.vue';
-import Lanes from '../components/records/Lanes.vue';
+import PartsBand from '../components/records/PartsBand.vue';
+import SortField from '../components/SortField.vue';
 import StateBlock from '../components/StateBlock.vue';
 import TablePager from '../components/TablePager.vue';
 import CompanyChip from '../components/CompanyChip.vue';
 import { analytics, records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
+import { useComing } from '../composables/useComing.js';
 import { useListQuery } from '../composables/useListQuery.js';
 import { useOpened } from '../composables/useOpened.js';
 import { useCompanyChips } from '../composables/companyChips.js';
@@ -43,8 +47,8 @@ import { useAuthStore } from '../stores/auth.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
-import { formatDate } from '../lib/format.js';
-import { isAvailable } from '../lib/metric.js';
+import { formatDay } from '../lib/format.js';
+import { agesOf } from '../lib/owedByAge.js';
 import { documentAmount, formatDecimal, moneyDecimals } from '../lib/money.js';
 
 const auth = useAuthStore();
@@ -58,7 +62,7 @@ const filters = useFilterStore();
 const terminology = useTerminologyStore();
 terminology.load();
 
-const { query, params, setPage, setPerPage, setFilter, isNarrowed, letAll } = useListQuery({
+const { query, params, setPage, setPerPage, setSort, setFilter, isNarrowed, letAll } = useListQuery({
     defaults: { sort: 'date', direction: 'desc' },
     aside: ['open'],
     onChange: () => load(),
@@ -83,8 +87,7 @@ const lateCount = computed(() => late.data.value?.meta?.total ?? null);
  */
 const owed = useResource((signal) => analytics.finance({ ...filters.query, range: 'this_year' }, signal));
 const capital = computed(() => owed.data.value?.data?.working_capital ?? null);
-const AGES = [['current', 'azure'], ['overdue_1_30', 'amber'], ['overdue_31_60', 'amber'], ['overdue_61_90', 'coral'], ['overdue_90_plus', 'coral']];
-const ages = computed(() => (capital.value?.receivables_ageing ? AGES.map(([key, hue]) => ({ key, hue, name: t(`finance.${key === 'current' ? 'ageingCurrent' : key}`), value: isAvailable(capital.value.receivables_ageing[key]) ? capital.value.receivables_ageing[key].value : null })) : []));
+const ages = computed(() => agesOf(capital.value?.receivables_ageing, t));
 const short = (value) => (value === null || value === undefined ? '–' : formatDecimal(String(value), { decimals: 1, locale: locale.value, compact: true }));
 
 /*
@@ -128,6 +131,16 @@ const paymentOptions = computed(() => [
     ...['not_paid', 'partial', 'in_payment', 'paid', 'reversed', 'blocked'].map((key) => ({ value: key, label: t(`invoices.paymentStates.${key}`) })),
 ]);
 
+/** The orders the endpoint takes. The rows are lines, so what was a heading to press stands in the bar. */
+const sorts = computed(() => [
+    { key: 'date', label: t('invoices.date') },
+    { key: 'due_date', label: t('invoices.dueDate') },
+    { key: 'amount', label: t('invoices.total') },
+    { key: 'outstanding', label: t('invoices.outstanding') },
+    { key: 'customer', label: terminology.term('customer', t('invoices.customer')), first: 'asc' },
+    { key: 'number', label: t('invoices.number') },
+]);
+
 /* What the server says is in this list and what its amounts are. Said in the reader's language; the endpoint words `signed_amounts` in both and the shorter sentence here says what the columns are. */
 const notes = computed(() => [
     meta.value?.state ? t('invoices.included', { states: t(`invoices.states.${meta.value.state}`, {}, meta.value.state) }) : null,
@@ -140,11 +153,24 @@ const notes = computed(() => [
  * applied, so the word for what kind of document it is stands there instead.
  */
 const standingOf = (row) => [
-    row.is_credit_note ? { word: t('invoices.creditNote'), rests: true } : (row.days_overdue ? tn('invoices.daysOverdue', row.days_overdue) : null),
+    row.is_credit_note ? { word: t('invoices.creditNote'), rests: true } : (row.days_overdue ? { word: tn('invoices.daysOverdue', row.days_overdue), hue: 'coral' } : null),
 ].filter(Boolean);
 
-/** How far it is settled, as one short bar. The word is Odoo's own and is read aloud. */
-const SETTLED_AT = { paid: 'done', in_payment: 'part', partial: 'part' };
+/** How far it is settled: Odoo's own word, with a short bar before it. */
+const SETTLED_AT = { paid: 'done', in_payment: 'part', partial: 'part', reversed: 'off', invoicing_legacy: 'off' };
+const goneOf = (row) => (row.payment_state ? [{ word: t(`invoices.paymentStates.${row.payment_state}`, {}, row.payment_state), at: SETTLED_AT[row.payment_state] ?? 'none' }] : []);
+
+/*
+ * The leaf of a row is the day the list is sorted by, and the other of its two days stands in words: the day it is due where the list goes by
+ * the day it was raised, and the day it was raised where the list goes by what is due.
+ */
+const byDue = computed(() => query.sort === 'due_date');
+const leafOf = (row) => (byDue.value ? row.due_date : row.invoice_date);
+const said = (word, day) => (day ? t(`invoices.${word}`, { when: formatDay(day, locale.value) }) : null);
+/** What is still open on it stands under what it comes to where the two are not the same. */
+const isPartOpen = (row) => row.amount_outstanding !== null && row.amount_outstanding !== undefined && Number(row.amount_outstanding) !== 0 && Number(row.amount_outstanding) !== Number(row.amount_total);
+
+const isComing = useComing(owed, late);
 
 const opened = useOpened('open', (id) => records.invoice(id));
 const invoice = computed(() => opened.data.value?.data ?? null);
@@ -172,10 +198,12 @@ watch(() => filters.query, () => owed.load(), { deep: true });
             :exception="{ key: 'overdue', label: t('invoices.overdue'), held: lateCount, lens: 'overdue' }"
             :lenses="lenses"
             :on="on"
-            :drawn="t('records.owedByAge', { currency: capital?.receivables?.currency ?? '' })"
+            opening="across"
+            :coming="isComing"
+            :drawn="capital?.receivables?.currency ? t('records.owedByAge', { currency: capital.receivables.currency }) : null"
             @lens="choose"
         >
-            <template v-if="ages.length" #drawing><Lanes :label="t('records.owedByAge', { currency: capital?.receivables?.currency ?? '' })" :items="ages" :say="short" /></template>
+            <template v-if="ages.length" #drawing><PartsBand :label="t('records.owedByAge', { currency: capital?.receivables?.currency ?? '' })" :items="ages" :say="short" /></template>
             <template v-if="ages.length && capital?.receivables" #second><HeadFigure :label="t('records.owedInAll')" :metric="capital.receivables" /></template>
             <template #bar>
                 <FilterBar>
@@ -188,6 +216,7 @@ watch(() => filters.query, () => owed.load(), { deep: true });
                     <UiField :label="t('invoices.paymentState')">
                         <UiSelect :model-value="query.payment_state ?? ''" :options="paymentOptions" @update:model-value="setFilter('payment_state', $event)" />
                     </UiField>
+                    <SortField :sort="query.sort" :direction="query.direction" :fields="sorts" @sort="setSort" />
                 </FilterBar>
             </template>
 
@@ -203,15 +232,16 @@ watch(() => filters.query, () => owed.load(), { deep: true });
                         :name="item.customer?.name ?? '—'"
                         :name-label="terminology.term('customer', t('invoices.customer'))"
                         :mark="item.number"
-                        :when="item.due_date ? formatDate(item.due_date, locale) : null"
-                        :day="item.due_date"
-                        :gone="SETTLED_AT[item.payment_state] ? [SETTLED_AT[item.payment_state]] : []"
-                        :gone-said="t(`invoices.paymentStates.${item.payment_state}`, {}, item.payment_state ?? '')"
+                        :when="byDue ? said('dueOn', item.due_date) : said('issuedOn', item.invoice_date)"
+                        :day="leafOf(item)"
+                        :also="byDue ? said('issuedOn', item.invoice_date) : said('dueOn', item.due_date)"
+                        :gone="goneOf(item)"
                         :hue="item.is_credit_note ? 'graphite' : 'azure'"
                         :standing="standingOf(item)"
-                        :figure-label="t('invoices.outstanding')"
+                        :figure-label="t('invoices.total')"
                     >
-                        <FigureText :value="documentAmount(item.amount_outstanding, item.is_credit_note)" :currency="item.currency" :decimals="moneyDecimals(item.currency_decimals)" />
+                        <FigureText :value="documentAmount(item.amount_total, item.is_credit_note)" :currency="item.currency" :decimals="moneyDecimals(item.currency_decimals)" />
+                        <template v-if="isPartOpen(item)" #beside>{{ t('invoices.outstanding') }}{{ ' ' }}<FigureText :value="documentAmount(item.amount_outstanding, item.is_credit_note)" :currency="item.currency" :decimals="moneyDecimals(item.currency_decimals)" /></template>
                         <template #under>
                             <CompanyChip v-if="showCompanyChips" :company-id="item.company_id" size="sm" :labelled="false" />
                         </template>
@@ -224,7 +254,7 @@ watch(() => filters.query, () => owed.load(), { deep: true });
                 </template>
 
                 <template #reading="{ item }">
-                    <StateBlock v-if="opened.blocked.value" :state="opened.error.value?.status === 404 ? 'missing' : opened.state.value" @retry="opened.load" />
+                    <RecordAway v-if="opened.blocked.value" kind="invoice" :state="opened.state.value" :error="opened.error.value" :list="t('invoices.title')" @retry="opened.load" @back="opened.open.value = null" />
                     <StateBlock v-else-if="!invoice || String(invoice.id) !== String(item.id)" state="loading" :rows="5" />
                     <InvoiceRecord v-else :invoice="invoice" in-list />
                 </template>

@@ -1,10 +1,15 @@
 <script setup>
-/* What people say of results: what waits for an answer, and what each remark became. Whoever does not teach sees their own. */
+/*
+ * What people say of results: what waits for an answer, and what each remark became. A remark is read beside the list in the words of
+ * whoever said it, and answered there. Whoever does not teach sees their own.
+ */
 import { computed } from 'vue';
 import AcademyTabs from '../../../components/workforce/academy/AcademyTabs.vue';
 import ExerciseForm from '../../../components/workforce/academy/ExerciseForm.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
+import ListAndReading from '../../../components/layout/ListAndReading.vue';
 import NarrowBy from '../../../components/workforce/academy/NarrowBy.vue';
+import RemarkRead from '../../../components/workforce/academy/RemarkRead.vue';
 import RemarkRow from '../../../components/workforce/academy/RemarkRow.vue';
 import TablePager from '../../../components/TablePager.vue';
 import UiButton from '../../../components/UiButton.vue';
@@ -14,13 +19,15 @@ import { useAcademyChoices } from '../../../composables/useAcademyChoices.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useExerciseActs } from '../../../composables/useExerciseActs.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useInAddress } from '../../../composables/useInAddress.js';
 import { useWorkforceApi } from '../../../composables/useWorkforceView.js';
 import { useWorkforceList } from '../../../composables/useWorkforceList.js';
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const word = (key) => t(`workforce.academy.remarks.${key}`);
 const office = useWorkforceApi();
 const list = useWorkforceList((ask, params) => ask('/academy/feedback', params), ['state', 'order', 'deployment_id']);
+const open = useInAddress('open');
 const again = () => list.resource.load();
 const dialog = useDialog(again);
 const { dialog: first, setting, close, forASkill } = useExerciseActs(again);
@@ -56,17 +63,16 @@ const setExercise = (one) => forASkill({
   <WorkforcePage :title="t('workforce.academy.pages.academy')" :subtitle="word('subtitle')">
     <AcademyTabs />
     <NarrowBy :by="by" :list="list" />
-    <WorkforceRegion :title="t('workforce.academy.pages.feedback')" :subtitle="list.meta.value?.may?.teach === false ? word('mine') : null" :quiet="list.meta.value?.may?.teach !== false" :resource="list.resource" :is-empty="(answered) => answered.data.length === 0" :empty="list.isNarrowed.value ? t('workforce.academy.nothingFits') : word('none')" :rows="5">
+    <WorkforceRegion :title="t('workforce.academy.pages.feedback')" :subtitle="list.meta.value?.may?.teach === false ? word('mine') : null" plain :quiet="list.meta.value?.may?.teach !== false" :resource="list.resource" :is-empty="(answered) => answered.data.length === 0" :empty="list.isNarrowed.value ? t('workforce.academy.nothingFits') : word('none')" :rows="5">
       <template v-if="list.isNarrowed.value" #empty><UiButton size="sm" @click="list.clear()">{{ t('workforce.academy.clear') }}</UiButton></template>
-      <ul class="rows"><RemarkRow v-for="one in list.rows.value" :key="one.id" :one="one" @answer="answer(one)" /></ul>
-      <TablePager :meta="list.meta.value" :per-page-options="[25, 50]" @page="(page) => list.set({ page })" @per-page="(size) => list.set({ per_page: size })" />
+      <ListAndReading v-model:chosen="open" :items="list.rows.value" :label="t('workforce.academy.pages.feedback')" :name-of="(one) => one.verdict[locale]">
+        <template #item="{ item }"><RemarkRow :one="item" /></template>
+        <template #reading="{ item }"><RemarkRead :one="item" @answer="answer(item)" /></template>
+        <template #foot><TablePager :meta="list.meta.value" :per-page-options="[25, 50]" @page="(page) => list.set({ page })" @per-page="(size) => list.set({ per_page: size })" /></template>
+      </ListAndReading>
     </WorkforceRegion>
     <LegalDialog :dialog="dialog" />
     <LegalDialog :dialog="first" />
     <ExerciseForm :setting="setting" @close="close" @done="again" />
   </WorkforcePage>
 </template>
-
-<style scoped>
-.rows { list-style: none; margin: 0; padding: 0; }
-</style>

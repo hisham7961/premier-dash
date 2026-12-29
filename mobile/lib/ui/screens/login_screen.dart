@@ -334,7 +334,10 @@ class _TwoFactorScreenState extends State<TwoFactorScreen> {
               _recovery = !_recovery;
               _code.clear();
             }),
-            child: Text(_recovery ? strings('auth.usePassword') : strings('auth.useRecovery')),
+            child: Text(
+              _recovery ? strings('auth.usePassword') : strings('auth.useRecovery'),
+              textAlign: TextAlign.center,
+            ),
           ),
           auth.lastError == 'inRecovery' ? InRecovery(auth: auth) : LostBoth(auth: auth),
           // The way out. This screen is the app's whole `home:`, so there is no
@@ -343,7 +346,11 @@ class _TwoFactorScreenState extends State<TwoFactorScreen> {
           // there is no exit at all.
           TextButton(
             onPressed: auth.busy ? null : auth.cancelTwoFactor,
-            child: Text(strings('auth.backToSignIn')),
+            child: Text(
+              strings('auth.backToSignIn'),
+              textAlign: TextAlign.center,
+              style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
+            ),
           ),
         ],
       ),

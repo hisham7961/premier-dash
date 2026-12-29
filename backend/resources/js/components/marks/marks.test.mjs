@@ -3,9 +3,11 @@
  * one thing and with a giant; its names and figures are there for whoever hears the page; and no path is made of what is no number.
  */
 import assert from 'node:assert/strict';
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { show } from '../../testing/drawings.mjs';
+import { groundOf, HUES } from '../charts/looks.js';
+import { lacks, settled } from './orbit.js';
 import { turned } from './words.js';
 
 const part = async (name) => (await import(`./${name}.vue`)).default;
@@ -23,15 +25,17 @@ const MARKS = {
     Climb: { items, total: '187149.750', before: ['1', '2', '3', '4'], label, ...KD }, Course: { points: up, label, ...KD }, Dial: { value: 72, goal: 80, label },
     DotField: { items: up.map((one, n) => ({ ...one, value: n === 2 ? null : n * 7 })), label }, Hills: { items: parts, label, ...KD }, Hundred: { parts, label }, Legend: { items: parts, ...KD },
     Orbit: { groups: [{ key: 'g', name: 'What runs out?', items: items.map((one, n) => ({ key: one.key, name: one.name, state: n === 2 ? 'none' : 'act', count: n === 2 ? null : n + 1, say: `${n + 1} papers` })) }], states: [{ key: 'act', name: 'Pressing', hue: 'coral' }, { key: 'none', name: 'Not known', hue: null }], label },
+    Abacus: { things: items.map(({ key }) => ({ key })), rows: [{ key: 'late', name: 'Late', say: '2', hue: 'coral', has: ['a', 'c'] }, { key: 'none', name: LONG, say: 'Not known', hue: 'graphite', has: ['d'], isUnsure: true }], label },
     Pair: { now: '12.2', before: '11.2' }, Posts: { items, label, ...KD },
     Ranks: { items: items.map((one, n) => ({ key: one.key, name: one.name, places: [n + 1, n === 2 ? null : 4 - n], say: `${n}K` })), periods: [{ key: 1, name: 'Q1' }, { key: 2, name: 'Q2' }], label },
     Reaches: { items: [{ key: 'a', name: 'Quality', value: 92 }, { key: 'b', name: 'On time', value: 0 }] }, Ring: { parts, label }, Split: { parts, label },
     Stations: { items: ['done', 'late', 'now', 'ahead', 'unknown'].map((state, key) => ({ key, state, name: `Station ${key}`, stateName: state })), label },
     Tiny: { values: ['1', null, '3', '-2'] }, Twin: { items: [{ key: 'a', name: 'January', first: '100', second: '-20', share: '−20%' }, { key: 'b', name: LONG, first: '80', second: null, share: null }], names: ['Sold', 'Profit'], label, ...KD },
+    TaskArc: { items: ['right', 'wrong', 'not_run', 'none'].map((state, key) => ({ key, state, name: `Task ${key}`, stateName: state, group: key > 1 ? 'b' : 'a' })), label },
     Units: { percent: '403.2', label: '403%' },
 };
 /** The fills, which are no drawing. */
-const HELPERS = ['Textures'];
+const HELPERS = ['Stretch', 'Textures'];
 const heard = (page) => `${page.plain()} ${[page.root, ...page.every()].map(({ props }) => props?.['aria-label'] ?? '').join(' ')}`;
 
 test('every drawing without a frame is held here', () => {
@@ -91,4 +95,32 @@ test('a count in a legend is written as a count, and money with its places', asy
     const money = await show(await part('Legend'), { items: [{ key: 'a', name: 'Paid', value: '19', hue: 'azure' }], currency: 'KWD', compact: false });
     assert.match(money.text(), /19\.0/);
     money.close();
+});
+
+test('no body of an orbit lies on another, and each stays in the part of its question', () => {
+    const bodies = [0, 1, 2, 3].flatMap((g) => Array.from({ length: 8 }, (_, n) => ({ key: `${g}${n}`, to: '/there', far: n < 3 ? 150 : n < 6 ? 115 : 80, least: g / 4 + 0.01, most: g / 4 + 0.24, turn: g / 4 + 0.03 + n * 0.02, size: 22 + n * 3 })));
+    const all = settled(bodies);
+    all.forEach((one, a) => {
+        all.slice(a + 1).forEach((other) => assert.ok(lacks(one, other, 0) <= 0.2, `${one.key} lies on ${other.key}`));
+        assert.ok(one.turn >= one.least && one.turn <= one.most, one.key);
+        assert.equal(one.to, '/there', 'where it leads is kept');
+    });
+    assert.deepEqual(settled([]), []);
+});
+
+test('a white word on the ground of a hue can be read, in the dark and in the light', () => {
+    const tokens = readFileSync(new URL('../../../css/tokens.css', import.meta.url), 'utf8'), sheet = readFileSync(new URL('../charts/marks.css', import.meta.url), 'utf8');
+    const read = (texts) => new Map(texts.flatMap((text) => [...text.matchAll(/(--[\w-]+):\s*([^;}]+)/g)].map(([, name, value]) => [name, value.trim()])));
+    const under = (text, isLight) => [...text.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, who]) => who.split(',').some((one) => one.trim() === (isLight ? ":root[data-theme='light']" : ':root'))).map(([, , body]) => body);
+    const dark = read([...under(tokens, false), ...under(sheet, false)]), light = new Map([...dark, ...read([...under(tokens, true), ...under(sheet, true)])]);
+    const colour = (map, value) => { const found = /^var\((--[\w-]+)(?:,\s*(.+))?\)$/.exec(value); return found ? colour(map, map.get(found[1]) ?? found[2]) : value; };
+    const light2 = (hex) => { const [r, g, b] = [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const contrast = (a, b) => { const [x, y] = [light2(a), light2(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+    for (const [theme, map] of [['dark', dark], ['light', light]]) {
+        for (const hue of HUES) {
+            const [ground, ink] = [colour(map, groundOf(hue)), colour(map, `var(--${hue}-on, #ffffff)`)];
+            assert.match(ground, /^#[0-9a-f]{6}$/i, `${theme} ${hue}: ${ground}`);
+            assert.ok(contrast(ground, ink) >= 4.5, `${theme} ${hue}: ${contrast(ground, ink).toFixed(2)} of ${ink} on ${ground}`);
+        }
+    }
 });

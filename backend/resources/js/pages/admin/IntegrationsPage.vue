@@ -2,8 +2,9 @@
 /*
  * Outside services: what this platform sends to somebody else's, to whom, and whether it was ever proven.
  *
- * How many are turned on leads, with the stream that goes to each of them, and the one that needs somebody beside it. Each
- * service has then a tile of its own: how it stands, which key it holds and since when, what may leave with a fault, and its two acts. The address and the key are
+ * How many are turned on leads, with the stream that goes to each of them; what a service does, how it stands and the act
+ * that sets it up stand at the end of its own stream. What may leave with a fault rises into the foot of it, or the one that
+ * needs somebody. A service that is set up has then a tile of its own: which key it holds and since when, and its acts. The address and the key are
  * written in a dialog, because they are written once and not read.
  *
  * The owner asked to connect monitoring without editing a server file, which is the whole reason
@@ -38,7 +39,7 @@ import AskOnce from '../../components/legal/AskOnce.vue';
 import ActDialog from '../../components/legal/ActDialog.vue';
 import FactList from '../../components/legal/FactList.vue';
 import FoldedPart from '../../components/legal/FoldedPart.vue';
-import NoteLine from '../../components/ui/NoteLine.vue';
+import Gripping from '../../components/layout/Gripping.vue';
 import Outlets from '../../components/access/Outlets.vue';
 import Tile from '../../components/layout/Tile.vue';
 import UiField from '../../components/UiField.vue';
@@ -196,14 +197,15 @@ function leaves(provider) {
 
 /* ── What leads ─────────────────────────────────────────────────────────────────────────── */
 
-/** Where all of them agree on that, it is said once and not of each. */
-const noneSet = computed(() => providers.value.length > 0 && providers.value.every((provider) => !provider.is_configured));
 const on = computed(() => providers.value.filter((provider) => provider.is_enabled));
+/** The one that is sent the faults of this platform, where one is set up. */
+const reports = computed(() => providers.value.find((provider) => takesReports(provider) && provider.is_configured && provider.is_enabled) ?? null);
 const waits = computed(() => providers.value.find(isWrong) ?? null);
 
 /** Each of them as the end of a stream. */
 const ends = computed(() => providers.value.map((provider) => ({
     key: provider.provider,
+    provider,
     name: label(provider, 'label'),
     says: provider.last_error_code ? failure(provider) : standing(provider),
     state: !provider.is_configured ? 'none' : provider.last_error_code ? 'wrong' : provider.is_enabled ? 'on' : 'off',
@@ -228,29 +230,45 @@ const problemSaid = computed(() => {
         <StateBlock v-else-if="!data" state="loading" :rows="4" />
 
         <template v-else>
-            <div class="first">
-                <Tile rank="lead" :title="t('admin.integrations.turnedOn')" :wide="waits ? 8 : 12">
-                    <div class="leads">
-                        <div class="leads__says">
-                            <p class="lead big"><bdi>{{ formatNumber(on.length, { locale }) }}</bdi><span class="lead__of">{{ t('admin.sync.ofAll', { total: formatNumber(providers.length, { locale }) }) }}</span></p>
-                            <p>{{ on.length ? formatList(on.map((provider) => label(provider, 'label')), locale) : t('admin.integrations.noneOn') }}<template v-if="noneSet">{{ ` ${t('admin.integrations.noneSet')}` }}</template></p>
+            <Gripping form="bay" :wide="5" :reach="64" :rows="[320, 200]">
+                <template #lead="{ grips }">
+                    <Tile rank="lead" :title="t('admin.integrations.turnedOn')" :wide="12" :grips="grips">
+                        <div class="leads">
+                            <div class="leads__says">
+                                <p class="lead big"><bdi>{{ formatNumber(on.length, { locale }) }}</bdi><span class="lead__of">{{ t('admin.sync.ofAll', { total: formatNumber(providers.length, { locale }) }) }}</span></p>
+                                <p>{{ on.length ? formatList(on.map((provider) => label(provider, 'label')), locale) : t('admin.integrations.noneOn') }}</p>
+                            </div>
+                            <Outlets :services="ends" :row="112">
+                                <template #end="{ service }"><span class="does">{{ label(service.provider, 'what_it_does') }}</span></template>
+                                <template #act="{ service }">
+                                    <UiButton v-if="service.provider.is_configured" :aria-label="`${t('app.edit')}: ${service.name}`" @click="write(service.provider)">{{ t('app.edit') }}</UiButton>
+                                    <UiButton v-else :aria-label="`${t('admin.integrations.setUp')}: ${service.name}`" @click="write(service.provider)">{{ t('admin.integrations.setUp') }}</UiButton>
+                                </template>
+                            </Outlets>
                         </div>
-                        <Outlets :services="ends" />
-                    </div>
+                    </Tile>
+                </template>
+                <template #beside>
+                    <Tile v-if="waits" rank="signal" :title="label(waits, 'label')" :wide="12">
+                        <p class="wrong">{{ waits.last_error_code ? failure(waits) : t('admin.integrations.onUnverified') }}</p>
+                        <p class="why">{{ waits.last_error_code ? waits.last_error_detail : t('admin.integrations.neverChecked') }}</p>
+                    </Tile>
+                    <!-- What goes out with a fault, where a service takes faults at all: it is the owner's to widen. -->
+                    <Tile v-else hue="teal" :title="t('admin.integrations.leaving')" :wide="12">
+                        <p class="wrong">{{ reports ? leaves(reports) : t('admin.integrations.nothing') }}</p>
+                        <p class="why">{{ t('admin.integrations.privacyWhy') }}</p>
+                    </Tile>
+                </template>
+                <Tile v-if="note" :title="t('admin.integrations.howItGoes')" :wide="12">
+                    <p class="why">{{ note }}</p>
+                    <p class="why">{{ t('admin.integrations.saveSays') }}</p>
                 </Tile>
-                <Tile v-if="waits" rank="signal" :title="label(waits, 'label')" :wide="4">
-                    <p class="wrong">{{ waits.last_error_code ? failure(waits) : t('admin.integrations.onUnverified') }}</p>
-                    <p>{{ waits.last_error_code ? waits.last_error_detail : t('admin.integrations.neverChecked') }}</p>
-                </Tile>
-                <NoteLine v-if="note" class="first__note" :notes="[note]" />
-                <Tile v-for="provider in providers" :key="provider.provider" :title="label(provider, 'label')" :wide="noneSet ? 4 : provider.is_configured && takesReports(provider) ? 12 : 6">
+            </Gripping>
+            <p v-if="problemSaid && !writing && !providers.some((provider) => provider.is_configured && provider.provider === problemAt)" class="wrong-line" role="alert">{{ problemSaid }}</p>
+            <div v-if="providers.some((provider) => provider.is_configured)" class="first">
+                <Tile v-for="provider in providers.filter((one) => one.is_configured)" :key="provider.provider" :title="label(provider, 'label')" :wide="takesReports(provider) ? 12 : 6">
                     <div class="service">
-                    <p v-if="provider.is_configured" class="does">{{ label(provider, 'what_it_does') }}</p>
-                    <template v-if="!provider.is_configured">
-                        <p class="does">{{ label(provider, 'what_it_does') }}</p>
-                        <p v-if="!noneSet" class="quiet">{{ standing(provider) }}</p>
-                    </template>
-                    <FactList v-else :facts="factsOf(provider)" />
+                    <FactList :facts="factsOf(provider)" />
 
                     <p v-if="provider.last_error_code" class="wrong-line" role="alert">{{ failure(provider) }} <bdi v-if="provider.last_error_detail">{{ provider.last_error_detail }}</bdi></p>
                     <p v-if="problemSaid && problemAt === provider.provider && !writing" class="wrong-line" role="alert">{{ problemSaid }}</p>
@@ -258,18 +276,17 @@ const problemSaid = computed(() => {
                         {{ (locale === 'ar' ? verified[provider.provider].detail_ar : verified[provider.provider].detail) ?? '' }}
                     </p>
 
-                    <div v-if="provider.is_configured" class="acts">
+                    <div class="acts">
                         <UiSwitch
                             :model-value="provider.is_enabled"
                             :label="t(takesReports(provider) ? 'admin.integrations.enabled' : 'admin.integrations.signInEnabled')"
                             :disabled="busy === `${provider.provider}:enabled`"
                             @update:model-value="toggleEnabled(provider, $event)"
                         />
-                        <UiButton :aria-label="`${t('app.edit')}: ${label(provider, 'label')}`" @click="write(provider)">{{ t('app.edit') }}</UiButton>
                         <UiButton v-if="takesReports(provider)" :loading="busy === `${provider.provider}:verify`" @click="verify(provider)">{{ t('admin.integrations.verify') }}</UiButton>
                     </div>
                     <!-- Said before it is pressed: the only way to prove an address is to send something to it. -->
-                    <p v-if="provider.is_configured" class="quiet">{{ takesReports(provider) ? t('admin.integrations.verifySends') : t('admin.integrations.errors.needs_a_real_sign_in') }}</p>
+                    <p class="quiet">{{ takesReports(provider) ? t('admin.integrations.verifySends') : t('admin.integrations.errors.needs_a_real_sign_in') }}</p>
 
                     <!-- Off by default, each one the owner's own decision, and the six that widen stand apart from the two that narrow. -->
                     <FoldedPart v-if="takesReports(provider)" :label="t('admin.integrations.privacyHeading')" :says="leaves(provider)">
@@ -286,8 +303,6 @@ const problemSaid = computed(() => {
                             </li>
                         </ul>
                     </FoldedPart>
-                    <!-- One that is not set up says what it would do and holds its one act. -->
-                    <UiButton v-if="!provider.is_configured" class="service__act" :aria-label="`${t('admin.integrations.setUp')}: ${label(provider, 'label')}`" @click="write(provider)">{{ t('admin.integrations.setUp') }}</UiButton>
                     </div>
                 </Tile>
             </div>
@@ -332,23 +347,25 @@ const problemSaid = computed(() => {
 
 <style scoped>
 .first { display: grid; gap: var(--space-2); }
-.first__note { grid-column: 1 / -1; padding: var(--space-2) var(--space-4); }
 .leads { display: grid; align-items: center; gap: var(--space-5); }
-@media (min-width: 900px) { .leads { grid-template-columns: minmax(200px, 2fr) 5fr; } }
+@media (min-width: 900px) { .leads { grid-template-columns: minmax(200px, 1fr) 4fr; } }
+.leads p { margin: 0; color: var(--text-2); line-height: var(--leading-body); }
 .service { display: flex; flex-direction: column; align-items: stretch; block-size: 100%; }
-.service__act { align-self: start; margin-block-start: auto; }
 @media (min-width: 1100px) { .first { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
 .first p { margin: 0; line-height: var(--leading-body); }
-.first .lead { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); font-size: var(--figure-great); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.leads .lead { color: var(--text); display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); font-size: var(--figure-great); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .lead__of { font-size: var(--type-4); font-weight: 400; color: var(--text-3); }
-.first .wrong { margin-block-end: var(--space-2); font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.wrong { margin: 0; margin-block-end: var(--space-2); font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .wrong-line { margin: var(--space-3) 0 0; color: var(--critical); line-height: var(--leading-body); }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-block-start: var(--space-4); }
-.does { margin: 0 0 var(--space-4); max-width: 46rem; line-height: var(--leading-body); color: var(--text-2); }
+.does { color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
+.why { margin: 0; max-width: 46rem; line-height: var(--leading-body); color: var(--text-2); }
+.why + .why { margin-block-start: var(--space-2); }
 .quiet { margin: var(--space-2) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .form { display: grid; gap: var(--space-4); }
 .switches { display: grid; gap: var(--space-4); margin: var(--space-4) 0 0; padding: 0; list-style: none; }
 .switches + .switches { margin-block-start: var(--space-6); }
 .switches .quiet { margin-block-start: var(--space-1); }
 @media (min-width: 900px) { .switches { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.is-gripping .leads { padding-block-end: calc(var(--space-7) + var(--space-6)); }
 </style>

@@ -62,7 +62,7 @@ const hue = computed(() => (props.opening.drawing?.block?.columns ? hueOfFigure(
           <DayLine class="register__days" :items="ahead" :label="words(block.title)" :today="t('legal.when.today')" :write="far" :height="250" />
         </template>
         <Blocks v-else-if="stands.length > 1" class="register__drawing" :items="stands" :label="words(block.title)" :height="230" />
-        <DotCount v-else-if="!opening.drawing" class="register__drawing" :count="all" :across="28" :most="400" />
+        <DotCount v-else-if="!opening.drawing" class="register__drawing" :count="all" :lines="10" />
         <OpeningDrawing v-else class="register__drawing" :drawing="opening.drawing" :lead="lead" :hue="hue" />
       </Tile>
     </template>

@@ -39,6 +39,40 @@ export function around(points) {
     return [...half(all), ...half(all.reverse())];
 }
 
+/**
+ * Whoever sits so near to somebody that their faces would cover one another moves aside a little, along the desk before anything else, until
+ * each face stands alone with its sign.
+ *
+ * @template {{x: number, z: number}} T
+ * @param {T[]} people  where each sits, in metres
+ * @param {(one: T) => {w: number, h: number}} sizeOf  how large each is drawn, in metres of the picture
+ * @param {{laid?: boolean, width?: number, depth?: number}} [how]  `laid`: the plan is laid down; the floor nobody leaves
+ * @returns {T[]}  the same people, with the places they are drawn at
+ */
+export function standApart(people, sizeOf, { laid = true, width = Infinity, depth = Infinity } = {}) {
+    const [lean, deep] = laid ? [LEAN, DEEP] : [0, 1];
+    const at = people.map((one) => { const { w, h } = sizeOf(one); return { x: one.x + lean * one.z, y: deep * one.z, w, h }; });
+    for (let round = 0; round < 120; round += 1) {
+        let moved = false;
+        for (let i = 0; i < at.length; i += 1) for (let j = i + 1; j < at.length; j += 1) {
+            const [a, b] = [at[i], at[j]];
+            const [dx, dy] = [b.x - a.x, b.y - a.y];
+            const [into, onto] = [(a.w + b.w) / 2 - Math.abs(dx), (a.h + b.h) / 2 - Math.abs(dy)];
+            if (into <= 0.001 || onto <= 0.001) continue;
+            moved = true;
+            if (into <= onto * 1.6) { const by = (into / 2 + 0.002) * (dx < 0 ? -1 : 1); a.x -= by; b.x += by; } else { const by = (onto / 2 + 0.002) * (dy < 0 ? -1 : 1); a.y -= by; b.y += by; }
+        }
+        for (const one of at) {
+            one.y = Math.min(deep * depth, Math.max(0, one.y));
+            const aside = lean * (one.y / deep);
+            one.x = Math.min(width + aside, Math.max(aside, one.x));
+        }
+        if (!moved) break;
+    }
+
+    return people.map((one, n) => { const z = at[n].y / deep; return { ...one, z, x: at[n].x - lean * z }; });
+}
+
 const boxOf = ({ x, z, w, d, turn = 0 }) => {
     const [c, s] = [Math.cos((turn * Math.PI) / 180), Math.sin((turn * Math.PI) / 180)];
 

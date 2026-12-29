@@ -55,4 +55,9 @@ const isLooking = computed(() => look.value !== 'arrange');
 .bar__group { display: flex; padding: var(--space-1); border-radius: var(--corner-pill); }
 .bar > :deep(.tool) { width: 42px; height: 42px; }
 .bar > :deep(.tool:hover:not(:disabled)) { color: var(--hq-on-chosen); background: var(--hq-chosen); }
+@media (max-width: 999px) {
+    .bar { justify-content: space-between; gap: var(--space-2); }
+    .bar__space { display: none; }
+    .bar > :deep(.seg), .bar__group, .bar > :deep(.tool) { background: var(--hq-card); box-shadow: none; }
+}
 </style>

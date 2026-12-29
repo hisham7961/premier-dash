@@ -35,6 +35,7 @@ onBeforeUnmount(() => {
       <button v-if="closes" type="button" class="card__close" :aria-label="t('workforce.office.close')" :title="t('workforce.office.close')" @click="emit('close')"><UiIcon name="close" :size="18" /></button>
     </header>
     <div class="card__body"><slot /></div>
+    <footer v-if="$slots.foot" class="card__foot"><slot name="foot" /></footer>
   </section>
 </template>
 
@@ -53,7 +54,7 @@ onBeforeUnmount(() => {
     --text-3: color-mix(in srgb, var(--hq-on-need) 78%, var(--hq-need-b));
     --control: rgb(13 17 5 / 0.09);
     --control-lit: rgb(13 17 5 / 0.16);
-    background: linear-gradient(165deg, var(--hq-need-a), var(--hq-need-b));
+    background: var(--hq-need);
 }
 .card__head { display: flex; align-items: center; gap: var(--space-2); min-height: 52px; padding: var(--space-3) var(--space-5) var(--space-1); }
 .card__head h2 { flex: 1; min-width: 0; margin: 0; font-size: var(--type-2); line-height: var(--leading-head); font-weight: var(--weight-lead); overflow-wrap: anywhere; }
@@ -65,6 +66,8 @@ onBeforeUnmount(() => {
 .card__close:focus-visible { outline: 2px solid var(--hq-lead); outline-offset: 2px; }
 .card__body { position: relative; min-height: 0; padding: var(--space-1) var(--space-5) var(--space-4); overflow-y: auto; scrollbar-width: thin; }
 .card--glass .card__body { padding: var(--space-1) var(--space-2) var(--space-2); }
+/* What is done last stands beneath the rest, whole, whatever is being read above it. */
+.card__foot { flex: none; padding: var(--space-3) var(--space-5) var(--space-4); border-block-start: 1px solid var(--hq-line); }
 @media (min-width: 1000px) and (max-width: 1239px) { .card__head { padding-inline: var(--space-4); } .card__body { padding-inline: var(--space-4); } }
 /* In a small window what was chosen comes up from below, over the picture and not after it. */
 @media (max-width: 999px) {

@@ -11,6 +11,7 @@ import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import ReliefOffer from '../../components/legal/tax/ReliefOffer.vue';
 import ResourceState from '../../components/ResourceState.vue';
+import Stretch from '../../components/marks/Stretch.vue';
 import TaxPositionTabs from '../../components/legal/tax/TaxPositionTabs.vue';
 import Tile from '../../components/layout/Tile.vue';
 import { isolateFigures } from '../../components/figureText.js';
@@ -93,6 +94,9 @@ const notes = computed(() => [...new Set(found.value.alternatives.flatMap((one) 
       <NothingYet v-if="found === null" :text="t(closed ? 'legal.frame.closedBooks' : 'legal.taxWork.noBooks')" />
       <template v-else>
         <LeadArea :rows="[150, 120]" :form="lacking.length > 0 && notes.length > 0 ? 'step' : null" :label="word('lead')" :period="filingPeriodLabel(period, t)" :statement="standing" :finding="why">
+          <ul v-if="rows.some(({ conditions }) => conditions.length > 0)" class="reads" aria-hidden="true">
+            <li v-for="row in rows" :key="row.key"><span>{{ isolateFigures(row.title) }}</span><div><Stretch v-for="one in row.conditions" :key="one.key" :look="one.isMet ? 'full' : 'empty'" /></div></li>
+          </ul>
           <p class="books">{{ isolateFigures(asWritten(book.name)) }}</p>
           <template v-if="lacking.length > 0" #beside="{ grips }">
             <Tile rank="signal" :title="word('lacking')" :grips="notes.length > 0 ? grips : undefined">
@@ -111,6 +115,11 @@ const notes = computed(() => [...new Set(found.value.alternatives.flatMap((one) 
 </template>
 
 <style scoped>
+/* What each rule reads, a piece to a condition: full where the record holds it. The words stand with each relief below. */
+.reads { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); margin: 0 0 var(--space-4); padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-head); }
+.reads li { display: grid; gap: var(--space-1); }
+.reads div { display: flex; gap: var(--space-1); }
+.reads .stretch { flex: 1; inline-size: 0; block-size: 32px; }
 .books { margin: 0; font-size: var(--type-2); color: var(--text-2); }
 .lacking { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .lacking li + li { padding-block-start: var(--space-2); border-block-start: 1px solid currentColor; }

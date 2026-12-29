@@ -32,7 +32,6 @@ defineEmits(['update:modelValue']);
 }
 .switch--disabled {
     cursor: not-allowed;
-    opacity: 0.55;
 }
 .switch__input {
     position: absolute;
@@ -68,4 +67,7 @@ html[dir='rtl'] .switch__input:checked + .switch__track .switch__thumb { transfo
 .switch__label {
     color: var(--text);
 }
+.switch--disabled .switch__label { color: var(--on-shut); }
+.switch--disabled .switch__track { border-style: dashed; }
+.switch--disabled .switch__thumb { opacity: 0.6; }
 </style>

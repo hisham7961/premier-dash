@@ -42,7 +42,7 @@ const signature = (operation) => {
 
 /** Who took each step, and on which day. A signature that no longer covers the document took none. */
 const steps = computed(() => {
-    const by = ({ name, date }) => [date, name].filter(Boolean).join(' · ');
+    const by = ({ name, date }) => [date, name].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', ');
     const on = {
         prepare: { name: asWritten(props.one.opened_by), date: day(props.one.opened_at) },
         review: signed(props.one, REVIEW) && signature(REVIEW),
@@ -94,7 +94,7 @@ const beside = computed(() => {
     if (!filed.value && due.value) return { key: 'due', label: t('legal.filing.dueOn'), value: day(due.value) };
     if (last.value?.reference) return { key: 'reference', label: t('legal.filing.reference'), value: last.value.reference };
 
-    return { key: 'authority', label: t('legal.filing.authority'), value: inLocale(props.one, 'authority', locale.value) };
+    return { key: 'authority', label: t('legal.filing.authority'), value: inLocale(props.one, 'authority', locale.value), note: inLocale(props.one, 'jurisdiction_name', locale.value) };
 });
 
 const facts = computed(() => [
@@ -124,6 +124,7 @@ const next = computed(() => nextOf(props.one));
     <template #beside="{ grips }">
       <Tile :rank="next ? 'signal' : null" :hue="next ? null : 'graphite'" :title="beside.label" :grips="grips">
         <p class="large"><bdi>{{ beside.value }}</bdi></p>
+        <p v-if="beside.note" class="says">{{ beside.note }}</p>
         <p v-if="beside.key === 'due'" class="says"><DaysAway :on="due" /></p>
         <div v-if="next" class="next">
           <template v-if="next === 'decide'">

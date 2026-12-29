@@ -93,11 +93,22 @@ test('a title that can name somebody is withheld and says so', async () => {
     assert.match(text, /Title withheld, because it can name somebody\nDue, Case, Kuwait/);
 });
 
-test('each entry says whose it is while every entity is on the page, and none does for one of them', async () => {
+test('the entity is named once over what is its own while every entity is on the page, and not for one of them', async () => {
     const two = { '/legal/entities': legalEntities({ name: 'First Trading' }, { name: 'Second Trading' }) };
 
-    assert.match(await read(calendar({ entries: [dated()] }), {}, undefined, two), /Duty, First Trading, Kuwait/);
-    assert.match(await read(calendar({ entries: [dated()] }), {}, undefined, two, '/legal/calendar?entity=1'), /Duty, Kuwait/);
+    // Over the dates and not in each of their lines: one entity over all of the months, several each over its own days.
+    const every = await read(calendar({ entries: [dated()] }), {}, undefined, two);
+    assert.match(every, /\nFirst Trading\n[\s\S]*Duty, Kuwait/);
+    assert.doesNotMatch(every, /Duty, First Trading/);
+
+    const both = await read(calendar({ entries: [dated(), dated({ id: 'duty-2', entity: { id: 2, name: 'Second Trading', name_ar: 'Second Trading' } })] }), {}, undefined, two);
+    assert.match(both, /\nFirst Trading\n[\s\S]*\nSecond Trading\n/);
+
+    const one = await read(calendar({ entries: [dated()] }), {}, undefined, two, '/legal/calendar?entity=1');
+    assert.match(one, /Duty, Kuwait/);
+    // It still stands among those to choose from, and nowhere else.
+    const times = (text) => text.split('\nFirst Trading\n').length - 1;
+    assert.equal(times(one), times(every) - 1);
 });
 
 test('the entity, the record and the days narrow it, and all of them are in the address', async () => {

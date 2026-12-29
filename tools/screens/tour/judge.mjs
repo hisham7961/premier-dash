@@ -117,6 +117,26 @@ export function judge({ locale, theme, phone, signs, aName, letters }) {
         return laid.get(parent);
     };
 
+    /** The shape a piece draws under everything in it, where it is no plain box: the path, and the colours it is filled with. */
+    const drawn = new Map();
+    const drawnIn = (el) => {
+        if (!drawn.has(el)) {
+            const path = [...el.children].find((one) => one.localName === 'svg' && styleOf(one).position === 'absolute' && Number(styleOf(one).zIndex) < 0)?.querySelector('path') ?? null;
+            const fill = path && /url\(["']?#([^"')]+)/.exec(styleOf(path).fill);
+            const stops = fill ? [...document.getElementById(fill[1])?.querySelectorAll('stop') ?? []].map((stop) => { const [r, g, b, a] = colour(styleOf(stop).stopColor); return [r, g, b, a * Number(styleOf(stop).stopOpacity)]; }) : path && styleOf(path).fill !== 'none' ? [colour(styleOf(path).fill)] : [];
+            drawn.set(el, stops.length > 0 ? { path, stops } : null);
+        }
+
+        return drawn.get(el);
+    };
+    /** Whether the middle of an element lies on the shape: a way out may stand in a corner the piece gives away. */
+    const isOn = (path, el) => {
+        const [box, away] = [el.getBoundingClientRect(), path.getScreenCTM()];
+        if (away === null || box.width === 0) return true;
+
+        return path.isPointInFill(new DOMPoint(box.left + box.width / 2, box.top + box.height / 2).matrixTransform(away.inverse()));
+    };
+
     /** What can be painted behind an element: one colour, or each of a gradient's. Null over a picture. */
     function behind(el) {
         if (!el) return [theme === 'dark' ? [18, 18, 18] : [255, 255, 255]];
@@ -124,7 +144,8 @@ export function judge({ locale, theme, phone, signs, aName, letters }) {
         const style = styleOf(el);
         const [flat, images] = [colour(style.backgroundColor), listOf(style.backgroundImage).filter((one) => one !== 'none')];
         // The ground of what stands on nothing of its own is that of whatever it stands in.
-        let grounds = flat[3] === 1 ? [flat] : behind(el.parentElement);
+        const under = flat[3] < 1 && el.parentElement ? drawnIn(el.parentElement) : null;
+        let grounds = flat[3] === 1 ? [flat] : behind(under && !isOn(under.path, el) ? el.parentElement.parentElement : el.parentElement);
         if (flat[3] < 1 && grounds !== null && el.parentElement) {
             const box = el.getBoundingClientRect();
             const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
@@ -140,6 +161,8 @@ export function judge({ locale, theme, phone, signs, aName, letters }) {
             const stops = (image.match(/(?:rgba?|color|oklch|oklab|lab|lch|hsla?|hwb)\((?:[^()]|\([^()]*\))*\)/g) ?? []).map(colour);
             if (stops.length > 0 && grounds !== null) grounds = stops.flatMap((one) => grounds.map((ground) => over(one, ground))).slice(0, 12);
         }
+        const shape = drawnIn(el);
+        if (shape && grounds !== null) grounds = shape.stops.flatMap((one) => grounds.map((ground) => over(one, ground))).slice(0, 12);
         grounded.set(el, grounds);
 
         return grounds;

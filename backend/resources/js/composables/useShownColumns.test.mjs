@@ -43,3 +43,14 @@ test('the choice is kept for its own list, a new column is seen, and what cannot
     kept.set('premier.columns.five', '{"a":');
     assert.deepEqual(keys(useShownColumns('five', columns)), ['name', 'city', 'orders', 'owed']);
 });
+
+test('a place that shows one list after another keeps a choice for each', () => {
+    const list = ref('left');
+    const choice = useShownColumns(() => list.value, columns);
+    choice.turn('city');
+    list.value = 'right';
+    assert.deepEqual(keys(choice), ['name', 'city', 'orders', 'owed']);
+    choice.turn('owed');
+    list.value = 'left';
+    assert.deepEqual(keys(choice), ['name', 'orders', 'owed']);
+});

@@ -10,6 +10,7 @@ import { computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import CopyButton from '../components/CopyButton.vue';
 import StateBlock from '../components/StateBlock.vue';
+import UiButton from '../components/UiButton.vue';
 import { auth as authApi } from '../api/endpoints.js';
 import { asWritten, saidIn } from '../lib/bilingual.js';
 import { formatList } from '../lib/format.js';
@@ -63,7 +64,8 @@ const why = computed(() => {
 /** What to do about it, for whoever was told what is missing. */
 const whom = computed(() => {
     if (auth.isFromOutside || names.value === '') return null;
-    const { ask = [] } = answer.value;
+    // An account that is only called after its role has no name to ask for: the reader's own word for the role is said instead.
+    const ask = (answer.value.ask ?? []).filter((one) => !/^owner$/i.test(String(one).trim()));
 
     return ask.length > 0 ? t('states.askOwnerNamed', { people: formatList(ask.map(asWritten), locale.value) }) : t('states.askOwner');
 });
@@ -81,13 +83,13 @@ const request = computed(() => t('states.askInWords', { names: names.value, addr
     :retryable="false"
   >
     <div v-if="!auth.isFromOutside && told.isLoading.value" class="coming" aria-busy="true"><span class="skeleton" /><span class="skeleton" /></div>
-    <div v-if="whom" class="whom">
-      <p>{{ whom }}</p>
-      <CopyButton :text="request" :label="t('states.askCopy')" :copied="t('app.copied')" />
-    </div>
+    <p v-if="whom" class="whom">{{ whom }}</p>
     <p v-if="attempted" class="attempted"><bdi dir="ltr">{{ attempted }}</bdi></p>
     <!-- Somebody refused at the start has no page of their own to be sent to. -->
-    <router-link v-if="attempted !== '/'" to="/" class="start">{{ t(auth.isFromOutside ? 'legal.portal.title' : auth.pageOf('dashboard') ? 'nav.dashboard' : 'states.start') }}</router-link>
+    <div class="ways">
+      <UiButton v-if="attempted !== '/'" to="/" variant="primary">{{ t(auth.isFromOutside ? 'legal.portal.title' : auth.pageOf('dashboard') ? 'nav.dashboard' : 'states.start') }}</UiButton>
+      <CopyButton v-if="whom" :text="request" :label="t('states.askCopy')" :copied="t('app.copied')" />
+    </div>
   </StateBlock>
 </template>
 
@@ -95,9 +97,8 @@ const request = computed(() => t('states.askInWords', { names: names.value, addr
 .coming { display: grid; gap: var(--space-2); width: min(100%, 420px); }
 .coming > * { height: 16px; }
 .coming > :last-child { width: 60%; }
-.whom { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-block-start: var(--space-3); }
-.whom p { margin: 0; color: var(--text); }
+.whom { margin: var(--space-2) 0 0; color: var(--text); line-height: var(--leading-body); }
+.ways { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-block-start: var(--space-5); }
 /* The address, as an address: Latin and left-to-right even on an Arabic screen. */
 .attempted { margin: var(--space-4) 0 0; color: var(--text-3); font-family: var(--font-mono); font-size: var(--type-1); overflow-wrap: anywhere; }
-.start { display: inline-flex; align-items: center; min-height: 44px; color: var(--text); }
 </style>

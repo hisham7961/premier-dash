@@ -11,6 +11,7 @@ export 'fold.dart';
 export 'hatch.dart';
 export 'head.dart';
 export 'light.dart';
+export 'more.dart';
 export 'mark.dart';
 export 'page/page.dart';
 export 'panes.dart';

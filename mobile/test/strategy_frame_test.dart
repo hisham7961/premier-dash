@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/json.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/state/strategy_view.dart';
+import 'package:premier_dashboard/ui/kit/rows.dart' show EntryRow;
 import 'package:premier_dashboard/ui/screens/search_screen.dart';
 import 'package:premier_dashboard/ui/screens/shell_screen.dart';
 import 'package:premier_dashboard/ui/screens/strategy/strategy_links.dart';
@@ -507,7 +508,7 @@ void main() {
     await screen.settle();
     expect(screen.says('Brands'), isTrue);
     expect(
-      tester.widget<ListTile>(find.widgetWithText(ListTile, 'Quay')).onTap,
+      tester.widget<EntryRow>(find.widgetWithText(EntryRow, 'Quay')).onTap,
       isNull,
       reason: 'a hit without a page here is a line of text',
     );

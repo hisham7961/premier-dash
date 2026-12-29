@@ -5,6 +5,7 @@
  */
 import { computed } from 'vue';
 import OpenableName from '../../OpenableName.vue';
+import Stretch from '../../marks/Stretch.vue';
 
 const props = defineProps({
     /** `[{ key, name, about, from, until, isOpen, isRetired, to }]`, `from` and `until` being ISO days. */
@@ -33,7 +34,7 @@ const years = computed(() => {
     <ul>
       <li v-for="one in drawn" :key="one.key">
         <p><OpenableName :to="one.to"><bdi>{{ one.name }}</bdi></OpenableName> <span><bdi>{{ one.about }}</bdi></span></p>
-        <div class="spans__way"><div class="spans__bar" :class="{ 'is-open': one.isOpen, 'is-old': one.isRetired, 'runs-on': !one.until }" :style="{ insetInlineStart: one.start, insetInlineEnd: one.rest }"><svg v-if="one.isOpen" aria-hidden="true"><rect width="100%" height="100%" fill="url(#hatch-sky)" /></svg></div></div>
+        <div class="spans__way"><div class="spans__bar" :class="{ 'is-open': one.isOpen, 'is-old': one.isRetired, 'runs-on': !one.until }" :style="{ insetInlineStart: one.start, insetInlineEnd: one.rest }"><Stretch v-if="one.isOpen" look="open" :round="0" /></div></div>
       </li>
     </ul>
     <p class="spans__years" aria-hidden="true"><span v-for="one in years" :key="one.year" class="num" :style="{ insetInlineStart: share(one.time) }">{{ one.year }}</span></p>
@@ -49,7 +50,7 @@ const years = computed(() => {
 .spans__bar.is-open { background: none; }
 .spans__bar.is-old { background: var(--up); }
 .spans__bar.runs-on { border-start-end-radius: 0; border-end-end-radius: 0; }
-.spans__bar svg { inline-size: 100%; block-size: 100%; }
+.spans__bar .stretch { inline-size: 100%; block-size: 100%; }
 .spans__years { position: relative; block-size: 20px; margin-block-start: var(--space-2); border-block-start: 1px solid var(--line); }
-.spans__years span { position: absolute; padding-block-start: 2px; }
+.spans__years span { position: absolute; padding-block-start: var(--space-1); }
 </style>

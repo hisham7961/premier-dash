@@ -27,7 +27,7 @@ import 'package:premier_dashboard/core/secure_store.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
-import 'package:premier_dashboard/ui/kit/kit.dart' show LeadTile;
+import 'package:premier_dashboard/ui/kit/kit.dart' show Block, LeadTile, StateLine;
 import 'package:premier_dashboard/ui/screens/dashboard_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -155,6 +155,18 @@ void main() {
         greaterThan(figure.indexOf('655,821.422')),
         reason: 'the code follows the amount in both languages, as the server writes it',
       );
+    });
+
+    testWidgets('in $locale what is to be known stands under what leads, before the rest', (
+      tester,
+    ) async {
+      await open(tester, locale);
+
+      final line = tester.getRect(find.byType(StateLine));
+      final lead = tester.getRect(find.byType(LeadTile).first);
+      final next = tester.getRect(find.byType(Block).first);
+      expect(line.top, greaterThanOrEqualTo(lead.bottom));
+      expect(line.bottom, lessThanOrEqualTo(next.top));
     });
 
     testWidgets('in $locale the previous figure says what it is in', (tester) async {

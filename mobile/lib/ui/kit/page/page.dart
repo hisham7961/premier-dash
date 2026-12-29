@@ -5,6 +5,7 @@ export 'bento.dart';
 export 'block.dart';
 export 'decide.dart';
 export 'frame.dart';
+export 'grip.dart';
 export 'known.dart';
 export 'lead.dart';
 export 'record.dart';

@@ -54,5 +54,11 @@ const acts = computed(() => [
     .tools__draw { order: -1; flex-direction: column; width: 100%; margin: 0 0 var(--space-1); padding: var(--space-1); border-radius: var(--corner-tile); }
     .tools__draw :deep(button) { min-height: 40px; padding: 0 var(--space-1); font-size: var(--type-0); font-weight: var(--weight-name); }
 }
-@media (min-width: 1000px) and (max-height: 859px) { .tools { gap: 0; } .tools__one { height: 36px; } .tools__draw :deep(button) { min-height: 34px; } }
+/* In a low window two of them stand beside each other, so that the rail keeps clear of what is above and beneath it. */
+@media (min-width: 1000px) and (max-height: 859px) {
+    .tools { display: grid; grid-template-columns: repeat(2, 42px); gap: 0; }
+    .tools__one { height: 40px; }
+    .tools__draw { grid-column: 1 / -1; }
+    .tools__draw :deep(button) { min-height: 32px; }
+}
 </style>

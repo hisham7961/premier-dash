@@ -46,7 +46,7 @@ const options = computed(() => {
             {{ isolateFigures(t('table.total', { n: formatNumber(total, { locale }) })) }}
         </p>
 
-        <div class="pager__controls">
+        <div v-if="total > 0" class="pager__controls">
             <button v-if="rows" type="button" class="pager__close" :aria-pressed="isClose" @click="turn">{{ t('records.closeRows') }}</button>
             <label class="t-body-sm pager__perpage">
                 <span>{{ t('table.perPage') }}</span>

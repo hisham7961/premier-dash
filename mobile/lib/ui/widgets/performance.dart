@@ -407,8 +407,6 @@ class _Facts extends StatelessWidget {
                 color: colors.muted,
                 fontSize: TypeStep.zero,
               ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
             ),
           ),
         ),
@@ -638,8 +636,6 @@ class _Earning extends StatelessWidget {
         Text(
           note?.name(arabic) ?? id,
           style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: TypeStep.zero),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
         ),
         const SizedBox(height: 3),
         _Marked(
@@ -860,8 +856,6 @@ class _Stock extends StatelessWidget {
                 fontSize: TypeStep.one,
                 fontWeight: total ? FontWeight.w500 : FontWeight.w500,
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
           ),
           ConstrainedBox(

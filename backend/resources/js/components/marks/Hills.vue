@@ -42,7 +42,7 @@ const said = computed(() => `${props.label}: ${props.items.map((one) => `${one.n
 svg { display: block; direction: ltr; overflow: visible; }
 .hill__edge { fill: none; stroke: var(--hue-lit); stroke-width: 2.4; }
 .hill__bead { fill: var(--text); stroke: var(--fill-b); stroke-width: 3; }
-.hill { transform-origin: 50% 100%; animation: rise 640ms var(--spring) both; animation-delay: calc(var(--i) * 90ms); }
+.hill { transform-origin: 50% 100%; animation: rise var(--time-slow) var(--spring) both; animation-delay: calc(var(--i) * 90ms); }
 @keyframes rise { from { opacity: 0; transform: scale(0.7); } }
 .hills__floor { stroke: var(--rest-lit); }
 </style>

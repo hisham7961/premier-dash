@@ -158,16 +158,16 @@ const file = computed(() => ({ name: 'legal.entity', params: { entity: entityId.
 .forms .why { padding-inline-start: 0; }
 .why--open { color: var(--watch); }
 :is(.group > ul, .forms) > li { padding-block: var(--space-2); border-block-start: 1px solid var(--line); transition: opacity var(--time-quick) var(--spring); }
-.steps-back { opacity: 0.32; }
+.steps-back { opacity: 0.6; }
 .name { display: flex; align-items: baseline; gap: var(--space-2); margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
 /* The mark says what the band above it says: solid is answered for, outlined is not. */
-.name i { flex: none; align-self: center; inline-size: 12px; block-size: 12px; border: 1.5px dashed var(--text-3); border-radius: 4px; }
-:is(.is-rule_in_force, .is-on_record) .name i { border-style: solid; border-color: var(--sky-line, var(--sky)); }
+.name i { flex: none; align-self: center; inline-size: 12px; block-size: 12px; border: 1.5px dashed var(--text-3); border-radius: var(--corner-mark); }
+:is(.is-rule_in_force, .is-on_record) .name i { border-style: solid; border-color: var(--sky); }
 .is-rule_in_force .name i { background: var(--sky); }
 .is-no_source .name i { border: 0; background: var(--watch); }
 .state { margin-inline-start: auto; font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-2); white-space: nowrap; }
-.why { margin: var(--space-1) 0 0; padding-inline-start: calc(12px + var(--space-2)); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
-.rules { padding-inline-start: calc(12px + var(--space-2)); font-size: var(--type-1); color: var(--text-2); }
-.rules summary { inline-size: fit-content; cursor: pointer; }
+.why { margin: var(--space-1) 0 0; padding-inline-start: var(--space-5); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.rules { padding-inline-start: var(--space-5); font-size: var(--type-1); color: var(--text-2); }
+.rules summary { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 44px; cursor: pointer; }
 .rules ul { display: grid; gap: var(--space-1); padding-block: var(--space-1) var(--space-2); line-height: var(--leading-body); }
 </style>

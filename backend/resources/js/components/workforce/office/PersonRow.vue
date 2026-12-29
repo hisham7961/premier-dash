@@ -11,8 +11,10 @@ import { useI18n } from '../../../i18n/index.js';
 const props = defineProps({
     one: { type: Object, required: true },
     chosen: { type: Boolean, default: false },
-    /** Close together, where what kind of being it is is told by the shape of the face and by its mark. */
+    /** Close together. */
     brief: { type: Boolean, default: false },
+    /** The list says once for all of them what kind of being they are: here it is only heard. */
+    alike: { type: Boolean, default: false },
 });
 defineEmits(['pick']);
 
@@ -26,7 +28,7 @@ const about = computed(() => props.one.doing?.title ?? saidIn(props.one.why, loc
   <button type="button" class="person" :class="{ 'person--chosen': chosen, 'person--brief': brief }" :aria-pressed="chosen" @click="$emit('pick', one.id)">
     <WhoFace :who="who" :size="brief ? 34 : 38" />
     <span class="person__words">
-      <span class="person__name"><bdi>{{ inLocale(who, 'name', locale) }}</bdi><small :class="{ 'sr-only': brief }">{{ t(`workforce.parts.being.${one.being === 'ai' ? 'ai' : 'human'}`) }}</small></span>
+      <span class="person__name"><bdi>{{ inLocale(who, 'name', locale) }}</bdi><small :class="{ 'sr-only': alike }">{{ t(`workforce.parts.being.${one.being === 'ai' ? 'ai' : 'human'}`) }}</small></span>
       <span class="person__state"><MarkSign :sign="signOf(one)" :size="14" />{{ saidIn(one.said, locale) }}<template v-if="one.doing?.steps_said">{{ locale === 'ar' ? '، ' : ', ' }}{{ isolateFigures(saidIn(one.doing.steps_said, locale)) }}</template></span>
       <bdi v-if="about" class="person__about">{{ isolateFigures(about) }}</bdi>
     </span>
@@ -60,6 +62,7 @@ const about = computed(() => props.one.doing?.title ?? saidIn(props.one.why, loc
 /* Name and state in one line, and beneath them what it is about. */
 .person--brief { padding-block: var(--space-2); }
 .person--brief .person__words { grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--space-2); align-items: baseline; }
+.person--brief .person__words:has(.person__name small:not(.sr-only)) .person__state { grid-column: 1 / -1; justify-self: start; }
 .person--brief .person__state { justify-self: end; gap: var(--space-1); }
 .person--brief .person__about { grid-column: 1 / -1; font-size: var(--type-0); }
 </style>

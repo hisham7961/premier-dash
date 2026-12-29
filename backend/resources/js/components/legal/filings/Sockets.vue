@@ -31,13 +31,13 @@ const places = computed(() => Object.entries(Object.groupBy(props.authorities, (
 .board { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-6); }
 .board h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-2); }
 .board ul { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.board li { display: flex; align-items: end; justify-content: center; gap: 4px; inline-size: 48px; block-size: 48px; padding-block: 10px; border-radius: var(--corner-inner); box-shadow: inset 0 0 0 1.5px var(--hatch); }
+.board li { display: flex; align-items: end; justify-content: center; gap: var(--space-1); inline-size: 48px; block-size: 48px; padding-block: var(--space-3); border-radius: var(--corner-inner); box-shadow: inset 0 0 0 1.5px var(--hatch); }
 .board li.is-closed { background: var(--sky-fill); box-shadow: none; }
 .board i { inline-size: 7px; block-size: 100%; border-radius: var(--corner-pill); box-shadow: inset 0 0 0 1.5px var(--hatch); }
 .board i.in { background: var(--sky); box-shadow: none; }
 .board .is-closed i.in { background: var(--sky-on); }
 .key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); inline-size: 100%; margin: 0; font-size: var(--type-0); color: var(--text-2); }
-.key span { display: inline-flex; align-items: center; gap: 3px; }
+.key span { display: inline-flex; align-items: center; gap: var(--space-1); }
 .key i { block-size: 14px; }
 .key i:last-of-type { margin-inline-end: var(--space-1); }
 </style>

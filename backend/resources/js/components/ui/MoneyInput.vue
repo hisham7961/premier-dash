@@ -29,11 +29,12 @@ const currency = defineModel('currency', { type: String, default: '' });
 </template>
 
 <style scoped>
-.money { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-1); padding-inline-end: var(--space-1); border: 1px solid var(--well-rim); border-radius: var(--space-4); background: var(--well); box-shadow: var(--well-shade); transition: border-color var(--time-quick) var(--spring), box-shadow var(--time-quick) var(--spring); }
+.money { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); padding-inline-end: var(--space-1); border: 1px solid var(--well-rim); border-radius: var(--space-4); background: var(--well); box-shadow: var(--well-shade); transition: border-color var(--time-quick) var(--spring), box-shadow var(--time-quick) var(--spring); }
 .money:focus-within { border-color: var(--reached); box-shadow: var(--halo); }
 .money--wrong { border-color: var(--critical); }
 .money > .money__amount, .money > .money__code { border: 0; outline: 0; background-color: transparent; box-shadow: none; }
-.money > .money__amount { font-weight: var(--weight-figure); }
-.money > .money__code { inline-size: 5.5rem; min-block-size: 36px; border-radius: var(--corner-small); background-color: var(--control); font-weight: var(--weight-word); text-align: center; }
+/* The amount keeps the room for its figures: where there is none beside it, the currency goes under it. */
+.money > .money__amount { flex: 1 1 7.5rem; min-inline-size: 0; font-weight: var(--weight-figure); }
+.money > .money__code { flex: 0 1 5.5rem; inline-size: 5.5rem; min-block-size: 36px; border-radius: var(--corner-small); background-color: var(--control); font-weight: var(--weight-word); text-align: center; }
 .money > .money__code:focus-visible { background-color: var(--control-lit); }
 </style>

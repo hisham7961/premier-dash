@@ -12,10 +12,11 @@ import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../models/tower.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart' show Bento, CountDots, Headline, Signs, Span, Tile, Wide;
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
-import 'compliance_pieces.dart' show FootButton, LinkLine, RowTile;
+import 'compliance_pieces.dart' show FirstFew, FootButton, LinkLine, RowTile;
 import 'paper_pieces.dart';
 import 'tower_pieces.dart';
 
@@ -43,44 +44,62 @@ class NeedsYou extends StatelessWidget {
     final strings = Strings.of(context);
     final items = rowsOf(today?['items']);
 
-    return Panel(
-      title: _tower(strings, 'needsYou'),
-      rows: [
+    final wanted = rowsOf(attention?['rows']);
+    final none = saidOf(strings, attention?['none']);
+
+    // The reader's own work is a list; what waits anywhere among the companies stands beside each other in fields, as
+    // many dots in each as there are of it.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
         if (today case final Json work)
-          _part(context, _tower(strings, 'yours'), [
-            for (final item in items) _yours(context, strings, item, work),
-            if (link(work['link']) case final open? when items.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
-                child: FootButton(_tower(strings, 'yoursAll'), open),
+          Panel(
+            title: _tower(strings, 'needsYou'),
+            note: items.isEmpty ? _tower(strings, 'yoursNone') : _tower(strings, 'yours'),
+            most: 3,
+            rows: [for (final item in items) _yours(context, strings, item, work)],
+            foot: switch (link(work['link'])) {
+              final open? when items.isNotEmpty => FootButton(
+                _tower(strings, 'yoursAll'),
+                open,
+                after: Signs.onward,
               ),
-          ], quiet: items.isEmpty ? _tower(strings, 'yoursNone') : null),
-        if (attention case final Json wanted)
-          _part(context, _tower(strings, 'across'), [
-            for (final row in rowsOf(wanted['rows'])) _wanted(context, strings, row),
-          ], quiet: saidOf(strings, wanted['none'])),
+              _ => null,
+            },
+          ),
+        if (attention != null) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(6, Space.four, 6, Space.one),
+            child: Headline(_tower(strings, today == null ? 'needsYou' : 'across')),
+          ),
+          FirstFew(
+            count: wanted.length,
+            most: wanted.length <= 6 ? 6 : 4,
+            builder: (context, shown, more) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Bento([
+                  for (final row in wanted.take(shown))
+                    // Several companies are named in it, each the way to its own.
+                    Span(
+                      rowsOf(row['companies']).length > 1 ? Wide.half : Wide.pair,
+                      child: _wanted(context, strings, row),
+                    ),
+                ]),
+                ...more,
+              ],
+            ),
+          ),
+          if (none != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: ProseText(none, style: context.type.bodySmall),
+            ),
+        ],
       ],
     );
   }
-
-  Widget _part(BuildContext context, String name, List<Widget> rows, {String? quiet}) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Padding(
-        padding: EdgeInsets.fromLTRB(16, 12, 16, rows.isEmpty ? 4 : 0),
-        child: PartName(name),
-      ),
-      for (final (index, row) in rows.indexed) ...[
-        if (index > 0 && row is! Padding) const SizedBox(height: Space.one),
-        row,
-      ],
-      if (quiet case final String words)
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-          child: ProseText(words, style: Theme.of(context).textTheme.bodySmall),
-        ),
-    ],
-  );
 
   Widget _yours(BuildContext context, Strings strings, Json item, Json work) {
     final late = mapOf(item['due'])['code'] == 'overdue';
@@ -116,32 +135,64 @@ class NeedsYou extends StatelessWidget {
   Widget _wanted(BuildContext context, Strings strings, Json row) {
     final formats = formatsOf(context);
     final companies = rowsOf(row['companies']);
-    final small = Theme.of(context).textTheme.bodySmall;
+    final small = context.type.bodySmall;
     // One company's own list is where its row leads. Several are named under it, a line each.
     final open = link(row['link'] ?? (companies.length == 1 ? companies.single['link'] : null));
+    final isLate = row['pressing'] == 'late';
+    final said = saidOf(strings, row['said']) ?? '';
 
-    return PanelRow(
-      onTap: open,
-      children: [
-        SaidText((
-          text: saidOf(strings, row['said']) ?? '',
-          tone: row['pressing'] == 'late' ? Urgency.danger : null,
-        )),
-        if (saidOf(strings, row['about']) case final String about) ProseText(about, style: small),
-        if (companies.length == 1)
-          Text(isolated(nameOf(strings, companies.single) ?? ''), style: small)
-        else
-          for (final company in companies)
-            if (together(strings, [
-                  named(nameOf(strings, company)),
-                  formats.count(_whole(company['count'])),
-                ])
-                case final words)
-              if (link(company['link']) case final open?)
-                LinkLine(words, open)
+    return Tile(
+      padding: EdgeInsets.zero,
+      child: InkWell(
+        onTap: open,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 12, 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: CountDots([
+                      (
+                        said,
+                        _whole(row['count']),
+                        isLate ? (hues) => hues.coral : (hues) => hues.amber,
+                      ),
+                    ], says: said),
+                  ),
+                  if (open != null)
+                    Icon(Signs.onward, size: 16, color: context.shades.text3)
+                  else
+                    const SizedBox(width: 16),
+                ],
+              ),
+              const SizedBox(height: Space.three),
+              // Late is a word in the sentence as well, so its hue is never the only sign of it.
+              ProseText(said, style: context.type.titleSmall),
+              if (saidOf(strings, row['about']) case final String about)
+                ProseText(about, style: small),
+              if (companies.length == 1)
+                Padding(
+                  padding: const EdgeInsets.only(top: Space.one),
+                  child: Text(isolated(nameOf(strings, companies.single) ?? ''), style: small),
+                )
               else
-                ProseText(words, style: small),
-      ],
+                for (final company in companies)
+                  if (together(strings, [
+                        named(nameOf(strings, company)),
+                        formats.count(_whole(company['count'])),
+                      ])
+                      case final words)
+                    if (link(company['link']) case final open?)
+                      LinkLine(words, open)
+                    else
+                      ProseText(words, style: small),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

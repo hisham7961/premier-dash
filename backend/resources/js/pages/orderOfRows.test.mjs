@@ -90,7 +90,8 @@ test('the batches in stock are ordered by the day each expires', async () => {
     };
 
     await visit('/stock', answers, {}, async (page) => {
-        await page.click('Batches');
+        // Each view says how many it holds.
+        await page.click('Batches 1');
         assert.match(page.text(), /Mar 1, 2027/);
         assert.deepEqual([lastTo(page, '/inventory/lots').query.get('sort'), orders(page).Expiry], ['expiry', 'ascending']);
         await page.click('Expiry');

@@ -217,9 +217,9 @@ function onKeydown(event) {
 .ask__intents { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .ask__intent { min-height: 40px; padding: var(--space-1) var(--space-4); border: 0; border-radius: var(--corner-pill); background: var(--control); color: var(--text); font: inherit; font-size: var(--type-1); text-align: start; cursor: pointer; }
 .ask__intent:hover:not(:disabled) { background: var(--control-lit); }
-.ask__intent:disabled { opacity: 0.55; cursor: default; }
+.ask__intent:disabled { background: var(--shut); color: var(--on-shut); cursor: default; }
 
-.ask__thread { display: flex; flex: 1; flex-direction: column; gap: var(--space-4); min-height: 0; overflow-y: auto; }
+.ask__thread { container-type: inline-size; display: flex; flex: 1; flex-direction: column; gap: var(--space-4); min-height: 0; overflow-y: auto; }
 
 .ask__composer { display: flex; align-items: flex-end; gap: var(--space-2); padding: var(--space-2); padding-inline-start: var(--space-4); border: 1px solid var(--edge); border-radius: var(--corner-tile); }
 .ask__composer:focus-within { border-color: var(--reached); box-shadow: var(--halo); }

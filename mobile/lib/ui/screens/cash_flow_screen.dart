@@ -601,11 +601,7 @@ class _Flow extends StatelessWidget {
             ),
             const SizedBox(width: 6),
             Flexible(
-              child: Text(
-                label,
-                style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle),
-                overflow: TextOverflow.ellipsis,
-              ),
+              child: Text(label, style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle)),
             ),
           ],
         ),

@@ -15,6 +15,7 @@ import AskButton from '../components/AskButton.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
 import FilterBar from '../components/legal/FilterBar.vue';
 import SegmentedTabs from '../components/SegmentedTabs.vue';
+import PageComing from '../components/layout/PageComing.vue';
 import StateBlock from '../components/StateBlock.vue';
 import StatisticsPanelCard from '../components/StatisticsPanelCard.vue';
 import UiField from '../components/UiField.vue';
@@ -24,7 +25,7 @@ import { intelligence } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
 import { TAX_PRESENTATIONS } from '../stores/filters.js';
-import { formatDate } from '../lib/format.js';
+import { formatDate, formatList } from '../lib/format.js';
 import { useI18n } from '../i18n/index.js';
 
 const { t, locale } = useI18n();
@@ -81,6 +82,19 @@ watch(
     { immediate: true },
 );
 
+/*
+ * What the answers rest on, said once under all of them: the days, the currency and the tax they share, and each way of counting with the
+ * answers it is of, where they are not all counted the same way.
+ */
+const rests = ref({});
+const shared = computed(() => (active.value?.panels ?? []).map(({ id }) => rests.value[id]).filter(Boolean));
+const ways = computed(() => {
+    const found = new Map();
+    shared.value.filter(({ says }) => says).forEach(({ says, name }) => found.set(says, [...(found.get(says) ?? []), name]));
+
+    return [...found].map(([says, names]) => ({ says, of: found.size > 1 ? formatList(names, locale.value) : null }));
+});
+
 onMounted(load);
 watch(() => filters.analyticsQuery, () => load(), { deep: true });
 </script>
@@ -94,8 +108,7 @@ watch(() => filters.analyticsQuery, () => load(), { deep: true });
             </template>
         </PageHeader>
 
-        <StateBlock v-if="blocked" :state="state" @retry="load" />
-        <StateBlock v-else-if="state === 'loading' && !data" state="loading" :rows="6" />
+        <PageComing v-if="blocked || (state === 'loading' && !data)" :state="state" :wide="8" :reach="0" :rows="[420, 380]" @retry="load" />
         <StateBlock
             v-else-if="!sections.length"
             state="empty"
@@ -115,8 +128,6 @@ watch(() => filters.analyticsQuery, () => load(), { deep: true });
             </div>
             <p v-if="active" class="section-note">
                 {{ locale === 'ar' ? active.description_ar : active.description }}
-                <span v-if="coverage?.earliest">{{ t('statistics.coverage') }} <bdi>{{ formatDate(coverage.earliest, locale) }} – {{ formatDate(coverage.latest, locale) }}</bdi></span>
-                <span v-else>{{ t('statistics.noCoverage') }}</span>
             </p>
 
             <!-- A wall of answers: the first is the great one, two stand beside it, and the rest share the rows under them in turns. -->
@@ -128,9 +139,17 @@ watch(() => filters.analyticsQuery, () => load(), { deep: true });
                         :wide="wide" :tall="tall" :leads="index === 0"
                         :hue="index === 1 ? hues[active.id] ?? 'violet' : null"
                         :to="{ name: 'explorer', query: { panel: active.panels[index].id } }"
+                        @rests="rests = { ...rests, [$event.id]: $event }"
                     />
                 </template>
             </Wall>
+            <dl v-if="shared.length > 0" class="rests">
+                <div><dt>{{ t('statistics.coverage') }}</dt><dd><bdi v-if="coverage?.earliest">{{ formatDate(coverage.earliest, locale) }} – {{ formatDate(coverage.latest, locale) }}</bdi><template v-else>{{ t('statistics.noCoverage') }}</template></dd></div>
+                <div><dt>{{ t('explorer.period') }}</dt><dd><bdi>{{ formatDate(shared[0].range?.start, locale) }} – {{ formatDate(shared[0].range?.end, locale) }}</bdi></dd></div>
+                <div v-if="shared[0].currency"><dt>{{ t('explorer.currency') }}</dt><dd><bdi>{{ shared[0].currency }}</bdi></dd></div>
+                <div v-if="shared[0].tax"><dt>{{ t('explorer.tax') }}</dt><dd>{{ t(`taxPresentation.${shared[0].tax}`) }}</dd></div>
+                <div v-for="way in ways" :key="way.says"><dt>{{ t('explorer.source') }}</dt><dd>{{ way.says }}<span v-if="way.of"> ({{ way.of }})</span></dd></div>
+            </dl>
         </template>
 
         <DateFilterSheet :open="filterOpen" @close="filterOpen = false" />
@@ -145,6 +164,9 @@ watch(() => filters.analyticsQuery, () => load(), { deep: true });
 .bar__controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .bar__all { min-block-size: var(--frame-touch); padding-inline: var(--space-4); border: 0; border-radius: var(--corner-pill); background: var(--tile); color: var(--text); font: inherit; font-size: var(--type-1); cursor: pointer; }
 .bar__all--on { background: var(--bone); color: var(--on-bone); }
-.section-note { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-5); margin: 0; color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
-.section-note span { color: var(--text-3); }
+.section-note { margin: 0; color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
+.rests { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-6); margin: 0; padding-inline: var(--space-2); color: var(--text-3); font-size: var(--type-0); line-height: var(--leading-body); }
+.rests > div { display: flex; gap: var(--space-2); min-width: 0; }
+.rests dt { flex: none; font-weight: var(--weight-word); color: var(--text-2); }
+.rests dd { margin: 0; min-width: 0; }
 </style>

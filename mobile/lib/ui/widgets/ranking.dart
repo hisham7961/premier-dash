@@ -494,8 +494,8 @@ class _RankingPanelState extends State<RankingPanel> with FollowsReading<Ranking
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ScopeLine([
-            ScopePick(
+          NamedPicks([
+            NamedPick(
               label: strings('ranking.group'),
               value: _dimensionName(_dimension, arabic),
               onTap: () => _pick(
@@ -505,7 +505,7 @@ class _RankingPanelState extends State<RankingPanel> with FollowsReading<Ranking
                 onPick: (id) => _choose(dimension: id),
               ),
             ),
-            ScopePick(
+            NamedPick(
               label: strings('ranking.by'),
               value: _metricName(_metric, arabic),
               onTap: () => _pick(
@@ -515,7 +515,7 @@ class _RankingPanelState extends State<RankingPanel> with FollowsReading<Ranking
                 onPick: (id) => _choose(metric: id),
               ),
             ),
-            ScopePick(
+            NamedPick(
               label: strings('ranking.order'),
               value: strings('ranking.$_order'),
               onTap: () => _pick(
@@ -525,7 +525,7 @@ class _RankingPanelState extends State<RankingPanel> with FollowsReading<Ranking
                 onPick: (id) => _choose(order: id),
               ),
             ),
-            ScopePick(
+            NamedPick(
               label: strings('ranking.size'),
               value: Formats(arabic ? 'ar' : 'en').count(_size),
               onTap: () => _pick(

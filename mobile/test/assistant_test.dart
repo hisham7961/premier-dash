@@ -404,6 +404,11 @@ void main() {
       );
       expect(find.text('4 turns'), findsWidgets);
       expect(find.text('The assistant is not switched on yet'), findsNothing);
+      // What it is for and the way to ask lead, before what was asked.
+      expect(
+        tester.getBottomLeft(find.byType(FilledButton)).dy,
+        lessThan(tester.getTopLeft(find.text('4 turns').first).dy),
+      );
 
       final button = tester.widget<FilledButton>(find.byType(FilledButton));
       expect(button.onPressed, isNotNull);

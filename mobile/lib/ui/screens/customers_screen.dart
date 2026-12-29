@@ -26,6 +26,7 @@ import '../../models/segmentation.dart';
 import '../../models/ask_about.dart';
 import '../../state/app_state.dart';
 import '../kit/kit.dart';
+import '../widgets/ages.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/customer/customer_products_panel.dart';
 import '../widgets/own_page.dart';
@@ -297,6 +298,56 @@ class _CustomersScreenState extends State<CustomersScreen> {
     );
   }
 
+  /// How many customers the view holds, and whom most of the revenue comes from: the first page of the register is the
+  /// largest of them, for it is ordered by revenue, and each lies there as large as its own.
+  Widget _lead(BuildContext context, List<CustomerRow> rows, int total, Cuts? grip) {
+    final strings = Strings.of(context);
+    final (from, to) = widget.filters.window();
+    final drawn = [
+      for (final one in rows.take(12))
+        if (one.revenue.isAvailable && double.parse('${one.revenue.decimal}') > 0) one,
+    ];
+    final first = drawn.firstOrNull?.revenue;
+
+    return LeadTile(
+      name: strings('customers.view.$_customerView'),
+      about: Formats(strings.locale.languageCode).range('$from', '$to'),
+      metric: Metric(state: MetricState.ok, raw: total),
+      kind: MetricKind.count,
+      matter: (hues) => hues.orchid,
+      grip: grip,
+      drawing: drawn.length < 3
+          ? null
+          : Bodies(
+              [
+                for (final one in drawn)
+                  Body(one.name, one.revenue.decimal!, onOpen: () => _openCustomer(one)),
+              ],
+              says: strings('customers.bodies', {'n': drawn.length}),
+              measure: Measure(currency: first!.currency, decimals: first.displayDecimals),
+              high: MediaQuery.sizeOf(context).width >= Sides.from ? 300 : 168,
+            ),
+      foot: drawn.length < 3
+          ? null
+          : Builder(
+              builder: (context) => Text(
+                strings('customers.bodies', {'n': drawn.length}),
+                style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+              ),
+            ),
+    );
+  }
+
+  Future<void> _openCustomer(CustomerRow customer) => openPage(
+    context,
+    CustomerDetailScreen(
+      auth: widget.auth,
+      filters: widget.filters,
+      id: customer.id,
+      title: customer.name,
+    ),
+  );
+
   Widget _listView(BuildContext context) {
     final strings = Strings.of(context);
     final formats = Formats(Localizations.localeOf(context).languageCode);
@@ -306,13 +357,17 @@ class _CustomersScreenState extends State<CustomersScreen> {
       key: _list,
       emptyText: strings('customers.empty'),
       counts: (context, total) => strings.plural('customers.counted', total),
-      // One line in place of five rows. The two views, which customers, and the search are picks on it; what
-      // each view leaves out is the server's own sentence beside the choice it belongs to, in the sheet.
-      picks: [
-        _viewPick(context),
-        _whichPick(context),
-        FindPick(term: _term, says: strings('customers.searchPlaceholder'), onFind: _onSearch),
-      ],
+      // Finding one of them is what most readers come for: the field stands open over the picks. What the chosen view
+      // leaves out is said under them as long as it leaves anything out.
+      find: FindField(
+        controller: _search,
+        says: strings('customers.searchPlaceholder'),
+        onSubmitted: _onSearch,
+      ),
+      picks: [_viewPick(context), _whichPick(context)],
+      note: _customerView == 'all' ? null : strings('customers.viewNote.$_customerView'),
+      order: strings('customers.byRevenue'),
+      lead: _lead,
       fetch: (page) => widget.auth.records.customers({
         'page': page,
         'per_page': 25,
@@ -360,15 +415,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
                 ],
               )
             : null,
-        onTap: () => openPage(
-          context,
-          CustomerDetailScreen(
-            auth: widget.auth,
-            filters: widget.filters,
-            id: customer.id,
-            title: customer.name,
-          ),
-        ),
+        onTap: () => _openCustomer(customer),
       ),
     );
   }
@@ -455,7 +502,7 @@ class CustomerDetailScreen extends StatelessWidget {
       page: 'customer',
       child: Scaffold(
         appBar: HeadBar(
-          title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+          title: Text(title),
           actions: [
             AskAboutButton(
               auth: auth,
@@ -477,7 +524,6 @@ class CustomerDetailScreen extends StatelessWidget {
             final aging = (data['aging'] as Map?)?.cast<String, dynamic>();
             final formats = Formats(Localizations.localeOf(context).languageCode);
 
-            final owed = Metric.from(data['open_balance']);
             MetricSeries still(Object? answer) => MetricSeries(
               current: Metric.from(answer),
               previous: Metric.missing,
@@ -526,57 +572,14 @@ class CustomerDetailScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: Space.two),
-                // What is still owed has the colour of it only where something is.
-                Tile(
-                  block: owed.isAvailable && !(owed.decimal?.isZero ?? true)
-                      ? (hues) => hues.coral
-                      : null,
+                Ages(
                   title: strings('customers.openBalance'),
-                  child: Builder(
-                    builder: (context) => Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: Space.three,
-                      children: [
-                        Figure(owed, size: FigureSize.high, marked: false),
-                        if (owed.refusalText(
-                              strings.isArabic,
-                              strings.or,
-                              strings('metric.unavailable'),
-                            )
-                            case final why?)
-                          Text(why, style: context.type.bodySmall),
-                        if (aging != null) ...[
-                          Pillars(
-                            [
-                              for (final key in _agingKeys)
-                                if (aging[key] != null)
-                                  Pillar(
-                                    strings('aging.$key'),
-                                    Metric.from(aging[key]).isAvailable
-                                        ? Metric.from(aging[key]).decimal
-                                        : null,
-                                    (hues) => key == 'overdue_90_plus' ? hues.lime : hues.violet,
-                                  ),
-                            ],
-                            says: strings('customers.aging'),
-                            unknown: strings('metric.unavailable'),
-                            high: 110,
-                          ),
-                          Text(strings('customers.aging'), style: context.type.titleSmall),
-                          Column(
-                            children: [
-                              for (final key in _agingKeys)
-                                if (aging[key] != null)
-                                  EntryRow(
-                                    name: strings('aging.$key'),
-                                    figure: Figure(Metric.from(aging[key])),
-                                  ),
-                            ],
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
+                  total: Metric.from(data['open_balance']),
+                  late: strings('kpi.overdue'),
+                  parts: [
+                    for (final key in _agingKeys)
+                      if (aging?[key] != null) (key, Metric.from(aging![key]), null),
+                  ],
                 ),
                 if (data['segment'] != null) ...[
                   const SizedBox(height: 12),

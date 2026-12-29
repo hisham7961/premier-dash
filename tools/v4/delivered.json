@@ -2715,7 +2715,7 @@
  },
  "R10.9": {
   "state": "tested",
-  "evidence": "Providers/Legal/TaxMissingData.php gives, with the tax position, the list of what was missing: the exchange rate and its day, taxes nobody sorted, documents whose tax lines did not arrive, days not read from Odoo, a sale no rate could be settled for, no approved rule, no registration recorded. Each has a reason, a count and both languages. Books whose sales carry no tax and windows reaching past what was read are unknown, not nought. Shown by components/legal/tax/MissingData.vue and lib/ui/screens/legal/tax_position_pieces.dart.",
+  "evidence": "Providers/Legal/TaxMissingData.php gives, with the tax position, the list of what was missing: the exchange rate and its day, taxes nobody sorted, documents whose tax lines did not arrive, days not read from Odoo, a sale no rate could be settled for, no approved rule, no registration recorded. Each has a reason, a count and both languages. Books whose sales carry no tax and windows reaching past what was read are unknown, not nought. Shown by components/legal/tax/WhatIsMissing.vue and lib/ui/screens/legal/tax_position_pieces.dart.",
   "tests": [
    "a_period_with_no_exchange_rate_has_no_figure_and_the_list_says_which_rate",
    "with_no_approved_rule_the_answer_is_not_nought_and_the_list_says_why",
@@ -3034,7 +3034,7 @@
   "evidence": "Web, group tax: pages/legal/TaxPositionPage.vue, pages/legal/TaxReconciliationPage.vue, pages/legal/TaxWorkingsPage.vue, pages/legal/TaxWorkingPage.vue, pages/legal/TaxAlternativesPage.vue, pages/legal/OtherTaxesPage.vue, pages/legal/TaxWithholdingPage.vue, pages/legal/ThresholdsPage.vue, pages/legal/TaxLedgerPage.vue, pages/legal/TaxLedgerRegisterPage.vue, pages/legal/TaxRegistrationsPage.vue, pages/legal/TaxStandingPage.vue and pages/legal/TaxMattersPage.vue. The same pages stand on the phone under lib/ui/screens/legal/: tax_position_screen, tax_reconciliation_screen, tax_workings_screen, tax_working_screen, tax_alternatives_screen, other_taxes_screen, tax_withholding_screen, thresholds_screen, tax_ledger_screen, tax_register_screen, tax_registrations_screen, tax_standing_screen and tax_matters_screen. The existing tax reports open from the tax position with the company and the period kept (components/legal/tax/TaxReports.vue, lib/ui/screens/legal/tax_position_pieces.dart). The tax settings are read and changed on both (pages/legal/TaxPage.vue, lib/ui/screens/legal/tax_settings_screen.dart), and none of these pages is on the web alone. The first round over the whole tree ran the tests of these pages on both clients; what failed there was corrected and passed again. Passed in the full round of 2026-12-23 at `9f99827e`.",
   "tests": [
    "the ledger asks for one set of books and one period, and never adds two taxes up",
-   "what was recorded and what was worked out stand in columns of their own, with the difference between them",
+   "what was recorded and what was worked out each have a place of their own, with the difference beside them",
    "one entity registered in two countries shows two numbers, each with its own country",
    "the three pages read in Arabic, with every figure held in place",
    "to two authorities is two figures, and they are never added up",

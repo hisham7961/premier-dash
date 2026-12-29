@@ -40,7 +40,7 @@ const props = defineProps({
     hue: { type: String, default: 'graphite' },
     /** What the figure beside the name is. */
     figureLabel: { type: String, default: null },
-    /** Two or three things said of it in the head: `[{ key, label, value }]`, or a figure `{ metric, kind, change }`. What the server did not send is left out. */
+    /** Two or three things said of it in the head: `[{ key, label, value }]`, or a figure `{ metric, kind, change }`; `late` is a word of warning at its side. What the server did not send is left out. */
     told: { type: Array, default: () => [] },
     backTo: { type: [String, Object], default: null },
     backLabel: { type: String, default: null },
@@ -101,7 +101,7 @@ const corner = computed(() => [560, props.stands]);
           <p v-if="$slots.says" class="rec__says"><slot name="says" /></p>
         </div>
         <dl v-if="facts.length" class="rec__told">
-          <div v-for="fact in facts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><FigureText v-if="fact.metric" :metric="fact.metric" :kind="fact.kind ?? 'money'" /><bdi v-else>{{ fact.value }}</bdi> <ChangeBadge v-if="fact.change" class="rec__moved" v-bind="fact.change" /></dd></div>
+          <div v-for="fact in facts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><FigureText v-if="fact.metric" :metric="fact.metric" :kind="fact.kind ?? 'money'" /><bdi v-else>{{ fact.value }}</bdi> <ChangeBadge v-if="fact.change" class="rec__moved" v-bind="fact.change" /><strong v-if="fact.late" class="rec__late"><UiIcon name="alert" :size="14" />{{ fact.late }}</strong></dd></div>
         </dl>
       </div>
       <template v-if="opens" #cut><RoundWay :to="opens" :label="t('record.openAlone')" on /></template>
@@ -138,6 +138,7 @@ html:not([dir='rtl']) .rec__mark { transform: scaleX(-1); }
 .rec__told { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0; }
 .rec__told dt { font-size: var(--type-0); color: var(--text-2); }
 .rec__told dd { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
+.rec__late { display: inline-flex; align-items: center; gap: var(--space-1); margin-inline-start: var(--space-1); padding: 0 var(--space-2); border-radius: var(--corner-pill); background: var(--bone); color: var(--on-bone); font-size: var(--type-1); white-space: nowrap; }
 .rec__standing { padding: var(--space-4) var(--space-5); }
 .is-wide .rec__piece { min-block-size: 256px; }
 .is-wide .rec__name { font-size: var(--figure-large); }

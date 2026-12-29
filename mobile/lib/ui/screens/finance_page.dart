@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/formats.dart';
 import '../../l10n/strings.dart';
+import '../../models/analysis.dart';
 import '../../models/freshness.dart';
 import '../../models/json.dart';
 import '../../models/metric.dart';
@@ -15,10 +16,11 @@ import '../../models/planning.dart';
 import '../../models/segmentation.dart';
 import '../../state/app_state.dart';
 import '../kit/kit.dart';
+import '../widgets/ages.dart';
 import '../widgets/metric_hint.dart';
 import '../widgets/metrics.dart' show FreshnessBanners;
 import '../widgets/own_page.dart';
-import '../widgets/primitives.dart' show ProseText, isolated;
+import '../widgets/primitives.dart' show FactsLine, ProseText, isolated;
 import '../widgets/standing.dart';
 import '../widgets/states.dart';
 import 'account_kinds_screen.dart';
@@ -52,50 +54,30 @@ class FinancePage extends StatelessWidget {
     final working = mapOf(data['working_capital']);
     final ageing = mapOf(working['receivables_ageing']);
 
-    return PageBody(
-      cautions: FreshnessBanners.cautionsOf(strings, meta.freshness),
-      pieces: [
-        if (onRetry case final retry?)
-          StateBlock(state: LoadState.offline, onRetry: () async => retry()),
-        if (earned.isNotEmpty)
-          Section(
-            strings('finance.profitability'),
-            _Earned(earned: earned, data: data, meta: meta, auth: auth, filters: filters),
-            isNamed: false,
-          ),
-        if (data['cash'] is Map)
-          Section(
-            strings('finance.cash'),
-            _Cash(cash: mapOf(data['cash']), answer: data, auth: auth, filters: filters),
-            isNamed: false,
-          ),
-        if (working.isNotEmpty)
-          Section(
-            strings('finance.workingCapital'),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: Space.two,
-              children: [
-                if (ageing.isNotEmpty) _Ages(ages: ageing),
-                _Owed(working: working),
-              ],
-            ),
-            isNamed: false,
-          ),
-        // Settlement history answers "who makes me wait", which the ages above cannot: a customer can
-        // owe nothing today and still have taken sixty days over every invoice they ever paid. It is not
-        // scoped to the period, so it loads itself once rather than on every filter change.
-        if (auth.user?.closedPart('finance', 'latePayers') == null)
-          Section(
-            strings('payment.slowest'),
-            _SlowPayers(auth: auth, filters: filters),
-            isNamed: false,
-          )
-        else
-          ClosedSection(auth: auth, page: 'finance', part: 'latePayers'),
-        // The way in for whoever works with tax and has nothing to do in the compliance center.
-        if (auth.opens(LegalModule.tax))
-          RowSheet(
+    final money = _Earned(earned: earned, data: data, meta: meta, auth: auth, filters: filters);
+    final statement = _Statement(
+      earned: earned,
+      data: data,
+      meta: meta,
+      auth: auth,
+      filters: filters,
+    );
+    final cash = data['cash'] is Map
+        ? _Cash(cash: mapOf(data['cash']), answer: data, auth: auth, filters: filters)
+        : null;
+    final ages = ageing.isEmpty ? null : _Ages(ages: ageing);
+    final owed = working.isEmpty ? null : _Owed(working: working);
+    // Settlement history answers "who makes me wait", which the ages above cannot: a customer can
+    // owe nothing today and still have taken sixty days over every invoice they ever paid. It is not
+    // scoped to the period, so it loads itself once rather than on every filter change.
+    final slow = auth.user?.closedPart('finance', 'latePayers') == null
+        ? _SlowPayers(auth: auth, filters: filters)
+        : null;
+    final closed = ClosedSection(auth: auth, page: 'finance', part: 'latePayers');
+    // The way in for whoever works with tax and has nothing to do in the compliance center.
+    final tax = !auth.opens(LegalModule.tax)
+        ? null
+        : RowSheet(
             children: [
               EntryRow(
                 name: strings('admin.tax.title'),
@@ -103,8 +85,54 @@ class FinancePage extends StatelessWidget {
                 onTap: () => openPage<void>(context, LegalModule.tax.screen(auth, filters)),
               ),
             ],
-          ),
-      ],
+          );
+    // What was earned beside what is there and what is owed, where the window holds both. Everything is in sight there,
+    // so there is no strip to go by.
+    return LayoutBuilder(
+      builder: (context, window) {
+        final isBeside =
+            window.maxWidth - pageRoom(context, hasSides: true).horizontal >= Sides.from;
+
+        return PageBody(
+          cautions: FreshnessBanners.cautionsOf(strings, meta.freshness),
+          pieces: [
+            if (onRetry case final retry?)
+              StateBlock(state: LoadState.offline, onRetry: () async => retry()),
+            if (isBeside)
+              Sides([
+                if (earned.isNotEmpty) ...[money, statement],
+                if (cash != null) Aside(cash),
+                if (ages != null) Aside(ages),
+                if (owed != null) Aside(owed),
+                slow ?? closed,
+                if (tax != null) Aside(tax),
+              ])
+            else ...[
+              // The parts are named in one word each, so that the strip that leads to them stands whole on a phone.
+              if (earned.isNotEmpty) ...[
+                Section(strings('finance.part.profit'), money, isNamed: false),
+                statement,
+              ],
+              if (cash != null) Section(strings('finance.cash'), cash, isNamed: false),
+              if (owed != null)
+                Section(
+                  strings('finance.part.owed'),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: Space.two,
+                    children: [?ages, owed],
+                  ),
+                  isNamed: false,
+                ),
+              if (slow != null)
+                Section(strings('finance.part.slow'), slow, isNamed: false)
+              else
+                closed,
+              ?tax,
+            ],
+          ],
+        );
+      },
     );
   }
 }
@@ -140,6 +168,7 @@ class _Earned extends StatelessWidget {
         strings('kpi.$key'),
         isTaken && value != null ? -value : value,
         kind: kind,
+        hue: hueOfLine(key),
         about: _of(key).basisText(strings.isArabic, strings.or, strings('metric.estimate')),
       );
     }
@@ -176,6 +205,118 @@ class _Earned extends StatelessWidget {
     final net = _of('net_profit');
     final before = mapOf(data['comparison']);
     final falls = _falls(strings);
+
+    return _gripping(
+      context,
+      (grip) => LeadTile(
+        name: strings('kpi.net_profit'),
+        about: Formats(strings.locale.languageCode).range(meta.start, meta.end),
+        hint: const MetricHint(metricKey: 'net_profit', size: 18),
+        metric: net,
+        grip: grip,
+        matter: (hues) => hues.violet,
+        drawing: _course(context),
+        foot: Builder(
+          builder: (context) => FactsLine([
+            strings('freshness.asOf', {
+              'age': FreshnessBanners.ageLabel(strings, meta.freshness.ageSeconds),
+            }),
+          ], style: context.type.bodySmall?.copyWith(color: context.shades.text3)),
+        ),
+        moved: before['net_profit'] == null ? null : Moved(MetricSeries.from(before['net_profit'])),
+      ),
+      falls.length < 3
+          ? null
+          : (grip) => Tile(
+              grip: grip,
+              matter: (hues) => hues.violet,
+              padding: Tile.room.copyWith(top: grip == null ? null : 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.three,
+                children: [
+                  BesideGrip(grip, child: Headline(strings('finance.toProfit'))),
+                  Falls(
+                    falls,
+                    says: strings('finance.toProfit'),
+                    measure: Measure(
+                      currency: net.currency ?? meta.reportingCurrency,
+                      decimals: net.displayDecimals ?? 3,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+    );
+  }
+
+  /// Net profit is worked out for the whole period and has no course of its own. What the business earned by its own
+  /// work has one: it stands under its name, day by day or month by month, as the engine has it from the same books.
+  Widget _course(BuildContext context) {
+    final strings = Strings.of(context);
+    final grain = filters.grain;
+
+    return Later<AnalysisResult>(
+      beside: data,
+      load: () => auth.intelligence.query({
+        ...filters.analyticsQuery,
+        'metrics': ['operating_profit'],
+        'grain': grain,
+        'limit': 60,
+      }),
+      refused: (context) => const SizedBox.shrink(),
+      builder: (context, found) {
+        final plots = courseOf(strings, found, 'operating_profit', grain: grain);
+        if (found != null && plots.length < 2) return const SizedBox.shrink();
+        final unit = found?.totals['operating_profit'];
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              strings('finance.course'),
+              style: context.type.labelLarge?.copyWith(color: context.shades.text2),
+            ),
+            if (found == null)
+              const Shape(height: 150)
+            else
+              Columns(
+                plots,
+                says: strings('finance.course'),
+                measure: Measure(currency: unit?.currency, decimals: unit?.displayDecimals ?? 3),
+                high: 112,
+                runsUpToNow: true,
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// The same as an accountant takes it: every line by its name, the sums set off from what they are made of.
+class _Statement extends StatelessWidget {
+  const _Statement({
+    required this.earned,
+    required this.data,
+    required this.meta,
+    required this.auth,
+    required this.filters,
+  });
+
+  final Map<String, dynamic> earned;
+  final Map<String, dynamic> data;
+  final AnalyticsMeta meta;
+  final AuthController auth;
+  final FiltersController filters;
+
+  Metric _of(String key) => Metric.from(earned[key]);
+
+  bool get _hasUnknown => !(_of('unclassified_expenses').decimal?.isZero ?? true);
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
     const kinds = {
       'gross_profit': LineKind.sum,
       'operating_profit': LineKind.sum,
@@ -183,82 +324,41 @@ class _Earned extends StatelessWidget {
     };
     final profit = mapOf(data['profitability']);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        _gripping(
-          context,
-          (grip) => LeadTile(
-            name: strings('kpi.net_profit'),
-            about: Formats(strings.locale.languageCode).range(meta.start, meta.end),
-            hint: const MetricHint(metricKey: 'net_profit', size: 18),
-            metric: net,
-            grip: grip,
-            moved: before['net_profit'] == null
-                ? null
-                : Moved(MetricSeries.from(before['net_profit'])),
-          ),
-          falls.length < 3
-              ? null
-              : (grip) => Tile(
-                  grip: grip,
-                  matter: (hues) => hues.violet,
-                  padding: Tile.room.copyWith(top: grip == null ? null : 0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: Space.three,
-                    children: [
-                      BesideGrip(grip, child: Headline(strings('finance.toProfit'))),
-                      Falls(
-                        falls,
-                        says: strings('finance.toProfit'),
-                        measure: Measure(
-                          currency: net.currency ?? meta.reportingCurrency,
-                          decimals: net.displayDecimals ?? 3,
-                        ),
-                      ),
-                    ],
-                  ),
+    return Statement(
+      title: strings('finance.statement'),
+      currency: meta.reportingCurrency,
+      lines: [
+        for (final (title, lines) in [
+          (strings('finance.revenue'), mapOf(data['revenue'])),
+          (strings('finance.profitability'), profit),
+        ])
+          if (lines.isNotEmpty) ...[
+            StatementLine(title, kind: LineKind.head),
+            for (final key in lines.keys)
+              if (key != 'unclassified_expenses' || _hasUnknown)
+                StatementLine(
+                  strings('kpi.$key'),
+                  figures: [_of(key)],
+                  kind: kinds[key] ?? LineKind.line,
+                  mark: MetricHint(metricKey: key),
+                  onOpen: explains(context, key),
+                  about: _of(key)
+                      .refusalText(strings.isArabic, strings.or, strings('metric.unavailable')),
                 ),
-        ),
-        Statement(
-          title: strings('finance.statement'),
-          currency: meta.reportingCurrency,
-          lines: [
-            for (final (title, lines) in [
-              (strings('finance.revenue'), mapOf(data['revenue'])),
-              (strings('finance.profitability'), profit),
-            ])
-              if (lines.isNotEmpty) ...[
-                StatementLine(title, kind: LineKind.head),
-                for (final key in lines.keys)
-                  if (key != 'unclassified_expenses' || _hasUnknown)
-                    StatementLine(
-                      strings('kpi.$key'),
-                      figures: [_of(key)],
-                      kind: kinds[key] ?? LineKind.line,
-                      mark: MetricHint(metricKey: key),
-                      onOpen: explains(context, key),
-                      about: _of(key)
-                          .refusalText(strings.isArabic, strings.or, strings('metric.unavailable')),
-                    ),
-              ],
           ],
-          foot: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Basis([for (final key in earned.keys) (strings('kpi.$key'), _of(key))]),
-              if (_hasUnknown && auth.opensPage('account-kinds'))
-                Act(
-                  strings('accountKinds.give'),
-                  onPressed: () =>
-                      openPage<void>(context, AccountKindsScreen(auth: auth, filters: filters)),
-                ),
-            ],
-          ),
-        ),
       ],
+      foot: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Basis([for (final key in earned.keys) (strings('kpi.$key'), _of(key))]),
+          if (_hasUnknown && auth.opensPage('account-kinds'))
+            Act(
+              strings('accountKinds.give'),
+              onPressed: () =>
+                  openPage<void>(context, AccountKindsScreen(auth: auth, filters: filters)),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -373,6 +473,13 @@ class _Ahead extends StatelessWidget {
           const SizedBox(height: Space.two),
           Balance(
             [
+              // What is there now is known, and stands whole before everything that is not.
+              if (plan.openingCash.isAvailable)
+                Day(
+                  strings('range.today'),
+                  plan.openingCash.decimal,
+                  whole: '${strings('cashFlow.openingTitle')} · ${formats.date(plan.asOf ?? '')}',
+                ),
               for (final one in plan.buckets)
                 Day(
                   formats.bucketShort(one.bucket, plan.grain),
@@ -461,8 +568,7 @@ class _Owed extends StatelessWidget {
   }
 }
 
-/// What is owed to the business by how long it has been due: a block in the colour of what is late, the oldest the
-/// strongest on it.
+/// What is owed to the business by how long it has been due.
 class _Ages extends StatelessWidget {
   const _Ages({required this.ages});
 
@@ -471,57 +577,24 @@ class _Ages extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final total = Metric.from(ages['total']);
-    final parts = [
-      for (final MapEntry(:key, :value) in ages.entries)
-        if (key != 'total') (key, Metric.from(value)),
-    ];
-    return Tile(
-      block: (hues) => hues.coral,
+
+    return Ages(
       title: strings('finance.ageing'),
-      beside: const MetricHint(metricKey: 'receivables_ageing', size: 18),
-      child: Builder(
-        builder: (context) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (ages['total'] != null)
-              Semantics(
-                label: strings('kpi.total'),
-                child: Figure(total, size: FigureSize.high),
-              ),
-            const SizedBox(height: Space.three),
-            Pillars(
-              [
-                for (final (key, metric) in parts)
-                  Pillar(
-                    strings.or('aging.$key', key),
-                    metric.isAvailable ? metric.decimal : null,
-                    (hues) => switch (key) {
-                      'current' => hues.sky,
-                      'overdue_90_plus' => hues.lime,
-                      _ => hues.violet,
-                    },
-                  ),
-              ],
-              says: strings('finance.ageing'),
-              unknown: strings('metric.unavailable'),
-              high: 120,
+      hint: const MetricHint(metricKey: 'receivables_ageing', size: 18),
+      total: Metric.from(ages['total']),
+      late: strings('kpi.overdue'),
+      parts: [
+        for (final MapEntry(:key, :value) in ages.entries)
+          if (key != 'total')
+            (
+              key,
+              Metric.from(value),
+              switch (Metric.from(value).meta['records']) {
+                final int count => strings.plural('finance.invoiceCount', count),
+                _ => null,
+              },
             ),
-            const SizedBox(height: Space.two),
-            for (final (at, (key, metric)) in parts.indexed) ...[
-              if (at > 0) const SizedBox(height: Space.one),
-              EntryRow(
-                name: strings.or('aging.$key', key),
-                about: switch (metric.meta['records']) {
-                  final int count => strings.plural('finance.invoiceCount', count),
-                  _ => null,
-                },
-                figure: Figure(metric),
-              ),
-            ],
-          ],
-        ),
-      ),
+      ],
     );
   }
 }

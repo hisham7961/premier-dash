@@ -60,7 +60,8 @@ const said = (cell, row) => (cell.held === row.total ? t('admin.roles.wholePart'
 </template>
 
 <style scoped>
-.matrix { overflow-x: auto; margin-inline: calc(-1 * var(--space-2)); }
+/* What is only read aloud lies in the box that scrolls, or it would widen the page. */
+.matrix { position: relative; overflow-x: auto; margin-inline: calc(-1 * var(--space-2)); }
 table { inline-size: 100%; border-collapse: separate; border-spacing: 0; }
 th { font-weight: var(--weight-word); }
 tbody th { padding: 0 var(--space-3); font-size: var(--type-1); text-align: start; white-space: nowrap; }
@@ -84,5 +85,5 @@ tbody td.on { background: color-mix(in srgb, var(--now) 13%, transparent); }
 .disc--whole { background: linear-gradient(150deg, var(--teal-from), var(--teal-to)); color: var(--teal-on); }
 .disc--none { inline-size: 6px; block-size: 6px; background: var(--body); }
 .disc__grave { position: absolute; inset-block-start: -2px; inset-inline-end: -2px; inline-size: 11px; block-size: 11px; border: 2px solid var(--fill-b, var(--tile)); border-radius: var(--corner-pill); background: var(--coral-hue); }
-@media (max-width: 899px) { tbody th { position: sticky; inset-inline-start: 0; z-index: 1; white-space: normal; min-inline-size: 104px; background: var(--fill-b, var(--tile)); } }
+@media (max-width: 1239px) { tbody th { position: sticky; inset-inline-start: 0; z-index: 1; white-space: normal; min-inline-size: 104px; border-radius: 0; background: color-mix(in srgb, var(--fill-a, var(--tile)) 45%, var(--fill-b, var(--tile))); } }
 </style>

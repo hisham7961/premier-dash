@@ -20,6 +20,7 @@ import PageHeader from '../components/PageHeader.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
 import FreshnessBanners from '../components/FreshnessBanners.vue';
 import FreshnessLine from '../components/FreshnessLine.vue';
+import PageComing from '../components/layout/PageComing.vue';
 import Gripping from '../components/layout/Gripping.vue';
 import RoundWay from '../components/layout/RoundWay.vue';
 import Piece from '../components/layout/Piece.vue';
@@ -40,10 +41,12 @@ import SheetPart from '../components/layout/SheetPart.vue';
 import Statement from '../components/charts/Statement.vue';
 import Bars from '../components/charts/Bars.vue';
 import FigureText from '../components/ui/FigureText.vue';
+import Untold from '../components/ui/Untold.vue';
 import ChangeBadge from '../components/ChangeBadge.vue';
 import NoteLine from '../components/ui/NoteLine.vue';
 import { isolateFigures } from '../components/figureText.js';
-import { basisText, isEstimate } from '../lib/metric.js';
+import { basisText, isAvailable, isEstimate, isRange } from '../lib/metric.js';
+import { untoldOf } from '../lib/untold.js';
 import { sayBasisAbove } from '../composables/useEstimates.js';
 import MetricNotes from '../components/MetricNotes.vue';
 import OpenableLink from '../components/legal/OpenableLink.vue';
@@ -106,6 +109,11 @@ const hasUnknown = computed(() => {
 
     return amount !== null && amount !== undefined && Number(amount) !== 0;
 });
+/** Where the reader may not see that figure, or nobody has it, whether something waits is not known, and nothing here says that nothing does. */
+const kinds = computed(() => profit.value?.unclassified_expenses ?? null);
+const unseenMargin = computed(() => (isAvailable(profit.value?.gross_margin_percent) || isRange(profit.value?.gross_margin_percent) ? [] : untoldOf([
+    { name: t('finance.gross_margin_percent'), metric: profit.value?.gross_margin_percent }, { name: t('look.gross'), metric: profit.value?.gross_profit },
+], { t, locale: locale.value, least: 1 }).untold));
 const opensKinds = computed(() => hasUnknown.value && auth.can('finance.view_expenses'));
 
 /** What several of these figures are estimates for, said once above them where it is one and the same. */
@@ -141,13 +149,25 @@ const lines = computed(() => {
         };
     };
 
+    /*
+     * The cost is taken from what the ledger booked, and the first line is what was invoiced. Where the two books differ, the step
+     * between them stands as a line of its own, hatched, so that every bar ends where the next one begins; it is not explained, and is not
+     * given a figure the server never sent.
+     */
+    const [billed, booked] = [revenue.value?.net_invoiced_sales?.value, revenue.value?.ledger_revenue?.value].map((v) => (v == null ? null : Number(v)));
+    const between = billed === null || booked === null ? 0 : billed - booked;
+
     return [
-        of('revenue', 'net_invoiced_sales', { isTotal: true, parts: [of('revenue', 'credit_notes'), of('revenue', 'ledger_revenue')] }),
+        of('revenue', 'net_invoiced_sales', { isTotal: true, parts: [of('revenue', 'credit_notes'), ...(between === 0 ? [of('revenue', 'ledger_revenue')] : [])] }),
+        ...(between === 0 ? [] : [
+            { key: 'between', name: t('current.gap'), value: String(between), say: t('current.gapSay'), sign: -Math.sign(between), isUnknown: true, hue: 'graphite' },
+            of('revenue', 'ledger_revenue', { isTotal: true }),
+        ]),
         of('profitability', 'cost_of_sales', { sign: -1 }),
         of('profitability', 'gross_profit', { isTotal: true }),
-        of('profitability', 'operating_expenses', { sign: -1 }),
+        of('profitability', 'operating_expenses', { sign: -1, hue: 'coral' }),
         of('profitability', 'operating_profit', { isTotal: true }),
-        ...(hasUnknown.value ? [of('profitability', 'unclassified_expenses', { sign: -1, isUnknown: true })] : []),
+        ...(hasUnknown.value ? [of('profitability', 'unclassified_expenses', { sign: -1, isUnknown: true, hue: 'orchid' })] : []),
         of('profitability', 'net_profit', { isTotal: true }),
     ];
 });
@@ -202,6 +222,16 @@ const wayAhead = computed(() => {
     if (!said?.buckets?.length || said.opening_cash?.value == null || said.buckets.some(({ closing }) => closing?.value == null)) return [];
 
     return [{ key: 'today', name: t('look.today'), value: said.opening_cash.value }, ...said.buckets.map(({ bucket, closing }) => ({ key: bucket, name: formatDate(bucket, locale.value), value: closing.value }))];
+});
+
+/** The two days of it that count: the lowest balance and the last. */
+const ends = computed(() => {
+    const way = wayAhead.value;
+    if (way.length < 2) return [];
+    const low = way.reduce((found, one) => (Number(one.value) < Number(found.value) ? one : found));
+    const say = (one) => formatDecimal(String(one.value), { compact: true, decimals: 0, locale: locale.value });
+
+    return [{ key: 'low', name: t('current.lowest'), say: say(low) }, { key: 'last', name: t('current.closing'), say: say(way.at(-1)) }];
 });
 
 /*
@@ -319,8 +349,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
             </template>
         </PageHeader>
 
-        <StateBlock v-if="blocked" :state="state" @retry="load" />
-        <StateBlock v-else-if="state === 'loading' && !payload" state="loading" :rows="6" />
+        <PageComing v-if="blocked || (state === 'loading' && !payload)" :state="state" form="bay" :reach="262" :rows="[492, 236]" @retry="load" />
 
         <template v-else>
             <FreshnessBanners :freshness="meta?.freshness" :demo-mode="auth.demoMode" />
@@ -328,14 +357,14 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
             <Gripping form="bay" :wide="4" :reach="falls ? 262 : 114" :rows="falls ? [492, 236] : [286, 250]">
               <template #lead="{ grips }">
               <!-- The end of the way, and the band every booked dinar went along. The balance grips into its corner. -->
-              <Piece as="section" hue="ink" class="end" :grips="grips" aria-labelledby="end-name">
+              <Piece as="section" hue="ink" class="end tile--row" :grips="grips" aria-labelledby="end-name">
                 <div class="end__top">
                   <div>
                     <h2 id="end-name" class="end__name">{{ t('finance.net_profit') }} <span v-if="period"><bdi>{{ period }}</bdi></span></h2>
                     <p class="end__figure big"><FigureText :metric="profit?.net_profit" reason /></p>
                     <div class="end__under">
-                      <span v-if="against?.net_profit" class="moved"><ChangeBadge :percent="against.net_profit.percent" :points="against.net_profit.points" :direction="against.net_profit.direction" :favourable="against.net_profit.favourable" /></span>
-                      <span v-if="against?.net_profit?.previous" class="end__before">{{ t('metric.previous') }}: <FigureText :metric="against.net_profit.previous" :show-currency="false" /></span>
+                      <span v-if="isAvailable(against?.net_profit?.percent) || isAvailable(against?.net_profit?.points)" class="moved"><ChangeBadge :percent="against.net_profit.percent" :points="against.net_profit.points" :direction="against.net_profit.direction" :favourable="against.net_profit.favourable" /></span>
+                      <span v-if="against?.net_profit?.previous && isAvailable(profit?.net_profit)" class="end__before">{{ t('metric.previous') }}: <FigureText :metric="against.net_profit.previous" :show-currency="false" /></span>
                     </div>
                   </div>
                   <dl class="end__beside">
@@ -354,11 +383,14 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
 
               <!-- Money in hand, and where the documents say it goes. -->
               <template #beside>
-              <Piece as="section" hue="azure" class="hand" :cuts="opens('/cash-flow') ? { be: [62, 62] } : {}" aria-labelledby="hand-name">
+              <Piece as="section" :hue="isAvailable(cash?.cash_position) ? 'azure' : null" class="hand tile--row" :cuts="opens('/cash-flow') ? { be: [62, 62] } : {}" aria-labelledby="hand-name">
                 <h2 id="hand-name" class="hand__name">{{ t('finance.cash_position') }}</h2>
                 <p class="hand__figure big"><FigureText :metric="cash?.cash_position" reason /></p>
                 <template v-if="wayAhead.length">
                   <p class="hand__say">{{ t('look.cash30') }}</p>
+                  <dl v-if="falls" class="hand__ends">
+                    <div v-for="one in ends" :key="one.key"><dt>{{ one.name }}</dt><dd class="num">{{ one.say }}</dd></div>
+                  </dl>
                   <Course class="hand__way" :points="wayAhead" :label="t('look.cash30')" :height="falls ? 330 : 206" :currency="money.currency" :decimals="money.decimals" />
                 </template>
                 <template v-if="opens('/cash-flow')" #cut><RoundWay :to="opens('/cash-flow')" :label="t('look.cash30')" /></template>
@@ -368,13 +400,16 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
               <!-- What was invoiced as columns, what came in as a course over them. -->
               <Tile class="at-both" :title="t('look.invoicedCollected')" :to="'/invoices'">
                 <template #acts>
-                  <p class="keys"><span><i class="keys__post" />{{ t('look.invoiced') }}</span><span><i class="keys__line" />{{ t('look.collected') }}</span></p>
+                  <p v-if="invoiced.length" class="keys"><span><i class="keys__post" />{{ t('look.invoiced') }}</span><span><i class="keys__line" />{{ t('look.collected') }}</span></p>
                 </template>
                 <Posts v-if="invoiced.length" class="push" :items="invoiced" :line="cameIn" hue="violet" :height="172" :label="t('look.invoicedCollected')" :currency="money.currency" :decimals="money.decimals" />
+                <Untold v-else-if="billed.read.state.value === 'forbidden'" :groups="[{ why: t('metric.reason.not_permitted'), names: [t('look.invoiced'), t('look.collected')] }]" />
+                <StateBlock v-else-if="billed.read.blocked.value || billed.read.isReady.value" :state="billed.read.blocked.value ? billed.read.state.value : 'empty'" depth="line" @retry="billed.read.load" />
               </Tile>
 
               <Tile class="at-margin" :title="t('finance.gross_margin_percent')">
-                <div class="margin">
+                <Untold v-if="unseenMargin.length" :groups="unseenMargin" />
+                <div v-else class="margin">
                   <Dial :value="profit?.gross_margin_percent?.value ?? null" :open="isEstimate(profit?.gross_margin_percent)" :label="t('finance.gross_margin_percent')" :size="216" :thick="34" hue="violet">
                     <span class="margin__figure big"><FigureText :metric="profit?.gross_margin_percent" kind="percent" reason /></span>
                   </Dial>
@@ -386,13 +421,13 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
 
             <TileGrid>
               <!-- What is owed to the business, by how long it has been owed. -->
-              <Piece v-if="ageing" as="section" hue="coral" class="owed" :cuts="opens('/invoices') ? { te: [62, 62] } : {}" aria-labelledby="owed-name">
+              <Piece v-if="ageing" as="section" :hue="isAvailable(capital?.receivables) ? 'coral' : null" class="owed tile--row" :cuts="opens('/invoices') ? { te: [62, 62] } : {}" aria-labelledby="owed-name">
                 <div class="owed__says">
                   <h2 id="owed-name" class="hand__name">{{ t('finance.receivables') }}</h2>
                   <p class="owed__figure big"><FigureText :metric="capital?.receivables" :show-currency="false" reason /></p>
                   <p v-if="oldestShare !== null" class="owed__old">{{ t('finance.ageingFinding', { share: formatPercent(oldestShare, { locale, decimals: 0 }) }) }}</p>
                 </div>
-                <Ages class="owed__ages" :items="ageingBars" :label="t('finance.ageing')" :height="112" />
+                <Ages v-if="ageingBars.some(({ value }) => value !== null)" class="owed__ages" :items="ageingBars" :label="t('finance.ageing')" :height="112" />
                 <template v-if="opens('/invoices')" #cut><RoundWay :to="opens('/invoices')" :label="t('nav.invoices')" /></template>
               </Piece>
 
@@ -405,13 +440,17 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
               </Tile>
 
               <!-- What waits for a decision of somebody here. -->
-              <Piece as="section" hue="lime" class="waits" :aria-label="t('finance.needsYou')">
+              <Piece as="section" :hue="hasUnknown ? 'lime' : null" class="waits" :aria-label="t('finance.needsYou')">
                 <template v-if="hasUnknown">
                   <p class="waits__kind"><UiIcon name="alert" :size="16" />{{ t('finance.needsYou') }}</p>
                   <h2 class="waits__name">{{ t('finance.unclassified_expenses') }}</h2>
                   <p class="waits__figure big"><FigureText :metric="profit?.unclassified_expenses" /></p>
                   <OpenableLink v-if="opensKinds" class="waits__act" to="/finance/account-kinds">{{ t('accountKinds.give') }}</OpenableLink>
                   <p v-else class="waits__note">{{ t('finance.kindsMeans') }}</p>
+                </template>
+                <template v-else-if="kinds && !isAvailable(kinds)">
+                  <p class="waits__kind">{{ t('finance.unclassified_expenses') }}</p>
+                  <p class="waits__why"><FigureText :metric="kinds" reason /></p>
                 </template>
                 <p v-else class="waits__quiet"><UiIcon name="done" :size="20" />{{ t('finance.nothingWaits') }}</p>
               </Piece>
@@ -430,6 +469,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
                         :decimals="money.decimals"
                         :label="t('finance.statement')"
                         :against="t('metric.previous')"
+                        :share-name="`${t('chart.kit.share')} ${t('current.ofInvoiced')}`"
                         :height="300"
                     />
                 </SheetPart>
@@ -566,6 +606,9 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
 .hand { display: flex; flex-direction: column; padding: var(--space-5) var(--space-5) var(--space-4); }
 .hand__name { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-head); }
 .hand__figure { margin: var(--space-1) 0 0; font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-name); }
+.hand__ends { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); margin: var(--space-4) 0 0; }
+.hand__ends dt { font-size: var(--type-0); line-height: var(--leading-head); }
+.hand__ends dd { margin: 0; font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-tight); }
 .hand__say { margin: var(--space-2) 0 0; font-size: var(--type-1); }
 .hand__way { margin-block: auto 0; margin-inline-end: var(--space-8); }
 
@@ -592,9 +635,11 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
 .waits__name { margin: var(--space-1) 0 0; font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-name); }
 .waits__figure { margin: var(--space-2) 0 0; font-size: var(--type-5); font-weight: var(--weight-name); line-height: var(--leading-tight); }
 .waits__act { display: inline-flex; align-items: center; min-block-size: 44px; margin-block-start: auto; padding-inline: var(--space-5); border-radius: var(--corner-pill); background: var(--on); color: var(--off); font-size: var(--type-1); font-weight: 500; text-decoration: none; }
+.waits__why { margin: var(--space-2) 0 0; }
 .waits__note { margin: auto 0 0; font-size: var(--type-1); }
 .waits__quiet { display: flex; align-items: center; gap: var(--space-2); margin: auto; font-weight: 500; }
 
+@media (max-width: 640px) { :is(.end, .hand, .owed, .waits) { padding-inline: var(--space-4); } }
 @media (max-width: 719px) { .owed { flex-direction: column; } .owed__says { flex: none; } .owed__ages { align-self: stretch; margin: 0; } }
 /* Across the whole width the last column would stand beneath the round button: it begins under the cut. */
 @media (min-width: 720px) { .owed { grid-column: 1 / -1; } .owed__ages { margin-block-start: var(--space-8); } }

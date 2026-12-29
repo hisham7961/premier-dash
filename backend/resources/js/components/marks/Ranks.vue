@@ -6,7 +6,7 @@
  *     <Ranks :items="[{ key, name, places: [2, 1, null, 3], say, to }]" :periods="[{ key, name, short }]" :label="…" />
  */
 import { computed, ref } from 'vue';
-import { hueAt } from '../charts/looks.js';
+import { groundOf, hueAt } from '../charts/looks.js';
 import { useOpening } from '../charts/pointer.js';
 import { known, thinned } from '../charts/scale.js';
 import { useWidth } from '../charts/width.js';
@@ -44,7 +44,7 @@ const written = computed(() => thinned(props.periods.map((one) => one.short ?? o
     <div class="ranks__field" :style="{ blockSize: `${height}px` }">
       <svg :width="width" :height="height" aria-hidden="true">
         <line v-for="(period, n) in periods" :key="period.key" class="ranks__line" :x1="x(n)" :x2="x(n)" y1="6" :y2="height - 6" />
-        <g v-for="way in ways" :key="way.key" class="ranks__way" :class="{ 'is-quiet': near !== null && near !== way.key }" :style="{ '--of': `var(--${way.hue}-hue)`, '--ink': `var(--${way.hue}-on)` }" @pointerenter="near = way.key">
+        <g v-for="way in ways" :key="way.key" class="ranks__way" :class="{ 'is-quiet': near !== null && near !== way.key }" :style="{ '--of': groundOf(way.hue), '--ink': `var(--${way.hue}-on)` }" @pointerenter="near = way.key">
           <path :d="way.d" />
           <template v-for="(spot, i) in way.spots" :key="i"><circle v-if="spot" :cx="spot[0]" :cy="spot[1]" :r="i === way.spots.length - 1 ? 13 : 6.5" :class="{ 'is-last': i === way.spots.length - 1 }" /><text v-if="spot && i === way.spots.length - 1" :x="spot[0]" :y="spot[1] + 4.5">{{ spot[2] }}</text></template>
         </g>
@@ -68,21 +68,21 @@ const written = computed(() => thinned(props.periods.map((one) => one.short ?? o
 .ranks__way { transition: opacity var(--time-base) var(--spring); }
 .ranks__way path { fill: none; stroke: var(--of); stroke-width: 7; stroke-linecap: round; }
 .ranks__way circle { fill: var(--of); stroke: var(--fill-b); stroke-width: 3; }
-.ranks__way text { font-size: 13px; font-weight: var(--weight-name); text-anchor: middle; fill: var(--ink); }
+.ranks__way text { font-size: var(--type-1); font-weight: var(--weight-name); text-anchor: middle; fill: var(--ink); }
 .is-quiet { opacity: 0.2; }
-.ranks__name { position: absolute; right: 0; display: grid; translate: 0 -50%; color: var(--text); font-size: var(--type-0); line-height: 1.25; text-decoration: none; transition: opacity var(--time-base); }
+.ranks__name { position: absolute; right: 0; display: grid; translate: 0 -50%; color: var(--text); font-size: var(--type-0); line-height: var(--leading-head); text-decoration: none; transition: opacity var(--time-base); }
 .ranks__name.is-quiet { opacity: 0.4; }
 .ranks__name b { font-weight: var(--weight-name); }
-.ranks__name :is(b, small) { text-align: left; }
-.ranks__name small { display: flex; gap: 10px; font-size: var(--type-0); color: var(--text-2); }
+.ranks__name :is(b, small) { text-align: match-parent; }
+.ranks__name small { display: flex; gap: var(--space-2); font-size: var(--type-0); color: var(--text-2); }
 .ranks__name:is(a):hover b { text-decoration: underline; text-underline-offset: 3px; }
 .is-up { color: var(--good); }
 .is-down { color: var(--out); }
-.ranks .way__sign { position: static; display: inline-block; overflow: visible; margin-inline-end: 3px; fill: currentColor; vertical-align: 0; }
-.ranks__periods { position: relative; block-size: 18px; margin-block-start: 6px; font-size: var(--type-0); color: var(--text-3); }
+.ranks .way__sign { position: static; display: inline-block; overflow: visible; margin-inline-end: var(--space-1); fill: currentColor; vertical-align: 0; }
+.ranks__periods { position: relative; block-size: 18px; margin-block-start: var(--space-2); font-size: var(--type-0); color: var(--text-3); }
 .ranks__periods span { position: absolute; translate: -50% 0; white-space: nowrap; }
-.ranks__out { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; font-size: var(--type-0); color: var(--text-2); }
+.ranks__out { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-2) 0 0; font-size: var(--type-0); color: var(--text-2); }
 .ranks__out i { inline-size: 12px; block-size: 12px; border-radius: 4.5px; }
-@media (prefers-reduced-motion: no-preference) { .ranks__way { animation: ranks-in 0.7s var(--spring) both; } }
+@media (prefers-reduced-motion: no-preference) { .ranks__way { animation: ranks-in var(--time-slow) var(--spring) both; } }
 @keyframes ranks-in { from { clip-path: inset(-20px 100% -20px -20px); } to { clip-path: inset(-20px); } }
 </style>
