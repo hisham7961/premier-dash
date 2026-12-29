@@ -143,10 +143,10 @@ watch(() => route.path, () => { if (props.open) emit('close'); });
     .map__area--last { grid-column: auto; }
 }
 @media (min-width: 900px) {
-    /* As high as the window leaves it, so that no center is cut at its edge. */
-    .map__all { grid-template-columns: 176px 176px minmax(0, 1fr); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); block-size: clamp(380px, calc(92dvh - 196px), 660px); }
+    /* As high as the window leaves it, so that no center is cut at its edge. A long name takes the lines it needs from the rows beside it; the pages scroll in theirs. */
+    .map__all { grid-template-columns: 176px 176px minmax(0, 1fr); grid-template-rows: repeat(var(--rows), minmax(min-content, 1fr)); block-size: clamp(380px, calc(92dvh - 196px), 660px); }
     .map__area { min-block-size: 0; padding: var(--space-3) var(--space-4); }
-    .map__pages { grid-column: 3; grid-row: 1 / span var(--rows); min-block-size: 0; overflow-y: auto; }
+    .map__pages { grid-column: 3; grid-row: 1 / span var(--rows); min-block-size: 0; overflow-y: auto; contain: size; }
     /* One that is left over takes its row to itself. */
     .map__area--last { grid-column: 1 / 3; }
     .map__page { min-block-size: 40px; }

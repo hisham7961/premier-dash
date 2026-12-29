@@ -42,7 +42,7 @@ const lanes = computed(() => Math.max(1, Math.floor((floor.value - 14) / pitch.v
 /** The room a name takes, near enough, and the lines it turns over in it. */
 const most = computed(() => Math.min(216, width.value * 0.46));
 const wideOf = (one) => Math.min(most.value, 16 + Math.max(one.name.length * 6.9, 86));
-const linesOf = (one) => turned(one.name, wideOf(one) - 12, { each: 6.9, most: 3 })?.length ?? 3;
+const linesOf = (one) => turned(one.name, wideOf(one) - 12, { each: 6.9, most: 4 })?.length ?? 4;
 /** From one step to the next: as high as the highest name with its days under it. */
 const pitch = computed(() => 28 + 16 * Math.max(1, ...props.items.map(linesOf)));
 const stations = computed(() => {
@@ -71,7 +71,7 @@ const weeks = computed(() => { const all = []; for (let day = Math.ceil(first.va
       <path :d="`M${at(first)} ${floor}H${at(0)}`" class="line__gone" /><path :d="`M${at(0)} ${floor}H${at(last)}`" class="line__ahead" />
       <g v-for="day in weeks" :key="day"><path v-if="day !== 0" :d="`M${at(day)} ${floor + 7}v5`" class="line__week" /><text v-if="day !== 0" :x="at(day)" :y="floor + 28" class="line__day num">{{ Math.abs(day) }}</text></g>
       <g v-for="one in stations" :key="one.key" :class="[`hue-${one.look}`, 'line__one', { 'is-quiet': near !== null && near !== one.key }]" :style="{ '--i': one.i }" @pointerenter="near = one.key" @pointerleave="near = null" @click="emit('choose', one.key)">
-        <path :d="`M${one.x} ${floor - 9}V${one.isNamed ? one.y - 24 : floor - 22}`" class="line__stem" />
+        <path :d="`M${one.x} ${floor - 9}V${one.isNamed ? one.y - 24 : floor - 16}`" class="line__stem" />
         <circle v-if="chosen === one.key" :cx="one.x" :cy="floor" r="14" class="line__ring" /><circle :cx="one.x" :cy="floor" r="9" class="line__bead" /><circle :cx="one.x" :cy="floor" r="3" class="line__eye" />
         <title>{{ one.name }}: {{ write(one.days) }}</title>
       </g>

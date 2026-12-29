@@ -12540,7 +12540,6 @@ export default {
             current_standard_cost: "Valued at each product's cost as it stands today, not the cost it was bought at.",
         },
         reason: {
-            not_permitted: 'You do not have permission to see this figure.',
             missing_exchange_rate: 'No exchange rate on file for this period',
             data_not_available: 'Not available',
             no_cost_basis: 'No cost data on file',

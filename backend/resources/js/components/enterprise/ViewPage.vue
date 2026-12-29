@@ -139,7 +139,7 @@ const hasFile = computed(() => told.value.view.is_exported && !['empty', 'unavai
         <RegisterOpening v-else-if="set.opening?.register" :opening="set.opening" />
         <ViewOpening v-else-if="set.opening" :opening="set.opening" />
         <TileGrid v-if="rows.length > 0">
-          <template v-for="row in rows" :key="row[0].key"><ViewBlock v-for="(block, at) in row" :key="block.key" :block="block" :wide="row.length === 1 ? 12 : at === 0 ? 7 : 5" :companies="told.asked.companies" :leads="isFirst(block)" :is-named="block === set.opening?.register" /></template>
+          <template v-for="row in rows" :key="row[0].key"><ViewBlock v-for="(block, at) in row" :key="block.key" :block="block" :wide="row.length === 1 || (isTight && row.some(({ kind }) => kind === 'table')) ? 12 : at === 0 ? 7 : 5" :companies="told.asked.companies" :leads="isFirst(block)" :is-named="block === set.opening?.register" /></template>
         </TileGrid>
         <p v-if="told.withheld.length > 0" class="view__withheld">{{ t('enterprise.ground.withheld') }} <span v-for="one in told.withheld" :key="one.text">{{ said(one) }}</span></p>
         <!-- Taking the answer away is a way out of the page, so it stands at its foot and not over its first figure. -->

@@ -335,7 +335,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
             <Gripping form="bay" :wide="4" :reach="falls ? 262 : 114" :rows="falls ? [492, 236] : [286, 250]">
               <template #lead="{ grips }">
               <!-- The end of the way, and the band every booked dinar went along. The balance grips into its corner. -->
-              <Piece as="section" hue="ink" class="end" :grips="grips" aria-labelledby="end-name">
+              <Piece as="section" hue="ink" class="end tile--row" :grips="grips" aria-labelledby="end-name">
                 <div class="end__top">
                   <div>
                     <h2 id="end-name" class="end__name">{{ t('finance.net_profit') }} <span v-if="period"><bdi>{{ period }}</bdi></span></h2>
@@ -361,7 +361,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
 
               <!-- Money in hand, and where the documents say it goes. -->
               <template #beside>
-              <Piece as="section" :hue="isAvailable(cash?.cash_position) ? 'azure' : null" class="hand" :cuts="opens('/cash-flow') ? { be: [62, 62] } : {}" aria-labelledby="hand-name">
+              <Piece as="section" :hue="isAvailable(cash?.cash_position) ? 'azure' : null" class="hand tile--row" :cuts="opens('/cash-flow') ? { be: [62, 62] } : {}" aria-labelledby="hand-name">
                 <h2 id="hand-name" class="hand__name">{{ t('finance.cash_position') }}</h2>
                 <p class="hand__figure big"><FigureText :metric="cash?.cash_position" reason /></p>
                 <template v-if="wayAhead.length">
@@ -396,7 +396,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
 
             <TileGrid>
               <!-- What is owed to the business, by how long it has been owed. -->
-              <Piece v-if="ageing" as="section" :hue="isAvailable(capital?.receivables) ? 'coral' : null" class="owed" :cuts="opens('/invoices') ? { te: [62, 62] } : {}" aria-labelledby="owed-name">
+              <Piece v-if="ageing" as="section" :hue="isAvailable(capital?.receivables) ? 'coral' : null" class="owed tile--row" :cuts="opens('/invoices') ? { te: [62, 62] } : {}" aria-labelledby="owed-name">
                 <div class="owed__says">
                   <h2 id="owed-name" class="hand__name">{{ t('finance.receivables') }}</h2>
                   <p class="owed__figure big"><FigureText :metric="capital?.receivables" :show-currency="false" reason /></p>
