@@ -14,6 +14,7 @@ import SegmentedTabs from '../../components/SegmentedTabs.vue';
 import TablePager from '../../components/TablePager.vue';
 import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import { consolidation as api } from '../../api/endpoints.js';
 import { formatDate } from '../../lib/format.js';
 import { useAddressFilters } from '../../composables/useAddressFilters.js';
@@ -45,7 +46,8 @@ const asks = computed(() => !group.value.archived_at && may.value.see_figures &&
     </template>
 
     <ClosedPart part="figures" />
-    <ResourceState :resource="listed" :rows="6">
+    <ResourceState :resource="listed">
+      <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="whole" @retry="again" /></template>
       <Tile rank="lead" :wide="12" :title="t('consolidation.reports.until')">
         <template #acts><SegmentedTabs :model-value="filters.kind" :options="kinds" :aria-label="t('consolidation.reports.kind')" @update:model-value="set({ kind: $event, page: null })" /></template>
         <p v-if="until" class="until big">{{ formatDate(until, locale) }}</p>

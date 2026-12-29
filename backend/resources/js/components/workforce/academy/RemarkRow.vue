@@ -16,14 +16,14 @@ const about = computed(() => [props.one.employee ? inLocale(props.one.employee, 
 <template>
   <span class="row">
     <WhoFace v-if="one.employee" :who="whoOf(one.employee)" :size="40" /><span v-else class="row__nobody" aria-hidden="true" />
-    <span class="row__said"><strong>{{ one.verdict[locale] }}</strong><span v-if="one.reason" class="row__words" dir="auto">{{ one.reason }}</span></span>
+    <span class="row__said"><strong>{{ one.verdict[locale] }}</strong><span v-if="one.reason" class="row__words" dir="auto" :title="one.reason">{{ one.reason }}</span></span>
     <span class="row__state" :class="{ 'row__state--waits': waits }">{{ one.state[locale] }}</span>
     <span class="row__about"><bdi>{{ about }}</bdi></span>
   </span>
 </template>
 
 <style scoped>
-.row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px var(--space-3); line-height: var(--leading-body); }
+.row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-1) var(--space-3); line-height: var(--leading-body); }
 .row > :first-child { grid-row: 1 / 3; }
 .row__nobody { inline-size: 40px; }
 .row__said { display: grid; min-width: 0; }

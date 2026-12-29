@@ -26,6 +26,7 @@ import Tile from '../components/layout/Tile.vue';
 import TileGrid from '../components/layout/TileGrid.vue';
 import UiButton from '../components/UiButton.vue';
 import WaitingRequest from '../components/planning/WaitingRequest.vue';
+import PageComing from '../components/layout/PageComing.vue';
 import { asWritten, inLocale, saidIn } from '../lib/bilingual.js';
 import { accountKinds as api } from '../api/endpoints.js';
 import { formatDate } from '../lib/format.js';
@@ -140,7 +141,8 @@ function propose(account) {
   <PageBody>
     <PageHeader :title="t('accountKinds.title')" :subtitle="inLocale(sheet.data.value?.meta?.note, 'text', locale) ?? t('accountKinds.subtitle')" />
 
-    <ResourceState :resource="sheet" :rows="4">
+    <ResourceState :resource="sheet">
+      <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="step" @retry="again" /></template>
       <StateBlock v-if="accounts.length === 0 && parts.length === 0" state="empty" :title="t('accountKinds.none')" :body="t('accountKinds.noneBody')" />
 
       <template v-else>

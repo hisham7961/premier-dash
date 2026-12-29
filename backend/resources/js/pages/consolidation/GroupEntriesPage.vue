@@ -17,6 +17,7 @@ import TablePager from '../../components/TablePager.vue';
 import Tile from '../../components/layout/Tile.vue';
 import TileGrid from '../../components/layout/TileGrid.vue';
 import UiButton from '../../components/UiButton.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import { isolateFigures } from '../../components/figureText.js';
 import { consolidation as api } from '../../api/endpoints.js';
 import { said, STATUS_TONES } from '../../lib/consolidation.js';
@@ -67,7 +68,8 @@ const pageOf = (entry) => ({ name: 'consolidation.entry', params: { group: id.va
       <NothingYet v-if="prepares && waitsFor.length > 0" :text="word('waits')">
         <router-link v-for="kind in waitsFor" :key="kind" :to="`/finance/consolidation/${id}/${kind}`" class="open">{{ t(`consolidation.tabs.${kind}`) }}</router-link>
       </NothingYet>
-      <ResourceState :resource="listed" :rows="5">
+      <ResourceState :resource="listed">
+        <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="whole" @retry="again" /></template>
         <template v-if="entries.length > 0">
           <ListAndReading v-model:chosen="open" :items="entries" :label="t('consolidation.tabs.entries')" :name-of="nameOf" @reading="read">
             <template #item="{ item }">

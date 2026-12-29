@@ -34,8 +34,8 @@ const MOST = 12;
 .never__name { color: var(--text); font-size: var(--type-2); font-weight: var(--weight-word); text-decoration: none; }
 .never__name::after { content: ''; position: absolute; inset: -6px; border-radius: var(--corner-small); }
 .never__name:hover { text-decoration: underline; }
-.never__role { overflow: hidden; color: var(--text-3); text-overflow: ellipsis; white-space: nowrap; }
-.never__skills { display: flex; gap: 3px; padding-block-start: var(--space-1); }
-.never__skills i { inline-size: 12px; block-size: 7px; border-radius: 3px; box-shadow: inset 0 0 0 1.5px var(--rest-lit); }
+.never__role { color: var(--text-3); overflow-wrap: anywhere; }
+.never__skills { display: flex; gap: var(--space-1); padding-block-start: var(--space-1); }
+.never__skills i { inline-size: 12px; block-size: 7px; border-radius: var(--corner-mark); box-shadow: inset 0 0 0 1.5px var(--rest-lit); }
 @media (max-width: 640px) { .never { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-3); } .never li { gap: var(--space-2); } }
 </style>

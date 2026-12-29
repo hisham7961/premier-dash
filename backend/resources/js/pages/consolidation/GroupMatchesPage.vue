@@ -26,6 +26,7 @@ import UiField from '../../components/UiField.vue';
 import UiIcon from '../../components/UiIcon.vue';
 import UiInput from '../../components/UiInput.vue';
 import UiSelect from '../../components/UiSelect.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import { isolateFigures } from '../../components/figureText.js';
 import { consolidation as api } from '../../api/endpoints.js';
 import { asWritten } from '../../lib/bilingual.js';
@@ -212,7 +213,8 @@ const settled = () => {
 
       <LoneDocuments v-if="state === ALONE && !one" :span="span" :company="filters.company_id" @paired="paired" />
       <GroupContacts v-else-if="state === CONTACTS && !one" :contacts="contacts" @settled="settled" />
-      <ResourceState v-else :resource="listed" :rows="7">
+      <ResourceState v-else :resource="listed">
+        <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="whole" @retry="again" /></template>
         <ListAndReading v-if="rows.length > 0" v-model:chosen="open" :items="rows" :label="word(`states.${state}`)" :name-of="nameOf">
           <template v-if="several" #bar>
             <label class="all"><input type="checkbox" class="tick" :checked="ticked.length === whole.length" @change="tickAll($event.target.checked)" /> {{ word('chooseAll') }}</label>

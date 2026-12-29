@@ -38,7 +38,7 @@ const says = computed(() => [['holds', props.one.holds_days], ['papersClosed', p
 .known h3 { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .known__points { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-2); line-height: var(--leading-body); }
 .known__points li { position: relative; padding-inline-start: var(--space-5); }
-.known__points li::before { content: ''; position: absolute; inset-inline-start: 0; inset-block-start: 7px; inline-size: 12px; block-size: 8px; border-radius: 4px; background: var(--sky); }
+.known__points li::before { content: ''; position: absolute; inset-inline-start: 0; inset-block-start: 7px; inline-size: 12px; block-size: 8px; border-radius: var(--corner-mark); background: var(--sky); }
 .known__line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); margin: 0; min-height: 28px; font-size: var(--type-1); line-height: var(--leading-body); }
 .known__line span { color: var(--text-3); }
 .known__line a { display: inline-flex; align-items: center; min-height: 40px; font-weight: var(--weight-name); color: var(--text); text-decoration-line: underline; }
