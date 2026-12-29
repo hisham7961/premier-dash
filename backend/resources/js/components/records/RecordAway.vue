@@ -6,11 +6,14 @@
  *     <RecordAway kind="order" :state="state" :error="error" page back="/orders" :list="t('orders.title')" @retry="load" />
  *     <RecordAway kind="order" :state="opened.state.value" :error="opened.error.value" :list="…" @retry="opened.load" @back="opened.open.value = null" />
  *
+ * The way back is drawn for whoever can open the list; whoever cannot is given none.
+ *
  * Trying again helps only where the server did not answer; `StateBlock` offers it there and nowhere else.
  */
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import StateBlock from '../StateBlock.vue';
+import { useOpenable } from '../../composables/useOpenable.js';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
@@ -26,6 +29,8 @@ const props = defineProps({
 });
 defineEmits(['retry', 'back']);
 const { t } = useI18n();
+const opens = useOpenable();
+const way = computed(() => (props.back ? opens(props.back) : null));
 const is = computed(() => (props.error?.status === 404 ? 'missing' : props.state));
 const title = computed(() => ({ missing: t(`records.away.${props.kind}`), forbidden: t(`records.closed.${props.kind}`) })[is.value] ?? null);
 const body = computed(() => (is.value === 'missing' ? t('records.awayBody') : null));
@@ -34,8 +39,8 @@ const body = computed(() => (is.value === 'missing' ? t('records.awayBody') : nu
 <template>
   <StateBlock :state="is" :title="title" :body="body" :page="page" @retry="$emit('retry')">
     <template v-if="is !== 'loading'">
-      <RouterLink v-if="back" :to="back" class="back">{{ t('records.backTo', { list }) }}</RouterLink>
-      <button v-else type="button" class="back" @click="$emit('back')">{{ t('records.backTo', { list }) }}</button>
+      <RouterLink v-if="way" :to="way" class="back">{{ t('records.backTo', { list }) }}</RouterLink>
+      <button v-else-if="!back" type="button" class="back" @click="$emit('back')">{{ t('records.backTo', { list }) }}</button>
     </template>
   </StateBlock>
 </template>
