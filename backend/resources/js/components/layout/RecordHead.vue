@@ -5,7 +5,9 @@
  *     <RecordHead :kind="t('orders.number')" :name="order.number" :under="order.customer.name" hue="violet"
  *                 :figure-label="t('orders.amount')" :told="[{ key, label, value }]" back-to="/orders" :back-label="t('orders.title')" :alone="'/orders/7'">
  *         <template #figure><FigureText … /></template>
+ *         <template #beside>…</template>      sentences beside the figure, where `told` has only values
  *         <template #standing><Way … /></template>
+ *         <template #course><LifeSpan … /></template>      the one drawing of the record, under its figure: its days, its way
  *         <template #acts>…</template>
  *     </RecordHead>
  *
@@ -72,7 +74,7 @@ const corner = computed(() => [560, props.stands]);
 </script>
 
 <template>
-  <header ref="host" class="rec" :class="{ 'is-wide': isWide, 'rec--stands': $slots.standing }">
+  <header ref="host" class="rec" :class="{ 'is-wide': isWide, 'rec--stands': $slots.standing }" :style="{ '--stands': `${stands - 10}px` }">
     <Piece class="rec__piece" :hue="hue" :cuts="opens ? { te: BUTTON } : {}" :grips="$slots.standing ? { be: corner } : {}">
       <p v-if="back" class="rec__back">
         <RouterLink :to="back"><UiIcon name="chevron" class="rec__mark" :size="16" />{{ backLabel }}</RouterLink>
@@ -94,19 +96,21 @@ const corner = computed(() => [560, props.stands]);
           </div>
         </div>
       </div>
-      <div v-if="$slots.figure || facts.length" class="rec__foot">
+      <div v-if="$slots.figure || $slots.beside || facts.length" class="rec__foot" :class="{ 'rec__foot--beside': $slots.beside }">
         <div v-if="$slots.figure" class="rec__figure">
           <p v-if="figureLabel" class="rec__label">{{ figureLabel }}</p>
           <p class="rec__value"><slot name="figure" /></p>
           <p v-if="$slots.says" class="rec__says"><slot name="says" /></p>
         </div>
+        <div v-if="$slots.beside" class="rec__beside"><slot name="beside" /></div>
         <dl v-if="facts.length" class="rec__told">
           <div v-for="fact in facts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><FigureText v-if="fact.metric" :metric="fact.metric" :kind="fact.kind ?? 'money'" /><bdi v-else>{{ fact.value }}</bdi> <ChangeBadge v-if="fact.change" class="rec__moved" v-bind="fact.change" /><strong v-if="fact.late" class="rec__late"><UiIcon name="alert" :size="14" />{{ fact.late }}</strong></dd></div>
         </dl>
       </div>
+      <div v-if="$slots.course" class="rec__course"><slot name="course" /></div>
       <template v-if="opens" #cut><RoundWay :to="opens" :label="t('record.openAlone')" on /></template>
     </Piece>
-    <Piece v-if="$slots.standing" class="rec__standing" :hue="standsIn" :style="{ '--stands': `${stands - 10}px` }"><slot name="standing" /></Piece>
+    <Piece v-if="$slots.standing" class="rec__standing" :class="{ 'on-signal': standsIn === 'lime' }" :hue="standsIn"><slot name="standing" /></Piece>
   </header>
 </template>
 
@@ -139,12 +143,20 @@ html:not([dir='rtl']) .rec__mark { transform: scaleX(-1); }
 .rec__told dt { font-size: var(--type-0); color: var(--text-2); }
 .rec__told dd { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
 .rec__late { display: inline-flex; align-items: center; gap: var(--space-1); margin-inline-start: var(--space-1); padding: 0 var(--space-2); border-radius: var(--corner-pill); background: var(--bone); color: var(--on-bone); font-size: var(--type-1); white-space: nowrap; }
+/* Where more than a word is said beside the figure, both begin on one line and what is said may run on. */
+.rec__foot--beside { align-items: flex-start; justify-content: flex-start; }
+.rec__beside { flex: 1 1 18rem; display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); min-width: 0; color: var(--text); }
+.rec__course { min-width: 0; }
 .rec__standing { padding: var(--space-4) var(--space-5); }
 .is-wide .rec__piece { min-block-size: 256px; }
+.is-wide.rec--stands .rec__piece { min-block-size: max(256px, calc(var(--stands) + 104px)); }
+/* A record without a figure is its name, and no taller than its corner asks for. */
+.is-wide .rec__piece:not(:has(> .rec__foot)) { min-block-size: 0; }
+.is-wide.rec--stands .rec__piece:not(:has(> .rec__foot)) { min-block-size: calc(var(--stands) + 96px); }
 .is-wide .rec__name { font-size: var(--figure-large); }
 .is-wide .rec__value { font-size: var(--figure-lead); }
 .is-wide.rec--stands .rec__standing { position: absolute; inset-block-end: 0; inset-inline-end: 0; inline-size: 550px; block-size: var(--stands); display: grid; align-content: center; }
-.is-wide.rec--stands .rec__foot { max-inline-size: calc(100% - 580px); }
+.is-wide.rec--stands :is(.rec__foot, .rec__course) { max-inline-size: calc(100% - 580px); }
 @media (max-width: 640px) {
     .rec__piece { gap: var(--space-3); padding: var(--space-4); }
     .rec__top { flex-wrap: wrap; }

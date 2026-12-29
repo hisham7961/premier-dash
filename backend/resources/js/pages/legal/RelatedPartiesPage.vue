@@ -15,8 +15,6 @@ import FilterBar from '../../components/legal/FilterBar.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import Gripping from '../../components/layout/Gripping.vue';
 import Tile from '../../components/layout/Tile.vue';
-import AnswerLead from '../../components/legal/AnswerLead.vue';
-import DotCount from '../../components/layout/DotCount.vue';
 import PartyPlates from '../../components/legal/crossBorder/PartyPlates.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import LinkRows from '../../components/legal/crossBorder/LinkRows.vue';
@@ -70,7 +68,7 @@ const { opening } = dialog;
 const acts = usePartyActs(dialog, entityId);
 
 const nameOf = (party) => party.name ?? t('legal.crossBorder.party.withheld');
-const open = computed(() => parties.value.filter((party) => !party.is_confirmed).length);
+const open = computed(() => parties.value.filter((party) => !party.is_confirmed));
 
 const named = computed(() => !meta.value?.names_withheld);
 
@@ -110,18 +108,28 @@ const notes = computed(() => [
     <ResourceState :resource="register" :rows="5">
       <Gripping v-if="parties.length > 0" form="step" :rows="[110, 100]">
         <template #lead="{ grips }">
-          <AnswerLead :label="t('legal.crossBorder.party.lead')" :metric="counted(parties.length)" :why="inLocale(meta, 'note', locale)" :grips="grips"><DotCount :count="parties.length - open" :of="parties.length" :lines="2" hue="orchid" /></AnswerLead>
+          <Tile rank="lead" :title="t('legal.crossBorder.party.lead')" :period="formatNumber(parties.length, { locale })" :wide="12" :grips="grips">
+            <PartyPlates class="lead" :parties="parties" :bookless="bookless !== null" />
+            <p class="lead__note">{{ inLocale(meta, 'note', locale) }}</p>
+          </Tile>
         </template>
         <template #beside="{ grips }">
-          <Tile :rank="open > 0 ? 'signal' : null" :hue="open > 0 ? null : 'teal'" :title="t(open > 0 ? 'legal.folder.notReviewed' : 'legal.folder.reviewed')" :wide="12" :grips="grips">
-            <p class="many">{{ formatNumber(open > 0 ? open : parties.length, { locale }) }}</p>
-            <p v-if="open > 0">{{ isolateFigures(tn('legal.crossBorder.party.unconfirmed', open)) }}</p>
+          <Tile :rank="open.length > 0 ? 'signal' : null" :hue="open.length > 0 ? null : 'teal'" :title="t(open.length > 0 ? 'legal.folder.notReviewed' : 'legal.folder.reviewed')" :wide="12" :grips="grips">
+            <p v-if="open.length === 0" class="many">{{ formatNumber(parties.length, { locale }) }}</p>
+            <template v-else>
+              <p>{{ isolateFigures(tn('legal.crossBorder.party.unconfirmed', open.length)) }}</p>
+              <ul class="open">
+                <li v-for="party in open" :key="party.id">
+                  <bdi>{{ nameOf(party) }}</bdi>
+                  <UiButton v-if="mayWrite" size="sm" variant="ghost" :aria-label="`${t('legal.shared.confirm')}: ${nameOf(party)}`" @click="acts.confirm(proposal(party))">{{ t('legal.shared.confirm') }}</UiButton>
+                </li>
+              </ul>
+            </template>
           </Tile>
         </template>
       </Gripping>
 
-      <PartyPlates v-if="parties.length > 0" :parties="parties" :bookless="bookless !== null" />
-      <NothingYet v-else :text="t('legal.crossBorder.party.none')">
+      <NothingYet v-if="parties.length === 0" :text="t('legal.crossBorder.party.none')">
         <UiButton v-if="mayWrite" size="sm" :loading="opening === 'party'" @click="acts.declare()">{{ t('legal.crossBorder.party.declare') }}</UiButton>
       </NothingYet>
 
@@ -179,6 +187,10 @@ const notes = computed(() => [
 
 <style scoped>
 .many { margin: 0 0 var(--space-2); font-size: var(--figure-large); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.lead { padding-block: var(--space-2) var(--space-4); }
+.lead__note { margin: auto 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.open { display: grid; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); }
+.open li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-3); overflow-wrap: anywhere; }
 .filters { margin-block-end: var(--space-3); }
 .record { color: var(--text); font-weight: var(--weight-word); text-decoration: none; }
 a.record:hover { color: var(--brand-ink); text-decoration: underline; }

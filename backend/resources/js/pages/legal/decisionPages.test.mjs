@@ -128,7 +128,7 @@ test('a meeting says whether enough shares were there, and that it is not known 
 test('what is protected about a decision is withheld from a reader, and where it stands is not', async () => {
     const text = await decision(act({ masked: true, title: null, title_ar: null, particulars: null, details: [], registrations: [proof()], effect: 'registered' }), {}, { permissions: READER });
 
-    inOrder(text, 'Title withheld', 'Change of capital', 'Its details are withheld.', 'Registered by the authority', 'Registered with Example Registry');
+    inOrder(text, 'Change of capital', 'Title withheld', 'Its details are withheld.', 'Registered by the authority', 'Registered with Example Registry');
     for (const verb of ['Write one that replaces it', 'Take this decision back', 'Enter an answer', 'Take this answer back']) assert.ok(!text.includes(verb), verb);
 });
 

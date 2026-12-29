@@ -6,7 +6,7 @@
  * reads, with the button that settles it, because a count beside it would already have been believed.
  */
 import { computed, ref } from 'vue';
-import AnswerLead from '../AnswerLead.vue';
+import RecordLead from '../RecordLead.vue';
 import DayDialog from './DayDialog.vue';
 import LifeSpan from '../LifeSpan.vue';
 import RefusalNote from '../RefusalNote.vue';
@@ -18,7 +18,8 @@ import { isolateFigures } from '../../figureText.js';
 import { useDocumentActs } from './useDocumentActs.js';
 import { useI18n } from '../../../i18n/index.js';
 
-const props = defineProps({ document: { type: Object, required: true }, grips: { type: Object, default: undefined } });
+defineOptions({ inheritAttrs: false });
+const props = defineProps({ document: { type: Object, required: true } });
 const emit = defineEmits(['changed']);
 
 const { t, locale } = useI18n();
@@ -49,7 +50,7 @@ async function record(on) {
 </script>
 
 <template>
-  <AnswerLead :label="lead.label" :metric="lead.metric" :statement="lead.statement ?? null" :large="days === null && Boolean(expiry.expires_on)" kind="count" :grips="grips">
+  <RecordLead :label="lead.label" :metric="lead.metric" :statement="lead.statement ?? null" :large="days === null && Boolean(expiry.expires_on)" kind="count" v-bind="$attrs">
     <template #answer>
       <div v-if="days !== null" class="line">
         <StatusChip v-if="current && TONES[expiry.position]" :tone="TONES[expiry.position]" :label="t(`legal.document.view.${expiry.position}`, { n: expiry.window_days })" />
@@ -73,7 +74,8 @@ async function record(on) {
       <RefusalNote v-if="!renewing" :reasons="refusals" />
     </template>
     <template v-if="days !== null" #default><LifeSpan :from="document.issued_on" :to="expiry.expires_on" :near="expiry.window_days" :marks="document.renewal ? [{ key: 'renewal', on: document.renewal.due_on, name: t('legal.document.renewal.record') }] : []" /></template>
-  </AnswerLead>
+    <template v-if="$slots.standing" #standing><slot name="standing" /></template>
+  </RecordLead>
 
   <DayDialog
     :open="renewing"

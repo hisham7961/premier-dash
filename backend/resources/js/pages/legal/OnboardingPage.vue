@@ -82,54 +82,58 @@ function use(id) {
     <ResourceState :resource="start" :rows="6">
       <Paper v-if="start.data.value.data.unfinished.length > 0" :title="t('legal.onboarding.unfinished')"><OnboardingList :answer="start.data.value" /></Paper>
 
-      <Tile rank="lead" :title="t('legal.onboarding.how')" :wide="12">
-        <div class="ways ways--large" role="radiogroup" :aria-label="t('legal.onboarding.how')">
-          <label v-for="one in ways" :key="one.key" class="ways__one" :class="{ 'ways__one--on': one.key === way }">
-            <input type="radio" name="way-in" :value="one.key" :checked="one.key === way" :disabled="one.key === 'in_odoo' && companies.length === 0" @change="chosen = one.key" />
-            <span class="ways__name">{{ nameOf(one, locale) }}</span>
-            <span class="ways__text">{{ one.key === 'in_odoo' && companies.length === 0 ? t('legal.onboarding.noneLeft') : textOf(one, locale) }}</span>
-          </label>
+      <!-- The question on one side, what it asks next on the other. -->
+      <div class="bench">
+        <Tile rank="lead" :title="t('legal.onboarding.how')" :wide="1">
+          <div class="ways" role="radiogroup" :aria-label="t('legal.onboarding.how')">
+            <label v-for="one in ways" :key="one.key" class="ways__one" :class="{ 'ways__one--on': one.key === way }">
+              <input type="radio" name="way-in" :value="one.key" :checked="one.key === way" :disabled="one.key === 'in_odoo' && companies.length === 0" @change="chosen = one.key" />
+              <span class="ways__name">{{ nameOf(one, locale) }}</span>
+              <span class="ways__text">{{ one.key === 'in_odoo' && companies.length === 0 ? t('legal.onboarding.noneLeft') : textOf(one, locale) }}</span>
+            </label>
+          </div>
+        </Tile>
+        <div class="bench__next">
+          <Paper v-if="way === 'in_odoo'" :title="t('legal.onboarding.which')">
+            <div class="ways ways--many" role="radiogroup" :aria-label="t('legal.onboarding.which')">
+              <label v-for="one in companies" :key="one.id" class="ways__one" :class="{ 'ways__one--on': String(one.id) === company }">
+                <input v-model="company" type="radio" name="odoo-company" :value="String(one.id)" />
+                <span class="ways__name"><bdi>{{ one.name }}</bdi></span>
+              </label>
+            </div>
+          </Paper>
+          <Paper v-if="isReady" :title="t('legal.onboarding.who')">
+            <PlainForm
+              :action="t(alike.found.length > 0 ? 'legal.onboarding.alike.another' : 'legal.onboarding.begin')"
+              :fields="fields"
+              :held="held"
+              :send="send"
+              :about="way === 'in_odoo' ? company : 'new'"
+              @done="begun"
+            >
+              <template v-if="alike.found.length > 0" #before-sending><AlikeCompanies :found="alike.found" @use="use" /></template>
+            </PlainForm>
+          </Paper>
         </div>
-      </Tile>
-
-      <Paper v-if="way === 'in_odoo'" :title="t('legal.onboarding.which')">
-        <div class="ways ways--many" role="radiogroup" :aria-label="t('legal.onboarding.which')">
-          <label v-for="one in companies" :key="one.id" class="ways__one" :class="{ 'ways__one--on': String(one.id) === company }">
-            <input v-model="company" type="radio" name="odoo-company" :value="String(one.id)" />
-            <span class="ways__name"><bdi>{{ one.name }}</bdi></span>
-          </label>
-        </div>
-      </Paper>
-
-      <Paper v-if="isReady" :title="t('legal.onboarding.who')">
-        <PlainForm
-          :action="t(alike.found.length > 0 ? 'legal.onboarding.alike.another' : 'legal.onboarding.begin')"
-          :fields="fields"
-          :held="held"
-          :send="send"
-          :about="way === 'in_odoo' ? company : 'new'"
-          @done="begun"
-        >
-          <template v-if="alike.found.length > 0" #before-sending><AlikeCompanies :found="alike.found" @use="use" /></template>
-        </PlainForm>
-      </Paper>
+      </div>
     </ResourceState>
   </LegalPage>
 </template>
 
 <style scoped>
-.ways { display: grid; gap: var(--space-3); }
+.bench, .bench__next { display: grid; gap: var(--frame-gap); min-width: 0; align-content: start; }
+.ways { display: grid; gap: var(--space-3); flex: 1 1 auto; }
+@media (min-width: 1000px) { .bench { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .ways--many { grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
-.ways__one { display: grid; align-content: start; gap: var(--space-1); min-width: 0; padding: var(--space-4); border-radius: var(--corner-tile); background: var(--up); cursor: pointer; }
-.ways--many .ways__one { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-3); }
+.ways__one { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; gap: var(--space-1) var(--space-4); min-width: 0; padding: var(--space-4); border-radius: var(--corner-tile); background: var(--up); cursor: pointer; }
+.ways--many .ways__one { align-items: center; padding-block: var(--space-3); }
 .ways__one:has(input:focus-visible) { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 .ways__one--on { background: var(--signal); color: var(--on-signal); }
 .ways__one:has(input:disabled) { cursor: default; background: none; box-shadow: inset 0 0 0 1px var(--line); }
-.ways__one input { width: 20px; height: 20px; margin: 0 0 var(--space-3); accent-color: currentColor; }
-.ways--many .ways__one input { margin: 0; }
+.ways__one input { grid-row: 1 / span 2; width: 20px; height: 20px; margin: 0; accent-color: currentColor; }
+.ways--many .ways__one input { grid-row: auto; }
 .ways__name { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
 .ways--many .ways__name { font-size: var(--type-2); }
 .ways__text { font-size: var(--type-1); line-height: var(--leading-body); }
 .ways__one:not(.ways__one--on) .ways__text { color: var(--text-2); }
-@media (min-width: 760px) { .ways--large { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ways--large .ways__one { min-block-size: 11rem; } }
 </style>
