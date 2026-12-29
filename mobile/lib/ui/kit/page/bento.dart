@@ -88,12 +88,19 @@ class Bento extends StatelessWidget {
 }
 
 /// The pieces of a page that stands in two columns where the window has room for them: what the page is about, and
-/// beside it what is marked as [Aside]. On a phone they follow each other in the order they are given.
+/// beside it what is marked as [Aside]. On a phone they follow each other in the order they are given. A tablet held
+/// upright has the room of two phones, and its columns are as wide as each other.
 class Sides extends StatelessWidget {
   const Sides(this.pieces, {super.key, this.gap = Space.two});
 
-  /// From where on there is room for two.
-  static const double from = 780;
+  /// From where on there is room for two: as much as two phones take.
+  static const double from = 680;
+
+  /// From where on what the page is about has more of it than what stands beside it.
+  static const double uneven = 900;
+
+  /// A window as wide as this has that room, whatever stands at its edge.
+  static const double window = 780;
 
   final List<Widget> pieces;
   final double gap;
@@ -109,8 +116,11 @@ class Sides extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: gap,
         children: [
-          Expanded(flex: 7, child: column(pieces.where((one) => one is! Aside))),
-          Expanded(flex: 5, child: column(pieces.whereType<Aside>())),
+          Expanded(
+            flex: room.maxWidth < uneven ? 6 : 7,
+            child: column(pieces.where((one) => one is! Aside)),
+          ),
+          Expanded(flex: room.maxWidth < uneven ? 6 : 5, child: column(pieces.whereType<Aside>())),
         ],
       );
     },

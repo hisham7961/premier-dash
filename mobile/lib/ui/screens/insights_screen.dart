@@ -182,44 +182,51 @@ class _Body extends StatelessWidget {
     final strings = Strings.of(context);
 
     if (answer.noCompanies) {
-      return ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
-          const SizedBox(height: 60),
-          StateBlock(state: LoadState.forbidden, title: strings('insights.noCompanies')),
-        ],
+      return PageBody(
+        pieces: [StateBlock(state: LoadState.forbidden, title: strings('insights.noCompanies'))],
       );
     }
 
+    final formats = Formats(strings.locale.languageCode);
     final (first, rest) = (answer.insights.firstOrNull, answer.insights.skip(1).toList());
     // Looked at and quiet.
     final quiet = !answer.quiet
         ? null
-        : Padding(
-            padding: const EdgeInsets.symmetric(vertical: 28),
-            child: StateBlock(
-              state: LoadState.empty,
-              title: answer.unavailable.isEmpty
-                  ? strings('insights.quietTitle')
-                  : strings('insights.quietPartialTitle'),
+        : Tile(
+            block: answer.unavailable.isEmpty ? (hues) => hues.teal : null,
+            child: Blank(
+              title: strings(
+                answer.unavailable.isEmpty ? 'insights.quietTitle' : 'insights.quietPartialTitle',
+              ),
               body: strings.plural('insights.quietBody', answer.completed, {
                 'n': '${answer.completed}',
               }),
+              sign: Signs.check,
             ),
           );
     // What could not be checked. Never folded away: its absence is what lets an empty
     // list read as reassurance.
     final gaps = answer.unavailable.isEmpty && answer.withheld.isEmpty
         ? null
-        : SectionCard(
+        : Tile(
             title: strings('insights.notCheckedTitle'),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final gap in answer.unavailable)
-                  _Gap(kind: gap.kind, why: gap.explain(strings.locale.languageCode)),
-                for (final kind in answer.withheld)
-                  _Gap(kind: kind, why: strings('insights.notPermitted'), muted: true),
+                  EntryRow(
+                    name: strings.or('insights.kind.${gap.kind}', gap.kind),
+                    about: gap.explain(strings.locale.languageCode),
+                  ),
+                // What this account may not read is one reason for all of them, and is said once.
+                if (answer.withheld.isNotEmpty)
+                  EntryRow(
+                    name: formats.list([
+                      for (final kind in answer.withheld) strings.or('insights.kind.$kind', kind),
+                    ]),
+                    about: strings('insights.notPermitted'),
+                    lead: const Icon(Signs.lock, size: 18),
+                  ),
               ],
             ),
           );
@@ -240,8 +247,20 @@ class _Body extends StatelessWidget {
             foremost(),
           ],
           ?quiet,
-          for (final insight in rest)
-            Aside(_Finding(insight: insight, auth: auth, onDecide: onDecide)),
+          // The others wait under it, a line for each, and one opens where it stands.
+          if (rest.isNotEmpty)
+            Aside(
+              Tile(
+                title: strings('insights.alsoWaiting'),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final insight in rest)
+                      _Finding(insight: insight, auth: auth, onDecide: onDecide),
+                  ],
+                ),
+              ),
+            ),
           ?gaps,
         ]),
       ],
@@ -325,36 +344,6 @@ class _Looked extends StatelessWidget {
   }
 }
 
-class _Gap extends StatelessWidget {
-  const _Gap({required this.kind, required this.why, this.muted = false});
-
-  final String kind;
-  final String why;
-  final bool muted;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            strings.or('insights.kind.$kind', kind),
-            style: Theme.of(context).textTheme.labelLarge
-                ?.copyWith(color: muted ? colors.muted : colors.text),
-          ),
-          const SizedBox(height: 2),
-          Text(why, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted)),
-        ],
-      ),
-    );
-  }
-}
-
 class _Finding extends StatefulWidget {
   const _Finding({
     required this.insight,
@@ -399,12 +388,45 @@ class _FindingState extends State<_Finding> {
   }
 
   @override
-  Widget build(BuildContext context) => Tile(
-    rank: widget.isFirst && widget.insight.isUrgent ? Rank.signal : Rank.usual,
-    grip: widget.grip,
-    padding: Tile.room.copyWith(top: widget.grip == null ? null : 0),
-    child: Builder(builder: _told),
-  );
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final insight = widget.insight;
+    if (widget.isFirst) {
+      return Tile(
+        rank: insight.isUrgent ? Rank.signal : Rank.usual,
+        grip: widget.grip,
+        padding: Tile.room.copyWith(top: widget.grip == null ? null : 0),
+        child: Builder(builder: _told),
+      );
+    }
+
+    return FoldRow(
+      lead: _Way(insight.direction, hue: _hue(insight)),
+      name: _prose(context, insight.title),
+      about: [
+        strings('insights.severity.${insight.severity}'),
+        strings.or('insights.kind.${insight.kind}', insight.kind),
+        if (insight.decision case final InsightDecision decided)
+          strings.or('insights.decision.is.${decided.state}', decided.state),
+      ].join('  ·  '),
+      within: _told,
+    );
+  }
+
+  static HueStep Function(Spectrum hues) _hue(Insight insight) => switch (insight.severity) {
+    'urgent' => (hues) => hues.coral,
+    'notable' => (hues) => hues.amber,
+    _ => (hues) => hues.teal,
+  };
+
+  /// A sentence the server composed, with its figures fenced off.
+  ///
+  /// The detectors isolate the money they write and do not isolate the percentages, so in Arabic "نمت 129.9%" is drawn
+  /// with the sign at the wrong end of the number. This puts the same U+2066/U+2069 pair the server uses around
+  /// whatever arrived without one; a figure that already has it is left as it came. Only where the card is laid out
+  /// right to left: in English the characters would be in every string a reader copies out.
+  static String _prose(BuildContext context, String text) =>
+      Directionality.of(context) == TextDirection.rtl ? isolateFiguresInProse(text) : text;
 
   /// A day as every other day of the app is written, a severity in its word, and nothing for the rest.
   static String? _inWords(Strings strings, String value) =>
@@ -438,20 +460,8 @@ class _FindingState extends State<_Finding> {
     final isFirst = widget.isFirst;
     final quiet = context.type.bodySmall?.copyWith(color: shades.text2);
 
-    /*
-     * A sentence the server composed, with its figures fenced off.
-     *
-     * The detectors isolate the money they write and do not isolate the percentages, so in
-     * Arabic "نمت 129.9%" is drawn "نمت %129.9" — the sign at the wrong end of the number,
-     * on a card whose own figure row, which is pinned left-to-right, shows the same value
-     * the right way round. This puts the same U+2066/U+2069 pair the server uses around
-     * whatever arrived without one; a figure that already has it is left as it came.
-     *
-     * Only where the card is actually laid out right to left. In English the characters
-     * would be invisible to the eye and present in every string a reader copies out.
-     */
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    String prose(String text) => rtl ? isolateFiguresInProse(text) : text;
+    String prose(String text) => _prose(context, text);
 
     final drawn = isFirst ? twoAmountsOf(insight) : null;
     // Where the two amounts are drawn, the sentence that says them goes with how it was decided.
@@ -471,11 +481,6 @@ class _FindingState extends State<_Finding> {
           one,
     ];
 
-    final hue = switch (insight.severity) {
-      'urgent' => (Spectrum hues) => hues.coral,
-      'notable' => (Spectrum hues) => hues.amber,
-      _ => (Spectrum hues) => hues.teal,
-    };
     final kind = Text(
       [
         strings('insights.severity.${insight.severity}'),
@@ -483,10 +488,7 @@ class _FindingState extends State<_Finding> {
       ].join('  ·  '),
       style: quiet,
     );
-    final title = Text(
-      prose(insight.title),
-      style: isFirst ? context.type.headlineSmall : context.type.titleMedium,
-    );
+    final title = Text(prose(insight.title), style: context.type.headlineSmall);
     final follow = _accountOf(context, insight);
     final mayDecide = insight.periodStart != null && insight.periodEnd != null;
 
@@ -497,20 +499,7 @@ class _FindingState extends State<_Finding> {
           if (widget.grip == null) kind else BesideGrip(widget.grip, child: kind),
           const SizedBox(height: Space.one),
           title,
-        ] else
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: Space.three,
-            children: [
-              _Way(insight.direction, hue: hue),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [kind, title],
-                ),
-              ),
-            ],
-          ),
+        ],
         if (drawn != null)
           Padding(
             padding: const EdgeInsets.only(top: Space.four),
@@ -570,10 +559,10 @@ class _FindingState extends State<_Finding> {
             spacing: Space.two,
             children: [
               for (final (choice, _) in _choices)
-                ChoiceChip(
-                  label: Text(strings('insights.decision.$choice')),
-                  selected: insight.decision?.state == choice,
-                  onSelected: (_) => widget.onDecide(insight, choice),
+                Choice(
+                  strings('insights.decision.$choice'),
+                  isOn: insight.decision?.state == choice,
+                  onChange: (_) => widget.onDecide(insight, choice),
                 ),
             ],
           ),
@@ -617,7 +606,7 @@ class _FindingState extends State<_Finding> {
               ),
           ],
         ),
-        if (insight.decision case final InsightDecision decided)
+        if (insight.decision case final InsightDecision decided when isFirst)
           Text(strings.or('insights.decision.is.${decided.state}', decided.state), style: quiet),
       ],
     );

@@ -45,6 +45,9 @@ typedef _Answer = ({
   ({SubscriptionCohorts? value, ApiException? error}) cohorts,
 });
 
+/// A rate says one place: what stands behind it is a part of a hundred, and no money.
+const _places = 1;
+
 class SubscriptionsScreen extends StatefulWidget {
   const SubscriptionsScreen({super.key, required this.auth, required this.filters});
 
@@ -525,7 +528,7 @@ class _Rates extends StatelessWidget {
                     news: key.endsWith('churn') ? context.hues.coral.hue : context.hues.teal.hue,
                   ),
             ],
-            measure: const Measure(decimals: 1, unit: '%'),
+            measure: const Measure(decimals: _places, unit: '%'),
             most: 100,
           ),
           // They stand while they are withheld as well, and it is said why.

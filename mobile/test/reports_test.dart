@@ -376,8 +376,8 @@ void main() {
       tester,
     ) async {
       await open(tester, ReportsScreen(auth: auth, filters: filters));
-      // As wide as a tablet held upright, the shelves follow each other.
-      tester.view.physicalSize = const Size(760, 3000);
+      // Where there is no room for two columns, the shelves follow each other.
+      tester.view.physicalSize = const Size(640, 3000);
       await tester.pumpAndSettle();
       // The shelves are the page itself, and what is closed on one stands at its foot.
       final closed = find.text('Needs a permission');

@@ -12,12 +12,14 @@ import '../../core/api_client.dart';
 import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/analysis.dart';
+import '../../models/json.dart' show mapOf;
 import '../../models/metric.dart';
 import '../../models/records.dart' hide Page;
 import '../../models/records.dart' as api show Page;
 import '../../state/app_state.dart';
 import '../kit/kit.dart';
 import '../widgets/company_chip.dart';
+import '../widgets/metric_hint.dart';
 import '../widgets/primitives.dart' show ProseText, isolated;
 import '../widgets/reading.dart';
 import '../widgets/states.dart';
@@ -241,7 +243,7 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
     final lead = _items.isEmpty ? null : widget.lead;
     final wide = MediaQuery.sizeOf(context).width;
     // Beside the rows where the window is wide enough for both, and over them where it is not.
-    final isBeside = lead != null && wide >= Sides.from;
+    final isBeside = lead != null && wide >= Sides.window;
     final room = pageRoom(context, hasSides: isBeside);
     final leads = lead != null && !isBeside && Gripping.isFor(context);
     final grip = leads ? SheetGrip(wide - room.horizontal) : null;
@@ -665,7 +667,7 @@ class _OrdersLead extends StatelessWidget {
         kind: MetricKind.count,
         matter: (hues) => hues.violet,
         grip: grip,
-        high: MediaQuery.sizeOf(context).width >= Sides.from ? 300 : 108,
+        high: MediaQuery.sizeOf(context).width >= Sides.window ? 300 : 108,
         runsUpToNow: true,
         isComing: isComing,
         plots: plots.length > 1 ? plots : const [],
@@ -767,6 +769,15 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
         key: ValueKey('$_overdueOnly|${(widget.filters.companyIds.toList()..sort()).join(',')}'),
         emptyText: strings('invoices.empty'),
         counts: (context, total) => strings.plural('invoices.counted', total),
+        order: strings('invoices.dueFirst'),
+        lead: widget.auth.opensPage('finance')
+            ? (context, rows, total, grip) => _OwedLead(
+                auth: widget.auth,
+                filters: widget.filters,
+                beside: rows.first,
+                grip: grip,
+              )
+            : null,
         // What narrows the register stands in its own line in the reader's words, not as a clock in the head
         // bar whose meaning was a tooltip.
         picks: [
@@ -808,7 +819,17 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                 style: EntryRow.figureStyle(context),
                 mayFold: true,
               ),
-              if (invoice.amountResidual != null)
+              // An invoice of which nothing is paid yet says its amount once, and one that is settled says so.
+              if (_openPart(invoice) case final open? when open.isZero)
+                Text(
+                  strings('invoices.settled'),
+                  style: context.type.bodySmall?.copyWith(
+                    fontSize: TypeStep.zero,
+                    color: context.shades.text3,
+                  ),
+                )
+              else if (_openPart(invoice) case final open?
+                  when double.parse('$open') != double.tryParse('${invoice.amountTotal}'))
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -847,6 +868,9 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
     );
   }
 
+  /// What is still open of it.
+  static Decimal? _openPart(InvoiceRow invoice) => Decimal.tryParse(invoice.amountResidual);
+
   /// The one thing worth saying about an invoice's state, most urgent first.
   ///
   /// A credit note is never overdue, whatever its residual says. Odoo reports a customer credit note's
@@ -878,6 +902,78 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
           ? strings.or('invoices.paymentStates.${invoice.paymentState}', invoice.paymentState!)
           : strings.or('invoices.states.${invoice.state}', invoice.state),
       news: settled,
+    );
+  }
+}
+
+/// What is owed to the business, by how long it has been due: the reason the register under it is opened. It is the
+/// figure of the finance page and is asked for there, so the two never differ.
+class _OwedLead extends StatelessWidget {
+  const _OwedLead({required this.auth, required this.filters, required this.beside, this.grip});
+
+  final AuthController auth;
+  final FiltersController filters;
+
+  /// The first row of the answer it belongs to. Another answer asks for it again.
+  final Object beside;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    Widget lead(Map<String, dynamic> ages, {bool isComing = false}) {
+      final parts = [
+        for (final MapEntry(:key, :value) in ages.entries)
+          if (key != 'total') (key, Metric.from(value)),
+      ];
+      final known = parts.map((one) => one.$2).where((one) => one.isAvailable).firstOrNull;
+
+      return LeadTile(
+        name: strings('invoices.owed'),
+        metric: ages.isEmpty
+            ? const Metric(state: MetricState.unavailable)
+            : Metric.from(ages['total']),
+        hint: const MetricHint(metricKey: 'receivables_ageing', size: 18),
+        matter: (hues) => hues.coral,
+        grip: grip,
+        isComing: isComing,
+        drawing: isComing
+            ? const Shape(height: 190)
+            : parts.isEmpty
+            ? null
+            : Builder(
+                builder: (context) => Bars(
+                  [
+                    for (final (key, metric) in parts)
+                      Bar(
+                        strings.or('aging.$key', key),
+                        metric.isAvailable ? metric.decimal : null,
+                        about: switch (metric.meta['records']) {
+                          final int count => strings.plural('finance.invoiceCount', count),
+                          _ => null,
+                        },
+                        isNotYet: metric.isEstimate,
+                        news: key == 'current' ? context.shades.text3 : context.hues.coral.hue,
+                      ),
+                  ],
+                  measure: Measure(
+                    currency: known?.currency,
+                    decimals: known?.displayDecimals ?? 3,
+                  ),
+                ),
+              ),
+      );
+    }
+
+    return Later<Map<String, dynamic>>(
+      beside: beside,
+      load: () => auth.analytics.finance(filters.query),
+      refused: (context) => lead(const {}),
+      builder: (context, found) => lead(
+        mapOf(mapOf(mapOf(found?['data'] ?? found)['working_capital'])['receivables_ageing']),
+        isComing: found == null,
+      ),
     );
   }
 }
