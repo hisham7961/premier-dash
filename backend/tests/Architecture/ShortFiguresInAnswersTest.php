@@ -53,6 +53,8 @@ final class ShortFiguresInAnswersTest extends TestCase
         self::assertSame([[1, '750']], self::searches('<?php self::assertStringNotContainsString(\'750\', $answer->getContent());'));
         self::assertSame([[2, '15']], self::searches("<?php\n\$this->assertStringNotContainsString('15', (string) json_encode(\$row), 'said');"));
         self::assertSame([], self::searches('<?php self::assertStringNotContainsString(\'750.000\', $answer->getContent());'), 'An id has no decimals.');
+        self::assertSame([[1, '4321|777']], self::searches('<?php self::assertDoesNotMatchRegularExpression(\'/4321|777/\', (string) $answer->getContent(), $address);'));
+        self::assertSame([], self::searches('<?php self::assertDoesNotMatchRegularExpression(\'/75\d/\', $answer->getContent());'), 'A pattern of more than figures says itself what it leaves out.');
         self::assertSame([], self::searches('<?php self::assertStringNotContainsString(\'4821\', (string) $group->title);'));
     }
 
@@ -67,6 +69,7 @@ final class ShortFiguresInAnswersTest extends TestCase
         yield 'in a column of JSON' => ['[{"changes": "{\"amount\": {\"from\": null, \"to\": \"750\"}}"}]'];
         yield 'in the number of a document' => ['{"document": "INV/750"}'];
         yield 'beside the address of a person' => ['{"detail": "test1@premier-dash.test wrote 750 KWD."}'];
+        yield 'beside the name of a person' => ['{"detail": "Test User 12 wrote 750 KWD."}'];
         yield 'in text' => ['Amount;750'];
     }
 
@@ -89,20 +92,24 @@ final class ShortFiguresInAnswersTest extends TestCase
             'by_entity' => ['1750' => ['name' => 'Synthetic One'], '1751' => ['name' => 'Synthetic Two']],
             'context' => '{"legal_entity_id": 1750, "governance_act_id": 7503}',
             'actor_label' => 'test1750@premier-dash.test', 'said' => 'Asked by test750@premier-dash.test.',
+            'requested_by' => 'Test User 1750', 'asked' => 'Asked by Test User 7502 on the first day.',
         ]);
     }
 
     /** @return list<array{0: int, 1: string}> the line and the figure of each search that an id could answer */
     private static function searches(string $code): array
     {
-        preg_match_all("/assertStringNotContainsString\\(\\s*'(\\d{1,4})',\\s*(.*)/", $code, $found, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+        // Looked for by itself, or as one of several in a pattern of nothing but figures.
+        $ways = "/assertStringNotContainsString\\(\\s*'(\\d{1,4})',\\s*(.*)|assertDoesNotMatchRegularExpression\\(\\s*'\\/(\\d{1,4}(?:\\|\\d{1,4})*)\\/',\\s*(.*)/";
+        preg_match_all($ways, $code, $found, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
         $searches = [];
 
-        foreach ($found as [$whole, $figure, $through]) {
-            $named = array_filter(self::WITHOUT_IDS, static fn (string $one): bool => str_starts_with($through[0], $one));
+        foreach ($found as $one) {
+            [$figure, $through] = ($one[3][0] ?? '') !== '' ? [$one[3][0], $one[4][0]] : [$one[1][0], $one[2][0]];
+            $named = array_filter(self::WITHOUT_IDS, static fn (string $name): bool => str_starts_with($through, $name));
 
             if ($named === []) {
-                $searches[] = [substr_count($code, "\n", 0, $whole[1]) + 1, $figure[0]];
+                $searches[] = [substr_count($code, "\n", 0, $one[0][1]) + 1, $figure];
             }
         }
 
