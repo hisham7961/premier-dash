@@ -27,7 +27,7 @@ const lines = computed(() => Object.entries(Object.groupBy(props.places, ({ line
 <style scoped>
 .strips { display: grid; gap: var(--space-3); min-width: 0; }
 .strips h3 { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-2); }
-.strips ol { display: flex; flex-wrap: wrap; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.strips ol { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .strips li { flex: 1 1 64px; display: flex; flex-direction: column; justify-content: space-between; min-inline-size: 0; min-block-size: 76px; padding: var(--space-2) var(--space-3); overflow: hidden; background: var(--sky-fill); border-radius: var(--corner-mark); color: var(--sky-on); font-size: var(--type-0); line-height: var(--leading-head); }
 .strips li.is-even { background: var(--bone); color: var(--on-bone); }
 .strips li:first-child { border-start-start-radius: var(--corner-inner); border-end-start-radius: var(--corner-inner); }

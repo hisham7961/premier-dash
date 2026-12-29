@@ -2,30 +2,33 @@
 /* One matter with everybody who saw it: what each of them says and from when, why it stands where it does, and what may be done with it. */
 import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
-import AlertBanner from '../../../components/AlertBanner.vue';
+import BigFigure from '../../../components/enterprise/opening/BigFigure.vue';
+import DayLine from '../../../components/DayLine.vue';
 import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
 import FactsOf from '../../../components/enterprise/keep/FactsOf.vue';
+import Gripping from '../../../components/layout/Gripping.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
-import PageSection from '../../../components/PageSection.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import RowList from '../../../components/legal/RowList.vue';
 import SaidLines from '../../../components/strategy/SaidLines.vue';
 import ScoreCard from '../../../components/strategy/ScoreCard.vue';
 import StateBlock from '../../../components/StateBlock.vue';
 import StatusChip from '../../../components/StatusChip.vue';
+import Tile from '../../../components/layout/Tile.vue';
+import TileGrid from '../../../components/layout/TileGrid.vue';
 import UiButton from '../../../components/UiButton.vue';
-import ViewFigure from '../../../components/enterprise/ViewFigure.vue';
 import { formatDate, formatDateTime, formatList } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
-import { SEVERITY_TONES } from '../../../lib/legalRisk.js';
+import { daysBetween, howFar } from '../../../lib/legalDuty.js';
+import { SEVERITY_TONES, today } from '../../../lib/legalRisk.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useEnterpriseApi, useEnterpriseResource, useEnterpriseView } from '../../../composables/useEnterpriseView.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useUiStore } from '../../../stores/ui.js';
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`enterprise.tower.${key}`, values);
 const say = (one) => sentenceOf(one, locale.value);
 const day = (on) => (on ? formatDate(on, locale.value) : null);
@@ -40,9 +43,12 @@ const dialog = useDialog(({ data } = {}) => (data === null ? (isGone.value = tru
 const all = computed(() => `/enterprise?view=tower.alerts&entity=${scope.value.id}`);
 
 const facts = computed(() => [
-    ['who', word('who'), one.value.who ?? word('nobody')], ['since', word('since'), day(one.value.since)], ['due', word('due'), day(one.value.due)],
+    ['since', word('since'), day(one.value.since)], ['due', word('due'), day(one.value.due)],
     ['areas', word('areas'), formatList(one.value.areas.map(say), locale.value)], ['sure', word('sure'), say(one.value.sure)],
 ]);
+/** How long it has been open, where nothing says what it is worth; and its two days as they stand to today. */
+const open = computed(() => (one.value.since ? { state: 'ok', value: Math.max(0, daysBetween(one.value.since, today())), meta: { unit: 'days' } } : null));
+const days = computed(() => ['since', 'due'].filter((key) => one.value[key]).map((key) => ({ key, name: word(key), days: daysBetween(today(), one.value[key]) })));
 const told = computed(() => one.value.told.map((its) => ({
     key: its.key, name: say(its.from), to: its.link, state: say(its.severity_said), tone: SEVERITY_TONES[its.severity] ?? 'neutral',
     about: [say(its.title), say(its.says), its.until ? `${word('putOffUntil')} ${day(its.until)}` : null, its.as_of ? word('read', { when: formatDateTime(its.as_of, locale.value) }) : null].filter(Boolean),
@@ -79,35 +85,50 @@ async function press(act) {
   </EnterprisePage>
   <ResourceState v-else-if="one === null" :resource="read" page />
   <EnterprisePage v-else :title="say(one.title)" :subtitle="say(one.says)" :whose="inLocale(one.company, 'name', locale)">
-    <template #actions>
-      <UiButton v-if="one.may.close" variant="secondary" @click="close">{{ word('close') }}</UiButton>
-      <UiButton v-if="one.may.put_off" variant="secondary" @click="putOff">{{ word('putOff') }}</UiButton>
-      <UiButton v-if="one.may.wake" variant="secondary" :loading="busy" @click="press('wake')">{{ word('wake') }}</UiButton>
-      <UiButton v-if="one.may.take" variant="primary" :loading="busy" @click="press('take')">{{ word('take') }}</UiButton>
-    </template>
-    <div class="stands">
-      <StatusChip :label="say(one.severity_said)" :tone="SEVERITY_TONES[one.severity] ?? 'neutral'" />
-      <StatusChip :label="say(one.state_said)" tone="neutral" />
-      <OpenableLink v-if="one.link" class="way" :to="one.link">{{ word('openThere') }}</OpenableLink>
-    </div>
-    <AlertBanner v-if="one.may.closed_where" tone="info">{{ word('endsElsewhere') }}</AlertBanner>
-    <dl v-if="one.worth" class="worth"><dt>{{ word('worth') }}</dt><dd><ViewFigure :metric="one.worth" /></dd></dl>
-    <FactsOf :facts="facts" />
-    <PageSection :title="word('seenBy')" :subtitle="told.length > 1 ? word('seenBySays') : null"><RowList :rows="told" /></PageSection>
-    <PageSection :title="word('whyHere')">
-      <p v-if="one.rank.first" class="quiet">{{ word('alwaysFirst') }}</p>
-      <SaidLines :said="one.rank.why" />
-      <ScoreCard :title="word('version', { version: one.rank.version })" :score="one.rank.score" :name-of="(key) => say(one.rank.names[key]) ?? key" />
-    </PageSection>
+    <Gripping form="step" :wide="7" :rows="[200, 200]">
+      <template #lead="{ grips }">
+        <Tile rank="lead" :title="word(one.worth ? 'worth' : 'since')" :to="one.link" :wide="12" :grips="grips" class="matter">
+          <p class="matter__figure big"><BigFigure :metric="one.worth ?? open" /></p>
+          <p class="matter__stands"><StatusChip :label="say(one.severity_said)" :tone="SEVERITY_TONES[one.severity] ?? 'neutral'" /><span>{{ say(one.state_said) }}</span></p>
+          <DayLine v-if="days.length > 0" class="matter__days" :items="days" :label="[word('since'), word('due')].join(t('enterprise.ground.apart'))" :today="t('legal.when.today')" :write="(many) => howFar(many, { t, tn })" :height="150" />
+          <FactsOf class="matter__facts" :facts="facts" />
+          <OpenableLink v-if="one.link" class="way" :to="one.link">{{ word('openThere') }}</OpenableLink>
+        </Tile>
+      </template>
+      <!-- Who follows it, and what may be done with it: the act stands where it is seen what it changes. -->
+      <template #beside="{ grips }">
+        <Tile rank="signal" :title="word('who')" :wide="12" :grips="grips" class="hand">
+          <p class="hand__who" dir="auto">{{ one.who ?? word('nobody') }}</p>
+          <p v-if="one.may.closed_where" class="hand__note">{{ word('endsElsewhere') }}</p>
+          <div v-if="one.may.take || one.may.put_off || one.may.wake || one.may.close" class="hand__acts">
+            <UiButton v-if="one.may.take" variant="primary" :loading="busy" @click="press('take')">{{ word('take') }}</UiButton>
+            <UiButton v-if="one.may.wake" variant="secondary" :loading="busy" @click="press('wake')">{{ word('wake') }}</UiButton>
+            <UiButton v-if="one.may.put_off" variant="secondary" @click="putOff">{{ word('putOff') }}</UiButton>
+            <UiButton v-if="one.may.close" variant="secondary" @click="close">{{ word('close') }}</UiButton>
+          </div>
+        </Tile>
+      </template>
+    </Gripping>
+    <TileGrid>
+      <Tile :title="word('seenBy')" :wide="7"><p v-if="told.length > 1" class="quiet">{{ word('seenBySays') }}</p><RowList :rows="told" bare /></Tile>
+      <Tile :title="word('whyHere')" :wide="5" class="reasons">
+        <p v-if="one.rank.first" class="quiet">{{ word('alwaysFirst') }}</p>
+        <SaidLines :said="one.rank.why" />
+        <ScoreCard :title="word('version', { version: one.rank.version })" :score="one.rank.score" :name-of="(key) => say(one.rank.names[key]) ?? key" />
+      </Tile>
+    </TileGrid>
     <LegalDialog :dialog="dialog" />
   </EnterprisePage>
 </template>
 
 <style scoped>
-.stands { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.way { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 500; }
-.worth { margin: 0; }
-dt { font-size: var(--type-1); color: var(--text-muted); }
-dd { margin: var(--space-1) 0 0; font-size: var(--type-4); font-weight: 500; }
-.quiet { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
+.matter__figure { margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.matter__stands { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: var(--space-3) 0 0; color: var(--text-2); font-size: var(--type-1); }
+.matter__days { margin-block: auto var(--space-4); padding-block-start: var(--space-4); }
+.way { display: inline-flex; align-self: flex-start; align-items: center; min-height: 40px; color: inherit; font-size: var(--type-1); font-weight: var(--weight-name); }
+.hand__who { margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); overflow-wrap: anywhere; }
+.hand__note { max-inline-size: 44ch; margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.hand__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: auto; padding-block-start: var(--space-5); }
+.reasons :deep(.tile__body) { display: grid; align-content: start; gap: var(--space-3); }
+.quiet { margin: 0 0 var(--space-3); color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
 </style>

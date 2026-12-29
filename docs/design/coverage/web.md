@@ -9,7 +9,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Dialogs and forms over a page | 709 | 0 | 339 | 0 |
 | Questions before an act | 156 | 11 | 83 | 0 |
 | Forms in a page | 57 | 22 | 36 | 0 |
-| Filters and searches | 138 | 53 | 106 | 0 |
+| Filters and searches | 139 | 53 | 107 | 0 |
 | Side panels | 41 | 0 | 36 | 0 |
 | Steps and wizards | 30 | 0 | 17 | 0 |
 | Outside pages | 19 | 0 | 19 | 0 |
@@ -20,19 +20,19 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 0 |
 | Phone sheets | 0 | 194 | 105 | 0 |
 | Phone pickers | 0 | 5 | 3 | 0 |
-| Parts | 1204 | 838 | 1409 | 0 |
+| Parts | 1221 | 838 | 1427 | 0 |
 | Tables | 34 | 0 | 24 | 0 |
 | Drawings | 16 | 10 | 24 | 0 |
-| All | 2969 | 1618 | 3202 | 0 |
+| All | 2987 | 1618 | 3221 | 0 |
 
 15 that the release before had and this one has not.
 
 | Center | Web | Phone | Parts | Open lines |
 |---|--:|--:|--:|--:|
 | Entrance (`entrance`) | 33 | 16 | 18 | 52 |
-| Dashboard and analysis (`dashboard`) | 34 | 36 | 139 | 153 |
+| Dashboard and analysis (`dashboard`) | 34 | 36 | 137 | 153 |
 | Forecasts and planning (`forecasts`) | 14 | 4 | 9 | 11 |
-| Finance (`finance`) | 54 | 26 | 43 | 75 |
+| Finance (`finance`) | 54 | 26 | 41 | 75 |
 | Treasury (`treasury`) | 9 | 2 | 11 | 6 |
 | Sales (`sales`) | 7 | 2 | 7 | 6 |
 | Customers (`customers`) | 8 | 2 | 4 | 4 |
@@ -40,12 +40,12 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Supply (`supply`) | 10 | 5 | 3 | 13 |
 | AI assistant and notices (`assistant`) | 12 | 9 | 17 | 24 |
 | Legal: audit and closing (`closing`) | 43 | 31 | 71 | 79 |
-| Legal and compliance (`legal`) | 580 | 291 | 640 | 778 |
+| Legal and compliance (`legal`) | 580 | 291 | 645 | 780 |
 | Strategy (`strategy`) | 77 | 124 | 130 | 286 |
 | AI workforce and virtual office (`workforce`) | 73 | 108 | 146 | 250 |
-| Enterprise center (V7) (`enterprise`) | 211 | 72 | 88 | 215 |
+| Enterprise center (V7) (`enterprise`) | 211 | 72 | 99 | 226 |
 | Settings and administration (`settings`) | 76 | 38 | 38 | 51 |
-| Between the centers (`shared`) | 467 | 1 | 735 | 1207 |
+| Between the centers (`shared`) | 468 | 1 | 740 | 1213 |
 
 ## Entrance (30 lines, 4 surfaces within them)
 
@@ -85,13 +85,13 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ·swk· | `error:server` | error | backend/bootstrap/app.php | 404, 403, 419, 429, 500, 503 |
 | ····· | `file:GuestRoom.take` | file | `/api/v1/outside/room/documents/{document}/copy` |  |
 
-## Dashboard and analysis (16 lines, 35 surfaces within them)
+## Dashboard and analysis (16 lines, 33 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
 | ····· | `web:decisions` | T4 Work queue | `/insights/decisions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:dashboard` | T1 Command view | `/` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `part:current/River`*, `part:marks/Blocks`*, `part:marks/DotField`*, `part:marks/Hills`*, `part:marks/Ring`*, `part:marks/Tiny`*, `part:marks/Units`* | part | in it | |
+| | `part:current/River`*, `part:marks/DotField`*, `part:marks/Hills`*, `part:marks/Ring`*, `part:marks/Units`* | part | in it | |
 | ····· | `web:statistics` | T2 Analysis | `/statistics` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:StatisticsPage.section` | tabs | in it | |
 | | `filter:StatisticsPage` | filter | in it | |
@@ -145,7 +145,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `file:WhatIf.export` | file | `/api/v1/analytics/what-if/scenarios/export` |  |
 | ····· | `file:Budget.export` | file | `/api/v1/budgets/export` |  |
 
-## Finance (38 lines, 29 surfaces within them)
+## Finance (38 lines, 27 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -179,7 +179,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:consolidation.groups.new` | dialog | in it | |
 | ····· | `web:invoice` | T5 Record | `/invoices/:id` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:finance` | T2 Analysis | `/finance` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `part:charts/Statement`*, `part:current/Falls`*, `part:marks/Ages`*, `part:marks/Course`*, `part:marks/Dial`*, `part:marks/Split`* | part | in it | |
+| | `part:charts/Statement`*, `part:marks/Ages`*, `part:marks/Course`*, `part:marks/Dial`* | part | in it | |
 | ····· | `web:invoices` | T3 Register | `/invoices` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:InvoicesPage` | filter | in it | |
 | ····· | `dialog:consolidation.chart.changeTitle` | dialog | components/consolidation/ChartPaper.vue, on 7 pages |  |
@@ -324,7 +324,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `file:ClosingPackage.download` | file | `/api/v1/legal/closing/packages/{package}/download` |  |
 | ····· | `file:ClosingFigures.taxWorkingPaper` | file | `/api/v1/legal/closing/periods/{period}/tax-working-paper` |  |
 
-## Legal and compliance (269 lines, 558 surfaces within them)
+## Legal and compliance (269 lines, 561 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -383,6 +383,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `part:legal/crossBorder/EvidenceTable` | table | in it | |
 | | `part:legal/crossBorder/ReliefHere`*, `part:legal/crossBorder/WithholdingAnswer` | part | in it | |
 | ····· | `web:legal.pricing-file` | T5 Record | `/legal/cross-border/transfer-pricing/:id` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| | `part:legal/crossBorder/SoldAndBought`* | part | in it | |
 | ····· | `web:legal.portal.review` | T15 Gate | `/legal/portal/reviews/:review` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `form:PortalReviewPage` | form | in it | |
 | ····· | `web:legal.portal.room` | T15 Gate | `/legal/portal/rooms/:room` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
@@ -431,6 +432,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:legal.products.parties.add`, `dialog:legal.products.parties.addSite`, `dialog:legal.products.parties.addCertificate`, `dialog:legal.products.parties.withdrawTitle` | dialog | in it | |
 | ····· | `web:legal.industry-coverage` | T3 Register | `/legal/industries/coverage` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | ····· | `web:legal.supply-kinds` | T3 Register | `/legal/cross-border/classifications` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| | `part:legal/crossBorder/KindsSaid`* | part | in it | |
 | ····· | `web:legal.by-country` | T3 Register | `/legal/cross-border/by-country` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `filter:DealingsPage` | filter | in it | |
 | | `part:legal/crossBorder/WhatIsTraded` | part | in it | |
@@ -445,7 +447,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `part:legal/crossBorder/EntityColumns` | part | in it | |
 | ····· | `web:legal.treaties` | T3 Register | `/legal/cross-border/treaties` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `dialog:legal.crossBorder.treaty.record`, `dialog:legal.crossBorder.treaty.addVersion`, `dialog:legal.crossBorder.treaty.changeVersion`, `dialog:legal.crossBorder.treaty.withdraw` | dialog | in it | |
-| | `part:legal/crossBorder/TreatyVersions` | part | in it | |
+| | `part:legal/crossBorder/TreatyVersions`, `part:legal/crossBorder/TreatyWays`* | part | in it | |
 | ····· | `web:legal.engagements` | T3 Register | `/legal/advisors/engagements` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:legal.adviser.engage.title` | dialog | in it | |
 | | `part:legal/advisors/EngageDialog` | part | in it | |
@@ -979,7 +981,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:enterprise.project_plan` | T5 Record | `/enterprise/technology/plans/:plan`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `dialog:PlanPage.endTitle`* | question | in it | |
 | | `dialog:PlanPage.seenTitle`* | dialog | in it | |
-| ····· | `web:enterprise.alert` | T5 Record | `/enterprise/tower/alerts/:alert([a-z][a-z._]*-\d+)` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:enterprise.alert` | T5 Record | `/enterprise/tower/alerts/:alert([a-z][a-z._]*-\d+)` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.tower.putOff`, `dialog:enterprise.tower.close`* | dialog | in it | |
 | ····· | `web:enterprise.request` | T5 Record | `/enterprise/tower/requests/:request`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:enterprise.conflict` | T5 Record | `/enterprise/questions/conflicts/:conflict`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, sending, done, refused, waiting |
@@ -1029,7 +1031,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:CostRulesPage.propose`* | dialog | in it | |
 | | `dialog:CostRulesPage.endTitle`* | question | in it | |
 | ····· | `web:enterprise.tolerances` | T3 Register | `/enterprise/cases/tolerances` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:enterprise.weights` | T3 Register | `/enterprise/tower/weights` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:enterprise.weights` | T3 Register | `/enterprise/tower/weights` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.tower.propose` | dialog | in it | |
 | ····· | `web:enterprise.accounts` | T3 Register | `/enterprise/treasury/accounts` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `part:enterprise/treasury/AccountCard` | part | in it | |
@@ -1061,7 +1063,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:enterprise.supply` | T2 Analysis | `/enterprise/supply` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
 | ····· | `web:enterprise.technology` | T2 Analysis | `/enterprise/technology` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
 | ····· | `web:enterprise.excellence` | T2 Analysis | `/enterprise/excellence` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
-| ····· | `web:enterprise.settings` | T9 Settings | `/enterprise/settings` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:enterprise.settings` | T9 Settings | `/enterprise/settings` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:enterprise.events` | T3 Register | `/enterprise/events` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `part:enterprise/hub/HubHealth` | part | in it | |
 | ····· | `web:enterprise.messages` | T11 Conversation | `/enterprise/messages` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -1192,7 +1194,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `dialog:AskOnce` | dialog | components/legal/AskOnce.vue, on 8 pages, not reached: it is called by a name the source does not say |  |
 | ····· | `file:Reconciliation.export` | file | `/api/v1/admin/reconciliation/export` |  |
 
-## Between the centers (467 lines, 0 surfaces within them)
+## Between the centers (468 lines, 0 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -1540,9 +1542,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `form:ViewSheet` | form | components/center/ViewSheet.vue |  |
 | ····· | `steps:Funnel` | steps | components/charts/Funnel.vue, not reached: it is no part of a page |  |
 | ····· | `steps:Waterfall` | steps | components/charts/Waterfall.vue, on 17 pages, not reached: no press led to it |  |
+| ····· | `filter:RowsAndReading` | filter | components/enterprise/blocks/RowsAndReading.vue, on 12 pages, not reached: no press led to it |  |
 | ····· | `form:FormAndEffect` | form | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |
 | ····· | `panel:FormAndEffect` | panel | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |
-| ···k· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 216 pages |  |
+| ···k· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 219 pages |  |
 | ····· | `panel:Workbench` | panel | components/layout/Workbench.vue, not reached: it is no part of a page |  |
 | ····· | `form:ActDialog` | form | components/legal/ActDialog.vue, on 287 pages |  |
 | ····· | `filter:EntityPicker` | filter | components/legal/EntityPicker.vue, on 137 pages, not reached: its page has more to press than one visit presses |  |

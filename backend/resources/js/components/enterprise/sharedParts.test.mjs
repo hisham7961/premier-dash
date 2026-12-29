@@ -44,9 +44,7 @@ test('what is pressed can be reached and pressed with the keyboard, and shows th
     assert.ok(pressed.length > 40, `only ${pressed.length} were found`);
     assert.deepEqual(pressed.filter(({ tag }) => !TAKES_KEYS.includes(tag)), []);
     assert.deepEqual(holding(/tabindex="(?:-|[1-9])/), [], 'the order of the keyboard is that of the page');
-    // The one that takes the ring off the link draws it around the whole tile.
-    assert.deepEqual(holding(/outline:\s*(?:none|0)/), ['components/enterprise/blocks/FiguresBlock.vue']);
-    assert.match(read('components/enterprise/blocks/FiguresBlock.vue'), /:focus-(?:within|visible)[^{]*\{[^}]*(?:outline|box-shadow):\s*[^n0]/);
+    assert.deepEqual(holding(/outline:\s*(?:none|0)/), [], 'none of them takes the ring away');
 });
 
 test(`none of them is longer than ${LONGEST} lines`, () => {

@@ -72,12 +72,14 @@ const open = computed((before) => {
 
     return (views.value.find((one) => one.key === read.last[key]) ?? views.value[0])?.key ?? null;
 });
+/** The areas and the companies of the center stand with the view that is about them; where the tower has none, both stand here. */
+const stands = (view) => !views.value.some((one) => one.key === view) || open.value === view;
 watch([open, views], () => { if (views.value.some((one) => one.key === open.value)) read.remember(key, open.value); }, { immediate: true });
 </script>
 
 <template>
   <!-- Where the area cannot answer, its question is said once, by the state that explains why; not twice, 150px apart. -->
-  <EnterprisePage :title="t(`enterprise.base.pages.${key}`)" :subtitle="area?.state === 'empty' || isListed ? null : wouldHold">
+  <EnterprisePage :title="t(`enterprise.base.pages.${key}`)" :subtitle="area?.state === 'closed' ? wouldHold : null">
     <template v-if="begins" #actions><UiButton size="sm" variant="primary" @click="router.push(begins)">{{ t('enterprise.center.pages.catalogue') }}</UiButton></template>
     <StateBlock v-if="area === null" state="missing" :title="t('enterprise.base.area.missing')" />
     <div v-else class="area" :class="{ 'area--listed': isListed }">
@@ -94,13 +96,13 @@ watch([open, views], () => { if (views.value.some((one) => one.key === open.valu
         <UiButton v-else-if="hasFirstStep && opens('/enterprise/integrations')" size="sm" variant="primary" @click="router.push('/enterprise/integrations')">{{ t('enterprise.base.area.toIntegrations') }}</UiButton>
       </StateBlock>
       <ResourceState v-else :resource="offered" :rows="6">
-        <ViewPage v-if="open !== null && whose !== null" :key="open" class="area__view" :view="open" :companies="whose" :asks="isListed ? wouldHold : null" :beside="isListed" />
+        <ViewPage v-if="open !== null && whose !== null" :key="open" class="area__view" :view="open" :companies="whose" :about="wouldHold" :beside="isListed" />
       </ResourceState>
     </div>
 
     <template v-if="isTower && store.told">
-      <AreasOfTheCenter :areas="store.told.data.areas" />
-      <CompaniesOfTheCenter :companies="store.companies" />
+      <AreasOfTheCenter v-if="stands('tower.areas')" :areas="store.told.data.areas" />
+      <CompaniesOfTheCenter v-if="stands('tower.companies')" :companies="store.companies" />
     </template>
   </EnterprisePage>
 </template>

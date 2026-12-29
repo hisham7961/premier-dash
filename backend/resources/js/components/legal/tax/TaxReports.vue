@@ -50,7 +50,7 @@ const reasons = computed(() => eachSentenceOnce(reports.value.filter(({ availabl
 
 <style scoped>
 .ready { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.ready a { display: inline-flex; align-items: center; min-block-size: 44px; padding-inline: var(--space-4); border-radius: var(--corner-pill); background: linear-gradient(165deg, var(--fill-a), var(--fill-b)); box-shadow: inset 0 0 0 1px var(--lit-b); font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text); text-decoration: none; }
+.ready a { display: inline-flex; align-items: center; min-block-size: 44px; padding-inline: var(--space-4); border-radius: var(--corner-pill); background: var(--up); box-shadow: inset 0 0 0 1px var(--lit-b); font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text); text-decoration: none; }
 .ready a:hover { background: var(--bone); color: var(--on-bone); }
 .empty { margin-block-start: var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .empty b { font-weight: var(--weight-name); color: var(--text-2); }

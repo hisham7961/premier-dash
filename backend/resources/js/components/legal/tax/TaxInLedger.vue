@@ -43,7 +43,12 @@ const told = computed(() => [
     paid.value,
     { key: 'on', label: word('dueOn'), value: props.row.due_on ? formatDate(props.row.due_on, locale.value) : word('noDay') },
 ]);
-const why = computed(() => (isAvailable(props.row.outstanding) ? null : unavailableText(props.row.outstanding, t, locale.value)));
+/** What is due says why it is not known; what is left only says that it rests on it. */
+const why = computed(() => {
+    const unknown = [props.row.due, props.row.outstanding].find((metric) => !isAvailable(metric));
+
+    return unknown ? unavailableText(unknown, t, locale.value) : null;
+});
 </script>
 
 <template>

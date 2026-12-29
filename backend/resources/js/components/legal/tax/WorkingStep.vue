@@ -5,6 +5,7 @@ import FigureText from '../../ui/FigureText.vue';
 import { isolateFigures } from '../../figureText.js';
 import { percentText } from '../../../lib/agreements.js';
 import { useI18n } from '../../../i18n/index.js';
+import Stretch from '../../marks/Stretch.vue';
 
 const props = defineProps({
     /** A line of the server with `name`, `where`, `says`, `converted` and `share`. */
@@ -29,7 +30,7 @@ const isKnown = computed(() => props.step.amount?.value != null);
       <div v-if="step.rate !== null"><dt>{{ word('rate') }}</dt><dd class="step__rate num">{{ percentText(step.rate) }}</dd></div>
     </dl>
     <p class="step__amount" :class="{ 'step__amount--none': !isKnown }"><span class="sr-only">{{ word('amount') }}</span> <FigureText :metric="step.amount" /></p>
-    <span v-if="!memo" class="step__bar" aria-hidden="true"><i :class="{ unknown: !isKnown }" :style="{ inlineSize: isKnown ? `max(6px, ${step.share}%)` : '64px' }" /></span>
+    <span v-if="!memo" class="step__bar" aria-hidden="true"><Stretch :look="isKnown ? 'full' : 'unknown'" :hue="step.is_taken_off ? 'chalk' : 'sky'" :round="5" :style="{ inlineSize: isKnown ? `max(6px, ${step.share}%)` : '64px' }" /></span>
     <details v-if="step.converted.length > 0" class="step__more">
       <summary>{{ word('conversions') }}</summary>
       <p v-for="(said, at) in step.converted" :key="at">{{ isolateFigures(said) }}</p>
@@ -51,9 +52,7 @@ const isKnown = computed(() => props.step.amount?.value != null);
 .step__amount { justify-self: end; font-size: var(--type-4); font-weight: var(--weight-figure); line-height: var(--leading-head); color: var(--text); }
 .step__amount--none { font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-3); }
 .step__bar { grid-column: 1 / -1; block-size: 10px; margin-block-start: var(--space-1); }
-.step__bar i { display: block; block-size: 100%; border-radius: 5px; background: var(--sky); }
-.step--off .step__bar i { background: var(--text-2); }
-.step__bar .unknown { background: repeating-linear-gradient(135deg, var(--hatch) 0 2px, transparent 2px 7px); }
+.step__bar .stretch { block-size: 100%; }
 .step--memo .step__name { font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-2); }
 .step--memo .step__amount { font-size: var(--type-2); font-weight: var(--weight-word); color: var(--text-2); }
 .step__more { grid-column: 1 / -1; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); }

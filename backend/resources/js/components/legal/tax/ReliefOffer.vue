@@ -10,6 +10,7 @@ import StatusChip from '../../StatusChip.vue';
 import UiIcon from '../../UiIcon.vue';
 import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
+import Stretch from '../../marks/Stretch.vue';
 
 defineProps({
     /** `{ title, about, standing, tone, review, conditions: [{ key, line, isMet }], worth, worthLabel, isSure, share, why }` */
@@ -27,7 +28,7 @@ const { t } = useI18n();
         <template v-if="offer.worth">
           <p class="offer__label">{{ offer.worthLabel }}</p>
           <p class="offer__figure" :class="{ 'offer__figure--none': offer.why }"><FigureText :metric="offer.worth" /></p>
-          <span class="offer__bar" :class="{ 'offer__bar--open': !offer.isSure || offer.share === null }" :style="{ inlineSize: offer.share === null ? '72px' : `max(8px, ${offer.share}%)` }" aria-hidden="true" />
+          <Stretch class="offer__bar" :look="offer.isSure && offer.share !== null ? 'full' : 'open'" :style="{ inlineSize: offer.share === null ? '72px' : `max(8px, ${offer.share}%)` }" />
           <p v-if="offer.why" class="offer__why">{{ isolateFigures(offer.why) }}</p>
         </template>
         <div class="offer__about"><p v-for="line in offer.about" :key="line">{{ isolateFigures(line) }}</p></div>
@@ -54,8 +55,7 @@ const { t } = useI18n();
 .offer__label, .offer h3 { margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-2); }
 .offer__figure { font-size: var(--figure-large); font-weight: var(--weight-lead); line-height: var(--leading-tight); color: var(--text); }
 .offer__figure--none { font-size: var(--type-4); color: var(--text-2); }
-.offer__bar { display: block; block-size: 24px; border-radius: var(--corner-small); background: var(--sky); }
-.offer__bar--open { background: repeating-linear-gradient(135deg, var(--sky) 0 2.5px, transparent 2.5px 7px); box-shadow: inset 0 0 0 1.5px var(--sky); }
+.offer__bar { block-size: 24px; }
 .offer__why, .offer__about { max-width: 40rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .offer__about { margin-block-start: var(--space-3); }
 .offer__reads { display: grid; align-content: start; gap: var(--space-3); min-width: 0; }

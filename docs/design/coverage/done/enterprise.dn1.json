@@ -1,0 +1,180 @@
+{
+  "web:enterprise": {
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-29",
+      "question": "Does anything need me now, and how well is it known",
+      "leads": "ahead: that no figure is known yet, why, and what would make it known; alerts: Open, drawn from the same measure beside each other; areas: Selling: Ordered in stores, drawn from the same measure beside each other; chances: Opportunities, drawn from the rows it is made of; companies: what is so and why, large, and the way on; decisions: Waits for a decision, by how they stand; health: the score of the company, drawn from the rows it is made of; report: First of all, by how they stand; risks: Where the risks are, drawn from the rows it is made of; targets: On track or reached, drawn from the same measure beside each other; today: what wants a hand, as a list and the one that is read, over the days it has been open",
+      "why": "A figure, its warning and its drawing stood in three boxes one under the other. The figure leads on one piece with the drawing of what makes it up, what asks for a hand is the one block of lime beside it, and what can be counted stands in the colour of its matter. The areas and the companies stood under each of its eleven views and stand with the two that are about them."
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:reports.scheduleTitle@PlanAView": {
+        "words": "One dialog at the foot of every view: what is asked now is what every file is asked, and it says of which view",
+        "looked": "dn1, in the test of the page"
+      }
+    }
+  },
+  "web:enterprise.integrations": {
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-29",
+      "question": "What is connected, is it read well, and what waits for me",
+      "leads": "connected: Read well, drawn from the same measure beside each other; sources_today: Behind or stopped, drawn from the same measure beside each other",
+      "why": "A figure, its warning and its drawing stood in three boxes one under the other. The figure leads on one piece with the drawing of what makes it up, what asks for a hand is the one block of lime beside it, and what can be counted stands in the colour of its matter."
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-29"
+    }
+  },
+  "web:enterprise.data": {
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-29",
+      "question": "Can I believe this figure, and what would make it whole",
+      "leads": "figure_origin: Choose a figure; figures: What the figures mean, a list and the one that is read; report_made: nothing to tell in the invented business: why, and the way on; trust: Need attention, drawn from the same measure beside each other",
+      "why": "A figure, its warning and its drawing stood in three boxes one under the other. The figure leads on one piece with the drawing of what makes it up, what asks for a hand is the one block of lime beside it, and what can be counted stands in the colour of its matter. The kinds of data and the meanings of the figures were tables of up to eleven columns: they are a list, and beside it the one that is read."
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-29"
+    }
+  },
+  "web:enterprise.marketing": {
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-29",
+      "question": "What is the advertising worth",
+      "leads": "ahead: that no figure is known yet, why, and what would make it known; budget: Spent so far, drawn from its days; campaigns: All campaigns, by how they stand; claims: Ordered in stores, drawn from the same measure beside each other; creatives: By format, drawn from the rows it is made of; customers: New customers, drawn from the rows it is made of; experiments: what is so and why, large, and the way on; funnel: On the site, drawn from its steps; overview: Left after advertising, drawn from the way the money falls; scaling: Where another amount would bring most; seasons: the season that comes first, all of them along the days",
+      "why": "A figure, its warning and its drawing stood in three boxes one under the other. The figure leads on one piece with the drawing of what makes it up, what asks for a hand is the one block of lime beside it, and what can be counted stands in the colour of its matter."
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-29"
+    }
+  },
+  "web:enterprise.commerce": {
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-29",
+      "question": "What do we earn on what we sell, and where does it leak",
+      "leads": "agreements: what is so and why, large, and the way on; ahead: that no figure is known yet, why, and what would make it known; audit: Open findings, drawn from the same measure beside each other; catalogue: Complete, drawn from its parts; channels: Beside each other, drawn from the same measure beside each other; customer_360: Choose a customer; customers: Customers, drawn from the rows it is made of; leaks: Not billed; marketplaces: Ordered, with tax, drawn from the same measure beside each other; order_360: Choose an order; orders: What is left, drawn from the way the money falls; prices: Articles with a price, drawn from the same measure beside each other; product_360: Choose a product; products: Sold, without tax, drawn from the rows it is made of; returns: Returns, drawn from its days; selling: Ordered, with tax, drawn from its days",
+      "why": "A figure, its warning and its drawing stood in three boxes one under the other. The figure leads on one piece with the drawing of what makes it up, what asks for a hand is the one block of lime beside it, and what can be counted stands in the colour of its matter."
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-29"
+    }
+  },
+  "web:enterprise.treasury": {
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-29",
+      "question": "Is the money that was promised here",
+      "leads": "ahead: Cash in the books, drawn from its days; cod: To be taken at the door, drawn from the same measure beside each other; committed: What is bound, counted; currencies: By currency, each currency by itself; due: At a glance, each currency by itself; fees: What money cost, drawn from the rows it is made of; gateways: Taken, drawn from the same measure beside each other; leaks: Not handed over, drawn from the rows it is made of; movements: Came in, drawn from the same measure beside each other; outlook: nothing to tell in the invented business: why, and the way on; payment_360: Choose a payment, drawn from the rows it is made of; payouts: Expected for payments in no payout yet, drawn from the same measure beside each other; plan: What happened, drawn from the same measure beside each other; position: Free to use, each currency by itself; refunds: Given back, drawn from the same measure beside each other; working_capital: Tied up, drawn from the rows it is made of",
+      "why": "A figure, its warning and its drawing stood in three boxes one under the other. The figure leads on one piece with the drawing of what makes it up, what asks for a hand is the one block of lime beside it, and what can be counted stands in the colour of its matter. Several currencies stand each by itself, on a scale of its own."
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-29"
+    }
+  },
+  "web:enterprise.supply": {
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-29",
+      "question": "What will run out, and what is on its way",
+      "leads": "agreements: nothing to tell in the invented business: why, and the way on; ahead: that no figure is known yet, why, and what would make it known; buying: Dearer than before, drawn from the same measure beside each other; consignments: Cost of the way, drawn from its parts; delivery: Parcels sent, drawn from the rows it is made of; landed: Cost once here, drawn from the way the money falls; lots: Not sold in time, drawn from its parts; overview: Late orders, drawn from the same measure beside each other; returns: Returns, drawn from its parts; stores: Pieces, drawn from the rows it is made of; suppliers: Whole by the promised day, drawn from a reach of a hundred",
+      "why": "A figure, its warning and its drawing stood in three boxes one under the other. The figure leads on one piece with the drawing of what makes it up, what asks for a hand is the one block of lime beside it, and what can be counted stands in the colour of its matter."
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-29"
+    }
+  },
+  "web:enterprise.technology": {
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-29",
+      "question": "What costs more than it should, and does it work",
+      "leads": "ahead: that no figure is known yet, why, and what would make it known; clouds: Cost of services, drawn from its days; interfaces: Calls, drawn from the rows it is made of; licences: Seats paid, drawn from the same measure beside each other; models: Own ledger; plans: Costs that come anyway; product: that no figure is known yet, why, and what would make it known; projects: Up while watched, drawn from a reach of a hundred; recurring: nothing to tell in the invented business: why, and the way on; risks: that no figure is known yet, why, and what would make it known; services: Up while watched, drawn from a reach of a hundred; staying: that no figure is known yet, why, and what would make it known; work: Changes merged, drawn from the same measure beside each other",
+      "why": "A figure, its warning and its drawing stood in three boxes one under the other. The figure leads on one piece with the drawing of what makes it up, what asks for a hand is the one block of lime beside it, and what can be counted stands in the colour of its matter."
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-29"
+    }
+  },
+  "web:enterprise.excellence": {
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-29",
+      "question": "Where does work wait, and what is paid for and not used",
+      "leads": "ahead: Order to payment in Odoo, drawn from its days; beside: what is so and why, large, and the way on; capacity: Seats, drawn from the same measure beside each other; continuity: Down now; hangs_on: nothing to tell in the invented business: why, and the way on; holdups: Where most time passes, drawn from the rows it is made of; improvements: Seen, and nobody follows it, counted; learned: what is so and why, large, and the way on; plans: What happened, drawn from the same measure beside each other; procedures: nothing to tell in the invented business: why, and the way on; process: Cases, drawn from the steps in their order; recurring: Renewing soon, drawn from the rows it is made of; score: what is so and why, large, and the way on; targets: what is so and why, large, and the way on; today: Processes, drawn from the rows it is made of; twice: Times, drawn from the same measure beside each other; unused: Not used, in USD; value: that no figure is known yet, why, and what would make it known",
+      "why": "A figure, its warning and its drawing stood in three boxes one under the other. The figure leads on one piece with the drawing of what makes it up, what asks for a hand is the one block of lime beside it, and what can be counted stands in the colour of its matter. A view that has only a sentence to give says it large, with the way on beside it, and not in a line over an empty page."
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-29"
+    }
+  },
+  "web:enterprise.settings": {
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-29",
+      "question": "Is the centre on, and for whom",
+      "leads": "On or off in display size with the switch on it, since when and by whom; beside it for how many companies",
+      "why": "The switch stood in a row between a chip and a button, as large as the list of links under it. It leads now, and what is set on other pages is a list under it"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-29"
+    }
+  },
+  "web:enterprise.weights": {
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-29",
+      "question": "What counts how much",
+      "leads": "Each score as one band divided by its weights, the first of them on the piece that leads",
+      "why": "The weights were lines of words of equal length, so that a part of forty looked like a part of five"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:enterprise.tower.propose": {
+        "words": "The weights of one score as fields, the least that has to be known and why; it says that somebody else approves them",
+        "looked": "dn1, in the test of the page"
+      }
+    }
+  },
+  "web:enterprise.alert": {
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-29",
+      "question": "What is it, how long has it been open, and what may I do with it",
+      "leads": "What it is worth, or the days it has been open, over the line of its two days and today",
+      "why": "The acts stood in the head of the page, far from the name they change. Who follows it is the block of lime now, and taking it, putting it off and closing it stand there"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:enterprise.tower.putOff": {
+        "words": "Until when and why, with the last day it can be put off to",
+        "looked": "dn1, in the test of the page"
+      },
+      "dialog:enterprise.tower.close": {
+        "words": "What it came to and why, and what closing it means",
+        "looked": "dn1, in the test of the page"
+      }
+    }
+  }
+}

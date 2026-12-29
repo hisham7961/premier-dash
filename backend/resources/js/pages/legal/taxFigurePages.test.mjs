@@ -314,7 +314,7 @@ test('each supplier document says who was paid, the rate that governs it and wha
 
     assert.match(text, /Tax to hold back Q4 2026\s+600\.000\s*KWD/);
     assert.match(text, /Documents of suppliers at home\s+4/);
-    assert.match(text, /BILL\/2026-11\/0077\s+Example Works \(United Arab Emirates\) · Nov 6, 2026\s+To hold back\s+300\.000[\s\S]*Amount\s*3,000\.000\s*KWD[\s\S]*Rate\s*10%[\s\S]*For: Royalty\.\s+25\.000 KWD was already taken off on the document\./);
+    assert.match(text, /BILL\/2026-11\/0077\s+Example Works \(United Arab Emirates\), Nov 6, 2026\s+To hold back\s+300\.000[\s\S]*Amount\s*3,000\.000\s*KWD[\s\S]*Rate\s*10%[\s\S]*For: Royalty\.\s+25\.000 KWD was already taken off on the document\./);
 });
 
 test('a document no rule covers, or nobody can settle, is not one with nothing to hold back', async () => {

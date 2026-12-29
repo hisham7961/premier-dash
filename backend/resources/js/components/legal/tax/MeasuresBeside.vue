@@ -9,6 +9,7 @@ import FigureText from '../../ui/FigureText.vue';
 import { isolateFigures } from '../../figureText.js';
 import { isAvailable } from '../../../lib/metric.js';
 import { useI18n } from '../../../i18n/index.js';
+import Stretch from '../../marks/Stretch.vue';
 
 const props = defineProps({
     /** `{ key, name, about, reasons, recorded, restated, modelled, difference }`, as the server sends a measure. */
@@ -38,12 +39,12 @@ const share = (metric) => `${(size(metric) / most.value) * 100}%`;
         <div>
           <dt>{{ word('recorded') }}</dt>
           <dd><FigureText :metric="row.recorded" /><small v-if="row.restated"><FigureText :metric="row.restated" /></small></dd>
-          <span v-if="size(recordedOf(row)) > 0" class="measure__bar" :style="{ '--share': share(recordedOf(row)) }" aria-hidden="true" />
+          <Stretch v-if="size(recordedOf(row)) > 0" class="measure__bar" :round="7" :style="{ '--share': share(recordedOf(row)) }" />
         </div>
         <div>
           <dt>{{ word('modelled') }}</dt>
           <dd v-if="row.modelled"><FigureText :metric="row.modelled" /></dd><dd v-else class="measure__not">{{ word('notWorkedOut') }}</dd>
-          <span v-if="size(row.modelled) > 0" class="measure__bar measure__bar--open" :style="{ '--share': share(row.modelled) }" aria-hidden="true" />
+          <Stretch v-if="size(row.modelled) > 0" class="measure__bar" look="open" :round="7" :style="{ '--share': share(row.modelled) }" />
         </div>
       </dl>
       <p v-if="row.difference && isAvailable(row.difference)" class="measure__apart"><span>{{ word('difference') }}</span><b><FigureText :metric="row.difference" :signed="Number(row.difference.value) !== 0" /></b></p>
@@ -64,8 +65,7 @@ const share = (metric) => `${(size(metric) / most.value) * 100}%`;
 .measure dd { display: grid; justify-items: end; margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); }
 .measure small { font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-2); }
 .measure .measure__not { font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
-.measure__bar { grid-column: 1 / -1; inline-size: max(6px, var(--share)); block-size: 14px; border-radius: 7px; background: var(--sky); }
-.measure__bar--open { background: repeating-linear-gradient(135deg, var(--sky) 0 2.5px, transparent 2.5px 7px); box-shadow: inset 0 0 0 1.5px var(--sky); }
+.measure__bar { grid-column: 1 / -1; inline-size: max(6px, var(--share)); block-size: 14px; }
 .measure__apart { display: grid; justify-items: end; margin: 0; font-size: var(--type-1); color: var(--text-2); }
 .measure__apart b { font-size: var(--type-4); font-weight: var(--weight-figure); color: var(--text); }
 @container (max-width: 820px) { .measure { grid-template-columns: minmax(0, 1fr); } .measure__apart { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; } }

@@ -6,6 +6,8 @@
  * A dot has one size wherever it stands, so that three blocks beside each other can be compared by eye; a wide place takes more of
  * them in a row, and `lines` is how many rows it may grow to before a dot stands for several.
  *
+ * With `of` they stand among so many: those that are not of them are rings, and one of them is never rounded away.
+ *
  *     <DotCount :count="134" :lines="6" />        takes the ink of what it stands on; `hue` for a matter of its own
  */
 import { computed, ref } from 'vue';
@@ -15,6 +17,7 @@ import { useI18n } from '../../i18n/index.js';
 const props = defineProps({
     count: { type: Number, required: true },
     lines: { type: Number, default: 6 },
+    of: { type: Number, default: null },
     hue: { type: String, default: 'chalk' },
 });
 const { t } = useI18n();
@@ -23,14 +26,16 @@ const host = ref(null);
 const PITCH = 18;
 const width = useWidth(host, 0);
 const row = computed(() => Math.max(6, Math.floor(width.value / PITCH)));
-const each = computed(() => [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find((n) => props.count / n <= row.value * props.lines) ?? 1000);
-const dots = computed(() => Array.from({ length: Math.round(props.count / each.value) }, (_, i) => ({ i, x: (i % row.value) + 0.5, y: Math.floor(i / row.value) + 0.5 })));
+const all = computed(() => Math.max(props.count, props.of ?? 0));
+const each = computed(() => [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find((n) => all.value / n <= row.value * props.lines) ?? 1000);
+const full = computed(() => (props.count > 0 ? Math.max(1, Math.round(props.count / each.value)) : 0));
+const dots = computed(() => Array.from({ length: Math.max(1, Math.round(all.value / each.value)) }, (_, i) => ({ i, isRest: i >= full.value, x: (i % row.value) + 0.5, y: Math.floor(i / row.value) + 0.5 })));
 const rows = computed(() => Math.max(1, Math.ceil(dots.value.length / row.value)));
 </script>
 
 <template>
-  <figure v-if="count > 0" ref="host" class="dots" :class="`hue-${hue}`" aria-hidden="true">
-    <svg :viewBox="`0 0 ${row} ${rows}`" :width="row * PITCH" :height="rows * PITCH"><circle v-for="dot in dots" :key="dot.i" :cx="dot.x" :cy="dot.y" r="0.36" :style="{ '--i': dot.i }" /></svg>
+  <figure v-if="all > 0" ref="host" class="dots" :class="`hue-${hue}`" aria-hidden="true">
+    <svg :viewBox="`0 0 ${row} ${rows}`" :width="row * PITCH" :height="rows * PITCH"><circle v-for="dot in dots" :key="dot.i" :class="{ rest: dot.isRest }" :cx="dot.x" :cy="dot.y" r="0.36" :style="{ '--i': dot.i }" /></svg>
     <figcaption v-if="each > 1">{{ t('look.dot', { n: each }) }}</figcaption>
   </figure>
 </template>
@@ -40,5 +45,6 @@ const rows = computed(() => Math.max(1, Math.ceil(dots.value.length / row.value)
 .dots svg { display: block; }
 html[dir='rtl'] .dots svg { transform: scaleX(-1); }
 .dots circle { fill: var(--hue); animation: mark-appear var(--time-slow) var(--spring) backwards; animation-delay: calc(var(--i) * 3ms); }
+.dots .rest { fill: none; stroke: var(--text-3); stroke-width: 0.06; }
 .dots figcaption { margin-block-start: var(--space-1); font-size: var(--type-0); color: var(--text-3); }
 </style>

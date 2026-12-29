@@ -11,14 +11,21 @@
 import { computed, inject } from 'vue';
 import DataTable from '../../DataTable.vue';
 import NoteLine from '../../ui/NoteLine.vue';
+import OpenableName from '../../OpenableName.vue';
+import RowsAndReading from './RowsAndReading.vue';
 import StatusChip from '../../StatusChip.vue';
 import TablePager from '../../TablePager.vue';
 import ToneMark from '../ToneMark.vue';
 import ViewFigure from '../ViewFigure.vue';
 import WhyMissing from '../WhyMissing.vue';
 import { isolateFigures } from '../../figureText.js';
-import { formatDate, formatDateTime, formatNumber } from '../../../lib/format.js';
+import { formatDate, formatDateTime, formatList, formatNumber } from '../../../lib/format.js';
 import { chipOf } from '../../../lib/enterprise/tones.js';
+import { areAllEstimates, isAlike } from '../../../lib/enterprise/composition.js';
+import { READ_ONE_BY_ONE, hueOfFigure } from '../../../lib/enterprise/matters.js';
+import { inView } from '../../../lib/share.js';
+import { isAvailable, isRange } from '../../../lib/metric.js';
+import { placeOf } from '../../../lib/enterprise/figures.js';
 import { isUsual, sameForAll } from '../../../lib/sameForAll.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -27,6 +34,9 @@ const props = defineProps({ block: { type: Object, required: true } });
 const { t, locale } = useI18n();
 /** The page around it: what is asked now, and the way to ask otherwise. A table on a dashboard has none. */
 const question = inject('enterprise.question', null);
+/** The view it is a part of, and whether there is room for a list and a reading beside it. */
+const view = inject('enterprise.view', null);
+const isTight = inject('enterprise.tight', null);
 
 /** A sort is named as it is usual for its column, days and figures from the top, and with a minus turned round. */
 const FROM_THE_TOP = ['figure', 'day', 'moment'];
@@ -80,7 +90,14 @@ const grid = computed(() => sameForAll(props.block.columns, props.block.rows, {
     // The column the rows are in the order of stays, so that whoever set it sees where it acts.
     keep: (column) => column.key === sorted.value.key,
 }));
-const forAll = computed(() => grid.value.forAll.map((one) => isolateFigures(one)));
+/** A column nobody knows a single value of says so once, by its name, and leaves the width to what is known. */
+const isMissing = (value) => value === null || value === undefined || (typeof value === 'object' && 'state' in value && !isAvailable(value) && !isRange(value));
+const unknown = computed(() => (props.block.rows.length < 2 ? [] : grid.value.columns.slice(1).filter(({ key }) => key !== sorted.value.key && props.block.rows.every(({ cells }) => isMissing(cells[key])) && !props.block.sums?.[key])));
+const forAll = computed(() => [
+    ...grid.value.forAll.map((one) => isolateFigures(one)),
+    ...(unknown.value.length > 0 ? [isolateFigures(t('enterprise.ground.unknownHere', { names: formatList(unknown.value.map(({ title }) => sentenceOf(title, locale.value)), locale.value) }))] : []),
+    ...(estimates.value.length > 0 ? [isolateFigures(t('enterprise.ground.estimatedHere', { names: formatList(estimates.value.map(({ title }) => sentenceOf(title, locale.value)), locale.value) }))] : []),
+]);
 /** A cell that says no more than the usual value of its column is not printed again; it is still there to be heard. */
 const isQuiet = (key, value) => isUsual(value, grid.value.usual[key]);
 
@@ -110,7 +127,22 @@ const notesOf = (row) => asNotes.value
     .map((column) => (isQuiet(column.key, row[column.key]) ? null : textOf(column, row[column.key] ?? null)))
     .filter(Boolean).map((one) => isolateFigures(one));
 
-const columns = computed(() => grid.value.columns.filter((column) => !asNotes.value.includes(column)).map((column, at) => ({
+/** The first figure the server calls a main one has a bar under it, on one scale and in one currency. */
+const measured = computed(() => {
+    const column = grid.value.columns.find(({ key, type, is_main: isMain }) => type === 'figure' && isMain && !unknown.value.some((one) => one.key === key));
+    if (!column || props.block.rows.length < 3) return null;
+    const first = props.block.rows.map(({ cells }) => cells[column.key]).find((metric) => placeOf(metric) !== null);
+    const lengths = new Set(props.block.rows.map(({ cells }) => placeOf(cells[column.key])).filter((value) => value !== null));
+    // Where all are as long as each other a bar says nothing.
+    if (!first || lengths.size < 2 || props.block.rows.some(({ cells }) => placeOf(cells[column.key]) !== null && !isAlike(cells[column.key], first))) return null;
+
+    return { key: column.key, hue: hueOfFigure(column.key), share: inView(rows.value, (row) => placeOf(row[column.key])) };
+});
+/** A column whose every figure is an estimate says it under the table and not at each of them. */
+const estimates = computed(() => props.block.columns.filter(({ key, type }) => type === 'figure' && areAllEstimates(props.block.rows.map(({ cells }) => cells[key]))));
+const isEstimated = (key) => estimates.value.some((one) => one.key === key);
+const columns = computed(() => grid.value.columns.filter((column) => !asNotes.value.includes(column) && !unknown.value.includes(column)).map((column, at) => ({
+    ...(measured.value?.key === column.key ? { share: measured.value.share, hue: measured.value.hue } : {}),
     key: column.key, label: sentenceOf(column.title, locale.value), type: column.type, numeric: column.type === 'figure', sentence: column.type === 'figure', align: column.type === 'figure' ? 'end' : 'start',
     nowrap: ['day', 'moment'].includes(column.type), sortable: question !== null && column.sort !== null, primary: at === 0,
     defaultDirection: FROM_THE_TOP.includes(column.type) ? 'desc' : 'asc',
@@ -120,6 +152,16 @@ const totals = computed(() => (Object.keys(props.block.sums ?? {}).length > 0 ? 
 const meta = computed(() => ({ page: props.block.page, last_page: props.block.pages, per_page: question?.asked.value.size ?? 25, total: props.block.all }));
 const figures = computed(() => props.block.columns.filter(({ type }) => type === 'figure').flatMap(({ key }) => props.block.rows.map(({ cells }) => ({ label: nameOf(cells), metric: cells[key] })))
     .filter(({ metric }) => metric));
+/** Rows that are worked through one by one are read beside their list, where there is room for both. */
+const isWorked = computed(() => view !== null && isTight?.value === false && READ_ONE_BY_ONE.includes(`${view}/${props.block.key}`));
+const orders = computed(() => (question === null ? [] : props.block.columns.filter(({ sort }) => sort !== null).flatMap((column) => {
+    const [title, isTop] = [sentenceOf(column.title, locale.value), FROM_THE_TOP.includes(column.type)];
+
+    return [{ value: isTop ? column.sort : `-${column.sort}`, label: t('enterprise.ground.orderDown', { column: title }) }, { value: isTop ? `-${column.sort}` : column.sort, label: t('enterprise.ground.orderUp', { column: title }) }];
+})));
+/** Nothing but names: they stand beside each other, and not one to a line across the whole window. */
+const isNames = computed(() => columns.value.length === 1 && asNotes.value.length === 0 && props.block.rows.length > 5 && !columns.value[0].sortable);
+const isNought = (column, value) => column.type === 'figure' && placeOf(value) === 0;
 /** A row is called by its first cell. */
 const nameOf = (cells) => {
     const first = cells[props.block.columns[0].key];
@@ -130,7 +172,9 @@ const nameOf = (cells) => {
 
 <template>
   <div class="rows">
-    <DataTable :columns="columns" :rows="rows" row-key=" key" framed :row-to="(row) => row[' link']" :sort="sorted.key" :direction="sorted.direction" :totals="totals" :totals-label="t('enterprise.ground.sum')" :empty-text="t('enterprise.ground.pastTheEnd')" @sort="sortBy">
+    <RowsAndReading v-if="isWorked" :columns="grid.columns" :rows="block.rows" :label="sentenceOf(block.title, locale)" :text-of="textOf" :is-missing="isMissing" :sorted="question?.asked.value.sort ?? null" :orders="orders" @order="question.narrow({ sort: $event, page: null })" />
+    <ul v-else-if="isNames" class="rows__names"><li v-for="row in rows" :key="row[' key']"><OpenableName :to="row[' link']"><bdi>{{ isolateFigures(textOf(columns[0], row[columns[0].key]) ?? t('enterprise.ground.unnamed')) }}</bdi></OpenableName></li></ul>
+    <DataTable v-else :columns="columns" :rows="rows" row-key=" key" :row-to="(row) => row[' link']" :sort="sorted.key" :direction="sorted.direction" :totals="totals" :totals-label="t('enterprise.ground.sum')" :empty-text="t('enterprise.ground.pastTheEnd')" @sort="sortBy">
       <template v-for="(column, at) in columns" :key="column.key" #[`cell-${column.key}`]="{ row, value, isTotal }">
         <ToneMark v-if="at === 0 && row[' tone']" :tone="row[' tone']" class="rows__tone" />
         <!--
@@ -138,12 +182,13 @@ const nameOf = (cells) => {
             It is still read out, so that whoever hears the page hears every row whole and never an empty cell.
         -->
         <span v-if="!isTotal && isQuiet(column.key, value)" class="rows__asUsual">{{ isolateFigures(textOf(column, value)) }}</span>
-        <ViewFigure v-else-if="column.type === 'figure' && value" :metric="value" />
+        <span v-else-if="column.type === 'figure' && value && isMissing(value)" class="rows__none"><span aria-hidden="true">–</span><span class="sr-only">{{ t('metric.unavailable') }}</span></span>
+        <ViewFigure v-else-if="column.type === 'figure' && value" :metric="value" :class="{ 'says-once': !isTotal && isEstimated(column.key), 'rows__nought': !isTotal && isNought(column, value) }" />
         <StatusChip v-else-if="column.type === 'state' && value" :tone="chipOf(value.tone)" :label="sentenceOf(value.said, locale)" />
         <span v-else-if="column.type === 'day' && value" class="figures">{{ formatDate(value, locale) }}</span>
         <span v-else-if="column.type === 'moment' && value" class="figures">{{ formatDateTime(value, locale) }}</span>
         <bdi v-else-if="value !== null && value !== undefined">{{ isolateFigures(sentenceOf(value, locale) ?? String(value)) }}</bdi>
-        <span v-else-if="!isTotal" class="rows__none">{{ t('enterprise.ground.notKnown') }}</span>
+        <span v-else-if="!isTotal" class="rows__none"><span aria-hidden="true">–</span><span class="sr-only">{{ t('enterprise.ground.notKnown') }}</span></span>
         <NoteLine v-if="at === 0 && !isTotal && notesOf(row).length > 0" class="rows__notes" :notes="notesOf(row)" />
       </template>
     </DataTable>
@@ -159,13 +204,16 @@ const nameOf = (cells) => {
 /* What a row is about is read first, and is not the column that gives way. */
 @media (min-width: 641px) { .rows :deep(td:first-child) { min-width: 9.5rem; } }
 .rows__tone { margin-inline-end: var(--space-2); vertical-align: middle; }
-.rows__none { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
-.rows__forAll { color: var(--text-muted); }
+.rows__none { margin: 0; font-size: var(--type-1); color: var(--text-3); }
+.rows__nought { color: var(--text-3); }
+.rows__names { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.rows__names li { display: flex; align-items: center; min-block-size: 48px; padding: var(--space-2) var(--space-4); border-radius: var(--corner-inner); background: var(--up); font-size: var(--type-1); line-height: var(--leading-head); }
+.rows__forAll { color: var(--text-3); }
 /*
  * A reading under a name is one line long and never widens the table: a cell that does not wrap makes the grid as wide
  * as its longest sentence, which pushed a glossary of 25 readings sideways out of its own sheet.
  */
-.rows__notes { max-inline-size: 64ch; margin-block-start: var(--space-1); font-size: var(--type-0); color: var(--text-muted); }
+.rows__notes { max-inline-size: 64ch; margin-block-start: var(--space-1); font-size: var(--type-0); color: var(--text-3); }
 /* A name and its notes want the room a sentence was taking in a column of its own. */
 @media (min-width: 641px) { .rows:has(.rows__notes) :deep(td:first-child) { min-width: 22rem; } }
 /* Where the reading is all the row has beside its name, it has the width the columns were taking. */

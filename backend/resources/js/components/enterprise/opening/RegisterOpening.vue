@@ -1,0 +1,94 @@
+<script setup>
+/*
+ * The head of a view that is a register: how many there are, how they stand or how much each is, and beside it what asks for somebody.
+ * Where the server says no sentence of that, it is the gravest state of the rows here, with the first of them by name. The rows
+ * follow under it, whole.
+ */
+import { computed } from 'vue';
+import Blocks from '../../marks/Blocks.vue';
+import DayLine from '../../DayLine.vue';
+import DotCount from '../../layout/DotCount.vue';
+import Gripping from '../../layout/Gripping.vue';
+import OpenableName from '../../OpenableName.vue';
+import OpeningDrawing from './OpeningDrawing.vue';
+import OpeningNeeds from './OpeningNeeds.vue';
+import Tile from '../../layout/Tile.vue';
+import { isolateFigures } from '../../figureText.js';
+import { daysBetween, howFar } from '../../../lib/legalDuty.js';
+import { formatNumber } from '../../../lib/format.js';
+import { hueOfFigure } from '../../../lib/enterprise/matters.js';
+import { sentenceOf } from '../../../lib/strategy/words.js';
+import { today } from '../../../lib/legalRisk.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({ opening: { type: Object, required: true } });
+const { t, tn, locale } = useI18n();
+const words = (one) => sentenceOf(one?.said ?? one, locale.value) ?? '';
+const count = (number) => formatNumber(number, { locale: locale.value });
+const block = computed(() => props.opening.register);
+/** What comes on a day: how far off each is, and the first that has not gone by is said large. */
+const ahead = computed(() => (props.opening.days ?? []).map((one) => ({ key: one.key, name: words(one.title), days: daysBetween(today(), one.day) })));
+const soonest = computed(() => ahead.value.find(({ days }) => days >= 0) ?? ahead.value[0]);
+const far = (days) => howFar(days, { t, tn });
+const isRows = computed(() => block.value.kind === 'table');
+const all = computed(() => (isRows.value && props.opening.isCounted ? block.value.all ?? block.value.rows.length : null));
+
+const HUES = { act: ['coral', 'orchid'], watch: ['amber', 'sky'], good: ['teal', 'azure'], unknown: ['graphite'] };
+const REST = ['violet', 'azure', 'petrol'];
+const stands = computed(() => {
+    const seen = {};
+
+    return (props.opening.stands ?? []).map((one, at) => {
+        const of = HUES[one.tone] ?? REST, nth = seen[one.tone] ?? 0;
+        seen[one.tone] = nth + 1;
+
+        return { key: String(at), name: words(one.said), value: String(one.rows.length), hue: of[nth % of.length], tone: one.tone, rows: one.rows };
+    });
+});
+const grave = computed(() => (props.opening.needs ? null : props.opening.asks ? { name: props.opening.asks === block.value ? t('enterprise.ground.firstOf') : words(props.opening.asks.title), rows: props.opening.asks.rows, all: props.opening.asks.all, by: props.opening.asks.columns[0].key } : ['act', 'watch'].map((tone) => stands.value.find((one) => one.tone === tone)).find(Boolean) ?? null));
+const name = computed(() => block.value.columns?.[0].key);
+const lead = computed(() => ({ label: words(block.value.title), value: null, course: [] }));
+const hue = computed(() => (props.opening.drawing?.block?.columns ? hueOfFigure(props.opening.drawing.by ?? block.value.columns.find(({ type, is_main: isMain }) => type === 'figure' && isMain)?.key ?? '') : 'violet'));
+</script>
+
+<template>
+  <Gripping :form="opening.needs || grave ? 'step' : 'plain'" :wide="7" :rows="[216, 160]" class="register">
+    <template #lead="{ grips }">
+      <Tile rank="lead" :title="words(block.title)" :wide="12" :grips="grips">
+        <p v-if="all !== null" class="register__all big">{{ count(all) }}</p>
+        <template v-if="soonest">
+          <p class="register__soon big">{{ soonest.name }}</p>
+          <p class="register__far">{{ far(soonest.days) }}</p>
+          <DayLine class="register__drawing" :items="ahead" :label="words(block.title)" :today="t('legal.when.today')" :write="far" :height="250" />
+        </template>
+        <Blocks v-else-if="stands.length > 1" class="register__drawing" :items="stands" :label="words(block.title)" :height="230" />
+        <DotCount v-else-if="!opening.drawing" class="register__drawing" :count="all" :lines="10" />
+        <OpeningDrawing v-else class="register__drawing" :drawing="opening.drawing" :lead="lead" :hue="hue" />
+      </Tile>
+    </template>
+    <template v-if="opening.needs || grave" #beside="{ grips }">
+      <OpeningNeeds v-if="opening.needs" :block="opening.needs" :grips="grips" />
+      <Tile v-else :title="grave.name" rank="signal" :wide="12" :to="grave.rows[0].link" :grips="grips">
+        <p v-if="grave.by && grave.all !== all" class="register__grave big">{{ count(grave.all) }}</p>
+        <p v-else-if="!grave.by && grave.rows.length !== all" class="register__grave big">{{ t('enterprise.ground.ofThem', { n: count(grave.rows.length), all: count(all) }) }}</p>
+        <ul class="register__first"><li v-for="row in grave.rows.slice(0, 4)" :key="row.key" dir="auto"><OpenableName :to="row.link">{{ isolateFigures(words(row.cells[grave.by ?? name])) }}</OpenableName></li></ul>
+      </Tile>
+    </template>
+  </Gripping>
+</template>
+
+<style scoped>
+.register__all { margin: 0; font-size: var(--type-7); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.register__soon { margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.register__far { margin: var(--space-2) 0 0; color: var(--text-2); font-size: var(--type-3); }
+.register__drawing { margin-block-start: auto; padding-block-start: var(--space-5); }
+.register :deep(.stage__track) { block-size: 30px; }
+.register :deep(.stage__fill) { border-radius: var(--corner-inner); }
+.register__grave { margin: 0 0 var(--space-3); font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.register__first { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
+.register__first li + li { padding-block-start: var(--space-2); border-block-start: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+.register__first li:first-child { font-size: var(--type-2); font-weight: var(--weight-name); }
+.register__first :deep(a) { color: inherit; text-decoration: none; }
+.register__first :deep(a:hover) { text-decoration: underline; }
+@media (max-width: 640px) { .register__all { font-size: var(--type-6); } }
+</style>

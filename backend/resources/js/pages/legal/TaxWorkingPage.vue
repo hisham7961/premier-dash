@@ -38,7 +38,7 @@ const title = computed(() => (opened.data.value
     : t('legal.tax.title')));
 const company = computed(() => auth.companies.find((one) => one.id === kept.value.company_id)?.name ?? inLocale(kept.value.legal_entity, 'name', locale.value));
 const day = (on) => formatDate(on, locale.value);
-const about = computed(() => [kept.value.legal_entity && asWritten(inLocale(kept.value.legal_entity, 'name', locale.value)), asWritten(company.value)].filter(Boolean).join(' · '));
+const about = computed(() => [kept.value.legal_entity && asWritten(inLocale(kept.value.legal_entity, 'name', locale.value)), asWritten(company.value)].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', '));
 const moved = computed(() => Object.values(kept.value.again).filter(({ agrees }) => !agrees).length);
 
 const { fetching, download } = useDownload();

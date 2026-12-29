@@ -14,12 +14,14 @@
 | `NeedsYou` | what waits, on the one lime of the window; the first can be decided there. Between 720 and 1100 what comes after the first stands beside it | `title items nothing grips`; slots `first acts` |
 | `RoundWay` | the round button of a cut corner | `to label`, or `icon` and a press; `on` within a block |
 | `Strip` | three to six figures over a register, a record or a form | `items` |
-| `DotCount` | how many wait: one dot is one thing, and a dot is as large everywhere; in a wide place more stand beside each other. `lines` is how many rows it may take before a dot stands for several and says so | `count lines hue` |
+| `DotCount` | how many wait: one dot is one thing, and a dot is as large everywhere; in a wide place more stand beside each other. With `of` they stand among so many, and the others are rings. `lines` is how many rows it may take before a dot stands for several and says so | `count of lines hue` |
 | `PageComing` | a page before its figures: the shape of its first pieces while they come, and what is wrong with the way on once they do not. In the slot `coming` of `ResourceState` | `state told form wide reach rows`, `@retry` |
 | `ui/Untold` | what the figures of one part do not say: the reason once and under it the names it holds for. A drawing leaves out what has no figure and it is named here; a block of colour whose figure is withheld is a plain piece; that nothing waits is never said where the figure it hangs on is withheld | `groups` from `untoldOf(items, { t, locale, least })` in `lib/untold.js` |
 | `legal/FoldedPart` | the same matter once more in words, behind its name | |
+| `marks/Stretch` | one bar in a box its parent gives it: `full` holds, `open` is an estimate or waits, `unknown`, `empty`, and `rest` is what a full one is measured against. For a page's own drawing that needs hatching; a whole chart is one of `CHARTS.md` | `look hue round` |
 | `Story`, `StoryPart` | one paper read from top to foot, its parts hung on a thread | `title note count hue open` |
 | `Wall` | many answers of one weight, no two rows alike | `count`; slot `{ index, wide, tall }` |
+| `enterprise/opening/*` | the first window of a view of the connected companies, set out from the blocks the server gives: `lib/enterprise/composition.js` says which, `matters.js` what a single view needs besides | `opening` of `composed(blocks, view)` |
 | `ListAndReading`, `enterprise/SplitView` | a list, and the chosen one in full beside it; under 1080 the chosen one leads, what waits stands under it and the names follow | |
 | `Workbench`, `FormAndEffect` | what is built, and what it comes to | |
 | `Register`, `RecordHead`, `Sheet`, `SheetPart` | many rows; the head of one record; a paper and its parts | |

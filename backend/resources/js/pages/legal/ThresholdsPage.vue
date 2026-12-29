@@ -216,7 +216,7 @@ const method = computed(() => {
                 <p v-if="outlook(row)" class="line">{{ isolateFigures(outlook(row)) }}</p>
               </div>
               <div class="others__reach">
-                <p class="ends"><span>{{ measured(row) }}<b><FigureText :metric="row.figure" :kind="kindOf(row)" /><small v-if="row.atLeast"> {{ row.upTo ? t('legal.threshold.upToMost', { most: mostOf(row) }) : t('legal.threshold.orMore') }}</small></b></span> <span>{{ t('legal.threshold.limit') }}<b><FigureText :metric="row.limit" /></b></span></p>
+                <p class="ends"><span>{{ measured(row) }}<b><FigureText :metric="row.figure" :kind="kindOf(row)" />{{ row.atLeast ? ' ' : '' }}<small v-if="row.atLeast">{{ row.upTo ? t('legal.threshold.upToMost', { most: mostOf(row) }) : t('legal.threshold.orMore') }}</small></b></span> <span>{{ t('legal.threshold.limit') }}<b><FigureText :metric="row.limit" /></b></span></p>
                 <LimitReach small :share="row.share" :most="mostShare(row)" :label="t('legal.threshold.used')" />
                 <p class="line">
                   <b>{{ t(`legal.threshold.state.${row.state}`) }}</b><template v-if="row.share !== null">. {{ isolateFigures(drawnAs(row)) }}</template>
