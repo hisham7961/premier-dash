@@ -84,6 +84,7 @@ part says in its first lines what it is for and how it is called.
   the rows are ordered by stay; how many are away stands on the button; the choice is kept in this browser for each list. How close the rows
   stand is chosen in the pager and holds for every table. A place that shows one list after another (stock, reports) gives the name of the list
   as a getter, and each has its own choice. A statement and a ledger are read whole and have none.
+- **A list that scrolls by itself** is a `records/FadedEnds.vue`: it fades at the end it goes on behind.
 - **A word of a row** has a lime mark where it wants somebody, and an empty ring where it only says what the row is
   (`:standing="[{ word, rests: true }]"`).
 - The amounts of a `RowLine` have one width and keep to the side of the figures, so that the points stand under each other in both
@@ -125,6 +126,8 @@ reader: it names the kind and has one way, back to its list.
 - `Passage`: `title, period, items [{ key, name, metric, hue }]`.
 - `Sums`: `lines [{ key, label, value, leads, isOther }], parts [{ key, value, hue, isOpen }], whole, restHue, currency, decimals`. It adds
   nothing up.
+- **The margin of a record** (sums, dates, who) stands beside its papers where the lines of the document keep all their columns next to it, and
+  under them otherwise.
 - `Related`: `title, told, items, nothing, icon, hue`. Where the server would not tell, its own sentence stands there.
 
 ## A statement: `components/StatementTable.vue`
