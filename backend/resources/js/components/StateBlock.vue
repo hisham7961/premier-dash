@@ -110,8 +110,8 @@ if (props.page) useWindowName(() => [titled()]);
 .state__sign { flex: none; color: var(--text-3); }
 
 /* All there is on the page: the drawing takes a side of it. */
-.state--page { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0 var(--space-7); min-height: min(620px, 74dvh); max-width: 1120px; margin-inline: auto; padding: var(--space-6) var(--space-5); }
-.state--page .state__title { font-size: clamp(var(--type-5), 4vw, var(--type-6)); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.state--page { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0 var(--space-7); min-height: calc(100dvh - 180px); max-width: 1040px; margin-inline: auto; padding: var(--space-6) var(--space-5); }
+.state--page .state__title { text-wrap: balance; font-size: clamp(var(--type-5), 4vw, var(--type-6)); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .state--page .state__body { margin-block-start: var(--space-3); font-size: var(--type-3); }
 .state--page:not(.state--line) > :deep(.btn), .state--page > .btn { margin-block-start: var(--space-5); }
 @media (max-width: 720px) {
@@ -119,6 +119,12 @@ if (props.page) useWindowName(() => [titled()]);
     .state--page { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-block: var(--space-6); }
     .state--page > * { grid-column: 1; }
     .state--page > .state__icon { grid-row: auto; max-inline-size: 260px; margin-block-end: var(--space-4); }
+}
+/* In a narrow piece the drawing stands over the words, which would else stand one to a line beside it. */
+@container (max-width: 420px) {
+    .state:not(.state--line, .state--loading) { grid-template-columns: minmax(0, 1fr); padding-inline: 0; }
+    .state:not(.state--line, .state--loading) > * { grid-column: 1; }
+    .state:not(.state--line) > .state__icon { grid-row: auto; max-inline-size: 176px; margin-block-end: var(--space-3); }
 }
 .state:not(.state--line) > :deep(.btn),
 .state:not(.state--line) > .btn { margin-block-start: var(--space-3); }

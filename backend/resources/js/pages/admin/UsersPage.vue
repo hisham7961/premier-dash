@@ -21,17 +21,20 @@
  *
  * The owner's account is protected by the server; what is not offered for it here would be refused there.
  */
-import { computed, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 import ActDialog from '../../components/legal/ActDialog.vue';
 import AlertBanner from '../../components/AlertBanner.vue';
 import CopyButton from '../../components/CopyButton.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
 import FoldedPart from '../../components/legal/FoldedPart.vue';
+import InSheet from '../../components/access/InSheet.vue';
 import ListAndReading from '../../components/layout/ListAndReading.vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import PersonRecord from '../../components/access/PersonRecord.vue';
-import Register from '../../components/layout/Register.vue';
+import Gripping from '../../components/layout/Gripping.vue';
+import SegmentedTabs from '../../components/SegmentedTabs.vue';
+import Sheet from '../../components/layout/Sheet.vue';
 import RowLine from '../../components/layout/RowLine.vue';
 import SearchField from '../../components/legal/SearchField.vue';
 import StateBlock from '../../components/StateBlock.vue';
@@ -49,6 +52,7 @@ import { useInAddress } from '../../composables/useInAddress.js';
 import { useResource } from '../../composables/useResource.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useUiStore } from '../../stores/ui.js';
+import { formatNumber } from '../../lib/format.js';
 import { useI18n } from '../../i18n/index.js';
 import { asWritten } from '../../lib/bilingual.js';
 import { formatList } from '../../lib/format.js';
@@ -81,9 +85,28 @@ const LENSES = {
     removed: (one) => one.is_deactivated,
 };
 const lenses = computed(() => Object.entries(LENSES)
-    .map(([key, holds]) => ({ key, label: t(`admin.users.lenses.${key}`), held: people.value.filter(holds).length }))
-    .filter(({ key, held }) => key === 'all' || held > 0 || key === lens.value));
+    .map(([key, holds]) => ({ value: key, label: t(`admin.users.lenses.${key}`), held: people.value.filter(holds).length }))
+    .filter(({ value, held }) => value === 'all' || held > 0 || value === lens.value)
+    .concat(locked.value.length > 0 ? [{ value: 'locked', label: t('admin.users.locked'), held: locked.value.length }] : [])
+    .map((one) => ({ ...one, label: one.value === 'all' ? one.label : `${one.label} ${formatNumber(one.held, { locale: locale.value })}` })));
 const locked = computed(() => people.value.filter(isLocked));
+
+/** The one narrowing that wants somebody most: who is locked out, then who has no company to read, then who comes from outside. */
+const wanting = computed(() => {
+    const of = (key) => people.value.filter(LENSES[key]).length;
+    if (locked.value.length > 0) return { lens: 'locked', label: t('admin.users.locked'), held: locked.value.length, hue: 'lime' };
+    if (of('nowhere') > 0) return { lens: 'nowhere', label: t('admin.users.lenses.nowhere'), held: of('nowhere'), hue: 'lime' };
+    if (of('outside') > 0) return { lens: 'outside', label: t('admin.users.lenses.outside'), held: of('outside'), hue: 'sky' };
+
+    return { lens: null, label: t('admin.users.lenses.all'), held: people.value.length, hue: 'teal' };
+});
+const list = ref(null);
+
+async function show(which) {
+    lens.value = which;
+    await nextTick();
+    list.value?.$el?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+}
 
 const matches = (one) => {
     const term = (words.value ?? '').toLowerCase();
@@ -323,25 +346,29 @@ onMounted(load);
 
         <StateBlock v-if="blocked" :state="state" page @retry="load" />
 
-        <Tile v-if="people.length > 0" rank="lead" :title="t('admin.users.byRole')" :wide="12"><PeopleByRole :people="people.filter((one) => !one.is_deactivated)" :role-of="roleOf" :stands="(one) => (isLocked(one) ? 'locked' : one.is_active ? 'open' : 'closed')" /></Tile>
-
-        <Register
-            v-if="!blocked"
-            :label="t('admin.users.title')"
-            :noun="t('admin.users.title')"
-            :held="data ? rows.length : null"
-            :exception="locked.length > 0 ? { key: 'locked', label: t('admin.users.locked'), held: locked.length, lens: 'locked' } : null"
-            :lenses="data ? lenses : []"
-            :on="lens ?? 'all'"
-            @lens="lens = $event === 'all' ? null : $event"
-        >
-            <template #acts><UiButton variant="primary" @click="startCreate">{{ t('admin.users.invite') }}</UiButton></template>
-            <template #bar>
-                <FilterBar><SearchField id="users-search" :model-value="words ?? ''" :label="t('app.search')" @update:model-value="words = $event || null" /></FilterBar>
+        <Gripping v-if="people.length > 0" form="step" :wide="8" :rows="[170, 150]">
+            <template #lead="{ grips }">
+                <Tile rank="lead" :title="t('admin.users.byRole')" :wide="12" :grips="grips"><PeopleByRole :people="people.filter((one) => !one.is_deactivated)" :role-of="roleOf" :stands="(one) => (isLocked(one) ? 'locked' : one.is_active ? 'open' : 'closed')" /></Tile>
             </template>
+            <template #beside="{ grips }">
+                <Tile :hue="wanting.hue" :title="wanting.label" :wide="12" :grips="grips">
+                    <p class="wants"><bdi>{{ formatNumber(wanting.held, { locale }) }}</bdi></p>
+                    <UiButton class="at-foot" variant="primary" @click="show(wanting.lens)">{{ t('admin.users.showThem') }}</UiButton>
+                </Tile>
+            </template>
+            <Tile hue="orchid" :title="t('admin.users.invite')" :wide="12">
+                <p class="invites">{{ t('admin.users.inviteSays') }}</p>
+                <template #foot><UiButton variant="primary" icon="plus" @click="startCreate">{{ t('admin.users.invite') }}</UiButton></template>
+            </Tile>
+        </Gripping>
+
+        <Sheet v-if="!blocked" ref="list" :title="t('admin.users.title')">
+            <template v-if="data" #acts><SegmentedTabs :model-value="lens ?? 'all'" :options="lenses" :aria-label="t('admin.users.title')" @update:model-value="lens = $event === 'all' ? null : $event" /></template>
+            <div class="narrow"><FilterBar><SearchField id="users-search" :model-value="words ?? ''" :label="t('app.search')" @update:model-value="words = $event || null" /></FilterBar></div>
 
             <StateBlock v-if="!data" state="loading" :rows="6" />
-            <ListAndReading v-else v-model:chosen="open" :items="rows" :label="t('admin.users.title')" :name-of="(one) => one.name">
+            <InSheet v-else>
+            <ListAndReading v-model:chosen="open" :items="rows" :label="t('admin.users.title')" :name-of="(one) => one.name">
                 <template #nothing>
                     <StateBlock state="empty" :body="t('admin.users.nobody')" :retryable="false">
                         <UiButton size="sm" @click="lens = null; words = null">{{ t('app.letAllIn') }}</UiButton>
@@ -365,7 +392,8 @@ onMounted(load);
                     />
                 </template>
             </ListAndReading>
-        </Register>
+            </InSheet>
+        </Sheet>
 
         <UiModal
             :open="writing"
@@ -509,6 +537,11 @@ onMounted(load);
 </template>
 
 <style scoped>
+.at-foot { align-self: start; margin-block-start: auto; }
+p:has(+ .at-foot) { margin-block-end: var(--space-3); }
+.wants { margin: 0; font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.invites { margin: 0; line-height: var(--leading-body); color: var(--text-2); }
+.narrow { padding: 0 var(--table-inset) var(--space-3); }
 .role { font-size: var(--type-1); color: var(--text-2); }
 .form { display: grid; gap: var(--space-5); }
 .companies { display: grid; gap: var(--space-1); }

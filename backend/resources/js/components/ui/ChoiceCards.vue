@@ -39,7 +39,9 @@ const name = useId();
 .card:has(:checked) { background: var(--control-lit); box-shadow: inset 0 0 0 2px var(--bone); }
 .card:has(:focus-visible) { outline: 2px solid var(--text); outline-offset: 3px; }
 .card :focus-visible { outline: none; }
-.card--off { opacity: 0.5; cursor: not-allowed; }
+.card--off { background: var(--shut); box-shadow: inset 0 0 0 1px var(--line); color: var(--on-shut); cursor: not-allowed; }
+.card--off .card__body { color: inherit; }
+.card--off .card__picture { opacity: 0.6; }
 .card__picture { display: block; overflow: hidden; border-radius: var(--space-3); }
 .card__row { display: flex; align-items: flex-start; gap: var(--space-3); padding-inline: var(--space-1); }
 .card__words { display: grid; gap: var(--space-1); min-width: 0; }

@@ -37,12 +37,12 @@ these four and in this order.
 | `admin.sync` | Does everything arrive on time, and what stops the rest? | How many data sets are on time, and the one cause that stops the others |
 | `admin.integrations` | What leaves for somebody else's service, and was it proven? | The services in use; one never tried is on the signal |
 | `admin.ai` | Can the assistant answer, what does it cost, what may leave? | Whether it answers, what is in the way, what was spent of the limit |
-| `admin.benchmarks` | Which model answers how well? | The runs made, with the scores of one beside them |
+| `admin.benchmarks` | Which model answers how well? | What is asked, by kind; then the runs, with the scores of one beside them |
 | `admin.dataQuality` | What is wrong in the data, and which figures does it spoil? | The conditions that need somebody, on the signal |
 | `admin.reconciliation` | Where does Premier say something else than Odoo? | The comparisons that disagree, beside whose books and which days |
 | `admin.accounts` | Which account has nobody classified? | Those accounts, with what they distort |
 | `admin.brands` | Which products belong to no brand? | Those products, beside the number of brands |
-| `admin.thresholds` | When does stock count as low, and for what? | The thresholds in the order they are asked in |
+| `admin.thresholds` | When does stock count as low, and for what? | The order they are asked in, and how many stand on each level |
 | `admin.audit` | Who did what, and is this log still whole? | Whether the last reading found it unchanged |
 | `admin.errors` | What is broken, and what came back? | The faults open now, and on the signal those that came back |
 | `admin.files` | Which file was set aside, and must somebody decide? | The files nobody has decided about |
@@ -60,13 +60,25 @@ A page of the centre leads with one drawing of its own, on the piece that stays 
 | `admin.roles` | Roles across, parts of the product down, and how much of each part a role opens | `access/RoleMatrix.vue` |
 | `admin.permissions` | A bead for every right there is: held, held for some companies, held in vain, not held, sensitive | `access/PermissionDots.vue` |
 | `admin.companies` | A piece for each company in its own colour | the page |
-| `admin.odoo`, `admin.integrations` | A stream to every account or service: whole, held back, torn, or hatched where nothing is known | `access/Outlets.vue` |
-| `admin.sync` | A thread for every data set, together where they come in | `access/DataLoom.vue` |
+| `admin.odoo`, `admin.integrations` | A stream to every account or service, which is chosen by pressing its end: whole, held back, torn, or hatched where nothing is known | `access/Outlets.vue` |
+| `admin.sync` | A broad band for each of five matters, as wide as it has data sets, with a bead for each of them | `access/DataLoom.vue` |
+| `admin.brands` | A bead for each product by the brand it belongs to, open where it belongs to none | `access/WhatBelongs.vue` |
+| `admin.thresholds` | The levels in the order they are asked in, the narrowest on top, hatched where none is set | `access/WhoIsAsked.vue` |
+| `admin.reconciliation` | Two streams, Odoo and Premier, into one ring, which is hatched until somebody has compared | `access/TwoBooks.vue` |
+| `admin.benchmarks` | A field for each kind of question, as wide as there are questions of it | `access/QuestionField.vue` |
+| `admin.dataQuality` | A bead for each finding, heaped by what it came to; the heap that is pressed is the one read below | `access/FoundHeaps.vue` |
+| `admin.accounts` | A brick with its number for each account, on the category it was put into | `access/AccountBricks.vue` |
+| `admin.errors` | A bar for each kind of legal work against its limit | `legal/work/LegalWorkHealth.vue` |
+| `admin.recoveries` | A gate for each person who waits, by how much of the waiting is over | `recovery/WaitGate.vue` |
 | `admin.ai` | A gate for each thing that has to be true before a question can be answered; the stream stops at the first that is shut | `access/WayThrough.vue` |
 | `admin.files` | The files on their way in, the scanner as a ring they pass, and beneath it a bead for each that was set aside; hatched where nothing scans | `access/Sieve.vue` |
 | `admin.audit` | A rope with a seal at every turn: whole, open where nobody has read it through, parted where something was changed | `access/SealedRope.vue` |
 
 The words beside a drawing say what it says; it is not read aloud.
+
+**Before there is anything** a page is as full as after: what leads is drawn as it will be, hatched; beside it on lime stands what is missing and the one act that begins it; and a third piece says how the thing works. No page of the centre is a sentence in an empty window.
+
+**The two pieces that grip** stand in the first window of nearly every page. What is written in the reaching piece stands in its body and not in its foot, for the foot runs under the piece it reaches over. Where a list and the reading beside it lie in a sheet with a heading of its own, `access/InSheet.vue` keeps the margin of the sheet.
 
 ## What moved where
 

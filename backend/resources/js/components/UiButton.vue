@@ -13,6 +13,7 @@
  * A button that waits for its answer keeps the keyboard. One that is switched off meanwhile drops it,
  * and whoever pressed it by a key begins again at the top of the page, also after the form it opened.
  */
+import { RouterLink } from 'vue-router';
 import UiIcon from './UiIcon.vue';
 
 const props = defineProps({
@@ -24,6 +25,8 @@ const props = defineProps({
     block: { type: Boolean, default: false },
     icon: { type: String, default: null },
     done: { type: Boolean, default: false },
+    /** Where it leads, for a way that weighs as much as an act: it is a link then, and is read as one. */
+    to: { type: [String, Object], default: null },
 });
 
 /** A second press while the first is waiting is none. */
@@ -35,11 +38,13 @@ function whileItWaits(event) {
 </script>
 
 <template>
-    <button
-        :type="type"
+    <component
+        :is="to ? RouterLink : 'button'"
+        :to="to ?? undefined"
+        :type="to ? null : type"
         class="btn"
         :class="[`btn--${variant}`, `btn--${size}`, { 'btn--block': block }]"
-        :disabled="disabled"
+        :disabled="to ? null : disabled"
         :aria-disabled="loading ? 'true' : null"
         :aria-busy="loading ? 'true' : 'false'"
         @click.capture="whileItWaits"
@@ -47,7 +52,7 @@ function whileItWaits(event) {
         <span v-if="loading" class="btn__spinner" aria-hidden="true" />
         <UiIcon v-else-if="done || icon" :name="done ? 'check' : icon" :size="size === 'sm' ? 15 : 17" class="btn__mark" />
         <slot />
-    </button>
+    </component>
 </template>
 
 <style scoped>
@@ -83,7 +88,7 @@ function whileItWaits(event) {
 .btn--block { width: 100%; }
 .btn__mark { flex: none; margin-inline-start: calc(-1 * var(--space-1)); }
 .btn:active:not(:disabled, [aria-disabled='true']) { transform: scale(0.97); }
-.btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
 .btn[aria-disabled='true'] { cursor: progress; }
 .btn:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; border-radius: var(--corner-pill); }
 /* The labels of these are measured in `contrast.test.mjs`, resting and under the pointer. */
@@ -127,6 +132,8 @@ function whileItWaits(event) {
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--critical) 34%, transparent);
 }
 .btn--danger-quiet:hover:not(:disabled) { background: var(--danger-tint); }
+/* Shut: a quiet ground of its own whatever its rank, never the rank made pale. Lime stands on what can be pressed. */
+.btn:disabled { background: var(--shut); color: var(--on-shut); box-shadow: none; cursor: not-allowed; }
 .btn__spinner {
     width: 16px;
     height: 16px;

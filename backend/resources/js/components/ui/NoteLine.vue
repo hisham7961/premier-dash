@@ -1,9 +1,9 @@
 <script setup>
 /*
- * What changes how something is read, in one line and in sight: as much of it as fits, sentence after sentence, and all of
- * it once somebody asks. What fits is never cut, and whoever hears the page hears every sentence.
+ * What changes how something is read, in sight: whole sentences, one after another, as many as have room in four lines (two in a
+ * small window), and the rest once somebody asks. A sentence is never cut, and whoever hears the page hears every one of them.
  *
- *     <NoteLine :notes="[t('...')]" />            a line under a heading, or under a figure
+ *     <NoteLine :notes="[t('...')]" />            under a heading, or under a figure
  *     <NoteLine :notes="reasons" marked>          with the mark of a note before it
  *       <template #default="{ note }">...</template>
  *     </NoteLine>
@@ -24,11 +24,21 @@ const { t } = useI18n();
 const said = computed(() => [...new Set(props.notes.filter(Boolean))]);
 const lines = ref(null);
 const isOpen = ref(false);
-const isCut = ref(false);
+/** How many of them have room. The first always has. */
+const room = ref(Infinity);
 
 function measure() {
-    if (lines.value && !isOpen.value) isCut.value = lines.value.scrollWidth > lines.value.clientWidth + 1;
+    const box = lines.value;
+    if (!box?.getBoundingClientRect || isOpen.value) return;
+    // All of them are laid out for the measuring, and nothing of it is painted.
+    box.classList.add('note__lines--all');
+    const top = box.getBoundingClientRect().top;
+    const most = (box.clientWidth >= 560 ? 4 : 2) * Number.parseFloat(getComputedStyle(box).lineHeight) + 4;
+    const fit = [...box.children].filter((one) => one.tagName === 'P').findIndex((one) => one.getBoundingClientRect().bottom - top > most);
+    box.classList.remove('note__lines--all');
+    room.value = fit === -1 ? Infinity : Math.max(1, fit);
 }
+const isCut = computed(() => said.value.length > room.value);
 let sized = null;
 onMounted(() => {
     measure();
@@ -43,25 +53,27 @@ watch(said, measure, { flush: 'post' });
 <template>
   <div v-if="said.length > 0" class="note" :class="{ 'note--open': isOpen }">
     <UiIcon v-if="marked" name="info" :size="16" class="note__mark" />
-    <div ref="lines" class="note__lines" :title="isCut && !isOpen ? said.join(' ') : null">
-      <p v-for="(note, at) in said" :key="at"><slot :note="note">{{ isolateFigures(String(note)) }}</slot></p>
+    <div ref="lines" class="note__lines">
+      <p v-for="(note, at) in said" :key="at" :class="{ 'note__later': !isOpen && at >= room }"><slot :note="note">{{ isolateFigures(String(note)) }}</slot></p>
+      <button v-if="isCut || isOpen" type="button" class="note__more" :aria-expanded="isOpen ? 'true' : 'false'" @click="isOpen = !isOpen">
+        {{ t(isOpen ? 'app.less' : 'app.more') }}
+      </button>
     </div>
-    <button v-if="isCut || isOpen" type="button" class="note__more" :aria-expanded="isOpen ? 'true' : 'false'" @click="isOpen = !isOpen">
-      {{ t(isOpen ? 'app.less' : 'app.more') }}
-    </button>
   </div>
 </template>
 
 <style scoped>
 .note { display: flex; align-items: baseline; gap: var(--space-2); min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .note__mark { flex: none; align-self: flex-start; margin-block-start: var(--space-1); color: var(--text-3); }
-.note__lines { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note__lines { position: relative; flex: 0 1 auto; min-width: 0; max-inline-size: 110ch; overflow-wrap: anywhere; }
 .note__lines p { display: inline; margin: 0; }
-.note__lines p + p { margin-inline-start: var(--space-2); }
-.note--open .note__lines { max-width: 70ch; white-space: normal; overflow-wrap: anywhere; }
+.note__lines p + p { margin-inline-start: var(--space-1); }
+.note__lines:not(.note__lines--all) > .note__later { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.note--open .note__lines { max-inline-size: 70ch; }
 .note--open .note__lines p { display: block; }
 .note--open .note__lines p + p { margin: var(--space-2) 0 0; }
-.note__more { flex: none; min-height: 24px; padding: 0; border: 0; background: none; font: inherit; color: var(--text-3); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.3em; cursor: pointer; }
+.note__more { margin-inline-start: var(--space-2); padding: var(--space-1) 0; border: 0; background: none; font: inherit; line-height: var(--leading-tight); color: var(--text-3); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.3em; cursor: pointer; }
+.note--open .note__more { margin-inline-start: 0; }
 .note__more:hover { color: var(--text); text-decoration-color: currentColor; }
 /* What a finger meets is larger than what is seen. */
 @media (pointer: coarse) { .note__more { position: relative; } .note__more::after { content: ''; position: absolute; inset: calc(-1 * var(--space-3)); } }

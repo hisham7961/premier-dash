@@ -7,7 +7,8 @@
  * line under the count says so, because whoever looks at a form reasonably assumes it saves to
  * the system of record.
  *
- * A company is a row, and its form opens for the one that is being changed: these fields are set
+ * What leads is which Odoo account feeds which company: the account at the start, a stream in the company's own colour, and at its
+ * end the name with what is known of it. A company that is taken out is held at a bar. Its form opens for the one that is being changed: these fields are set
  * once and read for years. Taking one out says what follows beside the button that does it.
  *
  * They are grouped by the Odoo account they were read from, and that grouping is not a
@@ -25,7 +26,11 @@ import { computed, onMounted, ref } from 'vue';
 import ActDialog from '../../components/legal/ActDialog.vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
-import Register from '../../components/layout/Register.vue';
+import Gripping from '../../components/layout/Gripping.vue';
+import NoteLine from '../../components/ui/NoteLine.vue';
+import Outlets from '../../components/access/Outlets.vue';
+import Tile from '../../components/layout/Tile.vue';
+import UiIcon from '../../components/UiIcon.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import UiButton from '../../components/UiButton.vue';
 import UiField from '../../components/UiField.vue';
@@ -78,8 +83,6 @@ const groups = computed(() => {
     return ordered;
 });
 
-/* Only worth drawing a heading when there is more than one account to tell apart. */
-const several = computed(() => groups.value.length > 1);
 const isShown = (company) => company.is_selected !== false;
 const hidden = computed(() => companies.value.filter((company) => !isShown(company)).length);
 
@@ -100,6 +103,20 @@ const standing = (company) => [
     company.is_active === false ? t('admin.odoo.companyInactive') : null,
     company.is_selected === false ? t('admin.odoo.companyHidden') : null,
 ].filter(Boolean);
+
+/** Each company as the end of a stream from the account it was read from, in its own colour. */
+const endsOf = (group) => group.companies.map((company) => ({
+    key: company.id, company, name: company.display_name, own: companyChipStyle(company), icon: isShown(company) ? 'companies' : 'unseen', state: isShown(company) ? 'on' : 'off',
+    says: formatFacts([
+        company.currency_code, countryOf(company),
+        company.warehouse_count > 0 ? tn('admin.companies.warehouses', company.warehouse_count) : null,
+    ].filter(Boolean), locale.value),
+}));
+const countries = computed(() => { try { return new Intl.DisplayNames([locale.value], { type: 'region' }); } catch { return null; } });
+const countryOf = ({ country_code: code }) => (code ? countries.value?.of(code) ?? code : null);
+/** What money the companies here keep their books in, the one most of them use first. */
+const moneys = computed(() => [...Map.groupBy(companies.value.filter((one) => one.currency_code), (one) => one.currency_code)]
+    .map(([code, held]) => ({ code, held: held.length })).sort((a, b) => b.held - a.held));
 
 /* ── Changing one ───────────────────────────────────────────────────────────────────────── */
 
@@ -150,41 +167,36 @@ onMounted(load);
 
         <StateBlock v-if="blocked" :state="state" page @retry="load" />
 
-        <Register
-            v-else
-            :label="t('admin.companies.title')"
-            :noun="t('admin.companies.title')"
-            :held="data ? companies.length : null"
-            :notes="[
-                hidden > 0 ? tn('admin.companies.outOf', hidden) : null,
-                lastRead ? t('admin.companies.readOn', { on: day(lastRead) }) : null,
-                t('admin.companies.readOnlyNote'),
-            ]"
-        >
-            <StateBlock v-if="!data" state="loading" :rows="3" />
-            <div v-else class="accounts">
-                <!-- A heading and not a column on each row, so that a company never appears above its account. -->
-                <section v-for="group in groups" :key="group.key" class="account">
-                    <header v-if="several" class="account__head">
-                        <h2><bdi>{{ group.name ?? t('admin.companies.accountUnknown') }}</bdi></h2>
-                        <p>{{ tn('admin.companies.inAccount', group.companies.length) }}</p>
-                    </header>
-                    <ul>
-                        <li v-for="company in group.companies" :key="company.id" class="company" :class="{ 'company--out': !isShown(company) }" :style="companyChipStyle(company)">
-                            <div class="company__is">
-                                <p class="company__name"><bdi>{{ company.display_name }}</bdi></p>
-                                <p v-if="about(company)" class="company__about"><bdi>{{ about(company) }}</bdi></p>
-                                <p v-if="standing(company).length > 0" class="company__standing">{{ standing(company).join(' ') }}</p>
-                            </div>
-                            <div class="company__foot">
-                                <span class="company__money">{{ company.currency_code }}</span>
-                                <UiButton size="sm" :aria-label="`${t('app.edit')}: ${company.display_name}`" @click="change(company)">{{ t('app.edit') }}</UiButton>
-                            </div>
-                        </li>
-                    </ul>
-                </section>
-            </div>
-        </Register>
+        <StateBlock v-else-if="!data" state="loading" :rows="3" />
+        <template v-else>
+            <Gripping form="step" :wide="8" :rows="[200, 190]">
+                <!-- A drawing for each account, so that a company never appears above another's. -->
+                <template #lead="{ grips }">
+                    <div class="accounts">
+                        <Tile v-for="(group, i) in groups" :key="group.key" :rank="i === 0 ? 'lead' : null" :title="group.name ?? t('admin.companies.accountUnknown')" :period="tn('admin.companies.inAccount', group.companies.length)" :wide="12" :grips="i === 0 ? grips : {}">
+                            <Outlets :services="endsOf(group)" :row="124" :label="group.name ?? t('admin.companies.accountUnknown')">
+                                <template #house><UiIcon :name="group.id === null ? 'definitions' : 'odoo'" :size="38" /></template>
+                                <template #end="{ service }">
+                                    <span v-if="about(service.company)" class="company__about"><bdi>{{ about(service.company) }}</bdi></span>
+                                    <span v-if="standing(service.company).length > 0" class="company__standing"><UiIcon name="unseen" :size="15" /> {{ standing(service.company).join(' ') }}</span>
+                                </template>
+                                <template #act="{ service }"><UiButton :aria-label="`${t('app.edit')}: ${service.company.display_name}`" @click="change(service.company)">{{ t('app.edit') }}</UiButton></template>
+                            </Outlets>
+                        </Tile>
+                    </div>
+                </template>
+                <template #beside="{ grips }">
+                    <Tile hue="teal" :title="t('admin.companies.lastRead')" :wide="12" :grips="grips">
+                        <p class="last"><bdi>{{ lastRead ? day(lastRead) : t('admin.sync.never_synced') }}</bdi></p>
+                        <p class="says">{{ t('admin.companies.fromOdoo') }}</p>
+                    </Tile>
+                </template>
+                <Tile hue="azure" :title="t('admin.companies.currencies')" :wide="12">
+                    <ul class="moneys"><li v-for="money in moneys" :key="money.code"><b>{{ money.code }}</b><span>{{ tn('admin.companies.inAccount', money.held) }}</span></li></ul>
+                </Tile>
+            </Gripping>
+            <NoteLine :notes="[hidden > 0 ? tn('admin.companies.outOf', hidden) : null, t('admin.companies.readOnlyNote')].filter(Boolean)" />
+        </template>
 
         <ActDialog
             :open="changing !== null"
@@ -218,24 +230,17 @@ onMounted(load);
 </template>
 
 <style scoped>
-.accounts { display: grid; gap: var(--space-6); padding: var(--space-4) var(--space-5) var(--space-5); background: var(--tile); border-radius: var(--corner-tile); --control-ground: var(--up); }
-.account__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-3); margin-block-end: var(--space-2); }
-.account__head h2 { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); overflow-wrap: anywhere; }
-.account__head p { margin: 0; font-size: var(--type-1); color: var(--text-3); }
-.account ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-/* Each company is a piece in the colour it goes by everywhere. The colour is chosen by hand, so no word stands on it bare. */
-
-.company { --own: var(--company-ink-light); position: relative; display: grid; align-content: space-between; gap: var(--space-5); min-block-size: 210px; padding: var(--space-5); overflow: hidden; border-radius: var(--corner-tile); background: color-mix(in srgb, var(--own) 22%, var(--fill-b)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--own) 34%, transparent); }
-.company::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 8px; background: var(--own); }
-:root[data-theme='dark'] .company { --own: var(--company-ink-dark); }
-.company p { margin: 0; overflow-wrap: anywhere; }
-.company__is { display: grid; gap: var(--space-1); }
-.company__name { font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }
-.company__about, .company__standing { font-size: var(--type-1); color: var(--text-2); line-height: var(--leading-body); }
+.accounts { display: grid; gap: var(--space-2); }
+.is-gripping .accounts :deep(> .tile:first-child .outlets) { margin-block-start: var(--space-5); }
+.company__about, .company__standing { font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
+.company__about { color: var(--text-3); }
 .company__standing { color: var(--warning-text); }
-.company__foot { display: flex; align-items: end; justify-content: space-between; gap: var(--space-3); }
-.company__money { font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
-.company--out { background: var(--hatch); }
+.last { margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.says { margin: var(--space-2) 0 0; color: var(--text-2); line-height: var(--leading-body); }
+.moneys { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin: 0; padding: 0; list-style: none; }
+.moneys li { display: grid; }
+.moneys b { font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.moneys span { color: var(--text-2); font-size: var(--type-1); }
 .form { display: grid; gap: var(--space-4); }
 @media (min-width: 640px) { .form { grid-template-columns: repeat(2, minmax(0, 1fr)); } .form__name, .form__shown { grid-column: 1 / -1; } }
 .form__shown p { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }

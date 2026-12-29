@@ -18,7 +18,10 @@ const props = defineProps({
     /** Why the last test signed nobody in, as the server puts it, or null. */
     failure: { type: Object, default: null },
     busy: { type: Boolean, default: false },
+    /** `next` is the one step to take, for the piece that leads; `rest` what lies behind it. Without it both stand together. */
+    part: { type: String, default: null },
 });
+const shows = (part) => props.part === null || props.part === part;
 
 const emit = defineEmits(['act']);
 
@@ -67,20 +70,23 @@ const act = computed(() => {
 </script>
 
 <template>
-    <section class="guide" :aria-label="t('admin.odoo.setup.title', { name: account.name })">
-        <div v-if="failure" class="guide__failed" role="alert">
+    <component :is="part === 'rest' ? 'div' : 'section'" class="guide" :class="{ 'guide--part': part }" :aria-label="part === 'rest' ? null : t('admin.odoo.setup.title', { name: account.name })">
+        <div v-if="failure && shows('next')" class="guide__failed" role="alert">
             <p class="guide__what">{{ said(failure.title) }}</p>
             <p>{{ said(failure.fix) }}</p>
             <!-- Where the next step below does not lead there already. -->
             <UiButton v-if="failure.category === 'protocol_not_there' && todo !== 'protocol'" size="sm" @click="emit('act', 'protocol')">{{ t('admin.odoo.setup.act.protocol') }}</UiButton>
         </div>
 
-        <div v-if="next" class="guide__next">
-            <p class="guide__quiet">{{ t('admin.odoo.setup.nextStep') }}</p>
+        <div v-if="next && shows('next')" class="guide__next">
+            <p v-if="!part" class="guide__quiet">{{ t('admin.odoo.setup.nextStep') }}</p>
             <p class="guide__what">{{ next.title }}</p>
             <p v-if="next.says && !reading">{{ next.says }}</p>
             <UiButton v-if="act" variant="primary" :loading="busy" @click="emit('act', todo)">{{ act }}</UiButton>
         </div>
+        <!-- One bead to a step: what is done is filled, the one that is next has a ring. -->
+        <p v-if="part === 'next' && steps.length" class="beads"><span aria-hidden="true"><i v-for="step in steps" :key="step.key" :class="{ done: step.state === 'done', next: step.key === next?.key }" /></span>{{ t('admin.odoo.setup.progress', { done: guide.data.done, total: guide.data.total }) }}</p>
+        <template v-if="shows('rest')">
         <p v-if="check.says" role="status">{{ check.says }}</p>
         <p v-if="guide.meta?.carried_over" class="guide__quiet">{{ guide.meta.carried_over }}</p>
 
@@ -99,11 +105,19 @@ const act = computed(() => {
                 </li>
             </ol>
         </FoldedPart>
-    </section>
+        </template>
+    </component>
 </template>
 
 <style scoped>
 .guide { display: grid; gap: var(--space-4); padding: var(--space-4); background: var(--up); border-radius: var(--corner-inner); --control-ground: var(--tile); }
+.guide--part { padding: 0; background: none; }
+.guide--part .guide__what { font-size: var(--type-5); font-weight: var(--weight-lead); }
+.beads { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font-size: var(--type-1); }
+.beads span { display: flex; align-items: center; gap: var(--space-1); }
+.beads i { inline-size: 14px; block-size: 14px; border-radius: var(--corner-pill); box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 60%, transparent); }
+.beads .done { background: currentColor; box-shadow: none; }
+.beads .next { inline-size: 26px; box-shadow: inset 0 0 0 3px currentColor; }
 .guide p { margin: 0; max-width: 46rem; line-height: var(--leading-body); }
 .guide__next, .guide__failed { display: grid; justify-items: start; gap: var(--space-2); }
 .guide .guide__what { font-size: var(--type-3); font-weight: 500; line-height: var(--leading-head); }

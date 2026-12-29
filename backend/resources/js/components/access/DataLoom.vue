@@ -1,60 +1,112 @@
 <script setup>
 /*
- * What comes into the house: a thread for every data set, wide apart where they begin and close where they come in. It runs through
- * where it came on time, stands dashed where it is late, is torn where it fails, and is a hollow bead where it never came.
+ * What comes into the house, by what it is about: a bead for every set of data, and one broad current for each matter. As much of the
+ * current as came on time runs whole; what is late runs beside it hatched, what fails is torn, and what never came is dots.
  *
- *     <DataLoom :sets="[{ key, state: 'on' | 'late' | 'wrong' | 'never' }]" :words="{ late, wrong, never, on }" />
+ *     <DataLoom :groups="[{ key, name, sets: [{ key, name, state: 'on' | 'late' | 'wrong' | 'never' }] }]" :words="{ late, wrong, never, on }" />
  */
-import { computed, useId } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
 
-const props = defineProps({ sets: { type: Array, required: true }, words: { type: Object, required: true } });
+const props = defineProps({ groups: { type: Array, required: true }, words: { type: Object, required: true } });
 const id = useId();
-const [WIDE, HIGH, DOOR] = [900, 230, 74];
-const threads = computed(() => props.sets.map(({ key, state }, i) => {
-    const part = props.sets.length < 2 ? 0.5 : i / (props.sets.length - 1);
-    const [from, to] = [10 + part * (HIGH - 20), HIGH / 2 + (part - 0.5) * DOOR];
-    const middle = 470 + Math.abs(part - 0.5) * 150;
+const STATES = ['on', 'late', 'wrong', 'never'];
+const ROW = 58;
+const way = ref(null);
+const names = ref(null);
+const wide = ref(320);
+const middles = ref([]);
+let sized = null;
+function measure() {
+    if (!way.value?.clientWidth || !names.value?.children) return;
+    wide.value = way.value.clientWidth;
+    middles.value = [...names.value.children].map((one) => one.offsetTop + one.offsetHeight / 2);
+}
+onMounted(() => {
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    sized = new ResizeObserver(measure);
+    sized.observe(way.value);
+    sized.observe(names.value);
+});
+onBeforeUnmount(() => sized?.disconnect());
+watch(() => props.groups, measure, { flush: 'post' });
 
-    return { key, state, from, d: `M16 ${from.toFixed(1)}C${middle * 0.55} ${from.toFixed(1)} ${middle} ${to.toFixed(1)} ${WIDE} ${to.toFixed(1)}` };
-}));
-const shown = computed(() => ['on', 'late', 'wrong', 'never'].filter((state) => props.sets.some((one) => one.state === state)));
+const middleOf = (i) => middles.value[i] ?? i * ROW + ROW / 2;
+const high = computed(() => middleOf(props.groups.length - 1) + ROW / 2);
+const all = computed(() => props.groups.reduce((sum, { sets }) => sum + sets.length, 0));
+/** So broad that they stand on each other's shoulders where they come in, and none is lost where it begins. */
+const broad = (many) => 5 + (many / Math.max(1, all.value)) * 74;
+const bands = computed(() => {
+    const total = props.groups.reduce((sum, { sets }) => sum + broad(sets.length) + 3, 0);
+    let to = high.value / 2 - total / 2;
+
+    return props.groups.flatMap(({ key, sets }, i) => {
+        const whole = broad(sets.length);
+        let at = -whole / 2;
+        const middle = to + whole / 2;
+        to += whole + 3;
+
+        return STATES.map((state) => ({ state, of: sets.filter((one) => one.state === state).length })).filter(({ of }) => of > 0).map(({ state, of }) => {
+            const w = (whole * of) / sets.length;
+            const [from, end] = [middleOf(i) + at + w / 2, middle + at + w / 2];
+            at += w;
+
+            return { key: `${key}${state}`, state, w, d: `M0 ${from.toFixed(1)}C${(wide.value * 0.45).toFixed(1)} ${from.toFixed(1)} ${(wide.value * 0.5).toFixed(1)} ${end.toFixed(1)} ${wide.value} ${end.toFixed(1)}` };
+        });
+    });
+});
+const shown = computed(() => STATES.filter((state) => props.groups.some(({ sets }) => sets.some((one) => one.state === state))));
 </script>
 
 <template>
   <div class="loom">
-    <div class="loom__in" aria-hidden="true">
-      <svg :viewBox="`0 0 ${WIDE} ${HIGH}`" preserveAspectRatio="none">
-        <defs><linearGradient :id="id" gradientUnits="userSpaceOnUse" x1="0" :x2="WIDE" y1="0" y2="0"><stop offset="0" class="loom__a" /><stop offset="0.75" class="loom__b" /><stop offset="1" class="loom__c" /></linearGradient></defs>
-        <path v-for="one in threads" :key="one.key" :d="one.d" pathLength="100" class="loom__way" :class="`loom__way--${one.state}`" :stroke="one.state === 'on' ? `url(#${id})` : null" :stroke-dashoffset="one.state === 'late' ? one.key.length * 0.7 + one.from : null" />
-      </svg>
-      <i v-for="one in threads" :key="one.key" class="loom__bead" :class="`loom__bead--${one.state}`" :style="{ insetBlockStart: `${(one.from / HIGH) * 100}%` }" />
-      <span class="loom__house"><svg viewBox="0 0 40 40"><path d="M14 33V8h8.5a8 8 0 0 1 0 16H14" /></svg></span>
+    <div class="loom__in">
+      <ul ref="names" class="loom__names">
+        <li v-for="group in groups" :key="group.key">
+          <span class="loom__name">{{ group.name }}</span>
+          <span class="loom__sets"><i v-for="one in group.sets" :key="one.key" class="loom__bead" :class="`loom__bead--${one.state}`" :title="`${one.name}: ${words[one.state]}`" /></span>
+        </li>
+      </ul>
+      <div ref="way" class="loom__ways" aria-hidden="true">
+        <svg :width="wide" :height="high" :viewBox="`0 0 ${wide} ${high}`">
+          <defs>
+            <linearGradient :id="`${id}g`" gradientUnits="userSpaceOnUse" x1="0" :x2="wide" y1="0" y2="0"><stop offset="0" class="loom__a" /><stop offset="1" class="loom__b" /></linearGradient>
+            <pattern :id="`${id}h`" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" class="loom__rest" /><rect width="4" height="9" class="loom__line" /></pattern>
+          </defs>
+          <path v-for="one in bands" :key="one.key" :d="one.d" class="loom__way" :class="`loom__way--${one.state}`" :stroke-width="one.state === 'never' ? 3 : one.w" :stroke="one.state === 'on' ? `url(#${id}g)` : one.state === 'late' ? `url(#${id}h)` : null" />
+        </svg>
+      </div>
+      <span class="loom__house" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M14 33V8h8.5a8 8 0 0 1 0 16H14" /></svg></span>
     </div>
     <ul class="loom__key"><li v-for="state in shown" :key="state"><i class="loom__bead" :class="`loom__bead--${state}`" aria-hidden="true" />{{ words[state] }}</li></ul>
   </div>
 </template>
 
 <style scoped>
-.loom { display: grid; gap: var(--space-4); }
-.loom__in { position: relative; block-size: 230px; inline-size: calc(100% - 84px); }
-.loom__in > svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
-html[dir='rtl'] .loom__in > svg { transform: scaleX(-1); }
-.loom__way { fill: none; stroke-width: 2.5; vector-effect: non-scaling-stroke; }
-.loom__way--late { stroke: var(--amber-hue); stroke-dasharray: 1.6 1; }
-.loom__way--wrong { stroke: var(--coral-hue); stroke-dasharray: 34 100; }
-.loom__way--never { stroke: var(--text-3); stroke-dasharray: 9 100; opacity: 0.8; }
+.loom { container-type: inline-size; display: grid; gap: var(--space-4); }
+.loom__in { display: grid; grid-template-columns: minmax(0, max-content) minmax(40px, 1fr) auto; align-items: center; }
+.loom__names { position: relative; display: grid; margin: 0; padding: 0; list-style: none; }
+.loom__names li { display: grid; align-content: center; gap: var(--space-1); min-block-size: 58px; padding-inline-end: var(--space-3); }
+.loom__name { font-size: var(--type-2); font-weight: var(--weight-word); line-height: var(--leading-head); }
+.loom__sets { display: flex; flex-wrap: wrap; gap: var(--space-1); max-inline-size: 190px; }
+.loom__ways { align-self: stretch; min-inline-size: 0; overflow: hidden; }
+.loom__ways svg { display: block; }
+html[dir='rtl'] .loom__ways svg { transform: scaleX(-1); }
+.loom__way { fill: none; }
+.loom__way--wrong { stroke: var(--coral-hue); stroke-dasharray: 90 26; }
+.loom__way--never { stroke: var(--text-3); stroke-dasharray: 0.1 9; stroke-linecap: round; }
 .loom__a { stop-color: var(--teal-hue); }
 .loom__b { stop-color: var(--aqua-hue); }
-.loom__c { stop-color: var(--now); }
-.loom__bead { flex: none; inline-size: 10px; block-size: 10px; border-radius: var(--corner-pill); background: var(--teal-hue); }
-.loom__in .loom__bead { position: absolute; inset-inline-start: 0; inline-size: 8px; block-size: 8px; translate: 0 -50%; }
+.loom__rest { fill: color-mix(in srgb, var(--amber-hue) 26%, transparent); }
+.loom__line { fill: var(--amber-hue); }
+.loom__bead { flex: none; inline-size: 12px; block-size: 12px; border-radius: var(--corner-pill); background: var(--teal-hue); }
 .loom__bead--late { background: var(--amber-hue); }
 .loom__bead--wrong { background: var(--coral-hue); }
 .loom__bead--never { background: transparent; box-shadow: inset 0 0 0 1.5px var(--text-3); }
-.loom__house { position: absolute; inset-block: 0; inset-inline-end: -84px; display: grid; place-items: center; inline-size: 92px; block-size: 92px; margin-block: auto; border-radius: var(--corner-tile); background: var(--teal-fill); color: var(--teal-on); }
-.loom__house svg { inline-size: 52px; }
-.loom__house path { fill: none; stroke: currentColor; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.loom__house { display: grid; place-items: center; inline-size: 96px; block-size: 96px; border-radius: var(--corner-tile); background: var(--teal-fill); color: var(--teal-on); }
+.loom__house svg { inline-size: 58px; }
+.loom__house path { fill: none; stroke: currentColor; stroke-width: 6.4; stroke-linecap: round; stroke-linejoin: round; }
 .loom__key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin: 0; padding: 0; color: var(--text-2); font-size: var(--type-1); list-style: none; }
 .loom__key li { display: flex; align-items: center; gap: var(--space-2); }
-@media (max-width: 640px) { .loom__in { block-size: 170px; inline-size: calc(100% - 60px); } .loom__house { inset-inline-end: -60px; inline-size: 66px; block-size: 66px; } .loom__house svg { inline-size: 38px; } }
+@container (max-width: 520px) { .loom__in { grid-template-columns: minmax(0, 3fr) minmax(40px, 2fr) auto; } .loom__house { inline-size: 60px; block-size: 60px; border-radius: var(--corner-inner); } .loom__house svg { inline-size: 36px; } }
 </style>

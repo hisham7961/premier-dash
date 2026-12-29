@@ -4,6 +4,10 @@ Which part stands for what, in which order a form asks, and which words stand on
 
 A field is a hollow in the piece it stands in and takes its light from below. A button is a pebble on it and takes its light from above. So one sees what is written into and what is pressed before a word is read.
 
+What cannot be used now has a ground of its own (`--shut`) with words that are still read easily on it (`--on-shut`). It is never made pale, and never lime. Why it is shut is said beside it.
+
+A note (`ui/NoteLine.vue`) is cut between two sentences and never within one. In a narrow box an amount keeps the room for its figures and its currency goes under it; the cells of a code become narrower with their digits; the name of a file goes on to a second line by whole words.
+
 ## Which part for what
 
 ### Pressed
@@ -16,6 +20,7 @@ A field is a hollow in the piece it stands in and takes its light from below. A 
 | `variant="ghost"` | The way back or out | For an act that changes something |
 | `variant="danger"` | The last press before something is gone, inside its dialog | On the page itself |
 | `variant="danger-quiet"` | The press that opens that dialog | Without a dialog after it |
+| `UiButton to` | A way that weighs as much as an act, such as back to one's own start. It is a link | For what changes something |
 | `UiButton icon`, `done`, `loading` | A mark before the words; a tick for as long as it is told; the wait for an answer, which keeps the keyboard where it is | A mark in place of words where there is room for words |
 | `ui/DropMenu.vue` | More than two further acts on one thing | For the act somebody came for |
 

@@ -21,8 +21,8 @@
  * model invented, arrives as a note block in the same list, in reading order. They are not
  * styled away and they are not moved to the bottom.
  *
- * The answer leads: its first figure and its words are large, and the question above it is quiet. What it rests on stands
- * together, in a margin beside it where there is room and under it where there is none.
+ * The answer leads: its first figure and its words are large, and the question above it is quiet. What it rests on stands on the
+ * figure it proves, or under the words where an answer has no figure.
  */
 import { computed, ref } from 'vue';
 import AlertBanner from './AlertBanner.vue';
@@ -32,6 +32,9 @@ import LegalBasis from './legal/LegalBasis.vue';
 import StatusChip from './StatusChip.vue';
 import UiButton from './UiButton.vue';
 import UiIcon from './UiIcon.vue';
+import DirectionMark from './ui/DirectionMark.vue';
+import SourcesRead from './assistant/SourcesRead.vue';
+import { figureOf, hueOf, together } from '../lib/answerFigure.js';
 import { canSpeak, spokenText } from '../lib/voice.js';
 import { exportsApi } from '../api/endpoints.js';
 import { asWritten, inLocale } from '../lib/bilingual.js';
@@ -115,6 +118,10 @@ function cited(source) {
     return whose ? t('assistant.basis.ofEntity', { what: asWritten(source.label), entity: asWritten(whose) }) : source.label;
 }
 
+const read = computed(() => (props.message.sources ?? []).map((source) => ({ says: cited(source), to: internal(source.href) ? source.href : null })));
+/** Where the figures are that the sources prove; an answer without any names its sources under its words. */
+const firstFigures = computed(() => (props.message.blocks ?? []).findIndex((block) => block.type === 'figures' && block.items?.length > 0));
+
 const sayable = computed(
     () => props.canReadAloud
         && props.message.role !== 'user'
@@ -197,7 +204,7 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
             this rendered for every question that carried no file — invisibly, until the footer
             gained a control and a speaker button appeared under a reader's own words.
         -->
-        <div v-if="message.role !== 'user'" class="turn__answer" :class="{ 'turn__answer--grounded': hasGround }">
+        <div v-if="message.role !== 'user'" class="turn__answer">
           <div class="turn__said">
             <StatusChip v-if="message.state === 'refused'" tone="warning" :label="t('assistant.refused')" />
             <!--
@@ -211,11 +218,14 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
                     <li v-for="(line, j) in block.items" :key="j">{{ line }}</li>
                 </ul>
 
-                <dl v-else-if="block.type === 'figures'" class="block-figures">
+                <dl v-else-if="block.type === 'figures'" class="block-figures" :style="{ '--beside': Math.min(4, block.items.length - 1) }">
                     <!-- The first is the one the answer is about. -->
-                    <div v-for="(figure, j) in block.items" :key="j" class="block-figures__pair" :class="{ 'block-figures__pair--first block block--petrol': j === 0 }">
+                    <div v-for="(figure, j) in block.items.map((one) => ({ label: one.label, ...figureOf(one.value) }))" :key="j" class="block-figures__pair" :class="j === 0 ? `block-figures__pair--first block block--${hueOf(message.sources)}` : null">
                         <dt>{{ figure.label }}</dt>
-                        <dd dir="ltr">{{ figure.value }}</dd>
+                        <dd dir="ltr"><DirectionMark v-if="figure.sign && !figure.moved" :direction="figure.sign" /> {{ together(figure.figure) }}</dd>
+                        <dd v-if="figure.moved" class="block-figures__moved"><b><DirectionMark v-if="figure.sign" :direction="figure.sign" /> <bdi dir="ltr">{{ figure.moved }}</bdi></b> <span dir="auto">{{ figure.against }}</span></dd>
+                        <!-- What it was read from, on the figure it proves. -->
+                        <dd v-if="j === 0 && i === firstFigures && read.length" class="block-figures__from"><span>{{ t('assistant.restsOn') }}</span><SourcesRead :sources="read" /></dd>
                     </div>
                 </dl>
 
@@ -335,14 +345,11 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
 
           <aside v-if="hasGround" class="turn__ground" :aria-label="t('assistant.restsOn')">
             <!-- Citations the application built from records it read. -->
-            <template v-if="message.sources && message.sources.length">
-              <p class="turn__groundName">{{ t('assistant.restsOn') }}</p>
-              <ul class="sources">
-                <li v-for="(source, i) in message.sources" :key="i">
-                    <router-link v-if="internal(source.href)" :to="source.href"><bdi>{{ cited(source) }}</bdi></router-link>
-                    <bdi v-else>{{ cited(source) }}</bdi>
-                </li>
-              </ul>
+            <template v-if="message.sources?.length">
+              <div v-if="firstFigures === -1" class="turn__read">
+                <p class="turn__groundName">{{ t('assistant.restsOn') }}</p>
+                <SourcesRead :sources="read" />
+              </div>
             </template>
             <p v-else-if="readNothing">{{ t('assistant.nothingRead') }}</p>
 
@@ -388,7 +395,7 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
 .turn__file svg { flex: none; }
 .turn__file--unread { color: var(--watch); }
 
-.turn__answer { display: grid; gap: var(--space-5); min-width: 0; }
+.turn__answer { display: grid; gap: var(--space-4); min-width: 0; }
 .turn__said { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-4); min-width: 0; }
 
 .turn__said > .chip { justify-self: start; }
@@ -396,15 +403,18 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
 .block-list { display: grid; gap: var(--space-2); padding-inline-start: 1.35em; list-style: disc; }
 .block-list li::marker { color: var(--text-3); }
 
-/* The first figure of the answer, and what stands beside it. */
-.block-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--space-2); margin: 0; }
+/* The first figure of the answer with what it was read from, and what stands beside it. */
+.block-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: var(--space-2); margin: 0; }
 .block-figures__pair { display: grid; align-content: space-between; gap: var(--space-2); min-width: 0; padding: var(--space-4); border-radius: var(--corner-inner); }
 .block-figures__pair:not(.block) { background: color-mix(in srgb, var(--text) 6%, transparent); }
-.block-figures__pair--first { grid-column: 1 / -1; padding: var(--space-5); border-radius: var(--corner-tile); }
+.block-figures__pair--first { grid-column: 1 / -1; gap: var(--space-3); padding: var(--space-5); border-radius: var(--corner-tile); }
 .block-figures dt { color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
-.block-figures dd { margin: 0; font-size: var(--type-3); font-weight: var(--weight-figure); line-height: var(--leading-head); font-variant-numeric: tabular-nums; text-align: start; overflow-wrap: anywhere; }
-.block-figures dd { unicode-bidi: isolate; width: fit-content; }
-.block-figures__pair--first dd { font-size: var(--type-5); font-weight: var(--weight-lead); }
+.block-figures dd { margin: 0; font-size: var(--type-3); font-weight: var(--weight-figure); line-height: var(--leading-head); font-variant-numeric: tabular-nums; }
+.block-figures dd[dir='ltr'] { justify-self: start; text-align: start; unicode-bidi: isolate; }
+.block-figures .block-figures__pair--first dd[dir='ltr'] { font-size: clamp(var(--type-4), 9cqi, var(--figure-great)); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.block-figures .block-figures__moved { font-size: var(--type-1); font-weight: var(--weight-word); }
+.block-figures__moved b { font-size: var(--type-2); font-weight: var(--weight-figure); unicode-bidi: isolate; }
+.block-figures .block-figures__from { display: grid; gap: var(--space-2); margin-block-start: var(--space-2); font-size: var(--type-1); font-weight: var(--weight-word); }
 
 .block-table-wrap { overflow-x: auto; padding: var(--space-4); border-radius: var(--corner-inner); background: color-mix(in srgb, var(--text) 4%, transparent); }
 .block-table { width: 100%; border-collapse: collapse; font-size: var(--type-1); }
@@ -430,15 +440,11 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
 .block-report__open { display: inline-flex; align-items: center; min-height: 40px; padding-inline: var(--space-4); border-radius: var(--corner-pill); background: var(--control); color: inherit; font-size: var(--type-1); font-weight: 500; text-decoration: none; }
 .block-report__open:hover { background: var(--control-lit); }
 
-/* What it rests on. */
-.turn__ground { display: grid; align-content: start; justify-items: start; gap: var(--space-3); min-width: 0; color: var(--text-3); font-size: var(--type-0); line-height: var(--leading-body); }
+/* What it rests on, where no figure carries it, and who gave it when. */
+.turn__ground { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-4); min-width: 0; color: var(--text-3); font-size: var(--type-0); line-height: var(--leading-body); }
 .turn__ground p { margin: 0; }
+.turn__read { display: grid; flex: 1 0 100%; gap: var(--space-2); margin-block-end: var(--space-3); color: var(--text); }
 .turn__groundName { color: var(--text-2); font-size: var(--type-1); font-weight: var(--weight-name); }
-.sources { display: grid; gap: var(--space-2); margin: 0; padding: 0; color: var(--text-2); font-size: var(--type-1); list-style: none; }
-.sources li { position: relative; padding-inline-start: var(--space-4); overflow-wrap: anywhere; }
-.sources li::before { content: ''; position: absolute; inset-block-start: 0.5em; inset-inline-start: 0; inline-size: 8px; block-size: 8px; border-radius: var(--corner-pill); background: var(--teal-hue); }
-.sources a { color: var(--text); text-decoration-color: var(--edge); }
-.sources a:hover { text-decoration-color: currentColor; }
 .turn__foot { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-variant-numeric: tabular-nums; }
 .turn__model { overflow-wrap: anywhere; }
 .turn__speak { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; margin-inline-start: calc(-1 * var(--space-3)); padding-inline: var(--space-3); border: 0; border-radius: var(--corner-pill); background: none; color: var(--text-2); font: inherit; font-size: var(--type-1); cursor: pointer; }
@@ -451,11 +457,10 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
 }
 @container (min-width: 60rem) {
     .turn__asked { font-size: var(--type-4); }
-    .turn__answer--grounded { grid-template-columns: minmax(0, 1fr) 16rem; gap: var(--space-5); }
-    .turn__ground { padding: var(--space-4); border-radius: var(--corner-inner); background: color-mix(in srgb, var(--text) 5%, transparent); }
-    .turn__foot { flex-direction: column; align-items: flex-start; }
     .block-p, .block-list { font-size: var(--type-3); }
+    .block-figures { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); }
+    .block-figures__pair--first { grid-column: 1; grid-row: 1 / span var(--beside); }
+    .block-figures__pair--first:only-child { grid-column: 1 / -1; grid-row: auto; }
     .block-figures dd { font-size: var(--type-4); }
-    .block-figures__pair--first dd { font-size: var(--figure-great); line-height: var(--leading-tight); }
 }
 </style>

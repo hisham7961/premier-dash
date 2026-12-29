@@ -2,7 +2,8 @@
 /*
  * Model benchmarks: which model answers how well, when it was measured, and what measuring another would cost.
  *
- * The runs lead, the newest first, and the scores of one stand beside the list instead of behind a button on a card.
+ * What is asked leads, by kind and by how many there are of it, because a score is worth what it was measured on. The runs follow,
+ * the newest first, and the scores of one stand beside the list instead of behind a button on a card.
  * Measuring another is one part under them: the models, and once one is chosen what it would ask, what that costs and the
  * authorisation. What the questions are and how each measure is scored is looked up, so it is folded.
  *
@@ -22,11 +23,15 @@
  * server refuses it for a stale corpus or a model nothing has ever generated through.
  */
 import { computed, onMounted, ref } from 'vue';
+import { useRouter } from 'vue-router';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import DataTable from '../../components/DataTable.vue';
+import Gripping from '../../components/layout/Gripping.vue';
+import QuestionField from '../../components/access/QuestionField.vue';
 import FactList from '../../components/legal/FactList.vue';
 import FoldedPart from '../../components/legal/FoldedPart.vue';
+import InSheet from '../../components/access/InSheet.vue';
 import ListAndReading from '../../components/layout/ListAndReading.vue';
 import RecordHead from '../../components/layout/RecordHead.vue';
 import RowLine from '../../components/layout/RowLine.vue';
@@ -39,12 +44,17 @@ import UiField from '../../components/UiField.vue';
 import UiInput from '../../components/UiInput.vue';
 import { benchmarks } from '../../api/endpoints.js';
 import { useResource } from '../../composables/useResource.js';
+import { useOpenable } from '../../composables/useOpenable.js';
 import { useUiStore } from '../../stores/ui.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDateTime, formatList, formatNumber } from '../../lib/format.js';
 
 const { t, locale } = useI18n();
 const ui = useUiStore();
+const openable = useOpenable();
+const router = useRouter();
+const starts = ref(null);
+const toStart = () => starts.value?.$el?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
 
 const overview = useResource((signal) => benchmarks.overview(signal));
 const history = useResource((signal) => benchmarks.history({}, signal));
@@ -263,23 +273,36 @@ onMounted(() => {
         <StateBlock v-if="overview.state.value !== 'ready'" :state="overview.state.value" page :rows="5" @retry="overview.load()" />
 
         <template v-else>
-            <div class="first">
-                <Tile :title="t('benchmarks.tab.runs')" :wide="corpus && !corpus.exported ? 4 : 7">
-                    <p class="lead"><bdi>{{ count(runs.length) }}</bdi></p>
+            <Gripping form="step" :wide="8" :rows="[230, 170]">
+                <template #lead="{ grips }">
+                    <Tile rank="lead" :title="t('benchmarks.cases')" :wide="12" :grips="grips">
+                        <p class="lead"><bdi>{{ count(corpus?.cases) }}</bdi></p>
+                        <QuestionField :kinds="sampleRows.map((row) => ({ key: row.id, name: row.category, held: row.count }))" />
+                    </Tile>
+                </template>
+                <template #beside="{ grips }">
+                    <Tile v-if="corpus && !corpus.exported" rank="signal" :title="t('benchmarks.noCorpusTitle')" :wide="12" :grips="grips"><p>{{ t('benchmarks.noCorpusBody') }}</p></Tile>
+                    <Tile v-else-if="!models.length" rank="signal" :title="t('benchmarks.noModelsTitle')" :wide="12" :grips="grips">
+                        <p>{{ t('benchmarks.noModelsBody') }}</p>
+                        <UiButton v-if="openable('/admin/ai')" class="at-foot" variant="primary" @click="router.push('/admin/ai')">{{ t('benchmarks.toModels') }}</UiButton>
+                    </Tile>
+                    <Tile v-else :rank="runs.length ? null : 'signal'" :hue="runs.length ? 'teal' : null" :title="t('benchmarks.startTitle')" :wide="12" :grips="grips">
+                        <p>{{ t('benchmarks.pickFirst') }}</p>
+                        <UiButton class="at-foot" variant="primary" @click="toStart">{{ t('benchmarks.chooseModels') }}</UiButton>
+                    </Tile>
+                </template>
+                <Tile hue="graphite" :title="t('benchmarks.tab.runs')" :wide="12">
+                    <p v-if="runs.length" class="lead"><bdi>{{ count(runs.length) }}</bdi></p>
                     <p v-if="running" role="status">{{ t('benchmarks.running', { n: count(running) }) }}</p>
-                    <p v-else-if="!runs.length">{{ t('benchmarks.noRunsTitle') }}. {{ t('benchmarks.noRunsBody') }}</p>
+                    <p v-else-if="!runs.length"><b class="none">{{ t('benchmarks.noRunsTitle') }}</b> {{ t('benchmarks.noRunsBody') }}</p>
                     <p v-if="agreement" class="quiet">{{ t('benchmarks.agreementTitle') }}. {{ text(agreement) }}</p>
                 </Tile>
-                <Tile v-if="corpus && !corpus.exported" rank="signal" :title="t('benchmarks.noCorpusTitle')" :wide="4"><p>{{ t('benchmarks.noCorpusBody') }}</p></Tile>
-                <Tile :title="t('benchmarks.cases')" :wide="corpus && !corpus.exported ? 4 : 5">
-                    <p class="lead"><bdi>{{ count(corpus?.cases) }}</bdi></p>
-                    <FactList :facts="versionsOf" />
-                </Tile>
-            </div>
+            </Gripping>
 
             <Sheet v-if="runs.length || history.state.value !== 'ready'" :title="t('benchmarks.tab.runs')" :notes="[t('benchmarks.promoteNote'), t('benchmarks.versionNote')]">
                 <StateBlock v-if="history.state.value !== 'ready'" :state="history.state.value" :rows="4" @retry="history.load()" />
-                <ListAndReading v-else v-model:chosen="openRun" :items="runs" :label="t('benchmarks.tab.runs')" :name-of="modelOf">
+                <InSheet v-else>
+                <ListAndReading v-model:chosen="openRun" :items="runs" :label="t('benchmarks.tab.runs')" :name-of="modelOf">
                     <template #item="{ item: run }">
                         <RowLine :name="modelOf(run)" :when="at(run.started_at)" :standing="standingOf(run)" :figure-label="t('benchmarks.passed')">
                             <span>{{ count(run.progress?.passed) }}</span>
@@ -302,12 +325,12 @@ onMounted(() => {
                         </template>
                     </template>
                 </ListAndReading>
+                </InSheet>
             </Sheet>
 
             <!-- Everything about spending money is in one place, and nothing about it is pre-ticked. -->
-            <Sheet :title="t('benchmarks.startTitle')" :notes="runs.length ? [] : [t('benchmarks.promoteNote'), t('benchmarks.versionNote')]">
-                <StateBlock v-if="!models.length" state="empty" depth="line" :body="`${t('benchmarks.noModelsTitle')}. ${t('benchmarks.noModelsBody')}`" />
-                <template v-else>
+            <Sheet v-if="models.length" ref="starts" :title="t('benchmarks.startTitle')" :notes="runs.length ? [] : [t('benchmarks.promoteNote'), t('benchmarks.versionNote')]">
+                <template v-if="models.length">
                     <SheetPart beside :title="t('benchmarks.tab.models')" :note="t('benchmarks.pickFirst')">
                         <ul class="models">
                             <li v-for="model in models" :key="model.id">
@@ -367,18 +390,21 @@ onMounted(() => {
                         <template v-for="half in ['fixture', 'model']" :key="half"><dt>{{ t(`benchmarks.half.${half}`) }}</dt><dd>{{ text(halves[half]) }}</dd></template>
                     </dl>
                 </FoldedPart>
+                <!-- Fingerprints: what tells one set of questions from the next, for whoever compares two runs. -->
+                <FoldedPart :label="t('benchmarks.madeWith')" :says="t('benchmarks.madeWithSays')"><FactList :facts="versionsOf" /></FoldedPart>
             </div>
         </template>
     </PageBody>
 </template>
 
 <style scoped>
-.first { display: grid; gap: var(--space-4); }
-@media (min-width: 1100px) { .first { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
-.first p { margin: 0; line-height: var(--leading-body); }
-.first .lead { margin-block-end: var(--space-2); font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.gripping p { margin: 0; line-height: var(--leading-body); }
+.gripping .lead { margin-block-end: var(--space-3); font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.none { display: block; font-size: var(--type-3); font-weight: var(--weight-name); }
+.at-foot { align-self: start; margin-block-start: auto; }
+p:has(+ .at-foot) { margin-block-end: var(--space-3); }
 .quiet { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.first .quiet { margin-block-start: var(--space-2); max-width: 46rem; }
+.gripping .quiet { margin-block-start: var(--space-2); max-width: 46rem; }
 .under { display: block; }
 .bad { color: var(--warning-text); }
 .tells { margin: var(--space-1) 0 0; line-height: var(--leading-body); }

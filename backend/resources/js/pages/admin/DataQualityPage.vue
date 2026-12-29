@@ -24,13 +24,16 @@
  */
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import FactList from '../../components/legal/FactList.vue';
-import FoldedPart from '../../components/legal/FoldedPart.vue';
+import InSheet from '../../components/access/InSheet.vue';
 import ListAndReading from '../../components/layout/ListAndReading.vue';
 import OpenableLink from '../../components/legal/OpenableLink.vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import RecordHead from '../../components/layout/RecordHead.vue';
-import Register from '../../components/layout/Register.vue';
+import FoundHeaps from '../../components/access/FoundHeaps.vue';
+import Gripping from '../../components/layout/Gripping.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import Tile from '../../components/layout/Tile.vue';
 import RowLine from '../../components/layout/RowLine.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import UiButton from '../../components/UiButton.vue';
@@ -175,31 +178,36 @@ function evidence(row) {
 
         <template v-else-if="data">
             <!-- A count of conditions that need somebody, and never a percentage: the last part of the page says why. -->
-            <Register
-                :label="t('quality.title')"
-                :noun="t('quality.checksRun')"
-                :held="method?.checks_run ?? 0"
-                :exception="{ key: 'confirmed', label: t('quality.headline'), held: held('confirmed'), lens: 'confirmed' }"
-                :notes="notes"
-                :lenses="lenses"
-                :on="group"
-                @lens="group = $event"
-            >
-                <template v-if="workedOut" #acts>
-                    <UiButton :loading="starting" :disabled="workedOut.being_worked_out" @click="again">{{ t('quality.again') }}</UiButton>
+            <Gripping form="step" :wide="8" :rows="[200, 190]">
+                <template #lead="{ grips }">
+                    <Tile rank="lead" :title="t('quality.checksRun')" :wide="12" :grips="grips">
+                        <div class="checks">
+                            <p class="many"><bdi>{{ formatNumber(method?.checks_run ?? 0, { locale }) }}</bdi></p>
+                            <!-- As of when, for the checks that go through every record: they ran after the last reading that changed something
+                                 and not when this page was opened. -->
+                            <p v-if="workedOut" class="quiet">
+                                {{ t('quality.workedOutAt', { at: formatDateTime(workedOut.at, locale) }) }}
+                                <span role="status">{{ workedOut.being_worked_out ? t('quality.beingWorkedOut') : workedOut.changed_since ? t('quality.changedSince') : '' }}</span>
+                            </p>
+                            <FoundHeaps v-model="group" :heaps="lenses" :label="t('quality.title')" />
+                        </div>
+                    </Tile>
                 </template>
-                <template v-else #acts><UiButton :loading="report.isLoading.value" @click="report.load()">{{ t('app.refresh') }}</UiButton></template>
-
-                <!-- As of when, for the checks that go through every record: they ran after the last reading that changed something
-                     and not when this page was opened. -->
-                <template v-if="workedOut" #bar>
-                    <p class="quiet">
-                        {{ t('quality.workedOutAt', { at: formatDateTime(workedOut.at, locale) }) }}
-                        <span role="status">{{ workedOut.being_worked_out ? t('quality.beingWorkedOut') : workedOut.changed_since ? t('quality.changedSince') : '' }}</span>
-                    </p>
-                    <p v-if="notStarted" class="wrong" role="alert">{{ t('quality.againFailed') }}</p>
+                <template #beside="{ grips }">
+                    <Tile :hue="held('confirmed') ? 'lime' : 'teal'" :title="t('quality.headline')" :wide="12" :grips="grips">
+                        <p class="many"><bdi>{{ formatNumber(held('confirmed'), { locale }) }}</bdi></p>
+                        <UiButton v-if="workedOut" class="at-foot" variant="primary" :loading="starting" :disabled="workedOut.being_worked_out" @click="again">{{ t('quality.again') }}</UiButton>
+                        <UiButton v-else class="at-foot" :loading="report.isLoading.value" @click="report.load()">{{ t('app.refresh') }}</UiButton>
+                        <p v-if="notStarted" class="wrong" role="alert">{{ t('quality.againFailed') }}</p>
+                    </Tile>
                 </template>
+                <Tile hue="petrol" :title="t(method?.why_no_score ? 'quality.whyNoScore' : 'quality.title')" :wide="12">
+                    <p class="detail">{{ text(method?.why_no_score) ?? notes.find(Boolean) }}</p>
+                </Tile>
+            </Gripping>
 
+            <Sheet :title="t(`quality.group.${group}`)" :notes="notes">
+                <InSheet>
                 <ListAndReading v-model:chosen="chosen" :items="findings" :label="t(`quality.group.${group}`)" :name-of="nameOf">
                     <template #nothing><StateBlock state="empty" depth="line" :body="`${t(`quality.empty.${group}`)} ${t(`quality.emptyBody.${group}`)}`" /></template>
                     <template #item="{ item: row }">
@@ -235,17 +243,18 @@ function evidence(row) {
                         <p v-if="row.last_verified_at" class="quiet last">{{ t('quality.lastVerified', { at: formatDateTime(row.last_verified_at, locale) }) }}</p>
                     </template>
                 </ListAndReading>
-            </Register>
-
-            <FoldedPart v-if="method?.why_no_score" :label="t('quality.whyNoScore')" says="">
-                <p class="detail">{{ text(method.why_no_score) }}</p>
-                <p v-if="meta?.note" class="quiet">{{ locale === 'ar' ? (meta.note_ar ?? meta.note) : meta.note }}</p>
-            </FoldedPart>
+                </InSheet>
+            </Sheet>
+            <p v-if="meta?.note" class="quiet">{{ locale === 'ar' ? (meta.note_ar ?? meta.note) : meta.note }}</p>
         </template>
     </PageBody>
 </template>
 
 <style scoped>
+.checks { display: flex; flex: 1; flex-direction: column; gap: var(--space-3); }
+.many { margin: 0; font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.at-foot { align-self: start; margin-block-start: auto; }
+p:has(+ .at-foot) { margin-block-end: var(--space-3); }
 .quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .last { margin-block-start: var(--space-4); }
 .wrong { margin: 0; color: var(--critical); }

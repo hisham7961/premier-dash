@@ -37,5 +37,7 @@ html[dir='rtl'] .range__box::before { background-position: right; }
 .range__box::-moz-range-thumb { box-sizing: border-box; inline-size: var(--bead); block-size: var(--bead); border: 6px solid var(--bone); border-radius: var(--corner-pill); background: var(--reached); }
 .range__box:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-radius: var(--corner-pill); }
 .range__ends { display: flex; justify-content: space-between; color: var(--text-3); font-size: var(--type-0); }
-.range--off { opacity: 0.45; }
+.range--off { --reached: var(--text-3); color: var(--on-shut); }
+.range--off .range__box { cursor: not-allowed; }
+.range--off .range__box::before { background: var(--hatched), var(--shut); }
 </style>
