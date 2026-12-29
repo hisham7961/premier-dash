@@ -51,6 +51,7 @@ import { useFilterStore } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate, formatNumber } from '../lib/format.js';
+import { formatPercent } from '../lib/money.js';
 import { formatDecimal } from '../lib/money.js';
 import { isAvailable } from '../lib/metric.js';
 import { untoldOf } from '../lib/untold.js';
@@ -182,6 +183,7 @@ const standing = computed(() => POSITION.map((one) => ({ ...one, label: t(`dashb
  * What was reached against what was planned, drawn so that the plan has a mark of its own: a target reached four
  * times over used to be a full bar and no more, which says the same as one reached exactly.
  */
+const paceOf = (pace) => (isAvailable(pace) ? `${formatPercent(String(pace.value).replace('-', ''), { locale: locale.value, decimals: 1 })} ${t(Number(pace.value) < 0 ? 'targets.paceBehind' : 'targets.paceAhead')}` : null);
 const targets = computed(() => {
     const each = payload.value?.target?.by_metric?.length ? payload.value.target.by_metric : [payload.value?.target];
 
@@ -190,7 +192,7 @@ const targets = computed(() => {
         .map((one) => ({
             key: one.metric_key ?? 'target',
             name: (locale.value === 'ar' ? one.metric_label_ar : one.metric_label) || t('targets.target'),
-            achieved: one.achieved, target: one.target, percent: isAvailable(one.percent) ? one.percent.value : null,
+            achieved: one.achieved, target: one.target, pace: paceOf(one.pace), others: (one.without_target ?? []).map(({ name }) => name), why: isAvailable(one.percent) ? null : unavailableText(one.percent, t, locale.value) || t('targets.achievementUnknown'), percent: isAvailable(one.percent) ? one.percent.value : null,
             note: one.period?.days_total
                 ? tn('targets.daysElapsed', one.period.days_total, { elapsed: formatNumber(one.period.days_elapsed, { locale: locale.value, decimals: 0 }), total: formatNumber(one.period.days_total, { locale: locale.value, decimals: 0 }) })
                 : null,
@@ -211,7 +213,7 @@ const active = usePanel('customer_activity');
 const lines = usePanel('category_ranking');
 const lands = usePanel('revenue_by_country');
 const people = usePanel('sales_by_salesperson');
-const taken = usePanel('collection_trend');
+const taken = usePanel('collection_trend', { byDay: true });
 
 const HUES = ['violet', 'azure', 'orchid', 'aqua', 'amber', 'coral'];
 /** The first few of a ranking with their share of the whole, and the rest as one quiet part. */
@@ -339,7 +341,7 @@ watch(() => filters.query, () => {
               <Tile class="at-taken" :hue="isAvailable(headline.collections?.current) ? 'azure' : null" :title="t('look.collected')">
                 <p class="small big"><FigureText :metric="headline.collections?.current" :show-currency="false" reason /></p>
                 <ChangeBadge v-if="headline.collections" :percent="headline.collections.percent" :direction="headline.collections.direction" :favourable="headline.collections.favourable" />
-                <Tiny v-if="receipts.length" class="push" :values="receipts" :height="62" />
+                <Tiny v-if="receipts.length > 1" class="push" :values="receipts" :height="62" />
               </Tile>
 
             </Gripping>
@@ -352,36 +354,44 @@ watch(() => filters.query, () => {
 
               <!-- Where the money stands: ours stands up, what is owed hangs under the line. -->
               <Tile :tall="2" :title="t('dashboard.position')">
-                <Blocks v-if="standsAs.length" :items="standsAs" :label="t('dashboard.position')" :height="268" :currency="money.currency" :decimals="money.decimals" />
+                <Blocks v-if="standsAs.length" :items="standsAs" :label="t('dashboard.position')" :height="310" :currency="money.currency" :decimals="money.decimals" />
                 <Untold :class="{ gap: standsAs.length }" :groups="stands.untold" />
               </Tile>
 
               <!-- Who bought: one dot, one customer. -->
-              <Tile :wide="5" :tall="2" :title="t('look.activeByMonth')" to="/customers">
+              <Tile :wide="5" :title="t('look.activeByMonth')" to="/customers">
                 <dl v-if="bought.told.length" class="people">
                   <div v-for="one in bought.told" :key="one.key"><dd><FigureText :metric="one.metric" kind="count" reason /></dd><dt>{{ one.label }}</dt></div>
                 </dl>
                 <Untold :groups="bought.untold" />
-                <DotField v-if="buyers.length" class="push" :items="buyers" :label="t('look.activeByMonth')" :height="212" />
+                <DotField v-if="buyers.length > 1" class="push" :items="buyers" :label="t('look.activeByMonth')" :height="150" />
               </Tile>
 
               <!-- What was reached against what was planned: every capsule is the target once. -->
-              <Tile :wide="3" :title="targets[0]?.name ?? t('targets.title')" :to="maySetTargets ? '/targets' : null">
+              <Tile :wide="3" :tall="2" :title="targets[0]?.name ?? t('targets.title')" :period="t('targets.title')" :to="maySetTargets ? '/targets' : null">
                 <template v-if="targets[0]?.percent">
-                  <div class="target"><p class="mid big"><FigureText :value="targets[0].percent" kind="percent" /></p><span class="quiet">{{ t('targets.target') }}<br>{{ targets[0].note }}</span></div>
-                  <Units class="push" :percent="targets[0].percent" :label="`${t('look.times')}: ${targets[0].percent}%`" style="--units: 46px" />
+                  <div class="target"><p class="mid big"><FigureText :value="targets[0].percent" kind="percent" /></p><span class="quiet">{{ targets[0].note }}</span></div>
+                  <dl class="target__facts">
+                    <div><dt>{{ t('targets.achieved') }}</dt><dd><FigureText :metric="targets[0].achieved" /></dd></div>
+                    <div><dt>{{ t('targets.target') }}</dt><dd><FigureText :metric="targets[0].target" /></dd></div>
+                  </dl>
+                  <p v-if="targets[0].pace" class="quiet target__pace">{{ targets[0].pace }}</p>
+                  <Units class="push" :percent="targets[0].percent" :label="`${t('look.times')}: ${targets[0].percent}%`" style="--units: 120px" />
+                  <ul v-if="targets.length > 1" class="target__others"><li v-for="one in targets.slice(1)" :key="one.key"><span>{{ one.name }}</span><FigureText v-if="one.percent" :value="one.percent" kind="percent" /><small v-else>{{ t('targets.achievementUnknown') }}</small></li></ul>
                 </template>
+                <template v-else-if="targets[0]"><p class="mid big"><FigureText :metric="targets[0].target" /></p><p class="quiet">{{ targets[0].why }}</p></template>
                 <StateBlock v-else state="empty" depth="line" :body="t('targets.empty')" :retryable="false"><OpenableLink v-if="maySetTargets" to="/targets">{{ t('targets.setTarget') }}</OpenableLink></StateBlock>
+                <p v-if="targets[0]?.others.length" class="quiet target__pace">{{ t('targets.withoutTarget', { names: targets[0].others.join(locale === 'ar' ? '، ' : ', ') }) }}</p>
               </Tile>
 
-              <Tile :wide="3" :title="t('dashboard.order_count')" to="/orders">
+              <Tile :wide="5" :title="t('dashboard.order_count')" to="/orders">
                 <div class="target"><p class="mid big"><FigureText :metric="headline.order_count?.current" kind="count" reason /></p><ChangeBadge v-if="headline.order_count" :percent="headline.order_count.percent" :direction="headline.order_count.direction" :favourable="headline.order_count.favourable" /></div>
-                <Tiny v-if="orders.length" class="push" :values="orders" :height="50" />
+                <Tiny v-if="orders.length > 1" class="push" :values="orders" :height="50" />
               </Tile>
             </TileGrid>
 
             <TileGrid>
-              <Tile v-if="byLine.length" :title="t('look.byLine')" :period="t('current.byOrders')" :wide="5">
+              <Tile v-if="byLine.length" :title="t('look.byLine')" :period="t('current.byOrders')" :wide="byLand.length || waiting.length > 1 ? 5 : 12">
                 <div class="parts">
                   <Ring v-model:near="nearLine" :parts="byLine" :label="t('look.byLine')" :size="232"><b>{{ lines.answer.value?.total_groups }}</b><span>{{ t('look.lines') }}</span></Ring>
                   <Legend v-model:near="nearLine" class="parts__names" :items="byLine" :currency="money.currency" />
@@ -391,7 +401,7 @@ watch(() => filters.query, () => {
                 <Hills :items="byLand" :label="t('look.byCountry')" :height="168" :currency="money.currency" :decimals="money.decimals" />
                 <Legend class="gap" :items="byLand" />
               </Tile>
-              <Tile v-if="waiting.length > 1" :title="t('insights.title')" :wide="3" to="/insights">
+              <Tile v-if="waiting.length > 1" :title="t('insights.title')" :wide="byLine.length && byLand.length ? 3 : byLine.length ? 7 : byLand.length ? 8 : 12" to="/insights">
                 <ul class="found">
                   <li v-for="one in waiting.slice(1)" :key="one.key"><component :is="opens(one.to) ? 'router-link' : 'span'" :to="opens(one.to) ?? undefined">
                     <i :class="one.isLate ? 'hue-coral' : 'hue-amber'"><UiIcon :name="one.icon" :size="16" /></i><span>{{ one.title }}<small>{{ one.kind }}</small></span>
@@ -476,14 +486,21 @@ watch(() => filters.query, () => {
 
 .people { display: flex; gap: var(--space-5); margin: 0 0 var(--space-2); }
 .people div { display: flex; align-items: baseline; gap: var(--space-2); }
-.people dd { margin: 0; font-size: var(--type-5); font-weight: var(--weight-name); line-height: var(--leading-tight); }
+.people dd { margin: 0; font-size: var(--type-6); font-weight: var(--weight-name); line-height: var(--leading-tight); }
 .people dt { font-size: var(--type-1); color: var(--text-3); }
 .target { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .target .quiet { text-align: end; }
+.target__facts { display: grid; gap: var(--space-1); margin: var(--space-2) 0 0; font-size: var(--type-1); }
+.target__facts > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-3); }
+.target__facts dt { color: var(--text-2); }
+.target__facts dd { margin: 0; }
+.target__pace { margin: var(--space-1) 0 0; }
+.target__others { display: grid; gap: var(--space-1); margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-1); }
+.target__others li { display: flex; justify-content: space-between; gap: var(--space-3); }
 
 .parts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-5); margin-block: auto; }
 .parts__names { flex: 1 1 210px; }
-.found { display: grid; flex: 1 !important; align-content: space-evenly; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.found { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); flex: 1 !important; align-content: space-evenly; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .found :is(a, li > span) { display: flex; gap: var(--space-3); align-items: center; min-height: 56px; color: var(--text); text-decoration: none; font-size: var(--type-1); line-height: var(--leading-head); }
 .found i { display: grid; place-items: center; flex: none; inline-size: 38px; block-size: 38px; border-radius: var(--corner-inner); background: color-mix(in srgb, var(--hue) 20%, transparent); color: var(--hue); }
 .found small { display: block; font-size: var(--type-0); color: var(--text-3); }

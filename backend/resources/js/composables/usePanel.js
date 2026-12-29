@@ -1,6 +1,9 @@
 /*
  * A panel of the statistics as another page draws it: the same address, asked again when the filters move. A reader who may not
  * see it gets nothing, and the page then leaves the drawing out.
+ *
+ * `byDay` is for what is booked on a day and has no hour, payments and invoices: a stretch of a day or two is asked for in
+ * days, where the server would take hours of itself.
  */
 import { computed, onMounted, watch } from 'vue';
 import { intelligence } from '../api/endpoints.js';
@@ -8,12 +11,13 @@ import { useFilterStore } from '../stores/filters.js';
 import { useResource } from './useResource.js';
 import { formatBucket, formatDate } from '../lib/format.js';
 import { inLocale } from '../lib/bilingual.js';
+import { today } from '../lib/legalRisk.js';
 import { useI18n } from '../i18n/index.js';
 
-export function usePanel(id) {
+export function usePanel(id, { byDay = false } = {}) {
     const filters = useFilterStore();
     const { locale } = useI18n();
-    const read = useResource((signal) => intelligence.panel(id, filters.analyticsQuery, signal));
+    const read = useResource((signal) => intelligence.panel(id, { ...filters.analyticsQuery, ...(byDay && isWithinDays(filters.analyticsQuery, today()) ? { grain: 'day' } : {}) }, signal));
     onMounted(() => read.load());
     watch(() => filters.analyticsQuery, () => read.load(), { deep: true });
     const answer = computed(() => read.data.value?.data ?? null);
@@ -27,10 +31,24 @@ export function usePanel(id) {
     return { read, answer, rows, grain, known, course, totals: computed(() => answer.value?.totals ?? {}), currency: computed(() => answer.value?.meta?.currency ?? null), decimals: computed(() => answer.value?.meta?.currency_decimals ?? 2), label: (def) => inLocale(def ?? {}, 'label', locale.value) };
 }
 
+const DAY = 86_400_000;
+const stands = (on) => Date.parse(`${on}T00:00:00Z`);
+/** Whether a stretch is one the server reads in days, or in hours where it is shorter: up to 62 days. */
+export function isWithinDays({ range, start, end }, now) {
+    if (range === 'custom') return (stands(end) - stands(start)) / DAY < 62;
+    const month = Number(now.slice(5, 7)) - 1;
+    const from = { this_quarter: month % 3, this_year: month, year_to_date: month }[range];
+
+    return from === undefined ? !['last_90_days', 'last_180_days', 'last_365_days', 'last_quarter', 'last_year'].includes(range) : from < 2;
+}
+
 const dayOf = (bucket) => String(bucket).slice(0, 10);
-export const nameOf = (bucket, grain, locale) => (grain === 'day' ? formatDate(dayOf(bucket), locale) : formatBucket(bucket, grain, locale));
+/** The hour as a clock says it; the moments of the server are of the business's own clock. */
+const hourOf = (bucket) => `${String(bucket).slice(11, 13)}:00`;
+export const nameOf = (bucket, grain, locale) => (grain === 'hour' ? hourOf(bucket) : grain === 'day' ? formatDate(dayOf(bucket), locale) : formatBucket(bucket, grain, locale));
 /** What fits under a column. */
 export function shortOf(bucket, grain, language) {
+    if (grain === 'hour') return hourOf(bucket);
     const at = new Date(`${dayOf(bucket)}T12:00:00Z`);
     if (grain === 'month') return new Intl.DateTimeFormat(language === 'ar' ? 'ar-u-nu-latn' : 'en-GB', { month: language === 'ar' ? 'long' : 'short', timeZone: 'UTC' }).format(at);
 

@@ -4,24 +4,12 @@
  *
  * **The question.** Of all of these, how few carry most of the figure — and which few?
  *
- * **What leads.** The answer in a sentence, with the share class A carries set alone beside it: *"9 of 24 carry
- * 80.47% of what is measured."* A band of five equal boxes led this page before, one per class, and two of them were
- * a bare per-cent sign over a figure the engine deliberately does not state. A class is not a finding; the
- * concentration is.
+ * **What leads.** How few carry how much, in one drawing: everybody that was ranked stands above, the whole of the
+ * figure below, and each class is a band between the two (`abc/FewAndMuch`). Beside it stands the one that carries most.
  *
- * **What moves.**
- *
- * - The five boxes become **one line per class** under the lead — name, how many, what share, what it comes to —
- *   where the figures stand in one column and the two classes outside the share say so in words instead of printing
- *   a unit with nothing in front of it.
- * - The hand-drawn curve becomes **`charts/Bars`, ranked**: the same order, the same figures, each bar carrying its
- *   share, the largest eight at first and the rest behind a press. It is the product's own drawing, so it has the
- *   figure under the pointer, the table for whoever cannot see it, its own states, and a way to the entity's record
- *   where the reader may open one. The cumulative share, which is what made the old drawing a curve, is the column
- *   the table is read down and the figure the finding above states.
- * - The paragraph about what may be classified, and the seven paragraphs about how the classes are drawn, stand
- *   behind one mark each. Every sentence is kept.
- * - The class is a quiet word on the row, not a tinted chip on all twenty-four.
+ * Under them the ranking itself, each bar with its share, the largest eight at first; the classes with what they come to,
+ * where the two outside the share say so in words; and how the classes are drawn, behind one mark each. The cumulative
+ * share is a column of the table of the ranking. The class is a quiet word on the row, where it is not the usual one.
  *
  * A Pareto curve is the chart that most invites a lie, because a plausible-looking one can be drawn over a total that
  * should never have been added up. The engine refuses to classify anything it was unwilling to total — quantities in
@@ -40,10 +28,13 @@ import DateFilterSheet from '../components/DateFilterSheet.vue';
 import Bars from '../components/charts/Bars.vue';
 import FigureText from '../components/ui/FigureText.vue';
 import NoteMark from '../components/ui/NoteMark.vue';
-import LeadArea from '../components/layout/LeadArea.vue';
-import Sheet from '../components/layout/Sheet.vue';
-import SheetPart from '../components/layout/SheetPart.vue';
-import StateBlock from '../components/StateBlock.vue';
+import FewAndMuch from '../components/abc/FewAndMuch.vue';
+import Gripping from '../components/layout/Gripping.vue';
+import OpenableLink from '../components/legal/OpenableLink.vue';
+import PageComing from '../components/layout/PageComing.vue';
+import Piece from '../components/layout/Piece.vue';
+import Tile from '../components/layout/Tile.vue';
+import TileGrid from '../components/layout/TileGrid.vue';
 import UiSelect from '../components/UiSelect.vue';
 import BarField from '../components/frame/BarField.vue';
 import { abc as api } from '../api/endpoints.js';
@@ -134,11 +125,12 @@ const leadMetric = computed(() => (leading.value && leading.value.share !== null
     ? { state: 'ok', value: leading.value.share, decimals: 2 }
     : null));
 
-const facts = computed(() => (data.value ? [
-    { key: 'in', label: classLabel('a', leading.value), text: leading.value ? String(leading.value.count) : '—' },
-    { key: 'carries', label: t('abc.column.contribution'), metric: leading.value?.contribution },
-    { key: 'all', label: t('abc.rankedLabel'), text: t('abc.ofAll', { n: data.value.ranked_entities, total: data.value.entities }) },
-] : []));
+/** The classes that have a share of the whole, for the drawing. */
+const drawn = computed(() => spread.value.filter(({ share }) => share !== null).map((row) => ({ key: row.key, name: row.label, count: row.count, share: row.share, say: formatPercent(row.share, { locale: locale.value }) })));
+const nameOf = (list, value) => list.find((one) => one.value === value)?.label ?? '';
+const scope = computed(() => (data.value?.available ? t('abc.ofAll', { n: data.value.ranked_entities, total: data.value.entities }) : null));
+/** The one that carries most. */
+const top = computed(() => (data.value?.available ? entries.value.find((entry) => entry.share !== null && entry.share !== undefined) ?? null : null));
 
 function label(entry) {
     const labels = entry.labels ?? {};
@@ -219,80 +211,64 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
         <BarField :label="t('abc.metricLabel')"><UiSelect v-model="metric" :options="metrics" /></BarField>
         <BarField :label="t('abc.dimensionLabel')"><UiSelect v-model="dimension" :options="entities" /></BarField>
 
-        <StateBlock v-if="ranking.state.value !== 'ready' && ranking.state.value !== 'loading'" :state="ranking.state.value" page @retry="ranking.load()" />
+        <PageComing v-if="ranking.blocked.value || (ranking.state.value === 'loading' && !data)" :state="ranking.state.value" :rows="[150, 300]" @retry="ranking.load()" />
 
-        <template v-else>
-            <!--
-              The panel is named for what it holds and the figure leads; the sentence the answer allows stands under
-              the figure as a reading, never as the heading (SYSTEM.md, 28 December).
-            -->
-            <LeadArea
-                :label="t('abc.leadLabel')"
-                :metric="leadMetric"
-                kind="percent"
-                :statement="data?.available === false ? t('abc.unavailableTitle') : null"
-                :facts="data?.available ? facts : []"
-                :finding="finding"
-            >
+        <template v-else-if="data && data.available === false">
+            <Tile rank="lead" :title="t('abc.leadLabel')"><p class="said said--big">{{ t('abc.unavailableTitle') }}</p><p v-if="said(data, 'reason')" class="said">{{ said(data, 'reason') }}</p></Tile>
+        </template>
 
-                <Bars
-                    v-if="data?.available"
-                    :items="bars"
-                    :currency="currency"
-                    :decimals="decimals"
-                    :label="t('abc.ranked')"
-                    :first="8"
-                    :table="table"
-                    :state="ranking.state.value === 'loading' ? 'loading' : 'ready'"
-                    ranked
-                    shares
-                    bare
-                />
-            </LeadArea>
-
-            <Sheet>
-                <SheetPart :title="t('abc.spread')" beside>
-                    <!-- Each class on a line: how many are in it, what share of the figure it carries, and what that
-                         comes to. The two classes the engine keeps out of the denominator say so in words. -->
+        <template v-else-if="data">
+            <Gripping form="step" :rows="[156, 290]">
+                <template #lead="{ grips }">
+                    <Tile rank="lead" :grips="grips" :title="t('abc.leadLabel')" :period="scope">
+                        <p class="much big"><FigureText v-if="leadMetric" :metric="leadMetric" kind="percent" /><template v-else>–</template></p>
+                        <p class="said said--big">{{ finding }}</p>
+                        <FewAndMuch v-if="drawn.length" class="drawn" :classes="drawn" :label="t('abc.spread')" :of="[nameOf(entities, dimension), nameOf(metrics, metric)]" />
+                    </Tile>
+                </template>
+                <template v-if="top" #beside="{ grips }">
+                    <Piece as="section" hue="violet" class="top" :grips="grips" :aria-label="t('abc.largest')">
+                        <div class="top__who">
+                            <p class="top__label">{{ t('abc.largest') }}</p>
+                            <p class="top__name"><OpenableLink v-if="addressOf(top)" :to="addressOf(top)">{{ label(top) }}</OpenableLink><template v-else>{{ label(top) }}</template></p>
+                            <p class="top__label"><FigureText :metric="top.contribution" /></p>
+                        </div>
+                        <p class="top__share big"><FigureText :value="top.share" kind="percent" /></p>
+                    </Piece>
+                </template>
+                <Tile :title="t('abc.spread')">
                     <dl class="spread">
                         <div v-for="row in spread" :key="row.key">
-                            <dt>
-                                {{ row.label }}
-                                <span class="spread__count">{{ t('abc.inClass', { n: row.count }) }}</span>
-                            </dt>
-                            <dd class="figure-column">
-                                <span class="spread__share">
-                                    <FigureText v-if="row.share !== null" :value="row.share" kind="percent" />
-                                    <span v-else class="spread__outside">{{ t('abc.outsideShare') }}</span>
-                                </span>
-                                <span class="spread__money"><FigureText :metric="row.contribution" /></span>
+                            <dt><b>{{ row.label }}</b><span>{{ t('abc.inClass', { n: row.count }) }}</span></dt>
+                            <dd>
+                                <FigureText :metric="row.contribution" />
+                                <span v-if="row.share === null" class="spread__outside">{{ t('abc.outsideShare') }}</span>
+                                <FigureText v-else class="spread__outside" :value="row.share" kind="percent" />
                             </dd>
                         </div>
-                        <div class="spread--leads">
-                            <dt>{{ t('abc.total') }}</dt>
-                            <dd class="figure-column">
-                                <span class="spread__share" />
-                                <span class="spread__money"><FigureText :metric="data?.net_total" /></span>
-                            </dd>
-                        </div>
+                        <div class="spread--all"><dt><b>{{ t('abc.total') }}</b></dt><dd><FigureText :metric="data.net_total" /></dd></div>
                     </dl>
-                </SheetPart>
+                </Tile>
+            </Gripping>
 
-                <SheetPart :title="t('abc.boundaryTitle')" beside>
-                    <p class="said">{{ said(data?.thresholds, 'boundary') }}</p>
+            <TileGrid>
+                <Tile :title="t('abc.ranked')" :wide="8">
+                    <Bars
+                        :items="bars" :currency="currency" :decimals="decimals" :label="t('abc.ranked')" :first="8" :table="table" hue="violet"
+                        :state="ranking.state.value === 'loading' ? 'loading' : 'ready'" ranked shares bare
+                    />
+                </Tile>
+                <Tile rank="quiet" :title="t('abc.boundaryTitle')" :wide="4">
+                    <p class="said">{{ said(data.thresholds, 'boundary') }}</p>
                     <NoteMark :title="t('abc.classesMark')">
-                        <p v-for="row in catalogue" :key="row.class">
-                            <strong>{{ classLabel(row.class, row) }}</strong>
-                            <span class="said">{{ said(row, 'description') }}</span>
-                        </p>
+                        <p v-for="row in catalogue" :key="row.class"><strong>{{ classLabel(row.class, row) }}</strong> <span class="said">{{ said(row, 'description') }}</span></p>
                     </NoteMark>
                     <NoteMark :title="t('abc.basisMark')">
                         <p class="said">{{ said(data, 'basis') }}</p>
                         <p v-if="options.data.value?.meta" class="said">{{ said(options.data.value.meta, 'eligibility') }}</p>
                     </NoteMark>
-                </SheetPart>
-
-            </Sheet>
+                </Tile>
+            </TileGrid>
         </template>
 
         <DateFilterSheet :open="filterOpen" @close="filterOpen = false" />
@@ -300,16 +276,20 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
 </template>
 
 <style scoped>
-/* What the figure means, under it: a reading, not a heading. */
-.spread { display: grid; gap: var(--space-2); margin: 0; }
-.spread > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-4); }
-.spread dt { font-size: var(--type-1); color: var(--text-2); }
-.spread dd { display: flex; align-items: baseline; justify-content: flex-end; gap: var(--space-4); margin: 0; font-size: var(--type-2); }
-.spread__count { margin-inline-start: var(--space-2); font-size: var(--type-0); color: var(--text-3); }
-.spread__share { min-inline-size: 6ch; text-align: end; }
-.spread__money { min-inline-size: 12ch; text-align: end; }
-.spread__outside { font-size: var(--type-1); color: var(--text-3); }
-.spread--leads { padding-block-start: var(--space-2); border-block-start: 1px solid var(--line); }
-.spread--leads dt { color: var(--text); }
-.said { margin: 0; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); }
+.much { margin: 0; font-size: clamp(36px, 4.6vw, 66px); line-height: var(--leading-tight); }
+.said { margin: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); }
+.said--big { margin: var(--space-1) 0 var(--space-4); font-size: var(--type-2); }
+.drawn { margin-block-start: auto; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4) var(--space-5); }
+.top__label { margin: 0; font-size: var(--type-1); }
+.top__name { margin: 0; font-size: var(--type-3); font-weight: var(--weight-lead); }
+.top__name a { color: inherit; }
+.top__share { margin: 0; font-size: var(--type-6); line-height: var(--leading-tight); }
+.spread { display: grid; flex: 1; align-content: space-between; gap: var(--space-1); margin: 0; }
+.spread > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3); padding-block: var(--space-1); }
+.spread dt { display: grid; font-size: var(--type-1); }
+.spread dt b { font-weight: var(--weight-name); }
+.spread dt span, .spread__outside { font-size: var(--type-0); color: var(--text-3); }
+.spread dd { display: grid; justify-items: end; margin: 0; font-size: var(--type-2); }
+.spread--all { border-block-start: 1px solid var(--line); }
 </style>

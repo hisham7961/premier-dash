@@ -3,7 +3,8 @@
 import { computed } from 'vue';
 import ListNotes from '../ListNotes.vue';
 import NothingYet from '../NothingYet.vue';
-import PageSection from '../../PageSection.vue';
+import Tile from '../../layout/Tile.vue';
+import NoteLine from '../../ui/NoteLine.vue';
 import RefusalNote from '../RefusalNote.vue';
 import ResourceState from '../../ResourceState.vue';
 import RowList from '../RowList.vue';
@@ -58,11 +59,11 @@ async function make(kind) {
 </script>
 
 <template>
-  <PageSection :title="t('legal.closing.packages.title')" :subtitle="t('legal.closing.packages.note')">
+  <Tile :title="t('legal.closing.packages.title')" :wide="5">
     <ResourceState :resource="list" :rows="2">
       <div class="packages">
         <NothingYet v-if="rows.length === 0" :text="t('legal.closing.packages.none')" />
-        <RowList v-else :rows="rows">
+        <RowList bare v-else :rows="rows">
           <template #acts="{ row: { row } }">
             <UiButton v-if="row.download_url" variant="secondary" size="sm" :loading="fetching === row.id" @click="download(() => api.package(row.id), `${row.kind}.zip`, row.id)">{{ t('legal.closing.packages.download') }}</UiButton>
           </template>
@@ -74,7 +75,8 @@ async function make(kind) {
         </div>
       </div>
     </ResourceState>
-  </PageSection>
+    <NoteLine class="note-foot" :notes="[t('legal.closing.packages.note')]" />
+  </Tile>
 </template>
 
 <style scoped>

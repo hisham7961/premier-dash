@@ -5,7 +5,7 @@
  */
 import { computed } from 'vue';
 import LeftOut from './LeftOut.vue';
-import PageSection from '../../PageSection.vue';
+import Tile from '../../layout/Tile.vue';
 import { isolateFigures } from '../../figureText.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
 import { inLanguage, stretchLabel } from '../../../lib/legalAudit.js';
@@ -33,15 +33,17 @@ const words = computed(() => {
 </script>
 
 <template>
-  <PageSection :title="t('legal.audit.check.last')" :subtitle="when">
+  <Tile :title="t('legal.audit.check.last')">
     <div class="last">
+      <p v-if="when" class="last__when">{{ when }}</p>
       <p v-if="words">{{ isolateFigures(words) }}</p>
       <LeftOut v-if="said?.unjudged?.length > 0" :title="t('legal.audit.check.leftOut')" :notes="said.unjudged" />
     </div>
-  </PageSection>
+  </Tile>
 </template>
 
 <style scoped>
 .last { display: grid; gap: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); }
 .last p { margin: 0; max-width: 76ch; }
+.last .last__when { font-size: var(--type-2); font-weight: var(--weight-name); }
 </style>
