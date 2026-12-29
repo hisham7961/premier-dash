@@ -78,7 +78,7 @@ const noLonger = ({ id }) => dialog.ask({
         <span>{{ t('legal.books.months.year') }}</span>
         <UiSelect :model-value="meta.year" :options="meta.years.map((one) => ({ value: one, label: String(one) }))" @update:model-value="year = Number($event)" />
       </label>
-      <YearOfMonths v-if="rows.length > 0" v-slot="{ row }" :rows="rows" @opened="opened.add($event.key)">
+      <YearOfMonths v-if="rows.length > 0" v-slot="{ row }" :rows="rows" wrong-first @opened="opened.add($event.key)">
         <MonthEvidence v-if="opened.has(row.key)" :month="row.key" :rights="meta.rights" :expected="meta.expected" :accounts="meta.accounts" :currency="meta.currency" />
       </YearOfMonths>
       <p v-else class="complete__none">{{ t('legal.books.months.none') }}</p>

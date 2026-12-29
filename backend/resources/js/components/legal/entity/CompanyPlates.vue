@@ -51,7 +51,7 @@ const plate = (row) => ({
         <p class="place__count"><template v-if="place.standing > 0">{{ tn('legal.entities.group.registered', place.standing) }}</template><template v-if="place.standing > 0 && place.planned > 0">{{ locale === 'ar' ? '، ' : ', ' }}</template><template v-if="place.planned > 0">{{ tn('legal.entities.group.planned', place.planned) }}</template></p>
       </header>
       <ul class="place__plates">
-        <li v-for="row in place.rows" :key="row.id" class="plate" :class="{ 'plate--planned': row.kind === 'planned' }">
+        <li v-for="row in place.rows" :key="row.id" class="plate on-paper" :class="{ 'plate--planned': row.kind === 'planned' }">
           <Stretch class="plate__edge" :look="row.kind === 'planned' ? 'open' : 'full'" :hue="row.kind === 'planned' ? 'graphite' : 'sky'" :round="4" />
           <OpenableLink :to="partPath(row.id, 'standing')" class="plate__name"><bdi>{{ plate(row).name }}</bdi></OpenableLink>
           <div class="plate__state">
@@ -74,7 +74,7 @@ const plate = (row) => ({
 .place__name { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .place__count { margin: 0; font-size: var(--type-1); color: var(--text-2); line-height: var(--leading-body); }
 .place__plates { display: grid; grid-template-columns: repeat(var(--many), minmax(0, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.plate { position: relative; display: flex; flex-direction: column; gap: var(--space-3); min-block-size: 212px; padding: var(--space-5); border-radius: var(--corner-tile); background: linear-gradient(165deg, var(--fill-a), var(--fill-b)); box-shadow: inset 0 0 0 1px var(--lit-b), var(--sheet-shade); }
+.plate { position: relative; display: flex; flex-direction: column; gap: var(--space-3); min-block-size: 212px; padding: var(--space-5); }
 .plate__edge { inline-size: 44px; block-size: 8px; }
 .plate__name { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
 /* The whole plate is pressed; the ring of the keyboard goes round it. */

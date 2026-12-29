@@ -33,7 +33,7 @@ const number = computed(() => facts.value.find(({ key, value }) => key === 'regi
       <UiButton v-if="blanks.length > 0" size="sm" :loading="dialog.opening.value === 'fill-in'" @click="fillIn(company)">{{ t('legal.record.particulars.fillIn') }}</UiButton>
       <UiButton size="sm" :loading="dialog.opening.value === 'particulars'" @click="changeParticulars(company)">{{ t('legal.record.change') }}</UiButton>
     </template>
-    <div v-if="number" class="who__number"><p class="big"><bdi>{{ number.value }}</bdi></p><p>{{ number.label }}</p></div>
+    <div v-if="number" class="who__number"><p>{{ number.label }}</p><p class="big"><bdi>{{ number.value }}</bdi></p></div>
     <FactGrid class="who" :facts="facts.filter((fact) => fact !== number)" />
     <p v-if="unsaid.length > 0" class="who__blank">{{ t('legal.record.particulars.blank', { fields: formatList(unsaid, locale) }) }}</p>
     <!-- What the rules ask of its form is not among what an engagement opens. -->

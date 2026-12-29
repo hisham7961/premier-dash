@@ -157,7 +157,6 @@ function added(letter) {
         <AnswerLead :label="lead.label" :metric="lead.metric" :statement="lead.statement ?? null" :grips="grips">
           <template #answer>
             <p v-if="lead.note" class="line">{{ lead.note }}</p>
-            <StatusChip v-if="next?.severity" :tone="SEVERITY_TONES[next.severity]" :label="words.label('letters', 'severity_labels', next.severity)" />
           </template>
           <template v-if="next" #facts>
             <OpenableName :to="open(next)" class="next">
@@ -167,6 +166,7 @@ function added(letter) {
             <p v-if="every" class="line"><bdi>{{ companyOf(next, locale) }}</bdi></p>
             <p v-if="next.authority" class="line"><bdi>{{ nameOf(next.authority, locale) }}</bdi></p>
             <p class="line">{{ isolateFigures(t('legal.letter.deadline.by', { date: formatDate(next.deadline.on, locale) })) }}</p>
+            <StatusChip v-if="next.severity" :tone="SEVERITY_TONES[next.severity]" :label="words.label('letters', 'severity_labels', next.severity)" />
           </template>
           <template v-if="dated.length > 0" #default><DayLine :items="dated" :label="t('legal.letter.deadline.title')" :today="t('legal.folder.today')" :write="write" :height="220" /></template>
         </AnswerLead>

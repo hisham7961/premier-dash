@@ -286,7 +286,6 @@ export default {
             doesSend: 'The words are approved. Record here when and how it was sent.',
             doesDraft: 'One contract is made from this template, which stays as it is.',
             lacksMost: 'Lacks the most',
-            stillOpen: 'What is still open',
             beginHere: 'Begin here',
             allDone: 'Nothing is late',
             inMoney: 'The amounts',

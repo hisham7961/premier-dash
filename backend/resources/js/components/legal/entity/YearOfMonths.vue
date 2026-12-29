@@ -13,11 +13,14 @@ import { isolateFigures } from '../../figureText.js';
 const props = defineProps({
     /** `{ key: 'YYYY-MM', name, about?, state, tone }`, in any order. */
     rows: { type: Array, required: true },
+    /** The latest month that is not in order stands open, where what is wrong with it is what the page is asked. */
+    wrongFirst: { type: Boolean, default: false },
 });
 const emit = defineEmits(['opened']);
 
 const within = useId();
-const chosen = ref(null);
+const chosen = ref(props.wrongFirst ? [...props.rows].sort((a, b) => b.key.localeCompare(a.key)).find(({ tone }) => ['warning', 'danger'].includes(tone))?.key ?? null : null);
+if (chosen.value) emit('opened', props.rows.find(({ key }) => key === chosen.value));
 const LOOKS = { positive: { look: 'full', hue: 'teal' }, neutral: { look: 'full', hue: 'sky' }, info: { look: 'open', hue: 'sky' }, warning: { look: 'empty', hue: 'amber' }, danger: { look: 'full', hue: 'coral' } };
 const months = computed(() => [...props.rows].sort((a, b) => a.key.localeCompare(b.key)).map((row) => ({ ...row, ...LOOKS[row.tone] ?? LOOKS.neutral })));
 const open = computed(() => props.rows.find(({ key }) => key === chosen.value) ?? null);

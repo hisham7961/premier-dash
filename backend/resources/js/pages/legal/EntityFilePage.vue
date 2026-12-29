@@ -245,8 +245,7 @@ const ruled = computed(() => asks.value.places.flatMap((place) => place.duties.m
           <template #answer>
             <p v-if="isAsking || wrong.length > 0" class="file__body">{{ t(isAsking ? 'legal.fromFile.columns.body' : 'legal.fromFile.whole') }}</p>
             <template v-else-if="looked.may_be_taken_in && !isSaidAnew">
-              <p class="file__body">{{ t(`legal.fromFile.takeBody.${holds}`) }}</p>
-              <RefusalNote :reasons="refusals" />
+              <p class="file__body">{{ t(`legal.fromFile.takeBody.${holds}`) }}</p><RefusalNote :reasons="refusals" />
               <UiButton class="file__take" variant="primary" :loading="busy" @click="take">{{ t('legal.fromFile.take') }}</UiButton>
             </template>
           </template>
@@ -268,17 +267,17 @@ const ruled = computed(() => asks.value.places.flatMap((place) => place.duties.m
         </Paper>
       </template>
 
-      <Gripping form="step" :rows="[110, 150]">
+      <ResourceState :resource="needs" :rows="6"><Gripping form="step" :rows="[110, 150]">
         <template #lead="{ grips }">
           <AnswerLead :label="t(looked || taken ? 'legal.fromFile.another' : 'legal.fromFile.choose')" :grips="grips">
             <PlainForm :action="t('legal.fromFile.look')" :fields="fields" :send="look" :about="`${entityId}-${holds}`" />
           </AnswerLead>
         </template>
         <template #beside="{ grips }">
-          <Tile hue="sky" :title="t('legal.fromFile.everyRow')" :loading="asks === null" :wide="12" :grips="grips"><ul class="file__names"><li v-for="one in needed(true)" :key="one.key">{{ nameOf(one, locale) }}</li></ul></Tile>
+          <Tile hue="sky" :title="t('legal.fromFile.everyRow')" :wide="12" :grips="grips"><ul class="file__names"><li v-for="one in needed(true)" :key="one.key">{{ nameOf(one, locale) }}</li></ul></Tile>
         </template>
-        <Tile :title="t('legal.fromFile.whereItApplies')" :loading="asks === null" :wide="12"><ul class="file__names"><li v-for="one in needed(false)" :key="one.key">{{ nameOf(one, locale) }}</li></ul></Tile>
-      </Gripping>
+        <Tile :title="t('legal.fromFile.whereItApplies')" :wide="12"><ul class="file__names"><li v-for="one in needed(false)" :key="one.key">{{ nameOf(one, locale) }}</li></ul></Tile>
+      </Gripping></ResourceState>
       <ListNotes :notes="[t('legal.fromFile.needsBody')]" />
       <Paper v-if="asks && holds === 'facts'" :title="t('legal.fromFile.kinds')" :subtitle="t('legal.fromFile.kindsBody')">
         <OpeningRows v-slot="{ row }" class="opening--two" :rows="kinds"><FactList :facts="row.facts" /></OpeningRows>
@@ -299,7 +298,7 @@ const ruled = computed(() => asks.value.places.flatMap((place) => place.duties.m
         </Paper>
       </template>
       <template v-if="asks && holds === 'duties'">
-        <Paper :title="t('legal.fromFile.subjects')"><p class="file__more">{{ namesOf(asks.subjects) }}</p></Paper>
+        <Paper :title="t('legal.fromFile.subjects')">{{ namesOf(asks.subjects) }}</Paper>
         <Paper :title="t('legal.fromFile.ruled')" :subtitle="t('legal.fromFile.ruledBody')">
           <DataTable v-if="ruled.length > 0" :columns="ruledColumns" :rows="ruled">
             <template #cell-period="{ value }"><bdi data-code>{{ value }}</bdi></template>

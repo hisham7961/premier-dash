@@ -26,7 +26,7 @@ provide('table.named', { 'aria-labelledby': heading });
 </script>
 
 <template>
-  <section class="paper" :class="{ 'paper--slim': slim, 'paper--framed': framed }" :aria-labelledby="heading">
+  <section class="paper on-paper" :class="{ 'paper--slim': slim, 'paper--framed': framed }" :aria-labelledby="heading">
     <header class="paper__head" :class="{ 'paper__head--quiet': quiet }">
       <component :is="`h${level}`" :id="heading" class="paper__title" :class="{ 'sr-only': quiet }">{{ title }}</component>
       <div class="paper__acts"><slot name="actions" /></div>
@@ -40,8 +40,7 @@ provide('table.named', { 'aria-labelledby': heading });
 .paper {
     --control-ground: var(--up); --table-inset: 0px; --table-ground: transparent; --surface: transparent;
     container-type: inline-size;
-    display: flex; flex-direction: column; min-width: 0; padding: var(--space-4) var(--space-5) var(--space-5);
-    background: linear-gradient(165deg, var(--fill-a), var(--fill-b)); border-radius: var(--corner-tile); box-shadow: inset 0 0 0 1px var(--lit-b), var(--sheet-shade); color: var(--text);
+    display: flex; flex-direction: column; padding: var(--space-4) var(--space-5) var(--space-5);
 }
 .paper__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-3); min-block-size: 36px; }
 .paper__head--quiet:not(:has(.paper__acts > *)) { display: none; }

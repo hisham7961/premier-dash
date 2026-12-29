@@ -142,7 +142,7 @@ const transfer = () => dialog.ask(async () => {
 .owners :deep(.owners__band) { block-size: 92px; }
 .owners :deep(.owners__names) { margin-block-start: var(--space-5); gap: var(--space-2); font-size: var(--type-2); }
 .owners :deep(.owners__names b) { font-size: var(--figure-small); }
-.money { margin: 0; font-size: var(--figure-big, var(--type-5)); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.money { margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .says { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .lines { margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
 .lines li { display: flex; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-1); }

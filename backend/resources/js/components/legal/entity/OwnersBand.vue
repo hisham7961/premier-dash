@@ -6,6 +6,7 @@
  * It stands on a block or a plain piece and takes its ink: the largest holding is the fullest.
  */
 import { computed } from 'vue';
+import Stretch from '../../marks/Stretch.vue';
 import { isolateFigures } from '../../figureText.js';
 import { nameIn } from '../../../lib/legalRisk.js';
 import { isWithheld, percentage } from '../../../lib/entityWords.js';
@@ -47,7 +48,7 @@ const told = computed(() => (props.register === null || props.register.state ===
       <p v-if="one.name" class="owners__class"><bdi>{{ one.name }}</bdi></p>
       <div class="owners__band" aria-hidden="true">
         <i v-for="holder in one.holders" :key="holder.key" class="owners__part" :style="{ inlineSize: `${holder.wide}%`, opacity: holder.weak / 100 }" />
-        <svg v-if="one.rest" class="owners__open"><rect width="100%" height="100%" rx="14" fill="url(#hatch-plain)" /></svg>
+        <Stretch v-if="one.rest" class="owners__open" look="unknown" hue="chalk" />
       </div>
       <ul class="owners__names">
         <li v-for="holder in one.holders" :key="holder.key"><bdi>{{ holder.name }}</bdi><b class="num">{{ holder.share }}</b></li>

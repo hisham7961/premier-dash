@@ -47,7 +47,7 @@ const flags = computed(() => props.marks.filter(({ on }) => on > first.value && 
       <Stretch v-if="left > 0" class="life__part" :hue="hue" :style="{ insetInlineStart: `calc(${spent}% + 3px)`, inlineSize: `calc(${at(to) - spent}% - 3px)` }" />
       <Stretch v-if="left < 0" class="life__part" hue="coral" :style="{ insetInlineStart: `calc(${spent}% + 3px)`, inlineSize: `calc(${at(shown) - spent}% - 3px)` }" />
       <i v-for="one in flags" :key="one.key" class="life__flag" :style="{ insetInlineStart: `${one.at}%` }" />
-      <i class="life__now" :style="{ insetInlineStart: `${at(shown)}%` }" />
+      <i class="life__now" :style="{ insetInlineStart: `calc(${at(shown)}% - 3px)` }" />
     </div>
     <dl class="life__days">
       <div v-if="from"><dt>{{ firstName ?? t('legal.folder.issuedOn') }}</dt><dd>{{ isolateFigures(formatDate(from, locale)) }}</dd></div>
@@ -60,7 +60,7 @@ const flags = computed(() => props.marks.filter(({ on }) => on > first.value && 
 <style scoped>
 .life__band { position: relative; block-size: 64px; }
 .life__part { position: absolute; inset-block: 8px; block-size: 48px; }
-.life__now { position: absolute; inset-block: 0; inline-size: 6px; margin-inline-start: -3px; border-radius: var(--corner-pill); background: var(--signal-ink); box-shadow: 0 0 0 3px var(--fill-b); }
+.life__now { position: absolute; inset-block: 0; inline-size: 6px; border-radius: var(--corner-pill); background: var(--signal-ink); box-shadow: 0 0 0 3px var(--fill-b); }
 .life__flag { position: absolute; inset-block: 4px; inline-size: 3px; margin-inline-start: -1px; border-radius: var(--corner-pill); background: var(--text); }
 .life__days { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2) var(--space-5); margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .life__days dt { color: var(--text-3); }

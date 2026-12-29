@@ -49,7 +49,7 @@ const number = (value) => formatNumber(value, { locale: locale.value });
       </div>
       <div class="rooms__way" aria-hidden="true">
         <Stretch class="rooms__band" :look="look" :hue="hue" :style="place" />
-        <i class="rooms__now" :style="{ insetInlineStart: `${at(today)}%` }" />
+        <i class="rooms__now" :style="{ insetInlineStart: `calc(${at(today)}% - 2px)` }" />
       </div>
       <dl class="rooms__facts">
         <div><dt class="sr-only">{{ t('legal.room.state') }}</dt><dd><b>{{ says(room) }}</b></dd></div>
@@ -69,7 +69,7 @@ const number = (value) => formatNumber(value, { locale: locale.value });
 .rooms__name:hover { text-decoration: underline; }
 .rooms__way { position: relative; block-size: 44px; align-self: center; }
 .rooms__band { position: absolute; inset-block: 6px; block-size: 32px; }
-.rooms__now { position: absolute; inset-block: 0; inline-size: 4px; margin-inline-start: -2px; border-radius: var(--corner-pill); background: var(--signal-ink); box-shadow: 0 0 0 2px var(--fill-b); }
+.rooms__now { position: absolute; inset-block: 0; inline-size: 4px; border-radius: var(--corner-pill); background: var(--signal-ink); box-shadow: 0 0 0 2px var(--fill-b); }
 .rooms__facts { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .rooms__facts > div { display: flex; gap: var(--space-1); }
 .rooms__facts dt { color: var(--text-3); }

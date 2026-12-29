@@ -105,7 +105,7 @@ const notes = computed(() => [
       <template v-else>
         <Gripping v-if="openLines.length > 0" form="step" :rows="[110, 260]" :wide="8">
           <template #lead="{ grips }">
-            <AnswerLead :label="t('legal.folder.stillOpen')" :grips="grips"><OpenByEntity :lines="openLines" :entities="entities" :to-figure="toFigure" /></AnswerLead>
+            <AnswerLead :label="t('legal.crossBorder.compare.title')" :why="inLocale(meta, 'note', locale)" :grips="grips"><OpenByEntity :lines="openLines" :entities="entities" :to-figure="toFigure" /></AnswerLead>
           </template>
           <template #beside="{ grips }">
             <Tile v-if="first" rank="signal" :title="t('legal.folder.beginHere')" :wide="12" :grips="grips">
@@ -116,7 +116,7 @@ const notes = computed(() => [
           </template>
         </Gripping>
 
-        <Paper :title="t(openLines.length > 0 ? 'legal.folder.inMoney' : 'legal.crossBorder.compare.title')" :subtitle="inLocale(meta, 'note', locale)" framed>
+        <Paper :title="t(openLines.length > 0 ? 'legal.folder.inMoney' : 'legal.crossBorder.compare.title')" :subtitle="openLines.length > 0 ? null : inLocale(meta, 'note', locale)" framed>
           <EntityColumns v-if="moneyLines.length > 0" :heading="filingPeriodLabel(period, t)" :lines="moneyLines" :entities="entities" :to-figure="toFigure" />
           <p v-else class="none">{{ filingPeriodLabel(period, t) }}</p>
         </Paper>
