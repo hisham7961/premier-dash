@@ -62,9 +62,9 @@ const form = computed(() => (stands.value ? 'step' : 'plain'));
 <template>
   <section class="opening" :class="{ 'says-once': areEstimates }" :aria-labelledby="heading">
     <h2 :id="heading" class="sr-only">{{ sentenceOf(opening.figures.title, locale) }}</h2>
-    <Gripping :form="form" :wide="7" :rows="[216, 196]">
+    <Gripping :form="form" :wide="7" :rows="opening.drawing || opening.needs ? [216, 196] : [140, 124]">
       <template #lead="{ grips }">
-        <Tile rank="lead" :title="lead.label" :to="lead.link" :wide="12" :grips="grips" class="opening__lead">
+        <Tile rank="lead" :title="lead.label" :to="lead.link" :wide="12" :grips="grips" :class="['opening__lead', { 'opening__lead--bare': !opening.drawing && !opening.needs }]">
           <div class="opening__top">
             <div class="opening__answer">
               <p class="opening__figure big" :class="{ 'opening__figure--long': lead.signs > 11, 'opening__figure--between': lead.value?.state === 'range' }"><BigFigure :metric="lead.value" /></p>
@@ -100,6 +100,8 @@ const form = computed(() => (stands.value ? 'step' : 'plain'));
 /* How wide a piece asks to be is for a grid of twelve. */
 .opening > .opening__band { grid-column: auto; }
 .opening__lead { container-type: inline-size; }
+/* Nothing is drawn for this reader or these days: the figure stands at the foot of a lower piece. */
+.opening__lead--bare .opening__top { margin-block-start: auto; }
 .opening__top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-4) var(--space-6); }
 .opening__answer { flex: 1 0 auto; max-inline-size: 100%; }
 .opening__figure { margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); white-space: nowrap; }
