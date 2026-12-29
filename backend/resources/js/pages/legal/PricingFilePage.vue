@@ -9,18 +9,22 @@
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import ApprovalStep from '../../components/legal/ApprovalStep.vue';
-import BoxedRegion from '../../components/legal/BoxedRegion.vue';
 import CrossBorderTabs from '../../components/legal/crossBorder/CrossBorderTabs.vue';
 import DataTable from '../../components/DataTable.vue';
 import FactList from '../../components/legal/FactList.vue';
+import LeadArea from '../../components/layout/LeadArea.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import MoneyText from '../../components/MoneyText.vue';
+import NoteLine from '../../components/ui/NoteLine.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
-import PageSection from '../../components/PageSection.vue';
 import RecordState from '../../components/legal/RecordState.vue';
-import StandingLead from '../../components/legal/StandingLead.vue';
+import ResultInRange from '../../components/legal/crossBorder/ResultInRange.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
+import SoldAndBought from '../../components/legal/crossBorder/SoldAndBought.vue';
+import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
 import { crossBorder as api } from '../../api/endpoints.js';
 import { useDialog } from '../../composables/useDialog.js';
@@ -30,7 +34,7 @@ import { useI18n } from '../../i18n/index.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
-import { PRICING_TONES, asFigure, measured } from '../../lib/crossBorder.js';
+import { asFigure, measured } from '../../lib/crossBorder.js';
 import { formatDate, formatDateRange, formatNumber } from '../../lib/format.js';
 
 const route = useRoute();
@@ -61,29 +65,19 @@ const signed = computed(() => {
 
     return `${word('version', { n: formatNumber(version, { locale: locale.value }) })}. ${by}`;
 });
-const notes = computed(() => [
+/** What keeps it from being approved as it stands. */
+const stops = computed(() => [
     paper.value.has_drifted ? word('drifted') : null,
     paper.value.state === 'draft' && paper.value.rules.length === 0 ? word('noRules') : null,
-    inLocale(resource.data.value.meta, 'note', locale.value),
 ].filter(Boolean));
 
-const facts = computed(() => [
+const stated = (value) => value ?? word('notStated');
+const argument = computed(() => [
     // An agreement whose name this reader is not told is said by its kind, which is what the file is filed under.
     { key: 'about', label: word('about'), value: paper.value.arrangement ? paper.value.arrangement.title ?? category.value : word('onDealings') },
-    { key: 'period', label: word('period'), value: formatDateRange(paper.value.period_from, paper.value.period_to, locale.value) },
-]);
-
-const stated = (value) => value ?? word('notStated');
-const range = computed(() => (paper.value.range_low === null || paper.value.range_high === null ? null : word('rangeText', {
-    low: measured(paper.value.range_low, paper.value.range_unit), high: measured(paper.value.range_high, paper.value.range_unit),
-})));
-const argument = computed(() => [
     { key: 'method', label: word('methodLabel'), value: stated(paper.value.method && word(`method.${paper.value.method}`)), note: paper.value.method_reason && asWritten(paper.value.method_reason) },
     { key: 'tested', label: word('testedLabel'), value: stated(paper.value.tested_party && word(`tested.${paper.value.tested_party}`)) },
     { key: 'benchmark', label: word('benchmark'), value: stated(paper.value.benchmark_source), note: paper.value.benchmark_document && (paper.value.benchmark_document.masked ? t('legal.shared.withheld') : asWritten(inLocale(paper.value.benchmark_document, 'title', locale.value))) },
-    { key: 'range', label: word('range'), value: stated(range.value), sentence: true },
-    { key: 'result', label: word('result'), value: stated(measured(paper.value.tested_result, paper.value.range_unit)) },
-    { key: 'conclusion', label: word('conclusion'), value: stated(paper.value.conclusion) },
 ]);
 
 const columns = computed(() => [
@@ -96,8 +90,8 @@ const columns = computed(() => [
 const priced = computed(() => paper.value.transactions.map((row, index) => ({ ...row, key: `${row.what}-${row.id}-${index}` })));
 const totals = computed(() => (paper.value.totals ?? []).map((row) => ({
     key: `${row.flow}-${row.currency}`,
-    label: t(`legal.crossBorder.flow.${row.flow}`),
-    value: tn('legal.crossBorder.ledger.is', row.count),
+    name: t(`legal.crossBorder.flow.${row.flow}`),
+    says: tn('legal.crossBorder.ledger.is', row.count),
     amount: row.amount,
 })));
 const below = computed(() => [
@@ -116,21 +110,49 @@ const below = computed(() => [
     <CrossBorderTabs />
 
     <RecordState :resource="resource" :title="word('missingTitle')" :body="word('missingBody')">
-      <StandingLead :label="t('legal.shared.standing')" :standing="word(`state.${paper.state}`)" :tone="PRICING_TONES[paper.state]" :why="signed" :notes="notes">
-        <FactList :facts="facts" />
-        <template #answer>
-          <div v-if="paper.state === 'draft'" class="step">
-            <ApprovalStep :approval="paper.approval" :may="paper.approval ? auth.can('tax.review_calculations') : mayWrite" :action="word('approve')" @ask="acts.ask(paper)" @carry-out="acts.approve(paper)" />
-          </div>
+      <LeadArea form="step" :class="{ result: paper.tested_result !== null }" :label="word('result')" :period="formatDateRange(paper.period_from, paper.period_to, locale)" :statement="measured(paper.tested_result, paper.range_unit) ?? word('notStated')">
+        <ResultInRange :file="paper" />
+        <template #beside="{ grips }">
+          <Tile :rank="paper.state === 'draft' ? 'signal' : null" :hue="paper.state === 'draft' ? null : 'graphite'" :title="t('legal.shared.standing')" :grips="grips">
+            <p class="large">{{ word(`state.${paper.state}`) }}</p>
+            <p class="says">{{ isolateFigures(signed) }}</p>
+            <p v-for="note in stops" :key="note" class="says strong">{{ note }}</p>
+            <div v-if="paper.state === 'draft'" class="step">
+              <ApprovalStep :approval="paper.approval" :may="paper.approval ? auth.can('tax.review_calculations') : mayWrite" :action="word('approve')" @ask="acts.ask(paper)" @carry-out="acts.approve(paper)" />
+            </div>
+          </Tile>
         </template>
-      </StandingLead>
+        <template #others>
+          <Tile :title="word('conclusion')" hue="sky"><p class="concluded"><bdi>{{ stated(paper.conclusion) }}</bdi></p></Tile>
+        </template>
+      </LeadArea>
+      <NoteLine marked :notes="[inLocale(resource.data.value.meta, 'note', locale)]" />
 
-      <PageSection :title="word('argument')">
-        <BoxedRegion><FactList :facts="argument" /></BoxedRegion>
-      </PageSection>
+      <Sheet :title="word('argument')">
+        <SheetPart><FactList :facts="argument" /></SheetPart>
+        <SheetPart v-if="paper.rules.length > 0" :title="word('rules')">
+          <ul class="rules">
+            <li v-for="rule in paper.rules" :key="rule.rule_version_id">
+              <bdi>{{ inLocale(rule, 'title', locale) }}</bdi>
+              <span class="under">{{ isolateFigures(t('legal.crossBorder.answer.ruleIn', { place: inLocale(paper.jurisdiction, 'name', locale), v: asWritten(rule.version_label) })) }}</span>
+              <span class="under">{{ t(`legal.crossBorder.answer.outcome.${rule.says}`) }}</span>
+            </li>
+          </ul>
+        </SheetPart>
+        <SheetPart v-if="paper.versions.length > 1" :title="word('versions')">
+          <ul class="versions">
+            <li v-for="one in paper.versions" :key="one.id">
+              <router-link v-if="one.id !== paper.id" :to="`/legal/cross-border/transfer-pricing/${one.id}`">{{ isolateFigures(word('version', { n: one.version })) }}</router-link>
+              <strong v-else>{{ isolateFigures(word('version', { n: one.version })) }}</strong>
+              {{ word(`state.${one.state}`) }}
+            </li>
+          </ul>
+        </SheetPart>
+      </Sheet>
 
-      <PageSection :title="word('transactions')" :framed="priced.length > 0">
-        <template v-if="priced.length > 0">
+      <Sheet :title="word('transactions')">
+        <SheetPart v-if="totals.length > 0"><SoldAndBought :flows="totals" /></SheetPart>
+        <SheetPart v-if="priced.length > 0" flush>
           <DataTable :columns="columns" :rows="priced" row-key="key">
             <template #cell-name="{ row }">
               <router-link v-if="row.what === 'document'" :to="{ path: `/legal/cross-border/documents/${row.id}`, query: { entity: entityId } }" class="name"><bdi>{{ row.name }}</bdi></router-link>
@@ -143,38 +165,10 @@ const below = computed(() => [
               <span v-else class="under">{{ t('legal.shared.withheld') }}</span>
             </template>
           </DataTable>
-        </template>
-        <NothingYet v-else :text="word('noTransactions')" />
-      </PageSection>
-      <ul v-if="totals.length > 0" class="totals">
-        <li v-for="row in totals" :key="row.key">
-          <span>{{ row.label }} <span class="under">{{ isolateFigures(row.value) }}</span></span>
-          <MoneyText :metric="asFigure(row.amount)" />
-        </li>
-      </ul>
-      <ListNotes :notes="below" />
-
-      <PageSection v-if="paper.rules.length > 0" :title="word('rules')">
-        <BoxedRegion>
-          <ul class="rules">
-            <li v-for="rule in paper.rules" :key="rule.rule_version_id">
-              <bdi>{{ inLocale(rule, 'title', locale) }}</bdi>
-              <span class="under">{{ isolateFigures(t('legal.crossBorder.answer.ruleIn', { place: inLocale(paper.jurisdiction, 'name', locale), v: asWritten(rule.version_label) })) }}</span>
-              <span class="under">{{ t(`legal.crossBorder.answer.outcome.${rule.says}`) }}</span>
-            </li>
-          </ul>
-        </BoxedRegion>
-      </PageSection>
-
-      <PageSection v-if="paper.versions.length > 1" :title="word('versions')">
-        <ul class="versions">
-          <li v-for="one in paper.versions" :key="one.id">
-            <router-link v-if="one.id !== paper.id" :to="`/legal/cross-border/transfer-pricing/${one.id}`">{{ isolateFigures(word('version', { n: one.version })) }}</router-link>
-            <strong v-else>{{ isolateFigures(word('version', { n: one.version })) }}</strong>
-            {{ word(`state.${one.state}`) }}
-          </li>
-        </ul>
-      </PageSection>
+        </SheetPart>
+        <SheetPart v-else><NothingYet :text="word('noTransactions')" /></SheetPart>
+        <template v-if="below.length > 0" #foot><ListNotes :notes="below" /></template>
+      </Sheet>
     </RecordState>
 
     <LegalDialog :dialog="dialog" />
@@ -182,15 +176,19 @@ const below = computed(() => [
 </template>
 
 <style scoped>
-.step { margin-block-start: var(--space-3); }
-.name { color: var(--text); font-weight: 500; text-decoration: none; }
-.name:hover { color: var(--brand-ink); text-decoration: underline; }
-.under { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
-.totals, .rules, .versions { margin: 0; padding: 0; list-style: none; }
-.totals { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); font-size: var(--type-1); }
-.totals li { display: flex; align-items: baseline; gap: var(--space-3); }
+/* The answer is a figure here, written in the unit it was measured in, and so stands as large as one. */
+.result :deep(.area__figure--words) { font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.large { margin: 0; font-size: var(--figure-small); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.says { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.strong { font-weight: var(--weight-name); }
+.concluded { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.step { margin-block-start: auto; padding-block-start: var(--space-3); }
+.name { color: var(--text); font-weight: var(--weight-name); text-decoration: none; }
+.name:hover { text-decoration: underline; }
+.under { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-2); }
+.rules, .versions { margin: 0; padding: 0; list-style: none; }
 .rules li { padding-block: var(--space-2); font-size: var(--type-1); }
-.rules li + li { border-block-start: 1px solid var(--border); }
-.versions { display: grid; gap: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.versions a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.rules li + li { border-block-start: 1px solid var(--line); }
+.versions { display: grid; gap: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.versions a { font-weight: var(--weight-name); color: inherit; text-decoration-line: underline; }
 </style>
