@@ -13,6 +13,8 @@
  * belongs. `figureOf` returns both parts, whichever shape arrived.
  */
 
+import { hueOfMetric } from './analysis.js';
+
 /** Which view `AnalysisView` should draw for a widget kind. */
 const VIEWS = {
     line_chart: 'line',
@@ -92,6 +94,66 @@ const PANEL_ROUTES = {
 
 export function panelRoute(source) {
     return PANEL_ROUTES[source] ?? null;
+}
+
+/** The mark of the page a panel is about, and the hue of its matter. */
+const PAGES = {
+    financial_summary: ['finance', 'finance', 'violet'],
+    subscription_metrics: ['subscriptions.movement', 'subscriptions', 'orchid'],
+    forecast: ['analytics.forecast', 'outlook', 'sky'],
+    cash_flow_forecast: ['cash-flow.statement', 'cash', 'azure'],
+    abc_analysis: ['analytics.abc', 'abc', 'violet'],
+    smart_reorder: ['analytics.reorder', 'reorder', 'amber'],
+    data_quality: ['admin.data-quality', 'quality', 'teal'],
+    insights: ['insights', 'insights', 'lime'],
+    expense_analysis: ['finance.expenses', 'expenses', 'coral'],
+    target_achievement: ['targets', 'targets', 'violet'],
+    legal_standing: ['legal.control-tower', 'legal', null],
+    strategy_tower: ['strategy.control-tower', 'strategy', null],
+    enterprise_view: ['enterprise.view', 'enterprise', null],
+};
+export const markOf = (kind) => PAGES[kind]?.[1] ?? null;
+export const sourceOf = (kind) => PAGES[kind]?.[0] ?? null;
+
+/** Matters that stand as whole blocks of colour at once on one dashboard. */
+const MOST_BLOCKS = 4;
+
+/**
+ * What each part of a dashboard wears, in its order. The first drawing leads and stands on ink. A figure, or the way to a page,
+ * wears the hue of its matter where it is the first of that matter, so that a dashboard of ten figures is not ten blocks of colour.
+ */
+export function dressOf(widgets) {
+    const worn = new Set();
+    let hasLead = false;
+
+    return widgets.map((widget) => {
+        if (widget.state === 'ok' && isChart(widget.kind) && !hasLead) {
+            hasLead = true;
+            return { rank: 'lead', hue: null };
+        }
+        const first = widget.meta?.definitions?.find(({ id }) => id === metricsOf(widget)[0]);
+        const hue = widget.state === 'ok' && widget.kind === 'kpi' ? hueOfMetric(first) : widget.state === 'panel' ? PAGES[widget.kind]?.[2] ?? null : null;
+        if (!hue || worn.has(hue) || worn.size >= MOST_BLOCKS) return { rank: null, hue: null };
+        worn.add(hue);
+
+        return { rank: null, hue };
+    });
+}
+
+/** What a part asks, without where it stands and what it is called: two that ask the same have the same answer. */
+export const questionOf = ({ kind, metrics, dimensions, grain, compare, tax, currency, limit, sort, direction, range }) => JSON.stringify([metrics ?? [], dimensions ?? [], grain ?? null, compare ?? 'none', tax ?? null, currency ?? null, limit ?? 10, sort ?? null, sort ? direction ?? 'desc' : null, range?.preset ?? null, isFigure(kind)]);
+
+/** The same question for the page where questions are put, over the days and companies of the page unless the part has its own. */
+export function askOf(widget, page, company = null) {
+    const ask = { ...page, metrics: widget.metrics ?? [], dimensions: widget.dimensions ?? [], limit: widget.limit ?? 10, totals: true };
+    ['grain', 'tax', 'sort', 'currency'].forEach((key) => { if (widget[key] !== null && widget[key] !== undefined) ask[key] = widget[key]; });
+    if (widget.sort) ask.direction = widget.direction ?? 'desc';
+    if (widget.compare && widget.compare !== 'none') ask.compare = widget.compare;
+    else delete ask.compare;
+    if (widget.range?.preset) { ask.range = widget.range.preset; delete ask.start; delete ask.end; }
+    if (company !== null) ask.companies = [company];
+
+    return ask;
 }
 
 /** The grid span a widget asks for, clamped to what the grid actually has. */
