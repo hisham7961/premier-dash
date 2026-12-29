@@ -8,15 +8,21 @@
  * The list is filtered server-side to what the caller may see, so it never describes a
  * figure their role hides.
  *
- * The names stand in one list and each opens on its own explanation, because somebody comes here for
- * one figure and not to read them all. A search that leaves a few opens them.
+ * Somebody comes here for one figure and not to read them all: the names stand in a list, and beside it
+ * the one that is chosen, how it is worked out first and large, then what it is read from, then when it is
+ * not given. The address names it, so that a definition can be sent.
  */
 import { computed, onMounted, ref } from 'vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
-import OpeningRows from '../components/legal/OpeningRows.vue';
+import ListAndReading from '../components/layout/ListAndReading.vue';
+import NoteLine from '../components/ui/NoteLine.vue';
+import PageComing from '../components/layout/PageComing.vue';
+import Piece from '../components/layout/Piece.vue';
+import Tile from '../components/layout/Tile.vue';
+import UiIcon from '../components/UiIcon.vue';
+import { useInAddress } from '../composables/useInAddress.js';
 import UiInput from '../components/UiInput.vue';
-import AlertBanner from '../components/AlertBanner.vue';
 import StateBlock from '../components/StateBlock.vue';
 import { analytics } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
@@ -39,17 +45,24 @@ const entries = computed(() => {
     );
 });
 
-const FEW = 3;
-const rows = computed(() => entries.value.map((entry) => ({ key: entry.key, name: say(entry, 'name'), open: entries.value.length <= FEW, entry })));
+const open = useInAddress('open');
 const meta = computed(() => data.value?.meta ?? null);
 
-const FIELDS = [
-    { key: 'source', label: 'source' },
-    { key: 'formula', label: 'formula' },
-    { key: 'date_basis', label: 'dateBasis', nowrap: true },
-    { key: 'currency', label: 'currency' },
-    { key: 'unavailable_when', label: 'unavailableWhen' },
+/** What it is read from, in the order it is worked out in. */
+const FROM = [
+    { key: 'source', label: 'source', icon: 'ledger' },
+    { key: 'date_basis', label: 'dateBasis', icon: 'calendar' },
+    { key: 'currency', label: 'currency', icon: 'cash' },
 ];
+/** The hue of the matter a figure is of, the same as on the page that shows it. */
+const HUES = {
+    violet: ['confirmed_orders', 'order_count', 'average_order_value', 'net_invoiced_sales', 'ledger_revenue', 'gross_profit', 'gross_margin_percent', 'operating_profit', 'net_profit'],
+    coral: ['credit_notes', 'cost_of_sales', 'operating_expenses', 'unclassified_expenses', 'payables'],
+    azure: ['collections', 'receivables', 'receivables_ageing', 'cash_position'],
+    orchid: ['active_customers', 'new_vs_returning'],
+    amber: ['stock_value', 'estimated_stock_value'],
+};
+const hueOf = (entry) => Object.keys(HUES).find((hue) => HUES[hue].includes(entry.key)) ?? 'petrol';
 
 /*
  * Every field is carried in both languages. Where a translation is missing the English is
@@ -64,67 +77,57 @@ onMounted(load);
     <PageBody>
         <PageHeader :title="t('definitions.title')" :subtitle="t('definitions.intro')" />
 
-        <AlertBanner
-            v-if="meta"
-            tone="info"
-            :body="locale === 'ar' ? meta.note_ar : meta.note"
-        />
+        <PageComing v-if="blocked || (state === 'loading' && !data)" :state="state" :wide="5" :rows="[420, 200]" @retry="load" />
 
-        <div class="find"><UiInput v-model="search" :placeholder="t('app.search')" :aria-label="t('app.search')" /></div>
+        <div v-else class="defs">
+            <ListAndReading v-model:chosen="open" :items="entries" :label="t('definitions.title')" :key-of="(entry) => entry.key" :name-of="(entry) => say(entry, 'name')">
+                <template #bar><UiInput v-model="search" type="search" :placeholder="t('app.search')" :aria-label="t('app.search')" /></template>
+                <template #item="{ item }"><span class="name"><i :class="`hue-${hueOf(item)}`" aria-hidden="true" />{{ say(item, 'name') }}</span></template>
+                <template #nothing><StateBlock state="empty" :retryable="false" /></template>
 
-        <StateBlock v-if="blocked" :state="state" @retry="load" />
-        <StateBlock v-else-if="state === 'loading' && !entries.length" state="loading" :rows="6" />
-        <StateBlock v-else-if="state === 'ready' && !entries.length" state="empty" :retryable="false" />
-
-        <OpeningRows v-else v-slot="{ row: { entry } }" :rows="rows">
-            <p class="t-body-sm key mono">{{ entry.key }}</p>
-
-            <dl class="def">
-                <template v-for="field in FIELDS" :key="field.key">
-                    <dt v-if="say(entry, field.key)">{{ t(`definitions.${field.label}`) }}</dt>
-                    <!-- dir="auto" so an English sentence inside the Arabic page keeps its own
-                         punctuation at its own end. -->
-                    <!-- Where a figure comes from is told with the name Odoo gives its table, for whoever looks it up there. -->
-                    <dd v-if="say(entry, field.key)" dir="auto" :data-code="field.key === 'source' ? '' : null">{{ say(entry, field.key) }}</dd>
+                <template #reading="{ item }">
+                    <!-- How it is worked out leads, in the hue of its matter. -->
+                    <Piece as="section" class="lead" :hue="hueOf(item)" :aria-label="say(item, 'name')">
+                        <h2>{{ say(item, 'name') }}</h2>
+                        <p class="lead__label">{{ t('definitions.formula') }}</p>
+                        <!-- dir="auto" so an English sentence inside the Arabic page keeps its own punctuation at its own end. -->
+                        <p class="lead__formula" dir="auto">{{ say(item, 'formula') }}</p>
+                        <p class="lead__key mono" dir="ltr">{{ item.key }}</p>
+                    </Piece>
+                    <Tile>
+                        <dl class="from">
+                            <div v-for="field in FROM.filter(({ key }) => say(item, key))" :key="field.key">
+                                <dt><UiIcon :name="field.icon" :size="18" />{{ t(`definitions.${field.label}`) }}</dt>
+                                <!-- Where a figure comes from is told with the name Odoo gives its table, for whoever looks it up there. -->
+                                <dd dir="auto" :data-code="field.key === 'source' ? '' : null">{{ say(item, field.key) }}</dd>
+                            </div>
+                        </dl>
+                    </Tile>
+                    <Tile v-if="say(item, 'unavailable_when') || say(item, 'caution')" rank="quiet">
+                        <dl class="from from--care">
+                            <div v-if="say(item, 'unavailable_when')"><dt><UiIcon name="unseen" :size="18" />{{ t('definitions.unavailableWhen') }}</dt><dd dir="auto">{{ say(item, 'unavailable_when') }}</dd></div>
+                            <div v-if="say(item, 'caution')" class="is-care"><dt><UiIcon name="watch" :size="18" />{{ t('definitions.caution') }}</dt><dd dir="auto">{{ say(item, 'caution') }}</dd></div>
+                        </dl>
+                    </Tile>
                 </template>
-            </dl>
-
-            <p v-if="say(entry, 'caution')" class="caution" dir="auto">
-                <strong>{{ t('definitions.caution') }}:</strong> {{ say(entry, 'caution') }}
-            </p>
-        </OpeningRows>
+            </ListAndReading>
+            <NoteLine v-if="meta" class="note" :notes="[locale === 'ar' ? meta.note_ar : meta.note]" marked />
+        </div>
     </PageBody>
 </template>
 
 <style scoped>
-.find { max-width: 32rem; }
-.key { margin: 0 0 var(--space-1); color: var(--text-muted); }
-.def {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-1) var(--space-4);
-    margin: 0;
-}
-@media (min-width: 720px) {
-    .def { grid-template-columns: 160px 1fr; }
-}
-.def dt {
-    font-size: var(--type-0);
-    font-weight: 500;
-    color: var(--text-muted);
-    padding-block: var(--space-2);
-}
-.def dd {
-    margin: 0;
-    font-size: var(--type-1);
-    padding-block: var(--space-2);
-}
-.caution {
-    margin: var(--space-3) 0 0;
-    padding: var(--space-3) var(--space-3);
-    background: var(--warning-tint);
-    border-radius: var(--radius-sm);
-    font-size: var(--type-1);
-    line-height: var(--leading-body);
-}
+.defs { --both-columns: minmax(0, 4fr) minmax(0, 8fr); display: grid; gap: var(--space-3); }
+.name { display: flex; align-items: center; gap: var(--space-3); min-block-size: 32px; font-size: var(--type-2); }
+.name i { flex: none; inline-size: 8px; block-size: 24px; border-radius: var(--corner-pill); background: var(--hue); }
+.lead { display: grid; gap: var(--space-2); padding: var(--space-6) var(--space-5) var(--space-5); }
+.lead h2 { margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.lead__label { margin: var(--space-4) 0 0; font-size: var(--type-1); font-weight: var(--weight-name); }
+.lead__formula { max-inline-size: 60ch; margin: 0; font-size: var(--type-4); line-height: var(--leading-body); }
+.lead__key { margin: var(--space-3) 0 0; font-size: var(--type-0); text-align: start; }
+.from { display: grid; gap: var(--space-5); margin: 0; }
+.from dt { display: flex; align-items: center; gap: var(--space-2); font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text-2); }
+.from dd { max-inline-size: 72ch; margin: var(--space-1) 0 0; font-size: var(--type-2); line-height: var(--leading-body); }
+.is-care dt { color: var(--watch); }
+.note { padding-inline: var(--space-2); font-size: var(--type-1); color: var(--text-3); }
 </style>

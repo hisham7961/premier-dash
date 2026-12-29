@@ -4,7 +4,7 @@ import { computed } from 'vue';
 import ClosingPackages from './ClosingPackages.vue';
 import ClosingParts from './ClosingParts.vue';
 import NothingYet from '../NothingYet.vue';
-import PageSection from '../../PageSection.vue';
+import Tile from '../../layout/Tile.vue';
 import RowList from '../RowList.vue';
 import UiButton from '../../UiButton.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
@@ -50,14 +50,14 @@ const mayTakeBack = ({ id }) => props.one.may.take_back.includes(id);
 <template>
   <ClosingParts :one="one" :dialog="dialog" />
 
-  <PageSection :title="t('legal.closing.signing.chain')">
+  <Tile :title="t('legal.closing.signing.chain')" :wide="7">
     <NothingYet v-if="chain.length === 0" :text="t('legal.closing.signing.noChain')" />
-    <RowList v-else :rows="chain">
+    <RowList bare v-else :rows="chain">
       <template #acts="{ row: { row } }">
         <UiButton v-if="mayTakeBack(row)" variant="ghost" size="sm" @click="dialog.ask(takeBack(row.id, row.about))">{{ t('legal.closing.signing.takeBack') }}</UiButton>
       </template>
     </RowList>
-  </PageSection>
+  </Tile>
 
   <ClosingPackages :one="one" />
 </template>

@@ -13,12 +13,14 @@ const open = (path, answers, { pages = PAGES, locale = 'en', ...held } = {}) => 
 const HERE = '/workforce/offices/21/skills';
 const CENTER = '/workforce/center/skills';
 const sent = (page) => page.asked.filter(({ method, path }) => method !== 'GET' && path.startsWith('/workforce/')).map(({ method, path, body }) => [method, path, body]);
+/** The row of the list that begins with this name, pressed. */
+const read = (page, name) => page.fire(page.all('button').find((piece) => piece.text().startsWith(name)), 'click');
 const told = (page) => page.all('button').map((piece) => piece.text());
 
 test('the library says of every skill whether it can be used here, and of one that cannot, why', async () => {
     const page = await open('/workforce/skills', { [HERE]: skillsHere() });
     const text = page.text();
-    for (const said of [/Finance/, /Strategy and market/, /Everyday work/, /All \(6\)/, /Ready \(1\)/, /Something is missing An office of several companies/, /2 employees/, /Nobody yet/, /Review 2 waiting skills/]) assert.match(text, said);
+    for (const said of [/Finance/, /Strategy and market/, /Everyday work/, /All \(6\)/, /Ready \(1\)/, /Something is missing An office of several companies/, /2 employees/, /Nobody yet/, /Skills that wait to be read\s+2\s+Review 2 waiting skills/]) assert.match(text, said);
     page.close();
 });
 
@@ -86,10 +88,13 @@ test('turning one off says that it is off everywhere, takes a reason and reads a
 test('what waits is ticked once it was opened, and put on together in the versions that were read', async () => {
     const answers = { [`${CENTER}/reviews`]: skillsWaiting(), [`${CENTER}/decision_draft`]: skillInLibrary('decision_draft'), [`${CENTER}/plan_draft`]: skillInLibrary('plan_draft'), [`POST ${CENTER}/reviews`]: skillLibrary({ on: ['decision_draft', 'plan_draft'] }) };
     const page = await open('/workforce/skills/review', answers);
-    assert.doesNotMatch(page.text(), /I have read it/, 'nothing is ticked that nobody opened');
+    assert.equal(page.all('input').some((one) => one.props.type === 'checkbox' && one.props.checked), false, 'nothing is ticked before somebody ticks it');
+    assert.doesNotMatch(page.text(), /skills? read|Put on/, 'and nothing is offered to be put on');
     assert.doesNotMatch(page.text(), /Financial analysis/, 'what is on does not wait');
-    for (const name of ['Draft of a decision', 'Draft of a plan']) await page.click(`Read it: ${name}`);
-    for (const box of page.all('input').filter((one) => one.props.type === 'checkbox')) await page.fire(box, 'change', { target: { checked: true } });
+    for (const name of ['Draft of a decision', 'Draft of a plan']) {
+        await read(page, name);
+        await page.fire(page.all('input').find((one) => one.props.type === 'checkbox'), 'change', { target: { checked: true } });
+    }
     await page.click('Put on');
     await page.fill('What you looked at', 'Both read');
     await page.click('Put on');
@@ -105,7 +110,7 @@ test('a review sends back what the page showed of each, and the list is read aga
     const page = await open('/workforce/skills/review', answers);
     const reads = () => page.asked.filter(({ method, path }) => method === 'GET' && path.endsWith('/reviews')).length;
     const before = reads();
-    await page.click('Read it: Draft of a decision');
+    await read(page, 'Draft of a decision');
     for (const box of page.all('input').filter((one) => one.props.type === 'checkbox')) await page.fire(box, 'change', { target: { checked: true } });
     await page.click('Put on');
     await page.fill('What you looked at', 'Read');
@@ -117,7 +122,7 @@ test('a review sends back what the page showed of each, and the list is read aga
 
 test('whoever governs some of the offices reads what waits, and is told who puts it on', async () => {
     const page = await open('/workforce/skills/review', { [`${CENTER}/reviews`]: skillsWaiting(), [`${CENTER}/decision_draft`]: skillInLibrary('decision_draft', { governs: false }) });
-    await page.click('Read it: Draft of a decision');
+    await read(page, 'Draft of a decision');
     assert.match(page.text(), /Whoever administers the center, or governs every office, puts it on/);
     assert.doesNotMatch(page.text(), /I have read it/);
     page.close();
@@ -125,7 +130,7 @@ test('whoever governs some of the offices reads what waits, and is told who puts
 
 test('one that breaks its contract says how and cannot be ticked', async () => {
     const page = await open('/workforce/skills/review', { [`${CENTER}/reviews`]: skillsWaiting(), [`${CENTER}/decision_draft`]: skillInLibrary('decision_draft', { passed: false }) });
-    await page.click('Read it: Draft of a decision');
+    await read(page, 'Draft of a decision');
     assert.match(page.text(), /It breaks its contract/);
     assert.match(page.text(), /It acts outside/);
     assert.doesNotMatch(page.text(), /I have read it/);
@@ -151,7 +156,7 @@ test('in Arabic nothing of the three pages is left in English', async () => {
     const answers = { [HERE]: skillsHere(), [`${CENTER}/reviews`]: skillsWaiting(), [`${HERE}/group_portfolio`]: skillHere('group_portfolio'), [`${CENTER}/group_portfolio`]: skillInLibrary('group_portfolio'), [`${CENTER}/decision_draft`]: skillInLibrary('decision_draft') };
     for (const path of ['/workforce/skills', '/workforce/skills/group_portfolio', '/workforce/skills/review']) {
         const page = await open(path, answers, { locale: 'ar' });
-        if (path.endsWith('review')) await page.click('اقرأها: مسودة قرار');
+        if (path.endsWith('review')) await read(page, 'مسودة قرار');
         assert.match(page.text(), /المهار/);
         assert.doesNotMatch(page.text(), /[A-Za-z]{3,}/, path);
         page.close();

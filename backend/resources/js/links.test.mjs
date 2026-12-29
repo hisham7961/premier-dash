@@ -19,7 +19,6 @@ const NO_MORE_THAN_ITSELF = {
     'pages/ExplorerPage.vue': ['explorer', ['statistics']],
     'pages/OutlookPage.vue': ['outlook', ['statistics']],
     'pages/StatisticsPage.vue': ['statistics', ['explorer']],
-    'pages/DecisionsPage.vue': ['decisions', ['insights']],
     'pages/admin/RecoveriesPage.vue': ['admin.recoveries', ['admin.recovery', 'settings']],
     'pages/admin/RecoveryPage.vue': ['admin.recovery', ['admin.recoveries']],
     'pages/consolidation/GroupCenter.vue': ['consolidation.group', ['consolidation']],

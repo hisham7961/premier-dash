@@ -7,11 +7,10 @@ import FilterBar from '../../legal/FilterBar.vue';
 import NothingHere from '../NothingHere.vue';
 import ResourceState from '../../ResourceState.vue';
 import SearchField from '../../legal/SearchField.vue';
-import StatusChip from '../../StatusChip.vue';
 import TablePager from '../../TablePager.vue';
 import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
-import { formatFacts } from '../../../lib/format.js';
+import { formatFacts, formatNumber } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
 import { periodText } from '../../../lib/strategy/know.js';
@@ -34,12 +33,17 @@ const filters = computed(() => [
 ]);
 const { chosen, isAll, all, tick } = useChosen(() => list.rows.value, (one) => one.state === 'proposed');
 const mayDecide = computed(() => know.may.value.profile && list.rows.value.some((one) => one.state === 'proposed'));
-const columns = computed(() => [
-    ...(mayDecide.value ? [{ key: 'chosen', label: word('choose'), pick: true, width: '64px' }] : []),
+const columnsOf = (group) => [
+    ...(group.key === 'waits' && mayDecide.value ? [{ key: 'chosen', label: word('choose'), pick: true, width: '64px' }] : []),
     { key: 'name', label: word('name'), primary: true, prose: true }, { key: 'kind', label: word('kind') }, { key: 'brand', label: word('brand'), nothing: (row) => !row.brand },
-    { key: 'sku', label: word('sku'), mono: true, nothing: (row) => !row.sku }, { key: 'gtin', label: word('gtin'), mono: true, nothing: (row) => !row.gtin }, { key: 'state', label: word('state') },
-]);
-const TONES = { proposed: 'warning', confirmed: 'positive' };
+    { key: 'sku', label: word('sku'), mono: true, nothing: (row) => !row.sku }, { key: 'gtin', label: word('gtin'), mono: true, nothing: (row) => !row.gtin },
+];
+/** What the company stands behind and what only waits are two lists; how a row stands is said by its list. */
+const groups = computed(() => {
+    const states = [...new Set(list.rows.value.map(({ state }) => state))].sort((one, other) => (one !== 'proposed') - (other !== 'proposed') || (one !== 'confirmed') - (other !== 'confirmed'));
+
+    return states.map((state) => ({ key: state === 'proposed' ? 'waits' : state, name: know.nameOf('states', state), rows: list.rows.value.filter((one) => one.state === state) }));
+});
 const words = computed(() => ({ t, locale: locale.value, nameOf: know.nameOf }));
 const more = (row) => formatFacts([row.family, row.category, row.pack, periodText(row.period, words.value)], locale.value);
 
@@ -55,14 +59,16 @@ defineExpose({ reload: () => list.resource.load() });
     <ResourceState :resource="list.resource">
       <NothingHere v-if="list.rows.value.length === 0" :list="list" :none="word('none')" :none-so="word('noneSo')" :opens-with="word('alive')" />
       <template v-else>
-        <DecideChosen v-if="mayDecide" :count="chosen.length" :is-all="isAll" :busy="busy" :refusals="refusals" @all="all" @confirm="decide('/offers', chosen, 'confirm', { is_public: $event })" @refuse="decide('/offers', chosen, 'refuse')" />
-        <DataTable framed :columns="columns" :rows="list.rows.value" :row-to="(row) => opened.at(row.id)">
-          <template #cell-chosen="{ row }"><input v-if="row.state === 'proposed'" type="checkbox" class="tick" :aria-label="`${word('choose')}: ${inLocale(row, 'name', locale)}`" :checked="chosen.includes(row.id)" @click.stop @change="tick(row.id, $event.target.checked)" /></template>
-          <template #cell-name="{ row }"><router-link class="name" :to="opened.at(row.id)" @click.stop><bdi>{{ inLocale(row, 'name', locale) }}</bdi></router-link><span v-if="more(row)" class="more">{{ isolateFigures(more(row)) }}</span></template>
-          <template #cell-kind="{ row }">{{ know.nameOf('offer_kinds', row.kind) }}</template>
-          <template #cell-brand="{ row }"><bdi>{{ row.brand ? inLocale(row.brand, 'name', locale) : '—' }}</bdi></template>
-          <template #cell-state="{ row }"><StatusChip :tone="TONES[row.state] ?? 'neutral'" :label="know.nameOf('states', row.state)" /></template>
-        </DataTable>
+        <DecideChosen v-if="mayDecide" :count="chosen.length" :waiting="list.rows.value.filter((one) => one.state === 'proposed').length" :is-all="isAll" :busy="busy" :refusals="refusals" @all="all" @confirm="decide('/offers', chosen, 'confirm', { is_public: $event })" @refuse="decide('/offers', chosen, 'refuse')" />
+        <section v-for="group in groups" :key="group.key" class="group">
+          <h3><i :class="`is-${group.key}`" aria-hidden="true" />{{ group.name }} <span class="num">{{ formatNumber(group.rows.length, { locale }) }}</span></h3>
+          <DataTable framed :columns="columnsOf(group)" :rows="group.rows" :row-to="(row) => opened.at(row.id)">
+            <template #cell-chosen="{ row }"><input v-if="row.state === 'proposed'" type="checkbox" class="tick" :aria-label="`${word('choose')}: ${inLocale(row, 'name', locale)}`" :checked="chosen.includes(row.id)" @click.stop @change="tick(row.id, $event.target.checked)" /></template>
+            <template #cell-name="{ row }"><router-link class="name" :to="opened.at(row.id)" @click.stop><bdi>{{ inLocale(row, 'name', locale) }}</bdi></router-link><span v-if="more(row)" class="more">{{ isolateFigures(more(row)) }}</span></template>
+            <template #cell-kind="{ row }">{{ know.nameOf('offer_kinds', row.kind) }}</template>
+            <template #cell-brand="{ row }"><bdi>{{ row.brand ? inLocale(row.brand, 'name', locale) : '—' }}</bdi></template>
+          </DataTable>
+        </section>
       </template>
       <TablePager v-if="list.meta.value?.last_page > 1" :meta="list.meta.value" :per-page-options="[list.meta.value.per_page]" @page="list.set({ page: $event })" />
     </ResourceState>
@@ -70,8 +76,15 @@ defineExpose({ reload: () => list.resource.load() });
 </template>
 
 <style scoped>
-.list { display: grid; gap: var(--space-3); min-width: 0; }
+.list { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 .tick { width: 18px; height: 18px; accent-color: var(--bone); }
 .name { font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
 .more { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.group { min-width: 0; }
+.group + .group { margin-block-start: var(--space-4); }
+.group h3 { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-2) 0; font-size: var(--type-3); font-weight: var(--weight-name); }
+.group h3 span { color: var(--text-3); font-weight: var(--weight-text); }
+.group i { inline-size: 14px; block-size: 14px; border-radius: 50%; box-shadow: inset 0 0 0 3px var(--amber-hue); }
+.group .is-confirmed { box-shadow: none; background: var(--teal-hue); }
+.group .is-refused, .group .is-archived { box-shadow: none; background: repeating-linear-gradient(135deg, var(--text-3) 0 1.5px, transparent 1.5px 4px); }
 </style>

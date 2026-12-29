@@ -2,6 +2,9 @@
 /*
  * Exports.
  *
+ * What to make leads, as one line of choices with its button. Beside it stands the file that was finished last, a press from
+ * the reader's own machine, or the one that is being written, with how far it has got. The others are a list under them.
+ *
  * The file is produced on the server and fetched with the same bearer token as everything
  * else — the download link is not a public URL, so it is pulled with fetch and handed to
  * the browser as a blob rather than opened in a new tab, which would send no Authorization
@@ -16,13 +19,16 @@
 import { computed, onMounted, onUnmounted, ref, watch as follow } from 'vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
-import UiCard from '../components/UiCard.vue';
 import UiButton from '../components/UiButton.vue';
 import UiField from '../components/UiField.vue';
 import UiSelect from '../components/UiSelect.vue';
 import UiInput from '../components/UiInput.vue';
-import DataTable from '../components/DataTable.vue';
-import StatusChip from '../components/StatusChip.vue';
+import Gripping from '../components/layout/Gripping.vue';
+import PageComing from '../components/layout/PageComing.vue';
+import Piece from '../components/layout/Piece.vue';
+import StateBlock from '../components/StateBlock.vue';
+import Tile from '../components/layout/Tile.vue';
+import UiIcon from '../components/UiIcon.vue';
 import { isolateFigures } from '../components/figureText.js';
 import { exportsApi } from '../api/endpoints.js';
 import { inLocale } from '../lib/bilingual.js';
@@ -73,14 +79,7 @@ follow(formats, (offered) => {
 /** Said under the name where the file is something other than a report for the team. */
 const kindOf = (row) => (row.artifact_class === 'management_report' ? null : inLocale(row, 'artifact_class_label', locale.value));
 
-const STATUS_TONES = {
-    completed: 'positive',
-    queued: 'info',
-    running: 'info',
-    failed: 'danger',
-    cancelled: 'neutral',
-    expired: 'neutral',
-};
+const MARKS = { completed: 'done', queued: 'pending', running: 'running', failed: 'alert', cancelled: 'stop', expired: 'setAside' };
 
 const IN_FLIGHT = ['queued', 'running'];
 const watching = ref(null);
@@ -115,14 +114,11 @@ onUnmounted(() => {
     if (watching.value) window.clearInterval(watching.value);
 });
 
-const columns = computed(() => [
-    { key: 'report', label: t('exports.report') },
-    { key: 'format', label: t('exports.format'), align: 'center' },
-    { key: 'status', label: t('exports.status'), align: 'center' },
-    { key: 'row_count', label: t('exports.rows'), align: 'end', numeric: true },
-    { key: 'created_at', label: t('exports.requested'), nowrap: true },
-    { key: 'actions', label: '', align: 'end' },
-]);
+/** What stands beside the choices: the one being made, or else the last that can be fetched. */
+const isInFlight = (row) => IN_FLIGHT.includes(row.status);
+const first = computed(() => recent.value.find(isInFlight) ?? recent.value.find((row) => row.download_url) ?? null);
+const others = computed(() => recent.value.filter((row) => row !== first.value));
+const rowsOf = (row) => (row.row_count !== null && row.row_count !== undefined ? `${t('exports.rows')}: ${formatNumber(row.row_count, { locale: locale.value })}` : row.progress_rows ? t('exports.progressRows', { n: formatNumber(row.progress_rows, { locale: locale.value }) }) : null);
 
 async function generate() {
     if (!ready.value) return;
@@ -171,111 +167,105 @@ onMounted(async () => {
     <PageBody>
         <PageHeader :title="t('exports.title')" :subtitle="tn('exports.retention', retentionHours)" />
 
-        <UiCard :title="t('exports.newExport')">
-            <div class="form">
-                <UiField :label="t('exports.report')" for-id="export-report" required>
-                    <UiSelect id="export-report" v-model="form.report" :options="reportOptions" :placeholder="t('exports.chooseReport')" />
-                </UiField>
-                <UiField :label="t('exports.format')" for-id="export-format" required>
-                    <UiSelect id="export-format" v-model="form.format" :options="formatOptions" />
-                </UiField>
-                <UiField :label="t('filters.start')" for-id="export-from" :required="needsDates">
-                    <UiInput id="export-from" v-model="form.from" type="date" />
-                </UiField>
-                <UiField :label="t('filters.end')" for-id="export-to" :required="needsDates">
-                    <UiInput id="export-to" v-model="form.to" type="date" />
-                </UiField>
-                <p v-if="whyNot" class="form__why">{{ whyNot }}</p>
-                <div class="form__submit">
-                    <UiButton variant="primary" :loading="busy" :disabled="!ready" @click="generate">
-                        {{ t('exports.generate') }}
-                    </UiButton>
-                </div>
-            </div>
-        </UiCard>
+        <PageComing v-if="blocked || (state === 'loading' && !data)" :state="state" :rows="[96, 200]" @retry="load" />
 
-        <UiCard :padded="false">
-            <DataTable
-                :columns="columns"
-                :rows="recent"
-                :loading="state === 'loading' && !recent.length"
-                :state="state"
-                :empty-text="t('exports.empty')"
-                @retry="load"
-            >
-                <template #cell-report="{ row }">
-                    <bdi>{{ inLocale(row, 'name', locale) }}</bdi>
-                    <span v-if="kindOf(row)" class="kind">{{ kindOf(row) }}</span>
-                    <span v-if="row.held" class="kind">{{ t('exports.held') }}</span>
+        <template v-else>
+            <Gripping form="step" :rows="[84, 210]">
+                <template #lead="{ grips }">
+                    <Tile rank="lead" :grips="first ? grips : {}" :title="t('exports.newExport')">
+                        <div class="form">
+                            <UiField class="form__report" :label="t('exports.report')" for-id="export-report" required>
+                                <UiSelect id="export-report" v-model="form.report" :options="reportOptions" :placeholder="t('exports.chooseReport')" />
+                            </UiField>
+                            <div class="form__formats" role="group" :aria-label="t('exports.format')">
+                                <button v-for="one in formatOptions" :key="one.value" type="button" class="format" :aria-pressed="form.format === one.value ? 'true' : 'false'" @click="form.format = one.value"><UiIcon name="exports" :size="22" />{{ one.label }}</button>
+                            </div>
+                            <UiField :label="t('filters.start')" for-id="export-from" :required="needsDates"><UiInput id="export-from" v-model="form.from" type="date" /></UiField>
+                            <UiField :label="t('filters.end')" for-id="export-to" :required="needsDates"><UiInput id="export-to" v-model="form.to" type="date" /></UiField>
+                        </div>
+                        <template #foot>
+                            <p v-if="whyNot" class="form__why"><UiIcon name="watch" :size="18" />{{ whyNot }}</p>
+                            <UiButton class="form__go" variant="signal" :loading="busy" :disabled="!ready" @click="generate">{{ t('exports.generate') }}</UiButton>
+                        </template>
+                    </Tile>
                 </template>
-                <template #cell-format="{ row }">{{ row.format.toUpperCase() }}</template>
-                <template #cell-status="{ row }">
-                    <StatusChip :tone="STATUS_TONES[row.status] ?? 'neutral'" :label="t(`exports.${row.status}`, {}, row.status)" />
+                <template v-if="first" #beside="{ grips }">
+                    <Piece as="section" class="file" :class="{ 'on-signal': !isInFlight(first) }" :hue="isInFlight(first) ? 'teal' : 'lime'" :grips="grips" :aria-label="inLocale(first, 'name', locale)">
+                        <p class="file__state"><UiIcon :name="MARKS[first.status] ?? 'info'" :size="18" />{{ t(`exports.${first.status}`, {}, first.status) }}</p>
+                        <div class="file__is">
+                            <h2><bdi>{{ inLocale(first, 'name', locale) }}</bdi></h2>
+                            <p v-if="kindOf(first)">{{ kindOf(first) }}</p>
+                            <p><bdi>{{ first.format.toUpperCase() }}</bdi><span v-if="rowsOf(first)">{{ rowsOf(first) }}</span></p>
+                            <p>{{ formatDateTime(first.created_at, locale) }}</p>
+                            <p v-if="first.held">{{ t('exports.held') }}</p>
+                            <span v-if="isInFlight(first)" class="file__wave" :class="{ 'is-waiting': first.status === 'queued' }" aria-hidden="true"><i /></span>
+                            <UiButton v-if="first.download_url" variant="primary" icon="down" :loading="downloading === first.id" @click="download(first)">{{ t('exports.download') }}</UiButton>
+                            <p v-else-if="first.cancel_requested">{{ t('exports.cancelRequested') }}</p>
+                            <UiButton v-else :loading="cancelling === first.id" @click="cancel(first)">{{ t('exports.cancel') }}</UiButton>
+                        </div>
+                    </Piece>
                 </template>
-                <!--
-                    A running report has no row count yet, and a spinner says nothing about
-                    whether it is moving. What it has is how far it has got, which is the
-                    figure worth showing in the column where the total will land.
-                -->
-                <template #cell-row_count="{ row }">
-                    <span v-if="row.row_count !== null">{{ formatNumber(row.row_count, { locale }) }}</span>
-                    <bdi v-else-if="row.progress_rows" class="muted figures">
-                        {{ t('exports.progressRows', { n: formatNumber(row.progress_rows, { locale }) }) }}
-                    </bdi>
-                </template>
-                <template #cell-created_at="{ row }">{{ formatDateTime(row.created_at, locale) }}</template>
-                <template #cell-actions="{ row }">
-                    <UiButton
-                        v-if="row.download_url"
-                        size="sm"
-                        :loading="downloading === row.id"
-                        @click.stop="download(row)"
-                    >
-                        {{ t('exports.download') }}
-                    </UiButton>
-                    <UiButton
-                        v-else-if="['queued', 'running'].includes(row.status) && !row.cancel_requested"
-                        size="sm"
-                        variant="ghost"
-                        :loading="cancelling === row.id"
-                        @click.stop="cancel(row)"
-                    >
-                        {{ t('exports.cancel') }}
-                    </UiButton>
-                    <span v-else-if="row.cancel_requested && ['queued', 'running'].includes(row.status)" class="muted">
-                        {{ t('exports.cancelRequested') }}
-                    </span>
-                    <span v-else-if="row.error" class="error">{{ isolateFigures(inLocale(row, 'error', locale)) }}</span>
-                    <!--
-                        The row stays — the owner ran it, and that is history — but the file
-                        is no longer theirs to fetch. Saying which of the two reasons it is
-                        beats an empty cell that reads as a bug.
-                    -->
-                    <span v-else-if="row.revoked" class="muted">
-                        {{ t(`exports.revoked_${row.revoked}`) }}
-                    </span>
-                </template>
-            </DataTable>
-        </UiCard>
+            </Gripping>
+
+            <StateBlock v-if="!recent.length" state="empty" :title="t('exports.empty')" :retryable="false" />
+            <Tile v-else-if="others.length" :wide="12" :title="t('exports.title')" :period="formatNumber(others.length, { locale })">
+                <ul class="rows">
+                    <li v-for="row in others" :key="row.id" class="row" :class="`row--${row.status}`">
+                        <span class="row__mark"><UiIcon :name="MARKS[row.status] ?? 'info'" :size="20" /></span>
+                        <div class="row__is">
+                            <h3><bdi>{{ inLocale(row, 'name', locale) }}</bdi><span>{{ row.format.toUpperCase() }}</span></h3>
+                            <p v-if="kindOf(row) || row.held">{{ [kindOf(row), row.held ? t('exports.held') : null].filter(Boolean).join(' · ') }}</p>
+                            <p v-if="row.error" class="row__wrong">{{ isolateFigures(inLocale(row, 'error', locale)) }}</p>
+                            <!-- The row stays, because the reader ran it, but the file is no longer theirs to fetch, and which of the two reasons it is, is said. -->
+                            <p v-else-if="row.revoked">{{ t(`exports.revoked_${row.revoked}`) }}</p>
+                        </div>
+                        <p class="row__state"><b>{{ t(`exports.${row.status}`, {}, row.status) }}</b><span v-if="rowsOf(row)">{{ rowsOf(row) }}</span></p>
+                        <p class="row__when">{{ formatDateTime(row.created_at, locale) }}</p>
+                        <div class="row__act">
+                            <UiButton v-if="row.download_url" size="sm" :loading="downloading === row.id" @click="download(row)">{{ t('exports.download') }}</UiButton>
+                            <span v-else-if="isInFlight(row) && row.cancel_requested">{{ t('exports.cancelRequested') }}</span>
+                            <UiButton v-else-if="isInFlight(row)" size="sm" variant="ghost" :loading="cancelling === row.id" @click="cancel(row)">{{ t('exports.cancel') }}</UiButton>
+                        </div>
+                    </li>
+                </ul>
+            </Tile>
+        </template>
     </PageBody>
 </template>
 
 <style scoped>
-.form {
-    display: grid;
-    gap: var(--space-3);
-    grid-template-columns: 1fr;
-    align-items: end;
-}
-@media (min-width: 900px) {
-    .form { grid-template-columns: 2fr 1fr 1fr 1fr auto; }
-}
-.form__submit { display: flex; }
-.form__why { grid-column: 1 / -1; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.error { color: var(--danger-text); font-size: var(--type-0); }
-.kind { display: block; font-size: var(--type-0); font-weight: 400; color: var(--text-muted); }
-/* The secondary sentences in the actions and rows columns: a revoked file, a stop that will
-   be honoured shortly, a count still climbing. The class was already being used here and had
-   never been defined, so all of it rendered at body weight and colour. */
-.muted { color: var(--text-muted); font-size: var(--type-0); font-variant-numeric: tabular-nums; }
+.form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.form__report, .form__formats { grid-column: 1 / -1; }
+.form__formats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-2); }
+.format { display: grid; justify-items: center; align-content: center; gap: var(--space-1); min-block-size: 76px; border: 0; border-radius: var(--corner-inner); background: var(--up); color: var(--text-2); font: inherit; font-size: var(--type-1); font-weight: var(--weight-name); cursor: pointer; }
+.format:hover { background: var(--body); }
+.format[aria-pressed='true'] { background: var(--bone); color: var(--on-bone); }
+.form__why { display: flex; gap: var(--space-2); flex: 1; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.form__go { margin-inline-start: auto; }
+.file { display: flex; flex-direction: column; }
+.file__state { display: flex; align-items: center; gap: var(--space-2); min-block-size: 84px; margin: 0; padding-inline: var(--space-5); font-size: var(--type-3); font-weight: var(--weight-name); }
+.file__is { display: grid; flex: 1; align-content: end; justify-items: start; gap: var(--space-1); padding: 0 var(--space-5) var(--space-5); padding-inline-start: calc(var(--reach) + var(--space-5)); }
+.file__is h2 { margin: 0; font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.file__is p { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: 0; font-size: var(--type-1); }
+.file__is > button { margin-block-start: var(--space-3); }
+.file__wave { inline-size: 100%; block-size: 14px; margin-block-start: var(--space-2); overflow: hidden; border-radius: var(--corner-pill); background: var(--rest); }
+.file__wave i { display: block; inline-size: 40%; block-size: 100%; border-radius: inherit; background: var(--on); }
+.file__wave.is-waiting i { inline-size: 14px; opacity: 0.5; }
+@media (prefers-reduced-motion: no-preference) { .file__wave:not(.is-waiting) i { animation: goes 2.4s ease-in-out infinite alternate; } }
+@keyframes goes { to { margin-inline-start: 60%; } }
+.rows { display: grid; gap: var(--space-1); margin: 0 calc(-1 * var(--space-3)); padding: 0; list-style: none; }
+.row { display: grid; grid-template-columns: 44px minmax(0, 5fr) minmax(0, 3fr) minmax(0, 3fr) minmax(110px, auto); align-items: center; gap: var(--space-1) var(--space-4); padding: var(--space-3); border-radius: var(--corner-inner); }
+.row:hover { background: var(--up); }
+.row p { margin: 0; font-size: var(--type-1); color: var(--text-2); }
+.row__mark { display: grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: var(--corner-inner); background: var(--up); color: var(--text-2); }
+.row--failed .row__mark { background: color-mix(in srgb, var(--coral-hue) 20%, transparent); color: var(--critical); }
+.row--running .row__mark, .row--queued .row__mark { background: color-mix(in srgb, var(--teal-hue) 20%, transparent); color: var(--teal-ink); }
+.row h3 { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
+.row h3 span { font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
+.row .row__wrong { color: var(--critical); }
+.row__state { display: grid; }
+.row__state b { font-weight: var(--weight-name); color: var(--text); }
+.row__act { justify-self: end; font-size: var(--type-1); color: var(--text-2); }
+@media (max-width: 900px) { .row { grid-template-columns: 44px minmax(0, 1fr) auto; } .row__state { grid-column: 2; } .row__when { grid-column: 2; } .row__act { grid-column: 3; grid-row: 1 / span 2; } }
+@media (max-width: 640px) { .file__is { padding-inline-start: var(--space-5); } .file__state { min-block-size: 64px; } }
 </style>

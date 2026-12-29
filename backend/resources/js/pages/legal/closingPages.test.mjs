@@ -175,13 +175,13 @@ test('a period says how it stands and what holds it: the books, a step, somebody
     const text = await visit('/legal/closing/11', answers);
 
     inOrder(text, 'November 2026', 'Not ready for review', '3 things are holding it.', 'Jan 30, 2099', 'Example tax return',
-        'In the books', 'The books have not been read since the period ended.',
         'Steps', '1 of 2 done', 'Bank and cash accounts are reconciled', 'What shows it: bank_and_cash_reconciled.', 'Supplier bills are entered', 'Done by Example accountant, Dec 12, 2026', 'Folder 11',
+        'In the books', 'The books have not been read since the period ended.',
         'Information asked for', 'Statement of the bank', 'Example Bank', 'Late: it was needed by Jan 10, 2026', 'Holds the close', 'Rent agreement', 'Paid in arrears.', 'Answered', DISCLAIMER.en);
     assert.equal(times(text, 'Nobody has recorded this step.'), 0, 'a step is said once, as a step');
 
     inOrder(await visit('/legal/closing/11', answers, { locale: 'ar' }, (page) => assert.deepEqual(page.driftingFigures(), [])),
-        'نوفمبر 2026', 'غير جاهزة للمراجعة', '3 أمور توقفها.', 'لم تُقرأ الدفاتر منذ انتهاء الفترة.', 'اكتمل 1 من 2', 'كشف حساب البنك', 'يوقف الإقفال', DISCLAIMER.ar);
+        'نوفمبر 2026', 'غير جاهزة للمراجعة', '3 أمور توقفها.', 'اكتمل 1 من 2', 'لم تُقرأ الدفاتر منذ انتهاء الفترة.', 'كشف حساب البنك', 'يوقف الإقفال', DISCLAIMER.ar);
 });
 
 test('a step is recorded and taken back by whoever may do that step, and by nobody else', async () => {
@@ -280,9 +280,9 @@ test('what an adviser asked for holds the period, and is answered where it was a
     const answers = { [at]: whole(november, { readiness }), [`DELETE ${at}/adviser-requests/22`]: { data: {} }, [`PUT ${at}/adviser-requests/24`]: { data: {} } };
 
     await visit('/legal/closing/11', answers, {}, async (page) => {
-        inOrder(page.text(), 'What advisers asked for', 'The period is not approved before these are answered.',
+        inOrder(page.text(), 'What advisers asked for',
             'Lease of the warehouse', 'Asked by Lantern Adviser on Dec 11, 2026', 'Needed by Jan 20, 2099', 'Example manager', 'Holds the close',
-            'A request of Birch Adviser', 'You may not read what was asked for.', 'Letter of the bank', 'Answered by Example manager on Dec 14, 2026');
+            'A request of Birch Adviser', 'You may not read what was asked for.', 'Letter of the bank', 'Answered by Example manager on Dec 14, 2026', 'The period is not approved before these are answered.');
         assert.equal(times(page.text(), 'What Lantern Adviser asked for has not been answered.'), 0, 'it is said once, as what was asked for');
         assert.ok(page.all('a').some((link) => link.props.href === '/legal/advisors/1/engagements/4'), 'it leads to where it is answered');
 

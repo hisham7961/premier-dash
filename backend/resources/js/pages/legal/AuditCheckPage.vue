@@ -7,22 +7,25 @@ import { computed } from 'vue';
 import CheckAgain from '../../components/legal/audit/CheckAgain.vue';
 import DataTable from '../../components/DataTable.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
+import Gripping from '../../components/layout/Gripping.vue';
 import LastRun from '../../components/legal/audit/LastRun.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingFound from '../../components/legal/audit/NothingFound.vue';
 import MoneyText from '../../components/MoneyText.vue';
-import PageSection from '../../components/PageSection.vue';
+import NoteLine from '../../components/ui/NoteLine.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import SegmentedTabs from '../../components/SegmentedTabs.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import TablePager from '../../components/TablePager.vue';
+import Tile from '../../components/layout/Tile.vue';
 import { audit as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { useBooksOf } from '../../composables/useBooks.js';
 import { useLegalList } from '../../composables/useLegalList.js';
 import { useRecordId } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
-import { formatDate } from '../../lib/format.js';
+import { formatDate, formatNumber } from '../../lib/format.js';
+import { inView } from '../../lib/share.js';
 import { inLanguage, knownByNumber, recordName, saidByAll, SEVERITY_TONES } from '../../lib/legalAudit.js';
 
 const STATES = ['open', 'explained', 'gone'];
@@ -61,10 +64,20 @@ const naming = computed(() => {
     return named.value ? 'legal.audit.finding.record' : 'legal.audit.finding.one';
 });
 
+/** How large an amount is, whichever way it runs. */
+const sizeOf = (row) => (row.amount === null ? null : Math.abs(Number(row.amount)));
+const amounts = computed(() => {
+    const share = inView(rows.value, sizeOf, (row) => row.currency);
+
+    return rows.value.filter((row) => share(row) !== null).map((row) => ({ id: row.id, share: share(row), said: called(row) ?? said(row) })).sort((a, b) => b.share - a.share);
+});
+/** How much of what the last run looked at is still open. */
+const reach = computed(() => (state.value === 'open' && !filters.value.year && meta.value.looked_at?.examined > 0 ? Math.min(1, meta.value.total / meta.value.looked_at.examined) : null));
+
 const columns = computed(() => [
     { key: 'record', label: t(naming.value), primary: true, prose: true },
     ...(!months.value && rows.value.some((row) => row.date !== null) ? [{ key: 'date', label: t('legal.audit.col.date'), nowrap: true }] : []),
-    ...(rows.value.some((row) => row.amount !== null) ? [{ key: 'amount', label: t('legal.audit.col.amount'), numeric: true }] : []),
+    ...(rows.value.some((row) => row.amount !== null) ? [{ key: 'amount', label: t('legal.audit.col.amount'), numeric: true, share: inView(rows.value, sizeOf, (row) => row.currency), hue: 'amber' }] : []),
     { key: 'first', label: t('legal.audit.col.firstFound'), nowrap: true },
 ]);
 
@@ -77,21 +90,29 @@ const findingPage = (row) => ({ name: 'legal.audit.finding', params: { finding: 
 <template>
   <LegalPage :title="words(about, 'title') ?? t('legal.audit.title')" whose :within="{ query: address }">
     <RecordState :resource="resource" :title="t('legal.audit.check.notHere')" :body="t('legal.audit.check.notHereBody')">
-      <section v-if="about" class="about">
-        <p class="about__whose">
-          <bdi>{{ company?.name }}</bdi>
-          <StatusChip :tone="SEVERITY_TONES[about.severity]" :label="t(`legal.audit.severity.${about.severity}`)" />
-          <StatusChip tone="neutral" :label="t(`legal.audit.confidence.${about.confidence}`)" />
-        </p>
-        <h2>{{ t('legal.audit.check.toDo') }}</h2>
-        <p>{{ isolateFigures(words(about, 'remediation')) }}</p>
-      </section>
-      <p class="standing">{{ t('legal.audit.notAnOpinion') }}</p>
-
-      <PageSection :title="t('legal.audit.found')" :subtitle="saidOnce && isolateFigures(t('legal.audit.each', { said: saidOnce }))" framed>
-        <template #actions>
-          <SegmentedTabs :model-value="state" :options="options" :aria-label="t('legal.audit.col.state')" @update:model-value="set({ state: $event === 'open' ? null : $event })" />
+      <Gripping v-if="about" form="step" :wide="8" :reach="120" :rows="[200, 170]">
+        <template #lead="{ grips }">
+          <Tile rank="lead" :grips="grips" :title="t(`legal.audit.state.${state}`)">
+            <p class="lead big">{{ formatNumber(meta.total, { locale }) }}</p>
+            <p class="chips">
+              <bdi>{{ company?.name }}</bdi>
+              <StatusChip :tone="SEVERITY_TONES[about.severity]" :label="t(`legal.audit.severity.${about.severity}`)" />
+              <StatusChip tone="neutral" :label="t(`legal.audit.confidence.${about.confidence}`)" />
+            </p>
+            <!-- The amounts of the findings in view, the largest as high as the drawing. -->
+            <div v-if="amounts.length > 1" class="amounts push" aria-hidden="true"><i v-for="one in amounts" :key="one.id" :title="one.said" :style="{ blockSize: `${Math.max(4, one.share * 100)}%` }" /></div>
+            <div v-else-if="reach !== null" class="reach push" aria-hidden="true"><i :style="{ inlineSize: `${reach > 0 ? Math.max(1, reach * 100) : 0}%` }" /></div>
+          </Tile>
         </template>
+        <template #beside="{ grips }">
+          <Tile hue="sky" :grips="grips" :title="t('legal.audit.check.toDo')"><p class="todo">{{ isolateFigures(words(about, 'remediation')) }}</p></Tile>
+        </template>
+        <LastRun v-if="meta?.looked_at || !filters.year" :said="meta?.looked_at ?? null" />
+      </Gripping>
+
+      <Tile :title="t('legal.audit.found')">
+        <NoteLine v-if="saidOnce" :notes="[isolateFigures(t('legal.audit.each', { said: saidOnce }))]" />
+        <SegmentedTabs class="states" :model-value="state" :options="options" :aria-label="t('legal.audit.col.state')" @update:model-value="set({ state: $event === 'open' ? null : $event })" />
         <p v-if="filters.year" class="narrowed">
           {{ isolateFigures(t('legal.audit.check.year', { year: filters.year })) }}
           <button type="button" class="link" @click="set({ year: null })">{{ t('legal.audit.check.everyYear') }}</button>
@@ -113,22 +134,27 @@ const findingPage = (row) => ({ name: 'legal.audit.finding', params: { finding: 
           <template #cell-first="{ row }">{{ formatDate(row.first_seen_at, locale) }}</template>
         </DataTable>
         <TablePager v-if="meta && meta.total > 0" class="pager" :meta="meta" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />
-      </PageSection>
+      </Tile>
 
-      <LastRun v-if="meta?.looked_at || !filters.year" :said="meta?.looked_at ?? null" />
       <CheckAgain v-if="company" :check="check" :company-id="company.id" />
 
+      <p class="standing">{{ t('legal.audit.notAnOpinion') }}</p>
       <ExplainNotes :title="t('legal.audit.check.how')" :notes="[words(about, 'method'), words(meta, 'not_an_audit_opinion'), words(meta, 'source_is_read_only')]" />
     </RecordState>
   </LegalPage>
 </template>
 
 <style scoped>
-.about { max-width: 76ch; }
-.about p { margin: 0; line-height: var(--leading-read); }
-.about .about__whose { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-2); margin-block-end: var(--space-4); font-weight: 500; color: var(--text); }
-.about h2 { margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
-.standing { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.lead { margin: 0; font-size: var(--type-7); line-height: var(--leading-tight); }
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-2) 0 0; font-size: var(--type-2); font-weight: var(--weight-name); }
+.push { margin-block-start: auto; }
+.amounts { display: flex; align-items: flex-end; gap: var(--space-1); block-size: 150px; padding-block-start: var(--space-4); }
+.amounts i { flex: 1; max-inline-size: 60px; border-radius: var(--corner-mark); background: var(--amber-fill); }
+.reach { block-size: 44px; overflow: hidden; border-radius: var(--corner-small); background: var(--sky-hue); }
+.reach i { display: block; block-size: 100%; background: var(--amber-hue); }
+.todo { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); }
+.states { margin-block: var(--space-2) var(--space-3); }
+.standing { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .narrowed { margin: 0; padding: var(--space-3) var(--space-4); font-size: var(--type-1); color: var(--text-muted); background: var(--surface-sunken); }
 .narrowed__later { display: block; margin-block-start: var(--space-1); }
 .link { padding: 0; font: inherit; font-weight: 500; color: var(--brand-ink); background: none; border: 0; cursor: pointer; }

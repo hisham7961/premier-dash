@@ -4,12 +4,14 @@
  */
 import { computed } from 'vue';
 import FactList from '../FactList.vue';
-import StandingLead from '../StandingLead.vue';
+import Gripping from '../../layout/Gripping.vue';
+import TheWay from './TheWay.vue';
+import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
 import { closing as api } from '../../../api/endpoints.js';
 import { isolateFigures } from '../../figureText.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
-import { coversTheFigures, someOf, STANDING_TONES, standingName, takenBackLast, undoneBy } from '../../../lib/closing.js';
+import { coversTheFigures, heldByTheBooks, someOf, standingName, takenBackLast, undoneBy } from '../../../lib/closing.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
 import { useClosingActs } from '../../../composables/useClosingActs.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -94,17 +96,31 @@ const notes = computed(() => [
     props.one.status !== 'approved' && props.one.reopened_at && t('legal.closing.why.reopened', { date: day(props.one.reopened_at), reason: asWritten(props.one.reopen_reason) }),
 ].filter(Boolean));
 
-const facts = computed(() => {
-    const { next_filing: filing, opened_at: at, opened_by: by, next, version } = props.one;
+/** Whose turn it is, by name, and what for. */
+const turn = computed(() => {
+    const { next } = props.one;
+    if (!next) return null;
+
+    return next.who.length > 0
+        ? { value: someOf(next.who, { t, locale: locale.value }), note: t(`legal.closing.turn.${next.act}`) }
+        : { value: t('legal.closing.turn.nobody'), note: t('legal.closing.turn.nobodyNote') };
+});
+
+/** What holds it, counted by its kind: a step, somebody who has not answered, and the books. */
+const holds = computed(() => {
+    const count = (...reasons) => readiness.value.holding_the_close.filter(({ reason }) => reasons.includes(reason)).length;
 
     return [
-        next && {
-            key: 'turn',
-            label: t('legal.closing.turn.label'),
-            value: next.who.length > 0 ? someOf(next.who, { t, locale: locale.value }) : t('legal.closing.turn.nobody'),
-            note: next.who.length > 0 ? t(`legal.closing.turn.${next.act}`) : t('legal.closing.turn.nobodyNote'),
-            sentence: true,
-        },
+        { key: 'steps', n: count('checklist_item_outstanding'), name: t('legal.closing.work.checklist') },
+        { key: 'answers', n: count('missing_data_unanswered', 'adviser_request_unanswered'), name: t('legal.closing.missing.title') },
+        { key: 'books', n: heldByTheBooks(readiness.value).length, name: t('legal.closing.work.books') },
+    ].filter(({ n }) => n > 0);
+});
+
+const facts = computed(() => {
+    const { next_filing: filing, opened_at: at, opened_by: by, version } = props.one;
+
+    return [
         filing && { key: 'filing', label: t('legal.closing.filing'), value: day(filing.due_on), note: inLocale(filing, 'title', locale.value) },
         version > 1 && { key: 'version', label: t('legal.closing.versions.label'), value: formatNumber(version, { locale: locale.value }) },
         { key: 'reviewer', label: t('legal.closing.signing.reviewer'), value: readiness.value.approval.reviewer?.name ?? t('legal.closing.signing.nobody') },
@@ -120,6 +136,16 @@ const mayAnswer = computed(() => mayDecide.value || waiting.value?.may_send_back
 const mayAsk = computed(() => ['review', 'approval'].find((stage) => props.one.may[`request_${stage}`]) ?? null);
 /** A period is asked about once nothing holds it. Until then the page says what does. */
 const readyToAsk = computed(() => mayAsk.value !== null && readiness.value.holding_the_close.length === 0);
+
+/** What holds it stands on a block of its own beside it, wherever this reader has nothing to answer first. */
+const isHeld = computed(() => !mayAnswer.value && !readyToAsk.value && readiness.value.holding_the_close.length > 0);
+/** The act on the signal by its name: signing what waits, asking for it again where it has moved since, or sending it back. */
+const act = computed(() => {
+    if (mayDecide.value && !waiting.value.overtaken) return nameOf(waiting.value.stage);
+    if (readyToAsk.value) return word(mayAsk.value);
+
+    return downName(waiting.value.stage);
+});
 
 const word = (stage) => t(`legal.closing.signing.ask${stage === 'review' ? 'Review' : 'Approval'}`);
 
@@ -141,22 +167,60 @@ const reopen = () => ({
 </script>
 
 <template>
-  <StandingLead :label="t('legal.closing.state.label')" :standing="t(`legal.closing.state.${standingName(readiness)}`)" :tone="STANDING_TONES[readiness.state]" :why="why">
-    <template #answer>
-      <p v-for="note in notes" :key="note" class="also">{{ isolateFigures(note) }}</p>
-      <div v-if="mayAnswer || readyToAsk || one.may.reopen" class="next">
-        <UiButton v-if="mayDecide && !waiting.overtaken" variant="primary" @click="dialog.ask(sign(waiting))">{{ nameOf(waiting.stage) }}</UiButton>
-        <!-- One that was overtaken can be asked again as it stands: that replaces it. -->
-        <UiButton v-else-if="readyToAsk" variant="primary" @click="dialog.ask(ask(mayAsk))">{{ word(mayAsk) }}</UiButton>
-        <UiButton v-if="mayAnswer" variant="secondary" @click="dialog.ask(turnDown(waiting))">{{ downName(waiting.stage) }}</UiButton>
-        <UiButton v-if="one.may.reopen" variant="secondary" @click="dialog.ask(reopen())">{{ t('legal.closing.signing.reopen') }}</UiButton>
-      </div>
+  <Gripping form="step" :wide="8" :reach="120" :rows="[190, 190]">
+    <template #lead="{ grips }">
+      <Tile rank="lead" :grips="grips" :title="t('legal.closing.state.label')">
+        <p class="stands big">{{ t(`legal.closing.state.${standingName(readiness)}`) }}</p>
+        <p v-if="why && !isHeld" class="why"><bdi>{{ isolateFigures(why) }}</bdi></p>
+        <p v-for="note in notes" :key="note" class="also">{{ isolateFigures(note) }}</p>
+        <TheWay class="push" :parts="one.steps ?? []" :steps="readiness.checklist.items" :reviewer="readiness.approval.reviewer?.name ?? null" />
+      </Tile>
     </template>
-    <FactList :facts="facts" />
-  </StandingLead>
+    <template #beside="{ grips }">
+      <!-- What this reader may do next, with what follows from it; or else what holds the period; or the day it is needed by. -->
+      <Tile v-if="mayAnswer || readyToAsk" class="on-signal" hue="lime" :grips="grips" :title="act">
+        <p v-if="readyToAsk && (!mayAnswer || waiting.overtaken)" class="follows">{{ t(`legal.closing.signing.${mayAsk}Asked`) }}</p>
+        <div class="next push">
+          <UiButton v-if="mayDecide && !waiting.overtaken" variant="primary" @click="dialog.ask(sign(waiting))">{{ nameOf(waiting.stage) }}</UiButton>
+          <!-- One that was overtaken can be asked again as it stands: that replaces it. -->
+          <UiButton v-else-if="readyToAsk" variant="primary" @click="dialog.ask(ask(mayAsk))">{{ word(mayAsk) }}</UiButton>
+          <UiButton v-if="mayAnswer" variant="secondary" @click="dialog.ask(turnDown(waiting))">{{ downName(waiting.stage) }}</UiButton>
+        </div>
+      </Tile>
+      <Tile v-else-if="isHeld" hue="coral" :grips="grips" :title="tn('legal.closing.why.holding', readiness.holding_the_close.length)">
+        <ul class="holds push"><li v-for="kind in holds" :key="kind.key"><b>{{ formatNumber(kind.n, { locale }) }}</b>{{ kind.name }}</li></ul>
+      </Tile>
+      <Tile v-else-if="one.next_filing" hue="sky" :grips="grips" :title="t('legal.closing.filing')">
+        <p class="day big"><bdi>{{ day(one.next_filing.due_on) }}</bdi></p>
+        <p class="follows">{{ inLocale(one.next_filing, 'title', locale) }}</p>
+      </Tile>
+      <Tile v-else :grips="grips" :title="t('legal.closing.filing')"><p class="follows">{{ t('legal.closing.noFiling') }}</p></Tile>
+    </template>
+    <Tile :title="turn ? t('legal.closing.turn.label') : t('legal.closing.opened')" class="facts-tile">
+      <template v-if="turn">
+        <p class="turn">{{ turn.value }}</p>
+        <p class="follows">{{ turn.note }}</p>
+      </template>
+      <FactList class="push" :facts="facts" />
+      <template v-if="one.may.reopen" #foot>
+        <p class="follows">{{ t('legal.closing.signing.reopenBody') }}</p>
+        <UiButton variant="secondary" size="sm" @click="dialog.ask(reopen())">{{ t('legal.closing.signing.reopen') }}</UiButton>
+      </template>
+    </Tile>
+  </Gripping>
 </template>
 
 <style scoped>
-.also { margin: var(--space-2) 0 0; max-width: 44rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
-.next { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-4); }
+.stands { margin: 0; font-size: clamp(30px, 3.6vw, var(--type-6)); line-height: var(--leading-head); }
+.why { margin: var(--space-2) 0 0; font-size: var(--type-3); line-height: var(--leading-body); }
+.also { max-inline-size: 72ch; margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.push { margin-block-start: auto; padding-block-start: var(--space-5); }
+.follows { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.next { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.holds { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin-block-end: 0; padding-inline: 0; list-style: none; font-size: var(--type-1); }
+.holds b { display: block; font-size: var(--type-6); font-weight: var(--weight-figure); line-height: var(--leading-tight); }
+.day { margin: 0; font-size: var(--type-5); line-height: var(--leading-tight); }
+.turn { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); }
+.facts-tile .follows { color: var(--text-2); }
+.facts-tile :deep(.tile__foot) { display: grid; justify-items: start; gap: var(--space-2); }
 </style>

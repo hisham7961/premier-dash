@@ -45,7 +45,8 @@ defineProps({
 .chip--danger { padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2); border-radius: var(--corner-pill); font-weight: 500; }
 html[dir='rtl'] :is(.chip--warning, .chip--danger) { padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3); }
 .chip--positive { color: var(--good); }
-.chip--warning { color: var(--watch); background: color-mix(in srgb, var(--watch) 13%, transparent); }
+/* A step nearer to the words of the theme than the hue itself, so that it is read on the darkest ground a chip lies on. */
+.chip--warning { color: color-mix(in srgb, var(--watch) 86%, var(--text)); background: color-mix(in srgb, var(--watch) 13%, transparent); }
 .chip--danger { color: var(--critical); background: color-mix(in srgb, var(--critical) 13%, transparent); }
 .chip--neutral { color: var(--text-2); }
 .chip--info,

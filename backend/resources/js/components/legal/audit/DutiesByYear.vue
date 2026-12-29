@@ -12,7 +12,8 @@ import DataTable from '../../DataTable.vue';
 import ListNotes from '../ListNotes.vue';
 import MissingPieces from '../duty/MissingPieces.vue';
 import NothingFound from './NothingFound.vue';
-import PageSection from '../../PageSection.vue';
+import NoteLine from '../../ui/NoteLine.vue';
+import Tile from '../../layout/Tile.vue';
 import ResourceState from '../../ResourceState.vue';
 import StatusChip from '../../StatusChip.vue';
 import { audit as api } from '../../../api/endpoints.js';
@@ -108,16 +109,17 @@ const missing = computed(() => [...new Map(opened.value.rules.flatMap((rule) => 
 </script>
 
 <template>
-  <PageSection v-if="rows.length > 0" :title="t('legal.audit.years.table')" framed>
+  <Tile v-if="rows.length > 0" :title="t('legal.audit.years.table')">
     <DataTable :columns="columns" :rows="rows" :row-to="(row) => address(row.id)">
       <template #cell-year="{ row }"><router-link :to="address(row.id)" class="link figures" @click.stop>{{ isolateFigures(name(row.id)) }}</router-link></template>
       <template v-for="column in columns.filter((one) => one.numeric)" :key="column.key" #[`cell-${column.key}`]="{ value }">{{ number(value) }}</template>
     </DataTable>
-  </PageSection>
+  </Tile>
 
-  <PageSection v-if="chosen" id="year" :title="isolateFigures(t('legal.audit.law.asked', { year: name(chosen.key) }))" :subtitle="t('legal.audit.law.notAMiss')">
+  <Tile v-if="chosen" id="year" :title="isolateFigures(t('legal.audit.law.asked', { year: name(chosen.key) }))">
+    <NoteLine :notes="[t('legal.audit.law.notAMiss')]" />
     <ResourceState :resource="reading" :rows="5">
-      <div class="framed">
+      <div>
         <NothingFound v-if="duties.length === 0" :text="isolateFigures(nothing)" />
         <DataTable v-else :columns="dutyColumns" :rows="duties">
           <template #cell-title="{ row }">
@@ -142,11 +144,12 @@ const missing = computed(() => [...new Map(opened.value.rules.flatMap((rule) => 
       </div>
       <ListNotes :notes="opened.gaps.map((gap) => said(gap, locale))" />
     </ResourceState>
-  </PageSection>
+  </Tile>
 
-  <PageSection v-if="missing.length > 0" :title="t('legal.duty.needed')" :subtitle="t('legal.audit.law.neededNote')">
+  <Tile v-if="missing.length > 0" :title="t('legal.duty.needed')">
+    <NoteLine :notes="[t('legal.audit.law.neededNote')]" />
     <MissingPieces :pieces="missing" />
-  </PageSection>
+  </Tile>
 </template>
 
 <style scoped>

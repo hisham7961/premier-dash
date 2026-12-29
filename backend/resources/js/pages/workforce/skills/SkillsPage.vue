@@ -1,25 +1,29 @@
 <script setup>
 /*
- * The library of what an employee can do, as it stands in the office in view: every skill on its shelf, what it
- * leaves behind, what it costs, who looks at the result, and whether it can be used here now or why not.
+ * The library of what an employee can do, as it stands in the office in view: the shelves first, with what waits to be read and what nobody
+ * has yet, then every skill on its shelf with whatever is in its way.
  */
 import { computed } from 'vue';
-import DataTable from '../../../components/DataTable.vue';
 import FilterBar from '../../../components/legal/FilterBar.vue';
-import OpenableLink from '../../../components/legal/OpenableLink.vue';
+import FigureText from '../../../components/ui/FigureText.vue';
+import Gripping from '../../../components/layout/Gripping.vue';
 import SearchField from '../../../components/legal/SearchField.vue';
 import SegmentedTabs from '../../../components/SegmentedTabs.vue';
-import StateMark from '../../../components/workforce/shared/StateMark.vue';
+import ShelfOfSkills from '../../../components/workforce/skills/ShelfOfSkills.vue';
+import SkillShelves from '../../../components/workforce/skills/SkillShelves.vue';
+import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
 import UiField from '../../../components/UiField.vue';
 import UiSelect from '../../../components/UiSelect.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
-import { inLocale, saidIn } from '../../../lib/bilingual.js';
-import { formatList, formatNumber } from '../../../lib/format.js';
+import { inLocale } from '../../../lib/bilingual.js';
+import { formatNumber } from '../../../lib/format.js';
 import { EFFECTS, SHELVES, STANDS, byShelf, narrowed, standingOf, standsAmong } from '../../../lib/workforce/skills.js';
 import { useAddressFilters } from '../../../composables/useAddressFilters.js';
 import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
+import { useNarrow } from '../../../composables/useNarrow.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const { t, tn, locale } = useI18n();
@@ -44,27 +48,20 @@ const fieldChoices = computed(() => [any('field'), ...(answer.value?.departments
 const leavesChoices = computed(() => [any('leaves'), ...EFFECTS.map((value) => ({ value, label: word(`leaves.${value}`) }))]);
 const hidden = computed(() => ['field', 'leaves'].filter((key) => filters.value[key]).length);
 
-const columns = computed(() => [
-    { key: 'skill', label: word('list.skill'), primary: true, prose: true, width: '42%' },
-    { key: 'stands', label: word('list.stands'), prose: true },
-    { key: 'leaves', label: word('terms.leaves'), prose: true },
-    { key: 'held', label: word('list.held'), sentence: true, numeric: true },
-]);
-/** What is missing, by name; any other reason in the server's sentence. */
-const whyNot = (row) => (row.missing.length > 0 ? formatList(row.missing.map(({ said }) => saidIn(said, locale.value)), locale.value) : null);
-/** What it costs and who looks at its result, where that is more than nothing and the automatic checks. */
-const terms = (row) => [
-    row.cost === 'none' ? null : word('list.costs', { what: word(`costs.${row.cost}`) }),
-    ['none', 'checks'].includes(row.review) ? null : word('list.looks', { who: word(`looks.${row.review}`) }),
-].filter(Boolean);
-const held = (row) => (row.held_by === 0 ? word('list.nobody') : tn('workforce.skills.list.holders', row.held_by));
+const narrow = useNarrow('row');
+const openable = useOpenable();
+const mayReview = computed(() => waiting.value > 0 && Boolean(openable('/workforce/skills/review')));
+const unheld = computed(() => all.value.filter(({ held_by }) => held_by === 0).length);
 </script>
 
 <template>
   <WorkforcePage :title="word('pages.skills')" :subtitle="word('subtitle')">
-    <template v-if="waiting > 0" #actions><OpenableLink class="review" to="/workforce/skills/review">{{ tn('workforce.skills.list.toReview', waiting) }}</OpenableLink></template>
-
     <template v-if="all.length > 0">
+      <Gripping :form="mayReview ? 'step' : 'plain'" :wide="8" :rows="[186, 176]">
+        <template #lead="{ grips }"><SkillShelves :skills="all" :chosen="filters.shelf" :grips="grips" @choose="(shelf) => set({ shelf })" /></template>
+        <template v-if="mayReview" #beside="{ grips }"><Tile rank="signal" :title="word('list.review')" to="/workforce/skills/review" :grips="grips"><p class="big waits"><FigureText :value="waiting" kind="count" /></p><p class="sr-only">{{ tn('workforce.skills.list.toReview', waiting) }}</p></Tile></template>
+        <Tile v-if="unheld > 0" hue="orchid" :title="word('list.unheld')"><p class="big waits"><FigureText :value="unheld" kind="count" /></p></Tile>
+      </Gripping>
       <FilterBar class="filters" :hidden="hidden">
         <SearchField id="skills-q" :model-value="filters.q" :label="word('filters.q')" @update:model-value="(q) => set({ q })" />
         <UiField :label="word('filters.shelf')" for-id="skills-shelf"><UiSelect id="skills-shelf" :model-value="filters.shelf" :options="shelfChoices" @update:model-value="(shelf) => set({ shelf })" /></UiField>
@@ -82,25 +79,15 @@ const held = (row) => (row.held_by === 0 ? word('list.nobody') : tn('workforce.s
     >
       <template #empty><UiButton v-if="isNarrowed" size="sm" @click="clear">{{ word('filters.clear') }}</UiButton></template>
     </WorkforceRegion>
-    <WorkforceRegion v-for="shelf in shelves" v-else :key="shelf.key" framed :title="word(`shelves.${shelf.key}`)">
-      <DataTable :columns="columns" :rows="shelf.skills" row-key="key" :most="isNarrowed ? null : 6" :row-to="(row) => `/workforce/skills/${row.key}`">
-        <template #cell-skill="{ row }">
-          <router-link class="skill" :to="`/workforce/skills/${row.key}`" @click.stop><bdi>{{ inLocale(row, 'name', locale) }}</bdi></router-link>
-          <span class="purpose">{{ inLocale(row, 'purpose', locale) }}</span>
-        </template>
-        <template #cell-stands="{ row }"><StateMark of="skill" :state="standingOf(row)" :why="whyNot(row)" /></template>
-        <template #cell-leaves="{ row }">{{ word(`leaves.${row.effect}`) }}<span v-for="line in terms(row)" :key="line" class="purpose">{{ line }}</span></template>
-        <template #cell-held="{ row }">{{ held(row) }}</template>
-      </DataTable>
+    <WorkforceRegion v-for="shelf in shelves" v-else :key="shelf.key" class="shelf" :title="word(`shelves.${shelf.key}`)">
+      <ShelfOfSkills :skills="shelf.skills" :most="isNarrowed ? null : narrow ? 3 : 8" />
     </WorkforceRegion>
   </WorkforcePage>
 </template>
 
 <style scoped>
-.filters { margin-block-end: var(--space-3); }
+.waits { margin: 0; font-size: var(--figure-lead); line-height: var(--leading-head); }
+.filters { margin-block: var(--space-5) var(--space-3); }
 .tabs { margin-block-end: var(--space-4); max-width: 100%; overflow-x: auto; }
-.review { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 500; }
-.skill { font-weight: 500; color: var(--text); }
-.skill:hover { color: var(--brand-ink); text-decoration: underline; }
-.purpose { display: block; font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
+.shelf + .shelf { margin-block-start: var(--frame-gap); }
 </style>

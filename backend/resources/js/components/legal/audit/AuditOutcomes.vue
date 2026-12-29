@@ -6,17 +6,20 @@
  * found nothing, or that this reader may not open, are counted and named only when asked for. They
  * are never folded together: a check that could not be made has not found nothing.
  */
-import { computed } from 'vue';
+import { computed, useSlots } from 'vue';
 import DataTable from '../../DataTable.vue';
 import ExplainNotes from '../../ExplainNotes.vue';
 import LeftOut from './LeftOut.vue';
 import NothingFound from './NothingFound.vue';
-import PageSection from '../../PageSection.vue';
+import NoteLine from '../../ui/NoteLine.vue';
 import ReasonList from './ReasonList.vue';
+import Tile from '../../layout/Tile.vue';
+import TileGrid from '../../layout/TileGrid.vue';
 import StatusChip from '../../StatusChip.vue';
 import { isolateFigures } from '../../figureText.js';
 import { formatList, formatNumber } from '../../../lib/format.js';
 import { byReason, inLanguage, outcomesOf, SEVERITY_TONES } from '../../../lib/legalAudit.js';
+import { inView } from '../../../lib/share.js';
 import { useOpenable } from '../../../composables/useOpenable.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -52,9 +55,9 @@ const columns = computed(() => [
     { key: 'check', label: t('legal.audit.col.check'), primary: true, prose: true },
     { key: 'severity', label: t('legal.audit.col.severity') },
     props.counts === 'standing'
-        ? { key: 'open', label: t('legal.audit.col.open'), numeric: true }
+        ? { key: 'open', label: t('legal.audit.col.open'), numeric: true, share: inView(rows.value, (row) => row.open), hue: 'amber' }
         // The cells are sentences, `300 or more`, and stand under their heading all the same.
-        : { key: 'affected', label: t('legal.audit.col.findings'), numeric: true, sentence: true, align: 'end' },
+        : { key: 'affected', label: t('legal.audit.col.findings'), numeric: true, sentence: true, align: 'end', share: inView(rows.value, (row) => row.affected), hue: 'amber' },
 ]);
 
 const many = (key, count) => count > 0 && tn(`legal.audit.${key}`, count, { n: number(count) });
@@ -71,6 +74,7 @@ const unread = computed(() => byReason(outcomes.value.notMade, locale.value).map
 })));
 
 /** Where somebody who may can settle what some of them wait for. */
+const slots = useSlots();
 const settle = computed(() => (props.mayClassify && opens('/admin/accounts') && outcomes.value.notMade.some(({ code }) => code === 'accounts_not_named')
     ? { name: 'admin.accounts', query: { side: 'roles', company: props.companyId } }
     : null));
@@ -84,12 +88,15 @@ const quiet = computed(() => [
     { key: 'later', title: tn('legal.audit.notReached', outcomes.value.notReached.length), checks: outcomes.value.notReached },
     { key: 'withheld', title: many('withheld', props.withheld.length), checks: props.withheld },
 ].filter(({ checks }) => checks.length > 0));
+/** What stands beside what was found: what could not be looked at, and what is folded away. */
+const hasMore = computed(() => unread.value.length + partial.value.length + quiet.value.length > 0 || Boolean(slots.about));
 </script>
 
 <template>
-  <PageSection :title="title" framed>
+  <TileGrid>
+  <Tile :title="title" :wide="hasMore ? 7 : 12">
     <NothingFound v-if="rows.length === 0" :text="t('legal.audit.foundNone')" />
-    <DataTable v-else :columns="columns" :rows="rows" row-key="check" :row-to="to">
+    <DataTable v-else :columns="columns" :rows="rows" row-key="check" :row-to="to" :most="10">
       <template #cell-check="{ row }">
         <router-link :to="to(row)" class="name" @click.stop>{{ titled(row) }}</router-link>
         <span v-if="counts === 'standing' && beside(row)" class="beside">{{ isolateFigures(beside(row)) }}</span>
@@ -100,13 +107,13 @@ const quiet = computed(() => [
       <template #cell-open="{ row }">{{ number(row.open) }}</template>
       <template #cell-affected="{ row }">{{ isolateFigures(affected(row)) }}</template>
     </DataTable>
-  </PageSection>
+  </Tile>
 
-  <PageSection v-if="unread.length > 0" :title="t('legal.audit.notMade')" :subtitle="t('legal.audit.notMadeBody')">
-    <ReasonList :groups="unread">
+  <Tile v-if="hasMore" class="more" :wide="5" :title="unread.length > 0 ? t('legal.audit.notMade') : t('legal.audit.others')">
+    <NoteLine v-if="unread.length > 0" :notes="[t('legal.audit.notMadeBody')]" />
+    <ReasonList v-if="unread.length > 0" :groups="unread">
       <template v-if="settle" #default><router-link :to="settle" class="settle">{{ t('legal.audit.classify') }}</router-link></template>
     </ReasonList>
-  </PageSection>
 
   <div v-if="partial.length + quiet.length > 0 || $slots.about" class="quiet">
     <ExplainNotes v-if="partial.length > 0" :title="isolateFigures(tn('legal.audit.unjudged', partial.length, { n: number(partial.length) }))">
@@ -125,6 +132,8 @@ const quiet = computed(() => [
     <!-- The page's own explanation, last among what is folded away. -->
     <slot name="about" />
   </div>
+  </Tile>
+  </TileGrid>
 </template>
 
 <style scoped>
@@ -132,6 +141,8 @@ const quiet = computed(() => [
 .name:hover { color: var(--brand-ink); }
 .settle { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 .beside { display: block; font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
+.more { align-self: start; }
+.quiet { margin-block-start: var(--space-3); }
 .quiet > :deep(* + *) { border-block-start: 0; }
 .quiet__partial { display: grid; gap: var(--space-3); }
 .quiet__names { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }

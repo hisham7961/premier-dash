@@ -10,7 +10,7 @@
  * reader may not open leaves the tile whole. `rank`: `lead` stays black in the light theme, `signal` is the one block of lime,
  * `glass` lies over a drawing, `quiet` has no ground. Slots: `acts` in the head, `foot` at the bottom.
  */
-import { computed, useId } from 'vue';
+import { computed, provide, useId } from 'vue';
 import Piece from './Piece.vue';
 import RoundWay from './RoundWay.vue';
 import UiIcon from '../UiIcon.vue';
@@ -40,6 +40,8 @@ const props = defineProps({
 const openable = useOpenable();
 const way = computed(() => openable(props.to));
 const heading = useId();
+/* A table that stands in it is called what it is called. */
+provide('table.named', { 'aria-labelledby': heading });
 const ground = computed(() => props.hue ?? ({ lead: 'ink', signal: 'lime', glass: 'glass', quiet: 'bare' })[props.rank] ?? null);
 </script>
 

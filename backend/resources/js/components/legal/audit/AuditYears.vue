@@ -9,12 +9,13 @@
 import { computed, ref, watch } from 'vue';
 import AuditBar from './AuditBar.vue';
 import DataTable from '../../DataTable.vue';
-import LeadFigure from '../../LeadFigure.vue';
+import Gripping from '../../layout/Gripping.vue';
 import LookBack from './LookBack.vue';
-import PageSection from '../../PageSection.vue';
+import NoteLine from '../../ui/NoteLine.vue';
 import RefusalNote from '../RefusalNote.vue';
 import ResourceState from '../../ResourceState.vue';
 import RunProgress from './RunProgress.vue';
+import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
 import { audit as api } from '../../../api/endpoints.js';
 import { isolateFigures } from '../../figureText.js';
@@ -22,7 +23,7 @@ import { useAct } from '../../../composables/useAct.js';
 import { useBooksOf, useHistoryRun } from '../../../composables/useBooks.js';
 import { useI18n } from '../../../i18n/index.js';
 import { formatDate, formatDateRange, formatDateTime, formatNumber } from '../../../lib/format.js';
-import { counted, holdsNothing, madeCount, outcomesOf, stretchLabel } from '../../../lib/legalAudit.js';
+import { holdsNothing, madeCount, outcomesOf, stretchLabel } from '../../../lib/legalAudit.js';
 import { useUiStore } from '../../../stores/ui.js';
 
 const props = defineProps({ answer: { type: Object, required: true } });
@@ -65,7 +66,8 @@ const years = computed(() => stretches.value.filter((stretch) => !holdsNothing(s
     };
 }));
 
-const columns = computed(() => ['found', 'clean', 'nothingOfTheKind', 'notMade', 'notReached']
+const KINDS = ['found', 'clean', 'nothingOfTheKind', 'notMade', 'notReached'];
+const columns = computed(() => KINDS
     .filter((key) => key !== 'notReached' || years.value.some((year) => year.notReached > 0))
     .reduce((all, key) => [...all, { key, label: t(`legal.audit.col.${key}`), numeric: true }], [
         { key: 'label', label: t('legal.audit.col.year'), primary: true },
@@ -104,51 +106,50 @@ watch(() => company.value.id, act.forget);
 </script>
 
 <template>
-  <AuditBar :companies="answer.data.companies" :company-id="company.id" :not-open="answer.data.companies_not_open" @choose="emit('choose', $event)">
-    <UiButton v-if="may.run && history.data.value && !running" :variant="run === null ? 'primary' : 'secondary'" @click="asking = true">
-      {{ t('legal.audit.years.lookBack') }}
-    </UiButton>
-  </AuditBar>
+  <AuditBar v-if="answer.data.companies.length > 1 || answer.data.companies_not_open > 0" :companies="answer.data.companies" :company-id="company.id" :not-open="answer.data.companies_not_open" @choose="emit('choose', $event)" />
 
   <ResourceState :resource="history" :rows="5">
     <RefusalNote :reasons="act.refusals.value" />
     <RunProgress v-if="running" :run="running" :may-stop="may.run" :stopping="act.busy.value" @stop="stop" />
 
-    <LeadFigure
-      :label="t('legal.audit.years.lead')"
-      :metric="counted(years.filter((year) => year.looked).length)"
-      kind="count"
-      :statement="run === null ? t('legal.audit.years.never') : null"
-    >
-      <template #answer>
-        <p v-if="run === null" class="said">{{ t('legal.audit.years.neverBody') }}</p>
-        <p v-else-if="unheld" class="said">{{ isolateFigures(t('legal.audit.years.unheld', { days: unheld })) }}</p>
+    <Tile v-if="run === null" rank="lead" :title="t('legal.audit.years.lead')">
+      <p class="lead lead--words big">{{ t('legal.audit.years.never') }}</p>
+      <p class="said">{{ t('legal.audit.years.neverBody') }}</p>
+      <div v-if="may.run && !running" class="push"><UiButton variant="signal" @click="asking = true">{{ t('legal.audit.years.lookBack') }}</UiButton></div>
+    </Tile>
+    <Gripping v-else form="step" :wide="8" :reach="120" :rows="[220, 200]">
+      <template #lead="{ grips }">
+        <Tile rank="lead" :grips="grips" :title="t('legal.audit.years.lead')">
+          <p class="lead big">{{ number(years.filter((year) => year.looked).length) }}</p>
+          <p v-if="unheld" class="said">{{ isolateFigures(t('legal.audit.years.unheld', { days: unheld })) }}</p>
+          <!-- A year is a line of its checks, one cell each, and the same colours from year to year. -->
+          <div v-if="years.length > 0" class="push">
+            <h3 class="years__title">{{ t('legal.audit.years.table') }}</h3>
+            <DataTable :columns="columns" :rows="years" row-key="year" :row-to="yearPage">
+              <template #cell-label="{ row }">
+                <router-link :to="yearPage(row)" class="year" @click.stop>{{ isolateFigures(row.label) }}</router-link>
+                <span class="cells" aria-hidden="true"><template v-for="key in KINDS" :key="key"><i v-for="n in row[key]" :key="n" :class="[`is-${key}`, { hatched: key === 'notMade' }]" /></template></span>
+              </template>
+              <template v-for="key in KINDS" :key="key" #[`cell-${key}`]="{ value }">
+                {{ number(value) }}
+              </template>
+            </DataTable>
+            <NoteLine :notes="[isolateFigures(t('legal.audit.years.tableNote', { total: number(stretches[0].checks.length) }))]" />
+          </div>
+        </Tile>
       </template>
-      <template v-if="run !== null" #default>
-        <p class="days figures">{{ isolateFigures(formatDateRange(run.from, run.to, locale)) }}</p>
-        <ul class="lines figures">
-          <li v-for="line in scope" :key="line">{{ line }}</li>
-        </ul>
+      <template #beside="{ grips }">
+        <Tile hue="sky" :grips="grips" :title="t('legal.audit.check.last')">
+          <p class="span"><bdi>{{ isolateFigures(formatDateRange(run.from, run.to, locale)) }}</bdi></p>
+          <ul class="lines"><li v-for="line in scope" :key="line">{{ line }}</li></ul>
+        </Tile>
       </template>
-    </LeadFigure>
-
+      <Tile v-if="may.run && !running" :title="t('legal.audit.years.lookBack')">
+        <p class="said said--small">{{ t('legal.audit.years.lookBackBody') }}</p>
+        <div class="push"><UiButton variant="secondary" @click="asking = true">{{ t('legal.audit.years.lookBack') }}</UiButton></div>
+      </Tile>
+    </Gripping>
     <p class="standing">{{ t('legal.audit.notAnOpinion') }}</p>
-
-    <PageSection
-      v-if="years.length > 0"
-      :title="t('legal.audit.years.table')"
-      :subtitle="isolateFigures(t('legal.audit.years.tableNote', { total: number(stretches[0].checks.length) }))"
-      framed
-    >
-      <DataTable :columns="columns" :rows="years" row-key="year" :row-to="yearPage">
-        <template #cell-label="{ row }">
-          <router-link :to="yearPage(row)" class="year" @click.stop>{{ isolateFigures(row.label) }}</router-link>
-        </template>
-        <template v-for="key in ['found', 'clean', 'nothingOfTheKind', 'notMade', 'notReached']" :key="key" #[`cell-${key}`]="{ value }">
-          {{ number(value) }}
-        </template>
-      </DataTable>
-    </PageSection>
 
     <LookBack
       :open="asking"
@@ -161,10 +162,22 @@ watch(() => company.value.id, act.forget);
 </template>
 
 <style scoped>
-.said { margin: var(--space-2) 0 0; max-width: 60ch; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text-muted); }
-.days { margin: 0 0 var(--space-1); font-size: var(--type-2); font-weight: 500; color: var(--text); }
-.lines { margin: 0; padding: 0; list-style: none; }
-.standing { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.year { font-weight: 500; color: var(--text); }
-.year:hover { color: var(--brand-ink); }
+.lead { margin: 0; font-size: var(--type-7); line-height: var(--leading-tight); }
+.lead--words { font-size: clamp(28px, 3vw, var(--type-5)); line-height: var(--leading-head); }
+.said { max-inline-size: 70ch; margin: var(--space-2) 0 0; font-size: var(--type-2); line-height: var(--leading-body); }
+.push { margin-block-start: auto; padding-block-start: var(--space-4); }
+.lines { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-size: var(--type-2); line-height: var(--leading-body); }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.standing { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.said--small { margin: 0; font-size: var(--type-1); }
+.span { margin: 0 0 var(--space-2); font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.years__title { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
+.year { font-size: var(--type-3); font-weight: var(--weight-name); color: var(--text); text-decoration: none; }
+.year:hover { text-decoration: underline; text-underline-offset: 4px; }
+.cells { display: flex; gap: var(--space-1); min-inline-size: min(42vw, 300px); margin-block-start: var(--space-2); }
+.cells i { flex: 1; max-inline-size: 26px; block-size: 34px; border-radius: var(--corner-mark); }
+.is-found { background: var(--amber-hue); }
+.is-clean { background: var(--sky-hue); }
+.is-nothingOfTheKind { box-shadow: inset 0 0 0 1.5px var(--rest-lit); }
+.is-notReached { background: var(--rest); }
 </style>

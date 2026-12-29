@@ -176,5 +176,109 @@
     "with": {
       "dialog:strategy.presence.mentions.addTitle": "One field, the address, and over it what is kept of the page and what is not."
     }
+  },
+  "web:strategy.brands": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-29",
+      "question": "What do we sell under each brand, and what are we to it?",
+      "leads": "the brands side by side, as wide as what is sold under each, with a mark for every product in the hue of our role",
+      "why": "Five brands were five rows of a table that each said they were confirmed. The hatched foot shows now which role rests on nobody's paper."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "tabs:BrandsPage.tab": "Brands, and products and services, over what they change.",
+      "filter:BrandList": "Search and state between the drawing and the table.",
+      "filter:OfferList": "Search, kind and state over what waits; what waits and what is confirmed are two lists, so no row says its state."
+    }
+  },
+  "web:strategy.brand": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-29",
+      "question": "What are we to this brand, and what proves it?",
+      "leads": "the role with each country it holds for, full where a document proves it and hatched where none does",
+      "why": "The role stood in a chip over six sections under one another. What is missing is one press away now."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-29"
+    }
+  },
+  "web:strategy.assets": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-29",
+      "question": "Where are we found, and can everybody open it?",
+      "leads": "every site, account and name on one board with the mark of the last visit",
+      "why": "Two accounts that are gone were two rows like the others. The coral cross is seen before anything is read."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "filter:AssetList": "Search, state and what to stand by, the rest folded, between the board and the list."
+    }
+  },
+  "web:strategy.knowledge": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-29",
+      "question": "What do we know of ourselves, and what waits for a word?",
+      "leads": "each part of the profile as a run of blocks, one for a statement, in the hue of who says so",
+      "why": "A percentage stood over four lists. What is disputed or not known is hatched in its part now, so the gap has a place."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "tabs:KnowledgePage.tab": "Known, to confirm with its number, versions and files.",
+      "filter:FactTable": "State and part, the source folded; how a statement is known stands in the line under it.",
+      "tabs:ImportRecord.state": "What each row would be, over the rows; the counts are one bar in the head of the table.",
+      "form:ImportRecord": "Which column says what, with the missing one named before the button.",
+      "filter:VersionRecord": "The version to compare with stands at the head of what changed.",
+      "dialog:strategy.know.papers.bringTitle": "The file and a name for it, in this order.",
+      "dialog:strategy.know.imports.bringTitle": "What is in the table and the file; nothing is taken before it is looked at.",
+      "dialog:strategy.parts.evidence.openOf@ConflictPairs": "What one side rests on, opened from that side.",
+      "dialog:strategy.know.fact.askTitle": "What to find out and until when.",
+      "dialog:strategy.know.versions.makeTitle": "One note, and over it what a version changes."
+    }
+  },
+  "web:strategy.sources": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-29",
+      "question": "How do we read the web, what does it cost, and does it work?",
+      "leads": "each way to the web as a road, whole where it is ready, broken off where something is missing, a trace where it is off",
+      "why": "Seven ways were seven rows with a chip, and eighteen sites a list as long. What costs money is told from what is free before anything is opened."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:strategy.fetch.lists.add": "Kind, name, address, then what it leads to.",
+      "dialog:strategy.fetch.lists.removeOne": "One sentence: what was read of it stays.",
+      "dialog:strategy.fetch.sites.close": "The site, the reason, and whether its subdomains go with it.",
+      "dialog:strategy.fetch.ways.*.name": "The service, its key and its price; without a price nothing is asked."
+    }
+  },
+  "web:strategy.readPage": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-29",
+      "question": "What did this page say, and since when?",
+      "leads": "its versions on one line from the first reading",
+      "why": "A list of dates, a list of facts and a table of one version stood under one another. How most facts were found is said once under them."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-29"
+    }
   }
 }

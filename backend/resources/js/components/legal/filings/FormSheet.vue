@@ -21,20 +21,20 @@ const sections = computed(() => bySection(props.lines, (line) => line.section));
 </script>
 
 <template>
-  <table class="sheet">
+  <table class="sheet" role="table">
     <caption class="sr-only">{{ caption }}</caption>
-    <thead class="sr-only"><tr><th v-for="head in heads" :key="head" scope="col">{{ head }}</th></tr></thead>
-    <tbody v-for="(section, at) in sections" :key="at">
-      <tr v-if="section.title"><th colspan="2" scope="rowgroup" class="sheet__section"><bdi>{{ section.title }}</bdi></th></tr>
-      <tr v-for="line in section.lines" :key="line.key">
-        <th scope="row">
+    <thead class="sr-only" role="rowgroup"><tr role="row"><th role="columnheader" v-for="head in heads" :key="head" scope="col">{{ head }}</th></tr></thead>
+    <tbody v-for="(section, at) in sections" :key="at" role="rowgroup">
+      <tr v-if="section.title" role="row"><th colspan="2" scope="rowgroup" role="rowheader" class="sheet__section"><bdi>{{ section.title }}</bdi></th></tr>
+      <tr v-for="line in section.lines" :key="line.key" role="row">
+        <th scope="row" role="rowheader">
           <div class="sheet__field" :class="{ 'sheet__field--numbered': numbered }">
             <span v-if="numbered" class="sheet__key"><bdi>{{ line.key }}</bdi></span>
             <span class="sheet__label">{{ isolateFigures(line.label) }}</span>
             <span v-if="line.note" class="sheet__note">{{ isolateFigures(line.note) }}</span>
           </div>
         </th>
-        <td>
+        <td role="cell">
           <div class="sheet__value">
             <div class="sheet__said"><slot name="value" :line="line" /></div>
             <div v-if="$slots.acts" class="sheet__acts"><slot name="acts" :line="line" /></div>
@@ -53,7 +53,6 @@ const sections = computed(() => bySection(props.lines, (line) => line.section));
 .sheet__value { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-1) var(--space-3); }
 .sheet__said { flex: 1 1 11rem; min-width: 0; }
 .sheet__acts { display: flex; gap: var(--space-1); margin-block: calc(-1 * var(--space-1)); }
-.sheet tr + tr > * { border-block-start: 1px solid var(--line); }
 .sheet .sheet__section { padding-block: var(--space-5) var(--space-2); font-size: var(--type-3); font-weight: var(--weight-name); color: var(--text); }
 .sheet tbody:first-of-type .sheet__section { padding-block-start: var(--space-3); }
 .sheet .sheet__section bdi { display: inline-block; }
@@ -63,11 +62,18 @@ const sections = computed(() => bySection(props.lines, (line) => line.section));
 .sheet__label { color: var(--text); }
 .sheet__field--numbered .sheet__note { grid-column: 2; }
 .sheet__note { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+/* On a phone the name and what stands there share the line, and what is said of the field has the whole width under both. */
 @media (max-width: 640px) {
     .sheet { font-size: var(--type-1); }
-    .sheet__field--numbered { grid-template-columns: 2.75rem minmax(0, 1fr); gap: 0 var(--space-2); }
+    .sheet tbody tr { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) minmax(0, 46%); align-items: baseline; gap: var(--space-1) var(--space-3); padding: var(--space-3) var(--table-inset, var(--space-4)); }
+    .sheet tbody :is(th, td) { padding: 0; }
+    .sheet th[scope='row'], .sheet__field { display: contents; }
+    .sheet .sheet__section { grid-column: 1 / -1; padding: var(--space-3) 0 0; }
     .sheet__key { min-inline-size: 2.25rem; padding-inline: var(--space-1); font-size: var(--type-0); }
-    .sheet td { width: 42%; }
+    .sheet__label { overflow-wrap: anywhere; }
+    .sheet__field:not(.sheet__field--numbered) .sheet__label { grid-column: 1 / 3; }
+    .sheet td { grid-area: 1 / 3; width: auto; }
+    .sheet .sheet__note, .sheet__field--numbered .sheet__note { grid-column: 1 / -1; grid-row: 2; }
     .sheet__acts { margin-block: 0; margin-inline-end: calc(-1 * var(--space-3)); }
 }
 </style>

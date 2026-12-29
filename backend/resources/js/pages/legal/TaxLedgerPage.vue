@@ -143,6 +143,8 @@ const kindsDiffer = computed(() => new Set(balances.value.map(({ kind }) => kind
 /** What leads: the tax that wants its money first. */
 const first = computed(() => owed.value[0] ?? null);
 const second = computed(() => owed.value[1] ?? null);
+/** Where the first has no day, the day that comes first of the others is said, by its own name. */
+const nextDay = computed(() => (first.value?.due_on ? null : balances.value.filter((row) => row.due_on).toSorted((a, b) => a.due_on.localeCompare(b.due_on))[0] ?? null));
 
 /** The most one rule could charge so far, or an authority has charged. Two rules on one delay are often one or the other, so there is no sum. */
 const costs = computed(() => (asOf.value === null ? late.value?.data.late ?? [] : [])
@@ -220,11 +222,15 @@ const hasRest = computed(() => Object.values(rest.value).some((rows) => rows.len
               <p class="large"><FigureText :metric="cost.metric" /></p>
               <p class="says">{{ cost.name }}. {{ cost.isCharged ? t('legal.taxLedger.late.imposed') : inLocale(late.data, 'label', locale) }}</p>
             </Tile>
-            <Tile v-if="!second && !cost" :title="standing.word" hue="graphite"><p class="says">{{ standing.why }}</p></Tile>
+            <Tile v-if="nextDay && !second && !cost" :title="nextDay.name" hue="graphite">
+              <p class="large">{{ day(nextDay.due_on) }}</p>
+              <p class="says"><DaysAway :on="nextDay.due_on" /></p>
+            </Tile>
+            <Tile v-else-if="!second && !cost" :title="standing.word" hue="graphite"><p class="says">{{ standing.why }}</p></Tile>
           </template>
         </LeadArea>
         <LeadArea v-else :label="t('legal.taxLedger.lead')" :period="filingPeriodLabel(period, t)" :statement="standing.word" :finding="standing.why" />
-        <NoteLine v-if="second || cost" marked :notes="[`${standing.word}. ${standing.why}`]" />
+        <NoteLine v-if="second || cost || nextDay" marked :notes="[`${standing.word}. ${standing.why}`]" />
 
         <ListAndReading v-if="balances.length > 0" v-model:chosen="open" :items="balances" :label="t('legal.taxLedger.balances.title')" :name-of="(row) => row.name">
           <template #item="{ item: row }">

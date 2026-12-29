@@ -8,7 +8,7 @@
 import { computed } from 'vue';
 import HandOn from '../work/HandOn.vue';
 import NothingYet from '../NothingYet.vue';
-import PageSection from '../../PageSection.vue';
+import Tile from '../../layout/Tile.vue';
 import RowList from '../RowList.vue';
 import UiButton from '../../UiButton.vue';
 import { closing as api } from '../../../api/endpoints.js';
@@ -94,17 +94,17 @@ const settle = (row, status) => ({
 </script>
 
 <template>
-  <PageSection :title="t('legal.closing.missing.title')">
-    <template v-if="may && rows.length > 0" #actions><UiButton variant="secondary" size="sm" :loading="opens" @click="begin">{{ t('legal.closing.missing.ask') }}</UiButton></template>
+  <Tile :title="t('legal.closing.missing.title')">
+    <template v-if="may && rows.length > 0" #acts><UiButton variant="secondary" size="sm" :loading="opens" @click="begin">{{ t('legal.closing.missing.ask') }}</UiButton></template>
     <NothingYet v-if="rows.length === 0" :text="t('legal.closing.missing.none')">
       <UiButton v-if="may" variant="secondary" size="sm" :loading="opens" @click="begin">{{ t('legal.closing.missing.ask') }}</UiButton>
     </NothingYet>
-    <RowList v-else :rows="rows">
+    <RowList bare v-else :rows="rows">
       <template #acts="{ row: { row, name } }">
         <UiButton v-if="row.may_answer" variant="secondary" size="sm" @click="dialog.ask(settle(row, 'answered'))">{{ answers(row) }}</UiButton>
         <HandOn :work="row.work?.hand_on" :title="name" @done="dialog.done()" />
         <UiButton v-if="row.may_withdraw" variant="ghost" size="sm" @click="dialog.ask(settle(row, 'withdrawn'))">{{ t('legal.closing.missing.withdraw') }}</UiButton>
       </template>
     </RowList>
-  </PageSection>
+  </Tile>
 </template>
