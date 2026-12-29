@@ -4,9 +4,11 @@
  * it could not look at.
  */
 import { computed } from 'vue';
+import CheckCells from './CheckCells.vue';
 import CheckList from './CheckList.vue';
 import OpenableLink from '../OpenableLink.vue';
-import PageSection from '../../PageSection.vue';
+import Tile from '../../layout/Tile.vue';
+import NoteLine from '../../ui/NoteLine.vue';
 import RowList from '../RowList.vue';
 import UiButton from '../../UiButton.vue';
 import { isolateFigures } from '../../figureText.js';
@@ -57,9 +59,10 @@ const withdraw = (finding) => ({
 </script>
 
 <template>
-  <PageSection :title="t('legal.closing.checks.title')" :subtitle="ledger.read_at ? isolateFigures(t('legal.closing.checks.readAt', { date: formatDate(ledger.read_at, locale) })) : null">
+  <Tile :title="t('legal.closing.checks.title')" :wide="12">
+    <CheckCells :findings="ledger.findings" :not-checked="ledger.not_checked" />
     <div class="checks">
-      <RowList v-if="gaps.length > 0" :rows="gaps" />
+      <RowList v-if="gaps.length > 0" bare :rows="gaps" />
       <p v-if="withheld" class="quiet">{{ t('legal.closing.checks.withheld', { names: withheld }) }}</p>
       <p v-else-if="nothingMade" class="quiet">{{ words(ledger, 'reason') }}</p>
       <CheckList :findings="ledger.findings" :not-checked="ledger.not_checked">
@@ -74,10 +77,12 @@ const withdraw = (finding) => ({
         </template>
       </CheckList>
     </div>
-  </PageSection>
+    <NoteLine v-if="ledger.read_at" class="note-foot" :notes="[t('legal.closing.checks.readAt', { date: formatDate(ledger.read_at, locale) })]" />
+  </Tile>
 </template>
 
 <style scoped>
+
 .checks { display: grid; gap: var(--space-3); }
 .quiet { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block: var(--space-3); }

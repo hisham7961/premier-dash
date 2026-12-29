@@ -226,6 +226,7 @@ const facts = computed(() => [
     ...(under.value ? [{ key: 'minimum', label: t('cashFlow.minimumLabel'), metric: plan.value.minimum_cash }] : []),
     { key: 'opening', label: t('cashFlow.openingTitle'), metric: plan.value.opening_cash },
     { key: 'closing', label: t('cashFlow.closing'), metric: plan.value.closing_cash },
+    ...(plan.value.has_assumptions ? [{ key: 'closing_planned', label: t('cashFlow.closingWithAssumptions'), metric: plan.value.closing_cash_with_assumptions }] : []),
     ...(plan.value.has_assumptions ? [{ key: 'planned', label: t('cashFlow.minimumWithAssumptions'), metric: plan.value.minimum_cash_with_assumptions }] : []),
 ]);
 

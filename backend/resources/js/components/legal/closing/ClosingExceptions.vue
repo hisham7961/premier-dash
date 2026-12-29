@@ -5,7 +5,8 @@
  */
 import { computed } from 'vue';
 import NothingYet from '../NothingYet.vue';
-import PageSection from '../../PageSection.vue';
+import Tile from '../../layout/Tile.vue';
+import NoteLine from '../../ui/NoteLine.vue';
 import RowList from '../RowList.vue';
 import UiButton from '../../UiButton.vue';
 import { closing as api, legal } from '../../../api/endpoints.js';
@@ -100,17 +101,18 @@ const refuse = ({ waiting }) => ({
 </script>
 
 <template>
-  <PageSection v-if="rows.length > 0 || mayAsk" :title="word('title')" :subtitle="word('note')">
-    <template v-if="mayAsk && rows.length > 0" #actions><UiButton variant="secondary" size="sm" @click="dialog.ask(ask())">{{ word('ask') }}</UiButton></template>
+  <Tile v-if="rows.length > 0 || mayAsk" :title="word('title')">
+    <template v-if="mayAsk && rows.length > 0" #acts><UiButton variant="secondary" size="sm" @click="dialog.ask(ask())">{{ word('ask') }}</UiButton></template>
     <NothingYet v-if="rows.length === 0" :text="word('none')">
       <UiButton variant="secondary" size="sm" @click="dialog.ask(ask())">{{ word('ask') }}</UiButton>
     </NothingYet>
-    <RowList v-else :rows="rows">
+    <RowList bare v-else :rows="rows">
       <template #acts="{ row: { row } }">
         <UiButton v-if="row.waiting?.may_decide" variant="secondary" size="sm" @click="dialog.ask(accept(row))">{{ word('accept') }}</UiButton>
         <UiButton v-if="row.waiting?.may_send_back" variant="ghost" size="sm" @click="dialog.ask(refuse(row))">{{ word('refuse') }}</UiButton>
         <UiButton v-if="row.may_take_back.length > 0" variant="ghost" size="sm" @click="dialog.ask(takeBack(row.may_take_back[0], 'legal.closing_exception.accept'))">{{ t('legal.closing.signing.takeBack') }}</UiButton>
       </template>
     </RowList>
-  </PageSection>
+    <NoteLine class="note-foot" :notes="[word('note')]" />
+  </Tile>
 </template>

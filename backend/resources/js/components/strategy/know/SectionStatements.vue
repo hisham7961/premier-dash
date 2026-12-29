@@ -7,13 +7,13 @@
 import { computed } from 'vue';
 import FirstFew from '../../FirstFew.vue';
 import FoldedPart from '../../legal/FoldedPart.vue';
+import OpenableLink from '../../legal/OpenableLink.vue';
 import PageSection from '../../PageSection.vue';
-import RowList from '../../legal/RowList.vue';
 import StatementList from '../StatementList.vue';
 import UiButton from '../../UiButton.vue';
-import { REGISTERS, WRITTEN } from '../../../lib/strategy/know.js';
 import { countryName, languageName } from '../../../lib/countries.js';
 import { formatFacts, formatNumber } from '../../../lib/format.js';
+import { REGISTERS, WRITTEN } from '../../../lib/strategy/know.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useKnow } from '../../../composables/useKnow.js';
 
@@ -57,7 +57,7 @@ const isShort = computed(() => parts.value.reduce((sum, { rows }) => sum + rows.
 const empty = computed(() => all.value.filter(({ value }) => (props.sections[value] ?? []).length === 0).map(({ value: section, label }) => {
     const mayBeNone = props.how?.find((one) => one.section === section)?.may_be_none;
 
-    return { key: section, name: label, to: REGISTERS[section]?.page ?? null, about: [props.withheld.includes(section) ? word('withheld') : mayBeNone ? word('mayBeNone') : word('missing')] };
+    return { key: section, name: label, to: REGISTERS[section]?.page ?? null, about: props.withheld.includes(section) ? word('withheld') : mayBeNone ? word('mayBeNone') : word('missing') };
 }));
 
 const evidenceAt = (section) => (row) => `/profile/evidence?${new URLSearchParams({
@@ -83,14 +83,20 @@ const counted = (rows) => tn('strategy.know.sections.count', rows.length, { n: f
    </div>
   </PageSection>
   <PageSection v-if="empty.length > 0" :title="word('emptyTitle')">
-    <RowList :rows="empty">
-      <template v-if="may" #acts="{ row }"><UiButton v-if="WRITTEN.includes(row.key) && !withheld.includes(row.key)" size="sm" :aria-label="word('addTo', { section: row.name })" @click="$emit('add', row.key)">{{ word('add') }}</UiButton></template>
-    </RowList>
+    <ul class="empty"><li v-for="one in empty" :key="one.key">
+      <span><OpenableLink v-if="one.to" :to="one.to">{{ one.name }}</OpenableLink><b v-else>{{ one.name }}</b><small v-if="one.about !== word('missing')">{{ one.about }}</small></span>
+      <UiButton v-if="may && WRITTEN.includes(one.key) && !withheld.includes(one.key)" size="sm" :aria-label="word('addTo', { section: one.name })" @click="$emit('add', one.key)">{{ word('add') }}</UiButton>
+    </li></ul>
   </PageSection>
 </template>
 
 <style scoped>
-.parts { display: grid; gap: var(--space-2); }
+.parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--space-2); }
+.parts > :deep([open]) { grid-column: 1 / -1; }
 .acts { display: flex; margin: 0 0 var(--space-2); }
 .way { font-size: var(--type-1); font-weight: 500; color: var(--text); text-decoration-line: underline; }
+.empty { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.empty li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-block-size: 56px; padding: var(--space-3) var(--space-4); border-radius: var(--corner-inner); background: repeating-linear-gradient(135deg, var(--rest) 0 1.5px, transparent 1.5px 9px); }
+.empty b, .empty a { font-size: var(--type-2); font-weight: var(--weight-word); color: var(--text); }
+.empty small { display: block; font-size: var(--type-1); line-height: var(--leading-head); color: var(--text-3); }
 </style>

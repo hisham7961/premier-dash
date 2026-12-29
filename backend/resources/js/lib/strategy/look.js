@@ -26,11 +26,15 @@ export function paidOf(paid, locale) {
     return sums.length > 0 ? formatList(sums, locale) : null;
 }
 
+/** Digits that name a thing and count nothing. */
+const AS_WRITTEN = ['gtin', 'sku', 'mpn'];
+
 /** A value that was read of a page: an amount with its currency, a country by its name, a day as a day. */
 export function readValue(one, locale, what = null) {
     if (one?.value === null || one?.value === undefined || one.value === '') return null;
     if (one.said) return said(one.said, locale);
     if (one.currency) return `${formatDecimal(one.value, { locale, decimals: one.decimals ?? decimalsOf(one.value) })} ${one.currency}`;
+    if (AS_WRITTEN.includes(what)) return String(one.value);
     if (what === 'country') return countryName(one.value, locale);
     if (/^\d{4}-\d{2}-\d{2}/.test(one.value)) return formatDate(one.value.slice(0, 10), locale);
     if (/^-?\d+(\.\d+)?$/.test(one.value)) return `${formatNumber(one.value, { locale, decimals: decimalsOf(one.value, 0) })}${one.unit ? ` ${one.unit}` : ''}`;

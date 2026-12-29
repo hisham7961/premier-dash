@@ -59,7 +59,7 @@ const form = computed(() => (isAlone.value ? 'plain' : 'step'));
         <Tile rank="lead" :title="lead.label" :to="lead.link" :wide="12" :grips="grips" class="opening__lead">
           <div class="opening__top">
             <div class="opening__answer">
-              <p class="opening__figure big" :class="{ 'opening__figure--long': lead.signs > 11 }"><BigFigure :metric="lead.value" /></p>
+              <p class="opening__figure big" :class="{ 'opening__figure--long': lead.signs > 11, 'opening__figure--between': lead.value?.state === 'range' }"><BigFigure :metric="lead.value" /></p>
               <p v-if="lead.before || lead.moved" class="opening__before"><ChangeBadge v-if="lead.moved" :percent="lead.change" :said="lead.moved" :favourable="lead.welcome" :unjudged="lead.welcome === null" /><span v-if="lead.before" class="figures">{{ lead.before }}</span></p>
               <p v-if="lead.note || says" class="opening__note">{{ isolateFigures(notes) }}</p>
             </div>
@@ -92,6 +92,8 @@ const form = computed(() => (isAlone.value ? 'plain' : 'step'));
 .opening__top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-4) var(--space-6); }
 .opening__answer { flex: 1 0 auto; max-inline-size: 100%; }
 .opening__figure { margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); white-space: nowrap; }
+/* From one figure to another is two of them, and the line may end between them. */
+.opening__figure--between { white-space: normal; text-wrap: balance; }
 @container (min-width: 480px) { .opening__figure { font-size: var(--type-6); } }
 @container (min-width: 700px) { .opening__figure { font-size: var(--type-7); } .opening__figure--long { font-size: var(--type-6); } }
 .opening__before { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: var(--space-2) 0 0; color: var(--text-3); font-size: var(--type-1); }

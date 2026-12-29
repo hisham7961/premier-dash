@@ -2,27 +2,27 @@
   "renamed": [],
   "reasons": [
     {
-      "page": "strategy\\.(rivals|rival|rivalsCompare|rivalsChanges|presence|presenceSite|presenceAdvice|brandScore|channels|reputation)",
+      "page": "strategy\\.(rivals|rival|rivalsCompare|rivalsChanges|presence|presenceSite|presenceAdvice|brandScore|channels|reputation|brands|brand|assets|knowledge|sources|readPage)",
       "what": "البحث في المركز|Search the center|\"(الصفحات|Pages)\"",
       "why": "The magnifier of the centre opens the whole map of the centre, all its pages under the names of their groups. What it finds comes with the first letter typed, as before, and the tour types nothing into it."
     },
     {
-      "page": "strategy\\.(rivals|rival|rivalsCompare|rivalsChanges|presence|presenceSite|presenceAdvice|brandScore|channels|reputation)",
+      "page": "strategy\\.(rivals|rival|rivalsCompare|rivalsChanges|presence|presenceSite|presenceAdvice|brandScore|channels|reputation|brands|brand|assets|knowledge|sources|readPage)",
       "what": "\\(option\\)$",
       "why": "One of the things found by the magnifier. The magnifier of the centre opens the whole map of the centre, all its pages under the names of their groups. What it finds comes with the first letter typed, as before, and the tour types nothing into it."
     },
     {
-      "page": "strategy\\.(rivals|rival|rivalsCompare|rivalsChanges|presence|presenceSite|presenceAdvice|brandScore|channels|reputation)",
+      "page": "strategy\\.(rivals|rival|rivalsCompare|rivalsChanges|presence|presenceSite|presenceAdvice|brandScore|channels|reputation|brands|brand|assets|knowledge|sources|readPage)",
       "what": "(Our business and brands|Knowing the market|Opportunities and strategy|Watching the business|Executive management|Overview|AI and administration|أعمالنا وعلاماتنا|معرفة السوق|الفرص والاستراتيجية|المتابعة الآلية للأعمال|الإدارة التنفيذية|نظرة عامة|الذكاء الاصطناعي والإدارة)\" (to /strategy/|is \"|and is \")|^\"[^\"]* (مؤكد|مقترح|متابَع)\" is \"",
       "why": "In the map of the centre the group stands over its pages, and is not said again beside each of them."
     },
     {
-      "page": "strategy\\.(rivals|rival|rivalsCompare|rivalsChanges|presence|presenceSite|presenceAdvice|brandScore|channels|reputation)",
+      "page": "strategy\\.(rivals|rival|rivalsCompare|rivalsChanges|presence|presenceSite|presenceAdvice|brandScore|channels|reputation|brands|brand|assets|knowledge|sources|readPage)",
       "what": "^\".*\" is \".*\" now, without \"",
       "why": "How a record stands is no part of its name any more; it stands beside the name, as a word of its own."
     },
     {
-      "page": "strategy\\.(rivals|rival|rivalsCompare|rivalsChanges|presence|presenceSite|presenceAdvice|brandScore|channels|reputation)",
+      "page": "strategy\\.(rivals|rival|rivalsCompare|rivalsChanges|presence|presenceSite|presenceAdvice|brandScore|channels|reputation|brands|brand|assets|knowledge|sources|readPage)",
       "what": "^GET /strategy/companies/\\d+/(search|research|research/searches|research/runs|profile/questions|profile/choices|markets|markets/choices|facts)\\?.*by a press$",
       "why": "Asked by the pages the search led the tour to. The magnifier of the centre opens the whole map of the centre, all its pages under the names of their groups. What it finds comes with the first letter typed, as before, and the tour types nothing into it."
     }
