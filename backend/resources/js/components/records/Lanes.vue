@@ -35,7 +35,7 @@ const more = (one) => (one.way ? { to: one.way } : props.picks ? { type: 'button
     <li v-for="(one, n) in drawn" :key="one.key" :class="`hue-${one.hue ?? hue}`" :style="{ '--n': n }">
       <component :is="kind(one)" class="lanes__way" :class="{ 'is-lit': chosen === one.key }" v-bind="more(one)">
         <span class="lanes__name"><bdi>{{ one.name }}</bdi></span>
-        <span class="lanes__bed" aria-hidden="true"><i v-if="one.long !== null" class="lanes__mark" :class="{ 'is-short': one.long < 0.1 }" :style="{ inlineSize: `${Math.max(1.5, one.long * 100)}%` }"><i v-if="one.part" class="lanes__part" :style="{ inlineSize: `${one.part * 100}%` }" /></i></span>
+        <span class="lanes__bed" aria-hidden="true"><i v-if="one.long !== null" class="lanes__mark" :class="{ 'is-short': one.long < 0.1 }" :style="{ inlineSize: one.long > 0 ? `${Math.max(1.5, one.long * 100)}%` : 0 }"><i v-if="one.part" class="lanes__part" :style="{ inlineSize: `${one.part * 100}%` }" /></i></span>
         <strong class="lanes__say num"><slot name="say" :item="one">{{ say(one.value) }}</slot></strong>
       </component>
     </li>
@@ -70,5 +70,5 @@ html[dir='rtl'] .lanes__mark { background: linear-gradient(270deg, var(--hue-lit
 .lanes--thin .lanes__mark::after { display: none; }
 @media (hover: hover) { :is(a, button).lanes__way:hover .lanes__name { color: var(--text); text-decoration: underline; text-underline-offset: 4px; } }
 @media (max-width: 640px) { .lanes, .lanes--thin { grid-template-columns: minmax(0, 1fr) auto; } .lanes__way { gap: var(--space-1) var(--space-3); min-block-size: 0; } .lanes__bed { grid-column: 1 / -1; grid-row: 2; block-size: 18px; } .lanes__mark::after { display: none; } }
-@media (prefers-reduced-motion: no-preference) { .lanes li { animation: mark-appear var(--time-slow) var(--spring) calc(var(--n) * 40ms) both; } }
+@media (prefers-reduced-motion: no-preference) { .lanes li { animation: mark-appear var(--time-slow) var(--spring) calc(var(--n) * var(--time-quick)) both; } }
 </style>

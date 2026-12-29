@@ -39,6 +39,8 @@ const n = (v) => formatNumber(v, { locale: locale.value, decimals: 0 });
 const at = computed(() => near.value ?? props.items.length - 1);
 const heads = computed(() => props.items.map((one, i) => ({ ...one, i, x: slot.value * (i + 0.5), y: floor.value - Math.ceil(Math.round(Number(one.value ?? 0) / each.value) / across.value) * pitch.value - 7 })));
 const every = computed(() => Math.max(1, Math.ceil(44 / slot.value)));
+/** The name of the last stands under its own dots as far as the drawing goes, and never beyond it. */
+const nameAt = (one) => { const half = String(one.short ?? one.name).length * 3.6; return Math.max(half, Math.min(width.value - half, one.x)); };
 const said = computed(() => `${props.label}: ${props.items.map((one) => `${one.name} ${one.value === null ? '–' : n(one.value)}`).join('، ')}`);
 defineExpose({ each });
 </script>
@@ -49,7 +51,7 @@ defineExpose({ each });
       <circle v-for="dot in dots" :key="dot.key" :cx="dot.x" :cy="dot.y" :r="pitch * 0.43" class="dot" :class="{ 'dot--now': dot.i === at }" :style="{ '--row': dot.row, '--i': dot.i }" />
       <g v-for="one in heads" :key="one.key" class="head" :class="{ 'head--now': one.i === at }">
         <text v-if="slot > 20 || one.i === at" :x="one.x" :y="one.y" class="head__count">{{ one.value === null ? '–' : n(one.value) }}</text>
-        <text v-if="names && one.i % every === (items.length - 1) % every" :x="one.x" :y="tall - 5" class="head__name">{{ one.short ?? one.name }}</text>
+        <text v-if="names && one.i % every === (items.length - 1) % every" :x="nameAt(one)" :y="tall - 5" class="head__name">{{ one.short ?? one.name }}</text>
       </g>
     </svg>
     <p v-if="each > 1" class="field__each">{{ t('chart.kit.eachDot', { n: n(each) }) }}</p>
@@ -57,12 +59,12 @@ defineExpose({ each });
 </template>
 
 <style scoped>
-.field__each { margin: 6px 0 0; font-size: var(--type-0); color: var(--text-3); }
+.field__each { margin: var(--space-2) 0 0; font-size: var(--type-0); color: var(--text-3); }
 .field { min-width: 0; }
 svg { display: block; direction: ltr; overflow: visible; font-family: var(--face); font-variant-numeric: tabular-nums; }
-.dot { fill: var(--hue); animation: drop 380ms var(--spring) both; animation-delay: calc(var(--row) * 12ms + var(--i) * 14ms); }
+.dot { fill: var(--hue); animation: drop var(--time-slow) var(--spring) both; animation-delay: calc(var(--row) * 12ms + var(--i) * 14ms); }
 .dot--now { fill: var(--now); }
 @keyframes drop { from { opacity: 0; transform: translateY(-14px); } }
-.head text { text-anchor: middle; font-size: 12px; fill: var(--text-3); }
+.head text { text-anchor: middle; font-size: var(--type-0); fill: var(--text-3); }
 .head--now text { fill: var(--text); font-weight: var(--weight-name); }
 </style>

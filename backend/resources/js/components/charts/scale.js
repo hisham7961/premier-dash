@@ -67,12 +67,12 @@ export function down(value, scale) {
     return amount === null ? null : (scale.high - amount) / scale.span;
 }
 
-/** A mark from one value to another: where it begins and how long it is, as shares. Never thinner than `least`. */
+/** A mark from one value to another: where it begins and how long it is, as shares. Never thinner than `least`, and nothing at all where nothing lies between them. */
 export function stretch(from, to, scale, least = 0) {
     const [one, other] = [down(from, scale), down(to, scale)];
     if (one === null || other === null) return null;
     const [top, bottom] = [Math.min(one, other), Math.max(one, other)];
-    const length = Math.max(bottom - top, least);
+    const length = bottom > top ? Math.max(bottom - top, least) : 0;
 
     // A thin one keeps its foot where it stands and grows to the side it points to.
     return { at: other <= one ? bottom - length : top, length };

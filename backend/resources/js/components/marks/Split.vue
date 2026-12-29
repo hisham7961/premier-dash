@@ -23,7 +23,7 @@ const drawn = computed(() => {
     let gone = 0;
     const rtl = locale.value === 'ar';
 
-    return props.parts.map((one, i) => {
+    return props.parts.filter(({ value }) => Number(value) > 0).map((one, i) => {
         const share = Number(one.value) / sum.value, from = gone * width.value;
         gone += share;
         const wide = Math.max(3, share * width.value - 5), x = rtl ? width.value - from - wide : from;
@@ -54,16 +54,16 @@ const said = computed(() => `${props.label}: ${drawn.value.map((one) => `${one.n
 <style scoped>
 .split { min-width: 0; }
 .split > svg { display: block; direction: ltr; overflow: visible; font-family: var(--face); }
-.split__part { transition: opacity var(--time-quick); animation: lay 520ms var(--spring) both; animation-delay: calc(var(--i) * 70ms); }
+.split__part { transition: opacity var(--time-quick); animation: lay var(--time-slow) var(--spring) both; animation-delay: calc(var(--i) * 70ms); }
 .split__part.quiet { opacity: 0.4; }
 @keyframes lay { from { opacity: 0; transform: translateY(14px); } }
 .split__ground { fill: color-mix(in srgb, var(--hue) 20%, transparent); }
-.split__share { text-anchor: middle; font-size: 14px; font-weight: var(--weight-name); fill: var(--share-ink); }
-.split__share.big { font-size: 30px; }
+.split__share { text-anchor: middle; font-size: var(--type-1); font-weight: var(--weight-name); fill: var(--share-ink); }
+.split__share.big { font-size: var(--type-5); }
 /* On hatching a figure stands on a plate of the ground. */
 .split__plate { fill: var(--fill-b); }
 .over .split__share { fill: var(--text); }
-.split__names { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 10px 0 0; padding: 0; list-style: none; font-size: var(--type-0); line-height: 1.4; color: var(--text-2); }
-.split__names li { display: flex; align-items: center; gap: 7px; }
+.split__names { display: flex; flex-wrap: wrap; gap: var(--space-1) 20px; margin: 10px 0 0; padding: 0; list-style: none; font-size: var(--type-0); line-height: var(--leading-head); color: var(--text-2); }
+.split__names li { display: flex; align-items: center; gap: var(--space-2); }
 .split__names b { color: var(--text); font-weight: var(--weight-name); }
 </style>

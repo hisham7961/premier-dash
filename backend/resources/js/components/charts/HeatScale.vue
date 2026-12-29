@@ -32,7 +32,7 @@ const { t } = useI18n();
 :root[data-theme='light'] .ink .heat { --end: var(--a); }
 .heat.is-none { background: color-mix(in srgb, var(--ring-rest) 55%, transparent); }
 .heat.is-unknown { background: var(--hatching); opacity: 0.6; }
-.grades { display: inline-flex; align-items: center; gap: 4px; margin-inline-start: auto; color: var(--text-3); font-size: var(--type-0); }
-.grades i { inline-size: 14px; block-size: 14px; border-radius: 5px; }
+.grades { display: inline-flex; align-items: center; gap: var(--space-1); margin-inline-start: auto; color: var(--text-3); font-size: var(--type-0); }
+.grades i { inline-size: 14px; block-size: 14px; border-radius: var(--corner-mark); }
 .grades__none { margin-inline-end: var(--space-3); }
 </style>

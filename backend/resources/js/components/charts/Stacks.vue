@@ -90,7 +90,7 @@ watch(() => marks.value.map((pile) => pile.map(({ mark }) => mark)), (now, was) 
 .piles { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); }
 .pile { position: relative; display: flex; min-inline-size: 0; inline-size: var(--thick); justify-self: center; transition: opacity var(--time-base) var(--spring); }
 .is-asked .pile:not(.is-found) { opacity: 0.5; }
-.is-beside .pile { gap: 3px; }
+.is-beside .pile { gap: var(--space-1); }
 .pile__place { position: relative; flex: 1; min-inline-size: 0; }
 .is-added .pile__place { position: static; flex: none; }
 .pile i { position: absolute; inset-inline: 0; border-radius: min(6px, var(--round)); }

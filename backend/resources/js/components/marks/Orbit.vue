@@ -2,7 +2,7 @@
 /*
  * What presses in a center, round its one figure: every question of the center is a quarter, every matter a body in it. The more it
  * presses the further out it stands, its hue is its state and its size how many there are of it. What is not known is hatched and
- * small. The figure or the gauge in the middle is the page's.
+ * small. No body stands on another: they give way along their ring. The figure or the gauge in the middle is the page's.
  *
  *     <Orbit :groups="[{ key, name, items: [{ key, name, state, count, say, to }] }]" :states="[{ key, name, hue }]" :label="…">…</Orbit>
  *
@@ -10,7 +10,8 @@
  */
 import { computed, ref } from 'vue';
 import { useOpening } from '../charts/pointer.js';
-import { nameOf } from '../charts/looks.js';
+import { groundOf, nameOf } from '../charts/looks.js';
+import { settled } from './orbit.js';
 import { known } from '../charts/scale.js';
 import { useWidth } from '../charts/width.js';
 import { useI18n } from '../../i18n/index.js';
@@ -32,18 +33,21 @@ const hueOf = computed(() => new Map(props.states.map(({ key, hue }) => [key, na
 const place = (radius, turn) => { const a = (turn - 0.25) * 2 * Math.PI * (isRtl.value ? -1 : 1) + (isRtl.value ? Math.PI : 0); return [centre.value[0] + radius * Math.cos(a), centre.value[1] + radius * Math.sin(a)]; };
 const share = computed(() => 1 / Math.max(1, props.groups.length));
 const most = computed(() => Math.max(1, ...props.groups.flatMap(({ items }) => items.map(({ count }) => known(count) ?? 0))));
-const bodies = computed(() => props.groups.flatMap((group, g) => {
-    const rank = [...group.items].sort((a, b) => (farOf.value.get(b.state) ?? 0) - (farOf.value.get(a.state) ?? 0));
+const bodies = computed(() => {
+    const all = props.groups.flatMap((group, g) => {
+        const rank = [...group.items].sort((a, b) => (farOf.value.get(b.state) ?? 0) - (farOf.value.get(a.state) ?? 0));
 
-    return rank.map((one, n) => {
-        // Every other one towards the other end of its quarter, so that neighbours in state are none in place.
-        const spot = (n % 2 === 0 ? n / 2 : rank.length - 1 - (n - 1) / 2) + 0.5;
-        const [x, y] = place(r.value * (farOf.value.get(one.state) ?? 0.58), (g + 0.07 + (spot / rank.length) * 0.86) * share.value);
-        const count = known(one.count);
+        return rank.map((one, n) => {
+            // Every other one towards the other end of its part, so that neighbours in state are none in place.
+            const spot = (n % 2 === 0 ? n / 2 : rank.length - 1 - (n - 1) / 2) + 0.5;
+            const count = known(one.count);
 
-        return { ...one, id: `${group.key}.${one.key}`, group: group.name, x, y, hue: hueOf.value.get(one.state) ?? null, size: count === null ? 16 : 22 + Math.sqrt(count / most.value) * (Math.min(props.largest, r.value * 0.3) - 22), count };
+            return { ...one, id: `${group.key}.${one.key}`, group: group.name, hue: hueOf.value.get(one.state) ?? null, count, far: r.value * (farOf.value.get(one.state) ?? 0.58), least: (g + 0.03) * share.value, most: (g + 0.97) * share.value, turn: (g + 0.07 + (spot / rank.length) * 0.86) * share.value, size: count === null ? 16 : 22 + Math.sqrt(count / most.value) * (Math.min(props.largest, r.value * 0.3) - 22) };
+        });
     });
-}));
+
+    return settled(all).map((one) => { const [x, y] = place(one.far, one.turn); return { ...one, x, y }; });
+});
 const rings = computed(() => [...new Set(farOf.value.values())]);
 const cuts = computed(() => props.groups.map((_, g) => [place(r.value * 0.42, g * share.value), place(r.value * 1.08, g * share.value)]));
 const told = computed(() => bodies.value.find(({ id }) => id === near.value) ?? null);
@@ -60,7 +64,7 @@ const counts = (group) => props.states.map((state) => ({ ...state, n: group.item
       </svg>
       <component
         :is="opens(one.to) ? 'router-link' : 'button'" v-for="(one, n) in bodies" :key="one.id" :type="opens(one.to) ? null : 'button'" :to="opens(one.to) ?? undefined" class="orbit__body" :class="{ 'is-none': one.count === null, 'is-quiet': near !== null && near !== one.id }"
-        :style="{ left: `${one.x}px`, top: `${one.y}px`, inlineSize: `${one.size}px`, blockSize: `${one.size}px`, '--of': one.hue ? `var(--${one.hue}-hue)` : 'var(--rest-lit)', '--ink-of': one.hue ? `var(--${one.hue}-on)` : 'var(--text)', '--n': n }"
+        :style="{ left: `${one.x}px`, top: `${one.y}px`, inlineSize: `${one.size}px`, blockSize: `${one.size}px`, '--of': one.hue ? groundOf(one.hue) : 'var(--rest-lit)', '--ink-of': one.hue ? `var(--${one.hue}-on)` : 'var(--text)', '--n': n }"
         :aria-label="`${one.group}. ${one.name}. ${stateName(one.state)}. ${one.say ?? ''}`" @pointerenter="near = one.id" @pointerleave="near = null" @focus="near = one.id" @blur="near = null"
       ><b v-if="one.count !== null && one.size > 21" class="num" aria-hidden="true">{{ one.count }}</b></component>
       <div class="orbit__middle" :style="{ left: `${centre[0]}px`, top: `${centre[1]}px`, inlineSize: `${r * 0.78}px` }"><slot :radius="r * 0.4" /></div>
@@ -74,31 +78,31 @@ const counts = (group) => props.states.map((state) => ({ ...state, n: group.item
 </template>
 
 <style scoped>
-.orbit { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px 8px; }
+.orbit { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-3) var(--space-2); }
 .orbit__field { position: relative; grid-column: 2; grid-row: 1 / span 3; }
 .orbit__field > svg { display: block; overflow: visible; }
 .orbit__ring { fill: none; stroke: var(--rest-lit); stroke-width: 1.5; stroke-dasharray: 0.1 6; stroke-linecap: round; }
 .orbit__ring.is-out { stroke-dasharray: none; stroke: var(--rest); stroke-width: 14; }
 .orbit__cut { stroke: var(--fill-b); stroke-width: 8; stroke-linecap: round; }
 .orbit__body { position: absolute; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; translate: -50% -50%; background: var(--of); box-shadow: 0 0 0 3px var(--fill-b); color: var(--ink-of); font: inherit; text-decoration: none; cursor: pointer; transition: opacity var(--time-quick), scale var(--time-quick) var(--spring); }
-.orbit__body b { font-size: 14px; font-weight: var(--weight-name); }
+.orbit__body b { font-size: var(--type-1); font-weight: var(--weight-name); }
 .orbit__body.is-none { background: repeating-linear-gradient(135deg, var(--hatch) 0 1.5px, var(--fill-b) 1.5px 5px); box-shadow: 0 0 0 3px var(--fill-b), inset 0 0 0 1.5px var(--rest-lit); }
 .orbit__body.is-quiet { opacity: 0.45; }
 .orbit__body:is(:hover, :focus-visible) { z-index: 2; scale: 1.1; outline: 3px solid var(--now); outline-offset: 3px; }
 /* What a finger finds is never smaller than a finger. */
 .orbit__body::after { content: ''; position: absolute; inset: 50%; min-inline-size: 40px; min-block-size: 40px; translate: -50% -50%; }
-.orbit__middle { position: absolute; display: grid; justify-items: center; translate: -50% -50%; text-align: center; line-height: 1.2; }
+.orbit__middle { position: absolute; display: grid; justify-items: center; translate: -50% -50%; text-align: center; line-height: var(--leading-tight); }
 .orbit__says { display: grid; margin: 0; inline-size: max-content; max-inline-size: 230px; translate: -50% -100%; }
 .orbit__side { grid-column: 1; align-self: center; min-width: 0; }
 .orbit__side.is-end { grid-column: 3; }
-.orbit__side h3 { margin: 0 0 6px; font-size: var(--type-1); font-weight: var(--weight-name); line-height: 1.35; }
-.orbit__side ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: var(--type-0); line-height: 1.4; color: var(--text-2); }
-.orbit__side li { display: flex; align-items: center; gap: 7px; }
+.orbit__side h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.orbit__side ul { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-size: var(--type-0); line-height: var(--leading-head); color: var(--text-2); }
+.orbit__side li { display: flex; align-items: center; gap: var(--space-2); }
 .orbit__side li b { color: var(--text); font-weight: var(--weight-name); }
 .orbit__side svg { flex: none; }
-.orbit--slim { grid-template-columns: 1fr 1fr; gap: 18px 14px; }
+.orbit--slim { grid-template-columns: 1fr 1fr; gap: 18px var(--space-3); }
 .orbit--slim .orbit__field { grid-column: 1 / -1; grid-row: 1; }
 .orbit--slim .orbit__side { grid-column: auto; align-self: start; }
-@media (prefers-reduced-motion: no-preference) { .orbit__body { animation: orbit-in 380ms var(--spring) calc(var(--n) * 24ms) both; } }
+@media (prefers-reduced-motion: no-preference) { .orbit__body { animation: orbit-in var(--time-slow) var(--spring) calc(var(--n) * var(--time-quick)) both; } }
 @keyframes orbit-in { from { opacity: 0; transform: scale(0.3); } }
 </style>

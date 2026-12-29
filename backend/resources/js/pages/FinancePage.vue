@@ -141,13 +141,25 @@ const lines = computed(() => {
         };
     };
 
+    /*
+     * The cost is taken from what the ledger booked, and the first line is what was invoiced. Where the two books differ, the step
+     * between them stands as a line of its own, hatched, so that every bar ends where the next one begins; it is not explained, and is not
+     * given a figure the server never sent.
+     */
+    const [billed, booked] = [revenue.value?.net_invoiced_sales?.value, revenue.value?.ledger_revenue?.value].map((v) => (v == null ? null : Number(v)));
+    const between = billed === null || booked === null ? 0 : billed - booked;
+
     return [
-        of('revenue', 'net_invoiced_sales', { isTotal: true, parts: [of('revenue', 'credit_notes'), of('revenue', 'ledger_revenue')] }),
+        of('revenue', 'net_invoiced_sales', { isTotal: true, parts: [of('revenue', 'credit_notes'), ...(between === 0 ? [of('revenue', 'ledger_revenue')] : [])] }),
+        ...(between === 0 ? [] : [
+            { key: 'between', name: t('current.gap'), value: String(between), say: t('current.gapSay'), sign: -Math.sign(between), isUnknown: true, hue: 'graphite' },
+            of('revenue', 'ledger_revenue', { isTotal: true }),
+        ]),
         of('profitability', 'cost_of_sales', { sign: -1 }),
         of('profitability', 'gross_profit', { isTotal: true }),
-        of('profitability', 'operating_expenses', { sign: -1 }),
+        of('profitability', 'operating_expenses', { sign: -1, hue: 'coral' }),
         of('profitability', 'operating_profit', { isTotal: true }),
-        ...(hasUnknown.value ? [of('profitability', 'unclassified_expenses', { sign: -1, isUnknown: true })] : []),
+        ...(hasUnknown.value ? [of('profitability', 'unclassified_expenses', { sign: -1, isUnknown: true, hue: 'orchid' })] : []),
         of('profitability', 'net_profit', { isTotal: true }),
     ];
 });
@@ -202,6 +214,16 @@ const wayAhead = computed(() => {
     if (!said?.buckets?.length || said.opening_cash?.value == null || said.buckets.some(({ closing }) => closing?.value == null)) return [];
 
     return [{ key: 'today', name: t('look.today'), value: said.opening_cash.value }, ...said.buckets.map(({ bucket, closing }) => ({ key: bucket, name: formatDate(bucket, locale.value), value: closing.value }))];
+});
+
+/** The two days of it that count: the lowest balance and the last. */
+const ends = computed(() => {
+    const way = wayAhead.value;
+    if (way.length < 2) return [];
+    const low = way.reduce((found, one) => (Number(one.value) < Number(found.value) ? one : found));
+    const say = (one) => formatDecimal(String(one.value), { compact: true, decimals: 0, locale: locale.value });
+
+    return [{ key: 'low', name: t('current.lowest'), say: say(low) }, { key: 'last', name: t('current.closing'), say: say(way.at(-1)) }];
 });
 
 /*
@@ -359,6 +381,9 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
                 <p class="hand__figure big"><FigureText :metric="cash?.cash_position" reason /></p>
                 <template v-if="wayAhead.length">
                   <p class="hand__say">{{ t('look.cash30') }}</p>
+                  <dl v-if="falls" class="hand__ends">
+                    <div v-for="one in ends" :key="one.key"><dt>{{ one.name }}</dt><dd class="num">{{ one.say }}</dd></div>
+                  </dl>
                   <Course class="hand__way" :points="wayAhead" :label="t('look.cash30')" :height="falls ? 330 : 206" :currency="money.currency" :decimals="money.decimals" />
                 </template>
                 <template v-if="opens('/cash-flow')" #cut><RoundWay :to="opens('/cash-flow')" :label="t('look.cash30')" /></template>
@@ -430,6 +455,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
                         :decimals="money.decimals"
                         :label="t('finance.statement')"
                         :against="t('metric.previous')"
+                        :share-name="t('current.ofInvoiced')"
                         :height="300"
                     />
                 </SheetPart>
@@ -566,6 +592,9 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
 .hand { display: flex; flex-direction: column; padding: var(--space-5) var(--space-5) var(--space-4); }
 .hand__name { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-head); }
 .hand__figure { margin: var(--space-1) 0 0; font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-name); }
+.hand__ends { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); margin: var(--space-4) 0 0; }
+.hand__ends dt { font-size: var(--type-0); line-height: var(--leading-head); }
+.hand__ends dd { margin: 0; font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-tight); }
 .hand__say { margin: var(--space-2) 0 0; font-size: var(--type-1); }
 .hand__way { margin-block: auto 0; margin-inline-end: var(--space-8); }
 
@@ -590,11 +619,12 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
 .waits { display: flex; flex-direction: column; align-items: start; padding: var(--space-5) var(--space-5) var(--space-4); }
 .waits__kind { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--type-1); font-weight: 500; }
 .waits__name { margin: var(--space-1) 0 0; font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-name); }
-.waits__figure { margin: var(--space-2) 0 0; font-size: var(--type-5); font-weight: var(--weight-name); line-height: var(--leading-tight); }
-.waits__act { display: inline-flex; align-items: center; min-block-size: 44px; margin-block-start: auto; padding-inline: var(--space-5); border-radius: var(--corner-pill); background: var(--on); color: var(--off); font-size: var(--type-1); font-weight: 500; text-decoration: none; }
+.waits__figure { margin: var(--space-2) 0 var(--space-3); font-size: var(--type-5); font-weight: var(--weight-name); line-height: var(--leading-tight); }
+.waits__act { display: inline-flex; align-items: center; min-block-size: 44px; margin-block-start: auto; padding: var(--space-2) var(--space-5); text-wrap: balance; border-radius: var(--corner-pill); background: var(--on); color: var(--off); font-size: var(--type-1); font-weight: 500; text-decoration: none; }
 .waits__note { margin: auto 0 0; font-size: var(--type-1); }
 .waits__quiet { display: flex; align-items: center; gap: var(--space-2); margin: auto; font-weight: 500; }
 
+@media (max-width: 640px) { :is(.end, .hand, .owed, .waits) { padding-inline: var(--space-4); } }
 @media (max-width: 719px) { .owed { flex-direction: column; } .owed__says { flex: none; } .owed__ages { align-self: stretch; margin: 0; } }
 /* Across the whole width the last column would stand beneath the round button: it begins under the cut. */
 @media (min-width: 720px) { .owed { grid-column: 1 / -1; } .owed__ages { margin-block-start: var(--space-8); } }

@@ -96,8 +96,8 @@ const canAct = computed(() => isReady.value && !props.bare && !props.quiet && (h
 .drawn__side { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; min-inline-size: 0; gap: var(--space-2); margin-inline-start: auto; }
 .drawn__about { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 var(--space-3); margin: 0; font-size: var(--type-0); color: var(--text-3); }
 .drawn__legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0 0 var(--space-3); padding: 0; list-style: none; font-size: var(--type-0); color: var(--text-2); }
-.drawn__legend li { display: inline-flex; align-items: center; gap: 6px; min-inline-size: 0; }
-.drawn__key { flex: none; inline-size: 11px; block-size: 11px; border-radius: 4px; background: linear-gradient(180deg, var(--b), var(--b)); }
+.drawn__legend li { display: inline-flex; align-items: center; gap: var(--space-2); min-inline-size: 0; }
+.drawn__key { flex: none; inline-size: 11px; block-size: 11px; border-radius: var(--corner-mark); background: linear-gradient(180deg, var(--b), var(--b)); }
 .drawn__key.is-hatched { background: repeating-linear-gradient(135deg, var(--of, var(--hatch)) 0 1.5px, transparent 1.5px 4px); box-shadow: inset 0 0 0 1px var(--of, var(--hatch)); }
 .drawn__key.is-line, .drawn__key.is-dashed { inline-size: 16px; block-size: 0; border-radius: 0; border-block-start: 3px solid var(--of, var(--b)); background: none; }
 .drawn__key.is-dashed { border-block-start-style: dashed; }
@@ -108,19 +108,19 @@ const canAct = computed(() => isReady.value && !props.bare && !props.quiet && (h
 .drawn__empty { margin: 0; padding-block: var(--space-5); color: var(--text-2); font-size: var(--type-2); }
 /* The shape of what will stand there, and a light that passes over it three times. */
 .drawn__wait { position: relative; overflow: hidden; display: flex; align-items: flex-end; gap: 2%; padding-block-end: 28px; }
-.drawn__wait i { flex: 1; block-size: 46%; border-radius: 12px 12px 4px 4px; background: linear-gradient(180deg, color-mix(in srgb, var(--b) 26%, transparent), color-mix(in srgb, var(--b) 7%, transparent)); }
+.drawn__wait i { flex: 1; block-size: 46%; border-radius: var(--corner-small) var(--corner-small) var(--corner-mark) var(--corner-mark); background: linear-gradient(180deg, color-mix(in srgb, var(--b) 26%, transparent), color-mix(in srgb, var(--b) 7%, transparent)); }
 .drawn__wait i:nth-child(3n + 1) { block-size: 62%; }
 .drawn__wait i:nth-child(4n) { block-size: 82%; }
 .drawn__wait svg { inline-size: 100%; block-size: 100%; fill: color-mix(in srgb, var(--b) 16%, transparent); }
 .drawn__wait.is-bars { flex-direction: column; align-items: stretch; justify-content: space-evenly; padding: 0; }
-.drawn__wait.is-bars i { flex: none; block-size: 20px; border-radius: 10px; inline-size: 92%; }
+.drawn__wait.is-bars i { flex: none; block-size: 20px; border-radius: var(--corner-small); inline-size: 92%; }
 .drawn__wait.is-bars i:nth-child(2) { inline-size: 71%; } .drawn__wait.is-bars i:nth-child(3) { inline-size: 54%; } .drawn__wait.is-bars i:nth-child(4) { inline-size: 36%; } .drawn__wait.is-bars i:nth-child(5) { inline-size: 22%; }
 .drawn__wait.is-round { align-items: center; justify-content: center; padding: 0; }
 .drawn__wait.is-round i { flex: none; block-size: 82%; aspect-ratio: 1; border-radius: 50%; background: none; border: 24px solid color-mix(in srgb, var(--b) 18%, transparent); }
-.drawn__wait.is-cells { flex-wrap: wrap; align-content: space-evenly; gap: 5px; padding: 0; }
+.drawn__wait.is-cells { flex-wrap: wrap; align-content: space-evenly; gap: var(--space-1); padding: 0; }
 .drawn__wait.is-cells i { flex: 0 0 calc(12.5% - 5px); block-size: calc(33% - 5px); border-radius: 9px; }
 @media (prefers-reduced-motion: no-preference) {
-    .drawn__wait::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--behind) 60%, transparent), transparent); transform: translateX(-100%); animation: wait-over 1.5s ease-in-out 0.2s 3; }
+    .drawn__wait::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--behind) 60%, transparent), transparent); transform: translateX(-100%); animation: wait-over var(--time-slow) ease-in-out var(--time-quick) 3; }
 }
 @keyframes wait-over { to { transform: translateX(100%); } }
 .drawn__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); min-block-size: 32px; margin-block-start: var(--space-1); }

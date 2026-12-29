@@ -19,7 +19,7 @@ export function riverOf({ sources, branches, goal, total }, { width, height, sta
     let [low, high] = [0, height / whole];
     for (let n = 0; n < 40; n += 1) { const k = (low + high) / 2; if (Math.max(stack(firsts, k), stack(lasts, k)) > height) high = k; else low = k; }
     const k = low;
-    const thickOf = (amount) => Math.max(amount * k, 1.5);
+    const thickOf = (amount) => (amount > 0 ? Math.max(amount * k, 1.5) : 0);
     const lay = (rows, top) => { let y = top; return rows.map((row) => { const thick = thickOf(row.amount); const least = row.pitch ?? pitch; const room = Math.max(thick + GAP, least); const at = { ...row, thick, y: thick + GAP < least ? y + (least - GAP - thick) / 2 : y, room }; y += room; return at; }); };
     const left = lay(firsts, (height - stack(firsts, k)) / 2);
     const right = lay(lasts, 0);

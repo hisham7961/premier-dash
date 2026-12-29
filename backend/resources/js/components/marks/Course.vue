@@ -1,12 +1,13 @@
 <script setup>
 /*
  * A course from what stands today into what is expected: today is a bead, the way after it is dashed over a hatched ground,
- * because it did not happen. Nought is a line across, and the lowest point says its figure. `points`: { key, name, value }, the
+ * because it did not happen. Nought is a line across, steps at the side say the size, and the lowest point says its figure and its day. `points`: { key, name, value }, the
  * first of them today.
  */
 import { computed, ref } from 'vue';
 import { useWidth } from '../charts/width.js';
 import { usePointer } from '../charts/pointer.js';
+import { stepsOf } from '../../lib/pieces.js';
 import { formatDecimal } from '../../lib/money.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -26,12 +27,13 @@ const steps = computed(() => values.value.map((v, i) => (i === 0 ? `M${x(0)} ${y
 const lowest = computed(() => values.value.indexOf(low.value));
 const short = (v) => formatDecimal(String(v), { decimals: 0, locale: locale.value, compact: true });
 const full = (v) => `${formatDecimal(String(v), { decimals: props.decimals, locale: locale.value })} ${props.currency}`;
+const marks = computed(() => (props.height < 150 ? [] : stepsOf(low.value, high.value, props.height > 240 ? 4 : 3).filter((v) => v !== 0)));
 const at = computed(() => near.value ?? (lowest.value > 0 ? lowest.value : null));
 const told = computed(() => {
     if (at.value === null) return null;
-    const words = near.value === null ? short(props.points[at.value].value) : full(props.points[at.value].value), w = words.length * 7.8 + 22, px = x(at.value), py = y(values.value[at.value]);
+    const words = near.value === null ? short(props.points[at.value].value) : full(props.points[at.value].value), w = Math.max(words.length * 7.8 + 22, props.points[at.value].name.length * 6.6 + 20), px = x(at.value), py = y(values.value[at.value]);
 
-    return { words, w, px, py, left: Math.min(width.value - w, Math.max(0, px - w / 2)), top: near.value === null || py > props.height - 60 ? py - 36 : py + 12, name: props.points[at.value].name };
+    return { words, w, px, py, left: Math.min(width.value - w, Math.max(0, px - w / 2)), top: py > props.height - 84 ? py - 52 : py + 12, name: props.points[at.value].name };
 });
 const said = computed(() => `${props.label}: ${props.points[0]?.name} ${full(props.points[0]?.value)}، ${props.points[lowest.value]?.name} ${full(low.value)}`);
 </script>
@@ -41,11 +43,12 @@ const said = computed(() => `${props.label}: ${props.points[0]?.name} ${full(pro
     <svg :width="width" :height="height" role="img" tabindex="0" :aria-label="said" v-on="on">
       <defs><pattern :id="id" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.4" height="7" class="course__hatch" /></pattern></defs>
       <path :d="`${steps}V${y(0)}H${x(0)}Z`" :fill="`url(#${id})`" class="course__ground" />
+      <g v-for="v in marks" :key="v"><line x1="0" :x2="width" :y1="y(v)" :y2="y(v)" class="course__step" /><text :x="width" :y="y(v) - 5" class="course__nought course__name--end">{{ short(v) }}</text></g>
       <line x1="0" :x2="width" :y1="y(0)" :y2="y(0)" class="course__floor" />
-      <text x="0" :y="y(0) - 7" class="course__nought">0</text>
+      <text :x="width" :y="y(0) - 6" class="course__nought course__name--end">0</text>
       <path :d="steps" class="course__line" />
       <circle :cx="x(0)" :cy="y(values[0])" r="8" class="course__today" />
-      <g v-if="told"><circle :cx="told.px" :cy="told.py" r="6" class="course__point" /><rect :x="told.left" :y="told.top" :width="told.w" height="25" rx="12.5" class="course__plate" /><text :x="told.left + told.w / 2" :y="told.top + 17" class="course__figure">{{ told.words }}</text></g>
+      <g v-if="told"><circle :cx="told.px" :cy="told.py" r="6" class="course__point" /><rect :x="told.left" :y="told.top" :width="told.w" height="41" rx="14" class="course__plate" /><text :x="told.left + told.w / 2" :y="told.top + 17" class="course__figure">{{ told.words }}</text><text :x="told.left + told.w / 2" :y="told.top + 33" class="course__when">{{ told.name }}</text></g>
       <text :x="0" :y="height - 4" class="course__name">{{ points[0].name }}</text><text :x="width" :y="height - 4" class="course__name course__name--end">{{ points[points.length - 1].name }}</text>
     </svg>
   </div>
@@ -60,7 +63,9 @@ svg { display: block; direction: ltr; overflow: visible; font-family: var(--face
 .course__today { fill: var(--text); }
 .course__point { fill: var(--text); }
 .course__plate { fill: var(--text); }
-.course__figure { font-size: 13px; font-weight: var(--weight-name); text-anchor: middle; fill: var(--course-ink, var(--fill-b)); }
-.course__name, .course__nought { font-size: 12px; fill: var(--text); }
+.course__figure { font-size: var(--type-1); font-weight: var(--weight-name); text-anchor: middle; fill: var(--fill-b); }
+.course__when { font-size: var(--type-0); text-anchor: middle; fill: var(--fill-b); }
+.course__step { stroke: var(--text); stroke-width: 1; stroke-dasharray: 1 6; stroke-linecap: round; opacity: 0.5; }
+.course__name, .course__nought { font-size: var(--type-0); fill: var(--text); }
 .course__name--end { text-anchor: end; }
 </style>

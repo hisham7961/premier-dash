@@ -51,5 +51,5 @@ button.slabs__way { cursor: pointer; }
 .slabs--chosen .slabs__way:not(.is-lit, :hover) .slabs__block { opacity: 0.5; }
 @media (hover: hover) { button.slabs__way:hover .slabs__name { color: var(--text); text-decoration: underline; text-underline-offset: 4px; } }
 @media (max-width: 640px) { .slabs li { flex-basis: 78px; } .slabs__block { padding: var(--space-3); } .slabs__block strong { font-size: var(--figure-middle); } }
-@media (prefers-reduced-motion: no-preference) { .slabs li { animation: mark-appear var(--time-slow) var(--spring) calc(var(--n) * 40ms) both; } }
+@media (prefers-reduced-motion: no-preference) { .slabs li { animation: mark-appear var(--time-slow) var(--spring) calc(var(--n) * var(--time-quick)) both; } }
 </style>

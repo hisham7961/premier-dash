@@ -81,5 +81,5 @@ button.hor__way, a.hor__way { cursor: pointer; }
     .hor--many .hor__one:nth-last-child(even) :is(.hor__say, .hor__name) { visibility: hidden; }
     .hor--many .hor__say { font-size: var(--type-0); }
 }
-@media (prefers-reduced-motion: no-preference) { .hor__mark { animation: mark-rise var(--time-slow) var(--spring) calc(var(--n) * 40ms) both; } }
+@media (prefers-reduced-motion: no-preference) { .hor__mark { animation: mark-rise var(--time-slow) var(--spring) calc(var(--n) * var(--time-quick)) both; } }
 </style>
