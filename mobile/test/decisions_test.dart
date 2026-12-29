@@ -224,6 +224,8 @@ void main() {
 
       expect(find.text('My decisions'), findsOneWidget);
       expect(find.text('To follow up'), findsOneWidget);
+      await tester.tap(find.text('The finding is kept, not its figures'));
+      await tester.pumpAndSettle();
       expect(find.textContaining('measured again each time you open them'), findsOneWidget);
       // Due in January, read on the eighteenth of December: a date, not a reproach.
       expect(find.textContaining('Due '), findsOneWidget);

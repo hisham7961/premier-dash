@@ -10343,6 +10343,9 @@ const Map<String, String> _en = {
   'brands.noneTitle': 'No brands yet',
   'brands.noneBody': 'A brand groups products so sales, stock and margin can be read by brand. Add one, then a rule that claims its products.',
   'targets.title': 'Targets',
+  'targets.endsToday': 'Ends today',
+  'targets.over': 'Over',
+  'targets.ahead': 'Not begun',
   'targets.empty': 'No target has been set.',
   'targets.emptyBody':
       'A target names the figure it is measured against, so the amount always means something.',
@@ -11573,6 +11576,7 @@ const Map<String, String> _en = {
   // --- my decisions (V3 §29), worded as the web screen words it -------------------------
   'nav.decisions': 'My decisions',
   'decisions.title': 'My decisions',
+  'decisions.kept': 'The finding is kept, not its figures',
   'decisions.subtitle': 'Findings you saved or gave yourself a date for. Their identity is kept here; their figures are measured again each time you open them.',
   'decisions.followUp': 'To follow up',
   'decisions.saved': 'Saved',
@@ -26057,6 +26061,9 @@ const Map<String, String> _ar = {
   'brands.noneTitle': 'لا توجد علامات بعد',
   'brands.noneBody': 'العلامة تجمع المنتجات ليُقرأ البيع والمخزون والهامش حسب العلامة. أضف واحدة، ثم قاعدة تضمّ منتجاتها.',
   'targets.title': 'المستهدفات',
+  'targets.endsToday': 'تنتهي اليوم',
+  'targets.over': 'انتهت',
+  'targets.ahead': 'لم تبدأ بعد',
   'targets.empty': 'لم يُعيَّن أي مستهدف.',
   'targets.emptyBody': 'يحمل كل مستهدف اسم الرقم الذي يُقاس به، فيكون للمبلغ معنى دائماً.',
   'targets.setTarget': 'تعيين مستهدف',
@@ -27340,6 +27347,7 @@ const Map<String, String> _ar = {
   // --- قراراتي (V3 §29) -----------------------------------------------------------------
   'nav.decisions': 'قراراتي',
   'decisions.title': 'قراراتي',
+  'decisions.kept': 'تُحفظ الملاحظة لا أرقامها',
   'decisions.subtitle': 'ملاحظات حفظتها أو ضربت لنفسك موعداً لها. تُحفظ هويتها هنا، وتُقاس أرقامها من جديد كلما فتحتها.',
   'decisions.followUp': 'للمتابعة',
   'decisions.saved': 'محفوظة',
