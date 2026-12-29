@@ -95,7 +95,7 @@ export default {
     worksOn: { title: 'موظفو الذكاء الاصطناعي المعنيون', inHand: 'لدى موظفي الذكاء الاصطناعي', openWork: 'فتح العمل', openResult: 'فتح النتيجة' },
     move: {
         title: {
-            place: 'مكان آخر لـ{name}', promotion: 'ترقية {name}', transfer: 'إنهاء عمل {name} هنا ونقله إلى شركة أخرى', suspended: 'إيقاف {name} مؤقتاً', retired: 'إنهاء خدمة {name}',
+            place: 'مكان آخر لـ{name}', placeFrom: 'نقل {name} من {from}', placeTo: 'نقل {name} إلى {to}', placeFromTo: 'نقل {name} من {from} إلى {to}', transferTo: 'إنهاء عمل {name} هنا ونقله إلى {to}', promotion: 'ترقية {name}', transfer: 'إنهاء عمل {name} هنا ونقله إلى شركة أخرى', suspended: 'إيقاف {name} مؤقتاً', retired: 'إنهاء خدمة {name}',
             back: 'إعادة {name} إلى العمل', draft: 'إعادة {name} كمسودة', other: 'تغيير وضع {name}',
         },
         body: {

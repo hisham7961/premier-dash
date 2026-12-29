@@ -58,3 +58,9 @@ test('an employee is told with its sign, and a skill that left the library keeps
     assert.deepEqual([whoIs(employee).being, whoIs(employee).name, whoIs(employee).to], ['ai', 'Reem', '/workforce/employees/245']);
     assert.deepEqual(withNamed([{ key: 'a', ready: true }], [{ key: 'a', name: 'A' }, { key: 'b', name: 'B' }]).map(({ key, ready, isGone }) => [key, ready, isGone ?? false]), [['a', true, false], ['b', false, true]]);
 });
+
+test('the department somebody stands in is chosen by its number, though it has a key as well', () => {
+    const { fields, values, held } = asked('where', { departments: [{ key: 'direction', value: 31, name: 'Executive Office' }, { key: 'finance', value: 32, name: 'Finance' }] });
+    assert.deepEqual(fields.find(({ key }) => key === 'department_id').options.map(({ value }) => value), [31, 32]);
+    assert.equal(saidIn('where', fields, { ...values, department_id: '32' }, held).place.department_id, 32);
+});

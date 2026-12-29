@@ -38,5 +38,7 @@ const facts = computed(() => [
 </template>
 
 <style scoped>
-.terms { display: grid; gap: var(--space-6); min-width: 0; }
+.terms { container-type: inline-size; display: grid; gap: var(--space-6); min-width: 0; }
+/* In a narrow column two facts share a line; the last, which counts up departments, has one to itself. */
+@container (max-width: 23.99rem) { .terms :deep(.facts) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-5); } .terms :deep(.facts__row:last-child) { grid-column: 1 / -1; } }
 </style>

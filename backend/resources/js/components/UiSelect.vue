@@ -5,7 +5,8 @@ import { useNarrowingControl } from '../composables/useNarrowing.js';
 
 const props = defineProps({
     modelValue: { type: [String, Number, null], default: '' },
-    options: { type: Array, required: true }, // [{ value, label }]
+    /** `[{ value, label, disabled?, group? }]`: those of one `group` stand together under its name. */
+    options: { type: Array, required: true },
     id: { type: String, default: null },
     disabled: { type: Boolean, default: false },
     placeholder: { type: String, default: null },
@@ -13,6 +14,8 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue']);
 
 const label = useFieldLabel();
+const groups = computed(() => [...new Set(props.options.map(({ group }) => group ?? null))]
+    .map((name) => ({ name, options: props.options.filter(({ group }) => (group ?? null) === name) })));
 
 /*
  * In a row of filters no words stand beside a list. It is then called by what it shows while
@@ -44,12 +47,10 @@ useNarrowingControl({ el: box, label: () => box.value?.labels?.[0]?.textContent?
         @change="$emit('update:modelValue', $event.target.value)"
     >
         <option v-if="placeholder" value="">{{ placeholder }}</option>
-        <option
-            v-for="option in options"
-            :key="option.value"
-            :value="option.value"
-            :disabled="option.disabled === true"
-        >{{ option.label }}</option>
+        <template v-for="group in groups" :key="group.name ?? ''">
+            <optgroup v-if="group.name" :label="group.name"><option v-for="option in group.options" :key="option.value" :value="option.value" :disabled="option.disabled === true">{{ option.label }}</option></optgroup>
+            <template v-else><option v-for="option in group.options" :key="option.value" :value="option.value" :disabled="option.disabled === true">{{ option.label }}</option></template>
+        </template>
     </select>
 </template>
 
@@ -78,6 +79,8 @@ useNarrowingControl({ el: box, label: () => box.value?.labels?.[0]?.textContent?
 .select:focus-visible { outline: 1px solid var(--reached); outline-offset: 0; border-color: var(--reached); border-radius: var(--corner-inner); box-shadow: var(--halo); }
 .select:disabled { color: var(--text-3); border-color: transparent; background-color: var(--control); box-shadow: none; cursor: not-allowed; }
 .select option { background: var(--float); color: var(--text); }
+.select optgroup { font-weight: var(--weight-name); color: var(--text-2); }
+.select optgroup option { font-weight: 400; }
 @supports not (appearance: base-select) {
     .select {
         appearance: none;

@@ -46,7 +46,8 @@ const ICONS = { right: 'check', wrong: 'close', not_run: 'unknown' };
 .tasks__open { margin-block-start: var(--space-1); color: var(--text-3); transition: rotate var(--time-quick) var(--spring); }
 .tasks details[open] .tasks__open { rotate: 180deg; }
 .tasks summary:hover .tasks__title { text-decoration: underline; }
-.tasks__in { display: grid; gap: var(--space-1); --mark: 26px; padding-block-end: var(--space-3); padding-inline-start: calc(var(--mark) + var(--space-3)); }
+.tasks__in { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: var(--space-1) var(--space-3); padding-block-end: var(--space-3); }
+.tasks__in > * { grid-column: 2; }
 .tasks__in p { margin: 0; max-inline-size: 72ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .tasks__in .tasks__label { color: var(--text-3); font-size: var(--type-0); }
 .tasks dl { display: grid; gap: var(--space-1); margin: 0; }

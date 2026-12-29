@@ -62,7 +62,7 @@ function another(row) {
     ];
     dialog.ask({
         title: word('title', { name: nameOf(row.id) }), body: word('body'), action: word('give'), said: word('given'),
-        fields: [{ key: 'seat', type: 'choice', label: word('which'), options, required: true, wide: true }],
+        fields: [{ key: 'seat', type: 'choice', label: word('which'), hint: word('now', { where: row.where }), options, required: true, wide: true }],
         send: ({ seat }) => {
             const other = taken.value.get(seat);
 
@@ -80,11 +80,11 @@ const count = computed(() => isolateFigures([tn('workforce.arrange.people', rows
       <template #cell-who="{ row }"><WhoLine :who="row.who" :size="32" /></template>
       <template #cell-where="{ row }"><span class="where">{{ isolateFigures(row.where) }}<small v-if="row.byHand">{{ word('byHand') }}</small></span></template>
       <template #cell-acts="{ row }">
-        <span class="acts"><UiButton size="sm" :aria-label="`${word('another')}: ${row.who.name}`" @click="another(row)">{{ word('another') }}</UiButton><UiButton v-if="row.isStaff && auth.can('workforce.staff')" size="sm" variant="ghost" :aria-label="`${word('move')}: ${row.who.name}`" @click="moving = Number(row.id.slice(1))">{{ word('move') }}</UiButton></span>
+        <span class="acts"><UiButton size="sm" :aria-label="`${word('another')}: ${nameOf(row.id)}`" @click="another(row)">{{ word('another') }}</UiButton><UiButton v-if="row.isStaff && auth.can('workforce.staff')" size="sm" variant="ghost" :aria-label="`${word('move')}: ${nameOf(row.id)}`" @click="moving = Number(row.id.slice(1))">{{ word('move') }}</UiButton></span>
       </template>
     </DataTable>
     <LegalDialog :dialog="dialog" />
-    <MoveDialog v-if="moving !== null" :deployment="moving" :to="PLACE" @close="moving = null" @done="emit('changed', null)" />
+    <MoveDialog v-if="moving !== null" :deployment="moving" :to="PLACE" :who="sitters.get(`d${moving}`)" @close="moving = null" @done="emit('changed', null)" />
   </WorkforceRegion>
 </template>
 
