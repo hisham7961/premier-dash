@@ -3,7 +3,6 @@
  *
  * Every figure is the server's. Nothing here adds, converts or rounds.
  */
-import { percentText } from './agreements.js';
 import { asWritten, inLocale } from './bilingual.js';
 import { formatDateRange } from './format.js';
 import { plainDecimal } from './legalProducts.js';
@@ -101,7 +100,7 @@ export function wayOf(working, locale) {
     if (parts.length === 1 && parts[0].line.rate !== null && isKnown(parts[0].line.base)) {
         const { line } = parts[0];
 
-        return { ...none, decimals, only: { name: inLocale(line, 'label', locale), base: line.base, percent: line.rate, rate: percentText(line.rate) } };
+        return { ...none, decimals, only: { name: inLocale(line, 'label', locale), base: line.base, percent: line.rate } };
     }
     if (parts.length < 2 || parts.length > STEPS || parts.some(({ line }) => !isKnown(line.amount) || line.amount.currency !== last.amount.currency)) return none;
 

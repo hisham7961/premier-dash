@@ -341,9 +341,9 @@ const otherTaxes = (answer, options, look) => read('/legal/other-taxes', { '/leg
 test('withholding leads as an estimate, beside what it was charged on and what that rests on', async () => {
     const text = await otherTaxes(others());
 
-    assert.match(text, /Withholding tax\n100\.000 ?KWD ?Estimate\nThe rate applied to the base\./);
-    assert.match(text, /Charged on 1,000\.000 ?KWD ?Estimate\nCountry is a proxy for residence\./);
-    assert.match(text, /Services from abroad ?withholding\.services\n10%/);
+    assert.match(text, /Withholding tax Q4 2026\n100\.000 ?KWD ?Estimate/);
+    assert.match(text, /10% Charged on 1,000\.000 ?KWD ?Estimate[\s\S]*The rate applied to the base\.\s*Country is a proxy for residence\./);
+    assert.match(text, /10%\nServices from abroad\nOct 1 – Dec 31, 2026\nRule pack 2026\.01 withholding\.services\nApplies/);
 });
 
 test('a tax that cannot be worked out is named with what is missing, and carries no figure', async () => {
@@ -351,7 +351,7 @@ test('a tax that cannot be worked out is named with what is missing, and carries
     const rest = text.slice(text.indexOf('Taxes with no figure here'));
 
     assert.match(rest, /Payroll tax\nCharged on wages\. No employee or payroll records are kept here\./);
-    assert.match(rest, /Social security ?payroll\.social/, 'the law is still listed');
+    assert.match(rest, /Social security\n[^\n]*\n[^\n]*payroll\.social/, 'the law is still listed');
     assert.match(rest, /Corporate income tax\nCharged on taxable profit/);
     assert.match(rest, /Customs duty\nThe server sent nothing about this tax/, 'one the server forgot is not dropped');
     assert.ok(!/\d\.\d{3}/.test(rest), 'a nought beside a tax nobody could work out');
@@ -361,7 +361,7 @@ test('a reader without the permission is told so, and nothing reads as unmeasura
     const withheld = unavailable('not_permitted', 'This figure needs the finance.view_tax permission.');
     const text = await otherTaxes(others({ withholding: row({ base: withheld, estimated: withheld, rules_in_force: [withholdingRule], excluded_for_unknown_residence: leftOut(withheld) }) }), { permissions: ['legal.view', 'tax.view_exposure'] });
 
-    assert.match(text, /Withholding tax\nNot available\nThis figure needs the finance\.view_tax permission\./);
+    assert.match(text, /Withholding tax Q4 2026\nThis figure needs the finance\.view_tax permission\./);
     assert.equal(times(text, 'finance.view_tax'), 1, 'one refusal is one sentence, however many figures it covers');
 });
 
@@ -383,8 +383,8 @@ test('a rate that is asked of each payment says so, and is not read as one nobod
 test('suppliers left out are counted, with the amount and why', async () => {
     const say = (amount) => otherTaxes(others({ withholding: row({ base: estimate('1.000'), estimated: estimate('0.100'), excluded_for_unknown_residence: leftOut(amount) }) }));
 
-    assert.match(await say(money('400.000')), /3 supplier documents are left out\. 400\.000 ?KWD\nTheir country is not recorded\./);
-    assert.match(await say(noRate), /3 supplier documents are left out\. Not available\nTheir country is not recorded\.\nMissing USD exchange rate/, 'the count stands without its amount');
+    assert.match(await say(money('400.000')), /Left out\n400\.000 ?KWD\n3 supplier documents are left out\.\nTheir country is not recorded\./);
+    assert.match(await say(noRate), /Left out\nNot available\n3 supplier documents are left out\.\nTheir country is not recorded\.[\s\S]*Missing USD exchange rate/, 'the count stands without its amount');
 });
 
 test('a tax with no approved rule is told apart from one whose rule has nothing to be applied to', async () => {
