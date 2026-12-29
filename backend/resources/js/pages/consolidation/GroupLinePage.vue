@@ -12,6 +12,7 @@ import GroupPage from '../../components/consolidation/GroupPage.vue';
 import GroupRecord from '../../components/consolidation/GroupRecord.vue';
 import LeadArea from '../../components/layout/LeadArea.vue';
 import NoteLine from '../../components/ui/NoteLine.vue';
+import PartsBand from '../../components/records/PartsBand.vue';
 import Sheet from '../../components/layout/Sheet.vue';
 import SheetPart from '../../components/layout/SheetPart.vue';
 import TablePager from '../../components/TablePager.vue';
@@ -105,6 +106,26 @@ const columns = computed(() => [
     ...(rows.value.some(({ share }) => share && Number(share) !== 100) ? [{ key: 'share', label: word('share'), numeric: true }] : []),
     { key: 'amount', label: word('amount'), numeric: true, figure: true, share: (row) => size.value(row), hue: 'violet' },
 ]);
+/**
+ * Where the companies are all there is to the line and its parts are few and all on the page, the line in its parts on one band: each as wide
+ * as what it holds and in the colour of its company, with how much of the line it is under it. The amounts stand in the list under it.
+ */
+const HUES = ['azure', 'violet', 'aqua', 'orchid'];
+const band = computed(() => {
+    const all = rows.value;
+    const sum = isAvailable(meta.value.line.amount) ? Number(meta.value.line.amount.value) : 0;
+    if (steps.value !== null || !isWhole.value || all.length < 2 || all.length > 6 || !(sum > 0) || !all.every(({ amount }) => isAvailable(amount) && Number(amount.value) > 0)) return [];
+    const whose = [...new Set(all.map(({ company }) => company?.id ?? null))];
+    if (whose.length > HUES.length) return [];
+
+    return all.map((part) => ({
+        key: part.id,
+        name: formatFacts([part.account ? asWritten(part.account.code) : said(part.kind, locale.value), part.company ? asWritten(part.company.name) : null], locale.value),
+        value: part.amount.value,
+        hue: HUES[whose.indexOf(part.company?.id ?? null)],
+    }));
+});
+const ofLine = (value) => formatPercent(String(Math.round((Number(value) / Number(meta.value.line.amount.value)) * 100)), { locale: locale.value, decimals: 0 });
 const isAllWhole = computed(() => rows.value.some(({ share }) => share) && rows.value.every(({ share }) => !share || Number(share) === 100));
 /** The sum stands under them where every one of them is on the page. */
 const isWhole = computed(() => meta.value.last_page === 1 && !filters.value.side && !filters.value.company_id);
@@ -119,8 +140,9 @@ const subtitle = computed(() => (listed.data.value
 <template>
   <GroupPage :title="title" :subtitle="subtitle">
     <GroupRecord :resource="listed">
-      <LeadArea :label="said(meta.line.section, locale)" :metric="meta.line.amount" :facts="facts" :finding="tn('consolidation.line.parts', meta.line.part_count, { n: formatNumber(meta.line.part_count, { locale }) })">
+      <LeadArea :class="{ 'is-drawn': steps }" :label="said(meta.line.section, locale)" :metric="meta.line.amount" :facts="facts" :finding="tn('consolidation.line.parts', meta.line.part_count, { n: formatNumber(meta.line.part_count, { locale }) })">
         <Waterfall v-if="steps" bare :label="title" :steps="steps" :currency="meta.line.amount.currency" :decimals="meta.line.amount.decimals" :height="220" />
+        <PartsBand v-else-if="band.length > 0" :label="word('madeOf')" :items="band" :say="ofLine" />
       </LeadArea>
 
       <FilterBar>
@@ -154,6 +176,8 @@ const subtitle = computed(() => (listed.data.value
 </template>
 
 <style scoped>
+/* On a phone the way to the line is a list with every figure whole: the same figures do not stand over it once more. */
+@media (max-width: 640px) { .is-drawn :deep(.area__facts) { display: none; } }
 .open { color: inherit; font-weight: var(--weight-name); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; }
 .open:hover { text-decoration-color: currentcolor; }
 .aside { display: block; font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }

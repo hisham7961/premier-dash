@@ -1,0 +1,311 @@
+{
+  "phone:DashboardScreen": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-29",
+      "question": "How is the business today, and what wants me",
+      "leads": "confirmed orders of the period on the black piece over their days, and gripping into it on lime the one matter that waits, answered there",
+      "why": "The home was a grid of equal figures. Now one figure leads with its columns under the finger, what needs the owner is one matter at a time with follow and dismiss on it, net profit and collections are two blocks of their colour, the money is drawn as a river standing up from the countries to what is left, the target as capsules, the position as pillars above and below the line, and with several companies they stand against each other with the one that sold nothing named. What holds the figures back is one line. In large letters the sentence of the matter grows by a quarter and its answers stay within reach."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "phonepart:Course": "The days as small columns inside the azure block of collections: a course at a glance, the exact days are on the piece that leads.",
+      "phonepart:Capsules": "How many times the target is reached: one capsule for each whole, the part past it hatched where it is not there yet.",
+      "phonepart:River": "What was invoiced by country enters violet, cost and running leave amber and coral, what nobody can explain is a dotted thread with its name, and what is left ends on lime with its share."
+    }
+  },
+  "phone:FinancePage": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-29",
+      "question": "What did we earn, and is the cash there",
+      "leads": "the profit of the period over its days, with the steps to it gripping into the foot of the piece",
+      "why": "This is the body the finance place of the bar draws; it has no address of its own, so the walk meets it as the finance screen and no picture carries this name. Sections with their names in sight, the waterfall, the statement and the balance ahead are described on that line."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-29"
+    }
+  },
+  "phone:InsightsScreen": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-29",
+      "question": "What should I look at first",
+      "leads": "how many checks ran and how many are urgent as dots of their colour, and on lime the gravest finding with three figures of its evidence and its three answers",
+      "why": "A list of cards of one weight became a count that leads, the first finding answered where it is read (keep, follow, dismiss) with how it was decided and the rest of its figures folded under it, no name of the code among them, and the others as rows that open under themselves in the order of their weight."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "phonesheet:insights.decision.whenPrompt": "Following a finding asks one thing, the day to come back to it, on the system's own date wheel."
+    }
+  },
+  "phone:screens/DecisionsScreen": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-29",
+      "question": "What did I keep to come back to",
+      "leads": "the kept finding whose day comes first, one at a time with forgetting it on it; where nothing is kept, one sign that says how something gets here",
+      "why": "Kept findings were rows of one weight. Those with a day are matters taken one at a time, the soonest first; those without a day and those merely saved are two short lists beside them, and what the notes are is one line that opens. The invented world keeps none, so what was drawn is its empty state; the rest was read in the source."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-29"
+    }
+  },
+  "phone:StatisticsScreen": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-29",
+      "question": "How does this subject look in figures",
+      "leads": "the first panel of the subject as a figure over its days, opening to all its rows",
+      "why": "Subject and tax presentation were two rows of chips and are two picks in one line. The first panel leads as a drawing, how it was counted is one line under it, the companies stand against each other on one scale, and a panel of one figure is a block of colour; every panel opens whole on a page of its own."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-29"
+    }
+  },
+  "phone:PanelScreen": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-29",
+      "question": "All rows of this one panel",
+      "leads": "the same figure and drawing as on the statistics page, then every row and the picks that ask it differently",
+      "why": "Opened from a panel by its round button; it has no address, so the walk has no picture under this name. Read in the source: the lead of the panel, its ranking in full, and how it was counted folded at the end."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-29"
+    }
+  },
+  "phone:ExplorerScreen": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-29",
+      "question": "A question of my own, put together from what the data supports",
+      "leads": "the question itself as three steps on the black piece: the figures (on lime until one is chosen), the grouping, how it is shown and ordered",
+      "why": "A long form of chips became three rows that each open a sheet and say in words what is chosen; running it is under the thumb and is dull until a figure is chosen; kept questions are behind the mark in the head. The answer takes the place of the question with the way back to change it."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "phoneform:explorer_screen": "Figures, grouping, and view with order, each a sheet of choices with one line of what each means; nothing is asked that the server does not support for the chosen figures."
+    }
+  },
+  "phone:DefinitionsScreen": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-29",
+      "question": "How is this figure counted",
+      "leads": "how many figures there are, with the search for one on the black piece",
+      "why": "Two paragraphs stood before the list. The search leads, where the figures come from is one line under it that opens, and each figure is a row that opens to its source, formula, date and what to read with care, the same body the hint beside a figure shows."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-29"
+    }
+  },
+  "phone:ConcentrationScreen": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-29",
+      "question": "How few carry how much",
+      "leads": "one sentence in figures (17 of 46 carry 81.6 per cent) over a drawing of two bands: how many they are, how much they carry",
+      "why": "A table of classes with three figures each became the sentence and its drawing; what is measured and by what it is grouped are two picks over it; the ranking under it is by class, the first open, each row with its share and its running share as a bar."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "phonepart:Carry": "Two bands of one length, the upper by count and the lower by amount, joined so that the eye sees a few grow into most; each class keeps its hue in both."
+    }
+  },
+  "phone:SubscriptionsScreen": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-29",
+      "question": "What renews soon, and is it kept",
+      "leads": "what falls due in the chosen span as one figure with how many renewals and customers, the span chosen on the same piece",
+      "why": "Tabs and tiles became the amount due with its three spans, the renewals as rows, what has not been observed yet as one line that opens, and movement, cohorts and lifetime as one piece that says in a line each why they cannot be measured where the world has no history."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-29"
+    }
+  },
+  "phone:TargetsScreen": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-29",
+      "question": "What did I set for this period",
+      "leads": "the period that runs now with its days as dots and how many are left, and the targets set for it",
+      "why": "A register of rows with two coloured chips each became the running period as the piece that leads and the other periods as pieces beside it; that targets are kept here and never written to Odoo is one line; a row opens a sheet with the amount, its facts and the two acts; setting one is under the thumb."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-29"
+    }
+  },
+  "phone:_TargetSheet": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-29",
+      "question": "A new target: of what, for when, how much",
+      "leads": "the figure it is of and its period first, the amount as the last answer",
+      "why": "A form in steps on a page of its own, one question at a time with all answers in sight before it is sent; the currency offers what the server will take."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-29"
+    }
+  },
+  "phonesheet:TargetSheet._pickStart": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-29",
+      "question": "From which day does the period run",
+      "leads": "the first day of the period on the system's own date wheel",
+      "why": "The start is picked with the date picker of iOS or Android and is read back as a day in the step that asked for it, beside the kind of period it begins."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-29"
+    }
+  },
+  "phoneform:targets_screen": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-29",
+      "question": "What is asked to set a target",
+      "leads": "company and figure, then the period, then the amount",
+      "why": "The fields follow the order of the thinking and the few that decide come first; what is wrong is said at its field in the words of the server."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-29"
+    }
+  },
+  "phone:DashboardsScreen": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-29",
+      "question": "My own dashboards, or how to begin one",
+      "leads": "the first figure of the chosen dashboard over its days; where there is none, that there is none and what to begin from",
+      "why": "A page of equal widget cards became a dashboard that leads with its first figure and lays the others out by what they are. Without one the templates are rows with one line of what each shows and a plus that makes it."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "phonepart:WidgetCard": "One widget of a built dashboard, drawn by its kind with the kit's own figure, columns or bars. The invented world has no dashboard of its own, so it was read in the source and not drawn.",
+      "phonepart:PartOfAView": "A part of an enterprise view that can stand on a dashboard, as on the web. Not drawn in the invented world; read in the source.",
+      "phonepart:LegalBrief": "The legal centre in short on a dashboard: what is late first. Not drawn in the invented world; read in the source.",
+      "phonepart:TowerInShort": "The strategy tower in short on a dashboard: what waits for a decision. Not drawn in the invented world; read in the source."
+    }
+  },
+  "phone:ReportsScreen": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-29",
+      "question": "Which report do I want",
+      "leads": "the search over all reports on the black piece, then kept settings and regular sendings as two rows",
+      "why": "The catalogue by its groups, each report a name and one line of what it measures; a report opens with its own picks and is counted for the days of the head. Kept settings and regular sendings are pages behind two rows and not tabs."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "phoneform:reports_screen": "A regular sending is asked on one sheet under the name of its report: its name, the format, how often and at which hour, and the weekday or the day of the month only where the rhythm has one.",
+      "phonepart:LedgerView": "A general ledger as one is kept: each account with its entries under it by day and what it stood at afterwards. Not opened by the walk; read in the source."
+    }
+  },
+  "phone:ExportsScreen": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-29",
+      "question": "Is my file ready",
+      "leads": "the newest file with its state, how far it is and the act that fits (stop it, or take it)",
+      "why": "A list of runs became the one that is in work as the piece that leads with its progress, how long a file can be fetched as one line, a new file begun by choosing the report, and the earlier runs as rows where only a failed or a waiting one is marked and a finished one offers the share sheet."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-29"
+    }
+  },
+  "phone:SearchScreen": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-29",
+      "question": "Where is the thing I have in mind",
+      "leads": "the field with the keyboard up; what is found takes the place of what was offered",
+      "why": "Search stands beside itself on a tablet: the field and the kinds on one side, the record on the other. On a phone the results are rows by kind with the figure that tells them apart. The walk did not open it under this name here, so it was read in the source and in its test and not drawn in this round."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-29"
+    }
+  },
+  "phone:RecordDetailScreen": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-29",
+      "question": "What is this document, and what does it come to",
+      "leads": "who it is with, what is news about it (unpaid, late) and its amount on the black piece",
+      "why": "Nine facts stood before the amount. Now the counterparty and the amount lead, the lines follow (a document without lines says so in one line), the totals are a ruled statement with the currency said once, the facts are pairs, and what the legal centre knows of the record stands at the end."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "phonepart:CrossingLink": "Where the record crosses a border, one row that leads into the legal centre with what it found.",
+      "phonepart:ProductMarketsCard": "On a product: in which markets it may be sold. No product was opened by the walk; read in the source."
+    }
+  },
+  "phone:screens/filter_sheet/_FilterSheet": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-29",
+      "question": "Whose figures, and of which days",
+      "leads": "the days by what they are (up to today, periods that ended, the last days) with the chosen one black, then the companies a row each",
+      "why": "One wall of chips became three named groups of days and the companies as rows that are ticked, with the custom span one row that opens the picker; what the choice does to the figures is said beside the companies."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "phonesheet:FilterSheet._pickRange": "A span of one's own is picked on the system's own range picker and comes back into the sheet as the chosen days."
+    }
+  },
+  "phonesheet:statistics.taxPresentation": {
+    "joined": {
+      "into": "phone:StatisticsScreen",
+      "why": "With or without tax is a pick in the one line over the statistics page and opens the kit's sheet of choices; it has no sheet of its own any more."
+    }
+  },
+  "phonesheet:TargetsScreen._create": {
+    "joined": {
+      "into": "phone:_TargetSheet",
+      "why": "A new target is the form in steps on a page of its own, begun from the act under the thumb."
+    }
+  },
+  "phonesheet:TargetsScreen._edit": {
+    "joined": {
+      "into": "phone:_TargetSheet",
+      "why": "Changing a target opens the same form in steps with its answers laid in, from the sheet of the row."
+    }
+  }
+}

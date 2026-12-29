@@ -94,7 +94,8 @@ final class ARequestTellsWhatItsReaderMayReadTest extends TestCase
                 $this->app->forgetScopedInstances();
                 $answer = $this->actingAs($works)->getJson($address);
                 self::assertLessThan(500, $answer->status(), $address);
-                self::assertDoesNotMatchRegularExpression('/4321|777/', (string) $answer->getContent(), $address);
+                self::assertFigureNowhere('4321', (string) $answer->getContent(), $address);
+                self::assertFigureNowhere('777', (string) $answer->getContent(), $address);
             }
         };
         $tells("{$base}/tower/requests/{$improvement}", "{$base}/tower/requests/{$loss}", "/api/v1/legal/approvals?{$of}", "/api/v1/legal/approvals/{$improvement}?{$of}", "/api/v1/legal/approvals/{$loss}?{$of}", "/api/v1/enterprise/views/tower.today?companies={$this->ownBooks->id}");

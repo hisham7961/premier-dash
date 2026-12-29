@@ -127,7 +127,8 @@ export const choices = () => ({ data: {
     causes: Object.values(CAUSES), roles: [{ key: 'financial_analyst', name: b('Financial Analyst', 'محلل مالي') }],
 } });
 export const departments = () => ({ data: { may: [], departments: [{ ...FINANCE, closed_at: null }], could_open: [] } });
-export const skills = () => ({ data: [{ key: 'commerce', name: 'Orders and delivery', name_ar: 'الطلبات والتوصيل', effect: 'none', reach: 'company' }, { key: 'open_task', name: 'Open a task', name_ar: 'فتح مهمة', effect: 'internal', reach: 'company' }] });
+/** As `GET skills` of an office answers: its skills among the departments and the counts of its library. */
+export const skills = () => ({ data: { skills: [{ key: 'commerce', name: 'Orders and delivery', name_ar: 'الطلبات والتوصيل', effect: 'none', reach: 'company' }, { key: 'open_task', name: 'Open a task', name_ar: 'فتح مهمة', effect: 'internal', reach: 'company' }], departments: [], counts: {} } });
 
 const FEEDBACK = { open: w('open', 'Open', 'مفتوحة'), accepted: w('accepted', 'Accepted', 'مقبولة'), rejected: w('rejected', 'Not accepted', 'غير مقبولة') };
 const SAID = { useful: w('useful', 'Useful', 'مفيد'), not_useful: w('not_useful', 'Not useful', 'غير مفيد'), wrong: w('wrong', 'Wrong', 'خطأ'), incomplete: w('incomplete', 'Incomplete', 'ناقص') };

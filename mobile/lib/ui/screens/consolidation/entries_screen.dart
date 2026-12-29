@@ -47,11 +47,22 @@ class GroupEntriesScreen extends StatelessWidget {
               if (governs[part.governs] == null) part,
         ];
 
+        // What still wants a decision leads, where there is any: that is what the page is opened for.
+        final hand = mapOf(desk.group['in_hand']);
+        final (open, waiting) = (countOf(hand['entries']), countOf(hand['entries_waiting']));
+
         return [
           GroupLead(
-            name: strings('consolidation.entries.own'),
+            name: open > 0
+                ? strings.plural('consolidation.overview.entries', open)
+                : strings('consolidation.entries.own'),
             about: desk.nameIn(strings),
-            reading: strings('consolidation.entries.subtitle'),
+            state: waiting > 0
+                ? NewsMark(
+                    strings.plural('consolidation.overview.entriesWaiting', waiting),
+                    news: News.watch,
+                  )
+                : null,
             under: [
               if (waitsFor.isNotEmpty)
                 Builder(
@@ -82,6 +93,15 @@ class GroupEntriesScreen extends StatelessWidget {
                 NewPaper(desk, GroupPart.entries),
             ],
           ),
+          // Whose these entries are and that none of them reaches Odoo is read once: it opens under the piece.
+          StateLine([
+            Caution(
+              title: strings('accountKinds.how'),
+              body: strings('consolidation.entries.subtitle'),
+              news: News.calm,
+              sign: Signs.info,
+            ),
+          ]),
           Aside(
             AsyncSection<Json>(
               load: () => desk.repository.papers(GroupPart.entries),

@@ -51,7 +51,7 @@ const act = (one) => (verdict, { reason }) => center.put('/rival-matches', { off
         <p class="match__verdict">{{ row.verdict }}</p>
         <p v-if="row.one.look_again" class="match__again">{{ sentenceOf(row.one.look_again, locale) }}</p>
         <p v-for="line in row.about" :key="line">{{ isolateFigures(line) }}</p>
-        <blockquote v-if="row.quote"><bdi>{{ row.quote }}</bdi></blockquote>
+        <blockquote v-if="row.quote"><bdi dir="auto">{{ row.quote }}</bdi></blockquote>
       </div>
       <DecisionBar class="match__acts" :acts="actsOn(row.one)" :act="act(row.one)" @done="emit('done')" />
     </li>
@@ -74,6 +74,7 @@ const act = (one) => (verdict, { reason }) => center.put('/rival-matches', { off
 .match__says .match__verdict { color: var(--text); font-weight: var(--weight-word); }
 .match__says .match__again { color: var(--warning); }
 .match__says blockquote { margin: var(--space-1) 0 0; color: var(--text-2); }
-.match__says blockquote::before { content: '«'; } .match__says blockquote::after { content: '»'; }
+.match__says blockquote bdi::before { content: open-quote; } .match__says blockquote bdi::after { content: close-quote; }
+.match__says blockquote bdi:dir(ltr) { quotes: '“' '”'; } .match__says blockquote bdi:dir(rtl) { quotes: '«' '»'; }
 @media (min-width: 1000px) { .match { grid-template-columns: minmax(0, 6fr) minmax(0, 4fr) auto; } .match__acts { justify-self: end; } }
 </style>

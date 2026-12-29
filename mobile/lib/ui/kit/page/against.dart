@@ -112,16 +112,21 @@ class _AgainstState extends State<Against> {
     child: LayoutBuilder(
       builder: (context, room) {
         final others = widget.others;
-        final column = _widest(context);
+        final widest = _widest(context);
         const between = Space.four;
         final all = others.length + 1;
         // Every column where there is room for all of them beside the names.
-        final isWhole = room.maxWidth >= 180 + all * (column + between);
+        final isWhole = room.maxWidth >= 180 + all * (widest + between);
         final shown = isWhole
             ? [for (var at = 0; at < others.length; at++) at]
             : [if (others.isNotEmpty) _at];
         // The names stand over their figures where they would have less than a third of the line.
-        final isOver = room.maxWidth - (shown.length + 1) * (column + between) < 128;
+        final isOver = room.maxWidth - (shown.length + 1) * (widest + between) < 128;
+        // In large text two columns have the line between them, and a figure is written smaller before it is cut.
+        final column = math.min(
+          widest,
+          (room.maxWidth - shown.length * between) / (shown.length + 1),
+        );
 
         final lines = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -165,13 +170,11 @@ class _AgainstState extends State<Against> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          if (!isOver) const Expanded(child: SizedBox.shrink()),
+          // The columns stand at the end of the line in either layout, the one that stands still at its edge.
+          const Expanded(child: SizedBox.shrink()),
           for (final (at, name) in names.indexed) ...[
             if (at > 0) const SizedBox(width: Space.four),
-            if (isOver)
-              Expanded(child: _head(name, style))
-            else
-              SizedBox(width: column, child: _head(name, style)),
+            SizedBox(width: column, child: _head(name, style)),
           ],
         ],
       ),
@@ -253,10 +256,11 @@ class _Line extends StatelessWidget {
                 children: [
                   name,
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       for (final (at, figure) in figures.indexed) ...[
                         if (at > 0) const SizedBox(width: Space.four),
-                        Expanded(child: _atItsEnd(figure)),
+                        SizedBox(width: column, child: _atItsEnd(figure)),
                       ],
                     ],
                   ),

@@ -7,8 +7,7 @@
  */
 import { computed, ref } from 'vue';
 import ActForm from '../ActForm.vue';
-import FactList from '../FactList.vue';
-import PageSection from '../../PageSection.vue';
+import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
 import { legalChanges as api } from '../../../api/endpoints.js';
 import { isolateFigures } from '../../figureText.js';
@@ -22,6 +21,7 @@ const props = defineProps({
     change: { type: Object, required: true },
     /** What a change can be. */
     kinds: { type: Array, required: true },
+    grips: { type: Object, default: () => ({}) },
 });
 const emit = defineEmits(['changed']);
 
@@ -53,6 +53,9 @@ const mayAsk = computed(() => {
     return may.read && !may.decide && read.value && approval?.status !== 'pending';
 });
 
+/** It stands on the signal while it is open and this reader may take it further. */
+const waits = computed(() => props.change.state.code === 'open' && (props.change.may.read || props.change.may.decide));
+
 const doing = ref(null);
 const form = computed(() => {
     const { id } = props.change;
@@ -79,36 +82,30 @@ const form = computed(() => {
 </script>
 
 <template>
-  <PageSection :title="t('legal.change.reading')">
-    <template v-if="change.may.read" #actions>
-      <UiButton size="sm" :variant="read ? 'secondary' : 'primary'" @click="doing = 'read'">{{ t(read ? 'legal.change.correct' : 'legal.change.say') }}</UiButton>
-    </template>
-    <div class="boxed">
-      <FactList v-if="read" :facts="facts" />
-      <div class="settle" :class="{ 'settle--after': read }">
-        <div class="settle__words">
-          <p>{{ isolateFigures(standing) }}</p>
-          <p v-if="change.decision_note" class="settle__note"><bdi>{{ change.decision_note }}</bdi></p>
-        </div>
-        <div v-if="change.may.decide || mayAsk" class="settle__acts">
-          <template v-if="change.may.decide">
-            <UiButton size="sm" @click="doing = 'refuse'">{{ t('legal.change.refuse') }}</UiButton>
-            <UiButton size="sm" variant="primary" @click="doing = 'accept'">{{ t('legal.change.accept') }}</UiButton>
-          </template>
-          <UiButton v-else size="sm" variant="primary" @click="doing = 'ask'">{{ t('legal.change.ask') }}</UiButton>
-        </div>
-      </div>
+  <Tile :rank="waits ? 'signal' : null" :hue="waits ? null : 'graphite'" :title="t('legal.change.reading')" :grips="grips">
+    <p class="state">{{ said(change.state, locale) }}</p>
+    <p class="says">{{ isolateFigures(standing) }}</p>
+    <p v-if="change.decision_note" class="says"><bdi>{{ change.decision_note }}</bdi></p>
+    <dl v-if="read" class="read">
+      <div v-for="fact in facts.filter(({ value }) => value)" :key="fact.key"><dt>{{ fact.label }}</dt><dd><template v-if="fact.sentence">{{ isolateFigures(fact.value) }}</template><bdi v-else>{{ isolateFigures(fact.value) }}</bdi></dd></div>
+    </dl>
+    <div v-if="change.may.read || change.may.decide || mayAsk" class="acts">
+      <template v-if="change.may.decide">
+        <UiButton size="sm" variant="primary" @click="doing = 'accept'">{{ t('legal.change.accept') }}</UiButton>
+        <UiButton size="sm" @click="doing = 'refuse'">{{ t('legal.change.refuse') }}</UiButton>
+      </template>
+      <UiButton v-else-if="mayAsk" size="sm" variant="primary" @click="doing = 'ask'">{{ t('legal.change.ask') }}</UiButton>
+      <UiButton v-if="change.may.read" size="sm" :variant="read ? 'secondary' : 'primary'" @click="doing = 'read'">{{ t(read ? 'legal.change.correct' : 'legal.change.say') }}</UiButton>
     </div>
     <ActForm v-if="form" open v-bind="form" @close="doing = null" @done="emit('changed')" />
-  </PageSection>
+  </Tile>
 </template>
 
 <style scoped>
-.boxed { padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
-.settle { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-5); padding-block: var(--space-3); }
-.settle--after { border-block-start: 1px solid var(--border); }
-.settle__words { flex: 1 1 20rem; min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.settle__words p { margin: 0; }
-.settle__words .settle__note { font-size: var(--type-1); color: var(--text-muted); overflow-wrap: anywhere; }
-.settle__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.state { margin: 0; font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.says { max-width: 42ch; margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
+.read { display: grid; gap: var(--space-2); margin: var(--space-4) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.read div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-3); }
+.read dd { margin: 0; font-weight: var(--weight-name); overflow-wrap: anywhere; }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-4); }
 </style>

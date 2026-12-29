@@ -18,7 +18,7 @@ import '../../models/definitions.dart';
 import '../../state/app_state.dart';
 import '../kit/kit.dart';
 import '../widgets/metric_hint.dart';
-import '../widgets/primitives.dart' show ProseText, ScreenTitle;
+import '../widgets/primitives.dart' show ScreenTitle;
 import '../widgets/states.dart';
 
 class DefinitionsScreen extends StatefulWidget {
@@ -66,6 +66,16 @@ class _DefinitionsScreenState extends State<DefinitionsScreen> {
 
     return PageBody(
       hasSides: true,
+      // Where the figures come from is to be known and is no answer: one line under the search, which opens.
+      cautions: [
+        Caution(
+          title: strings('list.figuresTitle'),
+          body: strings('definitions.intro'),
+          points: [?answer.noteIn(locale)],
+          news: News.calm,
+          sign: Signs.info,
+        ),
+      ],
       pieces: [
         Sides([
           // The reader came for one figure: the way to find it leads.
@@ -76,27 +86,12 @@ class _DefinitionsScreenState extends State<DefinitionsScreen> {
                 'n': '${matching.length}',
               }),
               child: Builder(
-                builder: (context) => Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: Space.three,
-                  children: [
-                    FindField(
-                      says: strings('app.search'),
-                      controller: _search,
-                      ground: Ground.raised(context),
-                      // The catalogue arrives whole in one answer, so it is narrowed as the reader types.
-                      onChanged: (value) => setState(() => _query = value),
-                    ),
-                    ProseText(
-                      strings('definitions.intro'),
-                      style: context.type.bodySmall?.copyWith(color: context.shades.text2),
-                    ),
-                    if (answer.noteIn(locale) case final note?)
-                      ProseText(
-                        note,
-                        style: context.type.bodySmall?.copyWith(color: context.shades.text3),
-                      ),
-                  ],
+                builder: (context) => FindField(
+                  says: strings('app.search'),
+                  controller: _search,
+                  ground: Ground.raised(context),
+                  // The catalogue arrives whole in one answer, so it is narrowed as the reader types.
+                  onChanged: (value) => setState(() => _query = value),
                 ),
               ),
             ),

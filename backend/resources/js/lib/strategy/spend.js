@@ -2,7 +2,7 @@
  * What research takes besides money, in the words of a reader, and the form a budget is asked for with.
  */
 import { asWritten } from '../bilingual.js';
-import { formatNumber } from '../format.js';
+import { formatFacts, formatNumber } from '../format.js';
 
 export const UNITS = ['pages', 'searches', 'renders', 'bytes', 'seconds'];
 
@@ -71,8 +71,8 @@ export function budgetSays({ pages, searches, tokens, paid_sources: sources, fro
 /** Every limit of free reading as one flat form, and back. */
 export const limitsInBoxes = (limits) => Object.fromEntries(UNITS.flatMap((unit) => WINDOWS.map((window) => [`${unit}_${window}`, inABox(unit, limits[unit][window])])));
 export const limitsFromBoxes = (values) => Object.fromEntries(UNITS.map((unit) => [unit, Object.fromEntries(WINDOWS.map((window) => [window, outOfABox(unit, values[`${unit}_${window}`])]))]));
-export const limitFields = (t) => UNITS.flatMap((unit) => WINDOWS.map((window) => ({
-    key: `${unit}_${window}`, type: 'number', required: true, label: `${t(`strategy.spend.unitsTyped.${unit}`)}, ${t(`strategy.spend.windows.${window}`)}`,
+export const limitFields = (t, locale = 'en') => UNITS.flatMap((unit) => WINDOWS.map((window) => ({
+    key: `${unit}_${window}`, type: 'number', required: true, label: formatFacts([t(`strategy.spend.unitsTyped.${unit}`), t(`strategy.spend.windows.${window}`)], locale),
 })));
 
 /** What is to stand still, and why. */

@@ -122,7 +122,8 @@ defineExpose({ add, dialog });
 .paper h3 { font-size: var(--type-2); font-weight: var(--weight-name); }
 .paper .paper__note { font-size: var(--type-1); color: var(--text-3); }
 .paper__orders { display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-radius: var(--corner-small); background: color-mix(in srgb, var(--coral) 26%, transparent); font-size: var(--type-1); }
-.paper__words { max-block-size: 60vh; overflow-y: auto; max-inline-size: 68ch; padding-block: var(--space-2); font-size: var(--type-3); line-height: var(--leading-read); white-space: pre-line; overflow-wrap: anywhere; }
+/* Words in the other language keep their own direction and stand where the reading begins, not across the panel from their name. */
+.paper__words { max-block-size: 60vh; overflow-y: auto; inline-size: fit-content; max-inline-size: min(68ch, 100%); padding-block: var(--space-2); font-size: var(--type-3); line-height: var(--leading-read); white-space: pre-line; overflow-wrap: anywhere; }
 .paper__ways { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
 .paper__ways a { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text); text-decoration-line: underline; }
 /* On a page of its own what is known of it stands beside the paper. */

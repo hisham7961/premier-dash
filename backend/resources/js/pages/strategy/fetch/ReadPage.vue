@@ -116,7 +116,7 @@ const translate = async () => { if (await run(() => center.post(`/sources/pages/
                     <bdi class="fact__value">{{ valueOf(fact) }}</bdi>
                     <span v-if="howOf(fact) !== usualHow" class="fact__how">{{ howOf(fact) }}</span>
                     <StatusChip v-for="doubt in fact.doubts" :key="doubt.code" tone="warning" :label="said(doubt, locale)" />
-                    <q v-if="quoted(fact) && quoted(fact) !== thing.name" :lang="fact.language"><bdi>{{ quoted(fact) }}</bdi></q>
+                    <q v-if="quoted(fact) && quoted(fact) !== thing.name" :lang="fact.language"><bdi dir="auto">{{ quoted(fact) }}</bdi></q>
                     <p v-for="other in fact.translations" :key="other.language" class="fact__translated"><bdi :lang="other.language">{{ other.words }}</bdi><span>{{ t('strategy.fetch.page.translatedBy', { name: other.by, date: day(other.on) }) }}</span></p>
                   </dd>
                 </div>
@@ -144,6 +144,11 @@ const translate = async () => { if (await run(() => center.post(`/sources/pages/
 .fact dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); margin: 0; min-width: 0; font-size: var(--type-1); }
 .fact__value { font-size: var(--type-2); font-weight: var(--weight-name); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .fact__how { font-size: var(--type-1); color: var(--text-3); }
+.fact q::before, .fact q::after { content: none; }
+.fact q bdi::before { content: open-quote; }
+.fact q bdi::after { content: close-quote; }
+.fact q bdi:dir(ltr) { quotes: '“' '”'; }
+.fact q bdi:dir(rtl) { quotes: '«' '»'; }
 .fact q, .fact__translated { flex-basis: 100%; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); overflow-wrap: anywhere; }
 .fact__translated span { margin-inline-start: var(--space-2); }
 @media (max-width: 560px) { .fact { grid-template-columns: 1fr; } }
