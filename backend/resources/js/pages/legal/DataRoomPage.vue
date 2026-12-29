@@ -33,7 +33,7 @@ import WhoSaw from '../../components/legal/rooms/WhoSaw.vue';
 import UiButton from '../../components/UiButton.vue';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { formatDate, formatDateTime, formatList, formatNumber } from '../../lib/format.js';
-import { hasDaysLeft, isLive, LINK_TONES } from '../../lib/dataRoom.js';
+import { hasDaysLeft, isLive, LINK_TONES, standingOf, stillAskedOf } from '../../lib/dataRoom.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { legalRooms as api } from '../../api/endpoints.js';
 import { roomFields } from '../../components/legal/rooms/roomFields.js';
@@ -74,30 +74,9 @@ const standingLinks = computed(() => room.value.links.filter(({ state }) => stat
 /** Nobody has agreed to it yet, and somebody was asked to. */
 const waits = computed(() => room.value.waiting !== null && !isReleased.value);
 
-const why = computed(() => {
-    const { state, from, until, waiting, ended_by: by, ended_at: at } = room.value;
-    if (state === 'ended') return t('legal.room.endedBy', { who: asWritten(by), at: when(at) });
-    if (state === 'over') return t('legal.room.lead.over', { date: day(until) });
-    if (state === 'not_begun') return t('legal.room.lead.notBegun', { date: day(from) });
-    if (state === 'open' && standingLinks.value.length === 0) return t('legal.room.lead.noLink', { date: day(until) });
-    if (state === 'open') return tn('legal.room.lead.open', standingLinks.value.length, { date: day(until) });
-    if (waiting) return t('legal.room.lead.waiting', { who: asWritten(waiting.asked_by), at: when(waiting.asked_at) });
-
-    return t(room.value.documents.length === 0 ? 'legal.room.lead.empty' : 'legal.room.lead.ready');
-});
-/** What was released stays open while more is asked for: more documents, a later day, or both. */
-const alsoAsked = computed(() => {
-    const { waiting, until } = room.value;
-    if (!waiting || !isReleased.value) return [];
-
-    const asked = { who: asWritten(waiting.asked_by), at: when(waiting.asked_at) };
-    const later = waiting.until !== null && waiting.until !== until;
-
-    return [
-        ...(unreleased.value.length > 0 || !later ? [t('legal.room.lead.waitingAgain', asked)] : []),
-        ...(later ? [t('legal.room.lead.waitingLater', { ...asked, date: day(waiting.until) })] : []),
-    ];
-});
+const spoken = computed(() => ({ t, tn, day, when }));
+const why = computed(() => standingOf(room.value, standingLinks.value.length, spoken.value));
+const alsoAsked = computed(() => stillAskedOf(room.value, unreleased.value.length, spoken.value));
 const facts = computed(() => [
     { key: 'why', label: t('legal.adviser.why'), value: room.value.ended_reason },
     { key: 'purpose', label: t('legal.room.purpose'), value: room.value.purpose },

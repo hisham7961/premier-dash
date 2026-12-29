@@ -47,7 +47,7 @@ const rows = computed(() => (props.answer?.data.unfinished ?? []).map((one) => (
 </template>
 
 <style scoped>
-.begun { display: grid; gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
+.begun { container-type: inline-size; display: grid; gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
 .begun li { display: grid; justify-items: start; min-width: 0; }
 .begun__name { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
 .begun__parts { display: flex; gap: var(--space-1); inline-size: min(100%, 320px); margin-block: var(--space-2); }
@@ -55,4 +55,12 @@ const rows = computed(() => (props.answer?.data.unfinished ?? []).map((one) => (
 .begun__parts .gone { background: currentColor; }
 .begun__about { font-size: var(--type-1); line-height: var(--leading-body); }
 .begun__go { margin-block-start: var(--space-3); }
+/* Alone on a page of its own it is one line: who, how far, and the way on at its end. */
+@container (min-width: 46rem) {
+    .begun li { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; align-items: center; gap: 0 var(--space-5); }
+    .begun__name { grid-column: 1; grid-row: 1 / span 2; }
+    .begun__parts { grid-column: 1; grid-row: 3; }
+    .begun__about { grid-column: 2; }
+    .begun__go { grid-column: 3; grid-row: 1 / span 3; margin: 0; }
+}
 </style>
