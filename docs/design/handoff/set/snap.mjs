@@ -16,6 +16,8 @@ const dev = await fetch(`${base}/`).then((r) => r.text()).then((t) => t.includes
 const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
 // The release before asks a font server for its letters; they are handed over from a folder.
 const S = '/tmp/premier-v4', hand = existsSync(`${S}/tmp/design/letters/fonts.css`) ? (await import(`${S}/wt/design/tools/screens/tour/letters.mjs`)).letters(`${S}/tmp/design/letters`) : null;
+// Three look at a time, and the others wait their turn: each is done sooner so, and no page is pictured half drawn.
+await (await import('./turn.mjs')).turn('look', 3);
 const browser = await chromium.launch();
 const jobs = args.filter((a) => !a.startsWith('--')).map((a) => a.split('|')).flatMap(([name, path, corners, ...rest]) => corners.split(',').map((corner) => [name, path, corner, ...rest]));
 const files = jobs.map(([name, , corner]) => join(out, `${name}.${corner}.${opt('type', 'png')}`));
