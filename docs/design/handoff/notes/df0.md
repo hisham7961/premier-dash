@@ -1,6 +1,6 @@
 # df0: finance, the group and cash (22 pages) — notes of whoever holds the tree
 
-## 30 December
+## 29 December
 
 **What stands.** All 22 pages were looked at in Arabic light at 1440 and 390, and most of them in English and dark as well.
 Finance and the cash plan were also seen at 834 and 1180, for a reader without the cash forecast and for one without rights.
@@ -32,5 +32,6 @@ was seen with the plan read as approved in the browser alone.
 **What is left.**
 - The proofs handed over last have to be read (`told.sh`, then `left.py`), and what they name put back or given a reason.
 - `consolidation.structures`: an earlier proof says that starting a new version was not asked of the server in one window. Pressed by hand it is asked, with the members and the day.
+- On a phone the sheet of "Ask about this" lies over the buttons to the record before and after; the proof names it, and closing the sheet gives them back.
 - `AskButton` on the azure of a payment stands at 4.49 to 1 at its lightest place; its ground is a shared token.
 - `frame` in the earlier proofs belongs to the shell and not to these pages.
