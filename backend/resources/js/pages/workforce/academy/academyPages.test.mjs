@@ -35,7 +35,7 @@ test('the pages under the title of the academy have no way back to that same tit
 
 test('the academy says of each employee what it may do because it passed, what not yet, and who was never tested', async () => {
     const page = await open('/workforce/academy');
-    all(page, /Nour.*Passed in part/, /Financial analysis/, /Hessa.*Never tested/, /Jan 8, 2027/, /Salem/);
+    all(page, /Nour.*Passed in part/, /Financial analysis/, /Never tested.*Hessa/, /Jan 8, 2027/, /Salem/);
     assert.equal(leads(page, '/workforce/academy/employees/12'), true);
     assert.doesNotMatch(read(page), /point|badge|streak|level|score/i);
     page.close();

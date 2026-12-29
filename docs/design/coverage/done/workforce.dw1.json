@@ -1,0 +1,44 @@
+{
+ "web:workforce.academy": {
+  "rethought": {
+   "by": "dw1",
+   "on": "2026-12-29",
+   "question": "Who may do what here because it showed it, and who has still to be tested?",
+   "leads": "The office as towers of skills on the faces of its employees, solid where a skill was passed for; on the signal, how many were never tested",
+   "why": "One long list said the same three sentences of twenty-five employees. The office is one drawing now, the tested are rows with their skills by name and until when that holds, and the untested are a wall of faces with what holds of all of them said once. Papers, remarks and lessons that wait are pieces beside the first with their numbers"
+  },
+  "seen": {
+   "by": "dw1",
+   "on": "2026-12-29"
+  },
+  "with": {}
+ },
+ "web:workforce.academyEmployee": {
+  "rethought": {
+   "by": "dw1",
+   "on": "2026-12-29",
+   "question": "What may this employee do, what has it still to show, and what follows if it is tested now?",
+   "leads": "Its face in a ring of its exercises, each a part by its last answer, beside the skills it may use and those it may not; on the signal, the test with what it is made of",
+   "why": "Folded boxes hid every exercise and the button stood far from what it does. Exercises lie open by skill, those that are missing first, with the right answer one press away; the last test is a piece with its reason"
+  },
+  "seen": {
+   "by": "dw1",
+   "on": "2026-12-29"
+  },
+  "with": {}
+ },
+ "web:workforce.trial": {
+  "rethought": {
+   "by": "dw1",
+   "on": "2026-12-29",
+   "question": "What does this test let the employee do, and what went wrong in it?",
+   "leads": "An arc with a part for each exercise, right, wrong or not judged, and how many were right in the middle; on the signal, the skill that is still missing",
+   "why": "The result was a line of three numbers over tables of right and wrong mixed. A part of the arc leads to its answer; what was wrong stands open with the expected beside what came, and what was right is a line that opens"
+  },
+  "seen": {
+   "by": "dw1",
+   "on": "2026-12-29"
+  },
+  "with": {}
+ }
+}

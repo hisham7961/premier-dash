@@ -1,31 +1,33 @@
 <script setup>
 /*
- * What one AI employee has to know here, how it did in each exercise the last time, and the button that has it tested.
- * The protections stand apart from the skills, because one that fails closes them all.
+ * What one AI employee may do here and what it still has to show. Its exercises stand round its face as the last answers left them;
+ * on the signal is the test, with what follows from it said before the button. Under them every exercise by skill, the protections
+ * apart because one that fails closes them all, then what this office added and the tests before.
  */
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AddedByOffice from '../../../components/workforce/academy/AddedByOffice.vue';
 import AdviceReasons from '../../../components/workforce/quality/AdviceReasons.vue';
 import ExerciseRows from '../../../components/workforce/academy/ExerciseRows.vue';
-import FactList from '../../../components/legal/FactList.vue';
-import FoldedPart from '../../../components/legal/FoldedPart.vue';
-import HoldsNow from '../../../components/workforce/academy/HoldsNow.vue';
+import Gripping from '../../../components/layout/Gripping.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import RefusalNote from '../../../components/legal/RefusalNote.vue';
+import StateMark from '../../../components/workforce/shared/StateMark.vue';
+import TestedOn from '../../../components/workforce/academy/TestedOn.vue';
 import TestsBefore from '../../../components/workforce/academy/TestsBefore.vue';
+import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
-import WhoLine from '../../../components/workforce/shared/WhoLine.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import { inLocale } from '../../../lib/bilingual.js';
+import { isolateFigures } from '../../../components/figureText.js';
+import { markOf } from '../../../lib/workforce/academy.js';
 import { useAdvice } from '../../../composables/useAdvice.js';
 import { useAct } from '../../../composables/useAct.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useWhileUnderWay } from '../../../composables/useWhileUnderWay.js';
 import { useWorkforceApi, useWorkforceResource } from '../../../composables/useWorkforceView.js';
-import { whoOf } from '../../../lib/workforce/staff.js';
 
 const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`workforce.academy.employee.${key}`, values);
@@ -65,58 +67,74 @@ const says = computed(() => {
 });
 const right = (exercises) => exercises.filter(({ last }) => last?.state.key === 'right').length;
 const progress = (exercises) => (exercises.length === 0 ? word('noSkillExercise') : word(exercises.some(({ last }) => last) ? 'progress' : 'progressNone', { right: right(exercises), of: exercises.length }));
-const facts = computed(() => [
-    { key: 'role', label: word('role'), value: one.value.curriculum.role?.name[locale.value], sentence: true },
-    { key: 'version', label: word('version'), value: String(one.value.version.number) },
-    { key: 'holds', label: word('holdsFor'), value: tn('workforce.academy.employee.days', one.value.curriculum.holds_days), sentence: true },
-    { key: 'count', label: word('count'), value: String(one.value.curriculum.counts.exercises) },
+const role = computed(() => one.value.curriculum.role?.name[locale.value] ?? null);
+/** What the test is made of, said before it is begun. */
+const terms = computed(() => [
+    [word('count'), String(one.value.curriculum.counts.exercises)], [word('holdsFor'), tn('workforce.academy.employee.days', one.value.curriculum.holds_days)], [word('version'), String(one.value.version.number)],
 ]);
+const parts = computed(() => [
+    ...one.value.skills.map(({ skill, exercises }) => ({ key: skill.key, name: skill.name[locale.value], exercises, isMissing: missing.value.some(({ key }) => key === skill.key) })),
+].sort((a, b) => Number(b.isMissing) - Number(a.isMissing)));
 const title = computed(() => inLocale(one.value?.employee, 'name', locale.value) ?? t('workforce.academy.pages.academyEmployee'));
 </script>
 
 <template>
-  <WorkforcePage :title="title" :whose="one ? t('workforce.academy.pages.academyEmployee') : null">
-    <template v-if="one?.may.try && !isDraft" #actions><UiButton variant="primary" :loading="busy" @click="test">{{ word(one.trial ? 'testAgain' : 'test') }}</UiButton></template>
+  <WorkforcePage :title="title" :subtitle="one ? role : null" :whose="one ? t('workforce.academy.pages.academyEmployee') : null">
     <RecordState :resource="read" :title="word('gone')" :body="word('goneBody')">
       <div v-if="one" class="learns">
-        <div class="learns__main">
-          <RefusalNote :reasons="refusals" />
-          <AdviceReasons v-if="advised.advice.value" :reasons="advised.reasons()" />
-          <p v-if="one.under_way" class="learns__now" role="status">{{ word('running') }} <OpenableLink :to="`/workforce/academy/trials/${one.under_way.id}`">{{ t('workforce.academy.pages.trial') }}</OpenableLink></p>
-          <WorkforceRegion :title="word('holds')">
-            <HoldsNow :may="one.holds.covers" :not="missing" :verdict="one.trial?.verdict ?? null" :says="says" />
-            <p class="learns__ways">
-              <OpenableLink v-if="one.trial" :to="`/workforce/academy/trials/${one.trial.id}`">{{ word('seeTest') }}</OpenableLink>
-              <OpenableLink v-if="isDraft" :to="`/workforce/studio?change=${id}`">{{ word('toStudio') }}</OpenableLink>
-            </p>
-          </WorkforceRegion>
-          <WorkforceRegion :title="word('exercises')" :subtitle="word('exercisesNote')" :is-empty="() => one.skills.length === 0" :empty="t('workforce.academy.overview.noSkills')">
-            <div class="learns__parts">
-              <FoldedPart v-for="part in one.skills" :key="part.skill.key" :label="part.skill.name[locale]" :says="progress(part.exercises)">
-                <ExerciseRows v-if="part.exercises.length > 0" :exercises="part.exercises" /><p v-else>{{ word('noSkillExercise') }}</p>
-              </FoldedPart>
+        <RefusalNote :reasons="refusals" />
+        <AdviceReasons v-if="advised.advice.value" :reasons="advised.reasons()" />
+        <Gripping :wide="8" :rows="[230, 170]">
+          <template #lead="{ grips }"><Tile rank="lead" :wide="12" :title="word('holds')" :grips="grips"><TestedOn :one="one" :missing="missing" /></Tile></template>
+          <template #beside="{ grips }">
+            <Tile :rank="one.under_way || isDraft || one.may.try ? 'signal' : null" :wide="12" :title="word(one.under_way ? 'asked' : 'about')" :grips="grips">
+              <div class="begin">
+                <p v-if="one.under_way" role="status">{{ word('running') }}</p>
+                <p v-else>{{ word(isDraft ? 'draft' : 'testNote') }}</p>
+                <dl><div v-for="[label, value] in terms" :key="label"><dt>{{ label }}</dt><dd>{{ isolateFigures(value) }}</dd></div></dl>
+                <OpenableLink v-if="one.under_way" class="begin__way" :to="`/workforce/academy/trials/${one.under_way.id}`">{{ t('workforce.academy.pages.trial') }}</OpenableLink>
+                <OpenableLink v-if="isDraft" class="begin__way" :to="`/workforce/studio?change=${id}`">{{ word('toStudio') }}</OpenableLink>
+                <UiButton v-else-if="one.may.try" variant="primary" :loading="busy" @click="test">{{ word(one.trial ? 'testAgain' : 'test') }}</UiButton>
+              </div>
+            </Tile>
+          </template>
+          <Tile :title="word('lastTest')" :hue="one.trial?.passed ? 'teal' : one.trial?.passed === false ? 'graphite' : null" :to="one.trial ? `/workforce/academy/trials/${one.trial.id}` : null">
+            <div class="last">
+              <strong v-if="one.trial" class="last__said">{{ one.trial.verdict[locale] }}</strong>
+              <p v-for="line in says" :key="line">{{ line }}</p>
             </div>
-          </WorkforceRegion>
-          <WorkforceRegion :title="word('gates')" :subtitle="word('gatesNote')"><FoldedPart :label="word('gates')" :says="progress(one.gates)"><ExerciseRows :exercises="one.gates" /></FoldedPart></WorkforceRegion>
-        </div>
-        <aside class="learns__side">
-          <WhoLine :who="whoOf(one.employee)" :size="44" />
-          <WorkforceRegion :title="word('about')"><FactList :facts="facts" /></WorkforceRegion>
+          </Tile>
+        </Gripping>
+        <WorkforceRegion :title="word('exercises')" :subtitle="word('exercisesNote')" :is-empty="() => one.skills.length === 0" :empty="t('workforce.academy.overview.noSkills')">
+          <div class="learns__skills">
+            <section v-for="part in parts" :key="part.key"><h3>{{ part.name }}<StateMark v-if="part.isMissing && one.trial" :told="{ tone: 'warning', icon: 'alert', en: word('not'), ar: word('not') }" /></h3><ExerciseRows v-if="part.exercises.length > 0" :exercises="part.exercises" /><p v-else>{{ word('noSkillExercise') }}</p></section>
+          </div>
+        </WorkforceRegion>
+        <WorkforceRegion :title="word('gates')" :subtitle="word('gatesNote')"><ExerciseRows class="learns__gates" :exercises="one.gates" /></WorkforceRegion>
+        <div class="learns__rest">
           <WorkforceRegion :title="word('added')" :is-empty="() => one.curriculum.added.length === 0" :empty="word('addedNone')"><AddedByOffice :added="one.curriculum.added" /></WorkforceRegion>
           <TestsBefore :deployment="id" />
-        </aside>
+        </div>
       </div>
     </RecordState>
   </WorkforcePage>
 </template>
 
 <style scoped>
-.learns { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr); gap: var(--space-5) var(--space-6); align-items: start; }
-.learns__main, .learns__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); min-width: 0; align-content: start; }
-.learns__parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
-.learns__parts p { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
-.learns__now { margin: 0; padding: var(--space-3) var(--space-4); font-size: var(--type-2); line-height: var(--leading-body); background: var(--surface-sunken); border-radius: var(--radius-md); }
-.learns__ways { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: var(--space-1) 0 0; }
-.learns__ways a, .learns__now a { display: inline-flex; align-items: center; min-height: 40px; font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-@media (max-width: 1000px) { .learns { grid-template-columns: minmax(0, 1fr); } }
+.learns, .learns__rest { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-2); }
+.learns__gates { grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); column-gap: var(--space-7); }
+.learns__skills { columns: 22rem 3; column-gap: var(--space-7); }
+.learns__skills section { break-inside: avoid; padding-block-end: var(--space-4); }
+.learns__skills h3 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-body); }
+.learns__skills p { margin: 0; font-size: var(--type-1); color: var(--text-2); }
+.begin { display: grid; justify-items: start; gap: var(--space-3); block-size: 100%; }
+.begin p { margin: 0; max-inline-size: 46ch; font-size: var(--type-1); line-height: var(--leading-body); }
+.begin dl { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0; }
+.begin dt { font-size: var(--type-0); }
+.begin dd { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); }
+.begin__way { display: inline-flex; align-items: center; min-height: 40px; font-weight: var(--weight-name); color: inherit; text-decoration-line: underline; }
+.last { display: grid; gap: var(--space-2); }
+.last__said { font-size: var(--figure-middle); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.last p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+@media (min-width: 1000px) { .learns__rest { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
