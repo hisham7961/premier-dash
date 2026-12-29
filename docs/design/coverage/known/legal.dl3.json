@@ -295,6 +295,21 @@
       "page": "legal.document",
       "what": "^(تاريخ الإصدار|الدولة|الجهة|دون جهة|الرقم المرجعي|غير مدوَّن|Issue date|Country|Authority|No authority|Reference number|Not recorded)$",
       "why": "The particulars nobody recorded are named together in one line under those that are, in place of a box for each that says it is not recorded."
+    },
+    {
+      "page": "legal.documents",
+      "what": "^\"(خيارات أخرى|More filters)( \\d+)?\"",
+      "why": "In a narrow window the whole bar folds behind one button whose mark counts what narrows the list; the other choices stand in it, with their own count."
+    },
+    {
+      "page": "legal.documents",
+      "what": "^\"a row\" to /legal/documents/\\d+",
+      "why": "The way to a paper is the link on its title, which says the name of the paper, in place of a link over the whole row that had no name of its own."
+    },
+    {
+      "page": "legal.entities",
+      "what": "^\"a row\" to /legal/entities/\\d+",
+      "why": "The way to a company is the link on its name, on its bar and on its plate, in place of a link over the whole row that had no name of its own."
     }
   ]
 }

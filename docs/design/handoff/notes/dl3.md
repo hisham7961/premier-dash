@@ -45,7 +45,7 @@ Kept by whoever works in `wt/dl3`. Latest first under each heading.
 | 52518118691 | contractTexts, contractText, redacted-copy, data-rooms, data-room, onboarding, onboarding.steps, settings (as left) | 116 of 121 whole; 2 faults, both the frame |
 | 52528888148 | entities, documents, document, letter, entity-day, entity-access, agreement (after the changes) | 165 of 170 whole; 6 faults: the 404 above four times, the frame twice |
 | 52538089516 | entities, entity, contractText, contractTexts, data-room, onboarding.steps, settings, redacted-copy (after the changes) | see below |
-| 52625026097 | all 23 before this round, in five parts | three parts read (cd25b681, 1f5d9ad5, 1bacf92e): no fault, 22 things without a reason, of pages that were built anew since or of the frame; e9a55845 and bd72ad35 had not come |
+| 52625026097 | all 23 before this round, in five parts | three parts read (cd25b681, 1f5d9ad5, 1bacf92e): no fault; the row links and the folded bar of documents and entities have their reasons since (written, not held against the proof again); left without one: two tabs and one act of agreement, which was built anew since, one line at the foot of documents told 2 times in place of 3, and the frame; e9a55845 and bd72ad35 had not come |
 | 52635221411 | all 23 after this round, in five parts | handed over, nobody has read it yet |
 
 What is not whole in each run is the frame: its buttons, its menu and the counts in it.
