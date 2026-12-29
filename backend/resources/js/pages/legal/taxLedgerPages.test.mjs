@@ -88,7 +88,7 @@ test('the ledger asks for one set of books and one period, and never adds two ta
         assert.ok(query.get('to') > query.get('from'));
     });
 
-    assert.match(text, /2 taxes are still owed\nEach is owed to its own authority, so they are not added up\./);
+    assert.match(text, /2 taxes are still owed\. Each is owed to its own authority, so they are not added up\./);
     assert.ok(!text.includes('690.000'), 'what is owed to two authorities is not one sum');
     assert.match(text, /900\.000 ?KWD/);
     assert.match(text, /650\.000 ?KWD/);
@@ -103,7 +103,7 @@ test('a payment nobody recorded is not a payment of nought', async () => {
 
 test('a day that has passed is said, and a return that states the tax is named and opened', async () => {
     const late = await ledger();
-    assert.match(late, /1 tax is still owed\n.*The day of 1 has passed\./);
+    assert.match(late, /1 tax is still owed(\.|\n).*The day of 1 has passed\./);
     assert.match(late, /Worked out from the approved rules\. No return has been handed in\./);
 
     const filed = await ledger({ balances: [balance({ basis: 'filed', filing: handedIn, due: money('250.000'), outstanding: money('0.000') })] }, {}, async (page) => {
@@ -124,7 +124,7 @@ test('a tax nobody can put a figure on is listed with its reason and never count
     const text = await ledger({ balances: [balance({ basis: 'not_known', due: notSettled, paid: nobodySaid, outstanding: notSettled })] });
 
     assert.match(text, /Not known\nWhat is due, or what was paid, is not known for any of them\./);
-    assert.match(text, /What is not known\n.*\nValue added tax, Kuwait\n.*No approved rule names a rate\./);
+    assert.match(text, /Value added tax, Kuwait[\s\S]*Still owed\s*Not available[\s\S]*No approved rule names a rate\.\s*These may be owed\./);
     assert.ok(!text.includes('Nothing is still owed'));
 });
 

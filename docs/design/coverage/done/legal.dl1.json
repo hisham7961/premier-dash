@@ -1,0 +1,114 @@
+{
+  "web:legal.taxPosition": {
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-28",
+      "question": "What does this period owe, by the books and by the rules, and what is not known?",
+      "leads": "The net tax on record, or the estimate of the rules where the books recorded none, over two bars on one scale with the gap open between them; on the signal, what is missing",
+      "why": "The figures of the books and of the rules were two rows of one weight; they are one drawing now. The rates in force are the margin of the sales by kind. Sales taxed abroad and registrations abroad stand side by side, by country. Reports that cannot be shown are named together with the reason once. A company that is not on Odoo has its sentence and its two ways in place of figures nobody has"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-28"
+    },
+    "with": {}
+  },
+  "web:legal.taxReconciliation": {
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-28",
+      "question": "By how much do the books and the rules differ, and what makes the difference?",
+      "leads": "The difference, over the way from what the books hold to what the rules come to; what is still owed rises into its foot",
+      "why": "The table of six measures in five columns is gone. The liability, what was paid and what is still owed are pieces of the first window; the other measures have both sides as bars on one scale, the difference at the end of the row. With one side missing there is no difference, so the figure of the books leads with the reason under it"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-28"
+    },
+    "with": {}
+  },
+  "web:legal.taxWorkings": {
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-28",
+      "question": "How was this tax worked out, and may I hold on to it as it stands?",
+      "leads": "The result over the steps that make it, or over so many of a hundred where one rate does it all; keeping it is the act on the signal",
+      "why": "The statement of equal lines became parts with their total at the head and their steps by size, each with what it was charged on, its rate and the records read. Which tax and where are choices of the command bar. The workings that were kept stand in the first window. Converted amounts stand in the step that converted them, and the rules are the margin"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-28"
+    },
+    "with": {}
+  },
+  "web:legal.taxWorking": {
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-28",
+      "question": "What did we work out then, and does it still come out the same?",
+      "leads": "The figure it was kept with, and beside it whether its own steps still come to it",
+      "why": "The answer of doing it again was a small line under the figure and is a piece of its own now, coral where it differs. The workpaper is the act on the signal with what it is for. The rest is the paper of the page before"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-28"
+    },
+    "with": {}
+  },
+  "web:legal.taxAlternatives": {
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-28",
+      "question": "What may I choose between, what is each worth, and what is missing before I may?",
+      "leads": "How many reliefs wait for a review, and on the signal the conditions no record shows",
+      "why": "What a relief takes off is the large figure of its piece, solid where the record holds and hatched where it only would. The conditions carry the mark of the record. What the reliefs rest on came up from the notes at the foot to the first window"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-28"
+    },
+    "with": {}
+  },
+  "web:legal.otherTaxes": {
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-28",
+      "question": "Which other taxes are there, what does the one we can work out come to, and what do the others lack?",
+      "leads": "The withholding of the period over the rate it was taken at; on the signal, what waits for a word from somebody here or which suppliers were left out",
+      "why": "Five tables of rates under one another became pieces, each with the reason it has no figure and its rates large. A tax that waits for the reader stands on the signal and is not listed again. The way to the sales tax and to the ledger stands beside the lead where nothing waits"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-28"
+    },
+    "with": {}
+  },
+  "web:legal.withholding": {
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-28",
+      "question": "What do I hold back from suppliers abroad, from whom, and may one of them claim less?",
+      "leads": "The tax to hold back, on one scale with what was billed and what the documents took off already; on the signal, the first supplier whose treaty nobody has asked about",
+      "why": "The table with six remarks in every row became a list with the document beside it: whom it is from and what is held back in the row, the rate, the amount, the reason and the question of the treaty in the reading. How many documents stand where is a piece of the first window"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-28"
+    },
+    "with": {}
+  },
+  "web:legal.taxLedger": {
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-28",
+      "question": "What do I owe, to whom, by which day, and what has been paid of it?",
+      "leads": "What is left of the tax whose day comes first, over what is due and what was paid of it; its day on the signal, with the payment to record; what being late could cost in coral",
+      "why": "Six sections under one another became one list with the tax beside it: its payments, what changed it, what was asked back and what being late could cost are read under the tax they are of, and what nobody recorded takes no room. What belongs to a tax without a row stands by itself under the list. Over every company the one whose day comes first leads"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-28"
+    },
+    "with": {}
+  }
+}

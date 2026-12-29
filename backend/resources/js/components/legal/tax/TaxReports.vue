@@ -27,6 +27,7 @@ const catalogue = useEntityResource(async (entity, signal) => {
 }, () => `${book.value?.id} ${period.value.key}`);
 
 const reports = computed(() => catalogue.data.value?.data ?? []);
+const [ready, empty] = [true, false].map((is) => computed(() => reports.value.filter(({ available }) => Boolean(available) === is)));
 /** Why some have nothing to print, each reason once. Several reports are usually short of one thing. */
 const reasons = computed(() => eachSentenceOnce(reports.value.filter(({ available }) => !available).map((report) => inLocale(report, 'reason', locale.value))));
 </script>
@@ -34,32 +35,26 @@ const reasons = computed(() => eachSentenceOnce(reports.value.filter(({ availabl
 <template>
   <OptionalSection :title="t('legal.tax.reports.title')" :subtitle="t('legal.tax.reports.body')" :resource="catalogue" :count="reports.length">
     <template v-if="books.length > 1" #actions><BookPicker :books="books" :book="book" @choose="choose" /></template>
-    <ul class="reports">
-      <li v-for="report in reports" :key="report.id">
-        <OpenableName :to="{ name: 'reports', query: { report: report.id } }" @click="readInReports(period)">{{ inLocale(report, 'label', locale) }}</OpenableName>
-        <span v-if="!report.available" class="reports__none">{{ t('reports.unavailable') }}</span>
-      </li>
+    <ul v-if="ready.length > 0" class="ready">
+      <li v-for="report in ready" :key="report.id"><OpenableName :to="{ name: 'reports', query: { report: report.id } }" @click="readInReports(period)">{{ inLocale(report, 'label', locale) }}</OpenableName></li>
     </ul>
-    <p v-for="reason in reasons" :key="reason" class="reports__why">{{ isolateFigures(reason) }}</p>
+    <div v-if="empty.length > 0" class="empty">
+      <b>{{ t('reports.unavailable') }}</b>
+      <ul>
+        <li v-for="report in empty" :key="report.id"><OpenableName :to="{ name: 'reports', query: { report: report.id } }" @click="readInReports(period)">{{ inLocale(report, 'label', locale) }}</OpenableName></li>
+      </ul>
+      <p v-for="reason in reasons" :key="reason">{{ isolateFigures(reason) }}</p>
+    </div>
   </OptionalSection>
 </template>
 
 <style scoped>
-.reports {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-    gap: 0 var(--space-6);
-    margin: 0;
-    padding: var(--space-4) var(--space-4);
-    list-style: none;
-    font-size: var(--type-1);
-    line-height: var(--leading-body);
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-}
-.reports li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); min-width: 0; padding-block: var(--space-1); }
-.reports a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.reports a:hover { text-decoration: underline; }
-.reports__none { font-size: var(--type-1); color: var(--text-muted); }
-.reports__why { margin: var(--space-2) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.ready { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.ready a { display: inline-flex; align-items: center; min-block-size: 44px; padding-inline: var(--space-4); border-radius: var(--corner-pill); background: linear-gradient(165deg, var(--fill-a), var(--fill-b)); box-shadow: inset 0 0 0 1px var(--lit-b); font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text); text-decoration: none; }
+.ready a:hover { background: var(--bone); color: var(--on-bone); }
+.empty { margin-block-start: var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.empty b { font-weight: var(--weight-name); color: var(--text-2); }
+.empty ul { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: var(--space-1) 0; padding: 0; list-style: none; }
+.empty a { color: var(--text-2); }
+.empty p { margin: 0; max-width: 46rem; }
 </style>

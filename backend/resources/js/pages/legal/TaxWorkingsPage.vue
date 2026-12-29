@@ -5,21 +5,21 @@
  */
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
+import BarField from '../../components/frame/BarField.vue';
 import BookPicker from '../../components/legal/filings/BookPicker.vue';
-import FactList from '../../components/legal/FactList.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
+import KeptWorkings from '../../components/legal/tax/KeptWorkings.vue';
+import LeadArea from '../../components/layout/LeadArea.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
-import OptionalSection from '../../components/legal/OptionalSection.vue';
 import ResourceState from '../../components/ResourceState.vue';
-import RowList from '../../components/legal/RowList.vue';
-import StandingLead from '../../components/legal/StandingLead.vue';
+import RulesBehind from '../../components/legal/tax/RulesBehind.vue';
 import TaxPositionTabs from '../../components/legal/tax/TaxPositionTabs.vue';
+import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
-import UiField from '../../components/UiField.vue';
 import UiSelect from '../../components/UiSelect.vue';
 import WorkingBody from '../../components/legal/tax/WorkingBody.vue';
+import WorkingDrawing from '../../components/legal/tax/WorkingDrawing.vue';
 import { taxFigures as api } from '../../api/endpoints.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { useEntityBooks } from '../../composables/useEntityBooks.js';
@@ -28,7 +28,7 @@ import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { filingPeriodLabel } from '../../lib/filingPeriods.js';
 import { formatDate } from '../../lib/format.js';
 import { choices } from '../../lib/legalRisk.js';
-import { KINDS, keptTitle, resultOf } from '../../lib/taxWorking.js';
+import { KINDS, isDrawn, keptTitle, resultOf } from '../../lib/taxWorking.js';
 import { useI18n } from '../../i18n/index.js';
 
 const { t, locale } = useI18n();
@@ -49,12 +49,12 @@ const goHome = () => { place.value = HOME; };
 watch([kind, () => period.value.key], goHome, { flush: 'sync' });
 watch(entityId, (now, before) => { if (before !== null) goHome(); }, { flush: 'sync' });
 
-const about = () => ({
+const asked = () => ({
     kind: kind.value, company_id: book.value.id, from: period.value.from, to: period.value.to, ...(place.value === HOME ? {} : { place: Number(place.value) }),
 });
 
 const worked = useEntityResource(
-    async (entity, signal) => (book.value === null ? { data: null } : api.working(entity, about(), signal)),
+    async (entity, signal) => (book.value === null ? { data: null } : api.working(entity, asked(), signal)),
     () => `${kind.value} ${place.value} ${book.value?.id} ${period.value.key}`,
 );
 // An address may name a place of another company than the one that is open.
@@ -69,11 +69,16 @@ const kept = useEntityResource((entity, signal) => api.kept(entity, {}, signal))
 const working = computed(() => worked.data.value.data);
 
 const inThisLanguage = (said) => (locale.value === 'ar' ? said.ar : said.en);
-const facts = computed(() => [
-    { key: 'place', label: word('where'), value: working.value.place && asWritten(inLocale(working.value.place, 'name', locale.value)) },
-    { key: 'period', label: t('legal.filing.period'), value: filingPeriodLabel(period.value, t) },
-    { key: 'books', label: t('legal.filing.books'), value: book.value.name },
-]);
+/** Whose books, and where: what the answer is about, in one line under it. */
+const about = computed(() => [working.value.place && asWritten(inLocale(working.value.place, 'name', locale.value)), book.value.name].filter(Boolean).join(' · '));
+/** There is a figure, or the words of why there is none. */
+const answer = computed(() => {
+    const none = working.value.refused ?? working.value.not_applicable;
+
+    return none
+        ? { statement: word(working.value.refused ? 'refused' : 'notApplicable'), finding: `${inThisLanguage(none)} ${about.value}` }
+        : { metric: resultOf(working.value), finding: about.value };
+});
 
 const dialog = useDialog(() => kept.load());
 const keep = () => dialog.ask({
@@ -81,47 +86,50 @@ const keep = () => dialog.ask({
     body: word('keepBody'),
     action: word('keep'),
     said: word('keepSaid'),
-    send: () => api.keep(entityId.value, about()),
+    send: () => api.keep(entityId.value, asked()),
 });
 
 const rows = computed(() => (kept.data.value?.data ?? []).map((one) => ({
     key: one.id,
     name: keptTitle(one, t, locale.value),
     to: { name: 'legal.taxWorking', params: { working: one.id } },
-    about: [word('keptOn', { on: formatDate(one.kept_at, locale.value), name: asWritten(one.kept_by ?? '') })],
+    note: word('keptOn', { on: formatDate(one.kept_at, locale.value), name: asWritten(one.kept_by ?? '') }),
 })));
 </script>
 
 <template>
   <LegalPage :title="t('legal.tax.title')" :subtitle="t('legal.tax.subtitle')" entity period>
     <template #choices>
-      <UiField :label="word('which')" for-id="which-working"><UiSelect id="which-working" v-model="kind" :options="kinds" /></UiField>
-      <UiField v-if="places.length > 1" :label="word('where')" for-id="which-place"><UiSelect id="which-place" v-model="place" :options="places" /></UiField>
+      <BarField :label="word('which')" for-id="which-working"><UiSelect id="which-working" v-model="kind" :options="kinds" /></BarField>
+      <BarField v-if="places.length > 1" :label="word('where')" for-id="which-place"><UiSelect id="which-place" v-model="place" :options="places" /></BarField>
       <BookPicker :books="books" :book="book" @choose="choose" />
     </template>
     <TaxPositionTabs />
 
     <ResourceState :resource="worked" :rows="8">
       <NothingYet v-if="working === null" :text="t(closed ? 'legal.frame.closedBooks' : 'legal.taxWork.noBooks')" />
-      <StandingLead v-else-if="working.refused" :label="t(`legal.taxWork.kind.${kind}`)" :standing="word('refused')" :why="inThisLanguage(working.refused)" tone="warning"><FactList :facts="facts" /></StandingLead>
-      <StandingLead v-else-if="working.not_applicable" :label="t(`legal.taxWork.kind.${kind}`)" :standing="word('notApplicable')" :why="inThisLanguage(working.not_applicable)"><FactList :facts="facts" /></StandingLead>
       <template v-else>
-        <LeadFigure :label="word('lead')" :metric="resultOf(working)">
-          <FactList :facts="facts" />
-          <UiButton class="keep" size="sm" @click="keep">{{ word('keep') }}</UiButton>
-        </LeadFigure>
-        <WorkingBody :working="working" :company="inLocale(working.company, 'name', locale)" :rules="working.rules" />
+        <LeadArea :form="answer.metric && isDrawn(working) ? 'step' : null" :label="t(`legal.taxWork.kind.${kind}`)" :period="filingPeriodLabel(period, t)" v-bind="answer">
+          <WorkingDrawing v-if="answer.metric && isDrawn(working)" :working="working" />
+          <template v-if="answer.metric" #beside="{ grips }">
+            <Tile rank="signal" :title="word('keep')" :grips="grips">
+              <p class="said">{{ word('keepBody') }}</p>
+              <UiButton class="keep" @click="keep">{{ word('keep') }}</UiButton>
+            </Tile>
+            <KeptWorkings v-if="!isDrawn(working)" :resource="kept" :rows="rows" />
+          </template>
+          <template v-else #beside><KeptWorkings :resource="kept" :rows="rows" /></template>
+          <template v-if="answer.metric && isDrawn(working)" #others><KeptWorkings :resource="kept" :rows="rows" /></template>
+        </LeadArea>
+        <WorkingBody v-if="answer.metric" :working="working"><template v-if="working.rules.length > 0" #margin><RulesBehind :rules="working.rules" /></template></WorkingBody>
       </template>
     </ResourceState>
-
-    <OptionalSection :title="word('kept')" :resource="kept" :count="rows.length">
-      <RowList :rows="rows" />
-    </OptionalSection>
 
     <LegalDialog :dialog="dialog" />
   </LegalPage>
 </template>
 
 <style scoped>
-.keep { margin-block-start: var(--space-3); }
+.said { margin: 0 0 var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); }
+.keep { align-self: flex-start; margin-block-start: auto; }
 </style>

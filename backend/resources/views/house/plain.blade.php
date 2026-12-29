@@ -16,18 +16,18 @@
     @endforeach
     :root {
         color-scheme: dark light;
-        --page: #0e0e0d; --tile: #1c1c1a; --up: #2a2a27; --line: #34332f; --edge: #77756b;
-        --text: #f3f1e8; --text-2: #bdbbb0; --text-3: #9a988d;
-        --signal: #dce17c; --on-signal: #1b1c0d; --signal-ink: #dce17c;
+        --page: #000000; --tile: #1a1b1e; --up: #28292e; --line: #303238; --edge: #7d7f89;
+        --text: #ffffff; --text-2: #c6c8cf; --text-3: #9c9ea8;
+        --signal: #d2fb28; --on-signal: #0d1000; --signal-ink: #d2fb28;
     }
     @media (prefers-color-scheme: light) {
         :root {
-            --page: #e4e0d6; --tile: #f4f1ea; --up: #e4dfd4; --line: #d3ccbd; --edge: #7f7a68;
-            --text: #191916; --text-2: #4d4b43; --text-3: #605d53;
-            --signal: #d6dd63; --on-signal: #1b1c0d; --signal-ink: #5f6712;
+            --page: #e8eaee; --tile: #ffffff; --up: #eff1f4; --line: #dfe2e8; --edge: #7b7f8b;
+            --text: #0a0a0c; --text-2: #43454f; --text-3: #5f626e;
+            --signal: #d2fb28; --on-signal: #0d1000; --signal-ink: #4a5f00;
         }
         /* The tile of the house keeps its graphite in the light. */
-        .house { --tile: #1c1c1a; --text: #f3f1e8; --text-2: #bdbbb0; --text-3: #9a988d; }
+        .house { --tile: #1a1b1e; --text: #ffffff; --text-2: #c6c8cf; --text-3: #9c9ea8; }
     }
     * { box-sizing: border-box; }
     body {
