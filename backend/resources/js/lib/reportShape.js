@@ -95,3 +95,33 @@ export function accountsOf(entries) {
 
     return accounts;
 }
+
+/** A total the platform names itself, by the sentence it sends in English whatever the reader's language: `Total assets`, `Total equity`. */
+export const isWhole = (row) => row.level === 'total' && /^Total /.test(row.line ?? '');
+
+/** What the books lack to agree with themselves. It is an answer to nothing and a thing to be looked at. */
+const LACKS = ['Books out of balance by', 'Movement with no other side'];
+export const isLack = (row) => LACKS.includes(row.line) && Number(row.amount) !== 0;
+
+/**
+ * What is owned against what is owed, out of the lines of a balance sheet: the groups of the assets on the one side, the liabilities and what
+ * is the owners' on the other. Null where the lines are not those of one balance sheet.
+ *
+ * @param {object[]} rows of one owner in one currency
+ */
+export function sidesOf(rows) {
+    const total = (line) => rows.find((row) => row.level === 'total' && row.line === line && row.amount != null) ?? null;
+    const [owned, all, owed, own] = ['Total assets', 'Total liabilities and equity', 'Total liabilities', 'Total equity'].map(total);
+    if (!owned || !all || !owed || !own) return null;
+
+    return { owned, all, parts: rows.slice(0, rows.indexOf(owned)).filter((row) => row.level === 'total' && row.amount != null), owed, own };
+}
+
+/** How the cash went from its start to its end: the two stands and, between them, what each heading came to. Null for any other statement. */
+export function passageOf(rows) {
+    const from = rows.findIndex(({ line }) => line === 'Bank and cash at the start of the period');
+    const to = rows.findIndex(({ line }) => line === 'Bank and cash at the end of the period');
+    if (from < 0 || to < 0 || rows[from].amount == null || rows[to].amount == null) return null;
+
+    return { start: rows[from], end: rows[to], moves: rows.slice(from + 1, to).filter((row) => row.level === 'total' && row.amount != null && row.line !== 'Net movement' && Number(row.amount) !== 0) };
+}

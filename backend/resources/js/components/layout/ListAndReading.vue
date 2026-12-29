@@ -103,7 +103,7 @@ function onKeydown(event) {
 <style scoped>
 /*
  * The rows lie on one piece and the record beside it is made of its own. The row that is read is black in the light theme and lit in the
- * dark one, with its day in the hue of what is chosen: the eye finds it from the far end of the page.
+ * dark one, with its day the lightest thing on it: the eye finds it from the far end of the page.
  */
 .both { --table-inset: var(--space-3); min-width: 0; }
 .both__bar { padding: 0 0 var(--space-3); }
@@ -111,8 +111,8 @@ function onKeydown(event) {
 .both__rows { margin: 0; padding: 0; list-style: none; }
 .both__row { position: relative; display: block; inline-size: 100%; min-height: 64px; padding: var(--space-2) var(--table-inset); border: 0; border-radius: var(--corner-inner); background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; transition: background-color var(--time-quick) var(--spring); }
 .both__row:hover { background: var(--up); }
-/* On black the chosen row is lighter than the others, as it is darker on white. */
-html[data-theme='dark'] .both__row.ink { background: var(--body); }
+/* On black the chosen row is lighter than the others, as it is darker on white, and its quiet words are a step lighter with it. */
+html[data-theme='dark'] .both__row.ink { --text-3: var(--text-2); --up: color-mix(in srgb, var(--body) 70%, var(--tile)); --ring-rest: var(--rest-lit); background: var(--body); }
 .both__row:focus-visible { outline-offset: -2px; border-radius: var(--corner-inner); }
 .both__foot { padding: var(--space-3) var(--table-inset) var(--space-1); }
 .both__reading { --control-ground: var(--up); min-width: 0; outline: 0; border-radius: var(--corner-tile); }

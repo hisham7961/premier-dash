@@ -17,6 +17,8 @@ export function useCounts(asks, narrowings) {
 
     return {
         counts: computed(() => Object.fromEntries(all.map(([key, { data }]) => [key, data.value?.meta?.total ?? null]))),
+        /** Whether one of them is on its way for the first time. */
+        isComing: computed(() => all.some(([, { state, data }]) => state.value === 'loading' && data.value === null)),
         load: () => all.forEach(([, one]) => one.load()),
     };
 }

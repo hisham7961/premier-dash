@@ -5,7 +5,7 @@
  *
  *     <Horizon v-model="month" :label="…" :items="[{ key, name, short, value, hue, isNow }]" :say="(value) => '1.2M'" hue="violet" picks />
  *
- * `value` is what a column is as tall as and `say` writes it over the column. What stands now carries the wave, and a column whose figure
+ * `value` is what a column is as tall as and `say` writes it over the column. What stands now carries the wave in its own hue, and a column whose figure
  * nobody knows is hatched to the top. With `picks` a column is a button and the chosen one is lit; one with `to` leads there; else the
  * drawing is only read. Every column has its name and its figure, so nothing has to be pointed at to be known.
  */
@@ -35,7 +35,7 @@ const more = (one) => (one.way ? { to: one.way } : props.picks ? { type: 'button
     <li v-for="(one, n) in drawn" :key="one.key" class="hor__one" :class="[`hue-${one.hue ?? hue}`, { 'is-quiet': near !== null && near !== one.key }]" :style="{ '--tall': one.tall, '--n': n }" @pointerenter="near = one.key" @pointerleave="near = null">
       <component :is="kind(one)" class="hor__way" :class="{ 'is-lit': chosen === one.key, 'is-now': one.isNow, 'is-not': one.isNot, 'is-low': one.tall < 0.3 }" v-bind="more(one)" :title="one.name">
         <span class="hor__say"><strong class="num">{{ say(one.value) }}</strong></span>
-        <i class="hor__mark" aria-hidden="true"><svg v-if="one.isNow && !one.isNot" width="100%" height="100%"><rect width="100%" height="100%" class="hor__wave" /></svg></i>
+        <i class="hor__mark" aria-hidden="true"><svg v-if="one.isNow && !one.isNot" width="100%" height="100%"><rect width="100%" height="100%" :fill="`url(#wave-${one.hue ?? hue})`" /></svg></i>
         <span class="hor__name"><span class="sr-only">{{ one.name }}</span><span aria-hidden="true">{{ one.short ?? one.name }}</span></span>
       </component>
     </li>
@@ -57,10 +57,7 @@ button.hor__way, a.hor__way { cursor: pointer; }
 .is-low .hor__mark::after, .hor--many .is-low .hor__mark::after { content: none; }
 .is-low .hor__mark { border-radius: var(--corner-inner) var(--corner-inner) var(--corner-mark) var(--corner-mark); }
 .hor__name { flex: none; block-size: 26px; padding-block-start: var(--space-2); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-3); white-space: nowrap; }
-.is-now .hor__mark { background: var(--now); }
 .hor__mark svg { position: absolute; inset: 0; }
-.hor__wave { fill: var(--now-fill); }
-.is-now .hor__mark::after { background: var(--now); }
 .is-now :is(.hor__name, .hor__say) { color: var(--text); font-weight: var(--weight-name); }
 .is-not .hor__mark { background: repeating-linear-gradient(135deg, var(--hatch) 0 1.5px, transparent 1.5px 7px); opacity: 0.5; }
 .is-not .hor__mark::after { content: none; }

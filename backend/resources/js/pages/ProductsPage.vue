@@ -36,6 +36,7 @@ import { analytics, records } from '../api/endpoints.js';
 import { sameForAll } from '../lib/sameForAll.js';
 import { useShownColumns } from '../composables/useShownColumns.js';
 import { useResource } from '../composables/useResource.js';
+import { useComing } from '../composables/useComing.js';
 import { useListQuery } from '../composables/useListQuery.js';
 import { useCounts } from '../composables/useCounts.js';
 import { useCompanyChips } from '../composables/companyChips.js';
@@ -83,6 +84,7 @@ const best = computed(() => (sold.data.value?.data?.top_products ?? []).filter((
 const inStock = computed(() => shelf.data.value?.data?.position?.products_in_stock ?? null);
 const { counts, load: count } = useCounts(records.products, { unbranded: { unbranded: 1 } });
 const short = (value) => formatDecimal(String(value), { compact: true, decimals: 0, locale: locale.value });
+const isComing = useComing(sold, shelf);
 const ask = () => {
     if (auth.can('sales.view')) sold.load();
     if (auth.can('inventory.view')) shelf.load();
@@ -193,11 +195,13 @@ watch(() => filters.query, ask, { deep: true });
             :notes="shared.forAll"
             :lenses="lenses"
             :on="on"
+            hue="amber"
+            :coming="isComing"
             :exception="{ key: 'unbranded', label: t('products.lenses.unbranded'), held: counts.unbranded, lens: 'unbranded' }"
             :drawn="best.length ? t('records.soldMost', { currency: soldIn }) : null"
             @lens="choose"
         >
-            <template v-if="best.length" #drawing><Lanes :label="t('records.soldMost', { currency: soldIn })" :items="best" :say="short" hue="amber" /></template>
+            <template v-if="best.length" #drawing><Lanes class="best" :label="t('records.soldMost', { currency: soldIn })" :items="best" :say="short" hue="amber" /></template>
             <template v-if="best.length && inStock" #second><HeadFigure :label="t('records.onTheShelf')" :metric="inStock" kind="count" /></template>
             <template #bar>
                 <FilterBar>
@@ -268,6 +272,9 @@ watch(() => filters.query, ask, { deep: true });
     flex-wrap: wrap;
     gap: var(--space-2);
 }
+/* On the block of goods the lanes are of the ink that stands on it. */
+.best :deep([class*='hue-']) { --hue: var(--on); --hue-lit: var(--on); --hue-deep: var(--on); }
+.best :deep(.lanes__mark)::after { border-color: var(--on); background: var(--fill-a); }
 .no-cost {
     color: var(--text-muted);
 }

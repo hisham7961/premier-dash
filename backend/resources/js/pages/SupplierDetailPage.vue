@@ -35,6 +35,7 @@ import TileGrid from '../components/layout/TileGrid.vue';
 import RecordHead from '../components/layout/RecordHead.vue';
 import Sheet from '../components/layout/Sheet.vue';
 import SheetPart from '../components/layout/SheetPart.vue';
+import RecordAway from '../components/records/RecordAway.vue';
 import StateBlock from '../components/StateBlock.vue';
 import SegmentedTabs from '../components/SegmentedTabs.vue';
 import DataTable from '../components/DataTable.vue';
@@ -183,7 +184,7 @@ watch(() => route.params.id, () => load());
 
 <template>
     <PageBody>
-        <StateBlock v-if="blocked" :state="error?.status === 404 ? 'missing' : state" page @retry="load" />
+        <RecordAway v-if="blocked" kind="supplier" :state="state" :error="error" page back="/suppliers" :list="t('suppliers.title')" @retry="load" />
         <StateBlock v-else-if="!supplier" state="loading" page :rows="6" />
 
         <template v-else>
@@ -295,6 +296,10 @@ watch(() => route.params.id, () => load());
 </template>
 
 <style scoped>
+/* The signal stands for what wants somebody here; what is now on a chart is bone. */
+:deep(.tile) { --now: var(--bone); --on-now: var(--on-bone); --now-fill: var(--bone); }
+/* What is noted here is read whole. */
+:deep(.note__lines) { white-space: normal; }
 .waits { container-type: inline-size; display: grid; min-width: 0; }
 /* The block is large beside the ages, and its figure is as large as the block lets it be. */
 .waits :deep(.needs__figure) { margin-block-start: var(--space-1); font-size: clamp(var(--type-5), 9.6cqi, var(--figure-lead)); line-height: var(--leading-tight); }

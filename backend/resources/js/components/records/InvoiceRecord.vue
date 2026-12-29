@@ -112,7 +112,7 @@ const steps = computed(() => {
             key: 'due',
             icon: 'calendar',
             label: invoice.days_overdue ? tn('invoices.daysOverdue', invoice.days_overdue) : t('invoices.dueOn', { when: formatDate(invoice.due_date, locale.value) }),
-            at: invoice.days_overdue ? 'none' : 'done',
+            at: invoice.days_overdue ? 'late' : 'done',
         },
         { key: 'settled', icon: 'payments', label: t(`invoices.paymentStates.${invoice.payment_state}`, {}, invoice.payment_state ?? '—'), at: SETTLED_AT[invoice.payment_state] ?? 'none' },
     ];
@@ -125,7 +125,7 @@ const steps = computed(() => {
 const columns = computed(() => {
     const line = [
         { key: 'description', label: terminology.term('product', t('orders.product')), primary: true, prose: true },
-        { key: 'quantity', label: t('orders.quantity'), align: 'end', numeric: true, sentence: true },
+        { key: 'quantity', label: t('orders.quantity'), align: 'end', numeric: true, sentence: true, beside: true },
     ];
 
     /*
@@ -137,7 +137,7 @@ const columns = computed(() => {
     if (!props.inList) line.push({ key: 'unit_price', label: inCurrency(t('orders.unitPrice')), align: 'end', numeric: true });
     line.push({ key: 'discount_percent', label: t('orders.discount'), align: 'end', numeric: true });
     line.push({ key: 'net_unit_price', label: inCurrency(t('orders.netUnitPrice')), align: 'end', numeric: true });
-    if (!props.inList) line.push({ key: 'subtotal', label: inCurrency(t('orders.subtotal')), align: 'end', numeric: true });
+    if (!props.inList) line.push({ key: 'subtotal', label: inCurrency(t('orders.subtotal')), align: 'end', numeric: true, sentence: true, figure: true });
     line.push({ key: 'tax', label: inCurrency(t('sales.tax')), align: 'end', numeric: true, sentence: true });
     line.push({ key: 'total', label: inCurrency(t('orders.totalWithTax')), align: 'end', numeric: true });
 
@@ -267,10 +267,12 @@ const raisedFrom = computed(() => (props.invoice.source_documents?.documents ?? 
             <span v-if="SAID_OF_A_LINE.includes(row.counts_as)" class="line__counts">{{ t(`orders.countsAs.${row.counts_as}`) }}</span>
           </template>
           <template #cell-quantity="{ row }">
-            <bdi>{{ formatNumber(row.quantity, { locale, decimals: 2 }) }}</bdi>
-            <span v-if="row.unit" class="line__unit"><bdi>{{ row.unit }}</bdi></span>
-            <!-- Not a dash: a dash beside a quantity is read as a value. The word says what is missing, quietly. -->
-            <span v-else class="line__unit line__unit--missing">{{ t('orders.unitUnknown') }}</span>
+            <span class="line__count">
+              <bdi>{{ formatNumber(row.quantity, { locale, decimals: 2 }) }}</bdi>{{ ' ' }}
+              <span v-if="row.unit" class="line__unit"><bdi>{{ row.unit }}</bdi></span>
+              <!-- Not a dash: a dash beside a quantity is read as a value. The word says what is missing, quietly. -->
+              <span v-else class="line__unit line__unit--missing">{{ t('orders.unitUnknown') }}</span>
+            </span>
           </template>
           <template #cell-unit_price="{ row }">
             <FigureText :value="row.unit_price" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals, places)" :show-currency="false" />
@@ -362,6 +364,8 @@ const raisedFrom = computed(() => (props.invoice.source_documents?.documents ?? 
 </template>
 
 <style scoped>
+/* What is noted here is read whole. */
+:deep(.note__lines) { white-space: normal; }
 .inv { display: grid; gap: var(--frame-gap); min-width: 0; }
 .inv__none, .inv__remarks { padding: var(--space-4) var(--table-inset); }
 .inv__note { margin-block-start: var(--space-2); }
@@ -374,4 +378,5 @@ const raisedFrom = computed(() => (props.invoice.source_documents?.documents ?? 
 .line__unit--missing, .line__missing { color: var(--text-3); }
 .line__taxes--unread { font-style: italic; }
 .line__counts { font-weight: 500; }
+@media (max-width: 640px) { .line__count .line__unit { display: inline; } }
 </style>

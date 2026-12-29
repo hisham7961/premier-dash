@@ -132,11 +132,11 @@ const showsInvoiced = computed(() => ['to invoice', 'upselling'].includes(props.
 
 const columns = computed(() => [
     { key: 'description', label: terminology.term('product', t('orders.product')), primary: true },
-    { key: 'quantity', label: t('orders.quantity'), align: 'end', numeric: true },
+    { key: 'quantity', label: t('orders.quantity'), align: 'end', numeric: true, beside: true },
     ...(showsDelivered.value ? [{ key: 'delivered', label: t('orders.delivered'), align: 'end', numeric: true }] : []),
     ...(showsInvoiced.value ? [{ key: 'invoiced', label: t('orders.invoiced'), align: 'end', numeric: true }] : []),
     { key: 'unit_price', label: inCurrency(t('orders.unitPrice')), align: 'end', numeric: true },
-    { key: 'subtotal', label: inCurrency(t('orders.subtotal')), align: 'end', numeric: true },
+    { key: 'subtotal', label: inCurrency(t('orders.subtotal')), align: 'end', numeric: true, figure: true },
 ]);
 
 /** The largest line of this order, which the bars of the column are measured against. */
@@ -249,6 +249,8 @@ const shipments = computed(() => (props.order.shipments?.documents ?? []).map((o
 </template>
 
 <style scoped>
+/* What is noted here is read whole. */
+:deep(.note__lines) { white-space: normal; }
 .order { display: grid; gap: var(--frame-gap); min-width: 0; }
 .order__counts, .order__unit { display: block; font-size: var(--type-0); color: var(--text-3); }
 .order__none, .order__remarks { padding: var(--space-4) var(--table-inset); }

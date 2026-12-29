@@ -11,6 +11,7 @@ import PageBody from '../components/PageBody.vue';
 import InBar from '../components/frame/InBar.vue';
 import ScopePill from '../components/ScopePill.vue';
 import DeliveryRecord from '../components/records/DeliveryRecord.vue';
+import RecordAway from '../components/records/RecordAway.vue';
 import StateBlock from '../components/StateBlock.vue';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
@@ -41,7 +42,7 @@ watch(() => route.params.id, () => load());
     <PageBody>
         <InBar place="scope"><ScopePill /></InBar>
 
-        <StateBlock v-if="blocked" :state="error?.status === 404 ? 'missing' : state" page @retry="load" />
+        <RecordAway v-if="blocked" kind="delivery" :state="state" :error="error" page back="/deliveries" :list="t('deliveries.title')" @retry="load" />
         <StateBlock v-else-if="!shipment" state="loading" page :rows="4" />
         <DeliveryRecord v-else :shipment="shipment" />
     </PageBody>

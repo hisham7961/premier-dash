@@ -9,7 +9,10 @@
  *
  * The name and the figure share the first line, so the eye runs down one edge for the names and the other for the
  * amounts. Under them stand the mark the document is filed by, the day it bears, and what is not ordinary about it.
- * A row whose standing is the usual one says nothing there: a word repeated on every row hides the one that differs.
+ * A row whose standing is the usual one says nothing there: a word repeated on every row hides the one that differs. How far a document has
+ * gone (`gone`) is a short bar with its word beside it: the bar is seen from afar, and the word is what says it.
+ *
+ * What stands under its figure and is read with it goes into the slot `beside`: what is still open of what it comes to.
  *
  * The same part draws the row in a narrow window, where a table cannot stand: it is already two lines and no cell of
  * it is a column of its own.
@@ -30,15 +33,14 @@ const props = defineProps({
     mark: { type: String, default: null },
     /** The day it bears. */
     when: { type: String, default: null },
-    /** What is not ordinary about it, in the server's own words. Empty on an ordinary row. */
-    /** Words, or `{ word, rests: true }` for one that only says what the row is and asks for nothing: it has no lime. */
+    /** What is not ordinary about it, in the server's own words; empty on an ordinary row. Words, or `{ word, hue, rests }`: amber where somebody should look, coral what is late, and `rests` for one that only says what the row is. */
     standing: { type: Array, default: () => [] },
     /** The day it bears as the server sent it: it then stands before the row as a leaf of the calendar, and `when` is only read aloud. */
     day: { type: String, default: null },
-    /** How far it has gone, one mark for each step it has: `done`, `part`, `none`, `off`. */
+    /** One more thing of the row that is read with it, in words: the day it is due. */
+    also: { type: String, default: null },
+    /** How far it has gone, `{ word, at, hue, waits }` for each step it has: `done`, `part`, `none`, `off`. One that `waits` is read first. */
     gone: { type: Array, default: () => [] },
-    /** The same in words. */
-    goneSaid: { type: String, default: null },
     hue: { type: String, default: 'teal' },
     /** Said of the figure where the column needs naming, for a screen reader. */
     figureLabel: { type: String, default: null },
@@ -57,7 +59,7 @@ const leaf = computed(() => {
 </script>
 
 <template>
-  <span class="line" :class="[`hue-${hue}`, { 'line--day': leaf }]">
+  <span class="line" :class="[`hue-${hue}`, { 'line--day': leaf, 'line--long': standing.filter(Boolean).length === 0 && !$slots.beside }]">
     <span v-if="leaf" class="line__leaf" aria-hidden="true"><b class="num">{{ leaf.number }}</b><span>{{ leaf.month }}</span></span>
     <span class="line__name" dir="auto"><span v-if="nameLabel" class="sr-only">{{ nameLabel }}</span><bdi>{{ name }}</bdi></span>
     <span class="line__figure figure-column">
@@ -67,11 +69,13 @@ const leaf = computed(() => {
     <span class="line__under">
       <bdi v-if="mark" class="line__mark num">{{ mark }}</bdi>
       <span v-if="when" class="line__when" :class="{ 'sr-only': leaf && !leaf.year }"><bdi>{{ when }}</bdi></span>
-      <span v-if="gone.length" class="line__gone"><i v-for="(at, n) in gone" :key="n" :class="`is-${at}`" aria-hidden="true" /><span v-if="goneSaid" class="sr-only">{{ goneSaid }}</span></span>
+      <span v-if="also" class="line__when"><bdi>{{ also }}</bdi></span>
+      <span v-for="one in gone" :key="one.word" class="line__gone" :class="[one.hue ? `hue-${one.hue}` : null, { 'line__gone--waits': one.waits }]"><i :class="`is-${one.at}`" aria-hidden="true" />{{ one.word }}</span>
       <slot name="under" />
     </span>
-    <span v-if="standing.filter(Boolean).length > 0" class="line__standing">
-      <span v-for="one in standing.filter(Boolean)" :key="one.word ?? one" :class="{ 'is-resting': one.rests }">{{ one.word ?? one }}</span>
+    <span v-if="standing.filter(Boolean).length > 0 || $slots.beside" class="line__standing">
+      <strong v-if="$slots.beside" class="line__beside"><slot name="beside" /></strong>
+      <span v-for="one in standing.filter(Boolean)" :key="one.word ?? one" :class="[`hue-${one.hue ?? 'amber'}`, { 'is-resting': one.rests }]">{{ one.word ?? one }}</span>
     </span>
   </span>
 </template>
@@ -79,10 +83,10 @@ const leaf = computed(() => {
 <style scoped>
 .line { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-1) var(--space-4); min-width: 0; }
 .line--day { grid-template-columns: 52px minmax(0, 1fr) auto; column-gap: var(--space-3); }
-/* A leaf of the calendar. On the row that is read it takes the hue of what is chosen. */
+/* A leaf of the calendar. On the row that is read it is the lightest thing of the black row, and of the lit one. */
 .line__leaf { grid-row: 1 / span 2; align-self: center; display: grid; align-content: center; justify-items: center; block-size: 48px; padding-block-end: var(--space-1); border-radius: var(--corner-small); background: var(--up); font-size: var(--type-0); line-height: var(--leading-tight); color: var(--text-2); white-space: nowrap; }
 .line__leaf b { font-size: var(--type-3); font-weight: var(--weight-lead); line-height: var(--leading-tight); color: var(--text); }
-[aria-current='true'] .line__leaf, [aria-current='true'] .line__leaf b { background-color: var(--accent); color: var(--on-accent); }
+[aria-current='true'] .line__leaf, [aria-current='true'] .line__leaf b { background-color: var(--bone); color: var(--on-bone); }
 .line__name { font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
 /* As wide in every row, and kept to the side of the figures, so that the points stand under each other in both languages. */
 .line__figure { min-inline-size: 142px; font-size: var(--type-2); font-weight: var(--weight-figure); text-align: var(--side-of-figures); white-space: nowrap; }
@@ -91,14 +95,19 @@ const leaf = computed(() => {
 .line__mark { font-variant-numeric: tabular-nums; }
 .line__when { white-space: nowrap; }
 /* The way of the document in short: one bar for each of its stations. */
-.line__gone { display: inline-flex; gap: var(--space-1); }
-.line__gone i { inline-size: 20px; block-size: 7px; border-radius: var(--corner-pill); background: var(--ring-rest); }
+.line__gone { display: inline-flex; align-items: center; gap: var(--space-1); white-space: nowrap; }
+.line__gone--waits { color: var(--text); font-weight: var(--weight-word); }
+/* Where nothing stands at its end the line has the whole row, and asks for no more room than the row has. */
+.line--long .line__under { grid-column: 1 / -1; inline-size: 0; min-inline-size: 100%; }
+.line--long.line--day .line__under { grid-column-start: 2; }
+.line__gone i { inline-size: 14px; block-size: 7px; border-radius: var(--corner-pill); background: var(--ring-rest); }
 .line__gone .is-done { background: linear-gradient(180deg, var(--hue-lit), var(--hue)); }
 .line__gone .is-part { background: repeating-linear-gradient(135deg, var(--hue) 0 2px, transparent 2px 4px); box-shadow: inset 0 0 0 1px var(--hue); }
 .line__gone .is-off { opacity: 0.4; }
 .line__standing { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--space-1) var(--space-2); font-size: var(--type-0); font-weight: var(--weight-word); color: var(--text-2); text-align: end; }
 .line__standing > span { display: inline-flex; align-items: center; gap: var(--space-2); }
-.line__standing > span::before { content: ''; flex: none; inline-size: 8px; block-size: 8px; border-radius: var(--corner-pill); background: var(--signal); box-shadow: inset 0 0 0 1.5px var(--signal-ink); }
+.line__standing > span::before { content: ''; flex: none; inline-size: 8px; block-size: 8px; border-radius: var(--corner-pill); background: var(--hue); }
+.line__beside { font-weight: var(--weight-word); color: var(--text); white-space: nowrap; }
 .line__standing > .is-resting::before { background: none; box-shadow: inset 0 0 0 1.5px var(--text-3); }
 /* A card stands by itself: its name has the room, and its amount is as wide as it is. */
 @media (max-width: 640px) { .line__figure { min-inline-size: 0; } }

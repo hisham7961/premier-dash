@@ -57,6 +57,7 @@ import SegmentedTabs from '../components/SegmentedTabs.vue';
 import CustomerSegments from '../components/CustomerSegments.vue';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
+import { useComing } from '../composables/useComing.js';
 import { useListQuery } from '../composables/useListQuery.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
@@ -189,6 +190,7 @@ const crowded = computed(() => (scored.value?.customers ?? []).filter(({ revenue
     key: one.id, name: one.name, value: one.revenue, to: `/customers/${one.id}`, kind: one.segment === 'champions' ? 'best' : one.scores.recency <= 2 ? 'open' : 'rest',
 })));
 const marks = computed(() => [['best', 'crowdBest'], ['rest', 'crowdRest'], ['open', 'crowdQuiet']].map(([kind, key]) => ({ kind, name: t(`records.${key}`), held: crowded.value.filter((one) => one.kind === kind).length })).filter(({ held }) => held > 0));
+const isComing = useComing(segments, gone, owing);
 const quiet = computed(() => gone.data.value?.meta?.total ?? null);
 
 const lands = useQuestion(() => ({ metrics: ['invoiced_total', 'settled_amount', 'outstanding_balance'], dimensions: ['country'], limit: 6 }));
@@ -322,6 +324,7 @@ watch(() => filters.query, () => { load(); if (mayOwe.value) crowd.load(); }, { 
             :exception="{ key: 'outstanding', label: t('customers.owing'), held: owingCount, lens: 'outstanding', hue: 'coral' }"
             :lenses="lenses"
             :on="currentView"
+            :coming="isComing"
             :drawn="crowded.length ? t('records.crowd') : null"
             @lens="(key) => setFilter('view', key === 'all' ? null : key)"
         >

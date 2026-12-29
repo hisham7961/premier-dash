@@ -22,6 +22,7 @@
  */
 import { computed, onMounted, watch } from 'vue';
 import NothingFound from '../components/records/NothingFound.vue';
+import RecordAway from '../components/records/RecordAway.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import FilterBar from '../components/legal/FilterBar.vue';
@@ -41,6 +42,7 @@ import TablePager from '../components/TablePager.vue';
 import CompanyChip from '../components/CompanyChip.vue';
 import { analytics, records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
+import { useComing } from '../composables/useComing.js';
 import { useListQuery } from '../composables/useListQuery.js';
 import { useOpened } from '../composables/useOpened.js';
 import { useCompanyChips } from '../composables/companyChips.js';
@@ -149,16 +151,12 @@ const stateOptions = computed(() => [
     ...['sale', 'done', 'draft', 'sent', 'cancel'].map((key) => ({ value: key, label: t(`orders.states.${key}`) })),
 ]);
 
-/** How far an order has gone, in three short bars: its own state, its invoices, its goods. The words stand in the record. */
-const goneOf = (row) => [
-    row.state === 'cancel' ? 'off' : (['sale', 'done'].includes(row.state) ? 'done' : 'none'),
-    ...(row.invoice_status ? [{ invoiced: 'done', upselling: 'part', no: 'off' }[row.invoice_status] ?? 'none'] : []),
-    ...(row.delivery_status ? [{ full: 'done', partial: 'part' }[row.delivery_status] ?? 'none'] : []),
-];
-const goneSaid = (row) => [
-    row.invoice_status ? t(`orders.invoiceStates.${row.invoice_status}`, {}, row.invoice_status) : null,
-    row.delivery_status ? t(`orders.deliveryStates.${row.delivery_status}`, {}, row.delivery_status) : null,
-].filter(Boolean).join('، ');
+/** How far an order has gone, its invoices and its goods: Odoo's own words, each with a short bar before it. What is still to invoice is read first. */
+const goneOf = (row) => (['sale', 'done'].includes(row.state) ? [
+    row.invoice_status ? { word: t(`orders.invoiceStates.${row.invoice_status}`, {}, row.invoice_status), at: { invoiced: 'done', upselling: 'part', no: 'off' }[row.invoice_status] ?? 'none', waits: !['invoiced', 'no'].includes(row.invoice_status) } : null,
+    row.delivery_status ? { word: t(`orders.deliveryStates.${row.delivery_status}`, {}, row.delivery_status), at: { full: 'done', partial: 'part' }[row.delivery_status] ?? 'none', hue: 'teal' } : null,
+].filter(Boolean) : []);
+const isComing = useComing(year, waiting);
 
 /** The orders the endpoint takes. The rows are lines, so what was a heading to press stands in the bar. */
 const sorts = computed(() => [
@@ -181,18 +179,8 @@ const notes = computed(() => [
     meta.value?.amounts ? t('orders.ownCurrency') : null,
 ]);
 
-/*
- * What is not ordinary about a row, in the server's own word for its own field. One word at most: the state where it
- * is neither confirmed nor completed, otherwise the invoicing where something is still to invoice. How far the goods
- * have gone is not here — most orders of a recent week are part delivered, so the word would stand on two rows in
- * three and hide the one that differs. It stands in the record, where the whole walk is drawn, and the deliveries
- * register answers that question for all of them.
- */
-const standingOf = (row) => [
-    !['sale', 'done'].includes(row.state)
-        ? { word: t(`orders.states.${row.state}`, {}, row.state), rests: true }
-        : (row.invoice_status && !['invoiced', 'no'].includes(row.invoice_status) ? t(`orders.invoiceStates.${row.invoice_status}`, {}, row.invoice_status) : null),
-].filter(Boolean);
+/** What is not ordinary about a row: its state, where that is neither confirmed nor completed. */
+const standingOf = (row) => (['sale', 'done'].includes(row.state) ? [] : [{ word: t(`orders.states.${row.state}`, {}, row.state), rests: true }]);
 
 const opened = useOpened('open', (id, signal) => records.order(id, signal));
 const order = computed(() => opened.data.value?.data ?? null);
@@ -220,6 +208,7 @@ watch(() => filters.query, () => year.load(), { deep: true });
             :exception="{ key: 'toInvoice', label: t('orders.toInvoice'), held: waits, lens: 'toInvoice' }"
             :lenses="lenses"
             :on="on"
+            :coming="isComing"
             :drawn="t('records.ordersByMonth')"
             @lens="choose"
         >
@@ -265,7 +254,6 @@ watch(() => filters.query, () => year.load(), { deep: true });
                         :when="item.date_order ? formatDate(item.date_order, locale) : null"
                         :day="item.date_order"
                         :gone="goneOf(item)"
-                        :gone-said="goneSaid(item)"
                         hue="violet"
                         :standing="standingOf(item)"
                         :figure-label="t('orders.amount')"
@@ -283,7 +271,7 @@ watch(() => filters.query, () => year.load(), { deep: true });
                 </template>
 
                 <template #reading="{ item }">
-                    <StateBlock v-if="opened.blocked.value" :state="opened.error.value?.status === 404 ? 'missing' : opened.state.value" @retry="opened.load" />
+                    <RecordAway v-if="opened.blocked.value" kind="order" :state="opened.state.value" :error="opened.error.value" :list="terminology.term('orders', t('orders.title'))" @retry="opened.load" @back="opened.open.value = null" />
                     <StateBlock v-else-if="!order || String(order.id) !== String(item.id)" state="loading" :rows="5" />
                     <OrderRecord v-else :order="order" in-list />
                 </template>

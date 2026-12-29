@@ -45,6 +45,7 @@ import { useShownColumns } from '../composables/useShownColumns.js';
 import { useCounted } from '../composables/useCounted.js';
 import { useOpenable } from '../composables/useOpenable.js';
 import { useResource } from '../composables/useResource.js';
+import { useComing } from '../composables/useComing.js';
 import { useListQuery } from '../composables/useListQuery.js';
 import { useCompanyChips } from '../composables/companyChips.js';
 import { useFilterStore } from '../stores/filters.js';
@@ -92,6 +93,7 @@ const short = (value) => formatDecimal(String(value), { compact: true, decimals:
 const amountOf = (key) => (row) => (isAvailable(row[key]) ? row[key].value : null);
 const committed = computed(() => inView(rows.value, amountOf('committed')));
 const payable = computed(() => inView(rows.value, amountOf('open_payable')));
+const isComing = useComing(first, money);
 const askOver = () => {
     first.load();
     if (auth.can('finance.view_payables')) money.load();
@@ -163,6 +165,7 @@ watch(() => filters.query, () => { load(); askOver(); }, { deep: true });
             :held="meta?.total ?? null"
             :notes="[t('suppliers.scopeNote'), t('suppliers.committedNote')]"
             :exception="lateIn"
+            :coming="isComing"
             :drawn="most.length ? inCurrency(t('records.orderedMost')) : null"
             @lens="router.push(openable(LATE))"
         >

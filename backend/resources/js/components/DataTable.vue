@@ -18,7 +18,8 @@
  * direction.
  *
  * `pick` is the column of boxes that choose rows: on a phone the box stands in the corner of the card.
- * `figure` names the one that stands beside the name on a phone where that is no number: the day a duty is due on.
+ * `figure` names the one that stands beside the name on a phone: the day a duty is due on, what a line comes to. `beside` names the one under it:
+ * how many of them.
  * `nothing` says of a row that the column does not apply to it or was left empty, `(row) => boolean`:
  * its card on a phone leaves the line out. What is not known is not nothing, and stays.
  *
@@ -142,7 +143,7 @@ const places = computed(() => {
     const others = props.columns.filter(({ key, pick }) => key !== primaryKey.value && !pick);
     const figures = others.filter(({ numeric }) => numeric);
     const figure = others.find((column) => column.figure) ?? figures.find(({ key }) => key === props.sort) ?? figures[0];
-    const state = others.find((column) => column !== figure && !column.numeric && /state|status/.test(column.key));
+    const state = others.find((column) => column !== figure && column.beside) ?? others.find((column) => column !== figure && !column.numeric && /state|status/.test(column.key));
     const second = others.find((column) => !column.numeric && !column.prose && column !== state && column !== figure);
 
     return { [primaryKey.value]: 'name', [figure?.key]: 'figure', [state?.key]: 'state', [second?.key]: 'second' };
@@ -421,7 +422,7 @@ function ariaSort(column) {
 }
 .th__button:hover,
 .th--sortable[aria-sort$='ending'] { color: var(--text); }
-.th__arrow { display: grid; place-items: center; inline-size: 20px; block-size: 20px; border-radius: var(--corner-pill); background: var(--now); color: var(--on-now); }
+.th__arrow { display: grid; place-items: center; inline-size: 20px; block-size: 20px; border-radius: var(--corner-pill); background: var(--bone); color: var(--on-bone); }
 .th--sortable[aria-sort$='ending'] { font-weight: var(--weight-name); }
 
 @media (min-width: 641px) {
@@ -553,6 +554,8 @@ function ariaSort(column) {
     /* One heading by itself says nothing the row does not. */
     .table--folded thead:not(:has(.th--figure)) { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
     .table--folded th { padding: 0; border: 0; }
+    .table--folded .th--name { flex: 1 1 0; min-width: 0; }
+    .table--folded .th--figure { flex: 0 1 auto; width: auto; text-align: end; }
     .table--folded th:not(.th--name, .th--figure) { display: none; }
     .table--folded tbody tr { padding-inline-end: calc(var(--inset) + var(--space-6)); }
     .table--folded tbody tr:not(.tr--open) {
@@ -561,6 +564,8 @@ function ariaSort(column) {
         align-items: baseline;
         gap: var(--space-1) var(--space-3);
     }
+    /* Where nothing stands under the name the name has both lines, so that a long one opens no gap beside it. */
+    .table--folded tbody tr:not(.tr--open):not(:has(> .td--second)) { grid-template: 'name figure' auto 'name state' 1fr / minmax(40%, 1fr) fit-content(60%); }
     .table--folded tr:not(.tr--open) > td { display: none; }
     .table--folded tbody tr:not(.tr--open) > td.td--name,
     .table--folded tbody tr:not(.tr--open) > td.td--figure,
