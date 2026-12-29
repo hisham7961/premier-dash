@@ -1,0 +1,60 @@
+{
+  "renamed": [],
+  "reasons": [
+    {
+      "page": "^insights$",
+      "what": "changed: POST /insights/decisions sends .*follow_up_on",
+      "why": "A day is chosen on the page itself, beside the finding, where the release before asked for it in a window of the browser that the tour closes. A day that nobody chose is not sent, as before."
+    },
+    {
+      "page": "^insights$",
+      "what": "(الميزانية الموضوعة|A budget set|ad_spend|المؤشر|Measure|النطاق|Scope|عنصر النطاق|Scope member|\\bmonth\\b|\\bcompany\\b)",
+      "why": "A value that is a name of the code (the measure, the scope, its member, the kind of period) is not printed: the title of the finding says the company and the line in words. How it was decided stands behind one fold of the finding that is open."
+    },
+    {
+      "page": "^insights$",
+      "what": "(الفعلي|Actual|الفرق|Variance|المتبقّي|Remaining|نسبة استهلاك الموازنة|Budget consumed|الموازنة\"|Budget\"|موازنات فُحصت|Budgets checked|أُنفق|Spent KWD)",
+      "why": "One finding stands open beside the list with every figure of its own, and each of the others opens at a press on its row: the figures of a finding are said once, where it is read."
+    },
+    {
+      "page": "^insights$",
+      "what": "(عرض الكل|عرض أقل|Show all|Show fewer|Show less)",
+      "why": "The list shows every finding as a row of one line, so nothing of it is folded away."
+    },
+    {
+      "page": "^(insights|subscriptions)$",
+      "what": "تحتاج هذه الصفحة إلى صلاحي.*فاطلبها من Owner|This page needs .*from Owner",
+      "why": "The same two sentences, the second in its own line. An account that is called after its role has no name to ask for, so the reader's word for the role is said."
+    },
+    {
+      "page": "^definitions$",
+      "what": "(يُقرأ بحذر|Read with care|سعر منشور|published rate|تُحوَّل|converted)",
+      "why": "The definitions are a list of names, and the one that is pressed stands beside it whole, its care and its currency among it. The search still finds a definition by any word of it."
+    },
+    {
+      "page": "^dashboard$",
+      "what": "(الإيراد اليومي بـKWD|Daily revenue in KWD)",
+      "why": "The drawing is called the value of the orders over the days that are measured, without tax, in the same line; the currency stands with the figure over it."
+    },
+    {
+      "page": "^dashboard$",
+      "what": "(act: \"(تعديل|Edit)\"|the link to /targets|GET /targets)",
+      "why": "The targets of the dashboard are one piece that is pressed whole and leads to the targets, where each is changed in its own row."
+    },
+    {
+      "page": "^dashboard$",
+      "what": "the link to /orders was called",
+      "why": "The figure is a link by its name; its change against the period before stands beside it as before."
+    },
+    {
+      "page": "^dashboard$",
+      "what": "(ماذا تعني هذه الأرقام|What these figures mean)",
+      "why": "What the figures mean opens once for all of them, not beside each."
+    },
+    {
+      "page": "^subscriptions$",
+      "what": "(يُحسب بالأشهر تماماً|Exact in months|لا يوجد شيء هنا بعد|There is nothing here yet)",
+      "why": "A way of billing that is no exact number of months says so and is hatched; one that is exact says its months. What a part has nothing to show for is said in that part, in its own words."
+    }
+  ]
+}

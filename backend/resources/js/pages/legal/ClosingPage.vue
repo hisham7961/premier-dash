@@ -196,9 +196,9 @@ async function openForm() {
 </template>
 
 <style scoped>
-.lead { margin: 0; font-size: clamp(34px, 4vw, var(--type-6)); line-height: var(--leading-tight); }
+.lead { margin: 0; font-size: var(--type-6); line-height: var(--leading-tight); }
 .lead small { font-size: var(--type-3); font-weight: var(--weight-word); }
-.lead--words { font-size: clamp(28px, 3vw, var(--type-5)); }
+.lead--words { font-size: var(--type-5); }
 .says { margin: var(--space-1) 0 0; font-size: var(--type-2); line-height: var(--leading-body); }
 .says strong { font-weight: var(--weight-name); }
 .push { margin-block-start: auto; padding-block-start: var(--space-5); }
@@ -221,4 +221,5 @@ async function openForm() {
 .signed__mark--waits, .signed .signed__waits { color: var(--watch); }
 .rest { padding-block-start: var(--space-2); }
 .note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+@media (max-width: 1000px) { .lead:not(.lead--words) { font-size: var(--type-5); } }
 </style>

@@ -2,13 +2,14 @@
 /*
  * Every check of one stretch of the books as a column: as high as what it found, in the colour of how much it presses. One that found
  * nothing is a low block, one that had nothing of its kind to look at an empty one, and one that could not be made is hatched: it has not
- * found nothing. The highest say their number. What each colour means stands under them with how many there are.
+ * found nothing. The highest of each colour says its number. What each colour means stands under them with how many there are.
  */
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import { isolateFigures } from '../../figureText.js';
 import { formatNumber } from '../../../lib/format.js';
 import { inLanguage, outcomesOf } from '../../../lib/legalAudit.js';
+import { useNarrow } from '../../../composables/useNarrow.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -30,7 +31,8 @@ const columns = computed(() => {
     const found = props.checks.filter((check) => props.of(check) > 0);
     const without = outcomesOf(props.checks.filter((check) => !found.includes(check)));
     const largest = Math.max(1, ...found.map(props.of));
-    const named = [...found].sort((a, b) => props.of(b) - props.of(a)).slice(0, 4);
+    // The highest of each colour says its number: beside another of its own height it would stand over that one's.
+    const named = WORST.map((is) => found.filter((check) => check.severity === is).sort((a, b) => props.of(b) - props.of(a))[0]);
 
     return [
         ...found.sort((a, b) => WORST.indexOf(a.severity) - WORST.indexOf(b.severity) || props.of(b) - props.of(a))
@@ -38,6 +40,10 @@ const columns = computed(() => {
         ...['clean', 'nothingOfTheKind', 'notMade', 'notReached'].flatMap((key) => [...without[key], ...(key === 'clean' ? without.found : [])].map((check) => ({ check, is: key, high: 0, said: null }))),
     ];
 });
+/* Under a finger a column is too thin to be meant: there the drawing is a picture, and the rows under it are what is pressed. */
+const narrow = useNarrow('row');
+const finger = globalThis.window?.matchMedia?.('(pointer: coarse)').matches ?? false;
+const leads = ({ high }) => high > 0 && !narrow.value && !finger;
 const titled = ({ check, is }) => [inLanguage(locale.value, check.title, check.title_ar), props.of(check) > 0 ? number(props.of(check)) : t(SAID[is])].join(': ');
 const key = computed(() => Object.keys(SAID).map((is) => ({ is, n: columns.value.filter((column) => column.is === is).length })).filter(({ n }) => n > 0));
 </script>
@@ -46,14 +52,14 @@ const key = computed(() => Object.keys(SAID).map((is) => ({ is, n: columns.value
   <div class="skyline">
     <!-- The rows under it lead to the same pages by name: these are for the pointer. -->
     <div class="skyline__columns" aria-hidden="true">
-      <component :is="column.high > 0 ? RouterLink : 'span'" v-for="column in columns" :key="column.check.check" v-bind="column.high > 0 ? { to: to(column.check), tabindex: -1 } : {}" class="skyline__one" :class="{ 'is-highest': column.high === 1 }" :title="titled(column)"><b v-if="column.said">{{ column.said }}</b><i :class="[`is-${column.is}`, { hatched: column.is === 'notMade' }]" :style="{ blockSize: `max(18px, ${column.high * 100}%)` }" /></component>
+      <component :is="leads(column) ? RouterLink : 'span'" v-for="column in columns" :key="column.check.check" v-bind="leads(column) ? { to: to(column.check), tabindex: -1 } : {}" class="skyline__one" :class="{ 'is-highest': column.high === 1 }" :title="titled(column)"><b v-if="column.said">{{ column.said }}</b><i :class="[`is-${column.is}`, { hatched: column.is === 'notMade' }]" :style="{ blockSize: `max(18px, ${column.high * 100}%)` }" /></component>
     </div>
     <ul class="skyline__key"><li v-for="one in key" :key="one.is"><i :class="[`is-${one.is}`, { hatched: one.is === 'notMade' }]" aria-hidden="true" />{{ t(SAID[one.is]) }} <b>{{ isolateFigures(number(one.n)) }}</b></li></ul>
   </div>
 </template>
 
 <style scoped>
-.skyline__columns { display: flex; align-items: flex-end; gap: clamp(2px, 0.4vw, 5px); block-size: 190px; }
+.skyline__columns { display: flex; align-items: flex-end; gap: var(--space-1); block-size: 190px; }
 .skyline__one { display: flex; flex: 1 1 0; flex-direction: column; justify-content: flex-end; min-inline-size: 0; block-size: 100%; color: inherit; text-decoration: none; }
 .skyline__one b { align-self: center; margin-block-end: var(--space-1); font-size: var(--type-1); font-weight: var(--weight-figure); white-space: nowrap; }
 .skyline__one i { flex: 0 1 auto; border-radius: var(--corner-mark); }
@@ -70,6 +76,5 @@ const key = computed(() => Object.keys(SAID).map((is) => ({ is, n: columns.value
 .skyline__key i { inline-size: 12px; block-size: 12px; border-radius: var(--corner-mark); }
 /* The columns are narrower there than their figures: the highest says its own. */
 @media (max-width: 640px) { .skyline__columns { block-size: 150px; } .skyline__one:not(.is-highest) b { display: none; } }
-/* Under a finger a column is too thin to be meant: there the drawing is a picture, and the rows under it are what is pressed. */
-@media (pointer: coarse), (max-width: 640px) { .skyline__one { pointer-events: none; } }
+
 </style>

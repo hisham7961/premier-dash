@@ -1,245 +1,251 @@
 {
- "web:dashboard": {
-  "rethought": {
-   "by": "dc0",
-   "on": "2026-12-29",
-   "question": "How does the business stand today, and what needs me?",
-   "leads": "The money sold over these days with its thirty posts, and gripped into it on the signal the first matter that waits",
-   "why": "The row of equal figures became one figure that leads and five that follow it; what the engine found stood a page away and now grips the lead. Then the current from the countries to what is left, and beside it the companies against each other as two bars each. On a phone what else waits follows the signal at once, before any drawing."
+  "web:abc": {
+    "rethought": {
+      "by": "dc0",
+      "on": "2026-12-29",
+      "question": "How few carry how much?",
+      "leads": "The share the first class carries, over the drawing of the few and the much",
+      "why": "The classes are drawn as what they are: so many of the ranked above, so much of the figure beneath, joined. The largest alone stands beside it as a block, then how the figure spreads, then the ranking with each share on one scale."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "filter:AbcPage": "What is measured and by whom it is ranked, in the bar with the companies and the days",
+      "part:abc/FewAndMuch": "The classes as cells above and as shares below, with the bands that join them"
+    }
   },
-  "seen": {
-   "by": "dc0",
-   "on": "2026-12-29"
+  "web:dashboard": {
+    "rethought": {
+      "by": "dc0",
+      "on": "2026-12-29",
+      "question": "How does the business stand today, and what needs me first?",
+      "leads": "The money sold over these days with its thirty posts, and gripped into it on the signal the first matter that waits, drawn beside what it is measured by",
+      "why": "One figure leads and five follow it, and the first thing found by the checks grips the lead: its title, the two figures it is about as two bars on one scale, and how many others wait. How grave the others are is said once over them. It says that nothing waits only when every check has answered; while they run, when they fail and when the reader may not see them it says so and offers the way on. Then the current from the countries to what is left, and beside it the companies against each other. On a phone what else waits follows the signal before any drawing."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "part:current/River": "The current of the money from where it was sold to what is left, eight columns wide once the companies stand beside it",
+      "part:marks/DotField": "Who buys, as a field of dots under the count of customers",
+      "part:marks/Hills": "The orders of the days as hills in the piece of the orders",
+      "part:marks/Twin": "The companies against each other, each as two bars lying on one scale: what it sold these days and the days before"
+    }
   },
-  "with": {
-   "part:current/River": "The current of the money from where it was sold to what is left, eight columns wide once the companies stand beside it",
-   "part:marks/DotField": "Who buys, as a field of dots under the count of customers",
-   "part:marks/Hills": "The orders of the days as hills in the piece of the orders"
+  "web:dashboards": {
+    "rethought": {
+      "by": "dc0",
+      "on": "2026-12-29",
+      "question": "Which figures do I want to see together?",
+      "leads": "A pattern of the whole business drawn as the pieces it brings, ready to begin with, and beside it the others by the matter they are for",
+      "why": "Each pattern is drawn as the board it makes, in its own colour, with how many pieces it brings beside the press that makes it. What needs you, as a piece of a board, says how many wait and which is first, and says that nothing does only when all checks have answered."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:builder.settings": {
+        "words": "Name, company and sharing of a dashboard, with what is done to a whole dashboard at its foot",
+        "looked": "dc0 opened it from the head of a dashboard made in pd_dc0, English light, 1440"
+      },
+      "dialog:builder.reset": {
+        "words": "Going back to the pattern says that the arrangement is replaced, and asks once",
+        "looked": "dc0 pressed Back to the template in the settings on 8503 and read the question"
+      },
+      "dialog:builder.create": "A new dashboard: the patterns with what each brings, or only its name and company where the pattern was chosen on the page",
+      "filter:SizePicker": {
+        "words": "The room a part takes is pressed as a shape of four columns by three rows, and said in words under it",
+        "looked": "dc0 chose the line chart while arranging, English dark, 1440, and read the hand panel"
+      },
+      "filter:WidgetSettings": {
+        "words": "The settings of the chosen part in the hand panel: its title, its room, its figures",
+        "looked": "dc0 opened it by the settings mark of a part while arranging on 8503"
+      },
+      "filter:WhichPart": {
+        "words": "The figures and groups a part may ask for, found by typing and pressed as words",
+        "looked": "dc0 saw it in the hand panel of the line chart, with two of three figures chosen"
+      },
+      "panel:Workbench": {
+        "words": "What can be added, the dashboard as it will be, and the settings of one part, in one window; on a phone one after the other",
+        "looked": "dc0 pressed Arrange on a dashboard of seven parts, wide in English and on a phone in Arabic"
+      },
+      "part:DashboardWidget": "One part of a dashboard in the dress of its matter, with its marks for moving, settings and removal while arranging",
+      "part:builder/KindSketch": "A small drawing of each kind of part, so that a kind is known before it is added",
+      "part:builder/PlanCells": "What a pattern brings, as so many filled cells of the hue of its matter",
+      "part:enterprise/dashboard/PartOfAView": "A part of an enterprise view shown on a dashboard that is about something else",
+      "part:legal/LegalBrief": "What presses in the legal center in short, with the way into it",
+      "part:strategy/office/TowerInShort": "What presses in the control tower of each company in short",
+      "part:insights/WaitingInShort": "The first matter that waits and how many others do, in the room of one piece of a board; on the signal only while something waits"
+    }
+  },
+  "web:decisions": {
+    "rethought": {
+      "by": "dc0",
+      "on": "2026-12-29",
+      "question": "What did I promise myself to look at again, and when?",
+      "leads": "How many wait to be followed up with their days along one line from what is late to what comes, and on the signal the first of them",
+      "why": "The dates stand on one line around today, so late and near are seen before they are read. The first is named with what it is about, a company or a product, and never by the code it is filed under; its two acts stand with it. What was only saved stands apart, for no day asks for it."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "part:insights/DecisionRows": "A kept finding as a row: what it says now, what was decided, and the acts on it"
+    }
+  },
+  "web:definitions": {
+    "rethought": {
+      "by": "dc0",
+      "on": "2026-12-29",
+      "question": "How is this figure counted, and when can it not be?",
+      "leads": "The list of every figure by the hue of its matter, and the chosen one read beside it: its formula first",
+      "why": "A list and a reading instead of opened rows: the formula leads on the hue of the matter, then source, day and currency as one piece, then when it cannot be counted and what to read with care."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "filter:DefinitionsPage": "One search over the names of the figures, at the head of the list"
+    }
+  },
+  "web:explorer": {
+    "rethought": {
+      "by": "dc0",
+      "on": "2026-12-29",
+      "question": "What do I want to know, and what is the answer?",
+      "leads": "The question as a sentence of pressed words with its answer drawn under it, and before anything is chosen four questions ready to press",
+      "why": "The page used to begin with everything that can be chosen and five settings of a question that nobody had asked. Now it begins with four whole questions made of the figures this reader is offered, each answered at one press; every figure and way of grouping stands under them as before, and how it is counted, sorted and taxed is asked once something is counted."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:explorer.saveTitle": "A question is kept under a name of its own, asked once"
+    }
+  },
+  "web:exports": {
+    "rethought": {
+      "by": "dc0",
+      "on": "2026-12-29",
+      "question": "Is my file ready, and how do I ask for another?",
+      "leads": "Asking for a new file, with what is being made now gripped beside it",
+      "why": "A bench: the form for a new file leads, since that is why the page is opened, and the file in the making stands beside it with how far it is. The files follow as rows, the failed one first with what went wrong, each with its one act."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "filter:ExportsPage": "Report, kind of file and days of a new export in one form on the leading piece"
+    }
+  },
+  "web:insights": {
+    "rethought": {
+      "by": "dc0",
+      "on": "2026-12-29",
+      "question": "What did the engine find in my figures, and which of it should not wait?",
+      "leads": "How many checks ran and how many found something urgent, over the orbit of every check by its group",
+      "why": "A list and a reading: the matters stand in one column, most urgent first, and the one chosen is read beside it on the signal with its facts and its way to the records. On a phone the orbit is a picture and each check is read by name behind one fold, so the first matter stands in the first window."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "form:FindingReading": {
+        "words": "A finding is read with its figures set against each other, its facts in words (a kind of period, a yes or a no; the codes stay with the link) and what can be decided about it",
+        "looked": "dc0 chose findings in the list on 8503, wide and on a phone, Arabic and English, and read the facts of budget and cash findings"
+      },
+      "part:marks/Orbit": "Every check as a body on the ring of its group, coloured by what it found; in a narrow place a picture, with the same checks by name behind a fold"
+    }
+  },
+  "web:reports": {
+    "rethought": {
+      "by": "dc0",
+      "on": "2026-12-29",
+      "question": "Which report answers what I have to show?",
+      "leads": "How many reports there are, as volumes on a shelf in the colours of their matters, with a finder by name on it",
+      "why": "The shelf shows at a glance which matters can be reported and which cannot yet, hatched. Under it every report stands by name in its matter and is pressed there; one that has nothing to report from says so beside its name."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:reports.saveTitle": "A setup of a report is kept under a name, for oneself or for colleagues",
+      "dialog:reports.scheduleTitle@ReportsPage": "A report is sent on its days to the people named, in one dialog",
+      "part:LedgerTable": "A ledger read as a ledger: its accounts with their entries under them",
+      "part:UiCard": "The frame of the plain notices of a report that cannot be answered here",
+      "part:records/Against": "The totals of a statement against those of the period before, in its head",
+      "part:records/FadedEnds": "The list of reports beside an open one, fading where it goes on",
+      "part:reports/Deliveries": "What is sent on its days: to whom, when, and whether it runs",
+      "part:reports/Library": "The shelf of volumes with its finder, and the same reports by name under it",
+      "part:reports/ReportHead": "The head of a report on ink: its name, what it measures, its drawing and what may be done with it",
+      "filter:Library": {
+        "words": "A report is found by any word of its name, on the shelf itself: what does not answer goes quiet there and leaves the lists",
+        "looked": "opened by hand on 8503 with a word typed into it, Arabic, dark, 1440"
+      }
+    }
+  },
+  "web:statistics": {
+    "rethought": {
+      "by": "dc0",
+      "on": "2026-12-29",
+      "question": "What do the figures of one matter look like over these days?",
+      "leads": "The first answer of the chosen matter, great and as columns, with the highest of its whole periods under it",
+      "why": "A wall of answers instead of a grid of equal cards: the first is the great one on ink, the second wears the hue of its matter, the rest share the rows. An answer of one row is written as figures, each as large as it deserves, and one that nobody has is a quiet word. What all of them rest on is said once at the foot."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "tabs:StatisticsPage.section": "The matters asked about, one bar over the wall",
+      "filter:StatisticsPage": "All the history on hand as one press, and with or without tax, beside the matters",
+      "part:StatisticsPanelCard": "One answer with the forms it can take; the leading one of a course stands as columns",
+      "part:layout/Wall": "The wall that gives the first answer the most room and the others their turns"
+    }
+  },
+  "web:subscriptions": {
+    "rethought": {
+      "by": "dc0",
+      "on": "2026-12-29",
+      "question": "Is the recurring money growing, and what moved it?",
+      "leads": "The recurring revenue of the day, or, where nothing was observed yet, how many days were and what is needed",
+      "why": "Four views under one bar. Each leads with its own figure and draws what it has: the movement as steps, what falls due by its reach, the cohorts as a grid of heat, the coverage by connection. Where the platform has not observed long enough, the drawing stands hatched in the shape of what comes with the reason in words."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "tabs:SubscriptionsPage.view": "Movement, renewals, cohorts and coverage as one bar; what is not observed is said beside it once",
+      "part:charts/HeatGrid": "The cohorts kept over the months as a grid of heat, with its table for a reader",
+      "part:marks/Reaches": "What falls due within seven, fourteen, thirty, sixty and ninety days as reaches of one line"
+    }
+  },
+  "web:targets": {
+    "rethought": {
+      "by": "dc0",
+      "on": "2026-12-29",
+      "question": "Am I reaching what I set, and at what pace?",
+      "leads": "The nearest running target as a share reached and its units, with its pace beside it",
+      "why": "The running target leads as a drawing instead of a row in a table; its pace stands beside it, coral when behind and teal when ahead, never on the signal for what is merely good. Every target follows as a row with its days as a bar, and the one act of the page stands at the head of that list."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:app.delete@TargetsPage": "What goes is named with its company, its kind and its amount, and asked about once",
+      "dialog:targets.editTarget": "A target is set or changed in one dialog: whose, what, for which days, how much"
+    }
   }
- },
- "web:insights": {
-  "rethought": {
-   "by": "dc0",
-   "on": "2026-12-29",
-   "question": "What did the engine find in my figures, and which of it should not wait?",
-   "leads": "How many checks ran and how many found something urgent, over the orbit of every check by its group",
-   "why": "A list and a reading: the matters stand in one column, most urgent first, and the one chosen is read beside it on the signal with its facts and its way to the records. On a phone the orbit is a picture and each check is read by name behind one fold, so the first matter stands in the first window."
-  },
-  "seen": {
-   "by": "dc0",
-   "on": "2026-12-29"
-  },
-  "with": {
-   "form:FindingReading": {
-    "words": "A finding is read with its figures set against each other, its facts in words (a kind of period, a yes or a no; the codes stay with the link) and what can be decided about it",
-    "looked": "dc0 chose findings in the list on 8503, wide and on a phone, Arabic and English, and read the facts of budget and cash findings"
-   },
-   "part:marks/Orbit": "Every check as a body on the ring of its group, coloured by what it found; in a narrow place a picture, with the same checks by name behind a fold"
-  }
- },
- "web:decisions": {
-  "rethought": {
-   "by": "dc0",
-   "on": "2026-12-29",
-   "question": "Which findings did I keep or give a day, and are they still true?",
-   "leads": "The findings kept, each measured again as the page opens",
-   "why": "A queue of what was kept: each row is the finding as it stands now, with what was decided and its day. With nothing kept the page says what would fill it and leads to what needs you; the note that a kept finding holds its identity and not its figures stands once under it."
-  },
-  "seen": {
-   "by": "dc0",
-   "on": "2026-12-29"
-  },
-  "with": {
-   "part:insights/DecisionRows": "A kept finding as a row: what it says now, what was decided, and the acts on it"
-  }
- },
- "web:statistics": {
-  "rethought": {
-   "by": "dc0",
-   "on": "2026-12-29",
-   "question": "What do the figures of one matter look like over these days?",
-   "leads": "The first answer of the chosen matter, great and as columns, with the highest of its whole periods under it",
-   "why": "A wall of answers instead of a grid of equal cards: the first is the great one on ink, the second wears the hue of its matter, the rest share the rows. An answer of one row is written as figures, each as large as it deserves, and one that nobody has is a quiet word. What all of them rest on is said once at the foot."
-  },
-  "seen": {
-   "by": "dc0",
-   "on": "2026-12-29"
-  },
-  "with": {
-   "tabs:StatisticsPage.section": "The matters asked about, one bar over the wall",
-   "filter:StatisticsPage": "All the history on hand as one press, and with or without tax, beside the matters",
-   "part:StatisticsPanelCard": "One answer with the forms it can take; the leading one of a course stands as columns",
-   "part:layout/Wall": "The wall that gives the first answer the most room and the others their turns"
-  }
- },
- "web:explorer": {
-  "rethought": {
-   "by": "dc0",
-   "on": "2026-12-29",
-   "question": "What do I want to know that no page shows?",
-   "leads": "The question itself, as a sentence whose words are pressed, with Run on the signal",
-   "why": "The builder of three forms became a bench: the question is read as a sentence of figures, groups and days that grows as words are pressed, the choices for it stand under it by matter, and the answer follows it in the same window with what it rests on."
-  },
-  "seen": {
-   "by": "dc0",
-   "on": "2026-12-29"
-  },
-  "with": {
-   "dialog:explorer.saveTitle": "A question is kept under a name of its own, asked once"
-  }
- },
- "web:definitions": {
-  "rethought": {
-   "by": "dc0",
-   "on": "2026-12-29",
-   "question": "How is this figure counted, and when can it not be?",
-   "leads": "The list of every figure by the hue of its matter, and the chosen one read beside it: its formula first",
-   "why": "A list and a reading instead of opened rows: the formula leads on the hue of the matter, then source, day and currency as one piece, then when it cannot be counted and what to read with care."
-  },
-  "seen": {
-   "by": "dc0",
-   "on": "2026-12-29"
-  },
-  "with": {
-   "filter:DefinitionsPage": "One search over the names of the figures, at the head of the list"
-  }
- },
- "web:abc": {
-  "rethought": {
-   "by": "dc0",
-   "on": "2026-12-29",
-   "question": "How few carry how much?",
-   "leads": "The share the first class carries, over the drawing of the few and the much",
-   "why": "The classes are drawn as what they are: so many of the ranked above, so much of the figure beneath, joined. The largest alone stands beside it as a block, then how the figure spreads, then the ranking with each share on one scale."
-  },
-  "seen": {
-   "by": "dc0",
-   "on": "2026-12-29"
-  },
-  "with": {
-   "filter:AbcPage": "What is measured and by whom it is ranked, in the bar with the companies and the days",
-   "part:abc/FewAndMuch": "The classes as cells above and as shares below, with the bands that join them"
-  }
- },
- "web:subscriptions": {
-  "rethought": {
-   "by": "dc0",
-   "on": "2026-12-29",
-   "question": "Is the recurring money growing, and what moved it?",
-   "leads": "The recurring revenue of the day, or, where nothing was observed yet, how many days were and what is needed",
-   "why": "Four views under one bar. Each leads with its own figure and draws what it has: the movement as steps, what falls due by its reach, the cohorts as a grid of heat, the coverage by connection. Where the platform has not observed long enough, the drawing stands hatched in the shape of what comes with the reason in words."
-  },
-  "seen": {
-   "by": "dc0",
-   "on": "2026-12-29"
-  },
-  "with": {
-   "tabs:SubscriptionsPage.view": "Movement, renewals, cohorts and coverage as one bar; what is not observed is said beside it once",
-   "part:charts/HeatGrid": "The cohorts kept over the months as a grid of heat, with its table for a reader",
-   "part:marks/Reaches": "What falls due within seven, fourteen, thirty, sixty and ninety days as reaches of one line"
-  }
- },
- "web:targets": {
-  "rethought": {
-   "by": "dc0",
-   "on": "2026-12-29",
-   "question": "Am I reaching what I set, and at what pace?",
-   "leads": "The nearest running target as a share reached and its units, with its pace beside it",
-   "why": "The running target leads as a drawing instead of a row in a table; its pace stands beside it, coral when behind and teal when ahead, never on the signal for what is merely good. Every target follows as a row with its days as a bar, and the one act of the page stands at the head of that list."
-  },
-  "seen": {
-   "by": "dc0",
-   "on": "2026-12-29"
-  },
-  "with": {
-   "dialog:app.delete@TargetsPage": "What goes is named with its company, its kind and its amount, and asked about once",
-   "dialog:targets.editTarget": "A target is set or changed in one dialog: whose, what, for which days, how much"
-  }
- },
- "web:dashboards": {
-  "rethought": {
-   "by": "dc0",
-   "on": "2026-12-29",
-   "question": "What do I want to see together, arranged my way?",
-   "leads": "My own dashboard as I arranged it; before there is one, what each pattern brings as so many parts",
-   "why": "A workbench: arranging shows what can be added at one side, the dashboard as it will be in the middle and the settings of the chosen part at the other; a part is moved by hand or by the arrow keys and nothing is stored until it is saved, and leaving with changes is asked about. A pattern chosen on the page is not asked again in its dialog. What needs you says how many wait and which first, and wears the signal only while something does."
-  },
-  "seen": {
-   "by": "dc0",
-   "on": "2026-12-29"
-  },
-  "with": {
-   "dialog:builder.settings": {
-    "words": "Name, company and sharing of a dashboard, with what is done to a whole dashboard at its foot",
-    "looked": "dc0 opened it from the head of a dashboard made in pd_dc0, English light, 1440"
-   },
-   "dialog:builder.reset": {
-    "words": "Going back to the pattern says that the arrangement is replaced, and asks once",
-    "looked": "dc0 pressed Back to the template in the settings on 8503 and read the question"
-   },
-   "dialog:builder.create": "A new dashboard: the patterns with what each brings, or only its name and company where the pattern was chosen on the page",
-   "filter:SizePicker": {
-    "words": "The room a part takes is pressed as a shape of four columns by three rows, and said in words under it",
-    "looked": "dc0 chose the line chart while arranging, English dark, 1440, and read the hand panel"
-   },
-   "filter:WidgetSettings": {
-    "words": "The settings of the chosen part in the hand panel: its title, its room, its figures",
-    "looked": "dc0 opened it by the settings mark of a part while arranging on 8503"
-   },
-   "filter:WhichPart": {
-    "words": "The figures and groups a part may ask for, found by typing and pressed as words",
-    "looked": "dc0 saw it in the hand panel of the line chart, with two of three figures chosen"
-   },
-   "panel:Workbench": {
-    "words": "What can be added, the dashboard as it will be, and the settings of one part, in one window; on a phone one after the other",
-    "looked": "dc0 pressed Arrange on a dashboard of seven parts, wide in English and on a phone in Arabic"
-   },
-   "part:DashboardWidget": "One part of a dashboard in the dress of its matter, with its marks for moving, settings and removal while arranging",
-   "part:builder/KindSketch": "A small drawing of each kind of part, so that a kind is known before it is added",
-   "part:builder/PlanCells": "What a pattern brings, as so many filled cells of the hue of its matter",
-   "part:enterprise/dashboard/PartOfAView": "A part of an enterprise view shown on a dashboard that is about something else",
-   "part:legal/LegalBrief": "What presses in the legal center in short, with the way into it",
-   "part:strategy/office/TowerInShort": "What presses in the control tower of each company in short"
-  }
- },
- "web:reports": {
-  "rethought": {
-   "by": "dc0",
-   "on": "2026-12-29",
-   "question": "Which report do I want, and what does it say?",
-   "leads": "How many reports can be answered, over the shelf of every report by its matter, with a finder by name",
-   "why": "A library before a report is chosen: every report is a volume on the shelf of its matter and stands by name under it; whoever knows the name types it and the shelves keep what carries those words. A chosen report is a paper: its head says what it is and how it is counted, a statement is drawn in its head, and its register follows with its sum."
-  },
-  "seen": {
-   "by": "dc0",
-   "on": "2026-12-29"
-  },
-  "with": {
-   "dialog:reports.saveTitle": "A setup of a report is kept under a name, for oneself or for colleagues",
-   "dialog:reports.scheduleTitle@ReportsPage": "A report is sent on its days to the people named, in one dialog",
-   "part:LedgerTable": "A ledger read as a ledger: its accounts with their entries under them",
-   "part:UiCard": "The frame of the plain notices of a report that cannot be answered here",
-   "part:records/Against": "The totals of a statement against those of the period before, in its head",
-   "part:records/FadedEnds": "The list of reports beside an open one, fading where it goes on",
-   "part:reports/Deliveries": "What is sent on its days: to whom, when, and whether it runs",
-   "part:reports/Library": "The shelf of volumes with its finder, and the same reports by name under it",
-   "part:reports/ReportHead": "The head of a report on ink: its name, what it measures, its drawing and what may be done with it"
-  }
- },
- "web:exports": {
-  "rethought": {
-   "by": "dc0",
-   "on": "2026-12-29",
-   "question": "Is my file ready, and how do I ask for another?",
-   "leads": "Asking for a new file, with what is being made now gripped beside it",
-   "why": "A bench: the form for a new file leads, since that is why the page is opened, and the file in the making stands beside it with how far it is. The files follow as rows, the failed one first with what went wrong, each with its one act."
-  },
-  "seen": {
-   "by": "dc0",
-   "on": "2026-12-29"
-  },
-  "with": {
-   "filter:ExportsPage": "Report, kind of file and days of a new export in one form on the leading piece"
-  }
- }
 }
