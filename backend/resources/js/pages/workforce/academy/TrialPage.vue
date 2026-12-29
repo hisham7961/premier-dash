@@ -1,29 +1,32 @@
 <script setup>
 /*
- * One test, item by item: what was not right first, then what could not be run, then what was right. What may be done by
- * it stands above, because that is what it was made for. While it runs the page asks again by itself.
+ * One test. Every exercise is a part of the arc, and the whole arc is the goal; a part leads to its answer. Beside it what the test
+ * lets the employee do and what is still missing. Then what was not right with what had to come beside what came, what could not
+ * be run, and what was right as lines that open. While it runs the page asks again by itself.
  */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
-import FoldedPart from '../../../components/legal/FoldedPart.vue';
-import HoldsNow from '../../../components/workforce/academy/HoldsNow.vue';
+import FigureText from '../../../components/ui/FigureText.vue';
+import Gripping from '../../../components/layout/Gripping.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
-import StateMark from '../../../components/workforce/shared/StateMark.vue';
+import SkillNames from '../../../components/workforce/academy/SkillNames.vue';
+import TaskArc from '../../../components/marks/TaskArc.vue';
+import Tile from '../../../components/layout/Tile.vue';
 import TrialAnswer from '../../../components/workforce/academy/TrialAnswer.vue';
-import WhoLine from '../../../components/workforce/shared/WhoLine.vue';
+import WhoFace from '../../../components/workforce/shared/WhoFace.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDate, formatDateTime } from '../../../lib/format.js';
-import { isUnderWay, markOf } from '../../../lib/workforce/academy.js';
+import { isUnderWay } from '../../../lib/workforce/academy.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useWhileUnderWay } from '../../../composables/useWhileUnderWay.js';
 import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
 import { whoOf } from '../../../lib/workforce/staff.js';
 
-const { t, tn, locale } = useI18n();
+const { t, locale } = useI18n();
 const word = (key, values) => t(`workforce.academy.trial.${key}`, values);
 const id = Number(useRoute().params.trial);
 const read = useWorkforceResource((ask) => ask(`/academy/trials/${id}`));
@@ -44,29 +47,55 @@ const says = computed(() => {
         day && isWhole ? word(over ? 'ranOut' : 'until', { day: formatDate(day, locale.value) }) : null,
     ].filter(Boolean);
 });
-const counts = computed(() => [['right', trial.value.counts.right], ['wrong', trial.value.counts.wrong], ['notRun', trial.value.counts.not_run]]);
+const ORDER = ['right', 'wrong', 'not_run'];
+/** What was right stands together from the start of the arc, so that how far it came is one stretch. */
+const tasks = computed(() => ORDER.flatMap((state) => of(state).map((one) => ({ key: one.exercise, name: one.title[locale.value], state, stateName: one.state[locale.value], group: state }))));
+const others = computed(() => [['wrong', trial.value.counts.wrong], ['notRun', trial.value.counts.not_run]].filter(([, count]) => count > 0));
+const isShort = computed(() => trial.value.is_whole && trial.value.skills_not_covered.length > 0);
+const open = (key) => {
+    const answer = document.getElementById(`an-${key}`);
+    if (answer?.tagName === 'DETAILS') answer.setAttribute('open', '');
+    answer?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    answer?.focus({ preventScroll: true });
+};
 </script>
 
 <template>
   <WorkforcePage :title="title" :subtitle="subtitle">
     <RecordState :resource="read" :title="word('gone')" :body="word('goneBody')">
       <div v-if="trial" class="trial">
-        <div class="trial__top">
-          <WhoLine :who="whoOf(trial.employee)" :size="40" />
-          <OpenableLink :to="`/workforce/academy/employees/${trial.employee.id}`">{{ word('toEmployee') }}</OpenableLink>
-          <OpenableLink v-if="trial.advice" :to="trial.advice.to">{{ t('workforce.parts.events.advised', { advice: trial.advice.kind[locale] }) }}</OpenableLink>
-        </div>
-        <div v-if="runs" class="trial__runs" role="status"><StateMark :told="markOf('verdict', trial.verdict)" /><p>{{ word('runningBody') }}</p></div>
-        <template v-else>
-          <div class="trial__said">
-            <HoldsNow v-if="trial.is_whole" :may="trial.covers" :not="trial.skills_not_covered" :verdict="trial.verdict" :says="says" />
-            <div v-else><StateMark :told="markOf('verdict', trial.verdict)" /><p v-for="line in says" :key="line">{{ line }}</p></div>
-            <dl v-if="trial.answers.length > 0"><div v-for="[key, count] in counts" :key="key"><dt>{{ word(key) }}</dt><dd>{{ isolateFigures(String(count)) }}</dd></div></dl>
-          </div>
-          <p class="trial__note">{{ word('invented') }}</p>
-          <WorkforceRegion v-if="of('wrong').length > 0" :title="word('wrongOnes')"><TrialAnswer v-for="one in of('wrong')" :key="one.exercise" :answer="one" /></WorkforceRegion>
-          <WorkforceRegion v-if="of('not_run').length > 0" :title="word('notRunOnes')" :subtitle="word('notRunNote')"><TrialAnswer v-for="one in of('not_run')" :key="one.exercise" :answer="one" /></WorkforceRegion>
-          <FoldedPart v-if="of('right').length > 0" :label="tn('workforce.academy.trial.rightOnes', of('right').length)" says=""><TrialAnswer v-for="one in of('right')" :key="one.exercise" :answer="one" /></FoldedPart>
+        <Gripping :wide="7" :rows="[220, 180]" :form="trial.is_whole && !runs ? 'step' : 'plain'">
+          <template #lead="{ grips }">
+            <Tile rank="lead" :wide="12" :title="word(runs ? 'runsNow' : 'everyThing')" :grips="grips">
+              <div v-if="runs" class="trial__runs" role="status"><WhoFace :who="whoOf(trial.employee)" :size="120" /><div><strong>{{ trial.verdict[locale] }}</strong><p>{{ word('runningBody') }}</p></div></div>
+              <div v-else class="trial__arc">
+                <TaskArc v-if="tasks.length > 0" :label="word('everyThing')" :items="tasks" :size="520" :thick="58" @pick="open">
+                  <span class="trial__count big"><FigureText :value="trial.counts.right" kind="count" /></span>
+                  <span class="trial__of">{{ isolateFigures(word('ofAll', { n: tasks.length })) }}</span>
+                </TaskArc>
+                <p v-if="others.length > 0" class="trial__key"><span v-for="[key, count] in others" :key="key" :class="`is-${key}`"><i aria-hidden="true" />{{ word(key) }} <strong>{{ isolateFigures(String(count)) }}</strong></span></p>
+              </div>
+              <template #foot><p class="trial__note">{{ word('invented') }}</p></template>
+            </Tile>
+          </template>
+          <template v-if="!runs" #beside="{ grips }">
+            <Tile :hue="isShort ? 'lime' : trial.is_whole && trial.passed ? 'teal' : null" :wide="12" :title="trial.verdict[locale]" :grips="trial.is_whole ? grips : {}">
+              <div class="trial__verdict">
+                <template v-if="isShort"><h3>{{ word('stillOpen') }}</h3><SkillNames :skills="trial.skills_not_covered" open /></template>
+                <p v-for="line in says" :key="line">{{ isolateFigures(line) }}</p>
+                <p class="trial__ways">
+                  <OpenableLink :to="`/workforce/academy/employees/${trial.employee.id}`"><WhoFace :who="whoOf(trial.employee)" :size="28" />{{ word('toEmployee') }}</OpenableLink>
+                  <OpenableLink v-if="trial.advice" :to="trial.advice.to">{{ t('workforce.parts.events.advised', { advice: trial.advice.kind[locale] }) }}</OpenableLink>
+                </p>
+              </div>
+            </Tile>
+          </template>
+          <Tile v-if="!runs && trial.is_whole" :title="word('lets')"><SkillNames v-if="trial.covers.length > 0" :skills="trial.covers" /><p v-else class="trial__note">{{ t('workforce.academy.employee.nothingYet') }}</p></Tile>
+        </Gripping>
+        <template v-if="!runs">
+          <WorkforceRegion v-if="of('wrong').length > 0" :title="word('wrongOnes')"><div class="trial__wrong"><TrialAnswer v-for="one in of('wrong')" :key="one.exercise" :answer="one" /></div></WorkforceRegion>
+          <WorkforceRegion v-if="of('not_run').length > 0" :title="word('notRunOnes')" :subtitle="word('notRunNote')"><div class="trial__lines"><TrialAnswer v-for="one in of('not_run')" :key="one.exercise" :answer="one" /></div></WorkforceRegion>
+          <WorkforceRegion v-if="of('right').length > 0" :title="word('rightTitle')"><div class="trial__lines"><TrialAnswer v-for="one in of('right')" :key="one.exercise" :answer="one" /></div></WorkforceRegion>
         </template>
       </div>
     </RecordState>
@@ -74,16 +103,24 @@ const counts = computed(() => [['right', trial.value.counts.right], ['wrong', tr
 </template>
 
 <style scoped>
-.trial { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.trial { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .trial p { margin: 0; line-height: var(--leading-body); }
-.trial__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-4); }
-.trial__top > a { display: inline-flex; align-items: center; min-height: 40px; font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.trial__runs, .trial__said { padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
-.trial__runs { display: grid; justify-items: start; gap: var(--space-2); font-size: var(--type-2); }
-.trial__said { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-4) var(--space-6); align-items: start; }
-.trial__said dl { display: flex; gap: var(--space-5); margin: 0; }
-.trial__said dt { font-size: var(--type-1); color: var(--text-muted); }
-.trial__said dd { margin: 0; font-size: var(--type-4); line-height: var(--leading-head); font-weight: 500; font-variant-numeric: tabular-nums; }
-.trial__note { font-size: var(--type-1); color: var(--text-muted); }
-@media (max-width: 760px) { .trial__said { grid-template-columns: minmax(0, 1fr); } }
+.trial__arc { display: grid; justify-items: center; gap: var(--space-4); padding-block-start: var(--space-2); }
+.trial__count { font-size: var(--type-7); }
+.trial__of { padding-block-end: var(--space-2); font-size: var(--type-2); color: var(--text-2); }
+.trial__key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); font-size: var(--type-1); color: var(--text-2); }
+.trial__key span { display: inline-flex; align-items: center; gap: var(--space-2); }
+.trial__key i { inline-size: 18px; block-size: 11px; border-radius: 4px; background: var(--coral); }
+.trial__key .is-notRun i { background: none; box-shadow: inset 0 0 0 1.5px var(--rest-lit); }
+.trial__key strong { font-size: var(--type-3); font-weight: var(--weight-name); color: var(--text); }
+.trial__runs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-5); }
+.trial__runs > div { flex: 1 1 16rem; display: grid; gap: var(--space-2); }
+.trial__runs strong { font-size: var(--figure-large); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.trial__note { font-size: var(--type-1); color: var(--text-3); }
+.trial__verdict { display: grid; align-content: start; gap: var(--space-3); font-size: var(--type-1); }
+.trial__verdict h3 { margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); }
+.trial__ways { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); }
+.trial__ways a { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; font-weight: var(--weight-name); color: inherit; text-decoration-line: underline; }
+.trial__wrong { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: var(--space-4) var(--space-7); }
+.trial__lines { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); align-items: start; gap: 0 var(--space-7); }
 </style>

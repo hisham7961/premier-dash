@@ -82,6 +82,7 @@ use App\Domain\Legal\Tax\TaxType;
 use App\Domain\Legal\Tax\WithholdingRates;
 use App\Domain\Legal\Work\Inbox;
 use App\Domain\Reporting\AuditFindingsView;
+use App\Domain\Support\ArtifactClass;
 use App\Domain\Support\CharacterSet;
 use App\Models\AiAttachment;
 use App\Models\Approval;
@@ -113,6 +114,7 @@ use App\Models\LegalObligationOverride;
 use App\Models\LegalRiskEvidence;
 use App\Models\LegalRuleMergeReview;
 use App\Models\LegalSourceChange;
+use App\Models\LegalTaxAdjustment;
 use App\Models\LegalTaxCredit;
 use App\Models\LegalTaxonomyFile;
 use App\Models\LegalTaxonomyMapping;
@@ -152,6 +154,11 @@ final class WordsOfCodesTest extends TestCase
         'legal.taxLedger.tabs',
         'legal.filing.*.notProven',
         'legal.filing.*.one',
+        // The five steps of a filing and where each stands, out of `lib/filings.js`.
+        'legal.filing.steps',
+        'legal.filing.steps.at',
+        // What a register of credits, provisions and losses is counted by.
+        'legal.taxEntry.count',
         'legal.portal.about',
         'legal.portal.requests',
         'legal.portal.tabs',
@@ -309,6 +316,7 @@ final class WordsOfCodesTest extends TestCase
             'legal.closing.state' => ClosingReadiness::STATES,
             'legal.closing.turn' => ClosingPeople::NEXT,
             'legal.closing.waits' => ClosingOffers::STAGES,
+            'legal.filing.adjustments.*.record' => LegalTaxAdjustment::DIRECTIONS,
             'legal.filing.authorityPart.answered' => LegalFilingSubmission::OUTCOMES,
             'legal.filing.authorityPart.outcome' => LegalFilingSubmission::OUTCOMES,
             'legal.filing.documents.in' => ['ar', 'en'],
@@ -322,6 +330,8 @@ final class WordsOfCodesTest extends TestCase
             'legal.filing.layouts.sheetFiles' => LayoutSettings::SHEETS,
             'legal.filing.layouts.sources' => LayoutPlace::SOURCES,
             'legal.filing.needs' => [...FilingReadiness::BEFORE_REVIEW, FilingReadiness::CLOSES],
+            'legal.filing.reports.kinds.*.body' => [ArtifactClass::DRAFT, ArtifactClass::ACCOUNTING_STATEMENT, ArtifactClass::WORKPAPER],
+            'legal.filing.reports.kinds.*.title' => [ArtifactClass::DRAFT, ArtifactClass::ACCOUNTING_STATEMENT, ArtifactClass::WORKPAPER],
             'legal.filing.signing.by' => Approval::DECIDED,
             'legal.filing.signing.status' => Approval::STATUSES,
             'legal.filing.taxonomies.role' => LegalTaxonomyFile::ROLES,

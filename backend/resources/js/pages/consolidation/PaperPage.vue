@@ -1,27 +1,24 @@
 <script setup>
 /*
- * One version of a group's structure, policy or accounts, or one of its entries: how it stands, what
- * it says, and what may be done with it. It counts for nothing until somebody other than whoever wrote
- * it has approved it, and what was read is what is approved.
+ * One version of a group's structure, policy or accounts, or one of its entries: whether it counts and what it takes to count, and then what
+ * it says. It counts for nothing until somebody other than whoever wrote it has approved it, and what was read is what is approved. The act
+ * that is this reader's stands on the signal beside how it stands; the others are quiet in the head.
  */
 import { computed } from 'vue';
 import ChartPaper from '../../components/consolidation/ChartPaper.vue';
 import EntryPaper from '../../components/consolidation/EntryPaper.vue';
-import FactList from '../../components/legal/FactList.vue';
 import GroupPage from '../../components/consolidation/GroupPage.vue';
-import GroupReasons from '../../components/consolidation/GroupReasons.vue';
 import GroupRecord from '../../components/consolidation/GroupRecord.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
-import PageSection from '../../components/PageSection.vue';
+import PaperLead from '../../components/consolidation/PaperLead.vue';
 import PolicyFacts from '../../components/consolidation/PolicyFacts.vue';
-import StandingLead from '../../components/legal/StandingLead.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
 import StructurePaper from '../../components/consolidation/StructurePaper.vue';
 import UiButton from '../../components/UiButton.vue';
-import { isolateFigures } from '../../components/figureText.js';
 import { consolidation as api } from '../../api/endpoints.js';
-import { asWritten } from '../../lib/bilingual.js';
-import { memberSent, rulingSent, said, STATUS_TONES } from '../../lib/consolidation.js';
-import { formatDate, formatDateTime, formatNumber } from '../../lib/format.js';
+import { memberSent, rulingSent } from '../../lib/consolidation.js';
+import { formatDate, formatNumber } from '../../lib/format.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { useGroup } from '../../composables/useGroup.js';
 import { usePaperDrafting } from '../../composables/usePaperDrafting.js';
@@ -98,51 +95,23 @@ const change = () => ({
 }[props.kind])();
 
 const isReversible = computed(() => isEntry && mayInGroup.value.prepare && paper.value.status.code === 'approved' && !paper.value.reverses && !paper.value.reversed_by);
-
-const personAndDay = (who, when) => (who || when ? word('byOn', { name: who ? asWritten(who) : word('somebody'), on: formatDateTime(when, locale.value) }) : null);
-const facts = computed(() => {
-    const { approval, status } = paper.value;
-
-    return [
-        { key: 'from', label: word(isEntry ? 'on' : 'from'), value: formatDate(paper.value.effective_from, locale.value) },
-        { key: 'prepared', label: word('prepared'), value: personAndDay(paper.value.prepared_by, paper.value.prepared_at), sentence: true, note: paper.value.note },
-        { key: 'asked', label: word('asked'), value: approval ? personAndDay(approval.asked_by, approval.asked_at) : null, sentence: true, note: approval?.note },
-        { key: 'decided', label: word(status.code === 'refused' ? 'refusedBy' : 'approvedBy'), value: ['approved', 'refused'].includes(status.code) ? personAndDay(paper.value.decided_by, paper.value.decided_at) : null, sentence: true, note: paper.value.decision_note },
-    ];
-});
-const lacks = computed(() => paper.value.still_missing);
-const other = (entry) => ({ name: 'consolidation.entry', params: { group: group.value, paper: entry.id } });
 </script>
 
 <template>
   <GroupPage :title="name">
     <template #actions>
       <template v-if="opened.data.value">
-        <UiButton v-if="may.put_up && lacks.length === 0" size="sm" variant="primary" @click="putUp">{{ word('putUp') }}</UiButton>
-        <UiButton v-if="may.decide" size="sm" variant="primary" @click="approve">{{ word('approve') }}</UiButton>
-        <UiButton v-if="may.decide" size="sm" @click="refuse">{{ word('refuse') }}</UiButton>
         <UiButton v-if="may.change" size="sm" :loading="drafting.opening.value !== null" @click="change">{{ word(['policies', 'entries'].includes(kind) ? 'change' : 'changeDay') }}</UiButton>
-        <UiButton v-if="may.take_back" size="sm" @click="takeBack">{{ word('takeBack') }}</UiButton>
         <UiButton v-if="isReversible" size="sm" @click="reverseEntry(paper)">{{ word('reverse') }}</UiButton>
         <UiButton v-if="may.drop" size="sm" variant="ghost" @click="drop">{{ word('drop') }}</UiButton>
       </template>
     </template>
 
     <GroupRecord :resource="opened" :rows="8">
-      <StandingLead :label="word('standing')" :standing="said(paper.status, locale)" :tone="STATUS_TONES[paper.status.code]" :why="paper.decided_by_another ? said(paper.decided_by_another, locale) : word(`means.${paper.status.code}`)">
-        <template #answer>
-          <div v-if="lacks.length > 0" class="lacks">
-            <p>{{ word('lacks') }}</p>
-            <GroupReasons :reasons="lacks" />
-          </div>
-          <p v-if="paper.reverses" class="link"><router-link :to="other(paper.reverses)">{{ isolateFigures(word('reverses', { n: number(paper.reverses.number) })) }}</router-link></p>
-          <p v-if="paper.reversed_by" class="link"><router-link :to="other(paper.reversed_by)">{{ isolateFigures(word(paper.reversed_by.status?.code === 'approved' ? 'reversedBy' : 'beingReversed', { n: number(paper.reversed_by.number) })) }}</router-link></p>
-        </template>
-        <FactList :facts="facts" />
-      </StandingLead>
+      <PaperLead :paper="paper" :is-entry="isEntry" :group="group" @put-up="putUp" @approve="approve" @refuse="refuse" @take-back="takeBack" />
 
       <StructurePaper v-if="kind === 'structures'" :paper="paper" :editable="may.change" @changed="changed" />
-      <PageSection v-else-if="kind === 'policies'" :title="word('says')"><PolicyFacts :policy="paper" /></PageSection>
+      <Sheet v-else-if="kind === 'policies'" :title="word('says')"><SheetPart><PolicyFacts :policy="paper" /></SheetPart></Sheet>
       <ChartPaper v-else-if="kind === 'charts'" :paper="paper" :editable="may.change" @changed="changed" />
       <EntryPaper v-else :paper="paper" />
     </GroupRecord>
@@ -150,10 +119,3 @@ const other = (entry) => ({ name: 'consolidation.entry', params: { group: group.
     <LegalDialog :dialog="drafting" />
   </GroupPage>
 </template>
-
-<style scoped>
-.lacks { margin-block-start: var(--space-3); }
-.lacks p { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text); }
-.link { margin: var(--space-2) 0 0; font-size: var(--type-1); font-weight: 500; }
-.link a { color: var(--brand-ink); text-decoration-line: underline; }
-</style>

@@ -5,18 +5,18 @@ import AdviceDraft from './AdviceDraft.vue';
 import CenterRegion from '../CenterRegion.vue';
 import ConfidenceNote from '../ConfidenceNote.vue';
 import DecisionBar from '../DecisionBar.vue';
-import FormerAnswers from '../FormerAnswers.vue';
 import FactList from '../../legal/FactList.vue';
+import FormerAnswers from '../FormerAnswers.vue';
 import LawLink from '../LawLink.vue';
 import LegalDialog from '../../legal/LegalDialog.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import OpenedRecord from '../know/OpenedRecord.vue';
 import RowList from '../../legal/RowList.vue';
 import SaidLines from '../SaidLines.vue';
-import StatusChip from '../../StatusChip.vue';
+import SaidRecord from '../SaidRecord.vue';
 import UiButton from '../../UiButton.vue';
-import { RECORD_TONES, calledOf, dayOf, labelOf } from '../../../lib/strategy/presence.js';
 import { calledApart } from '../../../lib/bilingual.js';
+import { calledOf, dayOf, labelOf } from '../../../lib/strategy/presence.js';
 import { formatList, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { sentenceOf, sentencesOf } from '../../../lib/strategy/words.js';
@@ -34,6 +34,7 @@ const day = (value) => dayOf(value, locale.value);
 const at = computed(() => `/presence/advice/${props.id}`);
 const advice = useStrategyResource((ask) => ask(at.value), { also: () => at.value });
 const one = computed(() => advice.data.value?.data ?? null);
+const HUES = { proposed: 'amber', taken: 'teal', done: 'teal' };
 const state = computed(() => one.value.state.value);
 const may = computed(() => useAuthStore().can('strategy.prepare'));
 const isLive = computed(() => ['proposed', 'taken'].includes(state.value));
@@ -52,7 +53,6 @@ const act = (to, { reason }) => center.post(`${at.value}/state`, { state: to, ..
 const place = computed(() => one.value.place && { label: one.value.place.host, to: one.value.place.kind === 'site' ? `/strategy/presence/${one.value.place.id}` : `/strategy/channels?channel=${one.value.place.id}` });
 const facts = computed(() => [
     { key: 'effect', label: word('effect'), value: sentenceOf(one.value.supposed_effect, locale.value), sentence: true, note: word('effectNote') },
-    { key: 'effort', label: word('effortIs'), value: labelOf(one.value.effort, locale.value), sentence: true },
     { key: 'measure', label: word('measure'), value: sentenceOf(one.value.how_to_measure, locale.value), sentence: true },
     { key: 'for', label: word('for'), value: place.value?.label ?? null, to: place.value?.to },
     { key: 'products', label: word('products'), value: formatList(calledOf(one.value.offers, advice.data.value.meta?.called, locale.value), locale.value) || null, sentence: true },
@@ -75,20 +75,20 @@ const give = () => dialog.ask(async () => {
 
 <template>
   <OpenedRecord :resource="advice" :back="word('back')" @back="emit('back')">
-    <section class="advice">
-      <h2>{{ isolateFigures(sentenceOf(one.said, locale)) }}</h2>
-      <div class="chips"><StatusChip :tone="RECORD_TONES[state]" :label="labelOf(one.state, locale)" /><span>{{ isolateFigures(word('priority', { n: formatNumber(one.priority, { locale }) })) }}</span></div>
+    <SaidRecord :kind="word('priority', { n: formatNumber(one.priority, { locale }) })" :hue="HUES[state] ?? 'graphite'" :open="state !== 'taken' && state !== 'done'" :said="sentenceOf(one.said, locale)" :line="[labelOf(one.state, locale), labelOf(one.effort, locale)]">
       <p v-if="one.decided_by && ['taken', 'done', 'dropped'].includes(state)" class="said">{{ t('strategy.presence.decidedBy', { state: labelOf(one.state, locale), name: one.decided_by, day: day(one.decided_at) }) }}</p>
       <p v-if="one.because" class="said"><bdi>{{ one.because }}</bdi></p>
       <FormerAnswers :answers="one.answered_before" />
       <SaidLines :said="one.why" :title="word('why')" />
       <ConfidenceNote :confidence="one.confidence" />
-      <DecisionBar :acts="acts" :act="act" @done="advice.load()" />
-    </section>
-    <CenterRegion :title="word('steps')">
-      <ol class="steps"><li v-for="step in sentencesOf(one.steps, locale)" :key="step">{{ isolateFigures(step) }}</li></ol>
-      <FactList :facts="facts" />
-    </CenterRegion>
+      <template v-if="acts.length > 0" #acts><DecisionBar :acts="acts" :act="act" @done="advice.load()" /></template>
+      <template #beside>
+        <CenterRegion :title="word('steps')">
+          <ol class="steps"><li v-for="(step, at) in sentencesOf(one.steps, locale)" :key="step"><b class="num">{{ formatNumber(at + 1, { locale }) }}</b><span>{{ isolateFigures(step) }}</span></li></ol>
+          <FactList :facts="facts" />
+        </CenterRegion>
+      </template>
+    </SaidRecord>
     <LawLink v-if="one.asks_the_law || one.law_link" :link="one.law_link" :may="may" :keep="(link) => center.put(`${at}/law-link`, { link })" @done="advice.load()" />
     <AdviceDraft :id="id" :draft="one.draft" @done="advice.load()" />
     <CenterRegion v-if="findings.length > 0 || one.mention_id" :title="word('findings')">
@@ -104,10 +104,10 @@ const give = () => dialog.ask(async () => {
 </template>
 
 <style scoped>
-.advice { display: grid; gap: var(--space-3); min-width: 0; }
-.advice h2 { margin: 0; max-width: 46rem; font-size: var(--type-4); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
-.chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font-size: var(--type-1); color: var(--text-3); }
 .said { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.steps { margin: 0 0 var(--space-4); list-style: decimal; padding-inline-start: var(--space-5); max-width: 46rem; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); }
+/* What is done one after the other: the number stands large before each. */
+.steps { display: grid; gap: var(--space-3); margin: 0 0 var(--space-4); padding: 0; list-style: none; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text); }
+.steps li { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; gap: var(--space-3); }
+.steps b { display: grid; place-items: center; block-size: 34px; border-radius: 50%; background: var(--ring-rest); font-weight: var(--weight-figure); }
 .way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 </style>

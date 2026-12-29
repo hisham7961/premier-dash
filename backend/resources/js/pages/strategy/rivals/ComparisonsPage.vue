@@ -1,26 +1,36 @@
 <script setup>
-/* Our offers beside theirs. What does not compare says why and shows no distance; the price it was recorded at stands either way. A second view holds which of theirs belongs to which of ours. */
+/*
+ * Our offers beside theirs: first one scale with our price as the line down the middle and each of theirs as far from it as it lies, then
+ * offer by offer what each pair rests on. What does not compare says why and shows no distance; the price it was recorded at stands either
+ * way. A second view holds which of theirs belongs to which of ours.
+ */
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import BesideOurs from '../../../components/strategy/rivals/BesideOurs.vue';
 import CenterRegion from '../../../components/strategy/CenterRegion.vue';
 import CompareCell from '../../../components/strategy/rivals/CompareCell.vue';
-import CompareTable from '../../../components/strategy/CompareTable.vue';
 import FoldedPart from '../../../components/legal/FoldedPart.vue';
 import GapsNote from '../../../components/strategy/GapsNote.vue';
+import Gripping from '../../../components/layout/Gripping.vue';
 import MatchList from '../../../components/strategy/rivals/MatchList.vue';
+import NeedsYou from '../../../components/layout/NeedsYou.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
 import OfferBeside from '../../../components/strategy/rivals/OfferBeside.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import OursCell from '../../../components/strategy/rivals/OursCell.vue';
 import PickSeveral from '../../../components/legal/PickSeveral.vue';
+import PriceMove from '../../../components/strategy/rivals/PriceMove.vue';
 import SaidLines from '../../../components/strategy/SaidLines.vue';
 import SegmentedTabs from '../../../components/SegmentedTabs.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
+import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
 import UiField from '../../../components/UiField.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDate, formatList, formatNumber } from '../../../lib/format.js';
-import { listIn } from '../../../lib/strategy/rivals.js';
+import { labelOf, listIn, moneyOf } from '../../../lib/strategy/rivals.js';
+import { isolateFigures } from '../../../components/figureText.js';
+import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useStrategyResource } from '../../../composables/useStrategyView.js';
 
@@ -43,23 +53,34 @@ const rivals = computed({ get: () => asked.value.rivals.map(Number), set: (chose
 const optionsOf = (all, key) => (all ?? []).map((one) => ({ value: one[key], label: inLocale(one, 'name', locale.value) }));
 
 const rows = computed(() => answer.value?.data.rows ?? []);
-/** Those who have something beside one of ours come first, and the others keep their order behind them. */
-const rivalsShown = computed(() => {
-    const has = (one) => rows.value.some((row) => row.cells.some((cell) => cell.party_id === one.id && cell.state !== 'nothing_like_it'));
+const nameOf = (id) => inLocale((answer.value?.data.rivals ?? []).find((one) => one.id === id), 'name', locale.value) ?? '';
+/** Those that compare first, the lowest of them before the others, and then those that do not. */
+const orderOf = ({ pair }) => (pair ? Number(pair.percent) : Infinity);
+const offered = computed(() => rows.value.map((row) => {
+    const some = row.cells.filter(({ state }) => state !== 'nothing_like_it').sort((one, other) => (orderOf(one) === orderOf(other) ? 0 : orderOf(one) - orderOf(other)));
 
-    return [...(answer.value?.data.rivals ?? [])].sort((one, other) => Number(has(other)) - Number(has(one)));
+    return {
+        key: row.offer.key, row, name: inLocale(row.offer, 'name', locale.value), kind: t(`strategy.rivals.words.item_kinds.${row.offer.kind}`), cells: some.map((cell) => ({ cell, name: nameOf(cell.party_id) })),
+        nothing: row.cells.filter(({ state }) => state === 'nothing_like_it').map(({ party_id: id }) => asWritten(nameOf(id))),
+    };
+}).sort((one, other) => Number(other.cells.length > 0) - Number(one.cells.length > 0)));
+/** Whom nothing at all is known of that matches any of ours is said once, and only the others offer by offer. */
+const nothingAnywhere = computed(() => (offered.value.length < 2 ? [] : offered.value[0].nothing.filter((name) => offered.value.every(({ nothing }) => nothing.includes(name)))));
+const nothingAt = (one) => { const names = one.nothing.filter((name) => !nothingAnywhere.value.includes(name)); return names.length === 0 ? null : word('nothingLike', { names: formatList(names, locale.value) }); };
+const without = computed(() => offered.value.filter(({ cells }) => cells.length === 0));
+const groups = computed(() => offered.value.map((one) => ({ key: one.key, name: one.name, to: inFull.value ? null : showOne(one.key), note: one.row.offer.price ? moneyOf(one.row.offer.price.amount, locale.value) : null, rows: one.cells.filter(({ cell }) => cell.state === 'compares').map(({ cell, name }) => ({ key: cell.party_id, name, percent: cell.pair.percent, isUnchecked: cell.match.state.value === 'suggested', to: `/strategy/competitors/${cell.party_id}?tab=items&item=${cell.item.id}` })) })).filter((one) => one.rows.length > 0));
+const pairs = computed(() => groups.value.flatMap(({ rows: some }) => some));
+/** The one that lies furthest below ours is what costs us customers first. */
+const deepest = computed(() => {
+    const all = offered.value.flatMap((one) => one.cells.filter(({ cell }) => cell.state === 'compares' && Number(cell.pair.percent) < 0).map((each) => ({ ...each, offer: one }))).sort((one, other) => Number(one.cell.pair.percent) - Number(other.cell.pair.percent));
+
+    return all.slice(0, 1).map(({ cell, name, offer }) => ({ key: `${offer.key}-${cell.party_id}`, kind: word('deepest'), figure: { metric: { state: 'ok', value: cell.pair.percent }, kind: 'percent' }, title: `${name}${locale.value === 'ar' ? '، ' : ', '}${offer.name}`, to: `/strategy/competitors/${cell.party_id}?tab=items&item=${cell.item.id}`, pair: cell.pair }));
 });
-const things = computed(() => [{ key: 'ours', name: word('ours') }, ...rivalsShown.value.map((one) => ({ key: String(one.id), name: inLocale(one, 'name', locale.value), to: `/strategy/competitors/${one.id}`, note: one.state === 'suggested' ? t('strategy.rivals.words.states.suggested') : null }))]);
-/** Whom nothing is known of that matches one of ours. One alone keeps its own words. */
-const noneOf = (row) => {
-    const keys = row.cells.filter(({ state }) => state === 'nothing_like_it').map((cell) => String(cell.party_id));
-
-    return keys.length < 2 ? null : { keys, says: word('nothingAt', { names: formatList(keys.map((key) => asWritten(things.value.find((one) => one.key === key)?.name ?? '')), locale.value) }) };
-};
-const lines = computed(() => rows.value.map((row) => ({ none: noneOf(row), key: row.offer.key, label: inLocale(row.offer, 'name', locale.value), note: t(`strategy.rivals.words.item_kinds.${row.offer.kind}`), facts: { ours: { row }, ...Object.fromEntries(row.cells.map((cell) => [String(cell.party_id), { cell }])) } })));
+const count = (value) => formatNumber(value, { locale: locale.value });
 const views = computed(() => ['prices', 'matches'].map((value) => ({ value, label: word(`views.${value}`) })));
 const prices = computed(() => ['list', 'offer'].map((value) => ({ value, label: t(`strategy.rivals.words.price_kinds.${value}`) })));
 const showOne = (key) => ({ path: route.path, query: { ...route.query, offer: key } });
+const reaches = computed(() => [word('reaches', { n: count(pairs.value.length), below: count(pairs.value.filter(({ percent }) => Number(percent) < 0).length) }), pairs.value.some(({ isUnchecked }) => isUnchecked) ? word('unchecked') : null].filter(Boolean).join(' '));
 </script>
 
 <template>
@@ -76,17 +97,38 @@ const showOne = (key) => ({ path: route.path, query: { ...route.query, offer: ke
       </div>
       <UiButton v-if="inFull" class="back" size="sm" @click="set({ offer: null })">{{ word('allOffers') }}</UiButton>
 
+      <Gripping v-if="pairs.length > 0" form="step" :rows="[232, 120]">
+        <template #lead="{ grips }">
+          <Tile rank="lead" :title="word('scale')" :wide="12" :grips="grips"><BesideOurs :groups="groups" :label="word('scale')" />
+            <template #foot><p class="note">{{ isolateFigures(reaches) }}</p></template>
+          </Tile>
+        </template>
+        <template #beside="{ grips }">
+          <NeedsYou :title="word('deepest')" :items="deepest" :nothing="word('noneBelow')" :grips="grips" :more="{ label: t('strategy.rivals.pages.changes'), to: '/strategy/changes' }">
+            <template #first="{ item }"><PriceMove class="moved" :was="item.pair.ours" :is="item.pair.theirs" :names="[word('ours'), word('theirs')]" bars /></template>
+          </NeedsYou>
+        </template>
+        <Tile :title="word('atLess')" :wide="12"><p class="note note--read">{{ deepest.length > 0 ? isolateFigures(word('basis', { basis: labelOf(deepest[0].pair.basis, locale), ours: moneyOf(deepest[0].pair.ours, locale), theirs: moneyOf(deepest[0].pair.theirs, locale) })) : word('sharedBasis') }}</p><SaidLines :said="answer.meta.notes" /></Tile>
+      </Gripping>
+
       <CenterRegion :title="word(asked.price === 'offer' ? 'titleOffer' : 'title')" :subtitle="meta ? word('asOf', { day: formatDate(meta.as_of, locale) }) : null" :resource="beside" :rows="6">
-        <CompareTable v-if="lines.length > 0 && things.length > 1" :things="things" :lines="lines" :caption="word('title')">
-          <template v-for="line in lines" :key="line.key" #[`cell-${line.key}`]="{ fact }">
-            <OursCell v-if="fact?.row" :row="fact.row" :to="inFull ? null : showOne(line.key)" />
-            <CompareCell v-else-if="fact?.cell" :cell="fact.cell" :kind="asked.price" />
-          </template>
-        </CompareTable>
+        <div v-if="offered.length > 0 && answer.data.rivals.length > 0" class="offers">
+          <p v-if="pairs.length === 0" class="note note--read">{{ word('noneCompares') }}</p>
+          <section v-for="one in offered.filter(({ cells }) => cells.length > 0 || inFull)" :key="one.key" class="offers__one">
+            <header><h3><bdi>{{ one.name }}</bdi><small>{{ one.kind }}</small></h3><OursCell :row="one.row" :to="inFull ? null : showOne(one.key)" /></header>
+            <CompareCell v-for="each in one.cells" :key="each.cell.party_id" :cell="each.cell" :name="each.name" :kind="asked.price" />
+            <p v-if="nothingAt(one)" class="note">{{ nothingAt(one) }}</p>
+          </section>
+          <section v-if="without.length > 0 && !inFull" class="offers__none">
+            <h3>{{ word('ownOnly') }}</h3>
+            <ul><li v-for="one in without" :key="one.key"><OpenableLink :to="showOne(one.key)"><bdi>{{ one.name }}</bdi></OpenableLink><span v-if="one.row.offer.price" class="num">{{ moneyOf(one.row.offer.price.amount, locale) }}</span><small v-else>{{ sentenceOf(one.row.why_no_price, locale) }}</small></li></ul>
+          </section>
+          <p v-if="nothingAnywhere.length > 0" class="note">{{ word('nothingLike', { names: formatList(nothingAnywhere, locale) }) }}</p>
+        </div>
         <NothingYet v-else-if="meta?.rivals_to_choose.length === 0" :text="word('noRivals')"><OpenableLink class="way" to="/strategy/competitors">{{ word('toDirectory') }}</OpenableLink></NothingYet>
         <NothingYet v-else-if="meta?.offers_to_choose.length === 0" :text="word('noOffers')"><OpenableLink class="way" to="/strategy/knowledge">{{ t('strategy.rivals.directory.toProfile') }}</OpenableLink></NothingYet>
         <NothingYet v-else :text="word('none')" />
-        <template v-if="answer"><SaidLines class="notes" :said="answer.meta.notes" /><FoldedPart v-if="answer.meta.readiness.gaps.length > 0" :label="t('strategy.rivals.directory.gaps', { n: formatNumber(answer.meta.readiness.gaps.length, { locale }) })"><GapsNote :gaps="answer.meta.readiness.gaps" /></FoldedPart></template>
+        <template v-if="answer"><SaidLines v-if="pairs.length === 0" class="notes" :said="answer.meta.notes" /><FoldedPart v-if="answer.meta.readiness.gaps.length > 0" :label="t('strategy.rivals.directory.gaps', { n: formatNumber(answer.meta.readiness.gaps.length, { locale }) })"><GapsNote :gaps="answer.meta.readiness.gaps" /></FoldedPart></template>
       </CenterRegion>
       <OfferBeside v-if="inFull && rows.length === 1" :row="rows[0]" :rivals="answer.data.rivals" :kind="asked.price" />
     </template>
@@ -99,5 +141,20 @@ const showOne = (key) => ({ path: route.path, query: { ...route.query, offer: ke
 .back { justify-self: start; width: fit-content; }
 .chosen { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3) var(--space-4); }
 .chosen > :deep(.field) { flex: 1 1 15rem; max-width: 26rem; }
+.note { margin: 0; max-width: 60rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.note--read { color: var(--text); font-size: var(--type-2); }
+.moved { margin-block-start: var(--space-3); }
+.offers { display: grid; gap: var(--space-6); }
+.offers__one { display: grid; gap: var(--space-2); }
+.offers header { display: grid; gap: var(--space-1); }
+.offers h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.offers h3 small { font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
+.offers__none { display: grid; gap: var(--space-2); }
+.offers__none h3 { font-size: var(--type-2); }
+.offers__none ul { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.offers__none li { display: grid; gap: 0; padding: var(--space-2) var(--space-4); border-radius: var(--corner-inner); background: var(--up); font-size: var(--type-1); }
+.offers__none a { color: var(--text); font-size: var(--type-2); font-weight: var(--weight-word); text-decoration: none; }
+.offers__none a:hover { text-decoration: underline; }
+.offers__none small, .offers__none .num { color: var(--text-3); font-size: var(--type-1); }
 .notes { margin-block: var(--space-3) var(--space-2); }
 </style>

@@ -2,9 +2,9 @@
 /* What was found on our sites, the most severe first. A fact, a possible issue and a question are told apart by their word. */
 import { computed } from 'vue';
 import PresenceList from './PresenceList.vue';
-import RowList from '../../legal/RowList.vue';
-import SeverityChip from '../SeverityChip.vue';
-import { NATURE_TONES, SEVERITIES, dayOf, labelOf } from '../../../lib/strategy/presence.js';
+import RowsByKind from '../RowsByKind.vue';
+import { inOneLine } from '../../../lib/legalDuty.js';
+import { NATURE_TONES, SEVERITIES, SEVERITY_HUES, dayOf, labelOf } from '../../../lib/strategy/presence.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useStrategyList } from '../../../composables/useStrategyList.js';
@@ -26,19 +26,19 @@ const filters = computed(() => [
 const seen = (one) => (one.first_seen_on === one.last_seen_on
     ? t('strategy.presence.seenOnce', { day: dayOf(one.first_seen_on, locale.value) })
     : t('strategy.presence.seen', { first: dayOf(one.first_seen_on, locale.value), last: dayOf(one.last_seen_on, locale.value) }));
-const rows = computed(() => list.rows.value.map((one) => ({
-    key: one.id, name: sentenceOf(one.said, locale.value), to: one.link, severity: one.severity,
-    state: labelOf(one.nature, locale.value), tone: NATURE_TONES[one.nature.value],
+const rowOf = (one) => ({
+    key: one.id, name: sentenceOf(one.said, locale.value), to: one.link,
     about: [
-        props.site === null ? one.place.host : null, seen(one),
+        [inOneLine([labelOf(one.nature, locale.value), props.site === null ? one.place.host : null], locale.value), seen(one), one.state.value === 'open' ? null : labelOf(one.state, locale.value)].filter(Boolean).join('. '),
         one.asks_the_law ? t('strategy.presence.asksLaw') : null,
-        one.state.value === 'open' ? null : labelOf(one.state, locale.value),
     ],
-})));
+});
+/** How severe they are is said once, at the head of those it is true of. */
+const kindsOf = (rows) => SEVERITIES.map((severity) => ({ key: severity, name: t(`strategy.presence.severities.${severity}`), hue: SEVERITY_HUES[severity], open: severity === 'low', rows: rows.filter((one) => one.severity === severity).map(rowOf) }));
 </script>
 
 <template>
   <PresenceList :title="word('title')" :subtitle="word('subtitle')" :list="list" :filters="filters" :none="word('none')" :none-so="word('noneSo')" :opens-with="word('open')">
-    <RowList :rows="rows"><template #aside="{ row }"><SeverityChip :severity="row.severity" /></template></RowList>
+    <template #default="{ rows }"><RowsByKind :kinds="kindsOf(rows)" /></template>
   </PresenceList>
 </template>

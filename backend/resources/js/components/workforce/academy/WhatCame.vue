@@ -1,6 +1,10 @@
 <script setup>
-/* What was expected beside what came, and by how much they differ. A figure nobody has yet is said to be not known, never nought. */
+/*
+ * What was before, what was expected and what came, as bars on one scale: what was expected is hatched because it did not happen,
+ * what came is full. By how much they differ stands beside. A figure nobody has yet has no bar and is said to be not known, never nought.
+ */
 import { computed } from 'vue';
+import Stretch from '../../marks/Stretch.vue';
 import { amountOf, signOf } from '../../../lib/workforce/academy.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -19,24 +23,39 @@ const difference = computed(() => {
     return isShare ? tn('workforce.academy.lessons.points', Math.abs(Number(its.value)), { n: `\u2066${told}\u2069` }) : told;
 });
 const rows = computed(() => [
-    ...(props.short || !props.lesson.before ? [] : [['before', amountOf(props.lesson.before)]]), ['forecast', amountOf(props.lesson.forecast)], ['observed', amountOf(props.lesson.observed)], ['difference', difference.value],
-]);
+    ...(props.short || !props.lesson.before ? [] : [['before', props.lesson.before, 'rest']]), ['forecast', props.lesson.forecast, 'open'], ['observed', props.lesson.observed, 'full'],
+].map(([key, one, look]) => ({ key, look, value: amountOf(one), size: one ? Math.abs(Number(one.value)) : null })));
+const most = computed(() => Math.max(...rows.value.map(({ size }) => size ?? 0)));
+const shareOf = ({ size }) => (size === null || most.value === 0 ? 0 : Math.max(size === 0 ? 0 : 1.5, (size / most.value) * 100));
 </script>
 
 <template>
-  <dl class="came" :class="{ 'came--short': short }">
-    <div v-for="[key, value] in rows" :key="key" :class="`came__${key}`"><dt>{{ word(key) }}</dt><dd><bdi v-if="value" dir="auto">{{ value }}</bdi><span v-else>{{ word('notYet') }}</span></dd></div>
-  </dl>
+  <!-- In a line of a list it stands inside a button, where only runs of words may stand. -->
+  <span v-if="short" class="brief">
+    <span v-for="one in rows" :key="one.key" class="brief__one"><span>{{ word(one.key) }}</span><span class="brief__way" aria-hidden="true"><Stretch v-if="shareOf(one) > 0" :look="one.look" :round="4" :style="{ inlineSize: `${shareOf(one)}%`, blockSize: '100%' }" /></span><bdi v-if="one.value" dir="auto">{{ one.value }}</bdi><span v-else>{{ word('notYet') }}</span></span>
+    <span v-if="difference" class="sr-only">{{ word('difference') }} {{ difference }}</span>
+  </span>
+  <div v-else class="came">
+    <dl class="came__bars">
+      <div v-for="one in rows" :key="one.key"><dt>{{ word(one.key) }}</dt><dd><span class="came__way" aria-hidden="true"><Stretch v-if="shareOf(one) > 0" :look="one.look" :round="10" :style="{ inlineSize: `${shareOf(one)}%`, blockSize: '100%' }" /></span><bdi v-if="one.value" dir="auto">{{ one.value }}</bdi><span v-else class="came__none">{{ word('notYet') }}</span></dd></div>
+    </dl>
+    <dl class="came__apart"><div><dt>{{ word('difference') }}</dt><dd><bdi v-if="difference" dir="auto">{{ difference }}</bdi><span v-else class="came__none">{{ word('notYet') }}</span></dd></div></dl>
+  </div>
 </template>
 
 <style scoped>
-.came { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-3) var(--space-5); margin: 0; }
-.came dt { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.came dd { margin: 0; font-size: var(--type-3); line-height: var(--leading-body); font-weight: 500; font-variant-numeric: tabular-nums; }
-.came dd span { font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
-.came--short { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1) var(--space-3); }
-.came--short dd { font-size: var(--type-1); }
-.came dd bdi { white-space: nowrap; }
-.came--short dd { overflow-wrap: anywhere; }
-@media (max-width: 420px) { .came--short { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.came { container-type: inline-size; display: grid; gap: var(--space-4); }
+.came dl, .came dd { margin: 0; }
+.came__bars { display: grid; gap: var(--space-3); }
+.came dt { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.came__bars dd { display: grid; grid-template-columns: minmax(0, 1fr) minmax(7.5rem, auto); align-items: center; gap: var(--space-4); }
+.came__way { display: block; block-size: 34px; }
+.came bdi { font-size: var(--type-3); font-weight: var(--weight-name); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.came__none { font-size: var(--type-1); color: var(--text-3); }
+.came__apart bdi { font-size: var(--figure-middle); font-weight: var(--weight-lead); }
+@container (min-width: 44rem) { .came__bars > div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-items: center; } }
+.brief { display: grid; gap: 3px; font-size: var(--type-0); color: var(--text-3); }
+.brief__one { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) minmax(5rem, auto); align-items: center; gap: var(--space-2); }
+.brief__way { display: block; block-size: 10px; }
+.brief bdi { color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
 </style>

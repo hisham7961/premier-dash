@@ -1,18 +1,21 @@
 <script setup>
 /*
- * The posted entries behind one part of a line, as Odoo has them: in the currency of the company they
- * are in, and of the days that part is of.
+ * The posted entries behind one part of a line, as Odoo has them: in the currency of the company they are in, and of the days that part is
+ * of. What they come to leads, and beside it the way that amount went into the report: at which rate, and which share of it.
  */
 import { computed, watch } from 'vue';
 import OpenableName from '../../components/OpenableName.vue';
 import DataTable from '../../components/DataTable.vue';
-import FactList from '../../components/legal/FactList.vue';
 import GroupPage from '../../components/consolidation/GroupPage.vue';
 import GroupRecord from '../../components/consolidation/GroupRecord.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
+import LeadArea from '../../components/layout/LeadArea.vue';
 import MoneyText from '../../components/MoneyText.vue';
+import FigureText from '../../components/ui/FigureText.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import TablePager from '../../components/TablePager.vue';
+import Tile from '../../components/layout/Tile.vue';
 import { figure, isolateFigures } from '../../components/figureText.js';
 import { consolidation as api } from '../../api/endpoints.js';
 import { asWritten } from '../../lib/bilingual.js';
@@ -46,13 +49,11 @@ const span = computed(() => (meta.value.from === null
     ? word('upTo', { on: formatDate(meta.value.to, locale.value) })
     : formatDateRange(meta.value.from, meta.value.to, locale.value)));
 const amount = (metric) => (isAvailable(metric) ? figure(formatDecimal(metric.value, { decimals: metric.decimals, locale: locale.value }), metric.currency) : null);
-const facts = computed(() => [
-    { key: 'company', label: word('company'), value: of.value.company?.name },
-    { key: 'span', label: word('span'), value: span.value, sentence: true },
-    { key: 'rate', label: word('rate'), value: of.value.rate, note: said(of.value.basis, locale.value) },
-    { key: 'share', label: word('share'), value: of.value.share ? formatPercent(of.value.share, { locale: locale.value, decimals: decimalsOf(of.value.share, 0) }) : null },
-    { key: 'amount', label: word('amount'), value: amount(of.value.amount) ?? t('metric.unavailable') },
-]);
+/** How the amount went into the report. A rate of one and the whole of it change nothing, and are not said. */
+const way = computed(() => [
+    { key: 'rate', label: word('rate'), value: Number(of.value.rate) === 1 && !of.value.basis ? null : of.value.rate, note: said(of.value.basis, locale.value) },
+    { key: 'share', label: word('share'), value: of.value.share && Number(of.value.share) !== 100 ? formatPercent(of.value.share, { locale: locale.value, decimals: decimalsOf(of.value.share, 0) }) : null },
+].filter(({ value, note }) => value || note));
 
 const columns = computed(() => [
     { key: 'on', label: word('on'), nowrap: true },
@@ -70,12 +71,19 @@ const subtitle = computed(() => (listed.data.value ? formatFacts([said(meta.valu
   <GroupPage :title="title" :subtitle="subtitle">
     <StateBlock v-if="hasNone" state="empty" :title="word('none')" :body="refusalsOf(listed.error.value, t, locale)[0]" />
     <GroupRecord v-else :resource="listed" :rows="8">
-      <LeadFigure :label="word('lead')" :metric="meta.net">
-        <template #answer><p v-if="!meta.agrees && isAvailable(of.local)" class="moved">{{ isolateFigures(word('moved', { amount: amount(of.local) })) }}</p></template>
-        <FactList :facts="facts" />
-      </LeadFigure>
+      <LeadArea :label="word('lead')" :period="span" :metric="meta.net" :finding="of.company?.name">
+        <p v-if="!meta.agrees && isAvailable(of.local)" class="moved">{{ isolateFigures(word('moved', { amount: amount(of.local) })) }}</p>
+        <template #beside>
+          <Tile hue="violet" class="into" :wide="4" :title="word('amount')">
+            <dl v-if="way.length > 0" class="way">
+              <div v-for="one in way" :key="one.key"><dt>{{ one.label }}</dt><dd><b v-if="one.value" class="num">{{ one.value }}</b><small v-if="one.note">{{ one.note }}</small></dd></div>
+            </dl>
+            <template #foot><FigureText class="way__sum big" :metric="of.amount" /></template>
+          </Tile>
+        </template>
+      </LeadArea>
 
-      <div class="framed">
+      <Sheet :title="t('consolidation.part.entries')"><SheetPart flush>
         <DataTable :columns="columns" :rows="listed.data.value.data" :empty-text="word('noEntries')">
           <template #cell-on="{ value }"><span class="figures">{{ formatDate(value, locale) }}</span></template>
           <template #cell-entry="{ row }">
@@ -89,18 +97,22 @@ const subtitle = computed(() => (listed.data.value ? formatFacts([said(meta.valu
             <span v-else />
           </template>
         </DataTable>
-      </div>
+      </SheetPart></Sheet>
       <TablePager v-if="meta.last_page > 1" :meta="meta" :per-page-options="[meta.per_page]" @page="set({ page: $event })" />
     </GroupRecord>
   </GroupPage>
 </template>
 
 <style scoped>
-.moved { margin: var(--space-2) 0 0; max-width: 34rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--warning-text); }
-.open { font-weight: 500; color: var(--brand-ink); text-decoration: none; }
-.open:hover { text-decoration: underline; }
-.aside { display: block; font-size: var(--type-0); font-weight: 400; color: var(--text-muted); }
-@media (min-width: 641px) {
-    .framed { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
-}
+.moved { margin: var(--space-3) 0 0; max-inline-size: 60ch; font-size: var(--type-2); line-height: var(--leading-body); color: var(--watch); }
+.open { color: inherit; font-weight: var(--weight-name); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; }
+.open:hover { text-decoration-color: currentcolor; }
+.aside { display: block; font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
+.into { block-size: 100%; }
+.way { display: grid; gap: var(--space-3); margin: 0; }
+.way > div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+.way dt { font-size: var(--type-1); }
+.way dd { display: grid; margin: 0; text-align: end; font-size: var(--type-2); }
+.way small { font-size: var(--type-1); }
+.way__sum { font-size: var(--type-5); font-weight: var(--weight-lead); }
 </style>

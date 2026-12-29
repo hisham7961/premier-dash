@@ -30,7 +30,8 @@ onBeforeUnmount(() => clearTimeout(timer));
 </template>
 
 <style scoped>
-.waiting { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+/* A column and not a grid: a tile by itself would ask for its twelve columns here. */
+.waiting { display: flex; flex-direction: column; gap: var(--space-2); }
 .waiting__word { margin: 0; color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
 .waiting__word:empty { display: none; }
 .waiting__lead { min-block-size: 340px; }
