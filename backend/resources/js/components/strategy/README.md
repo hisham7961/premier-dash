@@ -41,6 +41,10 @@ What is null is shown as not known. Texts of a page are handed over translated.
 | `CenterFigure` | `label, figure, lead, source, as-of, stale` | One figure with its days. `lead` for the one a page is about |
 | `TowerCard` | `card, asks, line` | One matter that leads elsewhere: its count, title, state, a sentence and `asks`, the question it answers. `line` for what is watched or stands as it is: a dot in the hue of its state and its count at the end |
 | `ScoreCard` | `title, score, name-of(key), confidence, as-of, stale` | A score with its parts, and the reason when there is none |
+| `ScoreRose` | `title, score, name-of(key), confidence, notes, none, grips`; slots `part="{ part }"`, `acts`, default | A score that leads its page: a petal for each part, hatched where nobody knows it |
+| `BesideLanes` | `parties` of `{ key, name, isOurs }`, `measures` of `{ key, label, note, values: { [party]: { at, words, why } } }` | Ours beside theirs by the same measures: a lane each on one scale, ours heavy. What is the same for all, or known of nobody, is one line |
+| `RowsByKind` | `kinds` of `{ key, name, means, hue, open, rows }`; the slots of `RowList` | Rows that fall into a few kinds, each said once at the head of its own |
+| `SaidRecord` | `kind, hue, said, quoted, line, open`; slots default, `acts`, `beside`, `under` | One record that is a sentence: large, with one quiet line of where it comes from, and beside it what it rests on |
 | `StatementList` | `rows` of `{ key, title, says, note }`, `evidence-at(row, fact)` (the address that answers); slot `acts` | What is known about something, line by line; two sayings that disagree stand side by side |
 | `FactValue` | `fact` | One value of a statement in a cell of one's own |
 | `EvidenceList` | `evidence, most`; slot `acts="{ one }"` | What an answer rests on, for and against, inside a page |

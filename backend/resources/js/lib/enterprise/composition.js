@@ -39,6 +39,20 @@ export function wayOf({ steps }) {
     return signs.has(1) ? 'parts' : 'falls';
 }
 
+const inBoth = (one) => (typeof one === 'object' ? { en: one?.said?.text ?? one?.text ?? '', ar: one?.said?.text_ar ?? one?.text_ar ?? one?.said?.text ?? one?.text ?? '' } : { en: String(one ?? ''), ar: String(one ?? '') });
+/** What a row is called on a picture: its first cell, and where rows share that name the words beside it as well. */
+function namesOf(block, rows) {
+    const [first, second] = block.columns.filter(({ type, key }, at) => at === 0 || (type === 'words' && key !== block.columns[0].key)).map(({ key }) => key);
+    const own = rows.map(({ cells }) => inBoth(cells[first]));
+    const isShared = new Set(own.map(({ en }) => en)).size < own.length && second !== undefined;
+
+    return rows.map(({ cells }, at) => {
+        const also = inBoth(cells[second]);
+
+        return isShared && also.en !== '' ? { text: `${own[at].en}, ${also.en}`, text_ar: `${own[at].ar}، ${also.ar}` } : cells[first]?.said ?? cells[first];
+    });
+}
+
 /** The first column of figures the server calls a main one, or the one that is named, over rows that stand on one scale; null where they do not, and where all are as long as each other. */
 export function barsOfTable(block, { by = null, most = 8 } = {}) {
     if (block.kind !== 'table') return null;
@@ -47,9 +61,9 @@ export function barsOfTable(block, { by = null, most = 8 } = {}) {
     const rows = block.rows.slice(0, most);
     const values = rows.map(({ cells }) => cells[column.key] ?? null).filter((one) => placeOf(one) !== null);
     if (values.length < 2 || values.some((one) => !isAlike(one, values[0])) || new Set(values.map(placeOf)).size === 1) return null;
-    const name = block.columns[0].key;
+    const names = namesOf(block, rows);
 
-    return { measure: column.title, bars: rows.map((row) => ({ key: row.key, title: row.cells[name]?.said ?? row.cells[name], value: row.cells[column.key] ?? { state: 'unavailable', value: null }, link: row.link, beside: null })) };
+    return { measure: column.title, bars: rows.map((row, at) => ({ key: row.key, title: names[at], value: row.cells[column.key] ?? { state: 'unavailable', value: null }, link: row.link, beside: null })) };
 }
 
 /** How the rows of a register stand, each state with how many and which: only where all of them are here, and where they do not all stand alike. */
@@ -154,7 +168,7 @@ export function composed(blocks, view) {
         const drawn = register.kind === 'table' && barsOfTable(register, { by: hint.by, most: 6 }) ? { kind: 'table', block: register, by: hint.by ?? null, most: 6 } : null;
         if (register.kind !== 'table' || register.rows.length < 3 || READ_ONE_BY_ONE.includes(`${view}/${register.key}`) || (stands === null && drawn === null && !hint.isCounted)) return { opening: null, rest: blocks };
 
-        return { opening: { register, needs, asks: full.find(({ key }) => key === hint.asks) ?? null, stands, drawing: stands ? null : drawn, isCounted: stands !== null || drawn === null || (register.all ?? register.rows.length) > 9 }, rest: blocks.filter((block) => block !== needs) };
+        return { opening: { register, needs, asks: full.find(({ key }) => key === hint.asks) ?? null, stands, drawing: stands ? null : drawn, isCounted: hint.isCounted ?? (stands !== null || drawn === null || (register.all ?? register.rows.length) > 9) }, rest: blocks.filter((block) => block !== needs) };
     }
     if (figures === null) return { opening: null, rest: blocks };
 

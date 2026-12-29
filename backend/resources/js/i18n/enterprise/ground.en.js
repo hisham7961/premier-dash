@@ -12,6 +12,8 @@ export default {
     order: 'Order',
     orderDown: '{column}: highest first',
     orderUp: '{column}: lowest first',
+    orderFrom: '{column}: A to Z',
+    orderBack: '{column}: Z to A',
     notKnownOf: 'Not known: {names}.',
     noneOf: 'None in: {names}.',
     ofThem: '{n} of {all}',
