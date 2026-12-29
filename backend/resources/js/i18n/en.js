@@ -14473,6 +14473,7 @@ export default {
     },
     insights: {
         checks: 'Checks',
+        eachCheck: 'Each check by name',
         clean: 'Nothing found',
         decide: 'Your decision',
         found: {

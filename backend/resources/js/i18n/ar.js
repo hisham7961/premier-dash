@@ -15088,6 +15088,7 @@ export default {
     },
     insights: {
         checks: 'الفحوص',
+        eachCheck: 'كل فحص باسمه',
         clean: 'لا شيء',
         decide: 'قرارك',
         found: {

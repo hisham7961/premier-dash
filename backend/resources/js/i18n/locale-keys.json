@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35324,
-    "web_count": 32542,
+    "count": 35325,
+    "web_count": 32543,
     "handset_count": 22613,
     "keys": [
         "abc.bandCount",
@@ -8215,6 +8215,7 @@
         "insights.decision.whenHint",
         "insights.decision.whenPrompt",
         "insights.decision.withdrawn",
+        "insights.eachCheck",
         "insights.figure.achievement_percent",
         "insights.figure.actual",
         "insights.figure.affected_figures",
