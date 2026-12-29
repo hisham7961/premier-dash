@@ -89,16 +89,11 @@ const statement = useResource((signal) =>
 
 const plan = computed(() => statement.data.value?.data ?? null);
 
-const OVER_SEVERAL_DAYS = {
-    minimum: { week: 'cashFlow.minimumInWeek', month: 'cashFlow.minimumInMonth' },
-    shortfall: { week: 'cashFlow.shortfallInWeek', month: 'cashFlow.shortfallInMonth' },
-};
-
 /** Nothing is known to have happened on the first day of a week or a month, which can lie before today. */
-const whenOf = (what, first) => {
+const lowestOn = (first) => {
     const grain = plan.value?.horizon?.grain;
 
-    return t(OVER_SEVERAL_DAYS[what][grain] ?? `cashFlow.${what}On`, {
+    return t({ week: 'cashFlow.minimumInWeek', month: 'cashFlow.minimumInMonth' }[grain] ?? 'cashFlow.minimumOn', {
         date: grain === 'month' ? formatBucket(first, grain, locale.value, { long: true }) : formatDate(first, locale.value),
     });
 };
@@ -215,10 +210,11 @@ const truncation = computed(() => (dropped.value > 0 ? tn('cashFlow.bucketsWitho
 }) : null));
 
 /**
- * The lowest balance leads, and under it stands the day cash goes under nothing, wherever the chain reached such a day. "It never falls below nothing" is a finding and needs a statement behind it: where the chain could not reach a lowest
+ * The day cash goes under nothing leads wherever the chain reached one, and the lowest balance stands under it; otherwise that balance leads. "It never falls below nothing" is a finding and needs a statement behind it: where the chain could not reach a lowest
  * balance the page says nothing of it.
  */
 const under = computed(() => plan.value?.first_shortfall ?? null);
+const underName = computed(() => t({ week: 'cashFlow.goesUnder.week', month: 'cashFlow.goesUnder.month' }[plan.value?.horizon?.grain] ?? 'cashFlow.goesUnder.day'));
 const dayOf = (first) => (plan.value?.horizon?.grain === 'month' ? formatBucket(first, 'month', locale.value, { long: true }) : formatDate(first, locale.value));
 const facts = computed(() => [
     { key: 'opening', label: t('cashFlow.openingTitle'), metric: plan.value.opening_cash },
@@ -277,18 +273,13 @@ watch([horizon, basis, scenario, supposedId, () => filters.currency], () => {
 
         <!--
             The three controls that change what the statement means, in the row where whose figures and which days are
-            asked everywhere else, with the server's own definition of each setting under them.
+            asked everywhere else. The server's own definition of each setting stands under the drawing it changes.
         -->
         <InBar place="scope">
             <SegmentedTabs v-model="horizon" :options="presets" :aria-label="t('cashFlow.horizonLabel')" />
             <SegmentedTabs v-model="basis" :options="bases" :aria-label="t('cashFlow.basisLabel')" />
             <SegmentedTabs v-if="scenarios.length" v-model="scenario" :options="scenarios" :aria-label="t('cashFlow.scenarioLabel')" />
         </InBar>
-        <NoteLine
-            v-if="meta?.basis_definition || meta?.scenario_definition"
-            class="meaning"
-            :notes="[bilingual(meta?.basis_definition), bilingual(meta?.scenario_definition)]"
-        />
 
         <AlertBanner v-if="notLaidIn.length > 0" :title="t('cashFlow.supposed.cannot')">
             <p v-for="reason in notLaidIn" :key="reason" class="definition">{{ isolateFigures(reason) }}</p>
@@ -313,20 +304,21 @@ watch([horizon, basis, scenario, supposedId, () => filters.currency], () => {
             />
 
             <!--
-                The answer to the screen's question on the drawing that answers it: how low cash goes, the day it goes under nothing, and
-                what carries it there. Beside its foot stands the period in which most goes out. The balance has a scale of its own and does
+                The answer to the screen's question on the drawing that answers it: the day cash goes under nothing, with how low it gets
+                after it. Where no such day was reached, how low it gets leads itself. Beside its foot stands the period in which most goes out. The balance has a scale of its own and does
                 not begin at nought; the drawing says so.
             -->
             <LeadArea
-                form="bay" across :reach="104" :rows="[500, 60]"
-                class="course" :label="t('cashFlow.minimumLabel')"
+                :form="heaviest ? 'bay' : null" across :reach="104" :rows="[500, 60]"
+                class="course" :class="{ 'course--day': under }" :label="under ? underName : t('cashFlow.minimumLabel')"
                 :period="t('cashFlow.throughTo', { date: formatDate(plan.horizon?.to, locale) })"
                 :metric="plan.minimum_cash"
+                :statement="under ? dayOf(under) : null"
                 :facts="facts"
             >
                 <template #change>
-                    <StatusChip v-if="under" tone="danger" :label="whenOf('shortfall', under)" />
-                    <span v-if="plan.minimum_on && plan.minimum_on !== under">{{ whenOf('minimum', plan.minimum_on) }}</span>
+                    <p v-if="under" class="low"><span>{{ t('cashFlow.minimumLabel') }}</span><b class="big"><FigureText :metric="plan.minimum_cash" reason /></b></p>
+                    <span v-if="plan.minimum_on && plan.minimum_on !== under">{{ lowestOn(plan.minimum_on) }}</span>
                     <StatusChip v-if="plan.shortfall_only_with_assumptions" tone="warning" :label="t('cashFlow.onlyWithAssumptions')" />
                     <StatusChip v-else-if="!under && plan.minimum_cash?.state === 'ok'" tone="positive" :label="t('cashFlow.noShortfall')" />
                 </template>
@@ -343,10 +335,10 @@ watch([horizon, basis, scenario, supposedId, () => filters.currency], () => {
                     :words="hasLine ? null : truncation"
                 />
                 <!--
-                    What the engine could not see, and what the opening figure is. As much as fits is in sight and the rest is one press
+                    What the engine could not see, what the opening figure is, and what the basis and the case that were chosen mean. As much as fits is in sight and the rest is one press
                     away; whoever hears the page hears every sentence of it.
                 -->
-                <template #foot><NoteLine :notes="[...warnings, bilingual(meta?.strata?.actual)]" marked /></template>
+                <template #foot><NoteLine :notes="[...warnings, bilingual(meta?.strata?.actual), bilingual(meta?.basis_definition), bilingual(meta?.scenario_definition)]" marked /></template>
                 <template v-if="heaviest" #beside="{ grips }">
                     <Tile hue="coral" class="most" :wide="4" :title="t('cashFlow.heaviest')" :period="dayOf(heaviest.bucket)" :grips="grips">
                         <p class="most__sum big"><FigureText :metric="heaviest.outflow" /></p>
@@ -410,6 +402,10 @@ watch([horizon, basis, scenario, supposedId, () => filters.currency], () => {
 </template>
 
 <style scoped>
+/* A day that leads is as large as a figure that does. */
+.course--day :deep(.area__figure--words) { max-width: none; font-size: clamp(var(--type-5), 5vw, var(--type-7)); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.low { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin: 0; font-size: var(--type-2); color: var(--text-2); }
+.low b { font-size: var(--type-5); font-weight: var(--weight-name); line-height: var(--leading-tight); color: var(--critical); }
 /* Held in a hand the figures around it stand two and two, so that the drawing is not far. */
 @media (max-width: 640px) {
     .course :deep(.area__facts) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
