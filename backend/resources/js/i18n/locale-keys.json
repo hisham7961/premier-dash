@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35203,
-    "web_count": 32480,
+    "count": 35204,
+    "web_count": 32481,
     "handset_count": 22574,
     "keys": [
         "abc.bandCount",
@@ -3706,6 +3706,7 @@
         "consolidation.line.title",
         "consolidation.line.total",
         "consolidation.line.what",
+        "consolidation.line.whole",
         "consolidation.matches.basis",
         "consolidation.matches.bought",
         "consolidation.matches.choose",
