@@ -20,19 +20,19 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 0 |
 | Phone sheets | 0 | 196 | 106 | 0 |
 | Phone pickers | 0 | 5 | 3 | 0 |
-| Parts | 1374 | 850 | 1547 | 0 |
+| Parts | 1374 | 850 | 1545 | 0 |
 | Tables | 33 | 0 | 22 | 0 |
 | Drawings | 16 | 10 | 24 | 0 |
-| All | 3139 | 1623 | 3330 | 3 |
+| All | 3139 | 1623 | 3328 | 3 |
 
 15 that the release before had and this one has not.
 
 | Center | Web | Phone | Parts | Open lines |
 |---|--:|--:|--:|--:|
 | Entrance (`entrance`) | 33 | 16 | 18 | 52 |
-| Dashboard and analysis (`dashboard`) | 36 | 34 | 154 | 163 |
+| Dashboard and analysis (`dashboard`) | 36 | 34 | 154 | 162 |
 | Forecasts and planning (`forecasts`) | 14 | 4 | 10 | 11 |
-| Finance (`finance`) | 55 | 21 | 51 | 79 |
+| Finance (`finance`) | 55 | 21 | 51 | 78 |
 | Treasury (`treasury`) | 10 | 2 | 13 | 6 |
 | Sales (`sales`) | 7 | 2 | 6 | 6 |
 | Customers (`customers`) | 8 | 2 | 4 | 4 |

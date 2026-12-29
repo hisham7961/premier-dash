@@ -152,3 +152,10 @@ test('a figure that is drawn on the lead has no block of its own beside it', () 
 
     assert.deepEqual(drawn.filter((key) => [...opening.beside, ...opening.strip, opening.signal].some((one) => one?.key === key)), []);
 });
+
+test('nought asks for nobody, even where a view names what would', () => {
+    const { opening } = composed([figures(tile('fresh', count(0)), tile('stale', count(1)), tile('never', count(0)))], 'integrations.sources_today');
+
+    assert.equal(opening.signal, null);
+    assert.deepEqual([opening.lead, ...opening.beside, ...opening.strip].map(({ key }) => key).sort(), ['fresh', 'never', 'stale']);
+});

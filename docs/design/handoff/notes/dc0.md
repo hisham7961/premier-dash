@@ -65,3 +65,6 @@ All twenty pages were built anew before this turn; none had its line. Each was l
 
 - RUN 52518350554: six pages as they stood before the mends (`found/dashboard-58ebb161`).
 - RUN 52528249477: the twelve dashboard pages after the mends.
+- RUN 52625026097: `closing-8f06914b`, `closing-ef57b977`, `dashboard-8febd5b5` are read and have their reasons. The job of `dashboards|explorer|reports|targets`
+  was stopped after half an hour with three openings done, so it said nothing of them.
+- RUN 52638985527: all twenty after the second turn, in five specifications.
