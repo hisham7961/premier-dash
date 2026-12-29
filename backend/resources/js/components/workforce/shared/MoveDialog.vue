@@ -29,6 +29,8 @@ const props = defineProps({
     given: { type: Object, default: () => ({}) },
     /** What speaks for it, where an advice led here: a sentence each. It stands beside the form and is the first word of its reason. */
     because: { type: Array, default: () => [] },
+    /** Who it is, where the page that opens it knows: `{ name, name_ar }`. The title has the name before the employee is read. */
+    who: { type: Object, default: null },
 });
 /** `done` once the server has done it, with its answer. */
 const emit = defineEmits(['close', 'done']);
@@ -61,7 +63,7 @@ const fields = computed(() => {
     ];
 
     return ({
-        [PLACE]: () => [choice('department_id', (read.data.value?.tree.departments ?? []).map((of) => ({ value: of.id, label: own(of) }))), choice('manager', others.value), choice('reviewer', others.value), choice('responsible', people.value), reason],
+        [PLACE]: () => [choice('department_id', (read.data.value?.tree.departments ?? []).map((of) => ({ value: of.id, label: own(of) })), { wide: true }), choice('manager', others.value), choice('reviewer', others.value), choice('responsible', people.value), reason],
         [PROMOTION]: () => [
             { key: 'title', type: 'both', label: word('field.title') }, choice('level', [1, 2, 3, 4].map((n) => ({ value: n, label: t(`workforce.parts.level.names.${n}`) })), { hint: word('levelHint') }),
             ...(one.value?.department && !one.value.leads.some(({ id }) => id === one.value.department.id) ? [{ key: 'leads', type: 'yes_no', label: word('field.leads', { name: asWritten(own(one.value.department)) }) }] : []), reason,
@@ -120,11 +122,24 @@ const foreseen = useWorkforceResource((ask) => ask(`/deployments/${props.deploym
 });
 const back = computed(() => (one.value?.state === 'suspended' && ['active', 'limited'].includes(props.to) ? 'back' : null));
 const kind = computed(() => back.value ?? (['suspended', 'retired', 'draft', PLACE, PROMOTION, TRANSFER].includes(props.to) ? props.to : 'other'));
+
+/** Who goes where, as far as it is chosen: the title follows the box that decides. */
+const title = computed(() => {
+    const name = asWritten(own(one.value ?? props.who ?? {}) ?? '');
+    const from = asWritten(own(one.value?.department ?? {}) ?? '');
+    const chosen = (key) => fields.value.find((field) => field.key === key)?.options.find(({ value }) => String(value) === String(values.value[key] ?? ''))?.label;
+    if (props.to === TRANSFER && chosen('office_id')) return word('title.transferTo', { name, to: asWritten(chosen('office_id')) });
+    if (props.to !== PLACE || one.value === null) return word(`title.${kind.value}`, { name });
+    const to = String(values.value.department_id ?? '') === String(held.value.department_id ?? '') ? null : chosen('department_id');
+    if (!to) return from ? word('title.placeFrom', { name, from }) : word('title.place', { name });
+
+    return word(from ? 'title.placeFromTo' : 'title.placeTo', { name, from, to: asWritten(to) });
+});
 </script>
 
 <template>
   <ActDialog
-    open size="lg" :danger="to === 'retired'" :title="word(`title.${kind}`, { name: asWritten(own(one) ?? '') })" :body="word(`body.${kind}`)" :action="word(`act.${kind}`)"
+    open size="lg" :danger="to === 'retired'" :title="title" :body="word(`body.${kind}`)" :action="word(`act.${kind}`)"
     :busy="busy" :disabled="one === null" :refusals="[...refusals, ...left]" @close="$emit('close')" @done="submit"
   >
     <ResourceState :resource="read" :rows="3">

@@ -50,8 +50,8 @@ function requestedNames() {
                 }
             });
 
-            // `<MetricTile … icon="…">` passes its value straight on. The tag spans several lines, so it is matched whole.
-            for (const [element] of source.matchAll(/<MetricTile[\s\S]*?\/?>/g)) {
+            // `<MetricTile … icon="…">` and `<UiButton … icon="…">` pass their value straight on. The tag spans several lines, so it is matched whole.
+            for (const [element] of source.matchAll(/<(?:MetricTile|UiButton)\b(?:"[^"]*"|[^">])*>/g)) {
                 const named = /\sicon="([^"]+)"/.exec(element);
                 if (!named) continue;
                 const before = source.slice(0, source.indexOf(element));

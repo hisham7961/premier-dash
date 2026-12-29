@@ -140,6 +140,66 @@
             "page": "workforce\\.exercises",
             "what": "^(POST|PUT) /workforce/offices/1/academy/exercises(/2)?(/act)?\\?",
             "why": "Setting an exercise opens its first step, the skill, and the tour goes on from there: it writes the form of an exercise once, in that place, so the form of a change is sent as it stood, and the acts follow the draft it wrote. Approving the exercise that waited by hand sends the same as before and it is in use after."
+        },
+        {
+            "page": "workforce\\.(skillReviews)",
+            "what": "^\"?(اقرأها|أغلق|Read it|Close): ",
+            "why": "A skill opens beside the list by a press on its row, which is called by the name of the skill, so there is no button to open and none to close it."
+        },
+        {
+            "page": "workforce\\.(skillReviews)",
+            "what": "^(تنتظر المراجعة|Waits for review)$",
+            "why": "Everything in this list waits for a review, and the list is called so; a mark stands only where one was turned off or did not pass."
+        },
+        {
+            "page": "workforce\\.(skillReviews)",
+            "what": "^(نوع العقد|أي تسجيل|ما يُقرأ بصوت|Which contract|Which recording|What is to be read aloud|Kind of contract).*(الشركات|شركات|several)$",
+            "why": "What a skill takes are signs at the way through it, one for each, in the skill that is read beside the list."
+        },
+        {
+            "page": "workforce\\.(skillReviews)",
+            "what": "^(1 \"(الإصدار|Version)|2026-12-0\\d \"|09:00 \"|\"(قرأتها|I have read it)\").* 3 times before and 1 now$",
+            "why": "One skill is read at a time beside the list, and its version, its check and its tick stand there once."
+        },
+        {
+            "page": "workforce\\.(skills)",
+            "what": "^(the column \"(المهارة|في هذا المكتب|Skill|In this office)\" of the table|workforce\\.skills\\.shelves\\.connected$|(تقرأ فقط|Only reads)$)",
+            "why": "The skills of a shelf are pieces side by side and no table. What all of a shelf have in common stands once above them, what is particular with the skill."
+        },
+        {
+            "page": "workforce\\.(skills)",
+            "what": "^\"(القسم|تترك|Department|Leaves behind)\" \\(choice\\)$",
+            "why": "On a handset the search stands alone, and what else narrows the library lies in the sheet behind the sign beside it."
+        },
+        {
+            "page": "workforce\\.(skills)",
+            "what": "^\"(عرض الكل \\(\\d\\)|عرض أقل|Show all \\d)\", 6 times before and 4 now$|^\"a row\" to /workforce/skills/",
+            "why": "Every shelf that holds more than it shows still has this button, one for each shelf, and the count is of the times the tour met it. A skill is opened by its name."
+        },
+        {
+            "page": "workforce\\.(lesson)",
+            "what": "^POST /workforce/offices/1/academy/lessons/2/act.*\"act\":\"end\"",
+            "why": "Ending a lesson is asked in the same dialog and sent to the same address; the tour did not come to the last button of the row."
+        },
+        {
+            "page": "workforce\\.(lessons)",
+            "what": "^\"(Reminding by telephone before by letter|[^\"]*)\" to /workforce/lessons/\\d+$",
+            "why": "A row opens its lesson beside the list, and the round sign of the lesson leads to its page."
+        },
+        {
+            "page": "workforce\\.(studio\\.templates)",
+            "what": "^(لم يُغلق أي قالب|No template was closed)\\.?$",
+            "why": "It is said in the tab of the closed ones as before; the tour looked while the answer was on its way."
+        },
+        {
+            "page": "workforce\\.(rooms\\.arrange)",
+            "what": "^(التخلص من المسودة؟|يضيع كل ما غيّرته منذ بدأتها.*|نشر المكتب|تصبح المسودة هي المكتب للجميع فوراً\\.|يبقى كل شخص في مقعده\\.|ما تغيّر ولماذا، لقائمة النسخ\\.)$|^\"ملاحظة\" \\(text\\)$|^\"(تخلّص من المسودة|انشر)\", 2 times before and 1 now$",
+            "why": "Publishing and dropping the draft ask in the same dialogs with the same words. The tour did not reach their buttons while the model of the office was still being built."
+        },
+        {
+            "page": "workforce\\.(rooms\\.arrange)",
+            "what": "^(لم يُفتح مكتب .* بعد|افتح مكتباً لها من الإعدادات.*)$|/workforce/settings was called \"فتح الإعدادات\"",
+            "why": "An office that was never opened says so on every page of the centre, with the way to the settings; the tour stood in an office that is open the second time."
         }
     ]
 }

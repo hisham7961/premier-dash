@@ -4,12 +4,14 @@
  *
  *   node tools/screens/access.mjs --axe=/path/axe-core/axe.min.js --port=8590 --tokens=/path/tokens.json [--as=owner] [--corners=ar-dark-1440,en-light-390] /legal /finance …
  *   … --pages=FILE     addresses one a line
+ *   … --now=2026-12-30T06:00:00Z   the day of the world that is shown
  *   … --press='.bar__map'   presses this before it looks, for a dialog
  *
  * Axe is no part of the product and is fetched by whoever runs this. It prints each kind once, with how often, where first, and on how many pages.
  */
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
+import { onThatDay } from './looks/day.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, other) => args.find((one) => one.startsWith(`--${name}=`))?.slice(name.length + 3) ?? other;
@@ -25,6 +27,7 @@ const isThere = () => Boolean(document.querySelector('main, form')?.innerText.tr
 for (const corner of opt('corners', 'ar-dark-1440').split(',')) {
     const [locale, theme, width] = corner.split('-');
     const context = await browser.newContext({ bypassCSP: true, locale, reducedMotion: 'reduce', viewport: { width: Number(width), height: Number(width) < 600 ? 844 : 900 }, hasTouch: Number(width) < 600 });
+    if (opt('now')) await context.addInitScript({ content: onThatDay(opt('now')) });
     await context.addInitScript(({ token, locale: language, theme: ground }) => {
         sessionStorage.setItem('premier.token', token); localStorage.setItem('premier.locale', language); localStorage.setItem('premier.theme', ground);
     }, { token: tokens[opt('as', 'owner')], locale, theme });

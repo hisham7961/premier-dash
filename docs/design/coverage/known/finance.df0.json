@@ -160,6 +160,16 @@
       "page": "consolidation\\.matches",
       "what": "^GET /finance/consolidation/groups/\\d+/matches(/alone)?\\?\\S*(state=refused|company_id=\\d+&state=candidate|from=\\d{4}-\\d\\d-\\d\\d&to=\\d{4}-\\d\\d-\\d\\d), by a press$|^POST /finance/consolidation/groups/\\d+/matches/\\d+/decision\\?\\S* with \\{\"seen_digest\":\"[0-9a-f]+\",\"state\":\"verified\"\\}$",
       "why": "The states of the pairs are choices over the list, each with its count: the pairs that were refused, the documents without a pair between two days and the pairs of one company are asked of the server from there, and a pair is verified by the act beside the one that is read."
+    },
+    {
+      "page": "consolidation\\.group",
+      "what": "the column \"(Period|الفترة)\" of the table \"(Latest reports|أحدث التقارير)\"",
+      "why": "The latest reports lie on a line of time: the days of each are where its bar begins and ends, and stand in words beside it."
+    },
+    {
+      "page": "invoices",
+      "what": "^\"?(Invoice|Customer|Total)\"? \\(button\\)|^\"(Invoice|Customer|Total)\" is \"Customer |^\"All\" \\(choice\\)",
+      "why": "On a phone the heads of the table that turned the order are one field of the bar, with the arrow beside it, and a row is a press that opens the document. The choices of type and payment stand behind the button of the bar, with all of them as the first of each."
     }
   ]
 }

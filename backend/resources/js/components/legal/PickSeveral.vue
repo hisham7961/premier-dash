@@ -9,6 +9,7 @@ import { computed, ref, useId } from 'vue';
 import { nameIn } from '../../lib/legalRisk.js';
 import { useI18n } from '../../i18n/index.js';
 import UiIcon from '../UiIcon.vue';
+import UiSelect from '../UiSelect.vue';
 
 const props = defineProps({
     id: { type: String, required: true },
@@ -26,8 +27,6 @@ const list = useId();
 const typed = ref('');
 
 const left = computed(() => props.options.filter(({ value }) => !chosen.value.includes(value)));
-const groups = computed(() => [...new Set(left.value.map(({ group }) => group ?? null))]
-    .map((name) => ({ name, options: left.value.filter(({ group }) => (group ?? null) === name) })));
 const named = (value) => props.options.find((one) => one.value === value)?.label ?? value;
 
 function take(value) {
@@ -41,10 +40,10 @@ function takeWords() {
     typed.value = '';
 }
 
-function choose(event) {
-    const [picked] = left.value.filter(({ value }) => String(value) === event.target.value);
+/** The list stands at its question again after each: what was taken is above it, and out of it. */
+function choose(value) {
+    const picked = left.value.find((one) => String(one.value) === String(value));
     if (picked) take(picked.value);
-    event.target.value = '';
 }
 
 const drop = (value) => { chosen.value = chosen.value.filter((one) => one !== value); };
@@ -64,13 +63,7 @@ const drop = (value) => { chosen.value = chosen.value.filter((one) => one !== va
       <input :id="id" v-model="typed" type="text" :dir="typed === '' ? null : 'auto'" autocomplete="off" class="pick__box" :list="list" :placeholder="t('legal.form.addWord')" @change="takeWords" @keydown.enter.prevent="takeWords" />
       <datalist :id="list"><option v-for="one in left" :key="one.value" :value="one.label" /></datalist>
     </template>
-    <select v-else :id="id" class="pick__box" @change="choose">
-      <option value="">{{ t(chosen.length > 0 ? 'legal.form.addAnother' : 'legal.frame.choose') }}</option>
-      <template v-for="group in groups" :key="group.name ?? ''">
-        <optgroup v-if="group.name" :label="group.name"><option v-for="one in group.options" :key="one.value" :value="one.value">{{ one.label }}</option></optgroup>
-        <template v-else><option v-for="one in group.options" :key="one.value" :value="one.value">{{ one.label }}</option></template>
-      </template>
-    </select>
+    <UiSelect v-else :id="id" model-value="" :options="left" :placeholder="t(chosen.length > 0 ? 'legal.form.addAnother' : 'legal.frame.choose')" :disabled="left.length === 0" @update:model-value="choose" />
   </div>
 </template>
 

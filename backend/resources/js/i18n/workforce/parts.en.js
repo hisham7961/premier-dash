@@ -92,7 +92,7 @@ export default {
     worksOn: { title: 'AI employees on this', inHand: 'In the hands of the AI workforce', openWork: 'Open the work', openResult: 'Open the result' },
     move: {
         title: {
-            place: 'Another place for {name}', promotion: 'Promote {name}', transfer: 'End the work of {name} here and move it to another company', suspended: 'Pause {name}', retired: 'Retire {name}',
+            place: 'Another place for {name}', placeFrom: '{name} moves out of {from}', placeTo: '{name} moves to {to}', placeFromTo: '{name} moves from {from} to {to}', transferTo: '{name} ends here and moves to {to}', promotion: 'Promote {name}', transfer: 'End the work of {name} here and move it to another company', suspended: 'Pause {name}', retired: 'Retire {name}',
             back: 'Bring {name} back to work', draft: 'Bring {name} back as a draft', other: 'Move {name} on',
         },
         body: {

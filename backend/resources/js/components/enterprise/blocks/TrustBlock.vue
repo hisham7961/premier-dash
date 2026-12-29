@@ -6,9 +6,5 @@ defineProps({ block: { type: Object, required: true }, companies: { type: Array,
 </script>
 
 <template>
-  <div class="trust"><SourcesCovered :sources="block.sources" :companies="companies" /></div>
+  <SourcesCovered :sources="block.sources" :companies="companies" />
 </template>
-
-<style scoped>
-.trust { }
-</style>

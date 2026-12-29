@@ -57,5 +57,7 @@ const change = computed(() => {
 <style scoped>
 .note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .chart, .days { margin-block-start: var(--space-3); }
+/* The course lies on the piece itself. */
+.chart { --box-ground: none; --box-inset: 0; }
 .more { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

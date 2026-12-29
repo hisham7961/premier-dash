@@ -277,6 +277,7 @@ export default {
         isParty: 'It is in the list and waits there.',
     },
     score: {
+        lastSays: 'the last score worked out, of 100, on {day}',
         lowest: 'The part that stands lowest',
         subtitle: 'One figure for how we stand on the web, worked out from six parts. It is neither sales nor what people think of us.',
         title: 'Digital brand score',

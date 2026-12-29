@@ -17,6 +17,8 @@ export default {
     notKnownOf: 'Not known: {names}.',
     noneOf: 'None in: {names}.',
     ofThem: '{n} of {all}',
+    notYetSteps: 'Not reached yet: {steps} and what follows.',
+    ofGoal: 'of {goal}',
     rowByRow: 'Row by row',
     step: 'Step',
     slow: 'The figures are still being gathered. This takes longer than usual.',

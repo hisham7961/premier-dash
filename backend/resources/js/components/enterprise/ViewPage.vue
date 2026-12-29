@@ -26,6 +26,7 @@ import ViewFile from './ViewFile.vue';
 import ViewFilters from './ViewFilters.vue';
 import ViewOpening from './opening/ViewOpening.vue';
 import WaitingOpening from './opening/WaitingOpening.vue';
+import { OPENINGS } from '../../lib/enterprise/matters.js';
 import { composed, inRows } from '../../lib/enterprise/composition.js';
 import { isolateFigures } from '../figureText.js';
 import { holdsNothing } from '../../lib/enterprise/blocks.js';
@@ -89,7 +90,7 @@ const split = computed(() => {
 });
 const under = computed(() => (split.value === null ? blocks.value.filter((block) => block !== ways.value && block !== only.value) : blocks.value.filter((block) => block !== split.value.now && block !== split.value.said)));
 /** What leads the view, and what follows it. */
-const set = computed(() => (split.value === null ? composed(under.value, props.view) : { opening: null, rest: under.value }));
+const set = computed(() => (split.value === null && only.value === null ? composed(under.value, props.view) : { opening: null, rest: under.value }));
 const rows = computed(() => inRows(set.value.rest));
 /** Where no opening stands over the parts, the first of them leads. */
 const isFirst = (block) => split.value === null && !isSilent.value && set.value.opening === null && block === rows.value[0]?.[0];
@@ -97,7 +98,13 @@ const isFirst = (block) => split.value === null && !isSilent.value && set.value.
 const full = computed(() => blocks.value.filter((block) => !holdsNothing(block)));
 const isBare = computed(() => split.value === null && full.value.every(({ kind }) => kind === 'leads'));
 /** A sentence or two in the place of an answer: what is so is then said large, and not in a line at the head of an empty page. */
-const only = computed(() => (split.value === null && full.value.some(({ kind }) => kind === 'said') && full.value.every(({ kind }) => ['said', 'leads'].includes(kind)) && full.value.filter(({ kind }) => kind === 'said').length === 1 ? full.value.find(({ kind }) => kind === 'said') : null));
+const only = computed(() => {
+    const said = full.value.filter(({ kind }) => kind === 'said');
+    const spoken = said.find(({ key }) => key === OPENINGS[props.view]?.isSaidFirst);
+    if (split.value !== null || spoken) return spoken ?? null;
+
+    return said.length === 1 && full.value.every(({ kind }) => ['said', 'leads'].includes(kind)) ? said[0] : null;
+});
 const isSilent = computed(() => isBare.value || only.value !== null || ['empty', 'unavailable', 'withheld'].includes(told.value.state));
 const ways = computed(() => (isSilent.value ? blocks.value.find(({ kind, leads }) => kind === 'leads' && leads.length > 0) ?? null : null));
 const hasFile = computed(() => told.value.view.is_exported && !['empty', 'unavailable', 'withheld'].includes(told.value.state));

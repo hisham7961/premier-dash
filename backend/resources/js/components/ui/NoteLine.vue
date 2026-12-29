@@ -20,6 +20,8 @@ const props = defineProps({
     /** Sentences, each once, or whatever the slot draws. What a payload did not send is skipped. */
     notes: { type: Array, required: true },
     marked: { type: Boolean, default: false },
+    /** How many lines it may take where there is room. */
+    most: { type: Number, default: 4 },
 });
 defineSlots();
 
@@ -38,7 +40,7 @@ function measure() {
     // All of them are laid out for the measuring, and nothing of it is painted.
     box.classList.add('note__lines--all');
     const top = box.getBoundingClientRect().top;
-    const most = (box.clientWidth >= 560 ? 4 : 2) * Number.parseFloat(getComputedStyle(box).lineHeight) + 4;
+    const most = (box.clientWidth >= 560 ? props.most : 2) * Number.parseFloat(getComputedStyle(box).lineHeight) + 4;
     const fit = [...box.children].filter((one) => one.tagName === 'P').findIndex((one) => one.getBoundingClientRect().bottom - top > most);
     box.classList.remove('note__lines--all');
     room.value = fit === -1 ? Infinity : Math.max(1, fit);

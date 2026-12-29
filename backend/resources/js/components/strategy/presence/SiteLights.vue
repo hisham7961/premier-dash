@@ -43,10 +43,10 @@ const drawn = computed(() => props.sites.map((one) => {
 .site__share { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .is-down .site__share { color: var(--coral-ink); }
 .site__says, .site__host, .site__about { color: var(--text-3); overflow-wrap: anywhere; }
-.site__lights { display: flex; gap: var(--space-1); align-items: end; block-size: 74px; margin-block: var(--space-3) var(--space-4); }
-.site__lights i { flex: 0 1 20px; block-size: 100%; border-radius: 10px; }
+.site__lights { display: flex; gap: var(--space-1); align-items: end; block-size: 118px; margin-block: var(--space-3) var(--space-4); }
+.site__lights i { flex: 0 1 28px; block-size: 100%; border-radius: 14px; }
 .site__lights .is-lit { background: linear-gradient(var(--teal-lit), var(--teal-deep)); }
-.site__lights .is-out { block-size: 34%; background: var(--coral-hue); }
+.site__lights .is-out { block-size: 28px; background: var(--coral-hue); }
 .site__lights .is-open { background: repeating-linear-gradient(135deg, var(--text-3) 0 1.5px, transparent 1.5px 6px); }
 .site__name { color: var(--text); font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); text-decoration: none; overflow-wrap: anywhere; }
 .site__name:hover { text-decoration: underline; }
@@ -54,5 +54,15 @@ const drawn = computed(() => props.sites.map((one) => {
 .site__open > span { display: flex; flex-wrap: wrap; gap: var(--space-1); min-block-size: 11px; }
 .site__open i { inline-size: 11px; block-size: 11px; border-radius: var(--corner-pill); background: var(--rest-lit); }
 .site__open i:first-child { background: var(--hue); }
-@media (max-width: 560px) { .sites { grid-template-columns: minmax(0, 1fr); } .site__lights { block-size: 44px; } }
+/* On a phone the lights stand beside the figure they add up to, and the site is told under both. */
+@media (max-width: 560px) {
+    .sites { grid-template-columns: minmax(0, 1fr); }
+    .site { grid-template-columns: 6rem minmax(0, 1fr); }
+    .site > :not(.site__share, .site__says, .site__lights) { grid-column: 1 / -1; }
+    .site__share { align-self: end; }
+    .site__says { grid-area: 2 / 1; }
+    .site__lights { grid-area: 1 / 2 / 3 / 3; justify-content: end; block-size: 60px; margin-block: 0 var(--space-3); }
+    .site__lights i { flex-basis: 20px; }
+    .site__lights .is-out { block-size: 20px; }
+}
 </style>

@@ -4,7 +4,7 @@ import test from 'node:test';
 import { OPENINGS, READ_ONE_BY_ONE, hueOfFigure } from './matters.js';
 
 globalThis.window = {};
-const { barsOfTable, byCurrency, comesOut, composed, standsOf, wayOf } = await import('./composition.js');
+const { askedOf, bandsOf, barsOfTable, byCurrency, comesOut, composed, pointsOf, standsOf, stepsOfTable, wayOf, wovenOf } = await import('./composition.js');
 
 const said = (text) => ({ key: text, text, text_ar: text });
 const money = (value, currency = 'KWD') => ({ state: 'ok', value, currency, decimals: 3 });
@@ -93,4 +93,62 @@ test('rows that share a name are told apart on a picture by the words beside it'
     const names = (rows) => barsOfTable(block(rows)).bars.map(({ title }) => title.text);
     assert.deepEqual(names([row('a', 'Order', 'Paid to sent', 3), row('b', 'Order', 'Sent to there', 5)]), ['Order, Paid to sent', 'Order, Sent to there']);
     assert.deepEqual(names([row('a', 'Order', 'Paid to sent', 3), row('b', 'Return', 'Sent to there', 5)]), ['Order', 'Return']);
+});
+
+/** A table of any columns: `{ key: type }`, the first its name. */
+const sheet = (key, columns, rows, more = {}) => ({ key, kind: 'table', title: said(key), says: null, page: 1, pages: 1, all: rows.length, sums: {}, columns: Object.entries(columns).map(([name, type], at) => ({ key: name, type, title: said(name), is_main: at === 0, sort: null })), rows: rows.map(([name, ...cells], at) => ({ key: `r${at}`, link: null, tone: null, cells: Object.fromEntries(Object.keys(columns).map((one, i) => [one, i === 0 ? said(name) : cells[i - 1]])) })), ...more });
+const state = (text, tone) => ({ said: said(text), tone });
+
+test('what waits for somebody is named by its rows, and only by those that wait', () => {
+    const held = sheet('to_do', { name: 'words', state: 'state' }, [['a', state('late', 'act')], ['b', state('fine', 'good')], ['c', state('late', 'act')]]);
+
+    assert.deepEqual(askedOf([held], { of: 'to_do', tone: 'act' }).rows.map(({ key }) => key), ['r0', 'r2']);
+    assert.equal(askedOf([held], { of: 'to_do' }).rows.length, 3, 'without a word every row waits');
+    assert.equal(askedOf([held], { of: 'to_do', tone: 'watch' }), null);
+    assert.equal(askedOf([held], { of: 'gone' }), null);
+});
+
+test('rows are woven to how they stand only where they stand differently and all of them are here', () => {
+    const rows = [['a', said('shops'), state('ok', 'good')], ['b', said('banks'), state('late', 'act')], ['c', said('shops'), state('ok', 'good')]];
+    const held = sheet('all', { name: 'words', area: 'words', state: 'state' }, rows);
+    const woven = wovenOf(held, { by: 'area', state: 'state' });
+
+    assert.deepEqual([woven.groups.map(({ rows: own }) => own.length), woven.states.length], [[2, 1], 2]);
+    assert.equal(wovenOf(sheet('all', { name: 'words', area: 'words', state: 'state' }, rows.map(([name, area]) => [name, area, state('ok', 'good')])), { by: 'area', state: 'state' }), null);
+    assert.equal(wovenOf({ ...held, pages: 2, all: 60 }, { by: 'area', state: 'state' }), null);
+});
+
+test('bands stand only where their parts are parts: a share for a share with what is left, or never more than the whole', () => {
+    const share = (value) => ({ state: 'ok', value });
+    const costs = (...left) => sheet('taken', { name: 'words', goods: 'figure', fees: 'figure', left: 'figure' }, left.map((one, at) => [`s${at}`, share(60), none, share(one)]));
+
+    assert.equal(bandsOf(costs(40, 40), { parts: ['goods', 'fees'], whole: 'left', share: 'left' }).isOfHundred, true);
+    assert.equal(bandsOf(costs(40, 20), { parts: ['goods', 'fees'], whole: 'left', share: 'left' }), null, 'one row that does not come to a hundred, and none is drawn');
+    const risks = (whole) => sheet('areas', { name: 'words', grave: 'figure', high: 'figure', all: 'figure' }, [['law', count(2), count(5), count(whole)]]);
+    assert.equal(bandsOf(risks(9), { parts: ['grave', 'high'], whole: 'all' }).rows.length, 1);
+    assert.equal(bandsOf(risks(6), { parts: ['grave', 'high'], whole: 'all' }), null);
+});
+
+test('the rows of a table are the way to a figure only where they come to it exactly', () => {
+    const kinds = sheet('kinds', { name: 'words', sum: 'figure' }, [['paid', money('100')], ['fee', money('-10')], ['returned', money('-30')]]);
+
+    assert.equal(stepsOfTable(kinds, { by: 'sum', to: tile('settled', money('60')) }).steps.length, 2);
+    assert.equal(stepsOfTable(kinds, { by: 'sum', to: tile('settled', money('61')) }), null);
+    assert.equal(stepsOfTable(kinds, { by: 'sum', to: tile('settled', money('60', 'USD')) }), null, 'two currencies are never one way');
+});
+
+test('two figures of one row are a place on a sheet: from three rows on, and in one currency', () => {
+    const spent = (...rows) => sheet('campaigns', { name: 'words', spend: 'figure', gives: 'figure' }, rows);
+    const three = [['a', money('5'), count(2)], ['b', money('9'), count(4)], ['c', money('3'), count(1)]];
+
+    assert.equal(pointsOf(spent(...three), { across: 'spend', up: 'gives' }).points.length, 3);
+    assert.equal(pointsOf(spent(...three.slice(1)), { across: 'spend', up: 'gives' }), null);
+    assert.equal(pointsOf(spent(...three.slice(1), ['d', money('3', 'USD'), count(1)]), { across: 'spend', up: 'gives' }), null);
+});
+
+test('a figure that is drawn on the lead has no block of its own beside it', () => {
+    const { opening } = composed([figures(tile('sales', money('90')), tile('cost', money('50')), tile('left', money('40')), tile('orders', count(9)))], 'a.view');
+    const drawn = (opening.drawing?.tiles ?? []).filter(({ key }) => key !== opening.lead.key).map(({ key }) => key);
+
+    assert.deepEqual(drawn.filter((key) => [...opening.beside, ...opening.strip, opening.signal].some((one) => one?.key === key)), []);
 });

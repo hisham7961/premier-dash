@@ -9,6 +9,7 @@ import { computed, ref } from 'vue';
 import Falls from '../current/Falls.vue';
 import FigureText from '../ui/FigureText.vue';
 import LeadArea from '../layout/LeadArea.vue';
+import DotCount from '../layout/DotCount.vue';
 import NeedsYou from '../layout/NeedsYou.vue';
 import Ring from '../marks/Ring.vue';
 import Sides from '../records/Sides.vue';
@@ -88,6 +89,7 @@ const ofOurs = computed(() => (Number(shared.value[0].value) / (Number(shared.va
     <template #beside="{ grips }">
       <NeedsYou v-if="!report.is_complete" :title="word('lacks')" :items="waits" :nothing="word('whole')" :grips="grips">
         <template #first>
+          <DotCount v-if="things > 0" class="settled__dots" :count="things" :lines="4" />
           <ul v-if="pages.length > 0" class="settled">
             <li v-for="page in pages" :key="page.key">
               <component :is="page.to ? 'router-link' : 'span'" v-bind="page.to ? { to: page.to } : {}" class="settled__way"><span>{{ page.label }}</span><b class="num">{{ number(page.count) }}</b></component>
@@ -110,6 +112,7 @@ const ofOurs = computed(() => (Number(shared.value[0].value) / (Number(shared.va
 </template>
 
 <style scoped>
+.settled__dots { margin-block: auto; }
 .settled { display: grid; gap: var(--space-1); margin: var(--space-2) 0 0; padding: 0; list-style: none; }
 .settled__way { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-block-size: 40px; padding-inline: var(--space-4) var(--space-3); border-radius: var(--corner-pill); background: var(--control); color: inherit; font-weight: var(--weight-word); text-decoration: none; }
 a.settled__way:hover { text-decoration: underline; text-underline-offset: 4px; }

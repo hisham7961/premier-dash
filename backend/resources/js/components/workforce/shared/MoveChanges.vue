@@ -56,7 +56,7 @@ const stops = () => props.told.details.filter(({ code }) => !(props.handed && co
 .move__changes { display: grid; gap: var(--space-3); margin: 0; }
 .move__changes > div { display: grid; grid-template-columns: minmax(110px, 30%) minmax(0, 1fr); gap: var(--space-1) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .move__changes dt { color: var(--text-muted); }
-.move__changes dd { margin: 0; display: grid; gap: 0; overflow-wrap: anywhere; }
+.move__changes dd { margin: 0; display: flex; flex-wrap: wrap; gap: 0 var(--space-4); overflow-wrap: anywhere; }
 .move__was { color: var(--text-muted); text-decoration: line-through; text-decoration-thickness: 1px; }
 .move__is { color: var(--text); font-weight: 500; }
 .move__none, .move__waits { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
