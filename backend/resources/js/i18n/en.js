@@ -4908,6 +4908,7 @@ export default {
             none: 'There is no approved result to work a schedule out from.',
         },
         taxRegister: {
+            numberOf: 'Number',
             title: 'Tax registrations',
             subtitle: 'Where the company is registered, where the rules say it may owe tax, and which tax matters they cover.',
             tabs: {

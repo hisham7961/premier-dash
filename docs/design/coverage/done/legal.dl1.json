@@ -124,5 +124,47 @@
       "on": "2026-12-28"
     },
     "with": {}
+  },
+  "web:legal.taxRegistrations": {
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-28",
+      "question": "Where is the company registered for tax, under which number, and does Odoo hold the same?",
+      "leads": "Each registration as a plate with its number large; on the signal, what does not agree with Odoo",
+      "why": "The rows of sentences became plates, the comparison with Odoo went from the foot of the page onto the signal, and in force has no word because it is the usual"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-28"
+    },
+    "with": {}
+  },
+  "web:legal.taxStanding": {
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-28",
+      "question": "Where may the company owe tax or be resident, and which of it has an adviser concluded?",
+      "leads": "The countries with a mark for each question: solid once concluded, hatched where a rule indicates it, open where none does; on the signal, the question the reader can take further",
+      "why": "Long blocks country under country became a list with the answer beside it. The marks open their question"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-28"
+    },
+    "with": {}
+  },
+  "web:legal.taxMatters": {
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-28",
+      "question": "Which tax matters do our approved rules answer, and which does nobody answer?",
+      "leads": "A band of all matters by where they stand, over how many each part has; on the signal, what cannot be answered because a record is missing",
+      "why": "Five long lists became one board in columns that is seen at once. Pressing a part of the band keeps its matters and lets the others step back. The forms stand in the same columns"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-28"
+    },
+    "with": {}
   }
 }
