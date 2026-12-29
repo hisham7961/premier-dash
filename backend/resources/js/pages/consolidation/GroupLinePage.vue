@@ -1,26 +1,30 @@
 <script setup>
 /*
- * What one line of a report was added up from: every account, dealing taken out and entry of the
- * group, with the rate and the share it was taken at. The parts come to the line exactly.
+ * What one line of a report was added up from: what it comes to and the way there from the companies, less what is taken out and with the
+ * entries of the group; then every account, dealing and entry with the rate and the share it was taken at, each with a bar for its size
+ * among those in view. The parts come to the line exactly.
  */
 import { computed, useId, watch } from 'vue';
 import AmountCell from '../../components/consolidation/AmountCell.vue';
-import AlertBanner from '../../components/AlertBanner.vue';
 import DataTable from '../../components/DataTable.vue';
-import FigureStrip from '../../components/FigureStrip.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
 import GroupPage from '../../components/consolidation/GroupPage.vue';
 import GroupRecord from '../../components/consolidation/GroupRecord.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
+import LeadArea from '../../components/layout/LeadArea.vue';
+import NoteLine from '../../components/ui/NoteLine.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
 import TablePager from '../../components/TablePager.vue';
 import UiField from '../../components/UiField.vue';
 import UiSelect from '../../components/UiSelect.vue';
+import Waterfall from '../../components/charts/Waterfall.vue';
 import { figure, isolateFigures } from '../../components/figureText.js';
 import { consolidation as api } from '../../api/endpoints.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { ownDays, said, stretchOf } from '../../lib/consolidation.js';
 import { formatDate, formatDateRange, formatFacts, formatNumber } from '../../lib/format.js';
 import { decimalSign, decimalsOf, formatDecimal, formatPercent } from '../../lib/money.js';
+import { inView } from '../../lib/share.js';
 import { isAvailable } from '../../lib/metric.js';
 import { useAddressFilters } from '../../composables/useAddressFilters.js';
 import { useGroup } from '../../composables/useGroup.js';
@@ -43,7 +47,12 @@ const meta = computed(() => listed.data.value.meta);
 
 const SIDES = ['companies', 'eliminations', 'adjustments'];
 const used = computed(() => SIDES.filter((side) => !isAvailable(meta.value.line[side]) || decimalSign(meta.value.line[side].value) !== 0));
-const strip = computed(() => used.value.map((side) => ({ key: side, label: t(`consolidation.statement.${side}`), metric: meta.value.line[side] })));
+/** From the companies to the line. Where they are all there is to it, the figure alone says it. */
+const steps = computed(() => (used.value.length < 2 || !isAvailable(meta.value.line.amount) || used.value.some((side) => !isAvailable(meta.value.line[side])) ? null : [
+    ...used.value.map((side, n) => { const { value } = meta.value.line[side]; return { key: side, name: t(`consolidation.statement.${side}`), value: value.replace('-', ''), sign: decimalSign(value) < 0 ? -1 : n === 0 ? 0 : 1 }; }),
+    { key: 'amount', name: word('amount'), value: meta.value.line.amount.value },
+]));
+const facts = computed(() => (steps.value === null ? used.value.filter(() => used.value.length > 1) : used.value).map((side) => ({ key: side, label: t(`consolidation.statement.${side}`), metric: meta.value.line[side] })));
 const sides = computed(() => ['', ...SIDES].map((value) => ({ value, label: value ? t(`consolidation.statement.${value}`) : word('everySide') })));
 const companies = computed(() => [{ value: '', label: word('everyCompany') }, ...whole.value.companies.map((company) => ({ value: company.id, label: company.name }))]);
 
@@ -87,12 +96,14 @@ const rows = computed(() => listed.data.value.data.map((part) => ({
     said: part.steps.length > 1 || part.steps.some((step) => step.of) ? part.steps.map(stepSaid) : [],
 })));
 
+const size = computed(() => inView(rows.value, ({ amount }) => (isAvailable(amount) ? amount.value : null)));
 const columns = computed(() => [
     { key: 'name', label: word('what'), primary: true },
     { key: 'local', label: word('local'), numeric: true },
     { key: 'rate', label: word('rate'), numeric: true, sentence: true },
-    { key: 'share', label: word('share'), numeric: true },
-    { key: 'amount', label: word('amount'), numeric: true },
+    // Where every company is taken whole, the column would say the same on every row.
+    ...(rows.value.some(({ share }) => share && Number(share) !== 100) ? [{ key: 'share', label: word('share'), numeric: true }] : []),
+    { key: 'amount', label: word('amount'), numeric: true, figure: true, share: (row) => size.value(row), hue: 'violet' },
 ]);
 /** The sum stands under them where every one of them is on the page. */
 const isWhole = computed(() => meta.value.last_page === 1 && !filters.value.side && !filters.value.company_id);
@@ -107,17 +118,16 @@ const subtitle = computed(() => (listed.data.value
 <template>
   <GroupPage :title="title" :subtitle="subtitle">
     <GroupRecord :resource="listed" :rows="8">
-      <LeadFigure :label="said(meta.line.section, locale)" :metric="meta.line.amount">
-        <template #answer><p class="note">{{ isolateFigures(tn('consolidation.line.parts', meta.line.part_count, { n: formatNumber(meta.line.part_count, { locale }) })) }}</p></template>
-        <template v-if="strip.length > 1" #default><FigureStrip :figures="strip" /></template>
-      </LeadFigure>
+      <LeadArea :label="said(meta.line.section, locale)" :metric="meta.line.amount" :facts="facts" :finding="tn('consolidation.line.parts', meta.line.part_count, { n: formatNumber(meta.line.part_count, { locale }) })">
+        <Waterfall v-if="steps" bare :label="title" :steps="steps" :currency="meta.line.amount.currency" :decimals="meta.line.amount.decimals" :height="220" />
+      </LeadArea>
 
       <FilterBar>
         <UiField :label="word('company')" :for-id="`${field}-company`"><UiSelect :id="`${field}-company`" :model-value="filters.company_id" :options="companies" @update:model-value="set({ company_id: $event, page: null })" /></UiField>
         <UiField :label="word('side')" :for-id="`${field}-side`"><UiSelect :id="`${field}-side`" :model-value="filters.side" :options="sides" @update:model-value="set({ side: $event, page: null })" /></UiField>
       </FilterBar>
 
-      <div class="framed">
+      <Sheet :title="word('madeOf')"><SheetPart flush>
         <DataTable :columns="columns" :rows="rows" :totals="totals" :totals-label="word('total')" :empty-text="word('none')">
           <template #cell-name="{ row }">
             <router-link v-if="row.to" :to="row.to" class="open">{{ row.name }}</router-link>
@@ -135,22 +145,18 @@ const subtitle = computed(() => (listed.data.value
           <template #cell-share="{ row }"><template v-if="row.share">{{ percent(row.share) }}</template></template>
           <template #cell-amount="{ value }"><AmountCell :metric="value" /></template>
         </DataTable>
-      </div>
-      <AlertBanner v-if="meta.entries_need" tone="info" :title="word('entriesClosed')" :body="said(meta.entries_need, locale)" />
+      </SheetPart></Sheet>
+      <NoteLine v-if="meta.entries_need" :notes="[`${word('entriesClosed')}. ${said(meta.entries_need, locale)}`]" />
       <TablePager v-if="meta.last_page > 1" :meta="meta" :per-page-options="[meta.per_page]" @page="set({ page: $event })" />
     </GroupRecord>
   </GroupPage>
 </template>
 
 <style scoped>
-.note { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.open { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.open:hover { text-decoration: underline; }
-.aside { display: block; font-size: var(--type-0); font-weight: 400; color: var(--text-muted); }
-.steps { margin-block-start: var(--space-1); font-size: var(--type-1); font-weight: 400; }
-.steps summary { width: fit-content; font-weight: 500; color: var(--text-muted); cursor: pointer; }
-.steps ul { display: grid; gap: var(--space-1); margin: var(--space-1) 0 0; padding-inline-start: var(--space-4); line-height: var(--leading-body); color: var(--text-muted); }
-@media (min-width: 641px) {
-    .framed { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
-}
+.open { color: inherit; font-weight: var(--weight-name); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; }
+.open:hover { text-decoration-color: currentcolor; }
+.aside { display: block; font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
+.steps { margin-block-start: var(--space-1); font-size: var(--type-1); font-weight: var(--weight-text); }
+.steps summary { inline-size: fit-content; min-block-size: 32px; color: var(--text-2); font-weight: var(--weight-word); cursor: pointer; }
+.steps ul { display: grid; gap: var(--space-1); margin: var(--space-1) 0 0; padding-inline-start: var(--space-4); line-height: var(--leading-body); color: var(--text-2); }
 </style>

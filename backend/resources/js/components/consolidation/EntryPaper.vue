@@ -1,53 +1,74 @@
 <script setup>
-/* An entry of the group: what it is for, what shows that it is right, and its lines, which come to the same on both sides. */
+/*
+ * An entry of the group: its lines on the two sides of it, each side the same height because the two come to the same, and under them what it
+ * is for and what shows that it is right. A line is as thick as its share of its side.
+ */
 import { computed } from 'vue';
 import AmountCell from './AmountCell.vue';
-import DataTable from '../DataTable.vue';
-import FactList from '../legal/FactList.vue';
-import PageSection from '../PageSection.vue';
-import { inLocale } from '../../lib/bilingual.js';
+import Sheet from '../layout/Sheet.vue';
+import SheetPart from '../layout/SheetPart.vue';
+import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { said } from '../../lib/consolidation.js';
+import { formatFacts } from '../../lib/format.js';
+import { isAvailable } from '../../lib/metric.js';
 import { useI18n } from '../../i18n/index.js';
 
-const props = defineProps({ paper: { type: Object, required: true } });
+const props = defineProps({
+    paper: { type: Object, required: true },
+    /** What stands around it has said the reason already. */
+    bare: { type: Boolean, default: false },
+});
 
 const { t, locale } = useI18n();
 const word = (key, params) => t(`consolidation.entry.${key}`, params);
 
-const facts = computed(() => [
-    { key: 'kind', label: word('kind'), value: said(props.paper.kind, locale.value), sentence: true },
-    { key: 'reason', label: word('reason'), value: props.paper.reason },
-    { key: 'evidence', label: word('evidence'), value: props.paper.evidence },
-]);
-
-const columns = computed(() => [
-    { key: 'account_code', label: word('code'), mono: true, nowrap: true },
-    { key: 'account', label: word('account'), primary: true },
-    { key: 'company', label: word('company') },
-    { key: 'debit', label: word('debit'), numeric: true },
-    { key: 'credit', label: word('credit'), numeric: true },
-]);
-const rows = computed(() => props.paper.lines.map((line, at) => ({ ...line, id: at })));
-const totals = computed(() => ({ debit: props.paper.total, credit: props.paper.total }));
+const sides = computed(() => [['debit', 'azure'], ['credit', 'violet']].map(([key, hue]) => ({
+    key, hue, name: word(key),
+    lines: props.paper.lines.map((line, at) => ({ ...line, at })).filter((line) => line[key]).map((line) => ({
+        key: line.at, metric: line[key],
+        size: isAvailable(line[key]) ? Math.max(1, Math.abs(Number(line[key].value))) : 1,
+        name: inLocale(line, 'account_name', locale.value), code: line.account_code,
+        about: formatFacts([line.company ? asWritten(line.company.name) : word('wholeGroup'), line.description ? asWritten(line.description) : null], locale.value),
+    })),
+})));
+const facts = computed(() => ['reason', 'evidence'].map((key) => ({ key, label: word(key), value: props.paper[key] })).filter(({ value }) => value));
 </script>
 
 <template>
-  <PageSection :title="word('about')"><FactList :facts="facts" /></PageSection>
-
-  <PageSection :title="word('lines')" framed>
-    <DataTable :columns="columns" :rows="rows" :totals="totals" :totals-label="word('total')">
-      <template #cell-account="{ row, isTotal }">
-        <template v-if="!isTotal">
-          <bdi>{{ inLocale(row, 'account_name', locale) }}</bdi>
-          <span v-if="row.description" class="aside"><bdi>{{ row.description }}</bdi></span>
-        </template>
-      </template>
-      <template #cell-company="{ row, isTotal }"><bdi v-if="!isTotal">{{ row.company?.name ?? word('wholeGroup') }}</bdi></template>
-      <template v-for="side in ['debit', 'credit']" :key="side" #[`cell-${side}`]="{ value }"><AmountCell v-if="value" :metric="value" /></template>
-    </DataTable>
-  </PageSection>
+  <Sheet :title="word('lines')" :period="said(paper.kind, locale)">
+    <SheetPart>
+      <div class="entry">
+        <section v-for="side in sides" :key="side.key" class="entry__side" :style="{ '--ground': `var(--${side.hue}-fill)`, '--over': `var(--${side.hue}-on)` }" :aria-label="side.name">
+          <h3>{{ side.name }} <b><AmountCell :metric="paper.total" /></b></h3>
+          <ul>
+            <li v-for="line in side.lines" :key="line.key" :style="{ flexGrow: line.size }">
+              <span class="entry__name"><b><bdi>{{ line.name }}</bdi></b><small><bdi class="num">{{ line.code }}</bdi> {{ line.about }}</small></span>
+              <span v-if="side.lines.length > 1" class="entry__figure"><AmountCell :metric="line.metric" :show-currency="false" /></span>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </SheetPart>
+    <SheetPart v-if="!bare && facts.length > 0">
+      <dl class="why">
+        <div v-for="fact in facts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div>
+      </dl>
+    </SheetPart>
+  </Sheet>
 </template>
 
 <style scoped>
-.aside { display: block; font-size: var(--type-0); font-weight: 400; color: var(--text-muted); }
+.entry { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--space-3); }
+.entry__side { display: flex; flex-direction: column; gap: var(--space-2); min-inline-size: 0; }
+.entry h3 { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-2); }
+.entry h3 b { font-size: var(--type-3); font-weight: var(--weight-figure); color: var(--text); }
+.entry ul { display: flex; flex: 1; flex-direction: column; gap: 3px; min-block-size: 200px; margin: 0; padding: 0; list-style: none; }
+.entry li { --text: var(--over); --text-2: var(--over); --text-3: color-mix(in srgb, var(--over) 80%, transparent); display: flex; flex-shrink: 0; align-items: flex-end; justify-content: space-between; gap: var(--space-3); min-block-size: 72px; padding: var(--space-3) var(--space-4); border-radius: var(--corner-inner); background: var(--ground); color: var(--over); }
+.entry__name { display: grid; min-inline-size: 0; overflow-wrap: anywhere; line-height: var(--leading-head); }
+.entry__name b { font-size: var(--type-2); font-weight: var(--weight-name); }
+.entry__name small { font-size: var(--type-1); }
+.entry__figure { flex: none; font-size: var(--type-2); font-weight: var(--weight-figure); }
+.why { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--space-4); margin: 0; }
+.why dt { font-size: var(--type-1); color: var(--text-3); }
+.why dd { margin: var(--space-1) 0 0; font-size: var(--type-2); line-height: var(--leading-body); overflow-wrap: anywhere; }
 </style>

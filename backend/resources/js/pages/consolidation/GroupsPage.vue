@@ -1,17 +1,21 @@
 <script setup>
-/* The groups whose companies are added up together, each with whose books are in it. */
+/*
+ * The groups whose companies are added up together: each a piece of its own that opens it, with how many companies are in it and whose they are.
+ * The first is the one that leads. A group that was put away stands quiet behind the others, once somebody asks for it.
+ */
 import { computed } from 'vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import ResourceState from '../../components/ResourceState.vue';
-import RowList from '../../components/legal/RowList.vue';
+import Tile from '../../components/layout/Tile.vue';
+import TileGrid from '../../components/layout/TileGrid.vue';
 import UiButton from '../../components/UiButton.vue';
 import { consolidation as api } from '../../api/endpoints.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { companyOptions } from '../../lib/consolidation.js';
-import { formatList, formatNumber } from '../../lib/format.js';
+import { formatNumber } from '../../lib/format.js';
 import { useAddressFilters } from '../../composables/useAddressFilters.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { useResource } from '../../composables/useResource.js';
@@ -22,6 +26,8 @@ import { useRouter } from 'vue-router';
 const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
 const router = useRouter();
+/** A company is one block of its own colour; the head stands first, in ink. */
+const HUES = ['azure', 'violet', 'aqua', 'orchid', 'sky', 'petrol'];
 const { asked, set } = useAddressFilters(['archived']);
 const withPutAway = computed(() => asked.value.archived === '1');
 
@@ -33,16 +39,15 @@ const number = (n) => formatNumber(n, { locale: locale.value });
 
 const rows = computed(() => groups.value.filter((group) => withPutAway.value || !group.archived_at).map((group) => ({
     key: group.id,
-    name: inLocale(group, 'name', locale.value),
+    name: asWritten(inLocale(group, 'name', locale.value)),
     to: { name: 'consolidation.group', params: { group: group.id } },
-    about: [
-        group.head ? t('consolidation.groups.head', { company: asWritten(group.head.name) }) : null,
-        formatList(group.companies.map(({ name }) => asWritten(name)), locale.value),
-        group.holds_all ? null : tn('consolidation.partOfIt', group.company_count, { held: number(group.companies.length), n: number(group.company_count) }),
-    ],
-    state: group.archived_at ? t('consolidation.groups.isPutAway') : null,
-    tone: 'neutral',
-})));
+    count: group.company_count,
+    companies: group.companies.map((company) => ({ key: company.id, name: asWritten(company.name), currency: company.currency, isHead: company.id === group.head?.id })).sort((a, b) => Number(b.isHead) - Number(a.isHead)),
+    /** The head of a group can be a company this reader does not hold. */
+    head: group.head && !group.companies.some(({ id }) => id === group.head.id) ? t('consolidation.groups.head', { company: asWritten(group.head.name) }) : null,
+    part: group.holds_all ? null : tn('consolidation.partOfIt', group.company_count, { held: number(group.companies.length), n: number(group.company_count) }),
+    isPutAway: Boolean(group.archived_at),
+})).sort((a, b) => Number(a.isPutAway) - Number(b.isPutAway)));
 
 const dialog = useDialog(({ data }) => router.push({ name: 'consolidation.group', params: { group: data.id } }));
 const mayPrepare = computed(() => auth.can('finance.prepare_consolidation'));
@@ -68,14 +73,25 @@ const open = () => dialog.ask(async () => {
 
 <template>
   <PageBody>
-    <PageHeader :title="t('nav.consolidation')" :subtitle="t('consolidation.groups.subtitle')" :show-scope="false">
+    <PageHeader :title="t('nav.consolidation')" :subtitle="rows.length > 0 ? null : t('consolidation.groups.subtitle')" :show-scope="false">
       <template #actions>
         <UiButton v-if="mayPrepare" variant="primary" size="sm" :loading="dialog.opening.value === 'open'" @click="open">{{ t('consolidation.groups.new') }}</UiButton>
       </template>
     </PageHeader>
 
     <ResourceState :resource="listed" :rows="5">
-      <RowList v-if="rows.length > 0" :rows="rows" />
+      <TileGrid v-if="rows.length > 0">
+        <Tile
+          v-for="(group, n) in rows" :key="group.key" :title="group.name" :to="group.to" :rank="n === 0 && !group.isPutAway ? 'lead' : null"
+          :wide="rows.length === 1 ? 12 : n === 0 && rows.length % 2 === 1 ? 12 : 6" :class="{ 'is-away': group.isPutAway }"
+        >
+          <p class="count"><b class="big num">{{ number(group.count) }}</b><span>{{ tn('consolidation.groups.companiesIn', group.count) }}</span></p>
+          <ul class="whose">
+            <li v-for="(company, at) in group.companies" :key="company.key" :class="{ 'is-head': company.isHead }" :style="company.isHead ? null : { background: `var(--${HUES[at % HUES.length]}-fill)`, color: `var(--${HUES[at % HUES.length]}-on)` }"><b><bdi>{{ company.name }}</bdi></b><span>{{ company.isHead ? `${t('consolidation.overview.head')} · ` : '' }}<bdi>{{ company.currency }}</bdi></span></li>
+          </ul>
+          <template v-if="group.isPutAway || group.head || group.part" #foot><p class="aside">{{ [group.isPutAway ? t('consolidation.groups.isPutAway') : null, group.head, group.part].filter(Boolean).join(' · ') }}</p></template>
+        </Tile>
+      </TileGrid>
       <NothingYet v-else :text="t(mayPrepare ? 'consolidation.groups.none' : 'consolidation.groups.noneToSee')">
         <UiButton v-if="mayPrepare" size="sm" @click="open">{{ t('consolidation.groups.new') }}</UiButton>
       </NothingYet>
@@ -90,7 +106,17 @@ const open = () => dialog.ask(async () => {
 </template>
 
 <style scoped>
-.more { margin: var(--space-3) 0 0; }
-.more__button { min-height: 32px; padding: 0; border: 0; background: none; font: inherit; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); cursor: pointer; }
+.count { display: flex; align-items: baseline; gap: var(--space-3); margin: 0; }
+.count b { font-size: var(--type-7); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.count span { font-size: var(--type-2); color: var(--text-2); }
+.whose { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: var(--space-5) 0 0; padding: 0; list-style: none; }
+.whose li { display: grid; flex: 1 1 13rem; align-content: space-between; gap: var(--space-4); min-block-size: 148px; padding: var(--space-3) var(--space-4); border-radius: var(--corner-inner); }
+.whose .is-head { background: var(--bone); color: var(--on-bone); }
+.whose b { font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
+.whose span { font-size: var(--type-1); }
+.aside { margin: 0; font-size: var(--type-1); color: var(--text-3); }
+.is-away { opacity: 0.7; }
+.more { margin: var(--space-3) var(--space-2) 0; }
+.more__button { min-block-size: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: var(--type-1); font-weight: var(--weight-word); cursor: pointer; }
 .more__button:hover { text-decoration: underline; }
 </style>
