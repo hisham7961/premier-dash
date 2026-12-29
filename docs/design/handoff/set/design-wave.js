@@ -42,7 +42,7 @@ async function piece(P) {
   const maker = P.phone ? 'mobile-designer' : 'web-designer'
   const effort = P.effort ?? 'high'
   const first = `You are a head of ${P.phone ? 'mobile design who builds (Flutter: iOS, Android, tablet)' : 'web design who builds (Vue 3)'} on the redesign of Premier Dash, the owner's private control room for several companies, Arabic first.\n` +
-    `Read /tmp/premier-v4/tmp/design/BRIEF.md first and keep to it: what to read, how to work fast, when a page stands, how to end. KEY=${P.key} · CENTER=${P.center} · PORT=${P.port} · your tree: /tmp/premier-v4/wt/${P.key} (it stands; others may have worked in it before you: \`git log --oneline -8\`, \`git status\`, docs/design/handoff/notes/${P.key}.md in it).\nThe piece: ${P.title}.${P.say ? ` ${P.say}` : ''}\n`
+    `Read /tmp/premier-v4/tmp/design/BRIEF.md first and keep to it: what to read, how to work fast, when a page stands, how to end. KEY=${P.key} · CENTER=${P.center} · PORT=${P.port} · your tree: /tmp/premier-v4/wt/${P.key} (begin with \`bash /tmp/premier-v4/tools/fresh.sh ${P.key}\`; others may have worked in it before you: \`git log --oneline -8\`, docs/design/handoff/notes/${P.key}.md in it).\nThe piece: ${P.title}.${P.say ? ` ${P.say}` : ''}\n`
   let runs = [...(P.runs ?? [])]
   const settled = [], left = [], built = []
 

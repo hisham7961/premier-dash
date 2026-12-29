@@ -36,11 +36,19 @@ export function clothes({ tokens, theme, phone }) {
     const colour = (css) => {
         if (!seen.has(css)) {
             const plain = /^rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)$/.exec(css);
+            // What is mixed is said in parts of one. A canvas would round what covers little to a colour of its own.
+            const mixture = /^color\(srgb ([-\d.e]+) ([-\d.e]+) ([-\d.e]+)(?: \/ ([\d.e-]+))?\)$/.exec(css);
             if (plain) seen.set(css, [Number(plain[1]), Number(plain[2]), Number(plain[3]), Number(plain[4] ?? 1)]);
+            else if (mixture) seen.set(css, [...mixture.slice(1, 4).map((one) => Math.round(Math.min(1, Math.max(0, Number(one))) * 255)), Number(mixture[4] ?? 1)]);
             else { brush.clearRect(0, 0, 1, 1); brush.fillStyle = css; brush.fillRect(0, 0, 1, 1); const [r, g, b, a] = brush.getImageData(0, 0, 1, 1).data; seen.set(css, [r, g, b, a / 255]); }
         }
         return seen.get(css);
     };
+    // The shade a piece throws on the chalk is a token too, and stands under pieces that do not float.
+    const probe = Object.assign(document.body.appendChild(document.createElement('i')), { hidden: true });
+    probe.style.boxShadow = tokens.light['sheet-shade'].light;
+    const shade = getComputedStyle(probe).boxShadow;
+    probe.remove();
     const hex = ([r, g, b]) => `#${[r, g, b].map((one) => one.toString(16).padStart(2, '0')).join('')}`;
     // Every colour the tokens name, wherever they name it: the grounds and the letters, each hue with its blocks and what is written on them, the light of
     // a piece. What is said for the dark and for the ink holds in both themes, as a tile that leads keeps the dark colours in the light one; what is
@@ -54,7 +62,17 @@ export function clothes({ tokens, theme, phone }) {
     // Letters and grounds that are mixed out of two of ours are ours as well, as a ground a row takes under the hand.
     const parts = (some) => [...new Set(some)].map((one) => [1, 3, 5].map((at) => parseInt(one.slice(at, at + 2), 16)));
     const [mixes, grounds] = [parts(ours), parts(plainly)];
-    const isMixed = (css) => { const [r, g, b] = colour(css); return mixes.some((a) => grounds.some((c) => { const span = [0, 1, 2].map((i) => c[i] - a[i]); const longest = span.findIndex((one) => Math.abs(one) === Math.max(...span.map(Math.abs))); if (span[longest] === 0) return false; const part = ([r, g, b][longest] - a[longest]) / span[longest]; return part >= 0 && part <= 1 && [r, g, b].every((one, i) => Math.abs(a[i] + span[i] * part - one) <= 1.5); })); };
+    const isBetween = ([r, g, b], a, c) => {
+        const span = [0, 1, 2].map((i) => c[i] - a[i]);
+        const longest = span.findIndex((one) => Math.abs(one) === Math.max(...span.map(Math.abs)));
+        if (span[longest] === 0) return false;
+        const part = ([r, g, b][longest] - a[longest]) / span[longest];
+
+        return part >= 0 && part <= 1 && [r, g, b].every((one, i) => Math.abs(a[i] + span[i] * part - one) <= 1.5);
+    };
+    // What is quiet on a block of a hue lies between what is written on it and the block.
+    const onBlocks = Object.values(tokens.hue).filter(({ on, block }) => typeof on === 'string' && Array.isArray(block)).flatMap(({ on, block }) => block.map((one) => parts([on, one]))).filter((one) => one.length === 2);
+    const isMixed = (css) => { const one = colour(css); return mixes.some((a) => grounds.some((c) => isBetween(one, a, c))) || onBlocks.some(([a, c]) => isBetween(one, a, c)); };
     const mixed = new Map();
     const isGiven = (css) => { if (isOurs(css)) return true; const key = hex(colour(css)); if (!mixed.has(key)) mixed.set(key, isMixed(css)); return mixed.get(key); };
 
@@ -105,7 +123,7 @@ export function clothes({ tokens, theme, phone }) {
         if (/gradient/.test(style.backgroundImage) && !/repeating/.test(style.backgroundImage) && (style.backgroundImage.match(/(?:rgba?|color|oklch|oklab)\([^()]*\)/g) ?? []).some((one) => !isGiven(one))) say('gradient', 'a ground that runs from one colour to another', el);
         const isFloating = el.closest('[role="dialog"], [role="menu"], [role="listbox"], [role="tooltip"], [popover]') !== null;
         // A ring, or one round another, is an edge and throws nothing.
-        if (style.boxShadow !== 'none' && !isFloating && style.boxShadow.split(/,\s*(?![^(]*\))/).some((one) => !/inset/.test(one) && !/ 0px 0px 0px -?[\d.]+px$/.test(one.trim()) && colour(/^\w*\([^()]*\)/.exec(one.trim())?.[0] ?? '#000')[3] > 0.02)) say('shadow', 'a shadow under what does not float', el);
+        if (style.boxShadow !== 'none' && !isFloating && style.boxShadow.split(/,\s*(?![^(]*\))/).some((one) => !/inset/.test(one) && one.trim() !== shade && !/ 0px 0px 0px -?[\d.]+px$/.test(one.trim()) && colour(/^\w*\([^()]*\)/.exec(one.trim())?.[0] ?? '#000')[3] > 0.02)) say('shadow', 'a shadow under what does not float', el);
         const round = px(style.borderTopLeftRadius);
         if (round > 0 && !/%/.test(style.borderTopLeftRadius) && !corners.includes(round) && round < Math.min(box.width, box.height) / 2) say('corner', `a corner of ${round}px`, el);
         for (const side of ['paddingTop', 'paddingInlineStart', 'rowGap', 'columnGap']) { const wide = px(style[side]); if (wide > 0 && !spaces.has(Math.round(wide * 10) / 10)) say('space', `${/Gap/.test(side) ? 'a gap' : 'a space'} of ${Math.round(wide * 10) / 10}px`, el); }

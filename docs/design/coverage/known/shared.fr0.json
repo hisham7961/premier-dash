@@ -1,0 +1,24 @@
+{
+  "reasons": [
+    {
+      "page": "frame",
+      "what": "^\"([^\"]+)\" is \"(?:أنت وإعداداتك|You and your settings): \\1\" now$",
+      "why": "The button with the name of whoever is signed in is round and says whose it is in full: \"You and your settings\" and the name. It opens the same menu: the account, the ground, the language, the way out."
+    },
+    {
+      "page": "frame",
+      "what": "^\"(?:القائمة|Menu)\" \\(button\\)$",
+      "why": "The button of the small window opens the map of the whole house in place of a menu, and is called what the map is called: \"All centers and pages\"."
+    },
+    {
+      "page": "frame",
+      "what": "^(?:التكاملات|Connectivity)$",
+      "why": "It was the heading over one centre alone. That centre stands on the map and in the rail by its own name, beside the other centres."
+    },
+    {
+      "page": "frame",
+      "what": "^the link to /legal was called \"Legal & Compliance Center \\d+ wait for you\" and is \"Control tower\"$",
+      "why": "The centre is a block of the map with what waits in it beside its name, and pressing it opens the list of its pages; the first of them is the control tower, which is the page the link always led to."
+    }
+  ]
+}

@@ -2,6 +2,8 @@
 
 Read this page, then `docs/design/SYSTEM.md` (binding: the look), then your piece `/tmp/premier-v4/tmp/design/pieces/KEY.md` (with `_CENTER.md` or `_phone.md` beside it) and `notes/KEY.md` if somebody worked on it before you. **Nothing else before you begin.** Everything else is looked up when a question comes (last section). KEY, CENTER, PORT and your pages are in your task.
 
+**First of all: `bash /tmp/premier-v4/tools/fresh.sh KEY`.** It makes your tree where there is none and takes in what the other pieces have joined since; if somebody left open work in it, it says so.
+
 **You may edit, run and commit in your own tree** `/tmp/premier-v4/wt/KEY` (branch `wt/KEY`, database `pd_KEY` with the invented world). "Read-only" in the description of your role does not hold here. Other trees are read and never changed. Never `git push` by hand, never touch `main`, no agents of your own.
 
 **Keep your context small**: it is read again at every step. Print little (`tail`, `cut -c1-200`, `grep -n`), read the part of a file you need, several commands in one call, several files in one call, a sheet of pictures before single ones. No file over 300 lines is read whole.
@@ -46,7 +48,7 @@ takes them in a few seconds and lays all on one sheet; it says faults of the con
 ## When a page stands
 
 - **Seen by you**: Arabic and English, light and dark, 1440 and 390 (phone: 390 in both languages and grounds, 360 with text at 1.5, a tablet), its main act, one dialog, and its states where they can be had.
-- **Its line in the register.** `node /tmp/premier-v4/tools/line.mjs CENTER '^web:legal\.risks$'` (run in your tree's root) says what the line still needs and which dialogs, filters, tabs and parts are seen only in it. Write the words as JSON and pipe them into `node /tmp/premier-v4/tools/line.mjs CENTER KEY` (its head shows the shape): `question`, `leads`, `why` (what was moved, joined, folded or drawn, and why; at least 24 letters), under `with` a few words for each thing seen only in it, and for those marked `*` who opened them and how. A dialog, a drawing or a part with a line of its own wants the `why` alone. Words fit one line and no other: the same words may stand in three lines at most.
+- **Its line in the register.** `node /tmp/premier-v4/tools/line.mjs CENTER '^web:legal\.risks$'` (run in your tree's root) says what the line still needs and which dialogs, filters, tabs and parts are seen only in it. Write the words as JSON and pipe them into `node /tmp/premier-v4/tools/line.mjs CENTER KEY` (its head shows the shape): `question`, `leads`, `why` (what was moved, joined, folded or drawn, and why; at least 24 letters), under `with` a few words for each thing seen only in it, and for those marked `*` who opened them and how. A dialog, a drawing or a part with a line of its own wants the `why` alone. A sheet or a part with a line of its own belongs to whoever builds the page that opens it; what stands under `shared` and is used by your pages alone is yours too (`done/shared.KEY.json`). Words fit one line and no other: the same words may stand in three lines at most.
 - **Commit** (the message says what holds now, names no fault and no model, and ends with the two lines of `/tmp/premier-v4/attribution.txt`: `{ printf 'Words\n\n'; cat /tmp/premier-v4/attribution.txt; } | git commit -q -F -`).
 - Keep `docs/design/handoff/notes/KEY.md` true in a few lines: what stands, what is left, what was settled, how to look at it. If you are cut off, the next one begins from it.
 
@@ -60,13 +62,13 @@ Five to eight pages that stand and are committed are handed over together; it sa
 bash /tmp/premier-v4/tools/proof.sh KEY 'CENTER:^(legal\.risks|legal\.risk)$'      # 'phone/CENTER:^(RisksScreen|RiskScreen)$' for the app; two minutes; prints RUN
 ```
 
-Go on with the next pages; the answer takes 20 to 60 minutes. Whoever has the piece after you reads it, or you do when it is there: `bash /tmp/premier-v4/tools/told.sh RUN` fetches the words, then
+Go on with the next pages; the answer takes 20 to 60 minutes. Whoever has the piece after you reads it, or you do when it is there: `bash /tmp/premier-v4/tools/told.sh RUN` fetches the words (`told.sh RUN PART…` those of your parts alone, where a run holds the pages of many), then
 
 ```bash
 python3 /tmp/premier-v4/tools/left.py PART        # what is gone and has no reason, once for all windows, grouped; PART as told.sh names it
 ```
 
-What is truly lost goes back on the page. What was moved, joined or renamed gets its reason in `docs/design/coverage/known/CENTER.KEY.json`: `{"renamed": [{"before", "after", "why"}], "reasons": [{"page": "pattern of the page's name", "what": "pattern of the line", "why": "where it is now and how the reader comes to it"}]}`. A pattern is as narrow as what it explains: it must not be able to hide a real loss. Look again without opening anything: `PROOF_HOME=/tmp/premier-v4/tmp/design/away node tools/screens/prove.mjs CENTER --compare --only='^(…)$'` (add `--phone`). `faults.md` is to be empty: contrast, overflow, a press that fails.
+What is truly lost goes back on the page. What was moved, joined or renamed gets its reason in `docs/design/coverage/known/CENTER.KEY.json`: `{"renamed": [{"before", "after", "why"}], "reasons": [{"page": "pattern of the page's name", "what": "pattern of the line", "after": "pattern of the press that brought it, where it only holds for that", "why": "where it is now and how the reader comes to it"}]}`. A pattern is as narrow as what it explains: it must not be able to hide a real loss. Look again without opening anything: `PROOF_HOME=/tmp/premier-v4/tmp/design/away node tools/screens/prove.mjs CENTER --compare --only='^(…)$'` (add `--phone`). `faults.md` is to be empty: contrast, overflow, a press that fails. `clothes.md` as well: a colour, a size or a space no token names. What the tools of the tour say wrongly you tell the lead; you do not change `tools/screens/` nor `mobile/test/live_*.dart`, for then every proof begins from nothing.
 
 If `proof.sh` says `BY HAND`, others changed the same lines: put them right in your own tree so that both hold, commit, run it again. If it says something is not joined yet, it names what to put right.
 

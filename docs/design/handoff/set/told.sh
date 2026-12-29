@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
-# told.sh RUN…   fetches what proofs of these runs said (whole.md, faults.md, clothes.md, what each page said), without their pictures:
-#                a few megabytes a run. It lies where away.sh puts it. `away.sh --run RUN` brings the pictures as well (some 30 MB a page).
+# told.sh RUN… [PART…]   fetches what proofs of these runs said (whole.md, faults.md, clothes.md, what each page said), without their pictures:
+#                a few megabytes a run; with PARTs (legal-00f41e49) those alone. It lies where away.sh puts it. `away.sh --run RUN` brings the pictures as well (some 30 MB a page).
 set -uo pipefail
 R=repos/hisham7961/premier-dash; A=/tmp/premier-v4/tmp/design/away; mkdir -p $A
-for run in "$@"; do
+parts=$(printf '%s\n' "$@" | grep -vE '^[0-9]+$' | paste -sd'|'); runs=$(printf '%s\n' "$@" | grep -E '^[0-9]+$')
+for run in $runs; do
   opened=$(gh api $R/actions/runs/$run --jq '[.head_sha[0:9],.created_at]|join(" opened from ")')
   gh api "$R/actions/runs/$run/artifacts?per_page=100" --jq '.artifacts[]|select(.name|startswith("told-"))|select(.expired|not)|[.id,.name]|@tsv' | while IFS=$'\t' read -r id name; do
+    [[ -z $parts || $name =~ ($parts)$ ]] || continue
     key=${name#*-}; z=$A/tmp-$name.zip; d=$A/tmp-$name; gh api "$R/actions/artifacts/$id/zip" > "$z" || { echo "NOT FETCHED $name"; continue; }
     rm -rf "$d"; mkdir -p "$d"; python3 -I -c "
 import sys, zipfile, os
