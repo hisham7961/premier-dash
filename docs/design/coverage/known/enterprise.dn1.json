@@ -69,8 +69,8 @@
     },
     {
       "page": "enterprise(.(integrations|data|marketing|commerce|treasury|supply|technology|excellence))?",
-      "what": "^[\\d*][^\"]*\"[^\"]*\", \\d+ times before and \\d+ now$",
-      "why": "The same sentence stood under every figure it was true of, with its days and numbers each time. It is said once, with the names of the figures it is of."
+      "what": "^\\S+(?: [A-Z]{3})? \"[^\"]*(?:ذكر \\S[^\"]* يوم |من أصل |غير معروف لكل هذه الأيام|لم يُذكر|لا يذكر |لا تُعرف |لا يُعرف|أُخذت التكلفة|ذُكرت الضريبة|يستند إلى | told | is not told | is not known | is taken |which nobody told|Rests on |\\band (?:one )?more\\b|\\bof (?:orders|lines)\\b|[^\"]* و(?=[A-Z])[^\"]* و(?=[A-Z]))[^\"]*\"$",
+      "why": "The same sentence stood under every figure it was true of, with its days and numbers each time. It is said once, with the names of the figures it is of, and what has no room in four lines opens behind the word More."
     },
     {
       "page": "enterprise(.(integrations|data|marketing|commerce|treasury|supply|technology|excellence))?",
@@ -111,6 +111,46 @@
       "page": "enterprise(.(integrations|data|marketing|commerce|treasury|supply|technology|excellence))?",
       "what": "^\"(المتبقي|الدرجة|حتى|منذ|القيمة|Left|Since|Score|Until|Worth|Day|اليوم)\" (\\(button\\)|is \")|^\"اليوم\", ",
       "why": "A list that is read one at a time is put in order by a choice over it. Where a figure is nowhere known there is nothing to order by."
+    },
+    {
+      "page": "enterprise(\\..+)?",
+      "what": "^تحتاج هذه الصفحة إلى صلاحية ليست لديك: ",
+      "why": "A closed page says which right it needs in one sentence and whom to ask in the next, with the request ready to copy."
+    },
+    {
+      "page": "enterprise(.(integrations|data|marketing|commerce|treasury|supply|technology|excellence))?",
+      "what": "^\\S+ [A-Z]{3} \"[−+] [^\"]+\"$",
+      "why": "The way from the sale to what is left is drawn: each cost stands at its fall with its sign and its name, and the list as it was, to the last digit, opens under the drawing."
+    },
+    {
+      "page": "enterprise.(commerce|supply)",
+      "what": "^(معروض بلا سعر|غير مربوط بصنف|معروض دون مخزون|مخفي ولديه مخزون|بلا رقم صنف|الرقم مكرر|بيانات تختلف بين متجرين|بلا وزن|Listed without a price|Not tied to an article|Listed without stock|Hidden and in stock|Without an article number|Number twice|Data differ between two stores|Without a weight|من # إلى # يوماً|خلال # يوماً|بعد ذلك|غير مذكور|انتهت|From # to # days|Within # days|After that|Not told|Ended)$",
+      "why": "The kinds that have nothing are named in one sentence under the bars, and a bar is drawn only for a kind that has something."
+    },
+    {
+      "page": "enterprise(.(integrations|data|marketing|commerce|treasury|supply|technology|excellence))?",
+      "what": "^[\\d*:-]+ \"(اليوم|Day|يوم الجرد|Day of the count)\"$|^\"(اليوم|Day)\"$",
+      "why": "A column that says the same in every row is said once under the table, and with it goes the order by that column."
+    },
+    {
+      "page": "enterprise(.(integrations|data|marketing|commerce|treasury|supply|technology|excellence))?",
+      "what": "^[\\d*,.:%-]+(?: [A-Z]{3})? \"(السجلات|من|الأحدث في المصدر|آخر قراءة كاملة|آخر قراءة|الدرجة|القيمة|منذ|حتى|الفعلي|مقارنةً بـ|قيمة ما يتعلق به|عدد الحالات المفتوحة|Records|Readable|Newest at the source|Last read whole|Last read|Score|Worth|Since|Until|It is about|Held against|Is|Estimate|Orders|Payments or orders|Pieces sold|Open cases)\"$|^\"(آخر قراءة كاملة|الحالة|Last read whole|State)\" \\(button\\)$|^(Needs somebody|Cash flow guardian|Law and papers, Notices|It takes more of a hundred than in the days before|(Payments or orders|Open cases|Pieces sold): #|Orders or invoices and their payments do not come to the same|Payouts and the bank do not come to the same|Payments and payouts do not come to the same|Cash taken at the door was not handed over in full|It comes back at least twice as often as the others)$",
+      "why": "Rows of many facts are read one at a time: the names stand in a list, the row that is pressed says its facts beside it, each with its name, and the list is put in order by a choice over it. The walk in English opens no row."
+    },
+    {
+      "page": "enterprise.(supply|commerce)",
+      "what": "^[\\d*,.%-]+(?: [A-Z]{3})? \"(التشغيلات|Lots|التكلفة عند الوصول|ما دُفع للبضاعة|Cost once here|Paid for the goods|Returns|المرتجعات|لن تباع في وقتها|انتهت مدتها|تنتهي قريباً|الموردون)\"$",
+      "why": "No figure is told twice in one window: what leads the view is not said again in the strip or over the table under it."
+    },
+    {
+      "page": "enterprise.supply",
+      "what": "^\\d+ \"(طلبات من .+ متأخرة|orders of .+ are late|.+ ليس في آخر عدّ يوم)\"$",
+      "why": "What needs a look shows the four gravest, and the others open behind the words that say how many more there are."
+    },
+    {
+      "page": "enterprise(.(integrations|data|marketing|commerce|treasury|supply|technology|excellence))?",
+      "what": "^GET /enterprise/views/\\S+, by a press$|^GET /enterprise/(companies|views)/\\S+ by a press$",
+      "why": "A request behind a press is made when that press is made. These pages have more to press than before (the areas, the word More, each chosen filter and its removal), so the walk reaches other presses. A row opens what it opened, and the order of a list is chosen over it or by the head of its column."
     }
   ]
 }

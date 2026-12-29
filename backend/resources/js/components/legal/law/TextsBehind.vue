@@ -6,9 +6,8 @@
 import { computed, ref } from 'vue';
 import ActForm from '../ActForm.vue';
 import NothingYet from '../NothingYet.vue';
-import PageSection from '../../PageSection.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import RowList from '../RowList.vue';
-import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
 import { legalRules as api } from '../../../api/endpoints.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
@@ -80,18 +79,18 @@ defineExpose({ cite: () => { doing.value = { act: 'cite' }; } });
 </script>
 
 <template>
-  <PageSection :title="t('legal.law.whereItSays')">
-    <template v-if="mayKeep" #actions><UiButton size="sm" @click="doing = { act: 'cite' }">{{ t('legal.law.cite') }}</UiButton></template>
-    <p class="checked"><StatusChip :tone="sheet.trust.is_stale || sheet.trust.has_undecided_change ? 'warning' : 'neutral'" :label="said(sheet.trust.verification, locale)" /></p>
-    <RowList v-if="rows.length > 0" :rows="rows">
+  <SheetPart beside :title="t('legal.law.whereItSays')">
+    <template v-if="mayKeep" #acts><UiButton size="sm" @click="doing = { act: 'cite' }">{{ t('legal.law.cite') }}</UiButton></template>
+    <p v-if="rows.length === 0 || sheet.trust.is_stale || sheet.trust.has_undecided_change || rows.some(({ source }) => source.verification.code !== sheet.trust.verification.code)" class="checked" :class="{ 'is-watched': sheet.trust.is_stale || sheet.trust.has_undecided_change }">{{ said(sheet.trust.verification, locale) }}</p>
+    <RowList v-if="rows.length > 0" :rows="rows" bare>
       <template v-if="mayKeep" #acts="{ row }"><UiButton variant="ghost" size="sm" :aria-label="t('legal.law.unciteOf', { name: row.name })" @click="doing = { act: 'uncite', row }">{{ t('legal.place.remove') }}</UiButton></template>
     </RowList>
     <NothingYet v-else :text="t(sheet.pack.test_only ? 'legal.law.inventedCitesNothing' : 'legal.law.citesNothing')" />
     <ActForm v-if="form" open v-bind="form" @close="doing = null" @done="emit('changed')" />
-  </PageSection>
+  </SheetPart>
 </template>
 
 <style scoped>
-.checked { margin: 0 0 var(--space-2); }
-.checked :deep(.chip) { white-space: normal; }
+.checked { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.checked.is-watched { font-weight: var(--weight-name); color: var(--watch); }
 </style>

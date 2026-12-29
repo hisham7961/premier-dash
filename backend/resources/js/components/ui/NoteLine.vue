@@ -2,6 +2,8 @@
 /*
  * What changes how something is read, in sight: whole sentences, one after another, as many as have room in four lines (two in a
  * small window), and the rest once somebody asks. A sentence is never cut, and whoever hears the page hears every one of them.
+ * A note that is longer than its place by itself is taken sentence by sentence (`lib/sentences.js`), so that it ends at a stop too;
+ * a note that is an object and goes on from the one before it says so with `goesOn`.
  *
  *     <NoteLine :notes="[t('...')]" />            under a heading, or under a figure
  *     <NoteLine :notes="reasons" marked>          with the mark of a note before it
@@ -11,6 +13,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import UiIcon from '../UiIcon.vue';
 import { isolateFigures } from '../figureText.js';
+import { sentencesIn } from '../../lib/sentences.js';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
@@ -21,7 +24,9 @@ const props = defineProps({
 defineSlots();
 
 const { t } = useI18n();
-const said = computed(() => [...new Set(props.notes.filter(Boolean))]);
+const said = computed(() => [...new Set(props.notes.filter(Boolean))].flatMap((note) => (typeof note === 'string'
+    ? sentencesIn(note).map((sentence, at) => ({ note: sentence, goesOn: at > 0 }))
+    : [{ note, goesOn: note.goesOn === true }])));
 const lines = ref(null);
 const isOpen = ref(false);
 /** How many of them have room. The first always has. */
@@ -54,7 +59,7 @@ watch(said, measure, { flush: 'post' });
   <div v-if="said.length > 0" class="note" :class="{ 'note--open': isOpen }">
     <UiIcon v-if="marked" name="info" :size="16" class="note__mark" />
     <div ref="lines" class="note__lines">
-      <p v-for="(note, at) in said" :key="at" :class="{ 'note__later': !isOpen && at >= room }"><slot :note="note">{{ isolateFigures(String(note)) }}</slot></p>
+      <p v-for="({ note, goesOn }, at) in said" :key="at" :class="{ 'note__later': !isOpen && at >= room, 'note__goesOn': goesOn }"><slot :note="note">{{ isolateFigures(String(note)) }}</slot></p>
       <button v-if="isCut || isOpen" type="button" class="note__more" :aria-expanded="isOpen ? 'true' : 'false'" @click="isOpen = !isOpen">
         {{ t(isOpen ? 'app.less' : 'app.more') }}
       </button>
@@ -68,10 +73,12 @@ watch(said, measure, { flush: 'post' });
 .note__lines { position: relative; flex: 0 1 auto; min-width: 0; max-inline-size: 110ch; overflow-wrap: anywhere; }
 .note__lines p { display: inline; margin: 0; }
 .note__lines p + p { margin-inline-start: var(--space-1); }
+/* A sentence that goes on in the same note follows at the width of a word. */
+.note__lines p + p.note__goesOn { margin-inline-start: 0; }
 .note__lines:not(.note__lines--all) > .note__later { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .note--open .note__lines { max-inline-size: 70ch; }
-.note--open .note__lines p { display: block; }
-.note--open .note__lines p + p { margin: var(--space-2) 0 0; }
+/* Opened, each note begins a line of its own, and the sentences of one note stay together. */
+.note--open .note__lines p + p:not(.note__goesOn)::before { content: ''; display: block; block-size: var(--space-2); }
 .note__more { margin-inline-start: var(--space-2); padding: var(--space-1) 0; border: 0; background: none; font: inherit; line-height: var(--leading-tight); color: var(--text-3); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.3em; cursor: pointer; }
 .note--open .note__more { margin-inline-start: 0; }
 .note__more:hover { color: var(--text); text-decoration-color: currentColor; }

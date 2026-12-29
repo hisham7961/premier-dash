@@ -53,7 +53,7 @@ const isCeiling = computed(() => typeof open.value === 'object' && open.value !=
 const held = computed(() => (isCeiling.value && open.value.id ? { ...open.value, companies: open.value.companies.map(({ id }) => String(id)), module: open.value.module?.key ?? '', month_usd: open.value.month_usd === null ? '' : String(Number(open.value.month_usd)) } : { is_on: true, reaches_all: false }));
 const companies = computed(() => store.companies.filter((one) => !one.closed).map((one) => ({ value: String(one.id), label: inLocale(one, 'name', locale.value) })));
 const form = computed(() => {
-    if (open.value === 'limits') return { title: say('limits'), action: say('change'), said: say('changed'), fields: limitFields(t), held: limitsInBoxes(now.value.free_limits), send: (body) => api.put('/research/limits', { limits: limitsFromBoxes(body) }) };
+    if (open.value === 'limits') return { title: say('limits'), action: say('change'), said: say('changed'), fields: limitFields(t, locale.value), held: limitsInBoxes(now.value.free_limits), send: (body) => api.put('/research/limits', { limits: limitsFromBoxes(body) }) };
     if (open.value === 'pause') return { title: t('strategy.spend.still.pauseAll'), body: t('strategy.spend.still.pauseBody'), action: t('strategy.spend.still.pause'), said: t('strategy.spend.still.paused'), fields: pauseFields(t), held: {}, send: (body) => api.put('/research/pause', body) };
     if (!isCeiling.value) return null;
 

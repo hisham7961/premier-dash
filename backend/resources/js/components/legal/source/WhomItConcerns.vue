@@ -8,7 +8,7 @@
  */
 import { computed, ref } from 'vue';
 import CostOfChange from '../law/CostOfChange.vue';
-import PageSection from '../../PageSection.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import ResourceState from '../../ResourceState.vue';
 import UiButton from '../../UiButton.vue';
 import { legalChanges as api } from '../../../api/endpoints.js';
@@ -49,7 +49,7 @@ function price(entity) {
 </script>
 
 <template>
-  <PageSection :title="t('legal.change.concerned')" :subtitle="inAll || null">
+  <SheetPart beside :title="t('legal.change.concerned')" :note="inAll || null">
     <ResourceState :resource="concerned" :rows="3">
       <ul v-if="rows.length > 0" class="whom">
         <li v-for="row in rows" :key="row.entity.id">
@@ -69,16 +69,15 @@ function price(entity) {
         <CostOfChange v-if="figure" :figure="figure" :label="t('legal.change.costOf', { name: asWritten(nameOf(asked)) })" :named="rules" />
       </ResourceState>
     </div>
-  </PageSection>
+  </SheetPart>
 </template>
 
 <style scoped>
-.whom { margin: 0; padding: 0; list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
-.whom li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-5); padding: var(--space-4) var(--space-4); }
-.whom li + li { border-block-start: 1px solid var(--border); }
+.whom { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.whom li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-5); }
 .whom__who { flex: 1 1 20rem; min-width: 0; }
-.whom__who h3 { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
-.whom__who p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.whom__who h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-head); font-weight: var(--weight-name); color: var(--text); }
+.whom__who p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .cost { margin-block-start: var(--space-3); min-width: 0; }
 </style>

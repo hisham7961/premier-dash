@@ -53,7 +53,7 @@ onMounted(() => { if (numberIn(result) || numberIn(decision)) write(null, { resu
       <ListAndReading v-model:chosen="open" :items="list.rows.value" :label="t('workforce.academy.pages.lessons')" :name-of="(one) => one.title" @reading="(id) => { shown = id; }">
         <template #item="{ item }"><LessonRow :one="item" /></template>
         <template #reading><ResourceState :resource="read" :rows="6"><LessonRead v-if="lesson" :key="lesson.id" :lesson="lesson" beside @act="press" /></ResourceState></template>
-        <template #foot><TablePager :meta="list.meta.value" :per-page-options="[25, 50]" @page="(page) => list.set({ page })" @per-page="(size) => list.set({ per_page: size })" /></template>
+        <template v-if="list.meta.value?.last_page > 1" #foot><TablePager :meta="list.meta.value" :per-page-options="[25, 50]" @page="(page) => list.set({ page })" @per-page="(size) => list.set({ per_page: size })" /></template>
       </ListAndReading>
     </WorkforceRegion>
     <LegalDialog :dialog="dialog" />

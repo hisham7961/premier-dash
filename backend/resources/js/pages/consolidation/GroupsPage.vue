@@ -3,7 +3,8 @@
  * The groups whose companies are added up together: each a piece of its own that opens it, with how many companies are in it and whose they are.
  * The first is the one that leads. A group that was put away stands quiet behind the others, once somebody asks for it.
  */
-import { computed } from 'vue';
+import { computed, reactive } from 'vue';
+import GroupResult from '../../components/consolidation/GroupResult.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import PageBody from '../../components/PageBody.vue';
@@ -37,6 +38,8 @@ const listed = useResource((signal) => api.groups({ archived: 1 }, signal), { im
 const groups = computed(() => listed.data.value?.data ?? []);
 const putAway = computed(() => groups.value.filter((group) => group.archived_at).length);
 const number = (n) => formatNumber(n, { locale: locale.value });
+/** The groups whose latest report has a result: there the result leads and the companies stand beside it. */
+const came = reactive({});
 
 const rows = computed(() => groups.value.filter((group) => withPutAway.value || !group.archived_at).map((group) => ({
     key: group.id,
@@ -87,10 +90,15 @@ const open = () => dialog.ask(async () => {
           v-for="(group, n) in rows" :key="group.key" :title="group.name" :to="group.to" :rank="n === 0 && !group.isPutAway ? 'lead' : null"
           :wide="rows.length === 1 ? 12 : n === 0 && rows.length % 2 === 1 ? 12 : 6" :class="{ 'is-away': group.isPutAway }"
         >
+          <div class="group" :class="{ 'has-result': came[group.key] }">
+          <GroupResult v-if="!group.isPutAway" :group="group.key" @known="(is) => (came[group.key] = is)" />
+          <div class="group__whose">
           <p class="count"><b class="big num">{{ number(group.count) }}</b><span>{{ tn('consolidation.groups.companiesIn', group.count) }}</span></p>
           <ul class="whose">
             <li v-for="(company, at) in group.companies" :key="company.key" :class="{ 'is-head': company.isHead }" :style="company.isHead ? null : { background: `var(--${HUES[at % HUES.length]}-fill)`, color: `var(--${HUES[at % HUES.length]}-on)` }"><b><bdi>{{ company.name }}</bdi></b><span>{{ company.isHead ? `${t('consolidation.overview.head')} · ` : '' }}<bdi>{{ company.currency }}</bdi></span></li>
           </ul>
+          </div>
+          </div>
           <template v-if="group.isPutAway || group.head || group.part" #foot><p class="aside">{{ [group.isPutAway ? t('consolidation.groups.isPutAway') : null, group.head, group.part].filter(Boolean).join(' · ') }}</p></template>
         </Tile>
       </TileGrid>
@@ -108,6 +116,13 @@ const open = () => dialog.ask(async () => {
 </template>
 
 <style scoped>
+/* What the group came to leads where a report says it; whose it is stands beside it, smaller. */
+.group { display: grid; gap: var(--space-5) var(--space-7); min-inline-size: 0; }
+.group__whose { min-inline-size: 0; }
+.has-result .count b { font-size: var(--type-5); }
+.has-result .whose { margin-block-start: var(--space-3); }
+.has-result .whose li { min-block-size: 96px; }
+@media (min-width: 1000px) { .tile--row .has-result { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: end; } }
 .count { display: flex; align-items: baseline; gap: var(--space-3); margin: 0; }
 .count b { font-size: var(--type-7); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .count span { font-size: var(--type-2); color: var(--text-2); }

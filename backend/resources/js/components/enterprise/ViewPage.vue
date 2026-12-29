@@ -77,6 +77,8 @@ const blocks = computed(() => (['empty', 'unavailable'].includes(told.value.stat
  */
 const isTight = useRoomFor(host, 67.5);
 provide('enterprise.view', props.view);
+/** The orders this view can be put in, as the server lists them: a column is offered as an order only where it is one of them. */
+provide('enterprise.sorts', computed(() => known.value?.view?.sorts?.map(({ key }) => key) ?? null));
 provide('enterprise.tight', isTight);
 const SPLIT = 'tower.today';
 const split = computed(() => {

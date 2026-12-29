@@ -410,11 +410,16 @@ class _FirstState extends State<_First> {
                           padding: const EdgeInsets.only(bottom: 2),
                           child: Text([?matter.kind, ?matter.due].join('  ·  '), style: quiet),
                         ),
-                      ProseText(
-                        matter.what,
-                        style: context.type.headlineSmall?.copyWith(
-                          fontSize: TypeStep.four + 2,
-                          height: 1.3,
+                      // A sentence of this size is read at any setting: it grows by a quarter and leaves the window
+                      // to what it is about.
+                      MediaQuery.withClampedTextScaling(
+                        maxScaleFactor: 1.25,
+                        child: ProseText(
+                          matter.what,
+                          style: context.type.headlineSmall?.copyWith(
+                            fontSize: TypeStep.four + 2,
+                            height: 1.3,
+                          ),
                         ),
                       ),
                       if (matter.why case final why?)
