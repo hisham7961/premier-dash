@@ -9,7 +9,8 @@
 import { computed } from 'vue';
 import FoldedPart from '../FoldedPart.vue';
 import MoneyText from '../../MoneyText.vue';
-import PageSection from '../../PageSection.vue';
+import Sheet from '../../layout/Sheet.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import ReadList from '../ReadList.vue';
 import ReadRow from '../ReadRow.vue';
 import StatusChip from '../../StatusChip.vue';
@@ -94,7 +95,8 @@ const leave = (one) => props.actions.act(`${named(one)}-left`, () => answer(one,
 </script>
 
 <template>
-  <PageSection :title="t('legal.compliance.paperRead.title')" :subtitle="subtitle">
+  <Sheet :title="t('legal.compliance.paperRead.title')" :notes="[subtitle].filter(Boolean)">
+    <SheetPart>
     <p v-if="!paper.read" class="quiet">{{ t('legal.compliance.paperRead.notRead') }}</p>
     <p v-else-if="paper.withheld" class="quiet">{{ t('legal.compliance.paperRead.withheld', { n: formatNumber(paper.waiting, { locale }) }) }}</p>
     <p v-else-if="paper.readings.length === 0 && !paper.amounts_withheld" class="quiet">{{ t('legal.compliance.paperRead.nothing') }}</p>
@@ -138,12 +140,13 @@ const leave = (one) => props.actions.act(`${named(one)}-left`, () => answer(one,
         </ReadList>
       </FoldedPart>
     </template>
-  </PageSection>
+    </SheetPart>
+  </Sheet>
 </template>
 
 <style scoped>
-.quiet { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.line { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.quiet { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.line { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .settled { margin-block-start: var(--space-2); }
-.link { font-size: var(--type-1); color: var(--brand-ink); text-decoration-line: underline; }
+.link { font-size: var(--type-1); color: var(--text); text-decoration-line: underline; }
 </style>

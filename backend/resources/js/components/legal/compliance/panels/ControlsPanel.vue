@@ -1,7 +1,8 @@
 <script setup>
 /*
- * The checks the business runs on itself: which worked when they were last tested, and what a test
- * found wrong that nobody has put right yet.
+ * The checks the business runs on itself. How many worked when they were last tested leads, over a lane for each check: its tests in the
+ * order of their days, solid where it worked, coral where it failed, empty where nobody ever tested it. What a test found wrong and
+ * nobody has put right stands beside it on lime, the most pressing first, where it is dealt with. Each check in full is a line below.
  *
  * A control whose definition is not complete is counted neither as working nor as failing, and the
  * page says which part is missing.
@@ -9,11 +10,15 @@
 import { computed } from 'vue';
 import DateDue from '../DateDue.vue';
 import FoldedRow from '../FoldedRow.vue';
-import LeadFigure from '../../../LeadFigure.vue';
-import PageSection from '../../../PageSection.vue';
+import DueRows from '../DueRows.vue';
+import FigureText from '../../../ui/FigureText.vue';
+import Gripping from '../../../layout/Gripping.vue';
 import ResourceState from '../../../ResourceState.vue';
+import Sheet from '../../../layout/Sheet.vue';
 import StateBlock from '../../../StateBlock.vue';
 import StatusChip from '../../../StatusChip.vue';
+import Stretch from '../../../marks/Stretch.vue';
+import Tile from '../../../layout/Tile.vue';
 import UiButton from '../../../UiButton.vue';
 import { isolateFigures } from '../../../figureText.js';
 import { compliance as api } from '../../../../api/endpoints.js';
@@ -27,6 +32,10 @@ const props = defineProps({
     entity: { type: Number, required: true },
     actions: { type: Object, required: true },
     version: { type: Number, default: 0 },
+    workspace: { type: String, required: true },
+    /** What fell due in this area and what comes, as the page asked for it. */
+    late: { type: Array, default: () => [] },
+    ahead: { type: Array, default: () => [] },
 });
 
 const { t, tn, locale } = useI18n();
@@ -37,7 +46,17 @@ const meta = computed(() => controls.data.value?.meta ?? {});
 const count = (n) => formatNumber(n, { locale: locale.value });
 
 const unfinished = computed(() => rows.value.filter((row) => !row.complete).length);
-const openFaults = computed(() => rows.value.flatMap((row) => row.exceptions).filter((one) => one.state !== 'closed').length);
+/** What a test found wrong and nobody has put right: past its day first, then the nearest. */
+const faults = computed(() => rows.value.flatMap((control) => control.exceptions.map((fault) => ({ ...fault, control }))).filter((one) => one.state !== 'closed')
+    .sort((a, b) => Number(b.overdue) - Number(a.overdue) || String(a.target_date ?? '9').localeCompare(String(b.target_date ?? '9'))));
+const first = computed(() => faults.value[0] ?? null);
+const LOOKS = { effective: ['full', 'teal'], ineffective: ['full', 'coral'], not_evaluated: ['unknown', 'graphite'] };
+const MOST = 6;
+/** Each check with its last tests, the oldest first. The one whose last test failed stands before the others. */
+const lanes = computed(() => rows.value.map((control) => ({
+    key: control.id, name: said(control, locale.value, 'title'), tests: control.tests.slice(0, MOST).reverse(), last: control.tests[0]?.result ?? null,
+})).sort((a, b) => Number(b.last === 'ineffective') - Number(a.last === 'ineffective')));
+const otherFaults = (control) => control.exceptions.filter((one) => one.id !== first.value?.id);
 
 const parts = (control) => formatList(control.missing.map((part) => wordFor(meta.value.words.parts, part, locale.value)), locale.value);
 const covered = (test) => formatDateRange(test.period_start, test.period_end, locale.value);
@@ -82,19 +101,59 @@ const close = (fault) => props.actions.ask({
 
 <template>
   <ResourceState :resource="controls" :rows="4">
-    <LeadFigure :label="t('legal.compliance.control.working')" :metric="meta.coverage" kind="percent">
-      <p class="line">{{ isolateFigures(tn('legal.compliance.control.defined', rows.length, { n: count(rows.length) })) }}</p>
-      <p v-if="unfinished > 0" class="line">{{ isolateFigures(tn('legal.compliance.control.unfinished', unfinished, { n: count(unfinished) })) }}</p>
-      <p class="line" :class="{ 'line--bad': openFaults > 0 }">{{ isolateFigures(tn('legal.compliance.control.openFaults', openFaults, { n: count(openFaults) })) }}</p>
-    </LeadFigure>
+    <Gripping form="step" :wide="7" :rows="[180, 130]">
+      <template #lead="{ grips }">
+        <Tile rank="lead" :title="t('legal.compliance.control.working')" :wide="12" :grips="grips">
+          <p class="figure" :class="{ 'figure--word': meta.coverage?.state !== 'ok' }"><FigureText :metric="meta.coverage" kind="percent" /></p>
+          <p v-if="meta.coverage?.state !== 'ok' && (said(meta.coverage, locale, 'detail') || said(meta.coverage, locale, 'reason_label'))" class="quiet">{{ said(meta.coverage, locale, 'detail') || said(meta.coverage, locale, 'reason_label') }}</p>
+          <p class="quiet">{{ isolateFigures(tn('legal.compliance.control.defined', rows.length, { n: count(rows.length) })) }} <template v-if="unfinished > 0">{{ isolateFigures(tn('legal.compliance.control.unfinished', unfinished, { n: count(unfinished) })) }}</template></p>
+          <ul v-if="lanes.length > 0" class="lanes">
+            <li v-for="lane in lanes" :key="lane.key">
+              <bdi class="lanes__name">{{ lane.name }}</bdi>
+              <span class="lanes__tests" aria-hidden="true">
+                <Stretch v-if="lane.tests.length === 0" look="empty" :round="8" />
+                <Stretch v-for="one in lane.tests" :key="one.id" :look="(LOOKS[one.result] ?? LOOKS.not_evaluated)[0]" :hue="(LOOKS[one.result] ?? LOOKS.not_evaluated)[1]" :round="8" />
+              </span>
+              <span class="lanes__last">{{ lane.last ? wordFor(meta.words.results, lane.last, locale) : t('legal.compliance.control.neverTested') }}</span>
+            </li>
+          </ul>
+        </Tile>
+      </template>
+      <template v-if="first || late.length > 0 || ahead.length > 0" #beside="{ grips }">
+        <Tile v-if="first" rank="signal" :title="isolateFigures(tn('legal.compliance.control.openFaults', faults.length, { n: count(faults.length) }))" :grips="grips">
+          <p class="fault__of"><bdi>{{ said(first.control, locale, 'title') }}</bdi></p>
+          <p class="fault__what">{{ isolateFigures(said(first, locale, 'description')) }}</p>
+          <p class="fault__head">
+            <span>{{ t('legal.compliance.control.severityOf', { severity: wordFor(meta.words.severities, first.severity, locale) }) }}</span>
+            <span>{{ wordFor(meta.words.exception_states, first.state, locale) }}</span>
+            <DateDue v-if="first.target_date" :on="first.target_date" />
+            <strong v-if="first.overdue">{{ t('legal.compliance.control.late') }}</strong>
+          </p>
+          <p v-if="first.remediation_plan" class="fault__plan"><bdi>{{ first.remediation_plan }}</bdi></p>
+          <p v-if="actions.mayWrite.value" class="do">
+            <UiButton size="sm" variant="primary" @click="plan(first)">{{ t('legal.compliance.control.planRemedy') }}</UiButton>
+            <UiButton v-if="first.may_close" size="sm" @click="close(first)">{{ t('legal.compliance.control.closeFault') }}</UiButton>
+            <span v-else>{{ t('legal.compliance.control.notByTester') }}</span>
+          </p>
+        </Tile>
+        <Tile v-else :hue="late.length > 0 ? 'coral' : 'amber'" :title="t(late.length > 0 ? 'legal.compliance.due.passed' : 'legal.compliance.due.next')" :grips="grips"><DueRows :items="late.length > 0 ? late : ahead" :workspace="workspace" :entity="entity" /></Tile>
+      </template>
+      <template v-if="first && (late.length > 0 || ahead.length > 0)" #default>
+        <Tile v-if="late.length > 0" hue="coral" :title="t('legal.compliance.due.passed')"><DueRows :items="late" :workspace="workspace" :entity="entity" /></Tile>
+        <Tile v-if="ahead.length > 0" hue="amber" :title="t('legal.compliance.due.next')"><DueRows :items="ahead" :workspace="workspace" :entity="entity" /></Tile>
+      </template>
+    </Gripping>
 
-    <PageSection :title="t('legal.compliance.control.title')">
-      <template v-if="actions.mayWrite.value" #actions><UiButton size="sm" @click="add">{{ t('legal.compliance.control.add') }}</UiButton></template>
+    <slot />
+
+    <Sheet :title="t('legal.compliance.control.title')">
+      <template v-if="actions.mayWrite.value" #acts><UiButton size="sm" @click="add">{{ t('legal.compliance.control.add') }}</UiButton></template>
       <StateBlock v-if="rows.length === 0" state="empty" :title="t('legal.compliance.control.noneTitle')" :body="t('legal.compliance.control.none')" />
-      <div v-else class="frame">
-        <FoldedRow v-for="control in rows" :key="control.id" :open="control.exceptions.some((one) => one.state !== 'closed')">
+      <div v-else class="all">
+        <FoldedRow v-for="control in rows" :key="control.id" :open="otherFaults(control).some((one) => one.state !== 'closed')">
           <template #what>
-            <bdi>{{ said(control, locale, 'title') }}</bdi> <span class="quiet mono"><bdi>{{ control.control_key }}</bdi></span>
+            <bdi class="name">{{ said(control, locale, 'title') }}</bdi> <span class="quiet mono"><bdi>{{ control.control_key }}</bdi></span>
+            <span v-if="!control.complete" class="quiet block">{{ t('legal.compliance.stillMissing', { fields: parts(control) }) }}</span>
           </template>
           <template #stands>
             <StatusChip v-if="control.tests.length > 0" :tone="toneOf(control.tests[0].result)" :label="wordFor(meta.words.results, control.tests[0].result, locale)" />
@@ -102,7 +161,6 @@ const close = (fault) => props.actions.ask({
             <StatusChip v-if="!control.complete" tone="warning" :label="t('legal.compliance.control.incomplete')" />
           </template>
 
-          <p v-if="!control.complete" class="warn">{{ t('legal.compliance.stillMissing', { fields: parts(control) }) }}</p>
           <dl class="facts">
             <div v-if="said(control, locale, 'objective')"><dt>{{ t('legal.compliance.control.objective') }}</dt><dd><bdi>{{ said(control, locale, 'objective') }}</bdi></dd></div>
             <div v-if="answers(control).length > 0"><dt>{{ t('legal.compliance.control.answers') }}</dt><dd>{{ listed(answers(control), locale) }}</dd></div>
@@ -111,7 +169,7 @@ const close = (fault) => props.actions.ask({
             <div v-if="control.required_evidence.length > 0"><dt>{{ t('legal.compliance.control.requiredEvidenceShort') }}</dt><dd>{{ listed(control.required_evidence, locale) }}</dd></div>
           </dl>
 
-          <section v-for="fault in control.exceptions" :key="fault.id" class="fault">
+          <section v-for="fault in otherFaults(control)" :key="fault.id" class="fault">
             <p class="fault__head">
               <StatusChip :tone="toneOf(fault.state)" :label="wordFor(meta.words.exception_states, fault.state, locale)" />
               <span>{{ t('legal.compliance.control.severityOf', { severity: wordFor(meta.words.severities, fault.severity, locale) }) }}</span>
@@ -141,34 +199,43 @@ const close = (fault) => props.actions.ask({
           </ul>
 
           <p v-if="actions.mayWrite.value" class="do">
-            <UiButton size="sm" variant="primary" @click="test(control)">{{ t('legal.compliance.control.recordTest') }}</UiButton>
-            <UiButton size="sm" @click="revise(control)">{{ t('legal.compliance.revise') }}</UiButton>
+            <UiButton size="sm" @click="test(control)">{{ t('legal.compliance.control.recordTest') }}</UiButton>
+            <UiButton size="sm" variant="ghost" @click="revise(control)">{{ t('legal.compliance.revise') }}</UiButton>
           </p>
         </FoldedRow>
       </div>
-    </PageSection>
+    </Sheet>
   </ResourceState>
 </template>
 
 <style scoped>
-.line { margin: 0; }
-.line--bad, .bad { font-weight: 500; color: var(--danger-text); }
-.frame { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
-.quiet { font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
+.figure { margin: 0; font-size: var(--type-6); line-height: var(--leading-tight); font-weight: var(--weight-lead); color: var(--text); }
+.figure--word { margin-block-end: var(--space-2); font-size: var(--type-5); line-height: var(--leading-head); }
+.quiet { margin: 0; font-size: var(--type-1); font-weight: var(--weight-text); line-height: var(--leading-read); color: var(--text-2); }
 .block { display: block; }
-.warn { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--warning-text); }
+.bad { font-weight: var(--weight-name); color: var(--critical); }
+/* A lane for each check, its tests in the order of their days. */
+.lanes { display: grid; gap: var(--space-4); margin: auto 0 0; padding: var(--space-5) 0 0; list-style: none; }
+.lanes li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-4); align-items: baseline; }
+.lanes__name { font-size: var(--type-2); line-height: var(--leading-body); font-weight: var(--weight-name); color: var(--text); }
+.lanes__last { font-size: var(--type-1); color: var(--text-2); }
+.lanes__tests { grid-column: 1 / -1; grid-row: 2; display: flex; gap: var(--space-1); block-size: var(--space-6); }
+.lanes__tests > * { flex: 1 1 0; block-size: 100%; }
+.name { font-weight: var(--weight-name); }
+.all { padding-block-end: var(--space-3); }
+.all > * + * { border-block-start: 1px solid var(--line); }
 .facts { display: grid; gap: var(--space-2) var(--space-5); margin: 0; }
-.facts dt { font-size: var(--type-1); color: var(--text-muted); }
+.facts dt { font-size: var(--type-1); color: var(--text-2); }
 .facts dd { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.fault { padding: var(--space-3) var(--space-4); background: var(--surface-sunken); border-radius: var(--radius-md); }
-.fault p { margin: 0; }
-.fault__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); font-size: var(--type-1); color: var(--text-muted); }
-.fault__what { margin-block-start: var(--space-2) !important; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.fault__plan { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.do { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0; }
-.fault .do { margin-block-start: var(--space-2); }
-.tests { margin: 0; padding: 0; list-style: none; border-block-start: 1px solid var(--border); }
-.tests li { display: grid; gap: 0 var(--space-4); padding: var(--space-2) 0; border-block-end: 1px solid var(--border); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.tests__when { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.fault { padding: var(--space-3) var(--space-4); background: var(--up); border-radius: var(--corner-inner); }
+.fault p, .fault__of, .fault__what, .fault__plan, .fault__head { margin: 0; }
+.fault__of { font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-name); }
+.fault__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); }
+.fault__what { font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); }
+.fault__plan { padding-inline-start: var(--space-3); border-inline-start: 2px solid currentcolor; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); }
+.do { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: var(--space-2) 0 0; font-size: var(--type-1); }
+.tests { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.tests li { display: grid; gap: 0 var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.tests__when { color: var(--text-2); font-variant-numeric: tabular-nums; }
 @media (min-width: 760px) { .facts { grid-template-columns: 1fr 1fr; } .tests li { grid-template-columns: 14rem minmax(0, 1fr); } }
 </style>
