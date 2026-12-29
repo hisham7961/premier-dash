@@ -51,5 +51,14 @@
   "phone: no semantic tone is the same in both themes": "no tone that is read is the same in both themes",
   "phone: the calendar heat ramp is the stylesheet ramp, and ascends": "the heat of a grid rises, and a count printed on it reads, $name",
   "phone: the stylesheet is where this test thinks it is": "every colour of the app is the one tokens.json holds in the $name theme",
-  "phone: who chose nothing sees the app go dark with the device, and back": "who chose the device sees the app go dark with it, and back"
+  "phone: who chose nothing sees the app go dark with the device, and back": "who chose the device sees the app go dark with it, and back",
+  "web: each company can be taken out and brought back": "each company can be taken out and brought back, and what was chosen is sent",
+  "web: taking one out is asked about first, and leaving it as it is changes nothing": "each company can be taken out and brought back, and what was chosen is sent",
+  "web: a refusal puts the switch back to what the server holds": "a refusal puts the switch back to what the server holds, and says why where it was asked",
+  "web: both languages say what taking a company out does and does not do": "each company can be taken out and brought back, and what was chosen is sent",
+  "web: the select-all is readable on the surfaces it is drawn on, in both themes": "the select-all is readable on the ground of the sheet and where it is chosen, in both themes",
+  "web: the select-all uses the house ink for brand tints": "the select-all is readable on the ground of the sheet and where it is chosen, in both themes",
+  "web: what is wrong stands first, then what waits for the reader and what was finished, each number with its own list": "the fleet and what waits for the reader stand first, then what is wrong and what was finished, each number with its own list",
+  "web: the tax position asks for the period on screen and leads with the net on record": "the tax position asks for the period on screen and leads with the net on record, the estimate beside it",
+  "web: what was recorded and what was worked out stand in columns of their own, with the difference between them": "what was recorded and what was worked out each have a place of their own, with the difference beside them"
 }
