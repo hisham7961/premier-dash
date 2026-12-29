@@ -53,12 +53,12 @@ const count = (n) => formatNumber(n, { locale: locale.value });
 
 <style scoped>
 .runs { margin: 0; padding: 0; list-style: none; }
-.runs > li { padding-block: var(--space-2); border-block-start: 1px solid var(--border); }
-.what { margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.runs { display: grid; gap: var(--space-4); }
+.what { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: var(--weight-name); color: var(--text); }
 .what__link { color: inherit; text-decoration: none; }
 .what__link:hover { text-decoration: underline; }
 .run, .now { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-1); color: var(--text); }
 .now { align-items: baseline; font-size: var(--type-1); }
-.quiet { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.bad { font-weight: 500; color: var(--danger-text); }
+.quiet { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.bad { font-weight: var(--weight-name); color: var(--critical); }
 </style>

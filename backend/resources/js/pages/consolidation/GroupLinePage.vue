@@ -89,8 +89,12 @@ function behind(part) {
     return null;
 }
 
+/** An amount that was in the currency of the group from the start was not turned: its own amount is the one at the end of the row. */
+const wasTurned = ({ local, amount }) => Boolean(local) && !(isAvailable(local) && isAvailable(amount) && local.currency === amount.currency && local.value === amount.value);
 const rows = computed(() => listed.data.value.data.map((part) => ({
     ...part,
+    local: wasTurned(part) ? part.local : null,
+    rate: wasTurned(part) || part.basis ? part.rate : null,
     name: part.account ? formatFacts([part.account.code, part.account.name].map(asWritten), locale.value) : said(part.kind, locale.value),
     whose: formatFacts([part.company ? asWritten(part.company.name) : null, part.side.code === 'companies' ? null : said(part.side, locale.value), part.account && part.kind.code !== 'account' ? said(part.kind, locale.value) : null, daysOf(part)], locale.value),
     to: behind(part),
@@ -100,8 +104,10 @@ const rows = computed(() => listed.data.value.data.map((part) => ({
 const size = computed(() => inView(rows.value, ({ amount }) => (isAvailable(amount) ? amount.value : null)));
 const columns = computed(() => [
     { key: 'name', label: word('what'), primary: true },
-    { key: 'local', label: word('local'), numeric: true },
-    { key: 'rate', label: word('rate'), numeric: true, sentence: true },
+    ...(rows.value.some(({ local, rate }) => local || rate) ? [
+        { key: 'local', label: word('local'), numeric: true },
+        { key: 'rate', label: word('rate'), numeric: true, sentence: true },
+    ] : []),
     // Where every company is taken whole, the column would say the same on every row.
     ...(rows.value.some(({ share }) => share && Number(share) !== 100) ? [{ key: 'share', label: word('share'), numeric: true }] : []),
     { key: 'amount', label: word('amount'), numeric: true, figure: true, share: (row) => size.value(row), hue: 'violet' },

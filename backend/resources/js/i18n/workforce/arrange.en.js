@@ -23,7 +23,7 @@ export default {
     seats: {
         heading: 'Who sits where', who: 'Name', where: 'Desk', acts: 'Change', desk: '{room}, desk {n}, {floor}', none: 'No desk', byHand: 'Chosen by hand', nobody: 'Nobody works in this office yet.', noneFound: 'Nobody by that name.', find: 'Find somebody or a room',
         free: { one: '{n} free desk', other: '{n} free desks' }, noFree: 'no free desk', another: 'Another desk', move: 'Move to a department',
-        title: 'Another desk for {name}', body: 'Choose a free desk, or the desk of somebody else: the two then change places. This applies at once.', which: 'Desk', byOffice: 'Whichever the office chooses', isFree: 'free', give: 'Give this desk', given: 'The desk was changed',
+        title: 'Another desk for {name}', body: 'Choose a free desk, or the desk of somebody else: the two then change places. This applies at once.', which: 'Desk', now: 'Now: {where}', byOffice: 'Whichever the office chooses', isFree: 'free', give: 'Give this desk', given: 'The desk was changed',
     },
     sets: {
         title: 'Your own room sets', subtitle: 'Rooms you furnished and kept, to use again when you arrange the office.', none: 'No room set yet. While arranging, choose a room and keep it as a room set.', name: 'Name', by: 'kept by {name} on {day}',

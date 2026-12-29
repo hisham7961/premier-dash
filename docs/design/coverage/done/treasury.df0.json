@@ -4,8 +4,8 @@
       "by": "df0",
       "on": "2026-12-29",
       "question": "On which day does the cash run out, and what carries it there?",
-      "leads": "The day the cash goes under, over the balance day by day; where it does not, the lowest balance",
-      "why": "The day was a line in a list of warnings. Beside the drawing stands the period in which most goes out; what is planned, taxes and duties are rows on their day, hatched because none of it has happened; periods in which nothing moves are one press away"
+      "leads": "The day the cash goes below zero, with the lowest balance and its day under it",
+      "why": "The day was a line in a list of warnings and leads the page now. Beside the drawing stands the period in which most goes out; what is planned, taxes and duties are rows on their day, hatched because none of it has happened"
     },
     "seen": {
       "by": "df0",
@@ -13,41 +13,20 @@
     },
     "with": {
       "tabs:CashFlowPage.horizon": "30, 60 or 90 days, in the bar",
-      "tabs:CashFlowPage.basis": "Confirmed or expected, with its definition under it",
-      "tabs:CashFlowPage.scenario": "The three cases, with the definition of the one chosen",
-      "dialog:cashFlow.planned.takeOut": "It names the plan that is taken out",
+      "tabs:CashFlowPage.basis": "Confirmed or expected; what each means is in the note at the foot of the statement",
+      "tabs:CashFlowPage.scenario": "The three cases; what the chosen one means is in the note at the foot of the statement",
+      "dialog:cashFlow.planned.takeOut": {
+        "words": "It names the plan that is taken out",
+        "looked": "df0 opened it by hand, English, light, 1440, with the plan read as approved in the browser alone: approving asks for the password again"
+      },
       "dialog:cashFlow.planned.add": "Which way, what it is, amount and day; the note comes last",
       "part:charts/Balance": "One line with its lowest point marked, and money in and out under it",
       "part:legal/LegalPayments": "Duties on their day, with what is counted of them",
       "part:legal/scenario/ScenarioPayments": "The scenario's payments with what this statement counts of each",
       "part:legal/tax/TaxPayments": "What a return says and what the rules work out are two figures and never one",
-      "part:planning/PlannedCash": "What waits for approval is on the signal; with nothing planned it is one line over the width"
-    },
-    "judged": {
-      "by": "judge-df0",
-      "on": "2026-12-29",
-      "words": "The lowest balance leads with its day and the course drawn under it, what goes out most in coral, what is planned beside it. A tax that is estimated is hatched and says so, one that is not available says why. Ninety days and the confirmed alone were pressed and wait as a skeleton; the form for planned money opens."
-    }
-  },
-  "web:payments": {
-    "rethought": {
-      "by": "df0",
-      "on": "2026-12-29",
-      "question": "What came in, and which money has no home?",
-      "leads": "What was collected this year, with the unmatched on the signal",
-      "why": "Nearly every payment is matched, so only the one that is not says so"
-    },
-    "seen": {
-      "by": "df0",
-      "on": "2026-12-29"
-    },
-    "with": {
-      "filter:PaymentsPage": "Search, direction, state and order in one bar, with transfers behind a switch"
-    },
-    "judged": {
-      "by": "judge-df0",
-      "on": "2026-12-29",
-      "words": "What was collected leads and the payments read as lines that open their own page. The lens of money with no home was pressed, and a search that fits nothing says so and lets everything in again."
+      "part:planning/PlannedCash": "What waits for approval is on the signal; with nothing planned it is one line over the width",
+      "tabs:CashFlowPage.every": "The periods in which something moves, or every period",
+      "part:planning/DueRows": "A row on its day: what it is, whether it is counted, and its amount as a bar on the scale of its tile"
     }
   },
   "web:payment": {
@@ -55,18 +34,30 @@
       "by": "df0",
       "on": "2026-12-29",
       "question": "What did this money settle?",
-      "leads": "The amount on its colour, with the way from received to matched",
-      "why": "What it settled stands first, each invoice with its share as a bar; where it is filed stands beside it"
+      "leads": "The amount, with its way from received to matched",
+      "why": "What it settled stands first, each invoice with its share as a bar; that Odoo matched it is the last step of the way and is not said again among the facts"
     },
     "seen": {
       "by": "df0",
       "on": "2026-12-29"
     },
-    "with": {},
-    "judged": {
-      "by": "judge-df0",
+    "with": {}
+  },
+  "web:payments": {
+    "rethought": {
+      "by": "df0",
       "on": "2026-12-29",
-      "words": "The amount stands on its colour with the way from receipt to what it settled; seen on 699 here and 721 in the proof, both languages, desk and phone."
+      "question": "What came in, and which money has no home?",
+      "leads": "What was collected over the year, with the payment that is not matched on the lime",
+      "why": "Nearly every payment is matched, so only the one that is not says so"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "filter:PaymentsPage": "Search, direction, state and order in one bar, with transfers behind a switch",
+      "part:records/Counted": "How many there are, split into received and paid out, each a press"
     }
   }
 }

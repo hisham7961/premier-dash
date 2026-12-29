@@ -37,6 +37,13 @@ const told = computed(() => {
 });
 /** A step whose name would lie under the plate of the day that is told is drawn without it. */
 const isClear = (v) => !told.value || told.value.left + told.value.w < width.value - 46 || y(v) - 18 > told.value.top + 41 || y(v) < told.value.top;
+/** What the ground is drawn under gives the name of a step a plate, as every word on hatching has one. */
+const plateOf = (v) => {
+    const wide = short(v).length * 7 + 10, [over, under] = [y(v) - 18, y(v) - 1];
+    const lies = values.value.some((one, i) => x(i) > width.value - wide && Math.min(y(0), y(one)) < under && Math.max(y(0), y(one)) > over);
+
+    return lies ? { x: width.value - wide, y: over, width: wide + 4, height: 17, rx: 6 } : null;
+};
 const said = computed(() => `${props.label}: ${props.points[0]?.name} ${full(props.points[0]?.value)}، ${props.points[lowest.value]?.name} ${full(low.value)}`);
 </script>
 
@@ -45,7 +52,7 @@ const said = computed(() => `${props.label}: ${props.points[0]?.name} ${full(pro
     <svg :width="width" :height="height" role="img" tabindex="0" :aria-label="said" v-on="on">
       <defs><pattern :id="id" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.4" height="7" class="course__hatch" /></pattern></defs>
       <path :d="`${steps}V${y(0)}H${x(0)}Z`" :fill="`url(#${id})`" class="course__ground" />
-      <g v-for="v in marks" :key="v"><line x1="0" :x2="width" :y1="y(v)" :y2="y(v)" class="course__step" /><text v-if="isClear(v)" :x="width" :y="y(v) - 5" class="course__nought course__name--end">{{ short(v) }}</text></g>
+      <g v-for="v in marks" :key="v"><line x1="0" :x2="width" :y1="y(v)" :y2="y(v)" class="course__step" /><rect v-if="isClear(v) && plateOf(v)" v-bind="plateOf(v)" class="course__under" /><text v-if="isClear(v)" :x="width - (plateOf(v) ? 3 : 0)" :y="y(v) - 5" class="course__nought course__name--end">{{ short(v) }}</text></g>
       <line x1="0" :x2="width" :y1="y(0)" :y2="y(0)" class="course__floor" />
       <text v-if="isClear(0)" :x="width" :y="y(0) - 6" class="course__nought course__name--end">0</text>
       <path :d="steps" class="course__line" />
@@ -65,6 +72,7 @@ svg { display: block; direction: ltr; overflow: visible; font-family: var(--face
 .course__today { fill: var(--text); }
 .course__point { fill: var(--text); }
 .course__plate { fill: var(--text); }
+.course__under { fill: var(--fill-b, var(--behind)); }
 .course__figure { font-size: var(--type-1); font-weight: var(--weight-name); text-anchor: middle; fill: var(--fill-b); }
 .course__when { font-size: var(--type-0); text-anchor: middle; fill: var(--fill-b); }
 .course__step { stroke: var(--text); stroke-width: 1; stroke-dasharray: 1 6; stroke-linecap: round; opacity: 0.5; }

@@ -14195,6 +14195,11 @@ export default {
         shortfallOn: 'First below zero on {date}',
         shortfallInWeek: 'First below zero in the week from {date}',
         shortfallInMonth: 'First below zero in {date}',
+        goesUnder: {
+            day: 'Cash goes below zero',
+            week: 'Cash goes below zero in the week from',
+            month: 'Cash goes below zero in',
+        },
         noShortfall: 'Never below zero',
         moreWarnings: {
             one: '{n} more thing this balance cannot see',
@@ -18311,6 +18316,7 @@ export default {
         partial: '{shown} of the {total} lines of this entry are shown',
         balanceShown: 'Balance',
         inCompanyCurrency: 'In the company\'s own currency',
+        comesOut: 'The two sides are equal',
     },
     reconciliation: {
         whatIsAsked: 'What is compared',
@@ -19010,6 +19016,7 @@ export default {
             whole: 'Every amount is taken whole, at 100%.',
         },
         part: {
+            asBooked: 'goes into the report as the books have it',
             title: 'What is behind an amount',
             lead: 'What these entries come to',
             moved: 'The report took {amount}. The books have changed since.',
@@ -19218,6 +19225,8 @@ export default {
             waits: 'An entry is made in the currency of the group and on its accounts, so both have to be approved first.',
         },
         versions: {
+            unplaced: 'Accounts without a place',
+            unplacedBody: 'Every report names them on their own until a new version gives them a place.',
             subtitle: {
                 structures: 'Which companies belong to the group and how each is taken in.',
                 policies: 'The currency of the group, the exchange rates it uses, and how years and other owners are treated.',

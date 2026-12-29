@@ -41,7 +41,7 @@ export function useExerciseActs(after) {
         return {
             books: practice.companies,
             spec: {
-                title, body, action, said, size: 'lg',
+                title, body, action, said, size: 'xl',
                 held: {
                     title: held?.title, kind: held?.kind.key ?? 'arithmetic', reckoning: held?.reckoning, ...whoseIs(held?.for ?? {}), ...(held ? boxesFrom(held.input, asks) : { asks_from: 'last' }),
                     expects: held?.expects.map((one) => (one.at === 'state' ? { at: one.at, ends: one.is } : { at: one.at, is: one.is })),

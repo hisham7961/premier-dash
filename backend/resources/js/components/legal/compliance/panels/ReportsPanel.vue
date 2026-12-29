@@ -1,14 +1,18 @@
 <script setup>
 /*
- * A report built from what the registers hold: which question, which columns, narrowed how. The same
+ * A report built from what the registers hold. What it came to leads: its name, how many lines, and taking them away; beside it the
+ * question, the choices that decide first and the rest folded with how many of them are set. The lines follow over the whole width. The same
  * choices make the file, so nobody opens a spreadsheet that says more or less than the page did.
  */
 import { computed, reactive, ref, watch } from 'vue';
 import FileNeeds from '../../../FileNeeds.vue';
-import PageSection from '../../../PageSection.vue';
+import FigureText from '../../../ui/FigureText.vue';
+import Gripping from '../../../layout/Gripping.vue';
 import PickSeveral from '../../PickSeveral.vue';
 import ReportTable from '../ReportTable.vue';
 import ResourceState from '../../../ResourceState.vue';
+import Sheet from '../../../layout/Sheet.vue';
+import Tile from '../../../layout/Tile.vue';
 import UiButton from '../../../UiButton.vue';
 import UiField from '../../../UiField.vue';
 import UiInput from '../../../UiInput.vue';
@@ -96,6 +100,9 @@ function ask(dataset) {
         jurisdiction_id: hasCountry(next) ? asked.jurisdiction_id : '', documents: next.counts_documents ? asked.documents : '',
     });
 }
+/** How many of the choices that are folded away are set. */
+const folded = computed(() => [asked.jurisdiction_id, asked.documents, asked.from, asked.to].filter(Boolean).length + (asked.others.length > 0 ? 1 : 0) + (asked.columns.length > 0 ? 1 : 0));
+const lines = computed(() => (!backwards.value && answer.state.value === 'ready' && answer.data.value ? answer.data.value.meta.total : null));
 const shows = (column) => asked.columns.length === 0 || asked.columns.includes(column.key);
 function toggle(column) {
     const all = report.value.columns.map((one) => one.key);
@@ -145,94 +152,106 @@ const takeAll = () => fetched('zip', 'evidence-package', () => api.evidencePacka
 
 <template>
   <ResourceState :resource="catalogue" :rows="3">
-    <PageSection v-if="!only && known.saved.length > 0" :title="t('legal.compliance.report.saved')" class="saved">
-      <ul class="kept">
-        <li v-for="one in known.saved" :key="one.id">
-          <button type="button" class="kept__name" @click="recall(one)"><bdi>{{ one.name }}</bdi></button>
-          <span class="quiet"><bdi>{{ one.saved_by }}</bdi></span>
-          <span v-if="one.entities_left_out > 0" class="quiet">{{ isolateFigures(tn('legal.compliance.report.leftOut', one.entities_left_out, { n: formatNumber(one.entities_left_out, { locale }) })) }}</span>
-          <UiButton v-if="actions.mayWrite.value" size="sm" variant="ghost" :loading="actions.busy.value === `forget-${one.id}`" @click="forget(one)">{{ t('legal.compliance.remove') }}</UiButton>
-        </li>
-      </ul>
-    </PageSection>
-
-    <PageSection :title="report ? said(report, locale) : ''" :subtitle="report ? said(report, locale, 'about') : null" framed>
-      <template #actions>
-        <div class="acts">
-          <UiButton v-if="!only && actions.mayWrite.value" size="sm" :disabled="backwards" @click="keep">{{ t('legal.compliance.report.keep') }}</UiButton>
-          <template v-if="mayTake">
-            <UiButton v-for="format in known.formats" :key="format" size="sm" :disabled="backwards" :loading="taking === format" :aria-label="t('legal.compliance.report.take', { format: format.toUpperCase() })" @click="take(format)">{{ format.toUpperCase() }}</UiButton>
-          </template>
-        </div>
-      </template>
-      <WaitedFile v-if="waited && waited.format !== 'zip'" :file="waited" />
-      <div v-if="report" class="choices">
-        <UiField v-if="!only" :label="t('legal.compliance.report.which')" for-id="report-which" class="choices__wide">
-          <UiSelect id="report-which" :model-value="asked.dataset" :options="known.reports.map((one) => ({ value: one.key, label: said(one, locale) }))" @update:model-value="ask" />
-        </UiField>
-        <UiField v-if="known.modules.length > 0" :label="t('legal.compliance.report.module')" for-id="report-module">
-          <UiSelect id="report-module" v-model="asked.module" :options="choicesFrom(known.modules, locale)" :placeholder="t('legal.compliance.report.every')" />
-        </UiField>
-        <UiField :label="t('legal.compliance.report.status')" for-id="report-status">
-          <UiSelect id="report-status" v-model="asked.status" :options="choicesFrom(report.statuses, locale)" :placeholder="t('legal.compliance.report.every')" />
-        </UiField>
-        <UiField v-if="hasCountry(report)" :label="t('legal.compliance.form.country')" for-id="report-country">
-          <UiSelect id="report-country" v-model="asked.jurisdiction_id" :options="choicesFrom(known.places, locale)" :placeholder="t('legal.compliance.report.every')" />
-        </UiField>
-        <UiField v-if="report.counts_documents" :label="t('legal.compliance.report.documents')" for-id="report-documents">
-          <UiSelect id="report-documents" v-model="asked.documents" :options="choicesFrom(known.documents, locale)" :placeholder="t('legal.compliance.report.every')" />
-        </UiField>
-        <UiField :label="t('legal.compliance.report.from')" for-id="report-from">
-          <UiInput id="report-from" v-model="asked.from" type="date" :max="asked.to || null" />
-        </UiField>
-        <UiField :label="t('legal.compliance.report.to')" for-id="report-to" :error="backwards ? t('legal.compliance.report.backwards') : null">
-          <UiInput id="report-to" v-model="asked.to" type="date" :min="asked.from || null" :invalid="backwards" />
-        </UiField>
-        <UiField v-if="known.others.length > 0" :label="t('legal.compliance.report.others')" for-id="report-others">
-          <PickSeveral id="report-others" v-model="asked.others" :options="choicesFrom(known.others, locale)" />
-        </UiField>
-        <p v-if="asked.from || asked.to" class="choices__wide quiet">{{ said(report, locale, 'period') }}</p>
-        <details class="columns">
-          <summary>{{ isolateFigures(t('legal.compliance.report.columns', { shown: formatNumber(report.columns.filter(shows).length, { locale }), of: formatNumber(report.columns.length, { locale }) })) }}</summary>
-          <div class="columns__all" role="group" :aria-label="t('legal.compliance.report.chooseColumns')">
-            <label v-for="column in report.columns" :key="column.key"><input type="checkbox" :checked="shows(column)" @change="toggle(column)" /> {{ said(column, locale) }}</label>
+    <Gripping v-if="report" form="step" :wide="5" :rows="[200, 90]">
+      <template #lead="{ grips }">
+        <Tile rank="lead" :title="said(report, locale)" :wide="12" :grips="grips">
+          <p class="figure" aria-live="polite"><FigureText v-if="lines !== null" :metric="{ state: 'ok', value: String(lines) }" kind="count" /><span v-if="lines !== null" class="figure__what">{{ isolateFigures(tn('legal.compliance.report.lines', lines, { n: '' })).trim() }}</span></p>
+          <p class="quiet">{{ said(report, locale, 'about') }}</p>
+          <div class="acts">
+            <template v-if="mayTake">
+              <UiButton v-for="format in known.formats" :key="format" size="sm" :disabled="backwards" :loading="taking === format" :aria-label="t('legal.compliance.report.take', { format: format.toUpperCase() })" @click="take(format)">{{ format.toUpperCase() }}</UiButton>
+            </template>
+            <UiButton v-if="!only && actions.mayWrite.value" size="sm" variant="ghost" :disabled="backwards" @click="keep">{{ t('legal.compliance.report.keep') }}</UiButton>
           </div>
-        </details>
-      </div>
-      <ResourceState v-if="!backwards" :resource="answer" :rows="4">
-        <p class="total">{{ isolateFigures(tn('legal.compliance.report.lines', answer.data.value.meta.total, { n: formatNumber(answer.data.value.meta.total, { locale }) })) }}</p>
-        <ReportTable :answer="answer.data.value" @page="page = $event" @per-page="perPage = $event" />
-      </ResourceState>
-    </PageSection>
-
-    <PageSection v-if="asked.dataset === 'evidence' && (known.mayPackage || known.packageNeeds)" :title="t('legal.compliance.report.package')" :subtitle="t('legal.compliance.report.packageNote')" class="package">
-      <template v-if="known.mayPackage" #actions>
-        <UiButton size="sm" :loading="taking === 'zip'" @click="takeAll">{{ t('legal.compliance.report.packageTake') }}</UiButton>
+          <WaitedFile v-if="waited && waited.format !== 'zip'" :file="waited" />
+        </Tile>
       </template>
-      <WaitedFile v-if="waited && waited.format === 'zip'" :file="waited" />
-      <FileNeeds :needs="known.packageNeeds" />
-    </PageSection>
+      <template #beside="{ grips }">
+        <Tile :title="t('records.filters')" :grips="grips">
+          <div class="choices">
+            <UiField v-if="!only" :label="t('legal.compliance.report.which')" for-id="report-which">
+              <UiSelect id="report-which" :model-value="asked.dataset" :options="known.reports.map((one) => ({ value: one.key, label: said(one, locale) }))" @update:model-value="ask" />
+            </UiField>
+            <UiField v-if="known.modules.length > 0" :label="t('legal.compliance.report.module')" for-id="report-module">
+              <UiSelect id="report-module" v-model="asked.module" :options="choicesFrom(known.modules, locale)" :placeholder="t('legal.compliance.report.every')" />
+            </UiField>
+            <UiField :label="t('legal.compliance.report.status')" for-id="report-status">
+              <UiSelect id="report-status" v-model="asked.status" :options="choicesFrom(report.statuses, locale)" :placeholder="t('legal.compliance.report.every')" />
+            </UiField>
+          </div>
+          <details class="rest" :open="backwards || undefined">
+            <summary>{{ t('legal.frame.moreFilters') }}<span v-if="folded > 0" class="num rest__set">{{ formatNumber(folded, { locale }) }}</span></summary>
+            <div class="choices">
+              <UiField :label="t('legal.compliance.report.from')" for-id="report-from">
+                <UiInput id="report-from" v-model="asked.from" type="date" :max="asked.to || null" />
+              </UiField>
+              <UiField :label="t('legal.compliance.report.to')" for-id="report-to" :error="backwards ? t('legal.compliance.report.backwards') : null">
+                <UiInput id="report-to" v-model="asked.to" type="date" :min="asked.from || null" :invalid="backwards" />
+              </UiField>
+              <UiField v-if="hasCountry(report)" :label="t('legal.compliance.form.country')" for-id="report-country">
+                <UiSelect id="report-country" v-model="asked.jurisdiction_id" :options="choicesFrom(known.places, locale)" :placeholder="t('legal.compliance.report.every')" />
+              </UiField>
+              <UiField v-if="report.counts_documents" :label="t('legal.compliance.report.documents')" for-id="report-documents">
+                <UiSelect id="report-documents" v-model="asked.documents" :options="choicesFrom(known.documents, locale)" :placeholder="t('legal.compliance.report.every')" />
+              </UiField>
+              <UiField v-if="known.others.length > 0" :label="t('legal.compliance.report.others')" for-id="report-others">
+                <PickSeveral id="report-others" v-model="asked.others" :options="choicesFrom(known.others, locale)" />
+              </UiField>
+              <p v-if="asked.from || asked.to" class="choices__wide quiet">{{ said(report, locale, 'period') }}</p>
+              <fieldset class="columns">
+                <legend>{{ isolateFigures(t('legal.compliance.report.columns', { shown: formatNumber(report.columns.filter(shows).length, { locale }), of: formatNumber(report.columns.length, { locale }) })) }}</legend>
+                <div class="columns__all" role="group" :aria-label="t('legal.compliance.report.chooseColumns')">
+                  <label v-for="column in report.columns" :key="column.key"><input type="checkbox" :checked="shows(column)" @change="toggle(column)" /> {{ said(column, locale) }}</label>
+                </div>
+              </fieldset>
+            </div>
+          </details>
+          <section v-if="!only && known.saved.length > 0" class="kept">
+            <h3>{{ t('legal.compliance.report.saved') }}</h3>
+            <ul>
+              <li v-for="one in known.saved" :key="one.id">
+                <button type="button" class="kept__name" @click="recall(one)"><bdi>{{ one.name }}</bdi></button>
+                <span class="quiet"><bdi>{{ one.saved_by }}</bdi></span>
+                <span v-if="one.entities_left_out > 0" class="quiet">{{ isolateFigures(tn('legal.compliance.report.leftOut', one.entities_left_out, { n: formatNumber(one.entities_left_out, { locale }) })) }}</span>
+                <UiButton v-if="actions.mayWrite.value" size="sm" variant="ghost" :loading="actions.busy.value === `forget-${one.id}`" @click="forget(one)">{{ t('legal.compliance.remove') }}</UiButton>
+              </li>
+            </ul>
+          </section>
+          <section v-if="asked.dataset === 'evidence' && (known.mayPackage || known.packageNeeds)" class="kept">
+            <h3>{{ t('legal.compliance.report.package') }}</h3>
+            <p class="quiet">{{ t('legal.compliance.report.packageNote') }}</p>
+            <UiButton v-if="known.mayPackage" class="kept__act" size="sm" :loading="taking === 'zip'" @click="takeAll">{{ t('legal.compliance.report.packageTake') }}</UiButton>
+            <WaitedFile v-if="waited && waited.format === 'zip'" :file="waited" />
+            <FileNeeds :needs="known.packageNeeds" />
+          </section>
+        </Tile>
+      </template>
+    </Gripping>
+
+    <Sheet v-if="report && !backwards" :title="said(report, locale)" quiet>
+      <ResourceState :resource="answer" :rows="4"><ReportTable :answer="answer.data.value" @page="page = $event" @per-page="perPage = $event" /></ResourceState>
+    </Sheet>
   </ResourceState>
 </template>
 
 <style scoped>
-.choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-4); padding: var(--space-4) var(--space-4); border-block-end: 1px solid var(--border); }
-.choices__wide { grid-column: 1 / -1; margin: 0; }
-.columns { grid-column: 1 / -1; font-size: var(--type-1); color: var(--text-muted); }
-.columns summary { width: fit-content; min-height: 32px; cursor: pointer; }
-.columns__all { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0 var(--space-4); padding-block-start: var(--space-1); color: var(--text); }
-.columns__all label { display: flex; align-items: center; gap: var(--space-2); min-height: 36px; }
-.total { margin: 0; padding: var(--space-3) var(--space-4); font-size: var(--type-1); color: var(--text-muted); }
-.saved { margin-block-end: var(--space-5); }
-.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.package { margin-block-start: var(--space-5); padding-block-start: var(--space-5); border-block-start: 1px solid var(--border); }
-.kept { margin: 0; padding: 0; list-style: none; border-block: 1px solid var(--border); }
-.kept li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); padding: var(--space-2) var(--space-1); }
-.kept li + li { border-block-start: 1px solid var(--border); }
-.kept__name { min-height: 36px; padding: 0; border: 0; background: none; font: inherit; font-size: var(--type-2); font-weight: 500; color: var(--brand-ink); cursor: pointer; }
-.quiet { font-size: var(--type-1); color: var(--text-muted); }
-@media (min-width: 640px) {
-    .choices { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
-    .field.choices__wide { grid-column: auto; }
-}
+.figure { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); min-block-size: 1lh; margin: 0; font-size: var(--type-7); line-height: var(--leading-tight); font-weight: var(--weight-lead); color: var(--text); }
+.figure__what { font-size: var(--type-3); font-weight: var(--weight-text); color: var(--text-2); }
+.quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: auto; padding-block-start: var(--space-4); }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: var(--space-3) var(--space-4); }
+.choices__wide { grid-column: 1 / -1; }
+.rest { margin-block-start: var(--space-3); }
+.rest summary { inline-size: fit-content; min-block-size: 44px; font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text-2); cursor: pointer; }
+.rest__set { margin-inline-start: var(--space-2); color: var(--text); }
+.columns { grid-column: 1 / -1; min-inline-size: 0; margin: 0; padding: 0; border: 0; font-size: var(--type-1); color: var(--text-2); }
+.columns legend { padding: 0; }
+.columns__all { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 0 var(--space-4); padding-block-start: var(--space-1); color: var(--text); }
+.columns__all label { display: flex; align-items: center; gap: var(--space-2); min-block-size: 44px; }
+.kept { display: grid; gap: var(--space-1); margin-block-start: var(--space-3); padding-block-start: var(--space-4); border-block-start: 1px solid var(--line); }
+.kept h3 { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: var(--weight-name); color: var(--text); }
+.kept ul { margin: 0; padding: 0; list-style: none; }
+.kept li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
+.kept__name { min-block-size: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); text-align: start; text-decoration: underline; cursor: pointer; }
+.kept__act { justify-self: start; }
 </style>

@@ -85,5 +85,7 @@ const refuses = computed(() => props.told.version.may.includes('refused'));
 .next__field ul { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); margin-block-start: var(--space-2); }
 .next__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .next__acts:empty { display: none; }
-.next__way { padding: var(--space-5) var(--space-4) var(--space-4); }
+.next__way { display: grid; align-content: center; padding: var(--space-5) var(--space-4) var(--space-4); }
+/* In a very wide window one act needs no more than a third, and the way it is a step on stands beside it. What is missing wants the whole width for its sentences. */
+@media (min-width: 1760px) { .next:not(:has(.next__lacks, .next__field)) { grid-template-columns: minmax(280px, 4fr) minmax(0, 9fr); } }
 </style>

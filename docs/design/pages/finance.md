@@ -215,6 +215,17 @@ a figure, or a sentence — which is the owner's call and not a sweep's. It is w
 | the way to the kinds of accounts, twice on `/finance` | the one on the signal |
 | an invoice's settlements, reversals and sources, a box each whether there are any or not | the papers there are, side by side; what there is none of is one line |
 | "matched" on every payment | nothing; the one that is not matched says so |
+| the ages of what is owed drawn once on receivables and once under working capital | one coral piece: figure, posts, and under each its exact amount and share; the total of the bands only where it differs from receivables |
+| 8 rows of who settles slowest, then "show all" | 6 rows beside what came in, then "show all" |
+| the shortfall as a line among the warnings of the cash plan | the day itself, which leads the page; the lowest balance and its day under it |
+| what a basis and a scenario mean, under their buttons | the note at the foot of the statement |
+| "not paid" on every open invoice | nothing where a due day stands; late, credit, part paid and paid keep their word |
+| what is left of an invoice, a second time among its sums | only where it differs from the total |
+| the ledger lines of an invoice, always open | folded behind one sentence with both sides; open where they are not even |
+| "amounts agree" on every pair | nothing; a row speaks of a difference |
+| own currency and rate on every part of a line | only on parts that were translated |
+| the same amount twice on a part that goes in as booked | the share, 100%, and that the books go in whole |
+| "approved" on every version, and the sum in the lead of an approved entry | only what is not approved wears a word; the sum stands on both sides of the entry |
 | accounts without a kind in two sections, open and settled | one list, what is open first, beside the account that is read |
 | the reports of a group in a table | bars on a line of time, each with its kind, its reach and whether it is whole |
 | the columns of a report in which every figure is nought | gone from the statement, which says the total alone |

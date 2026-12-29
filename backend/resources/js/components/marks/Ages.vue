@@ -2,6 +2,7 @@
 /*
  * What is owed by its age: bands beside each other, the oldest darkest, every one as tall as its amount. A band in credit hangs
  * under the line, and only its outline is drawn, because it is owed back. `items`: { key, name, value }.
+ * Without `named` the names stand under it in words of the page, one of its columns under each band.
  */
 import { computed, ref } from 'vue';
 import { useWidth } from '../charts/width.js';
@@ -11,7 +12,7 @@ import { barOf } from '../../lib/pieces.js';
 import { formatDecimal } from '../../lib/money.js';
 import { useI18n } from '../../i18n/index.js';
 
-const props = defineProps({ items: { type: Array, required: true }, label: { type: String, required: true }, height: { type: Number, default: 150 } });
+const props = defineProps({ items: { type: Array, required: true }, label: { type: String, required: true }, height: { type: Number, default: 150 }, named: { type: Boolean, default: true } });
 const { locale } = useI18n();
 const host = ref(null);
 const width = useWidth(host, 420);
@@ -21,8 +22,8 @@ const short = (v) => { const words = formatDecimal(String(v), { decimals: 0, loc
 const values = computed(() => props.items.map(({ value }) => Number(value ?? 0)));
 const up = computed(() => Math.max(0, ...values.value));
 const down = computed(() => Math.max(0, ...values.value.map((v) => -v)));
-const rows = computed(() => Math.max(1, ...props.items.map((one) => (turned(one.short ?? one.name, width.value / props.items.length - 2, { each: 6.4, most: 3 }) ?? [0]).length)));
-const room = computed(() => props.height - 22 - 8 - 14 * rows.value - (down.value > 0 ? 18 : 0));
+const rows = computed(() => (props.named ? Math.max(1, ...props.items.map((one) => (turned(one.short ?? one.name, width.value / props.items.length - 2, { each: 6.4, most: 3 }) ?? [0]).length)) : 0));
+const room = computed(() => props.height - 22 - (props.named ? 8 : 2) - 14 * rows.value - (down.value > 0 ? 18 : 0));
 const per = computed(() => room.value / ((up.value + down.value) || 1));
 const floor = computed(() => 22 + up.value * per.value);
 const slot = computed(() => width.value / props.items.length);
@@ -41,7 +42,7 @@ const said = computed(() => `${props.label}: ${props.items.map((one) => `${one.n
       <g v-for="one in drawn" :key="one.key">
         <path v-if="one.h" :d="one.d" class="ages__band" :class="{ credit: one.v < 0 }" :style="{ '--i': one.i, opacity: (at === null || at === one.i ? 1 : 0.6) * (one.v < 0 ? 1 : 0.42 + (0.58 * one.i) / Math.max(1, items.length - 1)) }" />
         <text :x="one.mid" :y="one.said" class="ages__figure">{{ one.value === null || one.value === undefined ? '–' : short(one.value) }}</text>
-        <text v-for="(words, n) in one.lines" :key="n" :x="one.mid" :y="height - 3 - 14 * (one.lines.length - 1 - n)" class="ages__name">{{ words }}</text>
+        <template v-if="named"><text v-for="(words, n) in one.lines" :key="n" :x="one.mid" :y="height - 3 - 14 * (one.lines.length - 1 - n)" class="ages__name">{{ words }}</text></template>
       </g>
     </svg>
   </div>

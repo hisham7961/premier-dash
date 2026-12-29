@@ -15,6 +15,8 @@ const props = defineProps({
     module: { type: Object, required: true },
     /** The company does not exist yet, so what "applies" is what would. */
     planned: { type: Boolean, default: false },
+    /** Another matter leads the page: the answer is then a name in one line, on the page's own ground. */
+    beside: { type: Boolean, default: false },
 });
 
 const { t, locale } = useI18n();
@@ -30,8 +32,9 @@ const place = (line) => together([said(line, locale.value, 'jurisdiction'), said
 </script>
 
 <template>
-  <section class="applies">
+  <section class="applies" :class="{ 'applies--beside': beside }" :aria-label="beside ? t('legal.compliance.appliesHere') : null">
     <div class="applies__answer">
+      <h2 v-if="beside" class="applies__asks">{{ t('legal.compliance.appliesHere') }}</h2>
       <p class="applies__word"><i v-if="state === 'unknown'" class="hatched" aria-hidden="true" />{{ t(appliesWord(state, planned)) }}</p>
       <p class="applies__why">{{ said(module.applicability, locale, 'basis') }}</p>
     </div>
@@ -67,5 +70,12 @@ const place = (line) => together([said(line, locale.value, 'jurisdiction'), said
 .applies__place { font-weight: var(--weight-name); }
 .applies__basis { margin: var(--space-2) 0 0; line-height: var(--leading-body); color: var(--text-2); }
 .applies__lines li .applies__basis { margin: 0; }
+/* Beside another matter: the question, the answer and why, in one line. */
+.applies--beside { padding: var(--space-3) var(--space-1); }
+.applies__asks { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: var(--weight-text); color: var(--text-2); }
+.applies--beside .applies__word { gap: var(--space-2); font-size: var(--type-3); font-weight: var(--weight-name); }
+.applies--beside .applies__word i { inline-size: var(--space-4); block-size: var(--space-4); }
+.applies--beside .applies__why { font-size: var(--type-1); }
+@media (min-width: 900px) { .applies--beside .applies__answer { grid-template-columns: auto auto minmax(0, 1fr); align-items: baseline; gap: var(--space-1) var(--space-4); } }
 @media (min-width: 760px) { .applies__lines li { grid-template-columns: 16rem 9rem minmax(0, 1fr); } }
 </style>

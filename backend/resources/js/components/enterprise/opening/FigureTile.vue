@@ -36,12 +36,16 @@ const course = computed(() => (props.tile.course ?? []).map((value) => (value ==
 
 <style scoped>
 .block-of { container-type: inline-size; }
+/* With nothing drawn under it a figure stands at the foot of its piece, and what is free is over it. */
+.block-of:not(:has(.block-of__mark > *)) .block-of__figure { margin-block-start: auto; }
 .block-of__figure { margin: 0; font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-lead); }
 .block-of__figure--long { font-size: var(--type-4); }
 .block-of__before { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin: var(--space-2) 0 0; font-size: var(--type-0); }
-.block-of__note { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.block-of__note { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .block-of__mark { margin-block-start: auto; padding-block-start: var(--space-3); }
+.block-of__mark:not(:has(> *)) { display: none; }
 @container (min-width: 300px) { .block-of__figure--long { font-size: var(--type-5); } }
+@container (min-width: 420px) { .block-of__figure--long { font-size: var(--type-6); } }
 /* A figure of a few signs in a block with room for more is as loud as the block: its colour is not left to say it alone. */
 @container (min-width: 240px) { .block-of__figure--short { font-size: var(--type-6); line-height: var(--leading-tight); } }
 @container (min-width: 420px) { .block-of__figure--short { font-size: var(--type-7); line-height: var(--leading-tight); } }
