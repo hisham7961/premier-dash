@@ -81,7 +81,7 @@ const why = computed(() => {
 .stand p { font-size: var(--type-1); color: var(--text-3); }
 .stand__may, .stand__how { display: grid; align-content: start; justify-items: start; gap: var(--space-1); min-width: 0; }
 .stand__skills { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-head); }
-.stand__skills li { padding: 6px var(--space-3); border-radius: var(--corner-pill); background: color-mix(in srgb, var(--teal) 24%, transparent); color: var(--text); }
+.stand__skills li { padding: var(--space-2) var(--space-3); border-radius: var(--corner-pill); background: color-mix(in srgb, var(--teal) 24%, transparent); color: var(--text); }
 .stand__skills .stand__open { background: none; box-shadow: inset 0 0 0 1.5px var(--rest-lit); color: var(--text-2); }
 .stand__skills .stand__none { padding-inline: 0; background: none; color: var(--text-2); }
 .stand .stand__why { max-inline-size: 60ch; }

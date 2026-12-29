@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import RivalPrice from './RivalPrice.vue';
 import SaidLines from '../SaidLines.vue';
+import UiIcon from '../../UiIcon.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { distanceOf, labelOf, moneyOf, wayOf } from '../../../lib/strategy/rivals.js';
 import { isolateFigures } from '../../figureText.js';
@@ -36,7 +37,7 @@ const price = computed(() => props.cell.item?.prices[props.kind] ?? null);
     </div>
     <div class="cell__far">
       <template v-if="pair">
-        <strong :class="`is-${way}`"><i v-if="way !== 'same'" aria-hidden="true">{{ way === 'below' ? '▼' : '▲' }}</i> {{ isolateFigures(word(way, { share: distanceOf(pair.percent, locale) })) }}</strong>
+        <strong :class="`is-${way}`"><UiIcon v-if="way !== 'same'" :name="way === 'below' ? 'down' : 'up'" :size="13" /> {{ isolateFigures(word(way, { share: distanceOf(pair.percent, locale) })) }}</strong>
         <p class="cell__quiet">{{ isolateFigures(word('basis', { basis: labelOf(pair.basis, locale), ours: moneyOf(pair.ours, locale), theirs: moneyOf(pair.theirs, locale) })) }}</p>
       </template>
       <SaidLines v-else :said="cell.why" />
@@ -51,13 +52,13 @@ const price = computed(() => props.cell.item?.prices[props.kind] ?? null);
 .cell { display: grid; gap: var(--space-1) var(--space-5); min-width: 0; padding: var(--space-3) var(--space-4); border-radius: var(--corner-inner); background: var(--up); font-size: var(--type-1); line-height: var(--leading-body); }
 .cell p { margin: 0; }
 .cell__who { min-inline-size: 0; display: grid; justify-items: start; }
-.cell a { color: var(--text); font-size: var(--type-2); font-weight: var(--weight-name); text-decoration: none; overflow-wrap: anywhere; }
+.cell a { min-block-size: 28px; color: var(--text); font-size: var(--type-2); font-weight: var(--weight-name); text-decoration: none; overflow-wrap: anywhere; }
 .cell a.cell__item { font-size: var(--type-1); font-weight: var(--weight-text); }
 .cell a:hover { text-decoration: underline; }
 .cell strong { font-size: var(--type-3); font-weight: var(--weight-figure); line-height: var(--leading-head); }
-.cell strong i { font-size: 0.6em; font-style: normal; }
-.is-below i { color: var(--coral-ink); }
-.is-above i { color: var(--teal-ink); }
+.cell strong svg { display: inline-block; vertical-align: baseline; }
+.is-below svg { color: var(--coral-ink); }
+.is-above svg { color: var(--teal-ink); }
 .cell__quiet { color: var(--text-3); }
 .cell__mind { color: var(--warning); font-weight: var(--weight-word); }
 .cell__more { grid-column: 1 / -1; }

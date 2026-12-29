@@ -124,7 +124,7 @@ const wideOf = (value) => {
 .prices > section { display: grid; align-content: start; gap: var(--space-3); min-width: 0; }
 .prices h4 { margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-2); }
 .prices__one { display: grid; justify-items: start; gap: var(--space-1); }
-.prices__one > i { block-size: 14px; border-radius: 7px; background: linear-gradient(90deg, var(--violet-deep), var(--violet-lit)); }
+.prices__one > i { block-size: 14px; border-radius: var(--corner-inner); background: linear-gradient(90deg, var(--violet-deep), var(--violet-lit)); }
 .prices__one--paid > i { background: linear-gradient(90deg, var(--azure-deep), var(--azure-lit)); }
 .price { margin: 0; font-size: var(--type-3); line-height: var(--leading-head); font-weight: var(--weight-figure); color: var(--text); font-variant-numeric: tabular-nums; }
 .none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }

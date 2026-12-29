@@ -41,7 +41,7 @@ const gives = computed(() => {
 /* Both sides lie against the middle. */
 .path__end--in { text-align: end; } .path__end--in ul { justify-items: end; }
 /* What is in the middle reaches into both sides, as wide as the band that carries it. */
-.path__mid { position: relative; display: grid; align-content: center; justify-items: center; gap: 2px; min-block-size: 132px; margin-inline: var(--space-6); padding: var(--space-3); border-radius: var(--corner-tile); background: var(--sky); color: var(--sky-on); text-align: center; }
+.path__mid { position: relative; display: grid; align-content: center; justify-items: center; gap: var(--space-1); min-block-size: 132px; margin-inline: var(--space-6); padding: var(--space-3); border-radius: var(--corner-tile); background: var(--sky); color: var(--sky-on); text-align: center; }
 .path__mid::before, .path__mid::after { content: ''; position: absolute; inset-block: 40px; inline-size: 22px; background: linear-gradient(var(--sky) 0 0) center / 100% 26px no-repeat; }
 .path__mid::before { inset-inline-start: -21px; } .path__mid::after { inset-inline-end: -21px; }
 .path__mid span { font-size: var(--type-1); }
@@ -50,7 +50,7 @@ const gives = computed(() => {
     .path { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
     .path__end--in { text-align: start; } .path__end--in ul { justify-items: start; }
     .path__mid { justify-self: stretch; min-block-size: 92px; margin-inline: 0; }
-    .path__mid::before, .path__mid::after { inset-inline: 50% auto; inset-block: -21px auto; inline-size: 26px; block-size: 22px; margin-inline-start: -13px; background: var(--sky); }
+    .path__mid::before, .path__mid::after { inset-inline: 50% auto; inset-block: -21px auto; inline-size: 26px; block-size: 22px; margin-inline-start: calc(-1 * var(--space-3)); background: var(--sky); }
     .path__mid::after { inset-block: auto -21px; }
 }
 </style>

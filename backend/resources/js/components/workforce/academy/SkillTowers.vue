@@ -58,15 +58,15 @@ const KINDS = [['shown', 3], ['partly', 1], ['notYet', 0]];
 .city__row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-4) 0; }
 .city__row li { flex: 1 1 28px; max-inline-size: 36px; }
 .tower { display: grid; justify-items: center; gap: var(--space-2); min-block-size: 44px; border-radius: var(--corner-mark); color: inherit; text-decoration: none; }
-.tower__stack { display: flex; flex-direction: column-reverse; gap: 3px; inline-size: 22px; }
-.tower__stack i { block-size: 13px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px var(--rest-lit); transition: background-color var(--time-quick) var(--spring), box-shadow var(--time-quick) var(--spring); }
+.tower__stack { display: flex; flex-direction: column-reverse; gap: var(--space-1); inline-size: 22px; }
+.tower__stack i { block-size: 13px; border-radius: var(--corner-mark); box-shadow: inset 0 0 0 1.5px var(--rest-lit); transition: background-color var(--time-quick) var(--spring), box-shadow var(--time-quick) var(--spring); }
 .tower__stack .solid { background: var(--teal); box-shadow: none; }
-.tower__stack--cut { border-block-start: 2px dotted var(--rest-lit); padding-block-start: 4px; }
+.tower__stack--cut { border-block-start: 2px dotted var(--rest-lit); padding-block-start: var(--space-1); }
 a.tower:is(:hover, :focus-visible) .tower__stack i:not(.solid) { box-shadow: inset 0 0 0 1.5px var(--text); }
 .city__key { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--space-2) var(--space-5); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-3); }
 .city__key li { display: flex; align-items: flex-start; gap: var(--space-2); }
 .city__key strong { font-weight: var(--weight-word); color: var(--text); }
-.city__sign { display: grid; flex: none; gap: 2px; inline-size: 14px; padding-block-start: 2px; }
-.city__sign i { block-size: 5px; border-radius: 2px; box-shadow: inset 0 0 0 1px var(--rest-lit); }
+.city__sign { display: grid; flex: none; gap: var(--space-1); inline-size: 14px; padding-block-start: var(--space-1); }
+.city__sign i { block-size: 5px; border-radius: var(--corner-mark); box-shadow: inset 0 0 0 1px var(--rest-lit); }
 .city__sign .solid { background: var(--teal); box-shadow: none; }
 </style>

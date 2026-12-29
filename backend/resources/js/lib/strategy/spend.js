@@ -8,7 +8,7 @@ export const UNITS = ['pages', 'searches', 'renders', 'bytes', 'seconds'];
 
 /** Counted in thousands, as the limits are typed. */
 function data(bytes, locale) {
-    const [size, name] = bytes >= 1e9 ? [bytes / 1e9, 'GB'] : [bytes / 1e6, 'MB'];
+    const [size, name] = bytes >= 1e9 ? [bytes / 1e9, 'GB'] : bytes >= 1e6 || bytes === 0 ? [bytes / 1e6, 'MB'] : [Math.max(1, Math.round(bytes / 1e3)), 'KB'];
 
     return `\u2066${formatNumber(size, { locale, decimals: Number.isInteger(size) ? 0 : 1 })} ${name}\u2069`;
 }

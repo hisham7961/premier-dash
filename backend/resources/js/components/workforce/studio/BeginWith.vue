@@ -3,7 +3,7 @@
  * The first question of taking somebody in: out of a role of the catalogue, a template of the office, like somebody here, a shared one, or
  * nothing. The five ways stand beside whom each of them offers, and the chosen one says what comes along with it.
  */
-import { computed, ref, useId } from 'vue';
+import { computed, ref } from 'vue';
 import LegalDialog from '../../legal/LegalDialog.vue';
 import RoleChoice from './RoleChoice.vue';
 import Piece from '../../layout/Piece.vue';
@@ -23,7 +23,6 @@ const { t, locale } = useI18n();
 const word = (key, values) => t(`workforce.studio.new.${key}`, values);
 const api = useWorkforceApi();
 const way = ref('role');
-const name = useId();
 const WAYS = ['role', 'template', 'copy', 'shared', 'own'];
 const ways = computed(() => WAYS.map((value) => ({ value, label: word(`ways.${value}`) })));
 const own = (row, what = 'name') => inLocale(row, what, locale.value);
@@ -56,13 +55,11 @@ function role(one) {
     <Piece class="with__ask ink" hue="ink">
       <p class="with__count">{{ word('of', { n: 1 }) }}</p>
       <h2>{{ word('whomToBegin') }}</h2>
-      <fieldset>
-        <legend class="sr-only">{{ word('whomToBegin') }}</legend>
-        <label v-for="one in ways" :key="one.value" class="with__way" :class="{ 'with__way--on on-signal': one.value === way }">
-          <input v-model="way" class="sr-only" type="radio" :name="name" :value="one.value" />
-          <strong>{{ one.label }}</strong><span v-if="one.value === way">{{ word(`why.${way}`) }}</span>
-        </label>
-      </fieldset>
+      <div class="with__ways" role="group" :aria-label="word('whomToBegin')">
+        <div v-for="one in ways" :key="one.value" class="with__way" :class="{ 'with__way--on on-signal': one.value === way }">
+          <button type="button" :aria-pressed="one.value === way ? 'true' : 'false'" @click="way = one.value">{{ one.label }}</button><span v-if="one.value === way">{{ word(`why.${way}`) }}</span>
+        </div>
+      </div>
     </Piece>
     <WorkforceRegion v-if="way === 'role'" quiet :title="word('ways.role')" :resource="roles" :rows="8"><RoleChoice :roles="roles.data.value.data.roles" @choose="role" /></WorkforceRegion>
     <WorkforceRegion v-else-if="way === 'template'" quiet :title="word('ways.template')" :resource="templates" :is-empty="(answer) => answer.data.length === 0" :empty="word('noTemplates')">
@@ -87,13 +84,14 @@ function role(one) {
 .with :is(p, h2) { margin: 0; line-height: var(--leading-body); }
 .with__count { font-size: var(--type-1); color: var(--text-2); }
 .with h2 { margin-block-end: var(--space-5); font-weight: var(--weight-lead); font-size: var(--figure-large); line-height: var(--leading-head); }
-.with fieldset { display: grid; gap: var(--space-1); min-width: 0; margin: 0 calc(var(--space-3) * -1); padding: 0; border: 0; }
-.with__way { display: grid; gap: var(--space-1); align-content: center; min-height: 48px; padding: var(--space-3) var(--space-4); border-radius: var(--corner-inner); line-height: var(--leading-body); cursor: pointer; }
-.with__way strong { font-weight: var(--weight-name); }
+.with__ways { display: grid; gap: var(--space-1); min-width: 0; margin: 0 calc(var(--space-3) * -1); padding: 0; border: 0; }
+.with__way { position: relative; display: grid; gap: var(--space-1); align-content: center; min-height: 48px; padding: var(--space-3) var(--space-4); border-radius: var(--corner-inner); line-height: var(--leading-body); cursor: pointer; }
+.with__way button { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: var(--weight-name); text-align: start; cursor: pointer; outline: 0; }
+.with__way button::after { content: ''; position: absolute; inset: 0; border-radius: var(--corner-inner); }
 .with__way span { font-size: var(--type-1); color: var(--text-2); }
 .with__way:hover { background: var(--up); }
 .with__way--on, .with__way--on:hover { background: var(--lime); }
-.with__way:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.with__way:has(:focus-visible) { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 .with > :deep(.btn) { justify-self: start; }
 .with__all { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: var(--space-1) var(--space-3); list-style: none; margin: 0; padding: 0; }
 .with__all button { display: grid; gap: var(--space-1); width: 100%; padding: var(--space-3); border: 0; border-radius: var(--corner-inner); background: none; color: var(--text); font: inherit; line-height: var(--leading-body); text-align: start; cursor: pointer; }

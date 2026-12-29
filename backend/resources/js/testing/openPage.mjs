@@ -473,6 +473,15 @@ export async function openPage(path, { answers = {}, otherwise, locale = 'en', p
          * true or false. In rows that repeat, `row` counts from nought.
          */
         async fill(label, value, row = 0) {
+            // One of a few cards is pressed by what it stands for, under the question above them.
+            const cards = within().all('fieldset').find((piece) => piece.all('legend')[0]?.text().trim() === label)?.all('input').filter((one) => one.props.type === 'radio') ?? [];
+            if (cards.length > 0) {
+                const card = cards.find((one) => String(one.props.value ?? one._value ?? one.value) === String(value));
+                assert.ok(card, `"${label}" has no card for "${value}"`);
+
+                return fire(card, 'change');
+            }
+
             const caption = within().all('label').filter((piece) => piece.text().startsWith(label))[row];
             const fields = caption ? ['input', 'select', 'textarea'].flatMap((tag) => caption.all(tag)) : [];
             const every = ['input', 'select', 'textarea'].flatMap((tag) => within().all(tag));

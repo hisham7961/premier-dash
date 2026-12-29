@@ -81,7 +81,7 @@ const turn = async () => { if (await run(() => center.put('/sources/pause', { pa
 <style scoped>
 .counts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: 0 0 var(--space-3); }
 .counts div { display: flex; align-items: baseline; gap: var(--space-2); }
-.counts dd { margin: 0; font-size: var(--type-5); line-height: 1; font-weight: var(--weight-lead); }
+.counts dd { margin: 0; font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-lead); }
 .counts dt { font-size: var(--type-2); color: var(--text-2); }
 .lately { display: grid; gap: var(--space-2); margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-head); }
 .lately div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }

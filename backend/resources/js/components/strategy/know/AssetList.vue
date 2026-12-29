@@ -150,7 +150,7 @@ defineExpose({ reload: () => list.resource.load() });
 .whose { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-head); }
 .whose li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); align-items: center; gap: var(--space-2); }
 .whose b { font-size: var(--type-4); font-weight: var(--weight-lead); }
-.whose i { display: block; block-size: 10px; margin-block-start: var(--space-1); border-radius: 5px; background: var(--teal-hue); }
+.whose i { display: block; block-size: 10px; margin-block-start: var(--space-1); border-radius: var(--corner-mark); background: var(--teal-hue); }
 .whose .is-ownWord i { background: repeating-linear-gradient(135deg, var(--teal-hue) 0 2px, transparent 2px 6px); }
 .whose .is-ofReseller i { background: var(--rest-lit); }
 </style>

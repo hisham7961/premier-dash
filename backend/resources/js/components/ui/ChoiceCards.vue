@@ -32,7 +32,7 @@ const name = useId();
 </template>
 
 <style scoped>
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 136px), 1fr)); gap: var(--space-3); min-width: 0; margin: 0; padding: 0; border: 0; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card, 136px)), 1fr)); gap: var(--space-3); min-width: 0; margin: 0; padding: 0; border: 0; }
 .cards__legend { padding: 0; margin-block-end: var(--space-2); color: var(--text-2); font-size: var(--type-1); font-weight: 500; }
 .card { display: grid; align-content: start; gap: var(--space-3); padding: var(--space-3); border-radius: var(--corner-inner); background: var(--well); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--edge) 45%, transparent); cursor: pointer; transition: background-color var(--time-quick) var(--spring), box-shadow var(--time-quick) var(--spring); }
 .card:hover:not(.card--off) { background: var(--well-lit); }

@@ -23,10 +23,11 @@ export function useOpened(name, loader) {
     /*
      * Which row is actually being read, which is not always the one in the address: in a wide window a register reads
      * its first row until somebody chooses another, and that first row is not put into the address — a page opened
-     * from a link would otherwise push a row nobody asked for. `ListAndReading` says which it shows.
+     * from a link would otherwise push a row nobody asked for. `ListAndReading` says which it shows. Where it shows none there is no
+     * record to ask for, whatever else on the page is asked again.
      */
     const reading = ref(open.value);
-    const asked = useResource((signal) => loader(reading.value, signal), { also: () => reading.value });
+    const asked = useResource((signal) => loader(reading.value, signal), { also: () => reading.value, ready: () => reading.value !== null });
 
     /*
      * Nothing is thrown away when the register stops naming a row: a list that is being filtered, or a window that is

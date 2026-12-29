@@ -1,20 +1,23 @@
 <script setup>
 /*
- * One gap: what is asked for, what is offered already, what we could offer, and what speaks against it.
- * All four stand at the same size, so that nobody reads the first and misses the last.
+ * One gap: what is missing and since when, as an empty place over the days, with what is asked for in it. Our word stands beside it. What
+ * speaks against it stands right under the answer, so that nobody gives one and misses it; what is offered already and what we could offer
+ * follow. Where nobody knows, the block has no colour.
  */
 import { computed } from 'vue';
 import ConfidenceNote from '../ConfidenceNote.vue';
 import DecisionBar from '../DecisionBar.vue';
 import EvidenceList from '../EvidenceList.vue';
+import FactGrid from '../../legal/FactGrid.vue';
 import FormerAnswers from '../FormerAnswers.vue';
-import FactList from '../../legal/FactList.vue';
+import Gripping from '../../layout/Gripping.vue';
+import OpenPlace from './OpenPlace.vue';
 import PageSection from '../../PageSection.vue';
 import SaidLines from '../SaidLines.vue';
-import StatusChip from '../../StatusChip.vue';
+import Tile from '../../layout/Tile.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDate, formatDateTime, formatFacts } from '../../../lib/format.js';
-import { labelOf, STATE_TONES } from '../../../lib/strategy/markets.js';
+import { labelOf } from '../../../lib/strategy/markets.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useStrategyApi } from '../../../composables/useStrategyView.js';
 
@@ -27,7 +30,9 @@ defineEmits(['done']);
 const { t, locale } = useI18n();
 const center = useStrategyApi();
 const word = (key, values) => t(`strategy.markets.gap.${key}`, values);
-const SIDES = ['asked', 'offered', 'could', 'against'];
+const SIDES = [['offered', 'sky'], ['could', 'violet']];
+const isWaiting = computed(() => props.gap.state.value === 'suggested');
+const ends = computed(() => [formatDate(props.gap.first_seen_on, locale.value), formatDate(props.gap.last_seen_on, locale.value), t('strategy.markets.gap.today')]);
 
 const acts = computed(() => (!props.mayJudge ? [] : [
     ...(props.gap.state.value !== 'confirmed' ? [{ key: 'confirmed', label: word('confirm'), main: true, said: word('isConfirmed') }] : []),
@@ -46,36 +51,50 @@ const facts = computed(() => [
 
 <template>
   <article class="gap">
-    <header>
-      <p>{{ labelOf(gap.kind, locale) }}</p>
-      <h2><bdi>{{ inLocale(gap, 'subject', locale) }}</bdi></h2>
-      <div class="gap__stands">
-        <StatusChip :tone="STATE_TONES[gap.state.value]" :label="labelOf(gap.state, locale)" />
-        <ConfidenceNote v-if="gap.confidence" :confidence="gap.confidence" />
-        <DecisionBar :acts="acts" :act="act" @done="$emit('done')" />
-      </div>
-    </header>
+    <Gripping form="step" :rows="[150, 130]" :wide="8">
+      <template #lead="{ grips }">
+        <Tile rank="lead" :title="labelOf(gap.kind, locale)" :wide="12" :grips="grips">
+          <h2 class="gap__name"><bdi>{{ inLocale(gap, 'subject', locale) }}</bdi></h2>
+          <div class="gap__asked"><h3>{{ word('asked') }}</h3><SaidLines v-if="gap.asked.length > 0" :said="gap.asked" /><p v-else>{{ word('askedUnknown') }}</p></div>
+          <OpenPlace :from="gap.first_seen_on" :to="gap.last_seen_on" :label="word('seenFrom', { from: ends[0], to: ends[1] })" :ends="ends" />
+        </Tile>
+      </template>
+      <template #beside="{ grips }">
+        <Tile :rank="isWaiting ? 'signal' : null" :title="isWaiting ? t('strategy.markets.gaps.waits') : labelOf(gap.state, locale)" :hue="gap.state.value === 'confirmed' ? 'teal' : null" :wide="12" :grips="grips">
+          <div class="gap__word">
+            <p v-if="gap.decided_because"><bdi>{{ gap.decided_because }}</bdi></p>
+            <ConfidenceNote v-if="gap.confidence" :confidence="gap.confidence" />
+            <DecisionBar :acts="acts" :act="act" @done="$emit('done')" />
+          </div>
+        </Tile>
+      </template>
+      <Tile :title="word('against')" :hue="gap.against.length > 0 ? 'amber' : null" :level="3" :wide="12">
+        <SaidLines v-if="gap.against.length > 0" :said="gap.against" />
+        <p v-else>{{ word('againstUnknown') }}</p>
+      </Tile>
+    </Gripping>
     <div class="gap__sides">
-      <section v-for="side in SIDES" :key="side">
-        <h3>{{ word(side) }}</h3>
+      <Tile v-for="[side, hue] in SIDES" :key="side" :title="word(side)" :hue="gap[side].length > 0 ? hue : null" :level="3" :wide="12">
         <SaidLines v-if="gap[side].length > 0" :said="gap[side]" />
         <p v-else>{{ word(`${side}Unknown`) }}</p>
-      </section>
+      </Tile>
     </div>
-    <FactList :facts="facts" />
-    <FormerAnswers :answers="gap.answered_before" />
-    <PageSection :title="t('strategy.parts.evidence.open')"><EvidenceList :evidence="gap.evidence" /></PageSection>
+    <div class="gap__rest">
+      <PageSection :title="t('strategy.parts.evidence.open')"><EvidenceList :evidence="gap.evidence" /></PageSection>
+      <FactGrid :facts="facts" />
+      <FormerAnswers :answers="gap.answered_before" />
+    </div>
   </article>
 </template>
 
 <style scoped>
-.gap { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-.gap header { display: grid; gap: var(--space-2); }
-.gap header p, .gap__sides p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.gap h2 { margin: 0; font-size: var(--type-4); font-weight: 500; overflow-wrap: anywhere; }
-.gap__stands { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
-.gap__sides { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--corner-inner); overflow: hidden; }
-.gap__sides section { display: grid; align-content: start; gap: var(--space-2); padding: var(--space-4) var(--space-4); background: var(--tile); }
-.gap__sides h3 { margin: 0; font-size: var(--type-2); font-weight: 500; }
-@media (min-width: 720px) { .gap__sides { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.gap { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.gap p { margin: 0; line-height: var(--leading-body); }
+.gap__name { margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); overflow-wrap: anywhere; }
+.gap__asked { display: grid; gap: var(--space-1); margin-block-start: var(--space-3); max-inline-size: 38rem; font-size: var(--type-2); }
+.gap__asked h3 { margin: 0; font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
+.gap__word { display: grid; justify-items: start; gap: var(--space-3); margin-block-start: auto; }
+.gap__sides { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.gap__rest { display: grid; gap: var(--space-5); margin-block-start: var(--space-4); }
+@media (min-width: 720px) { .gap__sides { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gap__sides > * { grid-column: auto; } }
 </style>

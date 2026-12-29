@@ -6,6 +6,7 @@
  *     <SiteLights :sites="[{ id, name, host, to, percent, visits, known, says, open, worst, worstName, about }]" :label />
  */
 import { computed } from 'vue';
+import { formatFacts } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { percentOf, SEVERITY_HUES } from '../../../lib/strategy/presence.js';
 import { RouterLink } from 'vue-router';
@@ -30,7 +31,7 @@ const drawn = computed(() => props.sites.map((one) => {
       <span class="site__lights" aria-hidden="true"><i v-for="(light, n) in one.lights" :key="n" :class="`is-${light}`" /></span>
       <RouterLink class="site__name" :to="one.to"><bdi>{{ one.name }}</bdi></RouterLink>
       <span class="site__host"><bdi dir="ltr">{{ one.host }}</bdi></span>
-      <span class="site__open" :class="`hue-${one.hue}`"><span aria-hidden="true"><i v-for="n in one.marks" :key="n" /></span>{{ isolateFigures(one.worst ? `${one.openSays}, ${one.worstName}` : one.openSays) }}</span>
+      <span class="site__open" :class="`hue-${one.hue}`"><span aria-hidden="true"><i v-for="n in one.marks" :key="n" /></span>{{ isolateFigures(one.worst ? formatFacts([one.openSays, one.worstName], locale) : one.openSays) }}</span>
       <span class="site__about">{{ isolateFigures(one.about) }}</span>
     </li>
   </ul>
@@ -39,7 +40,7 @@ const drawn = computed(() => props.sites.map((one) => {
 <style scoped>
 .sites { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: var(--space-5) var(--space-4); margin: 0; padding: 0; list-style: none; }
 .site { display: grid; align-content: start; gap: 0; min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); }
-.site__share { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: 1.1; }
+.site__share { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .is-down .site__share { color: var(--coral-ink); }
 .site__says, .site__host, .site__about { color: var(--text-3); overflow-wrap: anywhere; }
 .site__lights { display: flex; gap: var(--space-1); align-items: end; block-size: 74px; margin-block: var(--space-3) var(--space-4); }
@@ -51,7 +52,7 @@ const drawn = computed(() => props.sites.map((one) => {
 .site__name:hover { text-decoration: underline; }
 .site__open { display: grid; gap: var(--space-1); margin-block-start: var(--space-3); font-weight: var(--weight-word); }
 .site__open > span { display: flex; flex-wrap: wrap; gap: var(--space-1); min-block-size: 11px; }
-.site__open i { inline-size: 11px; block-size: 11px; border-radius: 50%; background: var(--rest-lit); }
+.site__open i { inline-size: 11px; block-size: 11px; border-radius: var(--corner-pill); background: var(--rest-lit); }
 .site__open i:first-child { background: var(--hue); }
 @media (max-width: 560px) { .sites { grid-template-columns: minmax(0, 1fr); } .site__lights { block-size: 44px; } }
 </style>

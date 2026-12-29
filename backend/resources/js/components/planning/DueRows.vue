@@ -53,7 +53,7 @@ const all = computed(() => [...missing.value, ...props.notes.filter(Boolean)]);
           </template>
           <template v-if="isPart(item)" #beside><small class="due__part">{{ item.counted ? t('cashFlow.tax.counted') : t('cashFlow.supposed.notCounted') }} <FigureText v-if="item.counted" :metric="item.counted" /></small></template>
         </RowLine>
-        <OpenableLink v-if="item.to" class="due__to" :to="item.to">{{ t('cashFlow.due.open') }}<span class="sr-only"> {{ item.named ?? item.name }}</span></OpenableLink>
+        <OpenableLink v-if="item.to" class="due__to" :to="item.to">{{ t('cashFlow.due.open') }}<span class="sr-only">{{ ' ' }}{{ item.named ?? item.name }}</span></OpenableLink>
       </li>
     </ul>
     <NoteLine v-if="all.length > 0" :notes="all" />

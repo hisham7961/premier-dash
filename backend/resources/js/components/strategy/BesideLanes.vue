@@ -58,7 +58,7 @@ const unknown = computed(() => read.value.filter(({ known }) => known.length ===
 .lanes p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .lanes ul { display: grid; gap: var(--space-1); margin: var(--space-2) 0 0; padding: 0; list-style: none; }
 .lanes li { display: grid; grid-template-columns: minmax(0, 7rem) minmax(0, 1fr) minmax(0, 7.5rem); align-items: center; gap: var(--space-3); min-block-size: 30px; font-size: var(--type-1); line-height: var(--leading-head); }
-.lanes__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); }
+.lanes__name { overflow-wrap: anywhere; color: var(--text-2); }
 .lanes__room { position: relative; block-size: 6px; border-radius: 3px; background: var(--ring-rest); }
 .lanes__room i { position: absolute; inset-block-start: -4px; inline-size: 14px; block-size: 14px; margin-inline-start: -7px; border-radius: 50%; background: var(--sky-hue); box-shadow: 0 0 0 3px var(--tile); }
 .is-ours .lanes__name, .is-ours .lanes__says { color: var(--text); font-weight: var(--weight-name); }

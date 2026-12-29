@@ -93,6 +93,6 @@ function closed(answer) {
 .sites a { color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
 .sites a:hover { text-decoration: underline; }
 .sites b { font-size: var(--type-2); font-weight: var(--weight-name); }
-.sites i { display: block; block-size: 8px; border-radius: 4px; background: var(--ring-rest); }
-.sites em { display: block; min-inline-size: 8px; block-size: 100%; border-radius: 4px; background: var(--sky-hue); }
+.sites i { display: block; block-size: 8px; border-radius: var(--corner-mark); background: var(--ring-rest); }
+.sites em { display: block; min-inline-size: 8px; block-size: 100%; border-radius: var(--corner-mark); background: var(--sky-hue); }
 </style>

@@ -1,0 +1,125 @@
+{
+  "renamed": [],
+  "reasons": [
+    {
+      "page": "legal.entity",
+      "what": "^GET /legal/entities/\\d+/books/|^the table \"(الدفاتر المحفوظة خارج أودو|قيودها شهراً بشهر|Its entries, month by month|The books kept outside Odoo)\" had",
+      "why": "The books stand on one drawing of the year, and a month is opened by a press on it: it says what is in it, what its papers show, what is expected and missing in it, and offers the same acts. Every month stood unfolded under the other before, so the same accounts and people were read as often as there were months."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^\\S+( KWD)? \"(السنة الجارية الآن|The year now running)|^(السنة الجارية الآن هي|The year now running is)",
+      "why": "The year that runs now stands under its own name, with its first and its last day beside it."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^\"(يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر|January|February|March|April|May|June|July|August|September|October|November|December) \\d{4} ",
+      "why": "The books stand on one drawing of the year, and a month is opened by a press on it: it says what is in it, what its papers show, what is expected and missing in it, and offers the same acts. Every month stood unfolded under the other before, so the same accounts and people were read as often as there were months."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^\\d+(\\.\\d+)?( KWD)? \"(دخل KWD|KWD came in|المدين|المدين KWD|Debit|مدين|دائن|Credit|مطابق|غير مطابق|Agrees|Differs|الفرق عن الدفاتر|The books differ|عكس القيد|Reverse|أدخله|Entered by|اعتمده|Approved by|Bank|Office rent|Audit fee|Management fees)",
+      "why": "The books stand on one drawing of the year, and a month is opened by a press on it: it says what is in it, what its papers show, what is expected and missing in it, and offers the same acts. Every month stood unfolded under the other before, so the same accounts and people were read as often as there were months."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^\\d{4}-\\d{2}(-\\d{2})? \"(المتوقع في هذا الشهر|Expected in this month|كشف حساب البنك|Bank statement|ما تبيّنه المستندات|What the papers show|ما سُجّل أنه ناقص|Noted as missing|يستند إلى|Rests on|رصيد مدين في نهاية|Debit balance|التاريخ|Date|الرصيد في نهاية|المدين|Debit|Rent for|راجعه|Reviewed by|اعتمده|Approved by|Example (Bookkeeper|Chief Accountant|Finance Director))|^4 figures called \"(يستند إلى|Rests on)",
+      "why": "The books stand on one drawing of the year, and a month is opened by a press on it: it says what is in it, what its papers show, what is expected and missing in it, and offers the same acts. Every month stood unfolded under the other before, so the same accounts and people were read as often as there were months."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^\"(إضافة قيد|إدخال رصيد من مستند|تسجيل نقص|سحب هذا الرصيد|لم يُقيَّد شيء|عكس القيد|حسم|قبول النقص|سحب الاعتماد|تقديم الشهر للاعتماد|اعتماد الاكتمال|تحديد ما يُتوقع|التوقف عن توقعه|سحب|منح صلاحية|تحديد حساب على أنه حساس|إلغاء|إضافة|إضافة مستند|حذف السطر \\d|قراءة الملف|Add an entry|Enter a balance from a paper|Note something missing|Take this balance back|Nothing was booked|Reverse|Settle|Accept as missing|Take the approval back|Put forward for approval|Approve as complete)\"",
+      "why": "The act stands in the month it is of, and opens the same form: on the drawing of the year one month is open at a time, where every month repeated its acts before."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^(تمت|ما تبيّنه المستندات|رصيد مدين في نهاية|يستند إلى: |أدخله |مطابق$|غير مطابق$|رصيد أحد الحسابات|ذُكر أن شيئاً|بعض القيود يستند|الفرق عن الدفاتر|ما سُجّل أنه ناقص$|The rent for March|سجّله |ناقص$|قدّمه$|اعتمد اكتماله$|Rent for |Fees of the second|المدين |من الملفات$|سُلِّم شيء|Something is |Debit |Rests on: |Entered by |An account does not|Some entries rest|The books differ|Differs$|Noted |Put forward by$|Approved as complete by$|From files$)",
+      "why": "The books stand on one drawing of the year, and a month is opened by a press on it: it says what is in it, what its papers show, what is expected and missing in it, and offers the same acts. Every month stood unfolded under the other before, so the same accounts and people were read as often as there were months."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^(لا يكتمل هذا دون (مصدره|مستنده)|هذه متابعة للطلب|ما طلبه البنك$|سطر لكل مستند|اكتب ما يقوله الكشف|المال في البنك مدين|ما زال مطلوباً: |لا يكتمل الشهر حتى|تقديم الشهر للاعتماد$|تُقرّ بأن|لا يكتمل بعدها شهر|تُحسب الأشهر التالية|يبقى ما ذُكر|اتركه فارغاً|يحتاج الملف إلى|ملف CSV|تُستخدم حين|تتوقف قيوده|ما تملكه أنت هنا|لا تُعرض قيوده)|^[12] \"حذف السطر\"|^\"[^\"]+\" \\((text|long text|date|choice)\\)$|^\"(المستند|المصدر|السبب \\*|سارٍ منذ \\*|الدولة \\*|الأساس|ملاحظة)\", \\d+ times before|^\"الدولة \\*\" does not offer",
+      "why": "It stands in a form that opens from the same act, with the same boxes and the same words. The first record of a page is another one now, and what a form can take besides the needed is behind one line that names all of it; the tour opened each form at the first record it met."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^POST /legal/entities/\\d+/(facts/\\d+/(verify|end|withdraw)|bank-openings|books/[\\w-]+(/[\\w-]+)*)\\?companies",
+      "why": "The same form asks for the same and sends it: the tour filled it in at the record and at the month that come first now."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^(هل سجلها مكتمل؟|Is its record complete\\?)$",
+      "why": "What the record lacks is counted beside the company under a heading of two words, in place of a question."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^50000 \"Paying the shareholders\"",
+      "why": "A plan of the company is told once on its page."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^\\d{4}-\\d{2}-\\d{2} \"تفويض مدير الخدمات اللوجستية",
+      "why": "The day of a decision stands on its line once."
+    },
+    {
+      "page": "legal.documents",
+      "what": "^[05] \"(بانتظار المراجعة|منتهية|تنتهي خلال \\d+ يوماً|تحت الحجز القانوني|To check|Ended|Ending within \\d+ days|Under a legal hold)\"|^(بانتظار المراجعة|منتهية|تنتهي خلال # يوماً|تحت الحجز القانوني|To check|Ended|Ending within # days|Under a legal hold)$|^the link to /legal/documents\\?",
+      "why": "A count of none is not offered as a way on; the state it would lead to is one of the choices of the same bar, and where it holds something it stands at the head of the page with its count."
+    },
+    {
+      "page": "legal.documents",
+      "what": "^60 \"(تنتهي خلال|Ending within)",
+      "why": "How many days the state looks ahead is said once, where it is chosen."
+    },
+    {
+      "page": "legal.documents",
+      "what": "^5 \"(قيد الاستعمال|In use)\"|^(قيد الاستعمال|In use)$",
+      "why": "The papers in use are the usual sight of the page, whose count leads it; the word stands among the choices of the state."
+    },
+    {
+      "page": "legal.documents",
+      "what": "^\"(خيارات أخرى|More filters|النوع|الجهة|الحالة|صدر من تاريخ|صدر حتى تاريخ|ينتهي من تاريخ|ينتهي حتى تاريخ|Kind|Authority|Status|Issued from|Issued up to|Ends from|Ends up to)\"",
+      "why": "On a phone the bar keeps what is typed and one button for the rest; pressed, it shows the kind and all the other choices in the page."
+    },
+    {
+      "page": "legal.documents",
+      "what": "^the link to /legal/documents/\\d+.* was called \"a row\"|^GET /legal/entities/\\d+/documents/\\d+\\?",
+      "why": "A paper is opened by its own link, and no longer by a press anywhere on its row."
+    },
+    {
+      "page": "legal.entities",
+      "what": "^the column \"|^(قائمة|Active)$",
+      "why": "Each company is a plate with its name, where it is registered and what runs out first, in place of a table with a column for each; that it is active is the usual state and is not said."
+    },
+    {
+      "page": "legal.entities",
+      "what": "^GET /legal/(modules|fact-keys|entities/\\d+/(facts|twin))\\?|^the link to /legal/entities/\\d+\\S* was called \"a row\"",
+      "why": "A company is opened by its own link, and no longer by a press anywhere on its row."
+    },
+    {
+      "page": "legal.decision",
+      "what": "^POST /legal/entities/\\d+/governance-acts\\?companies\\[\\]=\\d+ sends ",
+      "why": "The form that writes the decision in its place opens filled in with what the first one says, as before. It is the form of every decision, and the tour sent it from the page where it is empty."
+    },
+    {
+      "page": "legal.letter",
+      "what": "^(GET|POST|PATCH|DELETE) /legal/(entities/\\d+/(correspondence|documents)|document-vocabulary|tasks/people|authorities)",
+      "why": "The same form is on every letter; the tour filled it in and sent it at another one, which asks and sends the same for its own number."
+    },
+    {
+      "page": "legal.letter|legal.document",
+      "what": "^20\\d\\d \"(القوائم المالية المدققة لعام|تقرير المدقق لعام)\"|^\\d{4}-\\d{2} \"كشف حساب البنك\"",
+      "why": "The name of a letter and of a paper is its heading, and is not said a second time in the way that led to it."
+    },
+    {
+      "page": "legal.correspondence",
+      "what": "^\"بيانات أخرى\" ",
+      "why": "What can be added to a new letter is behind one line that names it, in place of a button that says only that there is more."
+    },
+    {
+      "page": "legal.letter",
+      "what": "Cedarline Trading FZ|Cedarline Medical Supplies Trading Company W|خط الأرز للتجارة م\\.م\\.ح|شركة خط الأرز (للتجزئة|القابضة)|البنوك واعرف عميلك|Example Law Office, Partner|^\\d \"(السيناريوهات|الالتزامات|المستندات القانونية|نتائج التدقيق)\"|^\\d{4}-\\d{2} \"إيصال الإيجار\"",
+      "why": "It is what the magnifier of the centre finds for the company of this letter, and it was read there with the same counts. The tour types into the magnifier at one page of the centre, which is of another company."
+    }
+  ]
+}

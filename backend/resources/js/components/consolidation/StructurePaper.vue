@@ -201,7 +201,7 @@ const forget = (ruling) => dialog.ask({
 .rests { max-inline-size: 60ch; margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .pairs { display: grid; gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
 .pairs li { display: grid; gap: var(--space-3); }
-.pairs__names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; }
+.pairs__names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1); }
 .pairs__names span { display: grid; align-content: center; min-block-size: 64px; padding: var(--space-3) var(--space-4); border-radius: var(--corner-inner); background: var(--violet-fill); color: var(--violet-on); overflow-wrap: anywhere; }
 .pairs__names b { font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .pairs__names small { font-size: var(--type-1); }
