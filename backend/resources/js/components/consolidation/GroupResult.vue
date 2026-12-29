@@ -27,7 +27,7 @@ const latest = useResource(async (signal) => {
     return last ? api.report(props.group, last.id, signal) : { data: null };
 }, { immediate: true });
 const report = computed(() => latest.data.value?.data ?? null);
-const result = computed(() => report.value?.totals?.find(({ what }) => what.code === 'net_profit') ?? null);
+const result = computed(() => report.value?.totals?.find(({ what }) => what.code === 'result') ?? null);
 watch(result, (now) => emit('known', now !== null), { immediate: true });
 const about = computed(() => formatFacts([said(report.value.kind, locale.value), report.value.is_complete ? null : t('consolidation.report.incomplete')], locale.value));
 const say = (value) => formatDecimal(String(value), { compact: true, decimals: 1, locale: locale.value });

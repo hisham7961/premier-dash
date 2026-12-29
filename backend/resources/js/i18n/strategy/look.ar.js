@@ -64,7 +64,7 @@ export default {
         searches: 'عمليات البحث',
         addresses: 'عناوين ستُقرأ',
         beyond: 'لن تُقرأ، لأن عدد المواقع المسموح به في هذا البحث أقل',
-        from: '«{text}»: {from}',
+        from: '\u2068«{text}»\u2069: {from}',
         limits: 'الحد الأقصى: {all}.',
         begin: 'ابدأ البحث',
         begun: 'بدأ البحث.',

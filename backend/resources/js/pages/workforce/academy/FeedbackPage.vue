@@ -68,7 +68,7 @@ const setExercise = (one) => forASkill({
       <ListAndReading v-model:chosen="open" :items="list.rows.value" :label="t('workforce.academy.pages.feedback')" :name-of="(one) => one.verdict[locale]">
         <template #item="{ item }"><RemarkRow :one="item" /></template>
         <template #reading="{ item }"><RemarkRead :one="item" @answer="answer(item)" /></template>
-        <template #foot><TablePager :meta="list.meta.value" :per-page-options="[25, 50]" @page="(page) => list.set({ page })" @per-page="(size) => list.set({ per_page: size })" /></template>
+        <template v-if="list.meta.value?.last_page > 1" #foot><TablePager :meta="list.meta.value" :per-page-options="[25, 50]" @page="(page) => list.set({ page })" @per-page="(size) => list.set({ per_page: size })" /></template>
       </ListAndReading>
     </WorkforceRegion>
     <LegalDialog :dialog="dialog" />

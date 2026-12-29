@@ -103,7 +103,8 @@ class _PlannedCashState extends State<PlannedCash> with AutomaticKeepAliveClient
           ),
         Tile(
           title: strings('cashFlow.assumptionsTitle'),
-          about: strings('cashFlow.assumptionsSubtitle'),
+          // Where nothing is planned, what can be planned says what these are: one paragraph and not two.
+          about: plans.isEmpty && mayPlan ? null : strings('cashFlow.assumptionsSubtitle'),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: Space.three,

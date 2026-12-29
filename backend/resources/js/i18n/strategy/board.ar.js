@@ -157,7 +157,7 @@ export default {
         oftenWrong: 'وُصفت كثيراً بأنها خاطئة',
         lessonWaits: 'درس بانتظار الاعتماد',
         carried: 'هل نُفّذ القرار',
-        doneOf: 'من {all} معتمدة نُفّذت',
+        doneOf: 'من {all}', doneSaid: 'نُفّذ من القرارات المعتمدة', noneIs: 'لا قرار:', marksAre: 'التقييم واحد من: {names}.',
         noneApproved: 'لم يُعتمد أي قرار بعد.',
         noMarks: 'لم يقيّم أحد توصية بعد.',
         subtitle: 'ما تقرر وما كان متوقعاً، إلى جانب ما نتج عنه.', 

@@ -4,7 +4,7 @@
  * on the signal is the test, with what follows from it said before the button. Under them every exercise by skill, the protections
  * apart because one that fails closes them all, then what this office added and the tests before.
  */
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AddedByOffice from '../../../components/workforce/academy/AddedByOffice.vue';
 import AdviceReasons from '../../../components/workforce/quality/AdviceReasons.vue';
@@ -75,6 +75,9 @@ const terms = computed(() => [
 const parts = computed(() => [
     ...one.value.skills.map(({ skill, exercises }) => ({ key: skill.key, name: skill.name[locale.value], exercises, isMissing: missing.value.some(({ key }) => key === skill.key) })),
 ].sort((a, b) => Number(b.isMissing) - Number(a.isMissing)));
+const hasAdded = computed(() => one.value.curriculum.added.length > 0);
+/** How many tests there were before, once `TestsBefore` has asked. */
+const earlier = ref(null);
 const title = computed(() => inLocale(one.value?.employee, 'name', locale.value) ?? t('workforce.academy.pages.academyEmployee'));
 </script>
 
@@ -102,7 +105,8 @@ const title = computed(() => inLocale(one.value?.employee, 'name', locale.value)
           <Tile :title="word('lastTest')" :hue="one.trial?.passed ? 'teal' : one.trial?.passed === false ? 'graphite' : null" :to="one.trial ? `/workforce/academy/trials/${one.trial.id}` : null">
             <div class="last">
               <strong v-if="one.trial" class="last__said">{{ one.trial.verdict[locale] }}</strong>
-              <p v-for="line in says" :key="line">{{ line }}</p>
+              <!-- Without a test what there is to say of it is its state, and stands as large as a verdict would. -->
+              <p v-for="(line, at) in says" :key="line" :class="{ last__said: !one.trial && at === 0 }">{{ line }}</p>
             </div>
           </Tile>
         </Gripping>
@@ -112,10 +116,15 @@ const title = computed(() => inLocale(one.value?.employee, 'name', locale.value)
           </div>
         </WorkforceRegion>
         <WorkforceRegion :title="word('gates')" :subtitle="word('gatesNote')"><ExerciseRows class="learns__gates" :exercises="one.gates" /></WorkforceRegion>
-        <div class="learns__rest">
-          <WorkforceRegion :title="word('added')" :is-empty="() => one.curriculum.added.length === 0" :empty="word('addedNone')"><AddedByOffice :added="one.curriculum.added" /></WorkforceRegion>
-          <TestsBefore :deployment="id" />
+        <div v-show="hasAdded || earlier !== 0" class="learns__rest">
+          <WorkforceRegion v-if="hasAdded" :title="word('added')"><AddedByOffice :added="one.curriculum.added" /></WorkforceRegion>
+          <TestsBefore v-show="earlier !== 0" :deployment="id" @counted="(count) => { earlier = count; }" />
         </div>
+        <!-- What has nothing in it yet is told in one place, each by its name. -->
+        <dl v-if="!hasAdded || earlier === 0" class="learns__none">
+          <div v-if="!hasAdded"><dt>{{ word('added') }}</dt><dd>{{ word('addedNone') }}</dd></div>
+          <div v-if="earlier === 0"><dt>{{ word('tests') }}</dt><dd>{{ word('testsNone') }}</dd></div>
+        </dl>
       </div>
     </RecordState>
   </WorkforcePage>
@@ -137,5 +146,12 @@ const title = computed(() => inLocale(one.value?.employee, 'name', locale.value)
 .last { display: grid; gap: var(--space-2); }
 .last__said { font-size: var(--figure-middle); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .last p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
-@media (min-width: 1000px) { .learns__rest { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.last p.last__said { font-size: var(--figure-middle); line-height: var(--leading-head); }
+.learns__none { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3) var(--space-7); margin: 0; padding: var(--space-2) var(--space-5); }
+.learns__none dt { font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-body); }
+.learns__none dd { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+@media (min-width: 1000px) {
+    .learns__rest { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; }
+    .learns__none { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; }
+}
 </style>

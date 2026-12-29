@@ -8,7 +8,7 @@
  * known for today, the duties and the figures, is not on it.
  */
 import FirstFew from '../../components/FirstFew.vue';
-import { computed, watch } from 'vue';
+import { computed, provide, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AuthorityRows from '../../components/legal/governance/AuthorityRows.vue';
 import CompanyHere from '../../components/legal/entity/CompanyHere.vue';
@@ -39,6 +39,7 @@ import { useI18n } from '../../i18n/index.js';
 import { useLegalCatalogue } from '../../stores/legalCatalogue.js';
 import { useLegalEntityStore } from '../../stores/legalEntities.js';
 import { useRecordId } from '../../composables/useLegalScope.js';
+import { USUAL_OF_THE_PAGE, usualOfAll } from '../../composables/useUsualState.js';
 
 /** The parts of the record in the order they are read, after who it was. What is not here has a place of its own above. */
 /** The parts of the record as they lie beside each other: what it did and where, and who it did it with and through what. */
@@ -117,6 +118,13 @@ const beneficial = computed(() => rowsOf((sections.value.ownership?.facts ?? [])
 
 const itsCapital = computed(() => capital.data.value?.data ?? null);
 const capitalRows = computed(() => (itsCapital.value?.classes ?? []).map((one) => one.record).filter((fact) => fact && kindOf(fact.fact_key)).map((fact) => factRow(fact, kindOf(fact.fact_key), words.value)));
+
+/**
+ * The lists of that day are short and many, and nearly every row of them stands the same way: that is said once at the foot of
+ * the page, and a row carries a word only where it stands otherwise.
+ */
+const usual = computed(() => usualOfAll([...['identity', ...LONG, ...SHORT].flatMap(partsOf), ...owners.value, ...beneficial.value, ...capitalRows.value]));
+provide(USUAL_OF_THE_PAGE, usual);
 
 /** Before it was formed and after it was dissolved there was no company to describe. */
 const notThere = computed(() => {
@@ -224,6 +232,7 @@ const title = computed(() => (company.value ? nameOf(it.value ?? company.value, 
             </Desk>
 
             <ListNotes :notes="[
+              usual ? t('legal.frame.mostRows', { state: usual.state }) : null,
               unsaid.length > 0 ? t('legal.onADay.unsaid', { what: formatList(unsaid, locale) }) : null,
               t('legal.onADay.basis'),
               t('legal.onADay.leftOut'),

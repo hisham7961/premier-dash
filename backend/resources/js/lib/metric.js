@@ -108,6 +108,10 @@ export function emptyText(metric, otherwise, t, locale) {
     return metric?.state === 'unavailable' ? unavailableText(metric, t, locale) : otherwise;
 }
 
+const A_DAY_IN_WORDS = /(?<![\d-])\d{4}-\d{2}-\d{2}(?![\d-]|T)/g;
+/** A calendar day as `formatDate` writes one. Written here and not borrowed, because that file needs a window and this one is read without one. */
+const asRead = (day, locale) => new Intl.DateTimeFormat(locale, { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(day));
+
 /**
  * The translated basis for an estimated metric — why the figure is approximate.
  *
@@ -121,7 +125,8 @@ export function basisText(metric, t, locale) {
     if (!code) return t('metric.estimateNote');
 
     if (/\s/.test(code)) {
-        return (locale === 'ar' ? metric.basis_ar : code) || code;
+        // A day the server set into its sentence the way a machine writes it is written the way the reader reads days.
+        return ((locale === 'ar' ? metric.basis_ar : code) || code).replace(A_DAY_IN_WORDS, (day) => asRead(day, locale));
     }
 
     return t(`metric.basis.${code}`, {}, t('metric.estimateNote'));

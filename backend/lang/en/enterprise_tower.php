@@ -230,6 +230,7 @@ return [
         'holds' => 'What the file holds',
         'grave' => 'The gravest',
         'law_risks' => 'Risks in law',
+        'law' => 'Risks in law',
         'improvements' => 'Improvements',
         'steps' => 'How far decisions are',
         'outcomes' => 'What came of them',

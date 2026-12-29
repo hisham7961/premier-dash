@@ -70,6 +70,8 @@ const isAnswered = computed(() => props.one.state.key !== 'open');
 .remark__part { display: grid; justify-items: start; gap: var(--space-2); padding: var(--space-4) var(--space-5) var(--space-5); font-size: var(--type-1); }
 .remark__part h3 { font-size: var(--type-2); font-weight: var(--weight-name); }
 .remark__right { font-size: var(--type-3); white-space: pre-line; }
+/* Words in the other language keep their own direction and stand where the reading begins, not across the panel from their name. */
+.remark [dir='auto'] { inline-size: fit-content; max-inline-size: 100%; }
 .remark__quiet { color: var(--text-3); }
 .remark__ways { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
 .remark__ways a { display: inline-flex; align-items: center; min-height: 40px; font-weight: var(--weight-name); color: var(--text); text-decoration-line: underline; }

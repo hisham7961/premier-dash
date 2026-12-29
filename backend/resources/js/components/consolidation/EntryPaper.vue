@@ -32,12 +32,14 @@ const sides = computed(() => [['debit', 'azure'], ['credit', 'violet']].map(([ke
     })),
 })));
 const facts = computed(() => ['reason', 'evidence'].map((key) => ({ key, label: word(key), value: props.paper[key] })).filter(({ value }) => value));
+/** Room for every line of the longer side, up to the height at which the weights of the lines can be told apart. */
+const tall = computed(() => Math.min(200, 12 + 76 * Math.max(1, ...sides.value.map(({ lines }) => lines.length))));
 </script>
 
 <template>
   <Sheet :title="word('lines')" :period="said(paper.kind, locale)">
     <SheetPart>
-      <div class="entry">
+      <div class="entry" :style="{ '--tall': `${tall}px` }">
         <section v-for="side in sides" :key="side.key" class="entry__side" :style="{ '--ground': `var(--${side.hue}-fill)`, '--over': `var(--${side.hue}-on)` }" :aria-label="side.name">
           <h3>{{ side.name }} <b><AmountCell :metric="paper.total" /></b></h3>
           <ul>
@@ -62,7 +64,8 @@ const facts = computed(() => ['reason', 'evidence'].map((key) => ({ key, label: 
 .entry__side { display: flex; flex-direction: column; gap: var(--space-2); min-inline-size: 0; }
 .entry h3 { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-2); }
 .entry h3 b { font-size: var(--type-3); font-weight: var(--weight-figure); color: var(--text); }
-.entry ul { display: flex; flex: 1; flex-direction: column; gap: var(--space-1); min-block-size: 200px; margin: 0; padding: 0; list-style: none; }
+/* As tall as the side with the most lines needs, and no taller: one line against one is a band, not a wall. */
+.entry ul { display: flex; flex: 1; flex-direction: column; gap: var(--space-1); min-block-size: var(--tall); margin: 0; padding: 0; list-style: none; }
 .entry li { --text: var(--over); --text-2: var(--over); --text-3: color-mix(in srgb, var(--over) 80%, transparent); display: flex; flex-shrink: 0; align-items: flex-end; justify-content: space-between; gap: var(--space-3); min-block-size: 72px; padding: var(--space-3) var(--space-4); border-radius: var(--corner-inner); background: var(--ground); color: var(--over); }
 .entry__name { display: grid; min-inline-size: 0; overflow-wrap: anywhere; line-height: var(--leading-head); }
 .entry__name b { font-size: var(--type-2); font-weight: var(--weight-name); }

@@ -60,6 +60,12 @@ state of the data keeps its place in the command bar, and the file stays at the 
 - A table of nothing but names, or of names to choose from with one figure each, is a wall of names
   and not a column down an empty page.
 - A sentence is still not a column: it is the reading under the name of its row.
+- A column orders the rows where the server lists that order for the view. On a phone a row is its
+  name and one figure, so the order is chosen over the rows, as it is over a list read one by one.
+- In a table of many columns a name of more than a line keeps the width of a line; the table runs
+  sideways inside its tile, and the page never does.
+- A note is read sentence by sentence: four lines stand under the table, and the rest opens behind
+  "more" with each note as a paragraph of its own (`NoteLine`, `lib/sentences.js`).
 
 ## The pages
 
@@ -294,6 +300,9 @@ rest, and then what is set on pages of its own.
 | the file buttons, over the first figure | the foot of the view |
 | each part of a view on its own row | two short parts to a row, in the server's order |
 | a band of equal figure boxes | one figure on the piece that leads, drawn from what makes it up; one to three in the colour of their matter; the rest in a strip |
+| a figure of one or two digits small in the corner of its colour block | the figure as loud as the block: display size where the block is wide |
+| one basis note of forty sentences under a table | four lines of it, the rest behind "more" |
+| the switch of a company, missing from its row on a phone | in the row, when the row is opened |
 | a warning in a box of its own over or under the figures | the one block of lime, gripping into the figure that leads |
 | the drawing of a figure, in a block further down | on the piece of the figure itself |
 | the areas and the companies of the centre, under every view of the tower | with the views `areas` and `companies`, and under the tower where it shows no view |

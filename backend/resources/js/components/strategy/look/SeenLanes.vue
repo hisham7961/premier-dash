@@ -47,7 +47,8 @@ const lanes = computed(() => {
 <style scoped>
 .lanes { display: grid; gap: var(--space-3); margin: auto 0; padding: 0; list-style: none; container-type: inline-size; }
 .lanes li { display: grid; grid-template-columns: 20px minmax(0, 18rem) minmax(0, 1fr); align-items: center; gap: var(--space-3); font-size: var(--type-1); line-height: var(--leading-head); }
-.lanes__name { min-width: 0; }
+/* The name has a line of its own, and what is said of it stands under it. */
+.lanes__name { display: grid; justify-items: start; gap: 2px; min-width: 0; }
 .lanes a { overflow-wrap: anywhere; font-size: var(--type-2); font-weight: var(--weight-word); color: var(--text); text-decoration: none; }
 .lanes a:hover { text-decoration: underline; }
 .lanes small { font-size: var(--type-1); color: var(--text-3); }

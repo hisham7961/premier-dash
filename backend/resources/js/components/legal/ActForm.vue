@@ -46,7 +46,8 @@ async function done() {
 <template>
   <ActDialog :open="open" :title="title" :action="action" :body="body" :size="size" :danger="danger" :busy="busy" :refusals="refusals" :holds="changed()" @close="emit('close')" @done="done">
     <slot :values="values" />
-    <FormFields v-if="open" v-model="values" :fields="fields" :errors="errors" />
+    <!-- An act that asks nothing has no form: the dialog is its name, what it does, and the two ways out. -->
+    <FormFields v-if="open && fields.length > 0" v-model="values" :fields="fields" :errors="errors" />
     <slot name="after" :values="values" />
     <template v-if="$slots.aside" #aside><slot name="aside" /></template>
   </ActDialog>

@@ -129,6 +129,8 @@ class _FallsState extends State<Falls> {
           final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
           final name = math.min(room.maxWidth * 0.36, 112 * scale);
           final figure = math.min(room.maxWidth * 0.24, 62 * scale);
+          // In large letters a name beside its bar breaks into four lines: it stands over the bar instead.
+          final isOver = scale > 1.3;
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -143,7 +145,7 @@ class _FallsState extends State<Falls> {
                   short: short[index],
                   whole: one.value == null ? strings('metric.unavailable') : null,
                   measure: measure,
-                  nameWidth: name,
+                  nameWidth: isOver ? null : name,
                   figureWidth: figure,
                   isChosen: index == _chosen,
                   onTap: () => setState(() => _chosen = _chosen == index ? null : index),
@@ -214,7 +216,9 @@ class _FallRow extends StatelessWidget {
   final String short;
   final String? whole;
   final Measure measure;
-  final double nameWidth;
+
+  /// Null where the name stands over its bar.
+  final double? nameWidth;
   final double figureWidth;
   final bool isChosen;
   final VoidCallback onTap;
@@ -223,6 +227,17 @@ class _FallRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final shades = context.shades;
     final isSum = fall.kind == FallKind.total || fall.kind == FallKind.net;
+    final name = Text(
+      fall.name,
+      style: context.type.bodySmall?.copyWith(
+        color: isSum ? shades.text : shades.text2,
+        fontWeight: fall.kind == FallKind.net
+            ? FontWeight.w700
+            : isSum
+            ? FontWeight.w500
+            : FontWeight.w400,
+      ),
+    );
 
     return Semantics(
       button: true,
@@ -237,25 +252,17 @@ class _FallRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (nameWidth == null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Space.one),
+                    child: name,
+                  ),
                 ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 40),
                   child: Row(
                     spacing: 10,
                     children: [
-                      SizedBox(
-                        width: nameWidth,
-                        child: Text(
-                          fall.name,
-                          style: context.type.bodySmall?.copyWith(
-                            color: isSum ? shades.text : shades.text2,
-                            fontWeight: fall.kind == FallKind.net
-                                ? FontWeight.w700
-                                : isSum
-                                ? FontWeight.w500
-                                : FontWeight.w400,
-                          ),
-                        ),
-                      ),
+                      if (nameWidth case final width?) SizedBox(width: width, child: name),
                       Expanded(
                         child: SizedBox(
                           height: 26,
