@@ -20,15 +20,7 @@ import '../../models/duties.dart' show saidOf;
 import '../../models/metric.dart';
 import '../../models/records.dart';
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/figure.dart' show Figure, FigureSize;
-import '../kit/head.dart';
-import '../kit/mark.dart';
-import '../kit/page/record.dart';
-import '../kit/signs.dart';
-import '../kit/tile.dart' show Tile;
-import '../kit/page/statement.dart';
-import '../kit/panes.dart';
+import '../kit/kit.dart';
 import '../widgets/metrics.dart';
 import '../widgets/own_page.dart';
 import '../widgets/performance.dart';
@@ -96,7 +88,14 @@ class RecordDetailScreen extends StatefulWidget {
     required AuthController auth,
     required int id,
     required String title,
-  }) => RecordDetailScreen._(auth: auth, id: id, title: title, kind: RecordKind.payment);
+    FiltersController? filters,
+  }) => RecordDetailScreen._(
+    auth: auth,
+    id: id,
+    title: title,
+    kind: RecordKind.payment,
+    filters: filters,
+  );
 
   factory RecordDetailScreen.delivery({
     required AuthController auth,
@@ -191,6 +190,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
         ),
         body: AsyncView<Map<String, dynamic>>(
           key: _reload,
+          skeleton: const LeadShape(),
           load: () => switch (kind) {
             RecordKind.order => auth.records.order(id),
             RecordKind.invoice => auth.records.invoice(id),
@@ -203,21 +203,64 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
               return StateBlock(state: LoadState.empty, body: strings('state.empty'));
             }
 
-            return ListView(
-              padding: pageRoom(context),
-              children: switch (kind) {
-                RecordKind.order => _order(context, data),
-                RecordKind.invoice => _invoice(context, data),
-                RecordKind.product => _product(context, data),
-                RecordKind.payment => _payment(context, data),
-                RecordKind.delivery => _delivery(context, data),
-              },
+            return PageBody(
+              hasSides: true,
+              cautions: _cautions(strings, data),
+              pieces: [
+                Sides(switch (kind) {
+                  RecordKind.order => _order(context, data),
+                  RecordKind.invoice => _invoice(context, data),
+                  RecordKind.product => _product(context, data),
+                  RecordKind.payment => _payment(context, data),
+                  RecordKind.delivery => _delivery(context, data),
+                }),
+              ],
             );
           },
         ),
       ),
     );
   }
+
+  /// What has to be known before a payment is read: that it is no money received from anybody, or that nobody said
+  /// whether it is. It is kept out of collections because nobody answered, and not because the answer was no.
+  List<Caution> _cautions(Strings strings, Map<String, dynamic> data) => [
+    if (widget.kind == RecordKind.payment && data['is_internal_transfer'] == true)
+      Caution(
+        title: strings('payments.transfer'),
+        body: strings('payments.transferNote'),
+        news: News.watch,
+        sign: Signs.swap,
+      ),
+    if (widget.kind == RecordKind.payment &&
+        data.containsKey('is_internal_transfer') &&
+        data['is_internal_transfer'] == null)
+      Caution(
+        title: strings('payments.transferUnknown'),
+        body: strings('payments.transferUnknownNote'),
+        news: News.watch,
+        sign: Signs.help,
+      ),
+  ];
+
+  /// The facts of the record that its head does not say, and where they were read from. They stand last.
+  Widget _facts(BuildContext context, Map<String, dynamic> data, List<(String, Widget?)> rows) =>
+      Aside(
+        Tile(
+          title: Strings.of(context)('details.title'),
+          child: _Fields([
+            ...rows,
+            ..._source(context, data),
+            (
+              Strings.of(context)('details.syncedAt'),
+              _text(
+                Formats(Strings.of(context).locale.languageCode)
+                    .dateTime(data['synced_at'] as String?),
+              ),
+            ),
+          ]),
+        ),
+      );
 
   // ---------------------------------------------------------------- order
 
@@ -235,8 +278,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
       // stands beside it, and only where it is not the usual one.
       SubjectHead(
         '${customer['name'] ?? '—'}',
-        kind:
-            '${widget.auth.terminology.term('orders', strings('orders.title'), arabic: strings.isArabic)} · ${widget.title}',
+        kind: _customerLabel(strings, 'orders.customer'),
         about: formats.dateTime(data['date_order'] as String?),
         states: [
           if (state.isEmpty)
@@ -253,30 +295,24 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
           size: FigureSize.lead,
         ),
       ),
-      Tile(
-        title: strings('details.title'),
-        child: _Fields([
-          ..._source(context, data),
-          (_customerLabel(strings, 'orders.customer'), _text(customer['name'])),
-          (strings('orders.salesperson'), _text(data['salesperson'])),
-          (strings('orders.reference'), _text(data['customer_reference'])),
-          (strings('orders.delivery'), _chip(strings, 'orders.delivery.', data['delivery_status'])),
-          (strings('orders.billing'), _chip(strings, 'orders.billing.', data['invoice_status'])),
-          (strings('details.syncedAt'), _text(formats.dateTime(data['synced_at'] as String?))),
-        ]),
-      ),
-      const SizedBox(height: 14),
-      _Totals(
-        currency: currency,
-        decimals: data['currency_decimals'] as int?,
-        rows: [
-          (strings('orders.untaxed'), data['amount_untaxed']),
-          (strings('orders.tax'), data['amount_tax']),
-        ],
-        total: (strings('orders.total'), data['amount_total']),
-      ),
-      const SizedBox(height: 14),
       _lines(context, data, items, currency),
+      Aside(
+        _Totals(
+          currency: currency,
+          decimals: data['currency_decimals'] as int?,
+          rows: [
+            (strings('orders.untaxed'), data['amount_untaxed']),
+            (strings('orders.tax'), data['amount_tax']),
+          ],
+          total: (strings('orders.total'), data['amount_total']),
+        ),
+      ),
+      _facts(context, data, [
+        (strings('orders.delivery'), _chip(strings, 'orders.delivery.', data['delivery_status'])),
+        (strings('orders.billing'), _chip(strings, 'orders.billing.', data['invoice_status'])),
+        (strings('orders.salesperson'), _text(data['salesperson'])),
+        (strings('orders.reference'), _text(data['customer_reference'])),
+      ]),
     ];
   }
 
@@ -297,7 +333,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
       // for, in the first view. A credit note says so here, because it changes what the figure under it means.
       SubjectHead(
         '${customer['name'] ?? '—'}',
-        kind: strings('invoices.title'),
+        kind: _customerLabel(strings, 'invoices.customer'),
         about: strings('invoices.due', {'date': formats.date(data['due_date'] as String?)}),
         states: [
           if (data['is_credit_note'] == true)
@@ -318,54 +354,48 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
           ),
           size: FigureSize.lead,
         ),
+        drawing: _StillOpen(data),
       ),
-      Tile(
-        title: strings('details.title'),
-        child: _Fields([
-          ..._source(context, data),
-          (_customerLabel(strings, 'invoices.customer'), _text(customer['name'])),
-          if (data['is_credit_note'] == true)
-            (strings('invoices.type'), _text(strings('invoices.creditNote'))),
-          (strings('invoices.date'), _text(formats.date(data['invoice_date'] as String?))),
-          (strings('invoices.dueDate'), _text(formats.date(data['due_date'] as String?))),
-          (strings('invoices.state'), _text(strings.or('invoices.states.$state', state))),
-          if (payment != null)
-            (
-              strings('invoices.paymentState'),
-              _text(strings.or('invoices.paymentStates.$payment', payment)),
-            ),
-          (strings('invoices.source'), _text(data['source_document'])),
-          (strings('details.syncedAt'), _text(formats.dateTime(data['synced_at'] as String?))),
-        ]),
-      ),
-      const SizedBox(height: 14),
-      _Totals(
-        currency: currency,
-        decimals: data['currency_decimals'] as int?,
-        rows: [
-          (strings('orders.untaxed'), data['amount_untaxed']),
-          (strings('orders.tax'), data['amount_tax']),
-          (strings('invoices.outstanding'), data['amount_outstanding']),
-        ],
-        total: (strings('invoices.total'), data['amount_total']),
-        // Odoo's own conversion into the books' currency. Shown only when it is a different
-        // currency, and always with the sentence that says it is not the same money.
-        footnote: data['company_currency'] != null && data['company_currency'] != currency
-            ? (
-                strings('invoices.companyTotal'),
-                data['amount_total_signed_company'],
-                '${data['company_currency']}',
-                data['company_currency_decimals'] as int?,
-                strings('invoices.companyNote'),
-              )
-            : null,
-      ),
-      const SizedBox(height: 14),
       _lines(context, data, items, currency),
-      if (data['ledger_items'] is Map) ...[
-        const SizedBox(height: 14),
-        _ledgerItems(context, (data['ledger_items'] as Map).cast<String, dynamic>()),
-      ],
+      Aside(
+        _Totals(
+          currency: currency,
+          decimals: data['currency_decimals'] as int?,
+          rows: [
+            (strings('orders.untaxed'), data['amount_untaxed']),
+            (strings('orders.tax'), data['amount_tax']),
+            if (!_StillOpen.isPart(data) && data['is_credit_note'] == true)
+              (strings('invoices.outstanding'), data['amount_outstanding']),
+          ],
+          total: (strings('invoices.total'), data['amount_total']),
+          // Odoo's own conversion into the books' currency. Shown only when it is a different
+          // currency, and always with the sentence that says it is not the same money.
+          footnote: data['company_currency'] != null && data['company_currency'] != currency
+              ? (
+                  strings('invoices.companyTotal'),
+                  data['amount_total_signed_company'],
+                  '${data['company_currency']}',
+                  data['company_currency_decimals'] as int?,
+                  strings('invoices.companyNote'),
+                )
+              : null,
+        ),
+      ),
+      _facts(context, data, [
+        (strings('invoices.date'), _text(formats.date(data['invoice_date'] as String?))),
+        // A document that is in the books is the usual one. Any other state changes what its figures mean.
+        if (state != 'posted')
+          (strings('invoices.state'), _text(strings.or('invoices.states.$state', state))),
+        // In the head stands how late it is, and the payment beside it is said here.
+        if (payment != null && overdue != null && overdue > 0)
+          (
+            strings('invoices.paymentState'),
+            _text(strings.or('invoices.paymentStates.$payment', payment)),
+          ),
+        (strings('invoices.source'), _text(data['source_document'])),
+      ]),
+      if (data['ledger_items'] is Map)
+        Aside(_ledgerItems(context, (data['ledger_items'] as Map).cast<String, dynamic>())),
       if (widget.filters case final filters?
           when widget.auth.user?.opens('legal.crossing-document') ?? false)
         CrossingLink(auth: widget.auth, filters: filters, invoice: data),
@@ -387,12 +417,11 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
   /// are.
   Widget _ledgerItems(BuildContext context, Map<String, dynamic> ledger) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
     final state = '${ledger['state']}';
     final lines = (ledger['lines'] as List?) ?? const [];
 
     if (state != 'ok') {
-      return SectionCard(
+      return Tile(
         title: strings('ledger.items'),
         child: _Unavailable(
           title: state == 'not_permitted' ? strings('state.forbidden') : strings('state.empty'),
@@ -405,7 +434,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
     }
 
     if (lines.isEmpty) {
-      return SectionCard(
+      return Tile(
         title: strings('ledger.items'),
         child: _Unavailable(title: strings('state.empty'), body: strings('ledger.note')),
       );
@@ -413,56 +442,53 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
 
     final decimals = moneyDecimals([(lines.first as Map)['company_currency_decimals']]);
 
-    return SectionCard(
-      title: strings('ledger.items'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            strings('ledger.note'),
-            style: theme.textTheme.bodySmall?.copyWith(
-              fontSize: TypeStep.zero,
-              color: PremierColors.of(context).subtle,
-            ),
-          ),
-          if (ledger['partial'] == true) ...[
-            const SizedBox(height: 8),
-            _Unavailable(
-              title: strings('ledger.partial', {
-                'shown': ledger['lines_shown'],
-                'total': ledger['lines_in_entry'],
-              }),
-              body: saidOf(strings, ledger['incomplete']) ?? '',
-            ),
-          ],
-          const SizedBox(height: 4),
-          for (final line in lines.whereType<Map>())
-            _LedgerLine(line: line.cast<String, dynamic>(), decimals: decimals),
-          // A balance is a statement about a whole entry, and none comes with a part of one.
-          if (ledger['balance_shown'] != null) ...[
-            const Divider(height: 18),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    strings('ledger.balanceShown'),
-                    style: theme.textTheme.bodySmall?.copyWith(fontSize: TypeStep.zero),
+    // An accountant opens it; whoever reads the invoice is told that it is there and what it is.
+    return Tile(
+      child: FoldRow(
+        name: strings('ledger.items'),
+        about: strings('ledger.note'),
+        within: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (ledger['partial'] == true) ...[
+              const SizedBox(height: 8),
+              _Unavailable(
+                title: strings('ledger.partial', {
+                  'shown': ledger['lines_shown'],
+                  'total': ledger['lines_in_entry'],
+                }),
+                body: saidOf(strings, ledger['incomplete']) ?? '',
+              ),
+            ],
+            const SizedBox(height: 4),
+            for (final line in lines.whereType<Map>())
+              _LedgerLine(line: line.cast<String, dynamic>(), decimals: decimals),
+            // A balance is a statement about a whole entry, and none comes with a part of one.
+            if (ledger['balance_shown'] != null) ...[
+              const Divider(height: 18),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      strings('ledger.balanceShown'),
+                      style: context.type.bodySmall?.copyWith(fontSize: TypeStep.zero),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                MoneyText(
-                  ledger['balance_shown'],
-                  currency: '${ledger['currency'] ?? ''}',
-                  decimals: decimals,
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    fontSize: TypeStep.one,
-                    fontWeight: FontWeight.w500,
+                  const SizedBox(width: 12),
+                  MoneyText(
+                    ledger['balance_shown'],
+                    currency: '${ledger['currency'] ?? ''}',
+                    decimals: decimals,
+                    style: context.type.bodyLarge?.copyWith(
+                      fontSize: TypeStep.one,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -504,7 +530,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
     // than invent an empty document.
     final withheld = data['items'] == null;
 
-    return SectionCard(
+    return Tile(
       title: withheld || items.isEmpty
           ? strings('orders.linesTitle')
           : strings.plural('orders.lines', items.length),
@@ -535,9 +561,9 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
                     padding: const EdgeInsets.only(top: 6),
                     child: ProseText(
                       '${remark[strings.locale.languageCode] ?? remark['en'] ?? ''}',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      style: context.type.bodySmall?.copyWith(
                         fontSize: TypeStep.zero,
-                        color: PremierColors.of(context).subtle,
+                        color: context.shades.text3,
                       ),
                     ),
                   ),
@@ -595,75 +621,79 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
       ),
       // One card for what the record says about itself. On hand is left out where the
       // warehouse panel above already carries it, broken down and totalled.
-      SectionCard(
-        title: strings('products.catalogue'),
-        // A product that is still sold is the usual case and says nothing; one that has been
-        // withdrawn from the catalogue is what a reader needs to see.
-        trailing: active ? null : NewsMark(strings('products.inactive'), news: News.watch),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _Fields([
-              (strings('products.sku'), _text(data['sku'])),
-              ..._source(context, data),
-              (strings('products.brand'), _text(brand?['name'])),
-              (strings('products.uom'), _text(data['unit'])),
-              (strings('products.barcode'), _text(data['barcode'])),
-              (
-                strings('products.price'),
-                MoneyText(
-                  data['list_price'],
-                  currency: currency,
-                  decimals: moneyDecimals([data['currency_decimals']]),
-                ),
-              ),
-              (
-                strings('products.cost'),
-                hasCost
-                    ? MoneyText(
-                        cost,
-                        currency: data['cost_currency'] as String? ?? currency,
-                        decimals: moneyDecimals([
-                          data['cost_currency_decimals'],
-                          data['currency_decimals'],
-                        ]),
-                      )
-                    : _muted(context, strings('products.costNotRecorded')),
-              ),
-              if (!performance.warehousesAvailable || performance.warehouses.isEmpty)
+      Aside(
+        Tile(
+          title: strings('products.catalogue'),
+          // A product that is still sold is the usual case and says nothing; one that has been
+          // withdrawn from the catalogue is what a reader needs to see.
+          beside: active ? null : NewsMark(strings('products.inactive'), news: News.watch),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _Fields([
+                (strings('products.sku'), _text(data['sku'])),
+                ..._source(context, data),
+                (strings('products.brand'), _text(brand?['name'])),
+                (strings('products.uom'), _text(data['unit'])),
+                (strings('products.barcode'), _text(data['barcode'])),
                 (
-                  strings('products.onHand'),
-                  MetricText(
-                    Metric.from({
-                      'state': 'ok',
-                      'value': data['quantity_on_hand'],
-                      'meta': const {'unit': 'units'},
-                    }),
-                    strong: true,
+                  strings('products.price'),
+                  MoneyText(
+                    data['list_price'],
+                    currency: currency,
+                    decimals: moneyDecimals([data['currency_decimals']]),
                   ),
                 ),
-              (strings('details.syncedAt'), _text(formats.dateTime(data['synced_at'] as String?))),
-            ]),
-            // §17: a standard cost held today is not the cost a sale was made at, and the
-            // profit above is built from the latter. Saying so costs one line.
-            if (hasCost) ...[
-              const SizedBox(height: 10),
-              Text(
-                strings('products.catalogueCost'),
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: PremierColors.of(context).subtle, fontSize: TypeStep.zero),
-              ),
+                (
+                  strings('products.cost'),
+                  hasCost
+                      ? MoneyText(
+                          cost,
+                          currency: data['cost_currency'] as String? ?? currency,
+                          decimals: moneyDecimals([
+                            data['cost_currency_decimals'],
+                            data['currency_decimals'],
+                          ]),
+                        )
+                      : _muted(context, strings('products.costNotRecorded')),
+                ),
+                if (!performance.warehousesAvailable || performance.warehouses.isEmpty)
+                  (
+                    strings('products.onHand'),
+                    MetricText(
+                      Metric.from({
+                        'state': 'ok',
+                        'value': data['quantity_on_hand'],
+                        'meta': const {'unit': 'units'},
+                      }),
+                      strong: true,
+                    ),
+                  ),
+                (
+                  strings('details.syncedAt'),
+                  _text(formats.dateTime(data['synced_at'] as String?)),
+                ),
+              ]),
+              // §17: a standard cost held today is not the cost a sale was made at, and the
+              // profit above is built from the latter. Saying so costs one line.
+              if (hasCost) ...[
+                const SizedBox(height: 10),
+                Text(
+                  strings('products.catalogueCost'),
+                  style: context.type.bodySmall?.copyWith(
+                    color: context.shades.text3,
+                    fontSize: TypeStep.zero,
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
       // Whether it may be sold somewhere belongs beside how it sells. Only for those who can open
       // the file behind it.
-      if (widget.filters case final filters?
-          when widget.auth.user?.opens('legal.product') ?? false) ...[
-        const SizedBox(height: 14),
-        ProductMarketsCard(auth: widget.auth, filters: filters, product: widget.id),
-      ],
+      if (widget.filters case final filters? when widget.auth.user?.opens('legal.product') ?? false)
+        Aside(ProductMarketsCard(auth: widget.auth, filters: filters, product: widget.id)),
     ];
   }
 
@@ -686,6 +716,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
     final arabic = Localizations.localeOf(context).languageCode == 'ar';
     final reason = '${(arabic ? data['settles_reason_ar'] : data['settles_reason']) ?? ''}';
 
+    final auth = widget.auth;
     final inbound = data['payment_type'] == 'inbound';
 
     return [
@@ -694,7 +725,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
       // the system keeps for money in and money out, with the word beside it.
       SubjectHead(
         '${partner['name'] ?? '—'}',
-        kind: strings('payments.title'),
+        kind: strings('payments.partner'),
         about: formats.facts([
           strings(inbound ? 'payments.inbound' : 'payments.outbound'),
           formats.date(data['date'] as String?),
@@ -714,47 +745,6 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
         ),
       ),
       Tile(
-        title: strings('details.title'),
-        child: _Fields([
-          ..._source(context, data),
-          (strings('payments.partner'), _text(partner['name'])),
-          (strings('payments.date'), _text(formats.date(data['date'] as String?))),
-          (strings('payments.state'), _text(strings.or('payments.states.$state', state))),
-          if (journal.isNotEmpty)
-            (strings('payments.journal'), _text(strings.or('payments.journals.$journal', journal))),
-          (
-            strings('payments.reconciled'),
-            _text(strings(data['is_reconciled'] == true ? 'app.yes' : 'app.no')),
-          ),
-          (strings('payments.memo'), _text(data['memo'])),
-          (strings('details.syncedAt'), _text(formats.dateTime(data['synced_at'] as String?))),
-        ]),
-      ),
-      if (data['is_internal_transfer'] == true) ...[
-        const SizedBox(height: 14),
-        SectionCard(
-          title: strings('payments.transfer'),
-          child: Text(
-            strings('payments.transferNote'),
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-        ),
-      ],
-      // The third state, which the server publishes as null since Odoo 18 stopped carrying
-      // the field. The reader of this page is the one person who needs to know the payment
-      // is kept out of collections because nobody answered, not because the answer was no.
-      if (data.containsKey('is_internal_transfer') && data['is_internal_transfer'] == null) ...[
-        const SizedBox(height: 14),
-        SectionCard(
-          title: strings('payments.transferUnknown'),
-          child: Text(
-            strings('payments.transferUnknownNote'),
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-        ),
-      ],
-      const SizedBox(height: 14),
-      SectionCard(
         title: strings('payments.settles'),
         child: unreadable
             ? _Unavailable(title: strings('payments.settlesUnknown'), body: reason)
@@ -766,10 +756,23 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
             : Column(
                 children: [
                   for (final row in settles.whereType<Map>())
-                    _Allocation(row: row.cast<String, dynamic>()),
+                    _Allocation(
+                      row: row.cast<String, dynamic>(),
+                      auth: auth,
+                      filters: widget.filters,
+                    ),
                 ],
               ),
       ),
+      _facts(context, data, [
+        if (journal.isNotEmpty)
+          (strings('payments.journal'), _text(strings.or('payments.journals.$journal', journal))),
+        (
+          strings('payments.reconciled'),
+          _text(strings(data['is_reconciled'] == true ? 'app.yes' : 'app.no')),
+        ),
+        (strings('payments.memo'), _text(data['memo'])),
+      ]),
     ];
   }
 
@@ -790,7 +793,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
       // so what leads it is the day: the one thing a reader opens it to check.
       SubjectHead(
         '${partner['name'] ?? '—'}',
-        kind: strings.or('deliveries.kinds.$kind', kind),
+        kind: '${strings.or('deliveries.kinds.$kind', kind)} · ${strings('deliveries.partner')}',
         about: data['completed_at'] == null
             ? strings('deliveries.scheduledFor', {
                 'date': formats.dateTime(data['scheduled_at'] as String?),
@@ -809,37 +812,6 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
         ],
       ),
       Tile(
-        title: strings('details.title'),
-        child: _Fields([
-          // The transfer's own company and Odoo account, now that `DeliveryController::show()`
-          // serves the block the other four details already carried.
-          ..._source(context, data),
-          (strings('deliveries.partner'), _text(partner['name'])),
-          (strings('deliveries.kind'), _text(strings.or('deliveries.kinds.$kind', kind))),
-          (strings('deliveries.state'), _text(strings.or('deliveries.states.$state', state))),
-          (
-            strings('deliveries.scheduled'),
-            _text(formats.dateTime(data['scheduled_at'] as String?)),
-          ),
-          (
-            strings('deliveries.completed'),
-            data['completed_at'] == null
-                ? _text(strings('deliveries.notYet'))
-                : _text(formats.dateTime(data['completed_at'] as String?)),
-          ),
-          (strings('deliveries.source'), _text(data['source_document'])),
-          if (order != null)
-            (
-              strings(
-                order['kind'] == 'purchase' ? 'deliveries.purchaseOrder' : 'deliveries.salesOrder',
-              ),
-              _text(order['number']),
-            ),
-          (strings('details.syncedAt'), _text(formats.dateTime(data['synced_at'] as String?))),
-        ]),
-      ),
-      const SizedBox(height: 14),
-      SectionCard(
         title: strings('deliveries.lines'),
         child: lines.isEmpty
             ? _Unavailable(title: strings('state.empty'), body: strings('deliveries.noLines'))
@@ -850,6 +822,24 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
                 ],
               ),
       ),
+      _facts(context, data, [
+        // The day it was done leads; the day it was due is among the facts.
+        if (data['completed_at'] != null)
+          (
+            strings('deliveries.scheduled'),
+            _text(formats.dateTime(data['scheduled_at'] as String?)),
+          )
+        else
+          (strings('deliveries.completed'), _text(strings('deliveries.notYet'))),
+        (strings('deliveries.source'), _text(data['source_document'])),
+        if (order != null)
+          (
+            strings(
+              order['kind'] == 'purchase' ? 'deliveries.purchaseOrder' : 'deliveries.salesOrder',
+            ),
+            _text(order['number']),
+          ),
+      ]),
     ];
   }
 
@@ -885,7 +875,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
   static Widget _muted(BuildContext context, String text) => Text(
     text,
     textAlign: TextAlign.end,
-    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: PremierColors.of(context).subtle),
+    style: context.type.bodySmall?.copyWith(color: context.shades.text3),
   );
 
   /// A state of a record among its facts: the word, and a shape only where the word is news. Part of a
@@ -905,7 +895,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
   }
 }
 
-/// A value as it should read: in its own direction, hard against the end of the row.
+/// A value as it should read: in its own direction, under its name.
 class _Value extends StatelessWidget {
   const _Value(this.text);
 
@@ -914,9 +904,9 @@ class _Value extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     text,
-    textAlign: TextAlign.end,
+    textAlign: readersEdge(context),
     textDirection: directionOf(text),
-    style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: TypeStep.one),
+    style: context.type.bodyLarge?.copyWith(fontSize: TypeStep.one),
   );
 }
 
@@ -1035,8 +1025,6 @@ class _Unavailable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = PremierColors.of(context);
-
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Column(
@@ -1044,15 +1032,16 @@ class _Unavailable extends StatelessWidget {
         children: [
           Text(
             title,
-            style: Theme.of(context).textTheme.bodyLarge
-                ?.copyWith(fontSize: TypeStep.one, fontWeight: FontWeight.w500),
+            style: context.type.bodyLarge?.copyWith(
+              fontSize: TypeStep.one,
+              fontWeight: FontWeight.w500,
+            ),
           ),
           if (body.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(
               body,
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: colors.subtle, height: 1.5),
+              style: context.type.bodySmall?.copyWith(color: context.shades.text2, height: 1.5),
             ),
           ],
         ],
@@ -1063,68 +1052,81 @@ class _Unavailable extends StatelessWidget {
 
 /// One invoice a payment was reconciled against, and how much of it this payment covered.
 class _Allocation extends StatelessWidget {
-  const _Allocation({required this.row});
+  const _Allocation({required this.row, required this.auth, this.filters});
 
   final Map<String, dynamic> row;
+  final AuthController auth;
+  final FiltersController? filters;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final formats = Formats(Localizations.localeOf(context).languageCode);
     final number = '${row['number'] ?? '—'}';
+    final id = row['invoice_id'];
+    final mayOpen =
+        id is int && row['state'] == 'ok' && filters != null && auth.opensPage('invoice');
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        number,
-                        textAlign: readersEdge(context),
-                        textDirection: directionOf(number),
-                        style: theme.textTheme.bodyLarge?.copyWith(fontSize: TypeStep.one),
-                      ),
-                    ),
-                    // The reconciliation names a journal item whose invoice is not in the
-                    // mirror. The amount is still real and still shown; what is missing is
-                    // the document it belongs to.
-                    if (row['state'] == 'ledger_only')
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(start: 6),
-                        child: StatusChip(strings('payments.ledgerOnly')),
-                      ),
-                  ],
-                ),
-                if (row['invoice_date'] != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Text(
-                      formats.date(row['invoice_date'] as String?),
-                      style: theme.textTheme.bodySmall?.copyWith(fontSize: TypeStep.zero),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 10),
-          MoneyText(
-            row['allocated_company'],
-            currency: row['company_currency'] as String?,
-            decimals: moneyDecimals([row['company_currency_decimals']]),
-            style: theme.textTheme.bodyLarge?.copyWith(
-              fontSize: TypeStep.one,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
+    return EntryRow(
+      name: number,
+      about: row['invoice_date'] == null
+          ? null
+          : Formats(strings.locale.languageCode).date(row['invoice_date'] as String?),
+      // The reconciliation names a journal item whose invoice is not in the mirror. The amount is still real and still
+      // shown; what is missing is the document it belongs to.
+      state: row['state'] == 'ledger_only'
+          ? NewsMark(strings('payments.ledgerOnly'), sign: Signs.help)
+          : null,
+      figure: MoneyText(
+        row['allocated_company'],
+        currency: row['company_currency'] as String?,
+        decimals: moneyDecimals([row['company_currency_decimals']]),
+        style: EntryRow.figureStyle(context),
       ),
+      goesOn: mayOpen,
+      onTap: mayOpen
+          ? () => openPage<void>(
+              context,
+              RecordDetailScreen.invoice(auth: auth, id: id, title: number, filters: filters!),
+            )
+          : null,
+    );
+  }
+}
+
+/// How much of an invoice is still open: the part of its length that is, with the amount the server has for it. A
+/// document that is settled, or of which nothing was paid, says so in the state beside its name.
+class _StillOpen extends StatelessWidget {
+  const _StillOpen(this.data);
+
+  final Map<String, dynamic> data;
+
+  /// A part of it is open and a part is not.
+  static bool isPart(Map<String, dynamic> data) {
+    final whole = double.tryParse('${data['amount_total']}') ?? 0;
+    final open = double.tryParse('${data['amount_outstanding']}') ?? 0;
+
+    return data['is_credit_note'] != true && open > 0 && open < whole;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!isPart(data)) return const SizedBox.shrink();
+    final strings = Strings.of(context);
+    final measure = Measure(
+      currency: data['currency'] as String?,
+      decimals: moneyDecimals([data['currency_decimals'] as int?]),
+    );
+
+    return Bars(
+      [
+        Bar(
+          strings('invoices.outstanding'),
+          Decimal.tryParse('${data['amount_outstanding']}'),
+          news: context.hues.coral.hue,
+        ),
+      ],
+      measure: measure,
+      most: double.tryParse('${data['amount_total']}'),
     );
   }
 }
@@ -1141,7 +1143,6 @@ class _Movement extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
     final formats = Formats(Localizations.localeOf(context).languageCode);
     final name = '${line['product'] ?? '—'}';
     // Null before anything has moved, and where Odoo does not say how much did.
@@ -1159,16 +1160,13 @@ class _Movement extends StatelessWidget {
                 child: Text(
                   name,
                   textDirection: directionOf(name),
-                  style: theme.textTheme.bodyLarge?.copyWith(fontSize: TypeStep.one),
+                  style: context.type.bodyLarge?.copyWith(fontSize: TypeStep.one),
                 ),
               ),
               if (line['is_return'] == true)
                 Padding(
                   padding: const EdgeInsetsDirectional.only(start: 6),
-                  child: StatusChip(
-                    strings('deliveries.return'),
-                    tone: PremierColors.of(context).warning,
-                  ),
+                  child: NewsMark(strings('deliveries.return'), news: News.watch, sign: Signs.back),
                 ),
             ],
           ),
@@ -1177,7 +1175,7 @@ class _Movement extends StatelessWidget {
               padding: const EdgeInsets.only(top: 2),
               child: Text(
                 '${line['sku']}',
-                style: theme.textTheme.bodySmall?.copyWith(fontSize: TypeStep.zero),
+                style: context.type.bodySmall?.copyWith(fontSize: TypeStep.zero),
               ),
             ),
           const SizedBox(height: 4),
@@ -1189,7 +1187,7 @@ class _Movement extends StatelessWidget {
                     'moved': formats.count(done),
                     'ordered': formats.count(demanded),
                   }),
-                  style: theme.textTheme.bodyLarge?.copyWith(
+                  style: context.type.bodyLarge?.copyWith(
                     fontSize: TypeStep.one,
                     fontWeight: FontWeight.w500,
                   ),
@@ -1200,11 +1198,12 @@ class _Movement extends StatelessWidget {
               // customer short, the other sends out goods nobody was billed for. The word
               // tells them apart; the colour only says "look at this".
               if (done == null) ...[
-                if (line['state'] == 'done') StatusChip(strings('deliveries.movedUnknown')),
+                if (line['state'] == 'done')
+                  NewsMark(strings('deliveries.movedUnknown'), sign: Signs.help),
               ] else if (done < demanded)
-                StatusChip(strings('deliveries.short'), tone: PremierColors.of(context).warning)
+                NewsMark(strings('deliveries.short'), news: News.watch)
               else if (done > demanded)
-                StatusChip(strings('deliveries.over'), tone: PremierColors.of(context).warning),
+                NewsMark(strings('deliveries.over'), news: News.watch),
             ],
           ),
         ],
@@ -1226,7 +1225,6 @@ class _LedgerLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final label = '${line['label'] ?? line['entry'] ?? '—'}';
     final isDebit = Metric.from({'state': 'ok', 'value': line['debit']}).decimal?.isZero == false;
 
@@ -1242,16 +1240,16 @@ class _LedgerLine extends StatelessWidget {
                 Text(
                   label,
                   textDirection: directionOf(label),
-                  style: theme.textTheme.bodyLarge?.copyWith(fontSize: TypeStep.one),
+                  style: context.type.bodyLarge?.copyWith(fontSize: TypeStep.one),
                 ),
                 if (line['account_code'] != null)
                   Text(
                     '${line['account_code']}',
                     textDirection: TextDirection.ltr,
-                    style: theme.textTheme.bodySmall?.copyWith(
+                    style: context.type.bodySmall?.copyWith(
                       fontSize: TypeStep.zero,
                       letterSpacing: 0.3,
-                      color: PremierColors.of(context).subtle,
+                      color: context.shades.text3,
                     ),
                   ),
               ],
@@ -1265,15 +1263,15 @@ class _LedgerLine extends StatelessWidget {
               // position: a reader on a narrow screen has no column headings to read it against.
               Text(
                 Strings.of(context)(isDebit ? 'ledger.debit' : 'ledger.credit'),
-                style: theme.textTheme.bodySmall?.copyWith(
+                style: context.type.bodySmall?.copyWith(
                   fontSize: TypeStep.zero,
-                  color: PremierColors.of(context).subtle,
+                  color: context.shades.text3,
                 ),
               ),
               MoneyText(
                 isDebit ? line['debit'] : line['credit'],
                 decimals: decimals,
-                style: theme.textTheme.bodyLarge?.copyWith(fontSize: TypeStep.one),
+                style: context.type.bodyLarge?.copyWith(fontSize: TypeStep.one),
               ),
             ],
           ),
@@ -1302,6 +1300,12 @@ class _Line extends StatelessWidget {
   /// The largest amount among the lines of the same document, against which the length of this one is drawn.
   final double most;
 
+  /// Its tax is nought and it comes to what it is: the amount is said already, and the tax with the totals.
+  static bool _saysNothingNew(Map<String, dynamic> line) =>
+      line['taxes'] != null &&
+      double.tryParse('${line['tax']}') == 0 &&
+      double.tryParse('${line['subtotal']}') == amountOf(line);
+
   static double? amountOf(Map<dynamic, dynamic> line) =>
       double.tryParse('${line['total'] ?? line['subtotal']}');
   final String? currency;
@@ -1312,7 +1316,6 @@ class _Line extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
     // A note line carries no figures; printing a zero beside it would invent one.
     final isNote = line['is_note'] == true;
     final description = '${line['description'] ?? line['name'] ?? '—'}';
@@ -1331,10 +1334,7 @@ class _Line extends StatelessWidget {
     /// A muted line under the figures: a qualification, never a figure of its own.
     Widget aside(List<String> facts) => FactsLine(
       facts,
-      style: theme.textTheme.bodySmall?.copyWith(
-        fontSize: TypeStep.zero,
-        color: PremierColors.of(context).subtle,
-      ),
+      style: context.type.bodySmall?.copyWith(fontSize: TypeStep.zero, color: context.shades.text3),
     );
 
     return Padding(
@@ -1345,7 +1345,7 @@ class _Line extends StatelessWidget {
           Text(
             description,
             textDirection: directionOf(description),
-            style: theme.textTheme.bodyLarge?.copyWith(
+            style: context.type.bodyLarge?.copyWith(
               fontSize: TypeStep.one,
               fontStyle: isNote ? FontStyle.italic : FontStyle.normal,
             ),
@@ -1361,10 +1361,10 @@ class _Line extends StatelessWidget {
               child: Text(
                 sku,
                 textDirection: TextDirection.ltr,
-                style: theme.textTheme.bodySmall?.copyWith(
+                style: context.type.bodySmall?.copyWith(
                   fontSize: TypeStep.zero,
                   letterSpacing: 0.3,
-                  color: PremierColors.of(context).subtle,
+                  color: context.shades.text3,
                 ),
               ),
             ),
@@ -1394,7 +1394,7 @@ class _Line extends StatelessWidget {
                         MoneyText(
                           quantity.decimal,
                           decimals: quantity.displayDecimals,
-                          style: theme.textTheme.bodySmall?.copyWith(fontSize: TypeStep.zero),
+                          style: context.type.bodySmall?.copyWith(fontSize: TypeStep.zero),
                         ),
                         // Forty boxes is not forty pieces. The unit carries its own direction:
                         // the figures around it are left-to-right and its name may not be.
@@ -1411,9 +1411,9 @@ class _Line extends StatelessWidget {
                               child: Text(
                                 unit,
                                 textDirection: directionOf(unit),
-                                style: theme.textTheme.bodySmall?.copyWith(
+                                style: context.type.bodySmall?.copyWith(
                                   fontSize: TypeStep.zero,
-                                  color: PremierColors.of(context).subtle,
+                                  color: context.shades.text3,
                                 ),
                               ),
                             ),
@@ -1425,21 +1425,21 @@ class _Line extends StatelessWidget {
                               label: strings('orders.unitUnknown'),
                               child: Text(
                                 '—',
-                                style: theme.textTheme.bodySmall?.copyWith(
+                                style: context.type.bodySmall?.copyWith(
                                   fontSize: TypeStep.zero,
-                                  color: PremierColors.of(context).subtle,
+                                  color: context.shades.text3,
                                 ),
                               ),
                             ),
                           ),
                         Text(
                           ' × ',
-                          style: theme.textTheme.bodySmall?.copyWith(fontSize: TypeStep.zero),
+                          style: context.type.bodySmall?.copyWith(fontSize: TypeStep.zero),
                         ),
                         MoneyText(
                           netUnitPrice,
                           decimals: moneyDecimals([line['currency_decimals'], decimals]),
-                          style: theme.textTheme.bodySmall?.copyWith(fontSize: TypeStep.zero),
+                          style: context.type.bodySmall?.copyWith(fontSize: TypeStep.zero),
                         ),
                       ],
                     ),
@@ -1448,7 +1448,7 @@ class _Line extends StatelessWidget {
                     line['total'] ?? line['subtotal'],
                     currency: currency,
                     decimals: moneyDecimals([line['currency_decimals'], decimals]),
-                    style: theme.textTheme.bodyLarge?.copyWith(
+                    style: context.type.bodyLarge?.copyWith(
                       fontSize: TypeStep.one,
                       fontWeight: FontWeight.w500,
                     ),
@@ -1472,7 +1472,9 @@ class _Line extends StatelessWidget {
                   '${strings('orders.discount')} ${_trim(line['discount_percent'])}%',
                 ]),
               ),
-            if (line['subtotal'] != null && (line['tax'] != null || line['taxes'] != null))
+            if (line['subtotal'] != null &&
+                (line['tax'] != null || line['taxes'] != null) &&
+                !_saysNothingNew(line))
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: aside([

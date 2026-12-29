@@ -148,7 +148,12 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
           goesOn: true,
           onTap: () => openPage(
             context,
-            RecordDetailScreen.payment(auth: widget.auth, id: payment.id, title: payment.name),
+            RecordDetailScreen.payment(
+              auth: widget.auth,
+              id: payment.id,
+              title: payment.name,
+              filters: widget.filters,
+            ),
           ),
         ),
       ),

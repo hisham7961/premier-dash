@@ -74,6 +74,7 @@ class _FindFieldState extends State<FindField> {
         decoration: InputDecoration(
           // What can be looked for is said whole, on two lines where it must, and clear of the line that says where
           // the next letter goes.
+          maintainHintSize: false,
           hint: Padding(
             padding: const EdgeInsetsDirectional.only(start: 4),
             child: Text(

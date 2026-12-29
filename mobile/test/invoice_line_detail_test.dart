@@ -282,8 +282,17 @@ void main() {
 
   /// The ledger's own record of the invoice, which must be beside the lines and never among them.
   group('The journal items of an invoice', () {
+    /// They stand under their name, one press away.
+    Future<void> unfold(WidgetTester tester) async {
+      await tester.ensureVisible(find.text('Journal items'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Journal items'));
+      await tester.pumpAndSettle();
+    }
+
     testWidgets('are drawn in a card of their own', (tester) async {
       await open(tester);
+      await unfold(tester);
 
       expect(find.text('Journal items'), findsOneWidget);
       expect(find.text('Receivable'), findsOneWidget);
@@ -297,6 +306,7 @@ void main() {
     /// out would be taken for the whole entry, and the balance of a part of one is what was left out.
     testWidgets('say how many rows of the entry they are not showing', (tester) async {
       await open(tester);
+      await unfold(tester);
 
       final text = drawn(tester);
 
@@ -318,6 +328,7 @@ void main() {
           'incomplete': null,
         },
       );
+      await unfold(tester);
 
       expect(find.text('Balance'), findsOneWidget);
       expect(drawn(tester).any((t) => t.contains('may be incomplete')), isFalse);
@@ -325,6 +336,7 @@ void main() {
 
     testWidgets('name which side of the account each posting is', (tester) async {
       await open(tester);
+      await unfold(tester);
 
       // On a narrow screen there are no column headings to read a position against, so the side
       // is a word beside the figure.

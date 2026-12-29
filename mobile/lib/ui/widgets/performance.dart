@@ -18,7 +18,7 @@ import '../../core/money.dart';
 import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/metric.dart';
-import '../../theme/app_theme.dart';
+import '../kit/kit.dart';
 import 'figure_text.dart';
 import 'figures.dart' show RowNotes;
 import 'metrics.dart';
@@ -199,22 +199,12 @@ List<Widget> productPerformance(
   if (!performance.isAvailable) return const [];
 
   return [
-    _Headline(performance: performance),
-    const SizedBox(height: 14),
+    _Headline(performance: performance, currency: currency, decimals: decimals),
     _Earnings(performance: performance),
-    if (performance.trend.length > 1) ...[
-      const SizedBox(height: 14),
-      _Trend(performance: performance, currency: currency, decimals: decimals),
-    ],
-    if (performance.customersAvailable && performance.customers.isNotEmpty) ...[
-      const SizedBox(height: 14),
-      _Buyers(performance: performance, currency: currency, decimals: decimals),
-    ],
-    if (performance.warehousesAvailable && performance.warehouses.isNotEmpty) ...[
-      const SizedBox(height: 14),
-      _Stock(performance: performance),
-    ],
-    const SizedBox(height: 14),
+    if (performance.warehousesAvailable && performance.warehouses.isNotEmpty)
+      Aside(_Stock(performance: performance)),
+    if (performance.customersAvailable && performance.customers.isNotEmpty)
+      Aside(_Buyers(performance: performance, currency: currency, decimals: decimals)),
   ];
 }
 
@@ -234,7 +224,7 @@ class _Marked extends StatelessWidget {
           runSpacing: 3,
           alignment: alignment,
           crossAxisAlignment: WrapCrossAlignment.center,
-          children: [figure, StatusChip(Strings.of(context)('metric.estimate'))],
+          children: [figure, NewsMark(Strings.of(context)('metric.estimate'))],
         )
       : figure;
 }
@@ -253,84 +243,85 @@ Metric? _sent(Map<String, dynamic> row, String id) => switch (row['metrics']) {
   _ => null,
 };
 
-/// Revenue, alone, and the three facts that qualify it.
+/// Revenue over its days, and the three facts that qualify it.
 class _Headline extends StatelessWidget {
-  const _Headline({required this.performance});
+  const _Headline({required this.performance, required this.currency, this.decimals});
 
   final Performance performance;
+  final String? currency;
+  final int? decimals;
 
   static const _qualifiers = ['qty_delivered', 'order_count', 'customer_count'];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Tile(
+    rank: Rank.lead,
+    matter: (hues) => hues.violet,
+    child: Builder(builder: _told),
+  );
+
+  Widget _told(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
-    final arabic = Localizations.localeOf(context).languageCode == 'ar';
-    final formats = Formats(Localizations.localeOf(context).languageCode);
+    final arabic = strings.isArabic;
+    final formats = Formats(strings.locale.languageCode);
 
     final revenue = performance.figure('revenue');
     final movement = performance.movement('revenue');
     final note = performance.note('revenue');
     final facts = _qualifiers.where((id) => performance.note(id) != null).toList();
 
-    return SectionCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            note?.name(arabic) ?? strings('products.performance'),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: colors.muted,
-              fontWeight: FontWeight.w500,
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          note?.name(arabic) ?? strings('products.performance'),
+          style: context.type.bodySmall?.copyWith(
+            color: context.shades.text2,
+            fontWeight: FontWeight.w500,
           ),
-          const SizedBox(height: 4),
-          MetricText(
-            revenue,
-            style: theme.textTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.w500,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          ),
-          const SizedBox(height: 6),
-          if (movement != null)
-            Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 7,
-              runSpacing: 2,
-              children: [
-                ChangeBadge(
-                  movement.percent,
-                  points: movement.points,
-                  direction: movement.direction,
-                  favourable: movement.favourable,
-                ),
+        ),
+        const SizedBox(height: 4),
+        Figure(revenue, size: FigureSize.lead),
+        const SizedBox(height: 6),
+        if (movement != null)
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 7,
+            runSpacing: 2,
+            children: [
+              ChangeBadge(
+                movement.percent,
+                points: movement.points,
+                direction: movement.direction,
+                favourable: movement.favourable,
+              ),
+              Text(
+                strings('products.against', {'period': _modeLabel(arabic) ?? ''}),
+                style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+              ),
+              if (_dates(formats) case final String dates)
                 Text(
-                  strings('products.against', {'period': _modeLabel(arabic) ?? ''}),
-                  style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+                  isolated(dates),
+                  style: context.type.bodySmall?.copyWith(color: context.shades.text2),
                 ),
-                if (_dates(formats) case final String dates)
-                  Text(
-                    isolated(dates),
-                    style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-                  ),
-              ],
-            )
-          else
-            Text(
-              strings('products.notComparable'),
-              style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-            ),
-          if (facts.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            const Divider(height: 1),
-            const SizedBox(height: 12),
-            _Facts(performance: performance, ids: facts),
-          ],
-          RowNotes.single(_noted(context, performance, ['revenue', ...facts])),
+            ],
+          )
+        else
+          Text(
+            strings('products.notComparable'),
+            style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+          ),
+        if (performance.trend.length > 1)
+          Padding(
+            padding: const EdgeInsets.only(top: Space.four),
+            child: _Trend(performance: performance, currency: currency, decimals: decimals),
+          ),
+        if (facts.isNotEmpty) ...[
+          const SizedBox(height: Space.four),
+          _Facts(performance: performance, ids: facts),
         ],
-      ),
+        RowNotes.single(_noted(context, performance, ['revenue', ...facts])),
+      ],
     );
   }
 
@@ -363,8 +354,6 @@ class _Facts extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
     final arabic = Localizations.localeOf(context).languageCode == 'ar';
     final strings = Strings.of(context);
 
@@ -403,8 +392,8 @@ class _Facts extends StatelessWidget {
           children: row(
             (id) => Text(
               performance.note(id)?.name(arabic) ?? id,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colors.muted,
+              style: context.type.bodySmall?.copyWith(
+                color: context.shades.text2,
                 fontSize: TypeStep.zero,
               ),
             ),
@@ -416,7 +405,7 @@ class _Facts extends StatelessWidget {
             (id) => MetricText(
               performance.figure(id),
               kind: MetricKind.count,
-              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w500),
+              style: context.type.titleMedium?.copyWith(fontWeight: FontWeight.w500),
             ),
           ),
         ),
@@ -437,8 +426,8 @@ class _Facts extends StatelessWidget {
                         'from': from.join('، '),
                       })
                     : units.first,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: colors.subtle,
+                style: context.type.bodySmall?.copyWith(
+                  color: context.shades.text3,
                   fontSize: TypeStep.zero,
                 ),
               );
@@ -484,8 +473,6 @@ class _Earnings extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
     final formats = Formats(Localizations.localeOf(context).languageCode);
 
     final shown = _ids
@@ -494,52 +481,55 @@ class _Earnings extends StatelessWidget {
 
     if (shown.isEmpty) return const SizedBox.shrink();
 
-    return SectionCard(
+    return Tile(
+      block: (hues) => hues.violet,
       title: strings('products.earns'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (var i = 0; i < shown.length; i += 2) ...[
-            if (i > 0) const SizedBox(height: 14),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: _Earning(performance: performance, id: shown[i]),
-                ),
-                if (i + 1 < shown.length)
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var i = 0; i < shown.length; i += 2) ...[
+              if (i > 0) const SizedBox(height: 14),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Expanded(
-                    child: _Earning(performance: performance, id: shown[i + 1]),
-                  )
-                else
-                  const Spacer(),
-              ],
-            ),
-          ],
-          if (_coverage(strings, formats) case final String line) ...[
-            const SizedBox(height: 14),
-            Text(
-              line,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colors.muted,
-                fontSize: TypeStep.zero,
+                    child: _Earning(performance: performance, id: shown[i]),
+                  ),
+                  if (i + 1 < shown.length)
+                    Expanded(
+                      child: _Earning(performance: performance, id: shown[i + 1]),
+                    )
+                  else
+                    const Spacer(),
+                ],
               ),
-            ),
-          ],
-          if (_returns(strings, formats) case final line when line.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            Text(
-              line,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colors.muted,
-                fontSize: TypeStep.zero,
+            ],
+            if (_coverage(strings, formats) case final String line) ...[
+              const SizedBox(height: 14),
+              Text(
+                line,
+                style: context.type.bodySmall?.copyWith(
+                  color: context.shades.text2,
+                  fontSize: TypeStep.zero,
+                ),
               ),
+            ],
+            if (_returns(strings, formats) case final line when line.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(
+                line,
+                style: context.type.bodySmall?.copyWith(
+                  color: context.shades.text2,
+                  fontSize: TypeStep.zero,
+                ),
+              ),
+            ],
+            RowNotes.single(
+              _noted(context, performance, [..._ids, if (!_nothingReturned) ..._returned]),
             ),
           ],
-          RowNotes.single(
-            _noted(context, performance, [..._ids, if (!_nothingReturned) ..._returned]),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -622,8 +612,6 @@ class _Earning extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
     final arabic = Localizations.localeOf(context).languageCode == 'ar';
 
     final note = performance.note(id);
@@ -635,7 +623,10 @@ class _Earning extends StatelessWidget {
       children: [
         Text(
           note?.name(arabic) ?? id,
-          style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: TypeStep.zero),
+          style: context.type.bodySmall?.copyWith(
+            color: context.shades.text2,
+            fontSize: TypeStep.zero,
+          ),
         ),
         const SizedBox(height: 3),
         _Marked(
@@ -648,7 +639,7 @@ class _Earning extends StatelessWidget {
                     metric.decimal,
                     decimals: 2,
                     percent: true,
-                    style: theme.textTheme.titleMedium?.copyWith(
+                    style: context.type.titleMedium?.copyWith(
                       fontWeight: FontWeight.w500,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
@@ -657,7 +648,7 @@ class _Earning extends StatelessWidget {
                     metric.decimal,
                     currency: metric.currency,
                     decimals: metric.displayDecimals ?? 3,
-                    style: theme.textTheme.titleMedium?.copyWith(
+                    style: context.type.titleMedium?.copyWith(
                       fontWeight: FontWeight.w500,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
@@ -693,38 +684,30 @@ class _Trend extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
     final formats = Formats(Localizations.localeOf(context).languageCode);
 
-    return SectionCard(
-      title: strings('products.trend'),
-      subtitle: currency,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          TrendChart(
-            points: [
-              for (final point in performance.trend)
-                {'bucket': point['bucket'], 'value': Metric.from(point['revenue']).raw},
-            ],
-            currency: currency,
-            decimals: decimals,
-            partialFrom: performance.partialFrom,
-            grain: performance.trendGrain,
-          ),
-          if (_shortBuckets(formats) case final String buckets) ...[
-            const SizedBox(height: 8),
-            Text(
-              strings('products.shortBuckets', {'buckets': buckets}),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colors.muted,
-                fontSize: TypeStep.zero,
-              ),
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TrendChart(
+          points: [
+            for (final point in performance.trend)
+              {'bucket': point['bucket'], 'value': Metric.from(point['revenue']).raw},
           ],
-        ],
-      ),
+          currency: currency,
+          decimals: decimals,
+          partialFrom: performance.partialFrom,
+          grain: performance.trendGrain,
+        ),
+        if (_shortBuckets(formats) case final String buckets)
+          Padding(
+            padding: const EdgeInsets.only(top: Space.two),
+            child: Text(
+              strings('products.shortBuckets', {'buckets': buckets}),
+              style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+            ),
+          ),
+      ],
     );
   }
 
@@ -772,9 +755,9 @@ class _Buyers extends StatelessWidget {
 
     final all = strings.plural('products.ofCustomers', performance.customerTotal);
 
-    return SectionCard(
+    return Tile(
       title: strings('products.buyers'),
-      subtitle: currency == null
+      about: currency == null
           ? all
           : strings('app.inCurrency', {'label': all, 'currency': currency}),
       child: Column(
@@ -824,8 +807,6 @@ class _Stock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
     final formats = Formats(Localizations.localeOf(context).languageCode);
     final arabic = Localizations.localeOf(context).languageCode == 'ar';
 
@@ -852,7 +833,7 @@ class _Stock extends StatelessWidget {
           Expanded(
             child: Text(
               isolated(name),
-              style: theme.textTheme.bodyMedium?.copyWith(
+              style: context.type.bodyMedium?.copyWith(
                 fontSize: TypeStep.one,
                 fontWeight: total ? FontWeight.w500 : FontWeight.w500,
               ),
@@ -862,7 +843,7 @@ class _Stock extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: _width),
             child: reading(
               free ?? Metric.missing,
-              theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+              context.type.bodySmall?.copyWith(color: context.shades.text2),
             ),
           ),
           SizedBox(
@@ -871,7 +852,7 @@ class _Stock extends StatelessWidget {
               alignment: AlignmentDirectional.centerEnd,
               child: reading(
                 held ?? Metric.missing,
-                theme.textTheme.bodyMedium?.copyWith(
+                context.type.bodyMedium?.copyWith(
                   fontSize: TypeStep.one,
                   fontWeight: FontWeight.w500,
                 ),
@@ -882,7 +863,7 @@ class _Stock extends StatelessWidget {
       ),
     );
 
-    return SectionCard(
+    return Tile(
       title: strings('products.byWarehouse'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -892,16 +873,16 @@ class _Stock extends StatelessWidget {
               Expanded(
                 child: Text(
                   strings('stock.warehouse'),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.muted,
+                  style: context.type.bodySmall?.copyWith(
+                    color: context.shades.text2,
                     fontSize: TypeStep.zero,
                   ),
                 ),
               ),
               Text(
                 strings('stock.available'),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: colors.muted,
+                style: context.type.bodySmall?.copyWith(
+                  color: context.shades.text2,
                   fontSize: TypeStep.zero,
                 ),
               ),
@@ -910,22 +891,21 @@ class _Stock extends StatelessWidget {
                 child: Text(
                   strings('products.onHand'),
                   textAlign: TextAlign.end,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.muted,
+                  style: context.type.bodySmall?.copyWith(
+                    color: context.shades.text2,
                     fontSize: TypeStep.zero,
                   ),
                 ),
               ),
             ],
           ),
-          const Divider(height: 9),
+          const SizedBox(height: Space.one),
           for (final warehouse in performance.warehouses) ...[
             row(
               nameOf(warehouse),
               _sent(warehouse, 'available_quantity'),
               _sent(warehouse, 'stock_quantity'),
             ),
-            const Divider(height: 1),
           ],
           if (performance.warehouseTotals.isNotEmpty)
             row(
@@ -956,8 +936,8 @@ class _Stock extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               note,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colors.subtle,
+              style: context.type.bodySmall?.copyWith(
+                color: context.shades.text3,
                 fontSize: TypeStep.zero,
               ),
             ),
