@@ -16,7 +16,7 @@
  * | `share` | a percentage, sent as a part of one |
  * | `percent` | a percentage, sent as it is written |
  * | `money` | an amount in `key` and its currency in `currency` |
- * | `choice` | one of `options` |
+ * | `choice` | one of `options`; with `cards` each is a card that says in its `body` what follows from it, for two or three |
  * | `yes_no` | yes, no, or not said |
  * | `several` | any number of `options` |
  * | `words` | any number of words, those in `options` suggested |

@@ -6,6 +6,7 @@
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import DataTable from '../../DataTable.vue';
+import ListNotes from '../ListNotes.vue';
 import OpenableName from '../../OpenableName.vue';
 import StatusChip from '../../StatusChip.vue';
 import { endsIn, fileKey, inLanguage, isShut, kindText, nameOf, titleOf } from '../../../lib/legalWords.js';
@@ -13,6 +14,7 @@ import { companyOf, withCompany } from '../../../lib/everyCompany.js';
 import { formatDate, formatList, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { useLegalVocabulary } from '../../../stores/legalVocabulary.js';
+import { useQuietColumns } from '../../../composables/useQuietColumns.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -25,12 +27,19 @@ const { t, tn, locale } = useI18n();
 const words = useLegalVocabulary();
 const route = useRoute();
 
-const columns = computed(() => withCompany([
+const isRead = (row) => fileKey(row) === 'extracted';
+/** A file that was read and has nothing else to say for itself. */
+const usual = (row) => isRead(row) && !isShut(row) && !row.is_privileged && !row.legal_hold && !row.content_flags?.length && row.state === 'active';
+/** What became of its file. That most were read is said once beneath, and the marks stand alone; the column stays while a row has one. */
+const fileWord = (row) => t(`legal.document.file.${fileKey(row)}`);
+const sharedWord = (row) => (isRead(row) && (usual(row) || !props.rows.every(isRead)) ? fileWord(row) : `${row.id}`);
+const { columns, same, isUsual } = useQuietColumns(() => withCompany([
     { key: 'title', label: t('legal.document.column.name'), primary: true, prose: true },
     { key: 'ends', label: t('legal.document.column.ends') },
-    { key: 'file', label: t('legal.document.column.file') },
+    { key: 'file', label: t('legal.document.column.file'), of: sharedWord, usual: true },
     { key: 'to_check', label: t('legal.document.column.toCheck'), numeric: true, width: '104px' },
-], props.several, t('legal.frame.company')));
+], props.several, t('legal.frame.company')), () => props.rows);
+const isSpared = computed(() => props.rows.some((row) => isUsual('file', row)));
 
 /** A paper this reader may not open stays where it is when its row is pressed. */
 const open = (row) => (row.withheld
@@ -39,8 +48,6 @@ const open = (row) => (row.withheld
 
 const kindOf = (row) => kindText(row, words.label('documents', 'category_labels', row.classification), t);
 
-/** A file that was read and has nothing else to say for itself. */
-const usual = (row) => fileKey(row) === 'extracted' && !isShut(row) && !row.is_privileged && !row.legal_hold && !row.content_flags?.length && row.state === 'active';
 const foundIn = (row) => t('legal.document.matched', {
     places: formatList(row.matched_in.map((place) => t(`legal.document.matchedIn.${place}`)), locale.value),
 });
@@ -74,7 +81,7 @@ const mayEnd = (row) => row.expiry?.expires_on || (row.state !== 'draft' && (wor
         <div v-if="row.expiry?.expires_on" class="figures">{{ isolateFigures(formatDate(row.expiry.expires_on, locale)) }}</div>
         <div class="figures quiet" :class="ending(row).tone ? `tone--${ending(row).tone}` : null">{{ isolateFigures(ending(row).text) }}</div>
       </div>
-      <span v-else class="quiet usual" aria-hidden="true">{{ row.withheld ? '' : '—' }}</span>
+      <span v-else class="quiet usual" />
     </template>
 
     <template #cell-file="{ row }">
@@ -82,7 +89,7 @@ const mayEnd = (row) => row.expiry?.expires_on || (row.state !== 'draft' && (wor
       <div v-else class="stack" :class="{ usual: usual(row) }">
         <StatusChip v-if="row.extraction_state === 'quarantined'" tone="danger" :label="t('legal.document.file.quarantined')" />
         <StatusChip v-else-if="row.scan_state === 'waiting'" tone="warning" :label="t('legal.document.file.unscanned')" />
-        <div v-else :class="{ quiet: fileKey(row) === 'extracted' }">{{ t(`legal.document.file.${fileKey(row)}`) }}</div>
+        <div v-else :class="{ quiet: isRead(row), 'sr-only': isSpared && isRead(row) }">{{ fileWord(row) }}</div>
         <StatusChip v-if="row.is_privileged" tone="info" :label="t('legal.document.privileged.chip')" />
         <StatusChip v-if="row.legal_hold" tone="info" :label="t('legal.document.file.held')" />
         <StatusChip v-if="row.content_flags?.length" tone="warning" :label="t('legal.document.file.instructions')" />
@@ -95,9 +102,11 @@ const mayEnd = (row) => row.expiry?.expires_on || (row.state !== 'draft' && (wor
       <span v-else class="quiet usual">{{ row.withheld ? '' : formatNumber(0, { locale }) }}</span>
     </template>
   </DataTable>
+  <ListNotes class="shared" :notes="same" />
 </template>
 
 <style scoped>
+.shared { margin-block: var(--space-2) var(--space-4); }
 .name { font-weight: var(--weight-word); color: var(--text); text-decoration: none; }
 .name:hover { text-decoration: underline; }
 .about {

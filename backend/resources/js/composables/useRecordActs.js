@@ -54,7 +54,7 @@ export function useRecordActs(given = null) {
         await ready();
 
         return {
-            title: nameOf(kind, locale.value), action: t('legal.record.add'), size: 'lg',
+            title: nameOf(kind, locale.value), body: t('legal.folder.addedDoes'), action: t('legal.record.add'), size: 'lg',
             fields: [...boxesFor(kind, known()), from('effective_from'), ...behind(cameOf(kind), { wants: kind.evidence })],
             send: (sent) => api.writeFact(entityId.value, factBody(kind, sent)),
         };
@@ -109,7 +109,7 @@ export function useRecordActs(given = null) {
         await ready();
 
         return {
-            title: t('legal.record.place.title'), action: t('legal.record.add'), size: 'lg',
+            title: t('legal.record.place.title'), body: t('legal.folder.addedDoes'), action: t('legal.record.add'), size: 'lg',
             fields: [...placeBoxes(warehouses), { key: 'opened_on', type: 'date', label: t('legal.record.place.opened'), required: true }, ...behind(decided('establishment'))],
             send: (sent) => api.writeEstablishment(entityId.value, plainBody(sent)),
         };
