@@ -5,7 +5,7 @@
  *
  *     <BooksAndRules :rows="[{ key, name, metric, open }]" :gap="{ label, metric }" />
  *
- * A figure that is not known has a hatched stub without a size, and its word.
+ * A figure that is not known has a hatched stub without a size, and its word, or the words of the row (`said`).
  */
 import { computed } from 'vue';
 import FigureText from '../../ui/FigureText.vue';
@@ -36,7 +36,7 @@ const short = computed(() => {
 <template>
   <div class="twice" :class="`hue-${hue}`">
     <div v-for="row in drawn" :key="row.key" class="twice__one">
-      <p class="twice__head"><span class="twice__name">{{ row.name }}</span><b class="twice__figure"><FigureText :metric="row.metric" /></b></p>
+      <p class="twice__head"><span class="twice__name">{{ row.name }}</span><b class="twice__figure"><template v-if="row.said">{{ row.said }}</template><FigureText v-else :metric="row.metric" /></b></p>
       <div class="twice__track" :style="{ '--share': `${row.share}%` }">
         <svg v-if="row.isKnown" class="twice__bar" aria-hidden="true"><rect width="100%" height="100%" rx="14" :fill="row.open ? `url(#hatch-${hue})` : 'var(--hue)'" /></svg>
         <span v-if="row.key === short" class="twice__gap"><template v-if="row.share <= 45"><span>{{ gap.label }}</span> <b><FigureText :metric="gap.metric" /></b></template></span>

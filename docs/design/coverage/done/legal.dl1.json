@@ -96,5 +96,19 @@
       "on": "2026-12-28"
     },
     "with": {}
+  },
+  "web:legal.taxLedger": {
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-28",
+      "question": "What do I owe, to whom, by which day, and what has been paid of it?",
+      "leads": "What is left of the tax whose day comes first, over what is due and what was paid of it; its day on the signal, with the payment to record; what being late could cost in coral",
+      "why": "Six sections under one another became one list with the tax beside it: its payments, what changed it, what was asked back and what being late could cost are read under the tax they are of, and what nobody recorded takes no room. What belongs to a tax without a row stands by itself under the list. Over every company the one whose day comes first leads"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-28"
+    },
+    "with": {}
   }
 }

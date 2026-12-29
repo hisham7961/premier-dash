@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 34711,
-    "web_count": 32042,
+    "count": 34714,
+    "web_count": 32045,
     "handset_count": 22556,
     "keys": [
         "abc.bandCount",
@@ -18865,6 +18865,7 @@
         "legal.taxLedger.asOf.late",
         "legal.taxLedger.asOf.notYet",
         "legal.taxLedger.asOf.title",
+        "legal.taxLedger.balances.another",
         "legal.taxLedger.balances.assessed",
         "legal.taxLedger.balances.awaited",
         "legal.taxLedger.balances.beyondBooks",
@@ -18889,6 +18890,8 @@
         "legal.taxLedger.balances.offered",
         "legal.taxLedger.balances.open",
         "legal.taxLedger.balances.openFiling",
+        "legal.taxLedger.balances.openLedger",
+        "legal.taxLedger.balances.others",
         "legal.taxLedger.balances.outstanding",
         "legal.taxLedger.balances.overlaps",
         "legal.taxLedger.balances.paid",

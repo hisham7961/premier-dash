@@ -4609,6 +4609,9 @@ export default {
                 alsoUnknown: { one: 'What 1 other comes to is not known.', other: 'What {n} others come to is not known.' },
             },
             balances: {
+                openLedger: 'Open this company’s ledger',
+                others: 'On record for other taxes',
+                another: 'Another tax, or a refund',
                 title: 'Tax by tax',
                 tax: 'Tax',
                 dueOn: 'Due on',
