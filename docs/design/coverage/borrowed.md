@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The design is the Control Room alone
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 219 | 826 | 267 |
+| Ruled paper (`paper`) | 213 | 823 | 265 |
 | A flow in bands (`flow`) | 36 | 342 | 89 |
 | A heading that states the finding (`finding`) | 40 | 85 | 35 |
-| Any of the three | 295 | 991 of 3315 | 329 |
+| Any of the three | 289 | 988 of 3315 | 327 |
 
 ## Where mending reaches furthest
 
@@ -319,7 +319,7 @@ Built of the new parts, and not finished:
 
 And 31 that wait for their redesign.
 
-## Legal and compliance (276 of 786 lines)
+## Legal and compliance (273 of 786 lines)
 
 Built of the new parts, and not finished:
 
@@ -338,7 +338,6 @@ Built of the new parts, and not finished:
 - `web:legal.outside`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:legal.supply-kinds`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:legal.transfer-pricing`: finding ×1, paper ×2; first pages/legal/PricingFilesPage.vue:65
-- `web:legal.entities-compared`: paper ×3; first components/legal/crossBorder/EntityColumns.vue:73
 - `web:legal.treaties`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:legal.filing.reports`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:legal.filing.adjustments`: paper ×2; first components/layout/LeadArea.vue:132
@@ -353,7 +352,6 @@ Built of the new parts, and not finished:
 - `web:legal.decision`: paper ×1; first components/legal/governance/MeetingSection.vue:60
 - `web:legal.document`: paper ×4; first components/legal/documents/DocumentKeeping.vue:140
 - `web:legal.letter`: paper ×3; first components/legal/letters/LetterExchange.vue:36
-- `web:legal.data-room`: paper ×1; first components/legal/rooms/RoomLog.vue:60
 - `web:legal.status`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:legal.calendar`: paper ×2; first components/legal/calendar/AgendaDays.vue:117
 - `web:legal.settings`: paper ×4; first components/legal/settings/HowOften.vue:49
@@ -385,7 +383,7 @@ Built of the new parts, and not finished:
 - `phonepart:legal/PagedList`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonepart:PagedRows`: paper ×1; first screens/legal/searched_list.dart:678
 
-And 215 that wait for their redesign.
+And 214 that wait for their redesign.
 
 ## Strategy (151 of 286 lines)
 
