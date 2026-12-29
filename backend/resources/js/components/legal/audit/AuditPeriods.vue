@@ -127,7 +127,7 @@ const asking = ref(false);
 
 <style scoped>
 .lead { margin: 0; font-size: var(--type-7); line-height: var(--leading-tight); }
-.lead--words { font-size: clamp(28px, 3vw, var(--type-5)); line-height: var(--leading-head); }
+.lead--words { font-size: var(--type-5); line-height: var(--leading-head); }
 .said { max-inline-size: 70ch; margin: var(--space-2) 0 0; font-size: var(--type-2); line-height: var(--leading-body); }
 .push { margin-block-start: auto; padding-block-start: var(--space-4); }
 .lines { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-size: var(--type-2); line-height: var(--leading-body); }

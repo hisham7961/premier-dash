@@ -24,6 +24,21 @@ All twenty pages were built anew before this turn; none had its line. Each was l
 | `legal.audit.check` | holds | the band in the lead says what it is of |
 | `legal.audit.finding`, `.comparison` | hold, nothing changed | |
 
+## The second turn (29 December, evening)
+
+- `dashboard`: the matter that waits is drawn beside what it is measured by, with how many others wait; it says that nothing does only
+  when every check has answered, and has its own words while they run, when they fail and when they may not be seen.
+- `explorer`: four questions ready to press before anything is chosen; how it is counted is asked once something is.
+- `decisions`: seen with seven decisions in it. What a decision is about is a name, else its companies, never the code it is filed under; today is
+  the day of the house.
+- `dashboards`: the count and the press of a pattern stand at the two ends of its foot.
+- `legal.closing`: approved periods are links with who approved them said once. `legal.closing.period`: what is still open is named in the lead.
+  Who did the steps is said once where one person did them.
+- `legal.audit`: the checks stand in groups by how grave it is, each row pressed whole. The skyline says the highest of each colour.
+- `legal.audit.year`: the skyline has the whole width where nothing is urgent.
+- `statistics`, `targets`, `reports`, `exports`, `definitions`, `abc`, `subscriptions`, `legal.audit.finding`, `legal.audit.comparison`,
+  `legal.closing.people`: looked at again, nothing or little changed.
+
 ## Shared parts changed
 
 - `components/marks/Twin.vue`: `lying` (bars lie on demand; one line where the place is wide); the key's signs keep their names.
@@ -32,10 +47,19 @@ All twenty pages were built anew before this turn; none had its line. Each was l
 - `components/AnalysisView.vue`: an unknown figure among `figures` is a quiet word.
 - `components/DashboardWidget.vue` with the new `components/insights/WaitingInShort.vue`.
 
+- `components/figureText.js`: `isolateFigures` keeps a Latin name of several words, or one that ends in an abbreviation, whole in an Arabic sentence,
+  and takes apart two figures that were fenced as one ("30 من 31").
+- `components/marks/Orbit.vue`, `components/legal/audit/ChecksSkyline.vue`: where they are pictures their bodies are neither links nor buttons.
+- `lib/legalAudit.js` `recordName`: a month or a day beside an account is read as one.
+
 ## Settled, and binding others
 
 - A drawing whose bodies are too near for a finger is a picture in a narrow place; the same matters stand by name under it (Orbit, ChecksSkyline, the shelf of reports).
 - Lime is not worn for what is merely good (a target ahead of its pace is teal).
+
+- Every sentence the server sends goes through `isolateFigures`.
+- A piece says that nothing waits only when everybody asked has answered.
+- What all rows of a group share is said once over it.
 
 ## Handed over
 
