@@ -6,8 +6,8 @@ Written by `node docs/design/coverage.mjs`. The design is the Control Room alone
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 222 | 813 | 243 |
 | A flow in bands (`flow`) | 35 | 338 | 84 |
-| A heading that states the finding (`finding`) | 33 | 75 | 25 |
-| Any of the three | 290 | 966 of 3285 | 293 |
+| A heading that states the finding (`finding`) | 34 | 78 | 28 |
+| Any of the three | 291 | 969 of 3288 | 296 |
 
 ## Where mending reaches furthest
 
@@ -34,6 +34,7 @@ A place in a shared part goes from every surface at once.
 - paper, `components/strategy/know/VersionLine.vue:27`: .versions .is-now::before lies on ruled paper (22 lines)
 - paper, `components/workforce/arrange/ModesPart.vue:64`: li + li has a line of its own (22 lines)
 - paper, `components/workforce/office/FigurePanel.vue:201`: .part has a line of its own (22 lines)
+- finding, `pages/workforce/skills/SkillsPage.vue:63`: "Skills nobody has yet" (22 lines)
 - flow, `components/current/Weave.vue:63`: a shape with edges that curve (21 lines)
 - finding, `pages/workforce/academy/AcademyEmployeePage.vue:90`: "The test has begun" (20 lines)
 - finding, `pages/workforce/academy/TrialPage.vue:69`: "It is at work on them" (20 lines)
@@ -52,7 +53,6 @@ A place in a shared part goes from every surface at once.
 - paper, `components/consolidation/PolicyFacts.vue:41`: .policy__rates > div + div has a line of its own (14 lines)
 - paper, `kit/rows.dart:160`: a line between one row and the next (14 lines)
 - paper, `screens/consolidation/group_pieces.dart:482`: a line between one row and the next (14 lines)
-- paper, `components/enterprise/opening/RegisterOpening.vue:90`: .register__first li + li has a line of its own (11 lines)
 
 ## A flow, or a heading that states the finding
 
@@ -118,6 +118,7 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/strategy/presence/ReputationPage.vue:61`: "Pages by the month they were found" (18 lines)
 - finding, `pages/workforce/academy/AcademyEmployeePage.vue:90`: "The test has begun" (20 lines)
 - finding, `pages/workforce/academy/TrialPage.vue:69`: "It is at work on them" (20 lines)
+- finding, `pages/workforce/skills/SkillsPage.vue:63`: "Skills nobody has yet" (22 lines)
 - finding, `screens/enterprise/treasury/accounts_screen.dart:215`: "{n} that ended" (1 lines)
 - finding, `screens/legal/approvals_screen.dart:181`: "{n} waiting" (1 lines)
 - finding, `screens/legal/company_books.dart:313`: "{n} entries" (1 lines)
@@ -385,13 +386,14 @@ Built of the new parts, and not finished:
 
 And 129 that wait for their redesign.
 
-## AI workforce and virtual office (76 of 250 lines)
+## AI workforce and virtual office (77 of 250 lines)
 
 Built of the new parts, and not finished:
 
 - `web:workforce.academyEmployee`: finding ×1, flow ×1; first pages/workforce/academy/AcademyEmployeePage.vue:90
 - `web:workforce.trial`: finding ×1, flow ×1; first pages/workforce/academy/TrialPage.vue:69
 - `web:workforce.employees`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:131
+- `web:workforce.skills`: finding ×1; first pages/workforce/skills/SkillsPage.vue:63
 - `web:workforce.day`: paper ×1; first components/layout/LeadArea.vue:132
 - `web:workforce.academy`: paper ×1; first components/layout/NeedsYou.vue:98
 - `web:workforce.lessons`: paper ×1; first components/layout/StoryPart.vue:35
@@ -455,13 +457,14 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (202 of 1253 lines)
+## Between the centers (204 of 1256 lines)
 
 Built of the new parts, and not finished:
 
 - `tabs:BrandScorePage.days`: paper ×2, flow ×1; first components/layout/NeedsYou.vue:98
 - `tabs:ComparisonsPage.view`: paper ×2; first components/layout/NeedsYou.vue:98
 - `tabs:ComparisonsPage.asked.price`: paper ×2; first components/layout/NeedsYou.vue:98
+- `tabs:SkillsPage.filters.stands`: finding ×1; first pages/workforce/skills/SkillsPage.vue:63
 - `dialog:Stacks.read@Stacks`: paper ×1; first components/charts/ChartFrame.vue:131
 - `dialog:Stacks.read@Stacks~2`: paper ×1; first components/charts/ChartFrame.vue:131
 - `dialog:strategy.know.versions.makeTitle`: paper ×1; first components/strategy/know/VersionLine.vue:27
@@ -476,6 +479,7 @@ Built of the new parts, and not finished:
 - `filter:ChangeList`: paper ×1; first components/layout/NeedsYou.vue:98
 - `filter:ApprovalsPage`: paper ×1; first components/layout/NeedsYou.vue:98
 - `filter:EmployeesPage`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:131
+- `filter:SkillsPage`: finding ×1; first pages/workforce/skills/SkillsPage.vue:63
 - `part:charts/Bars`: paper ×1; first components/charts/ChartFrame.vue:131
 - `part:charts/Bullet`: paper ×1; first components/charts/ChartFrame.vue:131
 - `part:charts/ChartFrame`: paper ×1; first components/charts/ChartFrame.vue:131
