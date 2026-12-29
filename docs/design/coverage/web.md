@@ -6,11 +6,11 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 |---|--:|--:|--:|--:|
 | Pages | 428 | 0 | 428 | 0 |
 | Rows of tabs | 87 | 30 | 65 | 0 |
-| Dialogs and forms over a page | 711 | 0 | 339 | 0 |
+| Dialogs and forms over a page | 710 | 0 | 338 | 0 |
 | Questions before an act | 153 | 9 | 82 | 0 |
 | Forms in a page | 58 | 21 | 36 | 0 |
 | Filters and searches | 140 | 47 | 105 | 0 |
-| Side panels | 40 | 0 | 34 | 0 |
+| Side panels | 41 | 0 | 35 | 0 |
 | Steps and wizards | 30 | 0 | 15 | 0 |
 | Outside pages | 19 | 0 | 19 | 0 |
 | Pages of an error | 1 | 0 | 1 | 0 |
@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 0 |
 | Phone sheets | 0 | 196 | 106 | 0 |
 | Phone pickers | 0 | 5 | 3 | 0 |
-| Parts | 1369 | 850 | 1542 | 0 |
+| Parts | 1370 | 850 | 1543 | 0 |
 | Tables | 33 | 0 | 22 | 0 |
 | Drawings | 16 | 10 | 24 | 0 |
-| All | 3135 | 1623 | 3326 | 3 |
+| All | 3136 | 1623 | 3327 | 3 |
 
 15 that the release before had and this one has not.
 
@@ -45,7 +45,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | AI workforce and virtual office (`workforce`) | 73 | 108 | 147 | 250 |
 | Enterprise center (V7) (`enterprise`) | 211 | 72 | 102 | 229 |
 | Settings and administration (`settings`) | 78 | 38 | 45 | 52 |
-| Between the centers (`shared`) | 461 | 1 | 815 | 1281 |
+| Between the centers (`shared`) | 461 | 1 | 816 | 1282 |
 
 ## Entrance (30 lines, 4 surfaces within them)
 
@@ -898,7 +898,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···· | `web:workforce.skillReviews` | T3 Register | `/workforce/skills/review` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r·wk· | `web:workforce.materials` | T3 Register | `/workforce/academy/materials` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r·w·· | `web:workforce.exercises` | T3 Register | `/workforce/academy/exercises` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r·wk· | `web:workforce.feedback` | T3 Register | `/workforce/academy/feedback` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:workforce.feedback` | T3 Register | `/workforce/academy/feedback` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:workforce.rooms.arrange` | T14 Virtual office | `/workforce/rooms/arrange` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:workforce.rooms.versions` | T13 Structure | `/workforce/rooms/versions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.costs.budgets` | T3 Register | `/workforce/costs/budgets` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -1348,7 +1348,6 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ···k· | `dialog:workforce.memory.terms.title` | dialog | components/workforce/memory/TermsPart.vue, on 3 pages |  |
 | ···k· | `dialog:workforce.office.legend.title` | dialog | components/workforce/office/CountsBar.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `dialog:workforce.chief.project.older` | dialog | components/workforce/plan/VersionsPart.vue, on 3 pages |  |
-| ···k· | `dialog:workforce.parts.move.title.*` | dialog | components/workforce/shared/MoveDialog.vue, on 5 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `dialog:workforce.parts.rest.title.*` | dialog | components/workforce/shared/RestDialog.vue, on 4 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `dialog:StopDialog` | dialog | components/workforce/shared/StopDialog.vue, on 4 pages |  |
 | ···k· | `dialog:workforce.quality.way.lookTitle` | question | components/workforce/shared/WorkQuality.vue, on 4 pages |  |
@@ -1568,6 +1567,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `panel:FormAndEffect` | panel | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |
 | ····· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 239 pages |  |
 | ····· | `form:ActDialog` | form | components/legal/ActDialog.vue, on 287 pages |  |
+| ····· | `panel:ActForm` | panel | components/legal/ActForm.vue, on 253 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `filter:EntityPicker` | filter | components/legal/EntityPicker.vue, on 137 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `filter:PeriodPicker` | filter | components/legal/PeriodPicker.vue, on 137 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `filter:PickField` | filter | components/legal/PickField.vue, on 265 pages |  |
