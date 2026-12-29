@@ -1,21 +1,23 @@
 <script setup>
 /*
- * The words that would leave, each with where it is from, and what was held back. Pressing the button sends
- * these words and no others.
+ * The words that would leave, large and quoted, each with where it is from. What they may cost stands beside the button that sends them, and what
+ * was held back beside both. Pressing the button sends these words and no others. Where it cannot begin, what stands in the way leads.
  */
 import { computed, nextTick, ref, watch } from 'vue';
-import PageSection from '../../PageSection.vue';
+import Gripping from '../../layout/Gripping.vue';
 import RefusalNote from '../../legal/RefusalNote.vue';
 import RowList from '../../legal/RowList.vue';
 import SaidLines from '../SaidLines.vue';
+import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
 import { formatList, formatNumber } from '../../../lib/format.js';
+import { isolateFigures } from '../../figureText.js';
 import { said } from '../../../lib/legalDuty.js';
-import { whereOf } from '../../../lib/strategy/look.js';
 import { useAct } from '../../../composables/useAct.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useStrategyApi } from '../../../composables/useStrategyView.js';
 import { useUiStore } from '../../../stores/ui.js';
+import { whereOf } from '../../../lib/strategy/look.js';
 
 const props = defineProps({
     asked: { type: Object, required: true },
@@ -61,37 +63,34 @@ async function begin() {
 </script>
 
 <template>
-  <PageSection framed :title="word(plan.may_begin ? 'title' : 'titleNot')" :subtitle="plan.may_begin ? word('subtitle') : null">
-    <div ref="words" class="planned" role="status">
-      <SaidLines v-if="problems.length > 0" :said="problems" tone="danger" :title="word('problems')" />
-      <p v-if="plan.is_exploratory" class="planned__note">{{ t('strategy.look.exploratory') }}</p>
-      <SaidLines v-if="plan.would_help.length > 0" :said="plan.would_help" :title="word('wouldHelp')" />
-      <section v-if="stopped.length > 0">
-        <h3>{{ word('stopped') }}</h3>
-        <RowList bare :rows="stopped" />
-      </section>
-      <section v-if="searches.length > 0">
-        <h3>{{ word('searches') }}</h3>
-        <RowList bare :rows="searches" />
-      </section>
-      <section v-if="addresses.length > 0">
-        <h3>{{ word('addresses') }}</h3>
-        <RowList bare :rows="addresses" />
-      </section>
-      <section v-if="beyond.length > 0">
-        <h3>{{ word('beyond') }}</h3>
-        <RowList bare :rows="beyond" />
-      </section>
-      <p v-if="plan.may_begin" class="planned__note">{{ limits }}</p>
-      <RefusalNote :reasons="refusals" />
-      <div v-if="plan.may_begin"><UiButton variant="primary" :loading="busy" @click="begin">{{ word('begin') }}</UiButton></div>
-    </div>
-  </PageSection>
+  <div ref="words" class="planned" role="status">
+    <Gripping form="step" :rows="[176, 150]" :wide="8">
+      <template #lead="{ grips }">
+        <Tile rank="lead" :title="word(plan.may_begin ? 'title' : 'titleNot')" :period="plan.may_begin ? word('subtitle') : null" :wide="12" :grips="grips">
+          <SaidLines v-if="problems.length > 0" :said="problems" tone="danger" :title="word('problems')" />
+          <ol v-if="searches.length > 0" class="sent" :aria-label="word('searches')"><li v-for="one in searches" :key="one.key"><q><bdi>{{ one.name }}</bdi></q><small v-for="line in one.about" :key="line">{{ isolateFigures(line) }}</small></li></ol>
+          <section v-if="addresses.length > 0"><h3>{{ word('addresses') }}</h3><RowList bare :rows="addresses" /></section>
+        </Tile>
+      </template>
+      <template #beside="{ grips }">
+        <Tile v-if="plan.may_begin" rank="signal" :title="word('begin')" :wide="12" :grips="grips"><p class="planned__cost">{{ limits }}</p><RefusalNote :reasons="refusals" /><div><UiButton variant="primary" :loading="busy" @click="begin">{{ word('begin') }}</UiButton></div></Tile>
+        <Tile v-else :title="word('wouldHelp')" :wide="12" :grips="grips"><SaidLines v-if="plan.would_help.length > 0" :said="plan.would_help" /></Tile>
+      </template>
+      <Tile v-if="stopped.length > 0" :title="word('stopped')" hue="amber" :wide="12"><RowList bare :rows="stopped" /></Tile>
+    </Gripping>
+    <p v-if="plan.is_exploratory" class="planned__note">{{ t('strategy.look.exploratory') }}</p>
+    <SaidLines v-if="plan.may_begin && plan.would_help.length > 0" :said="plan.would_help" :title="word('wouldHelp')" />
+    <section v-if="beyond.length > 0"><h3>{{ word('beyond') }}</h3><RowList bare :rows="beyond" /></section>
+  </div>
 </template>
 
 <style scoped>
-.planned { scroll-margin-block-start: 170px; display: grid; gap: var(--space-4); padding: var(--space-4) var(--space-5) var(--space-5); }
-@media (max-width: 640px) { .planned { padding: 0; } }
-.planned h3 { margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.planned { scroll-margin-block-start: 170px; display: grid; gap: var(--space-4); }
+.planned h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: var(--weight-name); }
 .planned__note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.planned__cost { margin: 0 0 var(--space-3); font-size: var(--type-2); line-height: var(--leading-body); }
+.sent { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-4) var(--space-5); margin: auto 0 0; padding: 0; list-style: none; }
+.sent li { display: grid; align-content: start; gap: 3px; }
+.sent q { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
+.sent small { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>
