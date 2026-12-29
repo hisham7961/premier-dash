@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 34731,
-    "web_count": 32062,
+    "count": 34734,
+    "web_count": 32065,
     "handset_count": 22556,
     "keys": [
         "abc.bandCount",
@@ -13684,6 +13684,8 @@
         "legal.filing.published.draftWhy",
         "legal.filing.published.from",
         "legal.filing.published.fromHint",
+        "legal.filing.published.inUse.one",
+        "legal.filing.published.inUse.other",
         "legal.filing.published.invented",
         "legal.filing.published.inventedMeans",
         "legal.filing.published.inventedName",
@@ -13695,6 +13697,7 @@
         "legal.filing.published.notProvenYet",
         "legal.filing.published.path",
         "legal.filing.published.pathHint",
+        "legal.filing.published.places",
         "legal.filing.published.proven",
         "legal.filing.published.provenBy",
         "legal.filing.published.provenFiling",

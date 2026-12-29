@@ -8,7 +8,8 @@ import FoldedPart from '../FoldedPart.vue';
 import FormSheet from './FormSheet.vue';
 import ListNotes from '../ListNotes.vue';
 import NothingYet from '../NothingYet.vue';
-import PageSection from '../../PageSection.vue';
+import Sheet from '../../layout/Sheet.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import UiButton from '../../UiButton.vue';
 import { filingLayouts as api } from '../../../api/endpoints.js';
 import { inLocale } from '../../../lib/bilingual.js';
@@ -190,8 +191,8 @@ const mayAdd = computed(() => props.mayChange && (!isFixed.value || props.one.se
 </script>
 
 <template>
-  <PageSection :title="word('places')" :subtitle="word('placesNote')">
-    <template v-if="mayAdd && lines.length > 0" #actions><UiButton size="sm" @click="ask()">{{ word('add') }}</UiButton></template>
+  <Sheet :title="word('places')" :notes="[word('placesNote')]">
+    <template v-if="mayAdd && lines.length > 0" #acts><UiButton size="sm" @click="ask()">{{ word('add') }}</UiButton></template>
     <FormSheet v-if="lines.length > 0" :lines="lines" :numbered="!isXml" :caption="word('places')" :heads="[word('place'), word('source')]">
       <template #value="{ line }"><bdi>{{ line.filled }}</bdi></template>
       <template v-if="mayChange" #acts="{ line }">
@@ -199,9 +200,9 @@ const mayAdd = computed(() => props.mayChange && (!isFixed.value || props.one.se
         <UiButton size="sm" variant="ghost" @click="drop(line)">{{ t('legal.filing.forms.remove') }}</UiButton>
       </template>
     </FormSheet>
-    <NothingYet v-else :text="word('noPlaces')">
+    <SheetPart v-else><NothingYet :text="word('noPlaces')">
       <UiButton v-if="mayAdd" size="sm" @click="ask()">{{ word('add') }}</UiButton>
-    </NothingYet>
-    <FoldedPart v-if="lines.length > 0 && without.length > 0" :label="tn('legal.filing.layouts.withoutAPlace', without.length)"><ListNotes :notes="without" /></FoldedPart>
-  </PageSection>
+    </NothingYet></SheetPart>
+    <SheetPart v-if="lines.length > 0 && without.length > 0"><FoldedPart :label="tn('legal.filing.layouts.withoutAPlace', without.length)"><ListNotes :notes="without" /></FoldedPart></SheetPart>
+  </Sheet>
 </template>

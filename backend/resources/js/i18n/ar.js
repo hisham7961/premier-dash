@@ -3256,6 +3256,8 @@ export default {
             },
             // What a form, a layout and a taxonomy have in common: a version, described here and then approved.
             published: {
+                places: 'الجهات',
+                inUse: { zero: 'لا إصدار للإقرارات أن تستخدمه', one: 'إصدار واحد للإقرارات أن تستخدمه', two: 'إصداران للإقرارات أن تستخدمهما', few: '{n} إصدارات للإقرارات أن تستخدمها', many: '{n} إصداراً للإقرارات أن تستخدمها', other: '{n} إصدار للإقرارات أن تستخدمها' },
                 noAuthority: 'لا جهة مسجَّلة هنا بعد، فلا أحد يُقدَّم إليه إقرار.',
                 version: 'الإصدار',
                 versionHint: 'كما تسميه الجهة، مثل 2026.1.',

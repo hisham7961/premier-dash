@@ -3049,6 +3049,8 @@ export default {
             },
             // What a form, a layout and a taxonomy have in common: a version, described here and then approved.
             published: {
+                places: 'Authorities',
+                inUse: { one: '1 version for filings to use', other: '{n} versions for filings to use' },
                 noAuthority: 'No authority is on record here yet, so there is nobody to file with.',
                 version: 'Version',
                 versionHint: 'As the authority names it, such as 2026.1.',

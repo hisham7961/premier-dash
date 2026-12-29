@@ -5,7 +5,8 @@ import ConceptForm from './ConceptForm.vue';
 import FormSheet from './FormSheet.vue';
 import ListNotes from '../ListNotes.vue';
 import NothingYet from '../NothingYet.vue';
-import PageSection from '../../PageSection.vue';
+import Sheet from '../../layout/Sheet.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import UiButton from '../../UiButton.vue';
 import { taxonomies as api } from '../../../api/endpoints.js';
 import { groupOf, nameOf, namesOf } from '../../../lib/formDefinition.js';
@@ -66,8 +67,8 @@ const drop = (line) => props.dialog.ask({
 </script>
 
 <template>
-  <PageSection :title="t('legal.filing.taxonomies.names')" :subtitle="t('legal.filing.taxonomies.namesNote')">
-    <template v-if="mayChange && lines.length > 0" #actions><UiButton size="sm" @click="asked = { mapping: null }">{{ t('legal.filing.taxonomies.add') }}</UiButton></template>
+  <Sheet :title="t('legal.filing.taxonomies.names')" :notes="[t('legal.filing.taxonomies.namesNote')]">
+    <template v-if="mayChange && lines.length > 0" #acts><UiButton size="sm" @click="asked = { mapping: null }">{{ t('legal.filing.taxonomies.add') }}</UiButton></template>
     <template v-if="lines.length > 0">
       <FormSheet :lines="lines" :numbered="false" :caption="t('legal.filing.taxonomies.names')" :heads="[t('legal.filing.taxonomies.figure'), t('legal.filing.taxonomies.name')]">
         <template #value="{ line }">
@@ -81,17 +82,17 @@ const drop = (line) => props.dialog.ask({
           <UiButton size="sm" variant="ghost" @click="drop(line)">{{ t('legal.filing.forms.remove') }}</UiButton>
         </template>
       </FormSheet>
-      <ListNotes v-if="ways.length === 1" :notes="ways" />
+      <SheetPart v-if="ways.length === 1"><ListNotes :notes="ways" /></SheetPart>
     </template>
-    <NothingYet v-else :text="t(one.files.length === 0 ? 'legal.filing.taxonomies.filesFirst' : 'legal.filing.taxonomies.noNames')">
+    <SheetPart v-else><NothingYet :text="t(one.files.length === 0 ? 'legal.filing.taxonomies.filesFirst' : 'legal.filing.taxonomies.noNames')">
       <UiButton v-if="mayChange && one.files.length > 0" size="sm" @click="asked = { mapping: null }">{{ t('legal.filing.taxonomies.add') }}</UiButton>
-    </NothingYet>
+    </NothingYet></SheetPart>
     <ConceptForm :one="one" :names="names" :asked="asked" @close="asked = null" @done="saved" />
-  </PageSection>
+  </Sheet>
 </template>
 
 <style scoped>
-.name { font-weight: 500; }
+.name { font-weight: var(--weight-name); }
 .part { display: block; }
-.how { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.how { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-2); }
 </style>

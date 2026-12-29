@@ -278,5 +278,75 @@
       "on": "2026-12-28"
     },
     "with": {}
+  },
+  "web:legal.filing.forms": {
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-28",
+      "question": "Which version of an authority's form is for which periods, and may filings use it?",
+      "leads": "How many versions filings may use, over every version on the days it is for, hatched where nobody approved it; on the signal, the first that waits",
+      "why": "The table of versions stands under the drawing, and the authorities are a block of their own"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-28"
+    },
+    "with": {}
+  },
+  "web:legal.filing.form": {
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-28",
+      "question": "May filings use this form, and what fills each of its boxes?",
+      "leads": "How it stands over the whole form as numbered boxes by what fills them, hatched where nothing does; on the signal, the periods it is for and the request to approve it",
+      "why": "The facts left the head for the block of its authority"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-28"
+    },
+    "with": {}
+  },
+  "web:legal.filing.layout": {
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-28",
+      "question": "What does the file this authority takes look like, and may documents be made in it?",
+      "leads": "How it stands over one line of the file as a strip, each place as long as the characters it takes; on the signal, the periods and the request to approve it",
+      "why": "What the file looks like comes before the description that makes it"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-28"
+    },
+    "with": {}
+  },
+  "web:legal.filing.taxonomies": {
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-28",
+      "question": "Which version of a taxonomy is for which periods, and may documents be written in it?",
+      "leads": "How many versions filings may use, over every version on the days it is for; on the signal, the first that waits",
+      "why": "The table of versions stands under the drawing"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-28"
+    },
+    "with": {}
+  },
+  "web:legal.filing.taxonomy": {
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-28",
+      "question": "What does the authority call each of our figures, and may documents be written in it?",
+      "leads": "How it stands over the figures joined to the names they are reported under",
+      "why": "The facts of the version left the head for the block of its authority"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-28"
+    },
+    "with": {}
   }
 }

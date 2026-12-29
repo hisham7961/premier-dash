@@ -6,7 +6,8 @@
 import { computed } from 'vue';
 import FactList from '../FactList.vue';
 import NothingYet from '../NothingYet.vue';
-import PageSection from '../../PageSection.vue';
+import Sheet from '../../layout/Sheet.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import RowList from '../RowList.vue';
 import UiButton from '../../UiButton.vue';
 import { filingLayouts as api } from '../../../api/endpoints.js';
@@ -124,14 +125,17 @@ const dropRecord = ({ at, name }) => props.dialog.ask({
 </script>
 
 <template>
-  <PageSection :title="word('file')">
-    <template v-if="mayChange" #actions><UiButton size="sm" @click="change">{{ t('app.edit') }}</UiButton></template>
-    <div class="whole"><FactList :facts="facts" /></div>
-  </PageSection>
+  <Sheet :title="word('file')">
+    <template v-if="mayChange" #acts><UiButton size="sm" @click="change">{{ t('app.edit') }}</UiButton></template>
+    <SheetPart>
+    <FactList :facts="facts" />
+    </SheetPart>
+  </Sheet>
 
-  <PageSection v-if="one.kind === 'fixed'" :title="word('records')" :subtitle="word('recordsNote')">
-    <template v-if="mayChange && rows.length > 0" #actions><UiButton size="sm" @click="askRecord()">{{ word('addRecord') }}</UiButton></template>
-    <RowList v-if="rows.length > 0" :rows="rows">
+  <Sheet v-if="one.kind === 'fixed'" :title="word('records')" :notes="[word('recordsNote')]">
+    <template v-if="mayChange && rows.length > 0" #acts><UiButton size="sm" @click="askRecord()">{{ word('addRecord') }}</UiButton></template>
+    <SheetPart>
+    <RowList bare v-if="rows.length > 0" :rows="rows">
       <template v-if="mayChange" #acts="{ row }">
         <UiButton size="sm" variant="ghost" @click="askRecord(row.at)">{{ t('app.edit') }}</UiButton>
         <UiButton size="sm" variant="ghost" @click="dropRecord(row)">{{ t('legal.filing.forms.remove') }}</UiButton>
@@ -140,9 +144,6 @@ const dropRecord = ({ at, name }) => props.dialog.ask({
     <NothingYet v-else :text="word('noRecords')">
       <UiButton v-if="mayChange" size="sm" @click="askRecord()">{{ word('addRecord') }}</UiButton>
     </NothingYet>
-  </PageSection>
+    </SheetPart>
+  </Sheet>
 </template>
-
-<style scoped>
-.whole { padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
-</style>
