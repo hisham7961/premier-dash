@@ -65,13 +65,27 @@ const untilOf = (row) => (row.expires_at ? formatDate(row.expires_at, locale.val
 const leaving = computed(() => standing.value.filter(({ expires_at: on }) => on).map((row) => ({ key: String(row.id), name: nameOf(row.person), days: daysTo(row.expires_at.slice(0, 10), today()) })).sort((a, b) => a.days - b.days));
 const write = (days) => (days === 0 ? t('legal.record.endsToday') : tn(days > 0 ? 'legal.frame.dueIn' : 'legal.frame.dueAgo', Math.abs(days)));
 const ofKinds = computed(() => [...new Set(standing.value.map(({ kind }) => kind))].map((key) => ({ key, label: kindName(key), metric: counted(standing.value.filter(({ kind }) => kind === key).length) })));
-/** Most have neither a purpose on record nor a last day, and that is said once under them. */
+/**
+ * Of somebody let in for a purpose, until a day, or from a day that is still to come, a row says which. Most are let in with none of
+ * these: they are names beside each other, each with its act, and what they share is said once over them.
+ */
+const isSaidOf = (row) => Boolean(row.purpose || row.expires_at || !row.stands);
+const told = computed(() => standing.value.filter(isSaidOf));
+const plain = computed(() => {
+    const rows = standing.value.filter((row) => !isSaidOf(row));
+    const oneKind = new Set(rows.map(({ kind }) => kind)).size === 1;
+
+    return [
+        { key: 'open', rows: rows.filter(({ person }) => person.opens_the_centre), says: null },
+        { key: 'shut', rows: rows.filter(({ person }) => !person.opens_the_centre), says: t('legal.access.noPagesThese') },
+    ].filter((group) => group.rows.length > 0).map((group) => ({ ...group, kind: oneKind && rows.length > 0 ? kindName(rows[0].kind) : null }));
+});
 const byName = useQuietColumns(() => [
     { key: 'person', label: t('legal.access.person'), primary: true, prose: true },
     { key: 'purpose', label: t('legal.access.purpose'), prose: true, of: purposeOf, usual: true },
     { key: 'until', label: t('legal.access.lastDay'), nowrap: true, of: untilOf, usual: true },
     { key: 'act', label: '', align: 'end', nowrap: true },
-], () => standing.value);
+], () => told.value);
 const overColumns = computed(() => [
     { key: 'person', label: t('legal.access.person'), primary: true, prose: true },
     { key: 'purpose', label: t('legal.access.purpose'), prose: true },
@@ -173,8 +187,9 @@ async function end() {
         <Tile hue="orchid" :title="t('legal.folder.byRole')" :wide="12"><CountList :items="others.map(({ id: key, through, people }) => ({ key, label: through, metric: counted(people.length) }))" /></Tile>
       </Gripping>
 
-      <Paper :title="t('legal.access.byName')" framed>
-        <DataTable :columns="byName.columns.value" :rows="standing" :empty-text="t('legal.access.nobodyByName')">
+      <Paper :title="t('legal.access.byName')" :framed="told.length > 0">
+        <p v-if="standing.length === 0" class="note">{{ t('legal.access.nobodyByName') }}</p>
+        <DataTable v-if="told.length > 0" :columns="byName.columns.value" :rows="told">
           <template #cell-person="{ row }">
             <span class="name"><bdi>{{ nameOf(row.person) }}</bdi></span>
             <span class="under">{{ kindName(row.kind) }}</span>
@@ -186,6 +201,19 @@ async function end() {
           <template #cell-act="{ row }"><UiButton size="sm" variant="secondary" @click="askToEnd(row)">{{ t('legal.access.takeBack') }}</UiButton></template>
         </DataTable>
         <ListNotes v-if="byName.same.value.length > 0" :notes="byName.same.value" />
+        <section v-for="(group, at) in plain" :key="group.key" class="plain" :aria-labelledby="`plain-${group.key}`">
+          <h3 :id="`plain-${group.key}`" class="plain__head">
+            {{ at === 0 ? t('legal.access.plain') : group.says }}
+            <span v-if="at === 0 && group.says" class="plain__kind">{{ group.says }}</span>
+            <span v-if="group.kind" class="plain__kind">{{ group.kind }}</span>
+          </h3>
+          <ul class="plain__names">
+            <li v-for="row in group.rows" :key="row.id">
+              <span class="plain__name"><bdi>{{ nameOf(row.person) }}</bdi><span v-if="!group.kind" class="under">{{ kindName(row.kind) }}</span></span>
+              <UiButton size="sm" variant="ghost" :aria-label="t('legal.access.takeBackFrom', { name: asWritten(row.person.name) })" @click="askToEnd(row)">{{ t('legal.access.takeBack') }}</UiButton>
+            </li>
+          </ul>
+        </section>
       </Paper>
 
       <Paper :title="t('legal.access.others')" :subtitle="t('legal.access.othersBody')">
@@ -263,6 +291,15 @@ async function end() {
 .name { font-weight: var(--weight-word); color: var(--text); }
 .under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
 .cell { display: inline-block; }
+/* Under a table that runs from edge to edge the names keep the margin of the paper. */
+.plain { margin-block-start: var(--space-5); padding-inline: var(--table-inset, 0px); }
+.plain__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: var(--weight-word); line-height: var(--leading-body); color: var(--text-2); }
+.plain__kind { font-weight: 400; color: var(--text-muted); }
+/* Names beside each other as long as each keeps its act on its own line. */
+.plain__names { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 23rem), 1fr)); gap: 0 var(--space-6); margin: 0; padding: 0; list-style: none; }
+.plain__names li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-block-size: 44px; }
+.plain__names li > :deep(.btn) { flex: none; white-space: nowrap; }
+.plain__name { min-width: 0; font-size: var(--type-2); font-weight: var(--weight-word); overflow-wrap: anywhere; }
 .who { margin: 0; font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .note { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .over summary { width: fit-content; padding-block: var(--space-1); font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-muted); cursor: pointer; }

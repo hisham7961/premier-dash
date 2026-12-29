@@ -31,6 +31,7 @@ import { crossBorder as api } from '../../api/endpoints.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { useEntityResource, useFilingPeriod, useLegalEntity } from '../../composables/useLegalScope.js';
 import { useAgreementActs } from '../../components/legal/crossBorder/useAgreementActs.js';
+import { isAvailable } from '../../lib/metric.js';
 import { useI18n } from '../../i18n/index.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { isolateFigures } from '../../components/figureText.js';
@@ -130,7 +131,8 @@ const notes = computed(() => [
           </Tile>
           <Tile v-else hue="teal" :title="t('legal.folder.lacksOne')" :wide="12" :grips="grips"><p class="lacks">{{ t('legal.folder.complete') }}</p></Tile>
         </template>
-        <Tile hue="violet" :title="t('legal.folder.cameTo')" :wide="12">
+        <!-- A block of colour holds a figure. Where nothing can be measured the piece is plain and says why. -->
+        <Tile :hue="figures.some(({ metric }) => isAvailable(metric)) ? 'violet' : null" :title="t('legal.folder.cameTo')" :wide="12">
           <dl class="worth"><div v-for="figure in figures" :key="figure.key"><dt>{{ figure.label }}</dt><dd><FigureText :metric="figure.metric" kind="money" reason /></dd></div></dl>
           <p v-if="worked.total.basis && steps.rows.length === 0">{{ isolateFigures(inLocale(worked.total, 'basis', locale)) }}</p>
         </Tile>
