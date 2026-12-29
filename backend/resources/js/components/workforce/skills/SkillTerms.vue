@@ -1,10 +1,11 @@
 <script setup>
 /*
- * What a skill does and under which terms, in words: what it leaves behind, on which data, at what cost, who
- * looks at the result, what it is asked with and what it asks for. The schemas themselves are for programs.
+ * What a skill does and under which terms, in words: from what it takes to what it gives, then on which data, at what cost, who
+ * looks at the result and what it asks for. The schemas themselves are for programs.
  */
 import { computed } from 'vue';
 import FactList from '../../legal/FactList.vue';
+import SkillWay from './SkillWay.vue';
 import { asWritten, inLocale, saidIn } from '../../../lib/bilingual.js';
 import { formatList } from '../../../lib/format.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -16,18 +17,10 @@ const props = defineProps({
 
 const { t, locale } = useI18n();
 const word = (key) => t(`workforce.skills.terms.${key}`);
-const nameOf = (one) => asWritten(inLocale(one, 'name', locale.value));
 const listed = (items) => (items.length === 0 ? null : formatList(items, locale.value));
-const named = (items) => listed((items ?? []).map(nameOf));
-
-/** Null is what the data has, whatever that is; an empty list is none of them. */
-const given = (what) => (props.skill.gives[what] === null ? word(`any.${what}`) : named(props.skill.gives[what]));
-const gives = computed(() => (props.skill.gives.figures === null && props.skill.gives.tables === null ? word('any.both') : listed([given('figures'), given('tables')].filter(Boolean))));
+const named = (items) => listed((items ?? []).map((one) => asWritten(inLocale(one, 'name', locale.value))));
 
 const facts = computed(() => [
-    { key: 'leaves', value: t(`workforce.skills.leaves.${props.skill.effect}`) },
-    { key: 'gives', value: gives.value },
-    { key: 'takes', value: listed(props.skill.takes.map((one) => (one.required ? t('workforce.skills.terms.always', { what: nameOf(one) }) : nameOf(one)))) },
     { key: 'data', value: t(`workforce.skills.data.${props.skill.data}`) },
     { key: 'reach', value: t(`workforce.skills.reach.${props.skill.reach}`) },
     { key: 'costs', value: t(`workforce.skills.costs.${props.skill.cost}`) },
@@ -41,5 +34,9 @@ const facts = computed(() => [
 </script>
 
 <template>
-  <FactList :facts="facts" />
+  <div class="terms"><SkillWay :skill="skill" /><FactList :facts="facts" /></div>
 </template>
+
+<style scoped>
+.terms { display: grid; gap: var(--space-6); min-width: 0; }
+</style>

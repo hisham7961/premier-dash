@@ -222,5 +222,53 @@
    "on": "2026-12-29"
   },
   "with": {}
+ },
+ "web:workforce.skills": {
+  "rethought": {
+   "by": "dw1",
+   "on": "2026-12-29",
+   "question": "What can the employees of this office do, and what is in the way?",
+   "leads": "The library on its shelves: a skill is a book, the taller the more of the office have it, an empty cover where nobody has it yet, amber where something is in the way",
+   "why": "Six tables told of 73 skills that nearly all are ready and only read. The shelves show at a glance what is held and what is not; under them a skill says only what is out of the usual, and pressing a shelf leaves that one"
+  },
+  "seen": {
+   "by": "dw1",
+   "on": "2026-12-29"
+  },
+  "with": {
+   "filter:SkillsPage": "Search, kind, department and what it leaves behind stand over the list; a shelf of the drawing narrows by its kind too",
+   "tabs:SkillsPage.filters.stands": "All, ready, something missing, not permitted and not on, each with its count, over the shelves"
+  }
+ },
+ "web:workforce.skill": {
+  "rethought": {
+   "by": "dw1",
+   "on": "2026-12-29",
+   "question": "What does this skill do, and can it be used here now?",
+   "leads": "From what it takes to what it gives, with what it leaves behind in the middle; beside it whether it can be used here, on amber with what is missing and the way to mend it where it cannot",
+   "why": "What it takes and gives were two lines among twelve. They are the path of the skill now, a use is a bar as long as it took, and a use that ended well is not remarked on"
+  },
+  "seen": {
+   "by": "dw1",
+   "on": "2026-12-29"
+  },
+  "with": {
+   "dialog:workforce.skills.acts.putOnOne": "Asked from the head of the page: it says that it holds in every office, and asks what was looked at",
+   "dialog:workforce.skills.acts.turnOffOne": "Asked from the head of the page: it says that it stops at once everywhere, and asks for the reason"
+  }
+ },
+ "web:workforce.skillReviews": {
+  "rethought": {
+   "by": "dw1",
+   "on": "2026-12-29",
+   "question": "Which skills wait for my reading, and may I put them on?",
+   "leads": "What waits as a list, and beside it the skill with everything a reviewer has to know, the tick at the end of what was read; what was ticked is put on together from the lime bar",
+   "why": "Each skill unfolded inside the list and pushed the next away. It is read beside the list now, and the tick stands where the reading ends"
+  },
+  "seen": {
+   "by": "dw1",
+   "on": "2026-12-29"
+  },
+  "with": {}
  }
 }
