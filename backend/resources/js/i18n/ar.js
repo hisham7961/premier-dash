@@ -19741,6 +19741,7 @@ export default {
             stepPlain: '{period}: {amount}',
             stepOf: '{what}: {closing} بسعر اليوم الأخير، و{taken} كما أُخذ، والفرق {amount}',
             madeOf: 'أجزاؤه',
+            whole: 'يؤخذ كل مبلغ بنسبة 100% منه.',
         },
         part: {
             title: 'ما وراء المبلغ',

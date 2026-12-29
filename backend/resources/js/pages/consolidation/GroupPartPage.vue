@@ -49,10 +49,10 @@ const span = computed(() => (meta.value.from === null
     ? word('upTo', { on: formatDate(meta.value.to, locale.value) })
     : formatDateRange(meta.value.from, meta.value.to, locale.value)));
 const amount = (metric) => (isAvailable(metric) ? figure(formatDecimal(metric.value, { decimals: metric.decimals, locale: locale.value }), metric.currency) : null);
-/** How the amount went into the report. A rate of one and the whole of it change nothing, and are not said. */
+/** How the amount went into the report. A rate of one changes nothing, and is not said. */
 const way = computed(() => [
     { key: 'rate', label: word('rate'), value: Number(of.value.rate) === 1 && !of.value.basis ? null : of.value.rate, note: said(of.value.basis, locale.value) },
-    { key: 'share', label: word('share'), value: of.value.share && Number(of.value.share) !== 100 ? formatPercent(of.value.share, { locale: locale.value, decimals: decimalsOf(of.value.share, 0) }) : null },
+    { key: 'share', label: word('share'), value: of.value.share ? formatPercent(of.value.share, { locale: locale.value, decimals: decimalsOf(of.value.share, 0) }) : null },
 ].filter(({ value, note }) => value || note));
 
 const columns = computed(() => [
