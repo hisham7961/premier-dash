@@ -28,6 +28,7 @@ import AskButton from '../components/AskButton.vue';
 import MetricNotes from '../components/MetricNotes.vue';
 import OpenableLink from '../components/legal/OpenableLink.vue';
 import Posts from '../components/marks/Posts.vue';
+import ChartFrame from '../components/charts/ChartFrame.vue';
 import Blocks from '../components/marks/Blocks.vue';
 import DotField from '../components/marks/DotField.vue';
 import Hills from '../components/marks/Hills.vue';
@@ -152,6 +153,16 @@ const course = computed(() => (payload.value?.trend?.points ?? []).map((point) =
     short: shortOf(point.bucket, payload.value.trend.granularity, locale.value),
     value: point.state === 'ok' ? point.value : null,
 })));
+
+/*
+ * The same days as a table, for whoever cannot see the columns: every day with its exact sum, and a day that was not
+ * measured in the words for a figure nobody has.
+ */
+const courseMoney = computed(() => ({ currency: payload.value?.trend?.total?.currency ?? money.value.currency, decimals: payload.value?.trend?.total?.decimals ?? money.value.decimals }));
+const courseTable = computed(() => ({
+    head: [t('chart.table.period'), t('chart.table.value')],
+    rows: course.value.map((one) => ({ key: one.key, cells: [one.name, one.value === null ? t('metric.unavailable') : [formatDecimal(one.value, { decimals: courseMoney.value.decimals, locale: locale.value }), courseMoney.value.currency].filter(Boolean).join(' ')] })),
+}));
 
 /**
  * The headline figures as one list: name, figure, how it moved. Eight tiles of equal weight said that none of them
@@ -317,10 +328,9 @@ watch(() => filters.query, () => {
                   <span v-if="companyLabel" class="lead__before"><bdi>{{ companyLabel }}</bdi></span>
                   <AskButton kind="dashboard" :label="t('nav.dashboard')" class="lead__ask" />
                 </div>
-                <Posts
-                  v-if="course.length" class="lead__chart" :items="course" hue="violet" :height="240" :label="t('dashboard.trend')"
-                  :currency="payload?.trend?.total?.currency ?? money.currency" :decimals="payload?.trend?.total?.decimals ?? money.decimals"
-                />
+                <ChartFrame v-if="course.length" class="lead__chart" quiet :label="t('dashboard.trend')" :table="courseTable" :height="240">
+                  <Posts :items="course" hue="violet" :height="240" :label="t('dashboard.trend')" :currency="courseMoney.currency" :decimals="courseMoney.decimals" />
+                </ChartFrame>
               </Piece>
               </template>
 
@@ -375,7 +385,7 @@ watch(() => filters.query, () => {
 
             <TileGrid>
               <!-- The current of the money: in by country, out by cost, and what arrives. -->
-              <Tile v-if="flow" rank="lead" :wide="byHouse.length ? 8 : 12" :title="t('current.flow')" :period="[period, t('current.byInvoices')].filter(Boolean).join(' · ')" to="/finance">
+              <Tile v-if="flow" rank="lead" :wide="byHouse.length ? 8 : 12" :title="t('current.flow')" :period="[period, t('current.byInvoices')].filter(Boolean).join(locale === 'ar' ? '، ' : ', ')" to="/finance">
                 <River v-model:near="nearFlow" v-bind="flow" :label="t('current.flowLabel')" :height="300" />
               </Tile>
 
@@ -447,7 +457,7 @@ watch(() => filters.query, () => {
                     <dt><component :is="one.to && opens(one.to) ? 'router-link' : 'span'" :to="one.to && opens(one.to) ? opens(one.to) : undefined">{{ one.label }}</component></dt>
                     <dd class="big"><FigureText :metric="one.metric" :kind="one.kind" :show-currency="false" reason /></dd>
                     <Pair v-if="one.change" :now="shown(one.change.current)" :before="shown(one.change.previous)" :hue="FIGURE_HUES[one.key]" :open="one.change.current?.state === 'estimated'" />
-                    <span v-else-if="isAvailable(one.metric)" class="share"><svg width="100%" height="10"><rect width="100%" height="10" rx="5" class="share__all" /><rect :width="`${Math.min(100, one.metric.value)}%`" height="10" rx="5" fill="url(#hatch-violet)" /></svg></span>
+                    <span v-else-if="isAvailable(one.metric)" class="share"><svg width="100%" height="10" aria-hidden="true"><rect width="100%" height="10" rx="5" class="share__all" /><rect :width="`${Math.min(100, one.metric.value)}%`" height="10" rx="5" fill="url(#hatch-violet)" /></svg></span>
                     <ChangeBadge v-if="one.change" :percent="one.change.percent" :points="one.change.points" :direction="one.change.direction" :favourable="one.change.favourable" />
                   </div>
                 </dl>
@@ -497,6 +507,9 @@ watch(() => filters.query, () => {
 .moved { display: inline-flex; padding: var(--space-1) var(--space-3); border-radius: var(--corner-pill); background: var(--control); }
 
 .needs { display: flex; flex-direction: column; }
+/* Its box lies over the corner of the lead that it leaves free: there a press goes to what is seen. */
+.is-gripping .needs { pointer-events: none; }
+.is-gripping .needs > :is(.needs__top, .needs__more, .needs__quiet) { pointer-events: auto; }
 .needs__top { display: grid; align-content: center; gap: var(--space-1); min-block-size: 82px; padding-inline: var(--space-5); }
 .is-gripping .needs__top { block-size: 82px; }
 .gripping:not(.is-gripping) .needs__top { padding-block: var(--space-4) var(--space-2); }
