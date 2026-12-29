@@ -18939,6 +18939,7 @@ export default {
             stepPlain: '{period}: {amount}',
             stepOf: '{what}: {closing} at the rate of the last day, {taken} as it was taken in, a difference of {amount}',
             madeOf: 'Its parts',
+            whole: 'Every amount is taken whole, at 100%.',
         },
         part: {
             title: 'What is behind an amount',

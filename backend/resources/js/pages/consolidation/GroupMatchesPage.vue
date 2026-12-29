@@ -30,7 +30,7 @@ import { isolateFigures } from '../../components/figureText.js';
 import { consolidation as api } from '../../api/endpoints.js';
 import { asWritten } from '../../lib/bilingual.js';
 import { isOpen, monthsThatAreOver, said } from '../../lib/consolidation.js';
-import { formatNumber } from '../../lib/format.js';
+import { formatDate, formatFacts, formatNumber } from '../../lib/format.js';
 import { useAct } from '../../composables/useAct.js';
 import { useAddressFilters } from '../../composables/useAddressFilters.js';
 import { isAvailable } from '../../lib/metric.js';
@@ -221,7 +221,7 @@ const settled = () => {
             <span class="pair">
               <span class="pair__names"><b><bdi>{{ item.sold?.name ?? word('noNumber') }}</bdi></b><UiIcon name="reconcile" :size="15" /><b><bdi>{{ item.bought?.name ?? word('noNumber') }}</bdi></b><UiIcon v-if="ticked.includes(item.id)" name="done" :size="18" :label="word('chosen')" /></span>
               <span class="pair__figure"><AmountCell :metric="(item.sold ?? item.bought)?.untaxed" /></span>
-              <span class="pair__says">{{ said(item.basis, locale) }}</span>
+              <span class="pair__says">{{ said(item.basis, locale) }} <bdi>{{ formatFacts([...new Set([item.sold, item.bought].filter((one) => one?.on).map((one) => formatDate(one.on, locale)))], locale) }}</bdi></span>
               <span class="pair__gap" :class="{ 'pair__gap--open': differs(item) }"><template v-if="differs(item)">{{ word('difference') }} <AmountCell :metric="item.difference" signed :show-currency="false" /></template><template v-else>{{ item.difference ? word('same') : word('noDifference') }}</template></span>
             </span>
           </template>

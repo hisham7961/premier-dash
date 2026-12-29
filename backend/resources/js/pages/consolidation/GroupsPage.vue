@@ -73,7 +73,7 @@ const open = () => dialog.ask(async () => {
 
 <template>
   <PageBody>
-    <PageHeader :title="t('nav.consolidation')" :subtitle="rows.length > 0 ? null : t('consolidation.groups.subtitle')" :show-scope="false">
+    <PageHeader :title="t('nav.consolidation')" :subtitle="t('consolidation.groups.subtitle')" :show-scope="false">
       <template #actions>
         <UiButton v-if="mayPrepare" variant="primary" size="sm" :loading="dialog.opening.value === 'open'" @click="open">{{ t('consolidation.groups.new') }}</UiButton>
       </template>

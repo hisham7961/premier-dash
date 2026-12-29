@@ -131,6 +131,8 @@ html[dir='rtl'] .line__mark { rotate: 90deg; }
 
 .is-total > * { font-weight: var(--weight-name) !important; border-block-start: 1px solid var(--edge); padding-block: var(--space-3) !important; }
 .is-total .paper__name { font-size: var(--type-2); }
+/* What stands on the dark band is all in its ink, the end of a figure too. */
+.is-answer { --text-2: var(--on-bone); --text-3: color-mix(in srgb, var(--on-bone) 80%, var(--bone)); }
 .is-answer > * { border: 0; background: var(--bone); color: var(--on-bone) !important; }
 .is-answer > :first-child { border-start-start-radius: var(--corner-inner); border-end-start-radius: var(--corner-inner); padding-inline-start: var(--space-4); }
 .is-answer > :last-child { border-start-end-radius: var(--corner-inner); border-end-end-radius: var(--corner-inner); padding-inline-end: var(--space-4); }
