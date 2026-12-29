@@ -7,7 +7,8 @@ import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import ListNotes from '../ListNotes.vue';
 import NothingYet from '../NothingYet.vue';
-import PageSection from '../../PageSection.vue';
+import Tile from '../../layout/Tile.vue';
+import NoteLine from '../../ui/NoteLine.vue';
 import RecordTrail from '../RecordTrail.vue';
 import ResourceState from '../../ResourceState.vue';
 import RowList from '../RowList.vue';
@@ -86,16 +87,17 @@ const groups = computed(() => {
 </script>
 
 <template>
-  <PageSection v-if="versions.length > 0" :title="t('legal.closing.versions.title')" :subtitle="t('legal.closing.versions.note')">
-    <RowList :rows="versions">
+  <Tile v-if="versions.length > 0" :title="t('legal.closing.versions.title')" :wide="5">
+    <RowList bare :rows="versions">
       <template #within="{ row }"><SignedOn :period="one.id" :number="row.number" /></template>
       <template #acts="{ row }">
         <UiButton v-if="mayPack" variant="secondary" size="sm" @click="dialog.ask(pack(row.number))">{{ t('legal.closing.versions.make') }}</UiButton>
       </template>
     </RowList>
-  </PageSection>
+    <NoteLine class="note-foot" :notes="[t('legal.closing.versions.note')]" />
+  </Tile>
 
-  <PageSection :title="t('legal.closing.history.title')" :subtitle="t('legal.closing.history.note')">
+  <Tile :title="t('legal.closing.history.title')" :wide="versions.length > 0 ? 7 : 12">
     <ResourceState :resource="trail" :rows="6">
       <NothingYet v-if="acts.length === 0" :text="t('legal.closing.history.none')" />
       <div v-for="group in groups" :key="group.number" class="past">
@@ -105,7 +107,8 @@ const groups = computed(() => {
       <UiButton v-if="shown.length < acts.length" variant="ghost" size="sm" @click="every = true">{{ t('legal.closing.showAll', { n: figure(acts.length) }) }}</UiButton>
       <ListNotes :notes="trail.data.value?.meta?.more ? [t('legal.closing.history.more')] : []" />
     </ResourceState>
-  </PageSection>
+    <NoteLine class="note-foot" :notes="[t('legal.closing.history.note')]" />
+  </Tile>
 </template>
 
 <style scoped>

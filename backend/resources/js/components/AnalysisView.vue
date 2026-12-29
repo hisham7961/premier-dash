@@ -383,6 +383,8 @@ function onSort(event) {
 .figures-of dd { margin: 0; font-size: var(--figure-small); }
 .figures-of dl > :first-child { display: block; padding-block: 0 var(--space-4); }
 .figures-of dl > :first-child dd { font-size: var(--type-5); }
+/* Where the tile is taller than its figures the rows share what is left over, and the one drawn stands at the foot. */
+.figures-of dl > :not(:first-child, .figures-of__share) { flex: 1 0 auto; align-content: center; }
 .figures-of .figures-of__share { order: 1; margin-block-start: auto; }
 .figures-of .figures-of__drawn { flex: 1 0 100%; margin-block-start: var(--space-2); }
 .figures-of .figures-of__none dd { color: var(--text-3); }

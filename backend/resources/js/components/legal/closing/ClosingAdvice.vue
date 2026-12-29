@@ -6,7 +6,8 @@
  * for, or whoever prepares the period says that it waits for a question that is open already.
  */
 import { computed } from 'vue';
-import PageSection from '../../PageSection.vue';
+import Tile from '../../layout/Tile.vue';
+import NoteLine from '../../ui/NoteLine.vue';
 import RowList from '../RowList.vue';
 import UiButton from '../../UiButton.vue';
 import WorkOn from '../work/WorkOn.vue';
@@ -79,13 +80,14 @@ const untie = (row) => ({
 </script>
 
 <template>
-  <PageSection v-if="rows.length > 0 || offered.length > 0" :title="t('legal.closing.advice.title')" :subtitle="note">
-    <template v-if="offered.length > 0" #actions><UiButton variant="secondary" size="sm" @click="dialog.ask(tie())">{{ t('legal.closing.advice.add') }}</UiButton></template>
-    <RowList v-if="rows.length > 0" :rows="rows">
+  <Tile v-if="rows.length > 0 || offered.length > 0" :title="t('legal.closing.advice.title')">
+    <template v-if="offered.length > 0" #acts><UiButton variant="secondary" size="sm" @click="dialog.ask(tie())">{{ t('legal.closing.advice.add') }}</UiButton></template>
+    <RowList bare v-if="rows.length > 0" :rows="rows">
       <template #within="{ row: { row } }"><WorkOn v-if="row.work" :work="[row.work]" bare @changed="dialog.done()" /></template>
       <template #acts="{ row: { row } }">
         <UiButton v-if="row.may_untie" variant="ghost" size="sm" @click="dialog.ask(untie(row))">{{ t('legal.closing.advice.untie') }}</UiButton>
       </template>
     </RowList>
-  </PageSection>
+    <NoteLine v-if="note" class="note-foot" :notes="[note]" />
+  </Tile>
 </template>

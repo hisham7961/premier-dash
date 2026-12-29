@@ -32,7 +32,7 @@ const NAMED = 3;
 
 <style scoped>
 .held { display: grid; gap: var(--space-4); min-width: 0; }
-.held__lines { display: flex; gap: 3px; block-size: 84px; }
+.held__lines { display: flex; gap: var(--space-1); block-size: 84px; }
 .held__lines .stretch { min-inline-size: 5px; block-size: 100%; }
 .held__open { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-2); }
 .held__open li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-width: 0; }

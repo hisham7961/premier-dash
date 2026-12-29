@@ -41,8 +41,8 @@ const rows = computed(() => Math.max(1, Math.ceil(dots.value.length / row.value)
 </template>
 
 <style scoped>
-.dots { margin: 0; }
-.dots svg { display: block; }
+.dots { min-width: 0; margin: 0; }
+.dots svg { display: block; max-width: 100%; }
 html[dir='rtl'] .dots svg { transform: scaleX(-1); }
 .dots circle { fill: var(--hue); animation: mark-appear var(--time-slow) var(--spring) backwards; animation-delay: calc(var(--i) * 3ms); }
 .dots .rest { fill: none; stroke: var(--text-3); stroke-width: 0.06; }

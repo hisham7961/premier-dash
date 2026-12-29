@@ -176,3 +176,13 @@ export const SEVERITY_TONES = { urgent: 'danger', notable: 'warning', informatio
 const RECORD_PAGES = { invoice: '/invoices', payment: '/payments', order: '/orders', purchase_order: '/purchase-orders', product: '/legal/products' };
 
 export const recordPage = (link) => (link && RECORD_PAGES[link.type] ? `${RECORD_PAGES[link.type]}/${link.id}` : null);
+
+/** What there is to say of a tax no finding is about, in both languages where the server has the words. Null where a finding says it. */
+export function restOfTax(line, t) {
+    if (line.reason) return line.reason;
+    // A comparison of an earlier version says the same of a tax on record beside nothing.
+    if (line.stands === 'no_tax_came_out' || (line.stands === 'on_record' && line.beside === null)) return { en: t('legal.audit.law.nothingAsked') };
+    if (line.stands !== 'on_record') return null;
+
+    return { en: t(`legal.audit.law.beside.${line.beside}`) };
+}

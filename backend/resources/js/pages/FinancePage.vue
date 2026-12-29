@@ -205,8 +205,8 @@ const falls = useFalls(() => ({ revenue: revenue.value, profit: profit.value, sh
 const nearFall = ref(null);
 
 /* What was invoiced and what came in, month by month, on one scale. */
-const billed = usePanel('invoicing_trend');
-const received = usePanel('collection_trend');
+const billed = usePanel('invoicing_trend', { byDay: true });
+const received = usePanel('collection_trend', { byDay: true });
 const invoiced = computed(() => billed.course('invoiced_total'));
 const cameIn = computed(() => {
     const by = new Map(received.course('collections').map(({ key, value }) => [key, value]));
@@ -251,7 +251,7 @@ const slowestColumns = computed(() => [
     // `sentence`, because `delayText()` renders "3 days late" rather than a bare figure:
     // lining digits and the right edge, without the left-to-right override that reorders
     // the Arabic words around the number.
-    { key: 'average_days', label: t('payment.averageDays'), align: 'end', numeric: true, sentence: true },
+    { key: 'average_days', label: t('payment.averageDays'), align: 'end', numeric: true, sentence: true, figure: true },
     { key: 'worst_days', label: t('payment.worstDays'), align: 'end', numeric: true, sentence: true },
     { key: 'on_time', label: t('payment.onTime'), align: 'end', numeric: true },
 ]);

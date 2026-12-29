@@ -50,7 +50,7 @@ const BESIDE = { plain: () => ({}), step: () => ({ bs: [props.reach, -TONGUE] })
 <template>
   <div ref="host" class="gripping" :class="[`gripping--${form}`, { 'is-gripping': isWide, 'gripping--even': even }]" :style="{ '--lead-wide': wide, '--reach': isWide && form === 'step' ? `${reach}px` : '0px', '--rise': `${reach}px`, '--row-1': `${rows[0]}px`, '--row-2': `${rows[1]}px` }">
     <div v-if="$slots.beside && besideFirst" class="gripping__beside"><slot name="beside" :grips="BESIDE[form]()" /></div>
-    <div class="gripping__lead"><slot name="lead" :grips="LEAD[form]()" /></div>
+    <div class="gripping__lead"><slot name="lead" :grips="$slots.beside ? LEAD[form]() : {}" /></div>
     <div v-if="$slots.beside && !besideFirst" class="gripping__beside"><slot name="beside" :grips="BESIDE[form]()" /></div>
     <div v-if="$slots.default" class="gripping__others"><slot /></div>
   </div>
@@ -74,9 +74,17 @@ const BESIDE = { plain: () => ({}), step: () => ({ bs: [props.reach, -TONGUE] })
 
 .is-gripping.gripping--step > .gripping__lead { grid-column: 1 / span var(--lead-wide); grid-row: 1 / 3; }
 .is-gripping.gripping--step > .gripping__beside { grid-column: calc(var(--lead-wide) + 1) / -1; grid-row: 1; margin-inline-start: calc(-1 * var(--reach)); }
+/* With nothing beside it the lead takes the whole width, and the others stand in a row under it. */
+.is-gripping.gripping--step:not(:has(> .gripping__beside)) { grid-template-rows: none; }
+.is-gripping.gripping--step:not(:has(> .gripping__beside)) > .gripping__lead { grid-column: 1 / -1; grid-row: 1; }
+.is-gripping.gripping--step:not(:has(> .gripping__beside)) > .gripping__lead :deep(> .tile > .tile__head) { padding-inline-end: 0; }
+/* With nothing under it, what stands beside the lead is as tall as the lead. */
+.is-gripping.gripping--step:not(:has(> .gripping__others)) > .gripping__beside { grid-row: 1 / 3; }
 .is-gripping.gripping--step > .gripping__others { grid-column: calc(var(--lead-wide) + 1) / -1; grid-row: 2; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(0, 1fr); }
 .is-gripping.gripping--step > .gripping__others > :deep(:first-child:nth-last-child(2)) { grid-column: span 3 !important; }
 .is-gripping.gripping--step > .gripping__others > :deep(:first-child:nth-last-child(2) ~ *) { grid-column: span 2 !important; }
+
+.is-gripping.gripping--step:not(:has(> .gripping__beside)) > .gripping__others { grid-column: 1 / -1; }
 
 .is-gripping.gripping--bay > .gripping__lead { grid-column: 1 / -1; grid-row: 1; }
 .is-gripping.gripping--bay > .gripping__beside { grid-column: calc(13 - var(--lead-wide)) / -1; grid-row: 2; margin-block-start: calc(-1 * var(--rise)); }

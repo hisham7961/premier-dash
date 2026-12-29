@@ -337,6 +337,7 @@ const none = computed(() => papers.value.filter(({ isNone }) => isNone).map(({ n
             </template>
           </DataTable>
           <dl v-if="ledger.lines.length && ledger.balance_shown !== null" class="inv__ledgerFoot">
+            <div><dt>{{ t('ledger.inCompanyCurrency') }}</dt><dd>{{ ledger.currency }}</dd></div>
             <div>
               <dt>{{ t('ledger.balanceShown') }}</dt>
               <dd class="figure-column"><FigureText :value="ledger.balance_shown" :currency="ledger.currency" :decimals="companyPlaces" /></dd>

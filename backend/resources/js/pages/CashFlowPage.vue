@@ -48,6 +48,7 @@ import ScenarioPayments from '../components/legal/scenario/ScenarioPayments.vue'
 import TaxPayments from '../components/legal/tax/TaxPayments.vue';
 import UiButton from '../components/UiButton.vue';
 import InBar from '../components/frame/InBar.vue';
+import PageComing from '../components/layout/PageComing.vue';
 import { cashFlow as api } from '../api/endpoints.js';
 import { useFirstFew } from '../composables/useFirstFew.js';
 import { useNarrow } from '../composables/useNarrow.js';
@@ -226,6 +227,7 @@ const facts = computed(() => [
     ...(under.value ? [{ key: 'minimum', label: t('cashFlow.minimumLabel'), metric: plan.value.minimum_cash }] : []),
     { key: 'opening', label: t('cashFlow.openingTitle'), metric: plan.value.opening_cash },
     { key: 'closing', label: t('cashFlow.closing'), metric: plan.value.closing_cash },
+    ...(plan.value.has_assumptions ? [{ key: 'closing_planned', label: t('cashFlow.closingWithAssumptions'), metric: plan.value.closing_cash_with_assumptions }] : []),
     ...(plan.value.has_assumptions ? [{ key: 'planned', label: t('cashFlow.minimumWithAssumptions'), metric: plan.value.minimum_cash_with_assumptions }] : []),
 ]);
 
@@ -299,6 +301,7 @@ watch([horizon, basis, scenario, supposedId, () => filters.currency], () => {
             </template>
         </AlertBanner>
         <ResourceState v-else :resource="statement">
+            <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="bay" :reach="104" @retry="again" /></template>
             <!--
                 Everything below reads figures off the statement, so it is drawn only once there is one. A refused or
                 failed answer is the state block's to say, and a page that reaches into a statement that never arrived

@@ -74,12 +74,12 @@ const kinds = computed(() => Object.entries(SAYS).filter(([kind]) => told(kind))
 
 <style scoped>
 .kinds { display: grid; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
-.kinds__row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-1) var(--space-3); padding-block: var(--space-2); border-block-end: 1px solid var(--border); }
-.kinds__row:last-child { border-block-end: 0; }
+.kinds__row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-1) var(--space-3); padding-block: var(--space-2); }
 .kinds dt { color: var(--text-muted); }
 .kinds dd { margin: 0; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
 .kinds ul { margin: 0; padding: 0; list-style: none; }
 .kinds li { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); }
 .kinds a { color: var(--brand-ink); text-decoration-line: underline; }
+@media (pointer: coarse) { .kinds li { align-items: center; } .kinds a { display: inline-flex; align-items: center; min-block-size: 44px; } }
 .kinds__about { color: var(--text-muted); }
 </style>

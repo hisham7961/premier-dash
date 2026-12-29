@@ -99,6 +99,8 @@ const books = computed(() => found.value.books.map((book) => {
         isOwed: [owed?.modelled, owed?.recorded].filter(isAvailable).slice(0, 1).some(({ value }) => decimalSign(value) > 0),
         way: wayBetween(book, measure),
         restatedIn: isRestated(book) ? book.tax.currency : null,
+        // What the measure that leads counts is said under the page where it has no piece of its own.
+        about: isAvailable(net.difference) ? null : `${net.name}: ${net.about}`,
         rest: rows.filter(({ key }) => !FIRST.includes(key)),
         facts: [
             { key: 'tax', label: t('legal.taxLedger.balances.tax'), text: named(book.tax), isWord: true },
@@ -154,7 +156,7 @@ const accountColumns = computed(() => [
         </Sheet>
       </template>
 
-      <ExplainNotes :notes="[!found.every_book_is_here && t('legal.taxWork.partial'), workedOut]" />
+      <ExplainNotes :notes="[...new Set(books.map(({ says, about }) => says && about)), !found.every_book_is_here && t('legal.taxWork.partial'), workedOut]" />
     </ResourceState>
   </LegalPage>
 </template>

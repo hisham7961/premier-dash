@@ -166,6 +166,15 @@ test('a supply leads back to the document it was read from, for those who may op
 const sold = (classification) => ({ product_id: 9, name: 'Synthetic Cream 50 ml', reference: 'SYN-9', books_type: 'combo', classification });
 const kinds = (rows) => ({ data: rows, meta: { total: rows.length, per_page: 25, current_page: 1, last_page: 1, as_of: '2026-12-22', classified: rows.filter((row) => row.classification).length, ...note } });
 
+test('an entity whose books hold no product is said to have none, and only a search that finds nothing says so', async () => {
+    const path = '/legal/entities/1/crossings/classifications';
+    const none = await read('/classifications', { [path]: kinds([]) });
+    assert.match(none, /No products\./);
+    assert.doesNotMatch(none, /Nothing matches this search|Name or reference/);
+
+    assert.match(await read('/classifications?search=zz', { [path]: kinds([]) }), /Nothing matches this search/);
+});
+
 test('the type in the books is not what something is for tax, and a classification says what it rests on', async () => {
     const path = '/legal/entities/1/crossings/classifications';
     const text = await read('/classifications', { [path]: kinds([sold(null)]) });

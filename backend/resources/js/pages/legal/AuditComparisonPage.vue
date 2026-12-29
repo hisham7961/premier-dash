@@ -11,20 +11,23 @@ import { useRoute } from 'vue-router';
 import AskDialog from '../../components/legal/audit/AskDialog.vue';
 import DataTable from '../../components/DataTable.vue';
 import DutiesByYear from '../../components/legal/audit/DutiesByYear.vue';
+import DutyYears from '../../components/legal/audit/DutyYears.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
-import FigureStrip from '../../components/FigureStrip.vue';
 import FinishRequest from '../../components/legal/audit/FinishRequest.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
+import Gripping from '../../components/layout/Gripping.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import MoneyText from '../../components/MoneyText.vue';
 import NothingFound from '../../components/legal/audit/NothingFound.vue';
-import PageSection from '../../components/PageSection.vue';
+import NoteLine from '../../components/ui/NoteLine.vue';
+import PeriodCells from '../../components/legal/audit/PeriodCells.vue';
 import PeriodFinding from '../../components/legal/audit/PeriodFinding.vue';
 import ReasonList from '../../components/legal/audit/ReasonList.vue';
+import RecordBesideRule from '../../components/legal/audit/RecordBesideRule.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
 import StillGoing from '../../components/legal/audit/StillGoing.vue';
+import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
 import { audit as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
@@ -33,7 +36,7 @@ import { useFollowing, useNamedBooks } from '../../composables/useBooks.js';
 import { useEntityResource, useRecordId } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDate, formatDateRange, formatNumber } from '../../lib/format.js';
-import { byReason, counted, inLanguage, notComparedLine, periodNames, saidByAll, STANDS_TONES, timeLines } from '../../lib/legalAudit.js';
+import { byReason, inLanguage, notComparedLine, periodNames, restOfTax, saidByAll, timeLines } from '../../lib/legalAudit.js';
 import { inOneLine } from '../../lib/legalDuty.js';
 
 /** Said by the periods themselves, each with its reason, under what was not compared. */
@@ -129,6 +132,10 @@ const columns = computed(() => [
         : []),
 ]);
 
+/** Two amounts of one currency for a period can be set beside each other. */
+const isDrawn = computed(() => findings.value.some((row) => row.figures?.tax_recorded !== undefined && row.figures?.tax_estimated !== undefined)
+    && new Set(findings.value.map((row) => row.currency)).size === 1 && (run.value.periods ?? []).length > 0);
+
 /* ── How a tax stood that no finding is about ──────────────────────────────────────────── */
 
 /** A period that was not compared gives its reason where it is listed. What another of its lines lacks is said here. */
@@ -142,16 +149,7 @@ const about = ({ company, jurisdiction }) => (several.value ? inOneLine([company
 const lineOf = (finding) => taxes.value.find(({ period: key, company, jurisdiction }) => finding.affected_periods.includes(key)
     && company?.id === finding.evidence?.[0]?.company_id && jurisdiction?.id === finding.evidence?.[0]?.jurisdiction_id) ?? {};
 
-function restOf(line) {
-    if (line.reason) return line.reason;
-    // A comparison of an earlier version says the same of a tax on record beside nothing.
-    if (line.stands === 'no_tax_came_out' || (line.stands === 'on_record' && line.beside === null)) return { en: t('legal.audit.law.nothingAsked') };
-    if (line.stands !== 'on_record') return null;
-
-    return { en: t(`legal.audit.law.beside.${line.beside}`) };
-}
-
-const rest = computed(() => byReason(taxes.value.map((line) => ({ ...line, reason: restOf(line)?.en, reason_ar: restOf(line)?.ar })).filter(({ reason }) => reason), locale.value)
+const rest = computed(() => byReason(taxes.value.map((line) => ({ ...line, reason: restOfTax(line, t)?.en, reason_ar: restOfTax(line, t)?.ar })).filter(({ reason }) => reason), locale.value)
     .map((group) => ({ ...group, names: group.rows.map((line) => inOneLine([period.value(line.period), about(line)], locale.value)) })));
 
 /* ── What the law of each year asked for ───────────────────────────────────────────────── */
@@ -165,11 +163,6 @@ const standing = computed(() => {
 
     return total;
 });
-const strip = computed(() => ['not_met', 'after_its_day', 'not_settled', 'on_record'].map((state) => ({
-    key: state, label: t(`legal.audit.law.stands.${state}`), metric: counted(standing.value[state] ?? 0), kind: 'count',
-    tone: state === 'on_record' ? null : STANDS_TONES[state],
-})));
-
 /* ── What it reached ───────────────────────────────────────────────────────────────────── */
 
 const notCompared = computed(() => byReason(run.value?.not_checked ?? [], locale.value)
@@ -190,7 +183,6 @@ const keptBack = computed(() => (run.value?.withheld ?? [])
     .map((one) => words(one, 'reason')));
 
 const scope = computed(() => (run.value === null ? [] : [
-    t(`legal.audit.law.subject.${run.value.subject}`),
     t(`legal.audit.law.by.${run.value.period_frequency}`),
     run.value.formation_on_record === null
         ? t('legal.audit.law.noFormation')
@@ -232,24 +224,31 @@ function finished() {
       </StillGoing>
       <RefusalNote :reasons="act.refusals.value" />
 
-      <LeadFigure
-        :label="t(isOfDuties ? 'legal.audit.law.nothingShown' : 'legal.audit.law.lead')"
-        :metric="counted(isOfDuties ? standing.nothing_on_record ?? 0 : counts.examined)"
-        kind="count"
-        :statement="instead"
-      >
-        <template v-if="short && short !== instead" #answer><p class="said">{{ isolateFigures(short) }}</p></template>
-        <p class="days figures">{{ isolateFigures(formatDateRange(run.scope.from, run.scope.to, locale)) }}</p>
-        <ul class="lines figures">
-          <li v-for="line in scope" :key="line">{{ line }}</li>
-        </ul>
-      </LeadFigure>
-      <FigureStrip v-if="isOfDuties && counts.examined > 0" :figures="strip" />
-
-      <p class="standing">{{ t('legal.audit.notAnOpinion') }}</p>
+      <Gripping form="step" :wide="8" :reach="120" :rows="[210, 200]">
+        <template #lead="{ grips }">
+          <Tile rank="lead" :grips="grips" :title="t(isOfDuties ? 'legal.audit.law.nothingShown' : 'legal.audit.law.lead')">
+            <p class="lead big" :class="{ 'lead--words': instead }">{{ instead ?? number(isOfDuties ? standing.nothing_on_record ?? 0 : counts.examined) }}</p>
+            <p v-if="short && short !== instead" class="said">{{ isolateFigures(short) }}</p>
+            <DutyYears v-if="isOfDuties && counts.examined > 0" class="push" :periods="run.periods" :name="period" />
+            <RecordBesideRule v-else-if="isDrawn" class="push" :periods="run.periods" :findings="findings" :name="period" @open="opened = $event" />
+            <PeriodCells v-else class="push" :compared="counts.examined" :left="counts.not_checked" :waits="counts.not_attempted" />
+          </Tile>
+        </template>
+        <template #beside="{ grips }">
+          <Tile hue="sky" :grips="grips" :title="t(`legal.audit.law.subject.${run.subject}`)">
+            <p class="span"><bdi>{{ isolateFigures(formatDateRange(run.scope.from, run.scope.to, locale)) }}</bdi></p>
+            <ul class="lines"><li v-for="line in scope" :key="line">{{ line }}</li></ul>
+          </Tile>
+        </template>
+        <Tile v-if="notCompared.length > 0 && notCompared.length < 3" :title="t('legal.audit.law.notComparedTitle')">
+          <NoteLine :notes="[t('legal.audit.notMadeBody')]" />
+          <ReasonList :groups="notCompared" />
+        </Tile>
+      </Gripping>
 
       <DutiesByYear v-if="isOfDuties" :run="run" :entity="entityId" @finding="opened = $event" />
-      <PageSection v-else-if="counts.examined > 0 || findings.length > 0" :title="t('legal.audit.found')" :subtitle="isolateFigures(overAll)" framed>
+      <Tile v-else-if="counts.examined > 0 || findings.length > 0" :title="t('legal.audit.found')">
+        <NoteLine v-if="overAll" :notes="[isolateFigures(overAll)]" />
         <NothingFound v-if="findings.length === 0" :text="t('legal.audit.law.foundNone')" />
         <DataTable v-else :columns="columns" :rows="findings">
           <template #cell-period="{ row }">
@@ -262,16 +261,19 @@ function finished() {
             <template v-else>—</template>
           </template>
         </DataTable>
-      </PageSection>
+      </Tile>
 
-      <PageSection v-if="rest.length > 0" :title="t('legal.audit.law.rest')" :subtitle="t('legal.audit.law.restNote')">
+      <Tile v-if="rest.length > 0" :title="t('legal.audit.law.rest')">
+        <NoteLine :notes="[t('legal.audit.law.restNote')]" />
         <ReasonList :groups="rest" />
-      </PageSection>
+      </Tile>
       <ListNotes :notes="keptBack" />
 
-      <PageSection v-if="notCompared.length > 0" :title="t('legal.audit.law.notComparedTitle')" :subtitle="t('legal.audit.notMadeBody')">
+      <Tile v-if="notCompared.length > 2" :title="t('legal.audit.law.notComparedTitle')">
+        <NoteLine :notes="[t('legal.audit.notMadeBody')]" />
         <ReasonList :groups="notCompared" />
-      </PageSection>
+      </Tile>
+      <p class="standing">{{ t('legal.audit.notAnOpinion') }}</p>
 
       <ExplainNotes
         :title="t('legal.audit.about')"
@@ -305,10 +307,13 @@ function finished() {
 </template>
 
 <style scoped>
-.said { margin: var(--space-2) 0 0; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text-muted); }
-.days { margin: 0 0 var(--space-1); font-size: var(--type-2); font-weight: 500; color: var(--text); }
-.lines { margin: 0; padding: 0; list-style: none; }
-.standing { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.open { padding: 0; font: inherit; font-weight: 500; text-align: start; color: var(--brand-ink); background: none; border: 0; cursor: pointer; }
-.about { display: block; font-size: var(--type-0); font-weight: 400; color: var(--text-muted); }
+.lead { margin: 0; font-size: var(--type-7); line-height: var(--leading-tight); }
+.lead--words { font-size: clamp(28px, 3vw, var(--type-5)); line-height: var(--leading-head); }
+.said { margin: var(--space-2) 0 0; font-size: var(--type-2); line-height: var(--leading-body); }
+.push { margin-block-start: auto; padding-block-start: var(--space-5); }
+.span { margin: 0 0 var(--space-2); font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.lines { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
+.standing { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.open { min-block-size: var(--reach); padding: 0; font: inherit; font-weight: var(--weight-name); text-align: start; color: var(--text); text-decoration: underline; text-decoration-color: var(--rest-lit); text-underline-offset: 4px; background: none; border: 0; cursor: pointer; }
+.about { display: block; font-size: var(--type-0); font-weight: var(--weight-text); color: var(--text-3); }
 </style>

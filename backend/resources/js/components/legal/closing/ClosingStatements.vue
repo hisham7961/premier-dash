@@ -6,7 +6,7 @@
 import { computed } from 'vue';
 import DataTable from '../../DataTable.vue';
 import FigureValue from '../../FigureValue.vue';
-import PageSection from '../../PageSection.vue';
+import Tile from '../../layout/Tile.vue';
 import { inLocale } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
 import { isAvailable } from '../../../lib/metric.js';
@@ -41,7 +41,7 @@ const columns = computed(() => [
 </script>
 
 <template>
-  <PageSection :title="t('legal.closing.statements.title')">
+  <Tile :title="t('legal.closing.statements.title')" :wide="12">
     <p v-if="statements.state !== 'ok'" class="quiet">{{ words(statements, 'reason') }}</p>
     <p v-else-if="rows.length === 0" class="quiet">{{ t('legal.closing.bank.none') }}</p>
     <div v-else class="framed">
@@ -55,7 +55,7 @@ const columns = computed(() => [
         <template #cell-arose="{ value }"><FigureValue v-if="value" :metric="value" /><template v-else>—</template></template>
       </DataTable>
     </div>
-  </PageSection>
+  </Tile>
 </template>
 
 <style scoped>

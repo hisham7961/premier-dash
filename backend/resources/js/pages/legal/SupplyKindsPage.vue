@@ -16,6 +16,7 @@ import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import NoteLine from '../../components/ui/NoteLine.vue';
+import NothingYet from '../../components/legal/NothingYet.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import SearchField from '../../components/legal/SearchField.vue';
 import Sheet from '../../components/layout/Sheet.vue';
@@ -103,7 +104,8 @@ const { columns, same, isUsual } = useQuietColumns(() => [
       </LeadArea>
       <NoteLine marked :notes="[t('legal.crossBorder.kinds.note')]" />
 
-      <Sheet :title="t('legal.crossBorder.kinds.title')">
+      <NothingYet v-if="everything === 0" :text="t('products.empty')" />
+      <Sheet v-else :title="t('legal.crossBorder.kinds.title')">
         <SheetPart>
           <FilterBar>
             <SearchField id="kinds-search" :model-value="query.search" :label="t('app.search')" :placeholder="t('legal.crossBorder.kinds.search')" @update:model-value="setFilter('search', $event)" />
@@ -158,7 +160,7 @@ const { columns, same, isUsual } = useQuietColumns(() => [
 /* On a phone the one act of a row that has no kind stands beside its name, and the row is as high as the name. */
 @media (max-width: 640px) {
     :deep(tr:has(.acts--one)) { position: relative; min-block-size: 64px; }
-    :deep(tr:has(.acts--one) > :first-child) { padding-inline-end: 6rem; }
+    :deep(tr:has(.acts--one) > :first-child) { padding-inline-end: calc(var(--space-7) * 2); }
     :deep(td:has(.acts--one)) { position: absolute; inset-block-start: var(--space-3); inset-inline-end: 0; inline-size: auto; padding: 0; }
 }
 </style>
