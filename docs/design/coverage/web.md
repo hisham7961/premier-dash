@@ -7,9 +7,9 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Pages | 428 | 0 | 428 | 0 |
 | Rows of tabs | 87 | 30 | 65 | 0 |
 | Dialogs and forms over a page | 711 | 0 | 339 | 0 |
-| Questions before an act | 153 | 11 | 83 | 0 |
+| Questions before an act | 153 | 9 | 82 | 0 |
 | Forms in a page | 58 | 21 | 36 | 0 |
-| Filters and searches | 140 | 53 | 106 | 0 |
+| Filters and searches | 140 | 47 | 106 | 0 |
 | Side panels | 40 | 0 | 34 | 0 |
 | Steps and wizards | 30 | 0 | 16 | 0 |
 | Outside pages | 19 | 0 | 19 | 0 |
@@ -18,21 +18,21 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Kinds of file | 9 | 0 | 9 | 0 |
 | Letters and notices | 4 | 0 | 4 | 0 |
 | Phone screens | 0 | 455 | 455 | 0 |
-| Phone sheets | 0 | 195 | 106 | 0 |
+| Phone sheets | 0 | 196 | 106 | 0 |
 | Phone pickers | 0 | 5 | 3 | 0 |
-| Parts | 1357 | 845 | 1532 | 0 |
+| Parts | 1357 | 850 | 1539 | 0 |
 | Tables | 34 | 0 | 23 | 0 |
 | Drawings | 16 | 10 | 24 | 0 |
-| All | 3124 | 1625 | 3320 | 0 |
+| All | 3124 | 1623 | 3326 | 0 |
 
 15 that the release before had and this one has not.
 
 | Center | Web | Phone | Parts | Open lines |
 |---|--:|--:|--:|--:|
 | Entrance (`entrance`) | 33 | 16 | 18 | 52 |
-| Dashboard and analysis (`dashboard`) | 35 | 36 | 152 | 160 |
-| Forecasts and planning (`forecasts`) | 14 | 4 | 9 | 11 |
-| Finance (`finance`) | 55 | 26 | 47 | 78 |
+| Dashboard and analysis (`dashboard`) | 35 | 34 | 153 | 166 |
+| Forecasts and planning (`forecasts`) | 14 | 4 | 10 | 11 |
+| Finance (`finance`) | 55 | 21 | 50 | 79 |
 | Treasury (`treasury`) | 10 | 2 | 13 | 6 |
 | Sales (`sales`) | 7 | 2 | 6 | 6 |
 | Customers (`customers`) | 8 | 2 | 4 | 4 |
@@ -42,10 +42,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Legal: audit and closing (`closing`) | 43 | 31 | 81 | 84 |
 | Legal and compliance (`legal`) | 582 | 291 | 670 | 791 |
 | Strategy (`strategy`) | 77 | 124 | 130 | 286 |
-| AI workforce and virtual office (`workforce`) | 73 | 108 | 146 | 250 |
+| AI workforce and virtual office (`workforce`) | 73 | 108 | 147 | 250 |
 | Enterprise center (V7) (`enterprise`) | 211 | 72 | 101 | 228 |
 | Settings and administration (`settings`) | 78 | 38 | 45 | 52 |
-| Between the centers (`shared`) | 462 | 1 | 816 | 1283 |
+| Between the centers (`shared`) | 462 | 1 | 815 | 1282 |
 
 ## Entrance (30 lines, 4 surfaces within them)
 
@@ -154,25 +154,25 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| ····· | `web:consolidation.line` | T5 Record | `/finance/consolidation/:group/reports/:report/lines/:line` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:consolidation.line` | T5 Record | `/finance/consolidation/:group/reports/:report/lines/:line` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:GroupLinePage` | filter | in it | |
-| ····· | `web:consolidation.part` | T5 Record | `/finance/consolidation/:group/reports/:report/parts/:part` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:consolidation.part` | T5 Record | `/finance/consolidation/:group/reports/:report/parts/:part` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:consolidation.report` | T6 Paper | `/finance/consolidation/:group/reports/:report` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:ReportStatement.shown`*, `tabs:GroupReportPage.view` | tabs | in it | |
 | | `dialog:consolidation.report.save` | dialog | in it | |
 | | `part:consolidation/LineParts`*, `part:consolidation/ReportAgreement`, `part:consolidation/ReportBasis`, `part:consolidation/ReportCompanies`, `part:consolidation/ReportLead`*, `part:consolidation/ReportStatement`* | part | in it | |
-| ····· | `web:consolidation.entry` | T5 Record | `/finance/consolidation/:group/entries/:paper` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:consolidation.structure` | T13 Structure | `/finance/consolidation/:group/structures/:paper` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:consolidation.policy` | T9 Settings | `/finance/consolidation/:group/policies/:paper` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:consolidation.chart` | T13 Structure | `/finance/consolidation/:group/charts/:paper` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:consolidation.entry` | T5 Record | `/finance/consolidation/:group/entries/:paper` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:consolidation.structure` | T13 Structure | `/finance/consolidation/:group/structures/:paper` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:consolidation.policy` | T9 Settings | `/finance/consolidation/:group/policies/:paper` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:consolidation.chart` | T13 Structure | `/finance/consolidation/:group/charts/:paper` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:consolidation.reports` | T6 Paper | `/finance/consolidation/:group/reports` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:GroupReportsPage.filters.kind` | tabs | in it | |
 | ····· | `web:consolidation.matches` | T3 Register | `/finance/consolidation/:group/matches` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:GroupMatchesPage.state` | tabs | in it | |
 | | `dialog:consolidation.contacts.settleTitle`, `dialog:consolidation.matches.verifyTitle`*, `dialog:consolidation.matches.refuseTitle`*, `dialog:consolidation.matches.findTitle` | dialog | in it | |
 | | `part:consolidation/GroupContacts`, `part:consolidation/LoneDocuments`, `part:consolidation/MatchReading`* | part | in it | |
-| ····· | `web:consolidation.entries` | T3 Register | `/finance/consolidation/:group/entries` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:consolidation.structures` | T13 Structure | `/finance/consolidation/:group/structures` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:consolidation.entries` | T3 Register | `/finance/consolidation/:group/entries` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:consolidation.structures` | T13 Structure | `/finance/consolidation/:group/structures` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:consolidation.policies` | T9 Settings | `/finance/consolidation/:group/policies` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:consolidation.charts` | T13 Structure | `/finance/consolidation/:group/charts` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:consolidation.group` | T1 Command view | `/finance/consolidation/:group` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -184,10 +184,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `part:accounts/KindLead`* | part | in it | |
 | r···· | `web:consolidation` | T3 Register | `/finance/consolidation` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:consolidation.groups.new` | dialog | in it | |
-| ····· | `web:invoice` | T5 Record | `/invoices/:id` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:finance` | T2 Analysis | `/finance` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:invoice` | T5 Record | `/invoices/:id` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:finance` | T2 Analysis | `/finance` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `part:charts/Statement`*, `part:marks/Ages`*, `part:marks/Course`* | part | in it | |
-| ····· | `web:invoices` | T3 Register | `/invoices` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:invoices` | T3 Register | `/invoices` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:InvoicesPage` | filter | in it | |
 | ·s··· | `dialog:consolidation.chart.changeTitle` | dialog | components/consolidation/ChartPaper.vue, on 7 pages |  |
 | ·s··· | `dialog:consolidation.chart.removeTitle` | question | components/consolidation/ChartPaper.vue, on 7 pages |  |
@@ -206,14 +206,14 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ·s··· | `dialog:consolidation.paper.approveTitle` | dialog | pages/consolidation/PaperPage.vue, on 4 pages |  |
 | ·s··· | `dialog:consolidation.paper.refuseTitle` | dialog | pages/consolidation/PaperPage.vue, on 4 pages |  |
 | ·s··· | `dialog:consolidation.paper.dropTitle` | question | pages/consolidation/PaperPage.vue, on 4 pages, not reached: no press led to it |  |
-| ·s··· | `filter:ChartPlacings` | filter | components/consolidation/ChartPlacings.vue, on 7 pages |  |
+| rs··· | `filter:ChartPlacings` | filter | components/consolidation/ChartPlacings.vue, on 7 pages |  |
 | rs··· | `file:Report.export` | file | `/api/v1/finance/consolidation/groups/{group}/reports/{run}/export` |  |
 
 ## Treasury (3 lines, 14 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| ····· | `web:payment` | T5 Record | `/payments/:id` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:payment` | T5 Record | `/payments/:id` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:cash-flow` | T2 Analysis | `/cash-flow` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:CashFlowPage.horizon`, `tabs:CashFlowPage.basis`, `tabs:CashFlowPage.scenario`, `tabs:CashFlowPage.every` | tabs | in it | |
 | | `dialog:cashFlow.planned.takeOut`* | question | in it | |
@@ -358,7 +358,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:legal.change.correct`, `dialog:legal.change.ask`*, `dialog:legal.change.accept`*, `dialog:legal.change.refuse`*, `dialog:legal.change.recordNew`, `dialog:legal.change.propose`, `dialog:legal.change.followOf`, `dialog:legal.change.leaveOf` | dialog | in it | |
 | | `panel:ChangePage` | panel | in it | |
 | | `part:legal/source/ChangeReading`, `part:legal/source/WhatToDo`, `part:legal/source/WhomItConcerns` | part | in it | |
-| ····j | `web:legal.taxWorking` | T5 Record | `/legal/tax-position/workings/:working`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
+| r···j | `web:legal.taxWorking` | T5 Record | `/legal/tax-position/workings/:working`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | ····· | `web:legal.scenarioCompare` | T8 Workbench | `/legal/simulator/compare/:scenarios([\d,]+)` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | ···k· | `web:legal.review` | T5 Record | `/legal/workspace/reviews/:review` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `steps:ReviewPage` | steps | in it | |
@@ -423,7 +423,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `part:legal/tax/KeptWorkings`*, `part:legal/tax/WorkingHeld`* | part | in it | |
 | ····j | `web:legal.taxAlternatives` | T8 Workbench | `/legal/tax-position/alternatives` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `part:legal/tax/ReliefOffer`* | part | in it | |
-| ····j | `web:legal.withholding` | T3 Register | `/legal/other-taxes/withholding` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
+| r···j | `web:legal.withholding` | T3 Register | `/legal/other-taxes/withholding` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | ····j | `web:legal.taxStanding` | T2 Analysis | `/legal/tax-registrations/standing` | loading, error, forbidden, offline, old, off, sending, done, refused, waiting |
 | | `part:legal/tax/QuestionsAsked`* | part | in it | |
 | ····j | `web:legal.taxMatters` | T3 Register | `/legal/tax-registrations/matters` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
@@ -454,7 +454,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `part:legal/crossBorder/LinkRows`*, `part:legal/crossBorder/PartyPlates`* | part | in it | |
 | ····· | `web:legal.agreements` | T3 Register | `/legal/cross-border/agreements` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `part:legal/crossBorder/AgreementPlates`*, `part:legal/crossBorder/LacksBars`* | part | in it | |
-| ····j | `web:legal.transfer-pricing` | T3 Register | `/legal/cross-border/transfer-pricing` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···j | `web:legal.transfer-pricing` | T3 Register | `/legal/cross-border/transfer-pricing` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | ····· | `web:legal.entities-compared` | T10 Comparison | `/legal/cross-border/entities` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `part:legal/crossBorder/EntityColumns`, `part:legal/crossBorder/OpenByEntity`* | part | in it | |
 | ····j | `web:legal.treaties` | T3 Register | `/legal/cross-border/treaties` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
@@ -475,8 +475,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····j | `web:legal.filing.adjustments` | T3 Register | `/legal/filings/adjustments` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `dialog:legal.filing.adjustments.places.recordOf`*, `dialog:legal.filing.adjustments.places.correctOf`*, `dialog:legal.filing.adjustments.places.takeOutOf`*, `dialog:legal.filing.adjustments.*.record`*, `dialog:legal.filing.adjustments.takeOut`* | dialog | in it | |
 | | `part:legal/filings/EitherWay`*, `part:legal/filings/PlacesOfProfit`* | part | in it | |
-| ····j | `web:legal.filing.forms` | T3 Register | `/legal/filings/forms` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
-| ····j | `web:legal.filing.taxonomies` | T3 Register | `/legal/filings/taxonomies` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···j | `web:legal.filing.forms` | T3 Register | `/legal/filings/forms` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···j | `web:legal.filing.taxonomies` | T3 Register | `/legal/filings/taxonomies` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | ····j | `web:legal.filing.connections` | T3 Register | `/legal/filings/connections` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `dialog:legal.filing.connections.add`, `dialog:legal.filing.connections.verify`* | dialog | in it | |
 | | `dialog:legal.filing.connections.allow`, `dialog:legal.filing.connections.remove` | question | in it | |
@@ -599,7 +599,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `part:legal/tax/ReturnLines`* | part | in it | |
 | ····j | `web:legal.taxPosition` | T2 Analysis | `/legal/tax-position` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `part:layout/Strip`*, `part:legal/tax/SalesByKind`*, `part:legal/tax/SalesTaxedAbroad`, `part:legal/tax/TaxAbroad`, `part:legal/tax/TaxReports`, `part:legal/tax/WhatIsMissing`* | part | in it | |
-| ····j | `web:legal.otherTaxes` | T2 Analysis | `/legal/other-taxes` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···j | `web:legal.otherTaxes` | T2 Analysis | `/legal/other-taxes` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | ····j | `web:legal.taxLedger` | T3 Register | `/legal/tax-ledger` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `dialog:legal.taxLedger.pay.recordOf`, `dialog:legal.taxLedger.pay.takeBack`*, `dialog:legal.taxLedger.pay.addProof`, `dialog:legal.taxLedger.event.recordOf`, `dialog:legal.taxLedger.event.takeBack`, `dialog:legal.taxLedger.refund.record`, `dialog:legal.taxLedger.refund.step`, `dialog:legal.taxLedger.entry.name`*, `dialog:legal.taxLedger.entry.addPaper`*, `dialog:legal.taxLedger.entry.forget`* | dialog | in it | |
 | | `steps:TaxAskedBack`* | steps | in it | |
@@ -802,7 +802,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
 | ····· | `web:strategy.site` | T5 Record | `/strategy/sources/sites/:host` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:strategy.readPage` | T5 Record | `/strategy/sources/pages/:page` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:strategy.readPage` | T5 Record | `/strategy/sources/pages/:page` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:strategy.run` | T5 Record | `/strategy/research/runs/:run` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.portfolioRecord` | T5 Record | `/strategy/portfolio/records/:record` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r·wk· | `web:strategy.request` | T5 Record | `/strategy/decisions/requests/:request` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -810,11 +810,11 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:strategy.portfolioCapital` | T3 Register | `/strategy/portfolio/capital` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.portfolioRecords` | T3 Register | `/strategy/portfolio/records` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:strategy.brand` | T5 Record | `/strategy/brands/:brand` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:strategy.find` | T5 Record | `/strategy/finds/:find` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:strategy.watchlist` | T5 Record | `/strategy/watchlists/:watchlist` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:strategy.find` | T5 Record | `/strategy/finds/:find` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:strategy.watchlist` | T5 Record | `/strategy/watchlists/:watchlist` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:strategy.watched` | T5 Record | `/strategy/watched/:item` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:strategy.presenceSite` | T5 Record | `/strategy/presence/:site` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:strategy.rival` | T5 Record | `/strategy/competitors/:party` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:strategy.presenceSite` | T5 Record | `/strategy/presence/:site` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:strategy.rival` | T5 Record | `/strategy/competitors/:party` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.entry` | T5 Record | `/strategy/expansion/:entry` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.market` | T5 Record | `/strategy/markets/:market` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.partner` | T5 Record | `/strategy/partners/:party` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -825,32 +825,32 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···· | `web:strategy.plan` | T5 Record | `/strategy/plans/:plan` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.analysis` | T5 Record | `/strategy/analyses/:analysis` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.capitalOption` | T5 Record | `/strategy/capital-options/:option` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:strategy.boardSession` | T5 Record | `/strategy/war-room/:session` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:strategy.decision` | T5 Record | `/strategy/decisions/:decision` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ···k· | `web:strategy.brief` | T6 Paper | `/strategy/briefings/:brief` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:strategy.boardSession` | T5 Record | `/strategy/war-room/:session` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:strategy.decision` | T5 Record | `/strategy/decisions/:decision` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r··k· | `web:strategy.brief` | T6 Paper | `/strategy/briefings/:brief` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:strategy.settings` | T9 Settings | `/strategy/settings` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:strategy.sources` | T3 Register | `/strategy/sources` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:strategy.budget` | T3 Register | `/strategy/budget` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:strategy.sources` | T3 Register | `/strategy/sources` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:strategy.budget` | T3 Register | `/strategy/budget` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:strategy.onboarding` | T7 Form and steps | `/strategy/onboarding` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:strategy.knowledge` | T3 Register | `/strategy/knowledge` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:strategy.assets` | T3 Register | `/strategy/assets` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:strategy.brands` | T3 Register | `/strategy/brands` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:strategy.coverage` | T3 Register | `/strategy/coverage` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:strategy.research` | T3 Register | `/strategy/research` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:strategy.finds` | T4 Work queue | `/strategy/finds` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:strategy.knowledge` | T3 Register | `/strategy/knowledge` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:strategy.assets` | T3 Register | `/strategy/assets` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:strategy.brands` | T3 Register | `/strategy/brands` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:strategy.coverage` | T3 Register | `/strategy/coverage` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:strategy.research` | T3 Register | `/strategy/research` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:strategy.finds` | T4 Work queue | `/strategy/finds` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:strategy.exclusions` | T3 Register | `/strategy/exclusions` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
-| ····· | `web:strategy.watchlists` | T3 Register | `/strategy/watchlists` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:strategy.presence` | T3 Register | `/strategy/presence` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:strategy.channels` | T3 Register | `/strategy/channels` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:strategy.reputation` | T2 Analysis | `/strategy/reputation` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ··w·· | `web:strategy.brandScore` | T2 Analysis | `/strategy/brand-score` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ··w·· | `web:strategy.presenceAdvice` | T3 Register | `/strategy/presence-advice` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:strategy.rivals` | T3 Register | `/strategy/competitors` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:strategy.rivalsCompare` | T10 Comparison | `/strategy/comparisons` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:strategy.rivalsChanges` | T3 Register | `/strategy/changes` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:strategy.watchlists` | T3 Register | `/strategy/watchlists` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:strategy.presence` | T3 Register | `/strategy/presence` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:strategy.channels` | T3 Register | `/strategy/channels` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:strategy.reputation` | T2 Analysis | `/strategy/reputation` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r·w·· | `web:strategy.brandScore` | T2 Analysis | `/strategy/brand-score` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r·w·· | `web:strategy.presenceAdvice` | T3 Register | `/strategy/presence-advice` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:strategy.rivals` | T3 Register | `/strategy/competitors` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:strategy.rivalsCompare` | T10 Comparison | `/strategy/comparisons` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:strategy.rivalsChanges` | T3 Register | `/strategy/changes` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.expansion` | T3 Register | `/strategy/expansion` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.markets` | T3 Register | `/strategy/markets` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:strategy.gaps` | T3 Register | `/strategy/gaps` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:strategy.gaps` | T3 Register | `/strategy/gaps` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.partners` | T3 Register | `/strategy/partners` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.opportunities` | T3 Register | `/strategy/pipeline` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.papers` | T6 Paper | `/strategy/papers` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -858,7 +858,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:strategy.incidents` | T4 Work queue | `/strategy/incidents` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.forecasts` | T3 Register | `/strategy/forecasts` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.remedies` | T3 Register | `/strategy/remediation` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ···k· | `web:strategy.health` | T3 Register | `/strategy/health` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r··k· | `web:strategy.health` | T3 Register | `/strategy/health` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:strategy.plans` | T3 Register | `/strategy/plans` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r··k· | `web:strategy.objectives` | T3 Register | `/strategy/objectives` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.initiatives` | T3 Register | `/strategy/initiatives` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -867,13 +867,13 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:strategy.portfolio` | T2 Analysis | `/strategy/portfolio` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:strategy.warRoom` | T4 Work queue | `/strategy/war-room` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:strategy.decisions` | T4 Work queue | `/strategy/decisions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:strategy.accountability` | T4 Work queue | `/strategy/accountability` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:strategy.briefing` | T6 Paper | `/strategy/briefing` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:strategy.office` | T3 Register | `/strategy/office` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:strategy.accountability` | T4 Work queue | `/strategy/accountability` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:strategy.briefing` | T6 Paper | `/strategy/briefing` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:strategy.office` | T3 Register | `/strategy/office` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:strategy.briefings` | T6 Paper | `/strategy/briefings` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r··k· | `web:strategy.workspace` | T4 Work queue | `/strategy/workspace` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:strategy.officer` | T11 Conversation | `/strategy/officer` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:strategy.tower` | T1 Command view | `/strategy` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:strategy.tower` | T1 Command view | `/strategy` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `file:Paper.export` | file | `/api/v1/strategy/companies/{entity}/opportunities/papers/{paper}/versions/{version}/export` |  |
 | ····· | `file:Channel.exports` | file | `/api/v1/strategy/companies/{entity}/presence/channels/{place}/exports` |  |
 | ····· | `file:Channel.bring` | file | `/api/v1/strategy/companies/{entity}/presence/channels/{place}/exports` |  |
@@ -885,10 +885,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 |---|---|---|---|---|
 | r···· | `web:workforce.studio.preview` | T8 Workbench | `/workforce/studio/versions/:version/preview` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:workforce.studio.compare` | T8 Workbench | `/workforce/studio/versions/:version/compare` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:workforce.studio.template` | T8 Workbench | `/workforce/studio/templates/:template` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:workforce.studio.version` | T8 Workbench | `/workforce/studio/versions/:version` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:workforce.academyEmployee` | T5 Record | `/workforce/academy/employees/:deployment` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:workforce.trial` | T8 Workbench | `/workforce/academy/trials/:trial` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:workforce.studio.template` | T8 Workbench | `/workforce/studio/templates/:template` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:workforce.studio.version` | T8 Workbench | `/workforce/studio/versions/:version` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:workforce.academyEmployee` | T5 Record | `/workforce/academy/employees/:deployment` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:workforce.trial` | T8 Workbench | `/workforce/academy/trials/:trial` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:workforce.material` | T5 Record | `/workforce/academy/materials/:material` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.quality.item` | T5 Record | `/workforce/quality/reviews/:review` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:workforce.studio.new` | T8 Workbench | `/workforce/studio/new` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -897,7 +897,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···· | `web:workforce.materials` | T3 Register | `/workforce/academy/materials` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:workforce.exercises` | T3 Register | `/workforce/academy/exercises` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:workforce.feedback` | T3 Register | `/workforce/academy/feedback` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:workforce.rooms.arrange` | T14 Virtual office | `/workforce/rooms/arrange` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:workforce.rooms.arrange` | T14 Virtual office | `/workforce/rooms/arrange` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:workforce.rooms.versions` | T13 Structure | `/workforce/rooms/versions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.costs.budgets` | T3 Register | `/workforce/costs/budgets` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.costs.lines` | T3 Register | `/workforce/costs/lines` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -915,7 +915,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:workforce.schedules.item` | T12 Calendar and timeline | `/workforce/schedules/:schedule` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ···k· | `web:workforce.meetings.one` | T11 Conversation | `/workforce/meetings/:meeting` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ···k· | `web:workforce.messages.one` | T11 Conversation | `/workforce/messages/:message` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:workforce.lesson` | T5 Record | `/workforce/lessons/:lesson` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:workforce.lesson` | T5 Record | `/workforce/lessons/:lesson` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.memoryItem` | T5 Record | `/workforce/memory/:knowledge` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.projects.item` | T5 Record | `/workforce/projects/:project` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.approvals.one` | T5 Record | `/workforce/approvals/:approval` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -927,7 +927,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ···k· | `web:workforce.people` | T3 Register | `/workforce/people` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ···k· | `web:workforce.mine` | T4 Work queue | `/workforce/my-work` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:workforce.studio` | T8 Workbench | `/workforce/studio` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:workforce.skills` | T3 Register | `/workforce/skills` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:workforce.skills` | T3 Register | `/workforce/skills` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ···k· | `web:workforce.work` | T4 Work queue | `/workforce/work` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ···k· | `web:workforce.results` | T3 Register | `/workforce/results` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ···k· | `web:workforce.tower` | T1 Command view | `/workforce/tower` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -937,14 +937,14 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ···k· | `web:workforce.meetings` | T11 Conversation | `/workforce/meetings` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.assistant` | T11 Conversation | `/workforce/assistant` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ···k· | `web:workforce.messages` | T11 Conversation | `/workforce/messages` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:workforce.academy` | T3 Register | `/workforce/academy` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:workforce.lessons` | T3 Register | `/workforce/lessons` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:workforce.academy` | T3 Register | `/workforce/academy` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:workforce.lessons` | T3 Register | `/workforce/lessons` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.memory` | T3 Register | `/workforce/memory` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.preferences` | T9 Settings | `/workforce/preferences` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.publicKnowledge` | T3 Register | `/workforce/public-knowledge` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ···k· | `web:workforce.ask` | T11 Conversation | `/workforce/ask` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.projects` | T3 Register | `/workforce/projects` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:workforce.rooms` | T13 Structure | `/workforce/rooms` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:workforce.rooms` | T13 Structure | `/workforce/rooms` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:workforce.look` | T3 Register | `/workforce/my-look` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.costs` | T2 Analysis | `/workforce/costs` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:workforce.approvals` | T4 Work queue | `/workforce/approvals` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -997,7 +997,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:PlanPage.seenTitle`* | dialog | in it | |
 | r···· | `web:enterprise.alert` | T5 Record | `/enterprise/tower/alerts/:alert([a-z][a-z._]*-\d+)` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.tower.putOff`, `dialog:enterprise.tower.close`* | dialog | in it | |
-| ····· | `web:enterprise.request` | T5 Record | `/enterprise/tower/requests/:request`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:enterprise.request` | T5 Record | `/enterprise/tower/requests/:request`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:enterprise.conflict` | T5 Record | `/enterprise/questions/conflicts/:conflict`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `dialog:enterprise.trust.answerTitle`* | dialog | in it | |
 | ····· | `web:enterprise.file` | T5 Record | `/enterprise/integrations/files/:id`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -1070,13 +1070,13 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:AgreementPage.endTitle`*, `dialog:AgreementPage.creditTitle@AgreementPage`*, `dialog:AgreementPage.creditTitle@AgreementPage~2`* | dialog | in it | |
 | | `part:enterprise/terms/OnePeriod`*, `part:enterprise/terms/ThePassage`*, `part:enterprise/terms/WhatItSaysInNumbers`* | part | in it | |
 | ····· | `web:enterprise.integrations` | T2 Analysis | `/enterprise/integrations` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
-| ····· | `web:enterprise.data` | T2 Analysis | `/enterprise/data` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
+| r···· | `web:enterprise.data` | T2 Analysis | `/enterprise/data` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
 | ····· | `web:enterprise.marketing` | T2 Analysis | `/enterprise/marketing` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
 | ····· | `web:enterprise.commerce` | T2 Analysis | `/enterprise/commerce` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
-| ····· | `web:enterprise.treasury` | T2 Analysis | `/enterprise/treasury` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
+| r···· | `web:enterprise.treasury` | T2 Analysis | `/enterprise/treasury` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
 | ····· | `web:enterprise.supply` | T2 Analysis | `/enterprise/supply` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
 | ····· | `web:enterprise.technology` | T2 Analysis | `/enterprise/technology` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
-| ····· | `web:enterprise.excellence` | T2 Analysis | `/enterprise/excellence` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
+| r···· | `web:enterprise.excellence` | T2 Analysis | `/enterprise/excellence` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
 | r···· | `web:enterprise.settings` | T9 Settings | `/enterprise/settings` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:enterprise.events` | T3 Register | `/enterprise/events` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `part:enterprise/hub/HubHealth` | part | in it | |
@@ -1100,7 +1100,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:enterprise.authority` | T13 Structure | `/enterprise/authority` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.trust.changeTitle`, `dialog:enterprise.trust.askTitle`, `dialog:enterprise.trust.expect` | dialog | in it | |
 | | `part:enterprise/trust/BeforeAfter`* | part | in it | |
-| ····· | `web:enterprise` | T1 Command view | `/enterprise` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
+| r···· | `web:enterprise` | T1 Command view | `/enterprise` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
 | ····· | `dialog:reports.scheduleTitle@PlanAView` | dialog | components/enterprise/PlanAView.vue, on 9 pages |  |
 | ····· | `dialog:enterprise.center.refused.play` | question | components/enterprise/connect/RefusedList.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `dialog:enterprise.center.refused.leaveTitle` | dialog | components/enterprise/connect/RefusedList.vue, on 2 pages, not reached: no press led to it |  |

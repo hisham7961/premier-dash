@@ -52,9 +52,12 @@ export function needs(line, { done = {}, proven = {}, hash = null, within = [], 
     if (line.gone) return done.joined?.into && String(done.joined.why ?? '').length >= ENOUGH ? [] : ['it was there before the redesign and is not there now: say in `joined` where it went and why'];
     const open = [];
 
-    /* The Control Room alone: no reason closes a line that still has something of the other two directions. */
-    for (const [what, all] of Map.groupBy(borrowed, ({ what }) => what)) open.push(`rethought: ${BORROWED[what]} is in it, which is not of the Control Room: ${[...new Set(all.map(({ at }) => at))].slice(0, 3).join(', ')}${all.length > 3 ? ` and ${all.length - 3} more` : ''}`);
-    for (const [what, times] of Object.entries(proven.borrowed ?? {})) if (times > 0 && !borrowed.some((one) => one.what === what)) open.push(`rethought: ${BORROWED[what]} came out on it when it was drawn, ${times} times`);
+    /*
+     * The look the owner settled on 28 December at 21:43 takes in the best shapes of the other two directions: the current
+     * of the money is drawn, a statement may be ruled like a ledger, a heading may say the finding, each where it serves its
+     * page. So none of the three holds a line open by itself. They are still counted (`borrowed`, `coverage/borrowed.md`),
+     * for whoever judges: one that serves the page stays, one that was merely left over goes back with the page.
+     */
 
     const excused = (what) => (done.exceptions ?? []).some((one) => plain(one.what) === plain(what) && String(one.why ?? '').length >= ENOUGH);
 
@@ -356,7 +359,7 @@ function stillBorrowed(all, center = null) {
     }
     const places = new Map();
     for (const { borrowed } of has) for (const one of borrowed) { const key = `${one.what} ${one.at}`; places.set(key, { ...one, lines: (places.get(key)?.lines ?? 0) + 1 }); }
-    const rows = ['# What is left of the other two directions', '', 'Written by `node docs/design/coverage.mjs`. The design is the Control Room alone (`SYSTEM.md`, 28 December): a surface that still has one of these three is not finished, whatever else is written about it, and no exception closes it. `node docs/design/coverage.mjs --borrowed=CENTER` says for each surface every place.', '',
+    const rows = ['# Where the shapes of the other two directions stand', '', 'Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.md`, 28 December, 21:43) takes these three in where they serve a page, so none of them keeps a line open. They are listed for whoever judges: on each surface that has one, see that it serves what the page is asked, and send back what was merely left over. `node docs/design/coverage.mjs --borrowed=CENTER` says for each surface every place.', '',
         '| What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |', '|---|--:|--:|--:|',
         ...Object.entries(BORROWED).map(([what, name]) => { const mine = has.filter(({ borrowed }) => borrowed.some((one) => one.what === what)); return `| ${name[0].toUpperCase()}${name.slice(1)} (\`${what}\`) | ${[...places.values()].filter((one) => one.what === what).length} | ${mine.length} | ${mine.filter(isWorked).length} |`; }),
         `| Any of the three | ${places.size} | ${has.length} of ${all.filter((one) => !one.gone).length} | ${has.filter(isWorked).length} |`, '',

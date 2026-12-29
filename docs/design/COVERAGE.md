@@ -25,7 +25,7 @@ A surface that is added appears by itself and is open. `--check` fails while one
 
 A line may not be closed by the one who opened it, nor many lines by one sentence.
 
-**And it is the Control Room's alone.** `SYSTEM.md` names three things that belong to the other two directions, and a surface that has one of them is open, whatever else is written about it and however good it looks:
+**The shapes of the other two directions.** The look the owner settled on 28 December at 21:43 (`SYSTEM.md`, the last line of "What the owner decided") takes them in where they serve a page: the current of the money is drawn, a statement may be ruled like a ledger, a heading may say the finding. None of the three keeps a line open any more. They are still counted, so that whoever judges a surface sees where they stand and asks of each whether it serves what the page is asked, or was merely left over:
 
 | | What is counted | What stays |
 |---|---|---|
@@ -33,7 +33,7 @@ A line may not be closed by the one who opened it, nor many lines by one sentenc
 | `flow` | a shape whose edges curve from one side to the other, or lines that are thicker where they carry more | columns of the days, a stepped balance, a waterfall |
 | `finding` | a heading with a figure in it that the page puts there, one that says a sentence over a panel, whatever a part is given as its `finding` | a name of two or three words, a version or a year in it; the title of a state or of a question |
 
-They are counted twice. In the source (`borrowed.mjs`), for every surface at once, opened or not: it has what its own file has and what each part has that it is built of. And on the page as it is drawn, whenever its center is proven. `coverage/borrowed.md` says how many there are, which parts to mend first because they are in most, and which surfaces look finished and are not. No exception excuses one. Where the program takes something for one that is none, the judge writes it into `coverage/known/borrowed.json`: `[{"what": "paper", "file": "components/…vue", "why": "…", "by": "who", "on": "2026-12-28"}]`.
+They are counted twice. In the source (`borrowed.mjs`), for every surface at once, opened or not: it has what its own file has and what each part has that it is built of. And on the page as it is drawn, whenever its center is proven. `coverage/borrowed.md` says how many there are and which parts carry them to most surfaces. Where the program takes something for one that is none, the judge writes it into `coverage/known/borrowed.json`: `[{"what": "paper", "file": "components/…vue", "why": "…", "by": "who", "on": "2026-12-28"}]`.
 
 ## How a center is proven, step by step
 

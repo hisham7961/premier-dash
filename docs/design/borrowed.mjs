@@ -1,6 +1,7 @@
 /*
- * What a surface still has from the two directions that were not chosen. `SYSTEM.md`, "The Control Room alone,
- * 28 December", names three things, and what stands instead:
+ * Where a surface has one of the three shapes of the two other directions. The look that was settled takes them in where
+ * they serve a page (`SYSTEM.md`, 28 December, 21:43), so they close and open nothing: they are counted for whoever judges.
+ * The three, and what never counted as one of them:
  *
  *   paper    the ruled paper of a ledger: a line between one row and the next. One hairline under the head stays,
  *            and one over the total at the foot.

@@ -107,12 +107,12 @@ test('a surface has what the parts have that it is built of, and only what it ta
     }
 });
 
-test('no line is closed while one of the three is in it, and no exception excuses it', () => {
+/* The look that was settled takes the three in where they serve a page: they are counted for whoever judges, and close or open nothing. */
+test('none of the three keeps a line open by itself, in the source or as it was drawn', () => {
     const line = { id: 'web:cash-flow', kind: 'page', name: 'cash-flow' };
-    const why = 'the rows of this page were always parted by a line';
-    const borrowed = [{ what: 'paper', at: 'components/DataTable.vue:307', says: '' }];
-    const open = needs(line, { borrowed, done: { exceptions: [{ what: 'ruled paper', why }, { what: 'old clothes', why }] } });
-    assert.ok(open.some((one) => /^rethought: ruled paper .*DataTable\.vue:307/.test(one)), open.join('\n'));
-    assert.ok(needs(line, { proven: { borrowed: { finding: 2 } } }).some((one) => /^rethought: a heading that states the finding came out/.test(one)));
-    assert.ok(!needs(line, {}).some((one) => /ruled paper/.test(one)));
+    const borrowed = [{ what: 'paper', at: 'components/DataTable.vue:307', says: '' }, { what: 'flow', at: 'components/current/River.vue:40', says: '' }];
+    const without = needs(line, {});
+    assert.deepEqual(needs(line, { borrowed }), without);
+    assert.deepEqual(needs(line, { proven: { borrowed: { finding: 2 } } }), needs(line, { proven: {} }));
+    assert.ok(without.length > 0, 'and a line nobody wrote anything about is open all the same');
 });
