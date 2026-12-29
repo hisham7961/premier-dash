@@ -84,10 +84,10 @@ const notes = computed(() => props.answer.notes.map((note) => inLocale(note, 'te
 
 <style scoped>
 .stays { margin-block-start: var(--space-4); padding-block-start: var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); border-block-start: 1px solid var(--border); }
-.stays__title { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; }
+.stays__title { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: var(--weight-word); }
 .stays__note { max-width: 62ch; margin: 0 0 var(--space-2); color: var(--text-muted); }
 .stays__note--open { color: var(--warning-text); }
-.stays summary { padding-block: var(--space-2); font-weight: 500; cursor: pointer; }
+.stays summary { padding-block: var(--space-2); font-weight: var(--weight-word); cursor: pointer; }
 .book + .book { margin-block-start: var(--space-3); }
 .book p { margin: 0 0 var(--space-1); }
 .book__all { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-4); }

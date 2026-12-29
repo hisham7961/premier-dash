@@ -25,6 +25,7 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AlertBanner from '../components/AlertBanner.vue';
+import FigureText from '../components/ui/FigureText.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import LeadArea from '../components/layout/LeadArea.vue';
@@ -32,23 +33,32 @@ import Sheet from '../components/layout/Sheet.vue';
 import SheetPart from '../components/layout/SheetPart.vue';
 import Balance from '../components/charts/Balance.vue';
 import NoteLine from '../components/ui/NoteLine.vue';
-import MoneyText from '../components/MoneyText.vue';
+import MoreRows from '../components/MoreRows.vue';
+import RowLine from '../components/layout/RowLine.vue';
 import StatusChip from '../components/StatusChip.vue';
 import SegmentedTabs from '../components/SegmentedTabs.vue';
 import DataTable from '../components/DataTable.vue';
 import LegalPayments from '../components/legal/LegalPayments.vue';
 import PlannedCash from '../components/planning/PlannedCash.vue';
 import ResourceState from '../components/ResourceState.vue';
+import Share from '../components/records/Share.vue';
+import Tile from '../components/layout/Tile.vue';
+import TileGrid from '../components/layout/TileGrid.vue';
 import ScenarioPayments from '../components/legal/scenario/ScenarioPayments.vue';
 import TaxPayments from '../components/legal/tax/TaxPayments.vue';
 import UiButton from '../components/UiButton.vue';
 import InBar from '../components/frame/InBar.vue';
 import { cashFlow as api } from '../api/endpoints.js';
+import { useFirstFew } from '../composables/useFirstFew.js';
+import { useNarrow } from '../composables/useNarrow.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useI18n } from '../i18n/index.js';
 import { isolateFigures } from '../components/figureText.js';
 import { formatBucket, formatDate, formatDateTime } from '../lib/format.js';
+import { decimalSign } from '../lib/money.js';
+import { inView } from '../lib/share.js';
+import { isAvailable } from '../lib/metric.js';
 import { refusalsOf } from '../lib/refusals.js';
 
 const { t, tn, locale } = useI18n();
@@ -202,15 +212,56 @@ const truncation = computed(() => (dropped.value > 0 ? tn('cashFlow.bucketsWitho
     reason: t(`metric.reason.${firstUnavailable.value?.reason}`, {}, t('metric.unavailable')),
 }) : null));
 
-/** The reading under the lowest balance, where the chain reached a day below nought: the day it first falls. */
-const finding = computed(() => (plan.value?.first_shortfall ? whenOf('shortfall', plan.value.first_shortfall) : null));
+/**
+ * The day it goes under is what the page is asked for, and it leads by its date wherever the chain reached such a day. Otherwise the lowest
+ * balance does. "It never falls below nothing" is a finding and needs a statement behind it: where the chain could not reach a lowest
+ * balance the page says nothing of it.
+ */
+const under = computed(() => plan.value?.first_shortfall ?? null);
+const dayOf = (first) => (plan.value?.horizon?.grain === 'month' ? formatBucket(first, 'month', locale.value, { long: true }) : formatDate(first, locale.value));
+const lead = computed(() => (under.value
+    ? { label: t('cashFlow.under'), statement: dayOf(under.value), metric: null }
+    : { label: t('cashFlow.minimumLabel'), statement: null, metric: plan.value.minimum_cash }));
+const facts = computed(() => [
+    ...(under.value ? [{ key: 'minimum', label: t('cashFlow.minimumLabel'), metric: plan.value.minimum_cash }] : []),
+    { key: 'opening', label: t('cashFlow.openingTitle'), metric: plan.value.opening_cash },
+    { key: 'closing', label: t('cashFlow.closing'), metric: plan.value.closing_cash },
+    ...(plan.value.has_assumptions ? [{ key: 'planned', label: t('cashFlow.minimumWithAssumptions'), metric: plan.value.minimum_cash_with_assumptions }] : []),
+]);
 
+/** The period in which most goes out: one of the rows below, picked out and not worked out. */
+const heaviest = computed(() => {
+    const known = buckets.value.filter(({ outflow }) => isAvailable(outflow) && decimalSign(outflow.value) !== 0);
+
+    return known.length === 0 ? null : known.reduce((one, other) => (Number(other.outflow.value) > Number(one.outflow.value) ? other : one));
+});
+
+/* ── The periods one by one ── */
+/** A period in which nothing moves says what the one before it said. One with a figure that is missing is never left out. */
+const isStill = (row) => [row.inflow, row.outflow].every((flow) => isAvailable(flow) && decimalSign(flow.value) === 0) && isAvailable(row.closing);
+const every = ref(false);
+const still = computed(() => buckets.value.filter(isStill).length);
+const listed = computed(() => (every.value ? buckets.value : buckets.value.filter((row) => !isStill(row))));
+/** How many plans are held: with none, their tile is a line over the width. */
+const planned = ref(null);
+const which = computed(() => [{ value: false, label: t('cashFlow.moving') }, { value: true, label: t('cashFlow.everyPeriod') }]);
+const flowOf = (key) => (row) => (isAvailable(row[key]) ? row[key].value : null);
+/** What came in and what goes out are on one scale, so that the two columns can be set against each other. */
+const flowShare = computed(() => {
+    const both = buckets.value.flatMap((row) => [{ value: flowOf('inflow')(row) }, { value: flowOf('outflow')(row) }]);
+    const share = inView(both, ({ value }) => value);
+
+    return (row, key) => share({ value: flowOf(key)(row) });
+});
+const isNothing = (metric) => isAvailable(metric) && decimalSign(metric.value) === 0;
+/** On a phone a period is a line: its day and what it closes at, and under them what came and went. */
+const isNarrow = useNarrow('row');
+const few = useFirstFew(listed, 8);
 const bucketColumns = computed(() => [
-    { key: 'bucket', label: t('cashFlow.column.on') },
-    { key: 'opening', label: t('cashFlow.column.opening'), numeric: true },
+    { key: 'bucket', label: t('cashFlow.column.on'), primary: true },
     { key: 'inflow', label: t('cashFlow.column.inflow'), numeric: true },
     { key: 'outflow', label: t('cashFlow.column.outflow'), numeric: true },
-    { key: 'closing', label: t('cashFlow.column.closing'), numeric: true },
+    { key: 'closing', label: t('cashFlow.column.closing'), numeric: true, figure: true },
     ...(supposed.value ? [{ key: 'closing_with_assumptions', label: t('cashFlow.closingWithAssumptions'), numeric: true }] : []),
 ]);
 
@@ -226,8 +277,6 @@ watch([horizon, basis, scenario, supposedId, () => filters.currency], () => {
     <PageBody>
         <PageHeader :title="t('cashFlow.title')" :subtitle="t('cashFlow.subtitle')" />
 
-        <!-- The three controls that change what the statement means, each with the server's own
-             definition of the setting underneath it. -->
         <!--
             The three controls that change what the statement means, in the row where whose figures and which days are
             asked everywhere else, with the server's own definition of each setting under them.
@@ -258,7 +307,6 @@ watch([horizon, basis, scenario, supposedId, () => filters.currency], () => {
             <template v-if="plan">
             <ScenarioPayments
                 v-if="supposed"
-                class="supposed"
                 :supposed="supposed"
                 :said="sentences('scenario')"
                 :currency="meta?.currency"
@@ -266,38 +314,21 @@ watch([horizon, basis, scenario, supposedId, () => filters.currency], () => {
             />
 
             <!--
-                The answer to the screen's question, on the drawing that answers it: how low does cash go, when does it
-                first fall below nothing, and what carries it there. The balance has a scale of its own and does not
-                begin at nought; the drawing says so.
+                The answer to the screen's question on the drawing that answers it: the day cash goes under, how low it goes after that, and
+                what carries it there. Beside its foot stands the period in which most goes out. The balance has a scale of its own and does
+                not begin at nought; the drawing says so.
             -->
             <LeadArea
-                :label="t('cashFlow.minimumLabel')"
-                :finding="finding"
+                form="bay" across :reach="104" :rows="[500, 60]"
+                :label="lead.label"
                 :period="t('cashFlow.throughTo', { date: formatDate(plan.horizon?.to, locale) })"
-                :metric="plan.minimum_cash"
-                :facts="[
-                    { key: 'opening', label: t('cashFlow.openingTitle'), metric: plan.opening_cash },
-                    { key: 'closing', label: t('cashFlow.closing'), metric: plan.closing_cash },
-                    ...(plan.has_assumptions ? [{ key: 'planned', label: t('cashFlow.minimumWithAssumptions'), metric: plan.minimum_cash_with_assumptions }] : []),
-                ]"
+                :metric="lead.metric" :statement="lead.statement" :finding="under && plan.horizon?.grain !== 'day' ? whenOf('shortfall', under) : null"
+                :facts="facts"
             >
                 <template #change>
-                    <span v-if="plan.minimum_on" class="lead__when">{{ whenOf('minimum', plan.minimum_on) }}</span>
-                    <StatusChip
-                        v-if="plan.shortfall_only_with_assumptions"
-                        tone="warning"
-                        :label="t('cashFlow.onlyWithAssumptions')"
-                    />
-                    <!--
-                        "It never falls below nothing" is a finding, and a finding needs a statement behind it. Where
-                        the chain could not reach a lowest balance there is nothing to say it of, and the page says
-                        nothing rather than reporting the absence of a shortfall it never looked for.
-                    -->
-                    <StatusChip
-                        v-else-if="!plan.first_shortfall && plan.minimum_cash?.state === 'ok'"
-                        tone="positive"
-                        :label="t('cashFlow.noShortfall')"
-                    />
+                    <span v-if="plan.minimum_on">{{ under ? `${t('cashFlow.lowest')}: ` : '' }}{{ whenOf('minimum', plan.minimum_on) }}</span>
+                    <StatusChip v-if="plan.shortfall_only_with_assumptions" tone="warning" :label="t('cashFlow.onlyWithAssumptions')" />
+                    <StatusChip v-else-if="!under && plan.minimum_cash?.state === 'ok'" tone="positive" :label="t('cashFlow.noShortfall')" />
                 </template>
 
                 <Balance
@@ -307,21 +338,32 @@ watch([horizon, basis, scenario, supposedId, () => filters.currency], () => {
                     :currency="meta?.currency"
                     :decimals="plan.minimum_cash?.decimals ?? 3"
                     :label="t('cashFlow.closing')"
-                    :height="230"
+                    :height="280"
                     :partly="truncation"
                     :words="hasLine ? null : truncation"
                 />
                 <!--
-                    What the engine could not see, and what the opening figure is. As much as fits is in sight and the
-                    rest is one press away; whoever hears the page hears every sentence of it.
+                    What the engine could not see, and what the opening figure is. As much as fits is in sight and the rest is one press
+                    away; whoever hears the page hears every sentence of it.
                 -->
-                <NoteLine :notes="[...warnings, bilingual(meta?.strata?.actual)]" marked />
-
+                <template #foot><NoteLine :notes="[...warnings, bilingual(meta?.strata?.actual)]" marked /></template>
+                <template v-if="heaviest" #beside="{ grips }">
+                    <Tile hue="coral" class="most" :wide="4" :title="t('cashFlow.heaviest')" :period="dayOf(heaviest.bucket)" :grips="grips">
+                        <p class="most__sum big"><FigureText :metric="heaviest.outflow" /></p>
+                        <template #foot><p class="most__in">{{ t('cashFlow.cameIn') }} <FigureText :metric="heaviest.inflow" /></p></template>
+                    </Tile>
+                </template>
             </LeadArea>
 
+            <TileGrid>
+                <PlannedCash :statement="plan" :wide="(taxes || legalCosts) && planned !== 0 ? 5 : 12" @held="planned = $event" @changed="statement.load()" />
+                <TaxPayments v-if="taxes" :taxes="taxes" :said="sentences('taxes')" :wide="planned === 0 ? 12 : 7" />
+                <LegalPayments v-if="legalCosts" :costs="legalCosts" :said="sentences('legal')" :wide="taxes || planned === 0 ? 12 : 7" />
+            </TileGrid>
+
             <!--
-                The chain day by day. The table is where the engine's refusals are, so the less the drawing above can
-                show the more the table is worth reading: it never goes away with the line.
+                The chain period by period. The table is where the engine's refusals are, so the less the drawing above can show the more
+                the table is worth reading: it never goes away with the line.
             -->
             <Sheet
                 v-if="buckets.length"
@@ -331,142 +373,49 @@ watch([horizon, basis, scenario, supposedId, () => filters.currency], () => {
                     to: formatDate(plan.horizon?.to, locale),
                 })"
             >
+                <template v-if="still > 0" #acts><SegmentedTabs v-model="every" :options="which" :aria-label="t('cashFlow.whichPeriods')" /></template>
                 <SheetPart flush>
-                    <DataTable :columns="bucketColumns" :rows="buckets" row-key="bucket" :most="10">
-                        <template #cell-bucket="{ row }">
-                            <bdi>{{ formatDate(row.bucket, locale) }}</bdi>
+                    <ul v-if="isNarrow" class="periods" :aria-label="t('cashFlow.closing')">
+                        <li v-for="row in few.shown.value" :key="row.bucket">
+                            <RowLine :name="formatDate(row.bucket, locale)" :figure-label="t('cashFlow.closing')">
+                                <FigureText :metric="row.closing" :tone="isAvailable(row.closing) && decimalSign(row.closing.value) < 0 ? 'danger' : null" />
+                                <template #under>
+                                    <span v-for="key in ['inflow', 'outflow'].filter((one) => !isNothing(row[one]))" :key="key">{{ key === 'inflow' ? bucketColumns[1].label : bucketColumns[2].label }} <FigureText :metric="row[key]" :show-currency="false" /></span>
+                                    <span v-if="supposed">{{ t('cashFlow.closingWithAssumptions') }} <FigureText :metric="row.closing_with_assumptions" :show-currency="false" /></span>
+                                </template>
+                            </RowLine>
+                        </li>
+                    </ul>
+                    <MoreRows v-if="isNarrow && few.isLong.value" inset :all="few.all.value" :count="listed.length" @toggle="few.toggle" />
+                    <DataTable v-if="!isNarrow" :columns="bucketColumns" :rows="listed" row-key="bucket" :most="10" :empty-text="t('cashFlow.nothingMoves')">
+                        <template #cell-bucket="{ row }"><bdi>{{ formatDate(row.bucket, locale) }}</bdi></template>
+                        <template v-for="(hue, key) in { inflow: 'azure', outflow: 'coral' }" :key="key" #[`cell-${key}`]="{ row }">
+                            <span v-if="isNothing(row[key])" class="nothing">–<span class="sr-only">0</span></span>
+                            <Share v-else :of="flowShare(row, key)" :hue="hue" is-open><FigureText :metric="row[key]" :show-currency="false" /></Share>
                         </template>
-                        <template #cell-opening="{ row }"><MoneyText :metric="row.opening" signed /></template>
-                        <template #cell-inflow="{ row }"><MoneyText :metric="row.inflow" /></template>
-                        <template #cell-outflow="{ row }"><MoneyText :metric="row.outflow" /></template>
-                        <template #cell-closing="{ row }"><MoneyText :metric="row.closing" signed /></template>
-                        <template #cell-closing_with_assumptions="{ row }"><MoneyText :metric="row.closing_with_assumptions" signed /></template>
+                        <template #cell-closing="{ row }"><FigureText :metric="row.closing" :tone="isAvailable(row.closing) && decimalSign(row.closing.value) < 0 ? 'danger' : null" /></template>
+                        <template #cell-closing_with_assumptions="{ row }"><FigureText :metric="row.closing_with_assumptions" /></template>
                     </DataTable>
                 </SheetPart>
             </Sheet>
 
-            <TaxPayments v-if="taxes" :taxes="taxes" :said="sentences('taxes')" />
-            <LegalPayments v-if="legalCosts" :costs="legalCosts" :said="sentences('legal')" />
-
-            <!-- What somebody plans, kept apart from everything measured. -->
-            <PlannedCash :statement="plan" @changed="statement.load()" />
-
             </template>
 
-            <p v-if="plan?.worked_out_at" class="synced">
-                {{ isolateFigures(t('cashFlow.workedOutAt', { when: formatDateTime(plan.worked_out_at, locale) })) }}
-            </p>
-            <p v-if="meta?.synced" class="synced">
-                {{ t('cashFlow.synced', { at: formatDateTime(meta.synced, locale) }) }}
+            <p v-if="plan?.worked_out_at || meta?.synced" class="synced">
+                <span v-if="plan?.worked_out_at">{{ isolateFigures(t('cashFlow.workedOutAt', { when: formatDateTime(plan.worked_out_at, locale) })) }}</span>
+                <span v-if="meta?.synced">{{ t('cashFlow.synced', { at: formatDateTime(meta.synced, locale) }) }}</span>
             </p>
         </ResourceState>
     </PageBody>
 </template>
 
 <style scoped>
-.cash__truncated {
-    margin: var(--space-2) 0 0;
-    color: var(--text-muted);
-}
-
-.controls {
-    margin-block-end: var(--space-4);
-}
-
-.controls__row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-}
-
-.definition {
-    margin: var(--space-2) 0 0;
-    font-size: var(--type-1);
-    line-height: var(--leading-body);
-    color: var(--text-muted);
-}
-
-.headline,
-.supposed {
-    margin-block-end: var(--space-4);
-}
-
-.headline__label {
-    margin: 0;
-    font-size: var(--type-1);
-    color: var(--text-muted);
-}
-
-.headline__value {
-    margin: var(--space-1) 0 0;
-    font-size: var(--type-5);
-    font-weight: 500;
-    line-height: var(--leading-tight);
-    font-variant-numeric: tabular-nums;
-    color: var(--text);
-}
-
-.headline__when {
-    margin: var(--space-2) 0 0;
-    font-size: var(--type-1);
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-}
-
-.headline__chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    margin-block-start: var(--space-3);
-}
-
-.opening {
-    margin: 0;
-    font-size: var(--type-4);
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-}
-
-.warning {
-    margin: var(--space-2) 0 0;
-    font-size: var(--type-1);
-    line-height: var(--leading-body);
-    color: var(--warning-text);
-}
-
-.pairs {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-    gap: var(--space-3) var(--space-5);
-    margin: 0;
-}
-
-.pairs__pair dt {
-    font-size: var(--type-1);
-    color: var(--text-muted);
-}
-
-.pairs__pair dd {
-    margin: var(--space-1) 0 0;
-    font-size: var(--type-3);
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-}
-
-.more > summary {
-    cursor: pointer;
-    font-size: var(--type-1);
-    color: var(--text-muted);
-    padding-block: var(--space-1);
-}
-
-.synced {
-    margin: var(--space-4) 0 0;
-    font-size: var(--type-0);
-    color: var(--text-subtle);
-}
-
-.synced + .synced {
-    margin-block-start: var(--space-1);
-}
+.definition { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.most__sum { margin: auto 0 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.most__in { margin: 0; font-size: var(--type-1); }
+.periods { margin: 0; padding: 0 var(--table-inset); list-style: none; }
+.periods li { padding-block: var(--space-3); }
+.periods li + li { border-block-start: 1px solid var(--line); }
+.nothing { color: var(--text-3); }
+.synced { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: 0; padding-inline: var(--space-2); font-size: var(--type-1); color: var(--text-3); }
 </style>

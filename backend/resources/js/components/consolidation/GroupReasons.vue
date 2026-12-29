@@ -1,13 +1,12 @@
 <script setup>
 /*
  * Why a figure or a whole report cannot be there yet, one reason a line, each with the page where it
- * is settled where this reader can open that page.
+ * is settled where this reader can open that page. A page that settles several of them is named once, over them.
  */
 import { computed } from 'vue';
 import { isolateFigures } from '../figureText.js';
-import { said, settledOn } from '../../lib/consolidation.js';
-import { useAuthStore } from '../../stores/auth.js';
-import { useGroup } from '../../composables/useGroup.js';
+import { said } from '../../lib/consolidation.js';
+import { useSettling } from '../../composables/useSettling.js';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
@@ -15,50 +14,36 @@ const props = defineProps({
     reasons: { type: Array, required: true },
 });
 
-const { t, locale } = useI18n();
-const auth = useAuthStore();
-const { group, may } = useGroup();
+const { locale } = useI18n();
+const { pageOf, eachOnce } = useSettling();
 
-const opens = (page) => (['entries', 'matches'].includes(page) ? may.value.see_figures : true) && (page === 'matches' || group.value.holds_all);
-
-function pageOf(reason) {
-    // The end of a company's financial year is on the legal record, which has its own key.
-    if (reason.code === 'year_end_not_known') {
-        return auth.can('legal.view') ? { to: { name: 'legal.entities' }, label: t('consolidation.toEntities') } : null;
+const groups = computed(() => {
+    const by = new Map();
+    for (const reason of eachOnce(props.reasons)) {
+        const page = pageOf(reason);
+        const key = page?.key ?? '';
+        if (!by.has(key)) by.set(key, { key, page, words: [] });
+        by.get(key).words.push(said(reason, locale.value));
     }
 
-    const { page, list } = settledOn(reason) ?? {};
-
-    return page && opens(page)
-        ? { to: { path: `/finance/consolidation/${group.value.id}/${page}`, query: list ? { state: list } : {} }, label: t(`consolidation.tabs.${page}`) }
-        : null;
-}
-
-/** Two companies can lack the same thing, and it is said once. */
-const rows = computed(() => [...new Map(props.reasons.map((reason) => [reason.en, reason])).values()]
-    .map((reason, key) => ({ key, words: said(reason, locale.value), page: pageOf(reason) })));
+    return [...by.values()];
+});
 </script>
 
 <template>
-  <ul class="reasons">
-    <li v-for="row in rows" :key="row.key">
-      {{ isolateFigures(row.words) }}
-      <router-link v-if="row.page" :to="row.page.to" class="reasons__page">{{ row.page.label }}</router-link>
-    </li>
-  </ul>
+  <div class="reasons">
+    <section v-for="group in groups" :key="group.key" class="reasons__of">
+      <ul><li v-for="(words, at) in group.words" :key="at">{{ isolateFigures(words) }}</li></ul>
+      <router-link v-if="group.page" :to="group.page.to" class="reasons__page">{{ group.page.label }}</router-link>
+    </section>
+  </div>
 </template>
 
 <style scoped>
-.reasons {
-    display: grid;
-    gap: var(--space-2);
-    max-width: 46rem;
-    margin: 0;
-    padding-inline-start: var(--space-4);
-    font-size: var(--type-1);
-    line-height: var(--leading-body);
-    color: var(--text-muted);
-}
-.reasons li::marker { color: var(--text-subtle); }
-.reasons__page { margin-inline-start: var(--space-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; white-space: nowrap; }
+.reasons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--space-4) var(--space-5); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.reasons__of { display: grid; align-content: start; justify-items: start; gap: var(--space-2); }
+.reasons ul { display: grid; gap: var(--space-2); max-inline-size: 68ch; margin: 0; padding: 0; list-style: none; }
+.reasons li { padding-inline-start: var(--space-4); border-inline-start: 3px solid var(--hue-line, var(--amber-hue)); }
+.reasons__page { display: inline-flex; align-items: center; min-block-size: 36px; padding-inline: var(--space-4); border-radius: var(--corner-pill); background: var(--control); color: inherit; font-weight: var(--weight-word); text-decoration: none; }
+.reasons__page:hover { text-decoration: underline; }
 </style>

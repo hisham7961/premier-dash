@@ -13,11 +13,17 @@ import { useRoute, useRouter } from 'vue-router';
 import AuthorityRows from '../../components/legal/governance/AuthorityRows.vue';
 import CompanyHere from '../../components/legal/entity/CompanyHere.vue';
 import FactList from '../../components/legal/FactList.vue';
-import HoldingBar from '../../components/legal/entity/HoldingBar.vue';
+import Gripping from '../../components/layout/Gripping.vue';
+import Tile from '../../components/layout/Tile.vue';
+import AnswerLead from '../../components/legal/AnswerLead.vue';
+import Desk from '../../components/legal/Desk.vue';
+import FactGrid from '../../components/legal/FactGrid.vue';
+import LifeSpan from '../../components/legal/LifeSpan.vue';
+import OwnersBand from '../../components/legal/entity/OwnersBand.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import OpeningRows from '../../components/legal/OpeningRows.vue';
-import PageSection from '../../components/PageSection.vue';
+import Paper from '../../components/legal/Paper.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import UiField from '../../components/UiField.vue';
@@ -35,7 +41,9 @@ import { useLegalEntityStore } from '../../stores/legalEntities.js';
 import { useRecordId } from '../../composables/useLegalScope.js';
 
 /** The parts of the record in the order they are read, after who it was. What is not here has a place of its own above. */
-const PARTS = ['people', 'presence', 'activities', 'registrations', 'licences', 'tax', 'money'];
+/** The parts of the record as they lie beside each other: what it did and where, and who it did it with and through what. */
+const LONG = ['activities', 'presence', 'licences'];
+const SHORT = ['people', 'registrations', 'tax', 'money'];
 /** What a register above already shows, and is not said twice. */
 const IN_A_REGISTER = ['shareholder'];
 
@@ -143,11 +151,11 @@ const title = computed(() => (company.value ? nameOf(it.value ?? company.value, 
       <StateBlock v-if="isToCome" state="empty" :title="t('legal.onADay.notYet')" :body="t('legal.onADay.notYetBody')" :retryable="false" />
 
       <ResourceState v-else-if="day === null" :resource="life" :rows="2">
-        <PageSection v-if="turningDays.length > 0" :title="t('legal.onADay.turning')">
+        <Tile v-if="turningDays.length > 0" rank="lead" :title="t('legal.onADay.turning')" :wide="12">
           <ul class="turning">
             <li v-for="on in turningDays" :key="on"><router-link :to="{ name: 'legal.entity-day', params: { entity: entityId, day: on } }">{{ formatDate(on, locale) }}</router-link></li>
           </ul>
-        </PageSection>
+        </Tile>
       </ResourceState>
 
       <ResourceState v-else-if="isShown" :resource="held" :rows="8">
@@ -155,19 +163,34 @@ const title = computed(() => (company.value ? nameOf(it.value ?? company.value, 
           <template v-if="it">
             <p v-if="notThere" class="day__gone">{{ isolateFigures(notThere) }}</p>
 
-            <PageSection :title="t('legal.onADay.sections.identity')">
-              <div class="box"><FactList :facts="whoItWas" /></div>
-              <OpeningRows v-if="partsOf('identity').length > 0" v-slot="{ row }" :rows="partsOf('identity')" class="after"><FactList :facts="row.facts" /></OpeningRows>
-            </PageSection>
+            <Gripping form="step" :rows="[130, 170]">
+              <template #lead="{ grips }">
+                <AnswerLead :label="t('legal.onADay.sections.identity')" :statement="standing ?? nameOf(it, locale)" :grips="grips">
+                  <template #facts><FactGrid :facts="whoItWas.slice(1)" /></template>
+                  <template v-if="it.formation_date && it.formation_date < day" #default><LifeSpan :from="it.formation_date" :to="today()" :on="day" :first-name="t('legal.folder.formed')" :last-name="t('legal.folder.today')" /></template>
+                </AnswerLead>
+              </template>
+              <template #beside="{ grips }">
+                <Tile hue="orchid" :title="t('legal.onADay.sections.ownership')" :wide="12" :grips="grips">
+                  <ResourceState :resource="ownership" :rows="3">
+                    <p v-if="register?.state === 'unknown'">{{ t('legal.onADay.ownersUnknown') }}</p>
+                    <OwnersBand v-else-if="register" :register="register" />
+                  </ResourceState>
+                </Tile>
+              </template>
+              <Tile :title="t('legal.onADay.sections.signing')" :wide="12"><AuthorityRows :day="day" /></Tile>
+            </Gripping>
 
-            <PageSection :title="t('legal.onADay.sections.ownership')">
-              <ResourceState :resource="ownership" :rows="3">
-                <template v-if="register">
-                  <div class="box">
-                    <p v-if="register.state === 'unknown'" class="says">{{ t('legal.onADay.ownersUnknown') }}</p>
-                    <p v-else-if="register.withheld" class="says">{{ t('legal.owners.withheld') }}</p>
-                    <template v-else><HoldingBar v-for="one in register.classes" :key="one.class ?? ''" :holding="one" :named="register.classes.length > 1" /></template>
-                  </div>
+            <Desk even>
+              <Paper v-if="partsOf('identity').length > 0" :title="t('legal.folder.detail')"><OpeningRows v-slot="{ row }" :rows="partsOf('identity')"><FactList :facts="row.facts" /></OpeningRows></Paper>
+              <template v-for="part in LONG" :key="part">
+                <Paper v-if="partsOf(part).length > 0 || (part === 'tax' && year)" :title="t(`legal.onADay.sections.${part}`)">
+                  <FirstFew v-if="partsOf(part).length > 0" v-slot="{ rows }" :rows="partsOf(part)" :most="6"><OpeningRows v-slot="{ row }" :rows="rows"><FactList :facts="row.facts" /></OpeningRows></FirstFew>
+                  <p v-if="part === 'tax' && year" class="year">{{ isolateFigures(year) }}</p>
+                </Paper>
+              </template>
+              <template #side>
+                <Paper v-if="owners.length + through.length + beneficial.length > 0" :title="t('legal.owners.title')">
                   <OpeningRows v-if="owners.length > 0" v-slot="{ row }" :rows="owners" class="after"><FactList :facts="row.facts" /></OpeningRows>
                   <template v-if="through.length > 0">
                     <h3 class="within">{{ t('legal.owners.through.title') }}</h3>
@@ -184,25 +207,21 @@ const title = computed(() => (company.value ? nameOf(it.value ?? company.value, 
                     <h3 class="within">{{ t('legal.onADay.beneficial') }}</h3>
                     <OpeningRows v-slot="{ row }" :rows="beneficial"><FactList :facts="row.facts" /></OpeningRows>
                   </template>
+                </Paper>
+                <Paper :title="t('legal.onADay.sections.capital')">
+                  <ResourceState :resource="capital" :rows="2">
+                    <OpeningRows v-if="capitalRows.length > 0" v-slot="{ row }" :rows="capitalRows"><FactList :facts="row.facts" /></OpeningRows>
+                    <p v-else class="nothing">{{ t('legal.onADay.noCapital') }}</p>
+                  </ResourceState>
+                </Paper>
+                <template v-for="part in SHORT" :key="part">
+                  <Paper v-if="partsOf(part).length > 0 || (part === 'tax' && year)" :title="t(`legal.onADay.sections.${part}`)">
+                    <FirstFew v-if="partsOf(part).length > 0" v-slot="{ rows }" :rows="partsOf(part)" :most="6"><OpeningRows v-slot="{ row }" :rows="rows"><FactList :facts="row.facts" /></OpeningRows></FirstFew>
+                    <p v-if="part === 'tax' && year" class="year">{{ isolateFigures(year) }}</p>
+                  </Paper>
                 </template>
-              </ResourceState>
-            </PageSection>
-
-            <PageSection :title="t('legal.onADay.sections.signing')"><AuthorityRows :day="day" /></PageSection>
-
-            <PageSection :title="t('legal.onADay.sections.capital')">
-              <ResourceState :resource="capital" :rows="2">
-                <OpeningRows v-if="capitalRows.length > 0" v-slot="{ row }" :rows="capitalRows"><FactList :facts="row.facts" /></OpeningRows>
-                <p v-else class="nothing">{{ t('legal.onADay.noCapital') }}</p>
-              </ResourceState>
-            </PageSection>
-
-            <template v-for="part in PARTS" :key="part">
-              <PageSection v-if="partsOf(part).length > 0 || (part === 'tax' && year)" :title="t(`legal.onADay.sections.${part}`)">
-                <FirstFew v-if="partsOf(part).length > 0" v-slot="{ rows }" :rows="partsOf(part)" :most="6"><OpeningRows v-slot="{ row }" :rows="rows"><FactList :facts="row.facts" /></OpeningRows></FirstFew>
-                <p v-if="part === 'tax' && year" class="year">{{ isolateFigures(year) }}</p>
-              </PageSection>
-            </template>
+              </template>
+            </Desk>
 
             <ListNotes :notes="[
               unsaid.length > 0 ? t('legal.onADay.unsaid', { what: formatList(unsaid, locale) }) : null,
@@ -224,24 +243,22 @@ const title = computed(() => (company.value ? nameOf(it.value ?? company.value, 
     align-items: end;
     gap: var(--space-2) var(--space-4);
     padding: var(--space-3) var(--space-4);
-    background: var(--surface);
-    border: 1px solid var(--border-control);
-    border-radius: var(--radius-lg);
+    background: var(--tile);
+    border: 1px solid var(--line);
+    border-radius: var(--corner-tile);
 }
 .day--shown { position: sticky; inset-block-start: 64px; z-index: 4; border-color: var(--warning-text); }
-.day__says { flex: 1 1 20rem; margin: 0; align-self: center; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
+.day__says { flex: 1 1 20rem; margin: 0; align-self: center; font-size: var(--type-1); font-weight: var(--weight-word); line-height: var(--leading-body); color: var(--text); }
 .day__field { flex: none; }
-.day__today { align-self: center; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.day__today { align-self: center; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--brand-ink); text-decoration-line: underline; }
 .day__gone { margin: 0; padding: var(--space-3) var(--space-4); background: var(--warning-tint); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.box { padding: var(--space-2) var(--space-4) var(--space-3); background: var(--surface); border-radius: var(--radius-lg); }
-.after { margin-block-start: var(--space-2); }
-.within { margin: var(--space-4) 0 var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text); }
-.says { margin: 0; padding-block: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.nothing { margin: 0; padding: var(--space-3) var(--space-4); border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.within { margin: var(--space-4) 0 var(--space-2); font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text); }
+.nothing { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .year { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.turning { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); }
-.turning a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.lines { margin: 0; padding: var(--space-1) var(--space-4); list-style: none; background: var(--surface); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); }
+.turning { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.turning a { display: block; padding: var(--space-3) var(--space-4); border-radius: var(--corner-pill); background: var(--up); font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); text-decoration: none; }
+.turning a:hover { background: var(--bone); color: var(--on-bone); }
+.lines { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
 .lines li { display: flex; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-2); }
 .lines li + li { border-block-start: 1px solid var(--border); }
 .lines__about { display: block; font-size: var(--type-1); color: var(--text-muted); }

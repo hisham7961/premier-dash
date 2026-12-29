@@ -82,9 +82,9 @@ test('a scenario is laid beside the bills with what is counted of it, and can be
     try {
         const text = page.text();
         assert.match(text, /A container through Jebel Ali/);
-        assert.match(text, /Customs duty\n?Feb 5, 2027\n?9,250\.00 ?AED\n?757\.026 ?KWD/);
-        assert.match(text, /Employer contributions\n?No date\n?85,560\.00 ?AED\n?Not counted/);
-        assert.match(text, /Counted in this statement\n?1,551\.902 ?KWD/);
+        assert.match(text, /Customs duty\n?9,250\.00 ?AED\n?Feb 5, 2027\n?Counted here 757\.026 ?KWD/);
+        assert.match(text, /Employer contributions\n?85,560\.00 ?AED\n?No date\n?Not counted/);
+        assert.match(text, /1,551\.902 ?KWD\n?Counted in this statement/);
         assert.match(text, /Employer contributions: They are paid through the year/);
         assert.match(text, /Converted at the exchange rates of Dec 22, 2026\./);
         assert.equal(text.split('The scenario you added is a supposition.').length - 1, 1);
@@ -145,10 +145,10 @@ test('the tax a statement counts is listed by period, with what a return says ap
     const page = await openPage('/cash-flow', { answers: { ...answers(), '/analytics/cash-flow': withTaxes(TAXES) } });
     try {
         const text = page.text();
-        assert.match(text, /Counted from returns and assessments on record\n?75\.000\s*KWD\n?Counted from what the approved rules work out\n?120\.000\s*KWD/);
-        assert.match(text, /Value added tax, Kuwait\n?Jul 1 – Sep 30, 2026\n?Dec 30, 2026\n?75\.000\s*KWD\n?75\.000\s*KWD/);
-        assert.match(text, /Jan 1 – Mar 31, 2026\n?Apr 30, 2026, before this statement begins\n?[^\d]*Not counted/);
-        assert.match(text, /Withholding tax, Kuwait\n?Oct 1 – Dec 31, 2026\n?Already an entry in the books, and counted from there\.\n?Jan 15, 2027\n?30\.000\s*KWD\n?Not counted/);
+        assert.match(text, /75\.000\s*KWD\n?Counted from returns and assessments on record\n?120\.000\s*KWD\n?(?:Estimate\n?)?Counted from what the approved rules work out/);
+        assert.match(text, /Value added tax, Kuwait\n?75\.000\s*KWD\n?Dec 30, 2026\n?Jul 1 – Sep 30, 2026\n(?!Counted)/);
+        assert.match(text, /Apr 30, 2026\n?Before this statement begins\n?Jan 1 – Mar 31, 2026\n?Not counted/);
+        assert.match(text, /Withholding tax, Kuwait\n?30\.000\s*KWD\n?Jan 15, 2027\n?Oct 1 – Dec 31, 2026\n?Already an entry in the books, and counted from there\.\n?Not counted/);
         assert.match(text, /Value added tax, Kuwait \(Jan 1 – Mar 31, 2026\): [^\n]*It has fallen due and nobody recorded whether it was paid\./, 'an amount nobody knows says why, and which period it is of');
         assert.doesNotMatch(text, /195\.000/, 'what a return says and what the rules work out are never one figure');
 
@@ -220,7 +220,7 @@ async function withPlan(first, then, answer, look, options = {}) {
 
 test('a plan that waits is approved for what was read, and the statement is asked for again', async () => {
     await withPlan(rent(), approved, { data: approved }, async (page) => {
-        assert.match(page.text(), /Rent of the second shop\n?Goes out on Jan 15, 2027\n?Asked by Amal, Dec 20, 2026/);
+        assert.match(page.text(), /Rent of the second shop\n?Waiting\n?900\.250 ?KWD\n?Goes out on Jan 15, 2027\n?Asked by Amal, Dec 20, 2026/);
 
         await page.click('Approve');
         assert.deepEqual(written(page), [[DECIDE, { status: 'approved', seen_digest: READ }]]);

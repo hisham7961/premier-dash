@@ -8,7 +8,7 @@
  */
 import { computed, ref, watch } from 'vue';
 import BookDays from './BookDays.vue';
-import PageSection from '../../PageSection.vue';
+import Paper from '../Paper.vue';
 import ResourceState from '../../ResourceState.vue';
 import SegmentedTabs from '../../SegmentedTabs.vue';
 import StatusChip from '../../StatusChip.vue';
@@ -63,7 +63,7 @@ const named = computed(() => tabs.value.find(({ value }) => value === which.valu
 </script>
 
 <template>
-  <PageSection :title="t('legal.books.statements.title')" :subtitle="t('legal.books.statements.body')">
+  <Paper :title="t('legal.books.statements.title')" :subtitle="t('legal.books.statements.body')">
     <div v-if="tabs.length > 0" class="choices">
       <SegmentedTabs v-model="which" :options="tabs" :aria-label="t('legal.books.statements.which')" />
       <BookDays name="statement" :days="days" :at-the-end="which === 'balance_sheet'" />
@@ -81,13 +81,14 @@ const named = computed(() => tabs.value.find(({ value }) => value === which.valu
         </template>
       </template>
     </ResourceState>
-  </PageSection>
+  </Paper>
 </template>
 
 <style scoped>
-.choices { display: grid; justify-items: start; gap: var(--space-3); margin-block-end: var(--space-3); }
-.none { margin: 0; padding: var(--space-3) var(--space-4); border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.choices > :deep(.days) { flex: 0 1 24rem; }
+.choices { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3); margin-block-end: var(--space-3); }
+.none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .standing { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .take { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-2); }
-.sheet { overflow: hidden; border-radius: var(--radius-lg); background: var(--surface); }
+.sheet { overflow: hidden; margin-inline: calc(-1 * var(--space-5)); }
 </style>

@@ -9,7 +9,7 @@
  * does not have; `label` is the server's word for its own field. Nobody
  * measured how much of the way is behind, so the band is whole up to a station that is done, hatched to one that is part done and open
  * after it. The mark in the station says the same as its word, so that colour never says it alone. A station with `to` leads to what it
- * speaks of. `icon` is what the station is of: `file`, `invoices`, `deliveries`.
+ * speaks of. On a phone a way whose stations say who and when stands upright, a line for each. `icon` is what the station is of: `file`, `invoices`, `deliveries`.
  */
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
@@ -29,7 +29,7 @@ const stations = computed(() => props.steps.map((step, n) => ({ ...step, next: p
 </script>
 
 <template>
-  <ol class="way" :class="[`hue-${hue}`, { 'way--late': hasOne }]" :aria-label="label">
+  <ol class="way" :class="[`hue-${hue}`, { 'way--late': hasOne, 'way--tells': stations.some(({ when }) => when) }]" :aria-label="label">
     <li v-for="step in stations" :key="step.key" class="way__step" :class="[`is-${step.at}`, step.next ? `to-${step.next}` : null]">
       <span class="way__mark" aria-hidden="true"><UiIcon v-if="step.mark" :name="step.mark" :size="18" /><i v-if="step.icon && MARKS[step.at]" class="way__told"><UiIcon :name="MARKS[step.at]" :size="11" /></i></span>
       <component :is="step.way ? RouterLink : 'span'" :to="step.way ?? undefined" class="way__said">
@@ -67,4 +67,11 @@ a.way__said:hover .way__label { text-decoration: underline; text-underline-offse
 .way__label { display: block; font-weight: var(--weight-name); overflow-wrap: anywhere; }
 .is-none .way__label, .is-off .way__label { font-weight: var(--weight-word); color: var(--text-2); }
 .way__when { display: block; font-size: var(--type-0); color: var(--text-3); }
+@media (max-width: 640px) {
+    .way--tells { flex-direction: column; gap: var(--space-4); }
+    .way--tells .way__step { display: flex; align-items: center; gap: var(--space-3); }
+    .way--tells .way__mark { flex: none; }
+    .way--tells .way__said { margin: 0; }
+    .way--tells .way__step:not(:last-child)::after { inset-block: 38px calc(-1 * var(--space-4) - 4px); inset-inline: 15px auto; inline-size: 14px; block-size: auto; }
+}
 </style>

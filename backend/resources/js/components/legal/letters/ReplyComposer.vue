@@ -118,7 +118,7 @@ function leave() {
     border-radius: var(--radius-lg);
 }
 .one__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
-.one__head h3 { margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.one__head h3 { margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text); }
 .one__kind { width: auto; min-width: 11rem; }
 .one__acts { display: flex; flex-wrap: wrap; margin-inline: auto calc(-1 * var(--space-3)); }
 .one__gap { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--warning-text); }
