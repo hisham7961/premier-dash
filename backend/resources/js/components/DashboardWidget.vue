@@ -17,7 +17,7 @@
  * What it wears is told by the page (`lib/widgets.js`): the first drawing leads, and the first figure of a matter is a whole block
  * of its hue. While the dashboard is arranged its head has its handle, which is dragged or moved by the arrows, and its buttons.
  */
-import { computed, defineAsyncComponent } from 'vue';
+import { computed, defineAsyncComponent, ref } from 'vue';
 import AnalysisView from './AnalysisView.vue';
 import ChangeBadge from './ChangeBadge.vue';
 import FigureText from './ui/FigureText.vue';
@@ -37,6 +37,7 @@ import { useI18n } from '../i18n/index.js';
 /* The panels that say something of their own here. Each is fetched with the first dashboard that has it. */
 const LegalBrief = defineAsyncComponent(() => import('./legal/LegalBrief.vue'));
 const TowerInShort = defineAsyncComponent(() => import('./strategy/office/TowerInShort.vue'));
+const WaitingInShort = defineAsyncComponent(() => import('./insights/WaitingInShort.vue'));
 const PartOfAView = defineAsyncComponent(() => import('./enterprise/dashboard/PartOfAView.vue'));
 
 const props = defineProps({
@@ -130,12 +131,15 @@ const refused = computed(() => state.value === 'not_permitted' || state.value ==
 
 /** A panel that says something of its own here, and the others, which are the way to their page. */
 const speaks = computed(() => ['legal.control-tower', 'strategy.control-tower', 'enterprise.view'].includes(props.widget.source));
+/** How many matters wait, once what needs the reader has answered: with none the piece leaves the signal ground. */
+const waits = ref(null);
+const worn = computed(() => (props.widget.source === 'insights' && waits.value === 0 ? null : props.hue));
 const basis = (metric) => (isEstimate(metric) && metric.basis ? basisText(metric, t, locale.value) : null);
 const CHART_HEIGHTS = { 1: 150, 2: 260, 3: 420 };
 </script>
 
 <template>
-    <Tile class="widget" :class="[`widget--${state}`, { 'is-chosen': chosen, 'is-arranged': editing }]" :wide="12" :title="title" :rank="rank" :hue="hue" :to="state === 'panel' && !editing ? route : null">
+    <Tile class="widget" :class="[`widget--${state}`, { 'is-chosen': chosen, 'is-arranged': editing }]" :wide="12" :title="title" :rank="rank" :hue="worn" :to="state === 'panel' && !editing ? route : null">
         <template v-if="editing" #acts>
             <div class="widget__tools">
                 <button type="button" class="widget__tool widget__tool--grip" draggable="true" :title="t('builder.hold')" @keydown="byKey" @dragstart="emit('hold', $event)" @dragend="emit('drop')">
@@ -172,6 +176,7 @@ const CHART_HEIGHTS = { 1: 150, 2: 260, 3: 420 };
             <LegalBrief v-if="widget.source === 'legal.control-tower'" :companies="widget.companies" />
             <TowerInShort v-else-if="widget.source === 'strategy.control-tower'" :companies="widget.companies" />
             <PartOfAView v-else-if="widget.source === 'enterprise.view'" :widget="widget" />
+            <WaitingInShort v-else-if="widget.source === 'insights'" :companies="widget.companies" @waits="waits = $event" />
             <div v-else class="widget__page"><KindSketch :kind="kind" /><p dir="auto">{{ panelBody }}</p></div>
             <router-link v-if="route && speaks" :to="route" class="widget__go">{{ t('builder.openPanel', { name: kindLabel }) }}</router-link>
         </template>
