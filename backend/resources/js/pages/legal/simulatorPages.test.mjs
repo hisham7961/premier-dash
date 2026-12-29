@@ -748,7 +748,10 @@ test('side by side, each line stands under the scenarios, duties under one name,
     const text = await read('/legal/simulator/compare/7,8', answers({ '/legal/simulations/comparison': matrix }));
 
     assert.match(text, /Taxes and contributions this would bring[\s\S]*85,560\.00 ?AED[\s\S]*7,200\.000 ?KWD/);
-    assert.match(text, /Duties that would apply\n?Returns and filings/);
+    assert.match(text, /Where they differ[\s\S]*Duties that would apply\n?Returns and filings[\s\S]*Not settled yet/);
+    // A line that reads the same under every scenario is said once, under the table, and never as a row of it.
+    assert.match(text, /The same in each\nEmployer duties\n?1\n/);
+    assert.equal(text.match(/Employer duties/g).length, 1);
     assert.equal(text.match(/Researched cost/g).length, 1);
     assert.match(text, /None of these scenarios has a figure for: Researched cost\./);
     assert.match(text, /Taxes and contributions this would bring: Two currencies are not one figure\./);

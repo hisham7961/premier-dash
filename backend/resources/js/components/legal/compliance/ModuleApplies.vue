@@ -1,14 +1,14 @@
 <script setup>
 /*
- * Whether one duty reaches this entity, in the sentence that decided it.
+ * Whether one duty reaches this entity: the answer as the largest word, then the sentence that decided it. It stands on the
+ * leading piece of the area's page and draws no ground of its own. Where nobody knows, the word stands beside a hatched mark.
  *
  * Country by country and activity by activity is behind a disclosure: a reader wants the answer
  * first, and whoever doubts it wants every line.
  */
 import { computed } from 'vue';
-import StatusChip from '../../StatusChip.vue';
 import { useI18n } from '../../../i18n/index.js';
-import { appliesWord, said, sharedReasons, together, toneOf } from '../../../lib/compliance.js';
+import { appliesWord, said, sharedReasons, together } from '../../../lib/compliance.js';
 import { isolateFigures } from '../../figureText.js';
 
 const props = defineProps({
@@ -32,7 +32,7 @@ const place = (line) => together([said(line, locale.value, 'jurisdiction'), said
 <template>
   <section class="applies">
     <div class="applies__answer">
-      <StatusChip :tone="toneOf(state === 'unknown' ? 'undecided' : state)" :label="t(appliesWord(state, planned))" />
+      <p class="applies__word"><i v-if="state === 'unknown'" class="hatched" aria-hidden="true" />{{ t(appliesWord(state, planned)) }}</p>
       <p class="applies__why">{{ said(module.applicability, locale, 'basis') }}</p>
     </div>
     <p v-if="module.external_source_state" class="applies__source">{{ said(module.external_source_state, locale, 'detail') }}</p>
@@ -54,16 +54,18 @@ const place = (line) => together([said(line, locale.value, 'jurisdiction'), said
 </template>
 
 <style scoped>
-.applies { padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
-.applies__answer { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-3); }
-.applies__why { flex: 1 1 20rem; margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); }
-.applies__source { margin: var(--space-2) 0 0; max-width: 50rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
-.applies__lines { margin-block-start: var(--space-2); font-size: var(--type-1); color: var(--text-muted); }
+.applies { min-inline-size: 0; }
+.applies__answer { display: grid; gap: var(--space-2); }
+.applies__word { display: flex; align-items: center; gap: var(--space-3); margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); color: var(--text); }
+.applies__word i { flex: none; inline-size: var(--space-5); block-size: var(--space-5); border-radius: var(--corner-mark); }
+.applies__why { margin: 0; max-inline-size: 46rem; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); }
+.applies__source { margin: var(--space-2) 0 0; max-inline-size: 50rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); }
+.applies__lines { margin-block-start: var(--space-2); font-size: var(--type-1); color: var(--text-2); }
 .applies__lines summary { width: fit-content; padding-block: var(--space-1); cursor: pointer; }
-.applies__lines ul { margin: 0; padding: 0; list-style: none; border-block-start: 1px solid var(--border); }
-.applies__lines li { display: grid; gap: 0 var(--space-4); padding: var(--space-2) 0; border-block-end: 1px solid var(--border); color: var(--text); }
-.applies__place { font-weight: 500; }
-.applies__basis { margin: var(--space-2) 0 0; line-height: var(--leading-body); color: var(--text-muted); }
+.applies__lines ul { margin: 0; padding: 0; list-style: none; border-block-start: 1px solid var(--line); }
+.applies__lines li { display: grid; gap: 0 var(--space-4); padding: var(--space-2) 0; border-block-end: 1px solid var(--line); color: var(--text); }
+.applies__place { font-weight: var(--weight-name); }
+.applies__basis { margin: var(--space-2) 0 0; line-height: var(--leading-body); color: var(--text-2); }
 .applies__lines li .applies__basis { margin: 0; }
 @media (min-width: 760px) { .applies__lines li { grid-template-columns: 16rem 9rem minmax(0, 1fr); } }
 </style>
