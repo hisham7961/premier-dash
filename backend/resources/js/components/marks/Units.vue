@@ -12,7 +12,7 @@ const all = computed(() => Array.from({ length: count.value }, (_, i) => Math.mi
 
 <template>
   <div class="units" role="img" :aria-label="label" :class="`hue-${hue}`">
-    <svg v-for="(full, i) in all" :key="i" class="unit" :class="{ 'unit--goal': i === 0 }" :style="{ '--i': i }" width="100%" height="100%">
+    <svg v-for="(full, i) in all" :key="i" aria-hidden="true" class="unit" :class="{ 'unit--goal': i === 0 }" :style="{ '--i': i }" width="100%" height="100%">
       <rect x="1" y="1" width="calc(100% - 2px)" height="calc(100% - 2px)" rx="14" :fill="`url(#hatch-plain)`" class="unit__rest" />
       <svg width="100%" height="100%" :y="`${(1 - full) * 100}%`"><rect width="100%" :height="`${full * 100}%`" rx="14" class="unit__full" /></svg>
     </svg>

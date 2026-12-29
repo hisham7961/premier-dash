@@ -12698,6 +12698,8 @@ export default {
         title: 'مركز التقارير',
         subtitle: 'اختر تقريراً؛ يُحتسب بالمحرك نفسه الذي تُحتسب به لوحة المعلومات.',
         catalogue: 'التقارير',
+        find: 'ابحث عن تقرير باسمه',
+        findNone: 'لا تقرير يحمل هذه الكلمات.',
         pickTitle: 'اختر تقريراً',
         pickBody: 'كل تقرير يوضّح ما يقيسه وما يحتاجه، ويُحتسب على الفترة أعلاه.',
         unavailable: 'غير متاح',
@@ -13257,7 +13259,7 @@ export default {
     },
     look: {
         perOrder: 'متوسط الطلب', lines: 'الأصناف', byLine: 'المبيعات حسب الفئة', byCountry: 'المبيعات حسب الدولة', byPerson: 'المبيعات حسب المندوب', activeByMonth: 'العملاء النشطون عبر الزمن',
-        noName: 'بلا تصنيف', others: 'أخرى', beforeWas: 'قبلها', ours: 'لنا', owed: 'علينا', dot: 'كل نقطة {n}', times: 'مرات بلوغ المستهدف', remains: 'من كل 100 مفوترة بقي', collected: 'المحصَّل',
+        noName: 'بلا تصنيف', others: 'أخرى', betweenCompanies: 'بين الشركات', beforeWas: 'قبلها', ours: 'لنا', owed: 'علينا', dot: 'كل نقطة {n}', times: 'مرات بلوغ المستهدف', remains: 'من كل 100 مفوترة بقي', collected: 'المحصَّل',
         cash30: 'مسار النقد، 30 يوماً', lowest: 'أدنى رصيد متوقع', invoicedCollected: 'المفوتر والمحصَّل', invoiced: 'المفوتر', whereWent: 'أين ذهبت كل 100', cost: 'التكلفة', spent: 'المصروفات', left: 'بقي ربحاً',
         late: 'متأخر', onTime: 'في الموعد', days: '{n} يوماً', payers: 'الأبطأ في السداد', more: 'و{n} غيرها', ofLargest: 'من الأكبر', segments: 'شرائح العملاء', known: 'المعروف', act: 'يتطلب إجراءً', watch: 'للمتابعة', calm: 'هادئ', unknown: 'غير معلوم',
         ofOwedToUs: 'مما هو مستحق لنا',
@@ -15097,6 +15099,7 @@ export default {
     },
     insights: {
         checks: 'الفحوص',
+        eachCheck: 'كل فحص باسمه',
         clean: 'لا شيء',
         decide: 'قرارك',
         found: {

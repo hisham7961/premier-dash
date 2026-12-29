@@ -72,6 +72,8 @@ const saving = ref(false);
 const filterOpen = ref(false);
 const settingsOpen = ref(false);
 const createOpen = ref(false);
+/** Started from a pattern already chosen on the page: the dialog asks only what is still open, its name and whose it is. */
+const fromPattern = ref(false);
 const configIndex = ref(null);
 
 const form = ref({ name: '', name_ar: '', company_id: '', shared: false });
@@ -453,12 +455,14 @@ async function saveSettings() {
 function startFromTemplate(key) {
     newForm.value = { name: '', name_ar: '', template: key, company_id: '' };
     errors.value = {};
+    fromPattern.value = true;
     createOpen.value = true;
 }
 
 function openCreate() {
     newForm.value = { name: '', name_ar: '', template: templates.value[0]?.key ?? 'blank', company_id: '' };
     errors.value = {};
+    fromPattern.value = false;
     createOpen.value = true;
 }
 
@@ -652,10 +656,10 @@ async function destroy() {
         </UiModal>
 
         <!-- A new dashboard, from a template or from nothing: what each brings is seen before it is chosen. -->
-        <UiModal :open="createOpen" size="lg" :title="t('builder.create')" @close="createOpen = false">
+        <UiModal :open="createOpen" :size="fromPattern ? 'md' : 'lg'" :title="t('builder.create')" @close="createOpen = false">
             <div class="config">
-                <div class="choices" role="group" :aria-label="t('builder.template')">
-                    <button v-for="(template, index) in templates" :key="template.key" type="button" class="choice" :aria-pressed="newForm.template === template.key ? 'true' : 'false'" @click="newForm.template = template.key">
+                <div class="choices" :class="{ 'choices--one': fromPattern }" role="group" :aria-label="t('builder.template')">
+                    <button v-for="(template, index) in templates" v-show="!fromPattern || template.key === newForm.template" :key="template.key" type="button" class="choice" :aria-pressed="newForm.template === template.key ? 'true' : 'false'" @click="newForm.template = template.key">
                         <PlanCells :count="template.widget_count" :hue="PLAN_HUES[index % PLAN_HUES.length]" />
                         <b>{{ nameIn(template) }}</b><small>{{ locale === 'ar' ? template.description_ar : template.description }}</small>
                     </button>
@@ -733,4 +737,7 @@ async function destroy() {
 .choice b { margin-block-start: var(--space-1); font-weight: var(--weight-name); }
 .choice small { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .choice[aria-pressed='true'] { box-shadow: inset 0 0 0 3px var(--signal); }
+/* The one already chosen is said, and no longer asked. */
+.choices--one { grid-template-columns: minmax(0, 1fr); }
+.choices--one .choice { box-shadow: none; cursor: default; pointer-events: none; }
 </style>

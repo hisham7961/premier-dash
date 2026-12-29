@@ -12151,6 +12151,8 @@ export default {
         title: 'Reports Centre',
         subtitle: 'Pick a report; it is answered by the same engine as the dashboard.',
         catalogue: 'Reports',
+        find: 'Find a report by name',
+        findNone: 'No report carries these words.',
         pickTitle: 'Choose a report',
         pickBody: 'Each says what it measures and what it needs, and is run over the period above.',
         unavailable: 'Not available',
@@ -12693,7 +12695,7 @@ export default {
     },
     look: {
         perOrder: 'Average order', lines: 'Lines', byLine: 'Sales by category', byCountry: 'Sales by country', byPerson: 'Sales by salesperson', activeByMonth: 'Active customers over time',
-        noName: 'Unclassified', others: 'Others', beforeWas: 'Before', ours: 'Ours', owed: 'Owed', dot: 'One dot is {n}', times: 'Times the target', remains: 'Left of every 100 invoiced', collected: 'Collected',
+        noName: 'Unclassified', others: 'Others', betweenCompanies: 'Between the companies', beforeWas: 'Before', ours: 'Ours', owed: 'Owed', dot: 'One dot is {n}', times: 'Times the target', remains: 'Left of every 100 invoiced', collected: 'Collected',
         cash30: 'Course of cash, 30 days', lowest: 'Lowest expected balance', invoicedCollected: 'Invoiced and collected', invoiced: 'Invoiced', whereWent: 'Where every 100 went', cost: 'Cost', spent: 'Expenses', left: 'Kept as profit',
         late: 'Late', onTime: 'On time', days: '{n} days', payers: 'Slowest to pay', more: 'and {n} more', ofLargest: 'of the largest', segments: 'Customer segments', known: 'Known', act: 'Needs action', watch: 'Watch', calm: 'Quiet', unknown: 'Not known',
         ofOwedToUs: 'of what is owed to us',
@@ -14482,6 +14484,7 @@ export default {
     },
     insights: {
         checks: 'Checks',
+        eachCheck: 'Each check by name',
         clean: 'Nothing found',
         decide: 'Your decision',
         found: {
