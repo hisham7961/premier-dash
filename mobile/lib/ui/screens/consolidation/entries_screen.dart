@@ -63,7 +63,6 @@ class GroupEntriesScreen extends StatelessWidget {
                     news: News.watch,
                   )
                 : null,
-            reading: strings('consolidation.entries.subtitle'),
             under: [
               if (waitsFor.isNotEmpty)
                 Builder(
@@ -94,6 +93,15 @@ class GroupEntriesScreen extends StatelessWidget {
                 NewPaper(desk, GroupPart.entries),
             ],
           ),
+          // Whose these entries are and that none of them reaches Odoo is read once: it opens under the piece.
+          StateLine([
+            Caution(
+              title: strings('accountKinds.how'),
+              body: strings('consolidation.entries.subtitle'),
+              news: News.calm,
+              sign: Signs.info,
+            ),
+          ]),
           Aside(
             AsyncSection<Json>(
               load: () => desk.repository.papers(GroupPart.entries),

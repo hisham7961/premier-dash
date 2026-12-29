@@ -68,15 +68,13 @@ class _DefinitionsScreenState extends State<DefinitionsScreen> {
       hasSides: true,
       // Where the figures come from is to be known and is no answer: one line under the search, which opens.
       cautions: [
-        if (answer.noteIn(locale) case final note?)
-          Caution(
-            title: note,
-            body: strings('definitions.intro'),
-            news: News.calm,
-            sign: Signs.info,
-          )
-        else
-          Caution(title: strings('definitions.intro'), news: News.calm, sign: Signs.info),
+        Caution(
+          title: strings('list.figuresTitle'),
+          body: strings('definitions.intro'),
+          points: [?answer.noteIn(locale)],
+          news: News.calm,
+          sign: Signs.info,
+        ),
       ],
       pieces: [
         Sides([

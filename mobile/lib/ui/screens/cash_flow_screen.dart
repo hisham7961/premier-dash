@@ -524,7 +524,11 @@ class _First extends StatelessWidget {
           spacing: Space.three,
           children: [
             BesideGrip(grip, child: Headline(strings('cashFlow.short'))),
-            Text(falls ?? strings('cashFlow.noShortfall'), style: context.type.titleLarge),
+            // Large already: it grows by a quarter and leaves the window to the two bars under it.
+            MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.25,
+              child: Text(falls ?? strings('cashFlow.noShortfall'), style: context.type.titleLarge),
+            ),
             if (plan.shortfallOnlyWithAssumptions)
               NewsMark(strings('cashFlow.onlyWithAssumptions'), isQuiet: true, size: TypeStep.one),
             if (short case final one? when one.inflow.isAvailable && one.outflow.isAvailable)
