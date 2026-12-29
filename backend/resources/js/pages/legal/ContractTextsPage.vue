@@ -71,11 +71,11 @@ function nothing(kind) {
             </ul>
           </Tile>
         </template>
-        <TextList :of="templates" :nothing="nothing('template')" />
+        <TextList :of="templates" :nothing="nothing('template')" :opens-with="t('legal.view.notEnded')" />
       </Gripping>
     </ResourceState>
 
-    <TextList v-for="one in papers" :key="one.kind" :of="one" :nothing="nothing(one.kind)" />
+    <TextList v-for="one in papers" :key="one.kind" :of="one" :nothing="nothing(one.kind)" :opens-with="t('legal.view.notEnded')" />
 
     <LegalDialog :dialog="dialog" />
   </LegalPage>
