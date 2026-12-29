@@ -158,7 +158,8 @@ function propose(account) {
           </template>
           <template #reading="{ item }">
             <TileGrid>
-              <Tile rank="lead" :wide="12" :title="item.name" :period="item.code">
+              <!-- Money that went out, on its colour: the black piece is the sum of all of them, above. -->
+              <Tile hue="coral" :wide="12" :title="item.name" :period="item.code">
                 <template v-if="isOfSeveral" #acts><CompanyChip :company-id="item.company_id" size="sm" /></template>
                 <p v-if="item.amount" class="read big"><FigureText :value="item.amount.amount" :currency="item.currency" :decimals="item.amount.decimals" /></p>
                 <p v-if="item.amount && item.unknown > 0 && item.unknown < item.postings" class="of">{{ t('accountKinds.ofWhichUnknown') }} <FigureText :value="item.unknown_amount.amount" :currency="item.currency" :decimals="item.unknown_amount.decimals" /></p>
