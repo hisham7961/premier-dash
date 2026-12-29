@@ -20,19 +20,19 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 0 |
 | Phone sheets | 0 | 196 | 106 | 0 |
 | Phone pickers | 0 | 5 | 3 | 0 |
-| Parts | 1374 | 850 | 1547 | 0 |
+| Parts | 1374 | 850 | 1545 | 0 |
 | Tables | 33 | 0 | 22 | 0 |
 | Drawings | 16 | 10 | 24 | 0 |
-| All | 3139 | 1623 | 3330 | 3 |
+| All | 3139 | 1623 | 3328 | 3 |
 
 15 that the release before had and this one has not.
 
 | Center | Web | Phone | Parts | Open lines |
 |---|--:|--:|--:|--:|
 | Entrance (`entrance`) | 33 | 16 | 18 | 52 |
-| Dashboard and analysis (`dashboard`) | 36 | 34 | 154 | 163 |
+| Dashboard and analysis (`dashboard`) | 36 | 34 | 154 | 162 |
 | Forecasts and planning (`forecasts`) | 14 | 4 | 10 | 11 |
-| Finance (`finance`) | 55 | 21 | 51 | 79 |
+| Finance (`finance`) | 55 | 21 | 51 | 78 |
 | Treasury (`treasury`) | 10 | 2 | 13 | 6 |
 | Sales (`sales`) | 7 | 2 | 6 | 6 |
 | Customers (`customers`) | 8 | 2 | 4 | 4 |
@@ -91,7 +91,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 |---|---|---|---|---|
 | r···· | `web:decisions` | T4 Work queue | `/insights/decisions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `part:insights/DecisionRows`* | part | in it | |
-| ····· | `web:dashboard` | T1 Command view | `/` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:dashboard` | T1 Command view | `/` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `part:current/River`*, `part:marks/DotField`*, `part:marks/Hills`*, `part:marks/Twin`* | part | in it | |
 | r···· | `web:statistics` | T2 Analysis | `/statistics` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:StatisticsPage.section` | tabs | in it | |
@@ -109,7 +109,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `tabs:SubscriptionsPage.view` | tabs | in it | |
 | | `part:charts/HeatGrid`* | table | in it | |
 | | `part:marks/Reaches`* | part | in it | |
-| ····· | `web:reports` | T6 Paper | `/reports` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:reports` | T6 Paper | `/reports` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:reports.saveTitle`, `dialog:reports.scheduleTitle@ReportsPage` | dialog | in it | |
 | | `filter:Library`* | filter | in it | |
 | | `part:LedgerTable` | table | in it | |
@@ -120,7 +120,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `filter:ExportsPage` | filter | in it | |
 | r···· | `web:definitions` | T3 Register | `/definitions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:DefinitionsPage` | filter | in it | |
-| ····· | `web:dashboards` | T8 Workbench | `/dashboards` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:dashboards` | T8 Workbench | `/dashboards` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:builder.settings`*, `dialog:builder.reset`*, `dialog:builder.create` | dialog | in it | |
 | | `filter:SizePicker`*, `filter:WidgetSettings`*, `filter:WhichPart`* | filter | in it | |
 | | `panel:Workbench`* | panel | in it | |
@@ -328,7 +328,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:legal.audit.file.title`, `dialog:legal.audit.years.lookBackTitle`, `dialog:legal.audit.law.compare` | dialog | in it | |
 | | `filter:AuditBar` | filter | in it | |
 | | `part:legal/audit/AuditBooks`*, `part:legal/audit/AuditFile`*, `part:legal/audit/AuditNow`, `part:legal/audit/AuditPeriods`, `part:legal/audit/AuditYears`, `part:legal/audit/LookBack`*, `part:legal/audit/OwnChecks`, `part:legal/audit/StartComparison`* | part | in it | |
-| r···· | `web:legal.closing` | T3 Register | `/legal/closing` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···· | `web:legal.closing` | T3 Register | `/legal/closing` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `dialog:legal.closing.open.title` | dialog | in it | |
 | | `part:legal/closing/YearOfBooks`* | part | in it | |
 | ·s··· | `dialog:legal.audit.finding.ask` | dialog | components/legal/audit/AskDialog.vue, on 2 pages |  |

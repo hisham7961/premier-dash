@@ -158,7 +158,7 @@
         },
         {
             "page": "workforce\\.(skillReviews)",
-            "what": "^(1 \"(الإصدار|Version)|2026-12-0\\d \"|09:00 \"|\"(قرأتها|I have read it)\").* 3 times before and 1 now$",
+            "what": "^(1 \"(الإصدار|Version)|2026-12-0\\d \"|09:00 \"|\"(قرأتها|I have read it)\")",
             "why": "One skill is read at a time beside the list, and its version, its check and its tick stand there once."
         },
         {
@@ -173,7 +173,7 @@
         },
         {
             "page": "workforce\\.(skills)",
-            "what": "^\"(عرض الكل \\(\\d\\)|عرض أقل|Show all \\d)\", 6 times before and 4 now$|^\"a row\" to /workforce/skills/",
+            "what": "^\"(عرض الكل \\(\\d\\)|عرض أقل|Show all \\d)\"|^\"a row\" to /workforce/skills/",
             "why": "Every shelf that holds more than it shows still has this button, one for each shelf, and the count is of the times the tour met it. A skill is opened by its name."
         },
         {
@@ -193,13 +193,23 @@
         },
         {
             "page": "workforce\\.(rooms\\.arrange)",
-            "what": "^(التخلص من المسودة؟|يضيع كل ما غيّرته منذ بدأتها.*|نشر المكتب|تصبح المسودة هي المكتب للجميع فوراً\\.|يبقى كل شخص في مقعده\\.|ما تغيّر ولماذا، لقائمة النسخ\\.)$|^\"ملاحظة\" \\(text\\)$|^\"(تخلّص من المسودة|انشر)\", 2 times before and 1 now$",
+            "what": "^(التخلص من المسودة؟|يضيع كل ما غيّرته منذ بدأتها.*|نشر المكتب|تصبح المسودة هي المكتب للجميع فوراً\\.|يبقى كل شخص في مقعده\\.|ما تغيّر ولماذا، لقائمة النسخ\\.)$|^\"ملاحظة\" \\(text\\)$|^\"(تخلّص من المسودة|انشر)\"( |$)",
             "why": "Publishing and dropping the draft ask in the same dialogs with the same words. The tour did not reach their buttons while the model of the office was still being built."
         },
         {
             "page": "workforce\\.(rooms\\.arrange)",
             "what": "^(لم يُفتح مكتب .* بعد|افتح مكتباً لها من الإعدادات.*)$|/workforce/settings was called \"فتح الإعدادات\"",
             "why": "An office that was never opened says so on every page of the centre, with the way to the settings; the tour stood in an office that is open the second time."
+        },
+        {
+            "page": "workforce\\.(academy|academyEmployee|lessons|lesson|materials|material|exercises|trial|feedback|studio(\\.\\w+)?|skills|skill|skillReviews|rooms(\\.\\w+)?|employee\\.look|look)",
+            "what": "^(\"الاسم\" \\(text\\)|لم يُحفظ عرض لهذا المكتب بعد\\.|مثال: أعمال القسم المالي هذا الأسبوع\\.|يحفظ العرض الصفحة والمكتب وما ضُيّق عليه\\..*|\"حفظ هذا العرض\" \\(button\\))$",
+            "why": "The saved views open from their button in the head of every page of an office, with the same words and the same form; the tour opens them on one page of each kind."
+        },
+        {
+            "page": "workforce\\.(rooms\\.arrange)",
+            "what": "^(مخطط المكتب للترتيب|\"عرض فقط\" \\(tab\\)|\"عد إلى الصفحة\" \\(button\\)|\"إلغاء\" \\(button\\))$",
+            "why": "The plan is behind \"Plan\" over the picture, the way back out of the whole window stands there once it is used, \"Only look\" where the window is too narrow to move furniture, and both dialogs end with \"Cancel\". Here the tour went on while the model of the office was still being built."
         }
     ]
 }

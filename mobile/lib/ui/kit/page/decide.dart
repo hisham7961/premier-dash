@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
 import '../../../theme/app_theme.dart';
-import '../../widgets/primitives.dart' show ProseText;
+import '../../widgets/primitives.dart' show ProseText, directionOf, readersEdge;
 import '../act.dart';
 import '../said.dart';
 import '../signs.dart';
@@ -214,6 +214,7 @@ class Matter {
     required this.key,
     required this.what,
     this.kind,
+    this.whose,
     this.why,
     this.due,
     this.figure,
@@ -227,6 +228,9 @@ class Matter {
 
   /// What it is a matter of: a payment, a paper, a price.
   final String? kind;
+
+  /// The company, the brand, the person it is about, by its name: it stands under the sentence, in its own direction.
+  final String? whose;
   final String? why;
 
   /// Until when, or since when.
@@ -422,6 +426,16 @@ class _FirstState extends State<_First> {
                           ),
                         ),
                       ),
+                      if (matter.whose case final whose?)
+                        Padding(
+                          padding: const EdgeInsets.only(top: Space.one),
+                          child: Text(
+                            whose,
+                            textDirection: directionOf(whose),
+                            textAlign: readersEdge(context),
+                            style: context.type.labelLarge,
+                          ),
+                        ),
                       if (matter.why case final why?)
                         Padding(
                           padding: const EdgeInsets.only(top: Space.one),
@@ -453,18 +467,18 @@ class _FirstState extends State<_First> {
                                 isUnderWay: _under == yes,
                                 onPressed: _under == null ? () => _give(yes) : null,
                               ),
+                            if (matter.yes == null && matter.onOpen != null)
+                              Act(
+                                Strings.of(context)('kit.open'),
+                                kind: ActKind.bone,
+                                onPressed: matter.onOpen,
+                              ),
                             if (matter.no case final no?)
                               Act(
                                 no.words,
                                 kind: ActKind.plain,
                                 isUnderWay: _under == no,
                                 onPressed: _under == null ? () => _give(no) : null,
-                              ),
-                            if (matter.yes == null && matter.onOpen != null)
-                              Act(
-                                Strings.of(context)('kit.open'),
-                                kind: ActKind.bone,
-                                onPressed: matter.onOpen,
                               ),
                           ],
                         ),
