@@ -49,8 +49,8 @@ const KEY = [['held', 'list.held'], ['empty', 'list.nobody'], ['held-up', 'list.
 .library ul { margin: 0; padding: 0; list-style: none; }
 .library__shelves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-6); }
 .shelf { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--space-3); align-items: baseline; inline-size: 100%; padding: 0; border: 0; border-radius: var(--corner-inner); background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
-.shelf__books { grid-column: 1 / -1; display: flex; align-items: flex-end; gap: 3px; block-size: 72px; padding-inline: 4px; border-block-end: 5px solid var(--rest-lit); border-radius: 0 0 4px 4px; transition: border-color var(--time-quick) var(--spring); }
-.library i { flex: 0 1 15px; border-radius: 4px 4px 1px 1px; background: var(--sky); }
+.shelf__books { grid-column: 1 / -1; display: flex; align-items: flex-end; gap: var(--space-1); block-size: 72px; padding-inline: var(--space-1); border-block-end: 5px solid var(--rest-lit); border-radius: 0 0 var(--corner-mark) var(--corner-mark); transition: border-color var(--time-quick) var(--spring); }
+.library i { flex: 0 1 15px; border-radius: var(--corner-mark) var(--corner-mark) var(--corner-mark) var(--corner-mark); background: var(--sky); }
 .library i.empty { background: none; box-shadow: inset 0 0 0 1.5px var(--rest-lit); }
 .library i.held-up { background: var(--amber); }
 .shelf__name { padding-block-start: var(--space-1); font-size: var(--type-2); }

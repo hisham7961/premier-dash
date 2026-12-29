@@ -84,7 +84,8 @@ const open = (key) => {
                 <template v-if="isShort"><h3>{{ word('stillOpen') }}</h3><SkillNames :skills="trial.skills_not_covered" open /></template>
                 <p v-for="line in says" :key="line">{{ isolateFigures(line) }}</p>
                 <p class="trial__ways">
-                  <OpenableLink :to="`/workforce/academy/employees/${trial.employee.id}`"><WhoFace :who="whoOf(trial.employee)" :size="28" />{{ word('toEmployee') }}</OpenableLink>
+                  <OpenableLink :to="`/workforce/employees/${trial.employee.id}`"><WhoFace :who="whoOf(trial.employee)" :size="28" /><bdi>{{ inLocale(trial.employee, 'name', locale) }}</bdi></OpenableLink>
+                  <OpenableLink :to="`/workforce/academy/employees/${trial.employee.id}`">{{ word('toEmployee') }}</OpenableLink>
                   <OpenableLink v-if="trial.advice" :to="trial.advice.to">{{ t('workforce.parts.events.advised', { advice: trial.advice.kind[locale] }) }}</OpenableLink>
                 </p>
               </div>
@@ -110,7 +111,7 @@ const open = (key) => {
 .trial__of { padding-block-end: var(--space-2); font-size: var(--type-2); color: var(--text-2); }
 .trial__key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); font-size: var(--type-1); color: var(--text-2); }
 .trial__key span { display: inline-flex; align-items: center; gap: var(--space-2); }
-.trial__key i { inline-size: 18px; block-size: 11px; border-radius: 4px; background: var(--coral); }
+.trial__key i { inline-size: 18px; block-size: 11px; border-radius: var(--corner-mark); background: var(--coral); }
 .trial__key .is-notRun i { background: none; box-shadow: inset 0 0 0 1.5px var(--rest-lit); }
 .trial__key strong { font-size: var(--type-3); font-weight: var(--weight-name); color: var(--text); }
 .trial__runs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-5); }

@@ -16,7 +16,7 @@ const { locale } = useI18n();
 
 <style scoped>
 .names { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-head); }
-.names li { padding: 6px var(--space-3); border-radius: var(--corner-pill); background: color-mix(in srgb, var(--teal) 24%, transparent); }
+.names li { padding: var(--space-2) var(--space-3); border-radius: var(--corner-pill); background: color-mix(in srgb, var(--teal) 24%, transparent); }
 .names--open li { background: none; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 46%, transparent); }
 :global(.block .names li) { background: color-mix(in srgb, var(--on) 12%, transparent); }
 :global(.block .names--open li) { background: none; }

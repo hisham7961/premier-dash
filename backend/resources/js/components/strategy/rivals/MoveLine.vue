@@ -2,7 +2,7 @@
 /*
  * What moved at them over time, on one line: a price that fell hangs under it and one that rose stands on it, each as far as it moved,
  * and whatever else changed is a mark on the line. A price of an offer is hatched, because it holds for a while only. Time runs from the
- * left in both languages.
+ * left in both languages. Where they stand too near each other for a finger they are looked at only: whoever draws this names each of them under it.
  *
  *     <MoveLine :items="[{ key, day: '2026-12-14', percent: '-18.6', isOffer, name, to }]" :label />
  */
@@ -63,7 +63,7 @@ const isTight = computed(() => marks.value.length * 40 > width.value);
   <div ref="host" class="line" role="group" :aria-label="label" :style="{ blockSize: `${height}px` }" @pointerleave="near = null">
     <i class="line__zero" aria-hidden="true" :style="{ top: `${zero - 1}px` }" />
     <component
-      :is="one.to ? RouterLink : 'span'" v-for="one in marks" :key="one.key" :to="one.to" class="line__mark" :class="[`line__mark--${one.way}`, { 'is-offer': one.isOffer, 'is-near': near === one.key, 'is-quiet': near !== null && near !== one.key }]"
+      :is="one.to && !isTight ? RouterLink : 'span'" v-for="one in marks" :key="one.key" :to="isTight ? undefined : one.to" :role="one.to && !isTight ? undefined : 'img'" class="line__mark" :class="[`line__mark--${one.way}`, { 'is-offer': one.isOffer, 'is-near': near === one.key, 'is-quiet': near !== null && near !== one.key }]"
       :style="one.way === 'same' ? { left: `${one.x}px`, top: `${zero}px` } : { left: `${one.x}px`, top: `${one.top}px`, blockSize: `${one.tall}px` }"
       :aria-label="`${formatDate(one.day, locale)}: ${one.name}`" @pointerenter="near = one.key" @focus="near = one.key" @blur="near = null"
     ><b v-if="one.words && (!isTight || near === one.key)" class="num" aria-hidden="true">{{ one.words }}</b></component>

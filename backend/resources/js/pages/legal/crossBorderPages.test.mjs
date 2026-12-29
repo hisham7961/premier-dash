@@ -173,6 +173,12 @@ test('an entity whose books hold no product is said to have none, and only a sea
     assert.doesNotMatch(none, /Nothing matches this search|Name or reference/);
 
     assert.match(await read('/classifications?search=zz', { [path]: kinds([]) }), /Nothing matches this search/);
+
+    await read('/classifications', { [path]: kinds([sold(null)]) }, {}, async (page) => {
+        inOrder(page.text(), 'What each one is', 'Show', 'Everything sold', 'Synthetic Cream 50 ml');
+        await page.fill('Show', 'classified');
+        assert.ok(page.asked.some((one) => one.path === path && one.query.get('only') === 'classified'));
+    });
 });
 
 test('the type in the books is not what something is for tax, and a classification says what it rests on', async () => {

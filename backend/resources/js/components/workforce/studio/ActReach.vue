@@ -51,9 +51,9 @@ const counts = computed(() => props.when.map((when) => ({ when, n: props.acts.fi
 .reach__head .big { display: block; font-size: var(--figure-large); line-height: var(--leading-head); color: var(--text); }
 .reach ul { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .reach strong { font-size: var(--type-2); font-weight: var(--weight-text); }
-.reach__bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; block-size: 30px; }
+.reach__bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1); block-size: 30px; }
 .reach__run { position: relative; display: grid; align-items: center; min-width: 0; }
 /* The words lie on the plain ground of the piece, so that the hatch does not run through them. */
-.reach__word { position: relative; justify-self: start; display: inline-flex; align-items: center; gap: var(--space-1); margin-inline-start: 8px; padding: 0 var(--space-2); border-radius: 7px; background: var(--tile); font-size: var(--type-0); white-space: nowrap; }
-@container (max-width: 620px) { .reach li { grid-template-columns: minmax(0, 1fr); } .reach__head { grid-template-columns: repeat(3, minmax(0, 1fr)); } .reach__head p:nth-of-type(n) { grid-column: auto; padding-inline: 0 var(--space-1); } .reach__word { margin-inline-start: 3px; padding-inline: 4px; } .reach__word > svg { display: none; } }
+.reach__word { position: relative; justify-self: start; display: inline-flex; align-items: center; gap: var(--space-1); margin-inline-start: var(--space-2); padding: 0 var(--space-2); border-radius: var(--corner-inner); background: var(--tile); font-size: var(--type-0); white-space: nowrap; }
+@container (max-width: 620px) { .reach li { grid-template-columns: minmax(0, 1fr); } .reach__head { grid-template-columns: repeat(3, minmax(0, 1fr)); } .reach__head p:nth-of-type(n) { grid-column: auto; padding-inline: 0 var(--space-1); } .reach__word { margin-inline-start: var(--space-1); padding-inline: var(--space-1); } .reach__word > svg { display: none; } }
 </style>

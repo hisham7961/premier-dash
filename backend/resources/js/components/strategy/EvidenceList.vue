@@ -78,7 +78,7 @@ const because = computed(() => (usualLevel.value === null ? [] : sides.value.fla
 </script>
 
 <template>
-  <div class="evidence" :class="{ 'evidence--sides': sides.length > 1 }">
+  <div class="evidence" :class="{ 'evidence--sides': sides.filter(({ role }) => role !== 'context').length > 1 }">
     <p v-if="sides.length === 0 && !evidence?.withheld" class="evidence__note">{{ word('none') }}</p>
     <section v-for="side in sides" :key="side.role" class="evidence__side" :class="`evidence__side--${side.role}`">
       <h3>{{ word(`roles.${side.role}`) }} <span class="evidence__count num">{{ count(side.rows.length) }}</span></h3>
@@ -127,6 +127,8 @@ const because = computed(() => (usualLevel.value === null ? [] : sides.value.fla
 .evidence__count { font-weight: 400; color: var(--text-3); }
 .evidence ul { display: grid; gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
 .evidence li { display: grid; align-content: start; gap: var(--space-1); min-width: 0; }
+/* What may be done with one stands under it, at its start. */
+.evidence li > :deep(button) { justify-self: start; }
 .evidence__title { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 400; color: var(--text); overflow-wrap: anywhere; }
 .evidence__value { justify-self: start; margin: 0; font-size: var(--type-4); line-height: var(--leading-head); font-weight: 400; color: var(--text); font-variant-numeric: tabular-nums; }
 .evidence__part { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-4); margin: 0; max-width: 28rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); font-variant-numeric: tabular-nums; }
@@ -139,7 +141,7 @@ const because = computed(() => (usualLevel.value === null ? [] : sides.value.fla
 .evidence__about a:hover { text-decoration-color: currentColor; }
 .evidence__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .evidence__foot { display: grid; gap: var(--space-1); grid-column: 1 / -1; }
-/* One side alone sets what it holds in columns; two stand opposite each other, and what is read beside them runs under both. */
+/* For and against stand opposite each other, and what is read beside them runs under both; one side alone sets what it holds in columns. */
 @media (min-width: 900px) {
     .evidence--sides { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .evidence__side--context, .evidence:not(.evidence--sides) .evidence__side { grid-column: 1 / -1; }

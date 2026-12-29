@@ -22,11 +22,11 @@ defineProps({ versions: { type: Array, required: true }, label: { type: String, 
 .versions { direction: ltr; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--space-5) 0; margin: 0; padding: 0; list-style: none; }
 .versions li { position: relative; padding-block-start: 34px; }
 .versions li::before { content: ''; position: absolute; inset-block-start: 10px; inset-inline: 0; block-size: 4px; background: var(--rest-lit); }
-.versions li::after { content: ''; position: absolute; inset-block-start: 0; left: 0; inline-size: 24px; block-size: 24px; border-radius: 50%; background: var(--rest-lit); }
+.versions li::after { content: ''; position: absolute; inset-block-start: 0; inset-inline-start: 0; inline-size: 24px; block-size: 24px; border-radius: 50%; background: var(--rest-lit); }
 .versions .is-now::after { background: radial-gradient(circle at 35% 30%, var(--teal-lit), var(--teal-deep)); }
 .versions .is-now::before { background: repeating-linear-gradient(90deg, var(--rest-lit) 0 6px, transparent 6px 12px); }
 .versions__one { display: grid; gap: 2px; padding-inline-end: var(--space-4); color: var(--text); text-decoration: none; font-size: var(--type-1); line-height: var(--leading-body); }
-:dir(rtl) > .versions__one { direction: rtl; text-align: left; }
+:dir(rtl) > .versions__one { direction: rtl; text-align: end; }
 a.versions__one:hover b { text-decoration: underline; }
 .versions b { font-size: var(--type-3); font-weight: var(--weight-name); }
 .versions span { color: var(--text-2); }

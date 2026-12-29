@@ -19,6 +19,7 @@ import TablePager from '../../components/TablePager.vue';
 import Tile from '../../components/layout/Tile.vue';
 import TileGrid from '../../components/layout/TileGrid.vue';
 import UiButton from '../../components/UiButton.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import { consolidation as api } from '../../api/endpoints.js';
 import { asWritten } from '../../lib/bilingual.js';
 import { GOVERNS, PAPER_PAGES, said, STATUS_TONES } from '../../lib/consolidation.js';
@@ -89,7 +90,8 @@ const versions = computed(() => listed.data.value.data.map((paper) => ({
         </Tile>
       </TileGrid>
 
-      <ResourceState v-if="governs" :resource="current" :rows="6">
+      <ResourceState v-if="governs" :resource="current">
+        <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="whole" @retry="again" /></template>
         <StructurePaper v-if="kind === 'structures'" :paper="current.data.value.data" />
         <Sheet v-else-if="kind === 'policies'" :title="t('consolidation.paper.says')"><SheetPart><PolicyFacts :policy="current.data.value.data" /></SheetPart></Sheet>
         <ChartPaper v-else :paper="current.data.value.data" />

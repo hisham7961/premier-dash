@@ -46,6 +46,71 @@
       "page": "enterprise(.(integrations|data|marketing|commerce|treasury|supply|technology|excellence))?",
       "what": "^\"(الشركات المعروضة: .*|اليوم|أمس|آخر (7 أيام|(14|30|60|90|180|365) يوماً)|هذا الأسبوع|الأسبوع الماضي|الشهر حتى تاريخه|هذا الشهر|الشهر الماضي|هذا الربع|الربع الماضي|السنة حتى تاريخها|هذه السنة|السنة الماضية|مخصص|كل الشركات|Cedarline (Medical Supplies|Trading FZ|Laboratories)|تطبيق|إلغاء)\" \\(button\\)|^\"(غير )?شامل الضريبة\" \\(tab\\)|^\"عملة التقارير\" \\(choice\\)|^(7 \"آخر أيام\"|(14|30|60|90|180|365) \"آخر يوماً\")|^الفترة$|^الافتراضية — |^تغيير الشركات التي تشملها الأرقام$|^\"إلغاء\"|^\"(اليوم|إلغاء|كل الشركات|الشركات المعروضة: [^\"]*)\" is \"",
       "why": "A view carries its own question: the days, the comparison, the currency and the tax stand in its filters, and only where it follows them. The company is chosen in the command bar, by the names the center knows."
+    },
+    {
+      "page": "enterprise(\\..+)?",
+      "what": "^Change which companies the figures cover$|^\"Companies shown: [^\"]*\" (\\(button\\)|is \")|^تُجمع أرقام هذه الشركات كما هي",
+      "why": "The company is chosen in the command bar, by the names the center knows."
+    },
+    {
+      "page": "enterprise(.(integrations|data|marketing|commerce|treasury|supply|technology|excellence))?",
+      "what": "^\"(مكتمل|جزئي|قديم|غير مربوط|لا نتائج|متوقف|متضارب|تقديري|Complete|Partly there|Out of date|Not connected|Nothing found|Off|Estimated)[^\"]*(يستند إلى|Rests on|ملاحظ|to know)[^\"]*\"( \\(button\\)|, \\d+ times| is \")|^مقارنة مع |^Compared with ",
+      "why": "How far the answer can be relied on is a mark in the bar. What it rests on, up to when, and which days it is compared with open behind it."
+    },
+    {
+      "page": "enterprise(.(integrations|data|marketing|commerce|treasury|supply|technology|excellence))?",
+      "what": "^\"[^\"]*\" to /enterprise[^ ]*\\?[^ ]*(entity|range)=|^\"[^\"]*\" to /enterprise/|^the link to /enterprise\\S* was called \"",
+      "why": "The first views of an area stand in a row and the others behind the word More, each with the question carried along. On one opening of each area that word was not pressed. A name is the name alone now, and its second line stands under it."
+    },
+    {
+      "page": "enterprise(.(integrations|data|marketing|commerce|treasury|supply|technology|excellence))?",
+      "what": "is no column of the table \"[^\"]*\" any more, and is still said$",
+      "why": "What every row agrees on, or nobody knows, is said once under the table. Rows of more than a few columns are read one at a time beside their list, each fact with its name."
+    },
+    {
+      "page": "enterprise(.(integrations|data|marketing|commerce|treasury|supply|technology|excellence))?",
+      "what": "^[\\d*][^\"]*\"[^\"]*\", \\d+ times before and \\d+ now$",
+      "why": "The same sentence stood under every figure it was true of, with its days and numbers each time. It is said once, with the names of the figures it is of."
+    },
+    {
+      "page": "enterprise(.(integrations|data|marketing|commerce|treasury|supply|technology|excellence))?",
+      "what": "^[\\d*−-][^\"]*\"[^\"]*\" stands under another name: \"|^\\d+ figures called \"[^\"]*\" stand under another name",
+      "why": "A figure that leads is called by its title, and what it rests on is said once for all the figures it is true of. A day in a picture is called by the picture."
+    },
+    {
+      "page": "enterprise(.(integrations|data|marketing|commerce|treasury|supply|technology|excellence))?",
+      "what": "^(إرسال هذا التقرير دورياً|يُرسَل بتوقيت الكويت|سيُنتَج )|^\"حفظ\" \\(button\\)|^\"(الاسم|الصيغة|التكرار)\" \\((text|choice)\\)|/file (sends|with) |^(changed|gone): POST /(reports/schedules|enterprise/views/)|POST /reports/schedules sends",
+      "why": "A regular file and a file stand at the foot of every view, and ask for the same. The walk presses the kinds of file in another order, and reaches the foot of some views no more."
+    },
+    {
+      "page": "enterprise(\\..+)?",
+      "what": "\"(مقارنة مع|Compared with)\"|^\"خيارات أخرى[^\"]*\"( \\(button\\)|,)|^\"(التصفية|More filters|Filters)[^\"]*\" is \"|^\"(من|إلى|From|To|Until)\" \\(date\\)",
+      "why": "The days it is compared with stand behind the state mark. What can be chosen of a view stands behind one word, with how many are set, and the days of one's own choice open under the days."
+    },
+    {
+      "page": "enterprise",
+      "what": "^(الشركات في المركز|Companies in the center|ما يغطيه المركز|What the center covers|يعمل|متوقف|مفتوح|غير مفتوح لك|لا شيء بعد|On|Off|Open|Not open to you|[\\d#]+ مصدراً مُسنداً|\\d+ sources given|ما تبيعه المتاجر|ما أُنفق على الإعلان|الأنظمة التي نقرأ|أي مصدر نعتمد|ما حُصّل وما|ما هو في الطريق|الخدمات المستخدمة|كيف ينتقل العمل|Which (systems|source|services)|What (was|the stores|is on)|How work goes)|(مُسنداً إليها|sources given to it)|(الشركات في المركز|Companies in the center)\"",
+      "why": "What the center covers and which companies are in it stood under every view of the tower. They stand under the two views that ask for them, the areas and the companies."
+    },
+    {
+      "page": "enterprise(.(integrations|data|marketing|commerce|treasury|supply|technology|excellence))?",
+      "what": "لا يمتد التاريخ المستورد|imported history does not reach|^(ما لا تعرفه هذه الصفحة|حيث لا بيع معروف|وصلت في الموعد المتوقع وتكلفة)|أصناف معدودة بوحدة|(و\\d+|و) (أخرى|آخران) |واحد آخر |^المبيعات بعد المرتجع ودون الضريبة، |^\\d* ?(December|و\\d+ ديسمبر)|قبل خصم [^\"]*إذ لم يذكره أحد|موزّع أو مف",
+      "why": "What a figure rests on was joined to its days and its neighbours in another grouping. The sentence is said once, with the names of all it is true of, and what the page as a whole does not know opens behind the state mark."
+    },
+    {
+      "page": "enterprise.data",
+      "what": "^(مجموع من: |بحسب (تاريخ|التاريخ|يوم|اليوم)|الوضع عند آخر قراءة|صافي القيمة|إجمالي |ما (تبقى|حمّلته|تلتزم)|قيمة بنود|مدفوعات العملاء|الدائن ناقص|المدين ناقص|القيمة التي يسجلها|عدد |المالية$|الاشتراكات في أودو$)",
+      "why": "The meanings of the figures are read one at a time: the names stand as a wall, and the one that is pressed says its meaning, its basis and its rule. One walk presses some of them."
+    },
+    {
+      "page": "enterprise(.(integrations|data|marketing|commerce|treasury|supply|technology|excellence))?",
+      "what": "^the column \"[^\"]*\" of the table \"|^the table \"[^\"]*\" had \\d+ rows and has \\d+$",
+      "why": "A column whose words are sentences is said under its row with its name; one that is alike on every row is said once under the table. A table has the rows of what was chosen last: the first choice was pressed in another order, and every opening has the rows it had."
+    },
+    {
+      "page": "enterprise(.(integrations|data|marketing|commerce|treasury|supply|technology|excellence))?",
+      "what": "^\"(المتبقي|الدرجة|حتى|منذ|القيمة|Left|Since|Score|Until|Worth|Day|اليوم)\" (\\(button\\)|is \")|^\"اليوم\", ",
+      "why": "A list that is read one at a time is put in order by a choice over it. Where a figure is nowhere known there is nothing to order by."
     }
   ]
 }

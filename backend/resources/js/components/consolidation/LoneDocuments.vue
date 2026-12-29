@@ -114,7 +114,7 @@ async function put() {
 .docs__row { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3); border-radius: var(--corner-inner); transition: opacity var(--time-quick) var(--spring); }
 .docs__row--on { background: color-mix(in srgb, var(--hue) 16%, transparent); box-shadow: inset 0 0 0 2px var(--hue); }
 .docs__row--off { opacity: 0.45; }
-.docs__tick { flex: none; inline-size: 22px; block-size: 22px; margin: 2px 0 0; accent-color: var(--hue); }
+.docs__tick { flex: none; inline-size: 22px; block-size: 22px; margin: var(--space-1) 0 0; accent-color: var(--hue); }
 .docs__says { flex: 1; display: grid; min-inline-size: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); overflow-wrap: anywhere; }
 .docs__says :deep(.docs__name) { justify-self: start; color: var(--text); font-size: var(--type-2); font-weight: var(--weight-name); text-decoration: none; }
 .docs__says :deep(a.docs__name:hover) { text-decoration: underline; }

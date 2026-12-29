@@ -33,6 +33,9 @@ const MARKS = {
     Tiny: { values: ['1', null, '3', '-2'] }, Twin: { items: [{ key: 'a', name: 'January', first: '100', second: '-20', share: '−20%' }, { key: 'b', name: LONG, first: '80', second: null, share: null }], names: ['Sold', 'Profit'], label, ...KD },
     TaskArc: { items: ['right', 'wrong', 'not_run', 'none'].map((state, key) => ({ key, state, name: `Task ${key}`, stateName: state, group: key > 1 ? 'b' : 'a' })), label },
     Units: { percent: '403.2', label: '403%' },
+    NearField: { items: ['94.6', null, '0'].map((fit, key) => ({ key, name: key === 1 ? LONG : `Shop ${key}`, fit, hue: 'coral', kind: 'Direct', to: null, moved: key === 0 })), label, us: 'Us', unknown: 'Not worked out' },
+    ValueCourse: { steps: [1, 2].map((n) => ({ at: Date.UTC(2026, n, 1), value: 10 - n, says: `${10 - n} KWD` })), until: Date.UTC(2026, 3, 1), label, days: ['Feb 1', 'Apr 1', 'Today'] },
+    StandMark: { code: 'fresh' }, VisitMark: { look: 'held' },
 };
 /** The fills, which are no drawing. */
 const HELPERS = ['Stretch', 'Textures'];

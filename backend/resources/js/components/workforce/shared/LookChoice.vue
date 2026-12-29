@@ -5,6 +5,7 @@
  */
 import { computed, useId } from 'vue';
 import cast from '../../../../office/cast.json' with { type: 'json' };
+import { SWATCHES } from '../../../lib/workforce/swatches.js';
 import WhoFace from './WhoFace.vue';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -24,11 +25,6 @@ const colours = (list) => list.map((value) => ({ value, label: word(`colours.${v
 const [cloths, accents] = [colours(cast.cloths), colours(cast.accents)];
 const chosen = computed(() => look.value?.cast ?? null);
 
-/** Each as it is worn: `office/cast/dress.js` dyes with the same. */
-const SWATCHES = {
-    cloth: { navy: 'var(--hq-cloth-navy)', charcoal: 'var(--hq-cloth-charcoal)', sand: 'var(--hq-cloth-sand)', slate: 'var(--hq-cloth-slate)', olive: 'var(--hq-cloth-olive)', burgundy: 'var(--hq-cloth-burgundy)', ivory: 'var(--hq-cloth-ivory)', black: 'var(--hq-cloth-black)' },
-    accent: { teal: 'var(--hq-accent-teal)', white: 'var(--hq-accent-white)', sky: 'var(--hq-accent-sky)', sand: 'var(--hq-accent-sand)', rose: 'var(--hq-accent-rose)', silver: 'var(--hq-accent-silver)' },
-};
 /** Somebody else begins in what suits them. */
 const choose = ({ key, usual: [cloth, accent] }) => { look.value = { cast: key, cloth, accent }; };
 </script>

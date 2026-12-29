@@ -2,29 +2,189 @@
   "renamed": [],
   "reasons": [
     {
-      "page": "strategy\\.(rivals|rival|rivalsCompare|rivalsChanges|presence|presenceSite|presenceAdvice|brandScore|channels|reputation|brands|brand|assets|knowledge|sources|readPage)",
+      "page": "strategy\\.(rivals|rival|rivalsCompare|rivalsChanges|presence|presenceSite|presenceAdvice|brandScore|channels|reputation|brands|brand|assets|knowledge|sources|readPage|watchlists|watchlist|watched|research|run|finds|find|coverage|exclusions|gaps|budget|accountability)",
       "what": "البحث في المركز|Search the center|\"(الصفحات|Pages)\"",
       "why": "The magnifier of the centre opens the whole map of the centre, all its pages under the names of their groups. What it finds comes with the first letter typed, as before, and the tour types nothing into it."
     },
     {
-      "page": "strategy\\.(rivals|rival|rivalsCompare|rivalsChanges|presence|presenceSite|presenceAdvice|brandScore|channels|reputation|brands|brand|assets|knowledge|sources|readPage)",
+      "page": "strategy\\.(rivals|rival|rivalsCompare|rivalsChanges|presence|presenceSite|presenceAdvice|brandScore|channels|reputation|brands|brand|assets|knowledge|sources|readPage|watchlists|watchlist|watched|research|run|finds|find|coverage|exclusions|gaps|budget|accountability)",
       "what": "\\(option\\)$",
       "why": "One of the things found by the magnifier. The magnifier of the centre opens the whole map of the centre, all its pages under the names of their groups. What it finds comes with the first letter typed, as before, and the tour types nothing into it."
     },
     {
-      "page": "strategy\\.(rivals|rival|rivalsCompare|rivalsChanges|presence|presenceSite|presenceAdvice|brandScore|channels|reputation|brands|brand|assets|knowledge|sources|readPage)",
+      "page": "strategy\\.(rivals|rival|rivalsCompare|rivalsChanges|presence|presenceSite|presenceAdvice|brandScore|channels|reputation|brands|brand|assets|knowledge|sources|readPage|watchlists|watchlist|watched|research|run|finds|find|coverage|exclusions|gaps|budget|accountability)",
       "what": "(Our business and brands|Knowing the market|Opportunities and strategy|Watching the business|Executive management|Overview|AI and administration|أعمالنا وعلاماتنا|معرفة السوق|الفرص والاستراتيجية|المتابعة الآلية للأعمال|الإدارة التنفيذية|نظرة عامة|الذكاء الاصطناعي والإدارة)\" (to /strategy/|is \"|and is \")|^\"[^\"]* (مؤكد|مقترح|متابَع)\" is \"",
       "why": "In the map of the centre the group stands over its pages, and is not said again beside each of them."
     },
     {
-      "page": "strategy\\.(rivals|rival|rivalsCompare|rivalsChanges|presence|presenceSite|presenceAdvice|brandScore|channels|reputation|brands|brand|assets|knowledge|sources|readPage)",
+      "page": "strategy\\.(rivals|rival|rivalsCompare|rivalsChanges|presence|presenceSite|presenceAdvice|brandScore|channels|reputation|brands|brand|assets|knowledge|sources|readPage|watchlists|watchlist|watched|research|run|finds|find|coverage|exclusions|gaps|budget|accountability)",
       "what": "^\".*\" is \".*\" now, without \"",
       "why": "How a record stands is no part of its name any more; it stands beside the name, as a word of its own."
     },
     {
-      "page": "strategy\\.(rivals|rival|rivalsCompare|rivalsChanges|presence|presenceSite|presenceAdvice|brandScore|channels|reputation|brands|brand|assets|knowledge|sources|readPage)",
+      "page": "strategy\\.(rivals|rival|rivalsCompare|rivalsChanges|presence|presenceSite|presenceAdvice|brandScore|channels|reputation|brands|brand|assets|knowledge|sources|readPage|watchlists|watchlist|watched|research|run|finds|find|coverage|exclusions|gaps|budget|accountability)",
       "what": "^GET /strategy/companies/\\d+/(search|research|research/searches|research/runs|profile/questions|profile/choices|markets|markets/choices|facts)\\?.*by a press$",
       "why": "Asked by the pages the search led the tour to. The magnifier of the centre opens the whole map of the centre, all its pages under the names of their groups. What it finds comes with the first letter typed, as before, and the tour types nothing into it."
+    },
+    {
+      "page": "strategy\\.(rivals|rival|rivalsCompare|rivalsChanges|presence|presenceSite|presenceAdvice|brandScore|channels|reputation|brands|brand|assets|knowledge|sources|readPage|watchlists|watchlist|watched|research|run|finds|find|coverage|exclusions|gaps|budget|accountability)",
+      "what": "^تحتاج هذه الصفحة إلى صلاحي",
+      "why": "The page of a missing permission is one for the whole house. It names the missing permission in one sentence and says in the next whom to ask for it."
+    },
+    {
+      "page": "strategy\\.(rivals|rival|rivalsCompare|rivalsChanges|presence|presenceSite|presenceAdvice|brandScore|channels|reputation|brands|brand|assets|knowledge|sources|readPage|watchlists|watchlist|watched|research|run|finds|find|coverage|exclusions|gaps|budget|accountability)",
+      "what": "^(تغيير المعروض|Change what is shown)$",
+      "why": "The bar of the company and the period says what is shown on its own buttons, and each of them is pressed to change it."
+    },
+    {
+      "page": "strategy\\.brandScore",
+      "what": "^(مما تتكون|What it is made of)$|column \"(الجزء|المكان|Part|Where)\" of the table \"(مما تتكون|What it is made of)\"",
+      "why": "The parts are the petals of the score and stand beside it by name, each with its weight, its points and the place it is mended at; no heading is needed over them."
+    },
+    {
+      "page": "strategy\\.brandScore",
+      "what": "(درجة الثقة|Confidence)|الصفحات وليس فيها خطأ",
+      "why": "How sure a part is stands once for the whole where all are alike, and beside a part only where it differs."
+    },
+    {
+      "page": "strategy\\.rivalsChanges",
+      "what": "(شوهد|Seen).*(وقبله|وقبلها|before that)|figure: 2026-.*\"(شوهد|Seen)\"|^2026-\\d\\d-\\d\\d \"(شوهد|Seen)",
+      "why": "The changes stand under the day they were seen on, which is said once over them; the day of the reading before is beside each change."
+    },
+    {
+      "page": "strategy\\.rivalsChanges",
+      "what": "(فتح الصفحة|Open the page)",
+      "why": "What a change rests on opens beside it and leads to the page of each reading; the same page is not led to twice in one record."
+    },
+    {
+      "page": "strategy\\.rivalsCompare",
+      "what": "is no column of the table|the column \"(موضوع المقارنة|What is compared)\"|the table \".*\" had \\d+ rows and has \\d+",
+      "why": "Ours and theirs stand on one scale, a lane for each. What is alike for all is one line under it, and so is what nobody shows, instead of rows in which nothing differs."
+    },
+    {
+      "page": "strategy\\.rivalsCompare",
+      "what": "(لا يُعرف (لديهم )?ما يطابق|Nothing (of theirs|that matches))",
+      "why": "Said once for all of our offers where it holds for all of them, and beside an offer only where it differs."
+    },
+    {
+      "page": "strategy\\.rival",
+      "what": "(ما نعرفه عن كل جانب|How much is known of each side)\"?.*(rows|column)|column \"(آخر مشاهدة|Last seen)\" of the table \"(ما نعرفه|How much)",
+      "why": "What was seen of each side is a row with a mark for each thing seen and its last day; the sides nothing was seen of stand together in one line with why."
+    },
+    {
+      "page": "strategy\\.rival",
+      "what": "(ممَّ تتكون النتيجة|What the score is made of)|(يُحتسب كل جزء بوزنه|Each part is counted by its weight)|\"(الجزء|يضيف|Part|Adds)\" of the table|^[\\d.]+ \"(يضيف|Adds|الوزن|Weight)\"|^(ما لم يُعرف بعد|Not known yet)$",
+      "why": "What the score is made of is open from the start: a petal for each part, as wide as its weight and as long as its points, and hatched where the part is not known, with why beside its name."
+    },
+    {
+      "page": "strategy\\.rival",
+      "what": "(أسعارهم الآن|Their prices now)|\"(نطاق السعر|Price range)\"",
+      "why": "The prices stand in the range of the competitor beside the item they belong to, and the page of an item draws them over their days."
+    },
+    {
+      "page": "strategy\\.rivals",
+      "what": "column \"(تغييرات مهمة، 30 يوماً|Weighty changes, 30 days)\"|^(None|# (من|of) # )",
+      "why": "What changed at one of them stands with what was seen of them, ringed where it weighs much; where nothing changed nothing is said."
+    },
+    {
+      "page": "strategy\\.presenceSite",
+      "what": "(column|no column).*(إلى جانب المنافسين|Beside competitors)|under \"(إلى جانب المنافسين|Beside competitors)\"",
+      "why": "Ours and theirs stand on one scale for each measure, ours with the heavy mark; what is alike for all is one line."
+    },
+    {
+      "page": "strategy\\.presenceSite",
+      "what": "(الزيارات|Visits|زيارات بلا جواب|الاستجابة)",
+      "why": "Each visit is a mark on its day, and the days in words say how many of the visits were answered. Visits without a clear answer are said where there are any."
+    },
+    {
+      "page": "strategy\\.presenceAdvice",
+      "what": "(الجهد|Effort)",
+      "why": "The advice stands in a field by its weight and its effort, and under the name of its priority; the effort is said in its row."
+    },
+    {
+      "page": "strategy\\.presence",
+      "what": "of the table \"(مواقعنا|Our sites)\"",
+      "why": "Our sites are drawn each with a light for every visit, the share that was answered and the findings that are open."
+    },
+    {
+      "page": "strategy\\.reputation",
+      "what": "(الصفحات بحسب شهر|Pages by the month)|\"(الشهر|Month)|(منها ما يُسأل عنه|With something to ask)",
+      "why": "The months are drawn over the list from the start, and what there is to ask is counted under them."
+    },
+    {
+      "page": "strategy\\.channels",
+      "what": "(الأربعاء|Wednesday)|\"(ظاهر على|Reaction|الرقم|القيمة|محسوب على)\" of the table|^(التعليقات|(غير )?راضٍ|(Dis)?pleased)",
+      "why": "The week is drawn day by day, and how the comments sound is one bar with its shares; each figure of the statistics stands by itself with the days it is counted over."
+    },
+    {
+      "page": "strategy\\.(presence|presenceSite)",
+      "what": "^GET /strategy/companies/\\d+/presence/findings",
+      "why": "The gravest finding stands beside what leads and is asked for by itself, so that it is there whatever the list under it is narrowed to."
+    },
+    {
+      "page": "strategy\\.assets",
+      "what": "column \"(النوع|Kind)\" of the table|^(نتيجتها|What came of it)$",
+      "why": "What kind of address it is stands under its name, and what the last visit found stands in the column of the reading."
+    },
+    {
+      "page": "strategy\\.brand",
+      "what": "column \"(الحالة|State)\" of the table|^TBL-|\"(a row|إلى الصفحة)\"",
+      "why": "What is sold under a brand are cards that say how each stands only where it still waits, with its number under its name."
+    },
+    {
+      "page": "strategy\\.knowledge",
+      "what": "(ما يكفي له ملف الشركة|What the profile is enough for)",
+      "why": "What the profile is enough for stands open beside it and needs no press."
+    },
+    {
+      "page": "strategy\\.knowledge",
+      "what": "column \"(رُفع في|كيف عُرف|أُنشئ في|أنشأه|Uploaded|How it is known|Made on|Made by)\" of the table",
+      "why": "The day and the person stand in one quiet line under the name, and how a thing is known is the mark before it."
+    },
+    {
+      "page": "strategy\\.sources",
+      "what": "(آخر قراءة|آخر نجاح|آخر خطأ|last read|Last success|Last error)",
+      "why": "The hour stands once; what each way last answered opens under it."
+    },
+    {
+      "page": "strategy\\.(rivals|rival|rivalsCompare|rivalsChanges|presence|presenceSite|presenceAdvice|brandScore|channels|reputation|brands|brand|assets|knowledge|sources|readPage|watchlists|watchlist|watched|research|run|finds|find|coverage|exclusions|gaps|budget|accountability)",
+      "what": "is no column of the table .* any more, and is still said$",
+      "why": "What the column named stands under the name of the row or beside it, and is not said again over it."
+    },
+    {
+      "page": "strategy\\.(rivals|rival|rivalsCompare|rivalsChanges|presence|presenceSite|presenceAdvice|brandScore|channels|reputation|brands|brand|assets|knowledge|sources|readPage|watchlists|watchlist|watched|research|run|finds|find|coverage|exclusions|gaps|budget|accountability)",
+      "what": "^(GET|POST) /strategy/companies/.* by a press$|with \\{\"because\":\"Written by the tour|sends \\{.*Written by the tour|\"instead_of\"",
+      "why": "The tour presses the first of the ways of a page and stops at the same number of presses as before. The drawing now holds ways of its own, so it comes to other records first; every one of the ways it took before is still on the page."
+    },
+    {
+      "page": "strategy\\.assets",
+      "what": "\"(النوع|Kind|رسمي أو يخص بائعاً|Official or reseller)\" \\(choice\\)|^(كلاهما|Both)$|does not offer \"(كل اللغات|كل الجمهور|Every language|Every audience)\"",
+      "why": "These choices stand under More filters, where they are used less, and the count beside it says how many of them are set."
+    },
+    {
+      "page": "strategy\\.brands",
+      "what": "^(الأسعار|Prices)$",
+      "why": "What we ask and what was paid stand beside each other, each under its own name, so that no heading over both is needed."
+    },
+    {
+      "page": "strategy\\.(rivals|rival|rivalsCompare|rivalsChanges|presence|presenceSite|presenceAdvice|brandScore|channels|reputation|brands|brand|assets|knowledge|sources|readPage|watchlists|watchlist|watched|research|run|finds|find|coverage|exclusions|gaps|budget|accountability)",
+      "what": "^\"(كل|All) .*\" is \".*\" now$|^\"حفظ\" is \"حفظ هذا العرض\" now",
+      "why": "The way back is called by the name of the page it leads to."
+    },
+    {
+      "page": "strategy\\.rival$",
+      "what": "the column \"(الفئة|أول مشاهدة|آخر مشاهدة|مقابل عروضنا|Category|First seen|Last seen|Beside ours)\"|\"(مقابل عروضنا|لم يعد معروضاً|Beside ours|No longer shown)\" \\(choice\\)|^act: \"(خيارات أخرى|More filters)\"|does not offer \"(منتج|Product)\"|^\"(More filters|Prices|الأسعار)\" is",
+      "why": "The items of a competitor stand on one scale of prices with their kind, size and category under the name and whether they lie beside one of ours; the first day is on the page of the item, and the narrower choices are under More filters."
+    },
+    {
+      "page": "strategy\\.rival$",
+      "what": "^(من Halvenda Stores|Of Halvenda Stores|لا نطاق|لم يُشاهد)$|, \\d+ times before and \\d+ now$",
+      "why": "Whose item it is stands over the page and is not said again in each row."
+    },
+    {
+      "page": "strategy\\.rivalsCompare",
+      "what": "^من (Halvenda Stores|Tirazel Care)$|link: |^\"[^\"]+\" to /strategy/competitors/\\d+",
+      "why": "The name of a competitor leads to its page where something of theirs is compared; whom nothing is known of is named in one line and is one press away in the list of competitors."
     }
   ]
 }
