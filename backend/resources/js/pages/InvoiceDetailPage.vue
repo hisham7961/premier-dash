@@ -12,7 +12,7 @@ import InBar from '../components/frame/InBar.vue';
 import ScopePill from '../components/ScopePill.vue';
 import InvoiceRecord from '../components/records/InvoiceRecord.vue';
 import RecordAway from '../components/records/RecordAway.vue';
-import StateBlock from '../components/StateBlock.vue';
+import PageComing from '../components/layout/PageComing.vue';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { tabShown, useWindowName } from '../composables/useWindowName.js';
@@ -35,7 +35,7 @@ watch(() => route.params.id, () => load());
         <InBar place="scope"><ScopePill /></InBar>
 
         <RecordAway v-if="blocked" kind="invoice" :state="state" :error="error" page back="/invoices" :list="t('invoices.title')" @retry="load" />
-        <StateBlock v-else-if="!invoice" state="loading" page :rows="5" />
+        <PageComing v-else-if="!invoice" state="loading" form="step" />
         <InvoiceRecord v-else :invoice="invoice" />
     </PageBody>
 </template>

@@ -251,7 +251,7 @@ const slowestColumns = computed(() => [
     // `sentence`, because `delayText()` renders "3 days late" rather than a bare figure:
     // lining digits and the right edge, without the left-to-right override that reorders
     // the Arabic words around the number.
-    { key: 'average_days', label: t('payment.averageDays'), align: 'end', numeric: true, sentence: true },
+    { key: 'average_days', label: t('payment.averageDays'), align: 'end', numeric: true, sentence: true, figure: true },
     { key: 'worst_days', label: t('payment.worstDays'), align: 'end', numeric: true, sentence: true },
     { key: 'on_time', label: t('payment.onTime'), align: 'end', numeric: true },
 ]);
