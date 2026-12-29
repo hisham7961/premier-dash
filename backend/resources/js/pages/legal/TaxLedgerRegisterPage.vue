@@ -11,6 +11,7 @@ import { useRoute } from 'vue-router';
 import ApprovalStep from '../../components/legal/ApprovalStep.vue';
 import BarField from '../../components/frame/BarField.vue';
 import CreditProof from '../../components/legal/tax/CreditProof.vue';
+import DotCount from '../../components/layout/DotCount.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
 import FigureText from '../../components/ui/FigureText.vue';
 import HeldBackAbroad from '../../components/legal/tax/HeldBackAbroad.vue';
@@ -187,7 +188,7 @@ const notes = computed(() => [
 
     <ResourceState :key="register" :resource="list" :rows="6">
       <ResourceState :resource="register === 'results' ? losses : list" :rows="3">
-        <LeadArea v-if="lead" :form="sizes.length > 0 ? 'bay' : null" v-bind="lead">
+        <LeadArea v-if="lead" :form="sizes.length > 0 ? 'step' : null" v-bind="lead">
           <SizeOfEach v-if="sizes.length > 0" :rows="sizes" />
           <Waterfall v-else-if="steps.length > 0" :steps="steps" :label="t('legal.taxLoss.title')" :currency="schedule.currency" :decimals="schedule.periods[0].result.decimals" :height="240" />
           <UiButton v-else-if="rows.length === 0 && mayRecord" :loading="dialog.opening.value === 'propose'" @click="acts.propose()">{{ word('propose') }}</UiButton>
@@ -204,6 +205,7 @@ const notes = computed(() => [
           </template>
           <template v-if="sizes.length > 0" #others>
             <Tile :title="word('lead')" hue="sky">
+              <DotCount :count="inForce.length" :of="inForce.length + waiting.length" :lines="3" />
               <dl class="counts">
                 <div v-for="one in [['inForce', 'carried'], ['waiting', 'awaiting_decision'], toReview && ['toReview', 'to_review']].filter(Boolean)" :key="one[0]"><dt>{{ t(`legal.taxEntry.count.${one[0]}`) }}</dt><dd class="num">{{ count(one[1]) }}</dd></div>
               </dl>

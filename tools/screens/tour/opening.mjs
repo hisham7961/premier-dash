@@ -358,7 +358,8 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
                     // Of the same button on every row, the first two say what there is to say.
                     if (again ? again.key !== key || again.time !== called.get(key) : called.get(key) > 2 || called.get(key) <= (before[key] ?? 0)) continue;
                     el.setAttribute('data-press', '');
-                    return { key, words, time: called.get(key) };
+                    // The language that is on, pressed once more, stays on: so does each choice of a few of which one is always taken.
+                    return { key, words, time: called.get(key), stays: el.matches('[role="group"] [aria-pressed="true"], [role="radio"][aria-checked="true"]') };
                 }
                 return null;
             }, { openers, before: Object.fromEntries(tried), again });
@@ -399,7 +400,7 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
                     if (!wrote && after.url !== before.url) links.push(after.url);
                     if (new URL(after.url, base).pathname !== new URL(before.url, base).pathname || wrote || after.look !== before.look) { await beginAnew(); continue; }
                 } else if (!over && after.page === before.page && after.kept === before.kept && asked.size === askedBefore && after.focus === before.focus) {
-                    note('dead', `a button that does nothing when it is pressed: "${pressed}"`);
+                    if (!next.stays) note('dead', `a button that does nothing when it is pressed: "${pressed}"`);
                     continue;
                 }
                 if (after.dialogs > before.dialogs) {

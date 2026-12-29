@@ -61,7 +61,7 @@ test('a month that is not complete says why, and a reader is offered nothing to 
     const none = { prepare: false, record: false, review: false, approve: false, export: false };
 
     await visit('/legal/entities/1/money', books({ rights: none }), {}, async (page) => {
-        inOrder(page.text(), 'How complete the books are', 'March 2026', 'Rent is expected here and is not there.', 'Partial', 'What to expect', 'A paper that shows its balance, every month', 'Seen in earlier months', 'Seen in 3 months of the last year');
+        inOrder(page.text(), 'How complete the books are', 'March 2026', 'Partial', 'Rent is expected here and is not there.', 'What to expect', 'A paper that shows its balance, every month', 'Seen in earlier months', 'Seen in 3 months of the last year');
         for (const act of ['Expect this', 'Say what to expect', 'Stop expecting this', 'Approve as complete']) assert.ok(!buttons(page).includes(act), act);
     });
 });

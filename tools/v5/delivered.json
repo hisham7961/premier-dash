@@ -2251,13 +2251,13 @@
  },
  "S11.1": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Presence/Sites/SiteState.php, app/Domain/Strategy/Presence/Sites/SiteJudge.php, app/Domain/Strategy/Presence/Turns/KnocksAtOurSites.php, resources/js/pages/strategy/presence/SitePage.vue, resources/js/components/strategy/presence/SiteStanding.vue",
+  "evidence": "app/Domain/Strategy/Presence/Sites/SiteState.php, app/Domain/Strategy/Presence/Sites/SiteJudge.php, app/Domain/Strategy/Presence/Turns/KnocksAtOurSites.php, resources/js/pages/strategy/presence/SitePage.vue, resources/js/components/strategy/presence/VisitDays.vue",
   "tests": [
    "a_site_that_does_not_answer_is_counted_over_our_own_visits_and_becomes_urgent_the_second_time",
    "a_shop_is_gone_through_and_nobody_ever_asks_for_a_cart_a_checkout_or_an_account",
    "a_site_stands_beside_confirmed_competitors_with_what_was_read_of_theirs",
    "at one glance: how each site answers over how many visits, the worst of it, and why a channel is not read",
-   "a site has its findings first, then its visits, a measurement that is ours and its place, its pages, and competitors",
+   "a site shows its visits with what to mend first beside them, a measurement that is ours and its place, then all that was found, its pages, and competitors",
    "a site nobody visited yet claims nothing",
    "a_site_is_gone_through_every_week_while_somebody_knocks_four_times_a_day",
    "a_site_that_is_down_stays_told_as_down_and_its_old_pages_are_not_those_of_today",
@@ -2272,7 +2272,7 @@
   "tests": [
    "a_shop_is_gone_through_and_nobody_ever_asks_for_a_cart_a_checkout_or_an_account",
    "what_a_page_says_is_held_against_the_catalogue_and_the_profile",
-   "a site has its findings first, then its visits, a measurement that is ours and its place, its pages, and competitors"
+   "a site shows its visits with what to mend first beside them, a measurement that is ours and its place, then all that was found, its pages, and competitors"
   ]
  },
  "S11.3": {
@@ -2281,15 +2281,15 @@
   "tests": [
    "a_shop_is_gone_through_and_nobody_ever_asks_for_a_cart_a_checkout_or_an_account",
    "a_site_stands_beside_confirmed_competitors_with_what_was_read_of_theirs",
-   "a site has its findings first, then its visits, a measurement that is ours and its place, its pages, and competitors"
+   "a site shows its visits with what to mend first beside them, a measurement that is ours and its place, then all that was found, its pages, and competitors"
   ]
  },
  "S11.4": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Presence/Sites/SiteState.php, resources/js/components/strategy/presence/SiteStanding.vue",
+  "evidence": "app/Domain/Strategy/Presence/Sites/SiteState.php, resources/js/components/strategy/presence/SiteSpeed.vue",
   "tests": [
    "a_shop_is_gone_through_and_nobody_ever_asks_for_a_cart_a_checkout_or_an_account",
-   "a site has its findings first, then its visits, a measurement that is ours and its place, its pages, and competitors",
+   "a site shows its visits with what to mend first beside them, a measurement that is ours and its place, then all that was found, its pages, and competitors",
    "a site nobody visited yet claims nothing"
   ]
  },
@@ -2298,7 +2298,7 @@
   "evidence": "app/Domain/Strategy/Presence/Sites/PageKinds.php, app/Domain/Strategy/Presence/Sites/SiteWords.php, app/Domain/Strategy/Presence/Sites/SiteJudge.php, resources/js/pages/strategy/presence/SitePage.vue",
   "tests": [
    "a_shop_is_gone_through_and_nobody_ever_asks_for_a_cart_a_checkout_or_an_account",
-   "a site has its findings first, then its visits, a measurement that is ours and its place, its pages, and competitors"
+   "a site shows its visits with what to mend first beside them, a measurement that is ours and its place, then all that was found, its pages, and competitors"
   ]
  },
  "S11.6": {
@@ -2335,7 +2335,7 @@
   "evidence": "app/Domain/Strategy/Presence/Sites/SiteState.php, app/Domain/Strategy/Presence/PresencePlaces.php, resources/js/components/strategy/presence/SiteBeside.vue",
   "tests": [
    "a_site_stands_beside_confirmed_competitors_with_what_was_read_of_theirs",
-   "a site has its findings first, then its visits, a measurement that is ours and its place, its pages, and competitors",
+   "a site shows its visits with what to mend first beside them, a measurement that is ours and its place, then all that was found, its pages, and competitors",
    "a site nobody visited yet claims nothing",
    "a_competitor_counts_for_as_long_as_somebody_confirms_it"
   ]
@@ -2477,7 +2477,7 @@
  },
  "S13.4": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Presence/BrandScore.php, resources/js/pages/strategy/presence/BrandScorePage.vue, resources/js/components/strategy/presence/ScoreParts.vue",
+  "evidence": "app/Domain/Strategy/Presence/BrandScore.php, resources/js/pages/strategy/presence/BrandScorePage.vue, resources/js/components/strategy/ScoreRose.vue",
   "tests": [
    "the_score_is_the_weighted_middle_of_the_parts_that_are_known",
    "with_too_little_known_there_is_no_score_and_each_part_says_what_is_missing",
@@ -2489,7 +2489,7 @@
  },
  "S13.5": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Presence/BrandScore.php, resources/js/pages/strategy/presence/BrandScorePage.vue, resources/js/components/strategy/presence/ScoreParts.vue",
+  "evidence": "app/Domain/Strategy/Presence/BrandScore.php, resources/js/pages/strategy/presence/BrandScorePage.vue, resources/js/components/strategy/ScoreRose.vue",
   "tests": [
    "with_too_little_known_there_is_no_score_and_each_part_says_what_is_missing",
    "the_score_is_the_weighted_middle_of_the_parts_that_are_known",
@@ -2509,7 +2509,7 @@
  },
  "S13.7": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Presence/BrandScore.php, app/Http/Controllers/Api/V1/Strategy/Presence/PresenceController.php, resources/js/components/strategy/presence/ScoreParts.vue, resources/js/components/strategy/presence/MentionRecord.vue",
+  "evidence": "app/Domain/Strategy/Presence/BrandScore.php, app/Http/Controllers/Api/V1/Strategy/Presence/PresenceController.php, resources/js/components/strategy/ScoreRose.vue, resources/js/components/strategy/presence/MentionRecord.vue",
   "tests": [
    "the_score_is_the_weighted_middle_of_the_parts_that_are_known",
    "what_a_page_says_is_held_against_the_catalogue_and_the_profile",
@@ -5241,7 +5241,7 @@
    "the_turns_of_the_day_look_and_tell_what_they_did",
    "a_site_that_does_not_answer_is_counted_over_our_own_visits_and_becomes_urgent_the_second_time",
    "at one glance: how each site answers over how many visits, the worst of it, and why a channel is not read",
-   "a site has its findings first, then its visits, a measurement that is ours and its place, its pages, and competitors",
+   "a site shows its visits with what to mend first beside them, a measurement that is ours and its place, then all that was found, its pages, and competitors",
    "a_site_is_gone_through_every_week_while_somebody_knocks_four_times_a_day",
    "a_site_that_rests_or_is_paused_keeps_no_other_site_and_no_channel_waiting"
   ]

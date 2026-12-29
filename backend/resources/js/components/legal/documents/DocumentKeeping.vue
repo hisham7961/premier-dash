@@ -7,7 +7,7 @@
 import { computed, ref } from 'vue';
 import ActDialog from '../ActDialog.vue';
 import DayDialog from './DayDialog.vue';
-import PageSection from '../../PageSection.vue';
+import Paper from '../Paper.vue';
 import RefusalNote from '../RefusalNote.vue';
 import UiButton from '../../UiButton.vue';
 import UiField from '../../UiField.vue';
@@ -76,7 +76,7 @@ async function keepUntil(date) {
 </script>
 
 <template>
-  <PageSection :title="t('legal.document.keep.title')">
+  <Paper :title="t('legal.document.keep.title')">
     <p v-for="line in lines" :key="line" class="line">{{ isolateFigures(line) }}</p>
     <details v-if="past.length > 0" class="past">
       <summary>{{ t('legal.document.keep.pastHolds') }}</summary>
@@ -100,7 +100,7 @@ async function keepUntil(date) {
       <UiButton v-if="mayFile && document.state === 'active'" size="sm" variant="ghost" @click="open('retire')">{{ t('legal.document.keep.retire') }}</UiButton>
     </div>
     <RefusalNote v-if="asking === null" :reasons="refusals" />
-  </PageSection>
+  </Paper>
 
   <ActDialog
     :open="ask !== null"
@@ -135,7 +135,7 @@ async function keepUntil(date) {
 <style scoped>
 .line { margin: 0 0 var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .past { font-size: var(--type-1); line-height: var(--leading-body); }
-.past summary { padding-block: var(--space-1); font-weight: 500; color: var(--text); cursor: pointer; }
+.past summary { padding-block: var(--space-1); font-weight: var(--weight-word); color: var(--text); cursor: pointer; }
 .past ol { margin: 0; padding: 0; list-style: none; }
 .past li { padding-block: var(--space-2); color: var(--text-muted); border-block-end: 1px solid var(--border); overflow-wrap: anywhere; }
 .past li:last-child { border-block-end: 0; }

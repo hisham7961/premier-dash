@@ -4,17 +4,20 @@ import { computed } from 'vue';
 import CenterRegion from '../CenterRegion.vue';
 import DataTable from '../../DataTable.vue';
 import FirstFew from '../../FirstFew.vue';
+import ListNotes from '../../legal/ListNotes.vue';
 import StatusChip from '../../StatusChip.vue';
 import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
 import WebLink from './WebLink.vue';
-import { PAGE_KINDS, dayOf, figureOf, labelOf, lacksOf, lookOf, waitOf } from '../../../lib/strategy/presence.js';
 import { formatFacts, formatList } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { languageName } from '../../../lib/countries.js';
+import { PAGE_KINDS, dayOf, figureOf, labelOf, lacksOf, lookOf, waitOf } from '../../../lib/strategy/presence.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
+import { theUsual } from '../../../lib/sameForAll.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useStrategyList } from '../../../composables/useStrategyList.js';
+import { useUsualState } from '../../../composables/useUsualState.js';
 
 const props = defineProps({ site: { type: Number, required: true } });
 const { t, tn, locale } = useI18n();
@@ -22,8 +25,7 @@ const word = (key, values) => t(`strategy.presence.site.${key}`, values);
 const list = useStrategyList((ask, params) => ask(`/presence/sites/${props.site}/pages`, params), ['kind'], { under: 'pages', also: () => props.site });
 const kinds = computed(() => [{ value: '', label: t('strategy.presence.any') }, ...PAGE_KINDS.map((value) => ({ value, label: t(`strategy.presence.pageKinds.${value}`) }))]);
 const columns = computed(() => [
-    { key: 'page', label: word('page'), primary: true, prose: true }, { key: 'state', label: word('pageState') }, { key: 'time', label: word('time'), numeric: true, sentence: true },
-    { key: 'lacks', label: word('lacks'), prose: true },
+    { key: 'page', label: word('page'), primary: true, prose: true }, { key: 'time', label: word('time'), numeric: true, sentence: true  },
 ]);
 const priceOf = ({ price, list_price: usual }) => {
     const written = price?.amount && price.currency ? figureOf({ value: price.amount, currency: price.currency }, locale.value) : null;
@@ -34,7 +36,7 @@ const rows = computed(() => list.rows.value.map((one) => {
     const look = lookOf(one);
 
     return {
-        ...one, name: one.title ?? null, look: { ...look, label: t(`strategy.presence.looks.${look.key}`) },
+        ...one, name: one.title ?? null, state: t(`strategy.presence.looks.${look.key}`), tone: look.tone,
         about: formatFacts([labelOf(one.kind, locale.value), one.language ? languageName(one.language, locale.value) : null, one.redirects > 0 ? tn('strategy.presence.site.redirects', one.redirects) : null], locale.value),
         lacks: one.build === null ? null : formatList(lacksOf(one.build).map(({ key, n }) => (n === undefined ? t(`strategy.presence.lacks.${key}`) : tn(`strategy.presence.lacks.${key}`, n))), locale.value) || word('nothingLacks'),
         products: one.products.map((product, at) => ({
@@ -43,6 +45,12 @@ const rows = computed(() => list.rows.value.map((one) => {
         })),
     };
 }));
+const { isSaid, usual } = useUsualState(() => rows.value);
+/** What most of them lack is said once. */
+const usualLack = computed(() => theUsual(rows.value.map(({ lacks }) => lacks)) ?? undefined);
+const notes = computed(() => [...usual.value, usualLack.value ? word('lacksMost', { what: usualLack.value }) : null].filter(Boolean));
+/** The longest of those listed is as long as a bar can be. */
+const slowest = computed(() => Math.max(1, ...rows.value.map(({ milliseconds }) => milliseconds ?? 0)));
 </script>
 
 <template>
@@ -56,18 +64,14 @@ const rows = computed(() => list.rows.value.map((one) => {
           <template #cell-page="{ row }">
             <WebLink :address="row.address" :label="row.name" />
             <span class="more">{{ row.about }}</span>
+            <span v-if="row.lacks !== usualLack" class="more">{{ word('lacks') }}: {{ row.lacks === null ? t('strategy.presence.notKnown') : isolateFigures(row.lacks) }}</span>
+            <span v-if="isSaid(row) || row.why" class="how"><StatusChip :tone="row.tone" :label="row.state" /><span v-if="row.why" class="more">{{ sentenceOf(row.why, locale) }}</span></span>
             <span v-for="one in row.products.slice(0, 3)" :key="one.key" class="article"><bdi v-if="one.name !== row.name">{{ one.name }}</bdi> <span>{{ isolateFigures(one.says) }}</span><span v-if="one.doubts" class="more more--late">{{ word('doubt') }}</span></span>
           </template>
-          <template #cell-state="{ row }">
-            <div>
-              <StatusChip :tone="row.look.tone" :label="row.look.label" />
-              <span v-if="row.why" class="more">{{ sentenceOf(row.why, locale) }}</span>
-            </div>
-          </template>
-          <template #cell-time="{ row }">{{ waitOf(row.milliseconds, t, locale) ?? t('strategy.presence.notKnown') }}</template>
-          <template #cell-lacks="{ row }">{{ row.lacks === null ? t('strategy.presence.notKnown') : isolateFigures(row.lacks) }}</template>
+          <template #cell-time="{ row }"><span class="took">{{ waitOf(row.milliseconds, t, locale) ?? t('strategy.presence.notKnown') }}<i v-if="row.milliseconds" :style="{ inlineSize: `${Math.max(4, (row.milliseconds / slowest) * 100)}%` }" aria-hidden="true" /></span></template>
         </DataTable>
       </FirstFew>
+      <ListNotes v-if="notes.length > 0" :notes="notes" />
     </template>
   </CenterRegion>
 </template>
@@ -78,4 +82,7 @@ const rows = computed(() => list.rows.value.map((one) => {
 .more { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .more--late { color: var(--watch); }
 .article { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
+.how { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin-block-start: var(--space-1); }
+.took { display: grid; justify-items: end; gap: var(--space-1); min-inline-size: 6rem; }
+.took i { block-size: 6px; border-radius: 3px; background: var(--teal-hue); }
 </style>

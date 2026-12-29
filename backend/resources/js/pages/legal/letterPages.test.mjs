@@ -71,6 +71,9 @@ test('a letter of ours, and one already answered, are not said to be late or ser
     assert.equal(times(text, 'High'), 1, 'only the filter offers it');
 });
 
+/** The heading a round way is named by. */
+const headed = (page, id) => page.all('h2').find((head) => head.props.id === id)?.text() ?? '';
+
 test('each figure above the letters opens the letters it counted', async () => {
     const answer = letters([letterRow()], { summary: { total: 9, unanswered: 5, overdue: 1, due_soon: 1, deadline_not_settled: 2, replies_in_preparation: 2 } });
     const asks = {
@@ -83,7 +86,7 @@ test('each figure above the letters opens the letters it counted', async () => {
 
     await inbox(answer, {}, async (page) => {
         for (const [name, query] of Object.entries(asks)) {
-            await page.fire(page.all('a').find((link) => link.text().startsWith(name)), 'click');
+            await page.fire(page.all('a').find((link) => (link.props['aria-labelledby'] ? headed(page, link.props['aria-labelledby']) : link.text()).startsWith(name)), 'click');
             assert.deepEqual(narrowedBy(page), query, name);
             assert.match(page.text(), new RegExp(`${name}\nShow all`), 'the list says which letters it holds');
         }

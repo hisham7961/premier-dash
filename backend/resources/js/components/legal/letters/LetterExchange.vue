@@ -1,7 +1,7 @@
 <script setup>
 /* The letters of one exchange, in order: what they asked, what we answered, and what came back. */
 import OpenableName from '../../OpenableName.vue';
-import PageSection from '../../PageSection.vue';
+import Paper from '../Paper.vue';
 import { subjectOf } from '../../../lib/legalWords.js';
 import { useLegalVocabulary } from '../../../stores/legalVocabulary.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -14,7 +14,7 @@ const name = (one) => subjectOf({ ...one, masked: props.letter.masked }, locale.
 </script>
 
 <template>
-  <PageSection v-if="letter.letters.length > 1" :title="t('legal.letter.thread.title')">
+  <Paper v-if="letter.letters.length > 1" :title="t('legal.letter.thread.title')">
     <ul class="exchange">
       <li v-for="one in letter.letters" :key="one.id">
         <p v-if="one.id === letter.id" class="exchange__name" aria-current="page"><bdi v-if="name(one)">{{ name(one) }}</bdi><template v-else>{{ t('legal.letter.subjectWithheld') }}</template></p>
@@ -28,14 +28,14 @@ const name = (one) => subjectOf({ ...one, masked: props.letter.masked }, locale.
         </div>
       </li>
     </ul>
-  </PageSection>
+  </Paper>
 </template>
 
 <style scoped>
 .exchange { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
 .exchange li { padding-block: var(--space-2); border-block-end: 1px solid var(--border); }
 .exchange li:last-child { border-block-end: 0; }
-.exchange__name { display: block; margin: 0; font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.exchange__name { display: block; margin: 0; font-weight: var(--weight-word); color: var(--text); overflow-wrap: anywhere; }
 a.exchange__name { color: var(--brand-ink); }
 .exchange__more { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--type-1); color: var(--text-muted); }
 </style>

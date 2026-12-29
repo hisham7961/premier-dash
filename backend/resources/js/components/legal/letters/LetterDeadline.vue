@@ -7,7 +7,8 @@
  */
 import { computed, ref } from 'vue';
 import DayDialog from '../documents/DayDialog.vue';
-import LeadFigure from '../../LeadFigure.vue';
+import AnswerLead from '../AnswerLead.vue';
+import LifeSpan from '../LifeSpan.vue';
 import QuoteText from '../QuoteText.vue';
 import RefusalNote from '../RefusalNote.vue';
 import UiButton from '../../UiButton.vue';
@@ -21,7 +22,7 @@ import { useLetterActs } from './useLetterActs.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
 
-const props = defineProps({ letter: { type: Object, required: true } });
+const props = defineProps({ letter: { type: Object, required: true }, grips: { type: Object, default: undefined } });
 const emit = defineEmits(['changed']);
 
 const { t, tn, locale } = useI18n();
@@ -104,7 +105,7 @@ async function chosen(value) {
 </script>
 
 <template>
-  <LeadFigure :label="lead.label" :metric="lead.metric" :statement="lead.statement ?? null" kind="count">
+  <AnswerLead :label="lead.label" :metric="lead.metric" :statement="lead.statement ?? null" kind="count" :grips="grips">
     <template #answer>
       <p v-if="days !== null" class="line figures">{{ isolateFigures(t('legal.letter.deadline.by', { date: date(deadline.on) })) }}</p>
       <p v-else-if="lead.note" class="line">{{ isolateFigures(lead.note) }}</p>
@@ -116,14 +117,15 @@ async function chosen(value) {
       <RefusalNote v-if="!choosing" :reasons="refusals" />
     </template>
 
-    <template v-if="passages.length > 0 || why.length > 0" #default>
+    <template v-if="passages.length > 0 || why.length > 0" #facts>
       <QuoteText v-for="passage in passages" :key="passage.id" class="passage" :passage="passage" />
       <p v-for="line in why" :key="line" class="line">{{ isolateFigures(line) }}</p>
       <p v-if="mayRecordDaysOff" class="line">
         <OpenableLink :to="{ name: 'legal.calendar', query: { entity: letter.legal_entity_id } }">{{ t('legal.letter.deadline.recordDaysOff') }}</OpenableLink>
       </p>
     </template>
-  </LeadFigure>
+    <template v-if="days !== null" #default><LifeSpan :from="letter.received_on ?? letter.sent_on" :to="deadline.on" :near="14" :first-name="t('legal.folder.arrived')" :last-name="t('legal.folder.answerDue')" /></template>
+  </AnswerLead>
 
   <DayDialog
     :open="choosing"
@@ -141,7 +143,7 @@ async function chosen(value) {
 </template>
 
 <style scoped>
-.line { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.line { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .passage { margin-block-end: var(--space-2); }
 .acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
 /* A button without an edge starts where the lines above it start. */

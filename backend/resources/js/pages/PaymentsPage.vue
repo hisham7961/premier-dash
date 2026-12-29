@@ -175,7 +175,8 @@ const standingOf = (row) => [
 ].filter(Boolean);
 
 /** Whether Odoo has matched it, in a word with a short bar before it. */
-const goneOf = (row) => [row.is_reconciled ? { word: t('payments.lenses.matched'), at: 'done' } : { word: t('payments.unmatched'), at: 'none', waits: true }];
+/** Nearly every payment is matched, so the one that is not says so. */
+const goneOf = (row) => (row.is_reconciled ? [] : [{ word: t('payments.unmatched'), at: 'none', waits: true }]);
 
 const isComing = useComing(cash, loose, ways);
 

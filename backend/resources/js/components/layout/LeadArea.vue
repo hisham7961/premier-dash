@@ -133,6 +133,8 @@ const isKnown = computed(() => props.statement === null && (isAvailable(props.me
 .is-gripping.gripping--bay:not(.area--across) .area__facts dt { font-size: var(--type-2); }
 .is-gripping.gripping--bay:not(.area--across) .area__facts dd { margin: 0; font-size: var(--type-5); line-height: var(--leading-tight); }
 
+.is-gripping.gripping--bay:not(.area--across) .area__facts dd.area__fact--word { font-size: var(--type-3); line-height: var(--leading-head); font-weight: var(--weight-name); color: var(--text); }
+
 /* Across: the figures beside it in one row over the course, and at its foot what is said of it, clear of the piece that rises. */
 .is-gripping.area--across .area__drawing { padding-block-start: var(--space-4); }
 .is-gripping.area--across .area__facts > div:not(.area__fact--word) dd { font-size: var(--type-4); }

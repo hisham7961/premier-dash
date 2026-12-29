@@ -200,11 +200,12 @@ test('closing a company names what still stands in the way, and only while it is
 
     const under = await read({ closing, cases: [work('dissolution', [stage('Debts settled')])] });
     inOrder(under, 'Closing the company', '0 of 1 steps finished', 'Debts settled', 'Registrations to end first', 'Value added tax EXAMPLE-VAT-1', 'Its standing');
-    assert.equal(times(under, 'Debts settled'), 1, 'a step is in the list of steps and is not listed again as in the way');
+    assert.equal(times(under, 'Debts settled'), 2, 'a step is drawn on the way and stands in the list of steps, and is not listed again as in the way');
 
     const quiet = await read({ closing });
     assert.doesNotMatch(quiet, /Registrations to end first/, 'nobody is closing it');
-    inOrder(quiet, 'Its standing', 'Everything that happened', 'Mergers and takeovers', 'Closing a company takes work with several authorities.');
+    inOrder(quiet, 'Everything that happened', 'Its standing');
+    inOrder(quiet, 'Mergers and takeovers', 'Closing a company takes work with several authorities.');
 
     const over = await read({ status: 'dissolved', cases: [work('dissolution', [stage('Debts settled', 'done', 'paper', { settled_on: '2026-12-01' })], { state: 'finished', state_name: named('finished', 'Finished', 'انتهى'), closed_on: '2026-12-02' })] });
     inOrder(over, '1 of 1 steps finished', 'Finished Dec 2, 2026', 'Debts settled');

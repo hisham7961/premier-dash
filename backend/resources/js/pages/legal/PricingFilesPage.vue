@@ -7,6 +7,7 @@ import LeadArea from '../../components/layout/LeadArea.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
+import NoteLine from '../../components/ui/NoteLine.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import ResultInRange from '../../components/legal/crossBorder/ResultInRange.vue';
 import Sheet from '../../components/layout/Sheet.vue';
@@ -61,7 +62,7 @@ const columns = computed(() => [
     <CrossBorderTabs />
 
     <ResourceState :resource="list" :rows="5">
-      <LeadArea v-if="rows.length > 0" form="step" :label="t('legal.crossBorder.pricing.lead')" :metric="counted(drafts.length)" kind="count" :finding="tn('legal.crossBorder.pricing.outOf', rows.length)">
+      <LeadArea v-if="rows.length > 0" :label="t('legal.crossBorder.pricing.lead')" :metric="counted(drafts.length)" kind="count" :finding="tn('legal.crossBorder.pricing.outOf', rows.length)">
         <ul class="ranges">
           <li v-for="row in drawn" :key="row.id">
             <p class="ranges__what"><span><bdi>{{ named(row) }}</bdi>, <bdi>{{ party(row) }}</bdi></span> <b v-if="row.tested_result">{{ isolateFigures(measured(row.tested_result, row.range_unit)) }}</b></p>
@@ -69,17 +70,15 @@ const columns = computed(() => [
           </li>
         </ul>
         <template #beside="{ grips }">
-          <Tile v-if="drafts.length > 0" rank="signal" :title="t('legal.crossBorder.pricing.state.draft')" :to="`/legal/cross-border/transfer-pricing/${drafts[0].id}`" :grips="grips">
+          <Tile v-if="drafts.length > 0" class="fills" rank="signal" :title="t('legal.crossBorder.pricing.state.draft')" :to="`/legal/cross-border/transfer-pricing/${drafts[0].id}`" :grips="grips">
             <p class="large"><bdi>{{ party(drafts[0]) }}</bdi></p>
             <p class="says">{{ formatDateRange(drafts[0].period_from, drafts[0].period_to, locale) }}</p>
             <p v-if="drafts[0].drafted_by" class="says">{{ isolateFigures(t('legal.crossBorder.pricing.draftedBy', { who: asWritten(drafts[0].drafted_by), on: formatDate(drafts[0].drafted_at, locale) })) }}</p>
           </Tile>
           <Tile v-else :title="t('legal.crossBorder.pricing.state.approved')" hue="graphite" :grips="grips"><p class="large num">{{ rows.length }}</p></Tile>
         </template>
-        <template #others>
-          <Tile :title="t('legal.crossBorder.pricing.onDealings')" hue="sky"><p class="says">{{ inLocale(meta, 'note', locale) }}</p></Tile>
-        </template>
       </LeadArea>
+      <NoteLine v-if="rows.length > 0" marked :notes="[inLocale(meta, 'note', locale)]" />
 
       <Sheet :title="t('legal.crossBorder.pricing.list')">
         <template #acts>
@@ -122,6 +121,7 @@ const columns = computed(() => [
 </template>
 
 <style scoped>
+.fills { flex: 1 1 auto; }
 .ranges { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
 .ranges__what { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin: 0; font-size: var(--type-2); line-height: var(--leading-head); }
 .ranges__what b { font-size: var(--figure-middle); font-weight: var(--weight-lead); }

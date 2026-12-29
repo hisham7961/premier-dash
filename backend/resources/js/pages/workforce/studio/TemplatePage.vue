@@ -1,7 +1,11 @@
 <script setup>
-/* One template of the office: its terms step by step, how it stands here, its versions and who was begun from it. */
-import { computed } from 'vue';
+/*
+ * One template of the office as one paper, each part changed where it stands; beside it what somebody begun from it would have, who was
+ * begun from it, how it stands here and its versions.
+ */
+import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
+import Colleague from '../../../components/workforce/studio/Colleague.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
@@ -36,6 +40,10 @@ const { words, choices, office: here } = useStudioWords({ writes: () => may('cha
 const steps = computed(() => choices.value.steps.filter(({ key }) => key in TERMS_OF).map((one) => ({ ...one, ...(one.key === 'where' ? { name: word('madeFor'), name_ar: word('madeFor') } : {}), terms: Object.fromEntries(TERMS_OF[one.key].map((key) => [key, told.value.terms[key]])), missing: [], thoughts: [] })));
 const office = computed(() => ({ ...here.value, skills: withNamed(here.value.skills, told.value.names.skills), people: [], termsOnly: true, withoutMoney: true, keepsInstructions: told.value.has_instructions && told.value.terms.instructions === null }));
 
+/** What is in the boxes and not saved yet. */
+const saying = ref(null);
+const terms = computed(() => { const { budget, ...now } = { ...told.value.terms, ...saying.value?.terms }; return now; });
+
 async function send({ terms }) {
     try {
         await api.put(`/studio/templates/${id}`, { lock_version: told.value.lock_version, terms });
@@ -67,11 +75,11 @@ const turn = (act) => dialog.ask(read.asked({ title: word(`${act}.title`, { name
         <div class="template__steps">
           <p v-if="told.closed_at" class="quiet" role="status">{{ word('isClosed', { when: formatDate(told.closed_at, locale) }) }}</p>
           <p v-else-if="may('change')" class="quiet">{{ word('changeNote') }}</p>
-          <ResourceState :resource="words" :rows="8"><StepsBoard v-if="choices" :steps="steps" :choices="choices" :office="office" :names="told.names" :writes="may('change')" :send="send" /></ResourceState>
+          <ResourceState :resource="words" :rows="8"><StepsBoard v-if="choices" :steps="steps" :choices="choices" :office="office" :names="told.names" :writes="may('change')" :send="send" @saying="(said) => { saying = said; }" /></ResourceState>
         </div>
         <aside class="template__beside">
+          <Colleague :terms="terms" :levels="choices?.levels ?? []" :label="own(told, 'title')"><div class="begun"><h2>{{ word('employees') }}</h2><ul v-if="told.employees.length > 0"><li v-for="one in told.employees" :key="one.id"><WhoLine :who="whoIs(one)" /></li></ul><p v-else>{{ word('noEmployees') }}</p></div></Colleague>
           <WorkforceRegion :title="t('workforce.studio.new.needs')"><RoleStands :role="told.here" /></WorkforceRegion>
-          <WorkforceRegion :title="word('employees')" :is-empty="() => told.employees.length === 0" :empty="word('noEmployees')"><ul><li v-for="one in told.employees" :key="one.id"><WhoLine :who="whoIs(one)" /></li></ul></WorkforceRegion>
           <WorkforceRegion :title="word('versions')"><ul><li v-for="one in told.versions" :key="one.number">{{ isolateFigures(word('versionBy', { n: one.number, name: own(one.made_by) ?? '', when: formatDate(one.at, locale) })) }}</li></ul></WorkforceRegion>
         </aside>
       </div>
@@ -81,11 +89,15 @@ const turn = (act) => dialog.ask(read.asked({ title: word(`${act}.title`, { name
 </template>
 
 <style scoped>
-.template { display: grid; grid-template-columns: minmax(0, 7fr) minmax(260px, 3fr); gap: var(--space-5) var(--space-6); align-items: start; }
+.template { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--frame-gap); align-items: start; }
 .template__steps { min-width: 0; }
-.template__beside { display: grid; gap: var(--space-5); min-width: 0; padding: var(--space-5); border-radius: var(--radius-lg); background: var(--surface); }
-.template__beside ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); line-height: var(--leading-body); }
-.quiet { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.way { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 500; }
+.template__beside { display: grid; gap: var(--frame-gap); min-width: 0; }
+.template__beside ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); line-height: var(--leading-body); }
+.begun { display: grid; gap: var(--space-3); }
+.begun :is(h2, p) { margin: 0; line-height: var(--leading-body); }
+.begun h2 { font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
+.begun p { font-size: var(--type-1); color: var(--text-2); }
+.quiet { margin: 0 0 var(--space-3); padding-inline: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.way { display: inline-flex; align-items: center; min-height: 40px; color: var(--text); font-weight: var(--weight-name); text-decoration-line: underline; }
 @media (max-width: 1100px) { .template { grid-template-columns: minmax(0, 1fr); } }
 </style>

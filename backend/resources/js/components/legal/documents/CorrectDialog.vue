@@ -85,6 +85,6 @@ function done() {
 
 <style scoped>
 .as { display: grid; gap: var(--space-1); margin: 0; font-size: var(--type-1); color: var(--text-muted); }
-.as bdi { font-size: var(--type-2); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.as bdi { font-size: var(--type-2); font-weight: var(--weight-word); color: var(--text); overflow-wrap: anywhere; }
 .money { display: grid; grid-template-columns: minmax(0, 1fr) 5rem; gap: var(--space-2); }
 </style>

@@ -9,7 +9,7 @@
 import { computed, ref, watch } from 'vue';
 import FactList from '../FactList.vue';
 import OpeningRows from '../OpeningRows.vue';
-import PageSection from '../../PageSection.vue';
+import Paper from '../Paper.vue';
 import ResourceState from '../../ResourceState.vue';
 import TablePager from '../../TablePager.vue';
 import UiField from '../../UiField.vue';
@@ -43,13 +43,13 @@ const parts = computed(() => [
 </script>
 
 <template>
-  <PageSection :title="t('legal.changes.title')" :subtitle="t('legal.changes.body')">
+  <Paper :title="t('legal.changes.title')" :subtitle="t('legal.changes.body')">
     <ResourceState :resource="changes" :rows="4">
       <UiField v-if="meta.subjects.length > 1" for-id="changes-part" :label="t('legal.changes.part')" class="changes__part">
         <UiSelect id="changes-part" :model-value="asked.subject" :options="parts" @update:model-value="asked = { ...asked, subject: $event, page: 1 }" />
       </UiField>
       <p v-if="rows.length === 0" class="changes__none">{{ t('legal.changes.none') }}</p>
-      <OpeningRows v-else v-slot="{ row }" :rows="rows">
+      <OpeningRows v-else class="opening--two" v-slot="{ row }" :rows="rows">
         <FactList :facts="row.facts" />
         <p v-if="row.act || row.before" class="changes__go">
           <OpenableLink v-if="row.act" :to="{ name: 'legal.decision', params: { act: row.act }, query: { entity: entityId } }">{{ t('legal.changes.decision') }}</OpenableLink>
@@ -58,12 +58,12 @@ const parts = computed(() => [
       </OpeningRows>
       <TablePager v-if="meta.last_page > 1" :meta="meta" @page="asked = { ...asked, page: $event }" @per-page="asked = { ...asked, page: 1, per_page: $event }" />
     </ResourceState>
-  </PageSection>
+  </Paper>
 </template>
 
 <style scoped>
 .changes__part { max-width: 20rem; margin-block-end: var(--space-3); }
-.changes__none { margin: 0; padding: var(--space-3) var(--space-4); border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.changes__go { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-2) 0 0; font-size: var(--type-1); font-weight: 500; }
+.changes__none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.changes__go { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-2) 0 0; font-size: var(--type-1); font-weight: var(--weight-word); }
 .changes__go a { color: var(--brand-ink); text-decoration-line: underline; }
 </style>

@@ -1,24 +1,24 @@
 <script setup>
 /*
- * The structure of a group, its policy or its accounts: what is in force today in full, what is being
- * prepared, and every version there has been. A version is never changed once it is decided, so what
- * a report was worked out with can always be read again.
+ * The structure of a group, its policy or its accounts: which version governs today and since when, the one being prepared beside it on the
+ * signal, then what the one in force says in full, and every version there has been. A version is never changed once it is decided, so what a
+ * report was worked out with can always be read again.
  */
 import { computed, watch } from 'vue';
 import ChartPaper from '../../components/consolidation/ChartPaper.vue';
-import DataTable from '../../components/DataTable.vue';
 import GroupPage from '../../components/consolidation/GroupPage.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
-import PageSection from '../../components/PageSection.vue';
 import PolicyFacts from '../../components/consolidation/PolicyFacts.vue';
 import ResourceState from '../../components/ResourceState.vue';
-import RowList from '../../components/legal/RowList.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import StructurePaper from '../../components/consolidation/StructurePaper.vue';
 import TablePager from '../../components/TablePager.vue';
+import Tile from '../../components/layout/Tile.vue';
+import TileGrid from '../../components/layout/TileGrid.vue';
 import UiButton from '../../components/UiButton.vue';
-import { isolateFigures } from '../../components/figureText.js';
 import { consolidation as api } from '../../api/endpoints.js';
 import { asWritten } from '../../lib/bilingual.js';
 import { GOVERNS, PAPER_PAGES, said, STATUS_TONES } from '../../lib/consolidation.js';
@@ -58,22 +58,14 @@ watch(asked, () => { if (holdsAll.value) listed.load(); }, { immediate: true });
 const meta = computed(() => listed.data.value.meta);
 
 const pageOf = (paper) => ({ name: PAPER_PAGES[props.kind], params: { group: id.value, paper: paper.id } });
-const hand = computed(() => (inHand.value === null ? [] : [{
-    key: inHand.value.id,
-    name: t(`consolidation.paper.names.${props.kind}`, { n: number(inHand.value.number) }),
-    to: pageOf(inHand.value),
-    about: [t('consolidation.overview.writtenBy', { name: asWritten(inHand.value.prepared_by), on: formatDate(inHand.value.prepared_at, locale.value) })],
-    state: said(inHand.value.status, locale.value),
-    tone: STATUS_TONES[inHand.value.status.code],
-}]));
-
-const columns = computed(() => [
-    { key: 'number', label: word('version'), primary: true },
-    { key: 'effective_from', label: word('from'), nowrap: true },
-    { key: 'status', label: word('status') },
-    { key: 'prepared_by', label: word('prepared') },
-    { key: 'decided_by', label: word('decided') },
-]);
+/** The one in force is told in full above: the list is for the others. */
+const hasOthers = computed(() => { const data = listed.data.value; return !data || data.meta.total > 1 || data.data.some((paper) => paper.id !== governs.value?.id); });
+const versions = computed(() => listed.data.value.data.map((paper) => ({
+    key: paper.id, to: pageOf(paper), number: number(paper.number), isNow: paper.id === governs.value?.id,
+    from: formatDate(paper.effective_from, locale.value), status: paper.status,
+    prepared: t('consolidation.overview.writtenBy', { name: asWritten(paper.prepared_by), on: formatDate(paper.prepared_at, locale.value) }),
+    decided: paper.decided_at ? t('consolidation.matches.decidedBy', { name: asWritten(paper.decided_by), on: formatDate(paper.decided_at, locale.value) }) : null,
+})));
 </script>
 
 <template>
@@ -83,30 +75,43 @@ const columns = computed(() => [
     </template>
 
     <template v-if="holdsAll">
-      <PageSection v-if="hand.length > 0" :title="word('inHand')"><RowList :rows="hand" /></PageSection>
+      <TileGrid>
+        <Tile rank="lead" :wide="inHand ? 8 : 12" :title="word('inForce')" :to="governs ? pageOf(governs) : null">
+          <div v-if="governs" class="now">
+            <span class="now__number big num"><span class="sr-only">{{ t('consolidation.overview.versionWord') }}</span>{{ number(governs.number) }}</span>
+            <p><b>{{ t('consolidation.paper.names.' + kind, { n: number(governs.number) }) }}</b><span>{{ t('consolidation.overview.inForceSince', { from: formatDate(governs.effective_from, locale), name: asWritten(governs.decided_by) }) }}</span><span v-if="current.data.value">{{ t('consolidation.overview.writtenBy', { name: asWritten(current.data.value.data.prepared_by), on: formatDate(current.data.value.data.prepared_at, locale) }) }}</span></p>
+          </div>
+          <NothingYet v-else :text="t(`consolidation.overview.none.${kind}`)" />
+        </Tile>
+        <Tile v-if="inHand" rank="signal" :wide="4" :title="word('inHand')" :to="pageOf(inHand)">
+          <p class="hand big">{{ said(inHand.status, locale) }}</p>
+          <template #foot><p class="hand__by">{{ t(`consolidation.paper.names.${kind}`, { n: number(inHand.number) }) }}. {{ t('consolidation.overview.writtenBy', { name: asWritten(inHand.prepared_by), on: formatDate(inHand.prepared_at, locale) }) }}</p></template>
+        </Tile>
+      </TileGrid>
 
-      <NothingYet v-if="governs === null" :text="t(`consolidation.overview.none.${kind}`)" />
-      <template v-else>
-        <p class="governs">{{ isolateFigures(t('consolidation.overview.inForce', { version: number(governs.number), from: formatDate(governs.effective_from, locale), name: asWritten(governs.decided_by) })) }} <router-link :to="pageOf(governs)">{{ word('open') }}</router-link></p>
-        <ResourceState :resource="current" :rows="6">
-          <StructurePaper v-if="kind === 'structures'" :paper="current.data.value.data" />
-          <PageSection v-else-if="kind === 'policies'" :title="t('consolidation.paper.says')"><PolicyFacts :policy="current.data.value.data" /></PageSection>
-          <ChartPaper v-else :paper="current.data.value.data" />
-        </ResourceState>
-      </template>
+      <ResourceState v-if="governs" :resource="current" :rows="6">
+        <StructurePaper v-if="kind === 'structures'" :paper="current.data.value.data" />
+        <Sheet v-else-if="kind === 'policies'" :title="t('consolidation.paper.says')"><SheetPart><PolicyFacts :policy="current.data.value.data" /></SheetPart></Sheet>
+        <ChartPaper v-else :paper="current.data.value.data" />
+      </ResourceState>
 
-      <PageSection v-if="!(listed.data.value?.meta.total === 0)" :title="word('all')" framed>
-        <ResourceState :resource="listed" :rows="3">
-          <DataTable :columns="columns" :rows="listed.data.value.data">
-            <template #cell-number="{ row }"><router-link :to="pageOf(row)" class="open">{{ isolateFigures(t(`consolidation.paper.names.${kind}`, { n: number(row.number) })) }}</router-link></template>
-            <template #cell-effective_from="{ value }"><span class="figures">{{ formatDate(value, locale) }}</span></template>
-            <template #cell-status="{ value }"><StatusChip :tone="STATUS_TONES[value.code]" :label="said(value, locale)" /></template>
-            <template #cell-prepared_by="{ row }"><bdi>{{ row.prepared_by }}</bdi><span class="aside figures">{{ formatDate(row.prepared_at, locale) }}</span></template>
-            <template #cell-decided_by="{ row }"><template v-if="row.decided_at"><bdi>{{ row.decided_by }}</bdi><span class="aside figures">{{ formatDate(row.decided_at, locale) }}</span></template></template>
-          </DataTable>
-          <TablePager v-if="meta.last_page > 1" :meta="meta" :per-page-options="[meta.per_page]" class="pager" @page="set({ page: $event })" />
-        </ResourceState>
-      </PageSection>
+      <Sheet v-if="hasOthers" :title="word('all')">
+        <SheetPart>
+          <ResourceState :resource="listed" :rows="3">
+            <ul class="versions">
+              <li v-for="one in versions" :key="one.key">
+                <router-link :to="one.to">
+                  <span class="versions__number num" :class="{ 'is-now': one.isNow }"><span class="sr-only">{{ t('consolidation.overview.versionWord') }}</span>{{ one.number }}</span>
+                  <span class="versions__from"><small>{{ word('from') }}</small><b>{{ one.from }}</b></span>
+                  <span class="versions__by"><span>{{ one.prepared }}</span><span v-if="one.decided">{{ one.decided }}</span></span>
+                  <StatusChip :tone="STATUS_TONES[one.status.code]" :label="said(one.status, locale)" />
+                </router-link>
+              </li>
+            </ul>
+            <TablePager v-if="meta.last_page > 1" :meta="meta" :per-page-options="[meta.per_page]" @page="set({ page: $event })" />
+          </ResourceState>
+        </SheetPart>
+      </Sheet>
     </template>
     <NothingYet v-else :text="t('consolidation.forWholeOnly')" />
     <LegalDialog :dialog="dialog" />
@@ -114,10 +119,29 @@ const columns = computed(() => [
 </template>
 
 <style scoped>
-.governs { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.governs a, .open { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.open { text-decoration: none; }
-.open:hover { text-decoration: underline; }
-.aside { display: block; font-size: var(--type-0); color: var(--text-muted); }
-.pager { padding-inline: var(--space-4); }
+.now { display: flex; align-items: center; gap: var(--space-5); }
+.now__number { flex: none; display: grid; place-items: center; min-inline-size: 132px; block-size: 132px; padding-inline: var(--space-4); border-radius: var(--corner-inner); background: var(--violet-fill); color: var(--violet-on); font-size: var(--type-7); font-weight: var(--weight-lead); }
+.now p { display: grid; gap: var(--space-1); margin: 0; min-inline-size: 0; line-height: var(--leading-head); }
+.now b { font-size: var(--type-4); font-weight: var(--weight-name); }
+.now p span { font-size: var(--type-2); color: var(--text-2); }
+.hand { margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.hand__by { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.versions { margin: 0; padding: 0; list-style: none; }
+.versions li + li { border-block-start: 1px solid var(--line); }
+.versions a { display: grid; grid-template-columns: 48px minmax(8rem, 1fr) minmax(0, 2fr) auto; align-items: center; gap: var(--space-2) var(--space-5); padding-block: var(--space-3); color: inherit; text-decoration: none; }
+.versions a:hover b { text-decoration: underline; text-underline-offset: 4px; }
+.versions__number { display: grid; place-items: center; block-size: 48px; border-radius: var(--corner-small); background: var(--ring-rest); font-size: var(--type-3); font-weight: var(--weight-lead); }
+.versions__number.is-now { background: var(--violet-fill); color: var(--violet-on); }
+.versions__from { display: grid; line-height: var(--leading-head); }
+.versions__from b { font-size: var(--type-2); font-weight: var(--weight-name); }
+.versions small, .versions__by { font-size: var(--type-1); color: var(--text-3); }
+.versions__by { display: grid; line-height: var(--leading-body); }
+@media (max-width: 640px) {
+    .now { align-items: flex-start; gap: var(--space-4); }
+    .now__number { min-inline-size: 84px; block-size: 84px; font-size: var(--type-6); }
+    .now b { font-size: var(--type-3); }
+    .versions a { grid-template-columns: 48px minmax(0, 1fr) auto; }
+    .versions__by { grid-column: 2 / -1; }
+    .versions a > :last-child { grid-area: 1 / 3; }
+}
 </style>

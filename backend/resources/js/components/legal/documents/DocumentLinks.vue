@@ -2,7 +2,7 @@
 /* The records one paper belongs to. A licence can be the evidence for a duty and part of a case. */
 import { computed, ref, watch } from 'vue';
 import ActDialog from '../ActDialog.vue';
-import PageSection from '../../PageSection.vue';
+import Paper from '../Paper.vue';
 import RefusalNote from '../RefusalNote.vue';
 import ResourceState from '../../ResourceState.vue';
 import UiButton from '../../UiButton.vue';
@@ -68,7 +68,7 @@ function remove(link) {
 </script>
 
 <template>
-  <PageSection :title="t('legal.document.links.title')">
+  <Paper :title="t('legal.document.links.title')">
     <template #actions>
       <UiButton v-if="mayFile" size="sm" variant="ghost" @click="open">{{ t('legal.document.links.add') }}</UiButton>
     </template>
@@ -86,7 +86,7 @@ function remove(link) {
       </li>
     </ul>
     <RefusalNote v-if="!adding" :reasons="refusals" />
-  </PageSection>
+  </Paper>
 
   <ActDialog
     :open="adding"
@@ -129,6 +129,6 @@ function remove(link) {
 .links li:last-child { border-block-end: 0; }
 .links__what { display: grid; min-width: 0; line-height: var(--leading-body); }
 .links__kind, .links__more { font-size: var(--type-1); color: var(--text-muted); overflow-wrap: anywhere; }
-.links__what a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; overflow-wrap: anywhere; }
-.links__name { font-weight: 500; overflow-wrap: anywhere; }
+.links__what a { font-weight: var(--weight-word); color: var(--brand-ink); text-decoration-line: underline; overflow-wrap: anywhere; }
+.links__name { font-weight: var(--weight-word); overflow-wrap: anywhere; }
 </style>

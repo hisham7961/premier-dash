@@ -2,7 +2,8 @@
  * What the pages about competitors share: how an amount and a distance are written, how prices of single
  * days become a line by month, and what the four ways of knowing something look like.
  */
-import { figure } from '../../components/figureText.js';
+import { figure, isolateFigures } from '../../components/figureText.js';
+import { formatDate } from '../format.js';
 import { isAvailable, isRange } from '../metric.js';
 import { formatDecimal, formatPercent } from '../money.js';
 import { sentenceOf } from './words.js';
@@ -11,8 +12,10 @@ import { sentenceOf } from './words.js';
 export const NATURE_TONES = { observed_change: 'info', anomaly: 'warning', hypothesis: 'neutral', forecast: 'brand', to_watch: 'neutral' };
 export const WEIGHT_TONES = { material: 'warning', notable: 'info', minor: 'neutral' };
 export const PARTY_TONES = { suggested: 'warning', confirmed: 'positive', excluded: 'neutral', rejected: 'neutral', merged: 'neutral' };
-export const MATCH_TONES = { suggested: 'warning', confirmed: 'positive', refused: 'neutral' };
 export const RESPONSE_TONES = { chosen: 'info', carried_out: 'warning', looked_at: 'positive', dropped: 'neutral' };
+
+/** Whoever is up against us is at our cost, a substitute is to be watched, a model is of the world outside, and nobody said of the rest. */
+export const KIND_HUES = { direct: 'coral', indirect: 'amber', aspirational: 'sky', open: 'graphite' };
 
 export const DIMENSIONS = ['product', 'price', 'marketing', 'customers', 'market', 'technology', 'claims'];
 export const SIGHTINGS = {
@@ -85,3 +88,9 @@ export const hasCases = (effect) => [...effect.accounts, ...(effect.subscription
 
 /** A sentence that begins with the name of a competitor in the other alphabet, and still runs the way the page does. */
 export const inTheWayOfThePage = (sentence, locale) => (sentence ? `${locale === 'ar' ? '\u200F' : '\u200E'}${sentence}` : sentence);
+
+/** A change at one of them as a matter of `NeedsYou`: a price is named by how far it moved, whatever else changed by its sentence. */
+export const changeAsMatter = (one, locale, kind) => ({
+    key: one.id, one, kind, when: formatDate(one.seen_on, locale), title: inTheWayOfThePage(isolateFigures(sentenceOf(one.said, locale)), locale), to: `/strategy/changes?change=${one.id}`,
+    figure: one.percent === null || one.percent === undefined ? null : { metric: { state: 'ok', value: one.percent }, kind: 'percent' },
+});

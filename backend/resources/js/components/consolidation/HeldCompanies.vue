@@ -1,0 +1,75 @@
+<script setup>
+/*
+ * The companies of a group, each a band as long as every other, filled as far as the group owns it. What belongs to other owners is the rest
+ * of the band, hatched and named; the company at the head stands first and whole. A share nobody has stated (`null`) fills nothing and says
+ * so; for a reader who may not know the shares (`undefined`) there are no bands.
+ *
+ *     <HeldCompanies :label="…" :items="[{ key, name, mark, share: '80', isHead, says: ['…'], out: false }]">
+ *         <template #acts="{ item }">…</template>
+ *         <template #under="{ item }">…</template>
+ *     </HeldCompanies>
+ */
+import { computed } from 'vue';
+import { decimalsOf, formatPercent } from '../../lib/money.js';
+import { useI18n } from '../../i18n/index.js';
+
+const props = defineProps({
+    label: { type: String, required: true },
+    items: { type: Array, required: true },
+    /** Lower bands, beside something else that leads. */
+    thin: Boolean,
+});
+const { t, locale } = useI18n();
+
+const HUES = ['azure', 'violet', 'aqua', 'orchid', 'sky', 'petrol'];
+const percent = (share) => formatPercent(share, { locale: locale.value, decimals: decimalsOf(String(share), 0) });
+const drawn = computed(() => {
+    let n = 0;
+
+    return props.items.map((item) => {
+        const share = item.share === null || item.share === undefined ? item.share : Math.min(100, Math.max(0, Number(item.share)));
+
+        return { ...item, share, hue: item.isHead ? 'head' : HUES[n++ % HUES.length], say: share == null ? null : percent(item.share), rest: share != null && share < 100 ? percent(String(100 - share)) : null };
+    });
+});
+</script>
+
+<template>
+  <ul class="held" :class="{ 'held--thin': thin }" :aria-label="label">
+    <li v-for="(item, n) in drawn" :key="item.key" :class="{ 'is-out': item.out }" :style="{ '--n': n }">
+      <div class="held__head">
+        <span class="held__name"><bdi>{{ item.name }}</bdi><small v-if="item.mark"><bdi>{{ item.mark }}</bdi></small></span>
+        <span v-if="$slots.acts" class="held__acts"><slot name="acts" :item="item" /></span>
+      </div>
+      <div v-if="item.share !== undefined" class="held__band" :class="item.hue === 'head' ? 'held__band--head' : `hue-${item.hue}`" :style="item.hue === 'head' ? null : { '--on-hue': `var(--${item.hue}-on)`, '--band': `var(--${item.hue}-fill)` }">
+        <i v-if="item.share !== null" class="held__ours" :style="{ inlineSize: `${item.share}%` }" aria-hidden="true" />
+        <span class="held__say"><b v-if="item.say" class="num">{{ item.say }}</b><span>{{ item.isHead ? t('consolidation.overview.head') : item.say ? t('consolidation.held.ours') : t('consolidation.structure.notStated') }}</span></span>
+        <span v-if="item.rest" class="held__rest"><b class="num">{{ item.rest }}</b> {{ t('consolidation.report.word.theirs') }}</span>
+      </div>
+      <p v-if="item.says?.length" class="held__says"><span v-for="one in item.says.filter(Boolean)" :key="one">{{ one }}</span></p>
+      <slot name="under" :item="item" />
+    </li>
+  </ul>
+</template>
+
+<style scoped>
+.held { display: grid; gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
+.held li { min-inline-size: 0; }
+.held__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-4); margin-block-end: var(--space-2); }
+.held__name { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); min-inline-size: 0; font-size: var(--type-3); font-weight: var(--weight-name); overflow-wrap: anywhere; }
+.held__name small { font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
+.held__acts { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.held__band { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-block-size: 64px; padding: var(--space-2) var(--space-5); overflow: hidden; border-radius: var(--corner-inner); background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--hue, var(--text)) 34%, transparent) 0 2px, transparent 2px 9px), var(--ring-rest); }
+.held--thin .held__band { min-block-size: 44px; }
+.held__ours { position: absolute; z-index: -1; inset-block: 0; inset-inline-start: 0; border-radius: var(--corner-inner); background: var(--band, var(--hue)); }
+.held__band--head .held__ours { background: var(--bone); }
+.held__say { display: inline-flex; align-items: baseline; gap: var(--space-2); font-size: var(--type-1); color: var(--on-hue); }
+.held__band--head .held__say { color: var(--on-bone); }
+.held__say b { font-size: var(--type-4); font-weight: var(--weight-lead); }
+.held__band:not(:has(.held__ours)) .held__say { color: var(--text-2); }
+.held__rest { padding: var(--space-1) var(--space-3); border-radius: var(--corner-pill); background: var(--tile); color: var(--text-2); font-size: var(--type-1); white-space: nowrap; }
+.held__says { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.is-out .held__ours { opacity: 0.35; }
+@media (max-width: 640px) { .held__band { padding-inline: var(--space-4); } .held__rest { padding-inline: var(--space-2); } }
+@media (prefers-reduced-motion: no-preference) { .held__ours { animation: mark-appear var(--time-slow) var(--spring) calc(var(--n) * 60ms) both; } }
+</style>

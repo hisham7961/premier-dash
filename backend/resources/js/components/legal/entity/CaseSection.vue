@@ -6,7 +6,8 @@
 import { computed } from 'vue';
 import FactList from '../FactList.vue';
 import OpeningRows from '../OpeningRows.vue';
-import PageSection from '../../PageSection.vue';
+import Paper from '../Paper.vue';
+import Stations from '../../marks/Stations.vue';
 import UiButton from '../../UiButton.vue';
 import { formatDate, formatList } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
@@ -60,6 +61,11 @@ const rows = computed(() => props.one.stages.map((stage) => ({
     ],
 })));
 
+/** The way itself: what is done, where it stands, what is late and what did not happen yet. Each step's words stand in its row. */
+const stations = computed(() => rows.value.map(({ key, name, stage }) => ({
+    key, name,
+    state: stage.is_settled ? 'done' : isLate(stage) || ['blocked', 'refused'].includes(stage.status) ? 'late' : isOpen.value && stage.id === props.one.next ? 'now' : 'ahead',
+})));
 const says = computed(() => [
     t('legal.lifecycle.stepsDone', { n: props.one.finished, all: props.one.stages.length }),
     t('legal.lifecycle.since', { on: date(props.one.opened_on) }),
@@ -68,8 +74,9 @@ const says = computed(() => [
 </script>
 
 <template>
-  <PageSection :title="nameOf(one, locale)" :subtitle="isolateFigures(says)">
+  <Paper :title="nameOf(one, locale)" :subtitle="isolateFigures(says)">
     <p v-if="one.note || one.closing_note" class="case__note"><bdi>{{ one.closing_note ?? one.note }}</bdi></p>
+    <Stations :items="stations" hue="sky" :label="nameOf(one, locale)" class="case__way" />
     <OpeningRows v-slot="{ row }" :rows="rows">
       <FactList :facts="row.facts" />
       <div v-if="mayAct(row.stage)" class="case__acts">
@@ -81,10 +88,11 @@ const says = computed(() => [
       </div>
     </OpeningRows>
     <UiButton v-if="may.write && isOpen" class="case__stop" size="sm" variant="ghost" @click="giveUp(one)">{{ t('legal.lifecycle.giveUp') }}</UiButton>
-  </PageSection>
+  </Paper>
 </template>
 
 <style scoped>
+.case__way { margin-block: var(--space-4) var(--space-5); }
 .case__note { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .case__stop { margin-block-start: var(--space-2); }
 .case__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }

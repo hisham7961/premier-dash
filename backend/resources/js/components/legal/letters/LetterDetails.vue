@@ -4,7 +4,7 @@ import { computed, ref } from 'vue';
 import OpenableName from '../../OpenableName.vue';
 import ActForm from '../ActForm.vue';
 import FactList from '../FactList.vue';
-import PageSection from '../../PageSection.vue';
+import Paper from '../Paper.vue';
 import UiButton from '../../UiButton.vue';
 import { changedFields } from '../../../lib/documentUpload.js';
 import { formatDate } from '../../../lib/format.js';
@@ -101,7 +101,7 @@ function save(body) {
 </script>
 
 <template>
-  <PageSection :title="t('legal.letter.about')">
+  <Paper :title="t('legal.letter.about')">
     <template #actions>
       <UiButton v-if="mayFile && !letter.masked && mayChange(letter)" size="sm" variant="ghost" @click="open">{{ t('app.edit') }}</UiButton>
     </template>
@@ -110,12 +110,12 @@ function save(body) {
       {{ t(`legal.letter.case.${letter.about.kind}`) }}
       <OpenableName :to="letter.about.link" class="num">{{ letter.about.reference }}</OpenableName>
     </p>
-  </PageSection>
+  </Paper>
 
   <ActForm :open="editing" :title="t('legal.letter.form.edit')" :action="t('app.save')" :fields="fields" :held="held" :send="save" @close="editing = false" @done="answered" />
 </template>
 
 <style scoped>
 .case { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.case a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.case a { font-weight: var(--weight-word); color: var(--brand-ink); text-decoration-line: underline; }
 </style>

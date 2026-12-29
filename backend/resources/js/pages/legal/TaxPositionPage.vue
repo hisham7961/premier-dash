@@ -13,11 +13,9 @@ import { computed } from 'vue';
 import BooksAndRules from '../../components/legal/tax/BooksAndRules.vue';
 import ContestedRules from '../../components/legal/ContestedRules.vue';
 import CreditsTaken from '../../components/legal/tax/CreditsTaken.vue';
-import DataTable from '../../components/DataTable.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
 import Hundred from '../../components/marks/Hundred.vue';
 import FigureText from '../../components/ui/FigureText.vue';
-import FigureValue from '../../components/FigureValue.vue';
 import LeadArea from '../../components/layout/LeadArea.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NoteLine from '../../components/ui/NoteLine.vue';
@@ -27,9 +25,9 @@ import ResourceState from '../../components/ResourceState.vue';
 import Sheet from '../../components/layout/Sheet.vue';
 import SheetPart from '../../components/layout/SheetPart.vue';
 import StateBlock from '../../components/StateBlock.vue';
-import StatusChip from '../../components/StatusChip.vue';
 import Strip from '../../components/layout/Strip.vue';
 import Tile from '../../components/layout/Tile.vue';
+import SalesByKind from '../../components/legal/tax/SalesByKind.vue';
 import SalesTaxedAbroad from '../../components/legal/tax/SalesTaxedAbroad.vue';
 import TaxAbroad from '../../components/legal/tax/TaxAbroad.vue';
 import TaxPositionTabs from '../../components/legal/tax/TaxPositionTabs.vue';
@@ -47,7 +45,7 @@ import { filingPeriodLabel } from '../../lib/filingPeriods.js';
 import { figureNotes } from '../../lib/figureNotes.js';
 import { isNotOnOdoo } from '../../lib/legalEntities.js';
 import { isAvailable, unavailableText } from '../../lib/metric.js';
-import { decimalSign, decimalsOf, formatPercent } from '../../lib/money.js';
+import { decimalSign } from '../../lib/money.js';
 
 const { t, tn, locale } = useI18n();
 const isFromOutside = useAuthStore().isFromOutside;
@@ -65,7 +63,6 @@ const meta = computed(() => position.data.value?.meta ?? {});
 const basis = computed(() => payload.value.basis ?? {});
 
 const count = (value) => formatNumber(value ?? 0, { locale: locale.value });
-const percent = (rate) => formatPercent(rate, { locale: locale.value, decimals: decimalsOf(rate, 0) });
 const inThisLanguage = (english, arabic) => (locale.value === 'ar' ? (arabic ?? english) : english);
 const figure = (key) => payload.value.figures?.[key] ?? null;
 const named = (rows) => rows.map(([key, label]) => ({ key, label: t(`legal.tax.${label}`), metric: figure(key) }));
@@ -150,14 +147,10 @@ const attributesRead = computed(() => {
 const TONES = { decided: 'neutral', relieved: 'neutral', no_rule_applies: 'warning', several_rates_apply: 'warning', not_settled: 'warning' };
 
 const classification = computed(() => payload.value.classification ?? {});
-const shapes = computed(() => (classification.value.shapes ?? []).map((shape, index) => ({ ...shape, id: index })));
-
-const shapeColumns = computed(() => [
-    { key: 'kind', label: t('legal.tax.kindOfSale'), primary: true, prose: true },
-    { key: 'state', label: t('legal.tax.rate') },
-    { key: 'base', label: t('legal.tax.sales'), numeric: true },
-    { key: 'lines', label: t('legal.tax.lines'), numeric: true },
-]);
+const kinds = computed(() => (classification.value.shapes ?? []).map((shape, index) => ({
+    key: index, state: shape.state, rate: shape.rate, tone: TONES[shape.state], stateLabel: t(`legal.tax.state.${shape.state}`),
+    attributes: attributesOf(shape), remarks: remarksOn(shape), base: shape.base, lines: shape.lines,
+})));
 
 function valueOf(key, value) {
     if (value === null || value === '') return t('legal.tax.attributeMissing');
@@ -171,6 +164,8 @@ function attributesOf(shape) {
         key,
         label: t(`legal.tax.attribute.${key}`),
         value: valueOf(key, value),
+        // A category and a country are known for what they are; a yes, or that nobody recorded it, is not without its name.
+        speaks: (key === 'product_category' || key.endsWith('_country')) && value !== null && value !== '',
     }));
 }
 
@@ -229,27 +224,8 @@ function remarksOn(shape) {
             state="forbidden"
             :body="inThisLanguage(classification.reason, classification.reason_ar)"
           />
-          <StateBlock v-else-if="shapes.length === 0" state="empty" :body="t('legal.tax.noShapes')" :retryable="false" />
-          <DataTable v-else :columns="shapeColumns" :rows="shapes">
-            <template #cell-kind="{ row }">
-              <span v-if="attributesOf(row).length === 0">{{ t('legal.tax.everySale') }}</span>
-              <dl v-else class="kind">
-                <template v-for="pair in attributesOf(row)" :key="pair.key">
-                  <dt>{{ pair.label }}</dt>
-                  <dd><bdi>{{ pair.value }}</bdi></dd>
-                </template>
-              </dl>
-              <p v-for="remark in remarksOn(row)" :key="remark" class="kind__remark">{{ remark }}</p>
-            </template>
-            <template #cell-state="{ row }">
-              <span class="settled">
-                <span v-if="row.rate !== null" class="num settled__rate">{{ percent(row.rate) }}</span>
-                <StatusChip v-if="row.state !== 'decided'" :tone="TONES[row.state]" :label="t(`legal.tax.state.${row.state}`)" />
-              </span>
-            </template>
-            <template #cell-base="{ value }"><FigureValue :metric="value" /></template>
-            <template #cell-lines="{ value }">{{ count(value) }}</template>
-          </DataTable>
+          <StateBlock v-else-if="kinds.length === 0" state="empty" :body="t('legal.tax.noShapes')" :retryable="false" />
+          <SalesByKind v-else :kinds="kinds" />
         </SheetPart>
         <CreditsTaken v-if="saysTax" :held="payload.credits" />
         <SheetPart v-if="!saysTax" :title="t('legal.tax.ratesInForce')" :note="rateChanged || null">
@@ -295,10 +271,4 @@ function remarksOn(shape) {
 .abroad > * { grid-column: auto; }
 @media (min-width: 1100px) { .abroad { grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); } }
 .abroad:not(:has(*)) { display: none; }
-.kind { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-1) var(--space-3); margin: 0; }
-.kind dt { color: var(--text-3); font-weight: var(--weight-word); }
-.kind dd { margin: 0; }
-.kind__remark { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: var(--weight-text); color: var(--text-2); }
-.settled { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.settled__rate { font-size: var(--type-3); font-weight: var(--weight-figure); }
 </style>

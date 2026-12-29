@@ -124,5 +124,103 @@
    "on": "2026-12-29"
   },
   "with": {}
+ },
+ "web:workforce.studio": {
+  "rethought": {
+   "by": "dw1",
+   "on": "2026-12-29",
+   "question": "Who is on the way to work, and what does each wait for?",
+   "leads": "The way to work as a road with its four stops and those who wait at each by face; the first who is ready for the reader's yes stands on the signal",
+   "why": "Four tabs held one stage at a time, so nobody saw the way as a whole. All of them stand on one road now; proposals of one kind say their shared reason, day and cost once and hold only who, how many and which skills"
+  },
+  "seen": {
+   "by": "dw1",
+   "on": "2026-12-29"
+  },
+  "with": {}
+ },
+ "web:workforce.studio.new": {
+  "rethought": {
+   "by": "dw1",
+   "on": "2026-12-29",
+   "question": "Whom do we need, and who will it be?",
+   "leads": "The five ways to begin beside whom each offers; then the question, and beside it the colleague as they will be, changing with every answer",
+   "why": "The preview stood in small words at the side and did not follow what was written. The colleague stands there now with face, cloth, level and what they have, and what still stands between them and their first work is said over the button"
+  },
+  "seen": {
+   "by": "dw1",
+   "on": "2026-12-29"
+  },
+  "with": {}
+ },
+ "web:workforce.studio.version": {
+  "rethought": {
+   "by": "dw1",
+   "on": "2026-12-29",
+   "question": "What is this colleague going to be, and what is still in the way?",
+   "leads": "The next step on the signal: what is missing with the button that settles it, or the act that takes the version on; under it the way with its five stops",
+   "why": "Ten steps opened as ten pages. They are one paper from name to training now, each changed where it stands with the others in sight, and the colleague goes down the paper beside it"
+  },
+  "seen": {
+   "by": "dw1",
+   "on": "2026-12-29"
+  },
+  "with": {}
+ },
+ "web:workforce.studio.compare": {
+  "rethought": {
+   "by": "dw1",
+   "on": "2026-12-29",
+   "question": "What is different between these two versions, and does it have to be tested again?",
+   "leads": "The two versions as two pieces with the colleague where they meet, and under them in amber whether it has to be tested and approved anew",
+   "why": "From and to stood in one line with an arrow. Each difference is one line across both versions now, and what stayed the same is one sentence"
+  },
+  "seen": {
+   "by": "dw1",
+   "on": "2026-12-29"
+  },
+  "with": {}
+ },
+ "web:workforce.studio.preview": {
+  "rethought": {
+   "by": "dw1",
+   "on": "2026-12-29",
+   "question": "How far may this colleague go?",
+   "leads": "Every act as a bar from what is asked of them to what they begin by themselves, hatched where somebody says yes each time",
+   "why": "A table of 51 yes and no had to be read cell by cell. The longest reach stands first now, what never happens stands beside it, and that all skills are ready is said once"
+  },
+  "seen": {
+   "by": "dw1",
+   "on": "2026-12-29"
+  },
+  "with": {}
+ },
+ "web:workforce.studio.templates": {
+  "rethought": {
+   "by": "dw1",
+   "on": "2026-12-29",
+   "question": "With which patterns of ours can somebody be begun?",
+   "leads": "Each template as a sheet with its name, what it is for, and the way to begin with it",
+   "why": "One line in a wide panel. A template is a paper, so it looks like one"
+  },
+  "seen": {
+   "by": "dw1",
+   "on": "2026-12-29"
+  },
+  "with": {}
+ },
+ "web:workforce.studio.template": {
+  "rethought": {
+   "by": "dw1",
+   "on": "2026-12-29",
+   "question": "What does somebody get who begins with this template?",
+   "leads": "The template as one paper, each part changed where it stands, beside level, skills, rights and set times as marks that can be counted",
+   "why": "Its steps opened one by one and nothing showed what they add up to. Who was begun from it stands with that sum now"
+  },
+  "seen": {
+   "by": "dw1",
+   "on": "2026-12-29"
+  },
+  "with": {}
  }
 }

@@ -9,16 +9,21 @@
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import EachCompany from '../../components/legal/EachCompany.vue';
-import FigureStrip from '../../components/FigureStrip.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
 import OpenableName from '../../components/OpenableName.vue';
+import Gripping from '../../components/layout/Gripping.vue';
+import Tile from '../../components/layout/Tile.vue';
+import AnswerLead from '../../components/legal/AnswerLead.vue';
+import DotCount from '../../components/layout/DotCount.vue';
+import CountList from '../../components/legal/CountList.vue';
+import DayLine from '../../components/DayLine.vue';
+import FigureText from '../../components/ui/FigureText.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import LetterDialog from '../../components/legal/letters/LetterDialog.vue';
 import LetterRows from '../../components/legal/letters/LetterRows.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import MailboxPanel from '../../components/legal/letters/MailboxPanel.vue';
-import PageSection from '../../components/PageSection.vue';
+import Paper from '../../components/legal/Paper.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import SearchField from '../../components/legal/SearchField.vue';
 import StateBlock from '../../components/StateBlock.vue';
@@ -106,6 +111,11 @@ const lead = computed(() => {
     return { label: t('legal.letter.lead.waiting'), statement: t('legal.letter.lead.nothing') };
 });
 
+/** The letters of this page that still have a day to be answered by, on the days themselves. The nearest are on the first page. */
+const dated = computed(() => rows.value.filter((row) => !row.withheld && !row.answered && daysTo(row.deadline?.days_remaining) !== null)
+    .map((row) => ({ key: String(row.id), name: subjectOf(row, locale.value) ?? t('legal.letter.subjectWithheld'), days: daysTo(row.deadline.days_remaining) })));
+const write = (days) => (days === 0 ? t('legal.record.endsToday') : tn(days > 0 ? 'legal.frame.dueIn' : 'legal.frame.dueAgo', Math.abs(days)));
+
 const view = computed(() => viewOf(VIEWS.value, filters.value));
 const narrowed = computed(() => list.narrowed() > 0);
 const heading = computed(() => {
@@ -142,24 +152,33 @@ function added(letter) {
       <UiButton v-if="mayRecord && !every" variant="primary" @click="adding = true">{{ t('legal.letter.record') }}</UiButton>
     </template>
 
-    <template v-if="hasAny">
-      <LeadFigure :label="lead.label" :metric="lead.metric" :statement="lead.statement ?? null" kind="count">
-        <template #answer>
-          <p v-if="lead.note" class="line">{{ lead.note }}</p>
-        </template>
-        <template v-if="next" #default>
-          <OpenableName :to="open(next)" class="next">
-            <bdi v-if="subjectOf(next, locale)">{{ subjectOf(next, locale) }}</bdi>
-            <template v-else>{{ t('legal.letter.subjectWithheld') }}</template>
-          </OpenableName>
-          <p v-if="every" class="line"><bdi>{{ companyOf(next, locale) }}</bdi></p>
-          <p v-if="next.authority" class="line"><bdi>{{ nameOf(next.authority, locale) }}</bdi></p>
-          <p class="line">{{ isolateFigures(t('legal.letter.deadline.by', { date: formatDate(next.deadline.on, locale) })) }}</p>
-          <StatusChip v-if="next.severity" class="line" :tone="SEVERITY_TONES[next.severity]" :label="words.label('letters', 'severity_labels', next.severity)" />
-        </template>
-      </LeadFigure>
-      <FigureStrip v-if="!every" :figures="figures" />
-    </template>
+    <Gripping v-if="hasAny" form="step" :rows="[130, 150]">
+      <template #lead="{ grips }">
+        <AnswerLead :label="lead.label" :metric="lead.metric" :statement="lead.statement ?? null" :grips="grips">
+          <template #answer>
+            <p v-if="lead.note" class="line">{{ lead.note }}</p>
+          </template>
+          <template v-if="next" #facts>
+            <OpenableName :to="open(next)" class="next">
+              <bdi v-if="subjectOf(next, locale)">{{ subjectOf(next, locale) }}</bdi>
+              <template v-else>{{ t('legal.letter.subjectWithheld') }}</template>
+            </OpenableName>
+            <p v-if="every" class="line"><bdi>{{ companyOf(next, locale) }}</bdi></p>
+            <p v-if="next.authority" class="line"><bdi>{{ nameOf(next.authority, locale) }}</bdi></p>
+            <p class="line">{{ isolateFigures(t('legal.letter.deadline.by', { date: formatDate(next.deadline.on, locale) })) }}</p>
+            <StatusChip v-if="next.severity" :tone="SEVERITY_TONES[next.severity]" :label="words.label('letters', 'severity_labels', next.severity)" />
+          </template>
+          <template v-if="dated.length > 0" #default><DayLine :items="dated" :label="t('legal.letter.deadline.title')" :today="t('legal.folder.today')" :write="write" :height="220" /></template>
+        </AnswerLead>
+      </template>
+      <template v-if="!every" #beside="{ grips }">
+        <Tile :rank="waits ? 'signal' : null" :hue="waits ? null : 'teal'" :title="figures[0].label" :to="figures[0].to" :wide="12" :grips="grips">
+          <p class="count"><FigureText :metric="figures[0].metric" kind="count" reason /></p>
+          <DotCount :count="Number(figures[0].metric.value)" :of="meta.summary.total ?? null" :lines="2" />
+        </Tile>
+      </template>
+      <Tile v-if="!every" :title="t('legal.folder.others')" :wide="12"><CountList :items="figures.slice(1)" /></Tile>
+    </Gripping>
     <EachCompany v-if="every" :meta="meta" :address="list.address" :figures="each" />
 
     <FilterBar v-if="meta && (hasAny || narrowed)" :hidden="list.narrowed(BEHIND)">
@@ -207,7 +226,7 @@ function added(letter) {
       :title="auth.isFromOutside ? null : t('legal.letter.emptyTitle')"
       :body="t(auth.isFromOutside ? 'legal.portal.assigned.none' : 'legal.letter.emptyBody')"
     />
-    <PageSection v-else :title="heading" framed>
+    <Paper v-else :title="heading" framed>
       <template #actions>
         <router-link v-if="narrowed" :to="list.address({}, { alone: true })" class="all">{{ t('legal.letter.showAll') }}</router-link>
       </template>
@@ -215,7 +234,7 @@ function added(letter) {
         <StateBlock v-if="rows.length === 0" state="empty" :title="t('legal.letter.noMatchTitle')" :body="t(auth.isFromOutside && !narrowed ? 'legal.portal.assigned.none' : 'legal.letter.noMatchBody')" />
         <LetterRows v-else :rows="rows" :several="every" />
       </ResourceState>
-    </PageSection>
+    </Paper>
 
     <div v-if="resource.isReady.value">
       <TablePager v-if="meta?.last_page > 1" :meta="meta" @page="list.set({ page: $event })" @per-page="list.set({ per_page: $event })" />
@@ -228,7 +247,8 @@ function added(letter) {
 </template>
 
 <style scoped>
-.all { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.line { margin: 0; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
-.next { font-size: var(--type-2); font-weight: 500; color: var(--brand-ink); }
+.all { font-size: var(--type-1); font-weight: var(--weight-word); color: var(--brand-ink); text-decoration-line: underline; }
+.line { margin: 0 0 var(--space-1); font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
+.next { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); color: var(--text); }
+.count { margin: 0 0 var(--space-3); font-size: var(--figure-large); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 </style>
