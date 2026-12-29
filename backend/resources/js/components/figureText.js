@@ -42,7 +42,17 @@ const FIGURE = /[+\-−]?\d(?:[\d.,:\/–-]*\d)?(?:\s?%)?(?:\s[A-Z]{3})?/;
 
 /* A word in Latin letters. With a digit in it, it is a reference such as "CR-1001", whose hyphen is no minus sign. */
 const WORD = /[A-Za-z][A-Za-z\d]*(?:[-\/._][A-Za-z\d]+)*/;
+/*
+ * A name of several Latin words, or one that ends in an abbreviation: "Cedarline Medical Supplies Trading Company W.L.L.". Its
+ * last full stop belongs to nobody in a line that runs the other way, and is painted before the name. A number alone ends the
+ * name, for what follows a name in a sentence is as often an amount.
+ */
+const PART = /[A-Za-z\d]*[A-Za-z][A-Za-z\d'’]*(?:[-\/._][A-Za-z\d]+)*/;
+const SHORT = /(?:[A-Za-z]\.){2,}/;
+const NAME = new RegExp(`(?:${SHORT.source}|(?<![A-Za-z\\d])[A-Za-z][A-Za-z\\d'’]*(?:[-\\/._][A-Za-z\\d]+)*(?:,? (?:& )?(?:${SHORT.source}|${PART.source}))+)`);
 const WORD_OR_FIGURE = new RegExp(`${WORD.source}|${FIGURE.source}`, 'g');
+const NAME_WORD_OR_FIGURE = new RegExp(`${NAME.source}|${WORD_OR_FIGURE.source}`, 'g');
+const RUNS_THE_OTHER_WAY = /[\u0590-\u08ff]/;
 
 /*
  * WORD JOINER, after a hyphen between two digits. A browser may end a line there, and it left
@@ -51,6 +61,7 @@ const WORD_OR_FIGURE = new RegExp(`${WORD.source}|${FIGURE.source}`, 'g');
 export const WJ = '\u2060';
 
 const fence = (piece) => {
+    if (/^[A-Za-z]/.test(piece) && (piece.includes(' ') || piece.endsWith('.'))) return LRI + piece + PDI;
     if (/^[A-Za-z]/.test(piece)) return /\d/.test(piece) ? LRI + piece + PDI : piece;
 
     return LRI + piece.replace(/(\d)-(?=\d)/g, `$1-${WJ}`) + PDI;
@@ -87,7 +98,7 @@ export function figure(amount, code) {
 }
 
 /**
- * Every bare figure in a sentence, isolated; one that is already isolated is left alone.
+ * Every bare figure in a sentence, and in an Arabic one every Latin name of several words, isolated; one that is already isolated is left alone.
  *
  * Used for prose composed somewhere else — a detector's finding, say — where the figures are
  * inside the string by the time the client sees it and there is no element to put CSS on.
@@ -101,6 +112,7 @@ export function figure(amount, code) {
 export function isolateFigures(text) {
     if (typeof text !== 'string' || text === '') return text;
 
+    const pieces = RUNS_THE_OTHER_WAY.test(text) ? NAME_WORD_OR_FIGURE : WORD_OR_FIGURE;
     let out = '';
     let plain = '';
     let depth = 0;
@@ -108,7 +120,7 @@ export function isolateFigures(text) {
     for (const character of text) {
         if (OPENERS.includes(character)) {
             if (depth === 0) {
-                out += plain.replace(WORD_OR_FIGURE, fence);
+                out += plain.replace(pieces, fence);
                 plain = '';
             }
             depth += 1;
@@ -126,5 +138,5 @@ export function isolateFigures(text) {
         else out += character;
     }
 
-    return out + plain.replace(WORD_OR_FIGURE, fence);
+    return out + plain.replace(pieces, fence);
 }

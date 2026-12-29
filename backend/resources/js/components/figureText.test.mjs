@@ -82,3 +82,11 @@ test('English prose is isolated by the same rule', () => {
         `From ${wrap('40.8%')} in the previous period to ${wrap('37.2%')} in this one.`,
     );
 });
+
+test('a Latin name of several words is one thing in an Arabic sentence, its last full stop with it', () => {
+    const name = 'Cedarline Medical Supplies Trading Company W.L.L.';
+    assert.equal(isolateFigures(`${name}: الإنفاق عند 522.2%`), `${LRI}${name}${PDI}: الإنفاق عند ${LRI}522.2%${PDI}`);
+    assert.equal(isolateFigures('لدى Medora Thermometer 500ml مخزون'), `لدى ${LRI}Medora Thermometer 500ml${PDI} مخزون`);
+    assert.equal(isolateFigures('دفع Pearl Bay 500 KWD'), `دفع ${LRI}Pearl Bay${PDI} ${LRI}500 KWD${PDI}`);
+    assert.equal(isolateFigures('Pearl Bay paid.'), 'Pearl Bay paid.', 'an English sentence is not cut into names');
+});
