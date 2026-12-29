@@ -387,7 +387,8 @@ function onSort(event) {
 .figures-of dl > :not(:first-child, .figures-of__share) { flex: 1 0 auto; align-content: center; }
 .figures-of .figures-of__share { order: 1; margin-block-start: auto; }
 .figures-of .figures-of__drawn { flex: 1 0 100%; margin-block-start: var(--space-2); }
-.figures-of .figures-of__none dd { color: var(--text-3); }
+/* What nobody knows is a quiet word, and not the largest thing in its piece. */
+.figures-of .figures-of__none dd { color: var(--text-3); font-size: var(--type-1); font-weight: 400; }
 /* The figure keeps its own direction; the mark beside it is a word of the page and follows the page's. */
 .cell {
     display: inline-flex;
