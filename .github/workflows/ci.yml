@@ -51,8 +51,9 @@ on:
 
 concurrency:
   # A second push to the same branch makes the first run's answer irrelevant. One job asked for by
-  # itself ends no run of everything, nor does a run by another clock, nor one proof that of other pages.
-  group: ci-${{ github.head_ref || github.ref }}-${{ inputs.only }}-${{ inputs.clock }}-${{ inputs.pages }}
+  # itself ends no run of everything, nor does a run by another clock, and a proof of named pages ends nothing: it is a run of its
+  # own, for the name of a group has room for a few hundred letters and a proof may name the pages of a whole piece.
+  group: ci-${{ github.head_ref || github.ref }}-${{ inputs.only }}-${{ inputs.clock }}-${{ inputs.pages && github.run_id }}
   cancel-in-progress: true
 
 permissions:
