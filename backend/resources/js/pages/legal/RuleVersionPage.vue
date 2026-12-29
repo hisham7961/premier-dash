@@ -1,36 +1,33 @@
 <script setup>
 /*
- * One rule in one of its versions: what it asks and of what, what it gives where it applies, the
- * text it rests on, the cases it has to pass and the way it still has to go.
+ * One rule in one of its versions, read as a clause: on whom it falls and what it lays down lead, with the next step of
+ * its way to force beside them. Under them one sheet: the way station by station, the text it rests on, the cases it has
+ * to pass, what differs from the version in force and a bench to try it on; what it reads and its other versions are the margin.
  *
- * A rule that a model wrote says so at the top, and stays a proposal until a person answers for it.
+ * A rule that a model wrote says so in the first window, and stays a proposal until a person answers for it.
  */
 import { computed, ref } from 'vue';
 import ActForm from '../../components/legal/ActForm.vue';
 import CaseRows from '../../components/legal/law/CaseRows.vue';
-import ConditionTree from '../../components/legal/law/ConditionTree.vue';
-import DataTable from '../../components/DataTable.vue';
 import Differences from '../../components/legal/law/Differences.vue';
-import FactList from '../../components/legal/FactList.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
-import OpenableName from '../../components/OpenableName.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
-import PageSection from '../../components/PageSection.vue';
-import PathSteps from '../../components/legal/law/PathSteps.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import RowList from '../../components/legal/RowList.vue';
+import RuleLead from '../../components/legal/law/RuleLead.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
+import Stations from '../../components/marks/Stations.vue';
 import StateBlock from '../../components/StateBlock.vue';
-import StatusChip from '../../components/StatusChip.vue';
 import TextsBehind from '../../components/legal/law/TextsBehind.vue';
 import TryRule from '../../components/legal/law/TryRule.vue';
 import UiButton from '../../components/UiButton.vue';
-import OpenableLink from '../../components/legal/OpenableLink.vue';
-import { isolateFigures } from '../../components/figureText.js';
 import { legalRules as api } from '../../api/endpoints.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { inOneLine, said } from '../../lib/legalDuty.js';
-import { markForm, sureness, versionLine, VERSION_TONES } from '../../lib/legalLaw.js';
+import { formatDateTime } from '../../lib/format.js';
+import { markForm, versionLine, VERSION_TONES } from '../../lib/legalLaw.js';
 import { useAct } from '../../composables/useAct.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useCompanyResource, useRecordId } from '../../composables/useLegalScope.js';
@@ -48,20 +45,18 @@ const mayKeep = computed(() => auth.can('legal.manage_jurisdictions') && version
 const title = computed(() => (sheet.value ? inLocale(sheet.value.rule, 'title', locale.value) : t('legal.trail.rule')));
 const of = computed(() => [sheet.value.pack.id, sheet.value.rule.id, version.value.id]);
 
-const isProposal = computed(() => version.value.provenance === 'ai_proposed');
-const gives = computed(() => sheet.value.gives.map(({ field, label, value, rule, note }) => ({
-    key: field,
-    label: said(label, locale.value),
-    value: said(value, locale.value),
-    note: rule ? inLocale(rule, 'title', locale.value) : note && said(note, locale.value),
-})));
-
+const isLive = computed(() => sheet.value.live_version_id === version.value.id);
 const reads = computed(() => sheet.value.reads.map((input) => ({ ...input, id: input.name })));
-const columns = computed(() => [
-    { key: 'label', label: t('legal.law.what'), primary: true, prose: true },
-    { key: 'type', label: t('legal.law.kindOfAnswer'), prose: true },
-    { key: 'source', label: t('legal.law.takenFrom'), prose: true },
-]);
+
+/** The way to force, station by station: who took each step and when, and what the next one asks. */
+const stations = computed(() => sheet.value.path.steps.map((step) => ({
+    key: step.step,
+    name: said(step.name, locale.value),
+    state: { done: 'done', now: 'now' }[step.state] ?? 'ahead',
+    when: step.state === 'done' ? inOneLine([step.by && asWritten(step.by), step.at && formatDateTime(step.at, locale.value)], locale.value) || null : null,
+    stateName: step.state === 'now' ? t('legal.law.now') : null,
+    note: step.state === 'now' && sheet.value.path.next ? said(sheet.value.path.next, locale.value) : step.state === 'open' ? said(step.note, locale.value) : null,
+})));
 
 const versions = computed(() => sheet.value.versions.map((one) => ({
     key: one.id,
@@ -121,76 +116,52 @@ const form = computed(() => doing.value && {
 
 <template>
   <LegalPage :title="title" :whose="sheet && inLocale(sheet.place, 'name', locale)">
-    <template v-if="sheet && mayKeep" #actions>
-      <OpenableLink :to="writing" class="write">{{ t('legal.source.correct') }}</OpenableLink>
-    </template>
-
     <StateBlock v-if="record.error.value?.status === 404" state="empty" :title="t('legal.law.ruleNotHere')" :body="t('legal.place.notHereBody')" :retryable="false" />
     <ResourceState v-else :resource="record" :rows="8">
-      <LeadFigure :label="said(sheet.rule.kind, locale)" :statement="said(version.worded.status, locale)">
-        <p class="scope">
-          <OpenableName :to="{ name: 'legal.pack', params: { pack: sheet.pack.id }, query: { version: sheet.pack_version.id } }"><bdi>{{ inLocale(sheet.pack, 'title', locale) }}</bdi></OpenableName>,
-          <OpenableName :to="{ name: 'legal.jurisdiction', params: { place: sheet.place.id } }"><bdi>{{ inLocale(sheet.place, 'name', locale) }}</bdi></OpenableName>
-        </p>
-        <p class="scope">{{ isolateFigures(versionLine(version, words)) }}</p>
-        <p v-if="version.status_note" class="scope"><bdi>{{ version.status_note }}</bdi></p>
-        <template v-if="sheet.pack.test_only || isProposal" #answer>
-          <template v-if="sheet.pack.test_only">
-            <StatusChip tone="info" :label="t('legal.law.invented')" />
-            <p class="means">{{ t('legal.law.inventedMeans') }}</p>
-          </template>
-          <template v-if="isProposal">
-            <StatusChip tone="warning" :label="t('legal.law.byModel', { sure: sureness(version.confidence, locale) })" />
-            <p class="means">{{ t('legal.law.byModelMeans') }}</p>
-          </template>
+      <template #coming="{ state, told }"><PageComing :state="state" :told="told" @retry="record.load()" /></template>
+      <RuleLead :sheet="sheet" :acts="acts" :busy="busy" :refusals="refusals" @act="act">
+        <template v-if="mayKeep" #acts><UiButton size="sm" variant="secondary" :to="writing">{{ t('legal.source.correct') }}</UiButton></template>
+      </RuleLead>
+
+      <Sheet>
+        <SheetPart v-if="!isLive || sheet.path.next" :title="t('legal.law.path')" beside>
+          <template v-if="mayKeep" #acts><UiButton variant="ghost" size="sm" @click="doing = 'mark'">{{ t('legal.law.mark') }}</UiButton></template>
+          <Stations :items="stations" :label="t('legal.law.path')" hue="sky" />
+        </SheetPart>
+
+        <TextsBehind ref="texts" :sheet="sheet" :may-keep="mayKeep" @changed="record.load()" />
+
+        <SheetPart :title="t('legal.law.itsCases')" :note="t('legal.law.itsCasesNote')" beside>
+          <CaseRows v-if="sheet.tried?.cases.length > 0" :cases="sheet.tried.cases" bare />
+          <NothingYet v-else :text="t('legal.law.noCases')" />
+        </SheetPart>
+
+        <SheetPart v-if="sheet.changes" :title="t('legal.law.against', { name: asWritten(sheet.changes.from.version_label) })" beside>
+          <p v-if="!sheet.changes.is_replaced_by_it" class="warn">{{ t('legal.law.doesNotReplace') }}</p>
+          <Differences v-if="sheet.changes.differs.length > 0" :differs="sheet.changes.differs" />
+          <NothingYet v-else :text="t('legal.law.saysTheSame')" />
+        </SheetPart>
+
+        <TryRule v-if="!auth.isFromOutside" :sheet="sheet" />
+
+        <template v-if="reads.length > 0 || versions.length > 1" #margin>
+          <section v-if="reads.length > 0" class="aside">
+            <h3>{{ t('legal.law.reads') }}</h3>
+            <dl class="reads">
+              <div v-for="row in reads" :key="row.id">
+                <dt>{{ said(row.label, locale) }}</dt>
+                <dd>{{ inOneLine([said(row.type, locale), row.unit_name && said(row.unit_name, locale), row.reads.code !== 'one' && said(row.reads, locale)], locale) }}</dd>
+                <dd>{{ said(row.source, locale) }}</dd>
+                <dd v-if="row.is_protected">{{ t('legal.law.protected') }}</dd>
+              </div>
+            </dl>
+          </section>
+          <section v-if="versions.length > 1" class="aside">
+            <h3>{{ tn('legal.law.versionsOf', versions.length) }}</h3>
+            <RowList :rows="versions" bare />
+          </section>
         </template>
-      </LeadFigure>
-
-      <PageSection v-if="sheet.live_version_id !== version.id || sheet.path.next" :title="t('legal.law.path')">
-        <template v-if="mayKeep" #actions>
-          <UiButton variant="ghost" size="sm" @click="doing = 'mark'">{{ t('legal.law.mark') }}</UiButton>
-        </template>
-        <PathSteps :path="sheet.path" :acts="acts" :busy="busy" :refusals="refusals" @act="act" />
-      </PageSection>
-
-      <PageSection :title="t('legal.law.asks')">
-        <div class="boxed"><ConditionTree :node="sheet.asks" /></div>
-      </PageSection>
-
-      <PageSection :title="t('legal.law.gives')">
-        <div v-if="gives.length > 0" class="boxed"><FactList :facts="gives" /></div>
-        <NothingYet v-else :text="t('legal.law.givesOnly')" />
-      </PageSection>
-
-      <PageSection v-if="reads.length > 0" :title="t('legal.law.reads')" framed>
-        <DataTable :columns="columns" :rows="reads">
-          <template #cell-label="{ row }">
-            {{ said(row.label, locale) }}
-            <span v-if="row.is_protected" class="under">{{ t('legal.law.protected') }}</span>
-          </template>
-          <template #cell-type="{ row }">{{ inOneLine([said(row.type, locale), row.unit_name && said(row.unit_name, locale), row.reads.code !== 'one' && said(row.reads, locale)], locale) }}</template>
-          <template #cell-source="{ row }">{{ said(row.source, locale) }}</template>
-        </DataTable>
-      </PageSection>
-
-      <TextsBehind ref="texts" :sheet="sheet" :may-keep="mayKeep" @changed="record.load()" />
-
-      <PageSection :title="t('legal.law.itsCases')" :subtitle="t('legal.law.itsCasesNote')">
-        <CaseRows v-if="sheet.tried?.cases.length > 0" :cases="sheet.tried.cases" />
-        <NothingYet v-else :text="t('legal.law.noCases')" />
-      </PageSection>
-
-      <PageSection v-if="sheet.changes" :title="t('legal.law.against', { name: asWritten(sheet.changes.from.version_label) })">
-        <p v-if="!sheet.changes.is_replaced_by_it" class="warn">{{ t('legal.law.doesNotReplace') }}</p>
-        <div v-if="sheet.changes.differs.length > 0" class="boxed"><Differences :differs="sheet.changes.differs" /></div>
-        <NothingYet v-else :text="t('legal.law.saysTheSame')" />
-      </PageSection>
-
-      <TryRule v-if="!auth.isFromOutside" :sheet="sheet" />
-
-      <PageSection v-if="versions.length > 1" :title="tn('legal.law.versionsOf', versions.length)">
-        <RowList :rows="versions" />
-      </PageSection>
+      </Sheet>
     </ResourceState>
 
     <ActForm v-if="form" open v-bind="form" @close="doing = null" @done="record.load()" />
@@ -198,11 +169,10 @@ const form = computed(() => doing.value && {
 </template>
 
 <style scoped>
-.scope { margin: 0; }
-.scope a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.means { margin: var(--space-2) 0 var(--space-3); max-width: 34rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.boxed { padding: var(--space-3) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
-.under { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
-.warn { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--warning-text); }
-.write { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
+.warn { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--watch); }
+.aside + .aside { margin-block-start: var(--space-5); }
+.aside h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-2); }
+.reads { display: grid; gap: var(--space-3); margin: 0; }
+.reads dt { font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.reads dd { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 </style>

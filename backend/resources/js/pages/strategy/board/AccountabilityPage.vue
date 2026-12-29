@@ -21,10 +21,11 @@ import SaidLines from '../../../components/strategy/SaidLines.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
+import UiIcon from '../../../components/UiIcon.vue';
 import { amountOf, decisionAt, OUTCOME_TONES, titleOf } from '../../../lib/strategy/board.js';
 import { asWritten, saidIn } from '../../../lib/bilingual.js';
 import { daysOf, pointsOf, sentenceOf } from '../../../lib/strategy/words.js';
-import { formatDate, formatNumber } from '../../../lib/format.js';
+import { formatDate, formatFacts, formatNumber } from '../../../lib/format.js';
 import { formatPercent } from '../../../lib/money.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { useAuthStore } from '../../../stores/auth.js';
@@ -55,7 +56,7 @@ const outcomes = computed(() => all.value.decisions.outcomes.map((one, index) =>
 }));
 /** How they came, only what there is: "1 as expected, 2 worse than expected". */
 const cameSo = computed(() => all.value.decisions.counts.filter(({ count }) => count > 0).map((one) => ({ key: one.key, name: sentenceOf(one.name, locale.value), count: number(one.count) })));
-const foot = computed(() => [outcomes.value.length > 0 ? word('doneNote') : null, sentenceOf(all.value.is_no_proof, locale.value), outcomes.value.length > 0 ? tn('strategy.board.account.alone', all.value.decisions.nothing_else_moved) : null].filter(Boolean).join(' '));
+const foot = computed(() => [sentenceOf(all.value.is_no_proof, locale.value), outcomes.value.length > 0 ? tn('strategy.board.account.alone', all.value.decisions.nothing_else_moved) : null].filter(Boolean).join(' '));
 const waiting = computed(() => all.value.decisions.not_measured_yet.map((one) => ({ key: one.id, name: titleOf(one, locale.value), to: decisionAt(one.id), about: [sentenceOf(one.waits_for, locale.value) ?? word('waitsForItsDays'), one.holder ? t('strategy.board.work.forWhom', { name: asWritten(one.holder.name) }) : null] })));
 /** The reason several share is said once under all of them. */
 const tooFew = computed(() => {
@@ -68,6 +69,8 @@ const accounts = computed(() => all.value.accounts.map((one) => ({
     counts: one.counts.map(({ key, name, count }) => ({ key, name: sentenceOf(name, locale.value), count })),
 })));
 const marks = computed(() => all.value.marks.filter(({ count }) => count > 0).map((one) => ({ key: one.key, name: sentenceOf(one.name, locale.value), count: one.count })));
+/** Nobody marked one yet: one line, with the marks there are to give. */
+const unmarked = computed(() => [word('noMarks'), all.value.marks.length > 0 ? word('marksAre', { names: formatFacts(all.value.marks.map(({ name }) => sentenceOf(name, locale.value)), locale.value) }) : null].filter(Boolean).join(' '));
 
 /** What waits for a word: a kind of advice that was often wrong, then a lesson nobody has read. */
 const learned = ref(null);
@@ -90,7 +93,7 @@ const others = (list, kind) => list.filter(({ id }) => asks.value[0]?.key !== `$
               <p v-if="outcomes.length > 1" class="so"><span v-for="one in cameSo" :key="one.key"><b class="num">{{ one.count }}</b> {{ one.name }}</span></p>
               <FirstFew v-slot="{ rows }" :rows="outcomes" :most="3"><CameOf :outcomes="rows" /></FirstFew>
             </template>
-            <template v-else><p class="none">{{ word('noOutcomes') }}</p><p class="note">{{ word('doneNote') }}</p></template>
+            <p v-else class="none">{{ word('noOutcomes') }}</p>
             <template #foot>
               <p class="note">{{ isolateFigures(foot) }}</p>
               <p v-if="all.decisions.some_are_withheld" class="note">{{ t('strategy.parts.region.withheld') }}</p>
@@ -112,9 +115,10 @@ const others = (list, kind) => list.filter(({ id }) => asks.value[0]?.key !== `$
             </template>
           </NeedsYou>
         </template>
-        <CarriedOut v-if="asks.length > 0" :steps="carried" />
-        <NeedsYou v-else :title="word('waitsForWord')" :nothing="word('nothingWaits')" />
+        <template v-if="asks.length > 0" #default><CarriedOut :steps="carried" /></template>
       </Gripping>
+      <!-- That nothing waits is one line, and takes the room of no panel. -->
+      <p v-if="asks.length === 0" class="calm"><UiIcon name="done" :size="16" />{{ word('nothingWaits') }}</p>
       <SaidLines v-if="all.could_not_say" class="failed" tone="danger" :said="all.could_not_say" />
 
       <CenterRegion v-if="waiting.length > 0" :title="word('waiting')"><RowList :rows="waiting" /></CenterRegion>
@@ -124,9 +128,9 @@ const others = (list, kind) => list.filter(({ id }) => asks.value[0]?.key !== `$
       </CenterRegion>
       <div class="pair">
         <CenterRegion :title="word('lessons')" :subtitle="word('lessonsNote')"><LessonRows ref="learned" leads :lessons="others(all.lessons, 'l')" :empty="all.lessons.length === 0 ? t('strategy.board.work.noLessons') : null" @done="read.load()" /></CenterRegion>
-        <CenterRegion :title="word('marks')" :subtitle="word('marksNote')">
+        <CenterRegion :title="word('marks')" :subtitle="word('marksNote')" :plain="marks.length === 0 && others(all.calibrations, 'c').length === 0">
           <HeldTrue v-if="marks.length > 0" :parts="[{ key: 'marks', name: null, to: null, value: null, why: null, counts: marks }]" />
-          <NothingYet v-else :text="word('noMarks')" />
+          <p v-else class="note">{{ unmarked }}</p>
           <CalibrationRows ref="measured" :calibrations="others(all.calibrations, 'c')" @done="read.load()" />
         </CenterRegion>
       </div>
@@ -140,6 +144,7 @@ const others = (list, kind) => list.filter(({ id }) => asks.value[0]?.key !== `$
 .none { margin: 0; max-inline-size: 30rem; font-size: var(--type-4); font-weight: var(--weight-figure); line-height: var(--leading-head); }
 .note { margin: 0; max-inline-size: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .few { margin-block-start: var(--space-4); }
+.calm { display: flex; align-items: center; gap: var(--space-2); margin: 0; padding-inline: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 @media (min-width: 1000px) { .pair { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
 </style>

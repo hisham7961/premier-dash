@@ -127,7 +127,7 @@ function go(line) { floor.value = line.floor; asked.value = line.room ?? null; }
           </span>
         </li>
       </ol>
-      <TablePager :meta="list.meta.value" @page="(page) => list.set({ page })" @per-page="(size) => list.set({ per_page: size })" />
+      <TablePager v-if="list.meta.value?.last_page > 1" :meta="list.meta.value" @page="(page) => list.set({ page })" @per-page="(size) => list.set({ per_page: size })" />
     </WorkforceRegion>
     <LegalDialog :dialog="dialog" />
   </WorkforcePage>
@@ -159,7 +159,7 @@ h3 { margin: 0 0 var(--space-2); font-size: var(--type-3); font-weight: var(--we
 .versions__now .versions__number { font-size: var(--type-6); }
 .versions .versions__now small { color: inherit; }
 .versions p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
-.versions strong { margin-inline-start: var(--space-2); padding: var(--space-1) var(--space-3); border-radius: var(--corner-pill); background: var(--hq-on-day); color: var(--hq-day-a); font-size: var(--type-0); }
+.versions strong { display: inline-block; white-space: nowrap; margin-inline-start: var(--space-2); padding: var(--space-1) var(--space-3); border-radius: var(--corner-pill); background: var(--hq-on-day); color: var(--hq-day-a); font-size: var(--type-0); }
 .versions small { font-size: var(--type-0); color: var(--text-muted); }
 .versions__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 @media (max-width: 699px) { .versions li { grid-template-columns: 52px minmax(0, 1fr); } .versions__acts { grid-column: 2; } .versions__now .versions__number { font-size: var(--type-5); } }

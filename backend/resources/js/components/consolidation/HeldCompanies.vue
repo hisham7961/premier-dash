@@ -75,5 +75,7 @@ const drawn = computed(() => {
 .held__says { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .is-out .held__ours { opacity: 0.35; }
 @media (max-width: 640px) { .held__say { padding-inline: var(--space-4); } .held__rest { padding-inline: var(--space-2); } }
+/* In a narrow window the share stands over its words, so that they end before the name of the other owners begins. */
+@media (max-width: 640px) { .held__say.held__ours { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; justify-content: center; } .held__say.held__ours b { line-height: var(--leading-tight); } }
 @media (prefers-reduced-motion: no-preference) { .held__ours { animation: mark-appear var(--time-slow) var(--spring) calc(var(--n) * 60ms) both; } }
 </style>

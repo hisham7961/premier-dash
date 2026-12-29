@@ -103,13 +103,14 @@ const facts = computed(() => [
 ].filter(({ value }) => value));
 const isWaiting = computed(() => one.value.decision.code === 'suggested');
 const claims = computed(() => one.value.claims.filter(saysSomething));
+const hasSides = computed(() => one.value.why.length + one.value.against.length > 0);
 const same = computed(() => one.value.may_be_the_same.map((other) => ({ key: other.party_id, other, name: other.name, about: sentencesOf(other.why, locale.value) })));
 </script>
 
 <template>
   <RecordState page :resource="find" :title="word('missing')" :body="word('missingBody')">
     <StrategyPage v-if="one" :title="name" :subtitle="said(one.kind, locale)">
-      <Gripping form="step" :rows="[190, 176]" :wide="8">
+      <Gripping form="step" :rows="[190, 176]" :wide="hasSides ? 7 : 8">
         <template #lead="{ grips }">
           <ScoreRose :title="word('fit')" :period="said(one.strength, locale)" :score="score" :none="t('strategy.look.finds.noFit')" :name-of="nameOfPart" :confidence="one.confidence" :notes="[word('fitSubtitle'), before].filter(Boolean)" :grips="grips"><p v-if="one.strength.code === 'weak'" class="note">{{ t('strategy.look.finds.weak') }}</p><p v-if="one.is_exploratory" class="note">{{ t('strategy.look.exploratory') }}</p></ScoreRose>
         </template>
@@ -118,26 +119,34 @@ const same = computed(() => one.value.may_be_the_same.map((other) => ({ key: oth
             <div class="answer">
               <p class="answer__state">{{ said(one.decision, locale) }}</p>
               <p v-if="one.decided_by">{{ isolateFigures(word('decidedBy', { name: one.decided_by.name, day: day(one.decided_at) })) }}</p>
-              <p v-if="one.decided_because"><q><bdi>{{ one.decided_because }}</bdi></q></p>
+              <p v-if="one.decided_because"><q><bdi dir="auto">{{ one.decided_because }}</bdi></q></p>
               <DecisionBar :acts="acts" :act="act" @done="find.load()" />
             </div>
           </Tile>
         </template>
-        <Tile :title="word('about')" hue="sky" :wide="12">
+        <!-- What speaks for it and against it stand under the answer they are weighed for; what is known of it besides is then one quiet row. -->
+        <template v-if="hasSides">
+          <Tile v-if="one.why.length > 0" :title="t('strategy.parts.evidence.roles.supports')" hue="teal" :wide="12"><ul class="says"><li v-for="line in sentencesOf(one.why, locale)" :key="line">{{ isolateFigures(line) }}</li></ul></Tile>
+          <Tile v-if="one.against.length > 0" :title="t('strategy.parts.evidence.roles.contradicts')" :wide="12"><ul class="says says--no"><li v-for="line in sentencesOf(one.against, locale)" :key="line">{{ isolateFigures(line) }}</li></ul></Tile>
+        </template>
+        <Tile v-else :title="word('about')" hue="sky" :wide="12">
           <dl class="about"><div v-for="fact in facts" :key="fact.key"><dt>{{ fact.label }}</dt><dd>{{ isolateFigures(fact.value) }}</dd></div></dl>
           <template #foot><p class="ways"><a v-if="webAddress(one.address)" :href="one.address" target="_blank" rel="noopener noreferrer" :aria-label="t('strategy.parts.evidence.goOf', { what: one.host })"><bdi>{{ one.host }}</bdi></a><OpenableLink v-if="one.last_run_id !== null" :to="`/strategy/research/runs/${one.last_run_id}`">{{ word('runOf') }}</OpenableLink></p></template>
         </Tile>
       </Gripping>
-      <div v-if="one.why.length + one.against.length > 0" class="sides">
-        <Tile v-if="one.why.length > 0" :title="t('strategy.parts.evidence.roles.supports')" hue="teal" :wide="12"><ul class="says"><li v-for="line in sentencesOf(one.why, locale)" :key="line">{{ isolateFigures(line) }}</li></ul></Tile>
-        <Tile v-if="one.against.length > 0" :title="t('strategy.parts.evidence.roles.contradicts')" :wide="12"><ul class="says says--no"><li v-for="line in sentencesOf(one.against, locale)" :key="line">{{ isolateFigures(line) }}</li></ul></Tile>
-      </div>
+      <section v-if="hasSides" class="besides" :aria-label="word('about')">
+        <h2>{{ word('about') }}</h2>
+        <dl class="about"><div v-for="fact in facts" :key="fact.key"><dt>{{ fact.label }}</dt><dd>{{ isolateFigures(fact.value) }}</dd></div></dl>
+        <p class="ways"><a v-if="webAddress(one.address)" :href="one.address" target="_blank" rel="noopener noreferrer" :aria-label="t('strategy.parts.evidence.goOf', { what: one.host })"><bdi>{{ one.host }}</bdi></a><OpenableLink v-if="one.last_run_id !== null" :to="`/strategy/research/runs/${one.last_run_id}`">{{ word('runOf') }}</OpenableLink></p>
+      </section>
 
       <CenterRegion v-if="same.length > 0" :title="word('mayBeSame')" :subtitle="word('mayBeSameSubtitle')">
         <RowList :rows="same"><template v-if="mayDecide" #acts="{ row }"><UiButton size="sm" @click="joins(row.other)">{{ word('thisOne') }}</UiButton></template></RowList>
       </CenterRegion>
 
-      <CenterRegion :title="word('claims')" :subtitle="claims.length > 0 ? word('claimsSubtitle') : null" :is-empty="() => claims.length === 0" :empty="word('noClaims')"><FoundClaims :claims="claims" /></CenterRegion>
+      <CenterRegion v-if="claims.length > 0" :title="word('claims')" :subtitle="word('claimsSubtitle')"><FoundClaims :claims="claims" /></CenterRegion>
+      <!-- That its pages said nothing is a line, and takes the room of no panel. -->
+      <p v-else class="calm"><b>{{ word('claims') }}</b>{{ word('noClaims') }}</p>
 
       <CenterRegion :title="word('evidence')" :subtitle="word('evidenceSubtitle')">
         <EvidenceList :evidence="one.evidence">
@@ -161,8 +170,17 @@ const same = computed(() => one.value.may_be_the_same.map((other) => ({ key: oth
 .about dd { margin: 0; font-weight: var(--weight-figure); }
 .ways { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; font-size: var(--type-1); font-weight: var(--weight-name); }
 .ways a { color: inherit; overflow-wrap: anywhere; }
-.sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--space-2); }
-.sides > * { grid-column: auto; }
+.besides { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-6); padding-inline: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.besides h2 { margin: 0; font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text); }
+.besides .about { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-6); }
+.besides .about div { justify-content: flex-start; }
+.calm { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin: 0; padding-inline: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.answer q::before, .answer q::after { content: none; }
+.answer q bdi::before { content: open-quote; }
+.answer q bdi::after { content: close-quote; }
+.answer q bdi:dir(ltr) { quotes: '“' '”'; }
+.answer q bdi:dir(rtl) { quotes: '«' '»'; }
+.calm b { font-weight: var(--weight-name); color: var(--text); }
 .says { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-2); line-height: var(--leading-body); }
 .says li { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: var(--space-3); }
 .says li::before { content: ''; inline-size: 12px; block-size: 12px; margin-block-start: .4em; border-radius: var(--corner-pill); background: currentColor; }

@@ -7,16 +7,19 @@ import WorkforceRegion from '../WorkforceRegion.vue';
 import { formatDateTime } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { markOf } from '../../../lib/workforce/academy.js';
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import { useI18n } from '../../../i18n/index.js';
 import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
 
 const props = defineProps({ deployment: { type: Number, required: true } });
+/** How many there are, once that is known: a page that has none of them says so in a line of its own. */
+const emit = defineEmits(['counted']);
 
 const { t, locale } = useI18n();
 const word = (key) => t(`workforce.academy.employee.${key}`);
 const page = ref(1);
 const read = useWorkforceResource((ask) => ask('/academy/trials', { deployment_id: props.deployment, per_page: 10, page: page.value }), { also: () => [page.value] });
+watch(() => read.data.value?.meta?.total ?? read.data.value?.data.length ?? null, (count) => { if (count !== null) emit('counted', count); }, { immediate: true });
 </script>
 
 <template>
