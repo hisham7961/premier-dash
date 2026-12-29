@@ -123,6 +123,9 @@ export function formatBucket(value, grain, locale = 'en', { long = false } = {})
     return dtf(locale, { day: 'numeric', month: long ? 'long' : 'short' }, zone).format(at);
 }
 
+/** Jan: under a drawing of one year, which says the year once. */
+export const formatMonthOfYear = (value, locale = 'en') => dtf(locale, { month: 'short' }, 'UTC').format(new Date(`${String(value).slice(0, 10)}T00:00:00Z`));
+
 /** 13 Dec 2026, 15:04 */
 export function formatDateTime(value, locale = 'en', zone = toldBy.value) {
     if (!value) return '—';

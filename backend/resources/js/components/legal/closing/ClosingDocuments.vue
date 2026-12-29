@@ -4,9 +4,11 @@ import { computed, ref } from 'vue';
 import ActDialog from '../ActDialog.vue';
 import FileChoice from '../FileChoice.vue';
 import NothingYet from '../NothingYet.vue';
-import PageSection from '../../PageSection.vue';
+import Tile from '../../layout/Tile.vue';
+import TileGrid from '../../layout/TileGrid.vue';
+import UiIcon from '../../UiIcon.vue';
 import ResourceState from '../../ResourceState.vue';
-import RowList from '../RowList.vue';
+import { isolateFigures } from '../../figureText.js';
 import UiButton from '../../UiButton.vue';
 import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
@@ -44,6 +46,9 @@ const rows = computed(() => (list.data.value?.data ?? []).map((row) => ({
     ],
 })));
 
+/** The ending of its name, as files are told apart by. */
+const kindOf = (name) => (/\.([a-z0-9]{1,5})$/i.exec(name ?? '')?.[1] ?? '').toUpperCase();
+
 /* ── Attaching one ─────────────────────────────────────────────────────────────────────── */
 
 const { busy, refusals, run, forget } = useAct();
@@ -75,25 +80,43 @@ const remove = (row) => ({
 </script>
 
 <template>
-  <PageSection :title="t('legal.closing.documents.title')">
-    <template v-if="one.may.work && rows.length > 0" #actions><UiButton variant="secondary" size="sm" @click="start">{{ t('legal.closing.documents.attach') }}</UiButton></template>
-    <ResourceState :resource="list" :rows="3">
-      <NothingYet v-if="rows.length === 0" :text="t('legal.closing.documents.none')">
-        <UiButton v-if="one.may.work" variant="secondary" size="sm" @click="start">{{ t('legal.closing.documents.attach') }}</UiButton>
-      </NothingYet>
-      <RowList v-else :rows="rows">
-        <template #acts="{ row: { row } }">
-          <template v-if="!row.withheld">
-            <UiButton v-if="!row.set_aside && !row.awaits_a_scan" variant="secondary" size="sm" :loading="fetching === `document:${row.id}`" @click="download(() => api.document(row.id), row.name, `document:${row.id}`)">{{ t('legal.closing.documents.download') }}</UiButton>
-            <UiButton v-if="one.may.work" variant="ghost" size="sm" @click="dialog.ask(remove(row))">{{ t('legal.closing.documents.remove') }}</UiButton>
-          </template>
-        </template>
-      </RowList>
+  <TileGrid>
+    <ResourceState v-if="rows.length === 0" :resource="list" :rows="3">
+      <Tile :wide="12" :title="t('legal.closing.documents.title')">
+        <NothingYet :text="t('legal.closing.documents.none')"><UiButton v-if="one.may.work" variant="signal" size="sm" @click="start">{{ t('legal.closing.documents.attach') }}</UiButton></NothingYet>
+      </Tile>
     </ResourceState>
+    <template v-else>
+      <!-- Each document is a paper of its own: what kind of file, for which step, and who brought it. -->
+      <Tile v-for="row in rows" :key="row.key" class="paper" :wide="3" :level="3" :title="row.name">
+        <span class="paper__kind" :class="{ 'is-shut': row.row.withheld || row.row.set_aside || row.row.awaits_a_scan }" aria-hidden="true">{{ row.row.withheld ? '' : kindOf(row.row.name) }}</span>
+        <p v-for="line in row.about.filter(Boolean)" :key="line" class="paper__line">{{ isolateFigures(line) }}</p>
+        <template v-if="!row.row.withheld" #foot>
+          <div class="paper__acts">
+            <UiButton v-if="!row.row.set_aside && !row.row.awaits_a_scan" variant="secondary" size="sm" :loading="fetching === `document:${row.row.id}`" @click="download(() => api.document(row.row.id), row.row.name, `document:${row.row.id}`)">{{ t('legal.closing.documents.download') }}</UiButton>
+            <UiButton v-if="one.may.work" variant="ghost" size="sm" @click="dialog.ask(remove(row.row))">{{ t('legal.closing.documents.remove') }}</UiButton>
+          </div>
+        </template>
+      </Tile>
+      <button v-if="one.may.work" type="button" class="paper__new" @click="start"><UiIcon name="plus" :size="26" />{{ t('legal.closing.documents.attach') }}</button>
+    </template>
 
     <ActDialog :open="attaching" :title="t('legal.closing.documents.attach')" :action="t('legal.closing.documents.attach')" :disabled="file === null" :busy="busy" :refusals="refusals" @close="attaching = false" @done="attach">
       <FileChoice v-model:file="file" />
       <UiField :label="t('legal.closing.documents.step')" for-id="closing-step"><UiSelect id="closing-step" v-model="chosen" :options="options" /></UiField>
     </ActDialog>
-  </PageSection>
+  </TileGrid>
 </template>
+
+<style scoped>
+.paper :deep(.tile__title) { font-size: var(--type-2); }
+.paper__kind { display: grid; place-items: end start; inline-size: 74px; block-size: 92px; margin-block: var(--space-2) var(--space-3); padding: var(--space-2); border-radius: var(--corner-small) 26px var(--corner-small) var(--corner-small); background: var(--sky-hue); color: var(--sky-on); font-size: var(--type-2); font-weight: var(--weight-lead); }
+.paper__kind.is-shut { background: repeating-linear-gradient(115deg, var(--rest-lit) 0 2px, transparent 2px 9px); color: var(--text); }
+.paper__line { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); overflow-wrap: anywhere; }
+.paper__line:first-of-type { font-weight: var(--weight-name); color: var(--text); }
+.paper__acts { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.paper__new { display: grid; place-content: center; justify-items: center; gap: var(--space-2); min-block-size: 200px; border: 2px dashed var(--rest-lit); border-radius: var(--corner-tile); background: none; color: var(--text-2); font: inherit; font-size: var(--type-2); font-weight: var(--weight-name); cursor: pointer; }
+.paper__new:hover { border-color: var(--text); color: var(--text); }
+@media (min-width: 1100px) { .paper__new { grid-column: span 3; } }
+@media (max-width: 640px) { .paper__new { min-block-size: 96px; } }
+</style>

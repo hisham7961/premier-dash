@@ -8,23 +8,24 @@ import { useRouter } from 'vue-router';
 import ClosingTabs from '../../components/legal/closing/ClosingTabs.vue';
 import DataTable from '../../components/DataTable.vue';
 import DaysAway from '../../components/legal/DaysAway.vue';
-import FactList from '../../components/legal/FactList.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
+import FirstFew from '../../components/FirstFew.vue';
+import Gripping from '../../components/layout/Gripping.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
-import PageSection from '../../components/PageSection.vue';
 import ResourceState from '../../components/ResourceState.vue';
-import StatusChip from '../../components/StatusChip.vue';
+import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
+import UiIcon from '../../components/UiIcon.vue';
+import YearOfBooks from '../../components/legal/closing/YearOfBooks.vue';
 import { closing as api } from '../../api/endpoints.js';
 import { useCompanyResource } from '../../composables/useLegalScope.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { inLocale } from '../../lib/bilingual.js';
-import { bySoonest, someOf, STAGE_TONES, stillOpen } from '../../lib/closing.js';
+import { bySoonest, someOf, stillOpen } from '../../lib/closing.js';
 import { formatDate, formatList, formatNumber } from '../../lib/format.js';
 import { OWN_BOOKS } from '../../lib/legalEntities.js';
-import { counted, today } from '../../lib/legalRisk.js';
+import { today } from '../../lib/legalRisk.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useFilterStore } from '../../stores/filters.js';
 import { useI18n } from '../../i18n/index.js';
@@ -62,25 +63,14 @@ const approvedBy = ({ approved }) => (approved ? someOf([approved.by, approved.w
 /* ── The filing that waits ─────────────────────────────────────────────────────────────── */
 
 const next = computed(() => unfinished.value.find((row) => row.next_filing) ?? null);
-const facts = computed(() => {
-    const { obligation_id: duty } = next.value.next_filing;
-    const behind = unfinished.value.filter((row) => row.next_filing?.obligation_id === duty);
+/** Every period that filing is drawn from. */
+const behind = computed(() => formatList(unfinished.value.filter((row) => row.next_filing?.obligation_id === next.value?.next_filing.obligation_id).map(name), locale.value));
 
-    return [
-        { key: 'filed', label: t('legal.closing.filed'), value: inLocale(next.value.next_filing, 'title', locale.value) },
-        { key: 'company', label: t('legal.closing.company'), value: inLocale(next.value, 'company', locale.value) },
-        { key: 'behind', label: t('legal.closing.drawnFrom'), value: formatList(behind.map(name), locale.value), sentence: true },
-    ];
-});
+/** Whose answer it waits for, or else what is still to be done in it. */
+const leftOf = (row) => waits(row) ?? stillOpen(row.open_work, { tn, locale: locale.value }) ?? t('legal.closing.nothingLeft');
 
 /* ── The lists ─────────────────────────────────────────────────────────────────────────── */
 
-const columns = computed(() => [
-    { key: 'period', label: t('legal.closing.period'), primary: true },
-    { key: 'stage', label: t('legal.closing.stage') },
-    { key: 'left', label: t('legal.closing.left') },
-    { key: 'filing', label: t('legal.closing.filing') },
-]);
 const signedColumns = computed(() => [
     { key: 'period', label: t('legal.closing.period'), primary: true },
     { key: 'by', label: t('legal.closing.approvedBy') },
@@ -142,39 +132,44 @@ async function openForm() {
       </NothingYet>
 
       <template v-else>
-        <LeadFigure v-if="next" :label="t('legal.closing.nextFiling')" :statement="formatDate(next.next_filing.due_on, locale)">
-          <FactList :facts="facts" />
-          <template #answer><DaysAway :on="next.next_filing.due_on" /></template>
-        </LeadFigure>
-        <LeadFigure v-else-if="unfinished.length > 0" :label="t('legal.closing.unfinishedCount')" :metric="counted(unfinished.length)" kind="count" />
-        <LeadFigure v-else :label="t('legal.closing.standing')" :statement="t('legal.closing.allApproved')" />
+        <Gripping form="step" :wide="8" :reach="120" :rows="[210, 210]">
+          <template #lead="{ grips }">
+            <Tile rank="lead" :wide="unfinished.length > 0 ? 8 : 12" :grips="unfinished.length > 0 ? grips : {}" :title="next ? t('legal.closing.nextFiling') : unfinished.length > 0 ? t('legal.closing.unfinishedCount') : t('legal.closing.standing')">
+              <template v-if="next">
+                <p class="lead big"><bdi>{{ formatDate(next.next_filing.due_on, locale) }}</bdi> <small><DaysAway :on="next.next_filing.due_on" /></small></p>
+                <p class="says"><strong><bdi>{{ inLocale(next.next_filing, 'title', locale) }}</bdi></strong> <bdi>{{ inLocale(next, 'company', locale) }}</bdi></p>
+                <p class="says">{{ t('legal.closing.drawnFrom') }} {{ behind }}</p>
+              </template>
+              <p v-else-if="unfinished.length > 0" class="lead big">{{ formatNumber(unfinished.length, { locale }) }}</p>
+              <p v-else class="lead lead--words big">{{ t('legal.closing.allApproved') }}</p>
+              <YearOfBooks class="push" :periods="periods" :open="open" />
+            </Tile>
+          </template>
+          <template v-if="unfinished.length > 0" #beside="{ grips }">
+            <!-- The one to take up first: what is left of it, or whose answer it waits for. -->
+            <Tile class="on-signal" hue="lime" :grips="grips" :title="t('legal.closing.unfinished')">
+              <p class="first"><router-link :to="open(unfinished[0])">{{ name(unfinished[0]) }}</router-link></p>
+              <p v-for="line in about(unfinished[0])" :key="line" class="says"><bdi>{{ line }}</bdi></p>
+              <p class="says">{{ leftOf(unfinished[0]) }}</p>
+              <p v-if="!next || !unfinished[0].next_filing" class="says">{{ t('legal.closing.noFiling') }}</p>
+              <div class="push"><UiButton variant="primary" :to="open(unfinished[0])">{{ t('legal.closing.goOn') }}<UiIcon name="chevron" class="mirror" :size="16" /></UiButton></div>
+            </Tile>
+          </template>
+          <Tile v-if="unfinished.length > 1" :title="t('legal.closing.others')" :period="formatNumber(unfinished.length - 1, { locale })">
+            <FirstFew v-slot="{ rows }" :rows="unfinished.slice(1)" :most="3">
+              <ul class="others">
+                <li v-for="row in rows" :key="row.id">
+                  <p><router-link :to="open(row)">{{ name(row) }}</router-link><small v-for="line in about(row)" :key="line"><bdi>{{ line }}</bdi></small></p>
+                  <p class="others__left">{{ leftOf(row) }}</p>
+                  <p class="others__when">{{ inLocale(row, 'status_label', locale) }}<template v-if="row.next_filing">, <bdi>{{ formatDate(row.next_filing.due_on, locale) }}</bdi></template></p>
+                </li>
+              </ul>
+            </FirstFew>
+          </Tile>
+          <Tile v-else-if="unfinished.length > 0 && signed.length > 0" hue="sky" :title="t('legal.closing.approved')"><p class="lead big">{{ formatNumber(signed.length, { locale }) }}</p></Tile>
+        </Gripping>
 
-        <PageSection v-if="unfinished.length > 0" :title="t('legal.closing.unfinished')" framed>
-          <DataTable :columns="columns" :rows="unfinished" :row-to="open">
-            <template #cell-period="{ row }">
-              <router-link :to="open(row)" class="period" @click.stop>{{ name(row) }}</router-link>
-              <span v-for="line in about(row)" :key="line" class="under"><bdi>{{ line }}</bdi></span>
-            </template>
-            <template #cell-stage="{ row }">
-              <span class="cell">
-                <StatusChip :tone="STAGE_TONES[row.status]" :label="inLocale(row, 'status_label', locale)" />
-                <span v-if="waits(row)" class="under">{{ waits(row) }}</span>
-              </span>
-            </template>
-            <template #cell-left="{ row }">
-              <span :class="{ quiet: !stillOpen(row.open_work, { tn, locale }) }">{{ stillOpen(row.open_work, { tn, locale }) ?? t('legal.closing.nothingLeft') }}</span>
-            </template>
-            <template #cell-filing="{ row }">
-              <span v-if="row.next_filing" class="cell">
-                <bdi>{{ formatDate(row.next_filing.due_on, locale) }}</bdi>
-                <span class="under"><bdi>{{ inLocale(row.next_filing, 'title', locale) }}</bdi></span>
-              </span>
-              <span v-else class="quiet">{{ t('legal.closing.noFiling') }}</span>
-            </template>
-          </DataTable>
-        </PageSection>
-
-        <PageSection v-if="signed.length > 0" :title="t('legal.closing.approved')" framed>
+        <Tile v-if="signed.length > 0" :title="t('legal.closing.approved')" :period="formatNumber(signed.length, { locale })">
           <DataTable :columns="signedColumns" :rows="shown" :row-to="open">
             <template #cell-period="{ row }">
               <router-link :to="open(row)" class="period" @click.stop>{{ name(row) }}</router-link>
@@ -191,7 +186,7 @@ async function openForm() {
           <div v-if="shown.length < signed.length" class="rest">
             <UiButton variant="ghost" size="sm" @click="every = true">{{ t('legal.closing.showAll', { n: formatNumber(signed.length, { locale }) }) }}</UiButton>
           </div>
-        </PageSection>
+        </Tile>
         <p v-if="meta.total > periods.length" class="note">{{ t('legal.closing.older', { n: formatNumber(periods.length, { locale }) }) }}</p>
       </template>
 
@@ -203,14 +198,25 @@ async function openForm() {
 </template>
 
 <style scoped>
-.period { font-weight: 500; color: var(--text); text-decoration: none; }
-.period:hover { color: var(--brand-ink); text-decoration: underline; }
-.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.lead { margin: 0; font-size: clamp(34px, 4vw, var(--type-6)); line-height: var(--leading-tight); }
+.lead small { font-size: var(--type-3); font-weight: var(--weight-word); letter-spacing: 0; }
+.lead--words { font-size: clamp(28px, 3vw, var(--type-5)); }
+.says { margin: var(--space-1) 0 0; font-size: var(--type-2); line-height: var(--leading-body); }
+.says strong { font-weight: var(--weight-name); }
+.push { margin-block-start: auto; padding-block-start: var(--space-5); }
+.first { margin: 0; font-size: var(--type-5); font-weight: var(--weight-figure); line-height: var(--leading-head); }
+.first a, .others a { color: inherit; text-decoration: none; }
+.first a:hover, .others a:hover, .period:hover { text-decoration: underline; text-underline-offset: 4px; }
+.others { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.others p { margin: 0; line-height: var(--leading-body); }
+.others p:first-child { font-size: var(--type-3); font-weight: var(--weight-name); }
+.others small { display: block; font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-2); }
+.others__left { font-size: var(--type-2); }
+.others__when { font-size: var(--type-1); color: var(--text-2); }
+.period { font-weight: var(--weight-name); color: var(--text); text-decoration: none; }
+.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-3); }
 .cell { display: inline-block; }
-.quiet { color: var(--text-muted); }
-.rest { padding: var(--space-2) var(--space-3); border-block-start: 1px solid var(--border); }
-.note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-@media (max-width: 640px) {
-    .cell { text-align: end; }
-}
+.rest { padding-block-start: var(--space-2); }
+.note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+@media (max-width: 640px) { .cell { text-align: end; } }
 </style>
