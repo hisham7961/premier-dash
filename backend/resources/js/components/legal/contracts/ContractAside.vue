@@ -4,6 +4,7 @@
  * every version there is.
  */
 import { computed } from 'vue';
+import FactList from '../FactList.vue';
 import FoldedPart from '../FoldedPart.vue';
 import Paper from '../Paper.vue';
 import StatusChip from '../../StatusChip.vue';
@@ -11,7 +12,7 @@ import UiButton from '../../UiButton.vue';
 import { formatDateTime, formatNumber } from '../../../lib/format.js';
 import { inLocale, saidIn } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
-import { named } from '../../../lib/legalWords.js';
+import { named, titleOf } from '../../../lib/legalWords.js';
 import { useOpenable } from '../../../composables/useOpenable.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -45,9 +46,26 @@ const decided = computed(() => {
 
 const versionLine = (one) => t('legal.contractText.versionBy', { n: number(one.version), who: one.by_the_officer ? t('legal.officer.mark.itself') : named(one.written_by), when: moment(one.written_at) });
 const earlier = computed(() => props.text.versions.slice(1));
+
+/** What kind of contract it is, and the records and papers it belongs to. */
+const versionOf = (title, n) => t('legal.contractText.versionOf', { title: named(title ?? t('legal.document.nameWithheld')), n: number(n) });
+const belongs = computed(() => {
+    const { contract, template, signed_paper: signed, paper, legal_entity_id: entity } = props.text;
+    const at = (name, params) => ({ name, params, query: { entity } });
+
+    return [
+        { key: 'kind', label: t('legal.contractText.begin.type'), value: inLocale(props.text.contract_type_label, 'name', locale.value) },
+        { key: 'language', label: t('legal.contractText.begin.language'), value: inLocale(props.text.language_label, 'name', locale.value) },
+        contract && { key: 'contract', label: t('legal.contractText.begin.record'), value: titleOf(contract, locale.value), to: contract.to },
+        template && { key: 'template', label: t('legal.contractText.begin.from'), value: versionOf(inLocale(template, 'title', locale.value), template.version), to: at('legal.contractText', { text: template.id }) },
+        signed && { key: 'signed', label: t('legal.contractText.end.paper'), value: t('legal.contractText.openPaper'), to: signed.to },
+        !signed && paper && { key: 'paper', label: t('legal.contractText.itsPaper'), value: t('legal.contractText.version', { n: number(paper.of_version) }), to: paper.to },
+    ].filter(Boolean);
+});
 </script>
 
 <template>
+  <Paper :title="t('legal.folder.belongs')"><FactList :facts="belongs" /></Paper>
   <Paper v-if="text.filled?.length > 0" :title="t('legal.contractText.filled')">
     <dl class="filled">
       <div v-for="(one, at) in text.filled" :key="at">

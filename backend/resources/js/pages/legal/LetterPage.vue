@@ -12,7 +12,6 @@ import AlertBanner from '../../components/AlertBanner.vue';
 import ApprovalDialog from '../../components/legal/ApprovalDialog.vue';
 import ActForm from '../../components/legal/ActForm.vue';
 import Desk from '../../components/legal/Desk.vue';
-import Gripping from '../../components/layout/Gripping.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import LetterAmounts from '../../components/legal/letters/LetterAmounts.vue';
 import LetterApproval from '../../components/legal/letters/LetterApproval.vue';
@@ -30,7 +29,6 @@ import OfficerMark from '../../components/legal/officer/OfficerMark.vue';
 import MoveDialog from '../../components/legal/letters/MoveDialog.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
-import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
 import { eventsOf, nextStep, replyTo } from '../../lib/letterSteps.js';
 import { FILE_NOTE, fileKey, nameOf, subjectOf } from '../../lib/legalWords.js';
@@ -66,9 +64,8 @@ const title = computed(() => {
 
     return subjectOf(letter.value, locale.value) ?? t('legal.letter.subjectWithheld');
 });
-const subtitle = computed(() => (letter.value
-    ? [words.label('letters', 'classification_labels', letter.value.classification), nameOf(letter.value.authority, locale.value)].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', ')
-    : null));
+const kind = computed(() => letter.value && words.label('letters', 'classification_labels', letter.value.classification));
+const authority = computed(() => letter.value && nameOf(letter.value.authority, locale.value));
 
 const incoming = computed(() => letter.value.direction === 'incoming');
 const mayFile = computed(() => auth.can('legal.manage_documents'));
@@ -125,7 +122,7 @@ const mayRevise = computed(() => mayFile.value && letter.value.may_be_written !=
 </script>
 
 <template>
-  <LegalPage :title="title" :subtitle="subtitle" whose>
+  <LegalPage :title="title" :record="kind ?? t('legal.letter.title')" :under="authority" whose>
     <template v-if="letter && !writing && events.length > 0" #actions>
       <UiButton variant="secondary" @click="moving = 'event'">{{ t(events.length === 1 ? `legal.letter.move.to.${events[0]}` : 'legal.letter.move.title') }}</UiButton>
     </template>
@@ -136,28 +133,15 @@ const mayRevise = computed(() => mayFile.value && letter.value.may_be_written !=
       <AlertBanner v-else-if="paper?.read_from_a_picture" :title="t('legal.document.file.recognised')" :body="t('legal.letter.recognised')" />
       <AlertBanner v-if="commands" :title="t('legal.document.file.instructions')" :body="t('legal.letter.commands')" />
 
-      <Gripping form="step" :rows="[130, 130]">
-        <template #lead="{ grips }">
-          <LetterDeadline v-if="incoming" :letter="letter" :grips="grips" @changed="changed" />
-          <LetterStanding v-else :letter="letter" :grips="grips" />
+      <component :is="incoming ? LetterDeadline : LetterStanding" :letter="letter" :standing-title="step || writing || mayRevise ? t('legal.folder.nextStep') : null" :stands-in="step && !writing ? 'lime' : null" @changed="changed">
+        <template v-if="step || writing || mayRevise" #standing>
+          <p class="step">{{ step && !writing ? t(DOES[step]) : t(writing ? 'legal.letter.write.title' : 'legal.folder.nothingLeft') }}</p>
+          <div v-if="!writing" class="step__acts">
+            <UiButton v-if="step" variant="primary" :loading="busy" @click="steps[step]()">{{ t(LABELS[step === 'write' && letter.replies_to_id === null ? 'writeOwn' : step]) }}</UiButton>
+            <UiButton v-if="mayRevise" :variant="step ? 'ghost' : 'secondary'" @click="revising = true">{{ t('legal.letter.reply.revise') }}</UiButton>
+          </div>
         </template>
-        <template #beside="{ grips }">
-          <Tile v-if="step && !writing" rank="signal" :title="t('legal.folder.nextStep')" :wide="12" :grips="grips">
-            <p class="step">{{ t(DOES[step]) }}</p>
-            <div class="step__acts">
-              <UiButton variant="primary" :loading="busy" @click="steps[step]()">{{ t(LABELS[step === 'write' && letter.replies_to_id === null ? 'writeOwn' : step]) }}</UiButton>
-              <UiButton v-if="mayRevise" variant="ghost" @click="revising = true">{{ t('legal.letter.reply.revise') }}</UiButton>
-            </div>
-          </Tile>
-          <Tile v-else-if="writing || mayRevise" hue="graphite" :title="t('legal.folder.nextStep')" :wide="12" :grips="grips">
-            <p class="step">{{ t(writing ? 'legal.letter.write.title' : 'legal.folder.nothingLeft') }}</p>
-            <div v-if="mayRevise && !writing" class="step__acts"><UiButton variant="secondary" @click="revising = true">{{ t('legal.letter.reply.revise') }}</UiButton></div>
-          </Tile>
-          <!-- A letter nothing is left to do about says so by how it stands, and what it is stands beside that. -->
-          <LetterDetails v-else :letter="letter" :grips="grips" @changed="changed" />
-        </template>
-        <LetterDetails v-if="(step && !writing) || writing || mayRevise" :letter="letter" @changed="changed" />
-      </Gripping>
+      </component>
       <OfficerMark :trace="letter.from_the_officer" />
 
       <Desk>
@@ -170,10 +154,11 @@ const mayRevise = computed(() => mayFile.value && letter.value.may_be_written !=
           <LetterReply :key="letter.id" v-model:writing="writing" :letter="letter" @changed="changed" />
           <LetterApproval :letter="letter" @read="deciding = letter.approval.id" />
         </template>
+        <LetterExchange :letter="letter" />
+        <LetterPapers :letter="letter" />
         <template #side>
+          <LetterDetails :letter="letter" @changed="changed" />
           <LetterTasks :letter="letter" @changed="changed" />
-          <LetterExchange :letter="letter" />
-          <LetterPapers :letter="letter" />
           <LetterTimeline :letter="letter" />
         </template>
       </Desk>
@@ -207,5 +192,5 @@ const mayRevise = computed(() => mayFile.value && letter.value.may_be_written !=
 
 <style scoped>
 .step { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-body); }
-.step__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: auto; padding-block-start: var(--space-4); }
+.step__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
 </style>

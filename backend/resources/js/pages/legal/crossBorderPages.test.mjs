@@ -397,8 +397,10 @@ const LOAN = '/legal/entities/1/arrangements/12';
 test('an agreement says what it lacks, what it came to and how, and the other side’s file does not make up for ours', async () => {
     const text = await read('/agreements/12', { [LOAN]: { data: loan(), meta: note } });
 
-    inOrder(text, 'What stands behind it', 'Something is missing', 'There is no signed agreement on file.', '100,000.000 KWD', '4.5%', 'Actual days over 365');
-    inOrder(text, 'What it came to', 'Interest for the period', '1,134.247', 'Estimate', 'Still owed at the end', '100,000.000', 'Simple interest at 4.5% a year.', '92');
+    // What it came to stands in the head beside what stands behind it, and what was agreed beside the papers.
+    inOrder(text, 'Interest for the period', '1,134.247', 'Estimate', 'What stands behind it', 'Something is missing', 'There is no signed agreement on file.', 'Still owed at the end', '100,000.000 KWD');
+    inOrder(text, 'What it came to', 'Simple interest at 4.5% a year.', '92');
+    inOrder(text, 'What was agreed', '4.5%', 'Actual days over 365');
     inOrder(text, 'What proves it', 'Signed agreement', 'Not on file', 'Attached from the other side, which is not open to you.');
     assert.match(text, /Nobody has worked it out for this agreement yet\./);
     assert.match(text, /Nobody has drawn up a file for its price\./);

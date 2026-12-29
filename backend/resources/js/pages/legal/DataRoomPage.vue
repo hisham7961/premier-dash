@@ -12,9 +12,6 @@ import AlertBanner from '../../components/AlertBanner.vue';
 import ApprovalDialog from '../../components/legal/ApprovalDialog.vue';
 import DaysAway from '../../components/legal/DaysAway.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
-import Gripping from '../../components/layout/Gripping.vue';
-import Tile from '../../components/layout/Tile.vue';
-import AnswerLead from '../../components/legal/AnswerLead.vue';
 import DotCount from '../../components/layout/DotCount.vue';
 import FigureText from '../../components/ui/FigureText.vue';
 import Desk from '../../components/legal/Desk.vue';
@@ -25,6 +22,7 @@ import LinkOnce from '../../components/legal/LinkOnce.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import Paper from '../../components/legal/Paper.vue';
 import PutInDialog from '../../components/legal/rooms/PutInDialog.vue';
+import RecordLead from '../../components/legal/RecordLead.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
 import RoomLog from '../../components/legal/rooms/RoomLog.vue';
@@ -102,12 +100,17 @@ const alsoAsked = computed(() => {
 });
 const facts = computed(() => [
     { key: 'why', label: t('legal.adviser.why'), value: room.value.ended_reason },
-    { key: 'recipient', label: t('legal.room.recipient'), value: room.value.recipient },
     { key: 'purpose', label: t('legal.room.purpose'), value: room.value.purpose },
-    { key: 'from', label: t('legal.room.from'), value: day(room.value.from) },
-    { key: 'until', label: t('legal.room.until'), value: day(room.value.until), note: name(room.value.zone_label) },
     { key: 'by', label: t('legal.room.madeBy'), value: room.value.made_by },
 ]);
+
+/** The corner of the head: who has to answer, what comes next, or who came in. A room that went out to nobody has none. */
+const corner = computed(() => {
+    if (live.value && room.value.waiting) return { is: 'waits', title: t('legal.folder.roomsWait'), isLime: true };
+    if (mayRelease.value) return { is: 'release', title: t('legal.folder.nextStep'), isLime: true };
+
+    return { is: 'came', title: wasOpened.value ? t('legal.room.seen.entered') : null };
+});
 
 /* ── The papers ────────────────────────────────────────────────────────────────────────── */
 
@@ -214,7 +217,7 @@ const looking = ref(false);
 </script>
 
 <template>
-  <LegalPage :title="room?.name ?? t('legal.room.one')" :subtitle="room ? t('legal.room.for', { recipient: asWritten(room.recipient) }) : null" whose>
+  <LegalPage :title="room?.name ?? t('legal.room.one')" :record="t('legal.room.one')" :under="room ? t('legal.room.for', { recipient: asWritten(room.recipient) }) : null" whose>
     <template v-if="room" #actions>
       <UiButton v-if="live && !isReleased && room.waiting === null" variant="secondary" @click="dialog.ask(change)">{{ t('legal.room.change') }}</UiButton>
       <UiButton v-if="live && isReleased" variant="secondary" @click="dialog.ask(extend)">{{ t('legal.room.extend.title') }}</UiButton>
@@ -222,31 +225,37 @@ const looking = ref(false);
     </template>
 
     <RecordState :resource="record" :title="t('legal.room.notFound')" :body="t('legal.room.notFoundBody')">
-      <Gripping form="step" :rows="[130, 150]">
-        <template #lead="{ grips }">
-          <AnswerLead :label="t('legal.room.one')" :statement="waits ? t('legal.adviser.waitsForApproval') : name(room.state_label)" :why="why" :notes="alsoAsked" :grips="grips">
-            <template #facts><FactGrid :facts="facts" /></template>
-            <LifeSpan :from="room.from" :to="room.until" :near="3" :first-name="t('legal.room.from')" :last-name="t('legal.room.until')" />
-          </AnswerLead>
+      <RecordLead
+        :label="t('legal.room.state')"
+        :statement="waits ? t('legal.adviser.waitsForApproval') : name(room.state_label)"
+        :why="why"
+        :notes="alsoAsked"
+        :standing-title="corner.title"
+        :stands-in="corner.isLime ? 'lime' : null"
+      >
+        <template #answer>
+          <p v-if="hasDaysLeft(room)" class="says">{{ t(room.state === 'not_begun' ? 'legal.room.from' : 'legal.room.until') }} <DaysAway :on="room.state === 'not_begun' ? room.from : room.until" :soon="3" /></p>
+          <p>{{ name(room.zone_label) }}</p>
         </template>
-        <template v-if="(live && room.waiting) || mayRelease || wasOpened" #beside="{ grips }">
-          <Tile v-if="live && room.waiting" rank="signal" :title="t('legal.folder.roomsWait')" :wide="12" :grips="grips">
+        <template #facts><FactGrid :facts="facts" /></template>
+        <LifeSpan :from="room.from" :to="room.until" :near="3" :first-name="t('legal.room.from')" :last-name="t('legal.room.until')" />
+        <template v-if="corner.title" #standing>
+          <template v-if="corner.is === 'waits'">
             <p class="says"><bdi>{{ room.waiting.asked_by }}</bdi></p>
             <div class="acts"><UiButton variant="primary" @click="deciding = room.waiting.approval_id">{{ t(room.waiting.may_decide ? 'legal.approval.decide' : 'legal.approval.look') }}</UiButton></div>
-          </Tile>
-          <Tile v-else-if="mayRelease" rank="signal" :title="t('legal.folder.nextStep')" :wide="12" :grips="grips">
+          </template>
+          <template v-else-if="corner.is === 'release'">
             <p class="does">{{ isolateFigures(release().body) }}</p>
             <div class="acts"><UiButton variant="primary" @click="dialog.ask(release)">{{ releaseTitle }}</UiButton></div>
-          </Tile>
-          <!-- Who it was opened for, and who of them came: a room that went out to nobody has no such piece. -->
-          <Tile v-else :hue="room.state === 'open' ? 'sky' : null" :title="t('legal.room.seen.entered')" :wide="12" :grips="grips">
+          </template>
+          <!-- Who it was opened for, and who of them came. -->
+          <template v-else>
             <p class="count"><FigureText :value="cameIn.length" kind="count" /> <span class="count__of">{{ isolateFigures(t('legal.room.seen.ofLinks', { n: formatNumber(guests.length, { locale }) })) }}</span></p>
-            <DotCount :count="cameIn.length" :of="guests.length" :lines="1" :hue="room.state === 'open' ? 'chalk' : 'sky'" />
+            <DotCount :count="cameIn.length" :of="guests.length" :lines="1" hue="sky" />
             <p class="came">{{ cameIn.length > 0 ? formatList(cameIn.map(({ name: who }) => asWritten(who)), locale) : t('legal.room.seen.nobody') }}</p>
-          </Tile>
+          </template>
         </template>
-        <Tile v-if="hasDaysLeft(room)" :title="t(room.state === 'not_begun' ? 'legal.room.from' : 'legal.room.until')" :wide="12"><p class="says"><DaysAway :on="room.state === 'not_begun' ? room.from : room.until" :soon="3" /></p></Tile>
-      </Gripping>
+      </RecordLead>
 
       <Desk even>
         <Paper :title="t('legal.room.papers')" :subtitle="isReleased && unreleased.length > 0 ? t('legal.room.paper.someWait') : null">
@@ -306,13 +315,13 @@ const looking = ref(false);
 </template>
 
 <style scoped>
-.says { margin: 0; font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
+.says { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
 .says :deep(.away) { font: inherit; }
 .does { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); }
-.count { margin: 0 0 var(--space-3); font-size: var(--figure-large); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.count { margin: 0 0 var(--space-2); font-size: var(--figure-large); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .count__of { font-size: var(--type-3); font-weight: var(--weight-name); color: inherit; opacity: 0.8; }
-.came { margin: var(--space-3) 0 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); overflow-wrap: anywhere; }
-.acts { margin-block-start: auto; padding-block-start: var(--space-4); }
+.came { margin: var(--space-2) 0 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); overflow-wrap: anywhere; }
+.acts { margin-block-start: var(--space-3); }
 .links { display: grid; gap: var(--space-3); }
 .links > .btn { justify-self: start; }
 .more summary { width: fit-content; padding-block: var(--space-1); font-size: var(--type-2); font-weight: var(--weight-word); color: var(--text); cursor: pointer; }

@@ -11753,6 +11753,7 @@ export default {
                 missingTitle: 'هذا الاتفاق غير موجود هنا',
                 missingBody: 'يخص كياناً قانونياً آخر، أو أن الرابط قديم.',
                 name: 'الاتفاق',
+                about: 'ما اتُّفق عليه',
                 kind: {
                     loan: 'قرض',
                     shared_expense: 'تكلفة مشتركة',

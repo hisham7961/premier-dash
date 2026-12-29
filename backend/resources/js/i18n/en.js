@@ -11244,6 +11244,7 @@ export default {
                 missingTitle: 'This agreement is not on this page',
                 missingBody: 'It belongs to another legal entity, or the link is old.',
                 name: 'Agreement',
+                about: 'What was agreed',
                 kind: {
                     loan: 'Loan',
                     shared_expense: 'Shared cost',
