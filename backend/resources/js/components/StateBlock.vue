@@ -122,7 +122,7 @@ if (props.page) useWindowName(() => [titled()]);
 }
 /* In a narrow piece the drawing stands over the words, which would else stand one to a line beside it. */
 @container (max-width: 420px) {
-    .state:not(.state--line, .state--loading) { grid-template-columns: minmax(0, 1fr); padding-inline: var(--table-inset, 0px); }
+    .state:not(.state--line, .state--loading) { grid-template-columns: minmax(0, 1fr); padding-inline: var(--table-inset, 0); }
     .state:not(.state--line, .state--loading) > * { grid-column: 1; }
     .state:not(.state--line) > .state__icon { grid-row: auto; max-inline-size: 176px; margin-block-end: var(--space-3); }
 }
