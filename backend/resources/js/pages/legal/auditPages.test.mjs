@@ -82,8 +82,8 @@ test('what is open leads, the worst of it first, and what nobody could look at s
     assert.ok(text.indexOf('Check payment_status') < text.indexOf('Check possible_duplicates'), 'the urgent one comes first');
     assert.match(text, /What could not be looked at\nNone of this is reported as right\.\nCheck bank_statements, Check fixed_assets\nBank statements are not mirrored\./);
     assert.equal(times(text, 'Bank statements are not mirrored.'), 1, 'two checks share the reason, and it is said once');
-    assert.match(text, /Worth a look1\n(.*\n)*?Check possible_duplicates2 new, 1 explained\n?Findings open: 9/, 'how grave they are is said once over those that are');
-    assert.match(text, /Should not wait1\n(.*\n)*?Check payment_status\n?Findings open: 3/, 'none new and none explained is not said of every row');
+    assert.match(text, /Worth a look1\n(.*\n)*?Check possible_duplicates2 new, 1 explained\n?Open: 9/, 'how grave they are is said once over those that are');
+    assert.match(text, /Should not wait1\n(.*\n)*?Check payment_status\n?Open: 3/, 'none new and none explained is not said of every row');
     assert.match(text, /1 check found nothing/);
     assert.match(text, /1 check had nothing of its kind to look at/);
     assert.match(text, /They are not an audit opinion/);

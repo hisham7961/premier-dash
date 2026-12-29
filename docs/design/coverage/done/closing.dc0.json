@@ -166,7 +166,10 @@
         "words": "Closing without something asks what is missing, chosen from what holds the period open",
         "looked": "dc0 opened it on the November period and read the list of what is missing"
       },
-      "dialog:legal.closing.exceptions.accept": "Accepting a lack says until when the period may be closed without it, and that it is named on every pack made from it",
+      "dialog:legal.closing.exceptions.accept": {
+        "words": "Accepting a lack says until when the period may be closed without it, and that it is named on every pack made from it",
+        "looked": "dc0 opened it on the November period on 8503 with an answer that allowed it, at 390: in whose name one signs, a note, and until when it holds"
+      },
       "dialog:legal.closing.exceptions.refuse": "Refusing a lack asks for the reason, which goes back with it",
       "dialog:legal.closing.missing.ask": {
         "words": "Asking for a piece of information: what, why, from whom and by when, in both languages",
@@ -180,7 +183,10 @@
         "words": "A reviewer is named from those who may review, or nobody in particular",
         "looked": "dc0 pressed Change on the review of October and read the names"
       },
-      "dialog:legal.closing.signing.reopen": "Opening an approved period again says that two approvers who did not prepare it have to agree, and that its approval stays on record and no longer stands",
+      "dialog:legal.closing.signing.reopen": {
+        "words": "Opening an approved period again says that two approvers who did not prepare it have to agree, and that its approval stays on record and no longer stands",
+        "looked": "dc0 opened it on the November period on 8503 with an answer that allowed it: the reason is asked, the two approvers are said beside the red act"
+      },
       "dialog:ClosingWork.complete": {
         "words": "Recording a step as done asks where the evidence is, and says that whoever records it has prepared and may not review or approve",
         "looked": "dc0 pressed it on the tax step of November and read what follows"
@@ -194,8 +200,14 @@
         "looked": "dc0 pressed it on October and read the question"
       },
       "dialog:legal.closing.signing.takeBack": "A signature is taken back with its reason; the dialog says what stops counting at once and that both stay on the record",
-      "dialog:ClosingAdvice.untie": "Not waiting for what an adviser asked: the adviser still waits for an answer, this period no longer does",
-      "dialog:legal.closing.checks.withdrawTitle": "An explanation of a check is withdrawn, and the finding holds the close again",
+      "dialog:ClosingAdvice.untie": {
+        "words": "Not waiting for what an adviser asked: the adviser still waits for an answer, this period no longer does",
+        "looked": "dc0 opened it on the November period on 8503 with an answer that allowed it, in the dark: the request stands as its title, what stays open is said beside the act"
+      },
+      "dialog:legal.closing.checks.withdrawTitle": {
+        "words": "An explanation of a check is withdrawn, and the finding holds the close again",
+        "looked": "dc0 opened it on the November period on 8503 with an answer that allowed it, under the bank check that was explained"
+      },
       "dialog:legal.closing.documents.removeTitle": "A document is removed from the period by its name, asked once",
       "dialog:legal.closing.versions.make": "The approved versions of a period, each as it was signed then, and the making of a pack from one",
       "dialog:ClosingStanding.ask": {
