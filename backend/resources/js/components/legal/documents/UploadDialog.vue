@@ -119,12 +119,12 @@ async function add(again = false) {
     border: 1px solid color-mix(in srgb, var(--warning) 28%, transparent);
     border-radius: var(--radius-md);
 }
-.already__title { margin: 0; font-weight: 500; }
+.already__title { margin: 0; font-weight: var(--weight-word); }
 .already ul { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .already li { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); }
-.already a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.already a { font-weight: var(--weight-word); color: var(--brand-ink); text-decoration-line: underline; }
 .more { font-size: var(--type-1); }
-.more summary { padding-block: var(--space-1); font-weight: 500; color: var(--text-muted); cursor: pointer; }
+.more summary { padding-block: var(--space-1); font-weight: var(--weight-word); color: var(--text-muted); cursor: pointer; }
 .more summary:hover { color: var(--text); }
 .more__fields { padding-block-start: var(--space-3); }
 </style>

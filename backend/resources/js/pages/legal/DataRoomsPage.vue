@@ -106,7 +106,7 @@ const make = () => ({
 </template>
 
 <style scoped>
-.name { font-weight: 500; color: var(--text); text-decoration: none; }
+.name { font-weight: var(--weight-word); color: var(--text); text-decoration: none; }
 .name:hover { text-decoration: underline; }
 .under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
 .under :deep(.away) { font-size: inherit; }

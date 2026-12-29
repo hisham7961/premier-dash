@@ -6,11 +6,11 @@
  * shows the paper.
  */
 import { computed, ref } from 'vue';
+import Paper from '../Paper.vue';
 import WorkBehind from '../../workforce/shared/WorkBehind.vue';
 import ActForm from '../ActForm.vue';
 import FinishWork from '../work/FinishWork.vue';
 import HandOn from '../work/HandOn.vue';
-import PageSection from '../../PageSection.vue';
 import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
 import { calledApart } from '../../../lib/bilingual.js';
@@ -65,7 +65,7 @@ const finish = async (body) => answered(await api.updateTask(finishing.value.id,
 </script>
 
 <template>
-  <PageSection :title="t('legal.letter.tasks.title')" :subtitle="noDeadline ? t(`legal.shared.noDeadline.${noDeadline}`) : null">
+  <Paper :title="t('legal.letter.tasks.title')" :subtitle="noDeadline ? t(`legal.shared.noDeadline.${noDeadline}`) : null">
     <template #actions>
       <UiButton v-if="mayOblige && !letter.masked && !isOver(letter)" size="sm" variant="ghost" @click="give">{{ t('legal.letter.tasks.add') }}</UiButton>
     </template>
@@ -89,7 +89,7 @@ const finish = async (body) => answered(await api.updateTask(finishing.value.id,
       </li>
     </ul>
     <WorkBehind :tasks="rows" />
-  </PageSection>
+  </Paper>
 
   <ActForm :open="giving" :title="t('legal.letter.tasks.add')" :action="t('legal.letter.tasks.save')" :fields="fields" :send="open" @close="giving = false" @done="answered" />
 
@@ -114,7 +114,7 @@ const finish = async (body) => answered(await api.updateTask(finishing.value.id,
 .tasks li:last-child { border-block-end: 0; }
 .tasks__what { flex: 1 1 16rem; min-width: 0; }
 .tasks__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
-.tasks__head h3 { margin: 0; font-size: var(--type-2); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.tasks__head h3 { margin: 0; font-size: var(--type-2); font-weight: var(--weight-word); color: var(--text); overflow-wrap: anywhere; }
 .tasks__lines { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); }
 .tasks__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .tasks p { margin: 0; overflow-wrap: anywhere; }

@@ -16,7 +16,7 @@ import ContractStanding from '../../components/legal/contracts/ContractStanding.
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import OfficerMark from '../../components/legal/officer/OfficerMark.vue';
-import PageSection from '../../components/PageSection.vue';
+import Paper from '../../components/legal/Paper.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
 import ResourceState from '../../components/ResourceState.vue';
@@ -175,7 +175,7 @@ const makePaper = () => at('paper', () => act('paper'));
       <OfficerMark :trace="text.from_the_officer" />
 
       <div class="columns" :class="{ 'columns--one': writing }">
-        <PageSection :title="word('words')" class="column">
+        <Paper :title="word('words')" class="column">
           <ClauseWriting v-if="writing" :text="text" @close="writing = false" @changed="changed" />
           <template v-else>
             <p v-if="text.withheld_because || text.erased_at" class="none">{{ text.erased_at ? word('erased') : saidIn(text.withheld_because, locale) }}</p>
@@ -193,7 +193,7 @@ const makePaper = () => at('paper', () => act('paper'));
               <p v-if="text.may_write && older === null && !text.model.can_be_asked" class="foot">{{ word('model.notNow', { why: saidIn(text.model.why_not, locale) }) }}</p>
             </template>
           </template>
-        </PageSection>
+        </Paper>
         <div v-if="!writing" class="column column--beside">
           <ContractAside :text="text" :reading="older" @read="read" @decide="deciding = text.approval.id" />
         </div>

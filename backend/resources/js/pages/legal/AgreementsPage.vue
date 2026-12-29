@@ -12,7 +12,7 @@ import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
-import PageSection from '../../components/PageSection.vue';
+import Paper from '../../components/legal/Paper.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import TablePager from '../../components/TablePager.vue';
@@ -78,7 +78,7 @@ const notes = computed(() => [
         </template>
       </LeadFigure>
 
-      <PageSection :title="t('legal.crossBorder.agreement.list')" :framed="rows.length > 0">
+      <Paper :title="t('legal.crossBorder.agreement.list')" :framed="rows.length > 0">
         <DataTable v-if="rows.length > 0" :columns="columns" :rows="rows" :row-to="page">
           <template #cell-company="{ row }"><bdi>{{ companyOf(row, locale) }}</bdi></template>
           <template #cell-title="{ row }">
@@ -108,7 +108,7 @@ const notes = computed(() => [
           <UiButton v-if="mayWrite && !every" size="sm" :loading="opening === 'record'" @click="acts.record(entity?.functional_currency)">{{ t('legal.crossBorder.agreement.record') }}</UiButton>
         </NothingYet>
         <TablePager v-if="meta.last_page > 1" :meta="meta" @page="register.set({ page: $event })" @per-page="register.set({ per_page: $event })" />
-      </PageSection>
+      </Paper>
       <ListNotes :notes="notes" />
     </ResourceState>
 
@@ -119,7 +119,7 @@ const notes = computed(() => [
 <style scoped>
 .scope { margin: 0; }
 .record { margin-block-start: var(--space-3); }
-.name { color: var(--text); font-weight: 500; text-decoration: none; }
+.name { color: var(--text); font-weight: var(--weight-word); text-decoration: none; }
 .name:hover { color: var(--brand-ink); text-decoration: underline; }
 .under { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

@@ -14,7 +14,7 @@ import FactSection from '../../components/legal/entity/FactSection.vue';
 import LackList from '../../components/legal/entity/LackList.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
-import PageSection from '../../components/PageSection.vue';
+import Paper from '../../components/legal/Paper.vue';
 import ParticularsSection from '../../components/legal/entity/ParticularsSection.vue';
 import PlaceSection from '../../components/legal/entity/PlaceSection.vue';
 import RegistrationSection from '../../components/legal/entity/RegistrationSection.vue';
@@ -140,9 +140,9 @@ const missing = computed(() => onboarding.error.value?.status === 404);
             <FactSection v-for="kind in kinds" :key="kind" :kind="kind" />
           </ResourceState></CompanyHere>
 
-          <PageSection v-if="step.lacks.length > 0" :title="t('legal.onboarding.lacks')">
+          <Paper v-if="step.lacks.length > 0" :title="t('legal.onboarding.lacks')">
             <div class="entering__lacks"><LackList :findings="step.lacks" /></div>
-          </PageSection>
+          </Paper>
 
           <footer class="entering__foot">
             <UiButton v-if="step.state !== 'done'" variant="primary" @click="done">{{ t('legal.onboarding.done') }}</UiButton>
@@ -161,7 +161,7 @@ const missing = computed(() => onboarding.error.value?.status === 404);
 .entering { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-items: start; }
 .entering__part { display: grid; gap: var(--space-4); min-width: 0; }
 .entering__count { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
-.entering__title { margin: var(--space-1) 0 0; font-size: var(--type-4); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
+.entering__title { margin: var(--space-1) 0 0; font-size: var(--type-4); font-weight: var(--weight-word); line-height: var(--leading-body); color: var(--text); }
 .entering__later { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .entering__lacks { padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
 .entering__foot { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-block-start: var(--space-4); border-block-start: 1px solid var(--border); }
@@ -177,14 +177,14 @@ const missing = computed(() => onboarding.error.value?.status === 404);
     width: 26px;
     height: 26px;
     font-size: var(--type-1);
-    font-weight: 500;
+    font-weight: var(--weight-word);
     border: 1.5px solid var(--border-control);
     border-radius: var(--corner-pill);
 }
 .rail__mark--done { color: var(--text-on-brand); background: var(--brand-fill); border-color: var(--brand-fill); }
 .rail__mark--later { border-style: dashed; }
 .rail__one--on .rail__mark { border-color: var(--brand-ink); }
-.rail__name { font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); }
+.rail__name { font-size: var(--type-1); font-weight: var(--weight-word); line-height: var(--leading-body); }
 .rail__state { display: block; font-size: var(--type-0); font-weight: 400; color: var(--text-muted); }
 @media (min-width: 900px) {
     .entering { grid-template-columns: 17rem minmax(0, 1fr); gap: var(--space-6); }

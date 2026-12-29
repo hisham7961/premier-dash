@@ -11,7 +11,7 @@ import ActDialog from '../../components/legal/ActDialog.vue';
 import ChoiceList from '../../components/legal/guardrails/ChoiceList.vue';
 import DataTable from '../../components/DataTable.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
-import PageSection from '../../components/PageSection.vue';
+import Paper from '../../components/legal/Paper.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import UiButton from '../../components/UiButton.vue';
@@ -141,7 +141,7 @@ async function end() {
 
     <StateBlock v-if="resource.error.value?.status === 404" state="empty" :title="t('legal.access.notHere')" :body="t('legal.access.notHereBody')" :retryable="false" />
     <ResourceState v-else :resource="resource" :rows="6">
-      <PageSection :title="t('legal.access.byName')" framed>
+      <Paper :title="t('legal.access.byName')" framed>
         <DataTable :columns="byNameColumns" :rows="standing" :empty-text="t('legal.access.nobodyByName')">
           <template #cell-person="{ row }">
             <span class="name"><bdi>{{ nameOf(row.person) }}</bdi></span>
@@ -153,9 +153,9 @@ async function end() {
           <template #cell-until="{ row }"><bdi>{{ row.expires_at ? formatDate(row.expires_at, locale) : t('legal.access.noEnd') }}</bdi></template>
           <template #cell-act="{ row }"><UiButton size="sm" variant="secondary" @click="askToEnd(row)">{{ t('legal.access.takeBack') }}</UiButton></template>
         </DataTable>
-      </PageSection>
+      </Paper>
 
-      <PageSection :title="t('legal.access.others')" :subtitle="t('legal.access.othersBody')">
+      <Paper :title="t('legal.access.others')" :subtitle="t('legal.access.othersBody')">
         <div class="framed">
           <DataTable :columns="otherColumns" :rows="others">
             <template #cell-through="{ row }"><bdi>{{ row.through }}</bdi></template>
@@ -163,7 +163,7 @@ async function end() {
           </DataTable>
         </div>
         <p v-if="access.companies_not_named > 0" class="note">{{ tn('legal.access.notNamed', access.companies_not_named) }}</p>
-      </PageSection>
+      </Paper>
 
       <details v-if="over.length > 0" class="over">
         <summary>{{ tn('legal.access.endedCount', over.length) }}</summary>
@@ -227,11 +227,11 @@ async function end() {
 </template>
 
 <style scoped>
-.name { font-weight: 500; color: var(--text); }
+.name { font-weight: var(--weight-word); color: var(--text); }
 .under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
 .cell { display: inline-block; }
 .note { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.over summary { width: fit-content; padding-block: var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); cursor: pointer; }
+.over summary { width: fit-content; padding-block: var(--space-1); font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-muted); cursor: pointer; }
 .over summary:hover { color: var(--text); }
 .over .framed { margin-block-start: var(--space-2); }
 @media (max-width: 640px) {

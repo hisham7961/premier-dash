@@ -19,8 +19,8 @@ import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
-import PageSection from '../../components/PageSection.vue';
 import PairRows from '../../components/legal/crossBorder/PairRows.vue';
+import Paper from '../../components/legal/Paper.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import UiButton from '../../components/UiButton.vue';
@@ -116,14 +116,14 @@ const notes = computed(() => [
       </LeadFigure>
 
       <NothingYet v-if="flows.length === 0 && lead.state === 'ok'" :text="t(open ? 'legal.crossBorder.ledger.nobody' : 'legal.crossBorder.ledger.nobodyHere')" />
-      <PageSection v-if="flows.length > 0" :title="t(open ? 'legal.crossBorder.ledger.sideBySide' : 'legal.crossBorder.ledger.oneSide')" framed>
+      <Paper v-if="flows.length > 0" :title="t(open ? 'legal.crossBorder.ledger.sideBySide' : 'legal.crossBorder.ledger.oneSide')" framed>
         <LedgerTable :flows="flows" :open="open" :withheld="ledgers.data.value.meta.amounts_withheld" />
-      </PageSection>
+      </Paper>
       <ListNotes :notes="notes" />
 
-      <PageSection v-if="wrong.length > 0" :title="t('legal.crossBorder.ledger.toLookAt')">
+      <Paper v-if="wrong.length > 0" :title="t('legal.crossBorder.ledger.toLookAt')">
         <PairRows :rows="wrong" :open="open" :may-pair="mayPair" :among="entries" @pair="(row, ends) => acts.pair({ id }, row, ends)" @unpair="(row) => acts.unpair({ id }, row)" />
-      </PageSection>
+      </Paper>
       <details v-if="right.length > 0" class="agree">
         <summary>{{ isolateFigures(tn(open ? 'legal.crossBorder.ledger.matched' : 'legal.crossBorder.ledger.is', right.length)) }}</summary>
         <PairRows :rows="right" :open="open" :may-pair="mayPair" @unpair="(row) => acts.unpair({ id }, row)" />
@@ -136,7 +136,7 @@ const notes = computed(() => [
 
     <ResourceState v-if="ledgers.error.value?.status !== 404" :resource="register" :rows="3">
       <template v-if="party">
-        <PageSection :title="t('legal.crossBorder.party.facts')" :subtitle="t('legal.crossBorder.party.factsNote')">
+        <Paper :title="t('legal.crossBorder.party.facts')" :subtitle="t('legal.crossBorder.party.factsNote')">
           <template #actions>
             <UiButton v-if="mayWrite && facts.length > 0" size="sm" @click="acts.learn(party)">{{ t('legal.crossBorder.party.addFact') }}</UiButton>
           </template>
@@ -146,14 +146,14 @@ const notes = computed(() => [
           <NothingYet v-else :text="t('legal.crossBorder.party.noFacts')">
             <UiButton v-if="mayWrite" size="sm" @click="acts.learn(party)">{{ t('legal.crossBorder.party.addFact') }}</UiButton>
           </NothingYet>
-        </PageSection>
+        </Paper>
 
-        <PageSection :title="t('legal.crossBorder.party.declaration')">
+        <Paper :title="t('legal.crossBorder.party.declaration')">
           <template #actions>
             <UiButton v-if="mayWrite" size="sm" :loading="opening === 'party'" @click="acts.declare(party)">{{ t('legal.crossBorder.party.correct') }}</UiButton>
           </template>
           <BoxedRegion><DatedRecords :records="declaration" :may-write="mayWrite" @confirm="acts.confirm" @end="acts.end" /></BoxedRegion>
-        </PageSection>
+        </Paper>
       </template>
     </ResourceState>
 
@@ -163,6 +163,6 @@ const notes = computed(() => [
 
 <style scoped>
 .scope { margin: 0 0 var(--space-2); }
-.agree > summary { padding-block: var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); cursor: pointer; }
+.agree > summary { padding-block: var(--space-2); font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-muted); cursor: pointer; }
 .agree > summary:hover { color: var(--text); }
 </style>

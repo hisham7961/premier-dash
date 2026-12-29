@@ -10,7 +10,7 @@
 import FirstFew from '../../../components/FirstFew.vue';
 import { computed, ref } from 'vue';
 import ActForm from '../ActForm.vue';
-import PageSection from '../../PageSection.vue';
+import Paper from '../Paper.vue';
 import ResourceState from '../../ResourceState.vue';
 import RowList from '../RowList.vue';
 import UiButton from '../../UiButton.vue';
@@ -101,7 +101,7 @@ const send = ({ on, where: _, estimates, ...about }) => store.decide(changing.va
 </script>
 
 <template>
-  <PageSection id="parts" :title="t('legal.switches.title')" :subtitle="t('legal.switches.intro')">
+  <Paper id="parts" :title="t('legal.switches.title')" :subtitle="t('legal.switches.intro')">
     <ResourceState :resource="store.resource" :rows="6">
       <FirstFew v-slot="{ rows: shown }" :rows="rows" :most="8">
       <RowList :rows="shown">
@@ -126,12 +126,12 @@ const send = ({ on, where: _, estimates, ...about }) => store.decide(changing.va
     >
       <template #after><ResourceState v-if="stays.state.value !== 'idle'" :resource="stays" :rows="3"><WhatStaysOwed :answer="stays.data.value.data" /></ResourceState></template>
     </ActForm>
-  </PageSection>
+  </Paper>
   <WaitingChanges :changes="waiting" @changed="store.changed()" />
 </template>
 
 <style scoped>
-.always { margin: var(--space-4) 0 var(--space-1); font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); }
+.always { margin: var(--space-4) 0 var(--space-1); font-size: var(--type-1); font-weight: var(--weight-word); line-height: var(--leading-body); }
 .names { margin: 0; padding-inline-start: 1.2em; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
 @media (min-width: 900px) { .names { columns: 2; column-gap: var(--space-6); } .names li { break-inside: avoid; } }
 </style>

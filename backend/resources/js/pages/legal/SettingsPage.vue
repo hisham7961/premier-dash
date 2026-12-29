@@ -11,7 +11,7 @@ import { computed, ref, watch } from 'vue';
 import HowOften from '../../components/legal/settings/HowOften.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NeededFromOutside from '../../components/legal/settings/NeededFromOutside.vue';
-import PageSection from '../../components/PageSection.vue';
+import Paper from '../../components/legal/Paper.vue';
 import PartsOfTheCenter from '../../components/legal/settings/PartsOfTheCenter.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
 import ResourceState from '../../components/ResourceState.vue';
@@ -77,13 +77,13 @@ function leaveIt() {
       <template v-if="chosen">
         <TwoPeople :decisions="now.decisions" :chosen="chosen.two" @choose="chosen.two = $event" />
         <HowOften :subjects="now.subjects" :cadences="now.cadences" :chosen="chosen.often" @choose="chosen.often = $event" />
-        <PageSection :title="t('legal.centre.research')" :subtitle="t('legal.centre.researchIntro')">
+        <Paper :title="t('legal.centre.research')" :subtitle="t('legal.centre.researchIntro')">
           <div class="research">
             <UiSwitch v-model="chosen.research" :disabled="!now.paid_research.on && !now.paid_research.could_be_turned_on" :label="t('legal.centre.researchOn')" />
             <p v-if="now.paid_research.answered_for_by">{{ isolateFigures(t('legal.centre.answersFor', { name: asWritten(now.paid_research.answered_for_by.name) })) }}</p>
             <p v-else-if="!now.paid_research.could_be_turned_on">{{ t('legal.centre.needs') }}</p>
           </div>
-        </PageSection>
+        </Paper>
 
         <div v-if="changed.count > 0" class="save" role="region" :aria-label="t('legal.centre.saving')">
           <RefusalNote :reasons="refusals" />
@@ -105,5 +105,5 @@ function leaveIt() {
 .research p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .save { position: sticky; inset-block-end: 12px; z-index: 5; display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4); background: var(--surface); border: 1px solid var(--border-control); border-radius: var(--radius-lg); }
 .save__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.save__row p { flex: 1 1 10rem; margin: 0; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); }
+.save__row p { flex: 1 1 10rem; margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); line-height: var(--leading-body); }
 </style>

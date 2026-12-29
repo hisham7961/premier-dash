@@ -16,7 +16,7 @@ import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import LinkOnce from '../../components/legal/LinkOnce.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
-import PageSection from '../../components/PageSection.vue';
+import Paper from '../../components/legal/Paper.vue';
 import PutInDialog from '../../components/legal/rooms/PutInDialog.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
@@ -224,7 +224,7 @@ const looking = ref(false);
         <FactList :facts="facts" />
       </StandingLead>
 
-      <PageSection :title="t('legal.room.papers')" :subtitle="isReleased && unreleased.length > 0 ? t('legal.room.paper.someWait') : null">
+      <Paper :title="t('legal.room.papers')" :subtitle="isReleased && unreleased.length > 0 ? t('legal.room.paper.someWait') : null">
         <template #actions>
           <UiButton v-if="live" size="sm" variant="secondary" @click="putting = true">{{ t('legal.room.paper.putIn') }}</UiButton>
         </template>
@@ -235,9 +235,9 @@ const looking = ref(false);
           </template>
         </RoomPapers>
         <RefusalNote :reasons="act.refusals.value" />
-      </PageSection>
+      </Paper>
 
-      <PageSection :title="t('legal.room.links')">
+      <Paper :title="t('legal.room.links')">
         <div class="links">
           <!-- Read before a link is made, so it stands above the button that makes one. -->
           <AlertBanner v-if="live" tone="warning" :title="t('legal.room.limits')" :body="isolateFigures(inLocale(meta.limits, 'text', locale))" />
@@ -249,7 +249,7 @@ const looking = ref(false);
             </template>
           </RowList>
         </div>
-      </PageSection>
+      </Paper>
 
       <details class="more">
         <summary>{{ t('legal.room.proof.title') }}</summary>
@@ -280,6 +280,6 @@ const looking = ref(false);
 .soon:empty { display: none; }
 .links { display: grid; gap: var(--space-3); }
 .links > .btn { justify-self: start; }
-.more summary { width: fit-content; padding-block: var(--space-1); font-size: var(--type-2); font-weight: 500; color: var(--text); cursor: pointer; }
+.more summary { width: fit-content; padding-block: var(--space-1); font-size: var(--type-2); font-weight: var(--weight-word); color: var(--text); cursor: pointer; }
 .more[open] summary { margin-block-end: var(--space-2); }
 </style>

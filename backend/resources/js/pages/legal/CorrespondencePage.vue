@@ -18,7 +18,7 @@ import LetterDialog from '../../components/legal/letters/LetterDialog.vue';
 import LetterRows from '../../components/legal/letters/LetterRows.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import MailboxPanel from '../../components/legal/letters/MailboxPanel.vue';
-import PageSection from '../../components/PageSection.vue';
+import Paper from '../../components/legal/Paper.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import SearchField from '../../components/legal/SearchField.vue';
 import StateBlock from '../../components/StateBlock.vue';
@@ -207,7 +207,7 @@ function added(letter) {
       :title="auth.isFromOutside ? null : t('legal.letter.emptyTitle')"
       :body="t(auth.isFromOutside ? 'legal.portal.assigned.none' : 'legal.letter.emptyBody')"
     />
-    <PageSection v-else :title="heading" framed>
+    <Paper v-else :title="heading" framed>
       <template #actions>
         <router-link v-if="narrowed" :to="list.address({}, { alone: true })" class="all">{{ t('legal.letter.showAll') }}</router-link>
       </template>
@@ -215,7 +215,7 @@ function added(letter) {
         <StateBlock v-if="rows.length === 0" state="empty" :title="t('legal.letter.noMatchTitle')" :body="t(auth.isFromOutside && !narrowed ? 'legal.portal.assigned.none' : 'legal.letter.noMatchBody')" />
         <LetterRows v-else :rows="rows" :several="every" />
       </ResourceState>
-    </PageSection>
+    </Paper>
 
     <div v-if="resource.isReady.value">
       <TablePager v-if="meta?.last_page > 1" :meta="meta" @page="list.set({ page: $event })" @per-page="list.set({ per_page: $event })" />
@@ -228,7 +228,7 @@ function added(letter) {
 </template>
 
 <style scoped>
-.all { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.all { font-size: var(--type-1); font-weight: var(--weight-word); color: var(--brand-ink); text-decoration-line: underline; }
 .line { margin: 0; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
-.next { font-size: var(--type-2); font-weight: 500; color: var(--brand-ink); }
+.next { font-size: var(--type-2); font-weight: var(--weight-word); color: var(--brand-ink); }
 </style>

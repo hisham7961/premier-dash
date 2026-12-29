@@ -17,7 +17,7 @@ import HoldingBar from '../../components/legal/entity/HoldingBar.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import OpeningRows from '../../components/legal/OpeningRows.vue';
-import PageSection from '../../components/PageSection.vue';
+import Paper from '../../components/legal/Paper.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import UiField from '../../components/UiField.vue';
@@ -143,11 +143,11 @@ const title = computed(() => (company.value ? nameOf(it.value ?? company.value, 
       <StateBlock v-if="isToCome" state="empty" :title="t('legal.onADay.notYet')" :body="t('legal.onADay.notYetBody')" :retryable="false" />
 
       <ResourceState v-else-if="day === null" :resource="life" :rows="2">
-        <PageSection v-if="turningDays.length > 0" :title="t('legal.onADay.turning')">
+        <Paper v-if="turningDays.length > 0" :title="t('legal.onADay.turning')">
           <ul class="turning">
             <li v-for="on in turningDays" :key="on"><router-link :to="{ name: 'legal.entity-day', params: { entity: entityId, day: on } }">{{ formatDate(on, locale) }}</router-link></li>
           </ul>
-        </PageSection>
+        </Paper>
       </ResourceState>
 
       <ResourceState v-else-if="isShown" :resource="held" :rows="8">
@@ -155,12 +155,12 @@ const title = computed(() => (company.value ? nameOf(it.value ?? company.value, 
           <template v-if="it">
             <p v-if="notThere" class="day__gone">{{ isolateFigures(notThere) }}</p>
 
-            <PageSection :title="t('legal.onADay.sections.identity')">
+            <Paper :title="t('legal.onADay.sections.identity')">
               <div class="box"><FactList :facts="whoItWas" /></div>
               <OpeningRows v-if="partsOf('identity').length > 0" v-slot="{ row }" :rows="partsOf('identity')" class="after"><FactList :facts="row.facts" /></OpeningRows>
-            </PageSection>
+            </Paper>
 
-            <PageSection :title="t('legal.onADay.sections.ownership')">
+            <Paper :title="t('legal.onADay.sections.ownership')">
               <ResourceState :resource="ownership" :rows="3">
                 <template v-if="register">
                   <div class="box">
@@ -186,22 +186,22 @@ const title = computed(() => (company.value ? nameOf(it.value ?? company.value, 
                   </template>
                 </template>
               </ResourceState>
-            </PageSection>
+            </Paper>
 
-            <PageSection :title="t('legal.onADay.sections.signing')"><AuthorityRows :day="day" /></PageSection>
+            <Paper :title="t('legal.onADay.sections.signing')"><AuthorityRows :day="day" /></Paper>
 
-            <PageSection :title="t('legal.onADay.sections.capital')">
+            <Paper :title="t('legal.onADay.sections.capital')">
               <ResourceState :resource="capital" :rows="2">
                 <OpeningRows v-if="capitalRows.length > 0" v-slot="{ row }" :rows="capitalRows"><FactList :facts="row.facts" /></OpeningRows>
                 <p v-else class="nothing">{{ t('legal.onADay.noCapital') }}</p>
               </ResourceState>
-            </PageSection>
+            </Paper>
 
             <template v-for="part in PARTS" :key="part">
-              <PageSection v-if="partsOf(part).length > 0 || (part === 'tax' && year)" :title="t(`legal.onADay.sections.${part}`)">
+              <Paper v-if="partsOf(part).length > 0 || (part === 'tax' && year)" :title="t(`legal.onADay.sections.${part}`)">
                 <FirstFew v-if="partsOf(part).length > 0" v-slot="{ rows }" :rows="partsOf(part)" :most="6"><OpeningRows v-slot="{ row }" :rows="rows"><FactList :facts="row.facts" /></OpeningRows></FirstFew>
                 <p v-if="part === 'tax' && year" class="year">{{ isolateFigures(year) }}</p>
-              </PageSection>
+              </Paper>
             </template>
 
             <ListNotes :notes="[
@@ -229,18 +229,18 @@ const title = computed(() => (company.value ? nameOf(it.value ?? company.value, 
     border-radius: var(--radius-lg);
 }
 .day--shown { position: sticky; inset-block-start: 64px; z-index: 4; border-color: var(--warning-text); }
-.day__says { flex: 1 1 20rem; margin: 0; align-self: center; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
+.day__says { flex: 1 1 20rem; margin: 0; align-self: center; font-size: var(--type-1); font-weight: var(--weight-word); line-height: var(--leading-body); color: var(--text); }
 .day__field { flex: none; }
-.day__today { align-self: center; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.day__today { align-self: center; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--brand-ink); text-decoration-line: underline; }
 .day__gone { margin: 0; padding: var(--space-3) var(--space-4); background: var(--warning-tint); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .box { padding: var(--space-2) var(--space-4) var(--space-3); background: var(--surface); border-radius: var(--radius-lg); }
 .after { margin-block-start: var(--space-2); }
-.within { margin: var(--space-4) 0 var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.within { margin: var(--space-4) 0 var(--space-2); font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text); }
 .says { margin: 0; padding-block: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.nothing { margin: 0; padding: var(--space-3) var(--space-4); border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.nothing { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .year { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .turning { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); }
-.turning a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.turning a { font-weight: var(--weight-word); color: var(--brand-ink); text-decoration-line: underline; }
 .lines { margin: 0; padding: var(--space-1) var(--space-4); list-style: none; background: var(--surface); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); }
 .lines li { display: flex; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-2); }
 .lines li + li { border-block-start: 1px solid var(--border); }

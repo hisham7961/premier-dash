@@ -11,7 +11,7 @@ import { useRouter } from 'vue-router';
 import AlertBanner from '../../components/AlertBanner.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
-import PageSection from '../../components/PageSection.vue';
+import Paper from '../../components/legal/Paper.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
 import StateBlock from '../../components/StateBlock.vue';
@@ -122,15 +122,15 @@ async function make() {
         <AlertBanner tone="info" :title="t('legal.redaction.means')" :body="inLocale(meta.means, 'text', locale)" />
         <AlertBanner v-if="meta.recognised" :title="t('legal.document.file.recognised')" :body="inLocale(meta.recognised, 'text', locale)" />
         <div class="columns">
-          <PageSection :title="t('legal.redaction.words')" :subtitle="howMany">
+          <Paper :title="t('legal.redaction.words')" :subtitle="howMany">
             <template #actions>
               <label class="as"><input v-model="asCopied" type="checkbox" /> {{ t('legal.redaction.asCopied') }}</label>
             </template>
             <div ref="sheet" class="sheet more-behind" dir="auto" tabindex="0" :aria-label="t('legal.redaction.words')"><template v-for="(piece, index) in shown" :key="index"><del v-if="piece.out && !asCopied">{{ piece.text }}</del><span v-else-if="piece.out" class="mark" :aria-label="t('legal.redaction.removed')">{{ MARK }}</span><template v-else>{{ piece.text }}</template></template></div>
-          </PageSection>
+          </Paper>
 
           <div class="column">
-            <PageSection :title="t('legal.redaction.choose')">
+            <Paper :title="t('legal.redaction.choose')">
               <div class="choose">
                 <UiField :label="t('legal.redaction.kind')" for-id="passage-kind">
                   <UiSelect id="passage-kind" v-model="kind" :options="kinds" />
@@ -158,9 +158,9 @@ async function make() {
                   </div>
                 </li>
               </ul>
-            </PageSection>
+            </Paper>
 
-            <PageSection :title="t('legal.redaction.finish')">
+            <Paper :title="t('legal.redaction.finish')">
               <form class="finish" @submit.prevent="make">
                 <UiField :label="t('legal.redaction.reason')" for-id="redaction-reason" required :hint="t('legal.redaction.reasonHint')">
                   <UiTextArea id="redaction-reason" v-model="reason" :rows="2" />
@@ -170,7 +170,7 @@ async function make() {
                 <RefusalNote :reasons="stillSaid ? [t('legal.redaction.stillSaid')] : refusals" />
                 <UiButton type="submit" variant="primary" :loading="busy" :disabled="passages.length === 0 || reason.trim() === '' || stillSaid">{{ t('legal.redaction.make') }}</UiButton>
               </form>
-            </PageSection>
+            </Paper>
           </div>
         </div>
       </template>
@@ -209,7 +209,7 @@ async function make() {
 .passages { margin: var(--space-3) 0 0; padding: 0 var(--space-4); list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
 .passages li { padding-block: var(--space-3); }
 .passages li + li { border-block-start: 1px solid var(--border); }
-.passages__text { margin: 0; font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); overflow-wrap: anywhere; }
+.passages__text { margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); line-height: var(--leading-body); overflow-wrap: anywhere; }
 .passages__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block-start: var(--space-2); }
 .passages__row > :first-child { flex: 1 1 10rem; min-width: 0; }
 @media (max-width: 1099px) {

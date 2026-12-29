@@ -19,7 +19,7 @@ import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import MoneyText from '../../components/MoneyText.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
-import PageSection from '../../components/PageSection.vue';
+import Paper from '../../components/legal/Paper.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import StandingLead from '../../components/legal/StandingLead.vue';
 import UiButton from '../../components/UiButton.vue';
@@ -123,7 +123,7 @@ const notes = computed(() => [
         <FactList :facts="facts" />
       </StandingLead>
 
-      <PageSection :title="word('workedOut')" :subtitle="worked.total.basis ? isolateFigures(inLocale(worked.total, 'basis', locale)) : null">
+      <Paper :title="word('workedOut')" :subtitle="worked.total.basis ? isolateFigures(inLocale(worked.total, 'basis', locale)) : null">
         <div class="parts">
           <FigureStrip :figures="figures" />
           <div v-if="steps.rows.length > 0" class="framed">
@@ -135,17 +135,17 @@ const notes = computed(() => [
             </DataTable>
           </div>
         </div>
-      </PageSection>
+      </Paper>
       <ListNotes :notes="notes" />
 
-      <PageSection :title="word('evidence')" :subtitle="word('evidenceNote')" framed>
+      <Paper :title="word('evidence')" :subtitle="word('evidenceNote')" framed>
         <template #actions>
           <UiButton v-if="mayWrite" size="sm" :loading="opening === 'attach'" @click="acts.attach(one, period)">{{ word('attach') }}</UiButton>
         </template>
         <EvidenceTable :evidence="one.evidence" :missing="one.missing" :may-write="mayWrite" @detach="(paper) => acts.detach(one, paper)" />
-      </PageSection>
+      </Paper>
 
-      <PageSection v-if="one.may_enter.length > 0" :title="word('entries')" :framed="one.entries.length > 0">
+      <Paper v-if="one.may_enter.length > 0" :title="word('entries')" :framed="one.entries.length > 0">
         <template #actions>
           <UiButton v-if="mayWrite && one.entries.length > 0" size="sm" :loading="opening === 'enter'" @click="acts.enter(one)">{{ word('enter') }}</UiButton>
         </template>
@@ -174,9 +174,9 @@ const notes = computed(() => [
         <NothingYet v-else :text="word('noEntries')">
           <UiButton v-if="mayWrite" size="sm" :loading="opening === 'enter'" @click="acts.enter(one)">{{ word('enter') }}</UiButton>
         </NothingYet>
-      </PageSection>
+      </Paper>
 
-      <PageSection v-if="PAID_UNDER.includes(one.kind)" :title="t('legal.crossBorder.withhold.title')">
+      <Paper v-if="PAID_UNDER.includes(one.kind)" :title="t('legal.crossBorder.withhold.title')">
         <template #actions>
           <UiButton v-if="mayWorkOut && one.withholding" size="sm" @click="acts.withhold(one, period)">{{ t('legal.crossBorder.withhold.workAgain') }}</UiButton>
         </template>
@@ -184,9 +184,9 @@ const notes = computed(() => [
         <NothingYet v-else :text="t('legal.crossBorder.withhold.never')">
           <UiButton v-if="mayWorkOut" size="sm" @click="acts.withhold(one, period)">{{ t('legal.crossBorder.withhold.work') }}</UiButton>
         </NothingYet>
-      </PageSection>
+      </Paper>
 
-      <PageSection v-if="one.kind !== 'dividend'" :title="word('workpaper')">
+      <Paper v-if="one.kind !== 'dividend'" :title="word('workpaper')">
         <p class="file">
           <router-link v-if="one.workpaper" :to="`/legal/cross-border/transfer-pricing/${one.workpaper.id}`">
             {{ isolateFigures(t('legal.crossBorder.pricing.version', { n: one.workpaper.version })) }}
@@ -194,7 +194,7 @@ const notes = computed(() => [
           <template v-if="one.workpaper">{{ t(`legal.crossBorder.pricing.state.${one.workpaper.state}`) }}</template>
           <template v-else>{{ word('noWorkpaper') }} <router-link to="/legal/cross-border/transfer-pricing">{{ t('legal.crossBorder.tabs.pricing') }}</router-link></template>
         </p>
-      </PageSection>
+      </Paper>
     </RecordState>
 
     <LegalDialog :dialog="dialog" />
@@ -207,7 +207,7 @@ const notes = computed(() => [
 .shares { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .shares li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-3); }
 .file { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.file a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.file a { font-weight: var(--weight-word); color: var(--brand-ink); text-decoration-line: underline; }
 @media (min-width: 641px) {
     .framed {
         overflow: hidden;

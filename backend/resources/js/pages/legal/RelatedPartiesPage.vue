@@ -19,7 +19,7 @@ import LinkRows from '../../components/legal/crossBorder/LinkRows.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import MoneyText from '../../components/MoneyText.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
-import PageSection from '../../components/PageSection.vue';
+import Paper from '../../components/legal/Paper.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import TablePager from '../../components/TablePager.vue';
@@ -117,7 +117,7 @@ const notes = computed(() => [
         </template>
       </LeadFigure>
 
-      <PageSection :title="t('legal.crossBorder.party.register')" :framed="parties.length > 0">
+      <Paper :title="t('legal.crossBorder.party.register')" :framed="parties.length > 0">
         <DataTable v-if="parties.length > 0" :columns="columns" :rows="parties" :row-to="(row) => `/legal/cross-border/related-parties/${row.id}`">
           <template #cell-name="{ row }">
             <router-link :to="`/legal/cross-border/related-parties/${row.id}`" class="record" @click.stop><bdi>{{ nameOf(row) }}</bdi></router-link>
@@ -144,23 +144,23 @@ const notes = computed(() => [
         <NothingYet v-else :text="t('legal.crossBorder.party.none')">
           <UiButton v-if="mayWrite" size="sm" :loading="opening === 'party'" @click="acts.declare()">{{ t('legal.crossBorder.party.declare') }}</UiButton>
         </NothingYet>
-      </PageSection>
+      </Paper>
 
-      <PageSection v-if="meta.proposals.length > 0" :title="t('legal.crossBorder.supply.proposals')" :subtitle="t('legal.crossBorder.supply.proposalsNote')">
+      <Paper v-if="meta.proposals.length > 0" :title="t('legal.crossBorder.supply.proposals')" :subtitle="t('legal.crossBorder.supply.proposalsNote')">
         <BoxedRegion><DatedRecords :records="meta.proposals.map(proposal)" :may-write="mayWrite" proposed @confirm="acts.confirm" @end="acts.refuse" /></BoxedRegion>
-      </PageSection>
+      </Paper>
     </ResourceState>
 
-    <PageSection :title="t('legal.crossBorder.link.title')" :subtitle="inLocale(links.data.value?.meta, 'note', locale)">
+    <Paper :title="t('legal.crossBorder.link.title')" :subtitle="inLocale(links.data.value?.meta, 'note', locale)">
       <template #actions>
         <UiButton v-if="mayWrite && links.data.value?.data.length > 0" size="sm" :loading="opening === 'link'" @click="acts.askLink()">{{ t('legal.crossBorder.link.ask') }}</UiButton>
       </template>
       <ResourceState :resource="links" :rows="2">
         <LinkRows :links="links.data.value.data" :acts="acts" :may-ask="mayWrite" :may-approve="auth.can('legal.approve_actions')" :opening="opening === 'link'" />
       </ResourceState>
-    </PageSection>
+    </Paper>
 
-    <PageSection v-if="parties.length > 0" :title="t('legal.crossBorder.party.transactions')" :subtitle="bookless ? null : inLocale(done.data.value?.meta, 'note', locale)">
+    <Paper v-if="parties.length > 0" :title="t('legal.crossBorder.party.transactions')" :subtitle="bookless ? null : inLocale(done.data.value?.meta, 'note', locale)">
       <NothingYet v-if="bookless" :text="unavailableText(bookless, t, locale)">
         <router-link to="/legal/cross-border/agreements" class="go">{{ t('legal.crossBorder.agreement.record') }}</router-link>
       </NothingYet>
@@ -192,7 +192,7 @@ const notes = computed(() => [
         <TablePager v-if="done.data.value.meta.total > 0" :meta="done.data.value.meta" @page="setPage" @per-page="setPerPage" />
         <ListNotes :notes="notes" />
       </ResourceState>
-    </PageSection>
+    </Paper>
 
     <LegalDialog :dialog="dialog" />
   </LegalPage>
@@ -202,10 +202,10 @@ const notes = computed(() => [
 .scope { margin: 0 0 var(--space-2); }
 .declare { margin-block-start: var(--space-3); }
 .filters { margin-block-end: var(--space-3); }
-.record { color: var(--text); font-weight: 500; text-decoration: none; }
+.record { color: var(--text); font-weight: var(--weight-word); text-decoration: none; }
 a.record:hover { color: var(--brand-ink); text-decoration: underline; }
 .under { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
-.go { color: var(--brand-ink); text-decoration-line: underline; font-size: var(--type-1); font-weight: 500; }
+.go { color: var(--brand-ink); text-decoration-line: underline; font-size: var(--type-1); font-weight: var(--weight-word); }
 .dealings { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .dealings li { display: grid; grid-template-columns: 5rem auto; justify-content: start; align-items: baseline; gap: var(--space-2); }
 @media (min-width: 641px) {

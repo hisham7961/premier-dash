@@ -96,5 +96,5 @@ const belongs = computed(() => {
 .belongs > div:last-child { border-block-end: 0; }
 .belongs dt { color: var(--text-muted); }
 .belongs dd { margin: 0; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
-.belongs a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.belongs a { font-weight: var(--weight-word); color: var(--brand-ink); text-decoration-line: underline; }
 </style>

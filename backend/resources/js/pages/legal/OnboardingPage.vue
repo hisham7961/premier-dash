@@ -10,7 +10,7 @@ import { useRouter } from 'vue-router';
 import AlikeCompanies from '../../components/legal/entity/AlikeCompanies.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import OnboardingList from '../../components/legal/entity/OnboardingList.vue';
-import PageSection from '../../components/PageSection.vue';
+import Paper from '../../components/legal/Paper.vue';
 import PlainForm from '../../components/legal/PlainForm.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import { countryOptions } from '../../lib/countries.js';
@@ -81,7 +81,7 @@ function use(id) {
     <ResourceState :resource="start" :rows="6">
       <OnboardingList :answer="start.data.value" />
 
-      <PageSection :title="t('legal.onboarding.how')">
+      <Paper :title="t('legal.onboarding.how')">
         <div class="ways" role="radiogroup" :aria-label="t('legal.onboarding.how')">
           <label v-for="one in ways" :key="one.key" class="ways__one" :class="{ 'ways__one--on': one.key === way }">
             <input type="radio" name="way-in" :value="one.key" :checked="one.key === way" :disabled="one.key === 'in_odoo' && companies.length === 0" @change="chosen = one.key" />
@@ -91,18 +91,18 @@ function use(id) {
             </span>
           </label>
         </div>
-      </PageSection>
+      </Paper>
 
-      <PageSection v-if="way === 'in_odoo'" :title="t('legal.onboarding.which')">
+      <Paper v-if="way === 'in_odoo'" :title="t('legal.onboarding.which')">
         <div class="ways" role="radiogroup" :aria-label="t('legal.onboarding.which')">
           <label v-for="one in companies" :key="one.id" class="ways__one" :class="{ 'ways__one--on': String(one.id) === company }">
             <input v-model="company" type="radio" name="odoo-company" :value="String(one.id)" />
             <span class="ways__name"><bdi>{{ one.name }}</bdi></span>
           </label>
         </div>
-      </PageSection>
+      </Paper>
 
-      <PageSection v-if="isReady" :title="t('legal.onboarding.who')">
+      <Paper v-if="isReady" :title="t('legal.onboarding.who')">
         <PlainForm
           :action="t(alike.found.length > 0 ? 'legal.onboarding.alike.another' : 'legal.onboarding.begin')"
           :fields="fields"
@@ -113,7 +113,7 @@ function use(id) {
         >
           <template v-if="alike.found.length > 0" #before-sending><AlikeCompanies :found="alike.found" @use="use" /></template>
         </PlainForm>
-      </PageSection>
+      </Paper>
     </ResourceState>
   </LegalPage>
 </template>
@@ -127,6 +127,6 @@ function use(id) {
 .ways__one:has(input:disabled) { cursor: default; }
 .ways__one:has(input:disabled) .ways__name { color: var(--text-muted); }
 .ways__one input { width: 18px; height: 18px; margin: var(--space-1) 0 0; accent-color: var(--brand-500); }
-.ways__name { display: block; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
+.ways__name { display: block; font-size: var(--type-2); font-weight: var(--weight-word); line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
 .ways__text { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

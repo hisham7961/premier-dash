@@ -7,7 +7,7 @@
  */
 import { computed } from 'vue';
 import LegalDialog from '../LegalDialog.vue';
-import PageSection from '../../PageSection.vue';
+import Paper from '../Paper.vue';
 import RowList from '../RowList.vue';
 import UiButton from '../../UiButton.vue';
 import { contractTexts as api } from '../../../api/endpoints.js';
@@ -47,14 +47,14 @@ const mayBegin = computed(() => !props.record.document
 </script>
 
 <template>
-  <PageSection v-if="drafts.length > 0 || mayBegin" :title="t('legal.contractText.itsDraft')">
+  <Paper v-if="drafts.length > 0 || mayBegin" :title="t('legal.contractText.itsDraft')">
     <template v-if="mayBegin" #actions>
       <UiButton size="sm" :loading="dialog.opening.value !== null" @click="draft(entity, { record: record.id })">{{ t('legal.contractText.begin.draft') }}</UiButton>
     </template>
     <RowList v-if="drafts.length > 0" :rows="drafts" />
     <p v-else class="quiet">{{ t('legal.contractText.noDraft') }}</p>
     <LegalDialog :dialog="dialog" />
-  </PageSection>
+  </Paper>
 </template>
 
 <style scoped>

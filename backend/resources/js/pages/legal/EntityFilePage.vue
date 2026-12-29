@@ -16,7 +16,7 @@ import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ModuleTabs from '../../components/legal/ModuleTabs.vue';
 import OpeningRows from '../../components/legal/OpeningRows.vue';
-import PageSection from '../../components/PageSection.vue';
+import Paper from '../../components/legal/Paper.vue';
 import PlainForm from '../../components/legal/PlainForm.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
 import ResourceState from '../../components/ResourceState.vue';
@@ -252,51 +252,51 @@ const ruled = computed(() => asks.value.places.flatMap((place) => place.duties.m
 
         <FileColumns v-if="looked.columns.length > 0" v-model="said" :columns="looked.columns" :asks="asks" :read="readAgain" :is-said-anew="isSaidAnew" />
 
-        <PageSection v-if="wrong.length > 0" :title="t('legal.fromFile.wrong')">
+        <Paper v-if="wrong.length > 0" :title="t('legal.fromFile.wrong')">
           <DataTable :columns="wrongColumns" :rows="wrong">
             <template #cell-column="{ value }"><bdi>{{ value }}</bdi></template>
           </DataTable>
-        </PageSection>
+        </Paper>
 
-        <PageSection v-if="drawn.length > 0" :title="t('legal.fromFile.records')">
+        <Paper v-if="drawn.length > 0" :title="t('legal.fromFile.records')">
           <OpeningRows v-slot="{ row }" :rows="drawn"><FactList :facts="row.facts" /></OpeningRows>
           <p v-if="recorded.length > drawn.length" class="file__more">{{ t('legal.fromFile.first', { n: formatNumber(drawn.length, { locale }), all: formatNumber(recorded.length, { locale }) }) }}</p>
-        </PageSection>
+        </Paper>
       </template>
 
-      <PageSection :title="t(looked || taken ? 'legal.fromFile.another' : 'legal.fromFile.choose')">
+      <Paper :title="t(looked || taken ? 'legal.fromFile.another' : 'legal.fromFile.choose')">
         <PlainForm :action="t('legal.fromFile.look')" :fields="fields" :send="look" :about="`${entityId}-${holds}`" />
-      </PageSection>
+      </Paper>
 
-      <PageSection :title="t('legal.fromFile.needs')" :subtitle="t('legal.fromFile.needsBody')">
+      <Paper :title="t('legal.fromFile.needs')" :subtitle="t('legal.fromFile.needsBody')">
         <ResourceState :resource="needs" :rows="6"><div class="file__columns"><FactList :facts="columnFacts" /></div></ResourceState>
-      </PageSection>
-      <PageSection v-if="asks && holds === 'facts'" :title="t('legal.fromFile.kinds')" :subtitle="t('legal.fromFile.kindsBody')">
+      </Paper>
+      <Paper v-if="asks && holds === 'facts'" :title="t('legal.fromFile.kinds')" :subtitle="t('legal.fromFile.kindsBody')">
         <OpeningRows v-slot="{ row }" :rows="kinds"><FactList :facts="row.facts" /></OpeningRows>
-      </PageSection>
+      </Paper>
       <template v-if="asks && holds === 'evidence'">
-        <PageSection :title="t('legal.fromFile.proofs')">
+        <Paper :title="t('legal.fromFile.proofs')">
           <FactList
             :facts="[
               { key: 'proofs', label: t('legal.fromFile.oneOf', { field: t('legal.duty.evidence.kind') }), value: namesOf(asks.proofs) },
               { key: 'shows', label: t('legal.fromFile.oneOf', { field: t('legal.duty.evidence.shows') }), value: namesOf(asks.shows) },
             ]"
           />
-        </PageSection>
-        <PageSection :title="t('legal.fromFile.duties')" :subtitle="t('legal.fromFile.dutiesBody')">
+        </Paper>
+        <Paper :title="t('legal.fromFile.duties')" :subtitle="t('legal.fromFile.dutiesBody')">
           <DataTable v-if="duties.length > 0" :columns="dutyColumns" :rows="duties" />
           <p v-else class="file__more">{{ t('legal.fromFile.noDuties') }}</p>
           <p v-if="asks.duties_in_all > duties.length" class="file__more">{{ t('legal.fromFile.first', { n: formatNumber(duties.length, { locale }), all: formatNumber(asks.duties_in_all, { locale }) }) }}</p>
-        </PageSection>
+        </Paper>
       </template>
       <template v-if="asks && holds === 'duties'">
-        <PageSection :title="t('legal.fromFile.subjects')"><p class="file__more">{{ namesOf(asks.subjects) }}</p></PageSection>
-        <PageSection :title="t('legal.fromFile.ruled')" :subtitle="t('legal.fromFile.ruledBody')">
+        <Paper :title="t('legal.fromFile.subjects')"><p class="file__more">{{ namesOf(asks.subjects) }}</p></Paper>
+        <Paper :title="t('legal.fromFile.ruled')" :subtitle="t('legal.fromFile.ruledBody')">
           <DataTable v-if="ruled.length > 0" :columns="ruledColumns" :rows="ruled">
             <template #cell-period="{ value }"><bdi data-code>{{ value }}</bdi></template>
           </DataTable>
           <p v-else class="file__more">{{ t('legal.fromFile.noneRuled') }}</p>
-        </PageSection>
+        </Paper>
       </template>
     </CompanyHere>
   </LegalPage>
@@ -305,7 +305,7 @@ const ruled = computed(() => asks.value.places.flatMap((place) => place.duties.m
 <style scoped>
 .file__body { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .file__take { margin-block-start: var(--space-3); }
-.file__links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: var(--space-3) 0 0; font-size: var(--type-1); font-weight: 500; }
+.file__links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: var(--space-3) 0 0; font-size: var(--type-1); font-weight: var(--weight-word); }
 .file__links a { color: var(--brand-ink); text-decoration-line: underline; }
 .file__columns { padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
 .file__more { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }

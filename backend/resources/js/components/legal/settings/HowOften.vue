@@ -2,7 +2,7 @@
 /* How often each subject is looked at, with what it was before anybody changed it. */
 import { computed } from 'vue';
 import FirstFew from '../../FirstFew.vue';
-import PageSection from '../../PageSection.vue';
+import Paper from '../Paper.vue';
 import UiSelect from '../../UiSelect.vue';
 import { said } from '../../../lib/legalDuty.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -24,7 +24,7 @@ const choose = (subject, cadence) => emit('choose', { ...props.chosen, [subject]
 </script>
 
 <template>
-  <PageSection id="often" :title="t('legal.centre.often')" :subtitle="t('legal.centre.oftenIntro')">
+  <Paper id="often" :title="t('legal.centre.often')" :subtitle="t('legal.centre.oftenIntro')">
     <FirstFew v-slot="{ rows }" :rows="arranged" :most="8"><ul class="list">
       <li v-for="{ subject, default: usual } in rows" :key="subject.code">
         <label :for="`often-${subject.code}`" class="list__what">
@@ -40,7 +40,7 @@ const choose = (subject, cadence) => emit('choose', { ...props.chosen, [subject]
         />
       </li>
     </ul></FirstFew>
-  </PageSection>
+  </Paper>
 </template>
 
 <style scoped>
