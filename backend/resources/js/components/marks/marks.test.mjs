@@ -31,7 +31,7 @@ const MARKS = {
     Units: { percent: '403.2', label: '403%' },
 };
 /** The fills, which are no drawing. */
-const HELPERS = ['Textures'];
+const HELPERS = ['Stretch', 'Textures'];
 const heard = (page) => `${page.plain()} ${[page.root, ...page.every()].map(({ props }) => props?.['aria-label'] ?? '').join(' ')}`;
 
 test('every drawing without a frame is held here', () => {

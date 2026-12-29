@@ -14,7 +14,8 @@
 | `NeedsYou` | what waits, on the one lime of the window; the first can be decided there | `title items nothing grips`; slots `first acts` |
 | `RoundWay` | the round button of a cut corner | `to label`, or `icon` and a press; `on` within a block |
 | `Strip` | three to six figures over a register, a record or a form | `items` |
-| `DotCount` | how many wait: one dot is one thing. `across` is the least in a row; in a wide place more stand beside each other and a dot stays a dot | `count across most hue` |
+| `DotCount` | how many wait: one dot is one thing. `across` is the least in a row; in a wide place more stand beside each other and a dot stays a dot. With `of` they stand among so many, and the others are rings | `count of across most hue` |
+| `marks/Stretch` | one bar in a box its parent gives it: `full` holds, `open` is an estimate or waits, `unknown`, `empty`, and `rest` is what a full one is measured against. For a page's own drawing that needs hatching; a whole chart is one of `CHARTS.md` | `look hue round` |
 | `Story`, `StoryPart` | one paper read from top to foot, its parts hung on a thread | `title note count hue open` |
 | `Wall` | many answers of one weight, no two rows alike | `count`; slot `{ index, wide, tall }` |
 | `ListAndReading`, `enterprise/SplitView` | a list, and the chosen one in full beside it | |
