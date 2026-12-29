@@ -64,7 +64,7 @@ export default {
         searches: 'Searches',
         addresses: 'Addresses that would be read',
         beyond: 'Not read, because this research may read fewer sites',
-        from: '“{text}”: {from}',
+        from: '\u2068“{text}”\u2069: {from}',
         limits: 'At most: {all}.',
         begin: 'Start research',
         begun: 'Research has started.',

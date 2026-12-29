@@ -9,7 +9,7 @@
 import { computed, ref } from 'vue';
 import ActForm from '../ActForm.vue';
 import DataTable from '../../DataTable.vue';
-import PageSection from '../../PageSection.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import ReadWords from './ReadWords.vue';
 import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
@@ -133,8 +133,8 @@ const form = computed(() => {
 </script>
 
 <template>
-  <PageSection :title="t('legal.source.texts')" :subtitle="source.versions.length === 0 ? t('legal.source.textsNone') : null" :framed="source.versions.length > 0">
-    <template v-if="mayKeep" #actions>
+  <SheetPart :title="t('legal.source.texts')" :note="source.versions.length === 0 ? t('legal.source.textsNone') : null" :flush="source.versions.length > 0">
+    <template v-if="mayKeep" #acts>
       <UiButton size="sm" @click="doing = { act: 'record' }">{{ t('legal.source.recordText') }}</UiButton>
     </template>
     <DataTable v-if="source.versions.length > 0" :columns="columns" :rows="source.versions">
@@ -167,14 +167,14 @@ const form = computed(() => {
     </DataTable>
     <ReadWords :text="reading" @close="reading = null" />
     <ActForm v-if="form" open v-bind="form" @close="doing = null" @done="emit('changed')" />
-  </PageSection>
+  </SheetPart>
 </template>
 
 <style scoped>
-.name { font-weight: 500; }
+.name { font-weight: var(--weight-name); }
 .cell { display: inline-block; }
-.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
-a.under { color: var(--brand-ink); text-decoration-line: underline; text-align: start; overflow-wrap: anywhere; }
+.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: var(--weight-text); line-height: var(--leading-body); color: var(--text-2); }
+a.under { color: var(--text); text-decoration-line: underline; text-align: start; overflow-wrap: anywhere; }
 .acts { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-1) var(--space-2); }
 @media (max-width: 640px) {
     .cell { text-align: end; }

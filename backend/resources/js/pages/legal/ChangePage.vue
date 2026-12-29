@@ -1,23 +1,25 @@
 <script setup>
 /*
- * One text that no longer says what it said: what differs, what that means, whom it concerns and
- * what should follow.
+ * One text that no longer says what it said. The two texts lead as one paper, what went out struck and what came in marked;
+ * beside them stands how the change is read and what this reader may decide; under them what should follow, whom it
+ * concerns and the work about it.
  *
  * Nothing here moves a rule by itself. The page ends with a draft at most.
  */
 import { computed, ref } from 'vue';
 import AlertBanner from '../../components/AlertBanner.vue';
 import ChangeReading from '../../components/legal/source/ChangeReading.vue';
-import FactList from '../../components/legal/FactList.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
+import Gripping from '../../components/layout/Gripping.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import OpenableLink from '../../components/legal/OpenableLink.vue';
-import PageSection from '../../components/PageSection.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import ReadWords from '../../components/legal/source/ReadWords.vue';
 import ResourceState from '../../components/ResourceState.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
 import StateBlock from '../../components/StateBlock.vue';
-import StatusChip from '../../components/StatusChip.vue';
 import TextComparison from '../../components/legal/source/TextComparison.vue';
+import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
 import WhatToDo from '../../components/legal/source/WhatToDo.vue';
 import WorkOn from '../../components/legal/work/WorkOn.vue';
@@ -27,7 +29,7 @@ import { legalChanges as api } from '../../api/endpoints.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { formatDate } from '../../lib/format.js';
 import { inOneLine, said } from '../../lib/legalDuty.js';
-import { CHANGE_TONES, howItDiffers, placeName } from '../../lib/legalSources.js';
+import { howItDiffers, placeName } from '../../lib/legalSources.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useCompanyResource, useRecordId } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
@@ -68,47 +70,54 @@ const open = (words, copy) => { reading.value = { title: inOneLine([title.value,
   <LegalPage :title="title">
     <StateBlock v-if="record.error.value?.status === 404" state="empty" :title="t('legal.change.notHere')" :body="t('legal.change.notHereBody')" :retryable="false" />
     <ResourceState v-else :resource="record" :rows="6">
+      <template #coming="{ state, told }"><PageComing :state="state" :told="told" @retry="record.load()" /></template>
       <AlertBanner v-if="change.source.review_state?.code === 'observed'" class="observed" tone="info" :title="t('legal.lawSearch.found.states.observed')">
         <p>{{ t('legal.lawSearch.found.changeWaits') }} <OpenableLink :to="{ name: 'legal.source', params: { source: change.source.id } }">{{ t('legal.lawSearch.found.openSource') }}</OpenableLink></p>
       </AlertBanner>
-      <LeadFigure :label="t('legal.change.what')" :statement="isolateFigures(howItDiffers(change.size, { t, tn, locale }))">
-        <FactList :facts="about" />
-        <template #answer>
-          <p class="stands"><StatusChip :tone="CHANGE_TONES[change.state.code]" :label="said(change.state, locale)" /></p>
+
+      <Gripping form="step" :wide="7">
+        <template #lead="{ grips }">
+          <Tile rank="lead" class="paper" :title="t('legal.change.compare')" :wide="12" :grips="grips">
+            <template v-if="texts.length > 0" #acts>
+              <UiButton v-for="[words, copy] in texts" :key="copy.id" size="sm" variant="ghost" @click="open(words, copy)">{{ t(`legal.change.${words}`) }}</UiButton>
+            </template>
+            <p class="paper__what">{{ isolateFigures(howItDiffers(change.size, { t, tn, locale })) }}</p>
+            <TextComparison v-if="compared" :comparison="compared" />
+            <p v-else class="paper__none">{{ t('legal.change.noPlaces') }}</p>
+            <aside v-if="change.suggestion" class="guess">
+              <h3>{{ t('legal.change.suggestion') }}</h3>
+              <p dir="auto">{{ said(change.suggestion, locale) }}</p>
+              <p class="guess__by">{{ isolateFigures(t('legal.change.suggestionBy', { model: asWritten(change.suggestion.model), date: day(change.suggestion.written_at) })) }}</p>
+            </aside>
+          </Tile>
         </template>
-      </LeadFigure>
+        <template #beside="{ grips }"><ChangeReading :change="change" :kinds="meta.kinds" :grips="grips" @changed="record.load()" /></template>
+        <Tile hue="sky" :title="t('legal.change.what')">
+          <dl class="about">
+            <div v-for="fact in about.filter(({ value }) => value)" :key="fact.key">
+              <dt>{{ fact.label }}</dt>
+              <dd><template v-if="fact.sentence">{{ isolateFigures(fact.value) }}</template><bdi v-else>{{ isolateFigures(fact.value) }}</bdi><div v-if="fact.note" class="about__note">{{ fact.note }}</div></dd>
+            </div>
+          </dl>
+        </Tile>
+      </Gripping>
 
-      <PageSection :title="t('legal.change.compare')" :subtitle="compared ? null : t('legal.change.noPlaces')">
-        <template v-if="texts.length > 0" #actions>
-          <div class="texts">
-            <UiButton v-for="[words, copy] in texts" :key="copy.id" size="sm" variant="ghost" @click="open(words, copy)">{{ t(`legal.change.${words}`) }}</UiButton>
-          </div>
-        </template>
-        <TextComparison v-if="compared" :comparison="compared" />
-        <aside v-if="change.suggestion" class="guess">
-          <h3>{{ t('legal.change.suggestion') }}</h3>
-          <p dir="auto">{{ said(change.suggestion, locale) }}</p>
-          <p class="guess__by">{{ isolateFigures(t('legal.change.suggestionBy', { model: asWritten(change.suggestion.model), date: day(change.suggestion.written_at) })) }}</p>
-        </aside>
-      </PageSection>
-
-      <PageSection v-if="change.work.length > 0" :title="t('legal.workOn.title')">
-        <WorkOn :work="change.work" @changed="record.load()" />
-      </PageSection>
-
-      <ChangeReading :change="change" :kinds="meta.kinds" @changed="record.load()" />
-      <WhomItConcerns v-if="!isFromOutside" :change="change" />
-      <WhatToDo :change="change" :meta="meta" @changed="record.load()" />
-
-      <PageSection v-if="change.looked_at_again.length > 0" :title="t('legal.change.again')">
-        <ul class="again">
-          <li v-for="run in change.looked_at_again" :key="run.id">
-            <span class="again__who"><bdi>{{ inLocale(run.entity, 'name', locale) }}</bdi></span>
-            <span>{{ run.why ? said(run.why, locale) : run.touched.length === 0 ? t('legal.change.nothingMoved') : isolateFigures(tn('legal.change.moved', run.touched.length)) }}</span>
-            <span v-if="run.finished_at" class="again__when"><bdi>{{ day(run.finished_at) }}</bdi></span>
-          </li>
-        </ul>
-      </PageSection>
+      <Sheet>
+        <WhatToDo :change="change" :meta="meta" @changed="record.load()" />
+        <WhomItConcerns v-if="!isFromOutside" :change="change" />
+        <SheetPart v-if="change.work.length > 0" :title="t('legal.workOn.title')" beside>
+          <WorkOn :work="change.work" @changed="record.load()" />
+        </SheetPart>
+        <SheetPart v-if="change.looked_at_again.length > 0" :title="t('legal.change.again')" beside>
+          <ul class="again">
+            <li v-for="run in change.looked_at_again" :key="run.id">
+              <span class="again__who"><bdi>{{ inLocale(run.entity, 'name', locale) }}</bdi></span>
+              <span>{{ run.why ? said(run.why, locale) : run.touched.length === 0 ? t('legal.change.nothingMoved') : isolateFigures(tn('legal.change.moved', run.touched.length)) }}</span>
+              <span v-if="run.finished_at" class="again__when"><bdi>{{ day(run.finished_at) }}</bdi></span>
+            </li>
+          </ul>
+        </SheetPart>
+      </Sheet>
     </ResourceState>
     <ReadWords :text="reading" @close="reading = null" />
   </LegalPage>
@@ -117,16 +126,21 @@ const open = (words, copy) => { reading.value = { title: inOneLine([title.value,
 <style scoped>
 .observed { margin-block-end: var(--space-4); }
 .observed p { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
-.observed a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.stands { margin: var(--space-2) 0 0; }
-.texts { display: flex; flex-wrap: wrap; gap: var(--space-1); }
-.guess { margin-block-start: var(--space-3); padding: var(--space-3) var(--space-4); font-size: var(--type-1); line-height: var(--leading-read); border: 1px dashed var(--border-control); border-radius: var(--radius-lg); }
-.guess h3 { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
+.observed a { font-weight: var(--weight-name); color: var(--text); text-decoration-line: underline; }
+.paper__what { max-width: 28ch; margin: 0 0 var(--space-5); font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.paper :deep(.passage__words) { font-size: var(--type-3); }
+.paper__none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+/* What a model made of it: set apart by a hatched edge, because nobody has answered for it. */
+.guess { margin-block-start: var(--space-5); padding-inline-start: var(--space-4); font-size: var(--type-1); line-height: var(--leading-read); border-inline-start: 2px dashed var(--text-3); }
+.guess h3 { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-2); }
 .guess p { margin: 0; max-width: 46rem; }
-.guess .guess__by { margin-block-start: var(--space-2); font-size: var(--type-1); color: var(--text-muted); }
-.again { margin: 0; padding: 0; list-style: none; background: var(--surface); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); }
-.again li { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); padding: var(--space-3) var(--space-4); }
-.again li + li { border-block-start: 1px solid var(--border); }
-.again__who { flex: 1 1 14rem; font-weight: 500; color: var(--text); }
-.again__when { color: var(--text-muted); }
+.guess .guess__by { margin-block-start: var(--space-2); color: var(--text-2); }
+.about { display: grid; gap: var(--space-3); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.about div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-3); }
+.about dd { display: grid; margin: 0; font-weight: var(--weight-name); overflow-wrap: anywhere; }
+.about__note { font-weight: var(--weight-text); }
+.again { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
+.again li { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
+.again__who { flex: 1 1 14rem; font-weight: var(--weight-name); color: var(--text); }
+.again__when { color: var(--text-2); }
 </style>

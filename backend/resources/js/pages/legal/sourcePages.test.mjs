@@ -300,7 +300,9 @@ const opened = (whole = wholeChange(), answers = {}, options = {}, look_ = undef
 
 test('what was taken out and what was put in is said in words as well as drawn', async () => {
     await opened(undefined, {}, {}, (page) => {
-        assert.match(page.text(), /What changed\n1 passage changed, 1 passage added\nWaiting for a decision/);
+        // The two texts lead as one paper; how the change is read stands beside them, with its standing first.
+        assert.match(page.text(), /The difference between the two texts\n(?:Read the [^\n]*\n)*1 passage changed, 1 passage added\nChanged\n/);
+        assert.match(page.text(), /What it means\nWaiting for a decision\n/);
         assert.match(page.text(), /Changed\nArticle 2\. The rate is\nTaken out: 5\nAdded: 7\npercent\.\nAdded\n(Added: )?Article 6\. A late return costs 100 dinars\./);
         assert.match(page.text(), /3 other passages say the same\./);
         assert.deepEqual([page.all('del').length, page.all('ins').length], [1, 2]);
@@ -493,13 +495,13 @@ test('what an assistant makes of a change is labelled as that and is never shown
     const text = await opened(wholeChange({ suggestion: { en: 'The rate seems to go up.', ar: 'يبدو أن النسبة ترتفع.', model: 'example-model', written_at: '2026-12-22T08:30:00+00:00' } }));
 
     assert.match(text, /What the assistant makes of it\nThe rate seems to go up\.\nWritten by example-model on Dec 22, 2026\. Nobody has confirmed it\./);
-    assert.match(text, /What it means\nSay what changed\nNobody has said yet what kind of change it is\./);
+    assert.match(text, /What it means\nWaiting for a decision\nNobody has said yet what kind of change it is\.[^\n]*\nSay what changed/);
 });
 
 test('where no words are kept the page says that the texts differ and not how', async () => {
     const text = await opened(wholeChange({ passages: null, size: null, before: copy({ id: 2, state: 'not_kept' }), after: copy({ id: 3, state: 'not_kept' }) }));
 
-    assert.match(text, /What changed\nThe words differ/);
+    assert.match(text, /The difference between the two texts\nThe words differ/);
     assert.match(text, /No copy of its words is kept, so the places cannot be shown\./);
     assert.doesNotMatch(text, /Read the new text/);
 });
@@ -523,5 +525,5 @@ test('in Arabic the three pages are Arabic, with Western digits that stay where 
 
     assert.match(await list({}, inArabic, sound), /المصادر الرسمية[^]*نصوص تغيّرت وتنتظر قراراً 1\n/);
     assert.match(await one(undefined, {}, inArabic, sound), /قراءته\nقُرئ في موعده/);
-    assert.match(await opened(wholeChange(said()), {}, inArabic, sound), /ما الذي تغيّر[^]*حُذف: 5\nأُضيف: 7/);
+    assert.match(await opened(wholeChange(said()), {}, inArabic, sound), /الفرق بين النصين[^]*حُذف: 5\nأُضيف: 7/);
 });

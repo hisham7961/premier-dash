@@ -50,7 +50,7 @@ const lines = (row) => (row.about ?? []).filter(Boolean).map((line) => (typeof l
           <bdi v-else :dir="directionOf(row.name, locale)">{{ isolateFigures(row.name) }}</bdi>
         </p>
         <p v-for="line in lines(row)" :key="line.text" class="rows__about" :class="{ 'rows__about--late': line.tone === 'danger' }">{{ isolateFigures(line.text) }}</p>
-        <p v-if="row.quote" class="rows__quote"><bdi>{{ row.quote }}</bdi></p>
+        <p v-if="row.quote" class="rows__quote"><bdi dir="auto">{{ row.quote }}</bdi></p>
         <slot name="within" :row="row" />
         <!-- Of what the row is about, and so beside its name: on a phone too, where the buttons drop beneath. -->
         <StatusChip v-if="isSaid(row)" class="rows__state" :class="{ 'rows__state--long': row.state.length > SHORT }" :tone="row.tone" :label="row.state" />
@@ -111,8 +111,11 @@ const lines = (row) => (row.about ?? []).filter(Boolean).map((line) => (typeof l
 .rows__about:first-child:has(+ .rows__state) { color: var(--text); }
 .rows__about--late { font-weight: 500; color: var(--critical); }
 .rows__text .rows__quote { max-width: 46rem; margin-block-start: var(--space-2); font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); }
-.rows__quote::before { content: open-quote; }
-.rows__quote::after { content: close-quote; }
+/* The marks belong to the words they hold: in a line of the other direction that turns over, they stay on their own sides. */
+.rows__quote bdi::before { content: open-quote; }
+.rows__quote bdi::after { content: close-quote; }
+.rows__quote bdi:dir(ltr) { quotes: '“' '”'; }
+.rows__quote bdi:dir(rtl) { quotes: '«' '»'; }
 @media (max-width: 640px) { .rows__row { padding-inline: var(--table-inset, var(--space-4)); } }
 /* A button is taller than the chip and the name beside it, and is read on the same line as they are. */
 .rows__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block: calc(-1 * var(--space-1)); }

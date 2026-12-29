@@ -132,7 +132,7 @@ const because = computed(() => (usualLevel.value === null ? [] : sides.value.fla
 .evidence__title { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 400; color: var(--text); overflow-wrap: anywhere; }
 .evidence__value { justify-self: start; margin: 0; font-size: var(--type-4); line-height: var(--leading-head); font-weight: 400; color: var(--text); font-variant-numeric: tabular-nums; }
 .evidence__part { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-4); margin: 0; max-width: 28rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); font-variant-numeric: tabular-nums; }
-.evidence blockquote { margin: 0; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text-2); overflow-wrap: anywhere; quotes: '“' '”'; }
+.evidence blockquote { margin: 0; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text-2); overflow-wrap: anywhere; quotes: '“' '”'; text-align: -webkit-match-parent; text-align: match-parent; }
 .evidence blockquote:lang(ar), .evidence blockquote[dir='rtl'] { quotes: '«' '»'; }
 .evidence blockquote::before { content: open-quote; }
 .evidence blockquote::after { content: close-quote; }
