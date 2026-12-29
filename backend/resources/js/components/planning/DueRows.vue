@@ -65,7 +65,9 @@ const all = computed(() => [...missing.value, ...props.notes.filter(Boolean)]);
 .due ul { margin: 0; padding: 0; list-style: none; }
 .due li { padding-block: var(--space-3); }
 .due li + li { border-block-start: 1px solid var(--line); }
-.due__figure { display: inline-block; }
+/* Every bar is as long as the next one can be, so that their ends are compared by eye. */
+.due__figure { display: grid; justify-items: end; inline-size: 168px; }
+@media (max-width: 640px) { .due__figure { inline-size: auto; } }
 .due__also { color: var(--text); font-weight: var(--weight-word); }
 .due__part { font-size: var(--type-1); color: var(--text-3); }
 .due__to { font-size: var(--type-1); font-weight: var(--weight-word); color: inherit; text-underline-offset: 4px; }
