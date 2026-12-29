@@ -19,6 +19,7 @@ import DataTable from '../DataTable.vue';
 import FigureText from '../ui/FigureText.vue';
 import NoteLine from '../ui/NoteLine.vue';
 import Related from '../layout/Related.vue';
+import JournalSides from './JournalSides.vue';
 import RecordFacts from './RecordFacts.vue';
 import Share from './Share.vue';
 import Sums from './Sums.vue';
@@ -188,13 +189,6 @@ const twoCurrencies = computed(() => props.invoice.company_currency && props.inv
  */
 const ledger = computed(() => props.invoice.ledger_items ?? null);
 
-const ledgerColumns = computed(() => [
-    { key: 'label', label: t('ledger.label'), primary: true, prose: true },
-    { key: 'account_code', label: t('ledger.account'), mono: true },
-    { key: 'debit', label: t('ledger.debit'), align: 'end', numeric: true },
-    { key: 'credit', label: t('ledger.credit'), align: 'end', numeric: true },
-]);
-
 /* What settled it: a payment, or another document applied against it. The allocation is in the company's currency, which the figure carries. */
 const settlements = computed(() => (props.invoice.settlements?.settlements ?? []).map((one, at) => ({
     key: `settled-${one.kind}-${one.payment_id ?? one.invoice_id ?? at}`,
@@ -318,34 +312,6 @@ const none = computed(() => papers.value.filter(({ isNone }) => isNone).map(({ n
       </div>
       <p v-if="none.length" class="inv__without">{{ none.join(' ') }}</p>
 
-      <SheetPart v-if="ledger" :title="t('ledger.items')" :note="t('ledger.note')" :level="inList ? 4 : 3" flush>
-        <div v-if="ledger.state !== 'ok'" class="inv__none">
-          <!-- The server's own refusal, in the reader's own language. Restating it here would be a second sentence that can drift from the rule it describes. -->
-          <NoteLine :notes="[locale === 'ar' ? (ledger.reason_ar ?? ledger.reason) : ledger.reason]" />
-        </div>
-        <template v-else>
-          <div v-if="ledger.partial" class="inv__none">
-            <NoteLine :notes="[t('ledger.partial', { shown: ledger.lines_shown, total: ledger.lines_in_entry }), saidIn(ledger.incomplete, locale)]" />
-          </div>
-          <DataTable v-if="ledger.lines.length" :columns="ledgerColumns" :rows="ledger.lines" :empty-text="t('table.noResults')">
-            <template #cell-label="{ row }"><bdi>{{ row.label || row.entry || '\u2014' }}</bdi></template>
-            <template #cell-debit="{ row }">
-              <FigureText :value="row.debit" :currency="row.company_currency" :decimals="moneyDecimals(row.company_currency_decimals, places)" :show-currency="false" />
-            </template>
-            <template #cell-credit="{ row }">
-              <FigureText :value="row.credit" :currency="row.company_currency" :decimals="moneyDecimals(row.company_currency_decimals, places)" :show-currency="false" />
-            </template>
-          </DataTable>
-          <dl v-if="ledger.lines.length && ledger.balance_shown !== null" class="inv__ledgerFoot">
-            <div><dt>{{ t('ledger.inCompanyCurrency') }}</dt><dd>{{ ledger.currency }}</dd></div>
-            <div>
-              <dt>{{ t('ledger.balanceShown') }}</dt>
-              <dd class="figure-column"><FigureText :value="ledger.balance_shown" :currency="ledger.currency" :decimals="companyPlaces" /></dd>
-            </div>
-          </dl>
-        </template>
-      </SheetPart>
-
       <template #margin>
         <SheetPart :title="inCurrency(t('record.money'))" :level="inList ? 4 : 3">
           <Sums :lines="money" :parts="isOwed ? [{ key: 'owed', value: invoice.amount_outstanding, hue: 'coral', isOpen: true }] : []" :whole="invoice.amount_total" rest-hue="azure" :currency="invoice.currency" :decimals="places" />
@@ -358,6 +324,29 @@ const none = computed(() => papers.value.filter(({ isNone }) => isNone).map(({ n
         </SheetPart>
       </template>
     </Sheet>
+
+    <!-- Two sides stand beside each other here, so it has the width of the page and no margin beside it. -->
+    <Sheet v-if="ledger" apart :level="inList ? 3 : 2">
+      <SheetPart :title="t('ledger.items')" :note="t('ledger.note')" :level="inList ? 4 : 3">
+        <div v-if="ledger.state !== 'ok'" class="inv__none">
+          <!-- The server's own refusal, in the reader's own language. Restating it here would be a second sentence that can drift from the rule it describes. -->
+          <NoteLine :notes="[locale === 'ar' ? (ledger.reason_ar ?? ledger.reason) : ledger.reason]" />
+        </div>
+        <template v-else>
+          <div v-if="ledger.partial" class="inv__none">
+            <NoteLine :notes="[t('ledger.partial', { shown: ledger.lines_shown, total: ledger.lines_in_entry }), saidIn(ledger.incomplete, locale)]" />
+          </div>
+          <JournalSides v-if="ledger.lines.length" :lines="ledger.lines" :decimals="places" :level="inList ? 5 : 4" />
+          <dl v-if="ledger.lines.length && ledger.balance_shown !== null" class="inv__ledgerFoot">
+            <div><dt>{{ t('ledger.inCompanyCurrency') }}</dt><dd>{{ ledger.currency }}</dd></div>
+            <div>
+              <dt>{{ t('ledger.balanceShown') }}</dt>
+              <dd class="figure-column"><FigureText :value="ledger.balance_shown" :currency="ledger.currency" :decimals="companyPlaces" /></dd>
+            </div>
+          </dl>
+        </template>
+      </SheetPart>
+    </Sheet>
   </div>
 </template>
 
@@ -366,10 +355,11 @@ const none = computed(() => papers.value.filter(({ isNone }) => isNone).map(({ n
 :deep(.note__lines) { white-space: normal; }
 .inv { display: grid; gap: var(--frame-gap); min-width: 0; }
 .inv__none, .inv__remarks { padding: var(--space-4) var(--table-inset); }
+.inv :deep(.part:not(.part--flush)) .inv__none { padding-block: 0 var(--space-3); }
 .inv__without { margin: 0; padding-inline: var(--table-inset); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .inv__note { margin-block-start: var(--space-2); }
-.inv__ledgerFoot { display: grid; gap: var(--space-2); margin: 0; padding: var(--space-4) var(--table-inset); border-block-start: 1px solid var(--line); }
-.inv__ledgerFoot > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-4); }
+.inv__ledgerFoot { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: var(--space-4) 0 0; }
+.inv__ledgerFoot > div { display: flex; align-items: baseline; gap: var(--space-2); }
 .inv__ledgerFoot dt { font-size: var(--type-1); color: var(--text-2); }
 .inv__ledgerFoot dd { margin: 0; font-size: var(--type-2); }
 .line__sku, .line__was, .line__counts, .line__unit, .line__taxes { display: block; font-size: var(--type-0); color: var(--text-3); margin-top: var(--space-1); }
