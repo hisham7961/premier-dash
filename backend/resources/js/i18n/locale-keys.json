@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35370,
-    "web_count": 32588,
+    "count": 35371,
+    "web_count": 32589,
     "handset_count": 22613,
     "keys": [
         "abc.bandCount",
@@ -7911,6 +7911,7 @@
         "explorer.sortByLabel",
         "explorer.sortByTime",
         "explorer.source",
+        "explorer.starts",
         "explorer.staysGross",
         "explorer.staysNet",
         "explorer.subtitle",

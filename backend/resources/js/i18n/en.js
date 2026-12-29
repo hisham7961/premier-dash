@@ -12328,6 +12328,7 @@ export default {
         },
     },
     explorer: {
+        starts: 'Begin with a question',
         choose: 'Choose figures and groupings',
         by: 'by',
         title: 'Data Explorer',

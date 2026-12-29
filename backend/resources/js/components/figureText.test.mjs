@@ -90,3 +90,8 @@ test('a Latin name of several words is one thing in an Arabic sentence, its last
     assert.equal(isolateFigures('دفع Pearl Bay 500 KWD'), `دفع ${LRI}Pearl Bay${PDI} ${LRI}500 KWD${PDI}`);
     assert.equal(isolateFigures('Pearl Bay paid.'), 'Pearl Bay paid.', 'an English sentence is not cut into names');
 });
+
+test('two figures with an Arabic word between them are two things, however they were fenced', () => {
+    assert.equal(isolateFigures(`مضى ${LRI}30 من 31${PDI} يوماً`), `مضى ${LRI}30${PDI} من ${LRI}31${PDI} يوماً`);
+    assert.equal(isolateFigures(`${LRI}30 of 31${PDI} days`), `${LRI}30 of 31${PDI} days`);
+});

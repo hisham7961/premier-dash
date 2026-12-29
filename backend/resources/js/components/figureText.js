@@ -116,6 +116,7 @@ export function isolateFigures(text) {
     let out = '';
     let plain = '';
     let depth = 0;
+    let inside = '';
 
     for (const character of text) {
         if (OPENERS.includes(character)) {
@@ -124,19 +125,27 @@ export function isolateFigures(text) {
                 plain = '';
             }
             depth += 1;
-            out += character;
+            inside += character;
             continue;
         }
 
         if (character === PDI && depth > 0) {
             depth -= 1;
-            out += character;
+            inside += character;
+            if (depth === 0) {
+                // "30 of 31" in Arabic, fenced off as if it were one figure, is read from its wrong end: each figure in it stands by itself.
+                out += inside.startsWith(LRI) && RUNS_THE_OTHER_WAY.test(inside) ? isolateFigures(inside.slice(1, -1)) : inside;
+                inside = '';
+            }
             continue;
         }
 
         if (depth === 0) plain += character;
-        else out += character;
+        else inside += character;
     }
+
+    // One that was opened and never closed is handed back as it came.
+    out += inside;
 
     return out + plain.replace(pieces, fence);
 }
