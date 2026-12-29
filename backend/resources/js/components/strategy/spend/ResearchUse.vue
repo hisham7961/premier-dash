@@ -55,7 +55,7 @@ const sources = computed(() => props.now.sources.map((one) => {
         about: [[
             one.calls > 0 ? `${word('sources.calls')}: ${count(one.calls)}` : word('sources.notUsed'), one.last_used_on ? `${word('sources.last')}: ${formatDate(one.last_used_on, locale.value)}` : null,
             one.failures > 0 ? `${word('sources.failures')}: ${count(one.failures)}` : null,
-        ].filter(Boolean).join(' · ')],
+        ].filter(Boolean).join('. ')],
     };
 }));
 </script>

@@ -27,7 +27,7 @@ const say = (key, words) => t(`strategy.spend.advice.${key}`, words);
 const right = (side) => (side?.quality?.share ? say('right', { share: formatNumber(side.quality.share, { locale: locale.value, decimals: 1 }), answers: formatNumber(side.answers, { locale: locale.value }) }) : null);
 const side = (key, one) => (one ? {
     key, name: asWritten(inLocale(one, 'name', locale.value)), role: say(key), place: one.quality?.share ? `${Math.min(100, Math.max(0, Number(one.quality.share)))}%` : null,
-    says: [right(one), one.measured_on && say('measuredOn', { date: formatDate(one.measured_on, locale.value) })].filter(Boolean).join(' · '),
+    says: [right(one), one.measured_on && say('measuredOn', { date: formatDate(one.measured_on, locale.value) })].filter(Boolean).join('. '),
 } : null);
 const all = computed(() => (advice.data.value?.data ?? []).map((one) => ({
     id: one.profile.id, work: inLocale(one.profile, 'name', locale.value), sides: [side('now', one.now), side('proposed', one.proposed)].filter(Boolean),

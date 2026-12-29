@@ -43,7 +43,7 @@ const ceilings = computed(() => now.value.ceilings.map((one) => {
         about: [
             money ? pages : null, one.reaches_all ? say('all') : formatList(one.companies.map((company) => asWritten(inLocale(company, 'name', locale.value))), locale.value),
             one.module ? inLocale(one.module, 'name', locale.value) : null, say(one.is_on ? 'on' : 'off'),
-        ].filter(Boolean).join(' · '),
+        ].filter(Boolean).join('. '),
     };
 }));
 

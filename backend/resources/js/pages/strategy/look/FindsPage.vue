@@ -22,7 +22,7 @@ import UiButton from '../../../components/UiButton.vue';
 import UiField from '../../../components/UiField.vue';
 import UiSelect from '../../../components/UiSelect.vue';
 import { DECISION_TONES, optionsFrom } from '../../../lib/strategy/look.js';
-import { formatDate, formatNumber } from '../../../lib/format.js';
+import { formatDate, formatFacts, formatNumber } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { pointsOf, sentencesOf, shareOf } from '../../../lib/strategy/words.js';
@@ -67,7 +67,7 @@ const field = computed(() => all.value.map((one) => ({
 const legend = computed(() => ['yes', 'waits', 'no'].filter((key) => all.value.some((one) => answerOf(one) === key)).map((key) => ({ key, name: word(`answers.${key}`) })));
 /** The one that fits best of those nobody has answered. */
 const waiting = computed(() => all.value.filter((one) => answerOf(one) === 'waits').sort((some, other) => Number(other.relevance ?? -1) - Number(some.relevance ?? -1)));
-const first = computed(() => waiting.value.slice(0, 1).map((one) => ({ key: one.id, kind: said(one.decision, locale.value), title: nameOf(one), to: `/strategy/finds/${one.id}`, note: isolateFigures([[said(one.kind, locale.value), one.host].filter(Boolean).join(', '), ...sentencesOf(one.why, locale.value).slice(0, 2)].map((line) => line.replace(/\.$/, '')).join('. ')) })));
+const first = computed(() => waiting.value.slice(0, 1).map((one) => ({ key: one.id, kind: said(one.decision, locale.value), title: nameOf(one), to: `/strategy/finds/${one.id}`, note: isolateFigures([formatFacts([said(one.kind, locale.value), one.host], locale.value), ...sentencesOf(one.why, locale.value).slice(0, 2)].map((line) => line.replace(/\.$/, '')).join('. ')) })));
 const yes = computed(() => all.value.filter((one) => answerOf(one) === 'yes').length);
 const isWaiting = computed(() => lately.data.value === null && lately.error.value === null);
 
