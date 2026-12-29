@@ -31,11 +31,10 @@ const shown = computed(() => (all.value ? rows.value : rows.value.slice(0, FIRST
 </template>
 
 <style scoped>
-.looks { margin: 0; padding: 0; list-style: none; background: var(--surface); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); }
-.looks li { display: grid; gap: 0 var(--space-4); padding: var(--space-3) var(--space-4); }
-.looks li + li { border-block-start: 1px solid var(--border); }
-.looks time { font-size: var(--type-1); color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.looks { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
+.looks li { display: grid; gap: 0 var(--space-4); }
+.looks time { font-size: var(--type-1); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 @media (min-width: 720px) {
     .looks li { grid-template-columns: 13rem minmax(0, 1fr); align-items: baseline; }
 }

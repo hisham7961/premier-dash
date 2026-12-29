@@ -156,7 +156,7 @@ export default {
         oftenWrong: 'Often marked as wrong',
         lessonWaits: 'A lesson to approve',
         carried: 'Was it carried out',
-        doneOf: 'of {all} approved carried out',
+        doneOf: 'of {all}', doneSaid: 'approved decisions carried out', noneIs: 'No decision is:', marksAre: 'A mark is one of: {names}.',
         noneApproved: 'No decision was approved yet.',
         noMarks: 'Nobody has marked a recommendation yet.',
         subtitle: 'What was decided and foretold, beside what came of it.', alone: { one: 'In one of these no other decision fell into the same days.', other: 'In {n} of these no other decision fell into the same days.' },

@@ -1,5 +1,9 @@
 <script setup>
-/* Public pages of others that name us. A fact, a possible issue and a question are told apart, each with the strength of its signs, and nobody is accused. */
+/*
+ * Public pages of others that name us. A fact, a possible issue and a question are told apart, each with the strength of its signs, and nobody
+ * is accused. The page that waits stands on the signal and a complaint that recurs under it; where there is neither, the months have the whole
+ * width and one line each says so beside them.
+ */
 import { computed } from 'vue';
 import Gripping from '../../../components/layout/Gripping.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
@@ -12,6 +16,7 @@ import ResourceState from '../../../components/ResourceState.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
+import UiIcon from '../../../components/UiIcon.vue';
 import { formatBucket, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { labelOf } from '../../../lib/strategy/presence.js';
@@ -59,12 +64,22 @@ const name = () => dialog.ask({
     <ResourceState v-else :resource="list.resource" :rows="8">
       <Gripping v-if="months.length > 0" form="step" :rows="[200, 130]">
         <template #lead="{ grips }">
-          <Tile rank="lead" :title="word('months')" :wide="12" :grips="grips"><Posts :items="months" hue="orchid" kind="count" :label="word('months')" :axis="false" :height="230" :now="-1" /><template #foot><p class="note">{{ isolateFigures(`${word('toAsk')}: ${count(asks)}`) }}. {{ word('monthsNote') }}</p></template></Tile>
+          <Tile rank="lead" :title="word('months')" :wide="12" :grips="grips">
+            <div class="months" :class="{ 'months--alone': waiting.length === 0 && concerns.length === 0 }">
+              <Posts :items="months" hue="orchid" kind="count" :label="word('months')" :axis="false" :height="230" :now="-1" />
+              <div class="months__says">
+                <p class="note">{{ isolateFigures(`${word('toAsk')}: ${count(asks)}`) }}. {{ word('monthsNote') }}</p>
+                <!-- That nothing waits, and that nothing recurs, is a line each and no panel. -->
+                <p v-if="waiting.length === 0" class="calm"><UiIcon name="done" :size="16" />{{ word('noneWaits') }}</p>
+                <p v-if="concerns.length === 0" class="calm">{{ word('noneRecurs') }}</p>
+              </div>
+            </div>
+          </Tile>
         </template>
-        <template #beside="{ grips }">
-          <NeedsYou :title="t('strategy.presence.home.mentions')" :items="waiting" :nothing="word('noneWaits')" :grips="grips"><template #first="{ item }"><OpenableLink class="said" :to="item.to"><q><bdi>{{ item.said }}</bdi></q></OpenableLink><p class="line">{{ isolateFigures(item.line) }}</p></template></NeedsYou>
+        <template v-if="waiting.length > 0" #beside="{ grips }">
+          <NeedsYou :title="t('strategy.presence.home.mentions')" :items="waiting" :nothing="word('noneWaits')" :grips="grips"><template #first="{ item }"><OpenableLink class="said" :to="item.to"><q><bdi dir="auto">{{ item.said }}</bdi></q></OpenableLink><p class="line">{{ isolateFigures(item.line) }}</p></template></NeedsYou>
         </template>
-        <Tile :title="word('recurring')" :wide="12"><ul v-if="concerns.length > 0" class="concerns"><li v-for="one in concerns" :key="one">{{ isolateFigures(one) }}</li></ul><p v-else class="note">{{ word('noneRecurs') }}</p></Tile>
+        <template v-if="concerns.length > 0" #default><Tile :title="word('recurring')" :wide="12"><ul class="concerns"><li v-for="one in concerns" :key="one">{{ isolateFigures(one) }}</li></ul></Tile></template>
       </Gripping>
       <MentionList :list="list" :to="opened.at" />
     </ResourceState>
@@ -75,6 +90,15 @@ const name = () => dialog.ask({
 <style scoped>
 .concerns { margin: 0; list-style: disc; padding-inline-start: var(--space-5); font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); }
 .note { margin: 0 0 var(--space-2); max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.months { display: grid; gap: var(--space-3); min-width: 0; }
+.months__says { display: grid; align-content: end; gap: var(--space-2); min-width: 0; }
+.calm { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text-2); }
+@media (min-width: 1000px) { .months--alone { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: var(--space-6); } .months--alone .months__says { align-content: center; } }
+.said q::before, .said q::after { content: none; }
+.said q bdi::before { content: open-quote; }
+.said q bdi::after { content: close-quote; }
+.said q bdi:dir(ltr) { quotes: '“' '”'; }
+.said q bdi:dir(rtl) { quotes: '«' '»'; }
 .said { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); color: inherit; text-decoration: none; }
 .said:hover { text-decoration: underline; }
 .line { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
