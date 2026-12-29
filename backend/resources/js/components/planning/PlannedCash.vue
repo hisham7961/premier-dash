@@ -205,7 +205,6 @@ function enter() {
 .waits__asked { margin-block-start: var(--space-2); }
 .plans { margin: 0; padding: 0; list-style: none; }
 .plans li { padding-block: var(--space-3); }
-.plans li + li { border-block-start: 1px solid var(--line); }
 .none { display: flex; align-items: flex-start; gap: var(--space-4); }
 .none__leaf { flex: none; display: grid; place-items: center; inline-size: 52px; block-size: 52px; border-radius: var(--corner-small); background: repeating-linear-gradient(135deg, var(--edge) 0 2px, transparent 2px 8px), var(--up); }
 .none p { max-inline-size: 52ch; margin: 0; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text-2); }

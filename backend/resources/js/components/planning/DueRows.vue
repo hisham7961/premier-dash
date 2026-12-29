@@ -64,10 +64,21 @@ const all = computed(() => [...missing.value, ...props.notes.filter(Boolean)]);
 .due { display: grid; gap: var(--space-3); }
 .due ul { margin: 0; padding: 0; list-style: none; }
 .due li { padding-block: var(--space-3); }
-.due li + li { border-block-start: 1px solid var(--line); }
 /* Every bar is as long as the next one can be, so that their ends are compared by eye. */
-.due__figure { display: grid; justify-items: end; inline-size: 168px; }
-@media (max-width: 640px) { .due__figure { inline-size: auto; } }
+.due__figure { display: grid; justify-items: end; inline-size: 216px; }
+.due__figure :deep(.share) { justify-items: end; max-inline-size: none; }
+.due__figure :deep(.share__bed) { inline-size: 100%; }
+/* Held in a hand the name has the row, and the amount stands under it. */
+@media (max-width: 640px) {
+    .due :deep(.line) { grid-template-columns: minmax(0, 1fr); }
+    .due :deep(.line--day) { grid-template-columns: 52px minmax(0, 1fr); }
+    .due :deep(.line__leaf) { grid-row-end: span 3; align-self: start; }
+    .due :deep(.line > :not(.line__leaf)) { grid-column: -2 / -1; }
+    .due :deep(.line__figure) { text-align: start; }
+    .due__figure { justify-items: stretch; inline-size: 100%; }
+    .due__figure :deep(.share) { justify-items: start; }
+    .due__figure :deep(.share__bed) { direction: inherit; }
+}
 .due__also { color: var(--text); font-weight: var(--weight-word); }
 .due__part { font-size: var(--type-1); color: var(--text-3); }
 .due__to { font-size: var(--type-1); font-weight: var(--weight-word); color: inherit; text-underline-offset: 4px; }
