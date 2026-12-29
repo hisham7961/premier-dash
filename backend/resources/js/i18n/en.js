@@ -14228,6 +14228,7 @@ export default {
         withTheLaw: 'To see what tax and company rules would ask of a decision as well:',
     },
     abc: {
+        largest: 'The largest alone',
         title: 'ABC concentration',
         subtitle: 'Where a measure is concentrated, ranked, with the share each entity carries.',
         metricLabel: 'Measure',
