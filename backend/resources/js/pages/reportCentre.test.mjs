@@ -236,13 +236,13 @@ const files = (recent = []) => ({
 
 test('a file is offered in the formats of its report, and a statement is asked for with its period', async () => {
     await visit('/exports', files(), {}, async (page) => {
-        const formats = () => page.all('select').find((select) => select.props.id === 'export-format').all('option').map((option) => option.text());
+        const formats = () => page.all('div').find((group) => group.props.role === 'group' && group.props['aria-label'] === 'Format').all('button').map((option) => option.text().trim());
         const generate = () => page.all('button').find((button) => button.text().trim() === 'Generate');
 
         assert.equal(Boolean(generate().props.disabled), true);
         await page.fill('Report', 'trial_balance');
         assert.deepEqual(formats(), ['CSV', 'XLSX', 'PDF', 'XML', 'JSON']);
-        await page.fill('Format', 'xml');
+        await page.click('XML');
         assert.equal(Boolean(generate().props.disabled), true, 'a trial balance of no period was offered');
 
         // A format the next report has not got is not carried over to it.
@@ -271,7 +271,7 @@ test('a file is listed by its name and what it is, with why it is kept or no lon
     ];
 
     await visit('/exports', files(recent), {}, (page) => {
-        inOrder(page.all('table')[0].text(), 'Product catalogue', 'CSV', 'Trial balance', 'Accounting statement, not audited', 'Filing', 'Draft, not filed with anybody', 'Kept without a time limit',
+        inOrder(page.text(), 'Ready', 'Product catalogue', 'CSV', 'Trial balance', 'Accounting statement, not audited', 'Filing', 'Draft, not filed with anybody', 'Kept without a time limit',
             'Tax by company', 'About a legal entity you no longer have access to');
         // What most files are is not worth a line under every name.
         assert.equal(times(page.text(), 'Management report'), 0);

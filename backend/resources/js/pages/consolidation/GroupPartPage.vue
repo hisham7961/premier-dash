@@ -11,6 +11,7 @@ import GroupRecord from '../../components/consolidation/GroupRecord.vue';
 import LeadArea from '../../components/layout/LeadArea.vue';
 import MoneyText from '../../components/MoneyText.vue';
 import FigureText from '../../components/ui/FigureText.vue';
+import RowLine from '../../components/layout/RowLine.vue';
 import Sheet from '../../components/layout/Sheet.vue';
 import SheetPart from '../../components/layout/SheetPart.vue';
 import StateBlock from '../../components/StateBlock.vue';
@@ -26,6 +27,7 @@ import { isAvailable } from '../../lib/metric.js';
 import { refusalsOf } from '../../lib/refusals.js';
 import { useAddressFilters } from '../../composables/useAddressFilters.js';
 import { useGroup } from '../../composables/useGroup.js';
+import { useNarrow } from '../../composables/useNarrow.js';
 import { useRecordId } from '../../composables/useLegalScope.js';
 import { useResource } from '../../composables/useResource.js';
 import { useI18n } from '../../i18n/index.js';
@@ -36,6 +38,7 @@ const report = useRecordId('report');
 const part = useRecordId('part');
 const { asked, set } = useAddressFilters(['page']);
 
+const isNarrow = useNarrow('row');
 const word = (key, params) => t(`consolidation.part.${key}`, params);
 
 const listed = useResource((signal) => api.entries(group.value, report.value, part.value, asked.value, signal));
@@ -49,10 +52,10 @@ const span = computed(() => (meta.value.from === null
     ? word('upTo', { on: formatDate(meta.value.to, locale.value) })
     : formatDateRange(meta.value.from, meta.value.to, locale.value)));
 const amount = (metric) => (isAvailable(metric) ? figure(formatDecimal(metric.value, { decimals: metric.decimals, locale: locale.value }), metric.currency) : null);
-/** How the amount went into the report. A rate of one and the whole of it change nothing, and are not said. */
+/** How the amount went into the report. A rate of one changes nothing, and is not said. */
 const way = computed(() => [
     { key: 'rate', label: word('rate'), value: Number(of.value.rate) === 1 && !of.value.basis ? null : of.value.rate, note: said(of.value.basis, locale.value) },
-    { key: 'share', label: word('share'), value: of.value.share && Number(of.value.share) !== 100 ? formatPercent(of.value.share, { locale: locale.value, decimals: decimalsOf(of.value.share, 0) }) : null },
+    { key: 'share', label: word('share'), value: of.value.share ? formatPercent(of.value.share, { locale: locale.value, decimals: decimalsOf(of.value.share, 0) }) : null },
 ].filter(({ value, note }) => value || note));
 
 const columns = computed(() => [
@@ -63,6 +66,9 @@ const columns = computed(() => [
     { key: 'credit', label: word('credit'), numeric: true },
 ]);
 
+/** On a phone an entry is one row: the side it is on in a word, before its amount. */
+const sidesOf = (row) => ['debit', 'credit'].filter((side) => decimalSign(row[side].amount) !== 0);
+
 const title = computed(() => (listed.data.value && of.value.account ? formatFacts([of.value.account.code, of.value.account.name].map(asWritten), locale.value) : word('title')));
 const subtitle = computed(() => (listed.data.value ? formatFacts([said(meta.value.report.kind, locale.value), formatDateRange(meta.value.report.period.from, meta.value.report.period.to, locale.value)], locale.value) : null));
 </script>
@@ -70,7 +76,7 @@ const subtitle = computed(() => (listed.data.value ? formatFacts([said(meta.valu
 <template>
   <GroupPage :title="title" :subtitle="subtitle">
     <StateBlock v-if="hasNone" state="empty" :title="word('none')" :body="refusalsOf(listed.error.value, t, locale)[0]" />
-    <GroupRecord v-else :resource="listed" :rows="8">
+    <GroupRecord v-else :resource="listed">
       <LeadArea :label="word('lead')" :period="span" :metric="meta.net" :finding="of.company?.name">
         <p v-if="!meta.agrees && isAvailable(of.local)" class="moved">{{ isolateFigures(word('moved', { amount: amount(of.local) })) }}</p>
         <template #beside>
@@ -84,7 +90,18 @@ const subtitle = computed(() => (listed.data.value ? formatFacts([said(meta.valu
       </LeadArea>
 
       <Sheet :title="t('consolidation.part.entries')"><SheetPart flush>
-        <DataTable :columns="columns" :rows="listed.data.value.data" :empty-text="word('noEntries')">
+        <ul v-if="isNarrow && listed.data.value.data.length > 0" class="entries" :aria-label="t('consolidation.part.entries')">
+          <li v-for="row in listed.data.value.data" :key="row.id">
+            <RowLine :name="row.label ?? row.entry" :when="formatDate(row.on, locale)" :also="row.partner">
+              <span v-for="side in sidesOf(row)" :key="side" class="entries__side"><small>{{ word(side) }}</small> <MoneyText :value="row[side].amount" :currency="row[side].currency" :decimals="row[side].decimals" /></span>
+              <template #under>
+                <OpenableName v-if="row.invoice_id" :to="{ name: 'invoice', params: { id: row.invoice_id } }" class="open"><bdi>{{ row.entry }}</bdi></OpenableName>
+                <bdi v-else-if="row.label">{{ row.entry }}</bdi>
+              </template>
+            </RowLine>
+          </li>
+        </ul>
+        <DataTable v-else :columns="columns" :rows="listed.data.value.data" :empty-text="word('noEntries')">
           <template #cell-on="{ value }"><span class="figures">{{ formatDate(value, locale) }}</span></template>
           <template #cell-entry="{ row }">
             <OpenableName v-if="row.invoice_id" :to="{ name: 'invoice', params: { id: row.invoice_id } }" class="open"><bdi>{{ row.entry }}</bdi></OpenableName>
@@ -108,6 +125,11 @@ const subtitle = computed(() => (listed.data.value ? formatFacts([said(meta.valu
 .open { color: inherit; font-weight: var(--weight-name); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; }
 .open:hover { text-decoration-color: currentcolor; }
 .aside { display: block; font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
+.entries { margin: 0; padding: 0 var(--table-inset); list-style: none; }
+.entries li { padding-block: var(--space-3); }
+.entries li + li { border-block-start: 1px solid var(--line); }
+.entries__side { display: grid; justify-items: end; }
+.entries__side small { font-size: var(--type-0); font-weight: var(--weight-text); color: var(--text-3); }
 .into { block-size: 100%; }
 .way { display: grid; gap: var(--space-3); margin: 0; }
 .way > div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }

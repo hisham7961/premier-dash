@@ -30,6 +30,8 @@ export function riverOf({ sources, branches, goal, total }, { width, height, sta
     const gates = branches.length;
     const trunk = whole * k;
     const top = Math.min(height - trunk, Math.max(0, (height - trunk) * 0.3));
+    /** What leaves lets go of the trunk over this length, half of it before its gate and half after. */
+    const ease = Math.min(34, ((xEnd - xT) * (gates > 1 ? 0.44 / (gates - 1) : 0.16)) * 0.42);
     const xG = (n) => xT + (xEnd - xT) * (0.16 + (0.44 * n) / Math.max(1, gates - 1));
 
     let port = 0;
@@ -37,14 +39,18 @@ export function riverOf({ sources, branches, goal, total }, { width, height, sta
     let foot = trunk;
     const out = right.filter((one) => !one.isGoal).reverse().map((row, n) => { const amount = row.amount * k; foot -= amount; return { ...row, port: foot, x0: xG(n), x1: xEnd }; });
     // What is left runs into its own block, which stands at the end with its figure in it.
-    const aim = { ...right[0], port: 0, x0: xG(Math.max(0, gates - 1)), x1: xEnd - mouth };
+    const aim = { ...right[0], port: 0, x0: xG(Math.max(0, gates - 1)) + (gates ? ease : 0), x1: xEnd - mouth };
 
     const bend = (xa, ya, xb, yb) => { const m = (xb - xa) * 0.5; return `C${r(xa + m)} ${r(ya)} ${r(xb - m)} ${r(yb)} ${r(xb)} ${r(yb)}`; };
     const ribbon = (xa, ya, ta, xb, yb, tb) => `M${r(xa)} ${r(ya)}${bend(xa, ya, xb, yb)}V${r(yb + tb)}${bend(xb, yb + tb, xa, ya + ta)}Z`;
 
-    // The trunk in one piece: its head is level, and its foot steps up wherever something leaves.
+    /** The same, with a level stretch before it, which lies under the trunk where it lets go. */
+    const leaving = (xs, xa, ya, ta, xb, yb, tb) => `M${r(xs)} ${r(ya)}H${r(xa)}${bend(xa, ya, xb, yb)}V${r(yb + tb)}${bend(xb, yb + tb, xa, ya + ta)}H${r(xs)}Z`;
+
+    // The trunk in one piece: its head is level, and its foot swings up wherever something leaves, over the water that goes.
     let line = `M${r(xT)} ${r(top)}H${r(aim.x0)}${bend(aim.x0, top, aim.x1, aim.y)}V${r(aim.y + aim.thick)}${bend(aim.x1, aim.y + aim.thick, aim.x0, top + aim.thick)}`;
-    [...out].reverse().forEach((one, n, all) => { const before = all[n + 1] ?? null; line += `H${r(one.x0)}V${r(top + one.port + one.amount * k)}`; if (!before) line += `H${r(xT)}`; });
+    [...out].reverse().forEach((one) => { line += `H${r(one.x0 + ease)}${bend(one.x0 + ease, top + one.port, one.x0 - ease, top + one.port + one.amount * k)}`; });
+    line += `H${r(xT)}`;
     line += 'Z';
 
     /* The lines of the current: each from its source to where it ends, at its own distance from the head of the trunk. */
@@ -60,7 +66,7 @@ export function riverOf({ sources, branches, goal, total }, { width, height, sta
     return {
         k, top, trunk, x0, xT, xEnd, line, streams, goal: aim,
         inflows: inflows.map((one) => ({ ...one, d: ribbon(x0, one.y, one.thick, xT + 0.8, top + one.port, Math.max(one.amount * k, 1)) })),
-        out: out.map((one) => ({ ...one, d: ribbon(one.x0 - 0.8, top + one.port, Math.max(one.amount * k, 1), xEnd, one.y, one.thick) })),
+        out: out.map((one) => ({ ...one, d: leaving(one.x0 - ease, one.x0, top + one.port, Math.max(one.amount * k, 1), xEnd, one.y, one.thick) })),
         gates: [xT, ...out.map((one) => one.x0)].map((x, n) => ({ x, y: top, thick: n === 0 ? trunk : out[n - 1].port })),
     };
 }

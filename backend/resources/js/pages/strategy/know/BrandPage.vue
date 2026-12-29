@@ -4,31 +4,33 @@
  * under it and where it is found. No role is concluded from sales, and one without a paper says so.
  */
 import { computed } from 'vue';
-import { useRoute } from 'vue-router';
-import ChangeHistory from '../../../components/strategy/know/ChangeHistory.vue';
-import DataTable from '../../../components/DataTable.vue';
+import BrandLands from '../../../components/strategy/know/BrandLands.vue';
 import DecisionBar from '../../../components/strategy/DecisionBar.vue';
-import EvidenceList from '../../../components/strategy/EvidenceList.vue';
 import FactList from '../../../components/legal/FactList.vue';
+import FirstFew from '../../../components/FirstFew.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import OpenedRecord from '../../../components/strategy/know/OpenedRecord.vue';
 import PageSection from '../../../components/PageSection.vue';
 import RecordHead from '../../../components/strategy/know/RecordHead.vue';
+import RecordSides from '../../../components/strategy/know/RecordSides.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import RowList from '../../../components/legal/RowList.vue';
 import StatusChip from '../../../components/StatusChip.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
+import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { countryName } from '../../../lib/countries.js';
 import { formatDate, formatDateTime, formatFacts } from '../../../lib/format.js';
+import { isolateFigures } from '../../../components/figureText.js';
 import { provideKnow } from '../../../composables/useKnow.js';
 import { registerActs, useRegisterForms } from '../../../composables/useRegisterForms.js';
 import { shortAddress } from '../../../lib/strategy/know.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useRoute } from 'vue-router';
 import { useStrategyApi, useStrategyResource } from '../../../composables/useStrategyView.js';
 
 const { t, locale } = useI18n();
@@ -68,21 +70,30 @@ const roles = computed(() => one.value.rights.map((role) => ({
     quote: role.note, state: word(role.withdrawn_at ? 'isWithdrawn' : role.is_proven ? 'isProven' : role.has_lapsed ? 'hasLapsed' : 'notProven'), tone: role.withdrawn_at ? 'neutral' : role.is_proven ? 'positive' : 'warning',
 })));
 
-const offerColumns = computed(() => [{ key: 'name', label: t('strategy.know.offers.name'), primary: true, prose: true }, { key: 'kind', label: t('strategy.know.offers.kind') }, { key: 'sku', label: t('strategy.know.offers.sku'), mono: true }, { key: 'state', label: t('strategy.know.offers.state') }]);
 const assets = computed(() => one.value.assets.map((asset) => ({
     key: asset.id, to: `/strategy/assets?asset=${asset.id}`, name: asset.address ? shortAddress(asset.address) : inLocale(asset, 'name', locale.value),
     about: [formatFacts([know.nameOf('asset_kinds', asset.kind), ['alias', 'keyword'].includes(asset.kind) ? null : know.nameOf('asset_roles', asset.role), asset.country ? countryName(asset.country, locale.value) : null], locale.value)],
     state: know.nameOf('states', asset.state), tone: TONES[asset.state] ?? 'neutral',
 })));
+const alive = computed(() => one.value.rights.filter((role) => !role.withdrawn_at));
+/** The first role that stands without a document: what this brand asks for. */
+const unproven = computed(() => alive.value.find((role) => !role.is_proven) ?? null);
 const TONES = { proposed: 'warning', confirmed: 'positive' };
+const lands = computed(() => alive.value.map((role) => ({
+    id: role.id, isProven: role.is_proven, place: role.country ? countryName(role.country, locale.value) : word('everywhere'),
+    role: know.nameOf('roles', role.role), says: word(role.is_proven ? 'isProven' : role.has_lapsed ? 'hasLapsed' : 'notProven'),
+})));
 </script>
 
 <template>
   <StrategyPage :title="name">
     <OpenedRecord :resource="brand">
       <ResourceState :resource="know.choices">
-        <div v-if="one" class="parts">
+        <RecordSides v-if="one" :evidence="one.evidence" :history="one.history">
           <RecordHead :name="one.role ? know.nameOf('roles', one.role) : word('noRole')" :about="word('roleIs')" :state="one.state" :state-name="know.nameOf('states', one.state)" :why="one.why">
+            <template v-if="alive.length > 0" #draw>
+              <BrandLands :lands="lands" />
+            </template>
             <div class="acts">
               <UiButton v-if="may" class="acts__first" @click="dialog.ask(forms.changeBrand(one))">{{ t('strategy.know.record.change') }}</UiButton>
               <DecisionBar :acts="acts" :act="act" @done="brand.load()" />
@@ -103,22 +114,24 @@ const TONES = { proposed: 'warning', confirmed: 'positive' };
           </PageSection>
           <PageSection :title="word('offers')">
             <template v-if="may && one.state === 'confirmed'" #actions><UiButton size="sm" @click="dialog.ask(forms.addOffer({ strategy_brand_id: one.id }))">{{ t('strategy.know.form.addOffer') }}</UiButton></template>
-            <DataTable v-if="one.offers.length > 0" :columns="offerColumns" :rows="one.offers" :most="10" :row-to="(row) => `/strategy/brands?tab=offers&offer=${row.id}`">
-              <template #cell-name="{ row }"><router-link class="name" :to="`/strategy/brands?tab=offers&offer=${row.id}`" @click.stop><bdi>{{ inLocale(row, 'name', locale) }}</bdi></router-link></template>
-              <template #cell-kind="{ row }">{{ know.nameOf('offer_kinds', row.kind) }}</template>
-              <template #cell-state="{ row }"><StatusChip :tone="TONES[row.state] ?? 'neutral'" :label="know.nameOf('states', row.state)" /></template>
-            </DataTable>
+            <FirstFew v-if="one.offers.length > 0" v-slot="{ rows }" :rows="one.offers" :most="12">
+              <ul class="goods"><li v-for="offer in rows" :key="offer.id"><router-link :to="`/strategy/brands?tab=offers&offer=${offer.id}`"><b><bdi>{{ inLocale(offer, 'name', locale) }}</bdi></b><span>{{ isolateFigures(formatFacts([know.nameOf('offer_kinds', offer.kind), offer.category, offer.sku], locale)) }}</span></router-link><StatusChip v-if="offer.state !== 'confirmed'" :tone="TONES[offer.state] ?? 'neutral'" :label="know.nameOf('states', offer.state)" /></li></ul>
+            </FirstFew>
             <NothingYet v-else :text="word('noOffers')" />
           </PageSection>
+          <template #beside>
+            <Tile v-if="unproven" rank="signal" :title="word(unproven.has_lapsed ? 'hasLapsed' : 'notProven')" :wide="12">
+              <p class="prove"><b>{{ word(unproven.has_lapsed ? 'proofLapsed' : 'noProof') }}</b><span>{{ isolateFigures(formatFacts([know.nameOf('roles', unproven.role), unproven.country ? countryName(unproven.country, locale) : word('everywhere')], locale)) }}</span></p>
+              <template v-if="may" #foot><UiButton size="sm" :aria-label="`${t('strategy.know.form.changeRole')}: ${word('noProof')}`" @click="dialog.ask(forms.changeRole(one, unproven))">{{ word('nameProof') }}</UiButton></template>
+            </Tile>
           <PageSection :title="word('assets')">
             <template v-if="know.may.value.assets && one.state === 'confirmed'" #actions><UiButton size="sm" @click="dialog.ask(forms.addAsset({ strategy_brand_id: one.id }))">{{ t('strategy.know.form.addAsset') }}</UiButton></template>
             <RowList v-if="assets.length > 0" :rows="assets" />
             <NothingYet v-else :text="word('noAssets')" />
           </PageSection>
-          <PageSection :title="word('about')"><FactList :facts="facts" /></PageSection>
-          <PageSection :title="t('strategy.parts.evidence.open')"><EvidenceList :evidence="one.evidence" /></PageSection>
-          <PageSection :title="t('strategy.know.history.title')"><ChangeHistory :changes="one.history" /></PageSection>
-        </div>
+            <PageSection :title="word('about')"><FactList :facts="facts" /></PageSection>
+          </template>
+        </RecordSides>
       </ResourceState>
     </OpenedRecord>
     <LegalDialog :dialog="dialog" />
@@ -126,9 +139,14 @@ const TONES = { proposed: 'warning', confirmed: 'positive' };
 </template>
 
 <style scoped>
-.parts { display: grid; gap: var(--space-5); min-width: 0; }
 .acts { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2); }
 @media (pointer: coarse) { .acts__first { min-height: 44px; } }
 .way { justify-self: start; font-size: var(--type-1); font-weight: 500; color: var(--text); }
-.name { font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.goods { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--space-3) var(--space-4); margin: 0; padding: 0; list-style: none; }
+.goods a { display: grid; gap: var(--space-1); color: var(--text); text-decoration: none; font-size: var(--type-1); line-height: var(--leading-body); }
+.goods b { font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
+.goods a:hover b { text-decoration: underline; }
+.goods span { color: var(--text-3); }
+.prove { display: grid; gap: var(--space-1); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.prove b { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
 </style>

@@ -8,6 +8,7 @@ import { useRoute } from 'vue-router';
 import PageBody from '../../components/PageBody.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import StateBlock from '../../components/StateBlock.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import { provideGroup } from '../../composables/useGroup.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -29,6 +30,8 @@ const isMissing = computed(() => opened.error.value?.status === 404);
     <StateBlock v-if="isMissing" state="empty" :title="t('consolidation.noGroup')" :body="t('consolidation.noGroupBody')">
       <router-link to="/finance/consolidation">{{ t('consolidation.toGroups') }}</router-link>
     </StateBlock>
-    <ResourceState v-else :resource="opened" :rows="8" />
+    <ResourceState v-else :resource="opened">
+      <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="step" @retry="again" /></template>
+    </ResourceState>
   </PageBody>
 </template>

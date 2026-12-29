@@ -28,6 +28,7 @@ import { REST, hueOf } from './charts/looks.js';
 import { formatDecimal, formatPercent } from '../lib/money.js';
 import { formatBucket, formatDate, quantityDecimals } from '../lib/format.js';
 import { decimalsFor, metricKind, rowLabel } from '../lib/analysis.js';
+import { hueOfMetric } from '../lib/metricHues.js';
 import { isAvailable, isEstimate } from '../lib/metric.js';
 import { OTHER, isAdditive, shapeSeries } from '../lib/series.js';
 import EstimateMark from './EstimateMark.vue';
@@ -276,10 +277,10 @@ const latestBucket = computed(() => shaped.value.categories.at(-1)?.full ?? '');
         <p v-if="!hasAnyValue" class="chart__empty">{{ t('table.noResults') }}</p>
 
         <Bars v-else-if="isWhole" v-bind="told" :items="parts.map((part, index) => ({ ...part, key: index, isUnsure: unsureParts[index] }))" whole :shares="hasShares" />
-        <Bars v-else-if="!onTime && !multi" v-bind="told" :items="bars" :first="first"><template #figure="{ item }">{{ said(shaped.series[0], item.index) }}</template></Bars>
-        <Course v-else-if="asLines" v-bind="told" :steps="steps" :lines="lines" :area="kind === 'area'" :shape="multi ? 'straight' : null" :part-from="partFrom" :tell="tell" />
+        <Bars v-else-if="!onTime && !multi" v-bind="told" :hue="hueOfMetric(definition)" :items="bars" :first="first"><template #figure="{ item }">{{ said(shaped.series[0], item.index) }}</template></Bars>
+        <Course v-else-if="asLines" v-bind="told" :hue="multi ? null : hueOfMetric(definition)" :steps="steps" :lines="lines" :area="kind === 'area'" :shape="multi ? 'straight' : null" :part-from="partFrom" :tell="tell" />
         <Stacks v-else-if="multi" v-bind="told" :steps="steps" :parts="lines" :add="shaped.mode === 'stacked'" :sum="sum" :tell="tell" :is-time="onTime" />
-        <Columns v-else v-bind="told" :items="columns" />
+        <Columns v-else v-bind="told" :hue="hueOfMetric(definition)" :items="columns" />
 
         <!-- Where a grouping has more members than a chart can carry and the measure cannot
              be added, the rest are left out rather than averaged into a figure nobody

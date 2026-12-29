@@ -124,7 +124,7 @@ const mayWrite = computed(() => auth.can('legal.manage_jurisdictions'));
 <style scoped>
 .large { margin: 0; font-size: var(--figure-small); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .says { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
-.place { display: grid; gap: var(--space-3); padding-block: var(--space-2); font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.place { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding-block: var(--space-2); font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .what { font-weight: var(--weight-name); color: var(--text); text-decoration: none; }
 .what:hover { text-decoration: underline; }
 .proof { margin: 0; max-width: 44rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }

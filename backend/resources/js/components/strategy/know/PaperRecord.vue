@@ -5,9 +5,11 @@ import DataTable from '../../DataTable.vue';
 import NothingYet from '../../legal/NothingYet.vue';
 import OpenedRecord from './OpenedRecord.vue';
 import PageSection from '../../PageSection.vue';
+import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
-import { formatDateTime, formatFacts } from '../../../lib/format.js';
 import { asWritten } from '../../../lib/bilingual.js';
+import { formatDateTime, formatFacts } from '../../../lib/format.js';
+import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useStrategyResource } from '../../../composables/useStrategyView.js';
 
@@ -21,10 +23,7 @@ const columns = computed(() => [{ key: 'gtin', label: word('gtin'), mono: true, 
 
 <template>
   <OpenedRecord v-slot="{ one }" :resource="paper" :back="word('back')" @back="$emit('back')">
-    <header>
-      <h2><bdi>{{ one.title ?? one.file_name }}</bdi></h2>
-      <p>{{ formatFacts([asWritten(one.file_name), formatDateTime(one.brought_at, locale)], locale) }}</p>
-    </header>
+    <Tile rank="lead" :title="isolateFigures(formatFacts([asWritten(one.file_name), formatDateTime(one.brought_at, locale)], locale))" :wide="12"><h3 class="name"><bdi>{{ one.title ?? one.file_name }}</bdi></h3></Tile>
     <NothingYet v-if="!one.has_been_read" :text="word('notReadYet')"><UiButton size="sm" @click="paper.load()">{{ word('again') }}</UiButton></NothingYet>
     <template v-else>
       <PageSection v-if="one.numbers.length > 0" :title="word('numbers')" :subtitle="word('numbersNote')">
@@ -41,7 +40,6 @@ const columns = computed(() => [{ key: 'gtin', label: word('gtin'), mono: true, 
 </template>
 
 <style scoped>
-header h2 { margin: 0; font-size: var(--type-4); font-weight: 500; line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
-header p { margin: var(--space-1) 0 0; font-size: var(--type-1); color: var(--text-3); }
 .words { max-height: 32rem; margin: 0; padding: var(--space-4); overflow: auto; font: inherit; font-size: var(--type-1); line-height: var(--leading-read); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); background: var(--tile); border-radius: var(--corner-tile); }
+.name { margin: auto 0; font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); overflow-wrap: anywhere; }
 </style>

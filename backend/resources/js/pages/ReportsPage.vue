@@ -37,6 +37,9 @@ import NoteLine from '../components/ui/NoteLine.vue';
 import Against from '../components/records/Against.vue';
 import Lanes from '../components/records/Lanes.vue';
 import Party from '../components/records/Party.vue';
+import Deliveries from '../components/reports/Deliveries.vue';
+import Library from '../components/reports/Library.vue';
+import PageComing from '../components/layout/PageComing.vue';
 import ReportHead from '../components/reports/ReportHead.vue';
 import { formatDecimal } from '../lib/money.js';
 import { inView } from '../lib/share.js';
@@ -127,15 +130,6 @@ const schedules = useResource((signal) => schedulesApi.list(null, signal));
 
 const categories = computed(() => catalogue.data.value?.data ?? []);
 
-/*
- * A way in, for a reader arriving at the field before anything is chosen: the first report that can be run on each of
- * the first shelves. No shelf is ranked above another and no report is called a favourite — it is the order the server
- * sends the catalogue in, one from each, so that pressing something is nearer than reading a list of thirty.
- */
-const waysIn = computed(() => categories.value
-    .map((category) => category.reports?.find((entry) => entry.available) ?? null)
-    .filter(Boolean)
-    .slice(0, 4));
 const everyReport = computed(() => categories.value.flatMap((category) => category.reports));
 const report = computed(() => everyReport.value.find((entry) => entry.id === chosen.value) ?? null);
 const result = computed(() => answer.data.value?.data ?? null);
@@ -422,8 +416,6 @@ function reportNameOf(definition) {
 
     return entry ? label(entry) : (definition?.report ?? '');
 }
-
-const deliveryTone = { delivered: 'positive', skipped: 'warning', failed: 'danger', running: 'info' };
 
 function options() {
     return {
@@ -739,8 +731,13 @@ watch(() => filters.analyticsQuery, () => {
     <PageBody>
         <PageHeader :title="t('reports.title')" :subtitle="t('reports.subtitle')" show-range @open-filters="filterOpen = true" />
 
-        <StateBlock v-if="catalogue.blocked.value" :state="catalogue.state.value" @retry="catalogue.load" />
-        <StateBlock v-else-if="catalogue.state.value === 'loading' && !categories.length" state="loading" :rows="8" />
+        <PageComing v-if="catalogue.blocked.value || (catalogue.state.value === 'loading' && !categories.length)" :state="catalogue.state.value" :wide="12" :reach="0" :rows="[260, 120]" @retry="catalogue.load" />
+
+        <!-- Nothing chosen: every report there is, on its shelf. -->
+        <Library v-else-if="!chosen && !following" :categories="categories" :saved="savedList" :says-of="(entry) => formatFacts([reportNameOf(entry.definition), entry.mine ? null : entry.author], locale)" @open="open" @open-saved="openSaved" @remove-saved="removeSaved">
+            <ClosedPart part="schedules" />
+            <Deliveries v-if="canSchedule && scheduleList.length" :rows="scheduleList" :report-of="(row) => reportNameOf(row.definition)" :when-of="cadenceText" @toggle="toggleSchedule" @edit="openSchedule" @remove="removeSchedule" />
+        </Library>
 
         <div v-else class="layout">
             <!-- The catalogue. A list, not a grid of cards: twenty reports in one glance. -->
@@ -812,20 +809,6 @@ watch(() => filters.analyticsQuery, () => {
             <!-- The report. -->
             <div class="main">
                 <StateBlock v-if="following" state="loading" :rows="8" />
-                <StateBlock
-                    v-else-if="!chosen"
-                    state="empty"
-                    :title="t('reports.pickTitle')"
-                    :body="t('reports.pickBody')"
-                    :retryable="false"
-                >
-                    <span class="ways">
-                        <UiButton v-for="entry in waysIn" :key="entry.id" size="sm" variant="secondary" @click="open(entry)">
-                            {{ label(entry) }}
-                        </UiButton>
-                    </span>
-                </StateBlock>
-
                 <!--
                   Switching report rebuilds everything under the rail — different filters,
                   different columns, a different chart — so the new one is revealed rather
@@ -1012,47 +995,13 @@ watch(() => filters.analyticsQuery, () => {
                         {{ t('reports.generated', { at: formatDate(meta.generated_at, locale) }) }}
                     </p>
                 </div>
-
-                <!--
-                  Standing deliveries. A list rather than a card each: four schedules as four
-                  cards is a screen of scrolling to read four sentences. Each row says when it
-                  runs and how the last attempt went — a skipped delivery states its reason,
-                  because a report that stopped arriving without explanation reads as broken.
-                -->
-                <ClosedPart part="schedules" />
-                <UiCard v-if="canSchedule && scheduleList.length" :title="t('reports.deliveriesTitle')">
-                    <ul class="deliveries">
-                        <li v-for="row in scheduleList" :key="row.id" class="delivery">
-                            <div class="delivery__what">
-                                <p class="delivery__name"><bdi>{{ row.name }}</bdi></p>
-                                <p class="t-body-sm delivery__meta facts-line">
-                                    <span>{{ reportNameOf(row.definition) }}</span>
-                                    <span>{{ row.format.toUpperCase() }}</span>
-                                    <span>{{ cadenceText(row) }}</span>
-                                </p>
-                                <p v-if="row.last_status" class="t-body-sm delivery__last">
-                                    <StatusChip
-                                        :tone="deliveryTone[row.last_status] ?? 'neutral'"
-                                        :label="t(`reports.delivery.${row.last_status}`, {}, row.last_status)"
-                                    />
-                                    <span v-if="row.last_run_at">{{ formatDate(row.last_run_at, locale) }}</span>
-                                    <span v-if="row.last_late_since">{{ t('reports.deliveryLate', { date: formatDate(row.last_late_since, locale) }) }}</span>
-                                    <span v-if="row.last_reason" class="delivery__reason"><bdi>{{ inLocale(row, 'last_reason') ?? row.last_reason }}</bdi></span>
-                                </p>
-                                <p v-else class="t-body-sm delivery__last">{{ t('reports.deliveryPending') }}</p>
-                            </div>
-                            <div class="delivery__do">
-                                <UiButton variant="ghost" size="sm" @click="toggleSchedule(row)">
-                                    {{ row.enabled ? t('reports.pause') : t('reports.resume') }}
-                                </UiButton>
-                                <UiButton variant="ghost" size="sm" @click="openSchedule(row)">{{ t('app.edit') }}</UiButton>
-                                <UiButton variant="ghost" size="sm" @click="removeSchedule(row)">{{ t('app.delete') }}</UiButton>
-                            </div>
-                        </li>
-                    </ul>
-                </UiCard>
             </div>
         </div>
+
+        <template v-if="!catalogue.blocked.value && (chosen || following)">
+            <ClosedPart part="schedules" />
+            <Deliveries v-if="canSchedule && scheduleList.length" :rows="scheduleList" :report-of="(row) => reportNameOf(row.definition)" :when-of="cadenceText" @toggle="toggleSchedule" @edit="openSchedule" @remove="removeSchedule" />
+        </template>
 
         <!-- Keeping a setup. -->
         <UiModal :open="saveOpen" :title="t('reports.saveTitle')" @close="saveOpen = false">
@@ -1106,7 +1055,6 @@ watch(() => filters.analyticsQuery, () => {
 <style scoped>
 /* What is noted here is read whole. */
 :deep(.note__lines) { white-space: normal; }
-.ways { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
 
 .layout {
     display: grid;
@@ -1232,32 +1180,6 @@ watch(() => filters.analyticsQuery, () => {
 }
 .rail__drop:hover { color: var(--danger-text); background: var(--surface-sunken); }
 .rail__drop:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: -2px; }
-
-.deliveries { list-style: none; margin: 0; padding: 0; }
-.delivery {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: start;
-    justify-content: space-between;
-    gap: var(--space-2);
-    padding: var(--space-3) 0;
-    border-bottom: 1px solid var(--border);
-}
-.delivery:first-child { padding-top: 0; }
-.delivery:last-child { border-bottom: 0; padding-bottom: 0; }
-.delivery__what { min-width: 0; }
-.delivery__name { margin: 0; font-weight: 500; }
-.delivery__meta { color: var(--text-muted); margin: var(--space-1) 0 0; }
-.delivery__last {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-    color: var(--text-muted);
-    margin: var(--space-2) 0 0;
-}
-.delivery__reason { max-width: 60ch; }
-.delivery__do { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 
 .dialog-note { color: var(--text-muted); margin: 0 0 var(--space-3); }
 .dialog-stack { display: grid; gap: var(--space-3); }

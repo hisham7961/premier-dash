@@ -96,7 +96,7 @@ const facts = computed(() => {
 .never h2 { font-size: var(--type-3); font-weight: var(--weight-name); }
 .never p { font-size: var(--type-1); color: var(--text-2); }
 .never ul { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); margin-block-start: var(--space-2); font-size: var(--type-1); }
-.never li { padding: 2px var(--space-3); border-radius: 10px; background: color-mix(in srgb, currentcolor 12%, transparent); }
+.never li { padding: var(--space-1) var(--space-3); border-radius: var(--corner-inner); background: color-mix(in srgb, currentcolor 12%, transparent); }
 .refused { display: grid; gap: var(--space-2); }
 .refused span { color: var(--text-2); }
 .skills { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: var(--space-5) var(--space-6); }

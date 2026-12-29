@@ -4,6 +4,7 @@ import { computed, ref, useId } from 'vue';
 import ActForm from '../../legal/ActForm.vue';
 import FilterBar from '../../legal/FilterBar.vue';
 import NothingYet from '../../legal/NothingYet.vue';
+import OpenableLink from '../../legal/OpenableLink.vue';
 import PageSection from '../../PageSection.vue';
 import ResourceState from '../../ResourceState.vue';
 import RowList from '../../legal/RowList.vue';
@@ -12,11 +13,12 @@ import TablePager from '../../TablePager.vue';
 import UiButton from '../../UiButton.vue';
 import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
-import { formatDateTime, formatNumber } from '../../../lib/format.js';
+import { formatDate, formatNumber } from '../../../lib/format.js';
+import { isolateFigures } from '../../figureText.js';
 import { said } from '../../../lib/legalDuty.js';
 import { useAddressFilters } from '../../../composables/useAddressFilters.js';
-import { useStrategyApi, useStrategyResource } from '../../../composables/useStrategyView.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useStrategyApi, useStrategyResource } from '../../../composables/useStrategyView.js';
 
 const emit = defineEmits(['changed']);
 const { t, tn, locale } = useI18n();
@@ -35,14 +37,16 @@ const kinds = computed(() => [any.value, ...choices(meta.value?.kinds ?? [])]);
 const troubles = computed(() => [any.value, { value: '1', label: t('strategy.fetch.sites.troubled') }]);
 const isNarrowed = computed(() => Object.keys(asked.value).some((name) => name !== 'page'));
 
-const TONES = { open: 'positive', paused: 'warning', excluded: 'neutral' };
-const rows = computed(() => (sites.data.value?.data ?? []).map((one) => ({
-    key: one.id, name: one.host, to: `/strategy/sources/sites/${one.id}`, state: said(one.standing, locale.value), tone: TONES[one.standing.code],
-    about: [
-        [one.kind.code === 'unknown' ? null : said(one.kind, locale.value), one.publisher].filter(Boolean).join(', ') || null,
-        one.pages === 0 ? t('strategy.fetch.sites.notRead') : t('strategy.fetch.sites.readLast', { pages: tn('strategy.fetch.sites.pages', one.pages, { n: formatNumber(one.pages, { locale: locale.value }) }), date: one.last_success_at ? formatDateTime(one.last_success_at, locale.value) : t('strategy.fetch.neverYet') }),
-        one.last_error && (one.last_success_at === null || one.last_error_at > one.last_success_at) ? { text: said(one.last_error, locale.value), tone: 'danger' } : null,
-    ],
+const isWrong = (one) => one.last_error && (one.last_success_at === null || one.last_error_at > one.last_success_at);
+const all = computed(() => sites.data.value?.data ?? []);
+const lineOf = (one) => (one.pages === 0 ? t('strategy.fetch.sites.notRead') : t('strategy.fetch.sites.readLast', { pages: tn('strategy.fetch.sites.pages', one.pages, { n: formatNumber(one.pages, { locale: locale.value }) }), date: one.last_success_at ? formatDate(one.last_success_at, locale.value) : t('strategy.fetch.neverYet') }));
+/** What went wrong or was closed says so first; the others stand by name, each as wide as what was read of it. */
+const wrong = computed(() => all.value.filter((one) => one.standing.code !== 'open' || isWrong(one)).map((one) => ({
+    key: one.id, name: one.host, to: `/strategy/sources/sites/${one.id}`, state: one.standing.code === 'open' ? null : said(one.standing, locale.value), tone: one.standing.code === 'paused' ? 'warning' : 'neutral',
+    about: [isWrong(one) ? { text: said(one.last_error, locale.value), tone: 'danger' } : null, one.because ? said(one.because, locale.value) : null, lineOf(one)],
+})));
+const fine = computed(() => all.value.filter((one) => one.standing.code === 'open' && !isWrong(one)).map((one) => ({
+    key: one.id, host: one.host, to: `/strategy/sources/sites/${one.id}`, kind: [one.kind.code === 'unknown' ? null : said(one.kind, locale.value), one.publisher].filter(Boolean).join('. '), line: lineOf(one), share: one.pages / Math.max(1, ...all.value.map(({ pages }) => pages)),
 })));
 
 const isClosing = ref(false);
@@ -70,7 +74,10 @@ function closed(answer) {
       <UiField :label="t('strategy.fetch.sites.trouble')" :for-id="`${ids}-trouble`"><UiSelect :id="`${ids}-trouble`" :options="troubles" :model-value="filters.trouble" @update:model-value="narrow({ trouble: $event })" /></UiField>
     </FilterBar>
     <ResourceState :resource="sites">
-      <RowList v-if="rows.length > 0" :rows="rows" />
+      <div v-if="all.length > 0" class="parts">
+        <RowList v-if="wrong.length > 0" :rows="wrong" />
+        <ul v-if="fine.length > 0" class="sites"><li v-for="one in fine" :key="one.key"><OpenableLink :to="one.to"><b><bdi>{{ one.host }}</bdi></b></OpenableLink><i aria-hidden="true"><em :style="{ inlineSize: `${one.share * 100}%` }" /></i><span>{{ isolateFigures(one.line) }}</span><span v-if="one.kind">{{ one.kind }}</span></li></ul>
+      </div>
       <NothingYet v-else :text="t(isNarrowed ? 'strategy.fetch.sites.noneSo' : 'strategy.fetch.sites.none')"><UiButton v-if="isNarrowed" size="sm" @click="clear()">{{ t('strategy.fetch.sites.showAll') }}</UiButton></NothingYet>
       <TablePager v-if="meta.last_page > 1" :meta="meta" :per-page-options="[meta.per_page]" @page="set({ page: $event })" />
     </ResourceState>
@@ -80,4 +87,12 @@ function closed(answer) {
 
 <style scoped>
 .filters { margin-block-end: var(--space-3); }
+.parts { display: grid; gap: var(--space-5); min-width: 0; }
+.sites { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--space-4) var(--space-5); margin: 0; padding: 0; list-style: none; }
+.sites li { display: grid; align-content: start; gap: var(--space-1); min-width: 0; font-size: var(--type-1); line-height: var(--leading-head); color: var(--text-3); }
+.sites a { color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
+.sites a:hover { text-decoration: underline; }
+.sites b { font-size: var(--type-2); font-weight: var(--weight-name); }
+.sites i { display: block; block-size: 8px; border-radius: var(--corner-mark); background: var(--ring-rest); }
+.sites em { display: block; min-inline-size: 8px; block-size: 100%; border-radius: var(--corner-mark); background: var(--sky-hue); }
 </style>

@@ -105,6 +105,7 @@ const columns = computed(() => [
     ...(rows.value.some(({ share }) => share && Number(share) !== 100) ? [{ key: 'share', label: word('share'), numeric: true }] : []),
     { key: 'amount', label: word('amount'), numeric: true, figure: true, share: (row) => size.value(row), hue: 'violet' },
 ]);
+const isAllWhole = computed(() => rows.value.some(({ share }) => share) && rows.value.every(({ share }) => !share || Number(share) === 100));
 /** The sum stands under them where every one of them is on the page. */
 const isWhole = computed(() => meta.value.last_page === 1 && !filters.value.side && !filters.value.company_id);
 const totals = computed(() => (isWhole.value ? { amount: meta.value.line.amount } : null));
@@ -117,7 +118,7 @@ const subtitle = computed(() => (listed.data.value
 
 <template>
   <GroupPage :title="title" :subtitle="subtitle">
-    <GroupRecord :resource="listed" :rows="8">
+    <GroupRecord :resource="listed">
       <LeadArea :label="said(meta.line.section, locale)" :metric="meta.line.amount" :facts="facts" :finding="tn('consolidation.line.parts', meta.line.part_count, { n: formatNumber(meta.line.part_count, { locale }) })">
         <Waterfall v-if="steps" bare :label="title" :steps="steps" :currency="meta.line.amount.currency" :decimals="meta.line.amount.decimals" :height="220" />
       </LeadArea>
@@ -127,7 +128,7 @@ const subtitle = computed(() => (listed.data.value
         <UiField :label="word('side')" :for-id="`${field}-side`"><UiSelect :id="`${field}-side`" :model-value="filters.side" :options="sides" @update:model-value="set({ side: $event, page: null })" /></UiField>
       </FilterBar>
 
-      <Sheet :title="word('madeOf')"><SheetPart flush>
+      <Sheet :title="word('madeOf')" :notes="isAllWhole ? [word('whole')] : []"><SheetPart flush>
         <DataTable :columns="columns" :rows="rows" :totals="totals" :totals-label="word('total')" :empty-text="word('none')">
           <template #cell-name="{ row }">
             <router-link v-if="row.to" :to="row.to" class="open">{{ row.name }}</router-link>

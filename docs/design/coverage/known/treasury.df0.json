@@ -1,0 +1,55 @@
+{
+  "renamed": [],
+  "reasons": [
+    {
+      "page": "cash-flow",
+      "what": "more things this balance|أمور أخرى|أشياء أخرى",
+      "why": "What the balance cannot see stands under the drawing in lines, as much as has room, with the rest one press away under a button that says more; all of it is read aloud."
+    },
+    {
+      "page": "cash-flow",
+      "what": "Reached on|يتحقق في|First below zero|يهبط (أول مرة )?تحت الصفر|أول هبوط",
+      "why": "The day the cash goes under zero is the figure that leads, with the day of the lowest beside it and the end of the horizon in the name of the piece; the same three days are not said again in a sentence."
+    },
+    {
+      "page": "cash-flow",
+      "what": "What each tax authority|ما يستحق لكل جهة|Counted from returns|محتسب من الإقرارات|^[\\d.]+ \\\"(Amount|المبلغ|Counted from returns)|\\\"(المبلغ|محتسب من)",
+      "why": "The tax still to pay leads with what is counted, and each amount stands in a row with its authority, its period and its day as a leaf of the calendar. A part that comes to nothing is not said beside one that does not."
+    },
+    {
+      "page": "cash-flow",
+      "what": "\\\"(Opening|الافتتاحي|الرصيد الافتتاحي|Bucket|الفترة)\\\"|the column \\\"(Value|القيمة|Opening|الافتتاحي|Bucket|الفترة|Closing balance|الرصيد الختامي)",
+      "why": "The balance a period opens with is the one the period before it closed with, which stands in the row above; the balance of the whole horizon's first day stands over the drawing. In a small window the periods are rows, with the same figures by name."
+    },
+    {
+      "page": "payments",
+      "what": "the column |the table |field|^\\\"?(المقبوضة والمدفوعة|المسدَّدة فقط|Received and paid|Matched only)|a row|لا يوجد شيء هنا بعد|Nothing here yet|sort=|per_page=|page=2",
+      "why": "The register is read as lines with the payment beside them. What came in and what went out are two counts to press in its head, those that are not matched a lens over the rows, and the order a choice in the bar in place of the headings of columns; the addresses they write are the same ones."
+    },
+    {
+      "page": "cash-flow",
+      "what": "^-?[\\d.]+( KWD)? \\\"(القيمة|الصادر|الوارد|المحتسب هنا|الرصيد الختامي)|^2026-12-28 \\\"ضريبة|the column \\\"(الصادر|الوارد|In|Out|التكلفة|تستحق في|Cost|Falls due on)|^نهاية المدى$|^Where the horizon ends$",
+      "why": "The drawing carries what comes in and what goes out under the balance, and the rows under it the same by name; a day on which nothing moves is a dash and is kept for whoever asks for every period. What falls due is a row with its day as a leaf of the calendar and its amount against the others. The balances of the whole time stand together over the drawing."
+    },
+    {
+      "page": "cash-flow",
+      "what": "^المستحق لكل جهة ضريبية|^محتسب من إقرارات وربوط",
+      "why": "The tax still to pay leads with what is counted, and each amount stands in a row with its authority, its period and its day. A part that comes to nothing is not said beside one that does not."
+    },
+    {
+      "page": "cash-flow",
+      "what": "\\\" is no column of the table",
+      "why": "The drawing carries what comes in and what goes out under the balance, and in a small window the periods are rows that say the same by name."
+    },
+    {
+      "page": "cash-flow",
+      "what": "^لم تتم مزامنة هذه البيانات من أودو بعد",
+      "why": "Where the books were not read yet, no balance is known, and the reason stands once under the figure that leads and not under each that follows from it."
+    },
+    {
+      "page": "payments?",
+      "what": "^مدفوعة$",
+      "why": "A payment that reached whom it was for is called settled in Arabic, and one that goes out is called spent, so that the two are told apart where both stand on one row."
+    }
+  ]
+}

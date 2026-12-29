@@ -176,5 +176,311 @@
     "with": {
       "dialog:strategy.presence.mentions.addTitle": "One field, the address, and over it what is kept of the page and what is not."
     }
+  },
+  "web:strategy.brands": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-29",
+      "question": "What do we sell under each brand, and what are we to it?",
+      "leads": "the brands side by side, as wide as what is sold under each, with a mark for every product in the hue of our role",
+      "why": "Five brands were five rows of a table that each said they were confirmed. The hatched foot shows now which role rests on nobody's paper."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "tabs:BrandsPage.tab": "Brands, and products and services, over what they change.",
+      "filter:BrandList": "Search and state between the drawing and the table.",
+      "filter:OfferList": "Search, kind and state over what waits; what waits and what is confirmed are two lists, so no row says its state."
+    }
+  },
+  "web:strategy.brand": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-29",
+      "question": "What are we to this brand, and what proves it?",
+      "leads": "the role with each country it holds for, full where a document proves it and hatched where none does",
+      "why": "The role stood in a chip over six sections under one another. What is missing is one press away now."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-29"
+    }
+  },
+  "web:strategy.assets": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-29",
+      "question": "Where are we found, and can everybody open it?",
+      "leads": "every site, account and name on one board with the mark of the last visit",
+      "why": "Two accounts that are gone were two rows like the others. The coral cross is seen before anything is read."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "filter:AssetList": "Search, state and what to stand by, the rest folded, between the board and the list."
+    }
+  },
+  "web:strategy.knowledge": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-29",
+      "question": "What do we know of ourselves, and what waits for a word?",
+      "leads": "each part of the profile as a run of blocks, one for a statement, in the hue of who says so",
+      "why": "A percentage stood over four lists. What is disputed or not known is hatched in its part now, so the gap has a place."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "tabs:KnowledgePage.tab": "Known, to confirm with its number, versions and files.",
+      "filter:FactTable": "State and part, the source folded; how a statement is known stands in the line under it.",
+      "tabs:ImportRecord.state": "What each row would be, over the rows; the counts are one bar in the head of the table.",
+      "form:ImportRecord": "Which column says what, with the missing one named before the button.",
+      "filter:VersionRecord": "The version to compare with stands at the head of what changed.",
+      "dialog:strategy.know.papers.bringTitle": "The file and a name for it, in this order.",
+      "dialog:strategy.know.imports.bringTitle": "What is in the table and the file; nothing is taken before it is looked at.",
+      "dialog:strategy.parts.evidence.openOf@ConflictPairs": "What one side rests on, opened from that side.",
+      "dialog:strategy.know.fact.askTitle": "What to find out and until when.",
+      "dialog:strategy.know.versions.makeTitle": "One note, and over it what a version changes."
+    }
+  },
+  "web:strategy.sources": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-29",
+      "question": "How do we read the web, what does it cost, and does it work?",
+      "leads": "each way to the web as a road, whole where it is ready, broken off where something is missing, a trace where it is off",
+      "why": "Seven ways were seven rows with a chip, and eighteen sites a list as long. What costs money is told from what is free before anything is opened."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:strategy.fetch.lists.add": "Kind, name, address, then what it leads to.",
+      "dialog:strategy.fetch.lists.removeOne": "One sentence: what was read of it stays.",
+      "dialog:strategy.fetch.sites.close": "The site, the reason, and whether its subdomains go with it.",
+      "dialog:strategy.fetch.ways.*.name": "The service, its key and its price; without a price nothing is asked."
+    }
+  },
+  "web:strategy.readPage": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-29",
+      "question": "What did this page say, and since when?",
+      "leads": "its versions on one line from the first reading",
+      "why": "A list of dates, a list of facts and a table of one version stood under one another. How most facts were found is said once under them."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-29"
+    }
+  },
+  "web:strategy.watchlists": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-29",
+      "question": "What moved outside, and is everything we follow really looked at?",
+      "leads": "what moved last at each followed thing, what it was hollow and what it is full, with how far it went",
+      "why": "Lists came first and the changes last, each list with three lines of counts in words. A list that is badly looked after is seen now before its name is read."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "filter:WatchlistsPage": "Period, weight and kind over every change, under the lists.",
+      "dialog:strategy.look.watch.newList": "Name and subject first, then who looks after it and what it may take."
+    }
+  },
+  "web:strategy.watchlist": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-29",
+      "question": "What is on this list, and when was each thing last seen?",
+      "leads": "each followed thing up to today: a mark on its last visit, calm until the next was due and amber since; what moved, where something did",
+      "why": "State, suggestions, followed, changes and rules were five sections of rows, and that nobody had looked for three weeks was a date in the third line."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:strategy.look.watch.changeList": "The same fields as when it was made, filled in.",
+      "dialog:strategy.look.watch.add": "What it is, then its address or words."
+    }
+  },
+  "web:strategy.watched": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-29",
+      "question": "What is it now, what was it before, and did anybody look lately?",
+      "leads": "every step the figure took from the first change to our last visit, and hatched from there to today; without a figure, what was read of it large",
+      "why": "A table of two columns showed a price that fell among values that had not moved. The step and the days nobody has looked are one drawing."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:strategy.look.item.change": "How often, from what change on and only which product; what it is stays."
+    }
+  },
+  "web:strategy.research": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-29",
+      "question": "What did our searches bring, and what do we look for next?",
+      "leads": "the last searches by day, a ball for each find, a hollow ring where one brought nothing",
+      "why": "The form was folded over a list in which every search said it had finished. That is said once, and what was found is counted at the end of its line."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "filter:ResearchPage": "Kind and state over the searches.",
+      "form:ResearchAsk": "What to look for, then words, places and addresses; it opens under the drawing.",
+      "form:ResearchPlanned": "The words that would be sent, what they may cost beside the button, and what was held back."
+    }
+  },
+  "web:strategy.run": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-29",
+      "question": "What did this search bring, and what did it take?",
+      "leads": "the way from its words to its finds, a bead for each search, each page and each find",
+      "why": "Used and allowed were lines among names and dates, and a step that failed was a chip in a list. It is a hatched bead in its place now."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-29"
+    }
+  },
+  "web:strategy.finds": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-29",
+      "question": "What was found outside that is worth an answer?",
+      "leads": "every find as a ball over how well it fits, full where we said yes, a ring where it waits, hatched where we left it out",
+      "why": "Each row carried its fit as a sentence of four parts. How good the whole catch is could only be known by reading all of it."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "tabs:FindsPage.filters.strength": "All, strong, weak and set aside with their numbers, over the search.",
+      "filter:FindsPage": "Search and answer; kind, closeness and order folded."
+    }
+  },
+  "web:strategy.find": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-29",
+      "question": "Does it fit us, and what do we answer?",
+      "leads": "its fit as a petal for each part, as wide as it counts, hatched where nothing is known",
+      "why": "State, strength and answer were chips over seven sections. The question the page is opened for has its own place now."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:strategy.look.find.sameTitle": "Who it is the same as, and why.",
+      "dialog:strategy.look.find.correctTitle": "The right value and the reason, over what stays of the old one."
+    }
+  },
+  "web:strategy.coverage": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-29",
+      "question": "How much of what we follow do we really see?",
+      "leads": "how many were seen on time of all, over a column of balls for each standing that narrows the list when it is pressed",
+      "why": "Five columns of dates had to be compared to know what is late. The amber part of a lane says it."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "filter:CoveragePage": "How it stands, also by pressing a column of the drawing."
+    }
+  },
+  "web:strategy.exclusions": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-29",
+      "question": "What do we never want to see, and why?",
+      "leads": "each name behind a hatched bar with the reason in the words of whoever left it out",
+      "why": "Three entries stood in a table of five columns with most of it empty."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:strategy.look.exclusions.add": "What it is, its name and the reason."
+    }
+  },
+  "web:strategy.gaps": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-29",
+      "question": "What do people ask for and not get, and what do we say to it?",
+      "leads": "a shelf for each kind with an empty place for each gap, the taller the longer it has been missing, full where we said yes",
+      "why": "Twenty one rows repeated the same two sentences. The shelf shows at once that one kind of gap is most of it and has stood for months."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "filter:GapsPage": "Search, market and state over the shelves, kind and offer folded."
+    }
+  },
+  "web:strategy.budget": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-29",
+      "question": "What may we still spend to know more, and what did it cost so far?",
+      "leads": "the money of the month as one room, full where it is left, over the days with what each cost and read",
+      "why": "One figure, a strip of five and a chart at the very end said the same thing three times, and four folded parts hid what it was spent on."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:strategy.spend.still.pauseTitle": "What stands still and why; opened from the head of the page.",
+      "dialog:strategy.spend.still.pauseAll": "The same two fields, for every company.",
+      "dialog:strategy.spend.budgets.*": "For which work and what may be paid first; the money only where something is paid.",
+      "dialog:strategy.spend.budgets.*Title": "One question over the budget as it was read, with its amount large.",
+      "dialog:strategy.spend.everybody.limits": "A box for each limit, in megabytes and minutes.",
+      "dialog:strategy.spend.everybody.formTitle": "Name, companies and the amount.",
+      "dialog:EveryCompany": "What holds for all, opened from the piece it changes.",
+      "dialog:strategy.spend.advice.acceptTitle": "The model by its name, and that the others stay behind it."
+    }
+  },
+  "web:strategy.accountability": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-29",
+      "question": "Did what we decided come as we said, and were we right?",
+      "leads": "each outcome on a lane: a ring where it was expected, a ball where it came, and the way between them",
+      "why": "Lists of counts, most of them nought, came before the one outcome there is. How far it was from what was expected is seen before it is read."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:strategy.board.calibration.take": "What it does, and a note why."
+    }
   }
 }

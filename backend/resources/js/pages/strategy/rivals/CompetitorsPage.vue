@@ -12,7 +12,7 @@ import FoldedPart from '../../../components/legal/FoldedPart.vue';
 import GapsNote from '../../../components/strategy/GapsNote.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
-import NearField from '../../../components/strategy/rivals/NearField.vue';
+import NearField from '../../../components/marks/NearField.vue';
 import NeedsYou from '../../../components/layout/NeedsYou.vue';
 import NothingHere from '../../../components/strategy/NothingHere.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
@@ -153,7 +153,7 @@ const kinds = computed(() => [...new Map(rows.value.map(({ kind, hue }) => [kind
 .note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .kinds { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0 0 var(--space-2); padding: 0; list-style: none; font-size: var(--type-1); }
 .kinds li { display: inline-flex; align-items: center; gap: var(--space-2); }
-.kinds i, .named h4 i { inline-size: 12px; block-size: 12px; border-radius: 50%; background: var(--hue); }
+.kinds i, .named h4 i { inline-size: 12px; block-size: 12px; border-radius: var(--corner-pill); background: var(--hue); }
 .kinds__open i { background: none; box-shadow: inset 0 0 0 2px var(--text-3); }
 .moved { margin-block-start: var(--space-3); }
 .before { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
@@ -165,11 +165,11 @@ const kinds = computed(() => [...new Map(rows.value.map(({ kind, hue }) => [kind
 .name { font-weight: var(--weight-name); color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
 .line { display: block; width: fit-content; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .line--moved { display: flex; align-items: center; gap: var(--space-2); color: var(--text); }
-.line--moved i { flex: none; inline-size: 9px; block-size: 9px; border-radius: 50%; box-shadow: 0 0 0 2px var(--signal-ink); }
+.line--moved i { flex: none; inline-size: 9px; block-size: 9px; border-radius: var(--corner-pill); box-shadow: 0 0 0 2px var(--signal-ink); }
 .fit { display: grid; grid-template-columns: 3.2rem minmax(5rem, 11rem); align-items: center; gap: 0 var(--space-3); }
 .fit b { font-size: var(--type-4); font-weight: var(--weight-figure); }
-.fit__room { block-size: 12px; border-radius: 6px; background: var(--ring-rest); overflow: hidden; }
-.fit__room i { display: block; block-size: 100%; border-radius: 6px; background: var(--hue); }
+.fit__room { block-size: 12px; border-radius: var(--corner-mark); background: var(--ring-rest); overflow: hidden; }
+.fit__room i { display: block; block-size: 100%; border-radius: var(--corner-mark); background: var(--hue); }
 .fit small { grid-column: 2; font-size: var(--type-0); color: var(--text-3); }
 .named { display: grid; gap: var(--space-3); padding: var(--space-5) var(--space-5) var(--space-5); }
 @media (max-width: 640px) { .named { padding-inline: var(--space-4); } }

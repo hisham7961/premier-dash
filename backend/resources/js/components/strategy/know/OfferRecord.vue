@@ -4,15 +4,14 @@
  * another and are never made one figure: the first is said, the second is of the books.
  */
 import { computed } from 'vue';
-import ChangeHistory from './ChangeHistory.vue';
 import DecisionBar from '../DecisionBar.vue';
-import EvidenceList from '../EvidenceList.vue';
 import FactList from '../../legal/FactList.vue';
 import FigureValue from '../../FigureValue.vue';
 import LegalDialog from '../../legal/LegalDialog.vue';
 import OpenedRecord from './OpenedRecord.vue';
 import PageSection from '../../PageSection.vue';
 import RecordHead from './RecordHead.vue';
+import RecordSides from './RecordSides.vue';
 import SaidLines from '../SaidLines.vue';
 import StandingChip from '../StandingChip.vue';
 import StatusChip from '../../StatusChip.vue';
@@ -60,52 +59,58 @@ const facts = computed(() => [
 ]);
 const asked = computed(() => one.value.published.filter(({ state }) => ['confirmed', 'proposed'].includes(state)));
 const realized = computed(() => (one.value.realized?.books ?? []).map((book) => ({ ...book, notes: figureNotes([{ label: '', metric: book.average }], { t, locale: locale.value, basis: true }).map(({ text }) => text) })));
+/** One scale for what is asked and what was paid, in one currency only: two currencies are never held against one another. */
+const wideOf = (value) => {
+    const all = [...asked.value.map((price) => price.value), ...realized.value.map(({ average }) => ({ price: average?.value, currency: average?.currency }))].filter((some) => some?.price && some.currency);
+    if (!value?.price || all.length < 2 || new Set(all.map(({ currency }) => currency)).size > 1) return null;
+
+    return `${Math.max(3, (Number(value.price) / Math.max(...all.map(({ price }) => Number(price)))) * 100)}%`;
+};
 </script>
 
 <template>
   <OpenedRecord :resource="offer" :back="word('back')" @back="$emit('back')">
     <template v-if="one">
-      <RecordHead :name="inLocale(one, 'name', locale)" :about="know.nameOf('offer_kinds', one.kind)" :state="one.state" :state-name="know.nameOf('states', one.state)" :why="one.why">
-        <div class="acts">
-          <UiButton v-if="know.may.value.profile" class="acts__first" :loading="dialog.opening.value !== null" @click="dialog.ask(forms.changeOffer(one))">{{ t('strategy.know.record.change') }}</UiButton>
-          <DecisionBar :acts="acts" :act="act" @done="offer.load()" />
-        </div>
-      </RecordHead>
-      <PageSection :title="word('prices')" :subtitle="word('pricesNote')">
-        <template v-if="know.may.value.profile && one.state === 'confirmed'" #actions><UiButton size="sm" @click="dialog.ask(forms.price(one))">{{ t('strategy.know.form.addPrice') }}</UiButton></template>
-        <div class="prices">
-          <section>
-            <h3>{{ word('asked') }}</h3>
-            <p v-if="asked.length === 0" class="none">{{ word('noneAsked') }}</p>
-            <ul v-else>
-              <li v-for="price in asked" :key="price.id">
-                <p class="price">{{ priceText(price.value, price.market, words) ?? t('strategy.parts.notKnown') }}</p>
-                <p class="none">{{ formatDate(price.said_on, locale) }}</p>
-                <div class="chips"><StandingChip :standing="price.is_disputed ? 'conflicting' : price.standing" /><StatusChip v-if="price.state === 'proposed'" tone="warning" :label="know.nameOf('fact_states', price.state)" /></div>
-                <div class="acts">
-                  <router-link :to="`/strategy/knowledge?fact=${price.id}`">{{ word('openPrice') }}</router-link>
-                  <UiButton v-if="know.may.value.profile && price.state === 'confirmed'" size="sm" variant="ghost" @click="dialog.ask(forms.price(one, price))">{{ t('strategy.know.form.changePrice') }}</UiButton>
+      <RecordSides :evidence="one.evidence" :history="one.history">
+        <RecordHead :name="inLocale(one, 'name', locale)" :about="know.nameOf('offer_kinds', one.kind)" :state="one.state" :state-name="know.nameOf('states', one.state)" :why="one.why">
+          <template #draw>
+            <div class="prices">
+              <section>
+                <h4>{{ word('asked') }}</h4>
+                <p v-if="asked.length === 0" class="none">{{ word('noneAsked') }}</p>
+                <div v-for="price in asked" v-else :key="price.id" class="prices__one">
+                  <p class="price">{{ priceText(price.value, price.market, words) ?? t('strategy.parts.notKnown') }}</p>
+                  <i v-if="wideOf(price.value)" :style="{ inlineSize: wideOf(price.value) }" aria-hidden="true" />
+                  <p class="none">{{ formatDate(price.said_on, locale) }}</p>
+                  <div class="acts">
+                    <StandingChip :standing="price.is_disputed ? 'conflicting' : price.standing" /><StatusChip v-if="price.state === 'proposed'" tone="warning" :label="know.nameOf('fact_states', price.state)" />
+                    <router-link :to="`/strategy/knowledge?fact=${price.id}`">{{ word('openPrice') }}</router-link>
+                    <UiButton v-if="know.may.value.profile && price.state === 'confirmed'" size="sm" variant="ghost" @click="dialog.ask(forms.price(one, price))">{{ t('strategy.know.form.changePrice') }}</UiButton>
+                  </div>
                 </div>
-              </li>
-            </ul>
-          </section>
-          <section>
-            <h3>{{ word('paid') }}</h3>
-            <p v-if="realized.length === 0" class="none">{{ word('notInBooks') }}</p>
-            <ul v-else>
-              <li v-for="book in realized" :key="book.name">
-                <p class="price"><FigureValue :metric="book.average" kind="money" /></p>
-                <p class="none"><bdi>{{ book.name }}</bdi></p>
-                <SaidLines :said="book.notes" />
-              </li>
-            </ul>
-            <p v-if="one.realized" class="none">{{ word('paidDays', { days: daysOf(one.realized.days, locale) }) }}</p>
-          </section>
-        </div>
-      </PageSection>
-      <PageSection :title="word('about')"><FactList :facts="facts" /></PageSection>
-      <PageSection :title="t('strategy.parts.evidence.open')"><EvidenceList :evidence="one.evidence" /></PageSection>
-      <PageSection :title="t('strategy.know.history.title')"><ChangeHistory :changes="one.history" /></PageSection>
+              </section>
+              <section>
+                <h4>{{ word('paid') }}</h4>
+                <p v-if="realized.length === 0" class="none">{{ word('notInBooks') }}</p>
+                <div v-for="book in realized" v-else :key="book.name" class="prices__one prices__one--paid">
+                  <p class="price"><FigureValue :metric="book.average" kind="money" /></p>
+                  <i v-if="wideOf({ price: book.average?.value, currency: book.average?.currency })" :style="{ inlineSize: wideOf({ price: book.average.value, currency: book.average.currency }) }" aria-hidden="true" />
+                  <p class="none"><bdi>{{ book.name }}</bdi></p>
+                  <SaidLines :said="book.notes" />
+                </div>
+                <p v-if="one.realized" class="none">{{ word('paidDays', { days: daysOf(one.realized.days, locale) }) }}</p>
+              </section>
+            </div>
+            <p class="none">{{ word('pricesNote') }}</p>
+          </template>
+          <div class="acts">
+            <UiButton v-if="know.may.value.profile" class="acts__first" :loading="dialog.opening.value !== null" @click="dialog.ask(forms.changeOffer(one))">{{ t('strategy.know.record.change') }}</UiButton>
+            <UiButton v-if="know.may.value.profile && one.state === 'confirmed'" size="sm" @click="dialog.ask(forms.price(one))">{{ t('strategy.know.form.addPrice') }}</UiButton>
+            <DecisionBar :acts="acts" :act="act" @done="offer.load()" />
+          </div>
+        </RecordHead>
+        <PageSection :title="word('about')"><FactList :facts="facts" /></PageSection>
+      </RecordSides>
     </template>
     <LegalDialog :dialog="dialog" />
   </OpenedRecord>
@@ -115,11 +120,12 @@ const realized = computed(() => (one.value.realized?.books ?? []).map((book) => 
 .acts, .chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 @media (pointer: coarse) { .acts__first { min-height: 44px; } }
 .acts a { font-size: var(--type-1); font-weight: 500; color: var(--text); text-decoration-line: underline; }
-.prices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); background: var(--tile); border-radius: var(--corner-tile); }
-.prices > section { padding: var(--space-4); min-width: 0; }
-.prices h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text-3); }
-.prices ul { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
-.prices li { display: grid; justify-items: start; gap: var(--space-2); }
-.price { margin: 0; font-size: var(--type-3); line-height: var(--leading-body); font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
+.prices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--space-5); inline-size: 100%; }
+.prices > section { display: grid; align-content: start; gap: var(--space-3); min-width: 0; }
+.prices h4 { margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-2); }
+.prices__one { display: grid; justify-items: start; gap: var(--space-1); }
+.prices__one > i { block-size: 14px; border-radius: var(--corner-inner); background: linear-gradient(90deg, var(--violet-deep), var(--violet-lit)); }
+.prices__one--paid > i { background: linear-gradient(90deg, var(--azure-deep), var(--azure-lit)); }
+.price { margin: 0; font-size: var(--type-3); line-height: var(--leading-head); font-weight: var(--weight-figure); color: var(--text); font-variant-numeric: tabular-nums; }
 .none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

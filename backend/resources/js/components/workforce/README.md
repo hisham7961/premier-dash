@@ -139,6 +139,15 @@ The page of the office (`office/`) is drawn with parts another picture of an off
 From `components/strategy/`: `SaidLines, GapsNote, CoverageNote, ConfidenceNote, EvidenceList, CompareTable, CenterFigure, ChartFigure`, and `DecisionBar` with its `desk`.
 From the application: `DataTable, FirstFew, FoldedPart, PlainForm, LegalDialog` with `useDialog`, `RecordState` for a record that is not there, `OpenableLink` and `OpenableName` for every way elsewhere.
 
+The studio, the academy and the skills are made of parts of their own; these are taken elsewhere as they are:
+
+| Part | Takes | When |
+|---|---|---|
+| `studio/Colleague` | `who, terms, levels, notes, label` | Who somebody will be, beside the form that writes them; without `who` the sum of a template |
+| `studio/TwoVersions` | `changes, isFirst` | What differs between two versions of an employee, by step: `changes` of `GET versions/{v}/compare`, and `about.compared` of an approval |
+| `academy/WhatCame` | `lesson, short` | What was expected against what came, as bars; `short` within a row |
+| `skills/SkillWay` | `skill` | From what a skill takes to what it gives |
+
 The page of an employee is made of the parts in `lib/workforce/employeeParts.js`, by tab. A piece that has something to say of an employee adds a line there: a component given `one`, which reads its own address and bears its own refusal.
 
 ## Tests and guards

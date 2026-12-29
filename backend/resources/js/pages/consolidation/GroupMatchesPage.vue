@@ -26,11 +26,12 @@ import UiField from '../../components/UiField.vue';
 import UiIcon from '../../components/UiIcon.vue';
 import UiInput from '../../components/UiInput.vue';
 import UiSelect from '../../components/UiSelect.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import { isolateFigures } from '../../components/figureText.js';
 import { consolidation as api } from '../../api/endpoints.js';
 import { asWritten } from '../../lib/bilingual.js';
 import { isOpen, monthsThatAreOver, said } from '../../lib/consolidation.js';
-import { formatNumber } from '../../lib/format.js';
+import { formatDate, formatFacts, formatNumber } from '../../lib/format.js';
 import { useAct } from '../../composables/useAct.js';
 import { useAddressFilters } from '../../composables/useAddressFilters.js';
 import { isAvailable } from '../../lib/metric.js';
@@ -212,7 +213,8 @@ const settled = () => {
 
       <LoneDocuments v-if="state === ALONE && !one" :span="span" :company="filters.company_id" @paired="paired" />
       <GroupContacts v-else-if="state === CONTACTS && !one" :contacts="contacts" @settled="settled" />
-      <ResourceState v-else :resource="listed" :rows="7">
+      <ResourceState v-else :resource="listed">
+        <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="whole" @retry="again" /></template>
         <ListAndReading v-if="rows.length > 0" v-model:chosen="open" :items="rows" :label="word(`states.${state}`)" :name-of="nameOf">
           <template v-if="several" #bar>
             <label class="all"><input type="checkbox" class="tick" :checked="ticked.length === whole.length" @change="tickAll($event.target.checked)" /> {{ word('chooseAll') }}</label>
@@ -221,7 +223,7 @@ const settled = () => {
             <span class="pair">
               <span class="pair__names"><b><bdi>{{ item.sold?.name ?? word('noNumber') }}</bdi></b><UiIcon name="reconcile" :size="15" /><b><bdi>{{ item.bought?.name ?? word('noNumber') }}</bdi></b><UiIcon v-if="ticked.includes(item.id)" name="done" :size="18" :label="word('chosen')" /></span>
               <span class="pair__figure"><AmountCell :metric="(item.sold ?? item.bought)?.untaxed" /></span>
-              <span class="pair__says">{{ said(item.basis, locale) }}</span>
+              <span class="pair__says">{{ said(item.basis, locale) }} <bdi>{{ formatFacts([...new Set([item.sold, item.bought].filter((one) => one?.on).map((one) => formatDate(one.on, locale)))], locale) }}</bdi></span>
               <span class="pair__gap" :class="{ 'pair__gap--open': differs(item) }"><template v-if="differs(item)">{{ word('difference') }} <AmountCell :metric="item.difference" signed :show-currency="false" /></template><template v-else>{{ item.difference ? word('same') : word('noDifference') }}</template></span>
             </span>
           </template>

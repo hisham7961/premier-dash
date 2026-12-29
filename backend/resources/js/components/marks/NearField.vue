@@ -10,9 +10,9 @@
  */
 import { computed, ref } from 'vue';
 import { RouterLink } from 'vue-router';
-import { pointsOf } from '../../../lib/strategy/words.js';
-import { useI18n } from '../../../i18n/index.js';
-import { useWidth } from '../../charts/width.js';
+import { pointsOf } from '../../lib/strategy/words.js';
+import { useI18n } from '../../i18n/index.js';
+import { useWidth } from '../charts/width.js';
 
 const props = defineProps({
     items: { type: Array, required: true },
@@ -108,7 +108,7 @@ const sayOf = (one) => [one.name, one.kind, one.fit === null || one.fit === unde
 .nears__mark.is-near { transform: scale(1.3); }
 .nears__mark:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 6px; }
 .nears__label { position: absolute; display: grid; justify-items: center; inline-size: 146px; margin-inline-start: -73px; transform: translateY(-50%); text-align: center; font-size: var(--type-1); line-height: var(--leading-head); pointer-events: none; }
-.nears__label b { font-size: var(--type-4); font-weight: var(--weight-lead); line-height: 1.15; }
+.nears__label b { font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .nears__label bdi { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-weight: var(--weight-word); }
 .nears__label.is-near bdi { text-decoration: underline; }
 .nears__told { position: absolute; transform: translate(-50%, calc(-100% - 16px)); max-inline-size: 180px; padding: var(--space-1) var(--space-3); border-radius: var(--corner-small); background: var(--bone); color: var(--on-bone); font-size: var(--type-1); font-weight: var(--weight-word); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }

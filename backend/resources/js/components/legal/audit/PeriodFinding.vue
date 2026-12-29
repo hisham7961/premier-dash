@@ -3,6 +3,7 @@
 import { computed } from 'vue';
 import MoneyText from '../../MoneyText.vue';
 import RequestList from './RequestList.vue';
+import SaidValues from './SaidValues.vue';
 import UiButton from '../../UiButton.vue';
 import UiModal from '../../UiModal.vue';
 import { isolateFigures } from '../../figureText.js';
@@ -34,7 +35,7 @@ const FIGURES = [
 ];
 const figures = computed(() => FIGURES
     .filter(([key]) => props.finding?.figures?.[key] !== undefined)
-    .map(([key, label]) => ({ key, label: t(`legal.audit.${label}`), value: props.finding.figures[key] })));
+    .map(([key, label]) => ({ key, label: t(`legal.audit.${label}`), value: props.finding.figures[key], kind: 'money', currency: props.finding.currency })));
 
 /** `Version 2025.01, 1 Jul – 30 Sep 2025`, and a version nothing has replaced yet says since when. */
 const read = (rule) => [
@@ -51,12 +52,9 @@ const title = computed(() => (props.finding === null ? '' : formatList(props.fin
       <p class="one__said">{{ isolateFigures(words(finding, 'finding_type_description')) }}</p>
 
       <p v-if="finding.figures_state === 'not_permitted'" class="one__quiet">{{ words(finding, 'figures_reason') }}</p>
-      <dl v-else-if="figures.length > 0" class="one__figures">
-        <div v-for="figure in figures" :key="figure.key">
-          <dt>{{ figure.label }}</dt>
-          <dd><MoneyText :value="figure.value" :currency="finding.currency" :decimals="finding.currency_decimals" /></dd>
-        </div>
-      </dl>
+      <SaidValues v-else-if="figures.length > 0" :values="figures">
+        <template #default="{ value }"><MoneyText :value="value.value" :currency="finding.currency" :decimals="finding.currency_decimals" /></template>
+      </SaidValues>
 
       <template v-if="finding.rules.length > 0">
         <h3>{{ t('legal.audit.law.rules') }}</h3>
@@ -93,9 +91,4 @@ const title = computed(() => (props.finding === null ? '' : formatList(props.fin
 .one ul { margin: 0; padding: 0; list-style: none; }
 .one__said { font-size: var(--type-2); }
 .one__quiet { color: var(--text-muted); }
-.one__figures { margin: var(--space-2) 0 0; border: 1px solid var(--border); border-radius: var(--radius-md); }
-.one__figures > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-4); padding: var(--space-2) var(--space-4); border-block-end: 1px solid var(--border); }
-.one__figures > div:last-child { border-block-end: 0; }
-.one__figures dt { color: var(--text-muted); }
-.one__figures dd { margin: 0; }
 </style>

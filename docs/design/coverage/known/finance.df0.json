@@ -1,0 +1,145 @@
+{
+  "renamed": [],
+  "reasons": [
+    {
+      "page": "finance|invoices?|account-kinds|consolidation(\\..*)?|cash-flow|payments?",
+      "what": "تحتاج هذه الصفحة إلى صلاحي|تكفي لفتح هذه الصفحة أي صلاحية",
+      "why": "The page that is not open to a role says the same rights by name, and then whom to ask in a sentence of its own, with the request ready to be copied; the owner is called by the word for the owner and not by the name of the account."
+    },
+    {
+      "page": "consolidation(\\..*)?",
+      "what": "the (column|table) ",
+      "why": "What was a table of few rows is read as pieces, bands, bars of the calendar or rows now. Each thing its columns named stands with the row it belongs to: the state as a chip, who asked and when in one line, the share as the length of a band, the amount as the figure of the row."
+    },
+    {
+      "page": "consolidation\\.(entries|entry)",
+      "what": "^\\d+ \\\"(Credit|دائن)\\\"|^2026-09-30|What it is for|ما الغرض|^Kind$|^النوع$|^Lines$|^الأسطر$|^السطور$|^Total$|^الإجمالي$|\\\"Date\\\"|\\\"التاريخ\\\"",
+      "why": "An entry is read as a paper: its two sides stand against each other with what they come to said once, its kind and what it is for lead in words without a label over them, and its day stands in the line under its name."
+    },
+    {
+      "page": "consolidation\\.matches",
+      "what": "called \\\"(Invoice|Bill|فاتورة بيع|فاتورة شراء)\\\"|^2026-\\d\\d-\\d\\d \\\"(Invoice|Bill|فاتورة بيع|فاتورة شراء)\\\"|^Reference: |^المرجع: |^0 \\\"(Difference|الفرق)\\\"|^\\\"?(Verify|تحقق منها)\\\"?|\\\"(Verify|تحقق منها)\\\"",
+      "why": "The pairs stand in a list, each with both numbers, its day, its amount and its difference in words; the one that is chosen is read beside the list with both documents in full, their days, their references and the act of verifying. So one pair has the act and the others are one press away, or are ticked and verified together."
+    },
+    {
+      "page": "consolidation\\.report",
+      "what": "This report is incomplete|هذا التقرير غير مكتمل|Open a line to see|افتح سطراً|Set by version|حددها الإصدار|Result of other owners|نتيجة ملاك آخرين|(Companies|Total|Line|الشركات|الإجمالي|البند|السطر)\\\"|Dealings taken out",
+      "why": "The report is a paper with the fall of the result over it. That it is incomplete stands as a chip beside its period with every reason under it, a total stands once in its row, the lines are opened by the mark before them, and what belongs to other owners is a fall of its own with its name."
+    },
+    {
+      "page": "consolidation\\.group",
+      "what": "Everything it rests on is approved|كل ما يستند إليه معتمد|Prepared by Owner on|أعدّه? Owner|^Ready$|^جاهز$|Whose books can be added|دفاترها هنا|Created by Owner|أنشأها Owner",
+      "why": "What a report rests on stands as three pieces with who approved each and since when, and the lead says in one line that the formal report may be asked for. A report that is ready is a full bar and one that is incomplete is hatched and says so; the usual state is not repeated on each."
+    },
+    {
+      "page": "consolidation\\.reports",
+      "what": "^Ready$|^جاهز$",
+      "why": "A report that is ready is a full bar on its days, and one that is incomplete is hatched and says so: the usual state is not repeated on each."
+    },
+    {
+      "page": "consolidation\\.(structures|policies|charts|structure|policy|chart)",
+      "what": "Every version|كل الإصدارات|^Approved$|^معتمد$|Decided by|بتّ فيه|القرار|Open it|فتحه|In force from|سارٍ من|\\\"(Company|الشركة)\\\" \\(choice\\)",
+      "why": "The version in force leads and the others stand under it as one row each, with the state, who prepared and who approved it in words; a row is the way to its page. What each company's accounts stand under is laid out company by company, so there is nothing to choose first."
+    },
+    {
+      "page": "consolidation\\.line",
+      "what": "100% \\\"",
+      "why": "Where every company is taken whole the share is one sentence over the rows, and no column that says 100% on each of them."
+    },
+    {
+      "page": "consolidation\\.part",
+      "what": "^(Entries of|Rate|Share taken|قيود|السعر|الحصة المأخوذة)|\\\"(Rate|السعر)\\\"",
+      "why": "How the amount went into the report stands in a piece of its own beside the sum. A rate of one, where the books are in the currency of the report, changes nothing and is not said; the company the entries are of stands under the sum."
+    },
+    {
+      "page": "account-kinds",
+      "what": "(Proposed by|اقترحه) .*(refused|رفضه)|^Not approved$|^لم يُعتمد$|^It is about equipment|^2026-(12-28|10-01) \\\"|What was said before|ما قيل من قبل",
+      "why": "The account that is chosen is read beside the list, and what was proposed for it before, by whom and why it was refused stands there open, in a piece of its own and under no fold."
+    },
+    {
+      "page": "finance",
+      "what": "^(Revenue|Profitability|Working capital|الإيرادات|الربحية|رأس المال العامل)$|^[\\d.]+% \\\"(Revenue|Profitability|الإيرادات|الربحية)\\\"|What these figures mean|ماذا تعني هذه الأرقام|لا يُعرف ما نوع المصروف|It is not known what kind of expense",
+      "why": "The page is one instrument, the statement with its falls, and the pieces under it carry their own names in place of a heading over each group. Every figure keeps its name, and what is said of all of them, and what they mean, is said once."
+    },
+    {
+      "page": "finance",
+      "what": "(days late|يوماً بعد الاستحقاق|On time|في الموعد|\\\"Late|\\\"متأخرة|Invoices settled|الفواتير المسدَّدة|too few settled|أقل من أن تُتوسَّط)",
+      "why": "In a small window the slowest to settle are a list of the first of them, with the rest under its button to show all; each row says its days, what was on time and what was late."
+    },
+    {
+      "page": "finance",
+      "what": "Last successful|آخر مزامنة ناجحة|البيانات أقدم من المتوقع|older than expected|هذه أرقام مولّدة|These are generated|^(2026-12-28|23:44) \\\"(Finance|المالية)\\\"",
+      "why": "That the figures are of an earlier hour stands once in the frame round every page, with the hour, and that the data is invented under the name of the page."
+    },
+    {
+      "page": "invoices",
+      "what": "\\\"(Outstanding|المتبقي|Due|الاستحقاق|تستحق|Date|التاريخ|days overdue|Credit note|إشعار دائن|متأخرة)|Overdue only|المتأخرة فقط",
+      "why": "A row is read as a line: what the document comes to, and what is still open on it only where that is another amount; the day the list goes by is a leaf of the calendar and the other day is in words. How many are late stands on the lens that shows them."
+    },
+    {
+      "page": "consolidation\\.matches",
+      "what": "^(May be|قد تكون) |الشركة \\*\\\" does not offer|Company \\*\\\" does not offer",
+      "why": "A contact is asked about on a piece of its own: is it this company, with the name as the button and another way for any other. The form then opens with the company that was pressed, and still offers the others and that it is none of the group."
+    },
+    {
+      "page": "consolidation",
+      "what": "^Cedarline Medical Supplies وCedarline Trading FZ$",
+      "why": "The companies of a group stand as bands beside each other, each with its name and its currency, in place of a list of names in a sentence."
+    },
+    {
+      "page": "consolidation\\.group",
+      "what": "^(AED|KWD) (وPrimary|and Primary)$|^Prepared by Owner on|^Ready$",
+      "why": "The currency of a company and the connection its books come from stand after its name, parted by a comma."
+    },
+    {
+      "page": "consolidation\\.(chart|charts)",
+      "what": "^(3200|6300) \\\"",
+      "why": "The accounts of a group are read by what they belong to, each with its code and name, and the code stands again where an account of a company is placed on it."
+    },
+    {
+      "page": "consolidation\\.(structure|structures)",
+      "what": "^80% \\\"",
+      "why": "The share is the length of a band with its figure in it, and no column of a table."
+    },
+    {
+      "page": "consolidation\\.entry",
+      "what": "^سبب القيد$",
+      "why": "What the entry is for leads as the sentence somebody wrote, and carries no label over it."
+    },
+    {
+      "page": "consolidation\\.part",
+      "what": "^100% \\\"(Share taken|الحصة المأخوذة)",
+      "why": "How the amount went into the report stands in a piece of its own beside the sum, the share taken with it."
+    },
+    {
+      "page": "consolidation\\.matches",
+      "what": "^\\\"?(اختيار|Choose) .*(is|before)|\\\"(اختيار|Choose) |^(3150.5|2240|4200|3408|1875|600) \\\"|^2026-(09-08|10-31) \\\"|\\\"(BILL|INV)/.* to /invoices|^تسجيل أن هذا الزوج|^يبقى المستندان|\\\"السبب\\\"|\\\"حفظ\\\"|كيف عرفت ذلك|^اختر$|^تأخذ التقارير",
+      "why": "The pairs stand in a list and the chosen one beside it with both documents in full, each with its amount, its day and the way to its own page, and with the acts to verify, to refuse with a reason and to tick with others. What the tour opened from a row of a table is opened from the pair that is read; documents without a pair are chosen in their two columns, and a contact is settled in the form its question opens."
+    },
+    {
+      "page": "consolidation\\.report",
+      "what": "^(0|1|3) \\\"|^2024-01-01 \\\"|^2026-(12-28|09-01|09-30) (AED )?\\\"|KWD \\\"|\\\"(الأصول|الالتزامات)\\\"|كيف تُحسب هذه الأرقام|How these figures|^افتح السطر|^الأصول بعد طرح|^الإصدار #|^الفرق الباقي$|^المعاملات مع المجموعة:|^تُضم بالكامل|^دفاترها بعملة|^كل نقص كشفته|^ما شمله التقرير|^ما يستند إليه$|^هل تتوازن|^يشمل$",
+      "why": "The parts of a report are drawn: each company as a band with its share, the last reading of its books, its accounts that are placed and its dealings by what became of them; the assets less the liabilities as a sum that comes out; the three versions as pieces with their number, the day they hold from and who approved them. That nothing is left over is one line where everything agrees, and a column that is nought on every row is not drawn. A reason that belongs to several companies or lines stands once with the others."
+    },
+    {
+      "page": "invoice",
+      "what": "^In the company's own currency$|^بعملة الشركة نفسها$",
+      "why": "The currency of the entry stands under its lines, over what they come to."
+    },
+    {
+      "page": "invoices",
+      "what": "called \\\"a row\\\"|had 100 rows|^لا توجد فواتير في هذه الفترة|^No invoices",
+      "why": "The register is read as lines with the document beside them, and what opens a document in full says so. Where nothing is found, the page says that nothing fits what was chosen and lets everything in again."
+    },
+    {
+      "page": "consolidation\\.part",
+      "what": "called \\\"(Date|التاريخ)\\\"|^2026-\\d\\d-\\d\\d \\\"(Date|التاريخ)\\\"",
+      "why": "On a phone an entry is one row: what it is, the side it is on over its amount, and under them its day, whose it is and its number. A day needs no name before it."
+    },
+    {
+      "page": "consolidation\\.matches",
+      "what": "^لم يُسجَّل أي زوج هكذا|^No pair was recorded",
+      "why": "The sentence stands on its line where the state that holds no pair is chosen; the count of nought stands on the choice itself before it is pressed."
+    }
+  ]
+}

@@ -29,3 +29,13 @@ test('an unknown state says so in both languages, with no "try again" to press',
         assert.ok(!html.includes(words.app.retry), 'asking again does not supply what is missing');
     }
 });
+
+test('a page that is waited for is named so, and a record that is not here says that and why', async () => {
+    for (const [locale, words] of [['en', en], ['ar', ar]]) {
+        assert.ok((await drawn({ state: 'loading', page: true }, locale)).includes(`>${words.states.loading}</h1>`), locale);
+
+        const gone = await drawn({ state: 'missing', page: true }, locale);
+        assert.ok(gone.includes(words.states.notFound), locale);
+        assert.ok(gone.includes(words.legal.decision.notHereBody), locale);
+    }
+});

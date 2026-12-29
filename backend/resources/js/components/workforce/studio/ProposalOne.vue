@@ -54,11 +54,11 @@ const weight = computed(() => [props.one.level ? t(`workforce.parts.level.names.
 </template>
 
 <style scoped>
-.one { display: grid; align-content: start; gap: var(--space-2) var(--space-5); line-height: var(--leading-body); padding-inline-start: 68px; }
-.one--alone { padding-inline-start: 80px; }
+.one { display: grid; align-content: start; gap: var(--space-2) var(--space-5); line-height: var(--leading-body); padding-inline-start: var(--space-8); }
+.one--alone { padding-inline-start: var(--space-8); }
 .one :is(h4, p, dl, dd) { margin: 0; overflow-wrap: anywhere; }
-.one__who { display: flex; align-items: center; gap: var(--space-4); margin-inline-start: -68px; min-width: 0; }
-.one--alone .one__who { margin-inline-start: -80px; }
+.one__who { display: flex; align-items: center; gap: var(--space-4); margin-inline-start: calc(-1 * var(--space-8)); min-width: 0; }
+.one--alone .one__who { margin-inline-start: calc(-1 * var(--space-8)); }
 .one h4 { font-size: var(--type-2); font-weight: var(--weight-name); }
 .one--alone h4 { font-size: var(--type-3); }
 .one__quiet, .one__skills, .one__weight { font-size: var(--type-1); color: var(--text-2); }
@@ -71,13 +71,13 @@ const weight = computed(() => [props.one.level ? t(`workforce.parts.level.names.
 .one small { font-size: var(--type-0); color: var(--text-3); }
 .one__skills > span { color: var(--text-3); }
 .one__weight { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
-.one__level { display: inline-flex; gap: 3px; }
-.one__level i { inline-size: 12px; block-size: 12px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px var(--border-strong); }
+.one__level { display: inline-flex; gap: var(--space-1); }
+.one__level i { inline-size: 12px; block-size: 12px; border-radius: var(--corner-mark); box-shadow: inset 0 0 0 1.5px var(--border-strong); }
 .one__level .on { background: var(--sky); box-shadow: none; }
 .one__facts { display: grid; gap: var(--space-1); font-size: var(--type-1); }
 .one__facts div { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); }
 .one__facts dt { color: var(--text-3); }
 .one__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
 .one__open { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text); text-decoration-line: underline; }
-@container (max-width: 480px) { .one__acts { margin-inline-start: -68px; } }
+@container (max-width: 480px) { .one__acts { margin-inline-start: calc(-1 * var(--space-8)); } }
 </style>

@@ -6,6 +6,8 @@
  *
  *     <PageComing v-if="blocked || (state === 'loading' && !payload)" :state="state" form="step" :rows="[196, 206]" @retry="load" />
  *
+ * A page that begins with one list over its whole width has `form="whole"`: that list, and no window before it.
+ *
  * `form`, `wide`, `reach` and `rows` are those the page gives its first window (`Gripping`), so that nothing moves when the answer comes.
  */
 import { computed } from 'vue';
@@ -30,7 +32,10 @@ const others = computed(() => (props.form === 'step' ? 2 : 3));
 </script>
 
 <template>
-  <div v-if="state === 'loading'" class="coming state--loading" aria-busy="true" role="status" :aria-label="t('states.loading')">
+  <div v-if="state === 'loading' && form === 'whole'" class="coming state--loading" aria-busy="true" role="status" :aria-label="t('states.loading')">
+    <Piece class="coming__wide coming__wide--rows" aria-hidden="true"><i class="coming__name" /><i v-for="n in 6" :key="n" class="coming__bar" :style="{ inlineSize: `${100 - (n % 3) * 12}%`, '--n': n }" /></Piece>
+  </div>
+  <div v-else-if="state === 'loading'" class="coming state--loading" aria-busy="true" role="status" :aria-label="t('states.loading')">
     <Gripping :form="form" :wide="wide" :reach="reach" :rows="rows">
       <template #lead="{ grips }">
         <Piece hue="ink" class="coming__lead" :grips="grips" aria-hidden="true">

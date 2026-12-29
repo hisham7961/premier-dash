@@ -76,8 +76,8 @@ const make = () => dialog.ask(async () => {
 .paper > span { color: var(--text-2); }
 .paper small { font-size: var(--type-1); color: var(--text-3); }
 /* The sheet it is written on. */
-.paper__sheet { display: grid; align-content: start; gap: 9px; inline-size: 88px; block-size: 112px; margin-block-end: var(--space-3); padding: 18px 14px; border-radius: var(--corner-inner); background: var(--orchid); }
-.paper__sheet i { block-size: 6px; border-radius: 3px; background: rgb(0 0 0 / 38%); }
+.paper__sheet { display: grid; align-content: start; gap: var(--space-2); inline-size: 88px; block-size: 112px; margin-block-end: var(--space-3); padding: var(--space-4) var(--space-4); border-radius: var(--corner-inner); background: var(--orchid); }
+.paper__sheet i { block-size: 6px; border-radius: var(--corner-mark); background: rgb(0 0 0 / 38%); }
 .paper__sheet i:nth-child(1) { inline-size: 60%; } .paper__sheet i:nth-child(3) { inline-size: 80%; } .paper__sheet i:nth-child(4) { inline-size: 45%; }
 .begin { display: inline-flex; align-items: center; min-height: 40px; margin-block-start: var(--space-2); color: var(--text); font-weight: var(--weight-name); text-decoration-line: underline; }
 </style>

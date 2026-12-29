@@ -2,12 +2,14 @@
 /* Tables somebody brought in, and the way to bring another. Nothing is taken from one before a person looked at it. */
 import { computed } from 'vue';
 import CenterRegion from '../CenterRegion.vue';
-import DataTable from '../../DataTable.vue';
 import LegalDialog from '../../legal/LegalDialog.vue';
-import StatusChip from '../../StatusChip.vue';
+import RowCounts from './RowCounts.vue';
 import TablePager from '../../TablePager.vue';
+import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
-import { formatDateTime } from '../../../lib/format.js';
+import { asWritten } from '../../../lib/bilingual.js';
+import { formatDateTime, formatFacts } from '../../../lib/format.js';
+import { isolateFigures } from '../../figureText.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useKnow, useOpened } from '../../../composables/useKnow.js';
@@ -31,25 +33,33 @@ const bring = () => dialog.ask({
     send: ({ kind, file }) => { const form = new FormData(); form.append('kind', kind); form.append('file', file); return api.post('/evidence-imports', form); },
 });
 
-const TONES = { read: 'warning', taken: 'positive', dropped: 'neutral' };
-const columns = computed(() => [{ key: 'file_name', label: word('file'), primary: true }, { key: 'kind', label: word('kind') }, { key: 'brought_by', label: word('broughtBy') }, { key: 'brought_at', label: word('broughtAt'), nowrap: true }, { key: 'state', label: word('state') }]);
+/** A table that was read waits for somebody to look; the others are over. */
+const rows = computed(() => [...list.rows.value].sort((one, other) => (other.state === 'read') - (one.state === 'read')).map((one) => ({
+    key: one.id, to: opened.at(one.id), name: one.file_name, isOpen: one.state === 'read', state: know.nameOf('import_states', one.state), counts: one.counts,
+    line: formatFacts([know.nameOf('import_kinds', one.kind), one.brought_by?.name ? asWritten(one.brought_by.name) : null, formatDateTime(one.brought_at, locale.value)], locale.value),
+})));
 </script>
 
 <template>
   <CenterRegion :title="word('title')" :subtitle="word('note')" :resource="list.resource" :is-empty="(answer) => answer.data.length === 0" :empty="word('none')">
     <template #actions><UiButton size="sm" @click="bring">{{ word('bring') }}</UiButton></template>
-    <DataTable :columns="columns" :rows="list.rows.value" :row-to="(row) => opened.at(row.id)">
-      <template #cell-file_name="{ row }"><router-link class="name" :to="opened.at(row.id)" @click.stop><bdi>{{ row.file_name }}</bdi></router-link></template>
-      <template #cell-kind="{ row }">{{ know.nameOf('import_kinds', row.kind) }}</template>
-      <template #cell-brought_by="{ row }"><bdi>{{ row.brought_by?.name }}</bdi></template>
-      <template #cell-brought_at="{ row }">{{ formatDateTime(row.brought_at, locale) }}</template>
-      <template #cell-state="{ row }"><StatusChip :tone="TONES[row.state] ?? 'neutral'" :label="know.nameOf('import_states', row.state)" /></template>
-    </DataTable>
+    <div class="tables">
+      <Tile v-for="one in rows" :key="one.key" :rank="one.isOpen && one.key === rows[0].key ? 'signal' : null" :title="one.state" :wide="12">
+        <p class="name"><router-link :to="one.to"><bdi>{{ one.name }}</bdi></router-link></p>
+        <p class="line">{{ isolateFigures(one.line) }}</p>
+        <template v-if="one.counts" #foot><RowCounts :counts="one.counts" /></template>
+      </Tile>
+    </div>
     <TablePager v-if="list.meta.value?.last_page > 1" :meta="list.meta.value" :per-page-options="[list.meta.value.per_page]" @page="list.set({ page: $event })" />
   </CenterRegion>
   <LegalDialog :dialog="dialog" />
 </template>
 
 <style scoped>
-.name { font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.tables { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: var(--space-4); }
+.tables > :deep(*) { grid-column: auto; }
+.name { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
+.name a { color: inherit; text-decoration: none; }
+.name a:hover { text-decoration: underline; }
+.line { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 </style>
