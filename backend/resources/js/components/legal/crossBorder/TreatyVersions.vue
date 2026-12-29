@@ -72,7 +72,6 @@ const about = (version) => [
 <style scoped>
 .versions { display: grid; margin: 0; padding: 0; list-style: none; }
 .versions > li { padding-block: var(--space-4); }
-.versions > li + li { border-block-start: 1px solid var(--line); }
 header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
 h4 { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); }
 .under { display: block; margin: 0; font-size: var(--type-1); font-weight: var(--weight-text); line-height: var(--leading-body); color: var(--text-2); }

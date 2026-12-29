@@ -110,7 +110,7 @@ const below = computed(() => [
     <CrossBorderTabs />
 
     <RecordState :resource="resource" :title="word('missingTitle')" :body="word('missingBody')">
-      <LeadArea form="step" :class="{ result: paper.tested_result !== null }" :label="word('result')" :period="formatDateRange(paper.period_from, paper.period_to, locale)" :statement="measured(paper.tested_result, paper.range_unit) ?? word('notStated')">
+      <LeadArea form="step" :class="{ result: paper.tested_result !== null }" :label="word('result')" :period="formatDateRange(paper.period_from, paper.period_to, locale)" :statement="measured(paper.tested_result, paper.range_unit) ?? word('notStated')" :finding="totals.length > 0 ? `${word('conclusion')}: ${stated(paper.conclusion)}` : null">
         <ResultInRange :file="paper" />
         <template #beside="{ grips }">
           <Tile :rank="paper.state === 'draft' ? 'signal' : null" :hue="paper.state === 'draft' ? null : 'graphite'" :title="t('legal.shared.standing')" :grips="grips">
@@ -123,7 +123,9 @@ const below = computed(() => [
           </Tile>
         </template>
         <template #others>
-          <Tile :title="word('conclusion')" hue="sky"><p class="concluded"><bdi>{{ stated(paper.conclusion) }}</bdi></p></Tile>
+          <!-- What was concluded reads under the result it is about, and here stands what the file has priced. -->
+          <Tile v-if="totals.length > 0" :title="word('transactions')" hue="sky"><SoldAndBought class="priced" :flows="totals" /></Tile>
+          <Tile v-else :title="word('conclusion')" hue="sky"><p class="concluded"><bdi>{{ stated(paper.conclusion) }}</bdi></p></Tile>
         </template>
       </LeadArea>
       <NoteLine marked :notes="[inLocale(resource.data.value.meta, 'note', locale)]" />
@@ -151,7 +153,6 @@ const below = computed(() => [
       </Sheet>
 
       <Sheet :title="word('transactions')">
-        <SheetPart v-if="totals.length > 0"><SoldAndBought :flows="totals" /></SheetPart>
         <SheetPart v-if="priced.length > 0" flush>
           <DataTable :columns="columns" :rows="priced" row-key="key">
             <template #cell-name="{ row }">
@@ -188,7 +189,6 @@ const below = computed(() => [
 .under { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-2); }
 .rules, .versions { margin: 0; padding: 0; list-style: none; }
 .rules li { padding-block: var(--space-2); font-size: var(--type-1); }
-.rules li + li { border-block-start: 1px solid var(--line); }
 .versions { display: grid; gap: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .versions a { font-weight: var(--weight-name); color: inherit; text-decoration-line: underline; }
 </style>
