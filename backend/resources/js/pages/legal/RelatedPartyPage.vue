@@ -27,7 +27,7 @@ import ResourceState from '../../components/ResourceState.vue';
 import UiButton from '../../components/UiButton.vue';
 import { crossBorder as api } from '../../api/endpoints.js';
 import { useDialog } from '../../composables/useDialog.js';
-import { useEntityResource, useFilingPeriod, useLegalEntity } from '../../composables/useLegalScope.js';
+import { useRecordResource, useFilingPeriod, useLegalEntity } from '../../composables/useLegalScope.js';
 import { usePartyActs } from '../../components/legal/crossBorder/usePartyActs.js';
 import { periodText, provenanceOf } from '../../lib/records.js';
 import { useI18n } from '../../i18n/index.js';
@@ -49,8 +49,8 @@ const { entityId } = useLegalEntity();
 const { period } = useFilingPeriod();
 const span = () => ({ from: period.value.from, to: period.value.to });
 
-const ledgers = useEntityResource((entity, signal) => api.ledgers(entity, id.value, span(), signal), () => `${id.value}-${period.value.key}`);
-const register = useEntityResource((entity, signal) => api.parties(entity, span(), signal), () => period.value.key);
+const ledgers = useRecordResource((entity, signal) => api.ledgers(entity, id.value, span(), signal), () => `${id.value}-${period.value.key}`);
+const register = useRecordResource((entity, signal) => api.parties(entity, span(), signal), () => period.value.key);
 const party = computed(() => register.data.value?.data.find((one) => one.id === id.value) ?? null);
 
 const dialog = useDialog(() => Promise.all([ledgers.load(), register.load()]));

@@ -37,7 +37,7 @@ import { FILE_NOTE, fileKey, nameOf, subjectOf } from '../../lib/legalWords.js';
 import { legal as api } from '../../api/endpoints.js';
 import { useAct } from '../../composables/useAct.js';
 import { useAuthStore } from '../../stores/auth.js';
-import { useEntityResource, useRecordId } from '../../composables/useLegalScope.js';
+import { useRecordResource, useRecordId } from '../../composables/useLegalScope.js';
 import { useFollowing, WHILE_A_FILE_WAITS } from '../../composables/useBooks.js';
 import { useLegalVocabulary } from '../../stores/legalVocabulary.js';
 import { useI18n } from '../../i18n/index.js';
@@ -49,7 +49,7 @@ const words = useLegalVocabulary();
 words.ensure('letters');
 
 const id = useRecordId('letter');
-const record = useEntityResource((entity, signal) => api.letter(entity, id.value, signal), () => id.value);
+const record = useRecordResource((entity, signal) => api.letter(entity, id.value, signal), () => id.value);
 const letter = computed(() => record.data.value?.data ?? null);
 useFollowing(record, () => fileKey(letter.value?.paper?.document) === 'waiting', WHILE_A_FILE_WAITS);
 

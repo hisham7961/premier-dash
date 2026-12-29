@@ -27,10 +27,10 @@ import { nameOf, textOf } from '../../lib/entityWords.js';
 import { provideEntityRecord, useAbout } from '../../composables/useEntityRecord.js';
 import { REVOCATION, useDecisionActs } from '../../composables/useDecisionActs.js';
 import { useI18n } from '../../i18n/index.js';
-import { useLegalEntity, useRecordId } from '../../composables/useLegalScope.js';
+import { useRecordId, useRecordOwner } from '../../composables/useLegalScope.js';
 
 const { t, locale } = useI18n();
-const { entityId } = useLegalEntity();
+const entityId = useRecordOwner();
 const id = useRecordId('act');
 const record = provideEntityRecord(entityId);
 const { may, dialog, facts, words, catalogue } = record;

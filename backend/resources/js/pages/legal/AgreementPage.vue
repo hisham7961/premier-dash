@@ -29,7 +29,7 @@ import UiButton from '../../components/UiButton.vue';
 import WithholdingAnswer from '../../components/legal/crossBorder/WithholdingAnswer.vue';
 import { crossBorder as api } from '../../api/endpoints.js';
 import { useDialog } from '../../composables/useDialog.js';
-import { useEntityResource, useFilingPeriod, useLegalEntity } from '../../composables/useLegalScope.js';
+import { useRecordResource, useFilingPeriod, useLegalEntity } from '../../composables/useLegalScope.js';
 import { useAgreementActs } from '../../components/legal/crossBorder/useAgreementActs.js';
 import { isAvailable } from '../../lib/metric.js';
 import { useI18n } from '../../i18n/index.js';
@@ -53,7 +53,7 @@ const id = computed(() => Number(route.params.id));
 const { entityId } = useLegalEntity();
 const { period } = useFilingPeriod();
 const span = () => ({ from: period.value.from, to: period.value.to });
-const resource = useEntityResource((entity, signal) => api.agreement(entity, id.value, span(), signal), () => `${id.value}-${period.value.key}`);
+const resource = useRecordResource((entity, signal) => api.agreement(entity, id.value, span(), signal), () => `${id.value}-${period.value.key}`);
 const one = computed(() => resource.data.value?.data ?? null);
 
 const dialog = useDialog(() => resource.load());

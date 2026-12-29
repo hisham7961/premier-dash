@@ -41,7 +41,7 @@ import { legalRooms as api } from '../../api/endpoints.js';
 import { roomFields } from '../../components/legal/rooms/roomFields.js';
 import { useAct } from '../../composables/useAct.js';
 import { useDialog } from '../../composables/useDialog.js';
-import { useEntityResource, useLegalEntity, useRecordId } from '../../composables/useLegalScope.js';
+import { useRecordResource, useLegalEntity, useRecordId } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 import { useUiStore } from '../../stores/ui.js';
 
@@ -49,7 +49,7 @@ const { t, tn, locale } = useI18n();
 const ui = useUiStore();
 const { entityId } = useLegalEntity();
 const id = useRecordId('room');
-const record = useEntityResource((entity, signal) => api.one(entity, id.value, signal), () => id.value);
+const record = useRecordResource((entity, signal) => api.one(entity, id.value, signal), () => id.value);
 const room = computed(() => record.data.value?.data ?? null);
 const meta = computed(() => record.data.value?.meta ?? null);
 
