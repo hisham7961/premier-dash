@@ -28,6 +28,7 @@ import { legal as api } from '../../api/endpoints.js';
 import { useContractBeginning } from '../../composables/useContractBeginning.js';
 import { useLegalList } from '../../composables/useLegalList.js';
 import { useLegalEntity } from '../../composables/useLegalScope.js';
+import { formatList } from '../../lib/format.js';
 import { nameOf, viewOf } from '../../lib/legalWords.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useLegalVocabulary } from '../../stores/legalVocabulary.js';
@@ -63,8 +64,11 @@ const { resource, meta, filters, rows, every } = list;
 const horizon = computed(() => words.read('documents')?.default_expiry_window_days ?? 60);
 const viewName = (key) => t(`legal.document.view.${key}`, { n: horizon.value });
 
-/** The views as things that can be counted: each opens its own papers, and pressing the one that is open goes back to them all. */
-const groups = computed(() => {
+/**
+ * The views as things that can be counted: each opens its own papers, and pressing the one that is open goes back to them all.
+ * A view that holds nothing is no figure and no way on: those are named together in one line.
+ */
+const views = computed(() => {
     const summary = every.value ? null : meta.value?.summary;
 
     return summary ? [
@@ -75,6 +79,8 @@ const groups = computed(() => {
         { key: 'on_hold', name: viewName('on_hold'), held: summary.on_hold, hue: 'graphite' },
     ] : [];
 });
+const groups = computed(() => views.value.filter(({ held }) => held > 0));
+const empty = computed(() => views.value.filter(({ held }) => held === 0).map(({ name }) => name));
 const goTo = (key) => router.push(list.address(key ? VIEWS[key] : {}, { alone: true }));
 /** What wants somebody first: a paper that has lapsed, or else one nobody has checked. */
 const first = computed(() => {
@@ -111,6 +117,7 @@ const notes = computed(() => {
     const waiting = rows.value.filter((row) => row.scan_state === 'waiting').length;
 
     return [
+        groups.value.length > 0 && empty.value.length > 0 && !narrowed.value && t('legal.document.noneAre', { what: formatList(empty.value, locale.value) }),
         meta.value?.parties_visible === false && rows.value.some((row) => row.masked) && t('legal.document.namesWithheldWhy'),
         silent > 0 && tn('legal.document.notSearched', silent),
         wordless > 0 && tn('legal.document.withoutWords', wordless),

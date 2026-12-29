@@ -2,11 +2,14 @@
 /*
  * The reports before one is chosen: a library. Every report is a volume on the shelf of its matter, one that nothing here can answer
  * yet is hatched, and the one under the pointer says its name; under the shelves the same reports stand by name. What was set up and
- * kept stands before them.
+ * kept stands before them. Whoever knows the name types it: the shelves keep what carries those words, in either language, and
+ * the volumes of the rest step back. Under a finger a volume is too thin to point at, so there the shelf is a picture of how
+ * much there is and the names are what is pressed.
  */
 import { computed, ref } from 'vue';
 import Piece from '../layout/Piece.vue';
 import UiIcon from '../UiIcon.vue';
+import UiInput from '../UiInput.vue';
 import { formatNumber } from '../../lib/format.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -26,6 +29,13 @@ const MARKS = { company: 'companies', sales: 'sales', finance: 'finance', subscr
 const hueOf = (id) => HUES[id] ?? 'graphite';
 const ready = computed(() => props.categories.flatMap(({ reports }) => reports).filter(({ available }) => available).length);
 const near = ref(null);
+
+const words = ref('');
+const asked = computed(() => words.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean));
+const carries = (...said) => { const all = said.filter(Boolean).join(' ').toLocaleLowerCase(); return asked.value.every((word) => all.includes(word)); };
+const fits = (report) => carries(report.label, report.label_ar, report.id);
+const shelves = computed(() => (asked.value.length ? props.categories.map((category) => ({ ...category, reports: category.reports.filter(fits), closed: [] })).filter(({ reports }) => reports.length) : props.categories));
+const kept = computed(() => (asked.value.length ? props.saved.filter((entry) => carries(entry.name, props.saysOf(entry))) : props.saved));
 </script>
 
 <template>
@@ -37,26 +47,28 @@ const near = ref(null);
         <p>{{ near ? (near.available ? inLocale(near, 'description') : t('reports.unavailable')) : t('reports.pickBody') }}</p>
       </div>
       <!-- The volumes are the names under them once more, for a hand that points: whoever reads by key or by ear has the names. -->
+      <UiInput id="report-find" v-model="words" class="shelves__find" type="search" autocomplete="off" :placeholder="t('reports.find')" :aria-label="t('reports.find')" />
       <div class="shelves__all" aria-hidden="true">
         <div v-for="category in categories" :key="category.id" class="shelf" :class="`hue-${hueOf(category.id)}`" :style="{ '--of': category.reports.length }">
-          <button v-for="report in category.reports" :key="report.id" type="button" tabindex="-1" class="volume" :class="{ 'volume--none': !report.available, 'is-near': near?.id === report.id }" @pointerenter="near = report" @click="emit('open', report)" />
+          <button v-for="report in category.reports" :key="report.id" type="button" tabindex="-1" class="volume" :class="{ 'volume--none': !report.available, 'is-near': near?.id === report.id, 'is-out': asked.length > 0 && !fits(report) }" @pointerenter="near = report" @click="emit('open', report)" />
         </div>
       </div>
     </Piece>
 
     <slot />
 
+    <p v-if="asked.length && !shelves.length && !kept.length" class="names__none" role="status">{{ t('reports.findNone') }}</p>
     <div class="names">
-      <Piece v-if="saved.length" as="section" class="names__shelf">
+      <Piece v-if="kept.length" as="section" class="names__shelf">
         <h2><UiIcon name="done" :size="18" />{{ t('reports.savedTitle') }}</h2>
         <ul>
-          <li v-for="entry in saved" :key="entry.id" class="names__saved">
+          <li v-for="entry in kept" :key="entry.id" class="names__saved">
             <button type="button" class="names__one" @click="emit('open-saved', entry)"><bdi>{{ entry.name }}</bdi><small>{{ saysOf(entry) }}</small></button>
             <button v-if="entry.mine" type="button" class="names__drop" :aria-label="t('reports.savedRemove', { name: entry.name })" @click="emit('remove-saved', entry)"><UiIcon name="close" :size="14" /></button>
           </li>
         </ul>
       </Piece>
-      <Piece v-for="category in categories" :key="category.id" as="section" class="names__shelf">
+      <Piece v-for="category in shelves" :key="category.id" as="section" class="names__shelf">
         <h2 :class="`hue-${hueOf(category.id)}`"><UiIcon :name="MARKS[category.id] ?? 'reports'" :size="18" />{{ inLocale(category, 'label') }}</h2>
         <p v-if="category.note" class="names__note">{{ inLocale(category, 'note') }}</p>
         <ul v-if="category.reports.length">
@@ -77,7 +89,7 @@ const near = ref(null);
 <style scoped>
 .library { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .library > :deep(*) { grid-column: 1 / -1 !important; }
-.shelves { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-5); padding: var(--space-5); }
+.shelves { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(200px, 320px); align-items: center; gap: var(--space-5); padding: var(--space-5); }
 .shelves__many { margin: 0; font-size: var(--type-7); line-height: var(--leading-tight); }
 .shelves__says { min-block-size: 64px; align-content: center; }
 .shelves__says h2 { margin: 0; font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }
@@ -87,6 +99,8 @@ const near = ref(null);
 .volume { flex: 1 1 0; min-inline-size: 0; padding: 0; border: 0; align-self: flex-end; block-size: 88%; border-radius: var(--corner-mark) var(--corner-mark) 0 0; background: linear-gradient(to top, var(--hue-deep, var(--hue)), var(--hue)); cursor: pointer; transition: block-size var(--time-quick) var(--spring); }
 .volume--none { background: repeating-linear-gradient(115deg, var(--rest-lit) 0 2px, transparent 2px 8px); }
 .volume.is-near { block-size: 100%; }
+.volume.is-out { opacity: 0.22; }
+.names__none { margin: 0; padding: var(--space-4) var(--space-2); font-size: var(--type-2); color: var(--text-2); }
 .names { columns: 3 300px; column-gap: var(--space-2); }
 .names__shelf { display: block; break-inside: avoid; margin-block-end: var(--space-2); padding: var(--space-4) var(--space-3) var(--space-3); }
 .names__shelf h2 { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-2); padding-inline: var(--space-2); font-size: var(--type-2); font-weight: var(--weight-name); }
@@ -103,6 +117,8 @@ const near = ref(null);
 .names__closed { margin: 0; padding-inline: var(--space-2); font-size: var(--type-2); color: var(--text-2); }
 .names__closed dt { display: flex; justify-content: space-between; gap: var(--space-2); padding-block: var(--space-2); }
 .names__closed dd { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
-@media (max-width: 640px) { .shelves { padding: var(--space-4); gap: var(--space-3); } .shelves__all { block-size: 120px; gap: var(--space-2); } .shelf { gap: 0; } }
+@media (max-width: 899px) { .shelves { grid-template-columns: auto minmax(0, 1fr); } .shelves__find { grid-column: 1 / -1; } }
+@media (max-width: 640px) { .shelves { padding: var(--space-4); gap: var(--space-3); } .shelves__all { block-size: 56px; gap: var(--space-2); } .shelf { gap: 0; } }
+@media (pointer: coarse), (max-width: 640px) { .volume { pointer-events: none; } }
 @media (prefers-reduced-motion: reduce) { .volume { transition: none; } }
 </style>

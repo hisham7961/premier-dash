@@ -37,6 +37,9 @@ const { t, locale } = useI18n();
 const question = inject('enterprise.question', null);
 /** The view it is a part of, and whether there is room for a list and a reading beside it. */
 const view = inject('enterprise.view', null);
+const sorts = inject('enterprise.sorts', null);
+/** A column orders the rows where the server says so of the column and of the view; where the view's orders are not known the column is taken at its word. */
+const ordersBy = (column) => question !== null && column.sort !== null && (sorts?.value == null || sorts.value.includes(column.sort));
 const isTight = inject('enterprise.tight', null);
 
 /** A sort is named as it is usual for its column, days and figures from the top, and with a minus turned round. */
@@ -114,6 +117,8 @@ const AS_A_READING = 120;
 const lettersOf = (column) => props.block.rows.map((row) => (textOf(column, row.cells[column.key] ?? null) ?? '').length);
 /** What has more letters than one line of a phone holds: there it stands in the opened row, and not cut off under the name. */
 const A_LINE = 28;
+/** Names of more than a line, beside columns enough to press them: the name keeps the width of a line, and the table runs sideways before a name stands in six. */
+const hasLongNames = computed(() => props.block.columns.length > 4 && Math.max(0, ...lettersOf(props.block.columns[0])) > A_LINE);
 const asNotes = computed(() => {
     if (grid.value.columns.length < 4) return [];
     const moved = grid.value.columns.slice(1).filter((column) => {
@@ -148,7 +153,7 @@ const isEstimated = (key) => estimates.value.some((one) => one.key === key);
 const columns = computed(() => grid.value.columns.filter((column) => !asNotes.value.includes(column) && !unknown.value.includes(column)).map((column, at) => ({
     ...(measured.value?.key === column.key ? { share: measured.value.share, hue: measured.value.hue } : {}),
     key: column.key, label: sentenceOf(column.title, locale.value), type: column.type, numeric: column.type === 'figure', sentence: column.type === 'figure', align: column.type === 'figure' ? 'end' : 'start',
-    prose: at > 0 && column.type === 'words' && Math.max(0, ...lettersOf(column)) > A_LINE, nowrap: ['day', 'moment'].includes(column.type), sortable: question !== null && column.sort !== null, primary: at === 0,
+    prose: at > 0 && column.type === 'words' && Math.max(0, ...lettersOf(column)) > A_LINE, nowrap: ['day', 'moment'].includes(column.type), sortable: ordersBy(column), primary: at === 0,
     defaultDirection: FROM_THE_TOP.includes(column.type) ? 'desc' : 'asc',
 })));
 const rows = computed(() => props.block.rows.map((row) => ({ ...row.cells, ' key': row.key, ' link': row.link, ' tone': row.tone })));
@@ -158,12 +163,12 @@ const figures = computed(() => props.block.columns.filter(({ type }) => type ===
     .filter(({ metric }) => metric));
 /** Rows that are worked through one by one are read beside their list, where there is room for both. */
 const isWorked = computed(() => view !== null && isTight?.value === false && READ_ONE_BY_ONE.includes(`${view}/${props.block.key}`));
-const orders = computed(() => (question === null ? [] : props.block.columns.filter(({ sort }) => sort !== null).flatMap((column) => {
+const orders = computed(() => props.block.columns.filter(ordersBy).flatMap((column) => {
     const [title, isTop] = [sentenceOf(column.title, locale.value), FROM_THE_TOP.includes(column.type)];
     if (column.type === 'words') return [{ value: column.sort, label: t('enterprise.ground.orderFrom', { column: title }) }, { value: `-${column.sort}`, label: t('enterprise.ground.orderBack', { column: title }) }];
 
     return [{ value: isTop ? column.sort : `-${column.sort}`, label: t('enterprise.ground.orderDown', { column: title }) }, { value: isTop ? `-${column.sort}` : column.sort, label: t('enterprise.ground.orderUp', { column: title }) }];
-})));
+}));
 /** Nothing but names, or names to choose from with one figure each: they stand beside each other, and not one to a line across the whole window. */
 const isNames = computed(() => asNotes.value.length === 0 && props.block.rows.length > 5 && totals.value === null
     && (columns.value.length === 1 || (columns.value.length === 2 && columns.value[1].type === 'figure' && measured.value === null && props.block.rows.every(({ link }) => link))));
@@ -177,7 +182,7 @@ const nameOf = (cells) => {
 </script>
 
 <template>
-  <div class="rows">
+  <div class="rows" :class="{ 'rows--longNames': hasLongNames }">
     <RowsAndReading v-if="isWorked" :columns="grid.columns" :rows="block.rows" :label="sentenceOf(block.title, locale)" :text-of="textOf" :is-missing="isMissing" :sorted="question?.asked.value.sort ?? null" :orders="orders" @order="question.narrow({ sort: $event || null, page: null })" />
     <template v-else-if="isNames">
       <div v-if="orders.length > 1 || columns[1]" class="rows__over">
@@ -186,7 +191,12 @@ const nameOf = (cells) => {
       </div>
       <ul class="rows__names"><li v-for="row in rows" :key="row[' key']"><OpenableName :to="row[' link']"><bdi>{{ isolateFigures(textOf(columns[0], row[columns[0].key]) ?? t('enterprise.ground.unnamed')) }}</bdi></OpenableName><span v-if="columns[1] && row[columns[1].key]" class="rows__beside"><span class="sr-only">{{ columns[1].label }}</span>{{ ' ' }}<ViewFigure :metric="row[columns[1].key]" /></span></li></ul>
     </template>
-    <DataTable v-else :columns="columns" :rows="rows" row-key=" key" :row-to="(row) => row[' link']" :sort="sorted.key" :direction="sorted.direction" :totals="totals" :totals-label="t('enterprise.ground.sum')" :empty-text="t('enterprise.ground.pastTheEnd')" @sort="sortBy">
+    <template v-else>
+      <!-- On a phone a row is its name and one figure, and the heads of the other columns are not there to press: the order is chosen over the rows. -->
+      <div v-if="orders.length > 2" class="rows__over rows__over--folded">
+        <UiSelect class="rows__order" :model-value="question.asked.value.sort ?? null" :options="orders" :placeholder="t('enterprise.ground.order')" :aria-label="t('enterprise.ground.order')" @update:model-value="question.narrow({ sort: $event || null, page: null })" />
+      </div>
+    <DataTable :columns="columns" :rows="rows" row-key=" key" :row-to="(row) => row[' link']" :sort="sorted.key" :direction="sorted.direction" :totals="totals" :totals-label="t('enterprise.ground.sum')" :empty-text="t('enterprise.ground.pastTheEnd')" @sort="sortBy">
       <template v-for="(column, at) in columns" :key="column.key" #[`cell-${column.key}`]="{ row, value, isTotal }">
         <ToneMark v-if="at === 0 && row[' tone']" :tone="row[' tone']" class="rows__tone" />
         <!--
@@ -204,6 +214,7 @@ const nameOf = (cells) => {
         <NoteLine v-if="at === 0 && !isTotal && notesOf(row).length > 0" class="rows__notes" :notes="notesOf(row)" />
       </template>
     </DataTable>
+    </template>
     <NoteLine v-if="forAll.length > 0" class="rows__forAll" :notes="forAll" />
     <WhyMissing :figures="figures" />
     <TablePager v-if="question && (block.pages > 1 || block.page > 1)" :meta="meta" @page="goTo" @per-page="question.narrow({ size: $event, page: null })" />
@@ -221,6 +232,8 @@ const nameOf = (cells) => {
 .rows__names { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .rows__over { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); color: var(--text-3); font-size: var(--type-1); }
 .rows__order { flex: 0 1 260px; }
+.rows__over--folded { display: none; }
+@media (max-width: 640px) { .rows:has(.table--folded) > .rows__over--folded { display: flex; } .rows__over--folded .rows__order { flex: 1 1 auto; } }
 .rows__beside { color: var(--text-2); font-weight: var(--weight-lead); }
 .rows__names li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-block-size: 48px; padding: var(--space-2) var(--space-4); border-radius: var(--corner-inner); background: var(--up); font-size: var(--type-1); line-height: var(--leading-head); }
 .rows__forAll { color: var(--text-3); }
@@ -233,8 +246,11 @@ const nameOf = (cells) => {
 @media (min-width: 641px) { .rows:has(.rows__notes) :deep(td:first-child) { min-width: 22rem; } }
 /* Where the reading is all the row has beside its name, it has the width the columns were taking. */
 .rows:has(.rows__notes) :deep(tr > td:first-child:last-child) .rows__notes { max-inline-size: 110ch; }
+@media (min-width: 641px) { .rows--longNames :deep(td:first-child) { min-width: 18rem; } }
 /* Said under the table, so here it is for the ear alone. */
 @media (min-width: 641px) { .rows__asUsual { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); } }
+/* Such words lie where their cell lies: in a table that runs sideways they run with it and do not widen the page. */
+.rows :deep(.table-wrap) { position: relative; }
 /* On a phone the name of the column stands beside it, and a name is never without what it says. */
 @media (max-width: 640px) { .rows__asUsual { color: var(--text-2); } }
 </style>

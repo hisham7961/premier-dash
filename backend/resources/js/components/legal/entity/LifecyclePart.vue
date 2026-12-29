@@ -58,6 +58,8 @@ const passed = (standing) => (successions.data.value?.data ?? []).filter((row) =
 
 <template>
   <ResourceState :resource="work" :rows="4">
+    <CaseSection v-for="(one, at) in data.cases.filter(({ state }) => state === 'open')" :key="one.id" :one="one" :leads="at === 0" />
+
     <Paper v-if="data.formation" :title="t('legal.lifecycle.formation')" :subtitle="textOf(work.data.value.meta.note, locale)">
       <div class="forming">
         <p v-if="data.formation.ready" class="forming__says">{{ t('legal.lifecycle.readyToRegister') }}</p>
@@ -69,8 +71,6 @@ const passed = (standing) => (successions.data.value?.data ?? []).filter((row) =
         </div>
       </div>
     </Paper>
-
-    <CaseSection v-for="one in data.cases.filter(({ state }) => state === 'open')" :key="one.id" :one="one" />
 
     <Paper v-if="mayOpen && plan.kind === 'incorporation'" :title="nameOf(plan, locale)" :subtitle="t('legal.lifecycle.open.incorporation')">
       <template #actions><UiButton size="sm" @click="open(plan)">{{ t('legal.lifecycle.open.action') }}</UiButton></template>

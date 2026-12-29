@@ -101,7 +101,11 @@ const findingPage = (row) => ({ name: 'legal.audit.finding', params: { finding: 
             </p>
             <!-- The amounts of the findings in view, the largest as high as the drawing. -->
             <div v-if="amounts.length > 1" class="amounts push" aria-hidden="true"><i v-for="one in amounts" :key="one.id" :title="one.said" :style="{ blockSize: `${Math.max(4, one.share * 100)}%` }" /></div>
-            <div v-else-if="reach !== null" class="reach push" aria-hidden="true"><i :style="{ inlineSize: `${reach > 0 ? Math.max(1, reach * 100) : 0}%` }" /></div>
+            <template v-else-if="reach !== null">
+              <!-- What the band is of: the open ones among all the last run looked at. -->
+              <p class="reach__key push"><span><i class="is-open" aria-hidden="true" />{{ isolateFigures(`${formatNumber(meta.total, { locale })} ${t('legal.audit.state.open')}`) }}</span><span><i aria-hidden="true" />{{ isolateFigures(t('legal.audit.examined', { n: formatNumber(meta.looked_at.examined, { locale }) })) }}</span></p>
+              <div class="reach" aria-hidden="true"><i :style="{ inlineSize: `${reach > 0 ? Math.max(1, reach * 100) : 0}%` }" /></div>
+            </template>
           </Tile>
         </template>
         <template #beside="{ grips }">
@@ -152,6 +156,10 @@ const findingPage = (row) => ({ name: 'legal.audit.finding', params: { finding: 
 .amounts i { flex: 1; max-inline-size: 60px; border-radius: var(--corner-mark); background: var(--amber-fill); }
 .reach { block-size: 44px; overflow: hidden; border-radius: var(--corner-small); background: var(--sky-hue); }
 .reach i { display: block; block-size: 100%; background: var(--amber-hue); }
+.reach__key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0 0 var(--space-2); padding-block-start: var(--space-4); font-size: var(--type-1); color: var(--text-2); }
+.reach__key span { display: inline-flex; align-items: center; gap: var(--space-2); }
+.reach__key i { inline-size: 10px; block-size: 10px; border-radius: 50%; background: var(--sky-hue); }
+.reach__key i.is-open { background: var(--amber-hue); }
 .todo { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); }
 .states { margin-block: var(--space-2) var(--space-3); }
 .standing { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }

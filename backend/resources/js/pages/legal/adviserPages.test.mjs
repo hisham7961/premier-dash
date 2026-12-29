@@ -424,6 +424,14 @@ test('a link that holds back what waits in the room says so beside it, and is ta
     const answers = {
         '/legal/entities': legalEntities(),
         [ROOM]: () => answer,
+        // The room's own log, which the page reads to say who looked at what.
+        [`${ROOM}/activity`]: {
+            data: [
+                { id: 2, action: 'dataroom.document_viewed', by: null, through: 'R. Cobble', document: { title: 'Trade licence', title_ar: 'الرخصة التجارية', masked: false, version: 1 }, why: null, copy_sha256: null, at: '2026-12-21T10:00:00Z' },
+                { id: 1, action: 'dataroom.entered', by: null, through: 'R. Cobble', document: null, why: null, copy_sha256: null, at: '2026-12-21T09:59:00Z' },
+            ],
+            meta: { total: 2, per_page: 200, current_page: 1, last_page: 1 },
+        },
         [`POST ${ROOM}/links/8/revocation`]: () => {
             answer = room(link(8, 'S. Marl', { state: 'revoked', state_label: { name: 'Taken back', name_ar: 'أُلغي' }, revoked_by: 'Huda Example', revoked_at: '2026-12-22T09:00:00Z' }), link(7, 'R. Cobble'));
 
@@ -433,7 +441,14 @@ test('a link that holds back what waits in the room says so beside it, and is ta
 
     const page = await openPage('/legal/data-room/3', { answers });
     try {
-        const [beside, below] = page.text().slice(page.text().indexOf('S. Marl')).split('R. Cobble');
+        // Who saw what is a part of the page: a paper a row, whoever holds a link a column, and only what was let out is in it.
+        const seen = page.text().slice(page.text().indexOf('Who saw what'));
+        assert.match(seen, /Paper\s*S\. Marl\s*Never came in\s*R\. Cobble\s*Came in on Dec 21, 2026\s*Trade licence\s*Did not open it\s*Looked at it/);
+        assert.doesNotMatch(seen.slice(0, seen.indexOf('Looked at it')), /Bank statement/);
+        assert.deepEqual(page.asked.filter(({ path }) => path.endsWith('/activity')).map(({ query }) => query.get('per_page')), ['200']);
+
+        // The links stand after it, each with what is in its way.
+        const [beside, below] = page.text().slice(page.text().lastIndexOf('S. Marl')).split('R. Cobble');
         assert.match(beside, new RegExp(TOO_MUCH.text));
         assert.doesNotMatch(below, new RegExp(TOO_MUCH.text));
 
