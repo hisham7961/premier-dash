@@ -905,6 +905,7 @@ export default {
             hideEnded: 'Hide what ended',
             countOf: '{what}: {n}',
             duty: 'Area',
+            nothingWaits: 'Nothing waits in',
             duties: 'What applies to this entity',
             appliesHere: 'Applies here',
             needsAttention: 'Needs attention',
@@ -961,6 +962,7 @@ export default {
                 approved_versions_disagree: 'Two approved versions of one rule both claim today in {place}, so nothing is concluded from either.',
             },
             due: {
+                next: 'What comes next',
                 title: 'Dates',
                 passed: 'Dates already passed',
                 what: 'What',
@@ -8273,7 +8275,7 @@ export default {
             others: 'Searched before',
         },
         law: {
-            readyOf: '{n} of {total} rules ready',
+            readyOf: { one: '{n} of 1 rule ready', other: '{n} of {total} rules ready' },
             gridEmpty: 'An empty place is a subject nobody has recorded there. It does not mean that nothing is owed.',
             gridOpen: 'What is hatched is not in force.',
             subjects: 'Subjects',
@@ -11822,6 +11824,11 @@ export default {
                 earlier: { one: 'One earlier time', other: '{n} earlier times' },
             },
             side: {
+                differ: 'Where they differ',
+                same: 'The same in each',
+                noDifference: 'No line differs between them.',
+                nothingSame: 'No line reads the same in all of them.',
+                rulesAsked: 'Asked under the rules of',
                 title: 'Scenarios side by side',
                 subtitle: 'Line by line. Nothing is ranked.',
                 none: 'Nothing chosen to compare',

@@ -75,6 +75,10 @@ function origin(row) {
     <details v-for="group in groups" :key="group.value" class="group" :open="open">
       <summary class="group__head">
         <span class="group__name">{{ said(group, locale) }}</span>
+        <span v-if="entity !== null && group.owed > 0" class="group__bar" aria-hidden="true">
+          <i v-for="one in group.counts.filter((each) => each.value !== 'not_applicable')" :key="one.value" :class="[`is-${one.value}`, { hatched: one.value === 'unknown' }]" :style="{ flexGrow: one.n }" />
+          <i v-if="group.met > 0" class="is-met" :style="{ flexGrow: group.met, order: -1 }" />
+        </span>
         <span v-if="entity !== null" class="group__counts">
           <span v-if="group.owed > 0" class="group__share">{{ isolateFigures(t('legal.compliance.requirement.metOf', { met: count(group.met), of: count(group.owed) })) }}</span>
           <span v-for="one in group.counts" :key="one.value" class="group__count">{{ isolateFigures(t('legal.compliance.countOf', { what: wordFor(words.statuses, one.value, locale), n: count(one.n) })) }}</span>
@@ -112,25 +116,32 @@ function origin(row) {
 </template>
 
 <style scoped>
-.groups { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
-.group + .group { border-block-start: 1px solid var(--border); }
-.group__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) 0; padding: var(--space-3) var(--space-4); background: var(--surface-sunken); }
-.group__name { flex: 1 1 14rem; font-size: var(--type-1); font-weight: 500; color: var(--text); }
-.group__counts { margin-inline-start: var(--space-4); display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--type-1); color: var(--text-muted); }
-.group__share { font-weight: 500; color: var(--text); }
+.groups { display: grid; gap: var(--space-4); min-inline-size: 0; }
+.group__head { display: grid; grid-template-columns: auto minmax(0, 14rem) minmax(4rem, 1fr) auto; align-items: center; gap: var(--space-1) var(--space-4); cursor: pointer; }
+.group__name { font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); }
+/* How much of what this one asks is met, as one bar: what is met solid, what is failed in coral, what nobody has judged hatched. */
+.group__bar { display: flex; gap: var(--space-1); block-size: var(--space-3); min-inline-size: 0; }
+.group__bar i { flex: 1 1 0; min-inline-size: var(--space-2); border-radius: var(--corner-mark); }
+.group__bar i:not(.hatched) { background: var(--watch); }
+.group__bar i.is-met { background: var(--sky); }
+.group__bar i.is-not_met { background: var(--coral); }
+.group__counts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 var(--space-3); font-size: var(--type-1); color: var(--text-2); }
+.group__share { font-weight: var(--weight-name); color: var(--text); }
 .rows { margin: 0; padding: 0; list-style: none; }
-.row { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-4); border-block-start: 1px solid var(--border); }
+.rows { display: grid; gap: var(--space-4); padding-block: var(--space-3) var(--space-2); padding-inline-start: var(--space-4); border-inline-start: 2px solid var(--line); margin-block-start: var(--space-3); }
+.row { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-4); }
 .row__what { flex: 1 0 100%; min-width: 0; }
 .row__due { font-size: var(--type-1); }
-.row__title { font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); text-decoration: none; }
+.row__title { font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); color: var(--text); text-decoration: none; }
 .row__title:hover { text-decoration: underline; }
-.row__from { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.row__company { font-weight: 500; color: var(--text); }
-.row__why { margin: var(--space-1) 0 0; max-width: 44rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.row__owner { font-size: var(--type-1); color: var(--text-muted); }
-.row--ended .row__title { font-weight: 500; color: var(--text-muted); }
-.group__ended { margin: 0; padding: var(--space-2) var(--space-4) var(--space-3); font-size: var(--type-1); color: var(--text-muted); }
+.row__from { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.row__company { font-weight: var(--weight-name); color: var(--text); }
+.row__why { margin: var(--space-1) 0 0; max-width: 44rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.row__owner { font-size: var(--type-1); color: var(--text-2); }
+.row--ended .row__title { font-weight: var(--weight-name); color: var(--text-2); }
+.group__ended { margin: var(--space-2) 0 0; font-size: var(--type-1); color: var(--text-2); }
 /* The same three columns in every group, so that a status is found under the one above it. */
+@media (max-width: 720px) { .group__head { grid-template-columns: auto minmax(0, 1fr) minmax(4rem, 6rem); } .group__counts { grid-column: 2 / -1; justify-content: flex-start; } }
 @media (min-width: 900px) {
   .groups {
     --due: 0rem;

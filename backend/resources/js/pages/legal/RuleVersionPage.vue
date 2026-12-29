@@ -54,7 +54,7 @@ const stations = computed(() => sheet.value.path.steps.map((step) => ({
     name: said(step.name, locale.value),
     state: { done: 'done', now: 'now' }[step.state] ?? 'ahead',
     when: step.state === 'done' ? inOneLine([step.by && asWritten(step.by), step.at && formatDateTime(step.at, locale.value)], locale.value) || null : null,
-    stateName: step.state === 'now' ? t('legal.law.now') : null,
+    stateName: step.state === 'now' ? t('legal.law.now') : t(step.state === 'done' ? 'legal.frame.done' : 'legal.frame.notDone'),
     note: step.state === 'now' && sheet.value.path.next ? said(sheet.value.path.next, locale.value) : step.state === 'open' ? said(step.note, locale.value) : null,
 })));
 

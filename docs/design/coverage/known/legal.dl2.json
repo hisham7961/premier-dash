@@ -1,0 +1,45 @@
+{
+  "renamed": [],
+  "reasons": [
+    {
+      "page": "legal.rule",
+      "what": "ما تنظر إليه|What it looks at",
+      "why": "What a rule reads left its table for the margin of the sheet: each fact by name, with its kind of answer and where it is taken from under it, without the heads of columns."
+    },
+    {
+      "page": "legal.source",
+      "what": "ما عُثر عليه من تغييرات|Changes found in it",
+      "why": "The table of changes is gone from the page of a source: what waits for a decision stands on the signal by name with its way in, and what was settled is a part of the sheet under its own name."
+    },
+    {
+      "page": "legal.source|legal.sources",
+      "what": "/legal/sources/changes/\\d+\\?back=/legal/sources",
+      "why": "A changed text is no longer a row pressed as a whole: it is a line whose link opens it, at the same address."
+    },
+    {
+      "page": "legal.source|legal.sources",
+      "what": "GET /legal/changes/\\d+(/impact)?\\?",
+      "why": "These are asked by the page of the changed text, which the tour reached by pressing a row of the table. The row is a line with a link now, and that page is proven at its own address."
+    },
+    {
+      "page": "legal.sources",
+      "what": "مصادر قُرئت في موعدها|sources were read on time",
+      "why": "How many sources were read in time leads the page as its largest figure, under the name of the lane it heads, in place of a sentence."
+    },
+    {
+      "page": "legal.sources",
+      "what": "ما الذي تغيّر|What changed",
+      "why": "The texts that changed left their table for the block on the signal, where each is a line that says what changed in it."
+    },
+    {
+      "page": "legal.sources",
+      "what": "عدد الأيام بين القراءات|ما تقوله شروطه|إن تُرك فارغاً فلن يُبلَّغ أحد بتأخر القراءة|تبيّن ذلك شروط استخدامه|POST /legal/sources\\?",
+      "why": "The dialog that adds a source folds what need not be filled under one line that names each of them (days between readings, whether a copy may be kept, what its terms say); a press opens them, and what is left empty is not sent."
+    },
+    {
+      "page": "legal.sources",
+      "what": "البلدان والأماكن|Countries and places|عرض الكل \\(\\d+\\)|Show all \\d+",
+      "why": "The table of places holds those that have something on record; the places with nothing on record are named in one line under it and no longer fill rows, so there is nothing more to show."
+    }
+  ]
+}
