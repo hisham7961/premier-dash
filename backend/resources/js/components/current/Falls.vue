@@ -32,10 +32,13 @@ const spread = computed(() => (width.value - (slim.value ? 14 : props.start) - (
 /** Names under the wells: each over the width of its own lane, and in two rows where a lane is narrower than a word. */
 const rowsOf = computed(() => (spread.value < 116 && props.drops.length > 2 ? 2 : 1));
 /** Where not even two rows hold the names they stand in a list under the water, in the order of the wells. */
-const isListed = computed(() => spread.value * 2 < 104 && props.drops.length > 2);
 /** Where the falls come down does not hang on how tall the names under them are: a name is as wide as the way to the next one in its row. */
-const mids = computed(() => fallsOf(props, { width: width.value, height: props.height, start: slim.value ? 14 : props.start, end: slim.value ? 6 : props.end, head: HEAD, most: slim.value ? Math.min(130, props.most) : props.most, foot: 100, sunk: 24 }).lanes.map(({ mid }) => mid));
+const plain = computed(() => fallsOf(props, { width: width.value, height: props.height, start: slim.value ? 14 : props.start, end: slim.value ? 6 : props.end, head: HEAD, most: slim.value ? Math.min(130, props.most) : props.most, foot: 100, sunk: 24 }));
+const mids = computed(() => plain.value.lanes.map(({ mid }) => mid));
 const nameWide = computed(() => Math.max(56, Math.min(150, ...mids.value.slice(rowsOf.value).map((mid, n) => mid - mids.value[n] - 10))));
+/** What is left, where it is too narrow for its own figure, stands under itself among the names: it needs its own room beside the nearest of them. */
+const isCrowded = computed(() => (plain.value?.goal.thick ?? 99) <= 84 && mids.value.some((mid) => Math.abs(mid - plain.value.goal.mid) < (92 + nameWide.value) / 2 + 4));
+const isListed = computed(() => props.drops.length > 2 && (spread.value * 2 < 104 || isCrowded.value));
 /** Each row of names is as tall as its longest name turned over the lines it needs, with the figure under it. */
 const rowTall = computed(() => Array.from({ length: rowsOf.value }, (_, row) => Math.max(1, ...props.drops.filter((_one, n) => n % rowsOf.value === row).map(({ name }) => turned(name, nameWide.value, { each: 6.9, most: 5 })?.length ?? 3)) * 18 + 26));
 const foot = computed(() => (isListed.value ? 14 : 16 + rowTall.value.reduce((all, one) => all + one, 0)));
