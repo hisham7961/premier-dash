@@ -4515,6 +4515,9 @@ export default {
             stoppedBy: 'سبب التعطل',
             saidBy: 'أدخلها',
             stepsDone: 'الخطوات المنتهية: {n} من {all}',
+            ofSteps: 'من {all}',
+            stepsFinished: 'الخطوات المنتهية',
+            steps: 'الخطوات',
             since: 'بدأ العمل في {on}',
             settle: 'إنهاء هذه الخطوة',
             assign: 'إسنادها إلى شخص',
@@ -4651,6 +4654,7 @@ export default {
             stepsBody: 'يُحفظ كل قسم فور كتابته.',
             parts: 'أقسام السجل',
             partOf: 'القسم {n} من {all}',
+            thisPart: 'هذا القسم',
             state: {
                 open: 'لم يكتمل بعد',
                 done: 'اكتمل المرور عليه',

@@ -107,7 +107,7 @@
       "why": "The same form is on every letter; the tour filled it in and sent it at another one, which asks and sends the same for its own number."
     },
     {
-      "page": "legal.letter|legal.document",
+      "page": "legal.letter|legal.document|legal.redacted-copy",
       "what": "^20\\d\\d \"(القوائم المالية المدققة لعام|تقرير المدقق لعام)\"|^\\d{4}-\\d{2} \"كشف حساب البنك\"",
       "why": "The name of a letter and of a paper is its heading, and is not said a second time in the way that led to it."
     },
@@ -120,6 +120,46 @@
       "page": "legal.letter",
       "what": "Cedarline Trading FZ|Cedarline Medical Supplies Trading Company W|خط الأرز للتجارة م\\.م\\.ح|شركة خط الأرز (للتجزئة|القابضة)|البنوك واعرف عميلك|Example Law Office, Partner|^\\d \"(السيناريوهات|الالتزامات|المستندات القانونية|نتائج التدقيق)\"|^\\d{4}-\\d{2} \"إيصال الإيجار\"",
       "why": "It is what the magnifier of the centre finds for the company of this letter, and it was read there with the same counts. The tour types into the magnifier at one page of the centre, which is of another company."
+    },
+    {
+      "page": "legal.data-room",
+      "what": "^\"(القراءة|Read)[^\"]*\" \\(radio\\)",
+      "why": "What a guest may do with a paper is chosen from three cards under their legend, each a radio that carries its name and the sentence of what follows; the browser was asked for them by that name in the open dialog and found all three."
+    },
+    {
+      "page": "legal.onboarding.steps",
+      "what": "^(\\d+ figures called|\\d+) \"(شركة خط الأرز للخدمات اللوجستية ذ م م|Cedarline Logistics Company W L L)\" stands under another name",
+      "why": "The number of a part of the way stands at the name of that part, under how far the way has come, in place of under the name of the company."
+    },
+    {
+      "page": "legal.onboarding.steps|legal.entity",
+      "what": "^\"(ماذا حدث|What happened) \\*\" \\(choice\\)",
+      "why": "What happened to a record, that it changed or that it was written wrongly, is chosen from two cards at the head of the same form, each saying what follows from it."
+    },
+    {
+      "page": "legal.onboarding.steps|legal.entity",
+      "what": "^\"(تقدّم إقراراتها ضمن مجموعة|ملاحظة|Files as part of a group|Note)\" \\((choice|long text)\\)|^\"(المستند|المصدر|Document|Source)\"$",
+      "why": "What can be added to a registration, that it files in a group, a note, its paper and its source, stands behind one line that names it and opens in the same form."
+    },
+    {
+      "page": "legal.onboarding.steps",
+      "what": "^POST /legal/entities/\\d+/facts\\?companies\\[\\]=\\d+ (sends|with) |^PATCH /legal/entities/\\d+/onboarding\\?companies\\[\\]=\\d+ (sends|with) ",
+      "why": "Every part of the way has the same form for a record and the same two buttons, done and later, and each sends what its own part asks. The tour goes through a form once: it filled it in at the activities and pressed the buttons at the licences, where it had done both at the people."
+    },
+    {
+      "page": "legal.onboarding",
+      "what": "^(GET|POST) /legal/(modules|entities/duplicates|onboarding)\\?companies\\[\\]=1&companies\\[\\]=2&companies\\[\\]=3",
+      "why": "The page asks the same and sends the same form. The tour chose all three companies in the bar of the frame at this page before and chooses them at another now, so the address names the one company that is shown."
+    },
+    {
+      "page": "legal.onboarding",
+      "what": "^\"(تعمل على أودو هنا|ليست على أودو|لم تتأسس بعد|It runs on Odoo here|It is not on Odoo|It does not exist yet)",
+      "why": "The name of a way in and the sentence of what follows from it are two lines of one card, read with a space between them."
+    },
+    {
+      "page": "legal.settings",
+      "what": "^PUT /legal/modules/\\w+\\?companies",
+      "why": "The same dialog turns a part of the centre on or off and sends the same. Its only button is the save of every dialog, and the tour goes through a form with those buttons once: it did so on another page this time."
     }
   ]
 }

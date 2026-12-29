@@ -4259,6 +4259,9 @@ export default {
             stoppedBy: 'Held up by',
             saidBy: 'Entered by',
             stepsDone: '{n} of {all} steps finished',
+            ofSteps: 'of {all}',
+            stepsFinished: 'Steps finished',
+            steps: 'The steps',
             since: 'started on {on}',
             settle: 'Finish this step',
             assign: 'Give it to somebody',
@@ -4395,6 +4398,7 @@ export default {
             stepsBody: 'Each part is saved as you write it.',
             parts: 'Parts of the record',
             partOf: 'Part {n} of {all}',
+            thisPart: 'This part',
             state: {
                 open: 'Not gone through',
                 done: 'Gone through',
