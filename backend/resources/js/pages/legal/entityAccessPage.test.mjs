@@ -73,8 +73,9 @@ test('what is not known, not enough or not told is said', async () => {
 
     await using({ [PATH]: answer }, {}, (page) => {
         const text = page.text();
-        assert.match(text, /Has no permission for the legal pages yet/);
-        assert.match(text, /Not recorded/);
+        // Somebody let in with no purpose and no last day is a name under what such names share, and that is said once over them.
+        assert.match(text, /With no purpose on record and no last day\s*Without permission for the legal pages yet, so the grant opens nothing\s*Somebody who works here\s*Example planner/);
+        assert.doesNotMatch(text, /Has no permission for the legal pages yet/);
         assert.match(text, /2 more companies let people in\. They are not among yours, so they are not named\./);
         assert.match(text, /2 that have ended/);
         assert.match(text, /Ran out on Dec 1, 2026/);

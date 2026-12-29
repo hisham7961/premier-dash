@@ -107,7 +107,7 @@
       "why": "The same form is on every letter; the tour filled it in and sent it at another one, which asks and sends the same for its own number."
     },
     {
-      "page": "legal.letter|legal.document",
+      "page": "legal.letter|legal.document|legal.redacted-copy",
       "what": "^20\\d\\d \"(القوائم المالية المدققة لعام|تقرير المدقق لعام)\"|^\\d{4}-\\d{2} \"كشف حساب البنك\"",
       "why": "The name of a letter and of a paper is its heading, and is not said a second time in the way that led to it."
     },
@@ -120,6 +120,181 @@
       "page": "legal.letter",
       "what": "Cedarline Trading FZ|Cedarline Medical Supplies Trading Company W|خط الأرز للتجارة م\\.م\\.ح|شركة خط الأرز (للتجزئة|القابضة)|البنوك واعرف عميلك|Example Law Office, Partner|^\\d \"(السيناريوهات|الالتزامات|المستندات القانونية|نتائج التدقيق)\"|^\\d{4}-\\d{2} \"إيصال الإيجار\"",
       "why": "It is what the magnifier of the centre finds for the company of this letter, and it was read there with the same counts. The tour types into the magnifier at one page of the centre, which is of another company."
+    },
+    {
+      "page": "legal.data-room|legal.entity-access",
+      "what": "^\"(القراءة|Read|شخص يعمل هنا|مستشار من خارج المنشأة|Somebody who works here|An adviser from outside)[^\"]*\" \\(radio\\)",
+      "why": "What a guest may do with a paper, and whether somebody let in works here or advises from outside, is chosen from cards under their legend, each a radio that carries its name and the sentence of what follows; the browser was asked for them by that name in the open dialog and found them."
+    },
+    {
+      "page": "legal.onboarding.steps",
+      "what": "^(\\d+ figures called|\\d+) \"(شركة خط الأرز للخدمات اللوجستية ذ م م|Cedarline Logistics Company W L L)\" stands under another name",
+      "why": "The number of a part of the way stands at the name of that part, under how far the way has come, in place of under the name of the company."
+    },
+    {
+      "page": "legal.onboarding.steps|legal.entity",
+      "what": "^\"(ماذا حدث|What happened) \\*\" \\(choice\\)",
+      "why": "What happened to a record, that it changed or that it was written wrongly, is chosen from two cards at the head of the same form, each saying what follows from it."
+    },
+    {
+      "page": "legal.onboarding.steps|legal.entity",
+      "what": "^\"(تقدّم إقراراتها ضمن مجموعة|ملاحظة|Files as part of a group|Note)\" \\((choice|long text)\\)|^\"(المستند|المصدر|Document|Source)\"$",
+      "why": "What can be added to a registration, that it files in a group, a note, its paper and its source, stands behind one line that names it and opens in the same form."
+    },
+    {
+      "page": "legal.onboarding.steps",
+      "what": "^POST /legal/entities/\\d+/facts\\?companies\\[\\]=\\d+ (sends|with) |^PATCH /legal/entities/\\d+/onboarding\\?companies\\[\\]=\\d+ (sends|with) ",
+      "why": "Every part of the way has the same form for a record and the same two buttons, done and later, and each sends what its own part asks. The tour goes through a form once: it filled it in at the activities and pressed the buttons at the licences, where it had done both at the people."
+    },
+    {
+      "page": "legal.onboarding",
+      "what": "^(GET|POST) /legal/(modules|entities/duplicates|onboarding)\\?companies\\[\\]=1&companies\\[\\]=2&companies\\[\\]=3",
+      "why": "The page asks the same and sends the same form. The tour chose all three companies in the bar of the frame at this page before and chooses them at another now, so the address names the one company that is shown."
+    },
+    {
+      "page": "legal.onboarding",
+      "what": "^\"(تعمل على أودو هنا|ليست على أودو|لم تتأسس بعد|It runs on Odoo here|It is not on Odoo|It does not exist yet)",
+      "why": "The name of a way in and the sentence of what follows from it are two lines of one card, read with a space between them."
+    },
+    {
+      "page": "legal.settings",
+      "what": "^PUT /legal/modules/\\w+\\?companies",
+      "why": "The same dialog turns a part of the centre on or off and sends the same. Its only button is the save of every dialog, and the tour goes through a form with those buttons once: it did so on another page this time."
+    },
+    {
+      "page": "legal.entity-day",
+      "what": "^(وضع الشركة|Its standing)$",
+      "why": "The standing of the company on that day is the large word of the lead, under the heading that asks who it was."
+    },
+    {
+      "page": "legal.entity-file",
+      "what": "^(ما ينبغي أن يقوله الملف|What the file has to say)$",
+      "why": "What a file has to carry stands in the row of each kind under the word that it needs these, and the sentence about its first line stands under the list; the heading over them is not drawn."
+    },
+    {
+      "page": "legal.entities-compared",
+      "what": "^the table \"(ما على كل كيان|What each entity owes)\" had \\d+ rows and has \\d+|^the column \"[^\"]*\" of the table \"(ما على كل كيان|What each entity owes)\"",
+      "why": "The four counts of each entity, what it broke, what is late, what nobody decided and what was asked across borders, stand in the lead as dots against its name; the table under it keeps the five amounts, and is not drawn for a reader who may see none of them."
+    },
+    {
+      "page": "legal.related-parties",
+      "what": "^0 \"(أطراف ذات علاقة في السجل|Related parties on the register)\"|^(أطراف ذات علاقة في السجل|Related parties on the register|السجل|The register)$|^(كل طرف هنا أعلنه شخص|Every party here was declared by somebody)",
+      "why": "An empty register is one line: that it is empty, that this does not mean there are no related parties since somebody has to declare them, and the act that declares one. A count of none and the heading over it are not drawn; with parties on it the lead counts them and carries the sentence of the server."
+    },
+    {
+      "page": "legal.related-parties|legal.related-party|legal.agreement",
+      "what": "^\"(تفصيل العلاقة|النسخة في الأرشيف|رُوجِع على|ملاحظة)\"|^(ابحث بالعنوان، واتركه فارغاً إن لم تُحفظ نسخة|كرقم الترخيص\\. اتركه فارغاً إن لم يراجعه أحد)",
+      "why": "What can be added to the form stands behind one line that names it, and opens in the same form with the same boxes and the same words under them."
+    },
+    {
+      "page": "legal.related-party",
+      "what": "^\\d{4}-\\d{2}-\\d{2} \"(لم تتم مزامنة هذه البيانات|This data has not been synchronised)",
+      "why": "The page says under the two accounts what the server says of the books whenever it answers that they are not whole. Over the same invented world the server answered here that they are whole, so there was nothing to say."
+    },
+    {
+      "page": "legal.related-party|legal.agreement",
+      "what": "^(غير متاح|Not available)$",
+      "why": "Where a figure is not there its place says why, in the words the server gives for it; the bare word that it is not available stands only where no reason came."
+    },
+    {
+      "page": "legal.related-party",
+      "what": "^\\d{4}-\\d{2}(-\\d{2})? \"(كشف حساب البنك|إيصال الإيجار|(MISC|PAY|BILL|INV) \\w+ \\d+ Cedarline Trading FZ|Cedarline Medical Supplies Trading Company W L L)\"|^\\d+ \"(الالتزامات|المستندات القانونية|السيناريوهات|نتائج التدقيق)\"|^\"[^\"]*(\\(مثال\\)|EXAMPLE-\\d+|Example (Auditor|Law Office|Tax Adviser)|كشف حساب البنك|إيصال الإيجار|حركات مع الملّاك والشركاء|المعاملات مع الأطراف ذات العلاقة|Cedarline Medical Supplies Trading Company W\\.L\\.L\\. خط)",
+      "why": "It is what the magnifier of the centre finds for the company of this page, read there with the same counts. The tour types into the magnifier once, and did so at this page this time."
+    },
+    {
+      "page": "legal.related-party",
+      "what": "^POST /legal/entities/\\d+/related-parties\\?companies\\[\\]=\\d+ (sends|with) ",
+      "why": "The same form corrects what was declared of a party and sends the same; the tour filled it in at the party that comes first now."
+    },
+    {
+      "page": "legal.agreement",
+      "what": "^(ما بلغته قيمته|What it came to)$",
+      "why": "The sheet that shows how the worth was worked out stands where there are steps of it; where there are none, the tile of what the agreement came to says why in the place of each figure."
+    },
+    {
+      "page": "legal.agreement",
+      "what": "^(هذا سجل لما حدث وليس قيداً محاسبياً|إزالة هذا القيد|تُحسب الأرقام من جديد بدونه|تأتي النسبة من قاعدة معتمدة|اتركه فارغاً لاستخدام ما بلغه الاتفاق)|^\"(القيد|التاريخ|المبلغ \\(KWD\\)|يوم الدفع|المبلغ قبل الضريبة \\(KWD\\)) ?\\*?\" \\((choice|date|text)\\)|^\"(إزالة|حساب الضريبة)\"",
+      "why": "Recording an entry, removing one and working out the tax are the same dialogs on every agreement, with the same boxes and words. The tour goes through a form once and opened them on the second agreement this time."
+    },
+    {
+      "page": "legal.agreements",
+      "what": "^0 \"(اتفاقات ينقصها شيء|Agreements with something missing|Out of agreements on record)\"|^(اتفاقات ينقصها شيء|Agreements with something missing|لا اتفاقات مسجَّلة\\.|الاتفاقات المسجَّلة|Agreements on record|Out of # agreements on record\\.)$",
+      "why": "Where no agreement is on record the page says so in one line, with the act that records one: a count of none, its heading and the heading of an empty list are not drawn."
+    },
+    {
+      "page": "legal.entity-access",
+      "what": "^\"(الغرض|اليوم الأخير|Purpose|Last day)\" is no column of the table",
+      "why": "A purpose and a last day stand with the people who have one. What every row agrees on is said once over the list, and whoever was let in with neither is a name under what such names share."
+    },
+    {
+      "page": "legal.letter",
+      "what": "^\"(التفاصيل|الجهة تشترطه|الجهة|المبلغ المذكور فيها|المبلغ المذكور فيها: العملة|المسؤول|المطلوب \\(بالإنجليزية\\)|المطلوب \\(بالعربية\\)|المهمة \\*|الموضوع \\(بالإنجليزية\\)|الموضوع \\(بالعربية\\)|تاريخ الاستلام|تاريخ الرسالة|تُنجز قبل|رقم رسالتهم|ما تطلبه الرسالة \\*|موضع طلبه في الرسالة|نوع الرسالة \\*|حفظ)\"|^(اختر|دون جهة|دون ربطه بموضع|لم تُسند بعد|تعديل البيانات|تكفي لغة واحدة\\.)$|^\"إسناد\" is \"إسناد مهمة\" now",
+      "why": "Editing the particulars, writing what is asked another way, adding an item and giving a task are the same dialogs on every letter, with the same boxes and the same words. The tour goes through each form once and opened them at the letter it met first."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^\"(الأساس|ملاحظة|السبب \\*|سارٍ منذ \\*|الدولة \\*|Basis|Note|Why \\*|True since \\*|Country \\*)\"$",
+      "why": "A registration, a tax standing and a bank account are written in the same form on every company and every tab. The tour goes through each form once, at the record it met first, and the basis and the note are among what can be added and stand behind the line that names them."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^(ما يمكن أن يتغير في وضعها|Changes of standing it could make)$",
+      "why": "A work the company could start stands as a sheet under its own name, the closing or the forming, with the sentence of what starting it does; a heading over one sheet said nothing more."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^POST /legal/entities/\\d+/lifecycle/cases/\\d+/give-up\\?companies",
+      "why": "Giving up an open work is the same question on every company and sends the same; the tour asked it once, at the company whose life it met first."
+    },
+    {
+      "page": "legal.entities",
+      "what": "^PUT /companies/selection sends ",
+      "why": "The choice of companies is the bar of the frame over every page and is sent by it as before; nothing of this page asks or sends it. The tour left one company out of its choice there."
+    },
+    {
+      "page": "legal.entities",
+      "what": "^(لم تتأسس بعد، فلا يُستحق عليها شيء|They do not exist yet\\.|Nothing is due from them and no other count includes them\\.)",
+      "why": "The sentence stands under the count of the registered companies, so it names the ones it speaks of: companies not formed yet owe nothing and are in no other count."
+    },
+    {
+      "page": "legal.agreement",
+      "what": "^\"(اسم الاتفاق \\*|مع|دور هذا الكيان \\*|يبدأ \\*|ينتهي|العملة \\*|أصل القرض \\*|النسبة السنوية \\(%\\) \\*|حساب الأيام \\*|ما يشمله|حفظ)\" \\(|^اختر$|^(PATCH|DELETE) /legal/entities/\\d+/arrangements/\\d+|^GET /legal/entities/\\d+\\?companies",
+      "why": "Correcting the terms, recording an entry and removing one are the same dialogs on every agreement and in the register, with the same boxes, and each sends the same. The tour goes through each form once and met them at another agreement."
+    },
+    {
+      "page": "legal.agreement|legal.entity-access|legal.entity-day|legal.documents|legal.document|legal.letter",
+      "what": "^PUT /companies/selection sends ",
+      "why": "The choice of companies is the bar of the frame over every page and is sent by it as before; nothing of this page asks or sends it. The tour left one company out of its choice there."
+    },
+    {
+      "page": "legal.agreement",
+      "what": "^\"(By country|Presence abroad)\" to /legal/cross-border/|^the link to /legal/cross-border/\\S+ was called \"[^\"]+\" and is \"",
+      "why": "The tabs over the page are those of the centre and are named in the language of the page as before. On this page the tour switched the frame to Arabic before it read them: the links of the frame beside them are named in Arabic there too."
+    },
+    {
+      "page": "legal.documents",
+      "what": "^GET /legal/entities/\\d+/documents\\?[^ ]*held=1",
+      "why": "The bar over the list is the same in every view of it and asks the same; the tour typed into it and chose from it once, in the view it met first."
+    },
+    {
+      "page": "legal.documents",
+      "what": "^0 \"(للمراجعة|To check)\"",
+      "why": "A count of none is not offered as a way on; the views that hold nothing are named together in one line under the list."
+    },
+    {
+      "page": "legal.entity-access",
+      "what": "^\"(سحب الإذن|Take it back)\"|^(غير مدوَّن|Not recorded|بلا يوم أخير|No last day)$|^the table \"(مسموح لهم بالاسم|Let in by name)\" had \\d+ rows and has \\d+|^the column \"[^\"]*\" of the table \"(مسموح لهم بالاسم|Let in by name)\"",
+      "why": "Whoever was let in without a purpose and without a last day is a name under those words, said once, in place of a row that says of each that nothing is recorded; the table keeps the rows that have one. Beside each name stands the act that takes the leave back, named with the person so that it is heard whose leave it is."
+    },
+    {
+      "page": "legal.entities",
+      "what": "^(لا شيء مسجَّل لما اختير أعلاه\\.|Nothing on record for what was chosen above\\.)$",
+      "why": "The sentence stands as before where the choice above leaves no company. The bar of countries is the same over every page of the centre, and the tour chose in it once, on another page."
+    },
+    {
+      "page": "legal.document",
+      "what": "^(تاريخ الإصدار|الدولة|الجهة|دون جهة|الرقم المرجعي|غير مدوَّن|Issue date|Country|Authority|No authority|Reference number|Not recorded)$",
+      "why": "The particulars nobody recorded are named together in one line under those that are, in place of a box for each that says it is not recorded."
     }
   ]
 }

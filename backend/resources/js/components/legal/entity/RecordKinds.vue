@@ -79,7 +79,9 @@ const kinds = computed(() => Object.entries(SAYS).filter(([kind]) => told(kind))
 .kinds dd { margin: 0; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
 .kinds ul { margin: 0; padding: 0; list-style: none; }
 .kinds li { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); }
-.kinds a { color: var(--brand-ink); text-decoration-line: underline; }
-@media (pointer: coarse) { .kinds li { align-items: center; } .kinds a { display: inline-flex; align-items: center; min-block-size: 44px; } }
+/* A name that opens is as high as a finger needs wherever it stands, and higher where a finger is all there is. */
+.kinds li { align-items: center; }
+.kinds a { display: inline-flex; align-items: center; min-block-size: var(--space-5); color: var(--brand-ink); text-decoration-line: underline; }
+@media (pointer: coarse) { .kinds a { min-block-size: var(--frame-touch); } }
 .kinds__about { color: var(--text-muted); }
 </style>
