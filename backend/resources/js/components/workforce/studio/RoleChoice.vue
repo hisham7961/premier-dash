@@ -59,7 +59,7 @@ function standing({ here, employees, for_one_person: isPersonal }) {
       <ul class="roles__all">
         <li v-for="one in rows" :key="one.key">
           <button type="button" class="role" @click="$emit('choose', one)">
-            <WhoFace :who="{ being: 'ai', look: one.usual.look, ...one.usual }" :size="44" />
+            <WhoFace :who="{ being: 'ai', look: one.usual.look, ...one.usual }" :size="64" />
             <span class="role__words">
               <strong>{{ own(one, 'title') }}</strong>
               <span>{{ own(one, 'about') }}</span>
@@ -73,14 +73,15 @@ function standing({ here, employees, for_one_person: isPersonal }) {
 </template>
 
 <style scoped>
-.roles { display: grid; gap: var(--space-3); }
+.roles { display: grid; gap: var(--space-4); }
 .roles__by { display: grid; grid-template-columns: minmax(0, 2fr) minmax(180px, 1fr); gap: var(--space-3); align-items: start; }
-.roles__all { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: var(--space-1) var(--space-4); list-style: none; margin: 0; padding: 0; }
-.role { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: var(--space-3); align-items: start; width: 100%; height: 100%; padding: var(--space-3) var(--space-3); border: 0; border-radius: var(--radius-md); background: none; color: var(--text); font: inherit; text-align: start; cursor: pointer; }
-.role:hover { background: var(--surface-sunken); }
+.roles__all { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: var(--space-2); list-style: none; margin: 0 calc(var(--space-3) * -1); padding: 0; }
+.role { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--space-4); align-items: start; width: 100%; height: 100%; padding: var(--space-3); border: 0; border-radius: var(--corner-inner); background: none; color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+.role:hover { background: var(--up); }
 .role__words { display: grid; gap: var(--space-1); line-height: var(--leading-body); }
-.role__words > span { font-size: var(--type-1); color: var(--text-muted); }
-.role__words small { font-size: var(--type-0); color: var(--text-muted); }
+.role__words strong { font-size: var(--type-2); font-weight: var(--weight-name); }
+.role__words > span { font-size: var(--type-1); color: var(--text-2); }
+.role__words small { font-size: var(--type-0); color: var(--text-3); }
 .role__words .role__warns { color: var(--warning-text); }
 @media (max-width: 600px) { .roles__by { grid-template-columns: minmax(0, 1fr); } }
 </style>
