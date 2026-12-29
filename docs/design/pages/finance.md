@@ -81,9 +81,8 @@ reporting currency and tax basis still stand at the foot; the dashboard's own qu
 
 **The question.** When does cash run short, and how low does it go?
 
-**What leads.** The panel is named **the lowest balance**, the figure leads, and the day it first
-falls below nothing reads under the figure as a sentence in the quiet ink — never as the heading
-(`SYSTEM.md`, 28 December). Under it stands the second of the centre's two great instruments:
+**What leads.** The day the cash goes under, as the figure of the panel, with the lowest balance and
+its day under it; where it never goes under, the lowest balance leads itself. Under it stands the second of the centre's two great instruments:
 `charts/Balance`, **the columns of the days** — what came in and what went out on each — with the
 running balance stepped over them. Nothing flows there and no band is as thick as what it carries:
 the product draws no flow.
