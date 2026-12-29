@@ -11,26 +11,34 @@
  * What a change to the declaration asks for waits until somebody else who may approve it agrees, and
  * is shown beside what holds now. Who may change which part is said company by company.
  *
+ * What leads is what was said of the company's registration, over the lines of a return its taxes are reported on; a tax nobody has
+ * decided about stands on the signal.
+ *
  * Four settings left this page on 2026-12-19, because nothing read them: a default presentation,
  * "prices are entered including tax", "show tax columns in reports" and a reporting currency of a
  * company's own. The server takes them no longer, and their columns keep what was answered.
  */
 import { computed, onMounted, ref, watch } from 'vue';
 import ClosedPart from '../../components/ClosedPart.vue';
-import AlertBanner from '../../components/AlertBanner.vue';
+import BarField from '../../components/frame/BarField.vue';
 import DataTable from '../../components/DataTable.vue';
 import DateRangePill from '../../components/DateRangePill.vue';
 import EarlierRegistrations from '../../components/legal/tax/EarlierRegistrations.vue';
 import FactList from '../../components/legal/FactList.vue';
 import FindingRows from '../../components/legal/FindingRows.vue';
+import LeadArea from '../../components/layout/LeadArea.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
-import PageSection from '../../components/PageSection.vue';
+import ListNotes from '../../components/legal/ListNotes.vue';
+import NothingYet from '../../components/legal/NothingYet.vue';
 import ResourceState from '../../components/ResourceState.vue';
-import SegmentedTabs from '../../components/SegmentedTabs.vue';
+import ReturnLines from '../../components/legal/tax/ReturnLines.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
 import StateBlock from '../../components/StateBlock.vue';
-import StatusChip from '../../components/StatusChip.vue';
+import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
+import UiSelect from '../../components/UiSelect.vue';
 import WaitingChanges from '../../components/legal/WaitingChanges.vue';
 import { tax as taxApi } from '../../api/endpoints.js';
 import { formatDate, formatList, formatNumber } from '../../lib/format.js';
@@ -60,7 +68,7 @@ const companies = computed(() => settings.data.value?.data ?? []);
 const meta = computed(() => settings.data.value?.meta ?? {});
 const selected = ref(null);
 const current = computed(() => companies.value.find(({ company_id }) => company_id === selected.value) ?? companies.value[0] ?? null);
-const tab = computed({ get: () => current.value?.company_id ?? null, set: (id) => { selected.value = id; } });
+const tab = computed({ get: () => current.value?.company_id ?? null, set: (id) => { selected.value = Number(id); } });
 /** A notice brings somebody here to decide on a change, so the page opens on a company that has one for them. */
 watch(companies, (all) => {
     selected.value ??= (all.find(({ waiting }) => waiting?.some((one) => one.may_decide)) ?? all[0])?.company_id ?? null;
@@ -80,7 +88,6 @@ const categories = computed(() => (meta.value.categories ?? []).map((one) => ({ 
 const categoryName = (id) => categories.value.find(({ value }) => value === id)?.label ?? id;
 const states = computed(() => (meta.value.states ?? []).map((state) => ({ value: state, label: t(`admin.tax.states.${state}`) })));
 
-const STATE_TONES = { registered: 'positive', not_registered: 'neutral', unknown: 'warning' };
 const SEVERITY_TONES = { high: 'danger', medium: 'warning', low: 'info' };
 const USED_ON = { sale: 'sales', purchase: 'purchase', none: 'none' };
 
@@ -88,11 +95,9 @@ const declared = computed(() => {
     const said = current.value.settings;
 
     return [
-        { key: 'kind', label: t('admin.tax.kept.kind'), value: inLocale(current.value.registration_kind, 'label', locale.value) },
         { key: 'number', label: t('admin.tax.registrationNumber'), value: said.registration_number },
         { key: 'from', label: t('admin.tax.registeredFrom'), value: said.registered_from && formatDate(said.registered_from, locale.value) },
         { key: 'until', label: t('admin.tax.registeredUntil'), value: said.registered_until && formatDate(said.registered_until, locale.value) },
-        { key: 'lines', label: t('admin.tax.enabledCategories'), value: formatList((said.enabled_categories ?? []).map(categoryName), locale.value), sentence: true },
         { key: 'reports', label: t('admin.tax.reportsVisible'), value: t(said.reports_visible ? 'app.yes' : 'app.no') },
         { key: 'note', label: t('admin.tax.note'), value: said.note },
     ];
@@ -114,7 +119,12 @@ const kept = computed(() => {
 const earlier = computed(() => (current.value.earlier_registrations ?? []).map((one, at) => ({ ...one, key: at })));
 
 /** A tax nobody has decided about is why this page exists, so it is counted aloud. */
-const undecided = computed(() => (current.value?.taxes ?? []).filter(({ category }) => category === null).length);
+const undecided = computed(() => (current.value?.taxes ?? []).filter(({ category }) => category === null));
+/** The lines of a return this company uses, each with the taxes that are reported on it. */
+const lines = computed(() => (current.value.settings.enabled_categories ?? []).map((key) => ({
+    key, name: categoryName(key), taxes: (current.value.taxes ?? []).filter(({ category }) => category === key).map(({ name }) => name),
+})));
+const isUnsaid = computed(() => !['registered', 'not_registered'].includes(current.value.settings.registration_state));
 
 /** `amount` has four places in the column, and an invoice says 5%. */
 function rate(value) {
@@ -201,31 +211,40 @@ const decide = (row) => dialog.ask({
       <UiButton v-if="mayChange" variant="primary" size="sm" @click="changeSettings">{{ t('app.edit') }}</UiButton>
     </template>
 
+    <template v-if="companies.length > 1" #choices>
+      <BarField :label="t('admin.tax.company')" for-id="tax-company"><UiSelect id="tax-company" v-model="tab" :options="tabs" /></BarField>
+    </template>
+
     <ResourceState :resource="settings" :rows="8">
       <StateBlock v-if="!current && notShown" state="forbidden" :body="isolateFigures(notShown)" :retryable="false" />
       <StateBlock v-else-if="!current" state="empty" />
       <template v-else>
-        <SegmentedTabs v-if="companies.length > 1" v-model="tab" :options="tabs" :aria-label="t('admin.tax.company')" />
-
-        <PageSection :title="current.company" :subtitle="`${t('admin.tax.companyCurrency')}: ${current.currency}`">
-          <template #actions>
-            <StatusChip :tone="STATE_TONES[current.settings.registration_state] ?? 'neutral'" :label="t(`admin.tax.states.${current.settings.registration_state}`)" />
+        <LeadArea form="step" :label="current.company" :period="current.currency" :statement="t(`admin.tax.states.${current.settings.registration_state}`)" :finding="current.settings.configured ? inLocale(current.registration_kind, 'label', locale) : t('admin.tax.notConfigured')">
+          <ReturnLines :lines="lines" :undecided="undecided.map(({ name }) => name)" :title="t('admin.tax.enabledCategories')" :open="t('admin.tax.unassigned')" />
+          <template #beside="{ grips }">
+            <Tile v-if="undecided.length > 0" rank="signal" :title="t('admin.tax.unassigned')" :grips="grips">
+              <p class="large">{{ tn('admin.tax.uncategorisedCount', undecided.length) }}</p>
+              <p class="says">{{ t('admin.tax.uncategorisedWarning') }}</p>
+              <UiButton v-if="may.settings === true" class="act" size="sm" @click="decide(undecided[0])">{{ t('admin.tax.assign') }}</UiButton>
+            </Tile>
+            <Tile v-else :rank="isUnsaid ? 'signal' : null" :hue="isUnsaid ? null : 'graphite'" :title="t('admin.tax.registration')" :grips="grips">
+              <p v-if="isUnsaid" class="asks">{{ isolateFigures(t('legal.taxRegister.findings.unsaid', { company: asWritten(current.company) })) }}</p>
+              <p v-else class="large">{{ current.settings.registration_number ?? t(`admin.tax.states.${current.settings.registration_state}`) }}</p>
+              <UiButton v-if="isUnsaid && mayChange" class="act" size="sm" @click="changeSettings">{{ t('app.edit') }}</UiButton>
+            </Tile>
           </template>
-          <div class="declared">
-            <FactList :facts="declared" />
-            <p v-if="!current.settings.configured" class="note">{{ t('admin.tax.notConfigured') }}</p>
-          </div>
-        </PageSection>
+          <template #others>
+            <Tile v-if="current.on_record" :title="t('admin.tax.kept.title')" hue="sky">
+              <dl class="counts"><div v-for="one in kept" :key="one.key"><dt>{{ one.label }}</dt> <dd class="num">{{ one.value }}</dd></div></dl>
+            </Tile>
+          </template>
+        </LeadArea>
+        <ListNotes v-if="current.on_record" :notes="[inLocale(current.on_record, 'text', locale)]" />
         <WaitingChanges :changes="current.waiting" :desk="taxApi.changes" @changed="changed" />
 
-        <PageSection v-if="current.on_record" :title="t('admin.tax.kept.title')" :subtitle="inLocale(current.on_record, 'text', locale)">
-          <div class="declared"><FactList :facts="kept" /></div>
-        </PageSection>
-        <PageSection v-if="earlier.length > 0" :title="t('legal.taxRegister.before.title')" :subtitle="t('legal.taxRegister.before.note')"><EarlierRegistrations :registrations="earlier" /></PageSection>
-
-        <AlertBanner v-if="undecided > 0" tone="warning" :title="tn('admin.tax.uncategorisedCount', undecided)" :body="t('admin.tax.uncategorisedWarning')" />
-
-        <PageSection :title="t('admin.tax.taxes')" :subtitle="inLocale(meta, 'note', locale)" framed>
+        <Sheet :title="t('admin.tax.taxes')" :notes="[inLocale(meta, 'note', locale)].filter(Boolean)">
+          <NothingYet v-if="current.taxes.length === 0" :text="t('admin.tax.noTaxes')" />
+          <SheetPart v-else flush>
           <DataTable :columns="columns" :rows="current.taxes" row-key="id">
             <template #cell-name="{ row }">
               <bdi>{{ row.name }}</bdi>
@@ -238,33 +257,42 @@ const decide = (row) => dialog.ask({
             </template>
             <template #cell-classification="{ row }">{{ inLocale(row, 'classification_label', locale) }}</template>
             <template #cell-category="{ row }">
-              <StatusChip v-if="row.category" tone="info" :label="categoryName(row.category)" />
+              <span v-if="row.category">{{ categoryName(row.category) }}</span>
               <span v-else class="quiet">{{ t('admin.tax.unassigned') }}</span>
             </template>
             <template #cell-actions="{ row }">
               <UiButton variant="ghost" size="sm" @click="decide(row)">{{ t('admin.tax.assign') }}</UiButton>
             </template>
           </DataTable>
-        </PageSection>
+          </SheetPart>
+          <template #margin><FactList :facts="declared" /></template>
+        </Sheet>
+        <Sheet v-if="earlier.length > 0" :title="t('legal.taxRegister.before.title')" :notes="[t('legal.taxRegister.before.note')]"><SheetPart flush><EarlierRegistrations :registrations="earlier" /></SheetPart></Sheet>
         <p v-if="notShown" class="note">{{ isolateFigures(notShown) }}</p>
       </template>
     </ResourceState>
 
     <ClosedPart v-if="current" part="consistency" />
-    <PageSection v-if="current && !checksAreClosed" :title="t('admin.tax.consistency')" :subtitle="inLocale(checks.data.value?.meta ?? {}, 'note', locale)">
-      <template #actions><DateRangePill /></template>
+    <Sheet v-if="current && !checksAreClosed" :title="t('admin.tax.consistency')" :notes="[inLocale(checks.data.value?.meta ?? {}, 'note', locale)].filter(Boolean)">
+      <template #acts><DateRangePill /></template>
       <ResourceState :resource="checks">
-        <p v-if="findings.length === 0" class="note">{{ t('admin.tax.consistencyAgrees') }}</p>
+        <NothingYet v-if="findings.length === 0" :text="t('admin.tax.consistencyAgrees')" />
         <FindingRows v-else :rows="findings" />
       </ResourceState>
-    </PageSection>
+    </Sheet>
     <LegalDialog :dialog="dialog" />
   </LegalPage>
 </template>
 
 <style scoped>
-.declared { padding: var(--space-2) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
-.note { margin: 0; padding-block: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.quiet { font-size: var(--type-1); color: var(--text-muted); }
+.large { margin: 0; font-size: var(--figure-middle); font-weight: var(--weight-lead); line-height: var(--leading-head); overflow-wrap: anywhere; }
+.asks { margin: 0 0 var(--space-3); font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-body); }
+.says { margin: var(--space-2) 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
+.act { align-self: flex-start; margin-block-start: auto; }
+.counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: var(--space-3) var(--space-5); margin: 0; font-size: var(--type-1); line-height: var(--leading-head); }
+.counts > div { display: flex; flex-direction: column; justify-content: space-between; }
+.counts dd { margin: 0; font-size: var(--figure-middle); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.quiet { font-size: var(--type-1); color: var(--text-2); }
 bdi + .quiet { display: block; }
 </style>

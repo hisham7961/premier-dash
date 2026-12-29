@@ -477,7 +477,7 @@ test('no authority is connected until somebody has recorded, confirmed and allow
 
     await visit('/legal/filings/connections', answers, {}, async (page) => {
         inOrder(page.text(), 'Connected authorities', 'None', 'A person hands every filing in', 'Sending from this platform is switched off', 'Example Returns Office', 'Address for testing: https://filings.example.gov/in', 'No verified address',
-            'Example Registry', 'Add an address', 'Example Customs', 'Confirmed on Dec 1, 2026, from: Its letter of 1 December', 'connection not allowed');
+            'Example Customs', 'Confirmed on Dec 1, 2026, from: Its letter of 1 December', 'connection not allowed', 'Without an address', 'Example Registry', 'Add an address');
         await page.click('Confirm the address');
         await page.fill('Where you saw it', 'The page for developers');
         await press(page, 'Save');
@@ -488,5 +488,5 @@ test('no authority is connected until somebody has recorded, confirmed and allow
 
     const read = await visit('/legal/filings/connections', answers, { permissions: ['legal.view'] });
     for (const act of ['Add an address', 'Confirm the address', 'Allow the connection', 'Take out']) assert.ok(!read.includes(act), `"${act}" is not this reader's`);
-    assert.equal(times(read, 'No verified address'), 2);
+    assert.match(read, /Example Registry\s+No verified address/);
 });

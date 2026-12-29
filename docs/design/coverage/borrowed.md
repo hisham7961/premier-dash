@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The design is the Control Room alone
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 218 | 714 | 129 |
+| Ruled paper (`paper`) | 221 | 729 | 143 |
 | A flow in bands (`flow`) | 33 | 310 | 61 |
-| A heading that states the finding (`finding`) | 20 | 51 | 12 |
-| Any of the three | 271 | 849 of 3199 | 171 |
+| A heading that states the finding (`finding`) | 21 | 52 | 13 |
+| Any of the three | 275 | 864 of 3202 | 185 |
 
 ## Where mending reaches furthest
 
@@ -16,10 +16,10 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/drawing.dart:472`: a shape with edges that curve (238 lines)
 - flow, `kit/draw/drawing.dart:473`: a shape with edges that curve (238 lines)
 - paper, `screens/legal/searched_list.dart:678`: a line over each row (192 lines)
-- paper, `components/charts/ChartFrame.vue:131`: .drawn__table :is(th, td) has a line of its own (161 lines)
-- paper, `components/layout/SheetPart.vue:37`: .part + .part has a line of its own (75 lines)
+- paper, `components/charts/ChartFrame.vue:131`: .drawn__table :is(th, td) has a line of its own (162 lines)
+- paper, `components/layout/SheetPart.vue:37`: .part + .part has a line of its own (93 lines)
 - paper, `screens/legal/paper_pieces.dart:632`: a line between one row and the next (61 lines)
-- paper, `components/layout/NeedsYou.vue:98`: .needs__others li + li has a line of its own (49 lines)
+- paper, `components/layout/NeedsYou.vue:98`: .needs__others li + li has a line of its own (50 lines)
 - flow, `components/charts/Network.vue:109`: a shape with edges that curve (44 lines)
 - flow, `components/charts/Network.vue:119`: a shape with edges that curve (44 lines)
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
@@ -101,6 +101,7 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/admin/SyncPage.vue:437`: "This account is not synchronised for now" (1 lines)
 - finding, `pages/admin/SyncPage.vue:443`: "Data sets are failing for one reason" (1 lines)
 - finding, `pages/legal/RisksPage.vue:211`: "Only one of these can be charged" (1 lines)
+- finding, `pages/legal/TaxMattersPage.vue:101`: "A record is missing" (1 lines)
 - finding, `pages/legal/TaxReconciliationPage.vue:142`: "Tax on purchases, by what it was declared to be" (1 lines)
 - finding, `pages/legal/TaxWithholdingPage.vue:130`: "Tax to hold back" (1 lines)
 - finding, `screens/enterprise/treasury/accounts_screen.dart:215`: "{n} that ended" (1 lines)
@@ -243,28 +244,42 @@ And 2 that wait for their redesign.
 
 36 that wait for their redesign.
 
-## Legal and compliance (260 of 773 lines)
+## Legal and compliance (275 of 776 lines)
 
 Built of the new parts, and not finished:
 
 - `web:legal.taxWorking`: paper ×2; first components/legal/tax/WorkingBody.vue:71
 - `web:legal.review`: paper ×1; first components/layout/SheetPart.vue:37
 - `web:legal.officerRun`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:legal.filing.report`: paper ×1; first components/layout/SheetPart.vue:37
 - `web:legal.taxReconciliation`: finding ×1, paper ×2; first pages/legal/TaxReconciliationPage.vue:142
 - `web:legal.taxWorkings`: paper ×2; first components/legal/tax/WorkingBody.vue:71
 - `web:legal.taxAlternatives`: paper ×1; first pages/legal/TaxAlternativesPage.vue:116
 - `web:legal.withholding`: finding ×1; first pages/legal/TaxWithholdingPage.vue:130
+- `web:legal.taxMatters`: paper ×1, finding ×1; first pages/legal/TaxMattersPage.vue:160
 - `web:legal.outside`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:legal.filing.reports`: paper ×2; first components/legal/filings/ReportNames.vue:24
+- `web:legal.filing.adjustments`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:legal.filing.connections`: paper ×2; first pages/legal/FilingConnectionsPage.vue:174
 - `web:legal.duty`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:legal.taxLedger.register`: paper ×2; first components/layout/SheetPart.vue:37
 - `web:legal.risk`: paper ×1; first components/layout/SheetPart.vue:37
 - `web:legal.case`: paper ×1; first components/layout/SheetPart.vue:37
 - `web:legal.status`: paper ×1; first components/layout/SheetPart.vue:37
 - `web:legal.calendar`: paper ×1; first components/layout/StoryPart.vue:35
+- `web:legal.tax`: paper ×1; first components/layout/SheetPart.vue:37
 - `web:legal.taxPosition`: paper ×2; first components/layout/SheetPart.vue:37
 - `web:legal.taxLedger`: paper ×1; first components/layout/SheetPart.vue:37
+- `web:legal.taxRegistrations`: paper ×2; first components/layout/NeedsYou.vue:98
 - `web:legal.risks`: finding ×1, paper ×1; first pages/legal/RisksPage.vue:211
+- `web:legal.thresholds`: paper ×1; first pages/legal/ThresholdsPage.vue:266
+- `web:legal.filings`: paper ×1; first components/layout/SheetPart.vue:37
 - `web:legal.overview`: paper ×1; first components/layout/SheetPart.vue:37
+- `dialog:legal.filing.published.removeFile`: paper ×1; first components/layout/SheetPart.vue:37
+- `dialog:legal.filing.published.addFiles`: paper ×1; first components/layout/SheetPart.vue:37
 - `steps:WorkingBody`: paper ×1; first components/legal/tax/WorkingBody.vue:71
+- `part:legal/filings/PublishedFiles`: paper ×1; first components/layout/SheetPart.vue:37
+- `part:legal/filings/PublishedLibrary`: paper ×1; first components/layout/SheetPart.vue:37
 - `phone:RecordPage`: paper ×1; first screens/legal/paper_pieces.dart:632
 - `phone:RisksScreen`: paper ×6, finding ×1, flow ×2; first screens/legal/risks_screen.dart:455
 - `phonesheet:filters.title@searched_list`: paper ×1, flow ×2; first screens/legal/searched_list.dart:678
@@ -275,7 +290,7 @@ Built of the new parts, and not finished:
 - `phonepart:legal/PagedList`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonepart:PagedRows`: paper ×1; first screens/legal/searched_list.dart:678
 
-And 233 that wait for their redesign.
+And 234 that wait for their redesign.
 
 ## Strategy (131 of 286 lines)
 

@@ -2648,6 +2648,19 @@ export default {
             },
         },
         filing: {
+            steps: {
+                at: {
+                    bad: 'rejected',
+                    open: 'later',
+                    now: 'not yet',
+                    done: 'done',
+                },
+                answer: 'Answered',
+                hand_in: 'Handed in',
+                approve: 'Approved',
+                review: 'Reviewed',
+                prepare: 'Prepared',
+            },
             title: 'Government filings',
             subtitle: 'What is owed to each authority, how far it has come, and what was heard back.',
             one: 'Filing',
@@ -2748,7 +2761,7 @@ export default {
                 document: 'A document holds the figures as they are now',
                 validation: 'The document has passed its checks',
                 closes: 'The books behind it are closed',
-                openFields: { one: '1 field is still open. It is marked below.', other: '{n} fields are still open. They are marked below.' },
+                openOnForm: { one: '1 field is still open. It is marked on the form.', other: '{n} fields are still open. They are marked on the form.' },
             },
             lines: {
                 title: 'What it says',
@@ -3037,6 +3050,8 @@ export default {
             },
             // What a form, a layout and a taxonomy have in common: a version, described here and then approved.
             published: {
+                places: 'Authorities',
+                inUse: { one: '1 version for filings to use', other: '{n} versions for filings to use' },
                 noAuthority: 'No authority is on record here yet, so there is nobody to file with.',
                 version: 'Version',
                 versionHint: 'As the authority names it, such as 2026.1.',
@@ -3330,6 +3345,14 @@ export default {
                 identified: 'The entity is identified by: {number}. Scheme: {scheme}',
             },
             connections: {
+                sendingIs: 'Sending',
+                without: 'Without an address',
+                withAddress: 'With an address',
+                pins: {
+                    allowed: 'Allowed',
+                    confirmed: 'Confirmed',
+                    recorded: 'Address recorded',
+                },
                 subtitle: 'Whether this platform can hand a filing to an authority by itself, and what that still needs.',
                 lead: 'Connected authorities',
                 none: 'None',
@@ -4909,6 +4932,7 @@ export default {
             none: 'There is no approved result to work a schedule out from.',
         },
         taxRegister: {
+            numberOf: 'Number',
             title: 'Tax registrations',
             subtitle: 'Where the company is registered, where the rules say it may owe tax, and which tax matters they cover.',
             tabs: {
@@ -15591,6 +15615,7 @@ export default {
             priority: 'Rule priority',
         },
         tax: {
+            noTaxes: 'Odoo has no tax on record for this company.',
             title: 'Tax settings',
             lead: 'What you have said about each company’s tax, and which line of a return each tax is reported on.',
             states: {

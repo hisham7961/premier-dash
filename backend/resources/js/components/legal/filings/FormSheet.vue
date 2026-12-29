@@ -1,6 +1,6 @@
 <script setup>
 /*
- * An authority's form as it lays it out: each field under its section, and beside it what stands
+ * An authority's form as it lays it out: each field under its section, its number in a box before its words, and beside it what stands
  * there. What that is, a value or where one comes from, is for whoever draws it to say.
  */
 import { computed } from 'vue';
@@ -46,35 +46,28 @@ const sections = computed(() => bySection(props.lines, (line) => line.section));
 </template>
 
 <style scoped>
-.sheet {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-    font-size: var(--type-1);
-    line-height: var(--leading-body);
-}
-.sheet th { font-weight: 400; text-align: start; }
-.sheet th, .sheet td { padding: var(--space-3) var(--space-4); vertical-align: top; }
-.sheet td { width: 45%; text-align: end; color: var(--text); overflow-wrap: anywhere; }
+.sheet { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--type-2); line-height: var(--leading-body); }
+.sheet th { font-weight: var(--weight-text); text-align: start; }
+.sheet th, .sheet td { padding: var(--space-3) var(--table-inset, var(--space-5)); vertical-align: top; }
+.sheet td { width: 45%; padding-inline-start: 0; text-align: end; color: var(--text); overflow-wrap: anywhere; }
 .sheet__value { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-1) var(--space-3); }
 .sheet__said { flex: 1 1 11rem; min-width: 0; }
 .sheet__acts { display: flex; gap: var(--space-1); margin-block: calc(-1 * var(--space-1)); }
-.sheet tbody + tbody tr:first-child > *, .sheet tr + tr > * { border-block-start: 1px solid var(--border); }
-.sheet .sheet__section { padding-block: var(--space-4) var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
+.sheet tr + tr > * { border-block-start: 1px solid var(--line); }
+.sheet .sheet__section { padding-block: var(--space-5) var(--space-2); font-size: var(--type-3); font-weight: var(--weight-name); color: var(--text); }
+.sheet tbody:first-of-type .sheet__section { padding-block-start: var(--space-3); }
 .sheet .sheet__section bdi { display: inline-block; }
 .sheet__field { display: grid; gap: 0 var(--space-3); }
-.sheet__field--numbered { grid-template-columns: 4.5rem minmax(0, 1fr); }
-.sheet__key { font-size: var(--type-0); line-height: var(--leading-read); color: var(--text-muted); overflow-wrap: anywhere; }
+.sheet__field--numbered { grid-template-columns: 4rem minmax(0, 1fr); align-items: baseline; }
+.sheet__key { justify-self: start; min-inline-size: 2.75rem; max-inline-size: 100%; padding: 2px var(--space-2); border: 1.5px solid var(--hatch); border-radius: var(--corner-mark); font-size: var(--type-1); font-weight: var(--weight-figure); text-align: center; overflow-wrap: anywhere; }
 .sheet__label { color: var(--text); }
 .sheet__field--numbered .sheet__note { grid-column: 2; }
-.sheet__note { font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.sheet__note { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 @media (max-width: 640px) {
-    .sheet__field--numbered { grid-template-columns: minmax(0, 1fr); }
-    .sheet__field--numbered .sheet__note { grid-column: 1; }
-    .sheet th, .sheet td { padding-inline: var(--space-3); }
-    .sheet td { width: 48%; }
+    .sheet { font-size: var(--type-1); }
+    .sheet__field--numbered { grid-template-columns: 2.75rem minmax(0, 1fr); gap: 0 var(--space-2); }
+    .sheet__key { min-inline-size: 2.25rem; padding-inline: var(--space-1); font-size: var(--type-0); }
+    .sheet td { width: 42%; }
     .sheet__acts { margin-block: 0; margin-inline-end: calc(-1 * var(--space-3)); }
 }
 </style>

@@ -70,8 +70,8 @@ test('one entity registered in two countries shows two numbers, each with its ow
     ] }));
 
     assert.match(text, /2 registrations in force/);
-    assert.match(text, /Value added tax, Kuwait\s+Number EXAMPLE-VAT-9, with Example Tax Authority\.\s+Since Jan 1, 2023\./);
-    assert.match(text, /Value added tax, United Arab Emirates\s+Number EXAMPLE-AE-4410\.\s+Since Mar 1, 2025\./);
+    assert.match(text, /Value added tax, Kuwait\s+Number\s+EXAMPLE-VAT-9\s+Example Tax Authority\s+Since Jan 1, 2023\./);
+    assert.match(text, /Value added tax, United Arab Emirates\s+Number\s+EXAMPLE-AE-4410\s+Since Mar 1, 2025\./);
     assert.match(text, /Countries and states\s+2/);
     assert.doesNotMatch(text, /undefined|null|NaN/);
 });
@@ -84,7 +84,7 @@ test('a registration that has ended or not begun is listed and does not count as
 
     assert.match(text, /No registration in force/);
     assert.match(text, /From Jan 1, 2023 to Jun 30, 2024\./);
-    assert.match(text, /From Jan 1, 2027\.[\s\S]*Not begun/);
+    assert.match(text, /Not begun[\s\S]*From Jan 1, 2027\./);
     assert.match(text, /Countries and states\s+0/);
 });
 
@@ -185,7 +185,7 @@ test('a conclusion is asked for with its reasons, and recorded in the words that
 test('what was concluded is said to be concluded, and offers no second conclusion', async () => {
     const conclusion = { conclusion: 'established', why: 'Two people there sign for the company.', concluded_at: '2026-12-01T10:00:00Z', concluded_by: 'adviser@example.test' };
     await read(STANDING, register({ determinations: [answer({ status: 'answered', conclusion })] }), {}, (page) => {
-        assert.match(page.text(), /Concluded\s+1/);
+        assert.match(page.text(), /Every question has a conclusion/);
         assert.doesNotMatch(page.text(), /wait for an adviser|waits for an adviser/);
         assert.ok(!page.all('button').some((button) => /approval|conclusion/i.test(button.text())));
     });
@@ -219,7 +219,7 @@ test('a matter with no approved rule is not covered, which is never said to be n
 
     assert.match(text, /1 of 4 matters/);
     assert.match(text, /Not covered means that nobody has approved a rule on it here\./);
-    assert.match(text, /Not covered\s+1\s+A record is missing\s+1/);
+    assert.match(text, /A record is missing\s+1\s+Not covered\s+1/);
     assert.match(text, /Payroll taxes\s+No payroll source is connected\. It is not nought\./);
     assert.match(text, /2 approved rules/);
     assert.match(text, /Tax on sales \(example\), United Arab Emirates, two versions are in force/);

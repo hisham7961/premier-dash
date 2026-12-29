@@ -6,7 +6,8 @@
 import { computed, watch } from 'vue';
 import ListNotes from '../ListNotes.vue';
 import NothingYet from '../NothingYet.vue';
-import PageSection from '../../PageSection.vue';
+import Sheet from '../../layout/Sheet.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import ResourceState from '../../ResourceState.vue';
 import { filingLayouts as api } from '../../../api/endpoints.js';
 import { useCompanyResource } from '../../../composables/useLegalScope.js';
@@ -34,7 +35,8 @@ const said = computed(() => [
 </script>
 
 <template>
-  <PageSection :title="t('legal.filing.layouts.preview')" :subtitle="t('legal.filing.layouts.previewNote')">
+  <Sheet :title="t('legal.filing.layouts.preview')" :notes="[t('legal.filing.layouts.previewNote')]">
+    <SheetPart>
     <NothingYet v-if="!isDescribed" :text="t('legal.filing.layouts.previewEmpty')" />
     <template v-else-if="waits.length > 0">
       <p class="waits">{{ t('legal.filing.layouts.previewWaits') }}</p>
@@ -58,16 +60,17 @@ const said = computed(() => [
         <ListNotes :notes="said" />
       </template>
     </ResourceState>
-  </PageSection>
+    </SheetPart>
+  </Sheet>
 </template>
 
 <style scoped>
 .waits { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.file { max-height: 460px; overflow: auto; padding: var(--space-3) var(--space-4); background: var(--surface-sunken); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.file:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
+.file { max-height: 460px; overflow: auto; padding: var(--space-3) var(--space-4); background: var(--up); border-radius: var(--corner-inner); }
+.file:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 .file pre { width: max-content; min-width: 100%; margin: 0; font-family: var(--font-mono); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text); text-align: start; }
-.file .file__ruler { color: var(--text-subtle); }
+.file .file__ruler { color: var(--text-3); }
 .file table { border-collapse: collapse; font-size: var(--type-1); line-height: var(--leading-body); }
-.file th, .file td { padding: var(--space-1) var(--space-3); border: 1px solid var(--border); background: var(--surface); text-align: start; white-space: nowrap; }
-.file th { font-weight: 500; }
+.file th, .file td { padding: var(--space-1) var(--space-3); border: 1px solid var(--line); text-align: start; white-space: nowrap; }
+.file th { font-weight: var(--weight-name); }
 </style>

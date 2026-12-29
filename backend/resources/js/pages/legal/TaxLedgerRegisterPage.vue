@@ -3,46 +3,51 @@
  * One of the three registers kept beside the books: tax credits, provisions, or the taxable result
  * of each period with the losses carried from one to the next.
  *
- * An entry counts once a second person has approved it and until it is replaced or taken off. The
- * three read alike, so one page draws them.
+ * An entry counts once a second person has approved it and until it is replaced or taken off. The three read alike, so one page
+ * draws them: what they come to over the size of each, what waits for somebody on the signal, and the entries one by one.
  */
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import ApprovalStep from '../../components/legal/ApprovalStep.vue';
+import BarField from '../../components/frame/BarField.vue';
 import CreditProof from '../../components/legal/tax/CreditProof.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
-import FactList from '../../components/legal/FactList.vue';
+import FigureText from '../../components/ui/FigureText.vue';
 import HeldBackAbroad from '../../components/legal/tax/HeldBackAbroad.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
+import LeadArea from '../../components/layout/LeadArea.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
+import ListAndReading from '../../components/layout/ListAndReading.vue';
 import LossSchedule from '../../components/legal/tax/LossSchedule.vue';
-import MoneyText from '../../components/MoneyText.vue';
+import NoteLine from '../../components/ui/NoteLine.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
-import PageSection from '../../components/PageSection.vue';
+import RecordHead from '../../components/layout/RecordHead.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import RegisterAtRest from '../../components/legal/tax/RegisterAtRest.vue';
-import RowList from '../../components/legal/RowList.vue';
-import StandingLead from '../../components/legal/StandingLead.vue';
+import RowLine from '../../components/layout/RowLine.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
+import SizeOfEach from '../../components/legal/tax/SizeOfEach.vue';
 import TaxLedgerTabs from '../../components/legal/tax/TaxLedgerTabs.vue';
+import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
-import UiField from '../../components/UiField.vue';
 import UiSelect from '../../components/UiSelect.vue';
+import Waterfall from '../../components/charts/Waterfall.vue';
 import { isolateFigures } from '../../components/figureText.js';
 import { taxLedger as api } from '../../api/endpoints.js';
+import { useInAddress } from '../../composables/useInAddress.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { useEntityResource, useLegalEntity } from '../../composables/useLegalScope.js';
 import { useResting } from '../../composables/useResting.js';
 import { REGISTERS, useEntryActs } from '../../components/legal/tax/useEntryActs.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
-import { counted } from '../../lib/legalRisk.js';
+import { decimalSign } from '../../lib/money.js';
 import { paidAbroad } from '../../lib/taxCredits.js';
 import { formatDate, formatDateRange, formatNumber } from '../../lib/format.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
 
 const LISTS = { credits: 'credits', provisions: 'provisions', results: 'results' };
-const TONES = { proposed: 'warning', carried: 'positive', replaced: 'neutral', rejected: 'neutral', withdrawn: 'neutral', released: 'neutral' };
 
 const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
@@ -107,40 +112,64 @@ function said(row) {
         row,
         metric,
         name: whatAndWhere(row),
+        days: formatDateRange(row.period.from, row.period.to, locale.value),
         about: [
-            formatDateRange(row.period.from, row.period.to, locale.value),
             register.value === 'credits' && t(`legal.taxEntry.credits.mayLine.${row.eligibility}`),
             ...(register.value === 'credits' ? paidAbroad(row, { t, tn, locale: locale.value }) : []),
             register.value === 'credits' && t(row.paper || row.evidence_kind || row.evidence_is_referenced ? 'legal.taxEntry.credits.proven' : 'legal.taxEntry.credits.unproven'),
             row.paper?.withheld && t('legal.taxEntry.credits.paperWithheld'),
             row.supersedes_id !== null && !row.is_carried && t('legal.taxEntry.revises'),
             why && t('legal.taxEntry.note', { why: asWritten(why) }),
-        ],
+        ].filter(Boolean),
         quote: inLocale(metric, 'basis', locale.value),
         state: t(`legal.taxEntry.status.${standing}`),
-        tone: TONES[standing],
         standing,
     };
 }
 
-const rows = computed(() => entries.value.map(said));
+/** What waits for somebody, what counts, and what no longer does. */
+const PLACES = { proposed: 0, carried: 1 };
+const rows = computed(() => entries.value.map(said).toSorted((a, b) => (PLACES[a.standing] ?? 2) - (PLACES[b.standing] ?? 2)));
 const inForce = computed(() => rows.value.filter(({ standing }) => standing === 'carried'));
 const waiting = computed(() => rows.value.filter(({ standing }) => standing === 'proposed'));
-const closed = computed(() => rows.value.filter(({ standing }) => !['carried', 'proposed'].includes(standing)));
+const chosenRow = useInAddress('open');
+/** Whoever may do the next thing to an entry is given it; the head of the entry has it once, and so has the signal. */
+const next = computed(() => waiting.value[0] ?? null);
 
 /* ── What it comes to ──────────────────────────────────────────────────────────────────── */
 
 const count = (key) => formatNumber(found.value.counts?.[key] ?? 0, { locale: locale.value });
-const facts = computed(() => [
-    { key: 'inForce', label: t('legal.taxEntry.count.inForce'), value: count('carried') },
-    { key: 'waiting', label: t('legal.taxEntry.count.waiting'), value: count('awaiting_decision') },
-    register.value === 'credits' && counted(found.value.counts?.to_review)?.value > 0 && { key: 'review', label: t('legal.taxEntry.count.toReview'), value: count('to_review') },
-].filter(Boolean));
+const toReview = computed(() => register.value === 'credits' && Number(found.value.counts?.to_review ?? 0) > 0);
+/** Every entry that counts or may come to count, by its size. Two currencies have no scale in common, and so no drawing. */
+const sizes = computed(() => {
+    const drawn = [...inForce.value, ...waiting.value].map(({ key, days, metric, standing }) => ({ key, name: days, metric, open: standing === 'proposed' }));
+
+    return register.value !== 'results' && new Set(drawn.map(({ metric }) => metric.currency)).size === 1 ? drawn : [];
+});
+/** Each loss, and what every later period used of it or let go: a step of nothing is none. */
+const way = computed(() => (schedule.value?.periods ?? []).flatMap((row) => [['arising', 1], ['utilised', -1], ['expired', -1]]
+    .filter(([key]) => row.movement[key] && decimalSign(row.movement[key].amount) !== 0)
+    .map(([key, sign]) => ({
+        key: `${row.result_id} ${key}`, sign, colour: sign > 0 ? 'sky' : undefined, value: row.movement[key].amount.replace(/^-/u, ''),
+        name: `${t(`legal.taxLoss.${key === 'utilised' ? 'used' : key}`)}${comma.value}${formatDateRange(row.period.from, row.period.to, locale.value)}`,
+        short: `${t(`legal.taxLoss.${key === 'utilised' ? 'used' : key}`)} ${row.period.to.slice(0, 4)}`,
+    }))));
+const steps = computed(() => (way.value.length === 0 ? [] : [...way.value, { key: 'left', name: word('lead'), short: t('legal.taxLoss.closing'), value: schedule.value.closing_balance.value, sign: 0, colour: 'sky' }]));
+
 const standing = computed(() => {
     if (rows.value.length === 0) return { word: word('none'), why: word('noneWhy') };
     if (inForce.value.length === 0) return { word: word('noneInForce'), why: t('legal.taxEntry.waitingNote') };
 
     return { word: tn('legal.taxEntry.credits.some', inForce.value.length, { n: count('carried') }), why: word('someWhy') };
+});
+const lead = computed(() => {
+    if (register.value === 'credits') return { label: word('lead'), statement: standing.value.word, finding: standing.value.why };
+    if (register.value === 'provisions') return { label: word('lead'), metric: found.value.carried_total };
+
+    return schedule.value && {
+        label: word('lead'), metric: schedule.value.closing_balance, period: which.value?.label,
+        finding: schedule.value.closing_as_at ? isolateFigures(t('legal.taxLoss.asAt', { on: formatDate(schedule.value.closing_as_at, locale.value) })) : null,
+    };
 });
 const notes = computed(() => [
     inLocale(meta.value, 'estimate_note', locale.value), inLocale(meta.value, 'eligibility_note', locale.value), inLocale(meta.value, 'result_note', locale.value),
@@ -150,60 +179,72 @@ const notes = computed(() => [
 
 <template>
   <LegalPage :title="t('legal.taxLedger.title')" :subtitle="t('legal.taxLedger.subtitle')" entity>
+    <template v-if="register === 'results' && kept.length > 1" #choices>
+      <BarField :label="t('legal.taxLoss.which')" for-id="which-losses"><UiSelect id="which-losses" :model-value="which.value" :options="kept" @update:model-value="chosen = $event" /></BarField>
+    </template>
     <TaxLedgerTabs />
     <RegisterAtRest register="taxLedger" />
 
     <ResourceState :key="register" :resource="list" :rows="6">
-      <StandingLead v-if="register === 'credits'" :label="word('lead')" :standing="standing.word" :why="standing.why"><FactList :facts="facts" /></StandingLead>
-      <LeadFigure v-else-if="register === 'provisions'" :label="word('lead')" :metric="found.carried_total"><FactList :facts="facts" /></LeadFigure>
-      <ResourceState v-else :resource="losses" :rows="3">
-        <LeadFigure v-if="schedule" :label="word('lead')" :metric="schedule.closing_balance">
-          <p v-if="schedule.closing_as_at" class="as-at">{{ isolateFigures(t('legal.taxLoss.asAt', { on: formatDate(schedule.closing_as_at, locale) })) }}</p>
-          <UiField v-if="kept.length > 1" :label="t('legal.taxLoss.which')" for-id="which-losses">
-            <UiSelect id="which-losses" :model-value="which.value" :options="kept" @update:model-value="chosen = $event" />
-          </UiField>
-          <p v-else-if="which" class="as-at">{{ which.label }}</p>
-        </LeadFigure>
-        <NothingYet v-else :text="t('legal.taxLoss.none')" />
-        <PageSection v-if="schedule?.periods.length > 0" :title="t('legal.taxLoss.title')" :subtitle="t('legal.taxLoss.notApproved', { currency: schedule.currency })" framed><LossSchedule :periods="schedule.periods" /></PageSection>
+      <ResourceState :resource="register === 'results' ? losses : list" :rows="3">
+        <LeadArea v-if="lead" :form="sizes.length > 0 ? 'bay' : null" v-bind="lead">
+          <SizeOfEach v-if="sizes.length > 0" :rows="sizes" />
+          <Waterfall v-else-if="steps.length > 0" :steps="steps" :label="t('legal.taxLoss.title')" :currency="schedule.currency" :decimals="schedule.periods[0].result.decimals" :height="240" />
+          <UiButton v-else-if="rows.length === 0 && mayRecord" :loading="dialog.opening.value === 'propose'" @click="acts.propose()">{{ word('propose') }}</UiButton>
+          <template v-if="next || sizes.length > 0" #beside="{ grips }">
+            <Tile v-if="next" rank="signal" :title="t('legal.taxEntry.waiting')" :grips="grips">
+              <p class="large"><FigureText :metric="next.metric" /></p>
+              <p class="says">{{ next.name }}. {{ next.days }}</p>
+              <p class="act"><ApprovalStep :approval="next.row.approval" :may="next.row.approval ? mayDecide : mayRecord" :action="t('legal.taxEntry.approve')" @ask="acts.askApproval(next.row)" @carry-out="acts.approve(next.row)" /></p>
+            </Tile>
+            <Tile v-else :title="t('legal.taxEntry.inForce')" hue="graphite" :grips="grips">
+              <p class="large num">{{ count('carried') }}</p>
+              <UiButton v-if="mayRecord" class="act" size="sm" :loading="dialog.opening.value === 'propose'" @click="acts.propose()">{{ word('propose') }}</UiButton>
+            </Tile>
+          </template>
+          <template v-if="sizes.length > 0" #others>
+            <Tile :title="word('lead')" hue="sky">
+              <dl class="counts">
+                <div v-for="one in [['inForce', 'carried'], ['waiting', 'awaiting_decision'], toReview && ['toReview', 'to_review']].filter(Boolean)" :key="one[0]"><dt>{{ t(`legal.taxEntry.count.${one[0]}`) }}</dt><dd class="num">{{ count(one[1]) }}</dd></div>
+              </dl>
+            </Tile>
+          </template>
+        </LeadArea>
+        <NothingYet v-else :text="t('legal.taxLoss.none')"><UiButton v-if="mayRecord && rows.length === 0" size="sm" :loading="dialog.opening.value === 'propose'" @click="acts.propose()">{{ word('propose') }}</UiButton></NothingYet>
+        <Sheet v-if="register === 'results' && schedule?.periods.length > 0" :title="t('legal.taxLoss.title')" :notes="[t('legal.taxLoss.notApproved', { currency: schedule.currency })]"><SheetPart flush><LossSchedule :periods="schedule.periods" /></SheetPart></Sheet>
       </ResourceState>
+      <NoteLine marked :notes="[waiting.length > 0 && t('legal.taxEntry.waitingNote'), inForce.length > 0 && t('legal.taxEntry.inForceNote')].filter(Boolean)" />
 
-      <PageSection v-if="waiting.length > 0" :title="t('legal.taxEntry.waiting')" :subtitle="t('legal.taxEntry.waitingNote')">
-        <RowList :rows="waiting">
-          <template v-if="register === 'credits'" #within="{ row }"><CreditProof :credit="row.row" /></template>
-          <template #aside="{ row }"><MoneyText class="amount" :value="row.metric.value" :currency="row.metric.currency" /></template>
-          <template #acts="{ row }">
-            <ApprovalStep :approval="row.row.approval" :may="row.row.approval ? mayDecide : mayRecord" :action="t('legal.taxEntry.approve')" @ask="acts.askApproval(row.row)" @carry-out="acts.approve(row.row)" />
-            <UiButton v-if="mayDecide" size="sm" variant="ghost" @click="acts.reject(row.row)">{{ t('legal.taxEntry.reject') }}</UiButton>
-            <UiButton v-if="mayRecord" size="sm" variant="ghost" @click="acts.withdraw(row.row)">{{ t('legal.taxEntry.withdraw') }}</UiButton>
-          </template>
-        </RowList>
-      </PageSection>
-
-      <PageSection :title="register === 'results' ? word('recorded') : t('legal.taxEntry.inForce')" :subtitle="inForce.length > 0 ? t('legal.taxEntry.inForceNote') : null">
-        <template v-if="mayRecord && rows.length > 0" #actions><UiButton size="sm" :loading="dialog.opening.value === 'propose'" @click="acts.propose()">{{ word('propose') }}</UiButton></template>
-        <RowList v-if="inForce.length > 0" :rows="inForce">
-          <template v-if="register === 'credits'" #within="{ row }"><CreditProof :credit="row.row" /></template>
-          <template #aside="{ row }"><MoneyText class="amount" :value="row.metric.value" :currency="row.metric.currency" /></template>
-          <template #acts="{ row }">
-            <ApprovalStep v-if="row.row.approval" :approval="row.row.approval" :may="mayDecide" :action="t('legal.taxEntry.release')" @carry-out="acts.release(row.row)" />
-            <template v-else-if="mayRecord">
-              <UiButton size="sm" @click="acts.revise(row.row)">{{ t('legal.taxEntry.revise') }}</UiButton>
-              <UiButton size="sm" variant="ghost" @click="acts.askRelease(row.row)">{{ t('legal.taxEntry.askRelease') }}</UiButton>
-            </template>
-          </template>
-        </RowList>
-        <NothingYet v-else :text="rows.length === 0 ? word('none') : word('noneInForce')">
-          <UiButton v-if="mayRecord && rows.length === 0" size="sm" :loading="dialog.opening.value === 'propose'" @click="acts.propose()">{{ word('propose') }}</UiButton>
-        </NothingYet>
-      </PageSection>
-
-      <PageSection v-if="closed.length > 0" :title="t('legal.taxEntry.closed')">
-        <RowList :rows="closed">
-          <template v-if="register === 'credits'" #within="{ row }"><CreditProof :credit="row.row" /></template>
-          <template #aside="{ row }"><MoneyText class="amount amount--gone" :value="row.metric.value" :currency="row.metric.currency" /></template>
-        </RowList>
-      </PageSection>
+      <ListAndReading v-if="rows.length > 0" v-model:chosen="chosenRow" :items="rows" :key-of="(row) => row.key" :label="register === 'results' ? word('recorded') : word('lead')" :name-of="(row) => `${row.name} ${row.days}`">
+        <template #item="{ item: row }">
+          <RowLine :name="row.name" :when="row.days" :standing="row.standing === 'carried' ? [] : [{ word: row.state, rests: row.standing !== 'proposed' }]" :class="{ gone: !['carried', 'proposed'].includes(row.standing) }"><FigureText :metric="row.metric" /></RowLine>
+        </template>
+        <template #reading="{ item: row }">
+          <RecordHead :level="3" :name="row.name" :under="row.days" :figure-label="word('amount')" :told="[{ key: 'state', label: t('legal.shared.standing'), value: row.state }]">
+            <template #figure><FigureText :metric="row.metric" /></template>
+          </RecordHead>
+          <Sheet class="entry">
+            <SheetPart>
+              <p v-if="row.quote" class="quote"><bdi>{{ row.quote }}</bdi></p>
+              <p v-for="line in row.about" :key="line" class="says">{{ isolateFigures(line) }}</p>
+              <CreditProof v-if="register === 'credits'" :credit="row.row" />
+              <div v-if="row.standing === 'proposed'" class="acts">
+                <ApprovalStep :approval="row.row.approval" :may="row.row.approval ? mayDecide : mayRecord" :action="t('legal.taxEntry.approve')" @ask="acts.askApproval(row.row)" @carry-out="acts.approve(row.row)" />
+                <UiButton v-if="mayDecide" size="sm" variant="ghost" @click="acts.reject(row.row)">{{ t('legal.taxEntry.reject') }}</UiButton>
+                <UiButton v-if="mayRecord" size="sm" variant="ghost" @click="acts.withdraw(row.row)">{{ t('legal.taxEntry.withdraw') }}</UiButton>
+              </div>
+              <div v-else-if="row.standing === 'carried' && (row.row.approval || mayRecord)" class="acts">
+                <ApprovalStep v-if="row.row.approval" :approval="row.row.approval" :may="mayDecide" :action="t('legal.taxEntry.release')" @carry-out="acts.release(row.row)" />
+                <template v-else>
+                  <UiButton size="sm" @click="acts.revise(row.row)">{{ t('legal.taxEntry.revise') }}</UiButton>
+                  <UiButton size="sm" variant="ghost" @click="acts.askRelease(row.row)">{{ t('legal.taxEntry.askRelease') }}</UiButton>
+                </template>
+              </div>
+            </SheetPart>
+          </Sheet>
+        </template>
+        <template v-if="mayRecord && (next || sizes.length === 0)" #foot><UiButton size="sm" :loading="dialog.opening.value === 'propose'" @click="acts.propose()">{{ word('propose') }}</UiButton></template>
+      </ListAndReading>
 
       <HeldBackAbroad v-if="readsTheBooks" :may-record="mayRecord" @changed="list.load()" />
 
@@ -215,7 +256,16 @@ const notes = computed(() => [
 </template>
 
 <style scoped>
-.as-at { margin: 0; font-size: var(--type-1); color: var(--text); }
-.amount { font-size: var(--type-1); font-weight: 500; color: var(--text); }
-.amount--gone { font-weight: 400; color: var(--text-muted); }
+.large { margin: 0; font-size: var(--figure-large); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.says { margin: var(--space-2) 0 0; max-width: 62ch; font-size: var(--type-1); line-height: var(--leading-body); }
+.act { align-self: flex-start; margin: auto 0 0; padding-block-start: var(--space-3); }
+button.act { padding-block-start: 0; }
+.counts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-7); margin: 0; font-size: var(--type-1); }
+.counts > div { display: flex; flex-direction: column-reverse; }
+.counts dd { margin: 0; font-size: var(--figure-large); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+/* What no longer counts is there to be found again, and does not ask to be read. */
+.gone { opacity: 0.72; }
+.entry { margin-block-start: var(--frame-gap); }
+.quote { margin: 0 0 var(--space-3); max-width: 46rem; font-size: var(--type-3); line-height: var(--leading-body); }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block-start: var(--space-4); }
 </style>

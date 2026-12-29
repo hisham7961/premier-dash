@@ -263,15 +263,17 @@ const heldBack = (over = {}) => ({
     meta: { names_withheld: false, may_propose: true, eligibilities: ['eligible', 'uncertain', 'ineligible'], note: 'Nothing here comes off a tax before it is approved.', note_ar: 'لا يُنقص شيء هنا ضريبةً قبل اعتماده.' },
 });
 /** Only the credits ask what was held back, and only for a reader of recorded tax. */
-const register = (name, key, answer, options = {}, look) => read(`/legal/tax-ledger/${name}`, {
+const register = (name, key, answer, options = {}, look) => read(`/legal/tax-ledger/${name}${options.open ? `?open=${options.open}` : ''}`, {
     [`/legal/entities/1/tax-${key}`]: answer, '/legal/entities/1/tax-withheld-abroad': heldBack(), ...options.answers,
 }, options, look);
 
 test('a credit in force says what it rests on, and one still uncertain says that it reduces nothing', async () => {
-    const text = await register('credits', 'credits', credits(entry(), entry({ id: 72, status: 'proposed', is_carried: false, eligibility: 'uncertain', evidence_kind: null, evidence_is_referenced: false, approval: { id: 219, status: 'pending' } })));
+    const both = credits(entry(), entry({ id: 72, status: 'proposed', is_carried: false, eligibility: 'uncertain', evidence_kind: null, evidence_is_referenced: false, approval: { id: 219, status: 'pending' } }));
+    const inForce = await register('credits', 'credits', both, { open: 71 });
+    const text = await register('credits', 'credits', both, { open: 72 });
 
-    assert.match(text, /1 credit in force/);
-    assert.match(text, /It may be taken, according to whoever recorded it\.\nA document is named for it\.\nThe certificate of the customer\./);
+    assert.match(inForce, /1 credit in force/);
+    assert.match(inForce, /The certificate of the customer\.\n\s*It may be taken, according to whoever recorded it\.\n\s*A document is named for it\./);
     assert.match(text, /Whether it may be taken is not settled, so it reduces nothing\.\nNo document is named for it\./);
     assert.match(text, /219/, 'the request it waits for is named');
 });
@@ -312,17 +314,20 @@ const yy = (over = {}) => ({
 
 test('a credit for tax paid in another country says where, on what, and what proves it', async () => {
     const paper = { id: 61, title: 'Certificate of the authority', title_ar: 'شهادة الجهة', withheld: false };
-    const text = await register('credits', 'credits', credits(
+    const both = credits(
         entry({ taxed_in: exampleland, taxed_on: 'income_received', income: '3000.000', paper, documents: 2, withheld_from: [{ name: 'INV/2026/0011', on: '2026-08-04', tax: '50.000', income: '1000.000' }, { name: 'INV/2026/0012', on: '2026-08-04', tax: '100.000', income: '2000.000' }] }),
         entry({ id: 72, taxed_in: exampleland, taxed_on: 'branch_profit', income: null, evidence_kind: null, evidence_is_referenced: false, paper: { id: null, title: null, title_ar: null, withheld: true }, documents: 3, withheld_from: [] }),
-    ), {}, async (page) => {
+    );
+    const text = await register('credits', 'credits', both, { open: 71 }, async (page) => {
         const link = page.all('a').find((piece) => piece.text() === 'Certificate of the authority');
         assert.equal(link.props.href, '/legal/documents/61');
     });
 
+    const second = await register('credits', 'credits', both, { open: 72 });
+
     assert.match(text, /Held back in Exampleland on money received from there\.\nIt was paid on 3,000\.000 ?KWD before costs\.\nA document is named for it\./);
     assert.match(text, /2 documents\nINV\/2026\/0011\nAug 4, 2026\nOn 1,000\.000 ?KWD before tax\./, 'whoever may read the documents reads which they were');
-    assert.match(text, /Paid in Exampleland on the profit of a branch there\.\nMade from 3 documents in the books\.\nA document is named for it\.\nThe paper that proves it is not open to you\./);
+    assert.match(second, /Paid in Exampleland on the profit of a branch there\.\nMade from 3 documents in the books\.\nA document is named for it\.\nThe paper that proves it is not open to you\./);
 });
 
 test('tax held back abroad is listed by country, and says what is on the register and what no line holds', async () => {
@@ -465,7 +470,7 @@ const provisions = (...rows) => ({
 test('with no provision on record the figure is not nought', async () => {
     const text = await register('provisions', 'provisions', provisions());
 
-    assert.match(text, /Provisions in force\nNot available\nNo provision is in force\./);
+    assert.match(text, /Provisions in force\nNo provision is in force\./);
     assert.ok(!/\b0\.000/.test(text));
 });
 
@@ -497,7 +502,7 @@ test('the losses are drawn period by period, with what could be used and until w
         assert.equal(query.get('jurisdiction_id'), '7');
     });
 
-    assert.match(text, /Losses still to use\n30,000\.000 ?KWD/);
+    assert.match(text, /Losses still to use Corporate income tax, Kuwait\n30,000\.000 ?KWD/);
     assert.match(text, /At Dec 31, 2024/);
     assert.match(text, /No more than 18,000\.000 ?KWD could be used\.\nProfit left to tax: 12,000\.000 ?KWD\./);
     assert.equal(text.split('can be used until Dec 31, 2027').length - 1, 1, 'only the last period says what is still carried');

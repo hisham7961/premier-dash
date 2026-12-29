@@ -4,6 +4,7 @@
  * in it, what stands where, and what such a file looks like.
  */
 import { computed } from 'vue';
+import FileStrip from '../../components/legal/filings/FileStrip.vue';
 import LayoutFile from '../../components/legal/filings/LayoutFile.vue';
 import LayoutPlaces from '../../components/legal/filings/LayoutPlaces.vue';
 import LayoutPreview from '../../components/legal/filings/LayoutPreview.vue';
@@ -18,6 +19,7 @@ import { filingForms, filingLayouts as api } from '../../api/endpoints.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { useCompanyResource, useRecordId } from '../../composables/useLegalScope.js';
 import { inLocale } from '../../lib/bilingual.js';
+import { inOrder, recordName, recordOf } from '../../lib/formLayout.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -39,6 +41,14 @@ const facts = computed(() => [
     { key: 'form', label: t('legal.filing.layouts.form'), value: inLocale(one.value, 'form', locale.value) },
     { key: 'kind', label: t('legal.filing.layouts.kind'), value: t(`legal.filing.layouts.kinds.${one.value.kind}`) },
 ]);
+
+/** The file as one strip: by its positions where everything has one, and otherwise in the order things stand in it. */
+const places = computed(() => inOrder(one.value).map((place, at) => ({
+    key: one.value.kind === 'fixed' ? String(place.position) : one.value.kind === 'sheet' ? String(at + 1) : place.name ?? place.key,
+    name: one.value.kind === 'xml' ? '' : place.name,
+    width: one.value.kind === 'fixed' ? place.width : null,
+    line: one.value.kind === 'fixed' && one.value.settings.records.length > 1 ? recordName(recordOf(one.value, place.record)) : null,
+})));
 </script>
 
 <template>
@@ -48,10 +58,10 @@ const facts = computed(() => [
     </template>
     <StateBlock v-if="missing" state="empty" :title="t('legal.filing.layouts.notHere')" :body="t('legal.filing.published.notHere')" :retryable="false" />
     <ResourceState v-else :resource="record" :rows="6">
-      <PublishedStanding kind="layouts" :one="one" :dialog="dialog" :facts="facts" />
+      <PublishedStanding kind="layouts" :one="one" :dialog="dialog" :facts="facts"><FileStrip v-if="places.length > 0" :places="places" /></PublishedStanding>
+      <LayoutPreview :one="one" />
       <LayoutFile :one="one" :may-change="mayChange" :dialog="dialog" />
       <LayoutPlaces :one="one" :vocabulary="record.data.value.data.vocabulary" :may-change="mayChange" :dialog="dialog" />
-      <LayoutPreview :one="one" />
       <PublishedFiles v-if="one.kind === 'xml'" kind="layouts" :one="one" :may-change="mayChange" :dialog="dialog" @changed="record.load()" />
     </ResourceState>
     <LegalDialog :dialog="dialog" />
@@ -59,5 +69,5 @@ const facts = computed(() => [
 </template>
 
 <style scoped>
-.go { color: var(--brand-ink); font-size: var(--type-1); font-weight: 500; }
+.go { color: inherit; font-size: var(--type-1); font-weight: var(--weight-name); }
 </style>
