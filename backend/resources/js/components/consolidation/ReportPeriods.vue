@@ -75,7 +75,7 @@ const rows = computed(() => props.reports.map((run) => ({
 .runs ul { display: grid; margin: 0; padding: 0; list-style: none; }
 .runs__months { position: relative; block-size: 24px; margin-inline: calc(var(--name) + var(--space-4)) calc(var(--days) + var(--stands) + var(--space-4) * 2); font-size: var(--type-0); color: var(--text-3); }
 .runs__months span { position: absolute; white-space: nowrap; }
-.runs__row { display: grid; grid-template-columns: var(--name) minmax(0, 1fr) var(--days) var(--stands); align-items: center; gap: var(--space-4); min-block-size: 68px; border-block-start: 1px solid var(--line); color: inherit; text-decoration: none; }
+.runs__row { display: grid; grid-template-columns: var(--name) minmax(0, 1fr) var(--days) var(--stands); align-items: center; gap: var(--space-4); min-block-size: 68px; color: inherit; text-decoration: none; }
 a.runs__row:hover b { text-decoration: underline; text-underline-offset: 4px; }
 .runs small { font-size: var(--type-0); color: var(--text-3); }
 .runs__name { display: grid; min-inline-size: 0; }

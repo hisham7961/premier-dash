@@ -19,7 +19,7 @@ import { fades } from '../../lib/motion.js';
 const props = defineProps({
     ...frameProps,
     ...figureProps,
-    /** What went out may be sent with its sign or without it. */
+    /** What went out may be sent with its sign or without it. One without `in` and `out` is what the first day began with, and says its figure. */
     days: { type: Array, required: true },
     ahead: { type: Array, default: () => [] },
     height: { type: Number, default: 320 },
@@ -59,9 +59,10 @@ const maybe = computed(() => bandShapes(levels.value.map((value, index) => (inde
 const told = computed(() => {
     const there = levels.value.map((value, index) => ({ index, value: known(value) })).filter(({ value }) => value !== null);
     if (there.length < 2) return [];
+    const begun = there.filter(({ index, value }) => index < past.value && props.days[index].in === undefined && value > 0).map((one) => ({ ...one, y: up(down(one.value, balance.value)) }));
     const lowest = there.reduce((one, other) => (other.value < one.value ? other : one));
 
-    return lowest.value < 0 ? [{ ...lowest, y: up(down(lowest.value, balance.value)), isLow: true }] : [];
+    return lowest.value < 0 ? [...begun, { ...lowest, y: up(down(lowest.value, balance.value)), isLow: true }] : begun;
 });
 const field = computed(() => { const one = balance.value; return { low: one.high - one.span / share.value, high: one.high, span: one.span / share.value, ticks: one.ticks }; });
 const bars = computed(() => props.days.map((day) => ['in', 'out'].map((side) => {
@@ -87,11 +88,11 @@ function read(index) {
 
     return { name: one.name, lines: [
         { key: 'balance', name: t('chart.kit.balance'), text: say.full(one.balance), look: 'solid' },
-        ...(hasFlows.value ? [{ key: 'in', name: t('chart.kit.in'), text: say.full(one.in), look: 'solid', colour: 'var(--in)' }, { key: 'out', name: t('chart.kit.out'), text: say.full(size(one.out) === null ? null : `-${String(one.out).replace(/^[-−]/, '')}`.replace(/^-(0(\.0*)?)$/, '$1')), look: 'solid', colour: 'var(--out)' }] : []),
+        ...(hasFlows.value && one.in !== undefined ? [{ key: 'in', name: t('chart.kit.in'), text: say.full(one.in), look: 'solid', colour: 'var(--in)' }, { key: 'out', name: t('chart.kit.out'), text: say.full(size(one.out) === null ? null : `-${String(one.out).replace(/^[-−]/, '')}`.replace(/^-(0(\.0*)?)$/, '$1')), look: 'solid', colour: 'var(--out)' }] : []),
     ] };
 }
 const legend = computed(() => [
-    { key: 'balance', name: t('chart.kit.balance'), look: 'solid', colour: 'azure' },
+    { key: 'balance', name: t('chart.kit.balance'), look: 'line', colour: known(levels.value.find((level) => known(level) > 0) ?? null) === null ? 'var(--coral-hue)' : 'var(--azure-hue)' },
     ...(hasFlows.value ? [{ key: 'in', name: t('chart.kit.in'), colour: 'var(--in)' }, { key: 'out', name: t('chart.kit.out'), colour: 'var(--out)' }] : []),
     ...(props.ahead.length > 0 ? [{ key: 'ahead', name: t('chart.kit.forecast'), look: 'hatched' }] : []),
 ]);
@@ -99,7 +100,7 @@ const said = computed(() => [...(balance.value.low > 0 || balance.value.high < 0
 const table = computed(() => props.table ?? {
     head: [t('chart.table.period'), t('chart.kit.balance'), t('chart.kit.in'), t('chart.kit.out'), ...(props.ahead.length > 0 ? [t('chart.kit.low'), t('chart.kit.high')] : [])],
     rows: [
-        ...props.days.map((day) => ({ key: day.key, cells: [day.name, say.full(day.balance), say.full(day.in), say.full(day.out), ...(props.ahead.length > 0 ? ['', ''] : [])] })),
+        ...props.days.map((day) => ({ key: day.key, cells: [day.name, say.full(day.balance), ...(day.in === undefined ? ['', ''] : [say.full(day.in), say.full(day.out)]), ...(props.ahead.length > 0 ? ['', ''] : [])] })),
         ...props.ahead.map((one) => ({ key: one.key, cells: [`${one.name} (${t('chart.kit.forecast')})`, say.full(one.middle), '', '', say.full(one.low), say.full(one.high)] })),
     ],
 });
@@ -128,14 +129,14 @@ watch(line, () => { become?.(); become = null; }, { flush: 'post' });
         <span class="bal__field" :style="{ blockSize: percent(share) }"><i v-for="(one, index) in maybe" :key="index" class="bal__maybe" :style="{ clipPath: one, '--nil': percent(nil) }" /></span>
         <i v-if="isFromNought" class="bal__nil" :style="{ insetBlockStart: percent(up(nil)) }" />
         <span class="bal__days" :class="{ 'is-thin': width / all.length < 9 }" :style="{ '--round': `${Math.min(8, width / all.length / 3)}px` }">
-          <span v-for="(pair, index) in bars" :key="index" :style="{ '--n': all.length > 40 ? index / 6 : index }"><i v-for="bar in pair" :key="bar.side" class="mk" :class="bar.side === 'in' ? 'is-in mk--up' : 'is-out is-foot mk--down'" :style="{ insetBlockStart: percent(bar.at), blockSize: percent(bar.length) }" /><i v-if="hasFlows && pair.length === 0" class="is-shut" :style="{ insetBlockStart: percent(nought) }" /></span>
+          <span v-for="(pair, index) in bars" :key="index" :style="{ '--n': all.length > 40 ? index / 6 : index }"><i v-for="bar in pair" :key="bar.side" class="mk" :class="bar.side === 'in' ? 'is-in mk--up' : 'is-out is-foot mk--down'" :style="{ insetBlockStart: percent(bar.at), blockSize: percent(bar.length) }" /><i v-if="hasFlows && pair.length === 0 && days[index]?.in !== undefined" class="is-shut" :style="{ insetBlockStart: percent(nought) }" /></span>
         </span>
         <i v-if="hasFlows" class="bal__nought" :style="{ insetBlockStart: percent(nought), inlineSize: percent(past / all.length) }" />
         <template v-for="one in pills" :key="one.index">
           <i v-if="one.at !== null" class="bal__pill" :class="{ 'is-at': one.index === touched }" :style="{ '--x': one.index, insetBlockStart: percent(one.at), blockSize: percent(one.length) }" />
         </template>
         <i v-if="ahead.length > 0 && past > 0" class="bal__today" :style="{ insetInlineStart: percent(past / all.length) }" />
-        <b v-for="one in told" v-show="touched === null" :key="one.index" class="bal__told" :style="{ '--x': place(one.index), insetBlockStart: percent(one.y) }">{{ say.short(one.value) }}</b>
+        <b v-for="one in told" v-show="touched === null" :key="one.index" class="bal__told" :class="{ 'is-first': !one.isLow }" :style="{ '--x': place(one.index), insetBlockStart: percent(one.y) }">{{ say.short(one.value) }}</b>
         <i v-if="last >= 0 || touched !== null" class="bal__dot" :class="{ 'is-at': touched !== null }" v-show="known(levels[touched ?? last]) !== null" :style="{ insetInlineStart: percent(place(touched ?? last)), insetBlockStart: percent(up(down(levels[touched ?? last], balance))) }" />
       </template>
     </Plot>
@@ -174,6 +175,8 @@ watch(line, () => { become?.(); become = null; }, { flush: 'post' });
 .bal__pill.is-at::before { background: var(--now); }
 .bal__today { position: absolute; inset-block: -6px 0; border-inline-start: 1.5px dotted var(--text-3); }
 .bal__told { position: absolute; z-index: 1; inset-inline-start: 0; padding: 2px var(--space-3); border-radius: var(--corner-small); background: var(--now); color: var(--on-now); font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-head); white-space: nowrap; transform: translate(clamp(0px, calc(var(--x) * 100cqw - 50%), calc(100cqw - 100%)), calc(-100% - 12px)); }
+/* What it began with stands beside its own column, in the hue of the money in hand. */
+.bal__told.is-first { background: var(--azure-fill); color: var(--azure-on); transform: translate(calc(var(--x) * 200cqw + var(--space-2)), 0); }
 .bal__dot { position: absolute; z-index: 1; inline-size: 13px; block-size: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; background: var(--bone); box-shadow: 0 0 0 4px var(--behind); }
 .bal__dot.is-at { background: var(--now); }
 </style>

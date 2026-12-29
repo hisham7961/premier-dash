@@ -189,13 +189,14 @@ const firstUnavailable = computed(() => {
  * stepped over them. Only the buckets the chain could value carry a balance — `BalanceChain` stops at the first flow
  * it cannot value — and a day with none is a gap in the line and not a nought.
  */
-const balanceDays = computed(() => buckets.value.map((row) => ({
+/** What the first day began with stands before it, so that the fall to what is due is on the drawing. */
+const balanceDays = computed(() => [...(isAvailable(plan.value?.opening_cash) ? [{ key: 'opening', name: t('cashFlow.openingTitle'), balance: plan.value.opening_cash.value }] : []), ...buckets.value.map((row) => ({
     key: row.bucket,
     name: formatDate(row.bucket, locale.value),
     balance: row.closing?.state === 'ok' ? row.closing.value : null,
     in: row.inflow?.state === 'ok' ? row.inflow.value : null,
     out: row.outflow?.state === 'ok' ? row.outflow.value : null,
-})));
+}))]);
 
 /*
  * Whether there is a line to draw at all.
@@ -204,7 +205,7 @@ const balanceDays = computed(() => buckets.value.map((row) => ({
  * An empty field under an axis of nought to one is a scale nobody worked out, so the drawing says in words that it has
  * nothing instead, and the table below still carries every period and the engine's reason for each.
  */
-const hasLine = computed(() => balanceDays.value.some((day) => day.balance !== null));
+const hasLine = computed(() => buckets.value.some((row) => row.closing?.state === 'ok'));
 
 /** How much of the horizon is not on the line, where it stops, and the engine's own reason for stopping there. */
 const truncation = computed(() => (dropped.value > 0 ? tn('cashFlow.bucketsWithoutClosing', dropped.value, {
@@ -214,17 +215,12 @@ const truncation = computed(() => (dropped.value > 0 ? tn('cashFlow.bucketsWitho
 }) : null));
 
 /**
- * The day it goes under is what the page is asked for, and it leads by its date wherever the chain reached such a day. Otherwise the lowest
- * balance does. "It never falls below nothing" is a finding and needs a statement behind it: where the chain could not reach a lowest
+ * The lowest balance leads, and under it stands the day cash goes under nothing, wherever the chain reached such a day. "It never falls below nothing" is a finding and needs a statement behind it: where the chain could not reach a lowest
  * balance the page says nothing of it.
  */
 const under = computed(() => plan.value?.first_shortfall ?? null);
 const dayOf = (first) => (plan.value?.horizon?.grain === 'month' ? formatBucket(first, 'month', locale.value, { long: true }) : formatDate(first, locale.value));
-const lead = computed(() => (under.value
-    ? { label: t('cashFlow.under'), statement: dayOf(under.value), metric: null }
-    : { label: t('cashFlow.minimumLabel'), statement: null, metric: plan.value.minimum_cash }));
 const facts = computed(() => [
-    ...(under.value ? [{ key: 'minimum', label: t('cashFlow.minimumLabel'), metric: plan.value.minimum_cash }] : []),
     { key: 'opening', label: t('cashFlow.openingTitle'), metric: plan.value.opening_cash },
     { key: 'closing', label: t('cashFlow.closing'), metric: plan.value.closing_cash },
     ...(plan.value.has_assumptions ? [{ key: 'closing_planned', label: t('cashFlow.closingWithAssumptions'), metric: plan.value.closing_cash_with_assumptions }] : []),
@@ -317,19 +313,20 @@ watch([horizon, basis, scenario, supposedId, () => filters.currency], () => {
             />
 
             <!--
-                The answer to the screen's question on the drawing that answers it: the day cash goes under, how low it goes after that, and
+                The answer to the screen's question on the drawing that answers it: how low cash goes, the day it goes under nothing, and
                 what carries it there. Beside its foot stands the period in which most goes out. The balance has a scale of its own and does
                 not begin at nought; the drawing says so.
             -->
             <LeadArea
                 form="bay" across :reach="104" :rows="[500, 60]"
-                :label="lead.label"
+                class="course" :label="t('cashFlow.minimumLabel')"
                 :period="t('cashFlow.throughTo', { date: formatDate(plan.horizon?.to, locale) })"
-                :metric="lead.metric" :statement="lead.statement" :finding="under && plan.horizon?.grain !== 'day' ? whenOf('shortfall', under) : null"
+                :metric="plan.minimum_cash"
                 :facts="facts"
             >
                 <template #change>
-                    <span v-if="plan.minimum_on">{{ under ? `${t('cashFlow.lowest')}: ` : '' }}{{ whenOf('minimum', plan.minimum_on) }}</span>
+                    <StatusChip v-if="under" tone="danger" :label="whenOf('shortfall', under)" />
+                    <span v-if="plan.minimum_on && plan.minimum_on !== under">{{ whenOf('minimum', plan.minimum_on) }}</span>
                     <StatusChip v-if="plan.shortfall_only_with_assumptions" tone="warning" :label="t('cashFlow.onlyWithAssumptions')" />
                     <StatusChip v-else-if="!under && plan.minimum_cash?.state === 'ok'" tone="positive" :label="t('cashFlow.noShortfall')" />
                 </template>
@@ -413,12 +410,16 @@ watch([horizon, basis, scenario, supposedId, () => filters.currency], () => {
 </template>
 
 <style scoped>
+/* Held in a hand the figures around it stand two and two, so that the drawing is not far. */
+@media (max-width: 640px) {
+    .course :deep(.area__facts) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+    .course :deep(.area__facts dd) { font-size: var(--type-3); }
+}
 .definition { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .most__sum { margin: auto 0 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .most__in { margin: 0; font-size: var(--type-1); }
 .periods { margin: 0; padding: 0 var(--table-inset); list-style: none; }
 .periods li { padding-block: var(--space-3); }
-.periods li + li { border-block-start: 1px solid var(--line); }
 .nothing { color: var(--text-3); }
 .synced { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: 0; padding-inline: var(--space-2); font-size: var(--type-1); color: var(--text-3); }
 </style>

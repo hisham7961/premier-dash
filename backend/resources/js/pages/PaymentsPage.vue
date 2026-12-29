@@ -35,14 +35,16 @@ import PaymentRecord from '../components/records/PaymentRecord.vue';
 import Counted from '../components/records/Counted.vue';
 import SortField from '../components/SortField.vue';
 import HeadFigure from '../components/records/HeadFigure.vue';
+import Tiny from '../components/marks/Tiny.vue';
 import StateBlock from '../components/StateBlock.vue';
 import TablePager from '../components/TablePager.vue';
 import CompanyChip from '../components/CompanyChip.vue';
-import { analytics, records } from '../api/endpoints.js';
+import { analytics, intelligence, records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useComing } from '../composables/useComing.js';
 import { useListQuery } from '../composables/useListQuery.js';
 import { useOpened } from '../composables/useOpened.js';
+import { shortOf } from '../composables/usePanel.js';
 import { useCounts } from '../composables/useCounts.js';
 import { useCompanyChips } from '../composables/companyChips.js';
 import { useAuthStore } from '../stores/auth.js';
@@ -88,6 +90,10 @@ const groups = computed(() => WAYS.filter(([way]) => ways.counts.value[way] !== 
 const type = computed({ get: () => query.payment_type ?? null, set: (way) => setFilter('payment_type', way) });
 const cash = useResource((signal) => analytics.finance({ ...filters.query, range: 'this_year' }, signal));
 const collected = computed(() => cash.data.value?.data?.cash?.collections ?? null);
+/* The same receipts month by month, from the panel that holds them. A reader who may not see it has the figure alone. */
+const byMonth = useResource((signal) => intelligence.panel('collection_trend', { ...filters.query, range: 'this_year', grain: 'month' }, signal));
+const months = computed(() => [...(byMonth.data.value?.data?.rows ?? [])].filter(({ bucket }) => bucket).sort((a, b) => a.bucket.localeCompare(b.bucket))
+    .map(({ bucket, metrics }) => ({ short: shortOf(bucket, 'month', locale.value), value: ['ok', 'estimated'].includes(metrics.collections?.state) ? metrics.collections.value : null })));
 
 /* The server writes these sentences in both languages; show the reader's own. */
 const note = (key) => computed(() => (locale.value === 'ar' ? meta.value?.[`${key}_ar`] : meta.value?.[key]));
@@ -160,16 +166,17 @@ const stateOptions = computed(() => [
 ]);
 
 /*
- * Which way the money went, and what is not ordinary about it. Direction is the one thing that differs between any two
- * rows of this register, so unlike the other registers it is said on every row; the server sends a magnitude either
- * way and nothing here turns it into a signed figure. A transfer between the business's own accounts, or one Odoo
+ * Which way the money went, and what is not ordinary about it. Where both ways are on the page every row says its own;
+ * where all of them go one way the count over the list has said it. The server sends a magnitude either way and
+ * nothing here turns it into a signed figure. A transfer between the business's own accounts, or one Odoo
  * never classified, is worth its word too, because it changes what the amount means.
  *
  * Both stand at the end of the row's second line rather than after the reference, where a long reference and a date
  * had already filled the line and pushed the word onto a third.
  */
+const goesOneWay = computed(() => rows.value.length > 1 && rows.value.every((row) => row.payment_type === rows.value[0].payment_type));
 const standingOf = (row) => [
-    { word: t(row.payment_type === 'inbound' ? 'payments.inbound' : 'payments.outbound'), hue: row.payment_type === 'inbound' ? 'azure' : 'coral' },
+    goesOneWay.value ? null : { word: t(row.payment_type === 'inbound' ? 'payments.inbound' : 'payments.outbound'), hue: row.payment_type === 'inbound' ? 'azure' : 'coral' },
     row.is_internal_transfer ? { word: t('payments.transfer'), rests: true } : null,
     row.is_internal_transfer === null ? t('payments.transferUnknown') : null,
 ].filter(Boolean);
@@ -188,8 +195,9 @@ onMounted(() => {
     loose.load();
     ways.load();
     cash.load();
+    byMonth.load();
 });
-watch(() => filters.query, () => { ways.load(); cash.load(); }, { deep: true });
+watch(() => filters.query, () => { ways.load(); cash.load(); byMonth.load(); }, { deep: true });
 </script>
 
 <template>
@@ -213,7 +221,7 @@ watch(() => filters.query, () => { ways.load(); cash.load(); }, { deep: true });
             @lens="choose"
         >
             <template v-if="groups.length" #drawing><Counted v-model="type" :label="t('records.inAndOut')" :parts="groups" :picks="groups.length > 1" /></template>
-            <template v-if="collected" #second><HeadFigure :label="t('records.collectedThisYear')" :metric="collected" /></template>
+            <template v-if="collected" #second><HeadFigure :label="t('records.collectedThisYear')" :metric="collected"><div v-if="months.length > 1" class="months"><Tiny :values="months.map(({ value }) => value)" hue="chalk" :height="52" /><p><span>{{ months[0].short }}</span><span>{{ months.at(-1).short }}</span></p></div></HeadFigure></template>
             <template #bar>
                 <FilterBar>
                     <UiField :label="t('app.search')">
@@ -276,3 +284,9 @@ watch(() => filters.query, () => { ways.load(); cash.load(); }, { deep: true });
         </Register>
     </PageBody>
 </template>
+
+<style scoped>
+/* The year month by month under its sum. Time runs as in every drawing, the last month on the right. */
+.months { display: grid; gap: var(--space-1); margin-block-start: var(--space-3); }
+.months p { direction: ltr; display: flex; justify-content: space-between; margin: 0; font-size: var(--type-0); color: var(--text-2); }
+</style>

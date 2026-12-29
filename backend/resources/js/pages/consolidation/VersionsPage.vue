@@ -129,7 +129,6 @@ const versions = computed(() => listed.data.value.data.map((paper) => ({
 .hand { margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .hand__by { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .versions { margin: 0; padding: 0; list-style: none; }
-.versions li + li { border-block-start: 1px solid var(--line); }
 .versions a { display: grid; grid-template-columns: 48px minmax(8rem, 1fr) minmax(0, 2fr) auto; align-items: center; gap: var(--space-2) var(--space-5); padding-block: var(--space-3); color: inherit; text-decoration: none; }
 .versions a:hover b { text-decoration: underline; text-underline-offset: 4px; }
 .versions__number { display: grid; place-items: center; block-size: 48px; border-radius: var(--corner-small); background: var(--ring-rest); font-size: var(--type-3); font-weight: var(--weight-lead); }

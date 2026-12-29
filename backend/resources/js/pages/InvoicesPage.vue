@@ -154,12 +154,12 @@ const notes = computed(() => [
  * applied, so the word for what kind of document it is stands there instead.
  */
 const standingOf = (row) => [
-    row.is_credit_note ? { word: t('invoices.creditNote'), rests: true } : (row.days_overdue ? { word: tn('invoices.daysOverdue', row.days_overdue), hue: 'coral' } : null),
+    row.is_credit_note ? { word: t('invoices.creditNote'), rests: true } : (row.days_overdue ? { word: tn('invoices.daysOverdue', row.days_overdue), hue: 'coral' } : (row.payment_state === 'not_paid' ? { word: t('invoices.paymentStates.not_paid'), rests: true } : null)),
 ].filter(Boolean);
 
-/** How far it is settled: Odoo's own word, with a short bar before it. */
+/** How far it is settled: Odoo's own word, with a short bar before it. That nothing is settled stands at the end of the row, and of what is overdue the days say it. */
 const SETTLED_AT = { paid: 'done', in_payment: 'part', partial: 'part', reversed: 'off', invoicing_legacy: 'off' };
-const goneOf = (row) => (row.payment_state ? [{ word: t(`invoices.paymentStates.${row.payment_state}`, {}, row.payment_state), at: SETTLED_AT[row.payment_state] ?? 'none' }] : []);
+const goneOf = (row) => (row.payment_state && (row.payment_state !== 'not_paid' || row.is_credit_note) ? [{ word: t(`invoices.paymentStates.${row.payment_state}`, {}, row.payment_state), at: SETTLED_AT[row.payment_state] ?? 'none' }] : []);
 
 /*
  * The leaf of a row is the day the list is sorted by, and the other of its two days stands in words: the day it is due where the list goes by

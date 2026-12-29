@@ -14254,8 +14254,6 @@ export default {
                 no_day_known: 'Nobody recorded the day it has to be paid by.',
             },
         },
-        under: 'Cash goes under zero on',
-        lowest: 'Lowest',
         heaviest: 'Most goes out',
         cameIn: 'Comes in then',
         moving: 'Where something moves',

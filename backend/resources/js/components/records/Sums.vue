@@ -54,7 +54,9 @@ const drawn = computed(() => {
 .sums__lines dt { display: flex; align-items: center; gap: var(--space-2); font-size: var(--type-1); color: var(--text-2); }
 .sums__lines dd { margin: 0; font-size: var(--type-2); font-weight: var(--weight-word); }
 .is-leading { padding-block-start: var(--space-2); border-block-start: 1px solid var(--line); }
+/* One line, over what it all comes to. */
+.is-leading ~ .is-leading { padding-block-start: 0; border: 0; }
 .is-leading dt { font-weight: var(--weight-name); color: var(--text); }
 .is-leading dd { font-size: var(--figure-small); font-weight: var(--weight-lead); }
-.is-other { padding-block-start: var(--space-2); border-block-start: 1px dashed var(--line); }
+.is-other { padding-block-start: var(--space-2); }
 </style>

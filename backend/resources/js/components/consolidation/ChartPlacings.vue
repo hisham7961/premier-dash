@@ -201,8 +201,8 @@ const columns = computed(() => [
 .whose__bed { display: block; block-size: 14px; overflow: hidden; border-radius: var(--corner-pill); background: repeating-linear-gradient(135deg, var(--watch) 0 2px, transparent 2px 7px), var(--ring-rest); }
 .whose__bed i { display: block; block-size: 100%; border-radius: var(--corner-pill); background: linear-gradient(90deg, var(--violet), var(--violet-lit)); }
 .accounts { margin: 0; padding: 0; list-style: none; }
-.accounts li { padding-block: var(--space-3); }
-.accounts li + li { border-block-start: 1px solid var(--line); }
+.accounts { display: grid; gap: var(--space-2); }
+.accounts li { padding-block: var(--space-2); }
 .stands { font-size: var(--type-1); font-weight: var(--weight-word); }
 .aside { font-size: var(--type-1); color: var(--text-3); }
 .open { font-weight: var(--weight-word); color: var(--watch); }

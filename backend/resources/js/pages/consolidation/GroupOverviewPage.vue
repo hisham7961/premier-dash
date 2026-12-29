@@ -264,7 +264,7 @@ const keysLacking = computed(() => formatList((may.value.lacks ?? []).map((one) 
 .leads :deep(.leads__on) { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 44px; padding-inline: var(--space-5); border-radius: var(--corner-pill); background: var(--bone); color: var(--on-bone); font-size: var(--type-1); font-weight: var(--weight-word); text-decoration: none; }
 .ready { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--type-1); color: var(--text-2); }
 .also { display: grid; margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-1); }
-.also li { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-1); border-block-start: 1px solid var(--edge); }
+.also li { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-1); }
 .also :deep(a) { color: inherit; font-weight: var(--weight-word); text-decoration: none; }
 .also :deep(a:hover) { text-decoration: underline; }
 .all { display: inline-flex; align-items: center; gap: var(--space-1); min-block-size: 36px; color: inherit; font-size: var(--type-1); font-weight: var(--weight-word); text-decoration: none; }

@@ -122,9 +122,8 @@ const settle = (contact, as = null) => dialog.ask({
 .asks { margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); overflow-wrap: anywhere; }
 .signs, .before { margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .may { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: var(--type-1); }
-.known { margin: 0; padding: 0; list-style: none; }
+.known { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .known li { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-4); padding-block: var(--space-4); }
-.known li + li { border-block-start: 1px solid var(--line); }
 .known b { display: block; font-size: var(--type-2); font-weight: var(--weight-name); overflow-wrap: anywhere; }
 .known small { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .known .known__quote { color: var(--text-2); }
