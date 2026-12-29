@@ -41,7 +41,7 @@ const { t } = useI18n();
 .kinds p span { color: var(--text-3); }
 .kinds p span::after { content: ':'; }
 .kinds ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: var(--space-4) var(--space-5); margin: 0; padding: 0; list-style: none; }
-.kinds li { display: grid; align-content: start; justify-items: start; gap: 2px; min-width: 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.kinds li { display: grid; align-content: start; justify-items: start; gap: var(--space-1); min-width: 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .kinds small { font-size: var(--type-1); font-weight: var(--weight-text); line-height: var(--leading-body); color: var(--text-3); }
 @media (min-width: 1000px) { .kinds section { grid-template-columns: 15rem minmax(0, 1fr); } }
 </style>

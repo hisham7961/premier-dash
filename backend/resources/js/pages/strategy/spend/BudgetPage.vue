@@ -126,5 +126,5 @@ const mayAdvise = computed(() => auth.can('ai.manage'));
 .note { margin: var(--space-2) 0 0; max-inline-size: 46rem; color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .went { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); margin: 0; font-size: var(--type-2); }
 .went dt { font-size: var(--type-1); color: var(--text-3); }
-.went dd { margin: 2px 0 0; font-weight: var(--weight-figure); }
+.went dd { margin: var(--space-1) 0 0; font-weight: var(--weight-figure); }
 </style>

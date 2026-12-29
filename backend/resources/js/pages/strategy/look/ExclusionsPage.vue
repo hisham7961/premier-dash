@@ -107,6 +107,6 @@ const lifted = computed(() => rest.rows.value.filter((one) => one.lifted_at).map
 .note { margin: 0 0 var(--space-3); font-size: var(--type-2); line-height: var(--leading-body); }
 .calm { margin: auto 0; font-size: var(--type-4); font-weight: var(--weight-figure); line-height: var(--leading-head); }
 .held { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); margin-block-start: auto; }
-.held b { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: 1; }
+.held b { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .held ul { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); text-align: end; }
 </style>

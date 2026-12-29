@@ -8,7 +8,7 @@
  *     <SeenLanes :items="[{ id, name, to, stand, seen, due, says }]" :label />   `seen` and `due` are times in milliseconds, or null.
  */
 import { computed } from 'vue';
-import StandMark from './StandMark.vue';
+import StandMark from '../../marks/StandMark.vue';
 import { isolateFigures } from '../../figureText.js';
 import { RouterLink } from 'vue-router';
 

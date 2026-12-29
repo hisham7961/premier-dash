@@ -21,13 +21,13 @@ defineProps({ parts: { type: Array, required: true }, label: { type: String, req
 .flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); align-items: end; gap: var(--space-4); margin: auto 0 0; padding: 0; list-style: none; }
 .flow li { position: relative; display: grid; gap: 2px; font-size: var(--type-1); line-height: var(--leading-head); }
 .flow__beads { display: flex; flex-wrap: wrap; align-content: flex-end; gap: 6px; min-block-size: 64px; padding-block-end: var(--space-3); }
-.flow i { inline-size: 24px; block-size: 24px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--sky-lit), var(--sky-deep)); }
+.flow i { inline-size: 24px; block-size: 24px; border-radius: var(--corner-pill); background: radial-gradient(circle at 35% 30%, var(--sky-lit), var(--sky-deep)); }
 .flow .is-pages i { border-radius: 7px; }
 .flow .is-found i { inline-size: 34px; block-size: 34px; background: radial-gradient(circle at 35% 30%, var(--teal-lit), var(--teal-deep)); }
 .flow i.is-weak { background: none; box-shadow: inset 0 0 0 3px var(--teal-hue); }
 .flow i.is-set_aside { background: none; box-shadow: inset 0 0 0 3px var(--rest-lit); }
 .flow i.is-not_done { background: repeating-linear-gradient(135deg, var(--amber-hue) 0 3px, transparent 3px 6px); box-shadow: inset 0 0 0 2px var(--amber-hue); }
 .flow i:is(.is-waiting, .is-running) { background: none; box-shadow: inset 0 0 0 2.5px var(--rest-lit); }
-.flow b { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: 1; }
+.flow b { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .flow small { color: var(--text-3); font-size: var(--type-1); }
 </style>

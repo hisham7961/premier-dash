@@ -35,7 +35,7 @@ defineProps({ moves: { type: Array, required: true }, label: { type: String, req
 .moves__name a { color: var(--text); text-decoration: none; }
 .moves__name a:hover { text-decoration: underline; }
 .moves__name small { display: block; font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
-.moves strong { font-size: var(--type-4); font-weight: var(--weight-lead); line-height: 1; }
+.moves strong { font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .moves--one strong { font-size: var(--type-5); }
 .moves__step { grid-column: 1 / -1; display: grid; gap: 5px; }
 .moves__step p { display: grid; grid-template-columns: minmax(0, 1fr) 8rem; align-items: center; gap: var(--space-3); font-size: var(--type-1); color: var(--text-2); }

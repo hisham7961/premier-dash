@@ -56,7 +56,7 @@ const drawn = computed(() => props.outcomes.map((one) => {
 .came__lane { direction: ltr; position: relative; display: block; block-size: 48px; border-radius: 24px; background: var(--ring-rest); }
 .came__lane.is-unread { background: repeating-linear-gradient(135deg, var(--rest-lit) 0 2px, transparent 2px 8px); }
 .came__lane s { position: absolute; inset-block: 0; background: repeating-linear-gradient(135deg, var(--rest-lit) 0 2px, transparent 2px 6px); }
-.came__lane i { position: absolute; inset-block-start: 50%; border-radius: 50%; }
+.came__lane i { position: absolute; inset-block-start: 50%; border-radius: var(--corner-pill); }
 .came__way { block-size: 10px; transform: translateY(-50%); background: var(--mark); }
 .came__lane .came__way { border-radius: 5px; }
 .came__ring { inline-size: 30px; block-size: 30px; transform: translate(-50%, -50%); background: var(--tile); box-shadow: inset 0 0 0 4px var(--text-2); }
@@ -64,5 +64,5 @@ const drawn = computed(() => props.outcomes.map((one) => {
 .came dl { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3) var(--space-6); margin: 0; }
 .came dt { font-size: var(--type-1); color: var(--text-3); }
 .came dd { margin: 2px 0 0; font-size: var(--type-2); font-weight: var(--weight-figure); }
-.came .came__real dd { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: 1; }
+.came .came__real dd { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 </style>

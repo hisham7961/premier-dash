@@ -75,7 +75,7 @@ async function goOn() {
 <template>
   <NeedsYou :title="word('stands')" :items="items" :nothing="word('nothing')" :grips="grips">
     <template #first="{ item }">
-      <ul v-if="item.others?.length > 0" class="more"><li v-for="one in item.others" :key="one.key">{{ isolateFigures(one.title) }}<bdi v-if="one.note"> {{ isolateFigures(one.note) }}</bdi></li></ul>
+      <ul v-if="item.others?.length > 0" class="more"><li v-for="one in item.others" :key="one.key">{{ isolateFigures([one.title, one.note].filter(Boolean).join(' ')) }}</li></ul>
       <p v-if="item.budget" class="terms">{{ isolateFigures([...words.linesOf(item.budget, sources), ...words.historyOf(item.budget)].join(' · ')) }}</p>
       <RefusalNote :reasons="refusals" />
     </template>

@@ -44,9 +44,9 @@ const quiet = computed(() => props.line.filter(Boolean).join('. '));
 .record__side { display: grid; gap: var(--space-4); min-width: 0; }
 .record__side > .record__lead { grid-column: auto; }
 .record__says { display: grid; align-content: center; justify-items: start; gap: var(--space-3); min-width: 0; margin-block: auto; }
-.record__said { margin: 0; max-width: 46rem; font-size: var(--type-4); font-weight: var(--weight-name); line-height: 1.35; overflow-wrap: anywhere; }
+.record__said { margin: 0; max-width: 46rem; font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
 .record__said--long { font-size: var(--type-3); }
-.record__said i { display: inline-block; inline-size: 0.62em; block-size: 0.62em; margin-inline-end: 0.5em; border-radius: 50%; background: var(--hue); }
+.record__said i { display: inline-block; inline-size: 0.62em; block-size: 0.62em; margin-inline-end: 0.5em; border-radius: var(--corner-pill); background: var(--hue); }
 .record__said i.is-open { background: none; box-shadow: inset 0 0 0 3px var(--hue); }
 .record__line { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .record__beside { display: grid; gap: var(--space-4); align-content: stretch; min-width: 0; }

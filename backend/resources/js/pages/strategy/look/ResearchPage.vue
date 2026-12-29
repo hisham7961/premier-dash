@@ -135,7 +135,7 @@ const { isSaid, usual } = useUsualState(() => rows.value);
 .ask__says { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); }
 .ask__cost { margin: var(--space-2) 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .ways { display: flex; align-items: baseline; gap: var(--space-2); margin: auto 0 0; font-size: var(--type-2); }
-.ways b { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: 1; }
+.ways b { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .found { font-size: var(--type-2); font-weight: var(--weight-figure); white-space: nowrap; }
 .words__title { margin: 0 0 var(--space-3); font-size: var(--type-2); font-weight: var(--weight-name); }
 .words { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-4) var(--space-5); margin: 0 0 var(--space-4); }

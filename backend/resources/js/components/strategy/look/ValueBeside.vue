@@ -107,8 +107,8 @@ const law = computed(() => [
 <style scoped>
 small { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-3); }
 .values { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: var(--space-4) var(--space-5); margin: auto 0; padding: 0; list-style: none; }
-.values li { display: grid; align-content: start; gap: 2px; font-size: var(--type-1); color: var(--text-2); }
-.values b { font-size: var(--type-4); font-weight: var(--weight-lead); line-height: 1.1; color: var(--text); }
+.values li { display: grid; align-content: start; gap: var(--space-1); font-size: var(--type-1); color: var(--text-2); }
+.values b { font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-tight); color: var(--text); }
 .values--count b { font-size: var(--type-5); }
 .note { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .pages { margin: var(--space-2) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-read); }

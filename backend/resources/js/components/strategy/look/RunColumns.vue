@@ -32,10 +32,10 @@ const shown = computed(() => props.runs.slice(-Math.max(3, Math.floor(width.valu
 .runs a { display: grid; justify-items: center; gap: 2px; min-block-size: 200px; align-content: end; padding: var(--space-2) 2px; border-radius: var(--corner-small); color: var(--text); text-decoration: none; text-align: center; font-size: var(--type-1); line-height: var(--leading-head); }
 .runs a:hover { background: var(--ring-rest); }
 .runs__balls { display: flex; flex-direction: column-reverse; gap: 4px; }
-.runs i { inline-size: 24px; block-size: 24px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--sky-lit), var(--sky-deep)); }
+.runs i { inline-size: 24px; block-size: 24px; border-radius: var(--corner-pill); background: radial-gradient(circle at 35% 30%, var(--sky-lit), var(--sky-deep)); }
 .runs .is-none { background: none; box-shadow: inset 0 0 0 2.5px var(--rest-lit); }
 .runs .is-open i { background: repeating-linear-gradient(135deg, var(--amber-hue) 0 3px, transparent 3px 6px); box-shadow: inset 0 0 0 2px var(--amber-hue); }
-.runs b { margin-block-start: var(--space-2); font-size: var(--type-3); font-weight: var(--weight-lead); line-height: 1; }
+.runs b { margin-block-start: var(--space-2); font-size: var(--type-3); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .runs span:not(.runs__balls, .sr-only) { overflow-wrap: anywhere; }
 .runs small { font-size: var(--type-0); color: var(--text-3); }
 </style>

@@ -22,7 +22,7 @@ import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
 import UseScales from '../../../components/strategy/look/UseScales.vue';
 import ValueBeside from '../../../components/strategy/look/ValueBeside.vue';
-import ValueCourse from '../../../components/strategy/look/ValueCourse.vue';
+import ValueCourse from '../../../components/marks/ValueCourse.vue';
 import { countryName } from '../../../lib/countries.js';
 import { formatDate, formatList, formatNumber } from '../../../lib/format.js';
 import { formatPercent } from '../../../lib/money.js';
@@ -184,7 +184,7 @@ const searches = computed(() => {
 .stands { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
 .way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text); }
 .now { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-4); margin: 0; }
-.now b { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: 1; }
+.now b { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .now span { font-size: var(--type-3); font-weight: var(--weight-figure); }
 .now small { font-size: var(--type-2); color: var(--text-2); }
 .is-less { color: var(--coral-ink); }

@@ -135,8 +135,8 @@ async function matchAgain() {
 .note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .nothing { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding-block: var(--space-3); }
 .yes { display: flex; align-items: baseline; gap: var(--space-2); margin: auto 0 0; font-size: var(--type-2); }
-.yes b { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: 1; }
-.fit { display: inline-grid; justify-items: end; line-height: 1.1; }
+.yes b { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.fit { display: inline-grid; justify-items: end; line-height: var(--leading-tight); }
 .fit b { font-size: var(--type-3); font-weight: var(--weight-lead); }
 .fit small { font-size: var(--type-0); color: var(--text-3); white-space: nowrap; }
 </style>

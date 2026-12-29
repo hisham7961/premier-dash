@@ -33,7 +33,7 @@ const done = computed(() => props.steps.find(({ key }) => key === 'done')?.count
 
 <style scoped>
 .carried { display: flex; align-items: baseline; gap: var(--space-2); margin: 0; font-size: var(--type-2); }
-.carried b { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: 1; }
+.carried b { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .carried__run { direction: ltr; display: flex; gap: 4px; margin-block-start: auto; padding-block-start: var(--space-3); }
 .carried__run i { flex: 1 1 0; block-size: 26px; border-radius: 13px; box-shadow: inset 0 0 0 3px currentColor; }
 .carried__run .is-done { background: currentColor; }

@@ -36,8 +36,8 @@ const drawn = computed(() => {
     <ul :aria-label="label" :style="{ blockSize: `${drawn.tall}px` }">
       <li v-for="one in drawn.balls" :key="one.id" :style="{ left: `${one.x}px`, bottom: `${one.y}px` }"><RouterLink :to="one.to" :class="`is-${one.answer}`" :style="{ inlineSize: `${drawn.wide}px`, blockSize: `${drawn.wide}px` }" :title="one.name"><span class="sr-only">{{ one.name }}</span></RouterLink></li>
     </ul>
-    <p class="fits__axis" aria-hidden="true"><span v-if="drawn.side" class="fits__unknown">{{ unknown }}</span><i :style="{ marginLeft: `${drawn.side}px` }" /></p>
-    <p class="fits__ends" :style="{ paddingLeft: `${drawn.side}px` }"><span>{{ ends[0] }}</span><span>{{ ends[1] }}</span></p>
+    <p class="fits__axis" aria-hidden="true"><span v-if="drawn.side" class="fits__unknown">{{ unknown }}</span><i /></p>
+    <p class="fits__ends" :style="{ paddingInlineStart: `${drawn.side}px` }"><span>{{ ends[0] }}</span><span>{{ ends[1] }}</span></p>
     <figcaption><span v-for="one in legend" :key="one.key"><i :class="`is-${one.key}`" aria-hidden="true" />{{ one.name }}</span></figcaption>
   </figure>
 </template>
@@ -51,9 +51,9 @@ const drawn = computed(() => {
 .fits .is-waits { box-shadow: inset 0 0 0 3px var(--sky-hue); }
 .fits .is-no { background: repeating-linear-gradient(135deg, var(--rest-lit) 0 2px, transparent 2px 5px); }
 .fits a:hover { transform: scale(1.18); }
-.fits__axis { direction: ltr; margin: 0; }
-.fits__axis i { display: block; block-size: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--ring-rest), var(--rest-lit)); }
-.fits__unknown { float: left; font-size: var(--type-0); color: var(--text-3); }
+.fits__axis { display: flex; align-items: start; direction: ltr; margin: 0; }
+.fits__axis i { flex: 1 1 0; block-size: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--ring-rest), var(--rest-lit)); }
+.fits__unknown { inline-size: 74px; flex: none; font-size: var(--type-0); color: var(--text-3); }
 .fits__ends { direction: ltr; display: flex; justify-content: space-between; margin: var(--space-1) 0 0; font-size: var(--type-1); color: var(--text-2); }
 .fits figcaption { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin-block-start: var(--space-3); font-size: var(--type-1); color: var(--text-2); }
 .fits figcaption span { display: inline-flex; align-items: center; gap: var(--space-2); }

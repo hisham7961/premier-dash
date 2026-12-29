@@ -161,10 +161,10 @@ const same = computed(() => one.value.may_be_the_same.map((other) => ({ key: oth
 .about dd { margin: 0; font-weight: var(--weight-figure); }
 .ways { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; font-size: var(--type-1); font-weight: var(--weight-name); }
 .ways a { color: inherit; overflow-wrap: anywhere; }
-.sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 10px; }
+.sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--space-2); }
 .sides > * { grid-column: auto; }
 .says { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-2); line-height: var(--leading-body); }
 .says li { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: var(--space-3); }
-.says li::before { content: ''; inline-size: 12px; block-size: 12px; margin-block-start: .4em; border-radius: 50%; background: currentColor; }
+.says li::before { content: ''; inline-size: 12px; block-size: 12px; margin-block-start: .4em; border-radius: var(--corner-pill); background: currentColor; }
 .says--no li::before { background: none; box-shadow: inset 0 0 0 2.5px var(--amber-hue); }
 </style>

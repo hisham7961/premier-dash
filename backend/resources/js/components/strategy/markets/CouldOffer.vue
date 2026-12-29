@@ -19,6 +19,6 @@ const { t, locale } = useI18n();
 <style scoped>
 .could { display: grid; gap: var(--space-3); margin: auto 0 0; padding: 0; list-style: none; }
 .could li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-3); font-size: var(--type-1); line-height: var(--leading-head); }
-.could b { font-size: var(--type-4); font-weight: var(--weight-lead); line-height: 1; }
+.could b { font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .could__none { margin: 0; font-size: var(--type-1); }
 </style>

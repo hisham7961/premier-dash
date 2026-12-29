@@ -136,7 +136,7 @@ const others = (list, kind) => list.filter(({ id }) => asks.value[0]?.key !== `$
 
 <style scoped>
 .so { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin: 0 0 var(--space-4); font-size: var(--type-3); font-weight: var(--weight-figure); line-height: var(--leading-head); }
-.so b { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: 1; }
+.so b { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .none { margin: 0; max-inline-size: 30rem; font-size: var(--type-4); font-weight: var(--weight-figure); line-height: var(--leading-head); }
 .note { margin: 0; max-inline-size: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .few { margin-block-start: var(--space-4); }

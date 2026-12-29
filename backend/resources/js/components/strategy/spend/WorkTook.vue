@@ -48,11 +48,11 @@ const rows = computed(() => props.works.toSorted(byUse).map((one) => ({
 .works ul { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
 .works li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-5); }
 .works h3 { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); }
-.works li p { margin: 2px 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.works b { font-size: var(--type-3); font-weight: var(--weight-figure); line-height: 1; text-align: end; }
+.works li p { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.works b { font-size: var(--type-3); font-weight: var(--weight-figure); line-height: var(--leading-tight); text-align: end; }
 .works b.is-free { font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
-.works__balls { grid-column: 1 / -1; grid-row: 2; display: flex; flex-wrap: wrap; gap: 4px; }
-.works i { display: block; flex: none; inline-size: 16px; block-size: 16px; border-radius: 50%; background: var(--sky-hue); }
+.works__balls { grid-column: 1 / -1; grid-row: 2; display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.works i { display: block; flex: none; inline-size: 16px; block-size: 16px; border-radius: var(--corner-pill); background: var(--sky-hue); }
 .works i.is-ring { background: none; box-shadow: inset 0 0 0 3px var(--sky-hue); }
 .works__key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-4) 0 0; font-size: var(--type-1); color: var(--text-2); }
 .works__key span { display: inline-flex; align-items: center; gap: var(--space-2); }

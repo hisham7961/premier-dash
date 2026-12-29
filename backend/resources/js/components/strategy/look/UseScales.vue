@@ -35,7 +35,7 @@ const drawn = computed(() => props.scales.map((one) => {
 .scales { display: grid; gap: var(--space-4); margin: auto 0 0; padding: 0; list-style: none; }
 .scales li { display: grid; gap: var(--space-2); }
 .scales p { display: flex; align-items: baseline; gap: var(--space-2); margin: 0; font-size: var(--type-2); line-height: var(--leading-head); }
-.scales b { font-size: var(--type-4); font-weight: var(--weight-lead); line-height: 1; }
+.scales b { font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .scales__room { position: relative; display: block; block-size: 18px; border-radius: 9px; background: color-mix(in srgb, currentColor 14%, transparent); }
 .scales i { position: absolute; inset-block: 0; inset-inline-start: 0; min-inline-size: 6px; border-radius: 9px; background: currentColor; }
 .scales .is-due { background: repeating-linear-gradient(135deg, currentColor 0 2px, transparent 2px 6px); opacity: .55; }

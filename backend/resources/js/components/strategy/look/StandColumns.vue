@@ -31,10 +31,10 @@ const MOST = 15;
 .columns li { align-self: stretch; }
 .columns button { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 2px; inline-size: 100%; block-size: 100%; padding: var(--space-3); border: 0; border-radius: var(--corner-inner); background: none; color: var(--text); font: inherit; font-size: var(--type-1); line-height: var(--leading-head); text-align: start; cursor: pointer; }
 .columns button:hover, .columns button[aria-pressed='true'] { background: var(--ring-rest); }
-.columns b { margin-block-start: var(--space-3); font-size: var(--type-4); font-weight: var(--weight-lead); line-height: 1; }
+.columns b { margin-block-start: var(--space-3); font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .columns__name { color: var(--text-2); }
 .columns__balls { display: flex; flex-wrap: wrap-reverse; gap: 5px; align-content: flex-start; max-inline-size: 7.5rem; min-block-size: 30px; }
-.columns i { display: block; inline-size: 30px; block-size: 30px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--hue-lit), var(--hue-deep)); }
+.columns i { display: block; inline-size: 30px; block-size: 30px; border-radius: var(--corner-pill); background: radial-gradient(circle at 35% 30%, var(--hue-lit), var(--hue-deep)); }
 .columns .is-late i { background: linear-gradient(90deg, var(--hue) 50%, transparent 50%); box-shadow: inset 0 0 0 3px var(--hue); }
 .columns .is-out i { background: repeating-linear-gradient(135deg, var(--hue) 0 3px, transparent 3px 7px); box-shadow: inset 0 0 0 3px var(--hue); }
 .columns :is(.is-open, .is-asks, .is-held) i { background: none; box-shadow: inset 0 0 0 3px var(--hue); }

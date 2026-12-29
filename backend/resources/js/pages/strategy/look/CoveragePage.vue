@@ -95,7 +95,7 @@ const cost = computed(() => [
 .lead { margin: 0; max-inline-size: 30rem; font-size: var(--type-4); font-weight: var(--weight-figure); line-height: var(--leading-head); }
 .note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .cost__lead { display: flex; align-items: baseline; gap: var(--space-2); margin: 0 0 var(--space-3); font-size: var(--type-2); }
-.cost__lead b { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: 1; }
+.cost__lead b { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .cost { display: grid; gap: var(--space-1); margin: 0; font-size: var(--type-1); }
 .cost div { display: flex; justify-content: space-between; gap: var(--space-3); }
 .cost dd { margin: 0; font-weight: var(--weight-figure); }

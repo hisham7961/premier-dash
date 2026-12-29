@@ -35,9 +35,9 @@ const drawn = computed(() => props.parts.map((one) => ({ ...one, counts: one.cou
 .held li { display: grid; align-content: start; gap: var(--space-3); min-width: 0; }
 .held h3 { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .held p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.held .held__value { font-size: var(--type-4); font-weight: var(--weight-lead); line-height: 1; color: var(--text); }
+.held .held__value { font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-tight); color: var(--text); }
 .held__balls { display: flex; flex-wrap: wrap; gap: 5px; }
-.held__balls i { inline-size: 30px; block-size: 30px; border-radius: 50%; }
+.held__balls i { inline-size: 30px; block-size: 30px; border-radius: var(--corner-pill); }
 .held .is-held { background: radial-gradient(circle at 35% 30%, var(--teal-lit), var(--teal-deep)); }
 .held .is-missed { background: repeating-linear-gradient(135deg, var(--coral-hue) 0 3px, transparent 3px 7px); box-shadow: inset 0 0 0 3px var(--coral-hue); }
 .held .is-other { box-shadow: inset 0 0 0 3px var(--rest-lit); }

@@ -47,8 +47,8 @@ const left = computed(() => (props.budget.left && props.budget.fraction !== null
 .budget__money { display: grid; align-content: start; gap: var(--space-2); }
 .budget__money strong { font-size: var(--type-3); font-weight: var(--weight-figure); line-height: var(--leading-head); }
 .budget__money small { font-size: var(--type-1); color: var(--text-2); }
-.budget__room { display: block; block-size: 14px; border-radius: 7px; background: var(--ring-rest); }
-.budget__room i { display: block; block-size: 100%; border-radius: 7px; background: var(--azure-hue); }
+.budget__room { display: block; block-size: 14px; border-radius: var(--corner-inner); background: var(--ring-rest); }
+.budget__room i { display: block; block-size: 100%; border-radius: var(--corner-inner); background: var(--azure-hue); }
 .budget__says { display: grid; align-content: start; gap: var(--space-1); min-width: 0; }
 .budget .budget__name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); font-size: var(--type-2); color: var(--text); }
 .budget__name b { font-weight: var(--weight-name); }

@@ -5,7 +5,7 @@
  *
  *     <ListBoard :lists="[{ key, to, name, stands: [{ code, name, count }], lines, rests }]" />
  */
-import StandMark from './StandMark.vue';
+import StandMark from '../../marks/StandMark.vue';
 import { isolateFigures } from '../../figureText.js';
 import { RouterLink } from 'vue-router';
 

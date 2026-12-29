@@ -6,7 +6,7 @@
  *     <ValueCourse :steps="[{ at, value, says }]" :until="time of the last visit" :label :days="[first, last, now]" />
  */
 import { computed, ref } from 'vue';
-import { useWidth } from '../../charts/width.js';
+import { useWidth } from '../charts/width.js';
 
 const props = defineProps({ steps: { type: Array, required: true }, until: { type: Number, required: true }, label: { type: String, required: true }, days: { type: Array, required: true }, height: { type: Number, default: 190 } });
 const host = ref(null);

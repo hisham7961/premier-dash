@@ -141,8 +141,8 @@ const title = computed(() => t('strategy.look.research.one', { kind: said(one.va
 .next .next__state { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-2); font-weight: var(--weight-name); color: inherit; }
 .limits { display: grid; gap: var(--space-2); margin: auto 0 0; }
-.limits > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px var(--space-3); font-size: var(--type-1); }
+.limits > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-3); font-size: var(--type-1); }
 .limits dd { margin: 0; font-weight: var(--weight-figure); }
-.limits > div > i { grid-column: 1 / -1; display: block; block-size: 9px; border-radius: 5px; background: color-mix(in srgb, currentColor 16%, transparent); }
+.limits > div > i { grid-column: 1 / -1; display: block; block-size: 9px; border-radius: var(--corner-mark); background: color-mix(in srgb, currentColor 16%, transparent); }
 .limits i i { display: block; block-size: 100%; border-radius: inherit; background: currentColor; }
 </style>

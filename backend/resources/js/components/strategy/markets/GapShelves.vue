@@ -36,7 +36,7 @@ const tall = (days) => `${Math.round(LEAST + ((MOST - LEAST) * days) / longest.v
 /* The board they stand on. */
 .shelf ul { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2) 6px; padding: 0 var(--space-2); border-block-end: 8px solid var(--rest-lit); border-radius: 0 0 4px 4px; }
 .shelf p { display: flex; align-items: baseline; gap: var(--space-2); margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-head); color: var(--text-2); }
-.shelf b { font-size: var(--type-3); font-weight: var(--weight-lead); line-height: 1; color: var(--text); }
+.shelf b { font-size: var(--type-3); font-weight: var(--weight-lead); line-height: var(--leading-tight); color: var(--text); }
 .shelf a { display: block; inline-size: clamp(20px, 2.6vw, 34px); border-radius: 7px 7px 0 0; }
 .shelf a:hover { filter: brightness(1.2); transform: translateY(-3px); }
 .shelves .is-waits { box-shadow: inset 0 0 0 3px var(--sky-hue); background: color-mix(in srgb, var(--sky-hue) 12%, transparent); }

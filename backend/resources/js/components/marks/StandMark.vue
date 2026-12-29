@@ -1,6 +1,6 @@
 <script setup>
 /* How a followed thing stands, as one shape: full where it was seen on time, a clock hand where it is late, a cross where nobody can open it, hatched where it was never seen, and a bare ring where it rests. */
-import { STANDS } from '../../../lib/strategy/look.js';
+import { STANDS } from '../../lib/strategy/look.js';
 
 defineProps({ code: { type: String, required: true }, size: { type: Number, default: 20 } });
 </script>
