@@ -3553,6 +3553,14 @@ export default {
                 identified: 'يُعرَّف الكيان بـ: {number}. والنظام: {scheme}',
             },
             connections: {
+                sendingIs: 'الإرسال',
+                without: 'بلا عنوان',
+                withAddress: 'لها عنوان',
+                pins: {
+                    allowed: 'سُمح بالاتصال',
+                    confirmed: 'أُكِّد',
+                    recorded: 'سُجِّل العنوان',
+                },
                 subtitle: 'هل تستطيع هذه المنصة تسليم إقرار لجهة بنفسها، وما الذي يلزم لذلك.',
                 lead: 'الجهات المربوطة',
                 none: 'لا جهة',

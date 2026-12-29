@@ -3,25 +3,31 @@
  * What stands between the profit in the books and the profit that is taxed, for one period of one
  * set of books: what is put back, what is left out, and what nobody has settled yet.
  *
+ * The books stand in the middle of the drawing, with what is put back on one side of them and what is left out on the other. The first
+ * thing nobody has settled is on the signal.
+ *
  * An adjustment counts for its own period only, so the page says where there are others. Where more
  * than one place taxes the profit, each has its own part of it, and that is settled here too.
  */
 import { computed } from 'vue';
 import BookPicker from '../../components/legal/filings/BookPicker.vue';
-import FactList from '../../components/legal/FactList.vue';
+import EitherWay from '../../components/legal/filings/EitherWay.vue';
 import FilingsTabs from '../../components/legal/filings/FilingsTabs.vue';
+import LeadArea from '../../components/layout/LeadArea.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import MoneyText from '../../components/MoneyText.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
-import PageSection from '../../components/PageSection.vue';
 import PlacesOfProfit from '../../components/legal/filings/PlacesOfProfit.vue';
 import RegisterAtRest from '../../components/legal/tax/RegisterAtRest.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import RowList from '../../components/legal/RowList.vue';
-import StandingLead from '../../components/legal/StandingLead.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
+import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
 import OpenableLink from '../../components/legal/OpenableLink.vue';
+import { isolateFigures } from '../../components/figureText.js';
 import { taxAdjustments as api } from '../../api/endpoints.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { useEntityBooks } from '../../composables/useEntityBooks.js';
@@ -101,6 +107,8 @@ const parts = computed(() => DIRECTIONS.map((direction) => {
     };
 }));
 
+const recordedParts = computed(() => parts.value.filter(({ rows }) => rows.length > 0));
+
 /** Where the profit is taxed in more than one place. A business in one place has none of it. */
 const places = computed(() => found.value.places ?? []);
 const madeFor = computed(() => ({ company_id: book.value.id, period_from: period.value.from, period_to: period.value.to }));
@@ -119,10 +127,20 @@ const standing = computed(() => {
 
     return { word: tn('legal.filing.adjustments.unsettled', open), why: t('legal.filing.adjustments.unsettledWhy'), tone: 'warning' };
 });
-const facts = computed(() => [
-    { key: 'period', label: t('legal.filing.period'), value: inLocale(found.value.period, 'name', locale.value) },
-    { key: 'books', label: t('legal.filing.books'), value: book.value.name },
-]);
+const sides = computed(() => parts.value.map(({ direction, rows }) => ({
+    direction, title: t(`legal.filing.adjustments.${direction}.title`), about: t(`legal.filing.adjustments.${direction}.body`), none: t(`legal.filing.adjustments.${direction}.none`),
+    rows: rows.map(({ key, name, row, settled }) => ({ key, name, value: row?.amount ?? null, currency: row?.currency, isOpen: !settled })),
+})));
+/** The first thing that keeps the taxable profit unknown: a rule nobody answered, an adjustment with a gap, or a place. */
+const first = computed(() => {
+    for (const { direction, rows } of parts.value) {
+        const row = rows.find(({ settled }) => !settled);
+        if (row) return { direction, rule: row.rule ?? null, name: row.name, why: row.about.find((line) => line?.tone === 'danger')?.text ?? row.about.find(Boolean) };
+    }
+    const place = places.value.find((one) => one.is_open);
+
+    return place ? { name: inLocale(place, 'name', locale.value), why: inLocale(place, 'why', locale.value) ?? t('legal.filing.adjustments.places.unsettledWhy') } : null;
+});
 /** The other periods with adjustments of their own, and the way to those this page can show. */
 const elsewhere = computed(() => found.value.elsewhere.map((other) => ({
     name: inLocale(other, 'name', locale.value),
@@ -179,32 +197,46 @@ const takeOut = (row) => dialog.ask({
     <ResourceState :resource="list" :rows="6">
       <NothingYet v-if="found === null" :text="t(closed ? 'legal.frame.closedBooks' : 'legal.filing.adjustments.noBooks')" />
       <template v-else>
-        <StandingLead :label="t('legal.filing.adjustments.lead')" :standing="standing.word" :why="standing.why" :tone="standing.tone">
-          <template v-if="elsewhere.length > 0" #answer>
-            <p class="others">
-              {{ t('legal.filing.adjustments.elsewhere') }}
-              <template v-for="other in elsewhere" :key="other.name">
-                <button v-if="other.key" type="button" class="others__one" @click="choosePeriod(other.key)">{{ other.name }}</button>
-                <span v-else class="others__one others__one--plain">{{ other.name }}</span>
+        <LeadArea form="step" :label="t('legal.filing.adjustments.lead')" :period="inLocale(found.period, 'name', locale)" :statement="standing.word" :finding="standing.why">
+          <EitherWay :sides="sides">
+            <template v-if="mayRecord" #act="{ side }"><UiButton size="sm" @click="record(side.direction)">{{ t(`legal.filing.adjustments.${side.direction}.record`) }}</UiButton></template>
+          </EitherWay>
+          <template v-if="first || elsewhere.length > 0" #beside="{ grips }">
+            <Tile :rank="first ? 'signal' : null" :hue="first ? null : 'graphite'" :title="first ? t('legal.filing.adjustments.places.open') : t('legal.filing.books')" :grips="grips">
+              <template v-if="first">
+                <p class="large"><bdi>{{ first.name }}</bdi></p>
+                <p class="says">{{ isolateFigures(first.why) }}</p>
+                <UiButton v-if="mayRecord && first.rule" class="act" size="sm" @click="record(first.direction, first.rule)">{{ t('legal.filing.adjustments.record') }}</UiButton>
               </template>
-            </p>
+              <p v-else class="large"><bdi>{{ book.name }}</bdi></p>
+            </Tile>
           </template>
-          <FactList :facts="facts" />
-        </StandingLead>
+          <template #others>
+            <Tile :title="elsewhere.length > 0 ? t('legal.filing.adjustments.elsewhere') : t('legal.filing.books')" hue="sky">
+              <p v-if="elsewhere.length > 0" class="others">
+                <template v-for="other in elsewhere" :key="other.name">
+                  <button v-if="other.key" type="button" class="others__one" @click="choosePeriod(other.key)">{{ other.name }}</button>
+                  <span v-else class="others__one others__one--plain">{{ other.name }}</span>
+                </template>
+              </p>
+              <p v-if="first || elsewhere.length === 0" :class="elsewhere.length > 0 ? 'says' : 'large'"><template v-if="elsewhere.length > 0">{{ t('legal.filing.books') }}{{ ' ' }}</template><bdi>{{ book.name }}</bdi></p>
+            </Tile>
+          </template>
+        </LeadArea>
 
-        <PageSection v-for="{ direction, rows } in parts" :key="direction" :title="t(`legal.filing.adjustments.${direction}.title`)" :subtitle="t(`legal.filing.adjustments.${direction}.body`)">
-          <template v-if="mayRecord && rows.length > 0" #actions><UiButton size="sm" @click="record(direction)">{{ t(`legal.filing.adjustments.${direction}.record`) }}</UiButton></template>
-          <RowList v-if="rows.length > 0" :rows="rows">
-            <template #aside="{ row }"><MoneyText v-if="row.row && row.row.amount !== null" class="amount" :value="row.row.amount" :currency="row.row.currency" /></template>
-            <template v-if="mayRecord" #acts="{ row }">
-              <UiButton v-if="row.rule" size="sm" @click="record(direction, row.rule)">{{ t('legal.filing.adjustments.record') }}</UiButton>
-              <UiButton v-else size="sm" variant="ghost" @click="takeOut(row.row)">{{ t('legal.filing.adjustments.takeOut') }}</UiButton>
-            </template>
-          </RowList>
-          <NothingYet v-else :text="t(`legal.filing.adjustments.${direction}.none`)">
-            <UiButton v-if="mayRecord" size="sm" @click="record(direction)">{{ t(`legal.filing.adjustments.${direction}.record`) }}</UiButton>
-          </NothingYet>
-        </PageSection>
+        <Sheet v-if="recordedParts.length > 0" :title="t('legal.filing.tabs.adjustments')" quiet>
+          <div class="both" :class="{ 'both--two': recordedParts.length > 1 }">
+            <SheetPart v-for="{ direction, rows } in recordedParts" :key="direction" :title="t(`legal.filing.adjustments.${direction}.title`)">
+              <RowList bare :rows="rows">
+                <template #aside="{ row }"><MoneyText v-if="row.row && row.row.amount !== null" class="amount" :value="row.row.amount" :currency="row.row.currency" /></template>
+                <template v-if="mayRecord" #acts="{ row }">
+                  <UiButton v-if="row.rule" size="sm" @click="record(direction, row.rule)">{{ t('legal.filing.adjustments.record') }}</UiButton>
+                  <UiButton v-else size="sm" variant="ghost" @click="takeOut(row.row)">{{ t('legal.filing.adjustments.takeOut') }}</UiButton>
+                </template>
+              </RowList>
+            </SheetPart>
+          </div>
+        </Sheet>
 
         <PlacesOfProfit
           v-if="places.length > 0"
@@ -229,10 +261,15 @@ const takeOut = (row) => dialog.ask({
 </template>
 
 <style scoped>
-.others { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.others__one { min-height: 32px; padding: 0; border: 0; background: none; color: var(--brand-ink); font: inherit; font-weight: 500; text-decoration: underline; cursor: pointer; }
-.others__one--plain { display: inline-flex; align-items: center; color: var(--text); text-decoration: none; cursor: auto; }
-.amount { font-size: var(--type-1); font-weight: 500; color: var(--text); }
-.note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.note a { color: var(--brand-ink); text-decoration-line: underline; font-weight: 500; }
+.large { margin: 0; font-size: var(--figure-middle); font-weight: var(--weight-lead); line-height: var(--leading-head); overflow-wrap: anywhere; }
+.says { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.act { align-self: flex-start; margin-block-start: auto; }
+.others { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); margin: 0; }
+.others__one { min-height: 32px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: var(--figure-small); font-weight: var(--weight-lead); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.others__one--plain { display: inline-flex; align-items: center; text-decoration: none; cursor: auto; }
+.both { display: grid; }
+@media (min-width: 1100px) { .both--two { grid-template-columns: 1fr 1fr; } .both--two > :deep(.part + .part) { border-block-start: 0; border-inline-start: 1px solid var(--line); } }
+.amount { font-size: var(--type-3); font-weight: var(--weight-figure); color: var(--text); }
+.note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.note a { color: inherit; font-weight: var(--weight-name); }
 </style>

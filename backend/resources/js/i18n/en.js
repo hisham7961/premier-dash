@@ -3342,6 +3342,14 @@ export default {
                 identified: 'The entity is identified by: {number}. Scheme: {scheme}',
             },
             connections: {
+                sendingIs: 'Sending',
+                without: 'Without an address',
+                withAddress: 'With an address',
+                pins: {
+                    allowed: 'Allowed',
+                    confirmed: 'Confirmed',
+                    recorded: 'Address recorded',
+                },
                 subtitle: 'Whether this platform can hand a filing to an authority by itself, and what that still needs.',
                 lead: 'Connected authorities',
                 none: 'None',
