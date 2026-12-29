@@ -16,6 +16,7 @@
 | `Strip` | three to six figures over a register, a record or a form | `items` |
 | `DotCount` | how many wait: one dot is one thing, and a dot is as large everywhere; in a wide place more stand beside each other. `lines` is how many rows it may take before a dot stands for several and says so | `count lines hue` |
 | `PageComing` | a page before its figures: the shape of its first pieces while they come, and what is wrong with the way on once they do not. In the slot `coming` of `ResourceState` | `state told form wide reach rows`, `@retry` |
+| `ui/Untold` | what the figures of one part do not say: the reason once and under it the names it holds for. A drawing leaves out what has no figure and it is named here; a block of colour whose figure is withheld is a plain piece; that nothing waits is never said where the figure it hangs on is withheld | `groups` from `untoldOf(items, { t, locale, least })` in `lib/untold.js` |
 | `legal/FoldedPart` | the same matter once more in words, behind its name | |
 | `Story`, `StoryPart` | one paper read from top to foot, its parts hung on a thread | `title note count hue open` |
 | `Wall` | many answers of one weight, no two rows alike | `count`; slot `{ index, wide, tall }` |

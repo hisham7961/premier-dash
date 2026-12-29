@@ -121,7 +121,7 @@ const notes = computed(() => {
 
     return [
         currency ? t(`sales.trendNotes.${STEPS.includes(trend.value?.granularity) ? trend.value.granularity : 'day'}`, { currency, basis: t(`sales.${headlineKey.value}`) }) : null,
-        units && !isAvailable(units) ? unavailableText(units, t, locale.value) : null,
+        units && !isAvailable(units) ? `${t('sales.units_sold')}: ${unavailableText(units, t, locale.value)}` : null,
     ].filter(Boolean);
 });
 

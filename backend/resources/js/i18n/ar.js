@@ -13104,6 +13104,7 @@ export default {
             current_standard_cost: 'يُقيَّم بتكلفة المنتج كما هي اليوم، لا بالتكلفة التي اشتُري بها.',
         },
         reason: {
+            not_permitted: 'ليس لديك صلاحية لعرض هذا الرقم.',
             missing_exchange_rate: 'لا يوجد سعر صرف مسجّل لهذه الفترة',
             data_not_available: 'غير متاح',
             no_cost_basis: 'لا توجد بيانات تكلفة مسجّلة',

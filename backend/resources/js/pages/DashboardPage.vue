@@ -22,6 +22,7 @@ import Piece from '../components/layout/Piece.vue';
 import Tile from '../components/layout/Tile.vue';
 import TileGrid from '../components/layout/TileGrid.vue';
 import FigureText from '../components/ui/FigureText.vue';
+import Untold from '../components/ui/Untold.vue';
 import ChangeBadge from '../components/ChangeBadge.vue';
 import AskButton from '../components/AskButton.vue';
 import MetricNotes from '../components/MetricNotes.vue';
@@ -52,6 +53,7 @@ import { useI18n } from '../i18n/index.js';
 import { formatDate, formatNumber } from '../lib/format.js';
 import { formatDecimal } from '../lib/money.js';
 import { isAvailable } from '../lib/metric.js';
+import { untoldOf } from '../lib/untold.js';
 
 const filters = useFilterStore();
 const auth = useAuthStore();
@@ -232,9 +234,14 @@ const orders = computed(() => trend.course('order_count').map(({ value }) => val
 const receipts = computed(() => taken.course('collections').map(({ value }) => value));
 const buyers = computed(() => active.course('customer_count'));
 const shown = (metric) => (isAvailable(metric) ? metric.value : null);
+/* What the reader may not see, or nobody knows, is said once with its names, and no drawing has a place that is empty without a word. */
+const words = computed(() => ({ t, locale: locale.value }));
+const stands = computed(() => untoldOf(standing.value.map((one) => ({ name: one.label, metric: one.value })), { ...words.value, least: 1 }));
+const bought = computed(() => untoldOf(customers.value.map((one) => ({ ...one, name: one.label })), words.value));
+const headlines = computed(() => untoldOf(figures.value.map((one) => ({ ...one, name: one.label })), words.value));
 const standsAs = computed(() => [
     { key: 'stock_value', hue: 'amber' }, { key: 'cash', hue: 'azure' }, { key: 'receivables', hue: 'violet' }, { key: 'payables', hue: 'coral', down: true },
-].map((one) => ({ ...one, name: t(`dashboard.${one.key}`), value: shown(position.value[one.key]) })));
+].map((one) => ({ ...one, name: t(`dashboard.${one.key}`), value: shown(position.value[one.key]) })).filter(({ value }) => value !== null));
 const FIGURE_HUES = { order_count: 'violet', average_order_value: 'violet', net_invoiced_sales: 'violet', gross_profit: 'violet', net_profit: 'violet', collections: 'azure', active_customers: 'orchid', gross_margin_percent: 'violet' };
 /* The current of the money, from the countries it was invoiced in to what is left. */
 const flow = useRiver(() => ({ invoiced: headline.value.net_invoiced_sales?.current, gross: headline.value.gross_profit?.current, net: headline.value.net_profit?.current }));
@@ -299,7 +306,7 @@ watch(() => filters.query, () => {
 
               <!-- What the engine found, the gravest first: it is the one thing here that asks for a decision. -->
               <template v-if="seesInsights" #beside="{ grips }">
-              <Piece as="section" hue="lime" class="needs" :grips="grips" :aria-label="t('insights.title')">
+              <Piece as="section" :hue="waiting.length ? 'lime' : null" class="needs" :grips="grips" :aria-label="t('insights.title')">
                 <template v-if="waiting.length">
                   <div class="needs__top">
                     <p class="needs__kind"><UiIcon :name="waiting[0].icon" :size="16" />{{ waiting[0].kind }}</p>
@@ -319,7 +326,7 @@ watch(() => filters.query, () => {
               </template>
 
               <!-- What was earned, and how much of a hundred stays: an estimate is hatched. -->
-              <Tile hue="violet" :title="t('dashboard.net_profit')" to="/finance">
+              <Tile :hue="isAvailable(headline.net_profit?.current) ? 'violet' : null" :title="t('dashboard.net_profit')" to="/finance">
                 <p class="mid big"><FigureText :metric="headline.net_profit?.current" :show-currency="false" reason /></p>
                 <ChangeBadge v-if="headline.net_profit" :percent="headline.net_profit.percent" :direction="headline.net_profit.direction" :favourable="headline.net_profit.favourable" show-label />
                 <template v-if="isAvailable(margin)">
@@ -329,7 +336,7 @@ watch(() => filters.query, () => {
               </Tile>
 
               <!-- Money that came in. -->
-              <Tile class="at-taken" hue="azure" :title="t('look.collected')">
+              <Tile class="at-taken" :hue="isAvailable(headline.collections?.current) ? 'azure' : null" :title="t('look.collected')">
                 <p class="small big"><FigureText :metric="headline.collections?.current" :show-currency="false" reason /></p>
                 <ChangeBadge v-if="headline.collections" :percent="headline.collections.percent" :direction="headline.collections.direction" :favourable="headline.collections.favourable" />
                 <Tiny v-if="receipts.length" class="push" :values="receipts" :height="62" />
@@ -345,14 +352,16 @@ watch(() => filters.query, () => {
 
               <!-- Where the money stands: ours stands up, what is owed hangs under the line. -->
               <Tile :tall="2" :title="t('dashboard.position')">
-                <Blocks :items="standsAs" :label="t('dashboard.position')"    :height="268" :currency="money.currency" :decimals="money.decimals" />
+                <Blocks v-if="standsAs.length" :items="standsAs" :label="t('dashboard.position')" :height="268" :currency="money.currency" :decimals="money.decimals" />
+                <Untold :class="{ gap: standsAs.length }" :groups="stands.untold" />
               </Tile>
 
               <!-- Who bought: one dot, one customer. -->
               <Tile :wide="5" :tall="2" :title="t('look.activeByMonth')" to="/customers">
-                <dl class="people">
-                  <div v-for="one in customers" :key="one.key"><dd><FigureText :metric="one.metric" kind="count" reason /></dd><dt>{{ one.label }}</dt></div>
+                <dl v-if="bought.told.length" class="people">
+                  <div v-for="one in bought.told" :key="one.key"><dd><FigureText :metric="one.metric" kind="count" reason /></dd><dt>{{ one.label }}</dt></div>
                 </dl>
+                <Untold :groups="bought.untold" />
                 <DotField v-if="buyers.length" class="push" :items="buyers" :label="t('look.activeByMonth')" :height="212" />
               </Tile>
 
@@ -392,7 +401,7 @@ watch(() => filters.query, () => {
 
               <Tile :title="t('dashboard.headline')" :period="period" :wide="byPerson.length ? 8 : 12">
                 <dl class="figures">
-                  <div v-for="one in figures" :key="one.key" :class="`hue-${FIGURE_HUES[one.key]}`">
+                  <div v-for="one in headlines.told" :key="one.key" :class="`hue-${FIGURE_HUES[one.key]}`">
                     <dt><component :is="one.to && opens(one.to) ? 'router-link' : 'span'" :to="one.to && opens(one.to) ? opens(one.to) : undefined">{{ one.label }}</component></dt>
                     <dd class="big"><FigureText :metric="one.metric" :kind="one.kind" :show-currency="false" reason /></dd>
                     <Pair v-if="one.change" :now="shown(one.change.current)" :before="shown(one.change.previous)" :hue="FIGURE_HUES[one.key]" :open="one.change.current?.state === 'estimated'" />
@@ -400,6 +409,7 @@ watch(() => filters.query, () => {
                     <ChangeBadge v-if="one.change" :percent="one.change.percent" :points="one.change.points" :direction="one.change.direction" :favourable="one.change.favourable" />
                   </div>
                 </dl>
+                <Untold class="gap" :groups="headlines.untold" />
               </Tile>
               <Tile v-if="byPerson.length" :title="t('look.byPerson')" :period="t('current.byOrders')" :wide="4">
                 <ol class="ranks">
