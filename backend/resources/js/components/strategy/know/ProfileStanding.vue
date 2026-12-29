@@ -96,14 +96,14 @@ const gaps = computed(() => how.value.gaps.filter(({ kind }) => kind !== 'missin
 
 <style scoped>
 .share { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-2); color: var(--text-2); }
-.share b { font-size: var(--type-5); line-height: 1; font-weight: var(--weight-lead); color: var(--text); }
+.share b { font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-lead); color: var(--text); }
 .lines { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .first { display: block; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); color: inherit; text-decoration: none; }
 .first:hover { text-decoration: underline; }
 .first__why { display: block; margin-block-start: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); }
 .ready { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-head); }
 .ready li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); min-block-size: 32px; }
-.ready i { inline-size: 20px; block-size: 20px; border-radius: 50%; background: var(--teal-hue); }
+.ready i { inline-size: 20px; block-size: 20px; border-radius: var(--corner-pill); background: var(--teal-hue); }
 .ready .is-exploratory i { background: linear-gradient(90deg, var(--amber-hue) 50%, transparent 50%); box-shadow: inset 0 0 0 2.5px var(--amber-hue); }
 .ready .is-missing i { background: none; box-shadow: inset 0 0 0 2.5px var(--rest-lit); }
 .ready b { font-size: var(--type-2); font-weight: var(--weight-word); }

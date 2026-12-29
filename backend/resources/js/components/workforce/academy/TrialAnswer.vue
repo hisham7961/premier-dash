@@ -41,19 +41,18 @@ const ICONS = { right: 'check', wrong: 'close', not_run: 'unknown' };
 summary.ans__head { cursor: pointer; list-style: none; }
 summary.ans__head::before, summary.ans__head::-webkit-details-marker { display: none; }
 summary.ans__head:hover .ans__title { text-decoration: underline; }
-.ans__mark { display: grid; place-items: center; inline-size: 26px; block-size: 16px; margin-block-start: 4px; border-radius: 5px; box-shadow: inset 0 0 0 1.5px var(--rest-lit); }
+.ans__mark { display: grid; place-items: center; inline-size: 26px; block-size: 16px; margin-block-start: var(--space-1); border-radius: var(--corner-mark); box-shadow: inset 0 0 0 1.5px var(--rest-lit); }
 .ans--right .ans__mark { background: var(--teal); box-shadow: none; color: var(--on-signal); }
 .ans--wrong .ans__mark { background: var(--coral); box-shadow: none; color: var(--on-signal); }
 .ans__is { display: grid; min-width: 0; line-height: var(--leading-body); }
 .ans__title { margin: 0; font-size: var(--type-2); font-weight: var(--weight-text); line-height: var(--leading-body); }
 .ans--wrong .ans__title { font-size: var(--type-3); font-weight: var(--weight-name); }
 .ans__about { font-size: var(--type-0); color: var(--text-3); }
-.ans__open { margin-block-start: 4px; color: var(--text-3); transition: rotate var(--time-quick) var(--spring); }
+.ans__open { margin-block-start: var(--space-1); color: var(--text-3); transition: rotate var(--time-quick) var(--spring); }
 .ans[open] .ans__open { rotate: 180deg; }
-.ans__in { display: grid; gap: var(--space-3); padding: 0 0 var(--space-4) calc(26px + var(--space-3)); }
-html[dir='rtl'] .ans__in { padding: 0 calc(26px + var(--space-3)) var(--space-4) 0; }
+.ans__in { display: grid; gap: var(--space-3); --mark: 26px; padding-block-end: var(--space-4); padding-inline-start: calc(var(--mark) + var(--space-3)); }
 .ans .ans__how { max-inline-size: 76ch; color: var(--text-2); }
 .ans__how > span:first-child { display: block; font-size: var(--type-0); color: var(--text-3); }
 .ans:focus-visible { box-shadow: 0 0 0 2px var(--text); border-radius: var(--corner-small); }
-@media (max-width: 640px) { .ans__in, html[dir='rtl'] .ans__in { padding-inline: 0; } }
+@media (max-width: 640px) { .ans__in { padding-inline-start: 0; } }
 </style>

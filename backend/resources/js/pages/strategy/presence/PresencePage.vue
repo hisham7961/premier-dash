@@ -9,6 +9,7 @@ import Gripping from '../../../components/layout/Gripping.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import ResourceState from '../../../components/ResourceState.vue';
+import SeenChannels from '../../../components/strategy/presence/SeenChannels.vue';
 import SiteLights from '../../../components/strategy/presence/SiteLights.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import Tile from '../../../components/layout/Tile.vue';
@@ -80,9 +81,7 @@ const score = computed(() => (now.value.score?.value ? now.value.score : null));
             </Tile>
           </Gripping>
           <CenterRegion :title="word('channels')" :is-empty="() => channels.length === 0" :empty="word('noChannel')">
-            <ul class="channels">
-              <li v-for="one in channels" :key="one.key" :class="[`hue-${one.hue}`, { 'is-read': one.isRead }]"><i aria-hidden="true" /><div><OpenableLink :to="one.to"><bdi>{{ one.name }}</bdi></OpenableLink><span>{{ one.state }}</span><small v-for="line in one.why" :key="line">{{ isolateFigures(line) }}</small></div></li>
-            </ul>
+            <SeenChannels :channels="channels" />
           </CenterRegion>
           <FindingList v-if="sites.length > 0" />
         </template>
@@ -111,14 +110,6 @@ const score = computed(() => (now.value.score?.value ? now.value.score : null));
 .stand__ways li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); align-items: center; gap: var(--space-2); font-size: var(--type-1); line-height: var(--leading-head); }
 .stand__ways b { font-size: var(--type-4); font-weight: var(--weight-lead); }
 .stand__ways a { color: var(--text-2); }
-.channels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-4) var(--space-5); margin: 0; padding: 0; list-style: none; }
-.channels li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: var(--space-4); align-items: start; }
-.channels i { block-size: 44px; border-radius: 50%; background: repeating-linear-gradient(135deg, var(--hue) 0 2px, transparent 2px 7px); }
-.channels .is-read i { background: radial-gradient(circle at 35% 30%, var(--hue-lit), var(--hue-deep)); }
-.channels div { display: grid; min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
-.channels a { color: var(--text); font-size: var(--type-2); font-weight: var(--weight-name); text-decoration: none; }
-.channels a:hover { text-decoration: underline; }
-.channels small { font-size: var(--type-0); color: var(--text-3); }
 .open { max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .open p { margin: 0 0 var(--space-2); }
 </style>

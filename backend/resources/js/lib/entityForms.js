@@ -128,8 +128,8 @@ export const plainBody = numbered;
 export function howItDiffers({ t, date, held }) {
     return [
         {
-            key: 'how_differs', type: 'choice', label: t('legal.record.how.label'), required: true, wide: true, start: 'changed',
-            options: ['changed', 'wrong'].map((value) => ({ value, label: t(`legal.record.how.${value}`) })),
+            key: 'how_differs', type: 'choice', label: t('legal.record.how.label'), required: true, wide: true, cards: true, start: 'changed',
+            options: [['changed', 'legal.folder.howChanged'], ['wrong', 'legal.folder.howWrong']].map(([value, body]) => ({ value, label: t(`legal.record.how.${value}`), body: t(body) })),
         },
         { key: date, type: 'date', label: t('legal.record.changedOn'), required: true, when: ({ how_differs: how }) => how === 'changed' },
         { key: 'held_since', as: date, type: 'date', label: t('legal.record.trueFrom'), start: held ?? '', required: true, when: ({ how_differs: how }) => how === 'wrong' },

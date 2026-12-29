@@ -5,6 +5,7 @@
  *
  *     <AssetBoard :groups="[{ key, name, items: [{ id, name, to, look, says, isWord }] }]" :label />
  */
+import VisitMark from '../../marks/VisitMark.vue';
 import { isolateFigures } from '../../figureText.js';
 import { RouterLink } from 'vue-router';
 
@@ -16,7 +17,7 @@ defineProps({ groups: { type: Array, required: true }, label: { type: String, re
     <section v-for="group in groups" :key="group.key">
       <h3>{{ group.name }} <b class="num">{{ group.held }}</b></h3>
       <ul><li v-for="one in group.items" :key="one.id">
-        <RouterLink :to="one.to"><svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true" :class="`is-${one.look}`"><circle cx="11" cy="11" :r="one.look === 'read' ? 11 : 9.5" /><path v-if="one.look === 'gone'" d="M7.500 7.500l7 7M14.500 7.500l-7 7" /><path v-else-if="one.look === 'held'" d="M11 1.500a9.500 9.500 0 0 1 0 19z" class="half" /></svg><span><bdi>{{ one.name }}</bdi><small>{{ isolateFigures(one.says) }}</small></span></RouterLink>
+        <RouterLink :to="one.to"><VisitMark :look="one.look" /><span><bdi>{{ one.name }}</bdi><small>{{ isolateFigures(one.says) }}</small></span></RouterLink>
       </li></ul>
     </section>
   </div>
@@ -31,10 +32,4 @@ defineProps({ groups: { type: Array, required: true }, label: { type: String, re
 .board a:hover span bdi { text-decoration: underline; }
 .board span { min-width: 0; overflow-wrap: anywhere; }
 .board small { display: block; font-size: var(--type-0); font-weight: var(--weight-text); color: var(--text-3); }
-.board svg { stroke-width: 3; fill: none; stroke: var(--rest-lit); }
-.board .is-read { stroke: none; fill: var(--teal-hue); }
-.board .is-gone { stroke: var(--coral-hue); stroke-linecap: round; }
-.board .is-held { stroke: var(--amber-hue); }
-.board .half { fill: var(--amber-hue); stroke: none; }
-.board .is-never { stroke-dasharray: 3 4; }
 </style>

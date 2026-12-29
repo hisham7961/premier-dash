@@ -12,6 +12,7 @@ import ResourceState from '../../components/ResourceState.vue';
 import Tile from '../../components/layout/Tile.vue';
 import TileGrid from '../../components/layout/TileGrid.vue';
 import UiButton from '../../components/UiButton.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import { consolidation as api } from '../../api/endpoints.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { companyOptions } from '../../lib/consolidation.js';
@@ -79,7 +80,8 @@ const open = () => dialog.ask(async () => {
       </template>
     </PageHeader>
 
-    <ResourceState :resource="listed" :rows="5">
+    <ResourceState :resource="listed">
+      <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="whole" @retry="again" /></template>
       <TileGrid v-if="rows.length > 0">
         <Tile
           v-for="(group, n) in rows" :key="group.key" :title="group.name" :to="group.to" :rank="n === 0 && !group.isPutAway ? 'lead' : null"

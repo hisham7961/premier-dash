@@ -107,7 +107,7 @@ const isReversible = computed(() => isEntry && mayInGroup.value.prepare && paper
       </template>
     </template>
 
-    <GroupRecord :resource="opened" :rows="8">
+    <GroupRecord :resource="opened">
       <PaperLead :paper="paper" :is-entry="isEntry" :group="group" @put-up="putUp" @approve="approve" @refuse="refuse" @take-back="takeBack" />
 
       <StructurePaper v-if="kind === 'structures'" :paper="paper" :editable="may.change" @changed="changed" />

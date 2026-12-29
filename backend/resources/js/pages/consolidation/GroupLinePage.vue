@@ -118,7 +118,7 @@ const subtitle = computed(() => (listed.data.value
 
 <template>
   <GroupPage :title="title" :subtitle="subtitle">
-    <GroupRecord :resource="listed" :rows="8">
+    <GroupRecord :resource="listed">
       <LeadArea :label="said(meta.line.section, locale)" :metric="meta.line.amount" :facts="facts" :finding="tn('consolidation.line.parts', meta.line.part_count, { n: formatNumber(meta.line.part_count, { locale }) })">
         <Waterfall v-if="steps" bare :label="title" :steps="steps" :currency="meta.line.amount.currency" :decimals="meta.line.amount.decimals" :height="220" />
       </LeadArea>

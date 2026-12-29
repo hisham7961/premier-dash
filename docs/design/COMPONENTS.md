@@ -15,7 +15,7 @@
 | `RoundWay` | the round button of a cut corner | `to label`, or `icon` and a press; `on` within a block |
 | `Strip` | three to six figures over a register, a record or a form | `items` |
 | `DotCount` | how many wait: one dot is one thing, and a dot is as large everywhere; in a wide place more stand beside each other. With `of` they stand among so many, and the others are rings. `lines` is how many rows it may take before a dot stands for several and says so | `count of lines hue` |
-| `PageComing` | a page before its figures: the shape of its first pieces while they come, and what is wrong with the way on once they do not. In the slot `coming` of `ResourceState` | `state told form wide reach rows`, `@retry` |
+| `PageComing` | a page before its figures: the shape of its first pieces while they come, and what is wrong with the way on once they do not. In the slot `coming` of `ResourceState`; `form="whole"` for a page that begins with one list over its width | `state told form wide reach rows`, `@retry` |
 | `ui/Untold` | what the figures of one part do not say: the reason once and under it the names it holds for. A drawing leaves out what has no figure and it is named here; a block of colour whose figure is withheld is a plain piece; that nothing waits is never said where the figure it hangs on is withheld | `groups` from `untoldOf(items, { t, locale, least })` in `lib/untold.js` |
 | `legal/FoldedPart` | the same matter once more in words, behind its name | |
 | `marks/Stretch` | one bar in a box its parent gives it: `full` holds, `open` is an estimate or waits, `unknown`, `empty`, and `rest` is what a full one is measured against. For a page's own drawing that needs hatching; a whole chart is one of `CHARTS.md` | `look hue round` |

@@ -54,7 +54,7 @@ const shareOf = ({ size }) => (size === null || most.value === 0 ? 0 : Math.max(
 .came__none { font-size: var(--type-1); color: var(--text-3); }
 .came__apart bdi { font-size: var(--figure-middle); font-weight: var(--weight-lead); }
 @container (min-width: 44rem) { .came__bars > div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-items: center; } }
-.brief { display: grid; gap: 3px; font-size: var(--type-0); color: var(--text-3); }
+.brief { display: grid; gap: var(--space-1); font-size: var(--type-0); color: var(--text-3); }
 .brief__one { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) minmax(5rem, auto); align-items: center; gap: var(--space-2); }
 .brief__way { display: block; block-size: 10px; }
 .brief bdi { color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
