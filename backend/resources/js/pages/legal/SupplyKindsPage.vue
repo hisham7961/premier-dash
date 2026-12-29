@@ -16,6 +16,7 @@ import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import NoteLine from '../../components/ui/NoteLine.vue';
+import NothingYet from '../../components/legal/NothingYet.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import SearchField from '../../components/legal/SearchField.vue';
 import Sheet from '../../components/layout/Sheet.vue';
@@ -103,7 +104,8 @@ const { columns, same, isUsual } = useQuietColumns(() => [
       </LeadArea>
       <NoteLine marked :notes="[t('legal.crossBorder.kinds.note')]" />
 
-      <Sheet :title="t('legal.crossBorder.kinds.title')">
+      <NothingYet v-if="everything === 0" :text="t('products.empty')" />
+      <Sheet v-else :title="t('legal.crossBorder.kinds.title')">
         <SheetPart>
           <FilterBar>
             <SearchField id="kinds-search" :model-value="query.search" :label="t('app.search')" :placeholder="t('legal.crossBorder.kinds.search')" @update:model-value="setFilter('search', $event)" />
