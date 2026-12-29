@@ -1,56 +1,11 @@
 {
-  "web:finance": {
+  "dialog:consolidation.ask.title": {
     "rethought": {
       "by": "df0",
       "on": "2026-12-29",
-      "question": "Did the business make money over these days, and where did it go?",
-      "leads": "The net profit over the falls: what was sold runs down and every cost leaves it",
-      "why": "What is owed, what is owing and the balance were said twice, once as drawings and once as a row of equal figures. They are said once now; the ages of what is owed stand line by line beside what came in"
-    },
-    "seen": {
-      "by": "df0",
-      "on": "2026-12-29"
-    },
-    "with": {
-      "part:charts/Statement": "The statement keeps every line of the books with its bar on one scale",
-      "part:marks/Ages": "The ages of what is owed as posts on the block of receivables",
-      "part:marks/Course": "The balance ahead as a dashed course, because none of it has happened",
-      "part:marks/Dial": "The gross margin as an arc, hatched where it is an estimate"
-    },
-    "judged": {
-      "by": "judge-df0",
-      "on": "2026-12-29",
-      "words": "The net profit leads on the black block with the fall beside it. The cash stands on azure over its course of thirty days: where the lowest day is the last one it is one fact, and no step of the drawing lies under the day that is told. What is owed to suppliers says how much of it the cash covers, the collections carry their days, and the ages of what is owed stand clear of the cut corner. Seen in Arabic and English, dark and light, at 1440 and 390; a reader of fewer rights is told tile by tile that the figure is not his to see."
-    }
-  },
-  "web:invoices": {
-    "rethought": {
-      "by": "df0",
-      "on": "2026-12-29",
-      "question": "Who has not paid, and how long ago should they have?",
-      "leads": "What is owed in all over a band by its age, with the overdue on the signal",
-      "why": "The register is a list beside the document that is read, so an invoice is opened without losing the place"
-    },
-    "seen": {
-      "by": "df0",
-      "on": "2026-12-29"
-    },
-    "with": {
-      "filter:InvoicesPage": "Search, type, payment and order are one bar; what is overdue, not paid or a credit note is one press"
-    },
-    "judged": {
-      "by": "judge-df0",
-      "on": "2026-12-29",
-      "words": "What is owed in all leads and the documents read as lines, the day the list goes by as a leaf of the calendar. Pressed: the lens of the late ones, the search, the order in its one field (by number upward, by amount on the second page) and the length of a page. A search that fits nothing says so and lets everything in again."
-    }
-  },
-  "web:invoice": {
-    "rethought": {
-      "by": "df0",
-      "on": "2026-12-29",
-      "question": "What is still open on this document, and what stands behind it?",
-      "leads": "The amount outstanding on its colour, with the way from raised to settled gripped into it",
-      "why": "The papers there are stand side by side, each with its amount; those there are none of are one line and not a box each"
+      "question": "What is decided here, and what follows from it?",
+      "leads": "Kind, companies and days, with the usual ones filled in; what will be worked out stands beside the button",
+      "why": "What decides comes first, and what will happen is said beside the button"
     },
     "seen": {
       "by": "df0",
@@ -60,340 +15,7 @@
     "judged": {
       "by": "judge-df0",
       "on": "2026-12-29",
-      "words": "What is still open leads, and the entry of the ledger is read as its two sides with what they leave under them. A credit note names what it reverses, a document without lines says so once. Seen on 1100, 1085, 1057 and 1038 here and on 1099 in the proof, both languages, desk and phone."
-    }
-  },
-  "web:account-kinds": {
-    "rethought": {
-      "by": "df0",
-      "on": "2026-12-29",
-      "question": "How much was spent that nobody has said the kind of, and which account comes first?",
-      "leads": "The amount of no kind known as the hatched end of all that was spent",
-      "why": "The accounts are gone through one by one: a list with what is open before what is done, and beside it the account, what was said of it and the act. Amounts of two companies are never one figure"
-    },
-    "seen": {
-      "by": "df0",
-      "on": "2026-12-29"
-    },
-    "with": {
-      "dialog:accountKinds.propose": "The kind comes first, then the days, then why it is so and what that rests on"
-    },
-    "judged": {
-      "by": "judge-df0",
-      "on": "2026-12-29",
-      "words": "What was spent with no kind said leads, and the reading beside it stands in coral so the page keeps one black lead. The form to propose a kind opens on the desk and as a sheet at 390. A reader without the right gets the page that says so."
-    }
-  },
-  "web:consolidation": {
-    "rethought": {
-      "by": "df0",
-      "on": "2026-12-29",
-      "question": "Which groups are there, and what did each come to?",
-      "leads": "The latest group with its result and its companies as a band each",
-      "why": "A group was a row of text; it shows now what it came to and whose it is"
-    },
-    "seen": {
-      "by": "df0",
-      "on": "2026-12-29"
-    },
-    "with": {
-      "dialog:consolidation.groups.new": "A name in both languages, and the head of the group; nothing else is asked"
-    },
-    "judged": {
-      "by": "judge-df0",
-      "on": "2026-12-29",
-      "words": "A group leads with what its latest report came to and the band of its owners; the part reads the total the server calls the result. Seen with one group in both languages, dark and light, desk and phone; the form for a new group opens in English on desk and phone and in Arabic."
-    }
-  },
-  "web:consolidation.group": {
-    "rethought": {
-      "by": "df0",
-      "on": "2026-12-29",
-      "question": "What did the group come to, and what keeps its report from being whole?",
-      "leads": "The result of its latest ready report over the falls, with what waits on the signal",
-      "why": "The three papers in force are numbered blocks, the companies are bands of what is owned, and the reports lie on a line of time"
-    },
-    "seen": {
-      "by": "df0",
-      "on": "2026-12-29"
-    },
-    "with": {
-      "dialog:consolidation.overview.add": "One choice: the company",
-      "dialog:consolidation.overview.rename": "The two names",
-      "dialog:consolidation.overview.removeTitle": "It says what stays of the company",
-      "dialog:consolidation.overview.putAwayTitle": "It says that what was worked out stays to read"
-    },
-    "judged": {
-      "by": "judge-df0",
-      "on": "2026-12-29",
-      "words": "The result leads with what keeps the report from being whole. The companies are bands of their share, the share over its words at 390; the three papers that govern share one height. Pressed: ask for a report, add a company, and the change of the two names at the foot, which saved."
-    }
-  },
-  "web:consolidation.reports": {
-    "rethought": {
-      "by": "df0",
-      "on": "2026-12-29",
-      "question": "Which report is the one to read, and for which days?",
-      "leads": "The days of the latest reports as bars on one line of time",
-      "why": "The place of a report on the line says at once which period has none; a report that is not whole is hatched"
-    },
-    "seen": {
-      "by": "df0",
-      "on": "2026-12-29"
-    },
-    "with": {
-      "tabs:GroupReportsPage.filters.kind": "All, combined or formal, over the line of time"
-    },
-    "judged": {
-      "by": "judge-df0",
-      "on": "2026-12-29",
-      "words": "The days of the latest report lead and the others follow as rows with their state, who asked and when. The choice between the combined view and the formal one was pressed and answers."
-    }
-  },
-  "web:consolidation.report": {
-    "rethought": {
-      "by": "df0",
-      "on": "2026-12-29",
-      "question": "What did the group come to once what its companies did with each other is taken out?",
-      "leads": "The result of the group over the falls from income to what is the owners'",
-      "why": "The statement stays a paper for an accountant, with the companies, what is taken out and the total; columns in which nothing stands leave. On a phone one side is read at a time beside the group"
-    },
-    "seen": {
-      "by": "df0",
-      "on": "2026-12-29"
-    },
-    "with": {
-      "tabs:GroupReportPage.view": "The statement, how it was checked, the companies, and what it rests on",
-      "dialog:consolidation.report.save": "The kind of file, with what it holds said beside the button",
-      "part:consolidation/ReportAgreement": "What agrees is a line; what does not has its amounts and their difference",
-      "part:consolidation/ReportBasis": "The papers with their versions, and the rates in one table",
-      "part:consolidation/ReportCompanies": "Each company as a band of what is owned",
-      "part:consolidation/ReportStatement": "Every line with its bar, and a way to what it is made of"
-    },
-    "judged": {
-      "by": "judge-df0",
-      "on": "2026-12-29",
-      "words": "The result with its fall, the net worth as a sum that comes out, and eight things not settled on the lime block. All four leaves pressed: from the companies to the group, versions and rates, companies and coverage, what it lacks. Save as a file pressed through to the server: on this copy a policy holds the file, and the form says which and why."
-    }
-  },
-  "web:consolidation.line": {
-    "rethought": {
-      "by": "df0",
-      "on": "2026-12-29",
-      "question": "What is this line made of?",
-      "leads": "Its amount, over the way from the companies to the group where more than one side stands in it",
-      "why": "The parts are rows with their bars; rate and amount in the currency of its books stand in each"
-    },
-    "seen": {
-      "by": "df0",
-      "on": "2026-12-29"
-    },
-    "with": {
-      "filter:GroupLinePage": "Company and kind of part"
-    },
-    "judged": {
-      "by": "judge-df0",
-      "on": "2026-12-29",
-      "words": "The amount leads over the way from the companies to the group. A line that no step changes shows what it is made of as one band of its parts, each with its share of the line; at 390 the facts are not said a second time beside the drawing. Seen on lines 16 and 19 of report 2."
-    }
-  },
-  "web:consolidation.part": {
-    "rethought": {
-      "by": "df0",
-      "on": "2026-12-29",
-      "question": "Which entries of the books is this amount?",
-      "leads": "The amount in the report beside the amount in the books, with the rate between them",
-      "why": "The rate was a row among others and is the step between the two amounts now"
-    },
-    "seen": {
-      "by": "df0",
-      "on": "2026-12-29"
-    },
-    "with": {},
-    "judged": {
-      "by": "judge-df0",
-      "on": "2026-12-29",
-      "words": "The amount in the report stands beside what the books say, and the entries behind it are rows that keep their date, partner and side on a phone. Seen on parts 47 and 51; where the rate is one and the share whole both blocks say the same amount."
-    }
-  },
-  "web:consolidation.matches": {
-    "rethought": {
-      "by": "df0",
-      "on": "2026-12-29",
-      "question": "Are these two documents one dealing?",
-      "leads": "The two documents face to face as two bars on one scale, their difference hatched",
-      "why": "The pairs are gone through one by one: the list at one side and beside it the pair with its reasons and the decision"
-    },
-    "seen": {
-      "by": "df0",
-      "on": "2026-12-29"
-    },
-    "with": {
-      "tabs:GroupMatchesPage.state": "To check, verified, refused, without a pair and contacts to settle, each with its count",
-      "dialog:consolidation.contacts.settleTitle": "The company it is, with the likely ones already named as buttons",
-      "dialog:consolidation.matches.verifyTitle": "It is asked only where the two differ, and says how they do",
-      "dialog:consolidation.matches.refuseTitle": "The reason alone, and that both documents stay in the figures",
-      "dialog:consolidation.matches.findTitle": "The days, with the usual ones filled in",
-      "part:consolidation/DocumentCell": "The document is a side of the reading now: number, company, day and amount",
-      "part:consolidation/GroupContacts": "A tile for each contact, with the likely companies as buttons",
-      "part:consolidation/LoneDocuments": "The two sides in two columns, each document once"
-    },
-    "judged": {
-      "by": "judge-df0",
-      "on": "2026-12-29",
-      "words": "The pairs are a list and the chosen one is read beside it as two bars with what lies between them. Pressed: to check, verified, not one dealing, without a pair, contacts to settle, find pairs, and the refusal with its reason. Verify posts at once, as in the release before, and the pair moved to the verified ones."
-    }
-  },
-  "web:consolidation.entries": {
-    "rethought": {
-      "by": "df0",
-      "on": "2026-12-29",
-      "question": "What did the group itself correct, and does any of it wait?",
-      "leads": "The entry that is read, its amount and its state",
-      "why": "List and reading: the two sides of the entry stand beside each other"
-    },
-    "seen": {
-      "by": "df0",
-      "on": "2026-12-29"
-    },
-    "with": {},
-    "judged": {
-      "by": "judge-df0",
-      "on": "2026-12-29",
-      "words": "The entries are a list and the chosen one is read beside it: its amount, that it is approved, and its two sides against each other with the reason under them. The draft keeps its chip in the list. The form for a new entry opens with kind, day and lines, and a line was added in it."
-    }
-  },
-  "web:consolidation.entry": {
-    "rethought": {
-      "by": "df0",
-      "on": "2026-12-29",
-      "question": "What does this entry move, and does it count?",
-      "leads": "Its state, with the way to approval and this reader's act on the signal",
-      "why": "Debit and credit are two sides on one scale, each account a block, in place of a table"
-    },
-    "seen": {
-      "by": "df0",
-      "on": "2026-12-29"
-    },
-    "with": {},
-    "judged": {
-      "by": "judge-df0",
-      "on": "2026-12-29",
-      "words": "The state leads with the way to approval, and each side is as tall as its lines ask. Pressed on entry 2: change, put up, take back, drop; as one who did not prepare it, approve and refuse on the lime block. A reader without the right gets the page that says so."
-    }
-  },
-  "web:consolidation.structures": {
-    "rethought": {
-      "by": "df0",
-      "on": "2026-12-29",
-      "question": "Who is in the group from which day?",
-      "leads": "The version in force, as a numbered block",
-      "why": "The versions before and after it are a list only where there are any"
-    },
-    "seen": {
-      "by": "df0",
-      "on": "2026-12-29"
-    },
-    "with": {},
-    "judged": {
-      "by": "judge-df0",
-      "on": "2026-12-29",
-      "words": "The version in force is a numbered block and its companies are bands: the head at a hundred, the other at eighty with the fifth of other owners hatched. The form for a new version opens and began a draft here."
-    }
-  },
-  "web:consolidation.structure": {
-    "rethought": {
-      "by": "df0",
-      "on": "2026-12-29",
-      "question": "Which companies are in the group, whose are they, and is it approved?",
-      "leads": "The state of the paper, with the way to approval",
-      "why": "Each company is a band: what the group owns is solid, what others own is hatched. Companies that are one business twice stand under it"
-    },
-    "seen": {
-      "by": "df0",
-      "on": "2026-12-29"
-    },
-    "with": {},
-    "judged": {
-      "by": "judge-df0",
-      "on": "2026-12-29",
-      "words": "State and way to approval lead; each company is a band of what the group owns. On a draft: a company edited, two companies named as one business or two, and the pair removed again."
-    }
-  },
-  "web:consolidation.policies": {
-    "rethought": {
-      "by": "df0",
-      "on": "2026-12-29",
-      "question": "By which rules are the figures of the group put together today?",
-      "leads": "The version in force, as a numbered block",
-      "why": "As with the structure"
-    },
-    "seen": {
-      "by": "df0",
-      "on": "2026-12-29"
-    },
-    "with": {},
-    "judged": {
-      "by": "judge-df0",
-      "on": "2026-12-29",
-      "words": "The version in force is a numbered block with who approved it, the draft being prepared stands beside it on lime, and under them what the policy says: the currency of the group as a block and the three rates as plain sentences. Every version follows as a row with its day and state."
-    }
-  },
-  "web:consolidation.policy": {
-    "rethought": {
-      "by": "df0",
-      "on": "2026-12-29",
-      "question": "At which rates, over which days and with what share of others?",
-      "leads": "The state of the paper, and the currency of the group as a block",
-      "why": "The rates and the rules are two short lists in place of one long one"
-    },
-    "seen": {
-      "by": "df0",
-      "on": "2026-12-29"
-    },
-    "with": {},
-    "judged": {
-      "by": "judge-df0",
-      "on": "2026-12-29",
-      "words": "The currency stands as a block and the three rates as plain sentences. On version 2, a draft: the form to change it and the question before it is dropped."
-    }
-  },
-  "web:consolidation.charts": {
-    "rethought": {
-      "by": "df0",
-      "on": "2026-12-29",
-      "question": "On which accounts is the group read?",
-      "leads": "The version in force, as a numbered block",
-      "why": "As with the structure"
-    },
-    "seen": {
-      "by": "df0",
-      "on": "2026-12-29"
-    },
-    "with": {},
-    "judged": {
-      "by": "judge-df0",
-      "on": "2026-12-29",
-      "words": "The version in force leads and the accounts of the group stand by class, each with how many accounts of the companies are on it. The list of every version keeps to the width of reading."
-    }
-  },
-  "web:consolidation.chart": {
-    "rethought": {
-      "by": "df0",
-      "on": "2026-12-29",
-      "question": "Which accounts has the group, and does any account of a company stand nowhere?",
-      "leads": "The state of the paper, then the accounts by class with how many stand on each",
-      "why": "The companies are pressed to be looked at, each with a band of what is placed; what has no place is its hatched end"
-    },
-    "seen": {
-      "by": "df0",
-      "on": "2026-12-29"
-    },
-    "with": {},
-    "judged": {
-      "by": "judge-df0",
-      "on": "2026-12-29",
-      "words": "The accounts by class, then where each company's accounts stand: seventeen of twenty-two placed for one company, the five without a place hatched, thirteen of thirteen for the other. On a draft: add, edit and remove an account, at 1440 and 390."
+      "words": "Kind, companies and days of the report asked for, opened from the page of the group."
     }
   },
   "dialog:consolidation.chart.changeTitle": {
@@ -434,82 +56,6 @@
       "words": "It says that the four company accounts on Bank and cash are left with no place, and the act is red."
     }
   },
-  "dialog:consolidation.structure.stateTitle": {
-    "rethought": {
-      "by": "df0",
-      "on": "2026-12-29",
-      "question": "What is decided here, and what follows from it?",
-      "leads": "Who controls it and how it is taken in, then the share and the days",
-      "why": "What decides comes first, and what will happen is said beside the button"
-    },
-    "seen": {
-      "by": "df0",
-      "on": "2026-12-29"
-    },
-    "with": {},
-    "judged": {
-      "by": "judge-df0",
-      "on": "2026-12-29",
-      "words": "Control and how it is taken in, the eighty percent, the days it joined and left, what was paid and what this rests on. At 900 high it fills the window and its foot stays in reach."
-    }
-  },
-  "dialog:consolidation.structure.newPair": {
-    "rethought": {
-      "by": "df0",
-      "on": "2026-12-29",
-      "question": "What is decided here, and what follows from it?",
-      "leads": "The two companies and what they are to each other",
-      "why": "What decides comes first, and what will happen is said beside the button"
-    },
-    "seen": {
-      "by": "df0",
-      "on": "2026-12-29"
-    },
-    "with": {},
-    "judged": {
-      "by": "judge-df0",
-      "on": "2026-12-29",
-      "words": "The two companies, what they are to each other, and what that rests on; a centred form on the desk and a sheet from below at 390 in Arabic."
-    }
-  },
-  "dialog:consolidation.structure.forgetTitle": {
-    "rethought": {
-      "by": "df0",
-      "on": "2026-12-29",
-      "question": "What is decided here, and what follows from it?",
-      "leads": "The two companies by name",
-      "why": "What decides comes first, and what will happen is said beside the button"
-    },
-    "seen": {
-      "by": "df0",
-      "on": "2026-12-29"
-    },
-    "with": {},
-    "judged": {
-      "by": "judge-df0",
-      "on": "2026-12-29",
-      "words": "Both companies by name and one red act; seen dark on the desk and as an Arabic sheet."
-    }
-  },
-  "dialog:consolidation.drafting.changePolicy": {
-    "rethought": {
-      "by": "df0",
-      "on": "2026-12-29",
-      "question": "What is decided here, and what follows from it?",
-      "leads": "The day and the currency lead; under each rule stands what follows from it",
-      "why": "What decides comes first, and what will happen is said beside the button"
-    },
-    "seen": {
-      "by": "df0",
-      "on": "2026-12-29"
-    },
-    "with": {},
-    "judged": {
-      "by": "judge-df0",
-      "on": "2026-12-29",
-      "words": "The day, the currency and the rates as they are held, opened from the draft of version 2."
-    }
-  },
   "dialog:consolidation.drafting.changeDay": {
     "rethought": {
       "by": "df0",
@@ -527,25 +73,6 @@
       "by": "judge-df0",
       "on": "2026-12-29",
       "words": "The day it is in force from, with what that means for reports under it, and the note; opened from a draft of the accounts."
-    }
-  },
-  "dialog:consolidation.drafting.new.entries": {
-    "rethought": {
-      "by": "df0",
-      "on": "2026-12-29",
-      "question": "What is decided here, and what follows from it?",
-      "leads": "Kind and day, then the lines",
-      "why": "What decides comes first, and what will happen is said beside the button"
-    },
-    "seen": {
-      "by": "df0",
-      "on": "2026-12-29"
-    },
-    "with": {},
-    "judged": {
-      "by": "judge-df0",
-      "on": "2026-12-29",
-      "words": "Kind and day, two lines to begin with and the way to add one, then the reason and what shows it is right."
     }
   },
   "dialog:consolidation.drafting.changeEntry@usePaperDrafting": {
@@ -586,6 +113,44 @@
       "words": "On a reversal only the day, the reason and what shows it is right, and under them that the lines are those of its entry turned round."
     }
   },
+  "dialog:consolidation.drafting.changePolicy": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What is decided here, and what follows from it?",
+      "leads": "The day and the currency lead; under each rule stands what follows from it",
+      "why": "What decides comes first, and what will happen is said beside the button"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {},
+    "judged": {
+      "by": "judge-df0",
+      "on": "2026-12-29",
+      "words": "The day, the currency and the rates as they are held, opened from the draft of version 2."
+    }
+  },
+  "dialog:consolidation.drafting.new.entries": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What is decided here, and what follows from it?",
+      "leads": "Kind and day, then the lines",
+      "why": "What decides comes first, and what will happen is said beside the button"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {},
+    "judged": {
+      "by": "judge-df0",
+      "on": "2026-12-29",
+      "words": "Kind and day, two lines to begin with and the way to add one, then the reason and what shows it is right."
+    }
+  },
   "dialog:consolidation.drafting.reverse": {
     "rethought": {
       "by": "df0",
@@ -603,63 +168,6 @@
       "by": "judge-df0",
       "on": "2026-12-29",
       "words": "The day, the reason and what shows it is right; it says both entries stay on record."
-    }
-  },
-  "dialog:consolidation.ask.title": {
-    "rethought": {
-      "by": "df0",
-      "on": "2026-12-29",
-      "question": "What is decided here, and what follows from it?",
-      "leads": "Kind, companies and days, with the usual ones filled in; what will be worked out stands beside the button",
-      "why": "What decides comes first, and what will happen is said beside the button"
-    },
-    "seen": {
-      "by": "df0",
-      "on": "2026-12-29"
-    },
-    "with": {},
-    "judged": {
-      "by": "judge-df0",
-      "on": "2026-12-29",
-      "words": "Kind, companies and days of the report asked for, opened from the page of the group."
-    }
-  },
-  "dialog:consolidation.paper.putUpTitle": {
-    "rethought": {
-      "by": "df0",
-      "on": "2026-12-29",
-      "question": "What is decided here, and what follows from it?",
-      "leads": "A note to whoever decides, and that nothing can be changed while it waits",
-      "why": "What decides comes first, and what will happen is said beside the button"
-    },
-    "seen": {
-      "by": "df0",
-      "on": "2026-12-29"
-    },
-    "with": {},
-    "judged": {
-      "by": "judge-df0",
-      "on": "2026-12-29",
-      "words": "A note for whoever decides; after it the entry waits and its lime block offers to take the request back."
-    }
-  },
-  "dialog:consolidation.paper.takeBackTitle": {
-    "rethought": {
-      "by": "df0",
-      "on": "2026-12-29",
-      "question": "What is decided here, and what follows from it?",
-      "leads": "That it is a draft again",
-      "why": "What decides comes first, and what will happen is said beside the button"
-    },
-    "seen": {
-      "by": "df0",
-      "on": "2026-12-29"
-    },
-    "with": {},
-    "judged": {
-      "by": "judge-df0",
-      "on": "2026-12-29",
-      "words": "Why, and that it becomes a draft again and can be changed."
     }
   },
   "dialog:consolidation.paper.approveTitle": {
@@ -681,6 +189,44 @@
       "words": "A note, and from which day it counts: every formal consolidation that ends on that day or later, nothing sent to Odoo. Seen as one who did not prepare the entry."
     }
   },
+  "dialog:consolidation.paper.dropTitle": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What is decided here, and what follows from it?",
+      "leads": "That it stays on record and counts for nothing",
+      "why": "What decides comes first, and what will happen is said beside the button"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {},
+    "judged": {
+      "by": "judge-df0",
+      "on": "2026-12-29",
+      "words": "Named by its paper and version; it stays on record as dropped and counts for nothing."
+    }
+  },
+  "dialog:consolidation.paper.putUpTitle": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What is decided here, and what follows from it?",
+      "leads": "A note to whoever decides, and that nothing can be changed while it waits",
+      "why": "What decides comes first, and what will happen is said beside the button"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {},
+    "judged": {
+      "by": "judge-df0",
+      "on": "2026-12-29",
+      "words": "A note for whoever decides; after it the entry waits and its lime block offers to take the request back."
+    }
+  },
   "dialog:consolidation.paper.refuseTitle": {
     "rethought": {
       "by": "df0",
@@ -700,12 +246,12 @@
       "words": "The reason is asked for and nothing else; a sheet at 390 with the red act, and it says the entry stays on record and counts for nothing."
     }
   },
-  "dialog:consolidation.paper.dropTitle": {
+  "dialog:consolidation.paper.takeBackTitle": {
     "rethought": {
       "by": "df0",
       "on": "2026-12-29",
       "question": "What is decided here, and what follows from it?",
-      "leads": "That it stays on record and counts for nothing",
+      "leads": "That it is a draft again",
       "why": "What decides comes first, and what will happen is said beside the button"
     },
     "seen": {
@@ -716,7 +262,83 @@
     "judged": {
       "by": "judge-df0",
       "on": "2026-12-29",
-      "words": "Named by its paper and version; it stays on record as dropped and counts for nothing."
+      "words": "Why, and that it becomes a draft again and can be changed."
+    }
+  },
+  "dialog:consolidation.structure.forgetTitle": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What is decided here, and what follows from it?",
+      "leads": "The two companies by name",
+      "why": "What decides comes first, and what will happen is said beside the button"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {},
+    "judged": {
+      "by": "judge-df0",
+      "on": "2026-12-29",
+      "words": "Both companies by name and one red act; seen dark on the desk and as an Arabic sheet."
+    }
+  },
+  "dialog:consolidation.structure.newPair": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What is decided here, and what follows from it?",
+      "leads": "The two companies and what they are to each other",
+      "why": "What decides comes first, and what will happen is said beside the button"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {},
+    "judged": {
+      "by": "judge-df0",
+      "on": "2026-12-29",
+      "words": "The two companies, what they are to each other, and what that rests on; a centred form on the desk and a sheet from below at 390 in Arabic."
+    }
+  },
+  "dialog:consolidation.structure.stateTitle": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What is decided here, and what follows from it?",
+      "leads": "Who controls it and how it is taken in, then the share and the days",
+      "why": "What decides comes first, and what will happen is said beside the button"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {},
+    "judged": {
+      "by": "judge-df0",
+      "on": "2026-12-29",
+      "words": "Control and how it is taken in, the eighty percent, the days it joined and left, what was paid and what this rests on. At 900 high it fills the window and its foot stays in reach."
+    }
+  },
+  "file:Report.export": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "Does the file say what the page says?",
+      "leads": "The lines of the report",
+      "why": "It holds what it rests on and what its checks found missing as well, and is as it was"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {},
+    "judged": {
+      "by": "judge-df0",
+      "on": "2026-12-29",
+      "words": "Asked for in its three kinds from the form of the page. On this copy the server holds the file behind a policy and the form says so, and a reader without the right is refused; no file was opened. What writes the file on the server is as in the release before."
     }
   },
   "filter:ChartPlacings": {
@@ -738,13 +360,75 @@
       "words": "The companies are two bands with how much of each is placed; the second pressed shows its thirteen accounts, each with the account of the group it stands on. What is shown and the search stand under the bands."
     }
   },
-  "file:Report.export": {
+  "web:account-kinds": {
     "rethought": {
       "by": "df0",
       "on": "2026-12-29",
-      "question": "Does the file say what the page says?",
-      "leads": "The lines of the report",
-      "why": "It holds what it rests on and what its checks found missing as well, and is as it was"
+      "question": "How much was spent that nobody has said the kind of, and which account comes first?",
+      "leads": "The amount of no known kind, as the hatched end of all expenses",
+      "why": "The accounts are gone through one by one: a list with what is open before what is done, and beside it the account, what was said of it and the act. Amounts of two companies are never one figure"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:accountKinds.propose": "The kind comes first, then the days, then why it is so and what that rests on",
+      "part:accounts/KindLead": "The amount with its share of all expenses as the hatched end of one bar"
+    }
+  },
+  "web:consolidation": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "Which groups are there, and what did each come to?",
+      "leads": "What the group came to, with what waits in it one press away",
+      "why": "A group was a row of text; it shows what it came to and whose it is, and the pairs, entries and drafts that wait in it are ways in"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:consolidation.groups.new": "A name in both languages, and the head of the group; nothing else is asked",
+      "part:consolidation/GroupResult": "The result of the last report with whose it is; on this page what waits stands under it as ways"
+    }
+  },
+  "web:consolidation.chart": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "Which accounts has the group, and does any account of a company stand nowhere?",
+      "leads": "The day the accounts count from, and the band of what is placed for each company",
+      "why": "The companies are pressed to be looked at, each with a band of what is placed; what has no place is its hatched end"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  },
+  "web:consolidation.charts": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "On which accounts is the group read?",
+      "leads": "The accounts in force, beside those without a place, counted as dots on the lime",
+      "why": "An account without a place keeps a formal report from being whole, so their count, what follows from it and the act that mends it are one piece beside the version in force"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  },
+  "web:consolidation.entries": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What did the group itself correct, and does any of it wait?",
+      "leads": "The entry that is read, its amount and its state",
+      "why": "List and reading: the two sides of the entry stand beside each other"
     },
     "seen": {
       "by": "df0",
@@ -754,7 +438,259 @@
     "judged": {
       "by": "judge-df0",
       "on": "2026-12-29",
-      "words": "Asked for in its three kinds from the form of the page. On this copy the server holds the file behind a policy and the form says so, and a reader without the right is refused; no file was opened. What writes the file on the server is as in the release before."
+      "words": "The entries are a list and the chosen one is read beside it: its amount, that it is approved, and its two sides against each other with the reason under them. The draft keeps its chip in the list. The form for a new entry opens with kind, day and lines, and a line was added in it."
+    }
+  },
+  "web:consolidation.entry": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What does this entry move, and does it count?",
+      "leads": "The day it counts from and that it is approved; for a draft, its sum and the act that waits",
+      "why": "Debit and credit are two sides on one scale, each account a block, in place of a table; the sum of an approved entry stands on both sides and not in the lead as well"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  },
+  "web:consolidation.group": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What did the group come to, and what keeps its report from being whole?",
+      "leads": "The result of its last report, beside the pairs that wait, counted as dots on the lime",
+      "why": "The three papers in force are numbered blocks, the companies are bands of what is owned, and the reports lie on a line of time"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "dialog:consolidation.overview.add": "One choice: the company",
+      "dialog:consolidation.overview.rename": "The two names",
+      "dialog:consolidation.overview.removeTitle": "It says what stays of the company",
+      "dialog:consolidation.overview.putAwayTitle": "It says that what was worked out stays to read",
+      "part:consolidation/GroupGoverns": "Structure, policy and accounts in force, each a numbered block that opens its paper"
+    }
+  },
+  "web:consolidation.line": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What is this line made of?",
+      "leads": "The amount of the line, with its parts as bars on one scale",
+      "why": "The parts are rows with their bars; the amount in the currency of its books and the rate stand only on a part that was translated, and with none such both columns leave"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "filter:GroupLinePage": "Company and kind of part"
+    }
+  },
+  "web:consolidation.matches": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "Are these two documents one dealing?",
+      "leads": "The difference between the two documents, or that they agree, with both as blocks on one scale",
+      "why": "The pairs are gone through one by one: the list at one side and beside it the pair with its reasons and the decision. A row speaks only of a difference; that two amounts agree is the usual case"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "tabs:GroupMatchesPage.state": "To check, verified, refused, without a pair and contacts to settle, each with its count",
+      "dialog:consolidation.contacts.settleTitle": "The company it is, with the likely ones already named as buttons",
+      "dialog:consolidation.matches.verifyTitle": {
+        "words": "It is asked only where a remark is open, and says which; the reason is required",
+        "looked": "df0 opened it by hand on the pair whose contact is not settled, Arabic, light, 1440"
+      },
+      "dialog:consolidation.matches.refuseTitle": {
+        "words": "The reason alone, and that both documents stay in the figures",
+        "looked": "df0 opened it by hand from the pair that is read, English, dark, 1440"
+      },
+      "dialog:consolidation.matches.findTitle": "The days, with the usual ones filled in",
+      "part:consolidation/DocumentCell": "The document is a side of the reading now: number, company, day and amount",
+      "part:consolidation/GroupContacts": "A tile for each contact, with the likely companies as buttons",
+      "part:consolidation/LoneDocuments": "The two sides in two columns, each document once",
+      "part:consolidation/MatchReading": "The pair that is read: both sides on one scale, why they belong together, and the decision"
+    }
+  },
+  "web:consolidation.part": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "Which entries of the books is this amount?",
+      "leads": "The amount that goes into the report, and the step from the books to it",
+      "why": "The rate was a row among others and is the step between the two amounts now; where nothing was turned or shared, it says that the books go in whole instead of the same sum twice"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  },
+  "web:consolidation.policies": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "By which rules are the figures of the group put together today?",
+      "leads": "The policy in force with its rates and its day",
+      "why": "The rules in force are read on this page without opening them; earlier versions and drafts are a list under it only where there are any, and only what is not approved wears a word"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  },
+  "web:consolidation.policy": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "At which rates, over which days and with what share of others?",
+      "leads": "The day the policy counts from, approved, with the way to change it at its side",
+      "why": "The rates and the rules are two short lists in place of one long one"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  },
+  "web:consolidation.report": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What did the group come to once what its companies did with each other is taken out?",
+      "leads": "The result of the group, beside what is unsettled in it, counted as dots on the lime",
+      "why": "The statement stays a paper for an accountant, with the companies, what is taken out and the total; columns in which nothing stands leave. On a phone one side is read at a time beside the group"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "tabs:GroupReportPage.view": "The statement, how it was checked, the companies, and what it rests on",
+      "dialog:consolidation.report.save": "The kind of file, with what it holds said beside the button",
+      "part:consolidation/ReportAgreement": "What agrees is a line; what does not has its amounts and their difference",
+      "part:consolidation/ReportBasis": "The papers with their versions, and the rates in one table",
+      "part:consolidation/ReportCompanies": "Each company as a band of what is owned",
+      "part:consolidation/ReportStatement": "Every line with its bar, and a way to what it is made of",
+      "tabs:ReportStatement.shown": "On a phone: the group, or one company at a time beside it",
+      "part:consolidation/LineParts": "What a line is made of opens under it, in place",
+      "part:consolidation/ReportLead": "The result, what each side adds to it, and what is still unsettled as dots"
+    }
+  },
+  "web:consolidation.reports": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "Which report is the one to read, and for which days?",
+      "leads": "The days of the latest reports as bars on one line of time",
+      "why": "The place of a report on the line says at once which period has none; a report that is not whole is hatched"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "tabs:GroupReportsPage.filters.kind": "All, combined or formal, over the line of time"
+    },
+    "judged": {
+      "by": "judge-df0",
+      "on": "2026-12-29",
+      "words": "The days of the latest report lead and the others follow as rows with their state, who asked and when. The choice between the combined view and the formal one was pressed and answers."
+    }
+  },
+  "web:consolidation.structure": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "Which companies are in the group, whose are they, and is it approved?",
+      "leads": "The day the structure counts from, approved, with the way to change it at its side",
+      "why": "Each company is a band: what the group owns is solid, what others own is hatched. Companies that are one business twice stand under it"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  },
+  "web:consolidation.structures": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "Who is in the group from which day?",
+      "leads": "The version in force, as a numbered block",
+      "why": "The versions before and after it are a list only where there are any"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {},
+    "judged": {
+      "by": "judge-df0",
+      "on": "2026-12-29",
+      "words": "The version in force is a numbered block and its companies are bands: the head at a hundred, the other at eighty with the fifth of other owners hatched. The form for a new version opens and began a draft here."
+    }
+  },
+  "web:finance": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "Did the business make money over these days, and where did it go?",
+      "leads": "Net profit, with the river of what came in and where each part went",
+      "why": "The ages of what is owed were drawn twice and are one coral piece now: the figure, the posts, and under each its exact amount and share. What waits and what is owing stand beside it, and what came in stands beside who settles slowest"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "part:charts/Statement": "The statement keeps every line of the books with its bar on one scale",
+      "part:marks/Ages": "The ages as posts on the block of receivables, with the exact amounts of the page under them",
+      "part:marks/Course": "The balance ahead as a dashed course, because none of it has happened; withheld, its reason stands there",
+      "part:marks/Dial": "The gross margin as an arc, hatched where it is an estimate"
+    }
+  },
+  "web:invoice": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "What is still open on this document, and what stands behind it?",
+      "leads": "What is left of it and the day it is due, on coral until it is paid",
+      "why": "What is left is not said a second time in the sums while nothing was paid, and the lines of the ledger are folded behind one sentence that says both sides are equal; they stand open where they are not"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {}
+  },
+  "web:invoices": {
+    "rethought": {
+      "by": "df0",
+      "on": "2026-12-29",
+      "question": "Who has not paid, and how long ago should they have?",
+      "leads": "What is owed on all of them by age, with the overdue ones on the lime",
+      "why": "The list stands beside the document that is read; a row says a word only when it is late, a credit, part paid or paid, since not paid yet is how most of them are and the due day says it"
+    },
+    "seen": {
+      "by": "df0",
+      "on": "2026-12-29"
+    },
+    "with": {
+      "filter:InvoicesPage": {
+        "words": "Search, type, payment and order are one bar; what is overdue, not paid or a credit note is one press",
+        "looked": "df0 opened the list of kinds in the bar by hand, Arabic, light, 1440"
+      }
     }
   }
 }
