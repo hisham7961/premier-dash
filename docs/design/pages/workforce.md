@@ -72,14 +72,37 @@ take is in the `README.md` there.
 | `/workforce/meetings`, `/:id` | What is on, and what came of it | How many are on or coming, by their day; for one, state and aim | What nothing was written on is one region that names it |
 | `/workforce/ask` | What do I want to know or have done | The field, in the size of a sentence, with examples | What can be asked for stands under it in two columns |
 
+## The academy, the studio and the skills
+
+| Page | What it answers | What leads | What moved where |
+|---|---|---|---|
+| `/workforce/academy` | Who has shown what they are there for | Everybody as a tower, a storey for each skill, solid once it was passed for | The sentence of each row is the tower; what nobody has tested yet stands beside it |
+| `/workforce/academy/employees/:id` | What has this colleague shown, and what is next | The skills that hold and those still open, by name | Earlier tests are the path under it |
+| `/workforce/academy/trials/:id` | Did they pass, and where not | The arc of the test with its goal, a mark for each task | A task that was not right is open first, what was expected beside what came |
+| `/workforce/academy/materials`, `/:id` | What do they learn from, and what waits for a yes | The list with the paper beside it, its next step on the signal | What is known of a paper stands with the step it belongs to |
+| `/workforce/academy/exercises` | What are they asked before they work | The curricula as books, each with what it holds | One of the office's own is changed where it is read |
+| `/workforce/academy/lessons`, `/:id` | What did we learn, and did it come true | What was expected, hatched, against what came, solid | The way of a lesson is one thread from the remark to the result |
+| `/workforce/academy/feedback` | What do people say of the work, and what becomes of it | The remark in its own words beside the list | What is made of it stands under the words |
+| `/workforce/studio` | Who is on the way to work, and who waits for me | One road with its stops and the faces at each | Proposals of one kind say once what they share |
+| `/workforce/studio/new` | Whom do we need, and who will it be | The question, and beside it the colleague, changing with every answer | What stands between them and their work is said over the button |
+| `/workforce/studio/versions/:id` | What is this colleague going to be, what is in the way | The next step on the signal with the way under it | The ten parts are one paper, each written where it stands (`?step=`) |
+| `/workforce/studio/versions/:id/compare` | What differs, is it tested again | Two versions as two pieces that meet at the face | What stayed the same is one sentence |
+| `/workforce/studio/versions/:id/preview` | How far may they go | Each act as a bar from asked to by themselves, hatched where somebody says yes | What never happens stands beside it |
+| `/workforce/studio/templates`, `/:id` | With what can somebody be begun | Each template as a sheet; for one, the paper beside what it adds up to | Who began from it stands with the sum |
+| `/workforce/skills` | What can they do here, what is in the way | The library on shelves: as tall as many have it, empty where nobody has, amber where something is in the way | Ready and only reads are not said; anything else is |
+| `/workforce/skills/:key` | What does it do, can it be used here now | From what it takes to what it gives | A use is a bar as long as it took |
+| `/workforce/skills/review` | What waits for my reading | The list, and beside it all a reviewer has to know with the tick at its end | What was ticked is put on together |
+
+A colleague who is being written is `studio/Colleague.vue` wherever they stand beside a form: face, name, level as four bars, and skills, rights and set times as marks that can be counted. What differs between two versions is `studio/TwoVersions.vue`, on the page that compares and in an approval.
+
 ## What the other rooms take
 
 | Rooms | Kind | To begin with |
 |---|---|---|
-| `studio`, `studio.templates`, `skills`, `materials`, `exercises`, `lessons`, `feedback`, `memory`, `publicKnowledge`, `quality.reviews`, `projects`, `schedules`, `costs.lines`, `trail` | A list of records | Take the markup of `ResultsPage.vue`: `Register`, `LineRows`, one row part. The rows of schedules, projects, reviews and knowledge are `OneLine` already |
-| `studio.version`, `studio.template`, `skill`, `material`, `lesson`, `memoryItem`, `quality.item`, `projects.item`, `schedules.item`, `trial`, `performance.item`, `academyEmployee` | One record | `LeadTile` with the state as the largest word; what is decided there `asks` where it is the reader's |
-| `costs`, `costs.load`, `performance.advice`, `health`, `academy` | The moment | `LeadArea` with the one figure, its drawing under it, `NeedsYou` where something waits |
-| `studio.new`, `studio.compare`, `studio.preview`, `rooms.arrange` | A form that is a page | The field that decides comes first; what will be is beside the button |
+| `memory`, `publicKnowledge`, `quality.reviews`, `projects`, `schedules`, `costs.lines`, `trail` | A list of records | Take the markup of `ResultsPage.vue`: `Register`, `LineRows`, one row part. The rows of schedules, projects, reviews and knowledge are `OneLine` already |
+| `memoryItem`, `quality.item`, `projects.item`, `schedules.item`, `performance.item` | One record | `LeadTile` with the state as the largest word; what is decided there `asks` where it is the reader's |
+| `costs`, `costs.load`, `performance.advice`, `health` | The moment | `LeadArea` with the one figure, its drawing under it, `NeedsYou` where something waits |
+| `rooms.arrange` | A form that is a page | The field that decides comes first; what will be is beside the button |
 | `governance`, `quality.rules`, `settings`, `preferences`, `models`, `costs.budgets`, `emergency` | Rules | A panel for each thing that is ruled, a sentence under its name, the change behind one press. On `emergency` what rests now leads, and stopping is `danger` and never on the signal |
 | `look`, `employee.look`, `rooms`, `rooms.versions` | A picture | The figure or the plan leads, the choices stand beside it. A figure stands free, feet and all, with its buttons beneath; a colour is a swatch with its word (`--hq-cloth-…`, `--hq-accent-…`, the same as `office/cast/dress.js`; a test holds them together) |
 

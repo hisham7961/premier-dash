@@ -87,7 +87,7 @@ if (/^\d+$/.test(String(route.query.change ?? ''))) {
           <template #beside>
             <Piece class="patterns" hue="orchid" :cuts="{ te: [60, 60] }">
               <!-- As many sheets as there are templates; beyond six the sentence counts them. -->
-              <span v-if="now.templates > 0" class="patterns__sheets" aria-hidden="true"><i v-for="n in Math.min(now.templates, 6)" :key="n" /></span>
+              <span v-if="now.templates > 0" class="patterns__sheets" aria-hidden="true"><span v-for="n in Math.min(now.templates, 6)" :key="n"><i v-for="line in 3" :key="line" /></span></span>
               <p>{{ now.templates === 0 ? word('templatesNone') : tn('workforce.studio.templatesHere', now.templates) }}</p>
               <template #cut><RoundWay to="/workforce/studio/templates" :label="word('pages.templates')" /></template>
             </Piece>
@@ -106,6 +106,8 @@ if (/^\d+$/.test(String(route.query.change ?? ''))) {
 .patterns { display: grid; align-content: space-between; gap: var(--space-4); padding: var(--space-5); }
 .patterns p { margin: 0; padding-inline-end: var(--space-7); font-size: var(--figure-middle); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .patterns__sheets { display: flex; }
-.patterns__sheets i { inline-size: 84px; block-size: 108px; margin-inline-end: -44px; border-radius: var(--corner-inner); background: linear-gradient(color-mix(in srgb, currentcolor 26%, transparent) 0 0) 16px 22px / 34px 6px no-repeat, linear-gradient(color-mix(in srgb, currentcolor 26%, transparent) 0 0) 16px 38px / 50px 6px no-repeat, linear-gradient(color-mix(in srgb, currentcolor 26%, transparent) 0 0) 16px 54px / 42px 6px no-repeat, rgb(255 255 255 / 45%); box-shadow: 0 0 0 2px color-mix(in srgb, currentcolor 70%, transparent); }
+.patterns__sheets span { display: grid; align-content: start; gap: var(--space-2); inline-size: 84px; block-size: 108px; margin-inline-end: calc(-1 * var(--space-7)); padding: var(--space-5) var(--space-4); border-radius: var(--corner-inner); background: rgb(255 255 255 / 45%); box-shadow: 0 0 0 2px color-mix(in srgb, currentcolor 70%, transparent); }
+.patterns__sheets i { block-size: 6px; border-radius: var(--corner-mark); background: color-mix(in srgb, currentcolor 26%, transparent); }
+.patterns__sheets i:first-child { inline-size: 60%; }
 .parts a { text-decoration-line: underline; }
 </style>

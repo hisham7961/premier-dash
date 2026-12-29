@@ -34,23 +34,22 @@ const ICONS = { right: 'check', wrong: 'close', not_run: 'unknown' };
 </template>
 
 <style scoped>
-.tasks { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.tasks { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .tasks summary { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: var(--space-3); min-block-size: 44px; padding: var(--space-2) 0; cursor: pointer; list-style: none; }
 .tasks summary::before, .tasks summary::-webkit-details-marker { display: none; }
-.tasks__mark { display: grid; place-items: center; inline-size: 26px; block-size: 16px; margin-block-start: 4px; border-radius: 5px; box-shadow: inset 0 0 0 1.5px var(--rest-lit); }
+.tasks__mark { display: grid; place-items: center; inline-size: 26px; block-size: 16px; margin-block-start: var(--space-1); border-radius: var(--corner-mark); box-shadow: inset 0 0 0 1.5px var(--rest-lit); }
 .tasks__mark--right { background: var(--teal); box-shadow: none; color: var(--on-signal); }
 .tasks__mark--wrong { background: var(--coral); box-shadow: none; color: var(--on-signal); }
 .tasks__is { display: grid; min-width: 0; line-height: var(--leading-body); }
 .tasks__title { font-size: var(--type-2); }
 .tasks__about { font-size: var(--type-0); color: var(--text-3); }
-.tasks__open { margin-block-start: 4px; color: var(--text-3); transition: rotate var(--time-quick) var(--spring); }
+.tasks__open { margin-block-start: var(--space-1); color: var(--text-3); transition: rotate var(--time-quick) var(--spring); }
 .tasks details[open] .tasks__open { rotate: 180deg; }
 .tasks summary:hover .tasks__title { text-decoration: underline; }
-.tasks__in { display: grid; gap: var(--space-1); padding: 0 0 var(--space-3) calc(26px + var(--space-3)); }
-html[dir='rtl'] .tasks__in { padding: 0 calc(26px + var(--space-3)) var(--space-3) 0; }
+.tasks__in { display: grid; gap: var(--space-1); --mark: 26px; padding-block-end: var(--space-3); padding-inline-start: calc(var(--mark) + var(--space-3)); }
 .tasks__in p { margin: 0; max-inline-size: 72ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .tasks__in .tasks__label { color: var(--text-3); font-size: var(--type-0); }
-.tasks dl { display: grid; gap: 2px; margin: 0; }
+.tasks dl { display: grid; gap: var(--space-1); margin: 0; }
 .tasks dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); }
 .tasks dt { color: var(--text-2); }
 .tasks dd { margin: 0; font-weight: var(--weight-word); }

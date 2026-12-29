@@ -34,14 +34,14 @@ const about = computed(() => {
 </template>
 
 <style scoped>
-.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 2px var(--space-4); line-height: var(--leading-body); }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--space-1) var(--space-4); line-height: var(--leading-body); }
 .row__name { font-size: var(--type-2); font-weight: var(--weight-name); overflow-wrap: anywhere; }
 .row__at { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--type-1); }
-.row__steps { display: inline-flex; gap: 3px; }
-.row__steps i { inline-size: 14px; block-size: 9px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px var(--rest-lit); }
+.row__steps { display: inline-flex; gap: var(--space-1); }
+.row__steps i { inline-size: 14px; block-size: 9px; border-radius: var(--corner-mark); box-shadow: inset 0 0 0 1.5px var(--rest-lit); }
 .row__steps .done { background: var(--teal); box-shadow: none; }
 .row--over .row__steps .done { background: var(--rest-lit); }
 .row__about { grid-column: 1 / -1; font-size: var(--type-1); color: var(--text-3); }
 .row__orders { grid-column: 1 / -1; display: flex; align-items: flex-start; gap: var(--space-1); font-size: var(--type-1); color: var(--critical); }
-.row__orders :deep(svg) { flex: none; margin-block-start: 3px; }
+.row__orders :deep(svg) { flex: none; margin-block-start: var(--space-1); }
 </style>

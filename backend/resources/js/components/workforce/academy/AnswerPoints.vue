@@ -33,13 +33,13 @@ const right = computed(() => props.points.filter((one) => one.right));
 .points { container-type: inline-size; display: grid; gap: var(--space-3); }
 .points__wrong { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1) var(--space-2); margin: 0; }
 .points__wrong dt { grid-column: 1 / -1; font-size: var(--type-1); color: var(--text-2); }
-.points__wrong dd { display: grid; align-content: start; gap: 2px; margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--corner-small); background: var(--up); }
+.points__wrong dd { display: grid; align-content: start; gap: var(--space-1); margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--corner-small); background: var(--up); }
 .points__wrong dd > span { font-size: var(--type-0); color: var(--text-3); }
 .points__wrong strong { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
 .points__wrong .points__came { background: color-mix(in srgb, var(--coral) 26%, transparent); }
 .points__wrong .points__came > span { color: var(--text-2); }
 .points__right { display: grid; margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
-.points__right li { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, auto); align-items: baseline; gap: var(--space-3); padding-block: 5px; color: var(--text-2); }
+.points__right li { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); align-items: baseline; gap: var(--space-3); padding-block: var(--space-1); color: var(--text-2); }
 .points__right strong { font-weight: var(--weight-word); color: var(--text); text-align: end; }
 @container (min-width: 46rem) { .points__wrong { grid-template-columns: 11rem repeat(2, minmax(0, 1fr)); } .points__wrong dt { grid-column: auto; align-self: center; } }
 </style>
