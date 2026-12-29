@@ -11,6 +11,8 @@
 /// and stays readable past three slices.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/formats.dart';
@@ -19,8 +21,8 @@ import '../../l10n/strings.dart';
 import '../../models/analysis.dart';
 import '../../models/metric.dart';
 import '../kit/kit.dart';
-import 'figures.dart' show RowNotes;
-import 'primitives.dart';
+import 'figures.dart' show RowFigure, RowNotes, rowNotes;
+import 'primitives.dart' show FactsLine;
 
 /// What a row is called: its period, its group, or both where the answer has both.
 String rowName(Formats formats, AnalysisRow row) {
@@ -81,7 +83,7 @@ class MetricFigure extends StatelessWidget {
         metric.reason == null
             ? strings('metric.unavailable')
             : strings.or('metric.reason.${metric.reason}', strings('metric.unavailable')),
-        style: style?.copyWith(color: colors.muted, fontSize: fontSize - 2),
+        style: context.type.bodySmall?.copyWith(color: context.shades.text2),
       );
     }
 
@@ -92,207 +94,275 @@ class MetricFigure extends StatelessWidget {
     // screen, so "29.23%" became "%29.23" in Arabic and the code changed ends with it. The
     // estimate mark is not part of the figure, but it belongs on the same side of it in
     // both languages, so the row itself is pinned left-to-right.
+    final figure = Digits(
+      metric.decimal,
+      currency: showCurrency ? metric.currency : null,
+      unit: isPercent ? '%' : '',
+      decimals: metric.displayDecimals ?? (isPercent ? 2 : (metric.count != null ? 0 : null)),
+      style: style,
+    );
+    if (!metric.isEstimate) return figure;
+
     return Directionality(
       textDirection: TextDirection.ltr,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.baseline,
         textBaseline: TextBaseline.alphabetic,
+        spacing: 5,
         children: [
-          MoneyText(
-            metric.raw,
-            currency: showCurrency ? metric.currency : null,
-            decimals: metric.displayDecimals ?? (isPercent ? 2 : null),
-            percent: isPercent,
-            style: style,
+          figure,
+          Text(
+            '≈',
+            semanticsLabel: strings('metric.estimate'),
+            style: TextStyle(fontSize: fontSize, color: context.shades.watch),
           ),
-          if (metric.isEstimate) ...[
-            const SizedBox(width: 5),
-            Text(
-              '≈',
-              style: TextStyle(fontSize: fontSize - 2, color: PremierColors.of(context).warning),
-            ),
-          ],
         ],
       ),
     );
   }
 }
 
-/// A ranked answer: one row per group, the leading figure drawn against the largest.
+/// A ranked answer: a row for each group, its first figure drawn against the largest.
 ///
-/// The bar is the comparison and the number is the fact, so both are present. The remaining
-/// figures sit under the label in one muted line rather than in columns a phone cannot fit.
+/// The bar is the comparison and the number is the fact, so both are there. The other figures stand under the name,
+/// and what the column counts and in which currency is said once over all of them.
 class AnalysisRanking extends StatelessWidget {
-  const AnalysisRanking({super.key, required this.result, this.maxRows, this.showBars = true});
+  const AnalysisRanking({
+    super.key,
+    required this.result,
+    this.maxRows,
+    this.showBars = true,
+    this.first,
+  });
 
   final AnalysisResult result;
   final int? maxRows;
   final bool showBars;
 
+  /// How many stand there before the rest is asked for by a press. All of them where it is null.
+  final int? first;
+
+  /// What the figures of a column are, and in which currency.
+  static String unitOf(Strings strings, AnalysisResult result, String id) =>
+      switch ((result.definition(id), result.conditions.currency)) {
+        (final money?, final currency?) when money.isMoney => strings('app.inCurrency', {
+          'label': money.name(strings.isArabic),
+          'currency': currency,
+        }),
+        (final figure, _) => figure?.name(strings.isArabic) ?? id,
+      };
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-    final arabic = Strings.of(context).isArabic;
+    final formats = Formats(strings.locale.languageCode);
+    final shades = context.shades;
 
-    if (result.isEmpty) {
-      return Text(
-        strings('metric.noData'),
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.subtle),
-      );
-    }
+    if (result.isEmpty) return Blank(title: strings('metric.noData'), room: Room.row);
 
-    final lead = result.metrics.isEmpty ? null : result.metrics.first;
-    final rest = result.metrics.skip(1).toList();
+    final lead = result.metrics.firstOrNull;
+    final others = result.metrics.skip(1).toList();
     final rows = maxRows == null ? result.rows : result.rows.take(maxRows!).toList();
-    final largest = _largest(lead);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // What the column of figures is, and what it is denominated in. Without it the
-        // rows are bare numbers, and a bare number in a business that trades in four
-        // currencies is an invitation to read it as the wrong one.
-        if (lead != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 2),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Flexible(
-                  child: Text(
-                    switch ((result.definition(lead), result.conditions.currency)) {
-                      (final money?, final currency?) when money.isMoney => strings(
-                        'app.inCurrency',
-                        {'label': money.name(arabic), 'currency': currency},
-                      ),
-                      (final figure, _) => figure?.name(arabic) ?? lead,
-                    },
-                    textAlign: TextAlign.end,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontSize: TypeStep.zero,
-                      color: colors.subtle,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
+    final largest = lead == null ? 0.0 : _largest(lead);
+    final each = [
+      for (final row in rows)
+        EntryRow(
+          name: rowName(formats, row),
+          figure: lead == null
+              ? null
+              : MetricFigure(
+                  metric: row.metrics[lead] ?? Metric.missing,
+                  info: result.definition(lead),
+                  fontSize: TypeStep.two,
                 ),
-              ],
-            ),
-          ),
-        for (final row in rows)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 7),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          beneath: others.isEmpty && !showBars
+              ? null
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.two,
                   children: [
-                    Expanded(
-                      child: Builder(
-                        builder: (context) {
-                          final label = rowName(
-                            Formats(Localizations.localeOf(context).languageCode),
-                            row,
-                          );
-                          return Text(
-                            label,
-                            style: Theme.of(context).textTheme.bodyLarge
-                                ?.copyWith(fontSize: TypeStep.one),
-                            // A partner or product name comes from the business's own
-                            // data, in whichever language it was typed; it cannot take its
-                            // direction from the interface.
-                            textDirection: directionOf(label),
-                          );
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    if (lead != null)
-                      MetricFigure(
-                        metric: row.metrics[lead] ?? Metric.missing,
-                        info: result.definition(lead),
-                        strong: true,
-                        fontSize: TypeStep.one,
-                      ),
+                    if (others.isNotEmpty) _Others(result: result, row: row, metrics: others),
+                    if (showBars && lead != null && rows.length > 1)
+                      Bullet(value: _at(row, lead), of: largest, high: 6),
                   ],
                 ),
-                if (rest.isNotEmpty) ...[
-                  const SizedBox(height: 3),
-                  _Secondary(result: result, row: row, metrics: rest, arabic: arabic),
-                ],
-                if (showBars && lead != null) ...[
-                  const SizedBox(height: 6),
-                  ProgressBar(percent: _share(row, lead, largest), height: 5),
-                ],
-              ],
-            ),
+        ),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Without it the rows are bare numbers, and a bare number in a business that trades in four currencies is an
+        // invitation to read it as the wrong one.
+        if (lead != null)
+          Text(
+            unitOf(strings, result, lead),
+            textAlign: TextAlign.end,
+            style: context.type.bodySmall?.copyWith(color: shades.text3),
           ),
+        if (first == null) ...each else ShortList(each, first: first!),
       ],
     );
   }
 
-  double? _largest(String? lead) {
-    if (lead == null) return null;
-    double? top;
-    for (final row in result.rows) {
-      final value = double.tryParse('${row.metrics[lead]?.raw}');
-      if (value == null) continue;
-      final magnitude = value.abs();
-      if (top == null || magnitude > top) top = magnitude;
-    }
-    return top;
-  }
+  static double? _at(AnalysisRow row, String id) =>
+      double.tryParse('${row.metrics[id]?.raw}')?.abs();
 
-  double _share(AnalysisRow row, String lead, double? largest) {
-    final value = double.tryParse('${row.metrics[lead]?.raw}');
-    if (value == null || largest == null || largest == 0) return 0;
-    return (value.abs() / largest) * 100;
-  }
+  double _largest(String lead) =>
+      [0.0, for (final row in result.rows) ?_at(row, lead)].reduce(math.max);
 }
 
-/// The figures after the first, on one line under the label.
-class _Secondary extends StatelessWidget {
-  const _Secondary({
-    required this.result,
-    required this.row,
-    required this.metrics,
-    required this.arabic,
-  });
+/// The figures after the first, under the name.
+class _Others extends StatelessWidget {
+  const _Others({required this.result, required this.row, required this.metrics});
 
   final AnalysisResult result;
   final AnalysisRow row;
   final List<String> metrics;
-  final bool arabic;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: Space.three,
+    runSpacing: 2,
+    children: [
+      for (final id in metrics)
+        Wrap(
+          spacing: 5,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
+              result.definition(id)?.name(Strings.of(context).isArabic) ?? id,
+              style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+            ),
+            MetricFigure(
+              metric: row.metrics[id] ?? Metric.missing,
+              info: result.definition(id),
+              fontSize: TypeStep.zero,
+            ),
+          ],
+        ),
+    ],
+  );
+}
+
+/// What a whole answer leads with: its first figure over all of it, drawn over its days or by whom it comes from.
+class AnalysisLead extends StatelessWidget {
+  const AnalysisLead({
+    super.key,
+    required this.result,
+    this.title,
+    this.about,
+    this.onOpen,
+    this.openSays,
+  });
+
+  final AnalysisResult result;
+
+  /// The name of the question. That of its first figure stands under it then.
+  final String? title;
+  final String? about;
+  final void Function(BuildContext tile)? onOpen;
+  final String? openSays;
+
+  /// Whether there is one figure that stands for all of the answer.
+  static bool isFor(AnalysisResult result) => _whole(result)?.isAvailable ?? false;
+
+  static Metric? _whole(AnalysisResult result) => switch (result.metrics.firstOrNull) {
+    final id? =>
+      result.totals[id] ?? (result.isSingleFigure ? result.rows.first.metrics[id] : null),
+    null => null,
+  };
 
   @override
   Widget build(BuildContext context) {
-    final colors = PremierColors.of(context);
-    final labelStyle = Theme.of(context).textTheme.bodySmall
-        ?.copyWith(fontSize: TypeStep.zero, color: colors.muted);
+    final strings = Strings.of(context);
+    final arabic = strings.isArabic;
+    final formats = Formats(strings.locale.languageCode);
+    final id = result.metrics.first;
+    final info = result.definition(id);
+    final whole = _whole(result)!;
+    final name = info?.name(arabic) ?? id;
+    final others = [
+      for (final other in result.metrics.skip(1))
+        if (result.totals[other] ??
+                (result.isSingleFigure ? result.rows.first.metrics[other] : null)
+            case final metric?)
+          (other, metric),
+    ];
+    final isCourse = result.isSeries && !result.hasSeveralLines;
+    final isShort = isCourse && result.rows.length <= AnalysisSeries.mostColumns;
+    final bodies = [
+      if (!result.isSeries && !result.isSingleFigure && (info?.totalsBySum ?? false))
+        for (final row in result.rows.take(7))
+          if (row.metrics[id]?.decimal case final amount?
+              when !amount.isZero && !'$amount'.startsWith('-'))
+            Body(rowName(formats, row), amount),
+    ];
 
-    return Wrap(
-      spacing: 12,
-      runSpacing: 2,
-      children: [
-        for (final id in metrics)
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(
-                child: Text('${result.definition(id)?.name(arabic) ?? id} ', style: labelStyle),
+    return LeadTile(
+      name: title ?? name,
+      about: title == null ? about : [name, ?about].join(' · '),
+      metric: whole,
+      kind: (info?.isPercent ?? whole.isPercent)
+          ? MetricKind.percent
+          : whole.currency != null
+          ? MetricKind.money
+          : MetricKind.count,
+      plots: isShort ? AnalysisSeries.plotsOf(formats, result, id) : const [],
+      says: title ?? name,
+      drawing: isCourse && !isShort
+          ? AnalysisSeries(result: result)
+          : bodies.length > 1
+          ? Bodies(
+              bodies,
+              says: title ?? name,
+              measure: Measure(
+                currency: whole.currency,
+                decimals: whole.displayDecimals ?? (whole.currency == null ? 0 : 3),
               ),
-              MetricFigure(
-                metric: row.metrics[id] ?? Metric.missing,
-                info: result.definition(id),
-                fontSize: TypeStep.zero,
-              ),
-            ],
-          ),
-      ],
+            )
+          : null,
+      foot: others.isEmpty ? null : _Figures(result, others),
+      onOpen: onOpen,
+      openSays: openSays,
     );
   }
+}
+
+/// Figures side by side, each under its own name.
+class _Figures extends StatelessWidget {
+  const _Figures(this.result, this.figures, {this.isLarge = false});
+
+  final AnalysisResult result;
+  final List<(String, Metric)> figures;
+  final bool isLarge;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: Space.five,
+    runSpacing: Space.three,
+    children: [
+      for (final (id, metric) in figures)
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          spacing: 2,
+          children: [
+            Text(
+              result.definition(id)?.name(Strings.of(context).isArabic) ?? id,
+              style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+            ),
+            MetricFigure(
+              metric: metric,
+              info: result.definition(id),
+              fontSize: isLarge ? TypeStep.four : TypeStep.two,
+              showCurrency: true,
+            ),
+          ],
+        ),
+    ],
+  );
 }
 
 /// A series over time.
@@ -308,7 +378,7 @@ class AnalysisSeries extends StatelessWidget {
   final String? metric;
 
   /// More than these stand too close for a finger to tell apart, and run together as a line.
-  static const _mostColumns = 45;
+  static const mostColumns = 45;
 
   @override
   Widget build(BuildContext context) {
@@ -341,7 +411,7 @@ class AnalysisSeries extends StatelessWidget {
         '${strings.plural('statistics.nPoints', known.length)}';
     Decimal? value(int at) => figures[at].isAvailable ? figures[at].decimal : null;
 
-    final chart = ordered.length > _mostColumns
+    final chart = ordered.length > mostColumns
         ? Balance(
             [
               for (final (at, row) in ordered.indexed)
@@ -355,19 +425,7 @@ class AnalysisSeries extends StatelessWidget {
             says: says,
             measure: measure,
           )
-        : Columns(
-            [
-              for (final (at, row) in ordered.indexed)
-                Plot(
-                  _axisLabel(formats, row),
-                  value(at),
-                  whole: rowName(formats, row),
-                  isEstimate: figures[at].isEstimate,
-                ),
-            ],
-            says: says,
-            measure: measure,
-          );
+        : Columns(plotsOf(formats, result, id), says: says, measure: measure);
 
     if (!figures.any((one) => one.isEstimate)) return chart;
 
@@ -381,6 +439,19 @@ class AnalysisSeries extends StatelessWidget {
     );
   }
 
+  /// Its days in their order. The engine sorts rows by figure for a table; time runs forwards.
+  static List<Plot> plotsOf(Formats formats, AnalysisResult result, String id) => [
+    for (final row in [
+      ...result.rows,
+    ]..sort((a, b) => '${a.bucket ?? a.label}'.compareTo('${b.bucket ?? b.label}')))
+      Plot(
+        _axisLabel(formats, row),
+        (row.metrics[id]?.isAvailable ?? false) ? row.metrics[id]!.decimal : null,
+        whole: rowName(formats, row),
+        isEstimate: row.metrics[id]?.isEstimate ?? false,
+      ),
+  ];
+
   /// A bucket key is a date for every grain but the hour; print it as one when it parses.
   static String _axisLabel(Formats formats, AnalysisRow row) {
     final raw = row.bucket ?? row.labelFor(formats.arabic);
@@ -392,8 +463,7 @@ class AnalysisSeries extends StatelessWidget {
 
 /// A row's figures, each under its own name.
 ///
-/// Used where there is nothing to rank: one row for the whole period, or the totals of an
-/// answer that has several.
+/// Where there is nothing to rank: one row for the whole period.
 class AnalysisFigures extends StatelessWidget {
   const AnalysisFigures({super.key, required this.result, required this.row});
 
@@ -401,98 +471,47 @@ class AnalysisFigures extends StatelessWidget {
   final AnalysisRow row;
 
   @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-
-    return Wrap(
-      spacing: 22,
-      runSpacing: 14,
-      children: [
-        for (final id in result.metrics)
-          if (row.metrics[id] != null)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  result.definition(id)?.name(strings.isArabic) ?? id,
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(fontSize: TypeStep.zero, color: colors.muted),
-                ),
-                const SizedBox(height: 3),
-                MetricFigure(
-                  metric: row.metrics[id]!,
-                  info: result.definition(id),
-                  strong: true,
-                  fontSize: TypeStep.three,
-                  showCurrency: true,
-                ),
-              ],
-            ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => _Figures(result, [
+    for (final id in result.metrics)
+      if (row.metrics[id] case final metric?) (id, metric),
+  ], isLarge: true);
 }
 
 /// The figures across every row, under the rows themselves.
-///
-/// A figure the engine recomputed rather than added — a margin, an average price — is
-/// marked, because a reader who adds the column up by eye will not get this number and is
-/// entitled to know why.
 class AnalysisTotals extends StatelessWidget {
   const AnalysisTotals({super.key, required this.result});
 
   final AnalysisResult result;
 
   @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-
-    if (result.totals.isEmpty) return const SizedBox.shrink();
-
-    return Container(
-      padding: const EdgeInsets.only(top: 10),
-      decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: colors.subtle.withValues(alpha: 0.35), width: 1.5)),
-      ),
-      child: Wrap(
-        spacing: 18,
-        runSpacing: 8,
-        children: [
-          for (final id in result.metrics)
-            if (result.totals[id] != null)
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    result.definition(id)?.name(strings.isArabic) ?? id,
-                    style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(fontSize: TypeStep.zero, color: colors.muted),
-                  ),
-                  const SizedBox(height: 2),
-                  MetricFigure(
-                    metric: result.totals[id]!,
-                    info: result.definition(id),
-                    strong: true,
-                    fontSize: TypeStep.two,
-                    showCurrency: true,
-                  ),
-                ],
-              ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => _Figures(result, [
+    for (final id in result.metrics)
+      if (result.totals[id] case final metric?) (id, metric),
+  ]);
 }
 
 /// What the answer holds under: the window, the currency, the tax presentation, how many
 /// groups were shown of how many there are, which figures were recomputed, and why any
 /// estimate is an estimate, with the figure and the rows it is about.
 class AnalysisConditionsNote extends StatelessWidget {
-  const AnalysisConditionsNote({super.key, required this.result, this.shown, this.plotted});
+  const AnalysisConditionsNote({
+    super.key,
+    required this.result,
+    this.shown,
+    this.plotted,
+    this.saysScope = true,
+    this.andSources = false,
+    this.about,
+  });
+
+  /// What the answer shows, said with how it is counted.
+  final String? about;
+
+  /// False where the page says the days, the currency and the tax once for all it shows.
+  final bool saysScope;
+
+  /// Says as well what the figures are read from.
+  final bool andSources;
 
   final AnalysisResult result;
   final int? shown;
@@ -504,62 +523,85 @@ class AnalysisConditionsNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
     final arabic = strings.isArabic;
     final conditions = result.conditions;
-    final formats = Formats(Localizations.localeOf(context).languageCode);
-
-    final style = Theme.of(context).textTheme.bodySmall
-        ?.copyWith(fontSize: TypeStep.zero, color: colors.subtle, height: 1.5);
-
+    final formats = Formats(strings.locale.languageCode);
+    final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
     final facts = <String>[
       if (conditions.start != null && conditions.end != null)
         '${formats.date(conditions.start)} – ${formats.date(conditions.end)}',
       if (conditions.currency != null) conditions.currency!,
       if (conditions.tax != null) strings('taxPresentation.${conditions.tax}'),
     ];
-
     final rows = shown ?? result.rows.length;
     final recounted = result.recounted
         .map((id) => result.definition(id)?.name(arabic) ?? id)
         .toList();
+    final figures = <RowFigure<AnalysisRow>>[
+      for (final id in plotted == null ? result.metrics : [plotted!])
+        (
+          label: result.definition(id)?.name(arabic) ?? id,
+          total: result.totals[id],
+          of: (AnalysisRow row) => row.metrics[id],
+        ),
+    ];
+    final own = result.rows.take(rows).toList();
+    String nameOf(AnalysisRow row) => rowName(formats, row);
+    final sources = andSources ? conditions.sourceSentences(arabic) : const <String>[];
+    final hasNotes = rowNotes(
+      figures,
+      own,
+      strings,
+      nameOf: nameOf,
+      missing: plotted != null,
+    ).isNotEmpty;
+    final order = conditions.orderNote[arabic ? 'ar' : 'en'];
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (recounted.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          Text(
-            strings('statistics.recounted', {'metrics': _list(recounted, arabic)}),
-            style: style?.copyWith(color: colors.muted),
+        if (result.totalGroups > rows)
+          Padding(
+            padding: const EdgeInsets.only(top: Space.two),
+            child: Text(
+              strings('statistics.showingOf', {'shown': rows, 'total': result.totalGroups}),
+              style: quiet,
+            ),
           ),
-        ],
-        if (conditions.orderNote[arabic ? 'ar' : 'en'] case final String note) ...[
-          const SizedBox(height: 8),
-          Text(note, style: style?.copyWith(color: colors.muted)),
-        ],
-        RowNotes(
-          figures: [
-            for (final id in plotted == null ? result.metrics : [plotted!])
-              (
-                label: result.definition(id)?.name(arabic) ?? id,
-                total: result.totals[id],
-                of: (AnalysisRow row) => row.metrics[id],
-              ),
-          ],
-          rows: result.rows.take(rows).toList(),
-          nameOf: (row) => rowName(formats, row),
-          missing: plotted != null,
-          style: style?.copyWith(color: colors.muted),
-        ),
-        if (result.totalGroups > rows) ...[
-          const SizedBox(height: 8),
-          Text(
-            strings('statistics.showingOf', {'shown': rows, 'total': result.totalGroups}),
-            style: style,
+        if (saysScope && facts.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: Space.two),
+            child: FactsLine(facts, style: quiet),
           ),
-        ],
-        if (facts.isNotEmpty) ...[const SizedBox(height: 8), FactsLine(facts, style: style)],
+        if (about != null ||
+            recounted.isNotEmpty ||
+            order != null ||
+            hasNotes ||
+            sources.isNotEmpty)
+          FoldRow(
+            name: strings('statistics.howCounted'),
+            within: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [
+                if (about case final about?) Text(about, style: quiet),
+                if (recounted.isNotEmpty)
+                  Text(
+                    strings('statistics.recounted', {'metrics': _list(recounted, arabic)}),
+                    style: quiet,
+                  ),
+                if (order != null) Text(order, style: quiet),
+                RowNotes(
+                  figures: figures,
+                  rows: own,
+                  nameOf: nameOf,
+                  missing: plotted != null,
+                  style: quiet,
+                ),
+                for (final sentence in sources) Text(sentence, style: quiet),
+              ],
+            ),
+          ),
       ],
     );
   }
@@ -580,67 +622,56 @@ class AnalysisBlock extends StatelessWidget {
     required this.result,
     this.view,
     this.maxRows,
+    this.first,
     this.showTotals = true,
+    this.saysScope = true,
+    this.andSources = false,
   });
 
   final AnalysisResult result;
 
-  /// `line`, `area`, `bar`, `table`, `comparison`, `donut`. Taken from the panel when it
-  /// declared one; a series otherwise.
+  /// `line`, `area`, `bar`, `table`, `comparison`, `donut`. Taken from the panel when it declared one; a series
+  /// otherwise.
   final String? view;
   final int? maxRows;
+
+  /// How many rows stand there before the rest is asked for by a press.
+  final int? first;
   final bool showTotals;
+  final bool saysScope;
+  final bool andSources;
+
+  /// Whether it is drawn over its days.
+  static bool isCourse(AnalysisResult result, String? view) =>
+      const {'line', 'area'}.contains(view ?? (result.isSeries ? 'line' : 'bar')) &&
+      !result.hasSeveralLines;
 
   @override
   Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-
-    if (result.isEmpty) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            strings('metric.noData'),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.subtle),
-          ),
-          AnalysisConditionsNote(result: result),
-        ],
-      );
-    }
-
-    // One row grouped by nothing is a handful of figures about the whole period, not a
-    // ranking of one against itself. Drawing it as a ranked row printed an em dash where a
-    // name should be and a bar that was always full.
-    if (result.isSingleFigure) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AnalysisFigures(result: result, row: result.rows.first),
-          AnalysisConditionsNote(result: result, shown: 1),
-        ],
-      );
-    }
-
     final shape = view ?? (result.isSeries ? 'line' : 'bar');
-    final shown = maxRows == null
-        ? result.rows.length
-        : (maxRows! < result.rows.length ? maxRows! : result.rows.length);
-    final line = (shape == 'line' || shape == 'area') && !result.hasSeveralLines;
+    final shown = math.min(maxRows ?? result.rows.length, result.rows.length);
+    final line = !result.isEmpty && !result.isSingleFigure && isCourse(result, view);
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (line)
+        if (result.isEmpty)
+          Blank(title: Strings.of(context)('metric.noData'), room: Room.row)
+        // One row grouped by nothing is a handful of figures about the whole period, not a ranking of one against
+        // itself.
+        else if (result.isSingleFigure)
+          AnalysisFigures(result: result, row: result.rows.first)
+        else if (line)
           AnalysisSeries(result: result)
         else
           AnalysisRanking(
             result: result,
             maxRows: maxRows,
+            first: first,
             showBars: shape == 'bar' || shape == 'donut',
           ),
-        if (showTotals && result.rows.length > 1) ...[
-          const SizedBox(height: 12),
+        if (showTotals && result.rows.length > 1 && result.totals.isNotEmpty) ...[
+          const SizedBox(height: Space.three),
           AnalysisTotals(result: result),
         ],
         // A line draws every row there is, and one figure of them.
@@ -648,6 +679,8 @@ class AnalysisBlock extends StatelessWidget {
           result: result,
           shown: line ? null : shown,
           plotted: line ? result.metrics.firstOrNull : null,
+          saysScope: saysScope,
+          andSources: andSources,
         ),
       ],
     );

@@ -16,15 +16,11 @@ import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/analysis.dart';
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/head.dart';
-import '../kit/panes.dart';
-import '../kit/signs.dart';
+import '../kit/kit.dart';
 import '../widgets/analysis.dart';
-import '../widgets/primitives.dart';
+import '../widgets/primitives.dart' show ProseText, ScreenTitle;
 import '../widgets/states.dart';
 import 'filter_sheet.dart';
-import '../kit/sheet.dart' show openBareSheet;
 
 /// What the Explorer needs before it can offer anything: the figures and the breakdowns
 /// this reader may use.
@@ -165,59 +161,47 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
       groups.putIfAbsent(metric.group, () => []).add(metric);
     }
 
-    await openBareSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (sheetContext) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.75,
-        maxChildSize: 0.95,
-        builder: (context, controller) => StatefulBuilder(
-          builder: (context, refresh) => ListView(
-            controller: controller,
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-            children: [
-              Text(strings('explorer.figures'), style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 4),
-              Text(
-                strings('explorer.figuresHint'),
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: PremierColors.of(context).muted),
+    await openSheet<void>(
+      context,
+      title: strings('explorer.figures'),
+      about: strings('explorer.figuresHint'),
+      half: 0.75,
+      builder: (context) => StatefulBuilder(
+        builder: (context, turn) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            for (final MapEntry(key: group, value: own) in groups.entries) ...[
+              Padding(
+                padding: const EdgeInsets.only(top: Space.three),
+                child: Text(
+                  strings.or('metricGroup.$group', group),
+                  style: context.type.labelLarge?.copyWith(color: context.shades.text2),
+                ),
               ),
-              const SizedBox(height: 14),
-              for (final group in groups.entries) ...[
-                Text(
-                  strings.or('metricGroup.${group.key}', group.key),
-                  style: Theme.of(context).textTheme.labelSmall,
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final metric in group.value)
-                      FilterChip(
-                        label: Text(metric.name(arabic)),
-                        tooltip: metric.about(arabic),
-                        selected: _metrics.contains(metric.id),
-                        onSelected: (_) => refresh(() {
-                          setState(() {
-                            _metrics.contains(metric.id)
-                                ? _metrics.remove(metric.id)
-                                : _metrics.add(metric.id);
-                            // A breakdown the remaining figures cannot carry is dropped
-                            // rather than sent and refused.
-                            _dimensions.removeWhere((d) => !_supported(available).contains(d));
-                          });
-                        }),
+              Wrap(
+                spacing: Space.two,
+                runSpacing: Space.two,
+                children: [
+                  for (final metric in own)
+                    Tooltip(
+                      message: metric.about(arabic),
+                      child: Choice(
+                        metric.name(arabic),
+                        isOn: _metrics.contains(metric.id),
+                        onChange: (isOn) => turn(
+                          () => setState(() {
+                            isOn ? _metrics.add(metric.id) : _metrics.remove(metric.id);
+                            // A breakdown the remaining figures cannot carry is dropped, and not sent and refused.
+                            _dimensions.removeWhere((one) => !_supported(available).contains(one));
+                          }),
+                        ),
                       ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-              ],
+                    ),
+                ],
+              ),
             ],
-          ),
+          ],
         ),
       ),
     );
@@ -235,486 +219,335 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
     final strings = Strings.of(context);
     final arabic = strings.isArabic;
     final supported = _supported(vocabulary.metrics);
+    // A breakdown the imported data cannot carry is there with its reason: never missing without a word, and never
+    // answering with an empty table.
+    String? whyNot(DimensionInfo one) => !one.available
+        ? one.unavailableReason ?? strings('explorer.dimensionUnavailable')
+        : supported.contains(one.id)
+        ? null
+        : strings('explorer.dimensionUnsupported');
+    final refused = <String, List<DimensionInfo>>{};
+    for (final one in vocabulary.dimensions) {
+      if (whyNot(one) case final why?) refused.putIfAbsent(why, () => []).add(one);
+    }
 
-    await openBareSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (sheetContext) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.7,
-        maxChildSize: 0.95,
-        builder: (context, controller) => StatefulBuilder(
-          builder: (context, refresh) => ListView(
-            controller: controller,
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-            children: [
-              Text(strings('explorer.breakdown'), style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 4),
-              Text(
-                strings('explorer.breakdownHint'),
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: PremierColors.of(context).muted),
-              ),
-              const SizedBox(height: 14),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final dimension in vocabulary.dimensions)
-                    Builder(
-                      builder: (context) {
-                        // A breakdown the imported data cannot support is offered disabled
-                        // with the reason, never silently missing and never answering with
-                        // an empty table.
-                        final usable = dimension.available && supported.contains(dimension.id);
-                        final why = !dimension.available
-                            ? (dimension.unavailableReason ??
-                                  strings('explorer.dimensionUnavailable'))
-                            : supported.contains(dimension.id)
-                            ? null
-                            : strings('explorer.dimensionUnsupported');
-
-                        return Tooltip(
-                          message: why ?? '',
-                          child: FilterChip(
-                            label: Text(
-                              dimension.name(arabic),
-                              style: usable
-                                  ? null
-                                  : const TextStyle(decoration: TextDecoration.lineThrough),
-                            ),
-                            selected: _dimensions.contains(dimension.id),
-                            onSelected: usable
-                                ? (_) => refresh(() {
-                                    setState(() {
-                                      _dimensions.contains(dimension.id)
-                                          ? _dimensions.remove(dimension.id)
-                                          : _dimensions.add(dimension.id);
-                                    });
-                                  })
-                                : null,
-                          ),
-                        );
-                      },
+    await openSheet<void>(
+      context,
+      title: strings('explorer.breakdown'),
+      about: strings('explorer.breakdownHint'),
+      half: 0.7,
+      builder: (context) => StatefulBuilder(
+        builder: (context, turn) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.four,
+          children: [
+            Wrap(
+              spacing: Space.two,
+              runSpacing: Space.two,
+              children: [
+                for (final one in vocabulary.dimensions)
+                  if (whyNot(one) == null)
+                    Choice(
+                      one.name(arabic),
+                      isOn: _dimensions.contains(one.id),
+                      onChange: (isOn) => turn(
+                        () => setState(
+                          () => isOn ? _dimensions.add(one.id) : _dimensions.remove(one.id),
+                        ),
+                      ),
                     ),
+              ],
+            ),
+            for (final MapEntry(key: why, value: own) in refused.entries)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.two,
+                children: [
+                  ProseText(
+                    why,
+                    style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+                  ),
+                  Wrap(
+                    spacing: Space.two,
+                    runSpacing: Space.two,
+                    children: [
+                      for (final one in own) Choice(one.name(arabic), isOn: false, onChange: null),
+                    ],
+                  ),
                 ],
               ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Future<void> _save() async {
-    final strings = Strings.of(context);
-    final nameField = TextEditingController();
-    final descriptionField = TextEditingController();
-    var shared = false;
-
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, refresh) => AlertDialog(
-          title: Text(strings('explorer.saveTitle')),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: nameField,
-                autofocus: true,
-                decoration: InputDecoration(labelText: strings('explorer.name')),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: descriptionField,
-                maxLines: 2,
-                decoration: InputDecoration(labelText: strings('explorer.description')),
-              ),
-              const SizedBox(height: 4),
-              CheckboxListTile(
-                value: shared,
-                contentPadding: EdgeInsets.zero,
-                title: Text(
-                  strings('explorer.share'),
-                  style: const TextStyle(fontSize: TypeStep.one),
-                ),
-                subtitle: Text(
-                  strings('explorer.shareHint'),
-                  style: const TextStyle(fontSize: TypeStep.zero),
-                ),
-                onChanged: (value) => refresh(() => shared = value ?? false),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(strings('app.cancel')),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: Text(strings('explorer.save')),
-            ),
           ],
         ),
       ),
     );
-
-    if (saved != true || !mounted) return;
-    final name = nameField.text.trim();
-    if (name.isEmpty) return;
-
-    try {
-      await widget.auth.intelligence.save(
-        name: name,
-        description: descriptionField.text.trim().isEmpty ? null : descriptionField.text.trim(),
-        shared: shared,
-        definition: _ran ?? _definition,
-      );
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(Strings.of(context)('explorer.saved'))));
-    } on ApiException catch (cause) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(cause.message)));
-    }
   }
 
-  Future<void> _openSaved() async {
-    final strings = Strings.of(context);
-    final formats = Formats(Localizations.localeOf(context).languageCode);
-
-    await openBareSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (sheetContext) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.6,
-        maxChildSize: 0.9,
-        builder: (context, controller) => StatefulBuilder(
-          builder: (context, refresh) => FutureBuilder<List<SavedAnalysis>>(
-            future: widget.auth.intelligence.saved(),
-            builder: (context, snapshot) {
-              if (snapshot.connectionState != ConnectionState.done) {
-                return ListView(
-                  controller: controller,
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                  children: const [PanelSkeleton(panel: false, rows: 5, scrollable: false)],
-                );
-              }
-
-              final questions = snapshot.data ?? const <SavedAnalysis>[];
-
-              return ListView(
-                controller: controller,
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                children: [
-                  Text(
-                    strings('explorer.savedTitle'),
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 12),
-                  if (questions.isEmpty)
-                    Text(
-                      strings('explorer.noneSaved'),
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: PremierColors.of(context).muted),
-                    ),
-                  for (final question in questions)
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(question.name),
-                      subtitle: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (question.description.isNotEmpty)
-                            Text(
-                              question.description,
-                              style: const TextStyle(fontSize: TypeStep.zero),
-                            ),
-                          FactsLine([
-                            if (!question.mine && question.author != null)
-                              strings('explorer.sharedBy', {'name': question.author}),
-                            if (question.lastRunAt != null)
-                              strings('explorer.lastRun', {
-                                'when': formats.dateTime(question.lastRunAt),
-                              }),
-                          ], style: const TextStyle(fontSize: TypeStep.zero)),
-                        ],
-                      ),
-                      trailing: question.mine
-                          ? IconButton(
-                              icon: const Icon(Signs.trash, size: 20),
-                              tooltip: strings('app.delete'),
-                              onPressed: () async {
-                                await widget.auth.intelligence.remove(question.id);
-                                refresh(() {});
-                              },
-                            )
-                          : null,
-                      onTap: () {
-                        Navigator.of(context).pop();
-                        setState(() => _adopt(question.definition));
-                        _run();
-                      },
-                    ),
-                ],
+  /// Over which days it is cut, which come first, how many, and as what it is drawn.
+  void _pickWays() {
+    openSheet<void>(
+      context,
+      title: Strings.of(context)('explorer.how'),
+      fits: true,
+      builder: (context) => StatefulBuilder(
+        builder: (context, turn) {
+          final strings = Strings.of(context);
+          Widget named<T>(String name, List<(T, String)> choices, T chosen, ValueChanged<T> set) =>
+              NamedField(
+                strings(name),
+                child: Segments<T>(
+                  isWide: true,
+                  choices: choices,
+                  chosen: chosen,
+                  onChoose: (value) => turn(() => setState(() => set(value))),
+                ),
               );
-            },
-          ),
-        ),
-      ),
-    );
-  }
 
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final arabic = strings.isArabic;
-    final colors = PremierColors.of(context);
-
-    return Scaffold(
-      appBar: HeadBar(
-        title: ScreenTitle(strings('explorer.title')),
-        actions: [
-          IconButton(
-            tooltip: strings('explorer.savedTitle'),
-            icon: const Icon(Signs.bookmark),
-            onPressed: _openSaved,
-          ),
-          FilterButton(filters: widget.filters),
-        ],
-      ),
-      body: AsyncView<_Vocabulary>(
-        key: _vocabulary,
-        load: () async {
-          final query = widget.filters.analyticsQuery;
-          final metrics = await widget.auth.intelligence.metrics(query);
-          final dimensions = await widget.auth.intelligence.dimensions(query);
-          return (metrics: metrics, dimensions: dimensions);
-        },
-        builder: (context, vocabulary, state) {
-          final chosenMetrics = vocabulary.metrics.where((m) => _metrics.contains(m.id));
-          final chosenDimensions = vocabulary.dimensions.where((d) => _dimensions.contains(d.id));
-
-          return ListView(
-            padding: pageRoom(context),
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.four,
             children: [
-              Text(
-                strings('explorer.intro'),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-              ),
-              const SizedBox(height: 14),
-
-              _Chooser(
-                label: strings('explorer.figures'),
-                value: chosenMetrics.isEmpty
-                    ? strings('explorer.pickFigures')
-                    : chosenMetrics.map((m) => m.name(arabic)).join(arabic ? '، ' : ', '),
-                empty: chosenMetrics.isEmpty,
-                onTap: () => _pickMetrics(vocabulary.metrics),
-              ),
-
-              // Which of the chosen figures the tax switch cannot move. Only revenue and the
-              // invoiced total have a gross sibling recorded against them; an average order
-              // value, a margin or a profit is computed from net columns and stays net
-              // whatever the switch says. Shown under the figures, where they were chosen,
-              // because a gross revenue beside a net average otherwise reads as one basis.
-              if (widget.filters.tax != 'excluding')
-                Builder(
-                  builder: (context) {
-                    final stayed = chosenMetrics.where((m) => m.staysNetUnderGross).toList();
-
-                    if (stayed.isEmpty) return const SizedBox.shrink();
-
-                    return Padding(
-                      padding: const EdgeInsetsDirectional.only(top: 8),
-                      child: Text(
-                        strings
-                            .or(
-                              'explorer.staysNet',
-                              arabic
-                                  ? 'تبقى بدون الضريبة لأنها لا تُحتسب على أساس إجمالي: {metrics}.'
-                                  : 'Stays net of tax, having no gross basis: {metrics}.',
-                            )
-                            .replaceFirst(
-                              '{metrics}',
-                              stayed.map((m) => m.name(arabic)).join(arabic ? '، ' : ', '),
-                            ),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-                      ),
-                    );
-                  },
-                ),
-
-              const SizedBox(height: 8),
-              _Chooser(
-                label: strings('explorer.breakdown'),
-                value: chosenDimensions.isEmpty
-                    ? strings('explorer.noBreakdown')
-                    : chosenDimensions.map((d) => d.name(arabic)).join(arabic ? '، ' : ', '),
-                empty: chosenDimensions.isEmpty,
-                onTap: _metrics.isEmpty ? null : () => _pickDimensions(vocabulary),
-              ),
-
-              // The rest of the controls only matter once there is something to run. Before
-              // a figure is chosen they are four rows of chips in front of an empty answer.
-              if (_metrics.isNotEmpty) ...[
-                const SizedBox(height: 14),
-                _ChipRow(
-                  label: strings('explorer.bucket'),
-                  options: [
-                    for (final grain in _grains)
-                      (
-                        id: grain,
-                        label: strings(grain == 'none' ? 'explorer.noBucket' : 'grain.$grain'),
-                      ),
-                  ],
-                  selected: _grain,
-                  onSelect: (value) => setState(() => _grain = value),
-                ),
-                const SizedBox(height: 10),
-                _ChipRow(
-                  label: strings('explorer.order'),
-                  options: [
-                    (id: 'desc', label: strings('statistics.highestFirst')),
-                    (id: 'asc', label: strings('statistics.lowestFirst')),
-                  ],
-                  selected: _direction,
-                  onSelect: (value) => setState(() => _direction = value),
-                ),
-                const SizedBox(height: 10),
-                _ChipRow(
-                  label: strings('explorer.rows'),
-                  options: [
-                    for (final limit in _limits)
-                      (id: '$limit', label: strings.plural('statistics.nRows', limit)),
-                  ],
-                  selected: '$_limit',
-                  onSelect: (value) => setState(() => _limit = int.parse(value)),
-                ),
-                const SizedBox(height: 10),
-                _ChipRow(
-                  label: strings('explorer.shape'),
-                  options: [
-                    for (final view in _views) (id: view, label: strings('explorer.view.$view')),
-                  ],
-                  selected: _view,
-                  onSelect: (value) => setState(() => _view = value),
-                ),
-              ],
-
-              const SizedBox(height: 18),
-              Row(
-                children: [
-                  Expanded(
-                    child: FilledButton(
-                      onPressed: _metrics.isEmpty || _running ? null : _run,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: PremierColors.of(context).brand,
-                      ),
-                      child: _running
-                          ? const SizedBox(
-                              height: 16,
-                              width: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : Text(strings('explorer.run')),
-                    ),
-                  ),
-                  if (_result != null) ...[
-                    const SizedBox(width: 10),
-                    OutlinedButton.icon(
-                      onPressed: _save,
-                      icon: const Icon(Signs.bookmarkAdd, size: 18),
-                      label: Text(strings('explorer.save')),
-                    ),
-                  ],
+              named<String>(
+                'explorer.bucket',
+                [
+                  for (final one in _grains)
+                    (one, strings(one == 'none' ? 'explorer.noBucket' : 'grain.$one')),
                 ],
+                _grain,
+                (value) => _grain = value,
               ),
-
-              if (_error != null) ...[
-                const SizedBox(height: 18),
-                SectionCard(
-                  child: Text(
-                    _error!.message,
-                    style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(color: PremierColors.of(context).negative),
-                  ),
-                ),
-              ],
-
-              if (_result != null) ...[
-                const SizedBox(height: 18),
-                SectionCard(
-                  child: AnalysisBlock(result: _result!, view: _view),
-                ),
-              ],
-
-              if (_result == null && _error == null) ...[
-                const SizedBox(height: 40),
-                StateBlock(
-                  state: LoadState.empty,
-                  title: strings('explorer.nothingYet'),
-                  body: strings('explorer.nothingYetBody'),
-                ),
-              ],
+              named<String>(
+                'explorer.order',
+                [
+                  ('desc', strings('statistics.highestFirst')),
+                  ('asc', strings('statistics.lowestFirst')),
+                ],
+                _direction,
+                (value) => _direction = value,
+              ),
+              named<int>(
+                'explorer.rows',
+                [for (final one in _limits) (one, strings.plural('statistics.nRows', one))],
+                _limit,
+                (value) => _limit = value,
+              ),
+              named<String>(
+                'explorer.shape',
+                [for (final one in _views) (one, strings('explorer.view.$one'))],
+                _view,
+                (value) => _view = value,
+              ),
             ],
           );
         },
       ),
     );
   }
-}
 
-/// A row that opens a picker and shows what is currently picked.
-class _Chooser extends StatelessWidget {
-  const _Chooser({required this.label, required this.value, required this.empty, this.onTap});
+  Future<void> _save() async {
+    final said = await openSheet<({String name, String about, bool isShared})>(
+      context,
+      title: Strings.of(context)('explorer.saveTitle'),
+      fits: true,
+      builder: (context) => const _SaveForm(),
+    );
+    if (said == null || !mounted) return;
 
-  final String label;
-  final String value;
-  final bool empty;
-  final VoidCallback? onTap;
+    try {
+      await widget.auth.intelligence.save(
+        name: said.name,
+        description: said.about.isEmpty ? null : said.about,
+        shared: said.isShared,
+        definition: _ran ?? _definition,
+      );
+      if (mounted) toast(context, Strings.of(context)('explorer.saved'));
+    } on ApiException catch (cause) {
+      if (mounted) toast(context, cause.message);
+    }
+  }
+
+  Future<void> _openSaved() async {
+    final chosen = await openSheet<SavedAnalysis>(
+      context,
+      title: Strings.of(context)('explorer.savedTitle'),
+      builder: (context) => _Saved(widget.auth),
+    );
+    if (chosen == null || !mounted) return;
+    setState(() => _adopt(chosen.definition));
+    await _run();
+  }
+
+  /// Something was chosen since the answer below was worked out.
+  bool get _isNewer => _ran == null || '$_ran' != '$_definition';
 
   @override
   Widget build(BuildContext context) {
-    final colors = PremierColors.of(context);
+    final strings = Strings.of(context);
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(Corner.inner),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: context.shades.up,
-          borderRadius: BorderRadius.circular(Corner.inner),
+    return CenterLight(
+      HouseCenter.sales,
+      child: Scaffold(
+        appBar: HeadBar(
+          title: ScreenTitle(strings('explorer.title')),
+          actions: [
+            RoundAct(Signs.bookmark, says: strings('explorer.savedTitle'), onPressed: _openSaved),
+            FilterButton(filters: widget.filters),
+          ],
         ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(fontSize: TypeStep.zero, color: colors.muted),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    value,
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      fontSize: TypeStep.one,
-                      color: empty ? colors.subtle : colors.text,
-                    ),
-                  ),
-                ],
-              ),
+        body: AsyncView<_Vocabulary>(
+          key: _vocabulary,
+          skeleton: const LeadShape(),
+          load: () async {
+            final query = widget.filters.analyticsQuery;
+            final metrics = await widget.auth.intelligence.metrics(query);
+            final dimensions = await widget.auth.intelligence.dimensions(query);
+            return (metrics: metrics, dimensions: dimensions);
+          },
+          builder: (context, vocabulary, state) => _page(context, vocabulary),
+        ),
+      ),
+    );
+  }
+
+  Widget _page(BuildContext context, _Vocabulary vocabulary) {
+    final strings = Strings.of(context);
+    final arabic = strings.isArabic;
+    final formats = Formats(strings.locale.languageCode);
+    final figures = vocabulary.metrics.where((one) => _metrics.contains(one.id)).toList();
+    final groups = vocabulary.dimensions.where((one) => _dimensions.contains(one.id)).toList();
+    final result = _result;
+    final asks = figures.isEmpty
+        ? strings('explorer.pickFigures')
+        : formats.list([for (final one in figures) one.name(arabic)]);
+    final by = groups.isEmpty
+        ? strings('explorer.noBreakdown')
+        : formats.list([for (final one in groups) one.name(arabic)]);
+    final ways = [
+      strings(_grain == 'none' ? 'explorer.noBucket' : 'grain.$_grain'),
+      strings(_direction == 'desc' ? 'statistics.highestFirst' : 'statistics.lowestFirst'),
+      strings.plural('statistics.nRows', _limit),
+      strings('explorer.view.$_view'),
+    ].join(' · ');
+    // Only revenue and the invoiced total have a gross sibling recorded against them. An average order value, a margin
+    // or a profit is worked out of net columns and stays net whatever is chosen, and a gross revenue beside a net
+    // average reads as one basis unless it is said.
+    final stayed = widget.filters.tax == 'excluding'
+        ? const <MetricInfo>[]
+        : figures.where((one) => one.staysNetUnderGross).toList();
+    final staysNet = stayed.isEmpty
+        ? null
+        : strings('explorer.staysNet', {
+            'metrics': formats.list([for (final one in stayed) one.name(arabic)]),
+          });
+    void pickFigures() => _pickMetrics(vocabulary.metrics);
+    final pickGroups = _metrics.isEmpty ? null : () => _pickDimensions(vocabulary);
+
+    return PageBody(
+      hasSides: true,
+      isMain: _isNewer,
+      // Once there is an answer, it leads, and the question is one line over it.
+      scope: result == null
+          ? null
+          : ScopeLine(
+              [
+                ScopePick(label: strings('explorer.figures'), value: asks, onTap: pickFigures),
+                ScopePick(label: strings('explorer.breakdown'), value: by, onTap: pickGroups),
+                ScopePick(
+                  label: strings('explorer.how'),
+                  value: ways,
+                  sign: Signs.tune,
+                  isBare: true,
+                  onTap: _pickWays,
+                ),
+              ],
+              notes: [?staysNet],
             ),
-            Icon(Signs.down, size: 20, color: colors.subtle),
+      doings: [
+        if (result != null && !_isNewer)
+          Doing(strings('explorer.save'), Signs.bookmarkAdd, _save)
+        else ...[
+          Doing(
+            strings('explorer.run'),
+            Signs.insight,
+            _metrics.isEmpty ? null : _run,
+            isUnderWay: _running,
+          ),
+          if (result != null) Doing(strings('explorer.save'), Signs.bookmarkAdd, _save),
+        ],
+      ],
+      pieces: [
+        if (_error case final error?)
+          Tile(
+            matter: (hues) => hues.coral,
+            child: ProseText(
+              error.message,
+              style: context.type.bodyMedium?.copyWith(color: context.shades.critical),
+            ),
+          ),
+        if (result == null)
+          _Bench(
+            asks: asks,
+            by: by,
+            ways: ways,
+            hasFigures: figures.isNotEmpty,
+            note: staysNet,
+            onFigures: pickFigures,
+            onGroups: pickGroups,
+            onWays: _metrics.isEmpty ? null : _pickWays,
+          )
+        else
+          _Answer(result, view: _view),
+      ],
+    );
+  }
+}
+
+/// The question while it is being put together: what is asked for, by what it is split, and how it is shown.
+class _Bench extends StatelessWidget {
+  const _Bench({
+    required this.asks,
+    required this.by,
+    required this.ways,
+    required this.hasFigures,
+    required this.note,
+    required this.onFigures,
+    required this.onGroups,
+    required this.onWays,
+  });
+
+  final String asks;
+  final String by;
+  final String ways;
+  final bool hasFigures;
+  final String? note;
+  final VoidCallback onFigures;
+  final VoidCallback? onGroups;
+  final VoidCallback? onWays;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Tile(
+      rank: Rank.lead,
+      matter: (hues) => hues.violet,
+      title: strings('explorer.question'),
+      about: strings('explorer.intro'),
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            _Part(
+              Signs.insight,
+              strings('explorer.figures'),
+              asks,
+              isLit: !hasFigures,
+              onTap: onFigures,
+            ),
+            _Part(Signs.rows, strings('explorer.breakdown'), by, onTap: onGroups),
+            _Part(Signs.tune, strings('explorer.how'), ways, onTap: onWays),
+            if (note case final note?)
+              ProseText(note, style: context.type.bodySmall?.copyWith(color: context.shades.text2)),
           ],
         ),
       ),
@@ -722,38 +555,208 @@ class _Chooser extends StatelessWidget {
   }
 }
 
-/// A labelled row of single-choice chips.
-class _ChipRow extends StatelessWidget {
-  const _ChipRow({
-    required this.label,
-    required this.options,
-    required this.selected,
-    required this.onSelect,
-  });
+/// One part of the question. The one that is still wanted is lit.
+class _Part extends StatelessWidget {
+  const _Part(this.sign, this.name, this.value, {required this.onTap, this.isLit = false});
 
-  final String label;
-  final List<({String id, String label})> options;
-  final String selected;
-  final void Function(String) onSelect;
+  final IconData sign;
+  final String name;
+  final String value;
+  final VoidCallback? onTap;
+  final bool isLit;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(label, style: Theme.of(context).textTheme.labelSmall),
-      const SizedBox(height: 8),
-      Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          for (final option in options)
-            ChoiceChip(
-              label: Text(option.label),
-              selected: option.id == selected,
-              onSelected: (_) => onSelect(option.id),
+  Widget build(BuildContext context) {
+    final shades = context.shades;
+    final (ground, ink) = isLit ? (shades.signal, shades.onSignal) : (shades.up, shades.text);
+    final isOff = onTap == null;
+
+    return Semantics(
+      button: true,
+      enabled: !isOff,
+      child: Material(
+        color: ground,
+        borderRadius: BorderRadius.circular(Corner.inner),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.four, vertical: Space.three),
+            child: Row(
+              spacing: Space.three,
+              children: [
+                Icon(sign, size: 20, color: isOff ? shades.text3 : ink),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name,
+                        style: context.type.bodySmall?.copyWith(color: isLit ? ink : shades.text2),
+                      ),
+                      Text(
+                        value,
+                        style: context.type.titleSmall?.copyWith(color: isOff ? shades.text3 : ink),
+                      ),
+                    ],
+                  ),
+                ),
+                if (!isOff) Icon(Signs.onward, size: 18, color: ink),
+              ],
             ),
-        ],
+          ),
+        ),
       ),
-    ],
-  );
+    );
+  }
+}
+
+class _Answer extends StatelessWidget {
+  const _Answer(this.result, {required this.view});
+
+  final AnalysisResult result;
+  final String view;
+
+  @override
+  Widget build(BuildContext context) {
+    final leads = !result.isEmpty && AnalysisLead.isFor(result);
+    final isCourse = AnalysisBlock.isCourse(result, view);
+
+    return Sides([
+      if (leads) AnalysisLead(result: result),
+      if (!leads || !result.isSingleFigure)
+        Tile(
+          child: leads
+              ? AnalysisRanking(result: result, first: 12, showBars: view != 'table')
+              : AnalysisBlock(result: result, view: view, first: 12, saysScope: false),
+        ),
+      Aside(
+        Tile(
+          child: AnalysisConditionsNote(
+            result: result,
+            plotted: isCourse ? result.metrics.firstOrNull : null,
+            andSources: true,
+          ),
+        ),
+      ),
+    ]);
+  }
+}
+
+/// What a question is called when it is kept, and whether colleagues may run it.
+class _SaveForm extends StatefulWidget {
+  const _SaveForm();
+
+  @override
+  State<_SaveForm> createState() => _SaveFormState();
+}
+
+class _SaveFormState extends State<_SaveForm> {
+  final _name = TextEditingController();
+  final _about = TextEditingController();
+  bool _isShared = false;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _about.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.four,
+      children: [
+        NamedField(
+          strings('explorer.name'),
+          child: TextField(controller: _name, autofocus: true, onChanged: (_) => setState(() {})),
+        ),
+        NamedField(
+          strings('explorer.description'),
+          isAsked: false,
+          child: TextField(controller: _about, maxLines: 2),
+        ),
+        SwitchListTile(
+          value: _isShared,
+          contentPadding: EdgeInsets.zero,
+          title: Text(strings('explorer.share')),
+          subtitle: Text(strings('explorer.shareHint'), style: context.type.bodySmall),
+          onChanged: (value) => setState(() => _isShared = value),
+        ),
+        Act(
+          strings('explorer.save'),
+          kind: ActKind.main,
+          isWide: true,
+          onPressed: _name.text.trim().isEmpty
+              ? null
+              : () => Navigator.of(context)
+                    .pop((name: _name.text.trim(), about: _about.text.trim(), isShared: _isShared)),
+        ),
+      ],
+    );
+  }
+}
+
+/// The questions that were kept, one's own and those of colleagues.
+class _Saved extends StatefulWidget {
+  const _Saved(this.auth);
+
+  final AuthController auth;
+
+  @override
+  State<_Saved> createState() => _SavedState();
+}
+
+class _SavedState extends State<_Saved> {
+  late Future<List<SavedAnalysis>> _all = widget.auth.intelligence.saved();
+
+  Future<void> _remove(SavedAnalysis one) async {
+    await widget.auth.intelligence.remove(one.id);
+    if (mounted) setState(() => _all = widget.auth.intelligence.saved());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = Formats(strings.locale.languageCode);
+
+    return FutureBuilder<List<SavedAnalysis>>(
+      future: _all,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) return Shape.rows(4);
+        final all = snapshot.data ?? const <SavedAnalysis>[];
+        if (all.isEmpty) return Blank(title: strings('explorer.noneSaved'), room: Room.row);
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final one in all)
+              EntryRow(
+                name: one.name,
+                about: [
+                  if (one.description.isNotEmpty) one.description,
+                  if (!one.mine && one.author != null)
+                    strings('explorer.sharedBy', {'name': one.author}),
+                  if (one.lastRunAt != null)
+                    strings('explorer.lastRun', {'when': formats.dateTime(one.lastRunAt)}),
+                ].join(' · '),
+                figure: one.mine
+                    ? RoundAct(
+                        Signs.trash,
+                        says: strings('app.delete'),
+                        ink: context.shades.critical,
+                        onPressed: () => _remove(one),
+                      )
+                    : null,
+                onTap: () => Navigator.of(context).pop(one),
+              ),
+          ],
+        );
+      },
+    );
+  }
 }

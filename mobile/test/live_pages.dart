@@ -11,7 +11,7 @@
 /// `SHOT_CORNERS`  language, theme and width, and a text size where it is not 1: `ar-dark-390-1.5`
 /// `SHOT_AS`       whose token, `owner` unless said otherwise
 /// `SHOT_HEIGHT`   844 unless said otherwise; a taller one shows more of the page
-/// `SHOT_TAP`      texts to press once the page is up, separated by `|`; one that starts with `key:` is a key, and
+/// `SHOT_TAP`      texts to press once the page is up, separated by `|`; one that starts with `key:` is a key, `back:` closes what lies on top, and
 ///                 one like `nav.finance` is what the dictionaries say under it
 /// `SHOT_TYPE`     what to write into the first field, after the presses
 /// `SHOT_DRAG`     how far to scroll once the page is up
@@ -155,6 +155,11 @@ void main() {
           await settle();
         }
         for (final words in (_env['SHOT_TAP'] ?? '').split('|').where((one) => one.isNotEmpty)) {
+          if (words == 'back:') {
+            unawaited(auth.navigatorKey.currentState!.maybePop());
+            await settle();
+            continue;
+          }
           await press(
             words.startsWith('key:')
                 ? find.byKey(Key(words.substring(4)))

@@ -26,6 +26,8 @@ import 'package:premier_dashboard/models/analysis.dart';
 import 'package:premier_dashboard/models/metric.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/act.dart';
+import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/explorer_screen.dart';
 import 'package:premier_dashboard/ui/screens/statistics_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -458,19 +460,17 @@ void main() {
       expect(lastPanelCall().queryParameters['direction'], 'desc');
       expect(lastPanelCall().queryParameters['limit'], '50');
 
-      // Choosing a direction and pressing Run asks again, with the new direction. The point
-      // is that the request changed: re-ordering the fifty rows in hand would answer a
-      // different question from "the fifty lowest in everything the filters cover".
-      await tester.tap(find.text('Lowest first'));
+      // Choosing a direction asks again, with the new direction. The point is that the request changed: re-ordering
+      // the fifty rows in hand would answer a different question from "the fifty lowest in everything the filters
+      // cover".
+      await tester.tap(find.byIcon(Signs.tune));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Run'));
+      await tester.tap(find.text('Lowest first'));
       await tester.pumpAndSettle();
 
       expect(lastPanelCall().queryParameters['direction'], 'asc');
 
       await tester.tap(find.text('100 rows'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Run'));
       await tester.pumpAndSettle();
 
       expect(lastPanelCall().queryParameters['limit'], '100');
@@ -508,8 +508,8 @@ void main() {
       expect(find.text('Data Explorer'), findsOneWidget);
       expect(find.text('Pick at least one figure'), findsOneWidget);
 
-      final run = tester.widget<FilledButton>(
-        find.ancestor(of: find.text('Run'), matching: find.byType(FilledButton)),
+      final run = tester.widget<Act>(
+        find.ancestor(of: find.text('Run'), matching: find.byType(Act)),
       );
       expect(run.onPressed, isNull);
 
