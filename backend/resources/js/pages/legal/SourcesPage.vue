@@ -58,6 +58,8 @@ const mayDecide = computed(() => auth.can('legal.approve_rules'));
 
 /* ── What waits, and what nobody can rely on ───────────────────────────────────────────── */
 
+/** Changed texts nobody has decided on, as each source counts its own. */
+const waiting = computed(() => sources.value.reduce((sum, row) => sum + row.undecided_changes, 0));
 const inState = (code) => sources.value.filter((row) => row.health.code === code).length;
 /** What is not read as it should be, each with the way to those in the list. */
 const lines = computed(() => [
@@ -123,7 +125,7 @@ function changed() {
             </div>
             <WatchLanes v-if="inState('not_watched') < sources.length" :sources="sources" />
           </Tile>
-          <ChangeFeed :within="view" :model-value="filters.changes || 'open'" @update:model-value="set({ changes: $event === 'open' ? '' : $event })" />
+          <ChangeFeed :within="view" :waiting="waiting" :model-value="filters.changes || 'open'" @update:model-value="set({ changes: $event === 'open' ? '' : $event })" />
         </TileGrid>
         <StateBlock v-else state="empty" :title="t(viewed ? 'legal.source.noneMatch' : 'legal.source.none')" :body="t(viewed ? 'legal.view.nothing' : known.length > 0 ? 'legal.source.noneBody' : 'legal.source.noPlaceBody')" :retryable="false" />
       </ResourceState>

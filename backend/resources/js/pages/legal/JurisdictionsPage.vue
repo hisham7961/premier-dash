@@ -14,7 +14,7 @@ import BarePlaces from '../../components/legal/law/BarePlaces.vue';
 import DotCount from '../../components/layout/DotCount.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
 import FigureText from '../../components/ui/FigureText.vue';
-import LawSeal from '../../components/legal/law/LawSeal.vue';
+import Seal from '../../components/marks/Seal.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import OpenableName from '../../components/OpenableName.vue';
 import PlaceWord from '../../components/legal/law/PlaceWord.vue';
@@ -130,7 +130,7 @@ const addFirst = () => run(async () => {
           </Tile>
           <Tile v-for="(one, at) in withLaw" :key="one.id" :wide="wideOf(at)" :hue="one.id === fullest ? 'sky' : null" :title="nameOf(one)" :period="said(one.level_name, locale)" :to="addressOf(one)">
             <div class="land" :class="{ 'land--wide': wideOf(at) > 6 }">
-              <LawSeal :held="one.held.in_force" :begun="one.held.in_preparation" :of="one.held.of" :label="isolateFigures(lawOf(one))"><b class="land__held big">{{ n(one.held.in_force) }}</b></LawSeal>
+              <Seal :held="one.held.in_force" :begun="one.held.in_preparation" :of="one.held.of" :label="isolateFigures(lawOf(one))"><b class="land__held big">{{ n(one.held.in_force) }}</b></Seal>
               <div class="land__says">
                 <p class="land__law">{{ isolateFigures(lawOf(one)) }}</p>
                 <PlaceWord :place="one" :is-usual="usual !== null" />
@@ -138,7 +138,7 @@ const addFirst = () => run(async () => {
                 <ul v-if="one.inside.some(isHeld)" class="inside">
                   <li v-for="place in one.inside.filter(isHeld)" :key="place.id">
                     <p><OpenableName :to="addressOf(place)"><bdi>{{ nameOf(place) }}</bdi></OpenableName> <span>{{ said(place.level_name, locale) }}</span></p>
-                    <LawSeal flat :held="place.held.in_force" :begun="place.held.in_preparation" :of="place.held.of" :label="isolateFigures(lawOf(place))" />
+                    <Seal flat :held="place.held.in_force" :begun="place.held.in_preparation" :of="place.held.of" :label="isolateFigures(lawOf(place))" />
                     <p>{{ isolateFigures(lawOf(place)) }}</p>
                     <PlaceWord :place="place" :is-usual="usual !== null" />
                     <p v-if="signedBy(place)">{{ signedBy(place) }}</p>

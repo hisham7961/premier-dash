@@ -13,6 +13,11 @@ use Symfony\Component\Process\Process;
  * Such a file is what most likely breaks the program that opens it, or makes it run without end. So it
  * is started without a shell, in a folder of its own, with none of the settings and keys this process
  * carries, and with no more time and memory than it is given.
+ *
+ * The bound on its memory is put on the program and never on this process: one that has grown past the
+ * bound itself, as a process that has worked for hours may have, could start nothing while it held it.
+ * `prlimit` sets it and becomes the program. Where it is not installed nothing is started, and a scan
+ * is said to be kept and not read.
  */
 final class BoundedProgram
 {
@@ -39,12 +44,16 @@ final class BoundedProgram
      */
     public static function run(array $command, string $folder, float $seconds): ?string
     {
-        $process = new Process($command, $folder, self::environment($folder), timeout: $seconds);
+        $bound = self::find('prlimit');
+        if ($bound === null) {
+            return null;
+        }
+
+        // What this process may have at the most stays what it is: the colon leaves it alone.
+        $process = new Process([$bound, '--as='.self::MEMORY.':', '--', ...$command], $folder, self::environment($folder), timeout: $seconds);
 
         try {
-            self::withLimitedMemory($process->start(...));
-
-            return $process->wait() === 0 ? $process->getOutput() : null;
+            return $process->run() === 0 ? $process->getOutput() : null;
         } catch (ExceptionInterface) {
             return null;
         }
@@ -67,22 +76,5 @@ final class BoundedProgram
             // One page takes one processor. The others are for people who are waiting.
             'OMP_THREAD_LIMIT' => '1',
         ];
-    }
-
-    /** A program keeps the limit it was born with. This process has its own back at once. */
-    private static function withLimitedMemory(callable $start): void
-    {
-        [$soft, $hard] = array_map(
-            static fn (int|string $limit): int => is_int($limit) ? $limit : POSIX_RLIMIT_INFINITY,
-            array_values(posix_getrlimit(POSIX_RLIMIT_AS) ?: ['unlimited', 'unlimited']),
-        );
-
-        posix_setrlimit(POSIX_RLIMIT_AS, self::MEMORY, $hard);
-
-        try {
-            $start();
-        } finally {
-            posix_setrlimit(POSIX_RLIMIT_AS, $soft, $hard);
-        }
     }
 }

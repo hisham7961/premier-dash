@@ -29,7 +29,7 @@ One question, one drawing. Where two stand in a row the first is for a page and 
 | What each brought and how much of it was left | `Twin` |
 | Who went up and who fell over some periods | `Ranks` |
 | Parts of one whole | `Ring` or `Split`; `Hundred` with `parts` for "of every hundred"; `Hills` for four parts of very unlike size; `Treemap` for many |
-| How many, one by one | `DotField` over periods, `Dots` for work, `Hundred` for a share |
+| How many, one by one | `DotField` over periods, `Dots` for work, `Hundred` for a share, `Seal` for how many of a few named things are held, begun or not there (a field of a ring for each, or a row of them in a line of a list) |
 | Is it on plan | `Bullet` for several, `Gauge` / `Dial` for one with a goal cut across, `Units` for one far beyond it, `Laps` where a ring has gone round more than once, `Reaches` for a few shares of a hundred, `TaskArc` where the goal is a set of tasks and each is right, wrong or not judged |
 | Who stands near us | `NearField`, with a band of its own for whoever is not worked out |
 | What it was at each visit, and since when nobody looked | `ValueCourse`, hatched from the last visit to today |

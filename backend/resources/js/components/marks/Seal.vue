@@ -1,13 +1,15 @@
 <script setup>
 /*
- * How many of the subjects the law is looked at under are held for a place: the seal of it, a field of the ring for each subject. What is
- * in force is solid, what is being prepared hatched, what nobody recorded an empty field. `flat` lays the same fields in a row, for a line
- * of a list. The ring is no share of the law: nobody knows how large the law is.
+ * How many of a few named things are held: a seal, one field of the ring for each. What is held is solid, what is begun is hatched,
+ * what is not there is an empty field. `flat` lays the same fields in a row, for a line of a list. The ring is no share of a whole:
+ * it counts the things, so that three of eight is seen as three fields and five places still empty. What stands in the middle is the slot.
+ *
+ *     <Seal :held="3" :begun="1" :of="8" :label="…">3</Seal>        `--seal` is its size, `--hue` its colour, `--rest-ring` the empty fields
  */
 import { computed } from 'vue';
 
 const props = defineProps({
-    /** Of `of` subjects, how many are in force and how many are being prepared. */
+    /** Of `of` things, how many are held and how many are begun. */
     held: { type: Number, required: true },
     begun: { type: Number, default: 0 },
     of: { type: Number, required: true },
@@ -41,8 +43,8 @@ const fields = computed(() => Array.from({ length: props.of }, (_, n) => {
 .seal path.open { stroke-dasharray: 1.6 1.6; }
 .seal path.none { stroke: var(--rest-ring, var(--ring-rest)); }
 .seal__in { position: relative; text-align: center; }
-.row { display: flex; gap: 3px; }
-.row i { flex: 1 1 0; max-inline-size: 14px; block-size: 14px; border-radius: 4px; background: var(--hue, var(--sky-hue)); }
+.row { display: flex; gap: var(--space-1); }
+.row i { flex: 1 1 0; max-inline-size: 14px; block-size: 14px; border-radius: var(--corner-mark); background: var(--hue, var(--sky-hue)); }
 .row i.open { background: none; box-shadow: inset 0 0 0 1.5px var(--hue, var(--sky-hue)); }
 .row i.none { background: var(--rest-ring, var(--ring-rest)); }
 </style>

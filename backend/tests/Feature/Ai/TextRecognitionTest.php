@@ -30,6 +30,7 @@ use App\Models\LegalSourceText;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\Test;
+use Symfony\Component\Process\Process;
 use Tests\Support\KeepsLegalDocuments;
 use Tests\Support\WatchesALegalSource;
 use Tests\TestCase;
@@ -100,6 +101,37 @@ final class TextRecognitionTest extends TestCase
             $started = microtime(true);
             self::assertNull(BoundedProgram::run([(string) BoundedProgram::find('sleep'), '30'], $folder, 0.3));
             self::assertLessThan(10, microtime(true) - $started);
+        });
+    }
+
+    /**
+     * The bound is the program's and never this process's: one that has worked for hours and holds more than a program
+     * may have starts it all the same, and the program still has no more than it may have.
+     */
+    #[Test]
+    public function a_process_that_holds_more_than_a_program_may_have_still_starts_one(): void
+    {
+        $free = preg_match('/^MemAvailable:\s+(\d+) kB/m', (string) @file_get_contents('/proc/meminfo'), $found) === 1 ? (int) $found[1] : 0;
+        if ($free < 5 * 1024 ** 2) {
+            self::markTestSkipped('This machine has not the memory to hold more than a program may have.');
+        }
+
+        // In a process of its own, so that the one running the tests does not keep what is held for a moment.
+        $grown = <<<'PHP'
+            require $argv[1];
+            ini_set('memory_limit', '-1');
+            $held = [];
+            for ($part = 0; $part < 22; $part++) {
+                $held[] = str_repeat('x', 100 * 1024 ** 2);
+            }
+            $run = App\Domain\Ai\Attachments\Recognition\BoundedProgram::run(...);
+            echo json_encode([memory_get_usage() > 2 * 1024 ** 3, $run(['/bin/sh', '-c', 'ulimit -v'], $argv[2], 10)]);
+            PHP;
+
+        TemporaryFolder::during(function (string $folder) use ($grown): void {
+            $told = (new Process([PHP_BINARY, '-r', $grown, base_path('vendor/autoload.php'), $folder]))->mustRun()->getOutput();
+
+            self::assertSame([true, "2097152\n"], json_decode($told, true));
         });
     }
 

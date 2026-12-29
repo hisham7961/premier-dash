@@ -602,7 +602,8 @@ void main() {
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Period').hitTestable(), findsOneWidget);
+      // The days stand first, sorted by what they are, and the first of their headings is in front of the reader.
+      expect(find.text('Until today').hitTestable(), findsOneWidget);
     });
   });
 

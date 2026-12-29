@@ -19,7 +19,7 @@ import FactList from '../../components/legal/FactList.vue';
 import FormsOfPlace from '../../components/legal/law/FormsOfPlace.vue';
 import FigureText from '../../components/ui/FigureText.vue';
 import LawOfPlace from '../../components/legal/law/LawOfPlace.vue';
-import LawSeal from '../../components/legal/law/LawSeal.vue';
+import Seal from '../../components/marks/Seal.vue';
 import NoteLine from '../../components/ui/NoteLine.vue';
 import OpenableName from '../../components/OpenableName.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
@@ -190,9 +190,9 @@ function done(answer) {
               <UiButton v-if="isFree" size="sm" variant="ghost" @click="begin('remove')">{{ t('legal.place.remove') }}</UiButton>
             </template>
             <div class="seal-and-says">
-              <LawSeal class="great" :held="held.summary.in_force" :begun="held.summary.in_preparation" :of="held.summary.of" :label="isolateFigures(scope.join('. '))">
+              <Seal class="great" :held="held.summary.in_force" :begun="held.summary.in_preparation" :of="held.summary.of" :label="isolateFigures(scope.join('. '))">
                 <b class="great__held big"><FigureText :metric="counted(held.summary.in_force)" kind="count" /></b>
-              </LawSeal>
+              </Seal>
               <div class="stands">
                 <p class="support">{{ said(held.support, locale) }}</p>
                 <p class="means">{{ said(held.support.means, locale) }}</p>

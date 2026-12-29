@@ -31,7 +31,7 @@ import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
 import 'package:premier_dashboard/ui/kit/bar.dart' show PlaceKey;
-import 'package:premier_dashboard/ui/kit/kit.dart' show RegisterLine, ScopePick, Signs, StateLine;
+import 'package:premier_dashboard/ui/kit/kit.dart' show RegisterLine, RoundAct, ScopePick, Signs, StateLine;
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -405,7 +405,9 @@ class LegalScreen {
         widget is Text && _plain(widget) == label ||
         widget is ScopePick && widget.label == label ||
         // The bar writes the name of the place that is read, and draws the others by their signs.
-        widget is PlaceKey && widget.place.name == label,
+        widget is PlaceKey && widget.place.name == label ||
+        // A round button is a sign, and says what it does to whoever hears the page or rests on it.
+        widget is RoundAct && widget.says == label,
     description: 'text "$label"',
   );
 

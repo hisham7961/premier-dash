@@ -871,12 +871,13 @@ void main() {
     ) async {
       await openDashboard(tester);
 
-      // A panel card draws either the button to its screen or the sentence saying it has
-      // none, so asking for the button by name is asking which of the two it drew.
+      // A panel's tile has either the round button in its corner that leads to its screen, named for
+      // whoever hears the page, or the sentence saying it has none, so asking for the button by name is
+      // asking which of the two it drew.
       for (final (_, source, heading) in _PanelDashboardClient.panels) {
-        await scrollTo(tester, find.text('Open $heading'));
+        await scrollTo(tester, find.byTooltip('Open $heading'));
         expect(
-          find.text('Open $heading'),
+          find.byTooltip('Open $heading'),
           findsOneWidget,
           reason: '$source has a handset screen and the panel must offer it',
         );
@@ -891,8 +892,12 @@ void main() {
     testWidgets('the data quality panel opens the data quality screen', (tester) async {
       await openDashboard(tester);
 
-      await scrollTo(tester, find.text('Open Data quality'));
-      await tester.tap(find.text('Open Data quality'));
+      await scrollTo(tester, find.byTooltip('Open Data quality'));
+      // It has come into the window at its foot, where the bar of the page floats over it: the reader comes
+      // down a little further, as they would, and presses it where nothing lies over it.
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -220));
+      await settle(tester);
+      await tester.tap(find.byTooltip('Open Data quality'));
       await settle(tester);
 
       expect(find.byType(DataQualityScreen), findsOneWidget);

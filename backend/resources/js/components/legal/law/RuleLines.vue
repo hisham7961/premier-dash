@@ -59,7 +59,7 @@ const usual = computed(() => theUsual(lines.value.map(({ days }) => days)));
 .rules { margin: 0; padding: 0; list-style: none; }
 .rule { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: baseline; gap: var(--space-1) var(--space-5); padding-block: var(--space-3); }
 .rule + .rule { border-block-start: 1px solid var(--line); }
-.rule__is { display: grid; gap: 2px; }
+.rule__is { display: grid; gap: var(--space-1); }
 .rule__name { font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); }
 .rule__kind, .rule__days, .rule__large span { font-size: var(--type-1); color: var(--text-2); }
 .rule p { margin: 0; }

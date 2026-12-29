@@ -53,7 +53,7 @@ import { useI18n } from '../i18n/index.js';
 import { formatDate, formatNumber } from '../lib/format.js';
 import { formatPercent } from '../lib/money.js';
 import { formatDecimal } from '../lib/money.js';
-import { isAvailable } from '../lib/metric.js';
+import { isAvailable, unavailableText } from '../lib/metric.js';
 import { untoldOf } from '../lib/untold.js';
 
 const filters = useFilterStore();

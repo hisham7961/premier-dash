@@ -43,8 +43,8 @@ const aboutIt = ({ version_label: label, effective_from: from, effective_to: to 
           <p>{{ whys.size === 1 && rows.length > 1 ? placeOf(row) : inOneLine([placeOf(row), said(row.why, locale)], locale) }}</p>
           <ul class="pair">
             <li v-for="version in row.versions" :key="version.version_id">
-              <b v-if="version.outcome?.rate" class="pair__rate big">{{ isolateFigures(rateText(version.outcome.rate, locale)) }}</b>
-              <OpenableName class="pair__name" :to="{ name: 'legal.rule', params: { version: version.version_id } }"><bdi>{{ inLocale(version.rule, 'title', locale) }}</bdi></OpenableName>
+              <b v-if="version.outcome?.rate" class="pair__rate big">{{ isolateFigures(rateText(version.outcome.rate, locale)) }}</b>{{ ' ' }}
+              <OpenableName class="pair__name" :to="{ name: 'legal.rule', params: { version: version.version_id } }"><bdi>{{ inLocale(version.rule, 'title', locale) }}</bdi></OpenableName>{{ ' ' }}
               <span class="pair__about">{{ isolateFigures(aboutIt(version)) }}</span>
             </li>
           </ul>

@@ -196,10 +196,11 @@ test('every caller of the intelligence engine sends the tax presentation', async
     assert.deepEqual(offenders, [], 'these ask the engine with the dashboard’s tax flag');
 
     // And the two that were wrong are in the set being checked, so the rule above is not
-    // vacuously true about files that no longer call the engine at all.
+    // vacuously true about files that no longer call the engine at all. The builder of dashboards
+    // asks the engine for what a panel would show before it is kept, and is held to the same rule.
     const asking = files
         .filter(([, source]) => /\bintelligence\.query\(/.test(source))
         .map(([name]) => name);
 
-    assert.deepEqual(asking.sort(), ['../components/CalendarHeatmap.vue', '../components/RankingPanel.vue']);
+    assert.deepEqual(asking.sort(), ['../components/CalendarHeatmap.vue', '../components/RankingPanel.vue', '../pages/DashboardBuilderPage.vue']);
 });

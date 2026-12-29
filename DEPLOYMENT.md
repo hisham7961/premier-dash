@@ -119,6 +119,7 @@ chromium --version
 sudo apt-get install -y --no-install-recommends \
   tesseract-ocr tesseract-ocr-ara poppler-utils
 tesseract --list-langs                  # ara, eng and osd have to be among them
+prlimit --version                       # bounds their memory; part of util-linux, which Debian and Ubuntu always have
 
 composer install --no-dev --optimize-autoloader
 cp .env.example .env && chmod 600 .env && $EDITOR .env

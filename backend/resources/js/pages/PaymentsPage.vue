@@ -88,10 +88,12 @@ const groups = computed(() => WAYS.filter(([way]) => ways.counts.value[way] !== 
     key: way, hue, name: t(`payments.${way}`), held: ways.counts.value[way],
 })));
 const type = computed({ get: () => query.payment_type ?? null, set: (way) => setFilter('payment_type', way) });
-const cash = useResource((signal) => analytics.finance({ ...filters.query, range: 'this_year' }, signal));
+/* This year, as the reader has set the companies, the currency and the taxes: the engine is asked with the presentation of the taxes as well. */
+const thisYear = () => ({ ...filters.analyticsQuery, range: 'this_year' });
+const cash = useResource((signal) => analytics.finance(thisYear(), signal));
 const collected = computed(() => cash.data.value?.data?.cash?.collections ?? null);
 /* The same receipts month by month, from the panel that holds them. A reader who may not see it has the figure alone. */
-const byMonth = useResource((signal) => intelligence.panel('collection_trend', { ...filters.query, range: 'this_year', grain: 'month' }, signal));
+const byMonth = useResource((signal) => intelligence.panel('collection_trend', { ...thisYear(), grain: 'month' }, signal));
 const months = computed(() => [...(byMonth.data.value?.data?.rows ?? [])].filter(({ bucket }) => bucket).sort((a, b) => a.bucket.localeCompare(b.bucket))
     .map(({ bucket, metrics }) => ({ short: shortOf(bucket, 'month', locale.value), value: ['ok', 'estimated'].includes(metrics.collections?.state) ? metrics.collections.value : null })));
 
@@ -197,7 +199,7 @@ onMounted(() => {
     cash.load();
     byMonth.load();
 });
-watch(() => filters.query, () => { ways.load(); cash.load(); byMonth.load(); }, { deep: true });
+watch(() => filters.analyticsQuery, () => { ways.load(); cash.load(); byMonth.load(); }, { deep: true });
 </script>
 
 <template>

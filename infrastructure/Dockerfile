@@ -84,9 +84,12 @@ RUN apk add --no-cache chromium font-noto-arabic ttf-dejavu fontconfig \
 # PDF for it. About 48 MB. Without them the application says of every scan that it is kept and that
 # nothing in it was read, so a language that has gone missing would be noticed by nobody. It fails
 # the build here instead.
-RUN apk add --no-cache tesseract-ocr tesseract-ocr-data-ara tesseract-ocr-data-eng tesseract-ocr-data-osd poppler-utils \
+#
+# `prlimit` (util-linux-misc) starts each of them with a bound on its memory. Without it none of them
+# is started at all, which would look the same as a language gone missing, so it is asked for here too.
+RUN apk add --no-cache tesseract-ocr tesseract-ocr-data-ara tesseract-ocr-data-eng tesseract-ocr-data-osd poppler-utils util-linux-misc \
  && test "$(tesseract --list-langs | grep -cxE 'ara|eng|osd')" = 3 \
- && test -x /usr/bin/pdftoppm && test -x /usr/bin/pdfinfo
+ && test -x /usr/bin/pdftoppm && test -x /usr/bin/pdfinfo && test -x /usr/bin/prlimit
 
 COPY infrastructure/php/opcache.ini /usr/local/etc/php/conf.d/opcache.ini
 COPY infrastructure/php/php.ini /usr/local/etc/php/conf.d/premier.ini

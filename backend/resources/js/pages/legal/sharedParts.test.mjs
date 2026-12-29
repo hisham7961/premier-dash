@@ -36,6 +36,7 @@ const GRIDS = [
     'components/legal/filings/FormSheet.vue',
     'components/legal/filings/LayoutPreview.vue',
     'components/legal/guardrails/PolicyWords.vue',
+    'components/legal/law/LawGrid.vue', // the law on record: a subject a line, a place a column, and the version held where they meet
     'components/legal/risk/RiskGrid.vue',
     'components/legal/scenario/FigureTable.vue',
     'pages/legal/ScenarioComparePage.vue',

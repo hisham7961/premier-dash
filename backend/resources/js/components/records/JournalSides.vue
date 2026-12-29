@@ -4,7 +4,7 @@
  * a bar on one scale, so that it is seen what stands against what. A line of nought belongs to neither and is kept with the debits. Nothing
  * is added up here: the balance under them is the server's.
  *
- *     <JournalSides :lines="ledger.lines" :decimals="3" />
+ *     <JournalSides :lines="ledger.lines" :decimals="places" />
  */
 import { computed } from 'vue';
 import FigureText from '../ui/FigureText.vue';

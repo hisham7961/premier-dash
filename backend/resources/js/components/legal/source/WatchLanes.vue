@@ -39,7 +39,7 @@ const wordOf = (row) => [
 <template>
   <ul class="lanes" :aria-label="t('legal.source.lastRead')">
     <li v-for="row in rows" :key="row.id" :class="`is-${row.health.code}`">
-      <p class="lanes__name"><OpenableName :to="{ name: 'legal.source', params: { source: row.id } }"><bdi>{{ inLocale(row, 'name', locale) }}</bdi></OpenableName><span>{{ placeName(row, locale) }}</span></p>
+      <p class="lanes__name"><OpenableName :to="{ name: 'legal.source', params: { source: row.id } }"><bdi>{{ inLocale(row, 'name', locale) }}</bdi></OpenableName>{{ ' ' }}<span>{{ placeName(row, locale) }}</span></p>
       <span class="lanes__way" aria-hidden="true">
         <i v-if="row.age === null" class="lanes__never hatched" />
         <i v-else class="lanes__age" :style="{ inlineSize: row.reach }" />
@@ -61,7 +61,7 @@ const wordOf = (row) => [
 .lanes__age { inset-inline-end: 0; min-inline-size: 18px; background: var(--sky-fill); }
 .is-overdue .lanes__age, .is-out_of_reach .lanes__age, .is-withdrawn .lanes__age { background: var(--coral-fill); }
 .lanes__never { inset-inline: 0; }
-.lanes__way .lanes__due { inset-block: -5px; inline-size: 3px; border-radius: 2px; background: var(--text); }
+.lanes__way .lanes__due { inset-block: -5px; inline-size: 3px; border-radius: var(--corner-mark); background: var(--text); }
 .lanes__say { font-size: var(--type-1); color: var(--text-2); }
 .is-overdue .lanes__say, .is-out_of_reach .lanes__say, .is-withdrawn .lanes__say { font-weight: var(--weight-name); color: var(--text); }
 @media (max-width: 720px) { .lanes li { grid-template-columns: minmax(0, 1fr) auto; } .lanes__way { grid-row: 2; grid-column: 1 / -1; } }

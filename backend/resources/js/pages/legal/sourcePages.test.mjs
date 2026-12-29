@@ -48,8 +48,9 @@ const list = (answers = {}, options = {}, look = undefined, path = '/legal/sourc
 test('texts that changed and wait for somebody stand above the sources they came from', async () => {
     const text = await list();
 
-    assert.match(text, /Changed texts waiting for a decision\n1\n1 source was read on time\n1 source was not read in time/);
-    assert.match(text, /Example Revenue Office: sales tax law\s*Kuwait, Found on Dec 22, 2026\n1 passage changed, 1 passage added\s*Nobody has read it yet\nNo day given\n1 of your entities\nExample owner, by Dec 29, 2026/);
+    assert.match(text, /Read on time\n1\n1 source was not read in time\n/);
+    assert.match(text, /Changed texts\nChanged texts waiting for a decision 1\nWaiting\nAnnounced\nDecided\n/);
+    assert.match(text, /Example Revenue Office: sales tax law\s*Kuwait, Found on Dec 22, 2026\n1 passage changed, 1 passage added\s*Nobody has read it yet\nApplies from\nNo day given\nConcerns\n1 of your entities\nWith\nExample owner, by Dec 29, 2026/);
     assert.ok(text.indexOf('Nobody has read it yet') < text.indexOf('Its changes go to'));
 });
 
@@ -79,7 +80,7 @@ test('the list of sources and the list of changes each keep their own filter in 
 test('changes announced and not in force are asked for apart from those that wait', async () => {
     const text = await list({ '/legal/changes/forthcoming': { data: [change(said({ state: 'accepted', kind: 'future_effective', decided_by: 'Example owner', decided_at: '2026-12-22T09:00:00+00:00' }))] } }, {}, (page) => page.click('Announced'));
 
-    assert.match(text, /Announced, and not in force yet\nApr 1, 2027/);
+    assert.match(text, /Announced, and not in force yet\nApplies from\nApr 1, 2027/);
     assert.match(text, /Accepted by Example owner on Dec 22, 2026/);
 });
 
@@ -106,7 +107,7 @@ test('approved rules that answer one question differently are both shown, and ne
     const version = (id, rate, title) => ({ rule: { id, key: 'vat.standard', title, title_ar: title }, version_id: id, version_label: `2026.0${id}`, effective_from: '2026-01-01', effective_to: null, outcome: { rate }, trust: null });
     const text = await list({ '/legal/rules/conflicts': { data: [{ why: worded('same_days', 'Both cover the same days.'), jurisdiction: { id: 1, name: 'Kuwait', name_ar: 'الكويت' }, versions: [version(1, '5', 'First example rule'), version(2, '7.5', 'Second example rule')] }] } });
 
-    assert.match(text, /Kuwait, Both cover the same days\.\nFirst example rule\s*2026\.01, From Jan 1, 2026, 5%\nSecond example rule\s*2026\.02, From Jan 1, 2026, 7\.5%/);
+    assert.match(text, /Kuwait, Both cover the same days\.\n5% First example rule 2026\.01, From Jan 1, 2026\n7\.5% Second example rule 2026\.02, From Jan 1, 2026/);
     assert.doesNotMatch(await list(), /Rules that disagree/);
 });
 
@@ -520,7 +521,7 @@ test('in Arabic the three pages are Arabic, with Western digits that stay where 
         assert.doesNotMatch(page.text(), /[٠-٩]|legal\.(source|change)\./);
     };
 
-    assert.match(await list({}, inArabic, sound), /المصادر الرسمية[^]*نصوص تغيّرت وتنتظر قراراً\n1\n/);
+    assert.match(await list({}, inArabic, sound), /المصادر الرسمية[^]*نصوص تغيّرت وتنتظر قراراً 1\n/);
     assert.match(await one(undefined, {}, inArabic, sound), /قراءته\nقُرئ في موعده/);
     assert.match(await opened(wholeChange(said()), {}, inArabic, sound), /ما الذي تغيّر[^]*حُذف: 5\nأُضيف: 7/);
 });
