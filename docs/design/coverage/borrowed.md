@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The design is the Control Room alone
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 230 | 795 | 236 |
+| Ruled paper (`paper`) | 230 | 802 | 237 |
 | A flow in bands (`flow`) | 35 | 338 | 84 |
 | A heading that states the finding (`finding`) | 30 | 63 | 21 |
-| Any of the three | 295 | 944 of 3277 | 285 |
+| Any of the three | 295 | 951 of 3278 | 286 |
 
 ## Where mending reaches furthest
 
@@ -25,8 +25,8 @@ A place in a shared part goes from every surface at once.
 - flow, `components/charts/Network.vue:119`: a shape with edges that curve (44 lines)
 - flow, `lib/pieces.js:70`: a shape with edges that curve (38 lines)
 - flow, `lib/pieces.js:92`: a shape with edges that curve (38 lines)
+- paper, `components/layout/StoryPart.vue:35`: .part--open::before lies on ruled paper (35 lines)
 - flow, `components/current/Rose.vue:28`: a shape with edges that curve (30 lines)
-- paper, `components/layout/StoryPart.vue:35`: .part--open::before lies on ruled paper (28 lines)
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
 - paper, `components/workforce/arrange/RoomSetsPart.vue:62`: li + li has a line of its own (24 lines)
 - paper, `screens/legal/audit_pieces.dart:323`: a line over each row (23 lines)
@@ -381,7 +381,7 @@ Built of the new parts, and not finished:
 
 And 126 that wait for their redesign.
 
-## AI workforce and virtual office (74 of 250 lines)
+## AI workforce and virtual office (76 of 250 lines)
 
 Built of the new parts, and not finished:
 
@@ -393,7 +393,7 @@ Built of the new parts, and not finished:
 - `web:workforce.lessons`: paper ×1; first components/layout/StoryPart.vue:35
 - `web:workforce.approvals`: paper ×1; first components/layout/NeedsYou.vue:98
 
-And 67 that wait for their redesign.
+And 69 that wait for their redesign.
 
 ## Enterprise center (V7) (68 of 228 lines)
 
@@ -451,7 +451,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (185 of 1245 lines)
+## Between the centers (190 of 1246 lines)
 
 Built of the new parts, and not finished:
 
@@ -503,6 +503,7 @@ Built of the new parts, and not finished:
 - `part:workforce/academy/LessonTold`: paper ×1; first components/layout/StoryPart.vue:35
 - `part:workforce/ops/HealthOf`: paper ×1; first components/layout/LeadArea.vue:132
 - `part:workforce/ops/ThisTower`: paper ×2; first components/layout/LeadArea.vue:132
+- `part:workforce/studio/StepsBoard`: paper ×1; first components/layout/StoryPart.vue:35
 - `part:workforce/work/YoursPart`: paper ×1; first components/layout/NeedsYou.vue:98
 - `phonepart:Ages`: flow ×2; first kit/draw/drawing.dart:495
 - `phonepart:AnalysisRanking`: flow ×2; first kit/draw/drawing.dart:495
@@ -517,4 +518,4 @@ Built of the new parts, and not finished:
 - `phonepart:ProgressBar`: flow ×2; first kit/draw/drawing.dart:495
 - `phonepart:RankingPanel`: flow ×2; first kit/draw/drawing.dart:495
 
-And 124 that wait for their redesign.
+And 128 that wait for their redesign.
