@@ -22,6 +22,11 @@
       "part:legal/scenario/ScenarioPayments": "The scenario's payments with what this statement counts of each",
       "part:legal/tax/TaxPayments": "What a return says and what the rules work out are two figures and never one",
       "part:planning/PlannedCash": "What waits for approval is on the signal; with nothing planned it is one line over the width"
+    },
+    "judged": {
+      "by": "judge-df0",
+      "on": "2026-12-29",
+      "words": "The lowest balance leads with its day and the course drawn under it, what goes out most in coral, what is planned beside it. A tax that is estimated is hatched and says so, one that is not available says why. Ninety days and the confirmed alone were pressed and wait as a skeleton; the form for planned money opens."
     }
   },
   "web:payments": {
@@ -38,6 +43,11 @@
     },
     "with": {
       "filter:PaymentsPage": "Search, direction, state and order in one bar, with transfers behind a switch"
+    },
+    "judged": {
+      "by": "judge-df0",
+      "on": "2026-12-29",
+      "words": "What was collected leads and the payments read as lines that open their own page. The lens of money with no home was pressed, and a search that fits nothing says so and lets everything in again."
     }
   },
   "web:payment": {
@@ -52,6 +62,11 @@
       "by": "df0",
       "on": "2026-12-29"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-df0",
+      "on": "2026-12-29",
+      "words": "The amount stands on its colour with the way from receipt to what it settled; seen on 699 here and 721 in the proof, both languages, desk and phone."
+    }
   }
 }

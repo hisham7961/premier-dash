@@ -235,7 +235,8 @@ const ends = computed(() => {
     const low = way.reduce((found, one) => (Number(one.value) < Number(found.value) ? one : found));
     const say = (one) => formatDecimal(String(one.value), { compact: true, decimals: 0, locale: locale.value });
 
-    return [{ key: 'low', name: t('current.lowest'), say: say(low) }, { key: 'last', name: t('current.closing'), say: say(way.at(-1)) }];
+    // Where the lowest day is the last one, it is one figure and is said once.
+    return [{ key: 'low', name: t('current.lowest'), say: say(low) }, ...(low === way.at(-1) ? [] : [{ key: 'last', name: t('current.closing'), say: say(way.at(-1)) }])];
 });
 
 /*

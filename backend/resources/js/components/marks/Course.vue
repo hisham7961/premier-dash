@@ -35,6 +35,8 @@ const told = computed(() => {
 
     return { words, w, px, py, left: Math.min(width.value - w, Math.max(0, px - w / 2)), top: py > props.height - 84 ? py - 52 : py + 12, name: props.points[at.value].name };
 });
+/** A step whose name would lie under the plate of the day that is told is drawn without it. */
+const isClear = (v) => !told.value || told.value.left + told.value.w < width.value - 46 || y(v) - 18 > told.value.top + 41 || y(v) < told.value.top;
 const said = computed(() => `${props.label}: ${props.points[0]?.name} ${full(props.points[0]?.value)}، ${props.points[lowest.value]?.name} ${full(low.value)}`);
 </script>
 
@@ -43,9 +45,9 @@ const said = computed(() => `${props.label}: ${props.points[0]?.name} ${full(pro
     <svg :width="width" :height="height" role="img" tabindex="0" :aria-label="said" v-on="on">
       <defs><pattern :id="id" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.4" height="7" class="course__hatch" /></pattern></defs>
       <path :d="`${steps}V${y(0)}H${x(0)}Z`" :fill="`url(#${id})`" class="course__ground" />
-      <g v-for="v in marks" :key="v"><line x1="0" :x2="width" :y1="y(v)" :y2="y(v)" class="course__step" /><text :x="width" :y="y(v) - 5" class="course__nought course__name--end">{{ short(v) }}</text></g>
+      <g v-for="v in marks" :key="v"><line x1="0" :x2="width" :y1="y(v)" :y2="y(v)" class="course__step" /><text v-if="isClear(v)" :x="width" :y="y(v) - 5" class="course__nought course__name--end">{{ short(v) }}</text></g>
       <line x1="0" :x2="width" :y1="y(0)" :y2="y(0)" class="course__floor" />
-      <text :x="width" :y="y(0) - 6" class="course__nought course__name--end">0</text>
+      <text v-if="isClear(0)" :x="width" :y="y(0) - 6" class="course__nought course__name--end">0</text>
       <path :d="steps" class="course__line" />
       <circle :cx="x(0)" :cy="y(values[0])" r="8" class="course__today" />
       <g v-if="told"><circle :cx="told.px" :cy="told.py" r="6" class="course__point" /><rect :x="told.left" :y="told.top" :width="told.w" height="41" rx="14" class="course__plate" /><text :x="told.left + told.w / 2" :y="told.top + 17" class="course__figure">{{ told.words }}</text><text :x="told.left + told.w / 2" :y="told.top + 33" class="course__when">{{ told.name }}</text></g>
