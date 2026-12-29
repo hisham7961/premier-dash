@@ -249,8 +249,8 @@ class LedgerView extends StatelessWidget {
               ),
             ),
           ),
+          // An entry keeps its own room over and under it: that parts one from the next, and no line.
           for (final entry in account.entries) ...[
-            const Divider(),
             _Entry(
               entry,
               names: names,
