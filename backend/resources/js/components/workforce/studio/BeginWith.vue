@@ -4,6 +4,7 @@
  * nothing. The five ways stand beside whom each of them offers, and the chosen one says what comes along with it.
  */
 import { computed, ref } from 'vue';
+import Colleague from './Colleague.vue';
 import LegalDialog from '../../legal/LegalDialog.vue';
 import RoleChoice from './RoleChoice.vue';
 import Piece from '../../layout/Piece.vue';
@@ -48,6 +49,8 @@ function role(one) {
         };
     });
 }
+/** What somebody has who is begun from nothing. */
+const NOTHING = { skills: [], permissions: [], schedules: [] };
 </script>
 
 <template>
@@ -73,7 +76,7 @@ function role(one) {
     <WorkforceRegion v-else-if="way === 'shared'" quiet :title="word('ways.shared')" :resource="shared" :is-empty="(answer) => answer.data.length === 0" :empty="word('nobodyShared')">
       <ul class="with__all"><li v-for="one in shared.data.value.data" :key="one.id"><button type="button" @click="$emit('choose', { from: `shared:${one.id}` })"><WhoLine :who="whoIs(one)" plain /></button></li></ul>
     </WorkforceRegion>
-    <UiButton v-else variant="primary" @click="$emit('choose', { from: 'own' })">{{ word('beginBlank') }}</UiButton>
+    <Colleague v-else class="with__nobody" :who="{ being: 'ai' }" :terms="NOTHING"><UiButton variant="signal" @click="$emit('choose', { from: 'own' })">{{ word('beginBlank') }}</UiButton></Colleague>
     <LegalDialog :dialog="dialog" />
   </section>
 </template>
@@ -92,7 +95,7 @@ function role(one) {
 .with__way:hover { background: var(--up); }
 .with__way--on, .with__way--on:hover { background: var(--lime); }
 .with__way:has(:focus-visible) { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
-.with > :deep(.btn) { justify-self: start; }
+.with__nobody { max-inline-size: 30rem; } .with__nobody :deep(.btn) { justify-self: start; }
 .with__all { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: var(--space-1) var(--space-3); list-style: none; margin: 0; padding: 0; }
 .with__all button { display: grid; gap: var(--space-1); width: 100%; padding: var(--space-3); border: 0; border-radius: var(--corner-inner); background: none; color: var(--text); font: inherit; line-height: var(--leading-body); text-align: start; cursor: pointer; }
 .with__all button:hover { background: var(--up); }
