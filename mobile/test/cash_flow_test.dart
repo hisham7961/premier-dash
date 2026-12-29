@@ -24,7 +24,7 @@ import 'package:premier_dashboard/models/metric.dart';
 import 'package:premier_dashboard/models/planning.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
-import 'package:premier_dashboard/ui/kit/kit.dart' show Finger;
+import 'package:premier_dashboard/ui/kit/kit.dart' show Finger, Signs;
 import 'package:premier_dashboard/ui/screens/cash_flow_screen.dart';
 import 'package:premier_dashboard/ui/widgets/metrics.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -230,6 +230,14 @@ void main() {
       }
     }
 
+    Future<void> press(WidgetTester tester, Finder what) async {
+      await tester.tap(what);
+      await tester.pumpAndSettle();
+    }
+
+    /// What the statement is worked out by stands in one line, and opens a sheet with all of it.
+    Future<void> openWays(WidgetTester tester) => press(tester, find.byIcon(Signs.tune));
+
     testWidgets('leads on the lowest balance, not the closing one', (tester) async {
       await start();
       await open(tester);
@@ -241,10 +249,18 @@ void main() {
       expect(find.textContaining('First below zero on'), findsOneWidget);
     });
 
-    testWidgets('prints what the statement cannot see before the chart', (tester) async {
+    testWidgets('says what the statement cannot see before its periods, one press away', (
+      tester,
+    ) async {
       await start();
       await open(tester);
 
+      final line = find.text('What these balances leave out');
+      expect(
+        tester.getTopLeft(line).dy,
+        lessThan(tester.getTopLeft(find.text('Closing balance by bucket')).dy),
+      );
+      await press(tester, line);
       expect(find.textContaining('contains no forecast of sales'), findsOneWidget);
       // And that a closing balance here is not the bank's.
       expect(find.text('Closing with assumptions'), findsOneWidget);
@@ -254,8 +270,8 @@ void main() {
       await start();
       await open(tester);
 
-      await tester.tap(find.text('60 days'));
-      await tester.pumpAndSettle();
+      await openWays(tester);
+      await press(tester, find.text('60 days'));
 
       final asked = client.asked.where((u) => u.path.endsWith('/cash-flow')).toList();
       expect(asked, isNotEmpty);
@@ -268,6 +284,7 @@ void main() {
       // scenarios and never said what any of them meant.
       await start(basis: 'expected');
       await open(tester);
+      await openWays(tester);
 
       expect(find.text('optimistic'), findsOneWidget);
       expect(find.text('conservative'), findsOneWidget);
@@ -281,6 +298,7 @@ void main() {
       // identical sets of figures are a confident claim about a range nobody measured.
       await start(basis: 'confirmed');
       await open(tester);
+      await openWays(tester);
 
       expect(find.text('optimistic'), findsNothing);
       expect(find.text('conservative'), findsNothing);

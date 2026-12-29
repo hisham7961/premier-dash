@@ -6,12 +6,13 @@
 ///     SHOT_PAGES='tab:0,tab:2,/legal/closing/2' SHOT_CORNERS=ar-dark-390,en-light-1024 \
 ///     flutter test --update-goldens test/live_pages.dart
 ///
-/// `SHOT_PAGES`    `tab:0` is a place of the bar, `menu:words` a row of the menu, `start:signedOut` a stage of
+/// `SHOT_PAGES`    `tab:0` is a place of the bar, `menu:words` a row of the menu by its words or their key, `start:signedOut` a stage of
 ///                 the way in, anything that starts with a slash an address
 /// `SHOT_CORNERS`  language, theme and width, and a text size where it is not 1: `ar-dark-390-1.5`
 /// `SHOT_AS`       whose token, `owner` unless said otherwise
 /// `SHOT_HEIGHT`   844 unless said otherwise; a taller one shows more of the page
-/// `SHOT_TAP`      texts to press once the page is up, separated by `|`; one that starts with `key:` is a key
+/// `SHOT_TAP`      texts to press once the page is up, separated by `|`; one that starts with `key:` is a key, and
+///                 one like `nav.finance` is what the dictionaries say under it
 /// `SHOT_TYPE`     what to write into the first field, after the presses
 /// `SHOT_DRAG`     how far to scroll once the page is up
 /// `SHOT_RANGE`    the days the figures are of, `last_30_days` unless said otherwise
@@ -121,6 +122,10 @@ void main() {
           }
         }
 
+        /// Words as they are, or those of a key of the dictionaries, so that one list of pages serves both languages.
+        String say(String words) =>
+            RegExp(r'^[a-zA-Z]+\.[\w.]+$').hasMatch(words) ? Strings(Locale(locale))(words) : words;
+
         Future<void> press(Finder what) async {
           if (what.evaluate().isEmpty) fail('nothing to press: $what');
           final here = what.hitTestable();
@@ -137,7 +142,7 @@ void main() {
           if (at > 0) await press(find.byType(PlaceKey).at(at));
         } else if (name.startsWith('menu:')) {
           await press(find.byType(PlaceKey).last);
-          await press(find.text(name.substring(5)));
+          await press(find.text(say(name.substring(5))));
         } else if (name.startsWith('/')) {
           final follow = followNotice(
             auth.navigatorKey.currentContext!,
@@ -155,9 +160,9 @@ void main() {
                 ? find.byKey(Key(words.substring(4)))
                 : words.startsWith('tip:')
                 ? find.byWidgetPredicate(
-                    (one) => one is Tooltip && one.message == words.substring(4),
+                    (one) => one is Tooltip && one.message == say(words.substring(4)),
                   )
-                : find.textContaining(words),
+                : find.textContaining(say(words)),
           );
         }
         if (_env['SHOT_TYPE'] case final words? when words.isNotEmpty) {

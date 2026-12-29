@@ -156,21 +156,16 @@ void main() {
     expect(page.says('Counted here: 2 of 3'), isTrue);
     // Said of the scenario and beside it, not among what the statement cannot see.
     expect(page.times('The scenario you added is a supposition.'), 1);
+    await page.tap('What these balances leave out');
     expect(page.says('No sales are forecast.'), isTrue);
 
     await page.tap('What it would cost, and when');
     expect(
-      page.reads(['Customs duty', '9,250.00 AED', '5 Feb 2027', 'Counted as', '757.026 KWD']),
+      page.reads(['Customs duty', '5 Feb 2027', '9,250.00 AED', 'Counted as', '757.026 KWD']),
       isTrue,
     );
     expect(
-      page.reads([
-        'Employer contributions',
-        '85,560.00 AED',
-        'No date',
-        'Counted as',
-        'Not counted',
-      ]),
+      page.reads(['Employer contributions', 'No date', '85,560.00 AED', 'Not counted']),
       isTrue,
     );
     expect(page.says('Employer contributions: They are paid through the year'), isTrue);
@@ -204,7 +199,7 @@ void main() {
       }),
     );
     await page.tap('What it would cost, and when');
-    expect(page.reads(['Customs duty', '757.026 KWD', '5 Feb 2027']), isTrue);
+    expect(page.reads(['Customs duty', '5 Feb 2027', '757.026 KWD']), isTrue);
     expect(page.says('Counted as'), isFalse);
     expect(page.says('Counted here'), isFalse);
     expect(page.says('exchange rates'), isFalse);
