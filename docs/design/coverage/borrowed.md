@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The design is the Control Room alone
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 230 | 802 | 237 |
+| Ruled paper (`paper`) | 221 | 800 | 236 |
 | A flow in bands (`flow`) | 35 | 338 | 84 |
 | A heading that states the finding (`finding`) | 30 | 63 | 21 |
-| Any of the three | 295 | 951 of 3278 | 286 |
+| Any of the three | 286 | 949 of 3278 | 285 |
 
 ## Where mending reaches furthest
 
@@ -106,11 +106,11 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/admin/SyncPage.vue:457`: "Data sets are failing for one reason" (1 lines)
 - finding, `pages/admin/ThresholdsPage.vue:203`: "The order they are asked in" (1 lines)
 - finding, `pages/legal/OnboardingStepsPage.vue:130`: "Part {n} of {all}" (1 lines)
-- finding, `pages/legal/PricingFilesPage.vue:64`: "Files nobody has approved" (1 lines)
+- finding, `pages/legal/PricingFilesPage.vue:65`: "Files nobody has approved" (1 lines)
 - finding, `pages/legal/RisksPage.vue:211`: "Only one of these can be charged" (1 lines)
 - finding, `pages/legal/TaxMattersPage.vue:101`: "A record is missing" (1 lines)
-- finding, `pages/legal/TaxReconciliationPage.vue:142`: "Tax on purchases, by what it was declared to be" (1 lines)
-- finding, `pages/legal/TaxWithholdingPage.vue:131`: "Tax to hold back" (1 lines)
+- finding, `pages/legal/TaxReconciliationPage.vue:143`: "Tax on purchases, by what it was declared to be" (1 lines)
+- finding, `pages/legal/TaxWithholdingPage.vue:134`: "Tax to hold back" (1 lines)
 - finding, `pages/strategy/presence/ChannelsPage.vue:53`: "A channel nobody can open" (17 lines)
 - finding, `pages/strategy/presence/ReputationPage.vue:61`: "Pages by the month they were found" (18 lines)
 - finding, `pages/workforce/academy/AcademyEmployeePage.vue:90`: "The test has begun" (20 lines)
@@ -293,30 +293,30 @@ And 2 that wait for their redesign.
 
 36 that wait for their redesign.
 
-## Legal and compliance (279 of 786 lines)
+## Legal and compliance (277 of 786 lines)
 
 Built of the new parts, and not finished:
 
-- `web:legal.taxWorking`: paper ×3; first components/layout/LeadArea.vue:132
+- `web:legal.taxWorking`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:legal.review`: paper ×1; first components/layout/SheetPart.vue:37
 - `web:legal.officerRun`: paper ×1; first components/layout/SheetPart.vue:37
 - `web:legal.related-party`: paper ×1; first components/legal/crossBorder/PairRows.vue:75
-- `web:legal.pricing-file`: paper ×3; first pages/legal/PricingFilePage.vue:191
+- `web:legal.pricing-file`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:legal.filing.report`: paper ×2; first components/layout/LeadArea.vue:132
-- `web:legal.taxReconciliation`: finding ×1, paper ×3; first pages/legal/TaxReconciliationPage.vue:142
-- `web:legal.taxWorkings`: paper ×3; first components/layout/LeadArea.vue:132
-- `web:legal.taxAlternatives`: paper ×2; first pages/legal/TaxAlternativesPage.vue:125
-- `web:legal.withholding`: finding ×1, paper ×1; first pages/legal/TaxWithholdingPage.vue:131
+- `web:legal.taxReconciliation`: finding ×1, paper ×3; first pages/legal/TaxReconciliationPage.vue:143
+- `web:legal.taxWorkings`: paper ×2; first components/layout/LeadArea.vue:132
+- `web:legal.taxAlternatives`: paper ×1; first components/layout/LeadArea.vue:132
+- `web:legal.withholding`: finding ×1, paper ×1; first pages/legal/TaxWithholdingPage.vue:134
 - `web:legal.taxStanding`: paper ×1; first components/layout/LeadArea.vue:132
-- `web:legal.taxMatters`: paper ×2, finding ×1; first pages/legal/TaxMattersPage.vue:160
+- `web:legal.taxMatters`: finding ×1, paper ×1; first pages/legal/TaxMattersPage.vue:101
 - `web:legal.outside`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:legal.supply-kinds`: paper ×2; first components/layout/LeadArea.vue:132
-- `web:legal.transfer-pricing`: finding ×1, paper ×2; first pages/legal/PricingFilesPage.vue:64
+- `web:legal.transfer-pricing`: finding ×1, paper ×2; first pages/legal/PricingFilesPage.vue:65
 - `web:legal.entities-compared`: paper ×3; first components/legal/crossBorder/EntityColumns.vue:73
-- `web:legal.treaties`: paper ×3; first components/layout/LeadArea.vue:132
-- `web:legal.filing.reports`: paper ×3; first components/layout/LeadArea.vue:132
+- `web:legal.treaties`: paper ×2; first components/layout/LeadArea.vue:132
+- `web:legal.filing.reports`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:legal.filing.adjustments`: paper ×2; first components/layout/LeadArea.vue:132
-- `web:legal.filing.connections`: paper ×3; first pages/legal/FilingConnectionsPage.vue:174
+- `web:legal.filing.connections`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:legal.entity-day`: paper ×1; first pages/legal/EntityDayPage.vue:263
 - `web:legal.redacted-copy`: paper ×1; first pages/legal/RedactedCopyPage.vue:214
 - `web:legal.onboarding.steps`: finding ×1, paper ×2; first pages/legal/OnboardingStepsPage.vue:130
@@ -339,13 +339,12 @@ Built of the new parts, and not finished:
 - `web:legal.entities`: paper ×1; first components/layout/LeadArea.vue:132
 - `web:legal.onboarding`: paper ×1; first components/legal/entity/AlikeCompanies.vue:48
 - `web:legal.risks`: finding ×1, paper ×2; first pages/legal/RisksPage.vue:211
-- `web:legal.thresholds`: paper ×2; first pages/legal/ThresholdsPage.vue:266
+- `web:legal.thresholds`: paper ×1; first components/layout/LeadArea.vue:132
 - `web:legal.correspondence`: paper ×1; first components/legal/letters/MailboxPanel.vue:84
 - `web:legal.filings`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:legal.overview`: paper ×2; first components/legal/tower/Waits.vue:52
 - `dialog:legal.filing.published.removeFile`: paper ×1; first components/layout/SheetPart.vue:37
 - `dialog:legal.filing.published.addFiles`: paper ×1; first components/layout/SheetPart.vue:37
-- `steps:WorkingBody`: paper ×1; first components/legal/tax/WorkingBody.vue:71
 - `part:legal/filings/PublishedFiles`: paper ×1; first components/layout/SheetPart.vue:37
 - `part:legal/filings/PublishedLibrary`: paper ×2; first components/layout/LeadArea.vue:132
 - `part:legal/filings/PublishedStanding`: paper ×1; first components/layout/LeadArea.vue:132
@@ -360,7 +359,7 @@ Built of the new parts, and not finished:
 - `phonepart:legal/PagedList`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonepart:PagedRows`: paper ×1; first screens/legal/searched_list.dart:678
 
-And 217 that wait for their redesign.
+And 216 that wait for their redesign.
 
 ## Strategy (138 of 286 lines)
 
