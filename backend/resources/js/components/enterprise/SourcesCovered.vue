@@ -65,9 +65,8 @@ const groups = computed(() => {
 
 <style scoped>
 .sources, .source__names { margin: 0; padding: 0; list-style: none; }
-.source { padding-block: var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); }
+.source { padding-block: var(--space-5) 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .source:first-child { padding-block-start: 0; }
-.source + .source { border-block-start: 1px solid var(--border); }
 .source p { margin: 0; }
 .source__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); color: var(--text-2); }
 .source__head b { font-weight: var(--weight-figure); color: var(--text); }
