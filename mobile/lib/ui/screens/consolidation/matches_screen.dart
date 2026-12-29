@@ -17,14 +17,12 @@ import '../../../models/consolidation.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
-import '../../widgets/choice_menu.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import '../legal/act_sheet.dart';
-import '../legal/compliance_pieces.dart' show FactRow, StateChip;
 import '../legal/market_pieces.dart' show openAndReturn;
-import '../legal/paper_pieces.dart' show LinkText, PanelRow, ReachBar, RecordAct, RecordHead;
+import '../legal/paper_pieces.dart' show ReachBar, RecordAct;
 import '../legal/searched_list.dart' show NarrowedBy;
 import 'alone_documents.dart';
 import 'group_contacts.dart';
@@ -118,7 +116,7 @@ class _GroupMatchesScreenState extends State<GroupMatchesScreen> {
   });
 
   Future<void> _done(Object? words) async {
-    if (words case final String said) sayDone(context, said);
+    if (words case final String said) toast(context, said);
     setState(() => _chosen = null);
     await _page.currentState?.refresh();
   }
@@ -295,7 +293,7 @@ class _GroupMatchesScreenState extends State<GroupMatchesScreen> {
             liveRegion: true,
             child: ProseText(
               strings.plural('consolidation.matches.ticked', chosen.length),
-              style: Theme.of(context).textTheme.titleMedium,
+              style: context.type.titleMedium,
             ),
           ),
           GroupActs([
@@ -321,84 +319,137 @@ class _GroupMatchesScreenState extends State<GroupMatchesScreen> {
   List<Widget> _one(GroupDesk desk, int match) => [
     GroupRecord(
       load: () => desk.repository.match(match),
-      rows: 3,
       regions: (context, answer) => [
-        LinkText(
-          _word('showAll'),
-          onTap: () => openAndReturn(context, GroupMatchesScreen(desk: desk)),
-        ),
         if (_left.isNotEmpty) RefusalNote(_left),
-        Card(clipBehavior: Clip.antiAlias, child: _pair(desk, answer, alone: true)),
+        Tile(
+          rank: Rank.lead,
+          child: Builder(builder: (context) => _whole(desk, answer, says: true)),
+        ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Act(
+            _word('showAll'),
+            after: Signs.onward,
+            onPressed: () => openAndReturn(context, GroupMatchesScreen(desk: desk)),
+          ),
+        ),
       ],
     ),
   ];
+
+  /// The lists of the page, each with how many are in it.
+  Widget _states() => Segments<String>(
+    choices: [
+      for (final state in _lists)
+        (
+          state,
+          switch (state == _contacts ? _waiting : _counts[state]) {
+            final many? => _word('counted', {
+              'what': _word('states.$state'),
+              'n': isolated(formatsOf(context).count(countOf(many))),
+            }),
+            null => _word('states.$state'),
+          },
+        ),
+    ],
+    chosen: _state,
+    onChoose: _show,
+  );
 
   List<Widget> _all(GroupDesk desk) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
 
     return [
-      RecordHead(title: desk.nameIn(strings), lines: [_word('subtitle')]),
-      if (desk.prepares) GroupActs([_finding], fill: true, done: _found),
-      ChoiceMenu<String>(
-        label: _word('state'),
-        value: _state,
-        choices: [
-          for (final state in _lists)
-            (
-              state,
-              switch (state == _contacts ? _waiting : _counts[state]) {
-                final many? => _word('counted', {
-                  'what': _word('states.$state'),
-                  'n': isolated(formats.count(countOf(many))),
-                }),
-                null => _word('states.$state'),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          GroupLead(
+            name: _counts['candidate'] == null
+                ? _word('between')
+                : strings.plural('consolidation.overview.matches', countOf(_counts['candidate'])),
+            about: desk.nameIn(strings),
+            reading: _word('subtitle'),
+            under: [
+              if (desk.prepares) GroupActs([_finding], fill: true, done: _found),
+            ],
+          ),
+          _states(),
+          if (_state != _contacts)
+            NarrowedBy(
+              said: {
+                for (final MapEntry(key: name, :value) in _narrowed.entries)
+                  name: const {'from', 'to'}.contains(name)
+                      ? '${_word(name)} ${isolated(formats.date(value))}'
+                      : companyChoices(
+                              strings,
+                              desk.companies,
+                            ).where((choice) => choice.$1 == value).firstOrNull?.$2 ??
+                            _word('company'),
               },
+              onMore: () => _narrowIt(desk),
+              onDrop: (name) => _narrow({..._narrowed, name: ''}),
             ),
+          if (_left.isNotEmpty) RefusalNote(_left),
         ],
-        onChanged: (state) => _show(state ?? _state),
       ),
-      if (_state != _contacts)
-        NarrowedBy(
-          said: {
-            for (final MapEntry(key: name, :value) in _narrowed.entries)
-              name: const {'from', 'to'}.contains(name)
-                  ? '${_word(name)} ${isolated(formats.date(value))}'
-                  : companyChoices(
-                          strings,
-                          desk.companies,
-                        ).where((choice) => choice.$1 == value).firstOrNull?.$2 ??
-                        _word('company'),
-          },
-          onMore: () => _narrowIt(desk),
-          onDrop: (name) => _narrow({..._narrowed, name: ''}),
-        ),
-      if (_left.isNotEmpty) RefusalNote(_left),
       if (_state == _alone)
-        LoneDocuments(
-          key: ValueKey(_span),
-          desk,
-          span: _span,
-          company: _narrowed['company_id'],
-          onPaired: () => _show('candidate'),
+        Aside(
+          LoneDocuments(
+            key: ValueKey(_span),
+            desk,
+            span: _span,
+            company: _narrowed['company_id'],
+            onPaired: () => _show('candidate'),
+          ),
         )
       else if (_state == _contacts)
-        GroupContacts(desk, load: _askContacts)
+        Aside(GroupContacts(desk, load: _askContacts))
       else
-        AsyncSection<Json>(
-          key: ValueKey('$_state $_narrowed'),
-          load: () => _ask(1),
-          rows: 4,
-          builder: (context, answer) => PagedCard(
+        Aside(
+          AsyncSection<Json>(
+            key: ValueKey('$_state $_narrowed'),
+            load: () => _ask(1),
+            shape: Shape.rows(4),
+            builder: (context, answer) => _pairs(desk, answer),
+          ),
+        ),
+    ];
+  }
+
+  /// The first that waits is read whole and answered where it stands. The others are a line each, and open there.
+  Widget _pairs(GroupDesk desk, Json answer) {
+    final all = rowsOf(answer['data']);
+    final isChoosing = _chosen != null;
+    final first = isChoosing || _state != 'candidate' ? null : all.firstOrNull;
+    final isAlone =
+        first != null && all.length == 1 && countOf(mapOf(answer['meta'])['last_page']) < 2;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        if (first != null)
+          Tile(
+            rank: desk.prepares ? Rank.signal : Rank.usual,
+            child: Builder(builder: (context) => _whole(desk, first)),
+          ),
+        if (!isAlone)
+          PagedCard(
             title: _word('states.$_state'),
             head: [?_choosing(desk)],
             first: answer,
             page: _ask,
-            row: (match) => _pair(desk, match),
+            row: (match) => first != null && match['id'] == first['id']
+                ? const SizedBox.shrink()
+                : isChoosing
+                ? _toChoose(match)
+                : _folded(desk, match, isOpen: all.length == 1),
             empty: _word('none.$_state'),
           ),
-        ),
-    ];
+      ],
+    );
   }
 
   /// The way into choosing several, everything on the page at once, and the way out again.
@@ -409,117 +460,165 @@ class _GroupMatchesScreenState extends State<GroupMatchesScreen> {
         if (match['digest'] != null) idOf(match['id']),
     };
     if (!desk.prepares || _state != 'candidate' || whole.length < 2) return null;
-    final strings = Strings.of(context);
 
-    return Wrap(
-      spacing: 8,
-      children: [
-        if (_chosen == null)
-          TextButton(
-            onPressed: () => setState(() => _chosen = const {}),
-            child: Text(_word('choose')),
-          )
-        else ...[
-          TextButton(
-            onPressed: () => setState(() => _chosen = whole),
-            child: Text(_word('chooseAll')),
-          ),
-          TextButton(
-            onPressed: () => setState(() => _chosen = null),
-            child: Text(strings('app.cancel')),
-          ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.two),
+      child: Wrap(
+        spacing: Space.two,
+        runSpacing: Space.two,
+        children: [
+          if (_chosen == null)
+            Act(_word('choose'), onPressed: () => setState(() => _chosen = const {}))
+          else ...[
+            Act(_word('chooseAll'), onPressed: () => setState(() => _chosen = whole)),
+            Act(
+              Strings.of(context)('app.cancel'),
+              kind: ActKind.plain,
+              onPressed: () => setState(() => _chosen = null),
+            ),
+          ],
         ],
-      ],
+      ),
     );
   }
 
-  Widget _pair(GroupDesk desk, Json match, {bool alone = false}) {
-    final (id, chosen) = (idOf(match['id']), _chosen);
-    final state = codeOf(match['state']);
-    final pair = _Pair(desk, match, says: alone, opens: chosen == null);
-    if (chosen != null) {
-      final sold = mapOrNull(match['sold']);
+  /// Both documents of a dealing by their numbers, and the two companies.
+  (String, String) _named(Json match) {
+    final strings = Strings.of(context);
+    final (sold, bought) = (mapOrNull(match['sold']), mapOrNull(match['bought']));
 
-      return CheckboxListTile(
-        controlAffinity: ListTileControlAffinity.leading,
-        contentPadding: const EdgeInsetsDirectional.only(start: 4),
-        value: chosen.contains(id),
-        enabled: match['digest'] != null,
-        checkboxSemanticLabel: _word('chooseOne', {
-          'name': sold == null ? '' : documentName(Strings.of(context), sold),
-        }),
-        onChanged: (on) => setState(
-          () => _chosen = {
-            for (final one in chosen)
-              if (one != id) one,
-            if (on ?? false) id,
-          },
-        ),
-        title: pair,
-      );
-    }
+    return (
+      [
+        for (final one in [sold, bought])
+          one == null ? strings('consolidation.notYours') : documentName(strings, one),
+      ].join('  ·  '),
+      together(strings, [
+        for (final one in [sold, bought])
+          if (one != null) companyIn(strings, one['company']),
+      ]),
+    );
+  }
+
+  Widget _toChoose(Json match) {
+    final (id, chosen) = (idOf(match['id']), _chosen ?? const <int>{});
+    final (name, about) = _named(match);
+
+    return ChoiceRow(
+      name,
+      about: about,
+      isChosen: chosen.contains(id),
+      onTap: match['digest'] == null
+          ? null
+          : () => setState(
+              () => _chosen = {
+                for (final one in chosen)
+                  if (one != id) one,
+                if (!chosen.contains(id)) id,
+              },
+            ),
+    );
+  }
+
+  Widget _folded(GroupDesk desk, Json match, {required bool isOpen}) {
+    final (name, about) = _named(match);
+    final difference = Metric.from(match['difference']);
+    final isApart = match['difference'] != null && !(difference.decimal?.isZero ?? false);
+
+    return FoldRow(
+      key: ValueKey(match['id']),
+      name: name,
+      about: about,
+      figure: isApart
+          ? Figure(difference, marked: false, signed: true, style: EntryRow.figureStyle(context))
+          : null,
+      under: isApart ? _word('difference') : null,
+      isOpen: isOpen,
+      within: (_) => _whole(desk, match),
+    );
+  }
+
+  Widget _whole(GroupDesk desk, Json match, {bool says = false}) {
+    final id = idOf(match['id']);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.three,
       children: [
-        pair,
+        _Pair(desk, match, says: says),
         if (desk.prepares)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-            child: GroupActs([
-              if (match['digest'] != null && match['counts'] != true) _verifying(match),
-              if (state == 'candidate')
-                _refusing([id], quiet: true)
-              else
-                RecordAct(_word('undo'), () => _decide(id, 'candidate'), quiet: true),
-            ], done: _done),
-          ),
+          GroupActs([
+            if (match['digest'] != null && match['counts'] != true) _verifying(match),
+            if (codeOf(match['state']) == 'candidate')
+              _refusing([id], quiet: true)
+            else
+              RecordAct(_word('undo'), () => _decide(id, 'candidate'), quiet: true),
+          ], done: _done),
       ],
     );
   }
 }
 
-/// One dealing: both documents, what is left between them, and why they were put together.
+/// One dealing: both documents facing each other, what is left between them, and why they were put together.
 class _Pair extends StatelessWidget {
-  const _Pair(this.desk, this.match, {required this.says, required this.opens});
+  const _Pair(this.desk, this.match, {required this.says});
 
   final GroupDesk desk;
   final Json match;
 
   /// Its state is not said by the list it stands in.
   final bool says;
-  final bool opens;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
+    final small = context.type.bodySmall?.copyWith(color: context.shades.text2);
     String word(String key, [Map<String, Object?>? args]) =>
         strings('consolidation.matches.$key', args);
+    final difference = mapOrNull(match['difference']);
+    Widget side(String name) => DocumentLines(desk, mapOrNull(match[name]), label: word(name));
 
-    return PanelRow(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.three,
       children: [
         if (says)
           Align(
             alignment: AlignmentDirectional.centerStart,
-            child: StateChip(said(strings, match['state']), matchSignal(match['state'])),
+            child: NewsMark(
+              said(strings, match['state']),
+              news: newsOf(matchSignal(match['state'])),
+            ),
           ),
-        for (final side in const ['sold', 'bought'])
-          DocumentLines(desk, mapOrNull(match[side]), label: word(side), opens: opens),
-        if (match['difference'] case final difference?)
-          AmountRow(word('difference'), Metric.from(difference), signed: true)
+        LayoutBuilder(
+          // Beside each other where each has the room of its amount.
+          builder: (context, room) =>
+              room.maxWidth / MediaQuery.textScalerOf(context).scale(1) < 290
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.four,
+                  children: [side('sold'), side('bought')],
+                )
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: Space.four,
+                  children: [
+                    Expanded(child: side('sold')),
+                    Expanded(child: side('bought')),
+                  ],
+                ),
+        ),
+        if (difference == null)
+          FigureRow(
+            start: Text(word('difference'), style: context.type.bodyMedium),
+            end: Text(word('noDifference'), style: small),
+          )
         else
-          FactRow(word('difference'), value: word('noDifference'), quiet: true),
+          AmountRow(word('difference'), Metric.from(difference), signed: true),
         ProseText(said(strings, match['basis']), style: small),
         for (final remark in rowsOf(match['remarks']))
           ProseText(
             said(strings, remark),
-            style: isOpen(remark, match)
-                ? small?.copyWith(
-                    color: PremierColors.of(context).warning,
-                    fontWeight: FontWeight.w500,
-                  )
-                : small,
+            style: isOpen(remark, match) ? context.type.labelLarge : small,
           ),
         if (match['decided_by'] case final name?)
           ProseText(

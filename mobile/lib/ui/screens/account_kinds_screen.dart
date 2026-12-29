@@ -10,16 +10,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/strings.dart';
 import '../../models/json.dart';
+import '../../models/metric.dart';
 import '../../models/papers.dart';
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/head.dart';
-import '../kit/panes.dart';
+import '../kit/kit.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'legal/act_sheet.dart';
-import 'legal/paper_pieces.dart';
+import 'legal/paper_pieces.dart' show QuoteText;
 import 'planning_decisions.dart';
 
 class AccountKindsScreen extends StatefulWidget {
@@ -50,12 +49,18 @@ class _AccountKindsScreenState extends State<AccountKindsScreen> {
   Future<void> _reload() async => _view.currentState?.refresh();
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: HeadBar(title: ScreenTitle(Strings.of(context)('accountKinds.title'))),
-    body: AsyncView<Json>(
-      key: _view,
-      load: widget.auth.planning.accountKinds,
-      builder: (context, answer, _) => _body(context, answer),
+  Widget build(BuildContext context) => CenterLight(
+    HouseCenter.finance,
+    child: Scaffold(
+      appBar: HeadBar(title: ScreenTitle(Strings.of(context)('accountKinds.title'))),
+      body: AsyncView<Json>(
+        key: _view,
+        load: widget.auth.planning.accountKinds,
+        builder: (context, answer, _) => ListView(
+          padding: pageRoom(context, hasSides: true),
+          children: [_body(context, answer)],
+        ),
+      ),
     ),
   );
 
@@ -71,125 +76,199 @@ class _AccountKindsScreenState extends State<AccountKindsScreen> {
           if (_countOf(part['postings']) > 0) (company, part),
     ];
     bool waits(Json one) => rowsOf(one['said']).any((said) => said['waiting'] != null);
-    // What waits for somebody's answer comes first.
+    final waiting = accounts.where(waits).toList();
     final open = [
-      ...accounts.where(waits),
-      ...accounts.where((one) => !waits(one) && _countOf(one['unknown']) > 0),
+      for (final one in accounts)
+        if (!waits(one) && _countOf(one['unknown']) > 0) one,
     ];
     final settled = [
       for (final one in accounts)
-        if (!open.contains(one)) one,
+        if (!waits(one) && !open.contains(one)) one,
     ];
 
     if (accounts.isEmpty && parts.isEmpty) {
-      return ListView(
-        padding: pageRoom(context),
-        children: [
-          StateBlock(
-            state: LoadState.empty,
-            title: strings('accountKinds.none'),
-            body: strings('accountKinds.noneBody'),
-          ),
-        ],
+      return Blank(
+        title: strings('accountKinds.none'),
+        body: strings('accountKinds.noneBody'),
+        sign: Signs.checkCircle,
+        room: Room.page,
       );
     }
 
-    return ListView(
-      padding: pageRoom(context),
-      children: [
-        ProseText(strings('accountKinds.subtitle'), style: Theme.of(context).textTheme.bodyMedium),
-        const SizedBox(height: 14),
-        if (parts.isNotEmpty) ...[
-          Panel(
-            title: strings('accountKinds.amount'),
-            rows: [
-              for (final (company, part) in parts)
-                PanelRow(
-                  key: ValueKey('${company['id']}:${part['currency']}'),
-                  children: [_part(context, company, part)],
-                ),
-            ],
-          ),
-          const SizedBox(height: 14),
-        ],
-        for (final (titleKey, rows) in [
-          ('accountKinds.open', open),
-          ('accountKinds.settled', settled),
-        ])
-          if (rows.isNotEmpty) ...[
-            Panel(
-              title: strings(titleKey),
-              rows: [
-                for (final one in rows)
-                  PanelRow(
-                    key: ValueKey('${one['company_id']}:${one['account_id']}:${one['currency']}'),
-                    children: [
-                      _account(context, one, companies[idOf(one['company_id'])] ?? const {}, kinds),
-                    ],
-                  ),
-              ],
+    final note = mapOf(mapOf(answer['meta'])['note']);
+    Widget rows(String title, List<Json> of, {bool isOpen = false}) => Tile(
+      title: title,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final one in of)
+            _account(
+              context,
+              one,
+              companies[idOf(one['company_id'])] ?? const {},
+              kinds,
+              isOpen: isOpen && of.length == 1,
             ),
-            const SizedBox(height: 14),
-          ],
-        if (inLanguage(
-              strings,
-              mapOf(mapOf(answer['meta'])['note'])['text'],
-              mapOf(mapOf(answer['meta'])['note'])['text_ar'],
-            )
-            case final note?)
-          ProseText(note, style: Theme.of(context).textTheme.bodySmall),
-      ],
+        ],
+      ),
     );
+
+    return Sides([
+      if (parts.isNotEmpty) _amounts(context, parts),
+      // One at a time, and answered where it is read. Those after it stand under it.
+      if (waiting.firstOrNull case final first?)
+        Tile(
+          rank: Rank.signal,
+          child: Builder(
+            builder: (context) => _waitingAccount(
+              context,
+              first,
+              companies[idOf(first['company_id'])] ?? const {},
+              kinds,
+            ),
+          ),
+        ),
+      if (waiting.length > 1) rows(strings('accountKinds.alsoWaiting'), waiting.skip(1).toList()),
+      if (open.isNotEmpty) Aside(rows(strings('accountKinds.open'), open, isOpen: true)),
+      if (settled.isNotEmpty) Aside(rows(strings('accountKinds.settled'), settled)),
+      Aside(
+        StateLine([
+          Caution(
+            title: strings('accountKinds.how'),
+            body: [
+              strings('accountKinds.subtitle'),
+              ?inLanguage(strings, note['text'], note['text_ar']),
+            ].join('\n'),
+            news: News.calm,
+          ),
+        ]),
+      ),
+    ]);
   }
 
   static int _countOf(Object? raw) => (raw as num?)?.toInt() ?? 0;
 
-  Widget _money(Object? raw, TextStyle? style) {
+  /// An amount this answer sends, as every other figure of the app is kept.
+  static Metric _amount(Object? raw) {
     final one = mapOf(raw);
 
-    return MoneyText(
-      one['amount'],
+    return Metric(
+      state: MetricState.ok,
+      raw: one['amount'],
       currency: '${one['currency']}',
       decimals: (one['decimals'] as num?)?.toInt(),
-      style: style,
     );
   }
 
-  /// How much of one company's expenses is of a kind not known. Two companies are never added together.
-  Widget _part(BuildContext context, Json company, Json part) {
+  /// How much of the expenses is of a kind not known, company by company. Two are never added together.
+  Widget _amounts(BuildContext context, List<(Json, Json)> parts) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final share = part['share_percent'];
+
+    return Tile(
+      rank: Rank.lead,
+      child: Builder(
+        builder: (context) {
+          final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.four,
+            children: [
+              for (final (at, (company, part)) in parts.indexed)
+                Column(
+                  key: ValueKey('${company['id']}:${part['currency']}'),
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.two,
+                  children: [
+                    Text(isolated('${company['name']}'), style: quiet),
+                    Figure(
+                      _amount(part['unknown']),
+                      size: at == 0 ? FigureSize.lead : FigureSize.head,
+                      marked: false,
+                    ),
+                    if (double.tryParse('${part['share_percent']}') case final share?)
+                      Bullet(value: share, of: 100, color: context.shades.watch),
+                    ProseText(_shareOf(strings, part), style: quiet),
+                    if (_countOf(part['without_an_account']) case final without when without > 0)
+                      ProseText(
+                        strings.plural('accountKinds.withoutAccount', without),
+                        style: quiet,
+                      ),
+                  ],
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  static String _shareOf(Strings strings, Json part) {
     final postings = strings.plural('accountKinds.postings', _countOf(part['postings']));
-    final without = _countOf(part['without_an_account']);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 4,
-      children: [
-        FigureRow(
-          start: Text(isolated('${company['name']}'), style: theme.textTheme.titleSmall),
-          end: _money(part['unknown'], theme.textTheme.titleSmall),
-        ),
-        ProseText(
-          share == null
-              ? postings
-              : strings('accountKinds.share', {'share': isolated('$share%'), 'postings': postings}),
-          style: theme.textTheme.bodySmall,
-        ),
-        if (without > 0)
-          ProseText(
-            strings.plural('accountKinds.withoutAccount', without),
-            style: theme.textTheme.bodySmall,
-          ),
-      ],
-    );
+    return part['share_percent'] == null
+        ? postings
+        : strings('accountKinds.share', {
+            'share': isolated('${part['share_percent']}%'),
+            'postings': postings,
+          });
   }
 
-  Widget _account(BuildContext context, Json account, Json company, List<Json> kinds) {
+  static String _nameOf(Json account) => isolated('${account['code']} ${account['name']}'.trim());
+
+  /// Whose it is, where the reader reads several, and on how much it rests.
+  String _aboutOf(BuildContext context, Json account) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final quiet = theme.textTheme.bodySmall;
+
+    return [
+      ?companyRowWord(widget.filters, (account['company_id'] as num?)?.toInt()),
+      if (_countOf(account['postings']) case final postings when postings > 0)
+        strings('accountKinds.posted', {
+          'postings': strings.plural('accountKinds.postings', postings),
+          'from': _day(context, account['first_on']),
+          'to': _day(context, account['last_on']),
+        }),
+    ].join('  ·  ');
+  }
+
+  /// The account somebody is asked about: what it is, how much stands on it, what is said of it, and the answer.
+  Widget _waitingAccount(BuildContext context, Json account, Json company, List<Json> kinds) =>
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          ProseText(_nameOf(account), style: context.type.titleMedium),
+          if (account['amount'] != null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Figure(_amount(account['amount']), size: FigureSize.head, marked: false),
+            ),
+          ProseText(_aboutOf(context, account), style: context.type.bodySmall),
+          _within(context, account, company, kinds),
+        ],
+      );
+
+  Widget _account(
+    BuildContext context,
+    Json account,
+    Json company,
+    List<Json> kinds, {
+    required bool isOpen,
+  }) => FoldRow(
+    key: ValueKey('${account['company_id']}:${account['account_id']}:${account['currency']}'),
+    name: _nameOf(account),
+    about: _aboutOf(context, account),
+    figure: account['amount'] == null
+        ? null
+        : Figure(_amount(account['amount']), marked: false, style: EntryRow.figureStyle(context)),
+    isOpen: isOpen,
+    within: (context) => _within(context, account, company, kinds),
+  );
+
+  /// What is said of an account, and what may be done about it.
+  Widget _within(BuildContext context, Json account, Json company, List<Json> kinds) {
+    final strings = Strings.of(context);
+    final quiet = context.type.bodySmall;
     final said = rowsOf(account['said']);
     bool stands(Json one) => const ['proposed', 'approved'].contains(mapOf(one['state'])['code']);
     final now = said.where(stands).toList();
@@ -203,68 +282,45 @@ class _AccountKindsScreenState extends State<AccountKindsScreen> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 6,
+      spacing: Space.two,
       children: [
-        FigureRow(
-          start: Text(
-            isolated('${account['code']} ${account['name']}'.trim()),
-            style: theme.textTheme.titleSmall,
-          ),
-          end: account['amount'] == null
-              ? const SizedBox.shrink()
-              : _money(account['amount'], theme.textTheme.titleSmall),
-        ),
-        Wrap(
-          spacing: 8,
-          runSpacing: 4,
-          children: companyRowChip(widget.filters, (account['company_id'] as num?)?.toInt()),
-        ),
-        if (postings > 0)
-          ProseText(
-            strings('accountKinds.posted', {
-              'postings': strings.plural('accountKinds.postings', postings),
-              'from': _day(context, account['first_on']),
-              'to': _day(context, account['last_on']),
-            }),
-            style: quiet,
-          ),
         if (unknown > 0 && unknown < postings)
           FigureRow(
             start: Text(strings('accountKinds.ofWhichUnknown'), style: quiet),
-            end: _money(account['unknown_amount'], quiet),
+            end: Figure(_amount(account['unknown_amount']), marked: false, style: quiet),
           ),
         if (account['source_says'] != null)
           ProseText(strings('accountKinds.odooSays'), style: quiet),
         for (final one in now) _said(context, account, one),
         if (mayPropose)
-          ActRow(
-            [
-              RecordAct.asking(
-                strings('accountKinds.propose'),
-                () => _propose(context, account, company, kinds),
-              ),
-            ],
-            done: (_) {
-              sayDone(context, strings('accountKinds.sent'));
-
-              return _reload();
-            },
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Act(
+              strings('accountKinds.propose'),
+              sign: Signs.pencil,
+              onPressed: () => _ask(context, account, company, kinds),
+            ),
           ),
         if (before.isNotEmpty)
-          FoldedPart(
-            title: strings('accountKinds.before', {
+          FoldRow(
+            name: strings('accountKinds.before', {
               'n': isolated(formatsOf(context).count(before.length)),
             }),
-            inset: 0,
-            children: [
-              for (final (at, one) in before.indexed) ...[
-                if (at > 0) const Divider(height: 20),
-                _said(context, account, one),
-              ],
-            ],
+            within: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.four,
+              children: [for (final one in before) _said(context, account, one)],
+            ),
           ),
       ],
     );
+  }
+
+  Future<void> _ask(BuildContext context, Json account, Json company, List<Json> kinds) async {
+    final sent = await showSheet(context, _propose(context, account, company, kinds));
+    if (sent == null || !mounted) return;
+    toast(this.context, Strings.of(this.context)('accountKinds.sent'));
+    await _reload();
   }
 
   static String _day(BuildContext context, Object? on) => isolated(formatsOf(context).date('$on'));
@@ -272,8 +328,7 @@ class _AccountKindsScreenState extends State<AccountKindsScreen> {
   /// One thing that was said of the account: the kind, its days, by whom, and what waits for an answer.
   Widget _said(BuildContext context, Json account, Json one) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-    final quiet = Theme.of(context).textTheme.bodySmall;
+    final quiet = context.type.bodySmall;
     final state = mapOf(one['state']);
     final waiting = mapOrNull(one['waiting']);
     final because = mapOf(one['replaced_because']);
@@ -284,25 +339,17 @@ class _AccountKindsScreenState extends State<AccountKindsScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 4,
       children: [
-        Wrap(
-          spacing: 8,
-          runSpacing: 4,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Text(
-              word(mapOf(one['kind'])) ?? '',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
-            ),
-            StatusChip(
-              word(state) ?? '',
-              tone: switch (state['code']) {
-                'proposed' => colors.info,
-                'approved' => colors.positive,
-                'refused' => colors.negative,
-                _ => null,
-              },
-            ),
-          ],
+        ProseText(word(mapOf(one['kind'])) ?? '', style: context.type.titleSmall),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: NewsMark(
+            word(state) ?? '',
+            news: switch (state['code']) {
+              'approved' => News.good,
+              'refused' => News.critical,
+              _ => News.calm,
+            },
+          ),
         ),
         for (final line in [
           one['valid_to'] == null

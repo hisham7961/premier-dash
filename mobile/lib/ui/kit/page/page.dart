@@ -1,6 +1,7 @@
 /// The parts whole pages are made of.
 library;
 
+export 'against.dart';
 export 'bento.dart';
 export 'block.dart';
 export 'decide.dart';

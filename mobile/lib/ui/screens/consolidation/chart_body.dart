@@ -10,16 +10,12 @@ import '../../../models/compliance.dart' show countOf;
 import '../../../models/consolidation.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
 import '../../widgets/choice_menu.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import '../legal/act_sheet.dart';
 import '../legal/choosing.dart' show ReadySheet, chooseOne;
-import '../legal/compliance_pieces.dart'
-    show FactRow, FirstFew, FootButton, PageAct, RowTile, RowsCard;
-import '../legal/market_pieces.dart' show NothingYet;
-import '../legal/searched_list.dart' show SearchField;
 import 'drafting.dart';
 import 'group_pieces.dart';
 
@@ -35,60 +31,60 @@ class ChartBody extends StatelessWidget {
   List<Json> get _accounts => rowsOf(paper['accounts']);
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: Space.two,
-    children: [
-      _listed(context),
-      if (_accounts.isNotEmpty && rowsOf(paper['companies']).isNotEmpty)
-        _Placings(desk, paper, editable: editable),
-    ],
-  );
-
-  Widget _listed(BuildContext context) {
+  Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
     String word(String key) => strings('consolidation.chart.$key');
     final accounts = _accounts;
 
-    return FirstFew(
-      count: accounts.length,
-      most: 12,
-      builder: (context, shown, more) => RowsCard(
-        title: word('accounts'),
-        note: accounts.isEmpty
-            ? null
-            : strings.plural('consolidation.chart.count', accounts.length),
-        action: editable
-            ? (word('add'), () => askAndSettle(context, _writing(strings, null)))
-            : null,
-        rows: [
-          for (final account in accounts.take(shown))
-            RowTile(
-              title: _nameOf(strings, account),
-              lines: [
-                asCell(strings, account['class']),
-                '${word('placedHere')}: ${isolated(formats.count(countOf(account['placed'])))}',
-              ],
-              acts: [
-                if (editable) ...[
-                  PageAct.asking(
-                    strings('app.edit'),
-                    (context) => askAndSettle(context, _writing(strings, account)),
-                  ),
-                  PageAct.asking(
-                    word('remove'),
-                    (context) => askAndSettle(context, _removing(strings, account)),
-                  ),
-                ],
-              ],
+    Widget row(Json account) {
+      final name = _nameOf(strings, account);
+      final about = together(strings, [
+        asCell(strings, account['class']),
+        '${word('placedHere')}: ${isolated(formats.count(countOf(account['placed'])))}',
+      ]);
+      if (!editable) return EntryRow(name: name, about: about);
+
+      return FoldRow(
+        name: name,
+        about: about,
+        within: (context) => Wrap(
+          spacing: Space.two,
+          runSpacing: Space.two,
+          children: [
+            Act(
+              strings('app.edit'),
+              sign: Signs.pencil,
+              onPressed: () => askAndSettle(context, _writing(strings, account)),
             ),
-        ],
-        foot: more,
-        empty: word('none'),
-      ),
+            Act(
+              word('remove'),
+              harms: true,
+              onPressed: () => askAndSettle(context, _removing(strings, account)),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Tile(
+      title: word('accounts'),
+      about: accounts.isEmpty ? null : strings.plural('consolidation.chart.count', accounts.length),
+      beside: editable
+          ? RoundAct(
+              Signs.add,
+              says: word('add'),
+              onPressed: () => askAndSettle(context, _writing(strings, null)),
+            )
+          : null,
+      child: accounts.isEmpty
+          ? Blank(title: word('none'), room: Room.row)
+          : ShortList([for (final account in accounts) row(account)], first: _first),
     );
   }
+
+  /// As many accounts as are read at once.
+  static const _first = 12;
 
   /// The whole list goes back each time. An account that keeps its code keeps what stands on it.
   Future<String> _save(Strings strings, List<Json> accounts) async {
@@ -167,18 +163,22 @@ String _nameOf(Strings strings, Json account) =>
     accountIn({'code': account['code'], 'name': nameOf(strings, account)});
 
 /// Where the accounts of one company stand among those of the group.
-class _Placings extends StatefulWidget {
-  const _Placings(this.desk, this.paper, {required this.editable});
+class Placings extends StatefulWidget {
+  const Placings(this.desk, this.paper, {super.key, required this.editable});
+
+  /// Whether there is anything to place, and somewhere to place it.
+  static bool has(Json paper) =>
+      rowsOf(paper['accounts']).isNotEmpty && rowsOf(paper['companies']).isNotEmpty;
 
   final GroupDesk desk;
   final Json paper;
   final bool editable;
 
   @override
-  State<_Placings> createState() => _PlacingsState();
+  State<Placings> createState() => _PlacingsState();
 }
 
-class _PlacingsState extends State<_Placings> {
+class _PlacingsState extends State<Placings> {
   late int _company = _toBeginWith();
   bool _onlyLeft = false;
   String _words = '';
@@ -196,7 +196,7 @@ class _PlacingsState extends State<_Placings> {
   );
 
   @override
-  void didUpdateWidget(_Placings old) {
+  void didUpdateWidget(Placings old) {
     super.didUpdateWidget(old);
     // It stays with its company while that fills up, unless the group has let go of it.
     if (!_companies.any((one) => _idOf(one) == _company)) _company = _toBeginWith();
@@ -213,104 +213,119 @@ class _PlacingsState extends State<_Placings> {
         _words.toLowerCase(),
       );
 
+  Future<void> _choose() async {
+    final strings = Strings.of(context);
+    final formats = formatsOf(context);
+    final chosen = await showChoiceSheet<int>(
+      context,
+      title: strings('consolidation.placings.company'),
+      value: _company,
+      choices: [
+        for (final one in _companies)
+          (
+            _idOf(one),
+            strings('consolidation.placings.ofCompany', {
+              'company': companyIn(strings, one['company']),
+              'placed': isolated(formats.count(countOf(one['placed']))),
+              'n': isolated(formats.count(countOf(one['accounts']))),
+            }),
+            null,
+          ),
+      ],
+    );
+    if (chosen != null && mounted) _show(() => _company = chosen);
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
-    final small = Theme.of(context).textTheme.bodySmall;
     String word(String key, [Map<String, Object?>? args]) =>
         strings('consolidation.placings.$key', args);
+    final own = _companies.firstWhere((one) => _idOf(one) == _company);
 
-    return RowsCard(
+    return Tile(
       title: word('title'),
-      note: word('body'),
-      head: [
-        ChoiceMenu<int>(
-          label: word('company'),
-          value: _company,
-          choices: [
-            for (final one in _companies)
-              (
-                _idOf(one),
-                word('ofCompany', {
-                  'company': companyIn(strings, one['company']),
-                  'placed': isolated(formats.count(countOf(one['placed']))),
-                  'n': isolated(formats.count(countOf(one['accounts']))),
-                }),
-              ),
-          ],
-          onChanged: (company) => _show(() => _company = company ?? _company),
-        ),
-        SearchField(
-          label: word('search'),
-          hint: '',
-          value: _words,
-          onChanged: (words) => _show(() => _words = words),
-        ),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(word('onlyNotPlaced')),
-          value: _onlyLeft,
-          onChanged: (only) => _show(() => _onlyLeft = only),
-        ),
-      ],
-      rows: [
-        AsyncSection<Json>(
-          key: ValueKey(_company),
-          load: () => widget.desk.repository.accountsOf(idOf(widget.paper['id']), _company),
-          rows: 6,
-          builder: (context, answer) {
-            final found = [
-              for (final account in rowsOf(answer['data']))
-                if (_isShown(account)) account,
-            ];
+      about: word('body'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          ScopeLine([
+            ScopePick(
+              label: word('company'),
+              value: word('ofCompany', {
+                'company': companyIn(strings, own['company']),
+                'placed': isolated(formats.count(countOf(own['placed']))),
+                'n': isolated(formats.count(countOf(own['accounts']))),
+              }),
+              onTap: _choose,
+            ),
+          ]),
+          FindField(says: word('search'), onChanged: (words) => _show(() => _words = words)),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Choice(
+              word('onlyNotPlaced'),
+              isOn: _onlyLeft,
+              onChange: (only) => _show(() => _onlyLeft = only),
+            ),
+          ),
+          AsyncSection<Json>(
+            key: ValueKey(_company),
+            load: () => widget.desk.repository.accountsOf(idOf(widget.paper['id']), _company),
+            shape: Shape.rows(6),
+            builder: (context, answer) {
+              final found = [
+                for (final account in rowsOf(answer['data']))
+                  if (_isShown(account)) account,
+              ];
 
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (found.isEmpty)
-                  NothingYet(
-                    word(
-                      _words.isNotEmpty
-                          ? 'noneFound'
-                          : _onlyLeft
-                          ? 'allPlaced'
-                          : 'none',
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (found.isEmpty)
+                    Blank(
+                      title: word(
+                        _words.isNotEmpty
+                            ? 'noneFound'
+                            : _onlyLeft
+                            ? 'allPlaced'
+                            : 'none',
+                      ),
+                      room: Room.row,
                     ),
-                  ),
-                for (final (index, account) in found.take(_most).indexed) ...[
-                  if (index > 0) const Divider(),
-                  _Placed(
-                    key: ValueKey(account['account_odoo_id']),
-                    account,
-                    on: widget.editable ? rowsOf(widget.paper['accounts']) : const [],
-                    place: (code) => widget.desk.repository.place(
-                      idOf(widget.paper['id']),
-                      company: _company,
-                      account: idOf(account['account_odoo_id']),
-                      on: code,
+                  for (final account in found.take(_most))
+                    _Placed(
+                      key: ValueKey(account['account_odoo_id']),
+                      account,
+                      on: widget.editable ? rowsOf(widget.paper['accounts']) : const [],
+                      place: (code) => widget.desk.repository.place(
+                        idOf(widget.paper['id']),
+                        company: _company,
+                        account: idOf(account['account_odoo_id']),
+                        on: code,
+                      ),
                     ),
-                  ),
-                ],
-                if (found.length > _most) ...[
-                  const Divider(),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
-                    child: ProseText(
+                  if (found.length > _most) ...[
+                    ProseText(
                       word('shown', {
                         'n': isolated(formats.count(_most)),
                         'all': isolated(formats.count(found.length)),
                       }),
-                      style: small,
+                      style: context.type.bodySmall,
                     ),
-                  ),
-                  FootButton(word('more'), () => setState(() => _most += _step)),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Act(word('more'), onPressed: () => setState(() => _most += _step)),
+                    ),
+                  ],
                 ],
-              ],
-            );
-          },
-        ),
-      ],
+              );
+            },
+          ),
+        ],
+      ),
     );
   }
 }
@@ -363,32 +378,27 @@ class _PlacedState extends State<_Placed> with Acts {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context).textTheme;
     String word(String key) => strings('consolidation.placings.$key');
     final account = widget.account;
+    final opens = _canStand && widget.on.isNotEmpty;
 
-    return RowTile(
-      title: accountIn(account),
-      lines: [
-        '${word('type')}: ${mapOrNull(account['type']) == null ? word('noType') : said(strings, account['type'])}',
-        if (!_canStand) word(account['is_beside'] == true ? 'beside' : 'cannot'),
-      ],
-      onTap: _canStand && widget.on.isNotEmpty && !busy ? _choose : null,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (_canStand)
-          FactRow(
-            word('place'),
-            child: switch (_place) {
-              final place? => ProseText(_nameOf(strings, place), style: theme.bodyMedium),
-              null => ProseText(
-                word('nowhere'),
-                style: theme.bodyMedium?.copyWith(
-                  color: PremierColors.of(context).warning,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            },
-          ),
+        EntryRow(
+          name: accountIn(account),
+          // Where it stands is what is read here. Its type says why it can stand nowhere else.
+          about: together(strings, [
+            if (!_canStand)
+              word(account['is_beside'] == true ? 'beside' : 'cannot')
+            else if (_place case final place?)
+              _nameOf(strings, place),
+            '${word('type')}: ${mapOrNull(account['type']) == null ? word('noType') : said(strings, account['type'])}',
+          ]),
+          state: _canStand && _place == null ? NewsMark(word('nowhere'), news: News.watch) : null,
+          goesOn: opens,
+          onTap: opens && !busy ? _choose : null,
+        ),
         if (busy) const LinearProgressIndicator(),
         if (refusals.isNotEmpty) RefusalNote(refusals),
       ],

@@ -9,10 +9,8 @@ import '../../../models/consolidation.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
-import '../../widgets/metrics.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
-import '../legal/paper_pieces.dart' show Panel, PanelRow;
 import 'group_pieces.dart';
 
 class EntryBody extends StatelessWidget {
@@ -23,39 +21,26 @@ class EntryBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context).textTheme;
     String word(String key) => strings('consolidation.entry.$key');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        SectionCard(
-          title: word('about'),
+        Tile(
+          title: word('lines'),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 10,
-            children: [
-              for (final (what, words) in [
-                ('kind', said(strings, entry['kind'])),
-                ('reason', isolated('${entry['reason']}')),
-                ('evidence', isolated('${entry['evidence']}')),
-              ])
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 1,
-                  children: [
-                    Text(word(what), style: theme.bodySmall),
-                    ProseText(words, style: theme.bodyLarge),
-                  ],
-                ),
-            ],
+            children: [for (final line in rowsOf(entry['lines'])) _line(context, line)],
           ),
         ),
-        Panel(
-          title: word('lines'),
-          rows: [for (final line in rowsOf(entry['lines'])) _line(context, line)],
-          foot: AmountRow(word('total'), Metric.from(entry['total'])),
+        Tile(
+          title: word('about'),
+          child: Pairs([
+            (word('kind'), said(strings, entry['kind'])),
+            (word('reason'), isolated('${entry['reason']}')),
+            (word('evidence'), isolated('${entry['evidence']}')),
+          ]),
         ),
       ],
     );
@@ -63,34 +48,22 @@ class EntryBody extends StatelessWidget {
 
   Widget _line(BuildContext context, Json line) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context).textTheme;
     String word(String key) => strings('consolidation.entry.$key');
     final side = line['debit'] == null ? 'credit' : 'debit';
 
-    return PanelRow(
-      children: [
-        FigureRow(
-          start: ProseText(
-            accountIn({
-              'code': line['account_code'],
-              'name': inLanguage(strings, line['account_name'], line['account_name_ar']),
-            }),
-            style: theme.bodyLarge,
-          ),
-          end: MetricText(Metric.from(line[side]), strong: true),
-        ),
-        ProseText(
-          together(strings, [
-            word(side),
-            mapOrNull(line['company']) == null
-                ? word('wholeGroup')
-                : companyIn(strings, line['company']),
-          ]),
-          style: theme.bodySmall,
-        ),
-        if (line['description'] case final words?)
-          ProseText(isolated('$words'), style: theme.bodySmall),
-      ],
+    return EntryRow(
+      name: accountIn({
+        'code': line['account_code'],
+        'name': inLanguage(strings, line['account_name'], line['account_name_ar']),
+      }),
+      about: together(strings, [
+        mapOrNull(line['company']) == null
+            ? word('wholeGroup')
+            : companyIn(strings, line['company']),
+        if (line['description'] case final words?) isolated('$words'),
+      ]),
+      figure: Figure(Metric.from(line[side]), marked: false, style: EntryRow.figureStyle(context)),
+      under: word(side),
     );
   }
 }

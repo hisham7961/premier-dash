@@ -9,12 +9,9 @@ import '../../../models/consolidation.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
-import '../../widgets/figures.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../legal/act_sheet.dart';
-import '../legal/compliance_pieces.dart' show RowTile;
-import '../legal/paper_pieces.dart' show Fact, RecordHead;
 import 'group_pieces.dart';
 
 class GroupPartScreen extends StatelessWidget {
@@ -37,7 +34,6 @@ class GroupPartScreen extends StatelessWidget {
       regions: (context, desk) => [
         GroupRecord(
           load: () => desk.repository.entriesBehind(report, part),
-          rows: 6,
           // An amount the report worked out by itself has nothing behind it, which is an answer.
           none: word('none'),
           regions: (context, answer) {
@@ -45,19 +41,14 @@ class GroupPartScreen extends StatelessWidget {
             final of = mapOf(meta['part']);
 
             return [
-              RecordHead(
-                title: switch (mapOrNull(of['account'])) {
-                  final account? => accountIn(account),
-                  null => said(strings, of['kind']),
-                },
-                lines: [ofReport(context, meta['report'])],
-              ),
               _Lead(meta, of),
-              PagedCard(
-                first: answer,
-                page: (page) => desk.repository.entriesBehind(report, part, page: page),
-                row: (entry) => _Entry(desk, entry, company: mapOrNull(of['company'])),
-                empty: word('noEntries'),
+              Aside(
+                PagedCard(
+                  first: answer,
+                  page: (page) => desk.repository.entriesBehind(report, part, page: page),
+                  row: (entry) => _Entry(desk, entry, company: mapOrNull(of['company'])),
+                  empty: word('noEntries'),
+                ),
               ),
             ];
           },
@@ -82,35 +73,47 @@ class _Lead extends StatelessWidget {
         strings('consolidation.part.$key', args);
 
     final (from, to) = (meta['from'], '${meta['to']}');
-    final amount = Metric.from(of['amount']);
+    final (net, amount) = (Metric.from(meta['net']), Metric.from(of['amount']));
 
-    return LeadFigure(
-      label: word('lead'),
-      metric: Metric.from(meta['net']),
-      answer: [
+    return GroupLead(
+      name: switch (mapOrNull(of['account'])) {
+        final account? => accountIn(account),
+        null => said(strings, of['kind']),
+      },
+      about: [
+        if (of['company'] case final company?) companyIn(strings, company),
+        ofReport(context, meta['report']),
+      ].join('  ·  '),
+      metric: net,
+      reading: word('lead'),
+      under: [
         if (meta['agrees'] != true && Metric.from(of['local']).isAvailable)
-          ProseText(
-            word('moved', {'amount': amountIn(strings, of['local'])}),
-            style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: PremierColors.of(context).warning),
+          Builder(
+            builder: (context) => ProseText(
+              word('moved', {'amount': amountIn(strings, of['local'])}),
+              style: context.type.bodyMedium?.copyWith(color: context.shades.watch),
+            ),
           ),
-      ],
-      scope: [
-        if (of['company'] case final company?) Fact(word('company'), companyIn(strings, company)),
-        Fact(
-          word('span'),
-          from == null
-              ? word('upTo', {'on': isolated(formats.date(to))})
-              : isolated(formats.range('$from', to) ?? ''),
-        ),
-        if (of['rate'] case final rate?)
-          Fact(
-            word('rate'),
-            rateIn(rate),
-            note: of['basis'] == null ? null : said(strings, of['basis']),
+        Pairs([
+          (
+            word('span'),
+            from == null
+                ? word('upTo', {'on': isolated(formats.date(to))})
+                : isolated(formats.range('$from', to) ?? ''),
           ),
-        if (of['share'] case final share?) Fact(word('share'), percentIn(share)),
-        AmountRow(word('amount'), amount),
+          if (of['basis'] != null)
+            (
+              word('rate'),
+              together(strings, [
+                if (of['rate'] case final rate?) rateIn(rate),
+                said(strings, of['basis']),
+              ]),
+            ),
+          if (of['share'] case final share?) (word('share'), percentIn(share)),
+          // The same amount in the same money is the figure that leads already.
+          if (amount.raw != net.raw || amount.currency != net.currency)
+            (word('amount'), Figure(amount, marked: false)),
+        ]),
       ],
     );
   }
@@ -130,23 +133,26 @@ class _Entry extends StatelessWidget {
     final strings = Strings.of(context);
     final (label, partner) = (entry['label'], entry['partner']);
 
-    return RowTile(
-      title: isolated('${entry['entry']}'),
-      lines: [
-        together(strings, [
-          isolated(formatsOf(context).date('${entry['on']}')),
-          if (partner != null) named(partner),
-        ]),
+    final side = [
+      for (final side in const ['debit', 'credit'])
+        if (booked(entry[side]) case final metric when !(metric.decimal?.isZero ?? false))
+          (side, metric),
+    ].firstOrNull;
+
+    return EntryRow(
+      name: isolated('${entry['entry']}'),
+      about: together(strings, [
+        isolated(formatsOf(context).date('${entry['on']}')),
+        if (partner != null) named(partner),
         if (label != null) named(label),
-      ],
+      ]),
+      figure: side == null
+          ? null
+          : Figure(side.$2, marked: false, style: EntryRow.figureStyle(context)),
+      under: side == null ? null : strings('consolidation.part.${side.$1}'),
       onTap: entry['invoice_id'] == null
           ? null
           : () => openInvoice(context, desk, entry, of: company),
-      children: [
-        for (final side in const ['debit', 'credit'])
-          if (booked(entry[side]) case final metric when !(metric.decimal?.isZero ?? false))
-            AmountRow(strings('consolidation.part.$side'), metric, small: true),
-      ],
     );
   }
 }

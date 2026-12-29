@@ -7,17 +7,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/consolidation_repository.dart';
 import '../../../l10n/strings.dart';
-import '../../../models/compliance.dart' show Signal;
 import '../../../models/consolidation.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart' hide Choice;
 import '../../widgets/primitives.dart';
 import '../legal/act_sheet.dart';
 import '../legal/choosing.dart' show ReadySheet;
-import '../legal/compliance_pieces.dart' show FactRow, PageAct, RowTile, RowsCard, StateChip;
 import 'drafting.dart';
 import 'group_pieces.dart';
+
+/// The whole of a company, in per cent.
+const _whole = 100.0;
 
 class StructureBody extends StatelessWidget {
   const StructureBody(this.desk, this.paper, {super.key, this.editable = false});
@@ -61,20 +62,20 @@ class StructureBody extends StatelessWidget {
     String word(String key) => strings('consolidation.structure.$key');
     final stated = {for (final member in _members) _id(member['company'])};
 
-    return RowsCard(
+    return GroupRows(
       title: word('members'),
-      note: editable ? word('membersBody') : null,
+      about: editable ? word('membersBody') : null,
       rows: [
         for (final member in _members) _member(context, member),
         if (editable)
           for (final company in desk.companies)
             if (!stated.contains(company['id']))
-              RowTile(
-                title: named(company['name']),
-                chips: [StateChip(word('notStated'), Signal.warning)],
-                action: (
+              EntryRow(
+                name: named(company['name']),
+                state: NewsMark(word('notStated'), news: News.watch),
+                figure: Act(
                   word('state'),
-                  () => askAndSettle(context, _stating(strings, company, null)),
+                  onPressed: () => askAndSettle(context, _stating(strings, company, null)),
                 ),
               ),
       ],
@@ -91,22 +92,51 @@ class StructureBody extends StatelessWidget {
       for (final (day, words) in [(member['joined_on'], 'joined'), (member['left_on'], 'left')])
         if (day != null) word(words, {'on': isolated(formats.date('$day'))}),
     ];
+    final (investment, basis) = (said(strings, member['investment']), member['basis']);
+    final name = companyIn(strings, member['company']);
+    final about = together(strings, [
+      asCell(strings, member['control']),
+      said(strings, member['method']),
+    ]);
+    // How much of it is the group's own is what tells one company from the next, so it is drawn as well as said.
+    final share = Bullet(value: double.tryParse('${member['ownership']}'), of: _whole, high: 6);
+    if (!editable && spell.isEmpty && investment.isEmpty && basis == null) {
+      return EntryRow(
+        name: name,
+        about: about,
+        figureText: percentIn(member['ownership']),
+        beneath: share,
+      );
+    }
 
-    return RowTile(
-      title: companyIn(strings, member['company']),
-      lines: [
-        together(strings, [asCell(strings, member['control']), said(strings, member['method'])]),
-        if (spell.isNotEmpty) '${word('since')} ${together(strings, spell)}',
-        said(strings, member['investment']),
-        if (member['basis'] case final basis?) isolated('$basis'),
-      ],
-      action: editable
-          ? (
-              strings('app.edit'),
-              () => askAndSettle(context, _stating(strings, mapOf(member['company']), member)),
-            )
-          : null,
-      children: [FactRow(word('ownership'), value: percentIn(member['ownership']))],
+    return FoldRow(
+      name: name,
+      about: about,
+      figureText: percentIn(member['ownership']),
+      beneath: share,
+      within: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          for (final line in [
+            word('ownership'),
+            if (spell.isNotEmpty) '${word('since')} ${together(strings, spell)}',
+            if (investment.isNotEmpty) investment,
+            if (basis != null) isolated('$basis'),
+          ])
+            ProseText(line, style: context.type.bodySmall),
+          if (editable)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Act(
+                strings('app.edit'),
+                sign: Signs.pencil,
+                onPressed: () =>
+                    askAndSettle(context, _stating(strings, mapOf(member['company']), member)),
+              ),
+            ),
+        ],
+      ),
     );
   }
 
@@ -202,52 +232,85 @@ class StructureBody extends StatelessWidget {
     ];
     if (_rulings.isEmpty && !editable) return null;
 
-    return RowsCard(
+    return Tile(
       title: word('pairs'),
-      note: word('pairsBody'),
-      action: editable && desk.companies.length > 1
-          ? (word('newPair'), () => askAndSettle(context, _deciding(strings, null)))
+      about: word('pairsBody'),
+      beside: editable && desk.companies.length > 1
+          ? RoundAct(
+              Signs.add,
+              says: word('newPair'),
+              onPressed: () => askAndSettle(context, _deciding(strings, null)),
+            )
           : null,
-      rows: [
-        for (final ruling in _rulings)
-          RowTile(
-            title: _pairIn(strings, ruling),
-            chips: [StateChip(said(strings, ruling['verdict']), Signal.none)],
-            lines: [
-              for (final (company, words) in [
-                (ruling['counts'], 'counts'),
-                (ruling['left_out'], 'leftOut'),
-              ])
-                if (company != null) word(words, {'company': companyIn(strings, company)}),
-              if (ruling['basis'] case final basis?) isolated('$basis'),
-            ],
-            acts: [
-              if (editable) ...[
-                PageAct.asking(
-                  strings('app.edit'),
-                  (context) => askAndSettle(context, _deciding(strings, ruling)),
-                ),
-                PageAct.asking(
-                  word('forget'),
-                  (context) => askAndSettle(context, _forgetting(strings, ruling)),
-                ),
-              ],
-            ],
-          ),
-        for (final pair in undecided)
-          RowTile(
-            title: _pairIn(strings, pair),
-            chips: [StateChip(word('undecided'), Signal.warning)],
-            lines: [
-              strings('consolidation.overview.twiceBody', {
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final pair in undecided)
+            EntryRow(
+              name: _pairIn(strings, pair),
+              state: NewsMark(word('undecided'), news: News.watch),
+              about: strings('consolidation.overview.twiceBody', {
                 'signs': formatsOf(context)
                     .list([for (final sign in rowsOf(pair['signs'])) inSentence(strings, sign)]),
               }),
+              beneath: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Act(
+                  word('decide'),
+                  onPressed: () => askAndSettle(context, _deciding(strings, pair)),
+                ),
+              ),
+            ),
+          for (final ruling in _rulings) _ruling(context, ruling, word),
+          if (_rulings.isEmpty && undecided.isEmpty) Blank(title: word('noPairs'), room: Room.row),
+        ],
+      ),
+    );
+  }
+
+  Widget _ruling(
+    BuildContext context,
+    Json ruling,
+    String Function(String key, [Map<String, Object?>? args]) word,
+  ) {
+    final strings = Strings.of(context);
+    final facts = [
+      for (final (company, words) in [
+        (ruling['counts'], 'counts'),
+        (ruling['left_out'], 'leftOut'),
+      ])
+        if (company != null) word(words, {'company': companyIn(strings, company)}),
+      if (ruling['basis'] case final basis?) isolated('$basis'),
+    ];
+    final (name, verdict) = (_pairIn(strings, ruling), said(strings, ruling['verdict']));
+    if (!editable) return EntryRow(name: name, about: [verdict, ...facts].join('  ·  '));
+
+    return FoldRow(
+      name: name,
+      about: verdict,
+      within: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          for (final fact in facts) ProseText(fact, style: context.type.bodySmall),
+          Wrap(
+            spacing: Space.two,
+            runSpacing: Space.two,
+            children: [
+              Act(
+                strings('app.edit'),
+                sign: Signs.pencil,
+                onPressed: () => askAndSettle(context, _deciding(strings, ruling)),
+              ),
+              Act(
+                word('forget'),
+                harms: true,
+                onPressed: () => askAndSettle(context, _forgetting(strings, ruling)),
+              ),
             ],
-            action: (word('decide'), () => askAndSettle(context, _deciding(strings, pair))),
           ),
-      ],
-      empty: word('noPairs'),
+        ],
+      ),
     );
   }
 
@@ -306,8 +369,7 @@ class StructureBody extends StatelessWidget {
           body: word('pairBody'),
           action: strings('app.save'),
           head: [
-            if (pair != null)
-              ProseText(_pairIn(strings, pair), style: Theme.of(context).textTheme.titleMedium),
+            if (pair != null) ProseText(_pairIn(strings, pair), style: context.type.titleMedium),
           ],
           held: {
             if (pair?['verdict'] case final verdict?) 'verdict': codeOf(verdict),

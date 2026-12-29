@@ -25,7 +25,8 @@ import 'package:premier_dashboard/ui/screens/consolidation/reports_screen.dart';
 import 'package:premier_dashboard/ui/screens/consolidation/versions_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_links.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
-import 'package:premier_dashboard/ui/widgets/figures.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show Figure, FoldRow;
+import 'package:premier_dashboard/ui/screens/consolidation/group_pieces.dart' show GroupLead;
 import 'package:premier_dashboard/ui/widgets/metrics.dart';
 
 import 'legal_advice.dart' show Json, ar, en;
@@ -599,7 +600,7 @@ void main() {
       for (final reason in _lacking) {
         expect(page.times('${reason[locale]}'), 1, reason: '${reason['code']}');
       }
-      expect(find.byType(LeadFigure), findsNothing);
+      expect(find.byType(Figure), findsNothing);
       expect(find.byType(MetricText), findsNothing);
       expect(page.says('KWD'), isFalse);
     });
@@ -655,7 +656,9 @@ void main() {
       },
     );
 
-    final figure = tester.getTopLeft(find.byType(LeadFigure)).dy;
+    // A press says of what, and where each is settled, still over the figures.
+    await page.tap(en('consolidation.report.incompleteTitle'));
+    final figure = tester.getTopLeft(find.byType(GroupLead)).dy;
     for (final said in [
       en('consolidation.report.unreconciledTitle'),
       en('consolidation.report.incompleteTitle'),
@@ -666,7 +669,7 @@ void main() {
 
     // What could not be worked out is not nought, and what could be is still there.
     expect(
-      find.descendant(of: find.byType(LeadFigure), matching: find.text(en('metric.unavailable'))),
+      find.descendant(of: find.byType(GroupLead), matching: find.text(en('metric.unavailable'))),
       findsOneWidget,
     );
     expect(page.says(why), isTrue);
@@ -745,6 +748,7 @@ void main() {
 
       expect(page.says(lacks['name']!), isTrue);
       expect(find.byType(MetricText), findsNothing);
+      expect(find.byType(Figure), findsNothing);
       expect([for (final one in page.asked) one.path], [_group]);
     });
   });
@@ -861,11 +865,18 @@ void main() {
         },
       );
 
-      expect(
-        page.lines.where((line) => line == en('consolidation.matches.verify')),
-        hasLength(2),
-        reason: 'what is not there any more cannot be verified',
-      );
+      // The first is read whole where it stands, and each of the others once it is pressed.
+      Iterable<String> verify() =>
+          page.lines.where((line) => line == en('consolidation.matches.verify'));
+      expect(verify(), hasLength(1));
+      final others = find.byType(FoldRow);
+      expect(others, findsNWidgets(2));
+      for (var at = 0; at < 2; at++) {
+        await tester.ensureVisible(others.at(at));
+        await tester.tap(others.at(at));
+        await page.settle();
+      }
+      expect(verify(), hasLength(2), reason: 'what is not there any more cannot be verified');
 
       await page.tap(en('consolidation.matches.choose'));
       await page.tap(en('consolidation.matches.chooseAll'));
@@ -1045,8 +1056,8 @@ void main() {
         },
       },
     );
-    expect(closed.times(en('consolidation.line.entriesClosed')), 1);
-    expect(closed.times('Ask an owner for it.'), 1);
+    expect(find.text(en('consolidation.line.entriesClosed')), findsOneWidget);
+    expect(closed.says('Ask an owner for it.'), isTrue);
 
     final (first, last) = ('2026-01-01', '2026-02-14');
     expect(page.times('${Formats('en').date(first)} – ${Formats('en').date(last)}'), 1);
@@ -1075,7 +1086,6 @@ void main() {
         },
       },
     );
-    await _openMenu(basis, en('consolidation.report.view'));
     await basis.tap(en('consolidation.report.views.basis'));
     expect(
       basis.says(en('consolidation.basis.givenOn', {'on': Formats('en').date('2026-03-01')})),
