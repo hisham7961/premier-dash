@@ -130,6 +130,10 @@ const ends = computed(() => {
     const text = say.short(isAhead ? pills.value[index].middle : values[index]);
     const covers = values.length * Math.min(0.5, (wideAs(text) + 6) / Math.max(1, plot.value?.width ?? 640));
     const near = (isAhead ? values.slice(index, Math.ceil(index + covers)) : values.slice(Math.max(0, Math.floor(index + 1 - covers + 0.1)), index + 1)).map((value) => down(value, scale.value)).filter((y) => y !== null);
+    // Where the words begin between two figures the line runs under them on its way from the one before.
+    const first = index + 1 - covers - 0.5, before = Math.floor(first);
+    const [one, other] = [down(values[before], scale.value), down(values[before + 1], scale.value)];
+    if (!isAhead && before >= 0 && one !== null && other !== null) near.push(one + (other - one) * (first - before));
     const [top, foot] = [Math.min(...near), Math.max(...near)];
     const isUnder = top < 0.14 && foot < 0.84;
 
@@ -240,7 +244,7 @@ watch(shape, () => { become?.(); become = null; }, { flush: 'post' });
 .course__today { position: absolute; inset-block: -4px 0; border-inline-start: 1.5px dotted var(--edge); }
 .course__goal { position: absolute; inset-inline: 0; border-block-start: 1.5px dashed var(--text-2); font-style: normal; }
 .course__goal b, .course__mark b { position: absolute; font-weight: var(--weight-word); color: var(--text-2); white-space: nowrap; }
-.course__goal b { inset-block-end: 3px; inset-inline-start: 0; padding: 0 6px 0 2px; border-radius: 6px; background: var(--behind); }
+.course__goal b { inset-block-end: 3px; inset-inline-start: 0; padding: 0 6px 0 2px; border-radius: var(--corner-mark); background: var(--behind); }
 .course__mark { position: absolute; inset-block: -6px 0; border-inline-start: 1.5px dotted var(--signal-ink); font-style: normal; }
 .course__mark b { inset-block-start: -10px; inset-inline-start: 5px; color: var(--signal-ink); }
 .course__dot { position: absolute; inline-size: 9px; block-size: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--of); box-shadow: 0 0 0 2.5px var(--behind); }
@@ -253,7 +257,7 @@ watch(shape, () => { become?.(); become = null; }, { flush: 'post' });
 .course__dot.is-ring, .course__dot.is-frame, .course__dot.is-diamond { background: var(--behind); box-shadow: inset 0 0 0 2px var(--of); }
 .course__dot.is-frame, .course__dot.is-diamond { border-radius: 1.5px; }
 .course__dot--at { inline-size: 13px; block-size: 13px; margin: -6.5px 0 0 -6.5px; background: var(--of); box-shadow: 0 0 0 4px var(--behind); }
-.course__end { position: absolute; padding: 2px 12px; border-radius: 14px; background: var(--now); color: var(--on-now); font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-head); transform: translateY(calc(-100% - 12px)); }
+.course__end { position: absolute; padding: 2px var(--space-3); border-radius: var(--corner-small); background: var(--now); color: var(--on-now); font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-head); transform: translateY(calc(-100% - 12px)); }
 .course__stem { position: absolute; inline-size: 2.5px; margin-inline-start: -1.25px; block-size: calc(var(--long) * 100cqh + 13px); translate: 0 -13px; background: var(--now); }
 .course__stem.is-under { translate: 0 2px; }
 .course__end.is-under { transform: translateY(14px); }

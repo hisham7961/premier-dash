@@ -106,7 +106,9 @@ test('the entity is named once over what is its own while every entity is on the
 
     const one = await read(calendar({ entries: [dated()] }), {}, undefined, two, '/legal/calendar?entity=1');
     assert.match(one, /Duty, Kuwait/);
-    assert.doesNotMatch(one, /\nFirst Trading\n[\s\S]*Duty, Kuwait/);
+    // It still stands among those to choose from, and nowhere else.
+    const times = (text) => text.split('\nFirst Trading\n').length - 1;
+    assert.equal(times(one), times(every) - 1);
 });
 
 test('the entity, the record and the days narrow it, and all of them are in the address', async () => {

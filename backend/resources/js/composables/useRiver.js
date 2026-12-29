@@ -9,6 +9,7 @@
 import { computed } from 'vue';
 import { useQuestion } from './useQuestion.js';
 import { countryName } from '../lib/countries.js';
+import { isEstimate } from '../lib/metric.js';
 import { formatDecimal, formatPercent } from '../lib/money.js';
 import { useI18n } from '../i18n/index.js';
 
@@ -28,6 +29,8 @@ export function useRiver(figures) {
             key: `from-${row.keys.country ?? 'none'}`, name: row.keys.country ? countryName(row.keys.country, locale.value) : t('current.noCountry'),
             value: row.metrics.invoiced_total.value, hue: HUES[Math.min(n, 4)], say: short(row.metrics.invoiced_total.value), isUnsure: !row.keys.country,
         }));
+        // The gross profit is an estimate for the expenses nobody gave a kind: some may be a cost, some an operating expense, and both are drawn so.
+        const guess = isEstimate(gross) ? { isUnsure: true, note: t('metric.estimate') } : {};
         const whole = sources.reduce((sum, { value }) => sum + Number(value), 0);
         const gap = total - Number(gross.meta?.revenue ?? total);
         if (Math.abs(whole - total) > 1 || gap < -1 || cost == null || spent == null) return null;
@@ -36,8 +39,8 @@ export function useRiver(figures) {
             sources, total,
             branches: [
                 ...(gap > 1 ? [{ key: 'gap', name: t('current.gap'), value: gap, hue: 'graphite', say: t('current.gapSay'), isUnsure: true }] : []),
-                { key: 'cost', name: t('current.cost'), value: cost, hue: 'amber', say: short(cost) },
-                { key: 'spent', name: t('current.operating'), value: spent, hue: 'coral', say: short(spent) },
+                { key: 'cost', name: t('current.cost'), value: cost, hue: 'amber', say: short(cost), ...guess },
+                { key: 'spent', name: t('current.operating'), value: spent, hue: 'coral', say: short(spent), ...(Number(open) > 0 ? guess : {}) },
                 ...(Number(open) > 0 ? [{ key: 'open', name: t('current.unclassified'), value: open, hue: 'orchid', say: short(open), isUnsure: true }] : []),
             ],
             goal: {

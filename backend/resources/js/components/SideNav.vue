@@ -100,7 +100,7 @@ const under = (area) => (area.groups.length > 0
     transition: inline-size var(--time-slow) var(--spring), border-radius var(--time-slow) var(--spring);
 }
 .dock > :not(.dock__light) { position: relative; z-index: 1; }
-.dock__light { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.dock__light { position: absolute; inset: 0; overflow: hidden; contain: paint; border-radius: inherit; pointer-events: none; }
 .dock__light > * { inset-block-start: auto; block-size: 46%; }
 .dock__house { display: flex; align-items: center; gap: var(--space-3); flex: none; color: var(--text); text-decoration: none; }
 /* The brand is water, and nothing that is counted. */

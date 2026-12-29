@@ -157,10 +157,10 @@ watch(() => marks.value.map(({ mark }) => mark), (now, was) => {
 .col__bar { border-radius: var(--round) var(--round) min(7px, var(--round)) min(7px, var(--round)); }
 .col__bar.is-foot { border-radius: min(7px, var(--round)) min(7px, var(--round)) var(--round) var(--round); }
 .col__bar.is-worse:not(.is-now) { --a: var(--coral-lit); --b: var(--coral-hue); --c: var(--coral-deep); --foot: white; }
-.col__under { margin-block-start: 3px; }
+.col__under { margin-block-start: var(--space-1); }
 .col__foot { position: absolute; inset-inline: 0; inset-block-end: 8px; text-align: center; font-size: var(--type-0); font-weight: var(--weight-word); line-height: var(--leading-head); color: var(--foot); direction: ltr; white-space: nowrap; }
 .is-foot > .col__foot { inset-block: 8px auto; }
-.is-now > .col__foot { z-index: 1; inset-inline: 5px; border-radius: 6px; background: var(--now); color: var(--on-now); font-weight: var(--weight-name); }
+.is-now > .col__foot { z-index: 1; inset-inline: 5px; border-radius: var(--corner-mark); background: var(--now); color: var(--on-now); font-weight: var(--weight-name); }
 .col > .col__none { inset-block: 0; border-radius: var(--round); opacity: 0.42; }
 .col > .col__plan { inset-inline: calc(50% - var(--thick) / 2 - 4px); border-radius: calc(var(--round) + 3px) calc(var(--round) + 3px) 9px 9px; background: var(--hatching); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hatch) 60%, transparent); opacity: 0.75; }
 .col > .col__plan.is-passed { z-index: 2; block-size: 3px; border-radius: 2px; background: var(--text); box-shadow: 0 0 0 2px var(--behind); opacity: 1; }
@@ -168,5 +168,5 @@ watch(() => marks.value.map(({ mark }) => mark), (now, was) => {
 .col__rest { block-size: 30px; margin-block-end: calc(-1 * min(var(--round), var(--over)) + 1px); border-radius: var(--round) var(--round) 0 0; z-index: -1; opacity: 0.8; }
 .col > .col__before { z-index: 2; inset-inline: calc(50% - var(--thick) / 2 - 3px); block-size: 3px; border-radius: 2px; background: var(--text); box-shadow: 0 0 0 2px var(--behind); }
 .cols__goal { position: absolute; z-index: 1; inset-inline: 0; border-block-start: 1.5px dashed var(--text-2); font-size: var(--type-0); font-weight: var(--weight-word); color: var(--text-2); }
-.cols__goal span { position: absolute; inset-block-end: 3px; inset-inline-start: 0; padding: 0 6px 0 2px; border-radius: 6px; background: var(--behind); }
+.cols__goal span { position: absolute; inset-block-end: 3px; inset-inline-start: 0; padding: 0 6px 0 2px; border-radius: var(--corner-mark); background: var(--behind); }
 </style>

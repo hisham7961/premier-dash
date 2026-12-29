@@ -5,12 +5,13 @@
  *
  *     <Posts :items="[{ key, name, value, more }]" hue="violet" currency="KWD" :label="…" :height="230" />
  *
- * Nought is the floor. What is not known is a hatched post without a height of its own. `more` is a second line of the bubble.
+ * Nought is the floor and draws nothing over it. The figure stands over every post and every point it covers, on a stem down to its own. What is not known is a hatched post without a height of its own. `more` is a second line of the bubble.
  * `line` is a second row of values drawn as a course of dots on the same scale: { name, values }.
  */
 import { computed, ref } from 'vue';
 import { useWidth } from '../charts/width.js';
 import { usePointer } from '../charts/pointer.js';
+import { footOf } from '../charts/looks.js';
 import { barOf, courseOf, stepsOf } from '../../lib/pieces.js';
 import { formatDecimal } from '../../lib/money.js';
 import { formatNumber } from '../../lib/format.js';
@@ -30,6 +31,8 @@ const props = defineProps({
     names: { type: Boolean, default: true },
     /** Written inside the foot of each post, where there is room. */
     feet: { type: Boolean, default: true },
+    /** Days: the first and the last are written, and what fits evenly between them. */
+    ends: { type: Boolean, default: false },
     line: { type: Object, default: null },
     kind: { type: String, default: 'money' },
 });
@@ -59,12 +62,20 @@ const nowAt = computed(() => props.now ?? props.items.length - 1);
 const at = computed(() => near.value ?? (nowAt.value >= 0 ? nowAt.value : null));
 const posts = computed(() => props.items.map((one, i) => {
     const v = numbers.value[i], x = box.value.left + slot.value * i + (slot.value - thick.value) / 2;
-    const from = v === null ? box.value.top + 20 : Math.min(y(v), y(0)), tall = v === null ? box.value.bottom - from : Math.max(3, Math.abs(y(v) - y(0)));
+    const from = v === null ? box.value.top + 20 : Math.min(y(v), y(0)), tall = v === null ? box.value.bottom - from : v === 0 ? 0 : Math.max(3, Math.abs(y(v) - y(0)));
     const r = Math.min(18, thick.value * 0.42);
 
     return { ...one, i, v, x, mid: x + thick.value / 2, y: from, tall, d: v !== null && v < 0 ? barOf(x, from, thick.value, tall, 3, r) : barOf(x, from, thick.value, tall, r, Math.min(7, r)), bead: thick.value >= 24 && tall > 34 && v > 0 };
 }));
 const every = computed(() => Math.max(1, Math.ceil((Math.max(...props.items.map((one) => String(one.short ?? one.name).length)) * (slot.value > 40 ? 6.4 : 7.6) + (slot.value > 40 ? 14 : 20)) / slot.value)));
+const written = computed(() => {
+    const last = props.items.length - 1;
+    if (!props.ends) return new Set(props.items.map((_, i) => i).filter((i) => i % every.value === last % every.value));
+    const need = Math.max(...props.items.map((one) => String(one.short ?? one.name).length)) * 7 + 12;
+    const gaps = Math.min(last, Math.max(1, Math.floor((box.value.right - box.value.left) / need)));
+
+    return new Set(last < 1 ? [0] : Array.from({ length: gaps + 1 }, (_, i) => Math.round((i * last) / gaps)));
+});
 const course = computed(() => courseOf(seconds.value.map((v, i) => (v === null ? null : [posts.value[i]?.mid ?? 0, y(v)])).filter(Boolean)));
 const said = computed(() => `${props.label}: ${props.items.map((one) => `${one.name} ${full(one.value)}`).join('، ')}`);
 const bubble = computed(() => {
@@ -86,17 +97,17 @@ const bubble = computed(() => {
 </script>
 
 <template>
-  <div ref="host" class="posts" :class="`hue-${hue}`" :style="{ '--pace': pace }">
+  <div ref="host" class="posts" :class="`hue-${hue}`" :style="{ '--pace': pace, '--foot-ink': footOf(hue) }">
     <svg :width="width" :height="height" role="img" tabindex="0" :aria-label="said" v-on="on">
       <g v-if="axis" class="posts__axis">
         <g v-for="v in steps" :key="v"><line :x1="box.left" :x2="box.right" :y1="y(v)" :y2="y(v)" :class="{ floor: v === 0 }" /><text :x="0" :y="y(v) + 4">{{ short(v) }}</text></g>
       </g>
       <line v-if="bubble && bubble.v !== null && axis" class="posts__level" :x1="box.left" :x2="box.right" :y1="bubble.y" :y2="bubble.y" />
       <g v-for="post in posts" :key="post.key" class="post" :class="{ 'post--now': post.i === nowAt, 'post--near': post.i === near }" :style="{ '--i': post.i }">
-        <path :d="post.d" class="post__body" :fill="post.v === null ? 'url(#hatch-plain)' : post.i === nowAt ? undefined : `url(#hue-${hue})`" />
+        <path v-if="post.v !== 0" :d="post.d" class="post__body" :fill="post.v === null ? 'url(#hatch-plain)' : post.i === nowAt ? undefined : `url(#hue-${hue})`" />
         <template v-if="post.bead"><circle :cx="post.mid" :cy="post.y + 1" r="9" class="post__bite" /><circle :cx="post.mid" :cy="post.y + 1" r="4.6" class="post__bead" /></template>
         <text v-if="fits && post.tall > 58 && post.i !== at" class="post__foot" :x="post.mid" :y="box.bottom - 11">{{ short(post.v) }}</text>
-        <text v-if="names && (post.i % every === (items.length - 1) % every)" class="post__name" :x="Math.min(post.mid, width - String(post.short ?? post.name).length * 3.1)" :y="height - 6">{{ post.short ?? post.name }}</text>
+        <text v-if="names && written.has(post.i)" class="post__name" :x="Math.max(String(post.short ?? post.name).length * 3.1, Math.min(post.mid, width - String(post.short ?? post.name).length * 3.1))" :y="height - 6">{{ post.short ?? post.name }}</text>
       </g>
       <path v-if="course" :d="course" class="posts__line" />
       <template v-if="course"><circle v-for="(v, i) in seconds" v-show="v !== null && slot > 20" :key="i" :cx="posts[i]?.mid" :cy="y(v ?? 0)" r="3.4" class="posts__dot" /></template>
@@ -121,7 +132,7 @@ svg { display: block; direction: ltr; overflow: visible; font-family: var(--face
 .post__bite { fill: var(--fill-b); }
 .post__bead { fill: var(--hue-lit); }
 .post--now .post__bead { fill: var(--now); }
-.post__foot { font-size: var(--type-0); font-weight: var(--weight-word); text-anchor: middle; fill: var(--violet-on); }
+.post__foot { font-size: var(--type-0); font-weight: var(--weight-word); text-anchor: middle; fill: var(--foot-ink); }
 .post--now .post__foot { fill: var(--on-now); font-weight: var(--weight-name); paint-order: stroke; stroke: var(--now); stroke-width: 5px; stroke-linejoin: round; }
 .post__name { font-size: var(--type-0); text-anchor: middle; fill: var(--text-3); }
 .post--now .post__name, .post--near .post__name { fill: var(--text); font-weight: var(--weight-name); }
@@ -131,5 +142,4 @@ svg { display: block; direction: ltr; overflow: visible; font-family: var(--face
 .posts__bubble :is(rect, path) { fill: var(--now); }
 .posts__bubble line { stroke: var(--now); stroke-width: 2.5; }
 .posts__bubble text { font-size: var(--type-1); font-weight: var(--weight-name); text-anchor: middle; fill: var(--on-now); }
-.hue-coral .post__foot, .hue-orchid .post__foot, .hue-aqua .post__foot, .hue-amber .post__foot { fill: var(--amber-on); }
 </style>
