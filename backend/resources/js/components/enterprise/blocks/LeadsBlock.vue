@@ -23,11 +23,11 @@ const leads = computed(() => props.block.leads.filter(({ link }) => opens(link))
 </template>
 
 <style scoped>
-.leads { overflow: hidden; margin: 0; padding: 0; list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
-.leads li + li { border-block-start: 1px solid var(--border); }
-.lead { display: grid; gap: 0; min-height: 48px; align-content: center; padding: var(--space-3) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); text-decoration: none; }
-.lead:hover { background: var(--surface-sunken); }
-.lead:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: -3px; }
-.lead__title { font-weight: 500; color: var(--brand-ink); }
-.lead__says { font-size: var(--type-1); color: var(--text-muted); }
+/* Ways out stand beside each other at the foot of a page: a row of names, each with its line, and no list a screen tall. */
+.leads { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: var(--space-1); margin: 0 calc(-1 * var(--space-3)) calc(-1 * var(--space-2)); padding: 0; list-style: none; }
+.lead { display: grid; align-content: start; min-block-size: 48px; block-size: 100%; padding: var(--space-3); border-radius: var(--corner-inner); color: var(--text); font-size: var(--type-1); line-height: var(--leading-body); text-decoration: none; transition: background-color var(--time-quick) var(--spring); }
+.lead:hover { background: var(--up); }
+.lead__title { font-weight: var(--weight-name); }
+.lead:hover .lead__title { text-decoration: underline; text-underline-offset: 0.3em; }
+.lead__says { color: var(--text-3); font-size: var(--type-0); }
 </style>

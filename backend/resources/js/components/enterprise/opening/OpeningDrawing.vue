@@ -1,0 +1,167 @@
+<script setup>
+/*
+ * What the figure that leads is made of, drawn on the piece it stands on: money that falls away or adds up, days, steps on a way,
+ * parts of a whole, or the same measure beside each other. The figures behind a picture stay a press away, to the last digit.
+ */
+import { computed, defineAsyncComponent } from 'vue';
+import AsTable from '../AsTable.vue';
+import Blocks from '../../marks/Blocks.vue';
+import DotCount from '../../layout/DotCount.vue';
+import FunnelBlock from '../blocks/FunnelBlock.vue';
+import OpenableName from '../../OpenableName.vue';
+import LongBars from './LongBars.vue';
+import Posts from '../../marks/Posts.vue';
+import Split from '../../marks/Split.vue';
+import { hueOf } from '../../charts/looks.js';
+import { isolate, isolateFigures } from '../../figureText.js';
+import { hueOfFigure } from '../../../lib/enterprise/matters.js';
+import { barsOfTable, wayOf } from '../../../lib/enterprise/composition.js';
+import { placeOf, placesOf, unitOf, withoutSign, written } from '../../../lib/enterprise/figures.js';
+import { formatBucket, formatDate, formatNumber } from '../../../lib/format.js';
+import { formatDecimal, formatPercent } from '../../../lib/money.js';
+import { isEstimate } from '../../../lib/metric.js';
+import { layersOf } from '../../../lib/enterprise/layers.js';
+import { sentenceOf } from '../../../lib/strategy/words.js';
+import { stepOf } from '../../../lib/enterprise/steps.js';
+import { useI18n } from '../../../i18n/index.js';
+import { useNarrow } from '../../../composables/useNarrow.js';
+
+const CourseChart = defineAsyncComponent(() => import('../CourseChart.vue'));
+const Falls = defineAsyncComponent(() => import('../../current/Falls.vue'));
+const WaterfallChart = defineAsyncComponent(() => import('../../WaterfallChart.vue'));
+
+const props = defineProps({
+    /** As `composed` chose it. */
+    drawing: { type: Object, required: true },
+    lead: { type: Object, required: true },
+    hue: { type: String, default: 'violet' },
+});
+const { t, tn, locale } = useI18n();
+const block = computed(() => props.drawing.block ?? null);
+const words = (one) => sentenceOf(one?.said ?? one, locale.value);
+const say = (metric) => written(metric, { t, tn, locale: locale.value });
+/** On a picture the currency stands once, over it, and not at every figure. */
+const amount = (metric) => isolate(formatDecimal(metric.value, { decimals: placesOf(metric), locale: locale.value }));
+const cellOf = (metric) => say(metric) + (isEstimate(metric) ? ` (${t('metric.estimate')})` : '');
+/** A table is drawn by one of its columns, and that one gives the picture its name. */
+const title = computed(() => (props.drawing.title ? words(props.drawing.title) : block.value ? words(props.drawing.kind === 'table' ? ofBars.value.measure : block.value.title) : null));
+const label = computed(() => t('enterprise.ground.pictureOf', { title: title.value ?? props.lead.label }));
+const currency = computed(() => props.drawing.metric?.currency ?? props.lead.value?.currency ?? '');
+/** A cost in its own colour, the goods first; three that follow each other are never one. */
+const COSTS = ['amber', 'coral', 'orchid', 'sky', 'teal', 'azure', 'coral', 'orchid', 'sky', 'teal'];
+
+const way = computed(() => (props.drawing.kind === 'steps' ? wayOf(block.value) : null));
+const unknownSteps = computed(() => (props.drawing.kind === 'steps' ? block.value.steps.filter(({ value }) => placeOf(value) === null).map(({ title: name }) => words(name)) : []));
+const knownSteps = computed(() => (props.drawing.kind === 'steps' ? block.value.steps.filter(({ value }) => placeOf(value) !== null) : []));
+const money = computed(() => (props.drawing.kind === 'steps' ? block.value.from.value.currency ?? '' : currency.value));
+const falls = computed(() => ({
+    sources: [{ key: 'from', name: words(block.value.from.title), value: block.value.from.value.value, say: amount(block.value.from.value), hue: 'violet' }],
+    drops: knownSteps.value.filter(({ value }) => placeOf(value) !== 0).map((step, at) => ({ key: step.key ?? String(at), name: words(step.title), value: withoutSign(step.value.value), say: amount(step.value), hue: COSTS[at] })),
+    goal: { name: words(block.value.to.title), say: amount(block.value.to.value), share: block.value.to.share ? formatPercent(block.value.to.share, { locale: locale.value, decimals: 1 }) : null, hue: 'azure' },
+    total: block.value.from.value.value,
+}));
+const parts = computed(() => [{ ...block.value.from, key: ' from' }, ...knownSteps.value].filter(({ value }) => placeOf(value) > 0).map((one, at) => ({ key: one.key, name: words(one.title), value: one.value.value, hue: at === 0 ? 'azure' : COSTS[at] })));
+const bridge = computed(() => [{ key: ' from', ...block.value.from, isTotal: true }, ...knownSteps.value, { key: ' to', ...block.value.to, isTotal: true }].map(({ key, title: name, value, isTotal }) => (isTotal
+    ? { id: key, label: words(name), value: value.value, sign: 0 }
+    : { id: key, label: words(name), value: withoutSign(value.value), sign: placeOf(value) < 0 ? -1 : 1 })));
+
+/** One line is a row of posts, a second in the same unit a course of dots over it; three, or two units, are lines. */
+const lines = computed(() => (props.drawing.kind === 'course' ? block.value.lines.map((line) => ({ ...line, name: words(line.title) })) : []));
+const unit = computed(() => lines.value.flatMap(({ values }) => values).find((value) => placeOf(value) !== null) ?? props.lead.value);
+const hasBand = computed(() => block.value?.band?.some(({ low, high }) => low !== null && high !== null) ?? false);
+const asPosts = computed(() => props.drawing.kind === 'days' || (lines.value.length === 1 && !hasBand.value && ['money', 'count'].includes(unitOf(unit.value)) && lines.value[0].values.every((value) => (placeOf(value) ?? 0) >= 0)));
+const posts = computed(() => (props.drawing.kind === 'days'
+    ? props.lead.course.map((value, at) => ({ key: at, name: String(at + 1), value: value ?? null }))
+    : block.value.steps.map((step, at) => ({ key: step, name: formatBucket(step, block.value.every, locale.value, { long: true }), short: formatBucket(step, block.value.every, locale.value), value: lines.value[0].values[at]?.value ?? null }))));
+/** The last day of which something was told stands now: one that has only begun, or was not told yet, is no fall to nothing. */
+const lastKnown = computed(() => posts.value.findLastIndex(({ value }) => Number(value ?? 0) !== 0));
+const marks = computed(() => (block.value?.marks ?? []).map((mark, index) => ({ ...mark, number: index + 1, at: stepOf(mark.day, block.value.steps, block.value.every) })));
+
+/** A part of bars as the server gives it, or a table by its first figure. */
+const isNarrow = useNarrow('row');
+const ofBars = computed(() => (props.drawing.kind === 'table' ? barsOfTable(block.value, { by: props.drawing.by ?? null, most: props.drawing.most ?? 8 }) : props.drawing.kind === 'bars' ? block.value
+    // On a phone more than four blocks have no room for their names under them.
+    : isNarrow.value && props.drawing.kind === 'figures' && props.drawing.tiles.length > 4 ? { bars: props.drawing.tiles } : null));
+/** Broad blocks are for a few things with short names; others lie down, each with its whole name before it. */
+const lies = computed(() => ofBars.value !== null && (ofBars.value.bars.length > 5 || ofBars.value.bars.some(({ title: name, value }) => placeOf(value) < 0 || (words(name)?.length ?? 0) > 16)));
+/** The same measure of several things, broad blocks on one scale. */
+const beside = computed(() => {
+    const { kind, tiles } = props.drawing;
+    if (kind === 'figures') { const taken = []; return tiles.map((tile) => { const hue = hueOfFigure(tile.key, taken); taken.push(hue); return { key: tile.key, name: words(tile.title), value: tile.value.value, hue, to: tile.link }; }); }
+    if (kind === 'paths') return layersOf(block.value.activities, block.value.ways).columns.flat().slice(0, 9).map((one) => ({ key: one.key, name: words(one.title), value: String(one.number), to: null }));
+    if (!['shares', 'bars', 'table'].includes(kind)) return [];
+    const all = kind === 'shares' ? block.value.parts : ofBars.value.bars;
+
+    return all.map((one, at) => ({ key: one.key, name: words(one.title), value: one.value?.value ?? null, hue: hueOf(at), to: one.link }));
+});
+const HUES = ['violet', 'azure', 'amber', 'orchid', 'teal', 'sky', 'coral', 'graphite'];
+const inHues = computed(() => beside.value.map((one, at) => ({ ...one, hue: props.drawing.kind === 'figures' ? one.hue : HUES[at % HUES.length] })));
+const isMany = computed(() => beside.value.length > 6 && props.drawing.kind !== 'paths');
+
+const besideUnit = computed(() => (block.value?.whole ?? ofBars.value?.bars.find(({ value }) => placeOf(value) !== null)?.value ?? (props.drawing.title ? props.drawing.tiles[0].value : props.lead.value)));
+
+/** To the last digit, for whoever reads a figure out of the picture. */
+const table = computed(() => {
+    if (props.drawing.kind === 'course') return {
+        columns: [{ key: 'step', label: t(`enterprise.ground.every.${block.value.every}`) }, ...lines.value.map(({ key, name }) => ({ key, label: name }))],
+        rows: block.value.steps.map((step, at) => ({ id: step, step: formatBucket(step, block.value.every, locale.value, { long: true }), ...Object.fromEntries(lines.value.map(({ key, values }) => [key, cellOf(values[at])])) })),
+    };
+    if (props.drawing.kind === 'steps') return {
+        columns: [{ key: 'name', label: title.value }, { key: 'value', label: money.value || t('enterprise.ground.sum') }, { key: 'share', label: '%' }],
+        rows: [{ key: ' from', ...block.value.from }, ...block.value.steps, { key: ' to', ...block.value.to }].map((one, at) => ({ id: one.key ?? at, name: words(one.title), value: cellOf(one.value), share: one.share ? formatPercent(one.share, { locale: locale.value, decimals: 1 }) : '' })),
+    };
+
+    if (props.drawing.kind === 'paths') return {
+        columns: [{ key: 'name', label: t('enterprise.ground.step') }, { key: 'number', label: t('enterprise.ground.howOften') }, { key: 'takes', label: t('enterprise.ground.takes') }],
+        rows: block.value.activities.map((one) => ({ id: one.key, name: words(one.title), number: isolate(formatNumber(one.number, { locale: locale.value })), takes: one.takes ? cellOf(one.takes) : '–' })),
+    };
+
+    return null;
+});
+</script>
+
+<template>
+  <div class="drawn">
+    <div v-if="title && title !== lead.label" class="drawn__head">
+      <h3 class="drawn__title">{{ title }}<span v-if="drawing.kind === 'steps' && money" class="drawn__unit">{{ ' ' }}{{ money }}</span></h3>
+      <ul v-if="lines.length > 1" class="drawn__keys"><li v-for="(line, at) in lines" :key="line.key"><i :style="{ background: hueOf(at) }" aria-hidden="true" />{{ line.name }}</li></ul>
+    </div>
+    <template v-if="drawing.kind === 'steps'">
+      <Falls v-if="way === 'falls'" v-bind="falls" :label="label" :height="330" :most="150" :start="128" />
+      <Split v-else-if="way === 'parts'" :parts="parts" :label="label" :height="112" />
+      <WaterfallChart v-else :steps="bridge" :currency="money || null" :decimals="placesOf(block.from.value)" :label="label" />
+      <p v-if="unknownSteps.length > 0" class="drawn__none"><i aria-hidden="true" />{{ t('enterprise.ground.notTaken', { names: isolateFigures(unknownSteps.join(t('enterprise.ground.apart'))) }) }}</p>
+    </template>
+    <template v-else-if="drawing.kind === 'course' || drawing.kind === 'days'">
+      <Posts v-if="asPosts" :items="posts" :hue="hue" :label="label" :currency="unit.currency ?? null" :kind="unitOf(unit) === 'money' ? 'money' : 'count'" :decimals="placesOf(unit)" :now="lastKnown" :names="drawing.kind === 'course'" :height="drawing.kind === 'course' ? 236 : 200" />
+      <CourseChart v-else :steps="block.steps" :every="block.every" :lines="lines" :marks="marks.filter(({ at }) => at !== null)" :band="hasBand ? block.band : null" :label="label" :height="250" />
+      <ol v-if="marks.length > 0" class="drawn__marks"><li v-for="mark in marks" :key="mark.number"><b class="num">{{ mark.number }}</b><span class="figures">{{ formatDate(mark.day, locale) }}</span>{{ ' ' }}<OpenableName :to="mark.link">{{ isolateFigures(words(mark.said)) }}</OpenableName></li></ol>
+    </template>
+    <FunnelBlock v-else-if="drawing.kind === 'funnel'" :block="block" />
+    <template v-else-if="drawing.kind === 'shares'"><Split :parts="inHues.filter(({ value }) => Number(value) > 0)" :label="label" :height="112" /></template>
+    <LongBars v-else-if="lies" :bars="ofBars.bars" :measure="drawing.kind === 'bars' ? words(block.measure) : null" :hue="hue" />
+    <Posts v-else-if="isMany" :items="beside" :hue="hue" :label="label" :currency="besideUnit?.currency ?? null" :kind="besideUnit?.currency ? 'money' : 'count'" :decimals="placesOf(besideUnit)" :now="-1" :height="220" />
+    <Blocks v-else-if="['figures', 'table', 'bars', 'paths'].includes(drawing.kind)" :items="inHues" :label="label" :currency="besideUnit?.currency ?? ''" :decimals="placesOf(besideUnit)" :height="250" />
+    <span v-else-if="drawing.kind === 'percent'" class="drawn__reach" :class="`hue-${hue}`" aria-hidden="true"><i :style="{ inlineSize: `${Math.max(0.5, placeOf(lead.value))}%` }" /></span>
+    <DotCount v-else-if="drawing.kind === 'dots'" :count="placeOf(lead.value)" :across="24" :most="240" />
+    <p v-if="block?.says && drawing.isWhole" class="drawn__says">{{ isolateFigures(words(block.says)) }}</p>
+    <AsTable v-if="table" v-bind="table" />
+  </div>
+</template>
+
+<style scoped>
+.drawn { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.drawn__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-4); }
+.drawn__title { margin: 0; color: var(--text-2); font-size: var(--type-1); font-weight: var(--weight-word); line-height: var(--leading-head); }
+.drawn__unit { margin-inline-start: var(--space-2); color: var(--text-3); font-size: var(--type-0); }
+.drawn__keys { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; list-style: none; color: var(--text-2); font-size: var(--type-0); }
+.drawn__keys li { display: inline-flex; align-items: center; gap: var(--space-2); }
+.drawn__keys i { inline-size: 10px; block-size: 10px; border-radius: var(--corner-mark); }
+.drawn__none { display: flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--text-2); font-size: var(--type-1); }
+.drawn__none i { flex: none; inline-size: 18px; block-size: 12px; border-radius: var(--corner-mark); background: repeating-linear-gradient(135deg, var(--text-3) 0 1.5px, transparent 1.5px 4.5px); }
+.drawn__marks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: var(--space-1) var(--space-4); margin: 0; padding: 0; list-style: none; color: var(--text-2); font-size: var(--type-0); line-height: var(--leading-body); }
+.drawn__marks b { margin-inline-end: var(--space-2); color: var(--text); }
+.drawn__says { max-inline-size: 76ch; margin: 0; color: var(--text-3); font-size: var(--type-0); line-height: var(--leading-body); }
+.drawn__reach { position: relative; display: block; block-size: 64px; overflow: hidden; border-radius: var(--corner-inner); background: repeating-linear-gradient(135deg, var(--ring-rest) 0 2px, transparent 2px 7px); }
+.drawn__reach i { display: block; block-size: 100%; border-radius: var(--corner-inner); background: var(--hue); }
+</style>

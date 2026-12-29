@@ -53,13 +53,13 @@ const figures = computed(() => lines.value.flatMap(({ values }) => values.map((m
 </template>
 
 <style scoped>
-.over { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.over { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .over__keys { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); color: var(--text); }
 .over__keys li { display: inline-flex; align-items: center; gap: var(--space-2); }
 .over__key { width: 18px; border-block-start: 2px solid var(--colour); }
 .over__key--1 { border-block-start-style: dashed; }
 .over__key--2 { border-block-start-style: dotted; }
 .over__key--band { height: 10px; border: 0; border-radius: var(--corner-mark); background: color-mix(in srgb, var(--colour) 24%, transparent); }
-.over__marks { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.over__number { display: inline-block; min-width: 1.5em; margin-inline-end: var(--space-1); font-weight: 500; color: var(--chart-marker-text); }
+.over__marks { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.over__number { display: inline-block; min-width: 1.5em; margin-inline-end: var(--space-1); font-weight: var(--weight-name); color: var(--chart-marker-text); }
 </style>

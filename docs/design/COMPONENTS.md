@@ -17,6 +17,7 @@
 | `DotCount` | how many wait: one dot is one thing. `across` is the least in a row; in a wide place more stand beside each other and a dot stays a dot | `count across most hue` |
 | `Story`, `StoryPart` | one paper read from top to foot, its parts hung on a thread | `title note count hue open` |
 | `Wall` | many answers of one weight, no two rows alike | `count`; slot `{ index, wide, tall }` |
+| `enterprise/opening/*` | the first window of a view of the connected companies, set out from the blocks the server gives: `lib/enterprise/composition.js` says which, `matters.js` what a single view needs besides | `opening` of `composed(blocks, view)` |
 | `ListAndReading`, `enterprise/SplitView` | a list, and the chosen one in full beside it | |
 | `Workbench`, `FormAndEffect` | what is built, and what it comes to | |
 | `Register`, `RecordHead`, `Sheet`, `SheetPart` | many rows; the head of one record; a paper and its parts | |
