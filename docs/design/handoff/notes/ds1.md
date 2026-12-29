@@ -39,3 +39,14 @@ Proof RUN 52524053262 (12 pages, 62 minutes; found/strategy-c53f578f and strateg
 Proof RUN 52536106576 (reputation, find, accountability) handed over after that.
 
 Still open in whole.md after these: brands (the tour's other way through the two tabs: "it is on …offer=23 now"), budget, find, watchlist, coverage, research, run, rival: lines of tables that became drawings and of noughts that left, without reasons. Pages outside these runs were not proven again and their reasons are as the earlier engineer left them (16 of 28 pages had any).
+
+## Laid down in the middle (29 December, 14:00 UTC)
+
+Two changes were open in the tree when the work was laid down and were taken back, not committed, because neither was seen in a
+picture yet and one wanted a word that is not in the dictionaries:
+
+- `look/FindPage.vue`: the rose of the fit was to carry a note when a part of the score has no value. It asked for
+  `strategy.parts.score.note`, which does not stand in `i18n/strategy/parts.{ar,en}.js`: write the word in both languages first
+  (and run `php artisan premier:locale-manifest`).
+- `presence/ReputationPage.vue`: the months' posts were to show their scale and not the figure on each foot
+  (`:axis="false"` became `:feet="false"` on `marks/Posts`). Look at the picture before taking it again.
