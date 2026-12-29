@@ -13,6 +13,7 @@ import UiIcon from '../../../components/UiIcon.vue';
 import UiButton from '../../../components/UiButton.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
+import { formatNumber } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { standingOf } from '../../../lib/workforce/skills.js';
 import { useInAddress } from '../../../composables/useInAddress.js';
@@ -25,6 +26,8 @@ const word = (key) => t(`workforce.skills.${key}`);
 const library = useWorkforceResource((ask) => ask('/skills/reviews'));
 /** What waits stands before what somebody turned off. */
 const held = computed(() => { const all = library.data.value?.data.skills ?? []; return ['waiting', 'failed', 'off'].flatMap((state) => all.filter((one) => standingOf(one) === state)); });
+/** One mark for each, filled once it was read. */
+const waiting = computed(() => held.value.filter((one) => standingOf(one) === 'waiting').length);
 const open = useInAddress('open');
 const nameOf = (one) => inLocale(one, 'name', locale.value);
 
@@ -41,6 +44,12 @@ const { dialog, putOn } = useSkillActs(() => library.load());
   <WorkforcePage :title="word('pages.reviews')" :subtitle="word('review.subtitle')">
     <WorkforceRegion :title="word('review.waiting')" plain quiet :resource="library" :is-empty="() => held.length === 0" :empty="word('review.none')">
       <ListAndReading v-model:chosen="open" :items="held" :label="word('review.waiting')" :key-of="(one) => one.key" :name-of="nameOf">
+        <template #over>
+          <Piece as="section" class="heap" :aria-label="word('review.waiting')">
+            <p class="heap__lead"><strong class="num">{{ formatNumber(waiting, { locale }) }}</strong><span>{{ word('review.waiting') }}</span></p>
+            <ul class="heap__cells" aria-hidden="true"><li v-for="one in held" :key="keyOf(one)" :class="[`is-${standingOf(one)}`, { read: ticked.includes(keyOf(one)) }]" /></ul>
+          </Piece>
+        </template>
         <template #item="{ item }">
           <span class="row">
             <span class="row__name"><bdi>{{ nameOf(item) }}</bdi></span><span v-if="ticked.includes(keyOf(item))" class="row__ticked"><UiIcon name="check" :size="18" /><span class="sr-only">{{ word('review.tick') }}</span></span>
@@ -60,6 +69,13 @@ const { dialog, putOn } = useSkillActs(() => library.load());
 </template>
 
 <style scoped>
+.heap { display: grid; gap: var(--space-3); padding: var(--space-5); }
+.heap__lead { display: flex; align-items: baseline; gap: var(--space-3); margin: 0; font-size: var(--type-2); }
+.heap__lead strong { font-size: var(--figure-large); font-weight: var(--weight-lead); line-height: 1; }
+.heap__cells { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.heap__cells li { inline-size: 28px; block-size: 28px; border-radius: var(--corner-small); box-shadow: inset 0 0 0 1.5px var(--rest-lit); }
+.heap__cells .is-waiting { background: var(--amber); box-shadow: none; } .heap__cells .is-failed { background: var(--coral); box-shadow: none; }
+.heap__cells .read { background: var(--teal); box-shadow: none; }
 .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-3); padding-block: var(--space-1); line-height: var(--leading-body); }
 .row__name { font-weight: var(--weight-name); }
 .row__ticked { color: var(--positive-text, currentcolor); }
