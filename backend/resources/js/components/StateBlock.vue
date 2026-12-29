@@ -37,28 +37,28 @@ const { t } = useI18n();
 
 const titled = () => {
     if (props.title !== null) return props.title;
-    if (props.state === 'missing') return t('states.notFound');
+    if (props.stateblock === 'missing') return t('states.notFound');
 
-    return t(props.state === 'loading' ? 'states.loading' : `states.${props.state}Title`);
+    return t(props.stateblock === 'loading' ? 'states.loading' : `states.${props.state}Title`);
 };
-const told = () => props.body ?? (props.state === 'missing' ? t('legal.decision.notHereBody') : t(`states.${props.state}Body`, {}, ''));
+const told = () => props.body ?? (props.stateblock === 'missing' ? t('legal.decision.notHereBody') : t(`states.${props.state}Body`, {}, ''));
 
 if (props.page) useWindowName(() => [titled()]);
 </script>
 
 <template>
-    <div v-if="state === 'loading'" class="state state--loading" aria-busy="true" :aria-label="t('states.loading')">
+    <div v-if="state === 'loading'" class="stateblock state--loading" aria-busy="true" :aria-label="t('states.loading')">
         <h1 v-if="page" class="sr-only">{{ titled() }}</h1>
         <div v-for="n in rows" :key="n" class="state__row" :style="{ '--n': n }"><span class="skeleton state__part" /><span class="skeleton state__part" /></div>
     </div>
 
-    <div v-else-if="depth === 'line'" class="state state--line">
+    <div v-else-if="depth === 'line'" class="stateblock state--line">
         <UiIcon :name="MARKS[state] ?? 'info'" :size="16" class="state__sign" />
         <p class="state__body">{{ told() }}</p>
         <slot />
     </div>
 
-    <div v-else class="state" :class="{ 'state--page': page }" role="status">
+    <div v-else class="stateblock" :class="{ 'state--page': page }" role="status">
         <div class="state__icon" :class="`state__icon--${state}`" aria-hidden="true"><StateScene :state="state" /></div>
         <component :is="page ? 'h1' : 'p'" class="t-h3 state__title">
             {{ titled() }}
@@ -75,7 +75,7 @@ if (props.page) useWindowName(() => [titled()]);
 
 <style scoped>
 /* What stands here instead of what was asked for: its drawing, and beside it what is so and what can be done. */
-.state {
+.stateblock {
     display: grid;
     grid-template-columns: clamp(112px, 18cqi, 176px) minmax(0, 1fr);
     align-items: center;
@@ -84,14 +84,14 @@ if (props.page) useWindowName(() => [titled()]);
     gap: 0 var(--space-5);
     padding: var(--space-4) var(--space-5);
 }
-.state > * { grid-column: 2; }
-.state > .state__icon { grid-column: 1; grid-row: 1 / span 12; align-self: center; inline-size: 100%; }
+.stateblock > * { grid-column: 2; }
+.stateblock > .state__icon { grid-column: 1; grid-row: 1 / span 12; align-self: center; inline-size: 100%; }
 .state__title { align-self: end; margin: 0; color: var(--text); font-size: var(--type-3); font-weight: var(--weight-name); }
 .state__body { align-self: start; margin: var(--space-1) 0 0; max-width: 58ch; color: var(--text-2); }
 
 /* In the shape of what comes: a name and its figure, row after row, each a little later than the one before. */
 .state--loading { grid-template-columns: minmax(0, 1fr); justify-items: stretch; gap: var(--space-4); }
-.state.state--loading > * { grid-column: 1; }
+.stateblock.state--loading > * { grid-column: 1; }
 .state__row { display: flex; justify-content: space-between; gap: var(--space-5); }
 .state__part { block-size: 14px; border-radius: var(--corner-pill); animation-delay: calc(var(--n) * 90ms); }
 .state__part:first-child { inline-size: calc(46% - var(--n) * 4%); }
@@ -115,17 +115,17 @@ if (props.page) useWindowName(() => [titled()]);
 .state--page .state__body { margin-block-start: var(--space-3); font-size: var(--type-3); }
 .state--page:not(.state--line) > :deep(.btn), .state--page > .btn { margin-block-start: var(--space-5); }
 @media (max-width: 720px) {
-    .state { grid-template-columns: 88px minmax(0, 1fr); column-gap: var(--space-4); padding: var(--space-4); }
+    .stateblock { grid-template-columns: 88px minmax(0, 1fr); column-gap: var(--space-4); padding: var(--space-4); }
     .state--page { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-block: var(--space-6); }
     .state--page > * { grid-column: 1; }
     .state--page > .state__icon { grid-row: auto; max-inline-size: 260px; margin-block-end: var(--space-4); }
 }
 /* In a narrow piece the drawing stands over the words, which would else stand one to a line beside it. */
 @container (max-width: 420px) {
-    .state:not(.state--line, .state--loading) { grid-template-columns: minmax(0, 1fr); padding-inline: var(--table-inset, 0); }
-    .state:not(.state--line, .state--loading) > * { grid-column: 1; }
-    .state:not(.state--line) > .state__icon { grid-row: auto; max-inline-size: 176px; margin-block-end: var(--space-3); }
+    .stateblock:not(.state--line, .state--loading) { grid-template-columns: minmax(0, 1fr); padding-inline: var(--table-inset, 0); }
+    .stateblock:not(.state--line, .state--loading) > * { grid-column: 1; }
+    .stateblock:not(.state--line) > .state__icon { grid-row: auto; max-inline-size: 176px; margin-block-end: var(--space-3); }
 }
-.state:not(.state--line) > :deep(.btn),
-.state:not(.state--line) > .btn { margin-block-start: var(--space-3); }
+.stateblock:not(.state--line) > :deep(.btn),
+.stateblock:not(.state--line) > .btn { margin-block-start: var(--space-3); }
 </style>
