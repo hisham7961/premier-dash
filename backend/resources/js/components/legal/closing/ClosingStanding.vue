@@ -21,6 +21,8 @@ const props = defineProps({
     dialog: { type: Object, required: true },
 });
 
+/** How many open steps the lead names. The checklist has them all. */
+const MOST = 4;
 const { t, tn, locale } = useI18n();
 const { nameOf, downName, sign, turnDown } = useClosingActs(computed(() => props.one));
 
@@ -139,6 +141,9 @@ const readyToAsk = computed(() => mayAsk.value !== null && readiness.value.holdi
 
 /** What holds it stands on a block of its own beside it, wherever this reader has nothing to answer first. */
 const isHeld = computed(() => !mayAnswer.value && !readyToAsk.value && readiness.value.holding_the_close.length > 0);
+/** The steps that are still open, by name, those the books themselves hold first: what stands between today and the review. */
+const openSteps = computed(() => (isHeld.value ? readiness.value.checklist.items.filter(({ complete }) => !complete)
+    .sort((a, b) => Number(Boolean(b.held_by)) - Number(Boolean(a.held_by))) : []));
 /** The act on the signal by its name: signing what waits, asking for it again where it has moved since, or sending it back. */
 const act = computed(() => {
     if (mayDecide.value && !waiting.value.overtaken) return nameOf(waiting.value.stage);
@@ -173,6 +178,10 @@ const reopen = () => ({
         <p class="stands big">{{ t(`legal.closing.state.${standingName(readiness)}`) }}</p>
         <p v-if="why && !isHeld" class="why"><bdi>{{ isolateFigures(why) }}</bdi></p>
         <p v-for="note in notes" :key="note" class="also">{{ isolateFigures(note) }}</p>
+        <ul v-if="openSteps.length" class="open">
+          <li v-for="step in openSteps.slice(0, MOST)" :key="step.key" :class="{ 'is-held': step.held_by }"><bdi>{{ isolateFigures(inLocale(step, 'label', locale)) }}</bdi></li>
+          <li v-if="openSteps.length > MOST" class="open__rest">{{ t('look.others') }} {{ formatNumber(openSteps.length - MOST, { locale }) }}</li>
+        </ul>
         <TheWay class="push" :parts="one.steps ?? []" :steps="readiness.checklist.items" :reviewer="readiness.approval.reviewer?.name ?? null" />
       </Tile>
     </template>
@@ -214,6 +223,13 @@ const reopen = () => ({
 .stands { margin: 0; font-size: clamp(30px, 3.6vw, var(--type-6)); line-height: var(--leading-head); }
 .why { margin: var(--space-2) 0 0; font-size: var(--type-3); line-height: var(--leading-body); }
 .also { max-inline-size: 72ch; margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+/* The same marks as the cells of the way under them. */
+.open { display: grid; gap: var(--space-1); margin: var(--space-2) 0 0; padding: 0; list-style: none; font-size: var(--type-2); line-height: var(--leading-body); }
+.open li { display: grid; grid-template-columns: 10px minmax(0, 1fr); align-items: baseline; gap: var(--space-3); }
+.open li::before { content: ''; inline-size: 10px; block-size: 10px; border: 2px solid var(--lime-hue); border-radius: var(--corner-pill); }
+.open li.is-held::before { border-color: var(--coral-hue); background: var(--coral-hue); }
+.open .open__rest { color: var(--text-2); }
+.open .open__rest::before { visibility: hidden; }
 .push { margin-block-start: auto; padding-block-start: var(--space-5); }
 .follows { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .next { display: flex; flex-wrap: wrap; gap: var(--space-2); }

@@ -7,19 +7,18 @@
  * are never folded together: a check that could not be made has not found nothing.
  */
 import { computed, useSlots } from 'vue';
-import DataTable from '../../DataTable.vue';
 import ExplainNotes from '../../ExplainNotes.vue';
+import FirstFew from '../../FirstFew.vue';
 import LeftOut from './LeftOut.vue';
 import NothingFound from './NothingFound.vue';
 import NoteLine from '../../ui/NoteLine.vue';
 import ReasonList from './ReasonList.vue';
 import Tile from '../../layout/Tile.vue';
+import UiIcon from '../../UiIcon.vue';
 import TileGrid from '../../layout/TileGrid.vue';
-import StatusChip from '../../StatusChip.vue';
 import { isolateFigures } from '../../figureText.js';
 import { formatList, formatNumber } from '../../../lib/format.js';
-import { byReason, inLanguage, outcomesOf, SEVERITY_TONES } from '../../../lib/legalAudit.js';
-import { inView } from '../../../lib/share.js';
+import { byReason, inLanguage, outcomesOf } from '../../../lib/legalAudit.js';
 import { useOpenable } from '../../../composables/useOpenable.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -51,14 +50,12 @@ const rows = computed(() => (props.counts === 'standing'
 ).slice().sort((a, b) => WORST.indexOf(a.severity) - WORST.indexOf(b.severity)
     || (b.open ?? b.affected) - (a.open ?? a.affected)));
 
-const columns = computed(() => [
-    { key: 'check', label: t('legal.audit.col.check'), primary: true, prose: true },
-    { key: 'severity', label: t('legal.audit.col.severity') },
-    props.counts === 'standing'
-        ? { key: 'open', label: t('legal.audit.col.open'), numeric: true, share: inView(rows.value, (row) => row.open), hue: 'amber' }
-        // The cells are sentences, `300 or more`, and stand under their heading all the same.
-        : { key: 'affected', label: t('legal.audit.col.findings'), numeric: true, sentence: true, align: 'end', share: inView(rows.value, (row) => row.affected), hue: 'amber' },
-]);
+const value = (check) => (props.counts === 'standing' ? check.open : check.affected) ?? 0;
+/** The most any of them found: the rows of all three kinds stand on one scale. */
+const largest = computed(() => Math.max(1, ...rows.value.map(value)));
+/** How grave a check is stands once over those that are, and not in each row. The rows that are shown at first are the gravest. */
+const groupsOf = (shown) => WORST.map((kind) => ({ kind, all: rows.value.filter(({ severity }) => severity === kind).length, rows: shown.filter(({ severity }) => severity === kind) })).filter((group) => group.rows.length > 0);
+const MARKS = { urgent: 'alert', notable: 'watch', informational: 'info' };
 
 const many = (key, count) => count > 0 && tn(`legal.audit.${key}`, count, { n: number(count) });
 
@@ -96,17 +93,20 @@ const hasMore = computed(() => unread.value.length + partial.value.length + quie
   <TileGrid>
   <Tile :title="title" :wide="hasMore ? 7 : 12">
     <NothingFound v-if="rows.length === 0" :text="t('legal.audit.foundNone')" />
-    <DataTable v-else :columns="columns" :rows="rows" row-key="check" :row-to="to" :most="10">
-      <template #cell-check="{ row }">
-        <router-link :to="to(row)" class="name" @click.stop>{{ titled(row) }}</router-link>
-        <span v-if="counts === 'standing' && beside(row)" class="beside">{{ isolateFigures(beside(row)) }}</span>
-      </template>
-      <template #cell-severity="{ row }">
-        <StatusChip :tone="SEVERITY_TONES[row.severity]" :label="t(`legal.audit.severity.${row.severity}`)" />
-      </template>
-      <template #cell-open="{ row }">{{ number(row.open) }}</template>
-      <template #cell-affected="{ row }">{{ isolateFigures(affected(row)) }}</template>
-    </DataTable>
+    <FirstFew v-else v-slot="{ rows: shown }" :rows="rows" :most="10">
+      <section v-for="group in groupsOf(shown)" :key="group.kind" class="found" :class="`found--${group.kind}`">
+        <h3><UiIcon :name="MARKS[group.kind]" :size="16" />{{ t(`legal.audit.severity.${group.kind}`) }}<span>{{ number(group.all) }}</span></h3>
+        <ul>
+          <li v-for="row in group.rows" :key="row.check">
+            <router-link :to="to(row)">
+              <span class="found__name">{{ titled(row) }}<small v-if="counts === 'standing' && beside(row)">{{ isolateFigures(beside(row)) }}</small></span>
+              <b><span class="sr-only">{{ t(counts === 'standing' ? 'legal.audit.col.open' : 'legal.audit.col.findings') }}: </span>{{ counts === 'standing' ? number(row.open) : isolateFigures(affected(row)) }}</b>
+              <i aria-hidden="true"><s v-if="value(row) > 0" :style="{ inlineSize: `${Math.max(1, (value(row) / largest) * 100)}%` }" /></i>
+            </router-link>
+          </li>
+        </ul>
+      </section>
+    </FirstFew>
   </Tile>
 
   <Tile v-if="hasMore" class="more" :wide="5" :title="unread.length > 0 ? t('legal.audit.notMade') : t('legal.audit.others')">
@@ -137,10 +137,26 @@ const hasMore = computed(() => unread.value.length + partial.value.length + quie
 </template>
 
 <style scoped>
-.name { font-weight: 500; color: var(--text); }
-.name:hover { color: var(--brand-ink); }
+/* A check is a row that is pressed whole: its name, how many it found, and a mark on the scale of all of them. */
+.found + .found { margin-block-start: var(--space-5); }
+.found h3 { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: var(--weight-name); color: var(--severity); }
+.found h3 span { font-weight: 400; color: var(--text-3); }
+.found--urgent { --severity: var(--critical); --mark: var(--coral-fill); }
+.found--notable { --severity: var(--watch); --mark: var(--amber-fill); }
+.found--informational { --severity: var(--text-2); --mark: var(--text-3); }
+.found ul { margin: 0; padding: 0; list-style: none; }
+.found a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(3.5em, auto) minmax(0, 34%); align-items: center; gap: var(--space-1) var(--space-4); min-block-size: 44px; padding-block: var(--space-1); color: inherit; text-decoration: none; }
+.found a:hover .found__name { text-decoration: underline; text-underline-offset: 4px; }
+.found__name { font-size: var(--type-2); font-weight: 500; line-height: var(--leading-head); }
+.found__name small { display: block; font-size: var(--type-1); font-weight: 400; color: var(--text-2); }
+.found b { font-size: var(--type-3); font-weight: var(--weight-figure); text-align: end; }
+.found i { display: block; block-size: 10px; border-radius: var(--corner-pill); background: var(--ring-rest); }
+.found s { display: block; block-size: 100%; border-radius: inherit; background: var(--mark); }
+@media (max-width: 640px) {
+    .found a { grid-template-columns: minmax(0, 1fr) auto; padding-block: var(--space-2); }
+    .found i { grid-column: 1 / -1; }
+}
 .settle { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.beside { display: block; font-size: var(--type-1); font-weight: 400; color: var(--text-muted); }
 .more { align-self: start; }
 .quiet { margin-block-start: var(--space-3); }
 .quiet > :deep(* + *) { border-block-start: 0; }

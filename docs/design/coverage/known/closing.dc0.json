@@ -1,0 +1,55 @@
+{
+  "renamed": [],
+  "reasons": [
+    {
+      "page": "^legal\\.audit$",
+      "what": "(What was found|ما وُجد|could not be compared|Nothing to look at)",
+      "why": "What the checks found is no table any more: the checks stand in groups by how grave it is, the word said once over each, and each row leads whole to its check with its count and a bar on one scale. The first ten are shown, the others by one press under them."
+    },
+    {
+      "page": "^legal\\.audit$",
+      "what": "\"(What could not be looked at|Open)\", 3 times before",
+      "why": "The same figure stands once with its name."
+    },
+    {
+      "page": "^legal\\.audit$",
+      "what": "gone: POST /legal/entities/\\d+/audit-runs",
+      "why": "A new comparison is asked for on the tab of the law of earlier periods, by the same dialog with the same three questions, and it sends the same; in that window the tour did not come to its last press."
+    },
+    {
+      "page": "^legal\\.audit\\.year$",
+      "what": "(الميزة|أمكن إجراء|could be made)",
+      "why": "The year says how many checks could be made under its lead; the days it covers stand with the run."
+    },
+    {
+      "page": "^legal\\.closing\\.people$",
+      "what": "(منح جزء من الإقفال لشخص|Give somebody a part of it)\" \\(button\\)",
+      "why": "The words are the name of the piece on the signal, and its button says what it does: it opens the same dialog."
+    },
+    {
+      "page": "^legal\\.closing\\.people$",
+      "what": "(بحسب الشركة|By company)",
+      "why": "A company is pressed above, and its people stand in one table against the three parts of the work, each part with how many hold it: who can prepare, review and approve is read for the company that is chosen, and the companies short of somebody are marked before they are pressed."
+    },
+    {
+      "page": "^legal\\.closing\\.period$",
+      "what": "figure: \\d{4}-\\d{2} \"Cedarline",
+      "why": "The month is said in the name of the page and in its lead; the company stands beside it."
+    },
+    {
+      "page": "^legal\\.closing$",
+      "what": "(What is filed|ما يُقدَّم|Every step is done|اكتملت كل الخطوات|Stage|المرحلة|Still open|ما بقي|Next filing|أقرب إقرار|Approved by|اعتمدها|Approved on)",
+      "why": "A period that is not finished is a row that is read by its name: the stage as a word, what is left as steps and the next filing under it, without a head of columns. What was approved is a list of links with who approved it said once."
+    },
+    {
+      "page": "^legal\\.closing\\.period$",
+      "what": "gone: (PUT /legal/closing/periods/\\d+/(reviewer|adviser-requests/\\d+)|POST /legal/closing/periods/\\d+/missing-data)\\?",
+      "why": "The three acts stand on the period and ask the same: who reviews it in its parts, what is missing in its own list, and which answer of the adviser it waits for. In that window the tour did not come to their last press."
+    },
+    {
+      "page": "^legal\\.closing$",
+      "what": "gone: GET /legal/closing/periods/\\d+\\?",
+      "why": "The tour opened another period of the same list: each row leads to its own."
+    }
+  ]
+}

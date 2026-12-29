@@ -141,7 +141,7 @@ const mayTakeBack = computed(() => auth.can('admin.manage_users'));
 </template>
 
 <style scoped>
-.enough { margin: 0; font-size: clamp(30px, 3.4vw, var(--type-6)); line-height: var(--leading-head); }
+.enough { margin: 0; font-size: var(--type-6); line-height: var(--leading-head); }
 .says { max-inline-size: 70ch; margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .books { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-4); }
 .books button { display: flex; align-items: center; gap: var(--space-2); min-block-size: var(--reach); padding-inline: var(--space-4); border: 0; border-radius: var(--corner-pill); background: var(--control); color: var(--text); font: inherit; font-size: var(--type-1); cursor: pointer; }
@@ -152,4 +152,5 @@ const mayTakeBack = computed(() => auth.can('admin.manage_users'));
 .foot { margin-block-start: var(--space-3); }
 .over { margin-block-start: var(--space-3); }
 .over summary { inline-size: fit-content; margin-block-end: var(--space-2); font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text-2); cursor: pointer; }
+@media (max-width: 1000px) { .enough { font-size: var(--type-5); } }
 </style>

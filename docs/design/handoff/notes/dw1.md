@@ -50,6 +50,12 @@ Seen by picture: all 26 addresses ar-light-390, en-light-390, en-dark-1440; ar-l
 Everything the last list named, and besides: move, seat, remark to exercise, hand in, discard, next version, take back, approver, change, new version of skills, curriculum, exercise.
 In the workshop of the office: publish and drop. Not pictured there: take a piece away, keep a room as a set (both need a piece chosen in the model).
 
+### Proofs
+
+- 52625026097 (the pages as they stood before): three of its five parts are worked through (workforce-1d981711, -0faabbdb, -1101f6ee). What they missed has its reason in `known/workforce.dw1.json`. The parts workforce-2d1f58c1 and -68e9b700 were still under way.
+- 52637940346: all 24 pages as they stand now, five specifications. Nobody has worked through its words yet.
+- To look again from your own tree the comparison wants the name under which the pictures lie: `prove.mjs workforce --compare --tree=/tmp/premier-v4/wt/design --only='…'`. Without `--tree` it opens the release before anew and takes a quarter of an hour. Put back what it writes into `coverage/found` and `coverage/proven`.
+
 ## Still to do
 
 - Renaming a template says nothing beside "Save" (what the server does with earlier versions was not read).

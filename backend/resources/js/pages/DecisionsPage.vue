@@ -33,9 +33,12 @@ import { useResource } from '../composables/useResource.js';
 import { useUiStore } from '../stores/ui.js';
 import { useI18n } from '../i18n/index.js';
 import { useOpenable } from '../composables/useOpenable.js';
-import { formatDate, formatDateTime, formatNumber } from '../lib/format.js';
+import { formatDate, formatDateTime, formatList, formatNumber } from '../lib/format.js';
+import { today as todayHere } from '../lib/legalRisk.js';
+import { useAuthStore } from '../stores/auth.js';
 
 const { t, tn, locale } = useI18n();
+const auth = useAuthStore();
 const router = useRouter();
 const ui = useUiStore();
 
@@ -50,7 +53,7 @@ const saved = computed(() => rows.value.filter((row) => row.state === 'saved'));
 const removing = ref(null);
 
 /* Today, in the reader's own timezone, for deciding whether a due date has passed. */
-const today = new Date().toISOString().slice(0, 10);
+const today = todayHere();
 const isOverdue = (row) => Boolean(row.follow_up_on) && row.follow_up_on < today;
 
 const kindName = (kind) => t(`insights.kind.${kind}`, {}, kind);
@@ -62,13 +65,15 @@ const kindName = (kind) => t(`insights.kind.${kind}`, {}, kind);
  * "Excess stock / 56" names nothing a reader can recognise. The server resolves the ones it can,
  * within the companies the reader still holds, and sends the name beside the id. Where it could
  * not — the record has gone, or the subject was never a record, or the reader no longer holds
- * its company — the line is dropped rather than printed as a bare number.
+ * its company — the companies it is about are said in its place, and never the code: "15", "1:1055:15", "ad_spend/company/1".
  */
+const isCode = (subject) => /^\d+(:\d+)*$/.test(String(subject)) || /^\w+\/\w+\/\w*$/.test(String(subject));
+const companiesOf = (row) => formatList((row.companies ?? []).map((id) => auth.companies.find((company) => company.id === id)?.name), locale.value) || null;
 const subjectOf = (row) => {
     if (row.subject_name || !row.subject) return row.subject_name ?? null;
     if (/^\d{4}-\d{2}-\d{2}/.test(row.subject)) return formatDate(row.subject.slice(0, 10), locale.value);
 
-    return /^\d+$/.test(String(row.subject)) ? null : row.subject;
+    return isCode(row.subject) ? companiesOf(row) : row.subject;
 };
 
 /*
@@ -153,9 +158,9 @@ onMounted(list.load);
                                 <h2 class="first__name">{{ kindName(first.kind) }}</h2>
                             </div>
                             <div class="first__under">
-                                <p v-if="subjectOf(first)" class="first__whose" dir="auto">{{ subjectOf(first) }}</p>
+                                <p v-if="subjectOf(first)" class="first__whose"><bdi>{{ subjectOf(first) }}</bdi></p>
                                 <p class="first__days"><bdi>{{ formatDate(first.period?.start, locale) }} – {{ formatDate(first.period?.end, locale) }}</bdi></p>
-                                <p v-if="first.note" class="first__note" dir="auto">{{ first.note }}</p>
+                                <p v-if="first.note" class="first__note"><bdi>{{ first.note }}</bdi></p>
                                 <div class="first__acts">
                                     <UiButton variant="primary" @click="reopen(first)">{{ t('decisions.reopen') }}</UiButton>
                                     <UiButton :loading="removing === first.id" @click="forget(first)">{{ t('decisions.forget') }}</UiButton>

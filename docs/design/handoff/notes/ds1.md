@@ -65,5 +65,11 @@ the reputation are balls (`presence/MentionMonths`), one for each page, amber wh
 - `useWatchedWords.lane` says again on which day a thing changed (it had been lost on the watchlist).
 
 Proof 52625026097: the reasons for exclusions, channels, brand, presenceAdvice, watchlist, finds, research, knowledge, rivals and brands are in the
-known file. What still stands without one: brands (the tour's other way through the tabs: the last of 176 lines, and that it did not press
-"confirm" and "change" of a product), and the parts f8a7affe, 259d7e2e and c64dbfcd, which had not run yet.
+known file. The parts c64dbfcd (budget, gaps, reputation, run), f8a7affe (assets, brand, find, watchlists, rival) and 259d7e2e (coverage, presence,
+watched, rivalsChanges, presenceSite) came last: about 160, 190 and 250 lines of them have no reason yet. Those of the ten pages of this hand are
+replaced by proof RUN 52636972454 and are to be read there; those of budget, gaps, find, watchlists, watched and presenceSite want whoever takes
+these pages next. In brands stands also that the tour did not press "confirm" and "change" of a product.
+
+Faults of that proof that stand: "{words}" in the hint of a list with an open search (it is what the server wants, and reads like a hole);
+"Medium" in Arabic on the gaps and "راقب عن قرب" in English on the answers to rivals (both kept so by the server); the name of the centre's
+page in `frame/PagesRow` cut on a phone (shared). The word "us" of the field of rivals has a ground of its own now.

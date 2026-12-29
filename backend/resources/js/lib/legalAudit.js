@@ -2,7 +2,7 @@
  * Reading what the audit answers: the words written for this reader, each reason once, and what
  * became of each check.
  */
-import { formatDateRange, formatList, formatNumber } from './format.js';
+import { formatDate, formatDateRange, formatList, formatNumber } from './format.js';
 import { lengthOf } from './recoveries.js';
 
 export const inLanguage = (locale, english, arabic) => (locale === 'ar' ? arabic || english : english || arabic) || null;
@@ -163,7 +163,14 @@ export function monthsLabel(months, { t, locale }) {
 }
 
 /** What the books call the record: a month in words, and nothing where a finding is about no record. */
-export const recordName = ({ kind, reference }, locale) => (kind === 'month' && reference ? monthLabel(reference, locale) : reference) || null;
+export const recordName = ({ kind, reference }, locale) => {
+    if (kind === 'month' && reference) return monthLabel(reference, locale);
+    // An account and its month, or its statement and the day of it: the server writes both as one, and a day is read as a day.
+    const [, account, month, day] = /^(\S+) (\d{4}-\d{2})(-\d{2})?$/.exec(reference ?? '') ?? [];
+    if (!account) return reference || null;
+
+    return `${account} · ${day ? formatDate(month + day, locale) : monthLabel(month, locale)}`;
+};
 
 /** A document is known by its number. An account, a month and a product go by a name, and a name is read as words. */
 const NAMED_IN_WORDS = ['account', 'account_month', 'month', 'product'];
