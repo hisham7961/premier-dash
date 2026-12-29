@@ -6,6 +6,7 @@
  */
 import { computed } from 'vue';
 import LackList from './LackList.vue';
+import OpenableLink from '../OpenableLink.vue';
 import StatusChip from '../../StatusChip.vue';
 import Stretch from '../../marks/Stretch.vue';
 import { formatList } from '../../../lib/format.js';
@@ -48,7 +49,7 @@ const cells = computed(() => props.sections.map((section) => ({
         <div class="board__within">
           <LackList v-if="cell.section.findings.some(({ state }) => state !== 'healthy')" :findings="cell.section.findings" />
           <p v-else-if="cell.section.state === 'healthy'">{{ t('legal.twin.partWhole') }}</p>
-          <router-link :to="partPath(entity, partOf(cell.key))">{{ t('legal.twin.open', { part: cell.name }) }}</router-link>
+          <OpenableLink :to="partPath(entity, partOf(cell.key))">{{ t('legal.twin.open', { part: cell.name }) }}</OpenableLink>
         </div>
       </details>
     </li>

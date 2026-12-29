@@ -11,12 +11,13 @@ import FigureStrip from '../../FigureStrip.vue';
 import FigureValue from '../../FigureValue.vue';
 import ListNotes from '../ListNotes.vue';
 import OpenableLink from '../OpenableLink.vue';
-import PageSection from '../../PageSection.vue';
+import Tile from '../../layout/Tile.vue';
 import ResourceState from '../../ResourceState.vue';
 import { closing as api } from '../../../api/endpoints.js';
 import { useCompanyResource } from '../../../composables/useLegalScope.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { formatNumber } from '../../../lib/format.js';
+import { inView } from '../../../lib/share.js';
 import { isAvailable, unavailableText } from '../../../lib/metric.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useFilterStore } from '../../../stores/filters.js';
@@ -37,6 +38,7 @@ const [money, tax, paper] = [read(api.bankAndCash), read(api.tax), read(api.taxW
 const words = (row, key) => inLocale(row, key, locale.value);
 const heading = (area, keys, numeric = keys.slice(1)) => keys.map((key) => ({
     key, label: t(`legal.closing.${area}.${key}`), primary: key === keys[0], numeric: numeric.includes(key),
+    ...(key === 'balance' ? { share: inView(accounts.value, (row) => row.balance?.value, (row) => row.balance?.currency), hue: 'azure' } : {}),
 }));
 
 /* ── Bank and cash ─────────────────────────────────────────────────────────────────────── */
@@ -85,7 +87,7 @@ function chooseForTheRegister() {
 <template>
   <ClosingChecks :one="one" :dialog="dialog" />
 
-  <PageSection :title="t('legal.closing.bank.title')">
+  <Tile :title="t('legal.closing.bank.title')" :wide="12">
     <ResourceState :resource="money" :rows="3">
       <p v-if="money.data.value.data.state !== 'ok'" class="quiet">{{ words(money.data.value.data, 'reason') }}</p>
       <p v-else-if="accounts.length === 0" class="quiet">{{ t('legal.closing.bank.none') }}</p>
@@ -98,12 +100,12 @@ function chooseForTheRegister() {
         <ListNotes :notes="[money.data.value.data.what_this_is[locale]]" />
       </template>
     </ResourceState>
-  </PageSection>
+  </Tile>
 
   <ClosingStatements v-if="money.data.value?.data.statements" :statements="money.data.value.data.statements" />
 
-  <PageSection :title="t('legal.closing.tax.title')">
-    <template v-if="tax.data.value" #actions>
+  <Tile :title="t('legal.closing.tax.title')" :wide="12">
+    <template v-if="tax.data.value" #acts>
       <OpenableLink :to="{ name: 'legal.taxPosition', query: { entity: tax.data.value.data.legal_entity?.id } }" class="more">{{ t('legal.closing.tax.more') }}</OpenableLink>
     </template>
     <ResourceState :resource="tax" :rows="3">
@@ -114,10 +116,10 @@ function chooseForTheRegister() {
         <p v-else-if="shut(estimated) !== shut(recorded)" class="quiet">{{ shut(estimated) }}</p>
       </div>
     </ResourceState>
-  </PageSection>
+  </Tile>
 
-  <PageSection :title="t('legal.closing.paper.title')">
-    <template v-if="sheet.register && lines.length > 0 && auth.can('reports.view')" #actions><router-link :to="{ name: 'reports', query: { report: sheet.register.report } }" class="more" @click="chooseForTheRegister">{{ t('legal.closing.paper.register') }}</router-link></template>
+  <Tile :title="t('legal.closing.paper.title')" :wide="12">
+    <template v-if="sheet.register && lines.length > 0 && auth.can('reports.view')" #acts><router-link :to="{ name: 'reports', query: { report: sheet.register.report } }" class="more" @click="chooseForTheRegister">{{ t('legal.closing.paper.register') }}</router-link></template>
     <ResourceState :resource="paper" :rows="3">
       <p v-if="sheet.state !== 'ok'" class="quiet">{{ words(sheet, 'reason') }}</p>
       <p v-else-if="lines.length === 0" class="quiet">{{ t('legal.closing.paper.none') }}</p>
@@ -137,7 +139,7 @@ function chooseForTheRegister() {
         <p v-if="!sheet.lines_agree_with_totals" class="late" role="alert">{{ t('legal.closing.paper.disagree') }}</p>
       </template>
     </ResourceState>
-  </PageSection>
+  </Tile>
 </template>
 
 <style scoped>

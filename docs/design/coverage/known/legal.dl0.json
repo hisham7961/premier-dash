@@ -2,21 +2,6 @@
   "renamed": [],
   "reasons": [
     {
-      "page": "legal(\\..*)?|frame",
-      "what": "بلاغات الضرر|الأطراف ذات العلاقة|مقارنة الكيانات|المنتجات والأسواق|الضوابط الإعدادات|التقويم التقويم والموافقات|Adverse events|Related parties|Entities compared",
-      "why": "Every page of the centre carries one magnifier in the command bar. It opens the map of the centre, and what it finds comes with the first letter typed; the tour types nothing into it, so what the search field led to is not opened from here. Each page it named is in the menu under its own group."
-    },
-    {
-      "page": "legal(\\..*)?|frame",
-      "what": "^10 \"الصفحات\"|^\\d+ \"(الصفحات|Pages)\"",
-      "why": "Every page of the centre carries one magnifier in the command bar. It opens the map of the centre, and what it finds comes with the first letter typed; the tour types nothing into it, so what the search field led to is not opened from here. The count of pages found stands with the words that were typed."
-    },
-    {
-      "page": "legal(\\..*)?|frame",
-      "what": "(GET) /legal/(search\\?|product|intercompany-links|choices/view|entities/\\d+/related-parties)",
-      "why": "Every page of the centre carries one magnifier in the command bar. It opens the map of the centre, and what it finds comes with the first letter typed; the tour types nothing into it, so what the search field led to is not opened from here. The questions were put by the pages it led to."
-    },
-    {
       "page": "frame",
       "what": "^لوحة بريمير$|^الامتثال$|^المعروض الآن: |^\\\"?system\\\"?",
       "why": "The name of the product and of the centre stand in the menu and the command bar, the companies shown are named on the button of the view, and the ground is chosen between light, dark and as the machine has it in the menu of the account."
@@ -142,11 +127,6 @@
       "why": "The filter named due is a lens over the rows now, and what it narrows to is the same list at the same address."
     },
     {
-      "page": "legal(\\..*)?|frame",
-      "what": "^2026-12-28 \"شركة خط الأرز",
-      "why": "Every page of the centre carries one magnifier in the command bar. It opens the map of the centre, and what it finds comes with the first letter typed; the tour types nothing into it, so what the search field led to is not opened from here. The day stood in a line of what the search found."
-    },
-    {
       "page": "legal.calendar",
       "what": "^PUT /legal/jurisdictions/\\d+/holidays/",
       "why": "The form of the days off and what it sends are as they were; the tour saves one form of a kind, and here it saved the weekend, which stands before it."
@@ -197,9 +177,14 @@
       "why": "A standing nobody is in has no line of its own, and one that is held is said once, beside the share."
     },
     {
-      "page": "legal.overview|legal.approvals",
-      "what": "^GET /legal/entities\\?",
-      "why": "Every page of the centre carries one magnifier in the command bar. It opens the map of the centre, and what it finds comes with the first letter typed; the tour types nothing into it, so what the search field led to is not opened from here. The question was put by a page it led to."
+      "page": "legal(\\..*)?",
+      "what": "(المنتجات والأسواق ?القطاعات والمنتجات|بلاغات الضرر ?المنتجات والأسواق|الأطراف ذات العلاقة ?عبر الحدود|مقارنة الكيانات ?عبر الحدود|التقويم ?التقويم والموافقات|الضوابط ?الإعدادات)\\\"|^(5 \\\"أخرى|11 \\\"الصفحات)|^2026-12-28 \\\"شركة خط الأرز لتجارة المستلزمات الطبية ذ م م\\\"",
+      "why": "The magnifier of the centre opens its map and lists what it finds as before: the pages with the part of the centre each belongs to, the rules, the duties, the papers, each with its count and how many more there are. The words were typed and the lists read; the tour gives the way to a page the name it has in the menu."
+    },
+    {
+      "page": "legal(\\..*)?",
+      "what": "^GET /legal/(search\\?|product-(summary|priorities|adverse-events)\\?|products\\?|intercompany-links\\?|choices/view\\?|entities\\?|entities/\\d+/related-parties[?/]).*, by a press$",
+      "why": "These are asked by the magnifier of the centre and by the pages it leads to. They were pressed from its list and ask the same; the tour opens the first of what is found, once for all the pages of the centre."
     }
   ]
 }

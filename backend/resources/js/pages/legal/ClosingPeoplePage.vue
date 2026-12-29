@@ -6,16 +6,17 @@
  * Nothing is worked out here: the server says who holds which part and how, and to whom this reader
  * may give one.
  */
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import ClosingTabs from '../../components/legal/closing/ClosingTabs.vue';
-import DataTable from '../../components/DataTable.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
-import PageSection from '../../components/PageSection.vue';
+import NoteLine from '../../components/ui/NoteLine.vue';
+import PartsOfPeople from '../../components/legal/closing/PartsOfPeople.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import RowList from '../../components/legal/RowList.vue';
-import StandingLead from '../../components/legal/StandingLead.vue';
+import Tile from '../../components/layout/Tile.vue';
+import TileGrid from '../../components/layout/TileGrid.vue';
 import UiButton from '../../components/UiButton.vue';
 import { admin, closing as api } from '../../api/endpoints.js';
 import { inLocale } from '../../lib/bilingual.js';
@@ -53,10 +54,9 @@ const enough = computed(() => {
     return short.value.length > 0 ? tn('legal.closing.people.short', short.value.length) : word('enough');
 });
 
-const columns = computed(() => [
-    { key: 'name', label: word('company'), primary: true, prose: true },
-    ...PARTS.map((part) => ({ key: part, label: word(part), prose: true })),
-]);
+/** The company that is drawn: one that is short of approvers before the others. */
+const picked = ref(null);
+const one = computed(() => books.value.find(({ id }) => id === picked.value) ?? short.value[0] ?? books.value[0]);
 const tooFew = (row) => (row.approvers === 0 ? word('none') : tn('legal.closing.people.tooFew', row.approvers));
 
 /* ── What was given for a time ─────────────────────────────────────────────────────────── */
@@ -100,39 +100,39 @@ const mayTakeBack = computed(() => auth.can('admin.manage_users'));
 
 <template>
   <LegalPage :title="word('title')" :subtitle="word('subtitle')">
-    <template v-if="offers.length > 0" #actions><UiButton variant="primary" @click="dialog.ask(give())">{{ word('give') }}</UiButton></template>
-
     <ClosingTabs />
     <ResourceState :resource="list" :rows="6">
       <NothingYet v-if="books.length === 0" :text="word('noCompany')" />
       <template v-else>
-        <StandingLead :label="word('lead')" :standing="enough" :tone="short.length > 0 ? 'warning' : 'neutral'" :why="word('needs')" />
-
-        <PageSection :title="word('byCompany')" framed>
-          <DataTable :columns="columns" :rows="books">
-            <template #cell-name="{ row }"><bdi class="company">{{ row.name }}</bdi></template>
-            <template v-for="part in PARTS" :key="part" #[`cell-${part}`]="{ row }">
-              <span class="cell">
-                <span v-for="(holder, at) in row.holders[part]" :key="at" class="who"><bdi>{{ holder.name }}</bdi> <span class="how">({{ word(`how.${holder.how}`) }})</span></span>
-                <span v-if="row.holders[part].length === 0" class="how">{{ word('nobody') }}</span>
-                <span v-if="part === 'approve' && isShort(row)" class="short">{{ tooFew(row) }}</span>
-              </span>
-            </template>
-          </DataTable>
-        </PageSection>
-
-        <PageSection :title="word('given')" :subtitle="own.length > 0 ? `${word('givenNote')} ${word('notToOwn')}` : word('givenNote')">
-          <NothingYet v-if="given.length === 0" :text="word('nothingGiven')" />
-          <RowList v-else :rows="given">
-            <template #acts="{ row: { grant } }">
-              <UiButton v-if="mayTakeBack" variant="secondary" size="sm" @click="dialog.ask(takeBack(grant, grant.person))">{{ word('takeBack') }}</UiButton>
-            </template>
-          </RowList>
-          <details v-if="over.length > 0" class="over">
-            <summary>{{ tn('legal.closing.people.over', over.length) }}</summary>
-            <RowList :rows="over" />
-          </details>
-        </PageSection>
+        <TileGrid>
+          <Tile rank="lead" :wide="8" :tall="2" :title="word('lead')">
+            <p class="enough big">{{ enough }}</p>
+            <p class="says">{{ word('needs') }}</p>
+            <!-- Every company by its name, the short of approvers marked: the one pressed is drawn. -->
+            <div v-if="books.length > 1" class="books" role="group" :aria-label="word('byCompany')">
+              <button v-for="row in books" :key="row.id" type="button" :aria-pressed="row.id === one.id" :class="{ 'is-short': isShort(row) }" @click="picked = row.id"><bdi>{{ row.name }}</bdi><i v-if="isShort(row)" aria-hidden="true" /></button>
+            </div>
+            <p v-if="isShort(one)" class="short">{{ tooFew(one) }}</p>
+            <PartsOfPeople class="push" :holders="one.holders" :parts="PARTS" :is-short="isShort(one)" />
+          </Tile>
+          <Tile v-if="offers.length > 0" class="on-signal" hue="lime" :wide="4" :title="word('give')">
+            <p class="says">{{ word('giveBody') }}</p>
+            <div class="push"><UiButton variant="primary" @click="dialog.ask(give())">{{ word('giveAct') }}</UiButton></div>
+          </Tile>
+          <Tile :wide="4" :title="word('given')">
+            <NothingYet v-if="given.length === 0" :text="word('nothingGiven')" />
+            <RowList v-else bare :rows="given">
+              <template #acts="{ row: { grant } }">
+                <UiButton v-if="mayTakeBack" variant="secondary" size="sm" @click="dialog.ask(takeBack(grant, grant.person))">{{ word('takeBack') }}</UiButton>
+              </template>
+            </RowList>
+            <details v-if="over.length > 0" class="over">
+              <summary>{{ tn('legal.closing.people.over', over.length) }}</summary>
+              <RowList bare :rows="over" />
+            </details>
+            <NoteLine class="foot" :notes="[word('givenNote'), ...(own.length > 0 ? [word('notToOwn')] : [])]" />
+          </Tile>
+        </TileGrid>
       </template>
     </ResourceState>
 
@@ -141,15 +141,15 @@ const mayTakeBack = computed(() => auth.can('admin.manage_users'));
 </template>
 
 <style scoped>
-.company { font-weight: 500; color: var(--text); }
-.cell { display: inline-block; }
-.who { display: block; }
-.how { font-size: var(--type-0); color: var(--text-muted); }
-.short { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: 500; line-height: var(--leading-body); color: var(--warning-text); }
+.enough { margin: 0; font-size: clamp(30px, 3.4vw, var(--type-6)); line-height: var(--leading-head); }
+.says { max-inline-size: 70ch; margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.books { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-4); }
+.books button { display: flex; align-items: center; gap: var(--space-2); min-block-size: var(--reach); padding-inline: var(--space-4); border: 0; border-radius: var(--corner-pill); background: var(--control); color: var(--text); font: inherit; font-size: var(--type-1); cursor: pointer; }
+.books button[aria-pressed='true'] { background: var(--bone); color: var(--on-bone); font-weight: var(--weight-name); }
+.books i { inline-size: 9px; block-size: 9px; border-radius: var(--corner-pill); background: var(--coral-hue); }
+.short { margin: var(--space-3) 0 0; font-size: var(--type-2); font-weight: var(--weight-name); color: var(--critical); }
+.push { margin-block-start: auto; padding-block-start: var(--space-4); }
+.foot { margin-block-start: var(--space-3); }
 .over { margin-block-start: var(--space-3); }
-.over summary { width: fit-content; margin-block-end: var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); cursor: pointer; }
-.over summary:hover { color: var(--text); }
-@media (max-width: 640px) {
-    .cell { text-align: end; }
-}
+.over summary { inline-size: fit-content; margin-block-end: var(--space-2); font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text-2); cursor: pointer; }
 </style>

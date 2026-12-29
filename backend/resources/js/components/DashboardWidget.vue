@@ -12,16 +12,25 @@
  *                  what a reader may not see would leave them believing they had the whole
  *                  picture, which is worse than telling them a tile is closed to them.
  *   failed       — this one question could not be answered, and the eleven beside it still were.
- *   pending      — added in the builder and not saved yet, so it has no answer at all.
+ *   pending      — chosen in the builder and not answered yet, so its form stands there without a figure.
+ *
+ * What it wears is told by the page (`lib/widgets.js`): the first drawing leads, and the first figure of a matter is a whole block
+ * of its hue. While the dashboard is arranged its head has its handle, which is dragged or moved by the arrows, and its buttons.
  */
 import { computed, defineAsyncComponent } from 'vue';
 import AnalysisView from './AnalysisView.vue';
-import MetricTile from './MetricTile.vue';
+import ChangeBadge from './ChangeBadge.vue';
+import FigureText from './ui/FigureText.vue';
+import KindSketch from './builder/KindSketch.vue';
+import NoteLine from './ui/NoteLine.vue';
+import Tile from './layout/Tile.vue';
 import StatusChip from './StatusChip.vue';
 import UiIcon from './UiIcon.vue';
 import { figureOf, isChart, isFigure, metricsOf, panelRoute, viewFor } from '../lib/widgets.js';
 import { definitionsOf, metricKind, metricLabel } from '../lib/analysis.js';
 import { formatList } from '../lib/format.js';
+import { isolateFigures } from './figureText.js';
+import { basisText, isAvailable, isEstimate, unavailableText } from '../lib/metric.js';
 import { useOpenable } from '../composables/useOpenable.js';
 import { useI18n } from '../i18n/index.js';
 
@@ -42,11 +51,23 @@ const props = defineProps({
     editing: { type: Boolean, default: false },
     first: { type: Boolean, default: false },
     last: { type: Boolean, default: false },
+    rank: { type: String, default: null },
+    hue: { type: String, default: null },
+    /** Its settings are open beside the dashboard. */
+    chosen: { type: Boolean, default: false },
 });
 
-const emit = defineEmits(['edit', 'remove', 'move']);
+const emit = defineEmits(['edit', 'remove', 'move', 'hold', 'drop']);
 
 const { t, locale } = useI18n();
+
+const away = (event) => (locale.value === 'ar' ? { ArrowLeft: 1, ArrowRight: -1 } : { ArrowLeft: -1, ArrowRight: 1 })[event.key] ?? { ArrowUp: -1, ArrowDown: 1 }[event.key] ?? null;
+function byKey(event) {
+    const step = away(event);
+    if (step === null) return;
+    event.preventDefault();
+    emit('move', step);
+}
 
 const kind = computed(() => props.widget.kind);
 const state = computed(() => props.widget.state);
@@ -102,63 +123,30 @@ const panelBody = computed(() => {
     return (locale.value === 'ar' ? props.spec.description_ar : props.spec.description) || '';
 });
 
-const refused = computed(() => state.value === 'not_permitted' || state.value === 'no_company_in_scope');
-
-/*
- * A figure widget draws `MetricTile`, which is already a bordered tile carrying the figure's
- * own name. Wrapping that in a second bordered box with the same name above it is the card
- * inside a card — two frames and the label twice — so a drawn figure keeps the tile and drops
- * the widget's own chrome. A title the owner typed is theirs and is still shown.
- */
-const bare = computed(() => isFigure(kind.value) && state.value === 'ok');
-
+/** A title somebody wrote is theirs, and what the figure is stands under it. */
 const named = computed(() => Boolean(props.widget.title || props.widget.title_ar));
 
-const showTitle = computed(() => ! bare.value || named.value);
+const refused = computed(() => state.value === 'not_permitted' || state.value === 'no_company_in_scope');
+
+/** A panel that says something of its own here, and the others, which are the way to their page. */
+const speaks = computed(() => ['legal.control-tower', 'strategy.control-tower', 'enterprise.view'].includes(props.widget.source));
+const basis = (metric) => (isEstimate(metric) && metric.basis ? basisText(metric, t, locale.value) : null);
+const CHART_HEIGHTS = { 1: 150, 2: 260, 3: 420 };
 </script>
 
 <template>
-    <article class="widget" :class="[`widget--${state}`, { 'widget--bare': bare }]">
-        <header v-if="showTitle || editing" class="widget__head">
-            <h3 v-if="showTitle" class="widget__title" dir="auto">{{ title }}</h3>
-            <span v-else class="widget__spacer" />
-
-            <div v-if="editing" class="widget__tools">
-                <button
-                    type="button"
-                    class="widget__tool widget__tool--back"
-                    :disabled="first"
-                    :title="t('builder.moveEarlier')"
-                    @click="emit('move', -1)"
-                >
-                    <UiIcon name="chevron" :size="14" />
-                    <span class="sr-only">{{ t('builder.moveEarlier') }}</span>
+    <Tile class="widget" :class="[`widget--${state}`, { 'is-chosen': chosen, 'is-arranged': editing }]" :wide="12" :title="title" :rank="rank" :hue="hue" :to="state === 'panel' && !editing ? route : null">
+        <template v-if="editing" #acts>
+            <div class="widget__tools">
+                <button type="button" class="widget__tool widget__tool--grip" draggable="true" :title="t('builder.hold')" @keydown="byKey" @dragstart="emit('hold', $event)" @dragend="emit('drop')">
+                    <span class="widget__dots" aria-hidden="true" /><span class="sr-only">{{ t('builder.hold') }}</span>
                 </button>
-                <button
-                    type="button"
-                    class="widget__tool widget__tool--next"
-                    :disabled="last"
-                    :title="t('builder.moveLater')"
-                    @click="emit('move', 1)"
-                >
-                    <UiIcon name="chevron" :size="14" />
-                    <span class="sr-only">{{ t('builder.moveLater') }}</span>
-                </button>
-                <button type="button" class="widget__tool" :title="t('builder.configure')" @click="emit('edit')">
-                    <UiIcon name="sliders" :size="14" />
-                    <span class="sr-only">{{ t('builder.configure') }}</span>
-                </button>
-                <button
-                    type="button"
-                    class="widget__tool widget__tool--danger"
-                    :title="t('builder.removeWidget')"
-                    @click="emit('remove')"
-                >
-                    <UiIcon name="close" :size="14" />
-                    <span class="sr-only">{{ t('builder.removeWidget') }}</span>
-                </button>
+                <button type="button" class="widget__tool widget__tool--back" :disabled="first" :title="t('builder.moveEarlier')" @click="emit('move', -1)"><UiIcon name="chevron" :size="16" /><span class="sr-only">{{ t('builder.moveEarlier') }}</span></button>
+                <button type="button" class="widget__tool widget__tool--next" :disabled="last" :title="t('builder.moveLater')" @click="emit('move', 1)"><UiIcon name="chevron" :size="16" /><span class="sr-only">{{ t('builder.moveLater') }}</span></button>
+                <button type="button" class="widget__tool" :aria-pressed="chosen ? 'true' : 'false'" :title="t('builder.configure')" @click="emit('edit')"><UiIcon name="sliders" :size="16" /><span class="sr-only">{{ t('builder.configure') }}</span></button>
+                <button type="button" class="widget__tool" :title="t('builder.removeWidget')" @click="emit('remove')"><UiIcon name="close" :size="16" /><span class="sr-only">{{ t('builder.removeWidget') }}</span></button>
             </div>
-        </header>
+        </template>
 
         <!-- Said rather than hidden. -->
         <div v-if="refused" class="widget__closed">
@@ -174,130 +162,65 @@ const showTitle = computed(() => ! bare.value || named.value);
             <p class="widget__reason">{{ widget.reason }}</p>
         </div>
 
-        <!-- Added but not saved: the server answers the stored layout, so there is no figure
-             for this one yet and borrowing the tile beside it would be a fabrication. -->
+        <!-- Not answered yet: its form, and no figure. Borrowing one from the part beside it would be a fabrication. -->
         <div v-else-if="state === 'pending'" class="widget__closed">
-            <StatusChip tone="info" :label="t('builder.pending')" />
+            <KindSketch :kind="kind" />
             <p class="widget__reason">{{ t('builder.pendingBody') }}</p>
         </div>
 
-        <div v-else-if="state === 'panel'" class="widget__panel">
+        <template v-else-if="state === 'panel'">
             <LegalBrief v-if="widget.source === 'legal.control-tower'" :companies="widget.companies" />
             <TowerInShort v-else-if="widget.source === 'strategy.control-tower'" :companies="widget.companies" />
             <PartOfAView v-else-if="widget.source === 'enterprise.view'" :widget="widget" />
-            <p v-else class="widget__panelBody" dir="auto">{{ panelBody }}</p>
-            <router-link v-if="route" :to="route" class="widget__go">
-                {{ t('builder.openPanel', { name: kindLabel }) }}
-            </router-link>
+            <div v-else class="widget__page"><KindSketch :kind="kind" /><p dir="auto">{{ panelBody }}</p></div>
+            <router-link v-if="route && speaks" :to="route" class="widget__go">{{ t('builder.openPanel', { name: kindLabel }) }}</router-link>
+        </template>
+
+        <div v-else-if="isFigure(kind)" class="widget__figures" :class="{ 'widget__figures--many': figures.length > 1 }">
+            <div v-for="row in figures" :key="row.id" class="figure">
+                <p v-if="figures.length > 1 || named" class="figure__name">{{ row.label }}</p>
+                <p v-if="isAvailable(row.metric)" class="figure__is big"><FigureText :metric="row.metric" :kind="row.kind" compact /></p>
+                <p v-else class="figure__none">{{ isolateFigures(unavailableText(row.metric, t, locale)) }}</p>
+                <ChangeBadge v-if="row.percent || row.points" :percent="row.percent" :points="row.points" :direction="row.direction" :favourable="row.favourable ?? row.favourableDefault" />
+                <NoteLine v-if="basis(row.metric)" class="figure__note" :notes="[basis(row.metric)]" />
+            </div>
         </div>
 
-        <div v-else-if="isFigure(kind)" class="widget__figures" :class="{ 'widget__figures--many': figures.length > 2 }">
-            <MetricTile
-                v-for="row in figures"
-                :key="row.id"
-                :label="row.label"
-                :metric="row.metric"
-                :percent="row.percent"
-                :points="row.points"
-                :direction="row.direction"
-                :favourable="row.favourable ?? row.favourableDefault"
-                :kind="row.kind"
-                compact
-            />
-        </div>
-
-        <AnalysisView
-            v-else-if="isChart(kind)"
-            class="widget__chart"
-            :result="result"
-            :meta="widget.meta"
-            :view="viewFor(kind)"
-            :conditions="false"
-            :chart-height="widget.height > 1 ? 220 : 150"
-        />
-    </article>
+        <AnalysisView v-else-if="isChart(kind)" class="widget__chart" :result="result" :meta="widget.meta" :view="viewFor(kind)" :conditions="false" :chart-height="CHART_HEIGHTS[Math.min(3, widget.height ?? 1)]" />
+    </Tile>
 </template>
 
 <style scoped>
-.widget {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    min-width: 0;
-    padding: var(--space-3) var(--space-4);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-}
-.widget--failed { box-shadow: inset 0 0 0 1px var(--warning); }
-.widget--bare {
-    border: none;
-    background: none;
-    padding: 0;
-    gap: var(--space-1);
-}
-
-.widget__spacer { flex: 1; }
-
-.widget__head {
-    display: flex;
-    align-items: start;
-    justify-content: space-between;
-    gap: var(--space-2);
-}
-.widget__title {
-    margin: 0;
-    font-size: var(--type-1);
-    font-weight: 500;
-    color: var(--text-muted);
-    min-width: 0;
-    overflow-wrap: anywhere;
-}
-
-.widget__tools { display: flex; gap: var(--space-1); flex-shrink: 0; }
-.widget__tool {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 26px;
-    height: 26px;
-    border-radius: var(--radius-sm);
-    background: var(--surface);
-    color: var(--text-muted);
-    cursor: pointer;
-}
+.widget { block-size: 100%; }
+.widget.is-chosen { box-shadow: inset 0 0 0 3px var(--signal); }
+/* While it is arranged, its handle and its buttons stand over its name, however narrow it is. */
+.is-arranged > :deep(.tile__head) { flex-wrap: wrap; gap: 0; }
+.is-arranged > :deep(.tile__head .tile__acts) { order: -1; flex: 1 1 100%; margin: 0; }
+.widget__tools { display: flex; inline-size: 100%; }
+.widget__tools > :first-child { margin-inline-end: auto; }
+.widget__tool { display: grid; place-items: center; inline-size: 32px; block-size: 32px; padding: 0; border: 0; border-radius: var(--corner-pill); background: none; color: inherit; cursor: pointer; }
+.widget__tool:hover, .widget__tool[aria-pressed='true'] { background: color-mix(in srgb, currentColor 16%, transparent); }
 .widget__tool:disabled { opacity: 0.4; cursor: default; }
-.widget__tool--danger { color: var(--danger-text); }
-
-/*
- * One chevron drawn twice. It points the way the page reads, so "earlier" is the mirrored one
- * in English and the upright one in Arabic — a back arrow that keeps pointing left in an RTL
- * page is one of the surest signs nobody looked at the screen in Arabic.
- */
+.widget__tool--grip { cursor: grab; }
+.widget__tool--grip:active { cursor: grabbing; }
+.widget__dots { inline-size: 10px; block-size: 16px; background: radial-gradient(circle, currentColor 1.6px, transparent 2px) 0 0 / 5px 5.4px; }
+/* One chevron drawn twice, so that "earlier" points the way the page is read. */
 .widget__tool--back .icon { transform: rotate(180deg); }
 html[dir='rtl'] .widget__tool--back .icon { transform: none; }
 html[dir='rtl'] .widget__tool--next .icon { transform: rotate(180deg); }
-
-.widget__closed,
-.widget__panel {
-    display: flex;
-    flex-direction: column;
-    align-items: start;
-    gap: var(--space-2);
-    padding: var(--space-1) 0;
-}
-.widget__reason,
-.widget__panelBody { margin: 0; font-size: var(--type-0); color: var(--text-muted); }
-
-.widget__go {
-    font-size: var(--type-0);
-    font-weight: 500;
-    color: var(--brand-ink);
-    text-decoration-line: underline;
-    text-underline-offset: 3px;
-}
-
-.widget__figures { display: grid; gap: var(--space-2); grid-template-columns: 1fr; }
+.widget__closed { display: grid; flex: 1; align-content: space-between; justify-items: start; gap: var(--space-3); }
+.widget__reason { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.widget__page { display: flex; flex: 1; align-items: flex-end; gap: var(--space-3); padding-inline-end: var(--space-7); }
+.widget__page > .sketch { flex: none; inline-size: 40px; block-size: 40px; }
+.widget__page p { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); }
+.widget__go { align-self: flex-start; margin-block-start: auto; font-size: var(--type-1); font-weight: var(--weight-name); color: inherit; text-underline-offset: 3px; }
+.widget__figures { container-type: inline-size; display: grid; flex: 1; align-content: end; gap: var(--space-4); }
 .widget__figures--many { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
-
-.widget__chart { min-width: 0; }
+.figure { display: grid; align-content: end; justify-items: start; gap: var(--space-1); min-inline-size: 0; }
+.figure p { margin: 0; }
+.figure__name { font-size: var(--type-1); color: var(--text-2); }
+.figure__is { font-size: clamp(22px, 15cqi, var(--type-6)); line-height: var(--leading-tight); }
+.widget__figures--many .figure__is { font-size: clamp(20px, 8cqi, var(--type-5)); }
+.figure__none { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.widget__chart { min-inline-size: 0; }
 </style>

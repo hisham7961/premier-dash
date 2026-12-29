@@ -5,7 +5,7 @@
 import { crossBorder as api, legal } from '../../../api/endpoints.js';
 import { useChoices } from '../../../composables/useChoices.js';
 import { choices as listed, today } from '../../../lib/legalRisk.js';
-import { AGREEMENT_KINDS, ALLOCATION_BASES, DAY_COUNTS, EVIDENCE_PURPOSES, PRICE_BASES, SIDES, agreementName, amountText, percentText } from '../../../lib/agreements.js';
+import { AGREEMENT_KINDS, ALLOCATION_BASES, DAY_COUNTS, EVIDENCE_PURPOSES, PRICE_BASES, SIDES, amountText, percentText } from '../../../lib/agreements.js';
 import { formatDate, formatList } from '../../../lib/format.js';
 import { asWritten } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -36,19 +36,19 @@ export function useAgreementActs(dialog, entity) {
             { key: 'title', type: 'text', label: word('title'), required: true, wide: true },
             { key: 'related_party_id', type: 'choice', label: word('party'), options: parties },
             { key: 'our_side', type: 'choice', label: word('sideLabel'), options: listed(SIDES, t, 'legal.crossBorder.agreement.side'), required: true },
-            { key: 'effective_from', type: 'date', label: word('starts'), required: true },
-            { key: 'effective_to', type: 'date', label: word('ends') },
+            { key: 'principal', type: 'number', label: word('term.principal'), required: true, when: is('loan') },
+            { key: 'gross_amount', type: 'number', label: word('term.gross_amount'), required: true, when: is('dividend') },
             { key: 'currency_code', type: 'text', label: word('currency'), required: true },
-            { key: 'principal', type: 'percent', label: word('term.principal'), required: true, when: is('loan') },
             { key: 'annual_rate_percent', type: 'percent', label: `${word('term.annual_rate_percent')} (%)`, required: true, when: is('loan') },
             { key: 'day_count', type: 'choice', label: word('term.day_count'), options: listed(DAY_COUNTS, t, 'legal.crossBorder.agreement.dayCount'), required: true, when: is('loan') },
             { key: 'allocation_basis', type: 'choice', label: word('term.allocation_basis'), options: listed(ALLOCATION_BASES, t, 'legal.crossBorder.agreement.basis'), required: true, when: is('shared_expense') },
             { key: 'price_basis', type: 'choice', label: word('term.price_basis'), options: listed(PRICE_BASES, t, 'legal.crossBorder.agreement.price'), required: true, when: is('management_fee', 'royalty') },
             { key: 'price_rate_percent', type: 'percent', label: `${word('term.price_rate_percent')} (%)`, hint: word('priceHint'), when: (values) => is('management_fee', 'royalty')(values) && values.price_basis !== 'fixed' },
+            { key: 'shareholding_fact_id', type: 'choice', label: word('term.shareholding'), options: shares, hint: shares.length === 0 ? word('noHolding') : null, when: is('dividend') },
             { key: 'declared_on', type: 'date', label: word('term.declared_on'), required: true, when: is('dividend') },
             { key: 'payable_on', type: 'date', label: word('term.payable_on'), when: is('dividend') },
-            { key: 'gross_amount', type: 'percent', label: word('term.gross_amount'), required: true, when: is('dividend') },
-            { key: 'shareholding_fact_id', type: 'choice', label: word('term.shareholding'), options: shares, hint: shares.length === 0 ? word('noHolding') : null, when: is('dividend') },
+            { key: 'effective_from', type: 'date', label: word('starts'), required: true },
+            { key: 'effective_to', type: 'date', label: word('ends') },
             { key: 'covers', type: 'long', label: word('covers'), required: false },
         ];
     }
@@ -72,7 +72,7 @@ export function useAgreementActs(dialog, entity) {
 
         change: (one) => dialog.ask(async () => ({
             title: word('change'),
-            body: agreementName(one, t),
+            body: t('legal.folder.termsDo'),
             size: 'lg',
             held: {
                 title: one.title, covers: one.covers, our_side: one.our_side, currency_code: one.currency,
@@ -100,7 +100,7 @@ export function useAgreementActs(dialog, entity) {
                 fields: [
                     { key: 'kind', type: 'choice', label: word('entry'), options: listed(one.may_enter, t, 'legal.crossBorder.flow'), required: true },
                     { key: 'entry_on', type: 'date', label: t('legal.shared.date'), required: true },
-                    { key: 'amount', type: 'percent', label: `${t('legal.crossBorder.supply.amount')} (${one.currency})`, required: true, wide: true },
+                    { key: 'amount', type: 'number', label: `${t('legal.crossBorder.supply.amount')} (${one.currency})`, required: true, wide: true },
                     { key: 'period_from', type: 'date', label: t('legal.crossBorder.pricing.from'), when: spans },
                     { key: 'period_to', type: 'date', label: t('legal.crossBorder.pricing.to'), when: spans },
                     {
@@ -171,7 +171,7 @@ export function useAgreementActs(dialog, entity) {
             held: { paid_on: one.terms.payable_on ?? today() },
             fields: [
                 { key: 'paid_on', type: 'date', label: t('legal.crossBorder.withhold.paidOn'), required: true },
-                { key: 'gross', type: 'percent', label: `${t('legal.crossBorder.withhold.gross')} (${one.currency})`, hint: t('legal.crossBorder.withhold.grossHint') },
+                { key: 'gross', type: 'number', label: `${t('legal.crossBorder.withhold.gross')} (${one.currency})`, hint: t('legal.crossBorder.withhold.grossHint') },
                 // Only whoever receives a payment knows what it cost to earn, and only its own country asks.
                 ...(one.we_pay === false ? [{ key: 'costs', type: 'number', label: t('app.inCurrency', { label: t('legal.crossBorder.withhold.costs'), currency: one.currency }), hint: t('legal.crossBorder.withhold.costsHint') }] : []),
             ],

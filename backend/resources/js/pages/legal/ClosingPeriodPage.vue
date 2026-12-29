@@ -14,6 +14,7 @@ import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import SegmentedTabs from '../../components/SegmentedTabs.vue';
+import TileGrid from '../../components/layout/TileGrid.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import { closing as api } from '../../api/endpoints.js';
 import { useCompanyResource, useRecordId } from '../../composables/useLegalScope.js';
@@ -47,7 +48,8 @@ const show = (chosen) => router.replace({ query: { ...route.query, view: chosen 
       <ClosingStanding :one="one" :dialog="dialog" />
 
       <div class="views"><SegmentedTabs :model-value="view" :options="views" :aria-label="t('legal.closing.view.label')" @update:model-value="show" /></div>
-      <component :is="VIEWS[view]" :one="one" :dialog="dialog" />
+      <component :is="VIEWS[view]" v-if="['work', 'documents'].includes(view)" :one="one" :dialog="dialog" />
+      <TileGrid v-else><component :is="VIEWS[view]" :one="one" :dialog="dialog" /></TileGrid>
 
       <p class="note">{{ one.readiness.disclaimer[locale] ?? one.readiness.disclaimer.en }}</p>
     </ResourceState>

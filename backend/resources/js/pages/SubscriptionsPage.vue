@@ -21,15 +21,20 @@ import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
+import DayLine from '../components/DayLine.vue';
+import Gripping from '../components/layout/Gripping.vue';
+import HeatGrid from '../components/charts/HeatGrid.vue';
 import MoneyText from '../components/MoneyText.vue';
-import StateBlock from '../components/StateBlock.vue';
+import NoteLine from '../components/ui/NoteLine.vue';
+import PageComing from '../components/layout/PageComing.vue';
+import Reaches from '../components/marks/Reaches.vue';
+import Tile from '../components/layout/Tile.vue';
+import TileGrid from '../components/layout/TileGrid.vue';
 import StatusChip from '../components/StatusChip.vue';
+import Stretch from '../components/marks/Stretch.vue';
 import SegmentedTabs from '../components/SegmentedTabs.vue';
 import DataTable from '../components/DataTable.vue';
 import FigureText from '../components/ui/FigureText.vue';
-import LeadArea from '../components/layout/LeadArea.vue';
-import UiCard from '../components/UiCard.vue';
-import { isolateFigures } from '../components/figureText.js';
 import { subscriptions as api } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { billingPeriodRow, coverageRow } from '../lib/subscriptionCoverage.js';
@@ -39,6 +44,7 @@ const TrendChart = defineAsyncComponent(() => import('../components/TrendChart.v
 import { useFilterStore } from '../stores/filters.js';
 import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
+import { formatDate } from '../lib/format.js';
 
 const { t, tn, locale } = useI18n();
 
@@ -242,18 +248,8 @@ const finding = computed(() => {
 
     return moved.value > 0 ? t('subscriptions.finding.grew') : t('subscriptions.finding.shrank');
 });
-const leadFacts = computed(() => {
-    const data = bridge.value;
-    if (!data?.available) return [];
-
-    return [
-        { key: 'new', label: t('subscriptions.bridge.new'), metric: { state: 'ok', value: data.new, currency: data.currency, decimals: bridgeDecimals.value }, kind: 'money' },
-        { key: 'churned', label: t('subscriptions.bridge.churned'), metric: { state: 'ok', value: data.churned, currency: data.currency, decimals: bridgeDecimals.value }, kind: 'money' },
-        ...(forRange.value?.days_observed
-            ? [{ key: 'observed', label: t('subscriptions.daysObservedLabel'), text: String(forRange.value.days_observed) }]
-            : []),
-    ];
-});
+/** Days in words, for the line of what falls due. */
+const away = (days) => { const n = Math.abs(days); return days === 0 ? t('legal.frame.dueToday') : tn(days > 0 ? 'legal.frame.dueIn' : 'legal.frame.dueAgo', n, { n }); };
 
 /*
  * What the coverage says, in words, wherever the reader is.
@@ -284,6 +280,11 @@ const renewalColumns = computed(() => [
     { key: 'recurring_monthly', label: t('subscriptions.column.monthly'), numeric: true },
 ]);
 
+/** What falls due and what is past its day, along the days from today. A few are drawn, the nearest first; all of them stand in the list. */
+const DRAWN = 8;
+const dueLine = computed(() => [...overdueRows.value.slice(-3), ...renewalRows.value.slice(0, DRAWN)].map((row) => ({ key: String(row.order_id), name: row.customer_name ?? row.plan_name ?? '–', days: row.days_until })));
+const next = computed(() => renewalRows.value[0] ?? null);
+
 const retention = computed(() => cohorts.data.value?.data?.retention ?? null);
 const lifetime = computed(() => cohorts.data.value?.data?.lifetime ?? null);
 
@@ -312,6 +313,21 @@ const hasLifetime = computed(() => {
         || measured.completed?.median_days != null
         || measured.running?.mean_days_so_far != null;
 });
+
+/** The cohorts against the months, as shares. A month nobody observed has none, and is no nought. */
+const cohortGrid = computed(() => ({
+    rows: (retention.value?.cohorts ?? []).map((cohort) => ({ key: cohort.cohort, name: `${cohort.cohort} · ${cohort.subscriptions}` })),
+    columns: cohortMonths.value.map((month) => ({ key: String(month), name: t('subscriptions.monthN', { n: month }) })),
+    values: (retention.value?.cohorts ?? []).map((cohort) => cohortMonths.value.map((month) => cohortAt(cohort, month)?.retention_percent ?? null)),
+}));
+const lives = computed(() => (hasLifetime.value ? [
+    { key: 'completed', label: t('subscriptions.lifetimeCompleted'), days: lifetime.value.completed?.mean_days, rests: lifetime.value.completed?.subscriptions },
+    { key: 'median', label: t('subscriptions.lifetimeMedian'), days: lifetime.value.completed?.median_days, rests: null },
+    { key: 'running', label: t('subscriptions.lifetimeRunning'), days: lifetime.value.running?.mean_days_so_far, rests: lifetime.value.running?.subscriptions },
+].filter(({ days }) => days != null) : []));
+const longest = computed(() => Math.max(1, ...lives.value.map(({ days }) => Number(days))));
+/** How long each way of recurring is, against the longest of them. */
+const longestCycle = computed(() => Math.max(1, ...billingPeriods.value.map(({ monthsPerCycle }) => Number(monthsPerCycle) || 0)));
 
 /** What a cohort was at the month `offset` months after it began, or undefined. */
 function cohortAt(cohort, offset) {
@@ -345,386 +361,187 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
             @open-filters="filterOpen = true"
         />
 
-        <!-- Coverage before any movement figure, and on every tab. A movement figure read without it is a true
-             number that says something false. The state that is ordinary carries no mark and no colour; what the
-             server wrote about the window is kept word for word. -->
-        <p v-if="forRange" class="cover">
-            <StatusChip
-                v-if="!coverIsUsual"
-                :tone="COVER_TONE[forRange.state] ?? 'neutral'"
-                :label="t(`subscriptions.coverage.${forRange.state}`, {}, forRange.state)"
-            />
-            <span v-if="forRange.gap_days" class="cover__gap">
-                {{ tn('subscriptions.gapDays', forRange.gap_days, { n: forRange.gap_days }) }}
-            </span>
-            <span class="cover__said">{{ said(forRange) }}</span>
-        </p>
-
-        <SegmentedTabs v-model="view" :options="views" :aria-label="t('subscriptions.title')" />
+        <!-- How far the observations reach stands before any figure and on every tab: a movement read without it is a true
+             number that says something false. The ordinary state carries no mark, and the words of the server are kept whole. -->
+        <div class="top">
+            <SegmentedTabs v-model="view" :options="views" :aria-label="t('subscriptions.title')" />
+            <p v-if="forRange && !(view === 'movement' && movement.isReady.value && !bridge?.available)" class="cover">
+                <StatusChip v-if="!coverIsUsual" :tone="COVER_TONE[forRange.state] ?? 'neutral'" :label="t(`subscriptions.coverage.${forRange.state}`, {}, forRange.state)" />
+                <b v-if="forRange.gap_days">{{ tn('subscriptions.gapDays', forRange.gap_days, { n: forRange.gap_days }) }}</b>
+                <span>{{ said(forRange) }}</span>
+            </p>
+        </div>
 
         <!-- ── Movement ───────────────────────────────────────────────────────────── -->
         <template v-if="view === 'movement'">
-            <StateBlock v-if="movement.state.value !== 'ready'" :state="movement.state.value" :rows="4" @retry="movement.load()" />
-            <template v-else-if="!bridge?.available">
-                <StateBlock
-                    state="empty"
-                    :title="t('subscriptions.noMovementTitle')"
-                    :body="movementRefusal"
-                />
-            </template>
+            <PageComing v-if="movement.state.value !== 'ready'" :state="movement.state.value" :rows="[96, 260]" @retry="movement.load()" />
+
+            <!-- Nothing can be compared yet: the days that were looked at and the days that were not, and what starts it. -->
+            <Tile v-else-if="!bridge?.available" rank="lead" :wide="12" :title="t('subscriptions.noMovementTitle')">
+                <div class="unseen">
+                    <p v-if="forRange" class="unseen__many big">{{ forRange.days_observed ?? 0 }}<small>{{ t('subscriptions.daysObservedLabel') }}</small></p>
+                    <span class="unseen__days hatched" aria-hidden="true"><i /></span>
+                    <p class="unseen__why">{{ said(forRange) ?? movementRefusal }}</p>
+                    <p v-if="movementRefusal !== said(forRange)" class="unseen__why">{{ movementRefusal }}</p>
+                </div>
+            </Tile>
+
             <template v-else>
-                <!-- The answer first: what the book is worth now, and which way it went. -->
-                <!--
-                  The panel is named for what it holds and the figure leads; the sentence stands under the figure as
-                  a reading, never as the heading (SYSTEM.md, 28 December).
-                -->
-                <LeadArea
-                    :label="t('subscriptions.closingLabel')"
-                    :metric="closing"
-                    :facts="leadFacts"
-                    :finding="finding"
-                >
-                    <template #change>
-                        <span v-if="moved !== null && moved !== 0" class="change">
-                            {{ t('subscriptions.netChange') }}
-                            <FigureText
-                                :value="String(moved)"
-                                :currency="bridge.currency"
-                                :decimals="bridgeDecimals"
-                                signed
-                                :tone="moved > 0 ? 'in' : 'out'"
-                            />
-                        </span>
+                <Gripping form="step" :rows="[120, 330]">
+                    <template #lead="{ grips }">
+                        <!-- What the book is worth now, and the steps that led there from where it stood. -->
+                        <Tile rank="lead" :grips="grips" :title="t('subscriptions.closingLabel')" :period="t('subscriptions.measuredBetween', { from: bridge.measured_from, to: bridge.measured_to })">
+                            <p class="worth big"><FigureText :metric="closing" /></p>
+                            <WaterfallChart v-if="bridgeRows.length" class="push" :steps="bridgeRows" :currency="bridge.currency" :decimals="bridgeDecimals" :label="t('subscriptions.bridgeTitle')" :height="280" />
+                        </Tile>
                     </template>
-                </LeadArea>
+                    <template #beside="{ grips }">
+                        <Tile :hue="moved < 0 ? 'coral' : 'violet'" :grips="grips" :title="t('subscriptions.netChange')">
+                            <p class="moved big"><FigureText v-if="moved !== null" :value="String(moved)" :currency="bridge.currency" :decimals="bridgeDecimals" signed /></p>
+                            <p class="quiet">{{ finding }}</p>
+                        </Tile>
+                    </template>
+                    <Tile :title="t('subscriptions.bridgeTitle')">
+                        <table class="bridge">
+                            <caption class="sr-only">{{ t('subscriptions.bridgeTitle') }}</caption>
+                            <tbody>
+                                <tr v-for="row in bridgeRows" :key="row.id" :class="{ 'is-total': row.emphasis }">
+                                    <th scope="row"><span v-if="row.sign" aria-hidden="true">{{ row.sign > 0 ? '+' : '−' }}</span>{{ row.label }}</th>
+                                    <td class="bridge__count">{{ row.count ?? '' }}</td>
+                                    <!-- The amounts come as plain decimal strings and not as a metric, so the parts are given. -->
+                                    <td><MoneyText :value="row.value" :currency="bridge.currency" :decimals="bridgeDecimals" /></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <template v-if="!bridge.reconciles" #foot><StatusChip tone="warning" :label="t('subscriptions.doesNotReconcile')" /></template>
+                        <template v-else #foot><span class="quiet">{{ t('subscriptions.reconciles') }}</span></template>
+                    </Tile>
+                </Gripping>
 
-                <!--
-                  What the book has BEEN, before how it changed. Only the dates this platform
-                  observed appear: Odoo keeps no history of a subscription's worth, so a smooth
-                  line through an unobserved month would draw data that does not exist.
-                -->
-                <UiCard
-                    v-if="growthPoints.length > 1"
-                    :title="t('subscriptions.growthTitle')"
-                    :subtitle="t('subscriptions.growthSubtitle')"
-                    padded
-                >
-                    <TrendChart
-                        :points="growthPoints"
-                        :currency="observed.currency"
-                        :decimals="growthDecimals"
-                        :label="t('subscriptions.growthTitle')"
-                        :height="220"
-                    />
-                    <p class="note">{{ basis(observed) }}</p>
-                    <ul v-if="observed.unconvertible?.length" class="plain note">
-                        <li v-for="(row, index) in observed.unconvertible" :key="index">
-                            {{ t('subscriptions.growthUnconvertible', { currency: row.currency, n: row.subscriptions }) }}
-                        </li>
-                    </ul>
-                </UiCard>
-
-                <UiCard :title="t('subscriptions.bridgeTitle')" :subtitle="t('subscriptions.bridgeSubtitle')" padded>
-                    <!--
-                      The shape of the month before its figures: whether it was carried by new
-                      business or lost to churn is the part a reader takes in at a glance, and
-                      the table under it holds the exact amounts.
-                    -->
-                    <WaterfallChart
-                        v-if="bridgeRows.length"
-                        :steps="bridgeRows"
-                        :currency="bridge.currency"
-                        :decimals="bridgeDecimals"
-                        :label="t('subscriptions.bridgeTitle')"
-                        class="bridge__chart"
-                    />
-
-                    <table class="bridge">
-                        <caption class="sr-only">{{ t('subscriptions.bridgeTitle') }}</caption>
-                        <tbody>
-                            <tr
-                                v-for="row in bridgeRows"
-                                :key="row.id"
-                                :class="{ 'bridge__row--total': row.emphasis }"
-                            >
-                                <th scope="row">
-                                    <span v-if="row.sign" class="bridge__sign" aria-hidden="true">{{ row.sign > 0 ? '+' : '−' }}</span>
-                                    {{ row.label }}
-                                </th>
-                                <td class="bridge__value">
-                                    <!--
-                                      The parts, not a metric. The movement endpoint sends each
-                                      amount as a plain decimal string — `Money::toResponseString()`
-                                      — and `MoneyText`'s `metric` prop wants `{state, value}`, so
-                                      a string there is read as unavailable and the whole bridge
-                                      printed "not available" on every row the day it was answered.
-                                      No test caught it and no screenshot showed it, because the
-                                      demo database has no subscriptions to make the bridge answer.
-                                    -->
-                                    <MoneyText :value="row.value" :currency="bridge.currency" :decimals="bridgeDecimals" />
-                                </td>
-                                <td class="bridge__count">
-                                    <span v-if="row.count !== null">{{ row.count }}</span>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-
-                    <p class="bridge__check">
-                        <StatusChip
-                            :tone="bridge.reconciles ? 'positive' : 'warning'"
-                            :label="bridge.reconciles ? t('subscriptions.reconciles') : t('subscriptions.doesNotReconcile')"
-                        />
-                        <span class="bridge__window">
-                            {{ t('subscriptions.measuredBetween', { from: bridge.measured_from, to: bridge.measured_to }) }}
-                        </span>
-                    </p>
-                </UiCard>
-
-                <UiCard v-if="rates.length || ratesWithheld" :title="t('subscriptions.ratesTitle')" padded>
-                    <dl v-if="rates.length" class="rates">
-                        <div v-for="rate in rates" :key="rate.key" class="rates__pair">
-                            <dt>{{ t(`subscriptions.rate.${rate.key}`) }}</dt>
-                            <dd dir="ltr">{{ rate.value }}%</dd>
-                        </div>
-                    </dl>
-                    <p v-if="ratesWithheld" class="note">{{ ratesReason }}</p>
-                    <p class="note">{{ basis(bridge) }}</p>
-                </UiCard>
-
-                <UiCard v-if="bridge.unconvertible?.length" :title="t('subscriptions.unconvertibleTitle')" padded>
-                    <ul class="plain">
-                        <li v-for="(row, index) in bridge.unconvertible" :key="index">
-                            {{ tn('subscriptions.unconvertibleLine', row.subscriptions ?? 0, { currency: row.currency ?? row }) }}
-                        </li>
-                    </ul>
-                </UiCard>
+                <TileGrid>
+                    <!-- Only the days this platform looked appear: a smooth line through a month nobody saw would draw what does not exist. -->
+                    <Tile v-if="growthPoints.length > 1" :wide="rates.length || ratesWithheld ? 7 : 12" :title="t('subscriptions.growthTitle')">
+                        <TrendChart :points="growthPoints" :currency="observed.currency" :decimals="growthDecimals" :label="t('subscriptions.growthTitle')" :height="240" />
+                        <NoteLine :notes="[t('subscriptions.growthSubtitle'), basis(observed), ...(observed.unconvertible ?? []).map((row) => t('subscriptions.growthUnconvertible', { currency: row.currency, n: row.subscriptions }))].filter(Boolean)" />
+                    </Tile>
+                    <Tile v-if="rates.length || ratesWithheld" :wide="growthPoints.length > 1 ? 5 : 12" :title="t('subscriptions.ratesTitle')">
+                        <Reaches v-if="rates.length" class="hue-violet" :height="170" :items="rates.map((rate) => ({ key: rate.key, name: t(`subscriptions.rate.${rate.key}`), value: rate.value }))" />
+                        <p v-if="ratesWithheld" class="quiet">{{ ratesReason }}</p>
+                        <NoteLine v-if="basis(bridge)" :notes="[basis(bridge)]" />
+                    </Tile>
+                    <Tile v-if="bridge.unconvertible?.length" rank="quiet" :wide="12" :title="t('subscriptions.unconvertibleTitle')">
+                        <ul class="plain"><li v-for="(row, index) in bridge.unconvertible" :key="index">{{ tn('subscriptions.unconvertibleLine', row.subscriptions ?? 0, { currency: row.currency ?? row }) }}</li></ul>
+                    </Tile>
+                </TileGrid>
             </template>
         </template>
 
         <!-- ── Renewals ───────────────────────────────────────────────────────────── -->
         <template v-else-if="view === 'renewals'">
-            <div class="horizon">
-                <label class="horizon__label" for="renewal-days">{{ t('subscriptions.withinDays') }}</label>
-                <select id="renewal-days" v-model.number="renewalDays" class="horizon__select">
-                    <option v-for="days in [7, 14, 30, 60, 90]" :key="days" :value="days">{{ days }}</option>
-                </select>
-            </div>
-
-            <StateBlock v-if="renewals.state.value !== 'ready'" :state="renewals.state.value" :rows="4" @retry="renewals.load()" />
+            <PageComing v-if="renewals.state.value !== 'ready'" :state="renewals.state.value" :rows="[96, 200]" @retry="renewals.load()" />
             <template v-else>
-                <UiCard v-if="renewalTotals" padded>
-                    <dl class="rates">
-                        <div class="rates__pair">
-                            <dt>{{ t('subscriptions.renewalsDue') }}</dt>
-                            <dd><MoneyText :value="renewalTotals.total" :currency="renewalTotals.currency" /></dd>
-                        </div>
-                        <div class="rates__pair">
-                            <dt>{{ t('subscriptions.renewalsCount') }}</dt>
-                            <dd dir="ltr">{{ renewalTotals.count }}</dd>
-                        </div>
-                        <div class="rates__pair">
-                            <dt>{{ t('subscriptions.renewalsCustomers') }}</dt>
-                            <dd dir="ltr">{{ renewalTotals.customers }}</dd>
-                        </div>
-                        <div v-if="renewalTotals.overdue_count" class="rates__pair rates__pair--warn">
-                            <dt>{{ t('subscriptions.renewalsOverdue') }}</dt>
-                            <dd dir="ltr">{{ renewalTotals.overdue_count }}</dd>
-                        </div>
-                        <div v-if="renewalTotals.overdue_count" class="rates__pair rates__pair--warn">
-                            <dt>{{ t('subscriptions.renewalsOverdueDue') }}</dt>
-                            <dd><MoneyText :value="renewalTotals.overdue_total" :currency="renewalTotals.currency" /></dd>
-                        </div>
-                    </dl>
-                    <ul v-if="renewalTotals.notes?.length" class="plain note">
-                        <li v-for="(note, index) in renewalTotals.notes" :key="index">{{ isolateFigures(locale === 'ar' ? note.ar : note.en) }}</li>
-                    </ul>
-                </UiCard>
-
-                <DataTable
-                    :columns="renewalColumns"
-                    :rows="renewalRows"
-                    row-key="order_id"
-                    :empty-text="t('subscriptions.noRenewals')"
-                >
-                    <template #cell-recurring_monthly="{ row }">
-                        <!-- The contract's own currency, which is the one this figure is in: the
-                             window's `currency` is the reporting one and belongs to the total. A
-                             row key of `currency` does not exist, so this printed a bare number. -->
-                        <MoneyText :value="row.recurring_monthly" :currency="row.recurring_currency" />
+                <Gripping form="step" :rows="[110, 190]">
+                    <template #lead="{ grips }">
+                        <Tile rank="lead" :grips="next || renewalTotals.overdue_count ? grips : {}" :title="t('subscriptions.renewalsDue')">
+                            <div class="within" role="group" :aria-label="t('subscriptions.withinDays')">
+                                <span>{{ t('subscriptions.withinDays') }}</span>
+                                <button v-for="days in [7, 14, 30, 60, 90]" :key="days" type="button" class="within__one" :aria-pressed="renewalDays === days ? 'true' : 'false'" @click="renewalDays = days">{{ tn('subscriptions.lifetimeDays', days, { n: days }) }}</button>
+                            </div>
+                            <p class="worth big"><MoneyText :value="renewalTotals.total" :currency="renewalTotals.currency" /></p>
+                            <p class="quiet counts"><span>{{ t('subscriptions.renewalsCount') }} <b>{{ renewalTotals.count }}</b></span><span>{{ t('subscriptions.renewalsCustomers') }} <b>{{ renewalTotals.customers }}</b></span></p>
+                            <DayLine v-if="dueLine.length" class="push" :items="dueLine" :label="t('subscriptions.renewalsDue')" :today="t('range.today')" :write="away" :height="210" />
+                            <p v-else class="none">{{ t('subscriptions.noRenewals') }}</p>
+                        </Tile>
                     </template>
-                    <template #cell-days_until="{ row }">
-                        <span :class="{ 'overdue': row.days_until < 0 }" dir="ltr">{{ row.days_until }}</span>
+                    <!-- What is past its day needs somebody; where nothing is, the next one that falls due. -->
+                    <template v-if="renewalTotals.overdue_count" #beside="{ grips }">
+                        <Tile hue="coral" :grips="grips" :title="t('subscriptions.renewalsOverdue')">
+                            <p class="moved big">{{ renewalTotals.overdue_count }}</p>
+                            <p class="push"><span class="quiet">{{ t('subscriptions.renewalsOverdueDue') }}</span><MoneyText class="moved__least big" :value="renewalTotals.overdue_total" :currency="renewalTotals.currency" /></p>
+                        </Tile>
                     </template>
-                </DataTable>
+                    <template v-else-if="next" #beside="{ grips }">
+                        <Tile hue="violet" :grips="grips" :title="away(next.days_until)">
+                            <p class="name"><bdi>{{ next.customer_name }}</bdi></p>
+                            <p class="quiet">{{ next.plan_name }}</p>
+                            <p class="push"><span class="quiet">{{ t('subscriptions.column.monthly') }}</span><MoneyText class="moved__least big" :value="next.recurring_monthly" :currency="next.recurring_currency" /></p>
+                        </Tile>
+                    </template>
+                    <Tile v-if="renewalTotals.overdue_count && next" :title="away(next.days_until)">
+                        <p class="name"><bdi>{{ next.customer_name }}</bdi></p>
+                        <p class="quiet"><MoneyText :value="next.recurring_monthly" :currency="next.recurring_currency" /> · {{ next.plan_name }}</p>
+                    </Tile>
+                    <!-- A total that left contracts out says which. -->
+                    <Tile v-if="renewalTotals?.unconvertible?.length" :title="t('subscriptions.unconvertibleTitle')">
+                        <ul class="plain"><li v-for="(row, index) in renewalTotals.unconvertible" :key="index">{{ tn('subscriptions.unconvertibleLine', row.subscriptions ?? 0, { currency: row.currency }) }}: <MoneyText :value="row.amount" :currency="row.currency" /></li></ul>
+                    </Tile>
+                </Gripping>
 
-                <!-- The backlog: dates Odoo has not moved on. Kept out of the window's count and
-                     total above, and shown here so no row leaves the screen. -->
-                <UiCard v-if="overdueRows.length" :title="t('subscriptions.renewalsOverdueTitle')" padded>
-                    <DataTable
-                        :columns="renewalColumns"
-                        :rows="overdueRows"
-                        row-key="order_id"
-                        :empty-text="t('subscriptions.noRenewals')"
-                    >
-                        <template #cell-recurring_monthly="{ row }">
-                            <MoneyText :value="row.recurring_monthly" :currency="row.recurring_currency" />
-                        </template>
-                        <template #cell-days_until="{ row }">
-                            <span class="overdue" dir="ltr">{{ row.days_until }}</span>
-                        </template>
+                <!-- What Odoo has left behind is in no total of the window, so it stands in a list of its own. -->
+                <Tile v-for="list in [{ key: 'overdue', title: t('subscriptions.renewalsOverdueTitle'), rows: overdueRows }, { key: 'due', title: t('subscriptions.renewalsCount'), rows: renewalRows }].filter(({ rows }) => rows.length)" :key="list.key" :wide="12" :title="list.title" :period="String(list.rows.length)">
+                    <DataTable :columns="renewalColumns" :rows="list.rows" row-key="order_id" :empty-text="t('subscriptions.noRenewals')">
+                        <!-- The contract's own currency, which is the one this figure is in: the window's is of the total. -->
+                        <template #cell-recurring_monthly="{ row }"><MoneyText :value="row.recurring_monthly" :currency="row.recurring_currency" /></template>
+                        <template #cell-days_until="{ row }"><span :class="{ overdue: row.days_until < 0 }" dir="ltr">{{ row.days_until }}</span></template>
                     </DataTable>
-                </UiCard>
+                </Tile>
 
-                <!-- A window total that quietly left out four contracts in dirhams is a total an
-                     owner would act on. The endpoint lists them; this says so. -->
-                <UiCard v-if="renewalTotals?.unconvertible?.length" :title="t('subscriptions.unconvertibleTitle')" padded>
-                    <ul class="plain note">
-                        <li v-for="(row, index) in renewalTotals.unconvertible" :key="index">
-                            {{ tn('subscriptions.unconvertibleLine', row.subscriptions ?? 0, { currency: row.currency }) }}:
-                            <MoneyText :value="row.amount" :currency="row.currency" />
-                        </li>
-                    </ul>
-                </UiCard>
+                <NoteLine v-if="renewalTotals?.notes?.length" class="foot" :notes="renewalTotals.notes.map((note) => (locale === 'ar' ? note.ar : note.en))" />
             </template>
         </template>
 
         <!-- ── Cohorts ────────────────────────────────────────────────────────────── -->
         <template v-else-if="view === 'cohorts'">
-            <StateBlock v-if="cohorts.state.value !== 'ready'" :state="cohorts.state.value" :rows="4" @retry="cohorts.load()" />
-            <template v-else>
-                <UiCard :title="t('subscriptions.retentionTitle')" padded>
-                    <div v-if="retention?.cohorts?.length" class="cohorts">
-                        <table class="cohorts__table">
-                            <thead>
-                                <tr>
-                                    <th scope="col">{{ t('subscriptions.column.cohort') }}</th>
-                                    <th scope="col">{{ t('subscriptions.column.started') }}</th>
-                                    <th v-for="month in cohortMonths" :key="month" scope="col" dir="ltr">
-                                        {{ t('subscriptions.monthN', { n: month }) }}
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <!-- A cohort row carries `periods`, one entry per month end that has
-                                     already passed, each saying whether anybody was observing then.
-                                     This read `cohort.retained[month]` and `cohort.started`, neither
-                                     of which the engine sends, so every cell was a dash and the size
-                                     column was blank. -->
-                                <tr v-for="cohort in retention.cohorts" :key="cohort.cohort">
-                                    <th scope="row" dir="ltr">{{ cohort.cohort }}</th>
-                                    <td dir="ltr">{{ cohort.subscriptions }}</td>
-                                    <td v-for="month in cohortMonths" :key="month" dir="ltr">
-                                        <!-- A month nobody observed prints a dash, not a nought: a
-                                             retention of nought would say the cohort left in a month
-                                             when nothing was being measured. -->
-                                        <span
-                                            v-if="cohortAt(cohort, month)?.retention_percent != null"
-                                            :title="tn('subscriptions.stillBilling', cohortAt(cohort, month).still_billing ?? 0)"
-                                        >{{ cohortAt(cohort, month).retention_percent }}%</span>
-                                        <span v-else class="muted">—</span>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                    <StateBlock v-else state="empty" :title="t('subscriptions.noCohorts')" :body="basis(retention)" />
-                    <p v-if="retention?.cohorts?.length" class="note">{{ basis(retention) }}</p>
-                </UiCard>
-
-                <UiCard :title="t('subscriptions.lifetimeTitle')" padded>
-                    <!-- Days, which is what Odoo's own start and end dates measure, and each
-                         figure beside the number of contracts it rests on: an average of three
-                         finished contracts is an average of three finished contracts. This read
-                         `completed.months` and `running.months`, which the engine does not send. -->
-                    <dl v-if="hasLifetime" class="rates">
-                        <div v-if="lifetime.completed?.mean_days != null" class="rates__pair">
-                            <dt>
-                                {{ t('subscriptions.lifetimeCompleted') }}
-                                <span class="rates__rests">{{ tn('subscriptions.lifetimeRests', lifetime.completed.subscriptions ?? 0) }}</span>
-                            </dt>
-                            <dd dir="ltr">{{ tn('subscriptions.lifetimeDays', Math.round(Number(lifetime.completed.mean_days)), { n: lifetime.completed.mean_days }) }}</dd>
-                        </div>
-                        <div v-if="lifetime.completed?.median_days != null" class="rates__pair">
-                            <dt>{{ t('subscriptions.lifetimeMedian') }}</dt>
-                            <dd dir="ltr">{{ tn('subscriptions.lifetimeDays', Math.round(Number(lifetime.completed.median_days)), { n: lifetime.completed.median_days }) }}</dd>
-                        </div>
-                        <div v-if="lifetime.running?.mean_days_so_far != null" class="rates__pair">
-                            <dt>
-                                {{ t('subscriptions.lifetimeRunning') }}
-                                <span class="rates__rests">{{ tn('subscriptions.lifetimeRests', lifetime.running.subscriptions ?? 0) }}</span>
-                            </dt>
-                            <dd dir="ltr">{{ tn('subscriptions.lifetimeDays', Math.round(Number(lifetime.running.mean_days_so_far)), { n: lifetime.running.mean_days_so_far }) }}</dd>
-                        </div>
-                    </dl>
-                    <StateBlock v-else state="empty" :title="t('subscriptions.noLifetime')" :body="basis(lifetime)" />
-                    <p v-if="hasLifetime" class="note">{{ basis(lifetime) }}</p>
-                </UiCard>
-            </template>
+            <PageComing v-if="cohorts.state.value !== 'ready'" :state="cohorts.state.value" :wide="8" :reach="0" :rows="[240, 120]" @retry="cohorts.load()" />
+            <TileGrid v-else>
+                <!-- Everybody who began in one month is a row, and how many of them are left runs along the months. A month nobody looked at is no nought. -->
+                <Tile rank="lead" :wide="8" :title="t('subscriptions.retentionTitle')">
+                    <template v-if="retention?.cohorts?.length">
+                        <HeatGrid class="cohorts" v-bind="cohortGrid" kind="percent" hue="violet" is-time :label="t('subscriptions.retentionTitle')" :row-height="46" />
+                        <ul class="sr-only"><li v-for="cohort in retention.cohorts" :key="cohort.cohort">{{ cohort.cohort }}: <template v-for="period in cohort.periods ?? []" :key="period.offset">{{ t('subscriptions.monthN', { n: period.offset }) }} {{ tn('subscriptions.stillBilling', period.still_billing ?? 0) }} </template></li></ul>
+                    </template>
+                    <div v-else class="unseen"><span class="unseen__grid" aria-hidden="true"><i v-for="n in 10" :key="n" class="hatched" :style="{ inlineSize: `${(11 - n) * 10}%` }" /></span><p class="none">{{ t('subscriptions.noCohorts') }}</p></div>
+                    <NoteLine v-if="basis(retention)" :notes="[basis(retention)]" marked />
+                </Tile>
+                <Tile :wide="4" :hue="lives.length ? 'orchid' : null" :title="t('subscriptions.lifetimeTitle')">
+                    <ul v-if="lives.length" class="lives">
+                        <li v-for="one in lives" :key="one.key">
+                            <p class="moved big">{{ tn('subscriptions.lifetimeDays', Math.round(Number(one.days)), { n: one.days }) }}</p>
+                            <span class="lives__bar" aria-hidden="true"><i :style="{ inlineSize: `${(Number(one.days) / longest) * 100}%` }" /></span>
+                            <p>{{ one.label }}<small v-if="one.rests !== null">{{ ' ' }}{{ tn('subscriptions.lifetimeRests', one.rests ?? 0) }}</small></p>
+                        </li>
+                    </ul>
+                    <p v-else class="none">{{ t('subscriptions.noLifetime') }}</p>
+                    <NoteLine v-if="basis(lifetime)" class="push" :notes="[basis(lifetime)]" marked />
+                </Tile>
+            </TileGrid>
         </template>
 
         <!-- ── Coverage ───────────────────────────────────────────────────────────── -->
         <template v-else>
-            <StateBlock v-if="coverage.state.value !== 'ready'" :state="coverage.state.value" :rows="3" @retry="coverage.load()" />
-            <template v-else>
-                <UiCard
-                    v-for="connection in coverageRows"
-                    :key="connection.id"
-                    :title="connection.name ?? t('subscriptions.unnamedConnection')"
-                    padded
-                >
-                    <div class="cover__head">
-                        <StatusChip
-                            :tone="connection.observing ? 'positive' : 'neutral'"
-                            :label="connection.observing ? t('subscriptions.observing') : t('subscriptions.notObserving')"
-                        />
-                        <span v-if="connection.shape" class="muted" dir="ltr">{{ connection.shape }}</span>
-                    </div>
-                    <!-- An unmeasured count prints the em dash, never a nought: a connection with
-                         no observation record has not observed nothing, it has observed nowhere. -->
-                    <dl class="rates">
-                        <div class="rates__pair">
-                            <dt>{{ t('subscriptions.observedFrom') }}</dt>
-                            <dd dir="ltr">{{ connection.observedFrom ?? '—' }}</dd>
-                        </div>
-                        <div class="rates__pair">
-                            <dt>{{ t('subscriptions.daysObservedLabel') }}</dt>
-                            <dd dir="ltr">{{ connection.daysObserved ?? '—' }}</dd>
-                        </div>
-                        <div class="rates__pair">
-                            <dt>{{ t('subscriptions.gapLabel') }}</dt>
-                            <dd dir="ltr">{{ connection.gapDays ?? '—' }}</dd>
-                        </div>
+            <PageComing v-if="coverage.state.value !== 'ready'" :state="coverage.state.value" :wide="7" :reach="0" :rows="[180, 180]" @retry="coverage.load()" />
+            <TileGrid v-else>
+                <Tile v-for="(connection, index) in coverageRows" :key="connection.id" :rank="index === 0 ? 'lead' : null" :wide="coverageRows.length > 1 ? 6 : 7" :title="connection.name ?? t('subscriptions.unnamedConnection')" :period="connection.shape">
+                    <!-- A connection that has no record of observing has not observed nothing: it has observed nowhere, and says a dash. -->
+                    <p class="worth big">{{ connection.daysObserved ?? '–' }}<small>{{ t('subscriptions.daysObservedLabel') }}</small></p>
+                    <span class="seen" aria-hidden="true"><i v-if="connection.daysObserved" class="seen__yes" :style="{ flexGrow: connection.daysObserved }" /><i class="seen__no hatched" :style="{ flexGrow: connection.daysObserved ? connection.gapDays || 0 : 1 }" /></span>
+                    <dl class="facts">
+                        <div><dt>{{ connection.observing ? t('subscriptions.observing') : t('subscriptions.notObserving') }}</dt><dd /></div>
+                        <div><dt>{{ t('subscriptions.gapLabel') }}</dt><dd>{{ connection.gapDays ?? '–' }}</dd></div>
+                        <div><dt>{{ t('subscriptions.observedFrom') }}</dt><dd><bdi>{{ connection.observedFrom ? formatDate(connection.observedFrom, locale) : '–' }}</bdi></dd></div>
                     </dl>
-                </UiCard>
-
-                <!--
-                    The billing periods a contract can recur on, which is what `meta.periods`
-                    holds: `BillingPeriod::toArray()`, with each cycle's month-equivalent and
-                    whether that equivalence is exact. This card used to read `period.range` and
-                    `period.state` — neither of which is sent — and drew four rows reading
-                    `subscriptions.coverage.undefined`, with an undefined `:key` behind them.
-                    It now says what the payload says, and the per-range coverage state the old
-                    heading reached for is the card at the top of the page, on every tab.
-                -->
-                <UiCard :title="t('subscriptions.periodsTitle')" padded>
-                    <ul class="plain">
+                </Tile>
+                <!-- How often a contract can recur: each way as long as its months. One that is no exact number of them is hatched. -->
+                <Tile :wide="coverageRows.length === 1 ? 5 : 12" :title="t('subscriptions.periodsTitle')">
+                    <ul class="cycles">
                         <li v-for="period in billingPeriods" :key="period.key">
-                            <strong>{{ period.label }}</strong>
-                            <span class="muted" dir="ltr">
-                                {{ t('subscriptions.monthsPerCycle', { n: period.monthsPerCycle }) }}
-                            </span>
-                            <StatusChip
-                                :tone="period.exact ? 'positive' : 'neutral'"
-                                :label="period.exact ? t('subscriptions.cycleExact') : t('subscriptions.cycleApproximate')"
-                            />
+                            <b>{{ period.label }}</b><span class="quiet">{{ t('subscriptions.monthsPerCycle', { n: period.monthsPerCycle }) }}<template v-if="!period.exact"> · {{ t('subscriptions.cycleApproximate') }}</template></span>
+                            <Stretch class="cycles__bar" hue="violet" :look="period.exact ? 'full' : 'open'" :round="5" :style="{ inlineSize: `${Math.max(2, (Number(period.monthsPerCycle) / longestCycle) * 100)}%` }" />
                         </li>
                     </ul>
-                    <p class="note">
-                        {{ locale === 'ar' ? coverage.data.value?.meta?.note_ar : coverage.data.value?.meta?.note }}
-                    </p>
-                </UiCard>
-            </template>
+                    <NoteLine class="push" :notes="[locale === 'ar' ? coverage.data.value?.meta?.note_ar : coverage.data.value?.meta?.note].filter(Boolean)" marked />
+                </Tile>
+            </TileGrid>
         </template>
 
         <DateFilterSheet :open="filterOpen" @close="filterOpen = false" />
@@ -732,201 +549,55 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
 </template>
 
 <style scoped>
-.cover {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-1) var(--space-3);
-    margin: 0;
-    font-size: var(--type-1);
-    line-height: var(--leading-body);
-    color: var(--text-muted);
-}
-
-.change { display: inline-flex; align-items: baseline; gap: var(--space-2); font-size: var(--type-1); color: var(--text-muted); }
-
-.cover__head {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    flex-wrap: wrap;
-}
-
-.cover__days,
-.cover__gap {
-    font-size: var(--type-1);
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-}
-
-.cover__gap {
-    color: var(--warning-text);
-}
-
-.cover__said { min-width: 0; }
-
-.bridge__chart {
-    margin-block-end: var(--space-4);
-}
-.bridge {
-    width: 100%;
-    border-collapse: collapse;
-    font-variant-numeric: tabular-nums;
-}
-
-.bridge th {
-    text-align: start;
-    font-weight: 500;
-    padding: var(--space-2) 0;
-    color: var(--text-muted);
-}
-
-.bridge td {
-    text-align: var(--side-of-figures);
-    padding: var(--space-2) 0;
-}
-
-.bridge__sign {
-    display: inline-block;
-    inline-size: 1rem;
-    color: var(--text-subtle);
-}
-
-.bridge__row--total th,
-.bridge__row--total td {
-    border-block-start: 1px solid var(--border-strong);
-    font-weight: 500;
-    color: var(--text);
-}
-
-.bridge__count {
-    inline-size: 4rem;
-    color: var(--text-muted);
-    font-size: var(--type-1);
-}
-
-.bridge__check {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    flex-wrap: wrap;
-    margin: var(--space-3) 0 0;
-}
-
-.bridge__window {
-    font-size: var(--type-1);
-    color: var(--text-muted);
-}
-
-.rates {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-    gap: var(--space-3) var(--space-5);
-    margin: 0;
-}
-
-.rates__pair dt {
-    font-size: var(--type-1);
-    color: var(--text-muted);
-}
-
-.rates__pair dd {
-    margin: var(--space-1) 0 0;
-    font-size: var(--type-3);
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-    color: var(--text);
-}
-
-.rates__pair--warn dd {
-    color: var(--warning-text);
-}
-
-.note {
-    margin: var(--space-3) 0 0;
-    font-size: var(--type-1);
-    line-height: var(--leading-body);
-    color: var(--text-muted);
-}
-
-.plain {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: var(--space-2);
-}
-
-.plain li {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-}
-
-.horizon {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    margin-block: var(--space-3);
-}
-
-.horizon__label {
-    font-size: var(--type-1);
-    color: var(--text-muted);
-}
-
-.horizon__select {
-    padding: var(--space-1) var(--space-2);
-    border-radius: var(--radius-sm);
-    background: var(--surface);
-    color: var(--text);
-    font-variant-numeric: tabular-nums;
-}
-
-.cohorts {
-    overflow-x: auto;
-}
-
-.cohorts__table {
-    width: 100%;
-    border-collapse: collapse;
-    font-variant-numeric: tabular-nums;
-    font-size: var(--type-1);
-}
-
-.cohorts__table th,
-.cohorts__table td {
-    padding: var(--space-2) var(--space-3);
-    text-align: var(--side-of-figures);
-    white-space: nowrap;
-}
-
-.cohorts__table thead th {
-    border-block-end: 1px solid var(--border);
-    color: var(--text-muted);
-    font-weight: 500;
-}
-
-.cohorts__table tbody th {
-    text-align: start;
-    font-weight: 500;
-}
-
-.muted {
-    color: var(--text-subtle);
-}
-
-.overdue {
-    color: var(--danger-text);
-    font-weight: 500;
-}
-
-.sr-only {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-}
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
+.cover { display: flex; flex: 1 1 320px; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.cover b { font-weight: var(--weight-name); color: var(--text); }
+.worth { margin: 0; font-size: clamp(34px, 4.4vw, 62px); line-height: var(--leading-tight); }
+.worth small, .unseen__many small { margin-inline-start: var(--space-3); font-size: var(--type-2); font-weight: var(--weight-text); color: var(--text-2); }
+.moved { margin: 0; font-size: var(--type-5); line-height: var(--leading-tight); }
+.moved__least { display: block; font-size: var(--type-5); line-height: var(--leading-tight); }
+.name { margin: 0; font-size: var(--type-4); font-weight: var(--weight-name); }
+.quiet, .none { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.none { font-size: var(--type-2); }
+.counts { display: flex; gap: var(--space-4); }
+.counts b { font-weight: var(--weight-name); color: var(--text); }
+.push { margin-block-start: auto; padding-block-start: var(--space-4); }
+.unseen { display: grid; gap: var(--space-4); }
+.unseen__many { margin: 0; font-size: var(--type-7); line-height: var(--leading-tight); }
+.unseen__days { block-size: 92px; border-radius: var(--corner-inner); }
+.unseen__days i { display: block; inline-size: 14px; block-size: 100%; border-radius: var(--corner-pill); background: var(--now); margin-inline-start: auto; }
+.unseen__why { max-inline-size: 72ch; margin: 0; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text-2); }
+.unseen__grid { display: grid; gap: var(--space-1); }
+.unseen__grid i { block-size: 18px; border-radius: var(--corner-mark); }
+.within { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); margin-block-end: var(--space-3); font-size: var(--type-1); color: var(--text-2); }
+.within__one { min-block-size: 36px; padding-inline: var(--space-3); border: 0; border-radius: var(--corner-pill); background: var(--up); color: var(--text-2); font: inherit; cursor: pointer; }
+.within__one[aria-pressed='true'] { background: var(--bone); color: var(--on-bone); }
+.bridge { inline-size: 100%; border-collapse: collapse; font-size: var(--type-1); }
+.bridge th { padding-block: var(--space-2); font-weight: var(--weight-word); text-align: start; color: var(--text-2); }
+.bridge th span { display: inline-block; inline-size: 2ch; }
+.bridge td { text-align: end; }
+.bridge__count { color: var(--text-3); }
+.bridge .is-total :is(th, td) { font-weight: var(--weight-name); color: var(--text); }
+.plain { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); color: var(--text-2); }
+.overdue { color: var(--critical); font-weight: var(--weight-name); }
+.lives { display: grid; gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
+.lives p { margin: 0; font-size: var(--type-1); }
+.lives .moved { font-size: var(--type-5); }
+.lives__bar { display: block; block-size: 14px; margin-block: var(--space-2); overflow: hidden; border-radius: var(--corner-pill); background: var(--rest); }
+.lives__bar i { display: block; block-size: 100%; border-radius: inherit; background: var(--on, var(--hue)); }
+.seen { display: flex; gap: var(--space-1); block-size: 64px; margin-block: var(--space-4); }
+.seen i { border-radius: var(--corner-small); min-inline-size: 6px; }
+.seen__yes { background: var(--teal-hue); }
+.facts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: 0; font-size: var(--type-1); }
+.facts div { display: flex; gap: var(--space-2); }
+.facts dt { color: var(--text-2); }
+.facts dd { margin: 0; font-weight: var(--weight-name); }
+.cycles { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; font-size: var(--type-2); }
+.cycles li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-3); }
+.cycles b { font-weight: var(--weight-name); }
+.cycles .quiet { margin: 0; }
+.cycles__bar { flex: none; block-size: 12px; }
+.cycles li::after { content: ''; flex: 1 1 100%; order: 3; }
+.cycles__bar { order: 4; margin-inline-end: auto; }
+.foot { padding-inline: var(--space-2); }
 </style>

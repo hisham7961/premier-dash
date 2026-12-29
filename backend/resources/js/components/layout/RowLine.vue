@@ -61,7 +61,7 @@ const leaf = computed(() => {
 </script>
 
 <template>
-  <span class="line" :class="[`hue-${hue}`, { 'line--day': leaf, 'line--words': words, 'line--long': standing.filter(Boolean).length === 0 && !$slots.beside }]">
+  <span class="line" :class="[`hue-${hue}`, { 'line--day': leaf, 'line--words': words, 'line--long': standing.filter(Boolean).length === 0 && !$slots.beside, 'line--beside': $slots.beside }]">
     <span v-if="leaf" class="line__leaf" aria-hidden="true"><b class="num">{{ leaf.number }}</b><span>{{ leaf.month }}</span></span>
     <span class="line__name" dir="auto"><span v-if="nameLabel" class="sr-only">{{ nameLabel }}</span><bdi>{{ name }}</bdi></span>
     <span class="line__figure figure-column">
@@ -118,5 +118,9 @@ const leaf = computed(() => {
     .line--words { grid-template-columns: minmax(0, 1fr); }
     .line--words.line--day { grid-template-columns: 52px minmax(0, 1fr); }
     .line--words :is(.line__figure, .line__standing) { grid-column: -2 / -1; justify-content: flex-start; max-inline-size: none; text-align: start; }
+    /* What is read with the figure has a line of its own there, and never lies over the mark. */
+    .line--beside :is(.line__under, .line__standing) { grid-column: 1 / -1; }
+    .line--beside.line--day :is(.line__under, .line__standing) { grid-column-start: 2; }
+    .line--beside .line__standing { justify-content: space-between; flex-direction: row-reverse; }
 }
 </style>

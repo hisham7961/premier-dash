@@ -6,8 +6,9 @@
  * take them, and one that nobody is left for says that instead.
  */
 import { computed } from 'vue';
-import PageSection from '../../PageSection.vue';
-import RowList from '../RowList.vue';
+import NoteLine from '../../ui/NoteLine.vue';
+import Tile from '../../layout/Tile.vue';
+import { isolateFigures } from '../../figureText.js';
 import UiButton from '../../UiButton.vue';
 import { closing as api } from '../../../api/endpoints.js';
 import { asWritten } from '../../../lib/bilingual.js';
@@ -22,7 +23,6 @@ const props = defineProps({
 
 const { t, locale } = useI18n();
 
-const TONES = { done: 'positive', now: 'info', later: 'neutral' };
 const named = computed(() => props.one.readiness.approval.reviewer);
 const names = (list) => someOf(list, { t, locale: locale.value });
 
@@ -58,7 +58,6 @@ const rows = computed(() => props.one.steps.map((part) => {
             ]),
         ],
         state: t(`legal.closing.parts.state.${part.state}`),
-        tone: TONES[part.state],
     };
 }));
 
@@ -81,11 +80,18 @@ const mayName = ({ step, state }) => step === 'review' && state !== 'done' && pr
 </script>
 
 <template>
-  <PageSection :title="t('legal.closing.parts.title')" :subtitle="t('legal.closing.parts.note')">
-    <RowList :rows="rows">
-      <template #acts="{ row: { part } }">
-        <UiButton v-if="mayName(part)" variant="secondary" size="sm" :loading="dialog.opening.value === 'reviewer'" @click="dialog.ask(nameOne, 'reviewer')">{{ t(named ? 'legal.closing.signing.change' : 'legal.closing.signing.nameOne') }}</UiButton>
-      </template>
-    </RowList>
-  </PageSection>
+  <h2 class="sr-only">{{ t('legal.closing.parts.title') }}</h2>
+  <!-- Three people take three parts. What is done is a block of colour, and the one it is time for leads. -->
+  <Tile v-for="row in rows" :key="row.key" class="part" :wide="4" :level="3" :title="row.name" :period="row.state" :rank="row.part.state === 'now' ? 'lead' : null" :hue="row.part.state === 'done' ? 'sky' : null">
+    <template v-if="mayName(row.part)" #acts><UiButton variant="secondary" size="sm" :loading="dialog.opening.value === 'reviewer'" @click="dialog.ask(nameOne, 'reviewer')">{{ t(named ? 'legal.closing.signing.change' : 'legal.closing.signing.nameOne') }}</UiButton></template>
+    <p v-for="line in row.about.filter(Boolean)" :key="line" class="part__line">{{ isolateFigures(line) }}</p>
+  </Tile>
+  <NoteLine class="part__note" :notes="[t('legal.closing.parts.note')]" />
 </template>
+
+<style scoped>
+.part { min-block-size: 168px; }
+.part__line { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); }
+.part__line + .part__line { margin-block-start: var(--space-2); font-size: var(--type-1); color: var(--text-2); }
+.part__note { grid-column: 1 / -1; padding-inline: var(--space-3); }
+</style>

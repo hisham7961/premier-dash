@@ -70,7 +70,8 @@ const { query, params, setPage, setPerPage, setSort, setFilter, isNarrowed, letA
 
 const { data, state, load, blocked } = useResource((signal) => {
     const sent = params();
-    if (sent.payment_state) sent.payment_state = [sent.payment_state];
+    // The server takes lists of these; the page holds one at a time.
+    ['payment_state', 'move_type'].forEach((key) => { if (sent[key]) sent[key] = [sent[key]]; });
     return records.invoices(sent, signal);
 });
 

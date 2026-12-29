@@ -205,8 +205,8 @@ const falls = useFalls(() => ({ revenue: revenue.value, profit: profit.value, sh
 const nearFall = ref(null);
 
 /* What was invoiced and what came in, month by month, on one scale. */
-const billed = usePanel('invoicing_trend');
-const received = usePanel('collection_trend');
+const billed = usePanel('invoicing_trend', { byDay: true });
+const received = usePanel('collection_trend', { byDay: true });
 const invoiced = computed(() => billed.course('invoiced_total'));
 const cameIn = computed(() => {
     const by = new Map(received.course('collections').map(({ key, value }) => [key, value]));

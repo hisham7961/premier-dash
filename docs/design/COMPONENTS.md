@@ -109,7 +109,8 @@ Added for the law and compliance centre, in `components/legal/` and `composables
 | NameCell | the naming cell: a name that opens the row, one quiet line under it |
 | NoneIn | the companies that have nothing of what a table counts, named together under it |
 | useUsualState, useQuietColumns, usePageLine | the state most rows share, a column every row agrees on, a page's own line: said once |
-| layout/LeadArea | its `facts` take `to` and `tone` (`danger`, `warning`); `beside-first` where what stands beside the figure is read before it |
+| layout/LeadArea | its `facts` take `to`, `tone` (`danger`, `warning`) and `isWord` for a name in place of a figure; `beside-first` where what stands beside the figure is read before it |
+| layout/RowLine | `words` where the end of the row is words and no figure: they may take a second line, and on a phone they stand under the name |
 | DataTable | a column with `figure: true` stands beside the name on a phone |
 | legal/FilterBar | `clear` lets go of everything the bar is narrowed to |
 
