@@ -91,6 +91,6 @@ async function begin() {
 .planned__cost { margin: 0 0 var(--space-3); font-size: var(--type-2); line-height: var(--leading-body); }
 .sent { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-4) var(--space-5); margin: auto 0 0; padding: 0; list-style: none; }
 .sent li { display: grid; align-content: start; gap: var(--space-1); }
-.sent q { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
+.sent q { quotes: none; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
 .sent small { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

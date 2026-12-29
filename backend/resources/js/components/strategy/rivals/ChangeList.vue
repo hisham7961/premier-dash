@@ -126,7 +126,7 @@ const days = computed(() => {
 .key__offer i { background: repeating-linear-gradient(135deg, var(--coral-hue) 0 2px, transparent 2px 4px); }
 .movers { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); }
 .movers li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 1.5rem; align-items: center; gap: var(--space-3); }
-.movers a { overflow: hidden; color: var(--text); font-weight: var(--weight-word); text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
+.movers a { color: var(--text); font-weight: var(--weight-word); line-height: var(--leading-head); text-decoration: none; overflow-wrap: anywhere; }
 .movers a:hover, .days__name:hover { text-decoration: underline; }
 .movers li > i { display: block; }
 .movers i i { display: block; block-size: 14px; border-radius: var(--corner-inner); background: var(--sky-hue); }

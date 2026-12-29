@@ -74,7 +74,7 @@ const named = computed(() => {
 
     return [...groups].map(([kind, all]) => ({ kind, hue: all[0].hue, all }));
 });
-const columns = computed(() => [['name', { primary: true }], ['fit', { sentence: true, figure: true }], ['markets'], ['seenOf', { sentence: true }], ['read', { nowrap: true }]].map(([key, more]) => ({ key, label: key === 'seenOf' ? word(key) : word(`columns.${key}`), ...more })));
+const columns = computed(() => [['name', { primary: true }], ['fit', { sentence: true, figure: true }], ['markets', { sentence: true }], ['seenOf', { sentence: true }], ['read', { nowrap: true }]].map(([key, more]) => ({ key, label: key === 'seenOf' ? word(key) : word(`columns.${key}`), ...more })));
 
 const marks = computed(() => rows.value.map(({ id, one, name: called, kind, hue }) => ({ key: id, name: called, kind, hue, fit: one.fit?.value ?? null, moved: one.material_changes > 0, to: at(id) })));
 const notWorkedOut = computed(() => marks.value.filter(({ fit }) => fit === null).length);

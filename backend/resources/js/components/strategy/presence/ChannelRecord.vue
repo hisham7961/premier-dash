@@ -48,7 +48,7 @@ const week = computed(() => {
     const counts = one.value.rhythm.weekdays ?? {};
     const most = Math.max(1, ...Object.values(counts));
 
-    return [1, 2, 3, 4, 5, 6, 7].map((day) => ({ day, name: weekdayName(day, locale.value), n: counts[day] ?? 0, tall: `${((counts[day] ?? 0) / most) * 100}%` }));
+    return [1, 2, 3, 4, 5, 6, 7].map((day) => ({ day, name: weekdayName(day, locale.value, 'short'), inFull: weekdayName(day, locale.value), n: counts[day] ?? 0, tall: `${((counts[day] ?? 0) / most) * 100}%` }));
 });
 const reactions = computed(() => one.value.reactions.map((row) => ({ ...row, id: row.format + row.metric, says: isolateFigures(sentenceOf(row.said, locale.value)) })));
 /** What there is nothing of is one line, and no piece of its own. */
@@ -69,7 +69,7 @@ const nothing = computed(() => [one.value.beside_peers.length === 0 ? word('noPe
         <Tile rank="lead" :title="word('rhythm')" :wide="12" :grips="grips">
           <div class="rhythm">
             <p class="rhythm__lead"><b class="num">{{ one.rhythm.a_week }}</b><span>{{ word('inTheMiddle') }}</span></p>
-            <ol class="week" :aria-label="word('weekdays')"><li v-for="day in week" :key="day.day" :class="{ 'is-bare': day.n === 0 }"><span class="week__room"><i :style="{ blockSize: day.tall }" /></span><b class="num">{{ count(day.n) }}</b><span>{{ day.name }}</span></li></ol>
+            <ol class="week" :aria-label="word('weekdays')"><li v-for="day in week" :key="day.day" :class="{ 'is-bare': day.n === 0 }"><span class="week__room"><i :style="{ blockSize: day.tall }" /></span><b class="num">{{ count(day.n) }}</b><span :title="day.inFull">{{ day.name }}</span></li></ol>
           </div>
           <template #foot><SaidLines :said="one.rhythm.said" /></template>
         </Tile>

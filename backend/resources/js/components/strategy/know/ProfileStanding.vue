@@ -79,7 +79,7 @@ const gaps = computed(() => how.value.gaps.filter(({ kind }) => kind !== 'missin
         <template #foot><p class="lines">{{ isolateFigures(lines.join(' ')) }}</p></template>
       </Tile>
     </template>
-    <template #beside="{ grips }"><NeedsYou :title="word('waiting')" :items="waiting" :nothing="word('nothingWaits')" :grips="grips"><template #first="{ item }"><OpenableLink class="first" :to="item.to">{{ item.said }}</OpenableLink><small class="first__why">{{ item.line }}</small></template></NeedsYou></template>
+    <template #beside="{ grips }"><NeedsYou :title="word('waiting')" :items="waiting" :nothing="word('nothingWaits')" :grips="grips"><template #first="{ item }"><OpenableLink class="first" :to="item.to">{{ item.said }}</OpenableLink><small class="first__why">{{ item.line }}</small><ul v-if="waiting.length > 1" class="then"><li v-for="one in waiting.slice(1)" :key="one.key"><OpenableLink :to="one.to">{{ one.said }}</OpenableLink><small>{{ one.line }}</small></li></ul></template></NeedsYou></template>
     <Tile :title="word('readyFor')" :wide="12">
       <ul class="ready"><li v-for="one in ready" :key="one.key" :class="`is-${one.state}`"><i aria-hidden="true" /><span><b>{{ one.name }}</b> <small :class="{ 'sr-only': one.state === 'ready' }">{{ one.says }}</small></span><NoteMark v-if="one.gaps.length > 0" :title="one.name"><p v-for="gap in one.gaps" :key="gap">{{ isolateFigures(gap) }}</p></NoteMark></li></ul>
     </Tile>
@@ -101,6 +101,10 @@ const gaps = computed(() => how.value.gaps.filter(({ kind }) => kind !== 'missin
 .first { display: block; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); color: inherit; text-decoration: none; }
 .first:hover { text-decoration: underline; }
 .first__why { display: block; margin-block-start: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); }
+.then { display: grid; gap: var(--space-2); margin: var(--space-4) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-head); }
+.then a { display: block; color: inherit; font-size: var(--type-2); font-weight: var(--weight-word); text-decoration: none; }
+.then a:hover { text-decoration: underline; }
+.then small { font-size: inherit; }
 .ready { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-head); }
 .ready li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); min-block-size: 32px; }
 .ready i { inline-size: 20px; block-size: 20px; border-radius: var(--corner-pill); background: var(--teal-hue); }

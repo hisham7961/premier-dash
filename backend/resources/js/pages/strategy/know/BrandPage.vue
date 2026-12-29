@@ -124,11 +124,11 @@ const lands = computed(() => alive.value.map((role) => ({
               <p class="prove"><b>{{ word(unproven.has_lapsed ? 'proofLapsed' : 'noProof') }}</b><span>{{ isolateFigures(formatFacts([know.nameOf('roles', unproven.role), unproven.country ? countryName(unproven.country, locale) : word('everywhere')], locale)) }}</span></p>
               <template v-if="may" #foot><UiButton size="sm" :aria-label="`${t('strategy.know.form.changeRole')}: ${word('noProof')}`" @click="dialog.ask(forms.changeRole(one, unproven))">{{ word('nameProof') }}</UiButton></template>
             </Tile>
-          <PageSection :title="word('assets')">
-            <template v-if="know.may.value.assets && one.state === 'confirmed'" #actions><UiButton size="sm" @click="dialog.ask(forms.addAsset({ strategy_brand_id: one.id }))">{{ t('strategy.know.form.addAsset') }}</UiButton></template>
-            <RowList v-if="assets.length > 0" :rows="assets" />
-            <NothingYet v-else :text="word('noAssets')" />
-          </PageSection>
+            <PageSection :title="word('assets')">
+              <template v-if="know.may.value.assets && one.state === 'confirmed'" #actions><UiButton size="sm" @click="dialog.ask(forms.addAsset({ strategy_brand_id: one.id }))">{{ t('strategy.know.form.addAsset') }}</UiButton></template>
+              <RowList v-if="assets.length > 0" :rows="assets" />
+              <NothingYet v-else :text="word('noAssets')" />
+            </PageSection>
             <PageSection :title="word('about')"><FactList :facts="facts" /></PageSection>
           </template>
         </RecordSides>
@@ -142,11 +142,12 @@ const lands = computed(() => alive.value.map((role) => ({
 .acts { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2); }
 @media (pointer: coarse) { .acts__first { min-height: 44px; } }
 .way { justify-self: start; font-size: var(--type-1); font-weight: 500; color: var(--text); }
-.goods { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--space-3) var(--space-4); margin: 0; padding: 0; list-style: none; }
+.goods { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.goods li { display: grid; align-content: space-between; justify-items: start; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-radius: var(--corner-inner); background: var(--tile); }
 .goods a { display: grid; gap: var(--space-1); color: var(--text); text-decoration: none; font-size: var(--type-1); line-height: var(--leading-body); }
 .goods b { font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
 .goods a:hover b { text-decoration: underline; }
-.goods span { color: var(--text-3); }
+.goods a span { color: var(--text-3); }
 .prove { display: grid; gap: var(--space-1); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .prove b { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
 </style>

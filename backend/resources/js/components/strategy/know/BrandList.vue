@@ -114,6 +114,6 @@ defineExpose({ reload: () => list.resource.load() });
 .where li { display: grid; grid-template-columns: minmax(0, 7rem) minmax(0, 1fr); gap: var(--space-3); }
 .where b { font-size: var(--type-2); font-weight: var(--weight-name); }
 .where span { display: grid; gap: var(--space-1); min-width: 0; }
-.where a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); text-decoration: none; }
+.where a { min-block-size: 28px; overflow-wrap: anywhere; color: var(--text-2); text-decoration: none; }
 .where a:hover { text-decoration: underline; }
 </style>
