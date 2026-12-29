@@ -83,7 +83,7 @@ const blockers = computed(() => sentencesOf(props.score?.blockers ?? [], locale.
 .score__parts li > div > span { font-weight: var(--weight-word); }
 .score__parts small { display: block; }
 .score__parts li > b { font-size: var(--type-3); font-weight: var(--weight-figure); }
-.score__name { display: block; margin-block-end: 2px; }
+.score__name { display: block; margin-block-end: var(--space-1); }
 .score__name small { display: inline; margin-inline-start: var(--space-1); }
 .score__name b { font-size: inherit; font-weight: var(--weight-word); }
 .score__name.is-near b, .score__parts .is-near > div > span { text-decoration: underline; }

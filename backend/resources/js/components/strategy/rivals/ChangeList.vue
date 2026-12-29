@@ -168,7 +168,7 @@ const furthest = computed(() => Math.max(1, ...list.rows.value.map(({ percent })
 @media (max-width: 899px) { .days li { grid-template-columns: minmax(0, 1fr) auto; } .days__says { grid-column: 1 / -1; } .days__rests { grid-column: 2; grid-row: 2; } .days li:not(:has(.days__step)) .days__rests { grid-row: 1; } .days li:not(:has(.days__step)) .days__says { grid-column: 1; } }
 @media (min-width: 900px) {
     .days__one { grid-template-columns: 9rem minmax(0, 1fr); }
-    .days h3 { padding-block-start: 2px; }
+    .days h3 { padding-block-start: var(--space-1); }
     .days__one .days__some { margin-block-start: calc(-1 * var(--space-2)); }
     .days li { grid-template-columns: minmax(0, 1fr) 20rem auto; }
     .days li:not(:has(.days__step)) .days__says { grid-column: 1 / 3; }

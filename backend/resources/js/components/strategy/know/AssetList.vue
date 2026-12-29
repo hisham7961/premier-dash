@@ -154,11 +154,11 @@ defineExpose({ reload: () => list.resource.load() });
 .group h3 span { color: var(--text-3); font-weight: var(--weight-text); }
 .group ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: var(--space-4) var(--space-5); margin: 0; padding: 0; list-style: none; }
 .group li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: var(--space-3); }
-.tick { width: 18px; height: 18px; margin: 2px; accent-color: var(--bone); }
+.tick { width: 18px; height: 18px; margin: 0; accent-color: var(--bone); }
 .one { min-width: 0; font-size: var(--type-1); line-height: var(--leading-head); }
 .one a { margin-inline-end: var(--space-2); font-size: var(--type-2); font-weight: var(--weight-word); color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
 .one a:hover { text-decoration: underline; }
-.one small { display: block; margin-block-start: 2px; font-size: var(--type-1); color: var(--text-3); }
+.one small { display: block; font-size: var(--type-1); color: var(--text-3); }
 .one .one__look { color: var(--text-2); }
 .also { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-2); line-height: var(--leading-head); }
 .also a { font-weight: var(--weight-name); color: inherit; text-decoration: none; overflow-wrap: anywhere; }

@@ -29,7 +29,7 @@ const most = computed(() => Math.max(0, ...props.months.map(({ value }) => value
 <style scoped>
 .found { direction: ltr; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .found li { display: grid; align-content: start; gap: var(--space-2); min-inline-size: 0; }
-.found__balls { display: flex; flex-direction: column-reverse; align-items: center; justify-content: flex-start; gap: 4px; min-block-size: calc(var(--most) * (var(--ball) + 4px) + 4px); padding-block-end: 6px; border-block-end: 2px solid var(--line); }
+.found__balls { display: flex; flex-direction: column-reverse; align-items: center; justify-content: flex-start; gap: var(--space-1); min-block-size: calc(var(--most) * (var(--ball) + var(--space-1)) + var(--space-1)); padding-block-end: var(--space-1); border-block-end: 2px solid var(--line); }
 .found i { inline-size: min(100%, var(--ball)); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--violet-lit), var(--violet-deep)); }
 .found .is-asked { background: radial-gradient(circle at 35% 30%, var(--amber-lit), var(--amber-deep)); }
 .found__name { display: grid; justify-items: center; font-size: var(--type-1); line-height: var(--leading-head); color: var(--text-2); text-align: center; }

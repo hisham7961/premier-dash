@@ -37,7 +37,7 @@ const isMany = computed(() => props.groups.reduce((sum, { items }) => sum + item
 .doors a:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 3px; border-radius: var(--corner-inner); }
 /* Two lines of a name; the whole of it stands in the list. */
 .doors span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; min-block-size: 2lh; overflow-wrap: anywhere; unicode-bidi: plaintext; }
-.doors i { position: relative; display: block; block-size: 132px; border-radius: 999px 999px var(--corner-small) var(--corner-small); }
+.doors i { position: relative; display: block; block-size: 132px; border-radius: var(--corner-pill) var(--corner-pill) var(--corner-small) var(--corner-small); }
 .doors .is-read { background: linear-gradient(180deg, var(--teal-lit), var(--teal-deep)); }
 .doors .is-gone { box-shadow: inset 0 0 0 3px var(--coral-hue); background: linear-gradient(to top right, transparent calc(50% - 1.5px), var(--coral-hue) calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px)), linear-gradient(to top left, transparent calc(50% - 1.5px), var(--coral-hue) calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px)); }
 .doors .is-held { box-shadow: inset 0 0 0 3px var(--amber-hue); background: linear-gradient(to top, var(--amber-hue) 50%, transparent 50%); }
