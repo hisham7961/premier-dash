@@ -27,6 +27,7 @@ import AlertBanner from '../../components/AlertBanner.vue';
 import CopyButton from '../../components/CopyButton.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
 import FoldedPart from '../../components/legal/FoldedPart.vue';
+import InSheet from '../../components/access/InSheet.vue';
 import ListAndReading from '../../components/layout/ListAndReading.vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
@@ -366,7 +367,8 @@ onMounted(load);
             <div class="narrow"><FilterBar><SearchField id="users-search" :model-value="words ?? ''" :label="t('app.search')" @update:model-value="words = $event || null" /></FilterBar></div>
 
             <StateBlock v-if="!data" state="loading" :rows="6" />
-            <ListAndReading v-else v-model:chosen="open" :items="rows" :label="t('admin.users.title')" :name-of="(one) => one.name">
+            <InSheet v-else>
+            <ListAndReading v-model:chosen="open" :items="rows" :label="t('admin.users.title')" :name-of="(one) => one.name">
                 <template #nothing>
                     <StateBlock state="empty" :body="t('admin.users.nobody')" :retryable="false">
                         <UiButton size="sm" @click="lens = null; words = null">{{ t('app.letAllIn') }}</UiButton>
@@ -390,6 +392,7 @@ onMounted(load);
                     />
                 </template>
             </ListAndReading>
+            </InSheet>
         </Sheet>
 
         <UiModal
@@ -535,6 +538,7 @@ onMounted(load);
 
 <style scoped>
 .at-foot { align-self: start; margin-block-start: auto; }
+p:has(+ .at-foot) { margin-block-end: var(--space-3); }
 .wants { margin: 0; font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .invites { margin: 0; line-height: var(--leading-body); color: var(--text-2); }
 .narrow { padding: 0 var(--table-inset) var(--space-3); }

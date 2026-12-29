@@ -39,11 +39,11 @@ const heaps = computed(() => [
 .belongs { display: grid; flex: 1; align-content: end; gap: var(--space-3); }
 .belongs__heaps { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
 .belongs__heaps li { display: grid; flex: var(--many) 1 calc(var(--many) * 9px); gap: var(--space-2); min-inline-size: 120px; }
-.belongs__points { display: flex; flex-wrap: wrap-reverse; gap: 6px; }
+.belongs__points { display: flex; flex-wrap: wrap-reverse; gap: var(--space-1); }
 .belongs i { box-sizing: border-box; inline-size: var(--bead); block-size: var(--bead); border-radius: var(--corner-pill); background: var(--own, var(--amber-hue)); }
 .belongs__points--open i { border: max(2px, calc(var(--bead) / 10)) solid var(--amber-hue); background: none; }
 .belongs__name { color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
 .belongs__name b { color: var(--text); font-size: var(--type-4); font-weight: var(--weight-lead); }
 .belongs__each { margin: 0; color: var(--text-3); font-size: var(--type-1); }
-@media (max-width: 640px) { .belongs i { inline-size: 18px; block-size: 18px; } }
+@media (max-width: 640px) { .belongs i { inline-size: 18px; block-size: 18px; } .belongs__points--open i { border-width: 2px; } }
 </style>

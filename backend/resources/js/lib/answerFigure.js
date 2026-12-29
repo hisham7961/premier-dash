@@ -4,7 +4,7 @@
  */
 const MOVED = /^(.*\S)\s\(([-−+]?)([\d.,]+)([%٪][^()]*)\)$/u;
 const ALONE = /^([-−+])([\d.,]+[%٪])$/u;
-const signOf = (mark, figure) => (/^[0.,]*$/.test(figure) ? null : mark === '-' || mark === '−' ? '▼' : '▲');
+const signOf = (mark, figure) => (/^[0.,]*$/.test(figure) ? null : mark === '-' || mark === '−' ? 'down' : 'up');
 
 export function figureOf(value) {
     const text = String(value ?? '');

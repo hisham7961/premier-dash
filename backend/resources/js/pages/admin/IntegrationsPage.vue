@@ -367,5 +367,5 @@ const problemSaid = computed(() => {
 .switches + .switches { margin-block-start: var(--space-6); }
 .switches .quiet { margin-block-start: var(--space-1); }
 @media (min-width: 900px) { .switches { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.is-gripping .leads { padding-block-end: 84px; }
+.is-gripping .leads { padding-block-end: calc(var(--space-7) + var(--space-6)); }
 </style>

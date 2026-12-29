@@ -15585,6 +15585,7 @@ export default {
             },
         },
         brands: {
+            byBrand: 'By brand',
             howJoins: 'How a product joins a brand',
             eachPoint: 'Each point is {n} products.',
             title: 'Brands',
@@ -18163,6 +18164,8 @@ export default {
     },
 
     accounts: {
+        whoseItIs: 'Where this is kept',
+        moreOfThem: 'and {n} more',
         title: 'Account categories',
         subtitle: 'Which of this company\u2019s accounts mean what. Classification is local to Premier and is never written to Odoo.',
         sideLabel: 'Which accounts',

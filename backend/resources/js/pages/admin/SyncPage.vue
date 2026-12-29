@@ -606,6 +606,7 @@ onMounted(async () => {
 
 <style scoped>
 .at-foot { align-self: start; margin: auto 0 0; padding-block-start: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
+p:has(+ .at-foot) { margin-block-end: var(--space-3); }
 .comes { display: grid; gap: var(--space-5); }
 @media (min-width: 900px) { .comes { grid-template-columns: minmax(10rem, 1fr) minmax(0, 4fr); align-items: center; } }
 .comes p, .wrong, .wrong ~ p { margin: 0; line-height: var(--leading-body); }

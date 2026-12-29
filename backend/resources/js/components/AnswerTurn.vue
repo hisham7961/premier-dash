@@ -32,6 +32,7 @@ import LegalBasis from './legal/LegalBasis.vue';
 import StatusChip from './StatusChip.vue';
 import UiButton from './UiButton.vue';
 import UiIcon from './UiIcon.vue';
+import DirectionMark from './ui/DirectionMark.vue';
 import SourcesRead from './assistant/SourcesRead.vue';
 import { figureOf, hueOf, together } from '../lib/answerFigure.js';
 import { canSpeak, spokenText } from '../lib/voice.js';
@@ -221,8 +222,8 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
                     <!-- The first is the one the answer is about. -->
                     <div v-for="(figure, j) in block.items.map((one) => ({ label: one.label, ...figureOf(one.value) }))" :key="j" class="block-figures__pair" :class="j === 0 ? `block-figures__pair--first block block--${hueOf(message.sources)}` : null">
                         <dt>{{ figure.label }}</dt>
-                        <dd dir="ltr"><span v-if="figure.sign && !figure.moved" class="sign" aria-hidden="true">{{ figure.sign }} </span>{{ together(figure.figure) }}</dd>
-                        <dd v-if="figure.moved" class="block-figures__moved"><b dir="ltr"><span v-if="figure.sign" class="sign" aria-hidden="true">{{ figure.sign }}</span> {{ figure.moved }}</b> <span dir="auto">{{ figure.against }}</span></dd>
+                        <dd dir="ltr"><DirectionMark v-if="figure.sign && !figure.moved" :direction="figure.sign" /> {{ together(figure.figure) }}</dd>
+                        <dd v-if="figure.moved" class="block-figures__moved"><b dir="ltr"><DirectionMark v-if="figure.sign" :direction="figure.sign" /> {{ figure.moved }}</b> <span dir="auto">{{ figure.against }}</span></dd>
                         <!-- What it was read from, on the figure it proves. -->
                         <dd v-if="j === 0 && i === firstFigures && read.length" class="block-figures__from"><span>{{ t('assistant.restsOn') }}</span><SourcesRead :sources="read" /></dd>
                     </div>
@@ -413,7 +414,6 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
 .block-figures .block-figures__pair--first dd[dir='ltr'] { font-size: clamp(var(--type-4), 9cqi, var(--figure-great)); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .block-figures .block-figures__moved { font-size: var(--type-1); font-weight: var(--weight-word); }
 .block-figures__moved b { font-size: var(--type-2); font-weight: var(--weight-figure); unicode-bidi: isolate; }
-.sign { font-size: 1.5em; line-height: 0; }
 .block-figures .block-figures__from { display: grid; gap: var(--space-2); margin-block-start: var(--space-2); font-size: var(--type-1); font-weight: var(--weight-word); }
 
 .block-table-wrap { overflow-x: auto; padding: var(--space-4); border-radius: var(--corner-inner); background: color-mix(in srgb, var(--text) 4%, transparent); }

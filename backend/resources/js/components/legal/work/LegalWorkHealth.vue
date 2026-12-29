@@ -47,6 +47,8 @@ const gaveUp = computed(() => (watched.data.value?.gave_up ?? []).map((one) => (
     name: said(one.work, locale.value),
     about: [`${tn('admin.errors.legalWork.times', one.times)}. ${words('last', { when: formatDateTime(one.last_at, locale.value) })}.`],
 })));
+/** Each of them a sentence of its own, with the full stop it was sent without. */
+const sentences = (said) => said.map((one) => (/[.؟?!]$/.test(one) ? one : `${one}.`)).join(' ');
 </script>
 
 <template>
@@ -62,21 +64,21 @@ const gaveUp = computed(() => (watched.data.value?.gave_up ?? []).map((one) => (
             <p class="over__name">{{ said(row.name, locale) }}</p>
             <p class="over__count"><UiIcon name="alert" :size="16" /><b><FigureText :value="row.count" kind="count" /></b><span class="sr-only">{{ words('over') }}</span></p>
             <span class="over__track" aria-hidden="true"><i :style="{ '--share': share(row) }" /><em /></span>
-            <p class="over__about">{{ about(row).join(' ') }}</p>
+            <p class="over__about">{{ sentences(about(row)) }}</p>
           </li>
         </ul>
         <FoldedPart v-if="under.length" class="under" :label="tn('admin.errors.legalWork.under', under.length)">
           <ul class="few">
             <li v-for="row in under" :key="row.key">
               <p><b>{{ said(row.name, locale) }}</b> <FigureText :value="row.count" kind="count" /></p>
-              <p class="quiet">{{ about(row).join(' ') }}</p>
+              <p class="quiet">{{ sentences(about(row)) }}</p>
             </li>
           </ul>
         </FoldedPart>
         <ul v-if="unknown.length" class="few few--unknown">
           <li v-for="row in unknown" :key="row.key">
             <p><b>{{ said(row.name, locale) }}</b> {{ words(row.none_because === 'withheld' ? 'withheld' : 'cannotBeCounted') }}</p>
-            <p class="quiet">{{ about(row).join(' ') }}</p>
+            <p class="quiet">{{ sentences(about(row)) }}</p>
           </li>
         </ul>
         <div class="gave">
@@ -98,7 +100,7 @@ const gaveUp = computed(() => (watched.data.value?.gave_up ?? []).map((one) => (
 .over li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(5rem, 1fr); align-items: center; gap: var(--space-1) var(--space-4); }
 .over__name { grid-column: 1; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .over__track { position: relative; block-size: 34px; border-radius: var(--corner-pill); background: var(--well); }
-.over__track i { position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: max(34px, calc(var(--share) * 100%)); border-radius: var(--corner-pill); background: linear-gradient(120deg, var(--coral-from), var(--coral-to)); }
+.over__track i { position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: max(34px, calc(var(--share) * 100%)); border-radius: var(--corner-pill); background: var(--coral-hue); }
 .over__track em { position: absolute; inset-block: -6px; inset-inline-start: 34%; inline-size: 3px; border-radius: var(--corner-pill); background: var(--text); }
 .over li .over__count { display: flex; align-items: center; justify-content: flex-start; gap: var(--space-2); justify-self: start; z-index: 1; grid-column: 2; grid-row: 1; padding-inline-start: var(--space-3); color: var(--coral-on); font-size: var(--type-3); pointer-events: none; }
 .over__track { grid-column: 2; grid-row: 1; }

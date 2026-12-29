@@ -102,7 +102,7 @@ const bars = computed(() => threads.value.filter((one) => one.state === 'off' &&
 </template>
 
 <style scoped>
-.outlets { container-type: inline-size; display: grid; grid-template-columns: auto minmax(60px, 1fr) minmax(0, max-content); align-items: center; }
+.outlets { --house: 52px; container-type: inline-size; display: grid; grid-template-columns: auto minmax(60px, 1fr) minmax(0, max-content); align-items: center; }
 .outlets__house { display: grid; place-items: center; inline-size: 96px; block-size: 96px; border-radius: var(--corner-tile) var(--corner-tile) var(--corner-tile) var(--corner-inner); background: var(--teal-fill); }
 html[dir='rtl'] .outlets__house { border-radius: var(--corner-tile) var(--corner-tile) var(--corner-inner) var(--corner-tile); }
 .outlets__house svg { inline-size: 58px; fill: none; stroke: var(--teal-on); stroke-width: 6.4; stroke-linecap: round; stroke-linejoin: round; }
@@ -144,11 +144,11 @@ path.outlets__own { stroke: var(--own); }
 @container (max-width: 640px) {
   .outlets__end { flex-wrap: wrap; align-content: center; gap: var(--space-3); padding-inline: var(--space-2) 0; }
   .outlets__words { flex: 1 1 calc(100% - 56px); }
-  .outlets__act { margin-inline-start: 52px; margin-block-start: var(--space-1); }
+  .outlets__act { margin-inline-start: var(--house); margin-block-start: var(--space-1); }
 }
 @media (max-width: 640px) {
   .outlets { grid-template-columns: auto minmax(32px, 1fr) minmax(0, 4fr); }
-  .outlets__house { inline-size: 52px; block-size: 52px; border-radius: var(--corner-inner); }
+  .outlets__house { inline-size: var(--house); block-size: var(--house); border-radius: var(--corner-inner); }
   .outlets__house svg { inline-size: 32px; }
   .outlets__mark { inline-size: 40px; block-size: 40px; }
 }

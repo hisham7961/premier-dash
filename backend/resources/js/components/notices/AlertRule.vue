@@ -62,12 +62,12 @@ async function save(enabled = Boolean(props.entry.enabled)) {
 </template>
 
 <style scoped>
-.alert { display: grid; align-content: start; gap: var(--space-3); min-width: 0; }
+.alert { --mark: 46px; display: grid; align-content: start; gap: var(--space-3); min-width: 0; }
 .alert__what { display: grid; justify-items: start; gap: var(--space-1); min-width: 0; }
 .alert__what :deep(.switch__label) { font-size: var(--type-2); }
 /* What it tells and its limit stand under its name and not under the switch. */
 .alert__what :deep(.switch) { display: grid; grid-template-columns: auto minmax(0, 1fr); }
-.alert__what p, .alert__limits { padding-inline-start: calc(46px + var(--space-3)); }
+.alert__what p, .alert__limits { padding-inline-start: calc(var(--mark) + var(--space-3)); }
 .alert__what p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .alert__limits { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2) var(--space-3); }
 .alert__limits :deep(.field) { width: 9rem; }

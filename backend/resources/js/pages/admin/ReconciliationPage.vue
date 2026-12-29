@@ -30,6 +30,7 @@ import PageHeader from '../../components/PageHeader.vue';
 import AskOnce from '../../components/legal/AskOnce.vue';
 import DataTable from '../../components/DataTable.vue';
 import FactList from '../../components/legal/FactList.vue';
+import InSheet from '../../components/access/InSheet.vue';
 import ListAndReading from '../../components/layout/ListAndReading.vue';
 import MoneyText from '../../components/MoneyText.vue';
 import ProgressBar from '../../components/ProgressBar.vue';
@@ -404,6 +405,7 @@ onBeforeUnmount(() => {
 
                 <!-- One line per measure and company, which is the shape of the question. The periods of one stand beside it. -->
                 <Sheet v-else :title="t('reconciliation.measures')" :notes="notes">
+                    <InSheet>
                     <ListAndReading v-model:chosen="openMeasure" :items="byMeasure" :label="t('reconciliation.measures')" :name-of="nameOf">
                         <template #item="{ item: group }">
                             <RowLine :name="measureName(group.measure)" :standing="outcomeOf(group)" :figure-label="t('reconciliation.column.worst')">
@@ -436,6 +438,7 @@ onBeforeUnmount(() => {
                             </DataTable>
                         </template>
                     </ListAndReading>
+                    </InSheet>
                 </Sheet>
             </template>
         </template>
@@ -446,9 +449,10 @@ onBeforeUnmount(() => {
 <style scoped>
 .sides { display: grid; align-items: center; gap: var(--space-5); }
 @media (min-width: 900px) { .sides { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
-.is-gripping .sides { padding-block-end: 70px; }
+.is-gripping .sides { padding-block-end: var(--space-8); }
 .never { margin: 0 0 var(--space-3); font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .at-foot { align-self: start; margin-block-start: auto; }
+p:has(+ .at-foot) { margin-block-end: var(--space-3); }
 .asks { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .asks li { padding: var(--space-2) var(--space-3); border-radius: var(--corner-pill); background: var(--up); font-size: var(--type-1); }
 .choice { width: auto; min-width: 180px; }

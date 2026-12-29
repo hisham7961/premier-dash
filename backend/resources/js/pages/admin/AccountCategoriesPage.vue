@@ -29,6 +29,8 @@ import AccountRoleSheet from '../../components/AccountRoleSheet.vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import AskOnce from '../../components/legal/AskOnce.vue';
+import AccountBricks from '../../components/access/AccountBricks.vue';
+import Gripping from '../../components/layout/Gripping.vue';
 import FoldedPart from '../../components/legal/FoldedPart.vue';
 import Sheet from '../../components/layout/Sheet.vue';
 import SheetPart from '../../components/layout/SheetPart.vue';
@@ -116,6 +118,11 @@ const groups = computed(() => {
 const unused = computed(() => categories.value.filter(({ id }) => !groups.value.some((group) => group.id === id)));
 
 const n = (value) => formatNumber(value, { locale: locale.value });
+/** The accounts by where they stand: those nobody has put anywhere first. */
+const stacks = computed(() => [
+    ...(open.value.length ? [{ key: 'open', name: t('accounts.source.unclassified'), isOpen: true, codes: open.value.map(({ code }) => code) }] : []),
+    ...groups.value.map((group) => ({ key: group.id, name: categoryName(group.id), codes: group.accounts.map(({ code }) => code) })),
+]);
 const footnote = computed(() => (locale.value === 'ar' ? (meta.value?.note_ar ?? meta.value?.note) : meta.value?.note) ?? null);
 
 async function classify(account, category) {
@@ -179,7 +186,7 @@ async function discover() {
 
         <div class="bar">
             <SegmentedTabs v-model="side" :options="sideOptions" :aria-label="t('accounts.sideLabel')" />
-            <UiButton v-if="canManage && side !== 'roles'" :loading="discovering" @click="discover">{{ t('accounts.discover') }}</UiButton>
+            <UiButton v-if="canManage && data && side !== 'roles' && !accounts.length" :loading="discovering" @click="discover">{{ t('accounts.discover') }}</UiButton>
         </div>
 
         <AccountRoleSheet v-if="side === 'roles'" :company-id="askedAbout" :may-change="canManage" />
@@ -187,17 +194,25 @@ async function discover() {
         <StateBlock v-else-if="sheet.state.value !== 'ready'" :state="sheet.state.value" :rows="5" @retry="sheet.load()" />
 
         <template v-else-if="data">
-            <div class="first">
-                <Tile v-if="unclassified > 0" rank="signal" :title="t('accounts.source.unclassified')" :wide="5">
-                    <p class="lead"><bdi>{{ n(unclassified) }}</bdi></p>
-                    <p>{{ t(`accounts.unclassifiedBody.${side}`) }}</p>
-                </Tile>
-                <!-- Whose chart of accounts this is. Two companies number their accounts differently, so the name is not decoration. -->
-                <Tile :title="data.company_name" :wide="unclassified > 0 ? 7 : 12">
-                    <p class="lead"><bdi>{{ n(accounts.length) }}</bdi><span class="lead__of">{{ t(`accounts.side.${side}`) }}</span></p>
-                    <p v-if="footnote" class="quiet">{{ footnote }}</p>
-                </Tile>
-            </div>
+            <!-- Whose chart of accounts this is. Two companies number their accounts differently, so the name is not decoration. -->
+            <Gripping v-if="accounts.length" form="step" :wide="8" :rows="unclassified ? [220, 120] : [200, 120]">
+                <template #lead="{ grips }">
+                    <Tile rank="lead" :title="data.company_name" :wide="12" :grips="grips">
+                        <div class="chart">
+                            <p class="lead"><bdi>{{ n(accounts.length) }}</bdi><span class="lead__of">{{ t(`accounts.side.${side}`) }}</span></p>
+                            <AccountBricks :stacks="stacks" :more="(left) => t('accounts.moreOfThem', { n: n(left) })" />
+                        </div>
+                    </Tile>
+                </template>
+                <template #beside="{ grips }">
+                    <Tile :hue="unclassified > 0 ? 'lime' : 'teal'" :title="t('accounts.source.unclassified')" :wide="12" :grips="grips">
+                        <p class="lead"><bdi>{{ n(unclassified) }}</bdi></p>
+                        <p v-if="unclassified > 0">{{ t(`accounts.unclassifiedBody.${side}`) }}</p>
+                        <UiButton v-if="canManage" class="at-foot" variant="primary" :loading="discovering" @click="discover">{{ t('accounts.discover') }}</UiButton>
+                    </Tile>
+                </template>
+                <Tile hue="graphite" :title="t('accounts.whoseItIs')" :wide="12"><p>{{ footnote ?? t('accounts.emptyBody') }}</p></Tile>
+            </Gripping>
 
             <StateBlock v-if="!accounts.length" state="empty" :title="t(`accounts.empty.${side}`)" :body="t('accounts.emptyBody')" />
 
@@ -258,10 +273,11 @@ async function discover() {
 
 <style scoped>
 .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.first { display: grid; gap: var(--space-4); }
-@media (min-width: 1100px) { .first { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
-.first p { margin: 0; line-height: var(--leading-body); }
-.first .lead { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.gripping p { margin: 0; line-height: var(--leading-body); }
+.gripping .lead { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.chart { display: flex; flex: 1; flex-direction: column; gap: var(--space-4); }
+.at-foot { align-self: start; margin-block-start: auto; }
+p:has(+ .at-foot) { margin-block-end: var(--space-3); }
 .lead__of { font-size: var(--type-3); font-weight: 400; color: var(--text-3); }
 .quiet { font-size: var(--type-1); color: var(--text-3); }
 .rows { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }

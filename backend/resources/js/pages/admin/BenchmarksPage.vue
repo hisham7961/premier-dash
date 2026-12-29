@@ -31,6 +31,7 @@ import Gripping from '../../components/layout/Gripping.vue';
 import QuestionField from '../../components/access/QuestionField.vue';
 import FactList from '../../components/legal/FactList.vue';
 import FoldedPart from '../../components/legal/FoldedPart.vue';
+import InSheet from '../../components/access/InSheet.vue';
 import ListAndReading from '../../components/layout/ListAndReading.vue';
 import RecordHead from '../../components/layout/RecordHead.vue';
 import RowLine from '../../components/layout/RowLine.vue';
@@ -300,7 +301,8 @@ onMounted(() => {
 
             <Sheet v-if="runs.length || history.state.value !== 'ready'" :title="t('benchmarks.tab.runs')" :notes="[t('benchmarks.promoteNote'), t('benchmarks.versionNote')]">
                 <StateBlock v-if="history.state.value !== 'ready'" :state="history.state.value" :rows="4" @retry="history.load()" />
-                <ListAndReading v-else v-model:chosen="openRun" :items="runs" :label="t('benchmarks.tab.runs')" :name-of="modelOf">
+                <InSheet v-else>
+                <ListAndReading v-model:chosen="openRun" :items="runs" :label="t('benchmarks.tab.runs')" :name-of="modelOf">
                     <template #item="{ item: run }">
                         <RowLine :name="modelOf(run)" :when="at(run.started_at)" :standing="standingOf(run)" :figure-label="t('benchmarks.passed')">
                             <span>{{ count(run.progress?.passed) }}</span>
@@ -323,6 +325,7 @@ onMounted(() => {
                         </template>
                     </template>
                 </ListAndReading>
+                </InSheet>
             </Sheet>
 
             <!-- Everything about spending money is in one place, and nothing about it is pre-ticked. -->
@@ -399,6 +402,7 @@ onMounted(() => {
 .gripping .lead { margin-block-end: var(--space-3); font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .none { display: block; font-size: var(--type-3); font-weight: var(--weight-name); }
 .at-foot { align-self: start; margin-block-start: auto; }
+p:has(+ .at-foot) { margin-block-end: var(--space-3); }
 .quiet { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .gripping .quiet { margin-block-start: var(--space-2); max-width: 46rem; }
 .under { display: block; }

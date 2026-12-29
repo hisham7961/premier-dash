@@ -29,7 +29,7 @@ const longest = computed(() => Math.max(1, ...props.waits.map((one) => one.minut
 .gates__name { color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
 .gates__way { display: flex; align-items: center; margin-block-start: var(--space-2); }
 .gates__held { flex: none; inline-size: calc(var(--held) * 58%); block-size: 26px; border: 1.5px dashed var(--edge); border-inline-end: 0; border-start-start-radius: var(--corner-pill); border-end-start-radius: var(--corner-pill); background: var(--hatched); }
-.gates__way b { display: grid; flex: none; place-items: center; inline-size: 52px; block-size: 52px; margin-inline: -8px; border-radius: var(--corner-pill); background: linear-gradient(150deg, var(--teal-from), var(--teal-to)); color: var(--teal-on); z-index: 1; }
+.gates__way b { display: grid; flex: none; place-items: center; inline-size: 52px; block-size: 52px; margin-inline: calc(-1 * var(--space-2)); border-radius: var(--corner-pill); background: linear-gradient(150deg, var(--teal-from), var(--teal-to)); color: var(--teal-on); z-index: 1; }
 .gates__runs { flex: 1; block-size: 26px; border-start-end-radius: var(--corner-pill); border-end-end-radius: var(--corner-pill); background: linear-gradient(to right, var(--teal-hue), var(--aqua-hue)); }
 html[dir='rtl'] .gates__runs { background: linear-gradient(to left, var(--teal-hue), var(--aqua-hue)); }
 </style>

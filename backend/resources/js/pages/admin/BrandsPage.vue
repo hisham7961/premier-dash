@@ -178,7 +178,7 @@ onMounted(load);
         <template v-else>
             <Gripping form="step" :wide="8" :rows="brands.length ? [200, 180] : [290, 270]">
                 <template #lead="{ grips }">
-                    <Tile rank="lead" :title="t('admin.brands.products')" :wide="12" :grips="grips">
+                    <Tile rank="lead" :title="t('admin.brands.byBrand')" :wide="12" :grips="grips">
                         <WhatBelongs :groups="brands.map((brand) => ({ key: brand.id, name: named(brand), colour: brand.color, held: brand.product_count }))" :without="unassigned" :words="{ without: t('admin.brands.unassigned'), each: (n) => t('admin.brands.eachPoint', { n: formatNumber(n, { locale }) }) }" />
                     </Tile>
                 </template>
@@ -276,6 +276,7 @@ onMounted(load);
 .many { margin: 0; font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .tells { margin: 0; line-height: var(--leading-body); color: var(--text-2); }
 .at-foot { align-self: start; margin-block-start: auto; }
+p:has(+ .at-foot) { margin-block-end: var(--space-3); }
 .ways { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-3); padding: 0; list-style: none; }
 .ways li { padding: var(--space-2) var(--space-3); border-radius: var(--corner-pill); background: var(--control); font-weight: var(--weight-word); }
 .brands, .rules { margin: 0; padding: 0; list-style: none; }

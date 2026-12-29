@@ -227,6 +227,7 @@ onMounted(async () => {
 
 <style scoped>
 .at-foot { align-self: start; margin-block-start: auto; }
+p:has(+ .at-foot) { margin-block-end: var(--space-3); }
 .wait { display: grid; gap: var(--space-4); align-content: space-between; flex: 1; }
 .tells { margin: 0; max-width: 46rem; line-height: var(--leading-body); color: var(--text-2); }
 .says { margin: 0 0 var(--space-2); font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); }

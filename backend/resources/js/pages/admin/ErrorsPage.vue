@@ -36,6 +36,7 @@ import PageHeader from '../../components/PageHeader.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
 import FactList from '../../components/legal/FactList.vue';
 import FoldedPart from '../../components/legal/FoldedPart.vue';
+import InSheet from '../../components/access/InSheet.vue';
 import ListAndReading from '../../components/layout/ListAndReading.vue';
 import RecordHead from '../../components/layout/RecordHead.vue';
 import Gripping from '../../components/layout/Gripping.vue';
@@ -206,7 +207,7 @@ const problemSaid = computed(() => (problem.value === null ? null : t(`admin.err
                 Two counts, and they answer different questions: how much is broken, and how much was declared fixed and came
                 back. The second is what somebody has to act on tonight, so it stands on the signal wherever there is one.
             -->
-            <Gripping form="step" :wide="8" :reach="150" :rows="[190, 170]" beside-first>
+            <Gripping form="step" :wide="8" :reach="150" :rows="[190, 170]" :beside-first="meta?.regressed_total > 0">
                 <template #lead="{ grips }"><LegalWorkHealth :grips="grips" /></template>
                 <template #beside="{ grips }">
                     <Tile :hue="meta?.regressed_total > 0 ? 'lime' : 'teal'" :title="t('admin.errors.regressedTotal')" :wide="12" :grips="grips">
@@ -215,7 +216,7 @@ const problemSaid = computed(() => (problem.value === null ? null : t(`admin.err
                 </template>
                 <Tile :hue="meta?.open_total > 0 ? 'coral' : 'graphite'" :title="t('admin.errors.openTotal')" :wide="12">
                     <p class="many"><bdi>{{ meta ? count(meta.open_total) : '' }}</bdi></p>
-                    <p v-if="meta" class="many__says">{{ locale === 'ar' ? meta.note_ar : meta.note }}</p>
+                    <p v-if="meta" class="many__says">{{ locale === 'ar' ? meta?.note_ar : meta?.note }}</p>
                 </Tile>
             </Gripping>
 
@@ -235,7 +236,8 @@ const problemSaid = computed(() => (problem.value === null ? null : t(`admin.err
                 </div>
 
                 <StateBlock v-if="state === 'loading' && !rows.length" state="loading" :rows="5" />
-                <ListAndReading v-else v-model:chosen="chosen" :items="rows" :label="t('admin.errors.title')" :name-of="headOf" @reading="read">
+                <InSheet v-else>
+                <ListAndReading v-model:chosen="chosen" :items="rows" :label="t('admin.errors.title')" :name-of="headOf" @reading="read">
                     <template #nothing><StateBlock state="empty" depth="line" :body="t('admin.errors.empty')" /></template>
 
                     <template #item="{ item: row }">
@@ -298,6 +300,7 @@ const problemSaid = computed(() => (problem.value === null ? null : t(`admin.err
                         </section>
                     </template>
                 </ListAndReading>
+                </InSheet>
             </Sheet>
         </template>
     </PageBody>

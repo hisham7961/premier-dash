@@ -680,7 +680,7 @@ watch(() => filters.companies, () => {
         <template v-if="!isReading">
           <!-- They fill the box, and are switched off with it: an example nothing can be sent from is no invitation. -->
           <div class="offers">
-            <QuestionStreams :hues="ABOUT" />
+            <QuestionStreams :hues="ABOUT" :still="notReady" />
             <ul class="examples">
               <li v-for="n in 4" :key="n" :class="`hue-${ABOUT[n - 1]}`"><button type="button" class="example" :disabled="notReady" @click="example(n)">{{ t(`assistant.example${n}`) }}</button></li>
             </ul>

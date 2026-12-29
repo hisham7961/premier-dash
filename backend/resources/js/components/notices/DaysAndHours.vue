@@ -61,7 +61,7 @@ const tones = computed(() => TONES.filter((tone) => props.days.some(({ items }) 
 .came__days { display: grid; gap: var(--space-1); }
 .came__day { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); align-items: end; gap: var(--space-3); min-block-size: 38px; }
 .came__name { color: var(--text-2); font-size: var(--type-1); font-weight: var(--weight-word); line-height: var(--leading-tight); }
-.came__way { position: relative; display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); align-items: end; padding-block-end: 13px; }
+.came__way { position: relative; display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); align-items: end; padding-block-end: var(--space-3); }
 .came__way svg { position: absolute; inset-inline: 0; inset-block-end: 0; inline-size: 100%; block-size: 12px; }
 html[dir='rtl'] .came__way svg { transform: scaleX(-1); }
 .came__way path { fill: color-mix(in srgb, var(--teal-hue) 46%, transparent); }

@@ -133,7 +133,7 @@ test('saving, enabling and privacy are three requests, not one', () => {
     }
 
     // And enabling is not reachable until a key is stored, which is the server's own rule.
-    assert.match(integrations, /<div v-if="provider\.is_configured" class="acts">\s+<UiSwitch\s+:model-value="provider\.is_enabled"/);
+    assert.match(integrations, /v-for="provider in providers\.filter\(\(one\) => one\.is_configured\)"[\s\S]*?<div class="acts">\s+<UiSwitch\s+:model-value="provider\.is_enabled"/);
 });
 
 test('the screen reads the privacy policy off the payload and defaults nothing on', () => {

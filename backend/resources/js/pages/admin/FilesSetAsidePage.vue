@@ -195,7 +195,7 @@ const facts = computed(() => {
 .looks { display: grid; gap: var(--space-5); align-items: center; }
 @media (min-width: 1000px) { .looks { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
 .looks__state { margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
-.is-gripping .looks { padding-block-end: 90px; }
+.is-gripping .looks { padding-block-end: calc(var(--space-7) + var(--space-6)); }
 .first__finding { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); overflow-wrap: anywhere; }
 .first__finding, .first__quiet, .first__finding + p { margin: 0; }
 .first__quiet { color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }

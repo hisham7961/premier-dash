@@ -72,7 +72,7 @@ watch(said, measure, { flush: 'post' });
 .note--open .note__lines { max-inline-size: 70ch; }
 .note--open .note__lines p { display: block; }
 .note--open .note__lines p + p { margin: var(--space-2) 0 0; }
-.note__more { margin-inline-start: var(--space-2); padding: var(--space-1) 0; border: 0; background: none; font: inherit; line-height: 1; color: var(--text-3); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.3em; cursor: pointer; }
+.note__more { margin-inline-start: var(--space-2); padding: var(--space-1) 0; border: 0; background: none; font: inherit; line-height: var(--leading-tight); color: var(--text-3); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.3em; cursor: pointer; }
 .note--open .note__more { margin-inline-start: 0; }
 .note__more:hover { color: var(--text); text-decoration-color: currentColor; }
 /* What a finger meets is larger than what is seen. */

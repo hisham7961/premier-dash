@@ -32,6 +32,7 @@ import { formatDateTime, formatNumber } from '../lib/format.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useI18n } from '../i18n/index.js';
 import { useNotices } from '../composables/useNotices.js';
+import { useOpenable } from '../composables/useOpenable.js';
 import { useResource } from '../composables/useResource.js';
 import { useUiStore } from '../stores/ui.js';
 
@@ -39,6 +40,7 @@ const { t, locale } = useI18n();
 const ui = useUiStore();
 const auth = useAuthStore();
 const router = useRouter();
+const opens = useOpenable();
 
 const tab = ref('inbox');
 
@@ -132,7 +134,7 @@ const alwaysOn = computed(() => alerts.value.filter((entry) => !entry.configurab
         <Tile v-if="gravest" :hue="NOTICE_TONES[gravest.severity] === 'danger' ? 'coral' : 'graphite'" :title="t('notifications.gravest')" :wide="12">
           <div class="gravest">
             <p class="gravest__title">
-              <RouterLink v-if="pageOf(gravest, router)" :to="pageOf(gravest, router)" @click="open(gravest, $event)"><bdi>{{ inLanguage(gravest, 'title', locale) }}</bdi></RouterLink>
+              <RouterLink v-if="opens(pageOf(gravest, router))" :to="pageOf(gravest, router)" @click="open(gravest, $event)"><bdi>{{ inLanguage(gravest, 'title', locale) }}</bdi></RouterLink>
               <bdi v-else>{{ inLanguage(gravest, 'title', locale) }}</bdi>
             </p>
             <p class="gravest__when"><bdi>{{ formatDateTime(gravest.created_at, locale) }}</bdi></p>
@@ -144,7 +146,7 @@ const alwaysOn = computed(() => alerts.value.filter((entry) => !entry.configurab
         <WaitingAlerts v-if="waiting.length > 0" :waiting="waiting" />
         <StateBlock v-if="items.length === 0" state="empty" :body="t('notifications.empty')" />
         <section v-for="day in days" :key="day.key" class="day" :aria-label="day.name">
-          <h2 class="day__name"><bdi>{{ day.name }}</bdi></h2>
+          <h3 class="day__name"><bdi>{{ day.name }}</bdi></h3>
           <ul class="day__rows">
             <NoticeRow
               v-for="item in day.items"

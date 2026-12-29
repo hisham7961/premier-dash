@@ -7,12 +7,12 @@ import '../../testing/openPage.mjs'; // reads a .vue file, and gives it what it 
 
 const { createSSRApp, h } = await import('vue');
 const { renderToString } = await import('vue/server-renderer');
-const { createI18n } = await import('vue-i18n');
+const { createPinia } = await import('pinia');
 const FormFields = (await import('./FormFields.vue')).default;
 
 const drawn = (field, value) => {
     const app = createSSRApp({ render: () => h(FormFields, { fields: [{ key: 'it', label: 'It', ...field }], modelValue: { it: value } }) });
-    app.use(createI18n({ legacy: false, locale: 'en', missingWarn: false, fallbackWarn: false, messages: { en: {} } }));
+    app.use(createPinia());
     return renderToString(app);
 };
 

@@ -17,6 +17,7 @@ import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
 import FactList from '../../components/legal/FactList.vue';
+import InSheet from '../../components/access/InSheet.vue';
 import ListAndReading from '../../components/layout/ListAndReading.vue';
 import RecordHead from '../../components/layout/RecordHead.vue';
 import RowLine from '../../components/layout/RowLine.vue';
@@ -177,7 +178,8 @@ onMounted(load);
                 </SheetPart>
                 <SheetPart flush>
                     <StateBlock v-if="state === 'loading' && !rows.length" state="loading" :rows="6" />
-                    <ListAndReading v-else v-model:chosen="chosen" :items="rows" :label="t('admin.audit.entries')" :name-of="(row) => actionLabel(row.action)">
+                    <InSheet v-else>
+                    <ListAndReading v-model:chosen="chosen" :items="rows" :label="t('admin.audit.entries')" :name-of="(row) => actionLabel(row.action)">
                         <template #nothing><StateBlock state="empty" depth="line" :body="t('admin.audit.empty')" /></template>
                         <template #item="{ item: row }">
                             <RowLine :name="actionLabel(row.action)" :when="formatDateTime(row.created_at, locale)">
@@ -194,6 +196,7 @@ onMounted(load);
                         </template>
                         <template #foot><TablePager :meta="meta" :per-page-options="[25, 50, 100, 200]" @page="setPage" @per-page="setPerPage" /></template>
                     </ListAndReading>
+                    </InSheet>
                 </SheetPart>
             </Sheet>
         </template>

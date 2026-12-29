@@ -88,7 +88,7 @@ const shown = computed(() => STATES.filter((state) => props.groups.some(({ sets 
 .loom__names { position: relative; display: grid; margin: 0; padding: 0; list-style: none; }
 .loom__names li { display: grid; align-content: center; gap: var(--space-1); min-block-size: 58px; padding-inline-end: var(--space-3); }
 .loom__name { font-size: var(--type-2); font-weight: var(--weight-word); line-height: var(--leading-head); }
-.loom__sets { display: flex; flex-wrap: wrap; gap: 5px; max-inline-size: 190px; }
+.loom__sets { display: flex; flex-wrap: wrap; gap: var(--space-1); max-inline-size: 190px; }
 .loom__ways { align-self: stretch; min-inline-size: 0; overflow: hidden; }
 .loom__ways svg { display: block; }
 html[dir='rtl'] .loom__ways svg { transform: scaleX(-1); }

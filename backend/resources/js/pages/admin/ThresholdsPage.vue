@@ -292,6 +292,7 @@ onMounted(() => {
 .order p, .tells { margin: 0; line-height: var(--leading-body); color: var(--text-2); }
 .many { margin: 0; font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .at-foot { align-self: start; margin-block-start: auto; }
+p:has(+ .at-foot) { margin-block-end: var(--space-3); }
 .says { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 .says li { display: flex; gap: var(--space-3); line-height: var(--leading-body); }
 .says b { display: block; font-weight: var(--weight-name); }
