@@ -6,7 +6,12 @@ S=/tmp/premier-v4
 cd "$S/wt/design"
 if [ -f "$(git rev-parse --git-dir)/MERGE_HEAD" ] || git diff --name-only --diff-filter=U | grep -q .; then echo "A joining is not finished"; exit 4; fi
 if git grep -nE '^(<<<<<<<|>>>>>>>) |^={7}$' -- . ':!*.lock'; then echo "These lines are what git leaves at a conflict"; exit 4; fi
-for f in $(git ls-files '*.json' | grep -v node_modules); do python3 -c "import json,sys;json.load(open('$f'))" 2>/dev/null || { echo "Not JSON any more: $f"; exit 4; }; done
+git ls-files '*.json' | python3 -c "
+import json, sys
+for f in sys.stdin.read().split('\n'):
+    if f and 'node_modules' not in f:
+        try: json.load(open(f, encoding='utf-8'))
+        except Exception: raise SystemExit('Not JSON any more: ' + f)" || exit 4
 if [ -n "$(git status --porcelain)" ]; then echo "The tree is not clean:"; git status --short | head -5; exit 4; fi
 base=$(git merge-base HEAD origin/claude/v7-enterprise-connectivity 2>/dev/null || git rev-list --max-parents=0 HEAD | tail -1)
 pat="$(paste -sd'|' "$S/private-words.txt" 2>/dev/null || echo no-private-words)"

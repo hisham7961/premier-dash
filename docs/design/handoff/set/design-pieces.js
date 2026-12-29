@@ -10,6 +10,7 @@ export const meta = {
 }
 // args: { at_once, pieces: [{ key, center, base, title, phone, say }] }
 
+// `say` may be short: the pages of a piece, what they are asked and what to watch stand in /tmp/premier-v4/tmp/design/pieces/KEY.md.
 const line = (what, n) => ({ type: 'array', items: { type: 'string' }, maxItems: n, description: what })
 const BUILT = {
   type: 'object',
@@ -60,14 +61,14 @@ const pool = (n) => {
 }
 const few = pool(args.at_once ?? 1)
 const maker = (p) => (p.phone ? 'mobile-designer' : 'web-designer')
-const first = (p) => `Read /tmp/premier-v4/tmp/design/WAVE.md first: it says what to read, how a page is thought anew, how it is proven and when it is finished. Wherever it says KEY, yours is \`${p.key}\`; CENTER is \`${p.center}\`; BASE is \`${p.base}\`.${p.phone ? ' Your surface is the phone app (Flutter, iOS and Android, tablet as well): `prove.mjs … --phone`.' : ''}\n`
+const first = (p) => `Read /tmp/premier-v4/tmp/design/WAVE.md first: it says what to read, how a page is thought anew, how it is proven and when it is finished. Wherever it says KEY, yours is \`${p.key}\`; CENTER is \`${p.center}\`${p.center.includes(' ') ? ' (each of them in turn, with its own files)' : ''}; BASE is \`${p.base}\`.${p.phone ? ' Your surface is the phone app (Flutter, iOS and Android, tablet as well): `prove.mjs … --phone`.' : ''}\n`
 
 const judge = (p, only) => few(() => agent(
   `You judge a piece of the redesign of Premier Dash that somebody else has made: **${p.title}**. You are a severe head of design and you did not make it. The owner asked for a deep redesign of every surface and pays for nothing less; a line you close is closed for good.\n` +
   `Read docs/design/SYSTEM.md, docs/design/COVERAGE.md ("A surface is done when…"), the page of the centre in docs/design/pages/, .claude/skills/premier-ui-excellence/SKILL.md §2 to §8 and /tmp/premier-v4/tmp/design/WAVE.md in the tree /tmp/premier-v4/wt/${p.key} (branch wt/${p.key}; you change no source there, only your judgements).\n` +
   (only ? `You judge again, and only these pages, which were sent back and mended:\n${JSON.stringify(only)}\n` : `The pages of the piece: ${p.say}\n`) +
-  `For each page open its pictures with the Read tool, before (\`/tmp/premier-v4/tmp/design/pairs/before${p.phone ? '-phone' : ''}/pictures\`) and after (\`/tmp/premier-v4/tmp/design/pairs/after-${p.key}${p.phone ? '-phone' : ''}/${p.center}/pictures\`, sheets in \`…/pairs/sheets/${p.key}${p.phone ? '-phone' : ''}/${p.center}\`): at least Arabic wide and narrow, English once, dark once, and its states and dialogs where they were taken. Read \`whole.md\` and \`faults.md\`: a function, a figure or a word of meaning that is gone and has no reason sends the page back. Then ask: does the first screen answer the question; what leads; is it rethought or only dressed; are the forms and dialogs thought anew too; is anything of the three struck-out things in it; would a tired owner find in five seconds on a phone what needs them; is something clipped, cramped, doubled or empty.\n` +
-  `What passes gets \`"judged": { "by": "judge-${p.key}", "on": "2026-12-28", "words": "…" }\` in its line of docs/design/coverage/done/${p.center}.${p.key}.json: what you saw, in words that fit this page alone, never one sentence for many (today's date if it is later). What does not pass gets no line and goes into \`back\`. Do not send back matters of taste, and do not pass a page because it is a lot of work. Commit the judgements (message ends with the two lines of /tmp/premier-v4/attribution.txt, names no model); push nothing. Pictures that are missing you take yourself as WAVE.md says, through /tmp/premier-v4/tools/loud.sh. No agents of your own; print little. End with the structured answer.`,
+  `For each page open its pictures with the Read tool, before and after; WAVE.md ("Pictures and proof") says where they lie: what was proven on GitHub's machines under \`/tmp/premier-v4/tmp/design/away\` (\`before${p.phone ? '-phone' : ''}/pictures\`, \`after-design${p.phone ? '-phone' : ''}/${p.center.includes(' ') ? 'CENTER' : p.center}/pictures\`, \`found/\`), what was taken here under \`/tmp/premier-v4/tmp/design/pairs\` (\`before${p.phone ? '-phone' : ''}/pictures\`, \`after-${p.key}${p.phone ? '-phone' : ''}/${p.center.includes(' ') ? 'CENTER' : p.center}/pictures\`, \`sheets/${p.key}${p.phone ? '-phone' : ''}/${p.center.includes(' ') ? 'CENTER' : p.center}\`); the newer counts. At least Arabic wide and narrow, English once, dark once, and its states and dialogs where they were taken. Read \`whole.md\` and \`faults.md\`: a function, a figure or a word of meaning that is gone and has no reason sends the page back. Then ask: does the first screen answer the question; what leads; is it rethought or only dressed: lay before and after beside each other and name what moved, joined, folded or became a drawing; are the forms and dialogs thought anew too; is anything of the three struck-out things in it; would a tired owner find in five seconds on a phone what needs them; is something clipped, cramped, doubled or empty.\n` +
+  `What passes gets \`"judged": { "by": "judge-${p.key}", "on": "2026-12-28", "words": "…" }\` in its line of docs/design/coverage/done/${p.center.includes(' ') ? 'CENTER' : p.center}.${p.key}.json: what you saw, in words that fit this page alone, never one sentence for many (today's date if it is later). What does not pass gets no line and goes into \`back\`. Do not send back matters of taste, and do not pass a page because it is a lot of work. Commit the judgements (message ends with the two lines of /tmp/premier-v4/attribution.txt, names no model); push nothing. Pictures that are missing you take yourself as WAVE.md says, through /tmp/premier-v4/tools/loud.sh. No agents of your own; print little. End with the structured answer.`,
   { label: `${p.key}: judge${only ? ' again' : ''}`, phase: only ? 'Judge again' : 'Judge', agentType: maker(p), effort: 'high', schema: JUDGED },
 ))
 
@@ -75,7 +76,7 @@ return await pipeline(
   args.pieces,
   (p) => few(() => agent(
     `You redesign one piece of Premier Dash, the owner's private control room for several companies (Laravel, Vue 3, Flutter; Arabic first): **${p.title}**.\n${first(p)}\n${p.say}\n\n` +
-    'Take the pages one after another, each to its end (rethought, seen, whole, working, its line written, committed), and not all of them half. When you cannot reach all of them, say honestly in `left` which are untouched: a page that only took new clothes is untouched. End with the structured hand-in.',
+    'Take the pages one after another, each to its end (rethought, seen, whole, working, its line written, committed), and not all of them half. Hand over what is committed as WAVE.md says, so that it is joined and proven while you go on, and mend what the proof brings. When you cannot reach all of them, say honestly in `left` which are untouched: a page that only took new clothes is untouched. End with the structured hand-in, once the last proof is read.',
     { label: `${p.key}: redesign`, phase: 'Redesign', agentType: maker(p), effort: 'high', schema: BUILT },
   )),
   (built, p) => {
@@ -90,7 +91,7 @@ return await pipeline(
     return few(() => agent(
       `You go on with a piece of the redesign of Premier Dash: **${p.title}**, in the tree /tmp/premier-v4/wt/${p.key}, which holds the work of the engineer before you.\n${first(p)}\n${p.say}\n\n` +
       `A severe judge went over it with the pictures in hand. What was sent back, the gravest first:\n${JSON.stringify(back, null, 1)}\nWhat goes wrong on many pages at once:\n${JSON.stringify(so.judged?.everywhere ?? [])}\nWhat the engineer before you left:\n${JSON.stringify(left)}\n\n` +
-      'Look at each yourself before you change it; where the judge is wrong, say so in `settled` and leave it. Mend shared parts first, then the pages, then take what was left, each to its end; prove again what you changed. Write no judgement yourself. End with the structured hand-in.',
+      'Look at each yourself before you change it; where the judge is wrong, say so in `settled` and leave it. Mend shared parts first, then the pages, then take what was left, each to its end; hand over and have proven again what you changed, and read what the proof brings before you end. Write no judgement yourself. End with the structured hand-in.',
       { label: `${p.key}: mend`, phase: 'Mend', agentType: maker(p), effort: 'high', schema: BUILT },
     )).then((mended) => ({ ...so, mended }))
   },

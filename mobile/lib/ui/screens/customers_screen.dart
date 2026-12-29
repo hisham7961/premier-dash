@@ -325,7 +325,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
               ],
               says: strings('customers.bodies', {'n': drawn.length}),
               measure: Measure(currency: first!.currency, decimals: first.displayDecimals),
-              high: MediaQuery.sizeOf(context).width >= Sides.from ? 300 : 168,
+              high: MediaQuery.sizeOf(context).width >= Sides.window ? 300 : 168,
             ),
       foot: drawn.length < 3
           ? null

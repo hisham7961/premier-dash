@@ -12,12 +12,11 @@ import '../../../models/compliance.dart' show countOf;
 import '../../../models/consolidation.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import '../legal/act_sheet.dart';
-import '../legal/compliance_pieces.dart' show RowTile, RowsCard;
 import '../legal/market_pieces.dart' show openAndReturn;
-import '../legal/paper_pieces.dart' show LinkText, RecordHead;
 import 'drafting.dart';
 import 'group_pieces.dart';
 import 'paper_screen.dart';
@@ -43,57 +42,80 @@ class VersionsScreen extends StatelessWidget {
         final governs = mapOrNull(mapOf(desk.group['governs'])[kind.governs]);
 
         return [
-          RecordHead(
-            title: desk.nameIn(strings),
-            lines: [strings('consolidation.versions.subtitle.${kind.name}')],
+          GroupLead(
+            name: governs == null
+                ? strings('consolidation.overview.none.${kind.name}')
+                : strings('consolidation.versions.nth', {
+                    'n': isolated(formatsOf(context).count(countOf(governs['number']))),
+                  }),
+            about: desk.nameIn(strings),
+            reading: governs == null
+                ? strings('consolidation.versions.subtitle.${kind.name}')
+                : strings('consolidation.versions.governs', {
+                    'from': _date(context, governs['effective_from']),
+                    'name': named(governs['decided_by']),
+                  }),
+            onOpen: governs == null ? null : () => _open(context, desk, governs),
+            under: [
+              // One at a time: two drafts could each undo what the other one says.
+              if (hand == null && desk.prepares) NewPaper(desk, kind),
+            ],
           ),
           if (hand != null)
-            RowsCard(
+            Tile(
+              rank: Rank.signal,
               title: strings('consolidation.versions.inHand'),
-              rows: [
-                _version(context, desk, hand, [_preparedBy(context, hand)]),
-              ],
-            )
-          // One at a time: two drafts could each undo what the other one says.
-          else if (desk.prepares)
-            NewPaper(desk, kind),
+              child: _version(context, desk, hand, [_preparedBy(context, hand)]),
+            ),
           if (governs != null)
-            _InForce(desk, kind, governs)
-          else
-            GroupRows(rows: const [], empty: strings('consolidation.overview.none.${kind.name}')),
-          AsyncSection<Json>(
-            load: () => desk.repository.papers(kind),
-            builder: (context, answer) => rowsOf(answer['data']).isEmpty
-                ? const SizedBox.shrink()
-                : PagedCard(
-                    title: strings('consolidation.versions.all'),
-                    first: answer,
-                    page: (page) => desk.repository.papers(kind, page: page),
-                    row: (paper) => _version(context, desk, paper, [
-                      strings('consolidation.versions.inForceFrom', {
-                        'on': _date(context, paper['effective_from']),
-                      }),
-                      _preparedBy(context, paper),
-                      if (paper['decided_at'] != null)
-                        strings('consolidation.versions.decidedBy', {
-                          'name': named(paper['decided_by']),
-                          'on': _date(context, paper['decided_at']),
+            GroupRecord(
+              key: ValueKey(governs['id']),
+              load: () => desk.repository.paper(kind, idOf(governs['id'])),
+              shape: Shape.rows(4),
+              regions: (context, paper) => paperBody(desk, kind, paper),
+            ),
+          Aside(
+            AsyncSection<Json>(
+              load: () => desk.repository.papers(kind),
+              shape: Shape.rows(3),
+              builder: (context, answer) => rowsOf(answer['data']).isEmpty
+                  ? const SizedBox.shrink()
+                  : PagedCard(
+                      title: strings('consolidation.versions.all'),
+                      about: strings('consolidation.versions.subtitle.${kind.name}'),
+                      first: answer,
+                      page: (page) => desk.repository.papers(kind, page: page),
+                      row: (paper) => _version(context, desk, paper, [
+                        strings('consolidation.versions.inForceFrom', {
+                          'on': _date(context, paper['effective_from']),
                         }),
-                    ]),
-                    empty: '',
-                  ),
+                        _preparedBy(context, paper),
+                        if (paper['decided_at'] != null)
+                          strings('consolidation.versions.decidedBy', {
+                            'name': named(paper['decided_by']),
+                            'on': _date(context, paper['decided_at']),
+                          }),
+                      ]),
+                      empty: '',
+                    ),
+            ),
           ),
         ];
       },
     );
   }
 
-  Widget _version(BuildContext context, GroupDesk desk, Json paper, List<String> lines) => RowTile(
-    title: paperNamed(context, kind, paper),
-    chips: [StatusOf(paper['status'])],
-    lines: lines,
-    onTap: () =>
-        openAndReturn(context, PaperScreen(desk: desk, kind: kind, paper: idOf(paper['id']))),
+  Future<void> _open(BuildContext context, GroupDesk desk, Json paper) =>
+      openAndReturn(context, PaperScreen(desk: desk, kind: kind, paper: idOf(paper['id'])));
+
+  Widget _version(BuildContext context, GroupDesk desk, Json paper, List<String> lines) => EntryRow(
+    name: paperNamed(context, kind, paper),
+    state: codeOf(paper['status']) == 'approved'
+        ? null
+        : statusOf(Strings.of(context), paper['status']),
+    about: lines.join('  ·  '),
+    goesOn: true,
+    onTap: () => _open(context, desk, paper),
   );
 
   String _date(BuildContext context, Object? at) => isolated(formatsOf(context).date('$at'));
@@ -102,46 +124,4 @@ class VersionsScreen extends StatelessWidget {
     'consolidation.overview.writtenBy',
     {'name': named(paper['prepared_by']), 'on': _date(context, paper['prepared_at'])},
   );
-}
-
-/// The version in force, whole, under which one it is and who approved it.
-class _InForce extends StatelessWidget {
-  const _InForce(this.desk, this.kind, this.version);
-
-  final GroupDesk desk;
-  final GroupPart kind;
-  final Json version;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final formats = formatsOf(context);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ProseText(
-          strings('consolidation.overview.inForce', {
-            'version': formats.count(countOf(version['number'])),
-            'from': isolated(formats.date('${version['effective_from']}')),
-            'name': named(version['decided_by']),
-          }),
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
-        LinkText(
-          strings('consolidation.versions.open'),
-          onTap: () => openAndReturn(
-            context,
-            PaperScreen(desk: desk, kind: kind, paper: idOf(version['id'])),
-          ),
-        ),
-        GroupRecord(
-          key: ValueKey(version['id']),
-          load: () => desk.repository.paper(kind, idOf(version['id'])),
-          rows: 6,
-          regions: (context, paper) => [paperBody(desk, kind, paper)],
-        ),
-      ],
-    );
-  }
 }

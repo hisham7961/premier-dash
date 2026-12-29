@@ -9,23 +9,19 @@ import '../../../core/api_client.dart';
 import '../../../core/money.dart';
 import '../../../data/consolidation_repository.dart';
 import '../../../l10n/strings.dart';
-import '../../../models/compliance.dart' show countOf;
+import '../../../models/compliance.dart' show Signal, countOf;
 import '../../../models/consolidation.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
-import '../../kit/head.dart';
-import '../../kit/signs.dart';
+import '../../kit/kit.dart';
 import '../../widgets/figure_text.dart';
-import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import '../legal/act_sheet.dart';
-import '../legal/compliance_pieces.dart' show RowTile, StateChip;
 import '../legal/legal_modules.dart';
-import '../legal/market_pieces.dart' show NothingYet, openAndReturn, recorded;
+import '../legal/market_pieces.dart' show openAndReturn, recorded;
 import '../legal/paper_pieces.dart' show ActRow, RecordAct;
 import '../legal/searched_list.dart' show PagedRows;
 import '../record_detail_screens.dart';
@@ -89,17 +85,17 @@ Future<Found> found(Future<Json> asked) async {
 }
 
 class NotThere extends StatelessWidget {
-  const NotThere(this.title, this.body, {super.key, this.state = LoadState.empty});
+  const NotThere(this.title, this.body, {super.key, this.isClosed = false});
 
   final String title;
   final String body;
-  final LoadState state;
+
+  /// It is there, and this reader may not see it.
+  final bool isClosed;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 28),
-    child: StateBlock(state: state, title: title, body: body),
-  );
+  Widget build(BuildContext context) =>
+      Blank(title: title, body: body, sign: isClosed ? Signs.lock : Signs.inbox, room: Room.page);
 }
 
 /// The frame of a page about one group.
@@ -116,12 +112,15 @@ class GroupPage extends StatelessWidget {
     this.whole = false,
     this.page,
     this.bar,
+    this.more,
   });
 
   final GroupDesk desk;
 
-  /// The kind of page. A name does not fit in a bar, and heads the page.
+  /// The kind of page. A name does not fit in a bar, and stands on the piece that leads.
   final String title;
+
+  /// What leads first. On a tablet those that are an [Aside] stand beside the others.
   final List<Widget> Function(BuildContext context, GroupDesk desk) regions;
 
   /// The page states amounts, which takes every permission a balance sheet does.
@@ -136,79 +135,87 @@ class GroupPage extends StatelessWidget {
   /// Kept within reach of a thumb while the page scrolls.
   final Widget? bar;
 
+  /// What is done to the group as a whole, behind the round button of the head.
+  final Widget? more;
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    return Scaffold(
-      appBar: HeadBar(title: ScreenTitle(title)),
-      bottomNavigationBar: bar,
-      body: SectionedPage(
-        key: page,
-        child: AsyncSection<Found>(
-          initial: desk.known == null ? null : (it: desk.known, why: null),
-          load: () => found(desk.repository.group()),
-          rows: 5,
-          builder: (context, read) {
-            final group = read.it;
-            if (group == null) {
-              return NotThere(
-                strings('consolidation.noGroup'),
-                strings('consolidation.noGroupBody'),
+    return CenterLight(
+      HouseCenter.finance,
+      child: Scaffold(
+        appBar: HeadBar(title: ScreenTitle(title), actions: [?more]),
+        bottomNavigationBar: bar,
+        body: SectionedPage(
+          key: page,
+          padding: pageRoom(context, hasSides: true),
+          child: AsyncSection<Found>(
+            initial: desk.known == null ? null : (it: desk.known, why: null),
+            load: () => found(desk.repository.group()),
+            shape: const LeadShape(),
+            builder: (context, read) {
+              final group = read.it;
+              if (group == null) {
+                return NotThere(
+                  strings('consolidation.noGroup'),
+                  strings('consolidation.noGroupBody'),
+                );
+              }
+
+              final here = desk.having(group);
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.two,
+                children: [
+                  if (here.isPutAway)
+                    StateLine([
+                      Caution(
+                        title: strings('consolidation.putAway'),
+                        body: strings('consolidation.putAwayBody'),
+                        news: News.calm,
+                        sign: Signs.archive,
+                      ),
+                    ]),
+                  if (figures && !here.seesFigures)
+                    NotThere(
+                      strings('consolidation.overview.noFigures'),
+                      here.keysLacking(context),
+                      isClosed: true,
+                    )
+                  else if (whole && !here.holdsAll)
+                    NotThere(
+                      here.nameIn(strings),
+                      strings('consolidation.forWholeOnly'),
+                      isClosed: true,
+                    )
+                  else
+                    _sided(regions(context, here)),
+                ],
               );
-            }
-
-            final here = desk.having(group);
-
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: Space.two,
-              children: [
-                if (here.isPutAway)
-                  NoteBox(
-                    tone: Urgency.info,
-                    title: strings('consolidation.putAway'),
-                    lines: [strings('consolidation.putAwayBody')],
-                  ),
-                if (figures && !here.seesFigures)
-                  NotThere(
-                    strings('consolidation.overview.noFigures'),
-                    here.keysLacking(context),
-                    state: LoadState.forbidden,
-                  )
-                else if (whole && !here.holdsAll)
-                  NotThere(
-                    here.nameIn(strings),
-                    strings('consolidation.forWholeOnly'),
-                    state: LoadState.forbidden,
-                  )
-                else
-                  ...regions(context, here),
-              ],
-            );
-          },
+            },
+          ),
         ),
       ),
     );
   }
 }
 
+Widget _sided(List<Widget> pieces) => pieces.length == 1 ? pieces.single : Sides(pieces);
+
 /// A record of the group inside its page: what it answered, or that there is nothing here.
 class GroupRecord extends StatelessWidget {
-  const GroupRecord({
-    super.key,
-    required this.load,
-    required this.regions,
-    this.none,
-    this.rows = 5,
-  });
+  const GroupRecord({super.key, required this.load, required this.regions, this.none, this.shape});
 
   final Future<Json> Function() load;
   final List<Widget> Function(BuildContext context, Json answer) regions;
 
   /// Said over the server's own reason where it answers that there is nothing to show.
   final String? none;
-  final int rows;
+
+  /// The shape of what is coming. A piece that leads, unless something else is said.
+  final Widget? shape;
 
   @override
   Widget build(BuildContext context) {
@@ -216,13 +223,9 @@ class GroupRecord extends StatelessWidget {
 
     return AsyncSection<Found>(
       load: () => found(load()),
-      rows: rows,
+      shape: shape ?? const LeadShape(),
       builder: (context, read) => switch (read) {
-        (it: final answer?, why: _) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: Space.two,
-          children: regions(context, answer),
-        ),
+        (it: final answer?, why: _) => _sided(regions(context, answer)),
         (it: _, why: final cause?) when cause.status == 422 => NotThere(
           none ?? strings('consolidation.notHere'),
           refusalsOf(strings, cause).firstOrNull ?? '',
@@ -236,7 +239,7 @@ class GroupRecord extends StatelessWidget {
 /// Says what was done, in the words the act answered with where it has any, and asks the page's
 /// questions again.
 Future<void> settled(BuildContext context, Object? answer) async {
-  if (answer case final String words) sayDone(context, words);
+  if (answer case final String words) toast(context, words);
   await SectionedPage.refresh(context);
 }
 
@@ -259,28 +262,124 @@ class GroupActs extends StatelessWidget {
       ActRow(acts, fill: fill, done: done ?? (answer) => settled(context, answer));
 }
 
-/// A list of the group: its rows under hairlines, or why there are none.
-class GroupRows extends StatelessWidget {
-  const GroupRows({super.key, required this.rows, required this.empty});
+/// The piece that leads a page of the group, black in both themes: which it is, what it comes to, and what can be
+/// done about it. [child] is given the colours of its ground.
+class GroupLead extends StatelessWidget {
+  const GroupLead({
+    super.key,
+    required this.name,
+    this.about,
+    this.state,
+    this.metric,
+    this.reading,
+    this.onOpen,
+    this.under = const [],
+  });
 
-  final List<Widget> rows;
-  final String empty;
+  final String name;
+
+  /// Quiet over the name: whose it is, and over which days.
+  final String? about;
+  final NewsMark? state;
+
+  /// What it comes to, where it is an amount.
+  final Metric? metric;
+
+  /// What it means, quiet under it.
+  final String? reading;
+  final VoidCallback? onOpen;
+  final List<Widget> under;
 
   @override
-  Widget build(BuildContext context) => Card(
-    clipBehavior: Clip.antiAlias,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final (index, row) in rows.indexed) ...[if (index > 0) const Divider(), row],
-        if (rows.isEmpty) NothingYet(empty),
-      ],
+  Widget build(BuildContext context) => Tile(
+    rank: Rank.lead,
+    onOpen: onOpen == null ? null : (_) => onOpen!(),
+    openSays: name,
+    child: Builder(
+      builder: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          if (about case final words?)
+            Padding(
+              // Clear of the way on, in the corner of the piece.
+              padding: EdgeInsetsDirectional.only(end: onOpen == null ? 0 : 44),
+              child: ProseText(
+                words,
+                style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+              ),
+            ),
+          Semantics(
+            header: true,
+            child: ProseText(
+              name,
+              style: metric == null ? context.type.headlineSmall : context.type.titleMedium,
+            ),
+          ),
+          if (state case final mark?)
+            Align(alignment: AlignmentDirectional.centerStart, child: mark),
+          if (metric case final metric?) Figure(metric, size: FigureSize.lead, marked: false),
+          // Why there is none, in the words the server sends with it.
+          if (metric?.refusalText(
+                Strings.of(context).isArabic,
+                Strings.of(context).or,
+                Strings.of(context)('metric.unavailable'),
+              )
+              case final why?)
+            ProseText(why, style: context.type.bodySmall),
+          if (reading case final words?)
+            ProseText(words, style: context.type.bodySmall?.copyWith(color: context.shades.text2)),
+          for (final one in under)
+            Padding(
+              padding: const EdgeInsets.only(top: Space.two),
+              child: one,
+            ),
+        ],
+      ),
     ),
   );
 }
 
-/// Rows that arrived with the page and the pages after them on request, under how many there are or
-/// what they come to.
+/// Totals of a report against each other, each as the server says it. Null where it says none of them.
+Widget? totalsAgainst(
+  Strings strings,
+  Json report,
+  List<String> names, [
+  Map<String, Color?> colours = const {},
+]) {
+  final found = [
+    for (final what in names)
+      if (totalOf(report, what) case final total?) (what, total),
+  ];
+  if (found.isEmpty) return null;
+  final first = Metric.from(found.first.$2['all']);
+
+  return Bars([
+    for (final (what, total) in found)
+      Bar(asCell(strings, total['what']), Metric.from(total['all']).decimal, news: colours[what]),
+  ], measure: Measure(currency: first.currency, decimals: first.displayDecimals));
+}
+
+/// Rows on one ground, or in a line why there are none.
+class GroupRows extends StatelessWidget {
+  const GroupRows({super.key, required this.rows, required this.empty, this.title, this.about});
+
+  final String? title;
+  final String? about;
+  final List<Widget> rows;
+  final String empty;
+
+  @override
+  Widget build(BuildContext context) => Tile(
+    title: title,
+    about: about,
+    child: rows.isEmpty
+        ? Blank(title: empty, room: Room.row)
+        : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows),
+  );
+}
+
+/// Rows that arrived with the page. Those after them come as the reader gets there.
 class PagedCard extends StatelessWidget {
   const PagedCard({
     super.key,
@@ -289,8 +388,8 @@ class PagedCard extends StatelessWidget {
     required this.row,
     required this.empty,
     this.title,
+    this.about,
     this.head = const [],
-    this.foot,
   });
 
   /// The first page as it was answered: `data` and `meta`.
@@ -301,50 +400,32 @@ class PagedCard extends StatelessWidget {
 
   /// Left out, it says how many are on record.
   final String? title;
+  final String? about;
 
   /// What the list is narrowed by.
   final List<Widget> head;
 
-  /// Beneath the last row.
-  final Widget? foot;
-
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context).textTheme;
+    Widget sheet(Widget rows) => Tile(
+      title: title ?? recorded(strings, countOf(mapOf(first['meta'])['total'])),
+      about: about,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [...head, rows]),
+    );
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              // A field's name stands on its top edge, so each keeps clear of what is over it.
-              spacing: MediaQuery.textScalerOf(context).scale(14),
-              children: [
-                if (title case final words?)
-                  Semantics(header: true, child: ProseText(words, style: theme.titleMedium))
-                else
-                  Text(
-                    recorded(strings, countOf(mapOf(first['meta'])['total'])),
-                    style: theme.bodySmall,
-                  ),
-                ...head,
-              ],
-            ),
-          ),
-          PagedRows(
-            first: first,
-            page: page,
-            row: row,
-            empty: ProseText(empty, style: theme.bodyMedium),
-          ),
-          if (foot case final last?) ...[const Divider(), last],
-        ],
+    return PagedRows(
+      first: first,
+      page: page,
+      row: row,
+      line: (_) => const SizedBox.shrink(),
+      together: (rows) => sheet(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [for (final one in rows) row(one)],
+        ),
       ),
+      empty: sheet(Blank(title: empty, room: Room.row)),
     );
   }
 }
@@ -372,25 +453,18 @@ class AmountRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context).textTheme;
-    final style = small ? theme.bodySmall : theme.bodyMedium;
+    final style = small ? context.type.bodySmall : context.type.bodyMedium;
 
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: small ? 0 : 6),
+      padding: EdgeInsets.symmetric(vertical: small ? 2 : 6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           FigureRow(
             start: ProseText(label, style: style),
-            end: MetricText(
-              metric,
-              signed: signed,
-              style: tone == null
-                  ? style
-                  : style?.copyWith(color: tone, fontWeight: FontWeight.w500),
-            ),
+            end: Figure(metric, signed: signed, tone: tone, style: style),
           ),
-          if (note case final words?) ProseText(words, style: theme.bodySmall),
+          if (note case final words?) ProseText(words, style: context.type.bodySmall),
         ],
       ),
     );
@@ -422,7 +496,7 @@ String partOf(BuildContext context, Json group) {
 void openInvoice(BuildContext context, GroupDesk desk, Json document, {Json? of}) {
   final shown = desk.filters.bringIntoView([if (of case final company?) idOf(company['id'])]);
   if (shown != null) {
-    sayDone(
+    toast(
       context,
       Strings.of(context)('notifications.nowShowing', {'company': named(shown.displayName)}),
     );
@@ -472,55 +546,45 @@ class Reasons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context).textTheme;
-    final colors = PremierColors.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final (index, reason) in onceEach(reasons).indexed) ...[
-          if (index > 0) const Divider(),
+        for (final reason in onceEach(reasons))
           switch (_settledOn(strings, reason)) {
-            (final where, final page) => Semantics(
-              button: true,
-              child: InkWell(
-                onTap: () => openAndReturn(context, page),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 9),
-                  child: Row(
-                    spacing: 6,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: 2,
-                          children: [
-                            ProseText(said(strings, reason), style: theme.bodyMedium),
-                            Text(
-                              where,
-                              style: theme.bodySmall?.copyWith(
-                                color: colors.brand,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Icon(Signs.onward, size: 20, color: colors.subtle),
-                    ],
-                  ),
-                ),
-              ),
+            (final where, final page) => _reason(
+              context,
+              reason,
+              where: where,
+              onTap: () => openAndReturn(context, page),
             ),
-            null => Padding(
-              padding: const EdgeInsets.symmetric(vertical: 9),
-              child: ProseText(said(strings, reason), style: theme.bodyMedium),
-            ),
+            null => _reason(context, reason),
           },
-        ],
       ],
     );
   }
+
+  /// A whole sentence, and where it is settled under it.
+  Widget _reason(BuildContext context, Json reason, {String? where, VoidCallback? onTap}) =>
+      RowTouch(
+        onTap: onTap,
+        child: Row(
+          spacing: Space.two,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 2,
+                children: [
+                  ProseText(said(Strings.of(context), reason), style: context.type.bodyMedium),
+                  if (where != null) Text(where, style: context.type.labelLarge),
+                ],
+              ),
+            ),
+            if (onTap != null) Icon(Signs.onward, size: 18, color: context.shades.text3),
+          ],
+        ),
+      );
 }
 
 // ─── Small words and marks ───
@@ -572,21 +636,35 @@ String byOn(BuildContext context, Object? name, Object? at) {
   });
 }
 
-class StatusOf extends StatelessWidget {
-  const StatusOf(this.status, {super.key});
+/// How something stands, in the colours of the news it is.
+News newsOf(Signal signal) => switch (signal) {
+  Signal.positive => News.good,
+  Signal.warning => News.watch,
+  Signal.danger => News.critical,
+  _ => News.calm,
+};
 
-  final Object? status;
+/// The state of a paper.
+NewsMark statusOf(Strings strings, Object? status) =>
+    NewsMark(said(strings, status), news: newsOf(signalOf(status)));
 
-  @override
-  Widget build(BuildContext context) =>
-      StateChip(said(Strings.of(context), status), signalOf(status));
+/// What is to be said of how a report stands. That it is there, whole, is what anybody expects of one.
+NewsMark? standingMark(Strings strings, Json report) {
+  final all = standingOf(strings, report);
+  final news = isWorkedOut(report) ? all.skip(1) : all;
+
+  return news.isEmpty
+      ? null
+      : NewsMark([for (final (words, _) in news) words].join('  ·  '), news: newsOf(news.last.$2));
 }
 
-List<Widget> standingChips(Strings strings, Json report) => [
-  for (final (words, signal) in standingOf(strings, report)) StateChip(words, signal),
-];
+/// What a report is of, where that is less than the whole group, and in which currency.
+String reportReach(Strings strings, Json report) => together(strings, [
+  if (codeOf(report['reach']) != 'group') asCell(strings, report['reach']),
+  if (report['currency'] case final code?) isolated('$code'),
+]);
 
-/// One report in a list: what it is, over which days and of what, how it stands, and who asked.
+/// One report in a list: what it is, over which days and of what, what is wrong with it, and who asked.
 class ReportTile extends StatelessWidget {
   const ReportTile(this.desk, this.report, {super.key});
 
@@ -599,20 +677,18 @@ class ReportTile extends StatelessWidget {
     final formats = formatsOf(context);
     final period = mapOf(report['period']);
 
-    return RowTile(
-      title: said(strings, report['kind']),
-      lines: [
-        formats.range('${period['from']}', '${period['to']}'),
-        together(strings, [
-          asCell(strings, report['reach']),
-          if (report['currency'] case final code?) isolated('$code'),
-        ]),
+    return EntryRow(
+      name: formats.range('${period['from']}', '${period['to']}') ?? '',
+      about: [
+        said(strings, report['kind']),
+        reportReach(strings, report),
         strings('consolidation.report.askedBy', {
           'name': named(report['asked_by']),
-          'on': isolated(formats.dateTime('${report['asked_at']}')),
+          'on': isolated(formats.date('${report['asked_at']}')),
         }),
-      ],
-      chips: standingChips(strings, report),
+      ].where((one) => one.isNotEmpty).join('  ·  '),
+      state: standingMark(strings, report),
+      goesOn: desk.seesFigures,
       // Every figure of a report takes permissions of its own, and a page that could only refuse is
       // not offered.
       onTap: desk.seesFigures

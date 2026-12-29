@@ -12,15 +12,13 @@ import '../../../models/consolidation.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
-import '../../widgets/choice_menu.dart';
-import '../../widgets/figures.dart';
+import '../../kit/kit.dart';
+import '../../widgets/figures.dart' show ExplainNotes;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import '../legal/act_sheet.dart';
 import '../legal/audit_pieces.dart' show Following;
-import '../legal/market_pieces.dart' show StandingLead;
-import '../legal/paper_pieces.dart' show Fact, LinkText, RecordAct, RecordHead, shareDownload;
+import '../legal/paper_pieces.dart' show RecordAct, shareDownload;
 import '../legal/searched_list.dart' show bringIntoView;
 import 'group_pieces.dart';
 import 'report_asking.dart';
@@ -40,7 +38,6 @@ class GroupReportScreen extends StatelessWidget {
     regions: (context, desk) => [
       GroupRecord(
         load: () => desk.repository.report(report),
-        rows: 8,
         regions: (context, report) => [
           // While it is worked out the page asks again by itself.
           Following(
@@ -76,7 +73,7 @@ class _ReportState extends State<_Report> {
 
   /// What it covers. Without figures no company counted, and what matters is how many were asked
   /// about.
-  List<Widget> _facts() {
+  Widget _facts() {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
     final companies = [
@@ -86,105 +83,131 @@ class _ReportState extends State<_Report> {
     final chosen = [for (final name in listOf(_report['chosen'])) named(name)];
     final policy = mapOrNull(mapOf(_report['rests_on'])['policy']);
 
-    return [
-      Fact(
+    return Pairs([
+      (
         _word('of'),
         together(strings, [
           asCell(strings, _report['reach']),
           if (companies > 0) strings.plural('consolidation.report.companies', companies),
+          if (chosen.isNotEmpty) formats.list(chosen),
         ]),
-        note: chosen.isEmpty ? null : formats.list(chosen),
       ),
       if (_report['currency'] case final currency?)
-        Fact(
+        (
           _word('currency'),
-          isolated('$currency'),
-          note: policy == null ? null : _word('byPolicy', {'n': isolated('${policy['version']}')}),
+          together(strings, [
+            isolated('$currency'),
+            if (policy != null) _word('byPolicy', {'n': isolated('${policy['version']}')}),
+          ]),
         ),
-      Fact(
+      (
         _word('asked'),
         _word('askedBy', {
           'name': named(_report['asked_by']),
           'on': isolated(formats.dateTime('${_report['finished_at'] ?? _report['asked_at']}')),
         }),
       ),
-    ];
+    ]);
   }
 
-  /// Its parts and its totals do not agree, or something it needs could not be read.
+  /// Its parts and its totals do not agree, or something it needs could not be read. That it is so is
+  /// said over the figures, and a press says of what and where each is settled.
   List<Widget> _doubts() {
+    final strings = Strings.of(context);
     // A company that is not in the figures can be what they lack.
-    final lacking = [
+    final lacking = onceEach([
       for (final company in rowsOf(_report['companies'])) ...rowsOf(company['reasons']),
-    ];
+    ]);
 
     return [
       if (_report['is_reconciled'] != true)
-        NoteBox(
-          tone: Urgency.danger,
-          title: _word('unreconciledTitle'),
-          lines: [_word('unreconciledBody')],
-          action: _view == ReportView.agreement
+        StateLine(
+          [
+            Caution(
+              title: _word('unreconciledTitle'),
+              body: _word('unreconciledBody'),
+              news: News.critical,
+              isGrave: true,
+            ),
+          ],
+          act: _view == ReportView.agreement
               ? null
-              : LinkText(
+              : Act(
                   _word('seeDifferences'),
-                  onTap: () {
+                  onPressed: () {
                     setState(() => _view = ReportView.agreement);
                     bringIntoView(_parts);
                   },
                 ),
         ),
       if (_report['is_complete'] != true)
-        NoteBox(
-          tone: Urgency.warning,
-          title: _word('incompleteTitle'),
-          lines: [if (lacking.isEmpty) _word('incompleteBody')],
-          action: lacking.isEmpty ? null : Reasons(widget.desk, lacking),
-        ),
+        if (lacking.isEmpty)
+          StateLine([Caution(title: _word('incompleteTitle'), body: _word('incompleteBody'))])
+        else
+          Tile(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: Space.one),
+            child: FoldRow(
+              lead: Icon(Signs.warning, size: 20, color: context.shades.watch),
+              name: _word('incompleteTitle'),
+              about: strings.plural('consolidation.report.lacks', lacking.length),
+              within: (_) => Reasons(widget.desk, lacking),
+            ),
+          ),
     ];
   }
 
-  List<Widget> _figures(Strings strings) {
-    StripFigure? total(String what) => switch (totalOf(_report, what)) {
-      final found? => StripFigure(asCell(strings, found['what']), Metric.from(found['all'])),
-      null => null,
-    };
-    final ours = mapOrNull(mapOf(_report['owners'])['result']);
-    final totals = [
-      for (final what in const [
-        'income',
-        'gross_profit',
-        'expenses',
-        'assets',
-        'liabilities',
-        'net_worth',
-      ])
-        ?total(what),
-    ];
+  /// The result, over what was earned and spent on the way to it.
+  Widget _lead() {
+    final strings = Strings.of(context);
+    final period = mapOf(_report['period']);
 
-    return [
-      if (totals.isNotEmpty) FigureStrip(figures: totals),
-      if (ours != null)
-        FigureStrip(
-          figures: [
-            StripFigure(_word('ours'), Metric.from(ours['group'])),
-            StripFigure(_word('theirs'), Metric.from(ours['outside'])),
-          ],
+    return GroupLead(
+      name: said(strings, _report['kind']),
+      about: [
+        _word('result'),
+        ?formatsOf(context).range('${period['from']}', '${period['to']}'),
+        ?nameOf(strings, mapOf(_report['group'])),
+      ].join('  ·  '),
+      metric: totalled(_report, 'result'),
+      reading: _word('is.${codeOf(_report['kind'])}'),
+      under: [
+        ?totalsAgainst(
+          strings,
+          _report,
+          const ['income', 'gross_profit', 'expenses'],
+          {'expenses': context.shades.critical},
         ),
-    ];
+        _Acts(widget.desk, _report),
+      ],
+    );
+  }
+
+  /// Whose the result is, where others own a part of what is in it.
+  Widget? _owners() {
+    final ours = mapOrNull(mapOf(_report['owners'])['result']);
+    if (ours == null) return null;
+    final (group, outside) = (Metric.from(ours['group']), Metric.from(ours['outside']));
+
+    return Tile(
+      block: (hues) => hues.violet,
+      child: Parts(
+        [(_word('ours'), group.decimal, null), (_word('theirs'), outside.decimal, null)],
+        says: _word('ours'),
+        measure: Measure(currency: group.currency, decimals: group.displayDecimals),
+      ),
+    );
   }
 
   /// Why there are no figures: it is still being worked out, it failed, or something it needs is
   /// not settled.
-  List<Widget> _instead(Strings strings, TextStyle? words) {
-    if (_report['is_over'] != true) return [ProseText(_word('working'), style: words)];
+  List<Widget> _instead(BuildContext context) {
+    final strings = Strings.of(context);
+    Widget words(String said) => ProseText(said, style: context.type.bodyMedium);
+    if (_report['is_over'] != true) return [words(_word('working'))];
 
     return switch (mapOrNull(_report['failure'])) {
-      final failure? => [ProseText(said(strings, failure), style: words)],
-      null => [
-        ProseText(_word('withheld'), style: words),
-        Reasons(widget.desk, rowsOf(_report['withheld'])),
-      ],
+      final failure? => [words(said(strings, failure))],
+      null => [words(_word('withheld')), Reasons(widget.desk, rowsOf(_report['withheld']))],
     };
   }
 
@@ -192,52 +215,76 @@ class _ReportState extends State<_Report> {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final period = mapOf(_report['period']);
-    final words = Theme.of(context).textTheme.bodyMedium;
     final currency = _report['currency'];
+
+    if (!isWorkedOut(_report)) {
+      return Sides([
+        GroupLead(
+          name: said(strings, _report['kind']),
+          about: [
+            ?formatsOf(context).range('${period['from']}', '${period['to']}'),
+            ?nameOf(strings, mapOf(_report['group'])),
+          ].join('  ·  '),
+          state: NewsMark(
+            said(strings, _report['state']),
+            news: newsOf(signalOf(_report['state'])),
+          ),
+          under: [
+            Builder(
+              builder: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.two,
+                children: _instead(context),
+              ),
+            ),
+            _Acts(widget.desk, _report),
+          ],
+        ),
+        Aside(Tile(child: _facts())),
+      ]);
+    }
+
+    final owned = totalsAgainst(
+      strings,
+      _report,
+      const ['assets', 'liabilities', 'net_worth'],
+      {'liabilities': context.shades.critical},
+    );
+    final notes = [
+      for (final note in rowsOf(mapOf(_report['coverage'])['notes'])) said(strings, note),
+      if (currency != null) _word('rounded', {'currency': isolated('$currency')}),
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        RecordHead(
-          title: said(strings, _report['kind']),
-          lines: [
-            nameOf(strings, mapOf(_report['group'])),
-            formatsOf(context).range('${period['from']}', '${period['to']}'),
-          ],
-        ),
-        if (isWorkedOut(_report)) ...[
-          ..._doubts(),
-          LeadFigure(
-            label: _word('result'),
-            metric: totalled(_report, 'result'),
-            answer: [ProseText(_word('is.${codeOf(_report['kind'])}'), style: words)],
-            scope: _facts(),
-          ),
-          _Acts(widget.desk, _report),
-          ..._figures(strings),
-          ChoiceMenu<ReportView>(
-            key: _parts,
-            label: _word('view'),
-            value: _view,
+        ..._doubts(),
+        Sides([
+          _lead(),
+          if (_owners() case final owners?) Aside(owners),
+          if (owned != null)
+            Aside(
+              Tile(
+                title: _word('owned'),
+                about: _word('onDay', {'on': isolated(formatsOf(context).date('${period['to']}'))}),
+                matter: (hues) => hues.azure,
+                child: owned,
+              ),
+            ),
+        ]),
+        KeyedSubtree(
+          key: _parts,
+          child: Segments<ReportView>(
+            isWide: true,
             choices: [for (final view in ReportView.values) (view, _word('views.${view.name}'))],
-            onChanged: (view) => setState(() => _view = view ?? _view),
+            chosen: _view,
+            onChoose: (view) => setState(() => _view = view),
           ),
-          ReportPart(widget.desk, _report, _view),
-          ExplainNotes([
-            for (final note in rowsOf(mapOf(_report['coverage'])['notes'])) said(strings, note),
-            if (currency != null) _word('rounded', {'currency': isolated('$currency')}),
-          ]),
-        ] else ...[
-          StandingLead(
-            label: _word('standing'),
-            standing: said(strings, _report['state']),
-            signal: signalOf(_report['state']),
-            answer: _instead(strings, words),
-            facts: _facts(),
-          ),
-          _Acts(widget.desk, _report),
-        ],
+        ),
+        ReportPart(widget.desk, _report, _view),
+        Tile(child: _facts()),
+        ExplainNotes(notes),
       ],
     );
   }

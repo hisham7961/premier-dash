@@ -16,13 +16,13 @@ const _most = {
   'corner': 0,
   'colour': 13,
   'frame': 19,
-  'card': 1418,
-  'row': 1640,
-  'state': 605,
-  'figure': 204,
-  'button': 154,
-  'sheet': 27,
-  'toast': 47,
+  'card': 1336,
+  'row': 1590,
+  'state': 559,
+  'figure': 182,
+  'button': 137,
+  'sheet': 13,
+  'toast': 33,
 };
 
 void main() {

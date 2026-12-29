@@ -1,10 +1,10 @@
 # One piece of the deep redesign: how it is built, proven and judged
 
-The owner's binding order of 28 December 2026 (end of `docs/design/OWNER_DIRECTIVE.md`): every surface that exists, however deep, is redesigned: how its content is laid out, what leads, the way through it, how its data are shown and handled. Not new clothes on the old layout. All functions, figures, rights and the walls between companies stay whole.
+The owner's binding order of 28 December 2026 (end of `docs/design/OWNER_DIRECTIVE.md`): every surface that exists, however deep, is redesigned: how its content is laid out, what leads, the way through it, how its data are shown and handled. Not new clothes on the old layout. And beautiful: the owner sent the first look back because it "had not become more beautiful". Every page gets one of the compositions of `SYSTEM.md`, the two hues of its centre, and at least one thing in its first window one would want to show to somebody. All functions, figures, rights and the walls between companies stay whole.
 
 ## Read, once and in this order
 
-`/tmp/premier-v4/tmp/design/COMMON.md` · `docs/design/SYSTEM.md` (binding: the Control Room alone) · `docs/design/COVERAGE.md` · `docs/design/COMPONENTS.md` · `docs/design/pages/registers.md` §1, §2, §6 to §8 · `docs/design/pages/finance.md` ("What the pilot settled for every centre") · `docs/design/pages/enterprise.md` ("The shape every area shares") · `.claude/skills/premier-ui-excellence/SKILL.md` · `docs/design/CHARTS.md` before a drawing, `docs/design/PHONE.md` and `pages/phone-*.md` for the phone · the page of your centre in `docs/design/pages/`, if it stands.
+`/tmp/premier-v4/tmp/design/COMMON.md` · `docs/design/SYSTEM.md` (binding: the look the owner settled) · `docs/design/COVERAGE.md` · `docs/design/COMPONENTS.md` · `docs/design/pages/registers.md` §1, §2, §6 to §8 · `docs/design/pages/finance.md` ("What the pilot settled for every centre") · `docs/design/pages/enterprise.md` ("The shape every area shares") · `.claude/skills/premier-ui-excellence/SKILL.md` · `docs/design/CHARTS.md` before a drawing, `docs/design/PHONE.md` and `pages/phone-*.md` for the phone · the page of your centre in `docs/design/pages/`, if it stands.
 
 ## Your tree
 
@@ -31,15 +31,27 @@ Calculations, definitions, rights, addresses and what is sent and answered, the 
 
 Four processors for eight people. Everything heavy (build, test, analysis, pictures, `prove.mjs`) goes through `bash /tmp/premier-v4/tools/loud.sh CMD…`. While somebody measures, it says that the machine is held quiet and runs nothing: go on reading and writing and try again some minutes later; never go round it. One heavy thing of yours at a time, under eight minutes, nothing left running at the end. Web tests: the files you touch while you work, once at the end `node --test` over `components`, `lib` and the pages of your centre. Print little: `tail`, `cut`, `--quick`.
 
-Pictures and proof (from your tree's root, after `cd backend && npm run build`):
+**Pictures and proof.** While you are at a page, look at it here (from your tree's root, after `cd backend && npm run build`), two to four pages at a time:
 
 ```bash
 export PROOF_HOME=/tmp/premier-v4/tmp/design/pairs
-bash /tmp/premier-v4/tools/loud.sh node tools/screens/prove.mjs CENTER --only='^(name|name)$' --quick   # while at work
-bash /tmp/premier-v4/tools/loud.sh node tools/screens/prove.mjs CENTER --only='^(name|name)$' --go-on    # a finished page: every window, state and reader; six to ten pages at a time
+bash /tmp/premier-v4/tools/loud.sh node tools/screens/prove.mjs CENTER --only='^(name|name)$' --quick      # with --phone for the app
 ```
 
-They come to `$PROOF_HOME/after-KEY/CENTER/pictures` and `$PROOF_HOME/sheets/KEY/CENTER` (`whole.md` what is gone or changed, `faults.md`, `clothes.md`). **Look at every page you made**, in Arabic and English, dark and light, wide and narrow, with the Read tool, and be severe: what would a head of design at a bank send back? Then mend it.
+The pictures come to `$PROOF_HOME/after-KEY/CENTER/pictures`, what is gone or changed to `$PROOF_HOME/sheets/KEY/CENTER/whole.md`. The whole proof (every window, state and reader) does not run here any more. When pages stand and are committed, hand them over and go on with the next:
+
+```bash
+bash /tmp/premier-v4/tools/proof.sh KEY 'CENTER:^(name|name)$'        # 'phone/CENTER:^(Name|Name)$' for the app; two minutes; prints RUN
+bash /tmp/premier-v4/tools/proof.sh --wait RUN                         # nine minutes at most; ends with 75 while it goes on (15 to 30 in all)
+```
+
+It takes into your tree what others have joined, joins yours into the design branch, pushes it and has GitHub's machines prove these pages; six to twelve pages at a time, not one by one. Where others have changed the same lines it says `BY HAND`: put them right in your own tree so that both hold, commit, run it again. What comes back lies in `/tmp/premier-v4/tmp/design/away`: `after-design[-phone]/CENTER/pictures` and `before[-phone]/pictures` with the names you know, `found/PART/` with `whole.md`, `faults.md`, `clothes.md` and the sheets before beside after. When reasons are written into `known/`, look again without opening anything:
+
+```bash
+PROOF_HOME=/tmp/premier-v4/tmp/design/away node tools/screens/prove.mjs CENTER --compare --only='^(name|name)$'      # writes away/sheets/KEY/CENTER
+```
+
+**Look at every page you made**, in Arabic and English, dark and light, wide and narrow, with the Read tool, and be severe: what would a head of design at a bank send back? Then mend it.
 
 ## When a page is finished
 
@@ -59,3 +71,11 @@ Tests: none is weakened, skipped or deleted. One that held the old look is chang
 - **The old order in new clothes is not finished.** Seen at 19:45 UTC on the answer of the board (`/strategy/war-room/4`): the same five panels one under the other, and a grid of eight criteria that says "50" eight times on one side and "not known" six times on the other. What is the same or not known leaves the grid and is one sentence; scores out of a hundred are marks on one scale, heavier the more they weigh; what would turn the order and what each option brings stand beside the answer and not a screen below it. The judge lays before and after beside each other and asks: did a part move, join, fold or become a drawing, and does the reader know sooner? Where the answer is no, the page goes back, however clean it looks.
 - **A reading beside a long list stays in the window** while the list runs (`layout/ListAndReading` holds it): look at it scrolled, not only in the long picture.
 - What holds already and is to be kept: the calendar with the weight of its days, the ways of a decision side by side with the chosen one on its own ground, the team by what each one is doing.
+
+## Said later by the lead (29 December)
+
+- A web or phone test that gets another name is written into `tools/release/tests_renamed.json` (`"web: OLD NAME": "NEW NAME"`); `python3 tools/release/tests_gone.py` ends with "None is gone."
+- Words chosen by a code of a record (`t(\`a.b.${code}\`)`) have their row in `families()` of `backend/tests/Architecture/WordsOfCodesTest.php`, with the list of the server the codes come from; a list of the client's own stands in `CHOSEN_BY_THE_CLIENT`. These two test files are the one thing under `backend/tests` you may add a line to. Before you hand over: `T_DIR=$PWD/backend bash /tmp/premier-v4/tools/t.sh pd_KEYt tests/Architecture/WordsOfCodesTest.php` through `loud.sh`.
+- In `FormFields` a field of type `code` is any number or mark typed whole; only `oneTime: true` gets the six cells.
+- `tools/v4/delivered.json` and `tools/v5` name files and tests as evidence. Whoever renames or takes out a file or a test runs `python3 tools/v4/record.py --all; python3 tools/v5/matrix.py --all` before handing over and names there what stands in its place; both end with "nothing wrong".
+- Helpers and scratch files of yours live in `/tmp/claude-0/s/931990753499/scratchpad/KEY/` and nowhere else: several work on this machine and the names collide. A helper that commits checks first that it stands in `wt/KEY`.

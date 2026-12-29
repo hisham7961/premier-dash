@@ -452,7 +452,12 @@ class _ShellScreenState extends State<ShellScreen> {
             'invoices',
             () => InvoicesScreen(auth: widget.auth, filters: widget.filters),
           ),
-          (Signs.wallet, 'nav.payments', 'payments', () => PaymentsScreen(auth: widget.auth)),
+          (
+            Signs.wallet,
+            'nav.payments',
+            'payments',
+            () => PaymentsScreen(auth: widget.auth, filters: widget.filters),
+          ),
           (
             Signs.box,
             'nav.products',

@@ -8,8 +8,8 @@ import '../../../l10n/strings.dart';
 import '../../../models/consolidation.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../widgets/primitives.dart';
-import '../legal/paper_pieces.dart' show Fact;
+import '../../kit/kit.dart';
+import '../../widgets/primitives.dart' show isolated;
 
 class PolicyFacts extends StatelessWidget {
   const PolicyFacts(this.policy, {super.key});
@@ -30,25 +30,20 @@ class PolicyFacts extends StatelessWidget {
     final strings = Strings.of(context);
     String word(String key) => strings('consolidation.policy.$key');
 
-    return SectionCard(
+    return Tile(
       title: strings('consolidation.tabs.${GroupPart.policies.name}'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Fact(word('currency'), isolated('${policy['currency']}')),
-          for (final key in _said)
-            Fact(
-              word(key),
+      child: Pairs([
+        (word('currency'), isolated('${policy['currency']}')),
+        for (final key in _said)
+          (
+            word(key),
+            together(strings, [
               asCell(strings, policy[key]),
-              // What nobody stated comes with a word that says so.
-              quiet: codeOf(policy[key]) == 'none',
-              note: switch (mapOrNull(policy['rate_company'])) {
-                final company? when key == 'rate_source' => named(company['name']),
-                _ => null,
-              },
-            ),
-        ],
-      ),
+              if (mapOrNull(policy['rate_company']) case final company? when key == 'rate_source')
+                named(company['name']),
+            ]),
+          ),
+      ]),
     );
   }
 }

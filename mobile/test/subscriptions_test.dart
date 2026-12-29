@@ -412,9 +412,6 @@ void main() {
       await start();
       await open(tester);
 
-      await tester.tap(find.text('Growth'));
-      await tester.pumpAndSettle();
-
       expect(find.text('What the book has been worth'), findsOneWidget);
       // The date whose contracts could not all be converted reports no figure, and says which
       // currency stopped it.
@@ -425,22 +422,20 @@ void main() {
       await start();
       await open(tester);
 
-      await tester.tap(find.text('Renewals'));
-      await tester.pumpAndSettle();
-
       expect(find.text('Due'), findsOneWidget);
       expect(find.text('Gulf Pharma Trading'), findsOneWidget);
       // A contract past its billing date is named as overdue, in a word as well as a colour.
       expect(find.text('Already overdue'), findsWidgets);
+      await tester.ensureVisible(find.text('How it is counted'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('How it is counted'));
+      await tester.pumpAndSettle();
       expect(find.textContaining('not a promise'), findsOneWidget);
     });
 
     testWidgets('the cohort table dashes a month nobody observed', (tester) async {
       await start();
       await open(tester);
-
-      await tester.tap(find.text('Cohorts'));
-      await tester.pumpAndSettle();
 
       expect(find.text('Cohort retention'), findsOneWidget);
       expect(find.text('2026-07'), findsOneWidget);
@@ -499,9 +494,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 120));
       }
 
-      await tester.ensureVisible(find.text('Cohorts'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Cohorts'));
+      await tester.ensureVisible(find.text('Cohort retention'));
       await tester.pumpAndSettle();
       final label = find.text('2026-01');
       expect(
@@ -537,8 +530,6 @@ void main() {
       await start();
       await open(tester);
 
-      await tester.tap(find.text('Renewals'));
-      await tester.pumpAndSettle();
       await tester.tap(find.text('90 days'));
       await tester.pumpAndSettle();
 

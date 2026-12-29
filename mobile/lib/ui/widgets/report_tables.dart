@@ -9,8 +9,7 @@ import '../../core/money.dart';
 import '../../l10n/strings.dart';
 import '../../models/papers.dart' show Json;
 import '../../models/reports.dart';
-import '../../theme/app_theme.dart';
-import '../kit/signs.dart';
+import '../kit/kit.dart';
 import 'figure_text.dart';
 import 'primitives.dart';
 
@@ -108,8 +107,8 @@ class _Line extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context).textTheme;
-    final muted = PremierColors.of(context).muted;
+    final theme = context.type;
+    final muted = context.shades.text2;
 
     final level = line['level'];
     final total = level == 'total';
@@ -117,10 +116,11 @@ class _Line extends StatelessWidget {
     // A heading, or a remark about the whole: it runs the width of the page.
     final alone = !total && !(leading != null && _has(leading!)) && !others.any(_has);
 
-    final style = (heading ? theme.labelLarge : theme.bodyLarge)?.copyWith(
-      color: heading || level == 'memo' ? muted : null,
-      fontWeight: heading || total ? FontWeight.w500 : FontWeight.w400,
-    );
+    final style = switch (level) {
+      'heading' => theme.labelLarge,
+      'total' => theme.titleMedium,
+      _ => theme.bodyLarge,
+    }?.copyWith(color: heading || level == 'memo' ? muted : null);
     final small = theme.bodySmall?.copyWith(color: muted);
 
     // The name says that it opens something, and the figures stay in line with those that do not.
@@ -129,7 +129,7 @@ class _Line extends StatelessWidget {
       children: [
         if (total) const Divider(),
         Padding(
-          padding: EdgeInsets.fromLTRB(16, heading ? 16 : 8, 16, heading ? 4 : 8),
+          padding: EdgeInsets.only(top: heading ? 16 : 8, bottom: heading ? 4 : 8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 2,
@@ -150,7 +150,10 @@ class _Line extends StatelessWidget {
                       ),
                       style: onTap == null
                           ? style
-                          : style?.copyWith(color: Theme.of(context).colorScheme.primary),
+                          : style?.copyWith(
+                              decoration: TextDecoration.underline,
+                              decorationColor: context.shades.text3,
+                            ),
                     ),
                   ),
                   if (!alone && leading != null) _figure(leading!, style),
@@ -216,8 +219,8 @@ class LedgerView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context).textTheme;
-    final muted = PremierColors.of(context).muted;
+    final theme = context.type;
+    final muted = context.shades.text2;
     final names = {for (final column in columns) column.id: column.name(strings.isArabic)};
 
     // Books that were not read back to their beginning have no balance on any entry.
@@ -229,7 +232,7 @@ class LedgerView extends StatelessWidget {
       children: (book) => [
         for (final account in accountsOf(book.rows)) ...[
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 18, 16, 8),
+            padding: const EdgeInsets.only(top: 18, bottom: 8),
             child: Semantics(
               header: true,
               child: Text.rich(
@@ -282,12 +285,12 @@ class _Entry extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context).textTheme;
-    final small = theme.bodySmall?.copyWith(color: PremierColors.of(context).muted);
+    final theme = context.type;
+    final small = theme.bodySmall?.copyWith(color: context.shades.text2);
     final onNeither = _isNought('debit') && _isNought('credit');
 
     final body = Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(16, 10, onTap == null ? 16 : 8, 10),
+      padding: EdgeInsets.symmetric(vertical: 10),
       child: Row(
         spacing: 6,
         children: [
@@ -315,7 +318,7 @@ class _Entry extends StatelessWidget {
               ],
             ),
           ),
-          if (onTap != null) Icon(Signs.onward, size: 20, color: PremierColors.of(context).subtle),
+          if (onTap != null) Icon(Signs.onward, size: 20, color: context.shades.text3),
         ],
       ),
     );
@@ -335,7 +338,8 @@ class _Entry extends StatelessWidget {
   );
 }
 
-/// Each company's rows on a sheet of their own, headed by whose they are.
+/// Each company's rows on a sheet of their own, headed by whose they are. The first leads the page: the paper is what
+/// the page was opened for.
 class _Books extends StatelessWidget {
   const _Books({required this.rows, required this.children, this.over, this.note});
 
@@ -347,48 +351,37 @@ class _Books extends StatelessWidget {
   final String? Function(CompanyRows book)? note;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context).textTheme;
-    final small = theme.bodySmall?.copyWith(color: PremierColors.of(context).muted);
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: Space.two,
+    children: [
+      for (final (at, book) in booksOf(rows).indexed)
+        Tile(
+          rank: at == 0 ? Rank.lead : Rank.usual,
+          title: isolated(book.company ?? ''),
+          gap: Space.one,
+          child: Builder(
+            builder: (context) {
+              final small = context.type.bodySmall?.copyWith(color: context.shades.text2);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 12,
-      children: [
-        for (final book in booksOf(rows))
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 2,
-                    children: [
-                      Semantics(
-                        header: true,
-                        child: Text(isolated(book.company ?? ''), style: theme.titleMedium),
-                      ),
-                      if (book.currency != null || over != null)
-                        FigureRow(
-                          start: Text(book.currency ?? '', style: small),
-                          end: Text(over ?? '', style: small),
-                        ),
-                      if (note?.call(book) case final words?) Text(words, style: small),
-                    ],
-                  ),
-                ),
-                const Divider(),
-                ...children(book),
-                const SizedBox(height: 8),
-              ],
-            ),
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (book.currency != null || over != null)
+                    FigureRow(
+                      start: Text(book.currency ?? '', style: small),
+                      end: Text(over ?? '', style: small),
+                    ),
+                  if (note?.call(book) case final words?) ProseText(words, style: small),
+                  const SizedBox(height: Space.one),
+                  ...children(book),
+                ],
+              );
+            },
           ),
-      ],
-    );
-  }
+        ),
+    ],
+  );
 }
 
 /// A figure at the end of its line, with its name at the start.
@@ -426,7 +419,7 @@ class _Amount extends StatelessWidget {
   Widget build(BuildContext context) => row[column] == null
       ? Text(
           Strings.of(context)('metric.unavailable'),
-          style: style?.copyWith(color: PremierColors.of(context).muted),
+          style: style?.copyWith(color: context.shades.text2),
         )
       : MoneyText(
           row[column],

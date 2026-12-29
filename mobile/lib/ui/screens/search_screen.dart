@@ -326,7 +326,17 @@ class _SearchScreenState extends State<SearchScreen> with FollowsReading<SearchS
               },
             ),
           ),
-          Expanded(child: _body(context, strings)),
+          Expanded(
+            child: NotificationListener<ScrollStartNotification>(
+              // The keyboard goes with the first pull at what was found.
+              onNotification: (pull) {
+                if (pull.dragDetails != null) _focus.unfocus();
+
+                return false;
+              },
+              child: _body(context, strings),
+            ),
+          ),
         ],
       ),
     );
@@ -341,28 +351,41 @@ class _SearchScreenState extends State<SearchScreen> with FollowsReading<SearchS
       groups.putIfAbsent(widget.within == null ? one.within : null, () => []).add(one);
     }
 
-    return ListView(
-      padding: pageRoom(context, above: 0),
+    // A center that has one way in stands with the others of its kind, and not under a heading of its own.
+    final alone = [
+      for (final MapEntry(key: name, value: own) in groups.entries)
+        if (name != null && own.length == 1) own.single,
+    ];
+    if (alone.length > 2) groups.removeWhere((name, own) => name != null && own.length == 1);
+    Widget sheet(String name, List<NamedPage> own) => RowSheet(
+      title: name,
       children: [
+        for (final page in own)
+          EntryRow(
+            name: page.title,
+            lead: page.sign == null ? null : SignMark(page.sign!),
+            goesOn: true,
+            onTap: () => page.open(context),
+          ),
+      ],
+    );
+
+    return PageBody(
+      hasSides: true,
+      isMain: false,
+      pieces: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(6, 0, 6, Space.three),
+          padding: const EdgeInsets.symmetric(horizontal: 6),
           child: Text(strings('search.prompt'), style: quiet),
         ),
-        for (final (at, MapEntry(key: name, value: own)) in groups.entries.indexed) ...[
-          if (at > 0) const SizedBox(height: Space.two),
-          RowSheet(
-            title: name ?? strings('search.groups.page'),
-            children: [
-              for (final page in own)
-                EntryRow(
-                  name: page.title,
-                  lead: page.sign == null ? null : SignMark(page.sign!),
-                  goesOn: true,
-                  onTap: () => page.open(context),
-                ),
-            ],
-          ),
-        ],
+        Sides([
+          if (alone.length > 2) sheet(strings('search.groups.center'), alone),
+          for (final (at, MapEntry(key: name, value: own)) in groups.entries.indexed)
+            if (at.isOdd)
+              Aside(sheet(name ?? strings('search.groups.page'), own))
+            else
+              sheet(name ?? strings('search.groups.page'), own),
+        ]),
       ],
     );
   }
@@ -394,96 +417,103 @@ class _SearchScreenState extends State<SearchScreen> with FollowsReading<SearchS
     Widget group(String type, String name, int total, List<Widget> rows, {int left = 0}) {
       final (sign, hue) = _kindOf(type);
 
-      return Padding(
-        padding: const EdgeInsets.only(bottom: Space.two),
-        child: RowSheet(
-          title: name,
-          beside: Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: Space.two,
-            children: [
-              Text(formats.count(total), style: context.type.titleSmall),
-              SignMark(sign, hue: hue, size: 34),
-            ],
-          ),
-          foot: left > 0 ? Text(strings.plural('search.more', left), style: muted) : null,
-          children: rows,
+      return RowSheet(
+        title: name,
+        beside: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: Space.two,
+          children: [
+            Text(formats.count(total), style: context.type.titleSmall),
+            SignMark(sign, hue: hue, size: 34),
+          ],
         ),
+        foot: left > 0
+            ? Padding(
+                padding: const EdgeInsets.symmetric(vertical: Space.three),
+                child: Text(strings.plural('search.more', left), style: muted),
+              )
+            : null,
+        children: rows,
       );
     }
 
-    return ListView(
-      padding: pageRoom(context, above: 0),
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      children: [
-        if (pages.isNotEmpty)
-          group('page', strings('search.groups.page'), pages.length, [
-            for (final page in pages.take(_pagesShown))
-              EntryRow(
-                name: page.title,
-                about: page.within,
-                goesOn: true,
-                onTap: () => page.open(context),
-              ),
-          ], left: pages.length - _pagesShown),
-        if (_failed)
-          Padding(
-            padding: const EdgeInsets.only(top: 28),
-            child: StateBlock(
-              state: LoadState.error,
-              body: strings('search.failed'),
-              onRetry: () => _run(_term),
-            ),
+    // One after the other beside each other where there is room, so that the first of them stay in sight.
+    var at = 0;
+    Widget sheetOf(SearchGroup found) => group(
+      found.type,
+      switch (found.label) {
+        final own? => strings.isArabic ? own.ar : own.en,
+        null => strings('search.groups.${found.type}'),
+      },
+      found.total,
+      [
+        for (final hit in found.hits)
+          EntryRow(
+            name: hit.title,
+            about: hit.subtitle,
+            figure: hit.date == null ? null : Text(formats.dateShort(hit.date), style: muted),
+            onTap: _isOpen(found.type, hit) ? () => _open(found.type, hit) : null,
           ),
-        // The word plus the shape of what is coming, rather than a spinner over a blank page.
-        if (_busy && answer == null) ...[
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: Space.two),
-            child: Text(strings('search.searching'), style: muted),
-          ),
-          const PanelSkeleton(panel: false, rows: 5, scrollable: false),
-        ],
-        if (widget.within?.notAsked case final why? when _isAskedOfNobody)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(6, 16, 6, 0),
-            child: ProseText(strings(why), style: muted),
-          ),
-        if (answer != null && answer.isEmpty && pages.isEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 28),
-            child: Blank(title: strings('search.nothing', {'term': _term}), sign: Signs.search),
-          ),
-        for (final found in answer?.groups ?? const <SearchGroup>[])
-          group(
-            found.type,
-            switch (found.label) {
-              final own? => strings.isArabic ? own.ar : own.en,
-              null => strings('search.groups.${found.type}'),
-            },
-            found.total,
-            [
-              for (final hit in found.hits)
+      ],
+      left: found.isComplete ? 0 : found.total - found.hits.length,
+    );
+
+    return PageBody(
+      hasSides: true,
+      pieces: [
+        Sides([
+          if (pages.isNotEmpty)
+            group('page', strings('search.groups.page'), pages.length, [
+              for (final page in pages.take(_pagesShown))
                 EntryRow(
-                  name: hit.title,
-                  about: hit.subtitle,
-                  figure: hit.date == null ? null : Text(formats.dateShort(hit.date), style: muted),
-                  onTap: _isOpen(found.type, hit) ? () => _open(found.type, hit) : null,
+                  name: page.title,
+                  about: page.within,
+                  goesOn: true,
+                  onTap: () => page.open(context),
                 ),
-            ],
-            left: found.isComplete ? 0 : found.total - found.hits.length,
-          ),
-        if (answer != null && answer.skipped.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(6, Space.three, 6, 0),
-            child: Text(
-              strings('search.skipped', {
-                'groups': answer.skipped
-                    .map((skip) => strings('search.groups.${skip.type}'))
-                    .join(strings.isArabic ? '، ' : ', '),
-              }),
-              style: muted,
+            ], left: pages.length - _pagesShown),
+          if (_failed)
+            Padding(
+              padding: const EdgeInsets.only(top: 28),
+              child: StateBlock(
+                state: LoadState.error,
+                body: strings('search.failed'),
+                onRetry: () => _run(_term),
+              ),
             ),
-          ),
+          // The word plus the shape of what is coming, rather than a spinner over a blank page.
+          if (_busy && answer == null) ...[
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: Space.two),
+              child: Text(strings('search.searching'), style: muted),
+            ),
+            const PanelSkeleton(panel: false, rows: 5, scrollable: false),
+          ],
+          if (widget.within?.notAsked case final why? when _isAskedOfNobody)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(6, 16, 6, 0),
+              child: ProseText(strings(why), style: muted),
+            ),
+          if (answer != null && answer.isEmpty && pages.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 28),
+              child: Blank(title: strings('search.nothing', {'term': _term}), sign: Signs.search),
+            ),
+          for (final found in answer?.groups ?? const <SearchGroup>[])
+            (at++).isOdd ? Aside(sheetOf(found)) : sheetOf(found),
+          if (answer != null && answer.skipped.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(6, Space.three, 6, 0),
+              child: Text(
+                strings('search.skipped', {
+                  'groups': answer.skipped
+                      .map((skip) => strings('search.groups.${skip.type}'))
+                      .join(strings.isArabic ? '، ' : ', '),
+                }),
+                style: muted,
+              ),
+            ),
+        ]),
       ],
     );
   }

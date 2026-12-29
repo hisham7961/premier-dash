@@ -1,9 +1,8 @@
 /// Dashboards somebody built for themselves — V3 §38. لوحاتي.
 ///
-/// Not the desktop grid shrunk. §38 asks for a layout adapted to the phone and for editing
-/// that suits one, so this is a single column — the one place a two-up grid earns its keep is
-/// a row of figures, where side by side is one glance instead of four screens of scrolling —
-/// and the arranging is a long-press drag, which is what reordering is on a handset.
+/// Not the desktop grid shrunk. The first figure of the arrangement leads, drawn over its days
+/// where the dashboard holds its course as well; the figures after it stand two in a row, which
+/// is one glance instead of four screens of scrolling; and the arranging is a drag.
 ///
 /// Two rules this screen keeps, both about honesty rather than layout:
 ///
@@ -14,24 +13,19 @@
 ///   server against this reader's own companies and permissions, on every render.
 library;
 
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
+import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/analysis.dart';
 import '../../models/dashboards.dart';
+import '../../models/metric.dart';
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/head.dart';
-import '../kit/panes.dart';
-import '../kit/passage.dart';
-import '../kit/signs.dart';
+import '../kit/kit.dart';
 import '../widgets/analysis.dart';
-import '../widgets/metrics.dart';
 import '../widgets/own_page.dart';
-import '../widgets/primitives.dart';
+import '../widgets/primitives.dart' show FactsLine, ProseText, ScreenTitle;
 import '../widgets/states.dart';
 import 'analytics_screens.dart';
 import 'cash_flow_screen.dart';
@@ -48,7 +42,6 @@ import 'strategy/office/tower_in_short.dart';
 import 'strategy/strategy_modules.dart' show wayIntoStrategy;
 import 'subscriptions_screen.dart';
 import 'targets_screen.dart';
-import '../kit/sheet.dart' show openBareSheet;
 
 /// How many rows of a ranking one widget draws.
 const _rowsShown = 8;
@@ -145,20 +138,19 @@ class _DashboardsScreenState extends State<DashboardsScreen> {
     }
   }
 
-  void _say(String message) =>
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  void _say(String message) => toast(context, message);
 
   @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-
-    return Scaffold(
+  Widget build(BuildContext context) => CenterLight(
+    HouseCenter.overview,
+    child: Scaffold(
       appBar: HeadBar(
-        title: ScreenTitle(strings('builder.title')),
+        title: ScreenTitle(Strings.of(context)('builder.title')),
         actions: [FilterButton(filters: widget.filters)],
       ),
       body: AsyncView<_Opening>(
         key: _view,
+        skeleton: const LeadShape(),
         load: _load,
         builder: (context, opening, state) => _Page(
           opening: opening,
@@ -176,8 +168,8 @@ class _DashboardsScreenState extends State<DashboardsScreen> {
           say: _say,
         ),
       ),
-    );
-  }
+    ),
+  );
 }
 
 class _Page extends StatelessWidget {
@@ -208,128 +200,192 @@ class _Page extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
+    final arabic = strings.isArabic;
     final rendered = opening.rendered;
 
     if (rendered == null) {
-      return ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          const SizedBox(height: 40),
-          StateBlock(
-            state: LoadState.empty,
+      return PageBody(
+        pieces: [
+          // The way in: there is nothing here yet, and what a first one can be made of is the page.
+          Tile(
+            rank: Rank.lead,
             title: strings('builder.noneTitle'),
-            body: strings('builder.noneBody'),
-          ),
-          const SizedBox(height: 18),
-          for (final template in opening.catalogue.templates)
-            Card(
-              child: ListTile(
-                title: Text(template.name(strings.isArabic)),
-                subtitle: Text(template.about(strings.isArabic)),
-                trailing: const UprightIcon(Signs.add),
-                onTap: () => _create(context, template),
-              ),
+            child: Builder(
+              builder: (context) =>
+                  ProseText(strings('builder.noneBody'), style: context.type.bodyLarge),
             ),
+          ),
+          Tile(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final template in opening.catalogue.templates)
+                  EntryRow(
+                    name: template.name(arabic),
+                    about: template.about(arabic),
+                    way: Signs.add,
+                    goesOn: true,
+                    onTap: () => _create(context, template),
+                  ),
+              ],
+            ),
+          ),
         ],
       );
     }
 
     final dashboard = rendered.dashboard;
+    final canAdd = !busy && layout.length < opening.catalogue.maxWidgets;
 
-    return ListView(
-      padding: pageRoom(context),
-      children: [
-        // Which dashboard, who shared it, and how much of it this reader is being shown.
-        Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    dashboard.title(strings.isArabic),
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: 2),
-                  FactsLine([
-                    if (!dashboard.mine)
-                      strings('builder.sharedBy', {'name': dashboard.owner ?? ''}),
-                    if (dashboard.companyName != null) dashboard.companyName!,
-                    strings.plural('builder.widgets', rendered.widgets.length, {
-                      'n': '${rendered.widgets.length}',
-                    }),
-                  ], style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted)),
-                ],
-              ),
-            ),
-            IconButton(
-              tooltip: strings('builder.dashboard'),
-              onPressed: () => _switchSheet(context),
-              icon: const UprightIcon(Signs.grid),
-            ),
-            if (dashboard.mine)
-              IconButton(
-                tooltip: strings(arranging ? 'builder.done' : 'builder.edit'),
-                onPressed: busy ? null : () => onArrange(!arranging),
-                icon: UprightIcon(arranging ? Signs.check : Signs.tune),
-              ),
-          ],
+    return PageBody(
+      hasSides: true,
+      // Which dashboard, and who shared it.
+      scope: ScopeLine([
+        ScopePick(
+          label: strings('builder.dashboard'),
+          value: dashboard.title(arabic),
+          onTap: () => _switchSheet(context),
         ),
-        const SizedBox(height: 10),
-
-        if (rendered.refused > 0 && !arranging) ...[
-          _Note(
+      ]),
+      cautions: [
+        // How much of it is closed to this reader, rather than leaving it to be noticed.
+        if (rendered.refused > 0 && !arranging)
+          Caution(
             title: strings.plural('builder.refusedTitle', rendered.refused, {
               'n': '${rendered.refused}',
             }),
             body: strings('builder.refusedBody'),
+            news: News.calm,
+            sign: Signs.lock,
           ),
-          const SizedBox(height: 10),
-        ],
-
+      ],
+      doings: [
+        if (dashboard.mine && arranging) ...[
+          Doing(strings('builder.addWidget'), Signs.add, canAdd ? () => _addSheet(context) : null),
+          Doing(strings('builder.done'), Signs.check, busy ? null : () => onArrange(false)),
+        ] else if (dashboard.mine)
+          Doing(strings('builder.edit'), Signs.tune, busy ? null : () => onArrange(true)),
+      ],
+      pieces: [
         if (arranging) ...[
-          _Note(title: strings('builder.editingTitle'), body: strings('builder.phoneEditingBody')),
-          const SizedBox(height: 10),
-        ],
-
-        if (rendered.widgets.isEmpty)
-          StateBlock(
-            state: LoadState.empty,
-            title: strings('builder.emptyTitle'),
-            body: dashboard.mine ? strings('builder.emptyBody') : strings('builder.emptyShared'),
-          )
-        else if (arranging)
-          _Arranging(layout: layout, catalogue: opening.catalogue, busy: busy, onSave: onSave)
-        else
-          for (final built in rendered.widgets)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: WidgetCard(
-                built: built,
-                spec: opening.catalogue.kind(built.kind),
-                auth: auth,
-                filters: filters,
-              ),
+          Tile(
+            title: strings('builder.editingTitle'),
+            about: strings('builder.phoneEditingBody'),
+            child: layout.isEmpty
+                ? Blank(title: strings('builder.emptyTitle'), room: Room.row)
+                : _Arranging(
+                    layout: layout,
+                    catalogue: opening.catalogue,
+                    busy: busy,
+                    onSave: onSave,
+                  ),
+          ),
+          StateLine([
+            Caution(
+              title: strings('builder.phoneConfigureNote'),
+              news: News.calm,
+              sign: Signs.info,
             ),
-
-        if (arranging && dashboard.mine) ...[
-          const SizedBox(height: 6),
-          FilledButton.tonalIcon(
-            onPressed: busy || layout.length >= opening.catalogue.maxWidgets
-                ? null
-                : () => _addSheet(context),
-            icon: const UprightIcon(Signs.add),
-            label: Text(strings('builder.addWidget')),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            strings('builder.phoneConfigureNote'),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.subtle),
-          ),
-        ],
+          ]),
+        ] else if (rendered.widgets.isEmpty)
+          Tile(
+            child: Blank(
+              title: strings('builder.emptyTitle'),
+              body: dashboard.mine ? strings('builder.emptyBody') : strings('builder.emptyShared'),
+              sign: Signs.grid,
+            ),
+          )
+        else
+          _built(context, rendered),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: FactsLine([
+            if (!dashboard.mine) strings('builder.sharedBy', {'name': dashboard.owner ?? ''}),
+            ?dashboard.companyName,
+            strings.plural('builder.widgets', rendered.widgets.length, {
+              'n': '${rendered.widgets.length}',
+            }),
+          ], style: context.type.bodySmall?.copyWith(color: context.shades.text3)),
+        ),
       ],
     );
+  }
+
+  /// The widgets in the order they were arranged in. The first figure leads, and where the dashboard draws the course
+  /// of that same figure the course stands in the leading tile; figures that follow each other share their lines.
+  Widget _built(BuildContext context, RenderedDashboard rendered) {
+    final arabic = Strings.of(context).isArabic;
+    bool isFigures(BuiltWidget one) =>
+        one.answer != null && (one.kind == 'kpi' || one.kind == 'scorecard');
+    final first = rendered.widgets.where((one) => one.answer != null).firstOrNull;
+    final leading = first != null && isFigures(first) ? first.metrics.firstOrNull : null;
+    final course = leading == null
+        ? null
+        : rendered.widgets
+              .where(
+                (one) =>
+                    one.answer != null &&
+                    one.answer!.metrics.firstOrNull == leading &&
+                    one.answer!.isSeries &&
+                    !one.answer!.hasSeveralLines &&
+                    one.answer!.rows.length <= AnalysisSeries.mostColumns,
+              )
+              .firstOrNull;
+    final pieces = <Widget>[];
+    var figures = <Widget>[];
+    void closeFigures() {
+      if (figures.isEmpty) return;
+      pieces.add(Aside(Bento(figures)));
+      figures = [];
+    }
+
+    for (final one in rendered.widgets) {
+      if (one == course) continue;
+      if (isFigures(one)) {
+        for (final id in one.metrics) {
+          final name = one.metrics.length == 1
+              ? one.heading(arabic) ?? one.answer!.definition(id)?.name(arabic) ?? id
+              : one.answer!.definition(id)?.name(arabic) ?? id;
+          if (one == first && id == leading) {
+            pieces.add(_Leading(one, id, name: name, course: course));
+          } else {
+            figures.add(
+              Span(
+                Wide.pair,
+                child: Block(
+                  name: name,
+                  series:
+                      one.series(id) ??
+                      MetricSeries(
+                        current: one.figure(id),
+                        previous: Metric.missing,
+                        change: Metric.missing,
+                        percent: Metric.missing,
+                      ),
+                  kind: _kindOf(one.answer!, id, one.figure(id)),
+                  isPreviousShown: true,
+                  block: figures.isEmpty ? (hues) => hues.azure : null,
+                ),
+              ),
+            );
+          }
+        }
+        continue;
+      }
+      closeFigures();
+      final card = WidgetCard(
+        built: one,
+        spec: opening.catalogue.kind(one.kind),
+        auth: auth,
+        filters: filters,
+        leads: one == first,
+      );
+      // What a page of the app says of itself in a few words stands beside what is drawn here.
+      pieces.add(one.answer == null ? Aside(card) : card);
+    }
+    closeFigures();
+
+    return Sides(pieces);
   }
 
   Future<void> _create(BuildContext context, DashboardTemplateInfo template) async {
@@ -350,43 +406,44 @@ class _Page extends StatelessWidget {
   void _switchSheet(BuildContext context) {
     final strings = Strings.of(context);
 
-    openBareSheet<void>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (sheetContext) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          padding: const EdgeInsets.only(bottom: 10),
-          children: [
-            for (final row in opening.dashboards)
-              ListTile(
-                leading: UprightIcon(row.isDefault ? Signs.pin : Signs.home, size: 20),
-                title: Text(row.title(strings.isArabic)),
-                subtitle: FactsLine([
-                  if (!row.mine) strings('builder.sharedBy', {'name': row.owner ?? ''}),
-                  strings.plural('builder.widgets', row.widgetCount),
-                ]),
-                selected: row.id == opening.rendered?.dashboard.id,
-                onTap: () {
-                  Navigator.of(sheetContext).pop();
-                  onChoose(row.id);
-                },
-              ),
-            const Divider(height: 18),
-            for (final template in opening.catalogue.templates)
-              ListTile(
-                dense: true,
-                leading: const UprightIcon(Signs.add, size: 20),
-                title: Text(template.name(strings.isArabic)),
-                subtitle: Text(template.about(strings.isArabic)),
-                onTap: () {
-                  Navigator.of(sheetContext).pop();
-                  _create(context, template);
-                },
-              ),
-          ],
-        ),
+    openSheet<void>(
+      context,
+      title: strings('builder.dashboard'),
+      builder: (sheet) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final row in opening.dashboards)
+            ChoiceRow(
+              row.title(strings.isArabic),
+              about: Formats(strings.locale.languageCode).facts([
+                if (!row.mine) strings('builder.sharedBy', {'name': row.owner ?? ''}),
+                strings.plural('builder.widgets', row.widgetCount),
+              ]),
+              isChosen: row.id == opening.rendered?.dashboard.id,
+              onTap: () {
+                Navigator.of(sheet).pop();
+                onChoose(row.id);
+              },
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Space.three, Space.five, Space.three, Space.two),
+            child: Semantics(
+              header: true,
+              child: Text(strings('builder.new'), style: sheet.type.titleMedium),
+            ),
+          ),
+          for (final template in opening.catalogue.templates)
+            ChoiceRow(
+              template.name(strings.isArabic),
+              about: template.about(strings.isArabic),
+              lead: const Icon(Signs.add, size: 20),
+              isChosen: false,
+              onTap: () {
+                Navigator.of(sheet).pop();
+                _create(context, template);
+              },
+            ),
+        ],
       ),
     );
   }
@@ -396,31 +453,22 @@ class _Page extends StatelessWidget {
     final strings = Strings.of(context);
     final arabic = strings.isArabic;
 
-    final chosen = await openBareSheet<WidgetKindInfo>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (sheetContext) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.7,
-        maxChildSize: 0.95,
-        builder: (context, controller) => ListView(
-          controller: controller,
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-          children: [
-            Text(strings('builder.addTitle'), style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 10),
-            for (final spec in opening.catalogue.kinds)
-              ListTile(
-                dense: true,
-                enabled: spec.permitted,
-                title: Text(spec.name(arabic)),
-                subtitle: Text(spec.about(arabic)),
-                trailing: spec.permitted ? null : StatusChip(strings('builder.closed')),
-                onTap: spec.permitted ? () => Navigator.of(sheetContext).pop(spec) : null,
-              ),
-          ],
-        ),
+    final chosen = await openSheet<WidgetKindInfo>(
+      context,
+      title: strings('builder.addTitle'),
+      builder: (sheet) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final spec in opening.catalogue.kinds)
+            ChoiceRow(
+              spec.name(arabic),
+              about: spec.permitted
+                  ? spec.about(arabic)
+                  : '${strings('builder.closed')} · ${spec.about(arabic)}',
+              isChosen: false,
+              onTap: spec.permitted ? () => Navigator.of(sheet).pop(spec) : null,
+            ),
+        ],
       ),
     );
 
@@ -485,118 +533,113 @@ class _Page extends StatelessWidget {
 
     if (!context.mounted) return null;
 
-    final pickedMetrics = <String>[];
-    final pickedDimensions = <String>[];
+    return openSheet<({List<String> metrics, List<String> dimensions})>(
+      context,
+      title: spec.name(arabic),
+      about: spec.about(arabic),
+      half: 0.8,
+      builder: (sheet) => _Figures(spec: spec, metrics: metrics, dimensions: dimensions),
+    );
+  }
+}
 
-    return openBareSheet<({List<String> metrics, List<String> dimensions})>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (sheetContext) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.8,
-        maxChildSize: 0.95,
-        builder: (context, controller) => StatefulBuilder(
-          builder: (context, refresh) {
-            final enough =
-                pickedMetrics.length >= spec.minMetrics &&
-                pickedMetrics.length <= spec.maxMetrics &&
-                pickedDimensions.length >= spec.minDimensions &&
-                pickedDimensions.length <= spec.maxDimensions;
+/// Which figures a new widget is asked for, and by what they are grouped.
+class _Figures extends StatefulWidget {
+  const _Figures({required this.spec, required this.metrics, required this.dimensions});
 
-            return Column(
-              children: [
-                Expanded(
-                  child: ListView(
-                    controller: controller,
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-                    children: [
-                      Text(
-                        strings('builder.figures'),
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          for (final metric in metrics)
-                            FilterChip(
-                              label: Text(metric.name(arabic)),
-                              selected: pickedMetrics.contains(metric.id),
-                              onSelected: (_) => refresh(() {
-                                if (pickedMetrics.contains(metric.id)) {
-                                  pickedMetrics.remove(metric.id);
-                                } else if (spec.maxMetrics == 1) {
-                                  // One slot: picking another swaps, rather than refusing the
-                                  // press, which reads as a broken control.
-                                  pickedMetrics
-                                    ..clear()
-                                    ..add(metric.id);
-                                } else if (pickedMetrics.length < spec.maxMetrics) {
-                                  pickedMetrics.add(metric.id);
-                                }
-                              }),
-                            ),
-                        ],
-                      ),
-                      if (spec.maxDimensions > 0) ...[
-                        const SizedBox(height: 18),
-                        Text(
-                          strings('builder.grouping'),
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            for (final dimension in dimensions)
-                              FilterChip(
-                                label: Text(dimension.name(arabic)),
-                                // A grouping the chosen figures are not recorded against is
-                                // offered greyed rather than refused after the fact.
-                                onSelected:
-                                    dimension.available &&
-                                        _carries(metrics, pickedMetrics, dimension.id)
-                                    ? (_) => refresh(() {
-                                        if (pickedDimensions.contains(dimension.id)) {
-                                          pickedDimensions.remove(dimension.id);
-                                        } else if (pickedDimensions.length < spec.maxDimensions) {
-                                          pickedDimensions.add(dimension.id);
-                                        }
-                                      })
-                                    : null,
-                                selected: pickedDimensions.contains(dimension.id),
-                              ),
-                          ],
-                        ),
-                      ],
-                    ],
-                  ),
+  final WidgetKindInfo spec;
+  final List<MetricInfo> metrics;
+  final List<DimensionInfo> dimensions;
+
+  @override
+  State<_Figures> createState() => _FiguresState();
+}
+
+class _FiguresState extends State<_Figures> {
+  final _metrics = <String>[];
+  final _dimensions = <String>[];
+
+  void _metric(String id) => setState(() {
+    if (_metrics.contains(id)) {
+      _metrics.remove(id);
+    } else if (widget.spec.maxMetrics == 1) {
+      // One slot: picking another swaps, rather than refusing the press, which reads as a broken control.
+      _metrics
+        ..clear()
+        ..add(id);
+    } else if (_metrics.length < widget.spec.maxMetrics) {
+      _metrics.add(id);
+    }
+  });
+
+  void _dimension(String id) => setState(() {
+    if (_dimensions.contains(id)) {
+      _dimensions.remove(id);
+    } else if (_dimensions.length < widget.spec.maxDimensions) {
+      _dimensions.add(id);
+    }
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final arabic = strings.isArabic;
+    final spec = widget.spec;
+    final isEnough =
+        _metrics.length >= spec.minMetrics &&
+        _metrics.length <= spec.maxMetrics &&
+        _dimensions.length >= spec.minDimensions &&
+        _dimensions.length <= spec.maxDimensions;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.five,
+      children: [
+        NamedField(
+          strings('builder.figures'),
+          child: Wrap(
+            spacing: Space.two,
+            runSpacing: Space.two,
+            children: [
+              for (final one in widget.metrics)
+                Choice(
+                  one.name(arabic),
+                  isOn: _metrics.contains(one.id),
+                  onChange: (_) => _metric(one.id),
                 ),
-                SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        onPressed: enough
-                            ? () => Navigator.of(sheetContext).pop((
-                                metrics: List<String>.from(pickedMetrics),
-                                dimensions: List<String>.from(pickedDimensions),
-                              ))
-                            : null,
-                        child: Text(strings('builder.addWidget')),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
+            ],
+          ),
         ),
-      ),
+        if (spec.maxDimensions > 0)
+          NamedField(
+            strings('builder.grouping'),
+            child: Wrap(
+              spacing: Space.two,
+              runSpacing: Space.two,
+              children: [
+                for (final one in widget.dimensions)
+                  Choice(
+                    one.name(arabic),
+                    isOn: _dimensions.contains(one.id),
+                    // A grouping the chosen figures are not recorded against is offered greyed rather than refused
+                    // after the fact.
+                    onChange: one.available && _carries(widget.metrics, _metrics, one.id)
+                        ? (_) => _dimension(one.id)
+                        : null,
+                  ),
+              ],
+            ),
+          ),
+        Act(
+          strings('builder.addWidget'),
+          kind: ActKind.main,
+          sign: Signs.add,
+          isWide: true,
+          onPressed: isEnough
+              ? () => Navigator.of(context).pop((metrics: _metrics, dimensions: _dimensions))
+              : null,
+        ),
+      ],
     );
   }
 
@@ -651,7 +694,6 @@ class _ArrangingState extends State<_Arranging> {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
 
     return ReorderableListView.builder(
       shrinkWrap: true,
@@ -672,29 +714,81 @@ class _ArrangingState extends State<_Arranging> {
         final stored = _order[index];
         final spec = widget.catalogue.kind('${stored['kind']}');
 
-        return Card(
+        final name = _name(stored);
+        final kind = spec?.name(strings.isArabic);
+
+        return Row(
           key: ValueKey('${stored['id']}'),
-          margin: const EdgeInsets.only(bottom: 8),
-          child: ListTile(
-            leading: ReorderableDragStartListener(
+          children: [
+            ReorderableDragStartListener(
               index: index,
-              child: Icon(Signs.grip, color: colors.subtle),
+              child: SizedBox(
+                width: 48,
+                height: 52,
+                child: Icon(Signs.grip, size: 20, color: context.shades.text3),
+              ),
             ),
-            title: Text(_name(stored)),
-            subtitle: spec == null ? null : Text(spec.name(strings.isArabic)),
-            trailing: IconButton(
-              tooltip: strings('builder.removeWidget'),
+            Expanded(
+              child: EntryRow(name: name, about: kind == name ? null : kind),
+            ),
+            RoundAct(
+              Signs.close,
+              says: strings('builder.removeWidget'),
+              ink: context.shades.critical,
               onPressed: widget.busy
                   ? null
                   : () {
                       setState(() => _order.removeAt(index));
                       widget.onSave([..._order]);
                     },
-              icon: Icon(Signs.close, color: PremierColors.of(context).negative),
             ),
-          ),
+          ],
         );
       },
+    );
+  }
+}
+
+MetricKind _kindOf(AnalysisResult answer, String id, Metric metric) =>
+    (answer.definition(id)?.isPercent ?? metric.isPercent)
+    ? MetricKind.percent
+    : metric.currency != null
+    ? MetricKind.money
+    : MetricKind.count;
+
+/// The figure the dashboard was arranged to begin with, drawn over its days where another widget of it is their course.
+class _Leading extends StatelessWidget {
+  const _Leading(this.built, this.id, {required this.name, this.course});
+
+  final BuiltWidget built;
+  final String id;
+  final String name;
+  final BuiltWidget? course;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final arabic = strings.isArabic;
+    final metric = built.figure(id);
+    final days = course?.answer;
+
+    return LeadTile(
+      name: name,
+      about: days == null ? null : course!.heading(arabic),
+      metric: metric,
+      kind: _kindOf(built.answer!, id, metric),
+      moved: switch (built.series(id)) {
+        final series? => Moved(series),
+        null => null,
+      },
+      plots: days == null
+          ? const []
+          : AnalysisSeries.plotsOf(Formats(strings.locale.languageCode), days, id),
+      says: course?.heading(arabic) ?? name,
+      foot: AnalysisConditionsNote(
+        result: days ?? built.answer!,
+        plotted: days == null ? null : id,
+      ),
     );
   }
 }
@@ -707,8 +801,11 @@ class WidgetCard extends StatelessWidget {
     required this.spec,
     required this.auth,
     required this.filters,
+    this.leads = false,
   });
 
+  /// The first of the dashboard that has an answer.
+  final bool leads;
   final BuiltWidget built;
   final WidgetKindInfo? spec;
   final AuthController auth;
@@ -767,56 +864,47 @@ class WidgetCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
     final arabic = strings.isArabic;
     final heading = built.heading(arabic) ?? spec?.name(arabic) ?? built.kind;
+    final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
 
     if (built.state.isRefusal || built.state == BuiltWidgetState.failed) {
-      return SectionCard(
+      return Tile(
         title: heading,
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.one,
           children: [
-            StatusChip(
-              switch (built.state) {
-                BuiltWidgetState.notPermitted => strings('builder.closed'),
-                BuiltWidgetState.noCompany => strings('builder.outOfScope'),
-                _ => strings('builder.notAnswered'),
-              },
-              tone: built.state == BuiltWidgetState.failed
-                  ? PremierColors.of(context).warning
-                  : null,
-            ),
-            if (built.reason != null) ...[
-              const SizedBox(height: 6),
-              Text(
-                built.reason!,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-              ),
-            ],
+            NewsMark(switch (built.state) {
+              BuiltWidgetState.notPermitted => strings('builder.closed'),
+              BuiltWidgetState.noCompany => strings('builder.outOfScope'),
+              _ => strings('builder.notAnswered'),
+            }, news: built.state == BuiltWidgetState.failed ? News.watch : News.calm),
+            if (built.reason case final reason?) ProseText(reason, style: quiet),
           ],
         ),
       );
     }
 
     if (built.source == 'enterprise.view') {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
-        children: [
-          Text(heading, style: Theme.of(context).textTheme.titleMedium),
-          PartOfAView(built, auth: auth, filters: filters),
-        ],
+      return Tile(
+        title: heading,
+        child: PartOfAView(built, auth: auth, filters: filters),
       );
     }
 
     if (built.state == BuiltWidgetState.panel) {
       final screen = _panelScreen();
+      final isClosed = screen is OwnPage && !auth.opensPage(screen.page);
+      final opens = screen != null && !isClosed;
 
-      return SectionCard(
+      return Tile(
         title: heading,
+        onOpen: opens ? (_) => openPage<void>(context, screen) : null,
+        openSays: strings('builder.openPanel', {'name': heading}),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
           children: [
             // What wants somebody there comes first, because the name alone would not say it.
             if (built.source == 'legal.control-tower')
@@ -824,25 +912,11 @@ class WidgetCard extends StatelessWidget {
             else if (built.source == 'strategy.control-tower')
               TowerInShort(companies: built.companies, auth: auth, filters: filters, beside: built)
             else
-              Text(
-                spec?.about(arabic) ?? '',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-              ),
-            const SizedBox(height: 8),
-            if (screen case OwnPage(:final page) when !auth.opensPage(page))
-              Text(
-                strings('state.forbidden'),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-              )
-            else if (screen != null)
-              TextButton(
-                onPressed: () => openPage<void>(context, screen),
-                child: Text(strings('builder.openPanel', {'name': heading})),
-              )
-            else
-              Text(
-                strings('builder.webOnlyPanel'),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.subtle),
+              ProseText(spec?.about(arabic) ?? '', style: quiet),
+            if (!opens)
+              ProseText(
+                strings(isClosed ? 'state.forbidden' : 'builder.webOnlyPanel'),
+                style: context.type.bodySmall?.copyWith(color: context.shades.text3),
               ),
           ],
         ),
@@ -851,72 +925,22 @@ class WidgetCard extends StatelessWidget {
 
     final answer = built.answer;
     if (answer == null) return const SizedBox.shrink();
-    final line = answer.isSeries && !answer.hasSeveralLines;
-
-    // A row of figures is the one place a grid earns its keep on a phone: four of them side
-    // by side is one glance, and stacked it is most of a screen of scrolling.
-    if (built.kind == 'kpi' || built.kind == 'scorecard') {
-      return MetricGrid(
-        children: [
-          for (final id in built.metrics)
-            MetricTile(
-              label: answer.definition(id)?.name(arabic) ?? id,
-              metric: built.figure(id),
-              change: built.series(id),
-              dense: true,
-            ),
-        ],
+    if (!leads || !AnalysisLead.isFor(answer)) {
+      return Tile(
+        title: heading,
+        child: AnalysisBlock(result: answer, first: _rowsShown, showTotals: false),
       );
     }
 
-    return SectionCard(
-      title: heading,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (line)
-            AnalysisSeries(result: answer)
-          else if (answer.isSingleFigure)
-            AnalysisTotals(result: answer)
-          else
-            AnalysisRanking(result: answer, maxRows: _rowsShown),
-          const SizedBox(height: 6),
-          AnalysisConditionsNote(
-            result: answer,
-            shown: line ? null : math.min(_rowsShown, answer.rows.length),
-            plotted: line ? answer.metrics.firstOrNull : null,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// A quiet line of explanation above the widgets.
-class _Note extends StatelessWidget {
-  const _Note({required this.title, required this.body});
-
-  final String title;
-  final String body;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = PremierColors.of(context);
-
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: context.shades.up,
-        borderRadius: BorderRadius.circular(Corner.inner),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: Theme.of(context).textTheme.labelLarge),
-          const SizedBox(height: 2),
-          Text(body, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted)),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        AnalysisLead(result: answer, title: heading),
+        Tile(
+          child: AnalysisBlock(result: answer, first: _rowsShown, showTotals: false),
+        ),
+      ],
     );
   }
 }

@@ -1,8 +1,38 @@
 # The redesign: where it stands, for whoever goes on
 
-> **للمالك باختصار:** يُعاد تصميم كل صفحة وشاشة من جديد بهوية «غرفة القيادة» وحدها. العمل مقسّم إلى أجزاء، لكل جزء من يبنيه ومن يحكم عليه غيره، ولا تُعد المهمة منتهية قبل أن يثبت السجل أن كل سطح أُعيد التفكير فيه وصُوّر واختُبر وحُكم عليه. لا يُدمج شيء في main قبل مراجعتك وموافقتك.
+> **للمالك باختصار:** يُعاد تصميم كل صفحة وشاشة من جديد بالشكل الذي اخترته: «أسود وطباشير ولون» مع «المجرى الحي». العمل مقسّم إلى أجزاء، لكل جزء من يبنيه ومن يحكم عليه غيره، ولا تُعد المهمة منتهية قبل أن يثبت السجل أن كل سطح أُعيد التفكير فيه وصُوّر واختُبر وحُكم عليه. لا يُدمج شيء في main قبل مراجعتك وموافقتك.
 
-Read `../OWNER_DIRECTIVE.md` (the owner's words, the last ones at its end), then `../SYSTEM.md` (the Control Room alone, binding) and `../COVERAGE.md` (when a surface is done, and how it is proven). What is done is counted by nobody by hand: `node docs/design/coverage.mjs` writes the register from the source and from `../coverage/done`.
+Read `../OWNER_DIRECTIVE.md` (the owner's words, the last ones at its end), then `../SYSTEM.md` (binding) and `../COVERAGE.md` (when a surface is done, and how it is proven). What is done is counted by nobody by hand: `node docs/design/coverage.mjs` writes the register from the source and from `../coverage/done`.
+
+## Where it stood when the first account stopped (29 December 2026, 06:20 UTC)
+
+The builders were stopped in the middle by the limit of the account. All they had, open work too, is joined in this branch ("Open work of KEY, kept as it stood"). Nothing is lost, and nothing is in `main` or deployed. V7 is finished and merged.
+
+**The look** is settled: "black, chalk and colour" joined with "the living current" (`foundation/FUSION.md`, `../SYSTEM.md`). Where an older brief says "the Control Room alone", SYSTEM.md holds.
+
+| Piece | Pages | Stands |
+|---|---|---|
+| foundation (frame, drawings, registers, forms, office, phone kit) | | finished and mended |
+| `dl1` taxes and filings | 29 | finished, judged; ten pages its judge changed much want a second look |
+| `df0` finance, group, treasury | 22 | built; judging had begun |
+| `ds1` brands, rivals, presence | 28 | built, last mending open (Latin commas in Arabic lines, the counting rule on accountability); not judged |
+| `dw1` academy, studio, skills, rooms | 24 | built, dialogs being gone through; not judged |
+| `dn1` nine enterprise areas | 13, 102 views | built, last proof to be read; not judged |
+| `dc0` dashboard tools, closing, audit | 20 | built, no lines in `done/` yet, reasons to be written; not judged |
+| `dl3` companies, papers, contracts | 23 | in large part built, no lines in `done/` yet; not judged |
+| `dl2` rules and what keeps them | 32 | begun: sources, rules, places |
+| `ma0` phone, everyday screens | 32 | in large part built, the group's screens and the lines in `done/` open |
+| `dl0` `ds0` `dw0` `dt0` `de0` `dg0` | | built in the first round and given the new look by the foundation; to be judged against it |
+| `dl4` `ds2` `dw2` `dn2` `dn3` `dp0`, `mb0` `mc0` `ml0`-`ml4` `ms0`-`ms2` `mw0`-`mw2` `mn0` `mn1` | | not begun |
+
+**What to do next, in this order**
+1. Run the whole pipeline over the branch: `gh api -X POST repos/hisham7961/premier-dash/actions/workflows/ci.yml/dispatches -f ref=claude/optimistic-ramanujan-uwm3kg -f 'inputs[only]=everything'`, and mend what is red. The open work was joined without a full run. The run before (52439247814) was red in the web guards listed in `set/guards.txt`, most of them mended since, and once in `TextRecognitionTest::a_program_is_given_no_key…`, which passed every time after.
+2. Finish the pieces marked open, then have each judged by somebody else (`JUDGE.md`), then begin the others (`START.md`, `pieces/KEY.md`). At most eight at once.
+3. "After the pieces" below. The owner looks and approves before anything goes into `main`; deploying needs the owner's own word.
+
+**Known and open.** Not yet settled: the "frame: round every page" findings of the tour; SideNav's contrast is measured while its mark still moves; `EachCompany` is an old table on phones; `/admin/integrations` is weak on the phone; four centres stand in one column on tablets; the look of the office was shown to the owner before and after, and they have not objected; nothing was tried on a real device. `foundation/asks/` holds what the foundation asked for.
+
+The machine's paths in these papers (`/tmp/premier-v4`, the invented world, the pictures) do not exist elsewhere: `docs/v7/RESUME_HERE.md` says how the folder is laid out, and `tools/screens/README.md` how the invented world is made.
 
 **The branch.** `claude/premier-design-system`, kept on GitHub as `claude/optimistic-ramanujan-uwm3kg`. It holds everything of V7 and goes into `main` only on the owner's own word, after a review.
 

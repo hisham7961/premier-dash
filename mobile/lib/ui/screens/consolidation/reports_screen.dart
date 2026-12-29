@@ -5,12 +5,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
 import '../../../models/consolidation.dart';
-import '../../../theme/app_theme.dart';
-import '../../widgets/choice_menu.dart';
-import '../legal/market_pieces.dart' show FindList;
-import '../legal/paper_pieces.dart' show RecordHead;
+import '../../../models/papers.dart';
+import '../../kit/kit.dart';
+import '../../widgets/states.dart';
 import 'group_pieces.dart';
-import 'report_asking.dart';
+import 'latest_report.dart';
 
 class GroupReportsScreen extends StatelessWidget {
   const GroupReportsScreen({super.key, required this.desk});
@@ -24,11 +23,7 @@ class GroupReportsScreen extends StatelessWidget {
     return GroupPage(
       desk: desk,
       title: strings('consolidation.tabs.${GroupPart.reports.name}'),
-      regions: (context, desk) => [
-        RecordHead(title: desk.nameIn(strings), lines: [strings('consolidation.reports.subtitle')]),
-        if (AskForReport.isOffered(desk)) AskForReport(desk),
-        _Asked(desk),
-      ],
+      regions: (context, desk) => [_Asked(desk)],
     );
   }
 }
@@ -50,28 +45,41 @@ class _AskedState extends State<_Asked> {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
+    final desk = widget.desk;
     String word(String key) => strings('consolidation.reports.$key');
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        ChoiceMenu<String?>(
-          label: word('kind'),
-          value: _kind,
-          choices: [
-            for (final kind in const [null, 'combined', 'formal']) (kind, word(kind ?? 'both')),
-          ],
-          onChanged: (kind) => setState(() => _kind = kind),
-        ),
-        FindList(
+    return Sides([
+      LatestReport(desk),
+      Aside(
+        AsyncSection<Json>(
           key: ValueKey(_kind),
-          ask: (query) => widget.desk.repository.reports(kind: _kind, page: query['page'] as int),
-          row: (report, _) => ReportTile(widget.desk, report),
-          none: (_) =>
-              _kind == null ? strings('consolidation.overview.noReports') : word('noneOfKind'),
+          load: () => _ask(1),
+          shape: Shape.rows(4),
+          builder: (context, answer) => PagedCard(
+            first: answer,
+            about: word('subtitle'),
+            head: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: Space.two),
+                child: Segments<String?>(
+                  isWide: true,
+                  choices: [
+                    for (final kind in const [null, 'combined', 'formal'])
+                      (kind, word(kind ?? 'both')),
+                  ],
+                  chosen: _kind,
+                  onChoose: (kind) => setState(() => _kind = kind),
+                ),
+              ),
+            ],
+            page: _ask,
+            row: (report) => ReportTile(desk, report),
+            empty: _kind == null ? strings('consolidation.overview.noReports') : word('noneOfKind'),
+          ),
         ),
-      ],
-    );
+      ),
+    ]);
   }
+
+  Future<Json> _ask(int page) => widget.desk.repository.reports(kind: _kind, page: page);
 }

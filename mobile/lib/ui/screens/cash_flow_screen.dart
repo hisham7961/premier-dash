@@ -18,19 +18,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
 import '../../core/formats.dart';
+import '../../core/money.dart';
 import '../../l10n/strings.dart';
 import '../../models/metric.dart';
 import '../../models/planning.dart';
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/head.dart';
-import '../kit/panes.dart';
-import '../kit/signs.dart';
-import '../widgets/metrics.dart';
-import '../widgets/primitives.dart';
+import '../kit/kit.dart';
+import '../widgets/primitives.dart' show ProseText, ScreenTitle, isolated;
 import '../widgets/states.dart';
+import '../widgets/supposed_figures.dart';
 import 'filter_sheet.dart';
-import 'legal/act_sheet.dart' show openPage;
 import 'legal/legal_modules.dart';
 import 'legal/market_pieces.dart' show Rights;
 import 'legal/scenario_payments.dart';
@@ -38,7 +35,6 @@ import 'legal/legal_links.dart';
 import 'legal/legal_payments.dart';
 import 'legal/tax_payments.dart';
 import 'planned_cash.dart';
-import '../kit/mark.dart';
 
 class CashFlowScreen extends StatefulWidget {
   const CashFlowScreen({super.key, required this.auth, required this.filters, this.legalScenario});
@@ -110,43 +106,46 @@ class _CashFlowScreenState extends State<CashFlowScreen> {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    return Scaffold(
-      appBar: HeadBar(
-        title: ScreenTitle(strings('cashFlow.title')),
-        actions: [FilterButton(filters: widget.filters)],
-      ),
-      body: AsyncView<_Answer>(
-        key: _view,
-        also: () => (_horizon, _basis, _scenario, _legalScenario),
-        load: _load,
-        builder: (context, answer, state) => switch (answer) {
-          (plan: final plan?, refused: _) => _Body(
-            plan: plan,
-            horizon: _horizon,
-            basis: _basis.isEmpty ? (plan.basis ?? '') : _basis,
-            scenario: _scenario.isEmpty ? (plan.scenario ?? '') : _scenario,
-            onHorizon: (value) => _change(() => _horizon = value),
-            onBasis: (value) => _change(() => _basis = value),
-            onScenario: (value) => _change(() => _scenario = value),
-            onLeaveScenario: _leaveScenario,
-            onOpenTaxes: widget.auth.opens(LegalModule.taxLedger)
-                ? () => openPage<void>(
-                    context,
-                    LegalModule.taxLedger.screen(widget.auth, widget.filters),
-                  )
-                : null,
-            onOpenLegalCost: (link) =>
-                legalLink(context, link, auth: widget.auth, filters: widget.filters),
-            planned: PlannedCash(
-              plan,
-              plans: _plans,
-              auth: widget.auth,
-              filters: widget.filters,
-              onChanged: () async => _view.currentState?.refresh(),
+    return CenterLight(
+      HouseCenter.finance,
+      child: Scaffold(
+        appBar: HeadBar(
+          title: ScreenTitle(strings('cashFlow.title')),
+          actions: [FilterButton(filters: widget.filters)],
+        ),
+        body: AsyncView<_Answer>(
+          key: _view,
+          also: () => (_horizon, _basis, _scenario, _legalScenario),
+          load: _load,
+          builder: (context, answer, state) => switch (answer) {
+            (plan: final plan?, refused: _) => _Body(
+              plan: plan,
+              horizon: _horizon,
+              basis: _basis.isEmpty ? (plan.basis ?? '') : _basis,
+              scenario: _scenario.isEmpty ? (plan.scenario ?? '') : _scenario,
+              onHorizon: (value) => _change(() => _horizon = value),
+              onBasis: (value) => _change(() => _basis = value),
+              onScenario: (value) => _change(() => _scenario = value),
+              onLeaveScenario: _leaveScenario,
+              onOpenTaxes: widget.auth.opens(LegalModule.taxLedger)
+                  ? () => openPage<void>(
+                      context,
+                      LegalModule.taxLedger.screen(widget.auth, widget.filters),
+                    )
+                  : null,
+              onOpenLegalCost: (link) =>
+                  legalLink(context, link, auth: widget.auth, filters: widget.filters),
+              planned: PlannedCash(
+                plan,
+                plans: _plans,
+                auth: widget.auth,
+                filters: widget.filters,
+                onChanged: () async => _view.currentState?.refresh(),
+              ),
             ),
-          ),
-          (plan: _, :final refused) => ScenarioNotLaidIn(refused!, onLeave: _leaveScenario),
-        },
+            (plan: _, :final refused) => ScenarioNotLaidIn(refused!, onLeave: _leaveScenario),
+          },
+        ),
       ),
     );
   }
@@ -221,12 +220,7 @@ class _Body extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final arabic = strings.isArabic;
-    final colors = PremierColors.of(context);
-    final theme = Theme.of(context);
-    final formats = Formats(Localizations.localeOf(context).languageCode);
-    final small = theme.textTheme.bodySmall?.copyWith(color: colors.muted);
-
-    final presets = plan.horizonPresets.isEmpty ? const [30, 60, 90, 180] : plan.horizonPresets;
+    final formats = Formats(strings.locale.languageCode);
     final supposed = plan.legalScenario;
     final taxes = plan.taxes;
     final legalCosts = plan.legalCosts;
@@ -234,462 +228,519 @@ class _Body extends StatelessWidget {
       for (final warning in plan.warnings)
         if (wanted(warning.code)) warning.text(arabic) ?? warning.code,
     ];
-    final cautions = sentences(
-      (code) =>
-          !code.startsWith(_besideTheScenario) &&
-          !code.startsWith(_besideTheTaxes) &&
-          !code.startsWith(_besideTheLegalCosts),
-    );
+    final toKnow = [
+      // What a closing balance here is not. The server writes it; the screen prints it.
+      ?plan.notActualCashText(arabic),
+      if (plan.hasAssumptions) ?plan.assumptionsApartText(arabic),
+      ...sentences(
+        (code) =>
+            !code.startsWith(_besideTheScenario) &&
+            !code.startsWith(_besideTheTaxes) &&
+            !code.startsWith(_besideTheLegalCosts),
+      ),
+    ];
+    final short = plan.firstShortfall == null
+        ? null
+        : plan.buckets.where((one) => one.bucket == plan.firstShortfall).firstOrNull;
 
-    return ListView(
-      padding: pageRoom(context),
-      children: [
-        _Choices(
-          label: strings('cashFlow.horizonLabel'),
-          options: [
-            for (final days in presets) (id: '$days', label: strings.plural('cashFlow.days', days)),
-          ],
-          selected: '$horizon',
-          onSelect: (value) => onHorizon(int.parse(value)),
+    return PageBody(
+      hasSides: true,
+      scope: ScopeLine([
+        ScopePick(
+          label: strings('cashFlow.ways'),
+          value: [
+            strings.plural('cashFlow.days', horizon),
+            if (plan.bases.length > 1) strings('cashFlow.basis.$basis'),
+            if (plan.scenarios.length > 1 && _scenarioApplies)
+              strings('cashFlow.scenario.$scenario'),
+          ].join(' · '),
+          sign: Signs.tune,
+          onTap: () => _choose(context),
         ),
-        if (plan.bases.length > 1) ...[
-          const SizedBox(height: 10),
-          _Choices(
-            label: strings('cashFlow.basisLabel'),
-            options: [
-              for (final key in plan.bases) (id: key, label: strings('cashFlow.basis.$key')),
-            ],
-            selected: basis,
-            onSelect: onBasis,
-          ),
-        ],
-        // A scenario moves an *expected* settlement date — "customers settle at the first
-        // quartile of their measured delay", and so on — so on the confirmed basis, which
-        // takes each document's own date, it moves nothing. Three chips labelled optimistic,
-        // base and conservative over three identical sets of figures are a confident claim
-        // about a range nobody measured, which is the rule the server's own `Scenario` class
-        // states in its docblock; measured against the engine, all three give byte-identical
-        // closing balances on `confirmed`.
-        //
-        // So the control is offered where it does something, and where it does not the
-        // reader is told why rather than left to compare three identical columns.
-        if (plan.scenarios.length > 1) ...[
-          const SizedBox(height: 10),
-          if (_scenarioApplies) ...[
-            _Choices(
-              label: strings('cashFlow.scenarioLabel'),
-              options: [
-                for (final key in plan.scenarios)
-                  (id: key, label: strings('cashFlow.scenario.$key')),
-              ],
-              selected: scenario,
-              onSelect: onScenario,
-            ),
-            // The sentence the server writes for the scenario in force. It was parsed into
-            // `ForecastPlan.scenarioMeaning()` and read by nothing, so the handset offered
-            // the choice and never said what the choice meant.
-            if (plan.scenarioMeaning(arabic) case final meaning? when meaning.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Text(meaning, style: small),
-            ],
-          ] else ...[
-            Text(strings('cashFlow.scenarioLabel'), style: theme.textTheme.labelSmall),
-            const SizedBox(height: 6),
-            _Caution(text: strings('cashFlow.scenarioNotApplied')),
-          ],
-        ],
-
-        const SizedBox(height: 18),
-
+      ]),
+      cautions: [
+        if (toKnow.isNotEmpty)
+          Caution(title: strings('cashFlow.leavesOut'), points: toKnow, news: News.watch),
+      ],
+      pieces: [
         // A condition of every balance under it, so it is said before the first of them.
-        if (supposed != null) ...[
+        if (supposed != null)
           ScenarioPayments(
             supposed,
             said: sentences((code) => code.startsWith(_besideTheScenario)),
             currency: plan.currency,
             onLeave: onLeaveScenario,
           ),
-          const SizedBox(height: 18),
-        ],
-
-        // The figure the screen is about: the lowest the balance gets, and when.
-        Text(strings('cashFlow.minimumLabel'), style: theme.textTheme.labelSmall),
-        const SizedBox(height: 4),
-        MetricText(plan.minimumCash, strong: true),
-        const SizedBox(height: 4),
-        Text(
-          plan.minimumOn != null
-              ? _whenOf(strings, formats, plan.minimumOn, const {
-                  'week': 'cashFlow.minimumInWeek',
-                  'month': 'cashFlow.minimumInMonth',
-                }, 'cashFlow.minimumOn')
-              : strings('cashFlow.throughTo', {'date': isolated(formats.date(plan.to ?? ''))}),
-          style: small,
-        ),
-        const SizedBox(height: 10),
-
-        // And whether it ever goes under, which is a different question from how it ends.
-        // Wrapped rather than in a row: both chips carry a whole sentence, and a date plus a
-        // caveat does not fit one line of a handset in either language.
-        Wrap(
-          spacing: 8,
-          runSpacing: 6,
-          children: [
-            NewsMark(
-              plan.firstShortfall != null
-                  ? _whenOf(strings, formats, plan.firstShortfall, const {
-                      'week': 'cashFlow.shortfallInWeek',
-                      'month': 'cashFlow.shortfallInMonth',
-                    }, 'cashFlow.shortfallOn')
-                  : strings('cashFlow.noShortfall'),
-              // Nothing to report is the usual answer and wears no colour; a week that closes under
-              // nothing is the one a reader has to see.
-              news: plan.hasShortfall ? News.critical : News.calm,
+        Sides([
+          _Lead(
+            plan,
+            reached: plan.minimumOn != null
+                ? _whenOf(strings, formats, plan.minimumOn, const {
+                    'week': 'cashFlow.minimumInWeek',
+                    'month': 'cashFlow.minimumInMonth',
+                  }, 'cashFlow.minimumOn')
+                : null,
+            falls: plan.firstShortfall != null
+                ? _whenOf(strings, formats, plan.firstShortfall, const {
+                    'week': 'cashFlow.shortfallInWeek',
+                    'month': 'cashFlow.shortfallInMonth',
+                  }, 'cashFlow.shortfallOn')
+                : null,
+            short: short,
+          ),
+          Aside(_Ends(plan)),
+          if (plan.buckets.isNotEmpty)
+            _Buckets(plan, isSupposing: supposed != null || taxes != null || legalCosts != null),
+          Aside(planned),
+          if (taxes != null)
+            Aside(
+              TaxPayments(
+                taxes,
+                said: sentences((code) => code.startsWith(_besideTheTaxes)),
+                onOpen: onOpenTaxes,
+              ),
             ),
-            if (plan.shortfallOnlyWithAssumptions)
-              NewsMark(strings('cashFlow.onlyWithAssumptions'), news: News.watch),
-          ],
-        ),
+          if (legalCosts != null)
+            Aside(
+              LegalPayments(
+                legalCosts,
+                said: sentences((code) => code.startsWith(_besideTheLegalCosts)),
+                opens: onOpenLegalCost,
+              ),
+            ),
+          Aside(
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: Space.two),
+              child: Text(
+                [
+                  if (plan.workedOutAt case final at?)
+                    strings('cashFlow.workedOutAt', {'when': isolated(formats.dateTime(at))}),
+                  if (plan.synced case final at?)
+                    strings('cashFlow.synced', {'when': isolated(formats.date(at))}),
+                ].join('\n'),
+                style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+              ),
+            ),
+          ),
+        ]),
+      ],
+    );
+  }
 
-        const SizedBox(height: 16),
-        SectionCard(
-          title: strings('cashFlow.closingTitle'),
-          child: Column(
+  /// The three choices that change what the statement means, in one sheet. Each holds at once, and the page behind
+  /// the sheet is worked out again.
+  void _choose(BuildContext context) {
+    var (days, counts, how) = (horizon, basis, scenario);
+    openSheet<void>(
+      context,
+      title: Strings.of(context)('cashFlow.ways'),
+      fits: true,
+      builder: (context) => StatefulBuilder(
+        builder: (context, turn) {
+          final strings = Strings.of(context);
+          final arabic = strings.isArabic;
+          final presets = plan.horizonPresets.isEmpty
+              ? const [30, 60, 90, 180]
+              : plan.horizonPresets;
+          Widget named(String name, Widget choice, [String? about]) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
             children: [
-              _Pair(label: strings('cashFlow.openingTitle'), metric: plan.openingCash),
-              _Pair(label: strings('cashFlow.closing'), metric: plan.closingCash),
-              if (plan.hasAssumptions && plan.closingWithAssumptions != null)
-                _Pair(
-                  label: strings('cashFlow.closingWithAssumptions'),
-                  metric: plan.closingWithAssumptions!,
-                ),
-              if (plan.hasAssumptions && plan.minimumWithAssumptions != null)
-                _Pair(
-                  label: strings('cashFlow.minimumWithAssumptions'),
-                  metric: plan.minimumWithAssumptions!,
+              Text(name, style: context.type.labelLarge?.copyWith(color: context.shades.text2)),
+              choice,
+              if (about != null && about.isNotEmpty)
+                ProseText(
+                  about,
+                  style: context.type.bodySmall?.copyWith(color: context.shades.text2),
                 ),
             ],
-          ),
-        ),
+          );
 
-        // What a closing balance here is not. The server writes it; the screen prints it.
-        if (plan.notActualCashText(arabic) != null) ...[
-          const SizedBox(height: 10),
-          ProseText(plan.notActualCashText(arabic)!, style: small),
-        ],
-        if (plan.hasAssumptions && plan.assumptionsApartText(arabic) != null) ...[
-          const SizedBox(height: 6),
-          ProseText(plan.assumptionsApartText(arabic)!, style: small),
-        ],
-
-        // Said before the chart, not after it: a statement with no forecast of sales in it
-        // has quiet later buckets for a reason, and a reader who learns that afterwards has
-        // already drawn the wrong conclusion.
-        if (cautions.isNotEmpty) ...[
-          const SizedBox(height: 14),
-          for (final caution in cautions)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: _Caution(text: caution),
-            ),
-        ],
-
-        if (plan.buckets.length > 1) ...[
-          const SizedBox(height: 14),
-          SectionCard(
-            title: strings('cashFlow.shortfallChartTitle'),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  strings('cashFlow.chartPeriod', {
-                    'from': isolated(formats.date(plan.asOf ?? '')),
-                    'to': isolated(formats.date(plan.to ?? '')),
-                  }),
-                  style: small,
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.five,
+            children: [
+              named(
+                strings('cashFlow.horizonLabel'),
+                Segments<int>(
+                  isWide: true,
+                  choices: [for (final one in presets) (one, strings.plural('cashFlow.days', one))],
+                  chosen: days,
+                  onChoose: (value) {
+                    turn(() => days = value);
+                    onHorizon(value);
+                  },
                 ),
-                const SizedBox(height: 10),
-                TrendChart(
-                  points: [
-                    for (final bucket in plan.buckets)
-                      {
-                        'bucket': bucket.bucket,
-                        'value': bucket.closing.isAvailable ? bucket.closing.raw : null,
-                      },
-                  ],
-                  currency: plan.currency,
-                  decimals: plan.currencyDecimals,
-                  grain: plan.grain,
-                  isBalance: true,
-                  isNotYet: true,
-                ),
-              ],
-            ),
-          ),
-        ],
-
-        if (plan.buckets.isNotEmpty) ...[
-          const SizedBox(height: 14),
-          SectionCard(
-            child: Column(
-              children: [
-                for (var index = 0; index < plan.buckets.length; index++) ...[
-                  if (index > 0) const Divider(height: 18),
-                  _BucketRow(
-                    bucket: plan.buckets[index],
-                    isSupposing: supposed != null || taxes != null || legalCosts != null,
+              ),
+              if (plan.bases.length > 1)
+                named(
+                  strings('cashFlow.basisLabel'),
+                  Segments<String>(
+                    isWide: true,
+                    choices: [for (final key in plan.bases) (key, strings('cashFlow.basis.$key'))],
+                    chosen: counts,
+                    onChoose: (value) {
+                      turn(() => counts = value);
+                      onBasis(value);
+                    },
                   ),
-                ],
-              ],
-            ),
-          ),
-        ],
-
-        if (taxes != null) ...[
-          const SizedBox(height: 14),
-          TaxPayments(
-            taxes,
-            said: sentences((code) => code.startsWith(_besideTheTaxes)),
-            onOpen: onOpenTaxes,
-          ),
-        ],
-
-        if (legalCosts != null) ...[
-          const SizedBox(height: 14),
-          LegalPayments(
-            legalCosts,
-            said: sentences((code) => code.startsWith(_besideTheLegalCosts)),
-            opens: onOpenLegalCost,
-          ),
-        ],
-
-        const SizedBox(height: 14),
-        planned,
-
-        if (plan.workedOutAt case final String at) ...[
-          const SizedBox(height: 14),
-          Text(
-            strings('cashFlow.workedOutAt', {'when': isolated(formats.dateTime(at))}),
-            style: small,
-          ),
-        ],
-        if (plan.synced != null) ...[
-          SizedBox(height: plan.workedOutAt == null ? 14 : 4),
-          Text(
-            strings('cashFlow.synced', {'when': isolated(formats.date(plan.synced!))}),
-            style: small,
-          ),
-        ],
-      ],
+                  // The server's sentence is about the basis of the statement that is here.
+                  counts == plan.basis ? plan.basisMeaning(arabic) : null,
+                ),
+              // A scenario moves an *expected* settlement date, so on the confirmed basis, which takes each
+              // document's own, all of them give the same balances. It is offered where it does something, and
+              // where it does not the reader is told why.
+              if (plan.scenarios.length > 1)
+                named(
+                  strings('cashFlow.scenarioLabel'),
+                  counts != 'expected'
+                      ? ProseText(
+                          strings('cashFlow.scenarioNotApplied'),
+                          style: context.type.bodySmall,
+                        )
+                      : Segments<String>(
+                          isWide: true,
+                          choices: [
+                            for (final key in plan.scenarios)
+                              (key, strings('cashFlow.scenario.$key')),
+                          ],
+                          chosen: how,
+                          onChoose: (value) {
+                            turn(() => how = value);
+                            onScenario(value);
+                          },
+                        ),
+                  counts == 'expected' && how == plan.scenario
+                      ? plan.scenarioMeaning(arabic)
+                      : null,
+                ),
+            ],
+          );
+        },
+      ),
     );
   }
 }
 
-/// One period: what it opened on, what moved, what it closed on.
-///
-/// A list of rows rather than a table, because the two figures an owner looks for on a phone
-/// are the date and the closing balance, and those must be readable without opening anything.
-class _BucketRow extends StatelessWidget {
-  const _BucketRow({required this.bucket, required this.isSupposing});
+/// The lowest the balance gets, on the days that take it there, and gripping into it the week it first falls under
+/// nothing with what does it.
+class _Lead extends StatelessWidget {
+  const _Lead(this.plan, {required this.reached, required this.falls, required this.short});
 
-  final CashBucket bucket;
+  final CashStatement plan;
 
-  /// A scenario or a tax nobody filed yet is laid in, so what the period closes on with it is part
-  /// of the answer.
-  final bool isSupposing;
+  /// When the lowest is reached, and when it first goes under, as sentences. Null where it does not.
+  final String? reached;
+  final String? falls;
+
+  /// The first period that closes under nothing.
+  final CashBucket? short;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final formats = Formats(Localizations.localeOf(context).languageCode);
+    final formats = Formats(strings.locale.languageCode);
+    final measure = Measure(currency: plan.currency, decimals: plan.currencyDecimals ?? 3);
 
-    final short = bucket.closing.isAvailable && '${bucket.closing.raw}'.trim().startsWith('-');
-    final supposed = bucket.closingWithAssumptions;
-    final inferred = bucket.assumedOutflow;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            // The date and the chip share the flexible side, so a turned-up text size pushes
-            // the chip onto a second line rather than off the edge.
-            Expanded(
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(formats.date(bucket.bucket), style: theme.textTheme.bodyMedium),
-                  // A period that closes under nothing is named as well as coloured.
-                  if (short) NewsMark(strings('cashFlow.short'), news: News.critical),
-                ],
-              ),
+    Widget lead(Cuts? grip) => LeadTile(
+      name: strings('cashFlow.minimumLabel'),
+      about: reached,
+      metric: plan.minimumCash,
+      grip: grip,
+      matter: (hues) => hues.azure,
+      drawing: plan.buckets.length < 2
+          ? null
+          : Balance(
+              [
+                // What is there now is known, and stands whole before everything that is not.
+                if (plan.openingCash.isAvailable)
+                  Day(
+                    strings('range.today'),
+                    plan.openingCash.decimal,
+                    whole: '${strings('cashFlow.openingTitle')} · ${formats.date(plan.asOf ?? '')}',
+                  ),
+                for (final one in plan.buckets)
+                  Day(
+                    formats.bucketShort(one.bucket, plan.grain),
+                    one.closing.isAvailable ? one.closing.decimal : null,
+                    whole: formats.bucket(one.bucket, plan.grain),
+                    isNotYet: true,
+                    came: one.inflow.isAvailable ? one.inflow.decimal : null,
+                    went: one.outflow.isAvailable ? one.outflow.decimal : null,
+                  ),
+              ],
+              says: strings('cashFlow.shortfallChartTitle'),
+              names: (strings('cashFlow.direction.inflow'), strings('cashFlow.direction.outflow')),
+              measure: measure,
+              // The figure over it is the lowest one. What it falls from is read first.
+              opensOn: plan.openingCash.isAvailable ? 0 : null,
             ),
-            const SizedBox(width: 8),
-            MetricText(bucket.closing, strong: true),
-          ],
+      foot: Builder(
+        builder: (context) => Text(
+          strings('cashFlow.chartPeriod', {
+            'from': isolated(formats.date(plan.asOf ?? '')),
+            'to': isolated(formats.date(plan.to ?? '')),
+          }),
+          style: context.type.bodySmall?.copyWith(color: context.shades.text3),
         ),
-        const SizedBox(height: 4),
-        Row(
-          children: [
-            Expanded(
-              child: _Flow(
-                label: strings('cashFlow.direction.inflow'),
-                metric: bucket.inflow,
-                isIn: true,
-              ),
-            ),
-            Expanded(
-              child: _Flow(
-                label: strings('cashFlow.direction.outflow'),
-                metric: bucket.outflow,
-                isIn: false,
-              ),
-            ),
-          ],
-        ),
-        // An inferred cost is kept out of the outflow and named where it belongs: beside it,
-        // never inside the figure. A period nothing was inferred for has no such line. Both lines
-        // are named as assumed, so neither figure is badged as an estimate besides.
-        SupposedFigures(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (inferred != null && inferred.isAvailable && !(inferred.decimal?.isZero ?? false))
-                _Pair(label: strings('cashFlow.assumedOutflow'), metric: inferred),
-              // Until the first supposed payment the two chains agree, and a second figure says
-              // nothing.
-              if (supposed != null && isSupposing && supposed.raw != bucket.closing.raw)
-                _Pair(label: strings('cashFlow.closingWithAssumptions'), metric: supposed),
-            ],
-          ),
-        ),
-      ],
+      ),
     );
+    Widget next(Cuts? grip) => _First(plan, falls: falls, short: short, grip: grip);
+
+    return Gripping.isFor(context)
+        ? Gripping(above: lead, below: next)
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [lead(null), next(null)],
+          );
   }
 }
 
-class _Flow extends StatelessWidget {
-  const _Flow({required this.label, required this.metric, required this.isIn});
+/// Whether the balance ever goes under, which is a different question from how it ends: the first period that does,
+/// what comes in and goes out in it, and what it closes on.
+class _First extends StatelessWidget {
+  const _First(this.plan, {required this.falls, required this.short, required this.grip});
 
-  final String label;
-  final Metric metric;
-  final bool isIn;
+  final CashStatement plan;
+  final String? falls;
+  final CashBucket? short;
+  final Cuts? grip;
 
   @override
   Widget build(BuildContext context) {
-    final colors = PremierColors.of(context);
-    final theme = Theme.of(context);
+    final strings = Strings.of(context);
+    String brief(Metric metric) =>
+        metric.isAvailable ? const MoneyFormat().compact(metric.decimal!) : '';
+    double at(Metric metric) => double.tryParse('${metric.raw}') ?? 0;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
+    return Tile(
+      grip: grip,
+      block: (hues) => falls == null ? hues.teal : hues.coral,
+      padding: Tile.room.copyWith(top: grip == null ? null : 0),
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
           children: [
-            // In and out are a shape beside their colour, as every movement is.
-            ExcludeSemantics(
-              child: Text(
-                isIn ? '▲' : '▼',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  fontSize: TypeStep.zero,
-                  color: isIn ? context.shades.inflow : context.shades.outflow,
-                ),
-              ),
-            ),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(label, style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle)),
-            ),
-          ],
-        ),
-        const SizedBox(height: 2),
-        // The figure on a line of its own: a dinar carries three decimals and a code, and
-        // nothing is gained by making it share a line with its own label on a handset.
-        MetricText(metric),
-      ],
-    );
-  }
-}
-
-class _Pair extends StatelessWidget {
-  const _Pair({required this.label, required this.metric});
-
-  final String label;
-  final Metric metric;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 5),
-    child: FigureRow(
-      start: Text(label, style: Theme.of(context).textTheme.bodyMedium),
-      end: MetricText(metric),
-    ),
-  );
-}
-
-class _Caution extends StatelessWidget {
-  const _Caution({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(
-      color: context.shades.up,
-      borderRadius: BorderRadius.circular(Corner.inner),
-    ),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        UprightIcon(Signs.info, size: 18, color: PremierColors.of(context).warning),
-        const SizedBox(width: 10),
-        // The server's own sentence, and the one place on this screen most likely to carry
-        // a bare percentage inside Arabic prose. See `ProseText`.
-        Expanded(child: ProseText(text, style: Theme.of(context).textTheme.bodySmall)),
-      ],
-    ),
-  );
-}
-
-class _Choices extends StatelessWidget {
-  const _Choices({
-    required this.label,
-    required this.options,
-    required this.selected,
-    required this.onSelect,
-  });
-
-  final String label;
-  final List<({String id, String label})> options;
-  final String selected;
-  final void Function(String) onSelect;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(label, style: Theme.of(context).textTheme.labelSmall),
-      const SizedBox(height: 8),
-      SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            for (final option in options)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(end: 8),
-                child: ChoiceChip(
-                  label: Text(option.label),
-                  selected: option.id == selected,
-                  onSelected: (_) => onSelect(option.id),
+            BesideGrip(grip, child: Headline(strings('cashFlow.short'))),
+            Text(falls ?? strings('cashFlow.noShortfall'), style: context.type.titleLarge),
+            if (plan.shortfallOnlyWithAssumptions)
+              NewsMark(strings('cashFlow.onlyWithAssumptions'), isQuiet: true, size: TypeStep.one),
+            if (short case final one? when one.inflow.isAvailable && one.outflow.isAvailable)
+              WasNow(
+                now: at(one.outflow),
+                was: at(one.inflow),
+                nowSays: brief(one.outflow),
+                wasSays: brief(one.inflow),
+                names: (
+                  strings('cashFlow.direction.outflow'),
+                  strings('cashFlow.direction.inflow'),
                 ),
               ),
           ],
         ),
       ),
-    ],
-  );
+    );
+  }
+}
+
+/// From what is there to what is left at the end, and the same with what somebody supposed.
+class _Ends extends StatelessWidget {
+  const _Ends(this.plan);
+
+  final CashStatement plan;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final (closing, least) = (plan.closingWithAssumptions, plan.minimumWithAssumptions);
+    final (from, to) = (plan.openingCash, plan.closingCash);
+
+    return Tile(
+      title: strings('cashFlow.closingTitle'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (from.isAvailable && to.isAvailable) ...[
+            Pillars(
+              [
+                Pillar(strings('cashFlow.openingTitle'), from.decimal, (hues) => hues.azure),
+                Pillar(
+                  strings('cashFlow.closing'),
+                  to.decimal,
+                  (hues) => (to.decimal?.negative ?? false) ? hues.coral : hues.azure,
+                  isNotYet: true,
+                ),
+                if (plan.hasAssumptions && closing != null && closing.isAvailable)
+                  Pillar(
+                    strings('cashFlow.closingWithAssumptions'),
+                    closing.decimal,
+                    (hues) => hues.mute,
+                    isNotYet: true,
+                  ),
+              ],
+              says: strings('cashFlow.closingTitle'),
+              unknown: strings('metric.unavailable'),
+              measure: Measure(currency: plan.currency, decimals: plan.currencyDecimals ?? 3),
+              high: 132,
+            ),
+            const SizedBox(height: Space.three),
+          ],
+          EntryRow(name: strings('cashFlow.openingTitle'), figure: Figure(from)),
+          EntryRow(name: strings('cashFlow.closing'), figure: Figure(to)),
+          if (plan.hasAssumptions && closing != null)
+            EntryRow(name: strings('cashFlow.closingWithAssumptions'), figure: Figure(closing)),
+          if (plan.hasAssumptions && least != null)
+            EntryRow(name: strings('cashFlow.minimumWithAssumptions'), figure: Figure(least)),
+        ],
+      ),
+    );
+  }
+}
+
+/// The periods one by one. Whether all of them close under nothing is said once.
+class _Buckets extends StatelessWidget {
+  const _Buckets(this.plan, {required this.isSupposing});
+
+  final CashStatement plan;
+
+  /// A scenario or a tax nobody filed yet is laid in, so what the period closes on with it is part
+  /// of the answer.
+  final bool isSupposing;
+
+  static bool _isShort(CashBucket one) =>
+      one.closing.isAvailable && (one.closing.decimal?.negative ?? false);
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final short = plan.buckets.where(_isShort).length;
+    final areAll = short == plan.buckets.length && short > 1;
+
+    return Tile(
+      title: strings('cashFlow.shortfallChartTitle'),
+      about: areAll
+          ? strings('cashFlow.allShort')
+          : short == 0
+          ? null
+          : strings('cashFlow.someShort', {'n': '$short', 'all': '${plan.buckets.length}'}),
+      child: ShortList([
+        for (final one in plan.buckets)
+          _Bucket(
+            one,
+            grain: plan.grain,
+            isSupposing: isSupposing,
+            isMarked: !areAll,
+            isOpen: plan.legalScenario != null,
+          ),
+      ], first: 6),
+    );
+  }
+}
+
+/// One period: what it closes on, and under that what came in and what went out. What is supposed in it opens.
+class _Bucket extends StatelessWidget {
+  const _Bucket(
+    this.bucket, {
+    required this.grain,
+    required this.isSupposing,
+    required this.isMarked,
+    required this.isOpen,
+  });
+
+  /// Whoever laid a scenario beside the bills came for what it changes.
+  final bool isOpen;
+
+  final CashBucket bucket;
+  final String? grain;
+  final bool isSupposing;
+
+  /// A period that closes under nothing is named where not all of them do.
+  final bool isMarked;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = Formats(strings.locale.languageCode);
+    final supposed = bucket.closingWithAssumptions;
+    final inferred = bucket.assumedOutflow;
+    final name = formats.date(bucket.bucket);
+    final state = isMarked && _Buckets._isShort(bucket)
+        ? NewsMark(strings('cashFlow.short'), news: News.critical)
+        : null;
+    final moved = Padding(
+      padding: const EdgeInsets.only(top: Space.one),
+      child: Wrap(
+        spacing: Space.four,
+        runSpacing: 2,
+        children: [
+          for (final (key, metric, ink) in [
+            ('inflow', bucket.inflow, context.shades.inflow),
+            ('outflow', bucket.outflow, context.shades.outflow),
+          ])
+            _Way(strings('cashFlow.direction.$key'), metric, ink: ink, isIn: key == 'inflow'),
+        ],
+      ),
+    );
+    // An inferred cost is kept out of the outflow and named where it belongs: beside it, never inside the figure.
+    // Until the first supposed payment the two chains agree, and a second figure says nothing.
+    final more = [
+      if (inferred != null && inferred.isAvailable && !(inferred.decimal?.isZero ?? false))
+        (strings('cashFlow.assumedOutflow'), inferred),
+      if (supposed != null && isSupposing && supposed.raw != bucket.closing.raw)
+        (strings('cashFlow.closingWithAssumptions'), supposed),
+    ];
+    if (more.isEmpty) {
+      return EntryRow(name: name, state: state, figure: Figure(bucket.closing), beneath: moved);
+    }
+
+    return FoldRow(
+      name: name,
+      state: state,
+      figure: Figure(bucket.closing),
+      beneath: moved,
+      isOpen: isOpen,
+      // Both lines are named as assumed, so neither figure is badged as an estimate besides.
+      within: (context) => SupposedFigures(
+        child: Column(
+          children: [
+            for (final (words, metric) in more) EntryRow(name: words, figure: Figure(metric)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// What came in or went out: a shape beside its colour, as every movement is.
+class _Way extends StatelessWidget {
+  const _Way(this.words, this.metric, {required this.ink, required this.isIn});
+
+  final String words;
+  final Metric metric;
+  final Color ink;
+  final bool isIn;
+
+  @override
+  Widget build(BuildContext context) {
+    final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
+
+    return MergeSemantics(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: Space.one,
+        children: [
+          ExcludeSemantics(
+            child: Text(
+              isIn ? '▲' : '▼',
+              style: quiet?.copyWith(fontSize: TypeStep.zero, color: ink),
+            ),
+          ),
+          Text(words, style: quiet),
+          Flexible(child: Figure(metric, style: quiet, marked: false)),
+        ],
+      ),
+    );
+  }
 }

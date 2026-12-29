@@ -6,7 +6,7 @@ With every dialog, sheet, filter, step, tab, file and state that `docs/design/co
 
 What to watch:
 - The web of these pages is of the pieces `ds1` (presence) and `ds2` (the rest).
-- A market: may we, does it pay, what does it take, on one screen; the months of an entry are columns with the running total stepped over them, and no flow is drawn.
+- A market: may we, does it pay, what does it take, on one screen; the months of an entry are columns with the running total stepped over them.
 - The group: where the next dinar brings most, the companies on one scale, and what taking it from another costs.
 - What goes wrong leads with what is wrong now, since when and what it costs a day; the guardians that are quiet are one line.
 - A score says what it is made of, heavier parts longer; what nobody could measure leaves the scale and is said once.

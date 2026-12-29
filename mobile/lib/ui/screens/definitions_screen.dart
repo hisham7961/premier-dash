@@ -16,12 +16,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/strings.dart';
 import '../../models/definitions.dart';
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/field.dart' show FindField;
-import '../kit/head.dart';
-import '../kit/panes.dart';
+import '../kit/kit.dart';
 import '../widgets/metric_hint.dart';
-import '../widgets/primitives.dart';
+import '../widgets/primitives.dart' show ProseText, ScreenTitle;
 import '../widgets/states.dart';
 
 class DefinitionsScreen extends StatefulWidget {
@@ -46,121 +43,100 @@ class _DefinitionsScreenState extends State<DefinitionsScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final locale = strings.locale.languageCode;
-    final colors = PremierColors.of(context);
-
-    return Scaffold(
-      appBar: HeadBar(title: Text(strings('definitions.title'))),
+  Widget build(BuildContext context) => CenterLight(
+    HouseCenter.overview,
+    child: Scaffold(
+      appBar: HeadBar(title: ScreenTitle(Strings.of(context)('definitions.title'))),
       body: AsyncView<DefinitionsAnswer>(
         key: _view,
+        skeleton: const LeadShape(),
         load: widget.auth.analytics.definitionCatalogue,
-        builder: (context, answer, state) {
-          final matching = answer.definitions
-              .where((definition) => definition.matches(_query))
-              .toList();
+        builder: (context, answer, state) => _page(context, answer),
+      ),
+    ),
+  );
 
-          return RefreshIndicator(
-            onRefresh: () async => _view.currentState?.refresh(),
-            child: ListView(
-              padding: pageRoom(context),
-              children: [
-                Text(
-                  strings('definitions.intro'),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
+  Widget _page(BuildContext context, DefinitionsAnswer answer) {
+    final strings = Strings.of(context);
+    final locale = strings.locale.languageCode;
+    final matching = [
+      for (final one in answer.definitions)
+        if (one.matches(_query)) one,
+    ];
+
+    return PageBody(
+      hasSides: true,
+      pieces: [
+        Sides([
+          // The reader came for one figure: the way to find it leads.
+          Aside(
+            Tile(
+              rank: Rank.lead,
+              title: strings.plural('definitions.count', matching.length, {
+                'n': '${matching.length}',
+              }),
+              child: Builder(
+                builder: (context) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.three,
+                  children: [
+                    FindField(
+                      says: strings('app.search'),
+                      controller: _search,
+                      ground: Ground.raised(context),
+                      // The catalogue arrives whole in one answer, so it is narrowed as the reader types.
+                      onChanged: (value) => setState(() => _query = value),
+                    ),
+                    ProseText(
+                      strings('definitions.intro'),
+                      style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+                    ),
+                    if (answer.noteIn(locale) case final note?)
+                      ProseText(
+                        note,
+                        style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+                      ),
+                  ],
                 ),
-                const SizedBox(height: 12),
-                FindField(
-                  says: strings('app.search'),
-                  controller: _search,
-                  // The catalogue arrives whole in one answer, so it is narrowed as the reader types.
-                  onChanged: (value) => setState(() => _query = value),
-                ),
-                const SizedBox(height: 6),
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Text(
-                    strings.plural('definitions.count', matching.length, {
-                      'n': '${matching.length}',
-                    }),
-                    style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(fontSize: TypeStep.zero, color: colors.subtle),
-                  ),
-                ),
-                if (matching.isEmpty)
-                  StateBlock(
-                    state: LoadState.empty,
+              ),
+            ),
+          ),
+          Tile(
+            child: matching.isEmpty
+                ? Blank(
                     title: strings('definitions.noMatch'),
                     body: _query.isEmpty ? null : strings('definitions.noMatchBody'),
+                    sign: Signs.search,
                   )
-                else
-                  for (final definition in matching)
-                    _DefinitionCard(definition: definition, locale: locale),
-                if (answer.noteIn(locale) case final note?)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Text(
-                      note,
-                      textDirection: directionOf(note),
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(fontSize: TypeStep.zero, color: colors.subtle),
-                    ),
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final one in matching)
+                        FoldRow(
+                          key: ValueKey(one.key),
+                          name: one.titleIn(locale),
+                          within: (context) => Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              // The same body the hint sheet shows beside the figure itself, so the index and the sheet
+                              // cannot explain one figure in two ways.
+                              MetricDefinitionBody(definition: one, locale: locale),
+                              // What an export's column or an answer of the interface calls it.
+                              Text(
+                                one.key,
+                                textDirection: TextDirection.ltr,
+                                style: context.type.bodySmall?.copyWith(
+                                  color: context.shades.text3,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
                   ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-/// One figure, explained.
-///
-/// Collapsed to its name and identifier until it is opened. Twenty-odd entries each with six
-/// paragraphs is a wall nobody reads; the reader came looking for one figure, and the search
-/// above plus a closed card is how they find it.
-class _DefinitionCard extends StatelessWidget {
-  const _DefinitionCard({required this.definition, required this.locale});
-
-  final KpiDefinition definition;
-  final String locale;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = PremierColors.of(context);
-    final title = definition.titleIn(locale);
-
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      child: ExpansionTile(
-        shape: const Border(),
-        collapsedShape: const Border(),
-        // Stretched, not centred. An ExpansionTile centres its children by default, which
-        // left the long fields looking aligned — they fill the width anyway — and set the
-        // two short ones, "Date basis" and its one-line answer, adrift in the middle.
-        expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-        tilePadding: const EdgeInsets.symmetric(horizontal: 14),
-        childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
-        title: Text(
-          title,
-          textDirection: directionOf(title),
-          style: Theme.of(context).textTheme.titleSmall,
-        ),
-        subtitle: Text(
-          // The identifier, which is what an export column or an API answer calls this
-          // figure. Always left to right: it is code, not prose.
-          definition.key,
-          textDirection: TextDirection.ltr,
-          style: Theme.of(context).textTheme.bodySmall
-              ?.copyWith(fontSize: TypeStep.zero, color: colors.subtle),
-        ),
-        // The same body the hint sheet shows beside the figure itself. One rendering of one
-        // entry, so the index and the sheet cannot drift into explaining the same figure
-        // differently.
-        children: [MetricDefinitionBody(definition: definition, locale: locale)],
-      ),
+          ),
+        ]),
+      ],
     );
   }
 }

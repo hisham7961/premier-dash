@@ -26,6 +26,7 @@ class SubjectHead extends StatelessWidget {
     this.about,
     this.figure,
     this.reading,
+    this.drawing,
     this.lead,
   });
 
@@ -45,6 +46,9 @@ class SubjectHead extends StatelessWidget {
   /// leads; what the figure means is read beneath it and is never the heading
   /// (`docs/design/SYSTEM.md`, 28 December).
   final String? reading;
+
+  /// What the figure is made of, drawn: the part of an invoice that is open, the days of an agreement.
+  final Widget? drawing;
 
   /// A face, a letter, a picture.
   final Widget? lead;
@@ -108,6 +112,11 @@ class SubjectHead extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: Space.one),
             child: Text(said, style: quiet),
+          ),
+        if (drawing case final own?)
+          Padding(
+            padding: const EdgeInsets.only(top: Space.three),
+            child: Builder(builder: (context) => own),
           ),
       ],
     );

@@ -11,6 +11,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/consolidation.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../kit/kit.dart' show toast;
 import '../legal/act_sheet.dart';
 import '../legal/form_asks.dart' show pickAsk, picked, sheetOf, today;
 import '../legal/market_pieces.dart' show openAndReturn;
@@ -51,7 +52,7 @@ class AskForReport extends StatelessWidget {
 
 /// Takes whoever asked for a report to its page.
 Future<void> showAsked(BuildContext context, GroupDesk desk, Json report) {
-  sayDone(context, Strings.of(context)('consolidation.ask.said'));
+  toast(context, Strings.of(context)('consolidation.ask.said'));
 
   return openAndReturn(context, GroupReportScreen(desk: desk, report: idOf(report['id'])));
 }

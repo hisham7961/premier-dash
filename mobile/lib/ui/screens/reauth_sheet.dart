@@ -45,9 +45,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
 import '../../l10n/strings.dart';
-import '../../theme/app_theme.dart';
-import '../kit/signs.dart';
-import '../kit/sheet.dart' show openBareSheet;
+import '../kit/kit.dart';
+import '../widgets/primitives.dart' show ProseText;
 
 /// Shows the prompt and reports whether the window reopened.
 ///
@@ -190,154 +189,125 @@ class _ReauthSheetState extends State<ReauthSheet> {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
     final minutes = widget.windowMinutes;
 
-    return Padding(
-      // The keyboard's own inset, so the submit button is reachable with the keyboard up.
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+    return AboveKeys(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(18, Space.five, 18, Space.two),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Icon(Signs.lock, size: 20, color: colors.warning),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      strings('reauth.title'),
-                      style: Theme.of(context).textTheme.titleMedium,
+                  Text(strings('reauth.title'), style: context.type.titleLarge),
+                  const SizedBox(height: Space.two),
+                  ProseText(
+                    strings(widget.strong ? 'reauth.whyEachTime' : 'reauth.why'),
+                    style: context.type.bodyMedium,
+                  ),
+                  if (widget.strong || minutes != null) ...[
+                    const SizedBox(height: Space.one),
+                    ProseText(
+                      widget.strong
+                          ? strings('reauth.oneAct')
+                          : strings.plural('reauth.window', minutes ?? 0),
+                      style: context.type.bodySmall?.copyWith(color: context.shades.text2),
                     ),
+                  ],
+                  if (_failure case final why?) ...[
+                    const SizedBox(height: Space.three),
+                    Semantics(
+                      liveRegion: true,
+                      child: StateLine([Caution(title: why, news: News.critical, isGrave: true)]),
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: _password,
+                    focusNode: _passwordFocus,
+                    obscureText: true,
+                    autofillHints: const [AutofillHints.password],
+                    textInputAction: widget.twoFactorEnabled
+                        ? TextInputAction.next
+                        : TextInputAction.done,
+                    decoration: InputDecoration(
+                      labelText: strings('reauth.password'),
+                      errorText: _fieldError('password'),
+                    ),
+                    onSubmitted: (_) => widget.twoFactorEnabled ? null : _submit(),
                   ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Text(
-                strings(widget.strong ? 'reauth.whyEachTime' : 'reauth.why'),
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-              if (widget.strong || minutes != null) ...[
-                const SizedBox(height: 6),
-                Text(
-                  widget.strong
-                      ? strings('reauth.oneAct')
-                      : strings.plural('reauth.window', minutes ?? 0),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-                ),
-              ],
-              if (_failure != null) ...[
-                const SizedBox(height: 14),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: colors.negative.withValues(alpha: 0.10),
-                    borderRadius: BorderRadius.circular(Corner.inner),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(Signs.alert, size: 18, color: colors.negative),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          _failure!,
-                          style: TextStyle(
-                            color: colors.negative,
-                            fontSize: TypeStep.one,
-                            fontWeight: FontWeight.w500,
-                          ),
+                  if (widget.twoFactorEnabled) ...[
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: _code,
+                      keyboardType: _useRecovery ? TextInputType.text : TextInputType.number,
+                      textInputAction: TextInputAction.done,
+                      decoration: InputDecoration(
+                        labelText: _useRecovery
+                            ? strings('reauth.recoveryCode')
+                            : strings('reauth.code'),
+                        helperText: _useRecovery
+                            ? strings('reauth.recoveryHint')
+                            : strings('reauth.codeHint'),
+                        helperMaxLines: 3,
+                        errorMaxLines: 3,
+                        // Both names, because the server validates whichever field was sent and
+                        // a message under the wrong one would read as a second, mysterious fault.
+                        errorText: _fieldError(_useRecovery ? 'recovery_code' : 'code'),
+                      ),
+                      onSubmitted: (_) => _submit(),
+                    ),
+                    if (!widget.strong) ...[
+                      const SizedBox(height: 4),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Act(
+                          _useRecovery ? strings('reauth.useCode') : strings('reauth.useRecovery'),
+                          kind: ActKind.plain,
+                          onPressed: _busy
+                              ? null
+                              : () => setState(() {
+                                  _useRecovery = !_useRecovery;
+                                  _code.clear();
+                                  _fieldErrors = const {};
+                                }),
                         ),
                       ),
                     ],
-                  ),
-                ),
-              ],
-              const SizedBox(height: 16),
-              TextField(
-                controller: _password,
-                focusNode: _passwordFocus,
-                obscureText: true,
-                autofillHints: const [AutofillHints.password],
-                textInputAction: widget.twoFactorEnabled
-                    ? TextInputAction.next
-                    : TextInputAction.done,
-                decoration: InputDecoration(
-                  labelText: strings('reauth.password'),
-                  errorText: _fieldError('password'),
-                ),
-                onSubmitted: (_) => widget.twoFactorEnabled ? null : _submit(),
-              ),
-              if (widget.twoFactorEnabled) ...[
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _code,
-                  keyboardType: _useRecovery ? TextInputType.text : TextInputType.number,
-                  textInputAction: TextInputAction.done,
-                  decoration: InputDecoration(
-                    labelText: _useRecovery
-                        ? strings('reauth.recoveryCode')
-                        : strings('reauth.code'),
-                    helperText: _useRecovery
-                        ? strings('reauth.recoveryHint')
-                        : strings('reauth.codeHint'),
-                    helperMaxLines: 3,
-                    errorMaxLines: 3,
-                    // Both names, because the server validates whichever field was sent and
-                    // a message under the wrong one would read as a second, mysterious fault.
-                    errorText: _fieldError(_useRecovery ? 'recovery_code' : 'code'),
-                  ),
-                  onSubmitted: (_) => _submit(),
-                ),
-                if (!widget.strong) ...[
-                  const SizedBox(height: 4),
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: TextButton(
-                      onPressed: _busy
-                          ? null
-                          : () => setState(() {
-                              _useRecovery = !_useRecovery;
-                              _code.clear();
-                              _fieldErrors = const {};
-                            }),
-                      child: Text(
-                        _useRecovery ? strings('reauth.useCode') : strings('reauth.useRecovery'),
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-              const SizedBox(height: 18),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: _busy ? null : () => Navigator.of(context).pop(false),
-                      child: Text(strings('app.cancel')),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: FilledButton(
-                      onPressed: _busy ? null : _submit,
-                      child: _busy
-                          ? const SizedBox(
-                              height: 18,
-                              width: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : Text(strings('reauth.confirm')),
-                    ),
-                  ),
+                  ],
                 ],
               ),
-            ],
+            ),
           ),
-        ),
+          // Under the thumb, and over the keys while they are up.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, Space.two, 18, Space.four),
+            child: Row(
+              spacing: Space.two,
+              children: [
+                Act(
+                  strings('app.cancel'),
+                  kind: ActKind.plain,
+                  onPressed: _busy ? null : () => Navigator.of(context).pop(false),
+                ),
+                Expanded(
+                  child: Act(
+                    strings('reauth.confirm'),
+                    kind: ActKind.main,
+                    sign: Signs.lock,
+                    isWide: true,
+                    isUnderWay: _busy,
+                    onPressed: _submit,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

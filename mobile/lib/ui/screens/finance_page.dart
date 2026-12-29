@@ -16,6 +16,7 @@ import '../../models/planning.dart';
 import '../../models/segmentation.dart';
 import '../../state/app_state.dart';
 import '../kit/kit.dart';
+import '../widgets/analysis.dart' show AnalysisRanking;
 import '../widgets/ages.dart';
 import '../widgets/metric_hint.dart';
 import '../widgets/metrics.dart' show FreshnessBanners;
@@ -155,11 +156,61 @@ class _Earned extends StatelessWidget {
 
   Metric _of(String key) => Metric.from(earned[key]);
 
+  /// The steps the engine can take apart by the accounts of the books. Any other is explained.
+  static const _byAccount = {'ledger_revenue', 'operating_expenses', 'unclassified_expenses'};
+
+  /// The accounts a step of the way is made of, the largest first.
+  Future<void> _openAccounts(BuildContext context, String key) {
+    final strings = Strings.of(context);
+    final mayGive = key == 'unclassified_expenses' && auth.opensPage('account-kinds');
+
+    return openSheet<void>(
+      context,
+      title: strings('kpi.$key'),
+      about: Formats(strings.locale.languageCode).range(meta.start, meta.end),
+      acts: [
+        if (mayGive)
+          Act(
+            strings('accountKinds.give'),
+            kind: ActKind.main,
+            isWide: true,
+            onPressed: () {
+              Navigator.of(context).pop();
+              openPage<void>(context, AccountKindsScreen(auth: auth, filters: filters));
+            },
+          ),
+      ],
+      builder: (sheet) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [
+          Figure(_of(key), size: FigureSize.high),
+          AsyncSection<AnalysisResult>(
+            title: strings('finance.accounts'),
+            shape: Shape.rows(4),
+            load: () => auth.intelligence.query({
+              ...filters.analyticsQuery,
+              'metrics': [key],
+              'dimensions': ['account'],
+              'sort': key,
+              'direction': 'desc',
+              'limit': 100,
+            }),
+            builder: (context, found) => found.isEmpty
+                ? Blank(title: strings('metric.unavailable'), room: Room.row)
+                : AnalysisRanking(result: found, first: 12),
+          ),
+        ],
+      ),
+    );
+  }
+
   /// Nearly every company has no expense of a kind not known, and is shown no figure for it.
   bool get _hasUnknown => !(_of('unclassified_expenses').decimal?.isZero ?? true);
 
   /// The revenue the profit was worked out from is the one of the books.
-  List<Fall> _falls(Strings strings) {
+  List<Fall> _falls(BuildContext context) {
+    final strings = Strings.of(context);
     Fall? one(String key, FallKind kind, {bool isTaken = false}) {
       if (earned[key] == null) return null;
       final value = _of(key).isAvailable ? _of(key).decimal : null;
@@ -170,6 +221,9 @@ class _Earned extends StatelessWidget {
         kind: kind,
         hue: hueOfLine(key),
         about: _of(key).basisText(strings.isArabic, strings.or, strings('metric.estimate')),
+        onOpen: _byAccount.contains(key)
+            ? () => _openAccounts(context, key)
+            : explains(context, key),
       );
     }
 
@@ -204,7 +258,7 @@ class _Earned extends StatelessWidget {
     final strings = Strings.of(context);
     final net = _of('net_profit');
     final before = mapOf(data['comparison']);
-    final falls = _falls(strings);
+    final falls = _falls(context);
 
     return _gripping(
       context,

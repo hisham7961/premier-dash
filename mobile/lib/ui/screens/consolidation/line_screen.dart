@@ -12,15 +12,11 @@ import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
-import '../../widgets/choice_menu.dart';
-import '../../widgets/figures.dart';
-import '../../widgets/metrics.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import '../legal/act_sheet.dart' show formatsOf;
-import '../legal/compliance_pieces.dart' show RowTile;
 import '../legal/market_pieces.dart' show openAndReturn;
-import '../legal/paper_pieces.dart' show FoldedPart, RecordHead;
 import 'group_pieces.dart';
 import 'matches_screen.dart';
 import 'paper_screen.dart';
@@ -41,7 +37,6 @@ class GroupLineScreen extends StatelessWidget {
     regions: (context, desk) => [
       GroupRecord(
         load: () => desk.repository.partsOf(report, line, const {}),
-        rows: 6,
         regions: (context, answer) {
           final strings = Strings.of(context);
           final meta = mapOf(answer['meta']);
@@ -49,35 +44,44 @@ class GroupLineScreen extends StatelessWidget {
           final sides = sidesOf(whole);
 
           return [
-            RecordHead(
-              title: inLanguage(strings, whole['label'], whole['label_ar']) ?? '',
-              lines: [ofReport(context, meta['report'])],
-            ),
-            LeadFigure(
-              label: asCell(strings, whole['section']),
+            GroupLead(
+              name: inLanguage(strings, whole['label'], whole['label_ar']) ?? '',
+              about: together(strings, [
+                asCell(strings, whole['section']),
+                ofReport(context, meta['report']),
+              ]),
               metric: Metric.from(whole['amount']),
-              scope: [
-                for (final (side, metric) in sides)
-                  AmountRow(strings('consolidation.statement.$side'), metric),
-              ],
+              under: [if (sides.isNotEmpty) _madeOf(strings, sides)],
             ),
-            if (saidOf(Strings.of(context), mapOf(answer['meta'])['entries_need']) case final why?)
-              SectionCard(
-                title: Strings.of(context)('consolidation.line.entriesClosed'),
-                child: ProseText(why, style: Theme.of(context).textTheme.bodySmall),
-              ),
-            _Parts(desk, report: report, line: line, first: answer),
+            if (saidOf(strings, meta['entries_need']) case final why?)
+              StateLine([
+                Caution(
+                  title: strings('consolidation.line.entriesClosed'),
+                  body: why,
+                  news: News.calm,
+                  sign: Signs.lock,
+                ),
+              ], inFull: true),
+            Aside(_Parts(desk, report: report, line: line, first: answer)),
           ];
         },
       ),
     ],
   );
+
+  /// The companies, what was taken out between them and what the group entered, against each other.
+  static Widget _madeOf(Strings strings, List<(String, Metric)> sides) {
+    final first = sides.first.$2;
+
+    return Bars([
+      for (final (side, metric) in sides)
+        Bar(strings('consolidation.statement.$side'), metric.decimal),
+    ], measure: Measure(currency: first.currency, decimals: first.displayDecimals));
+  }
 }
 
 /// A handful of parts is read faster than it is narrowed.
 const _worthNarrowing = 6;
-
-const _sides = ['companies', 'eliminations', 'adjustments'];
 
 class _Parts extends StatefulWidget {
   const _Parts(this.desk, {required this.report, required this.line, required this.first});
@@ -112,35 +116,44 @@ class _PartsState extends State<_Parts> {
     final line = mapOf(mapOf(widget.first['meta'])['line']);
     final count = countOf(line['part_count']);
 
+    final companies = companyChoices(strings, widget.desk.companies);
+    final chosen = [
+      for (final (id, name, _) in companies)
+        if (id == _company) name,
+    ].firstOrNull;
+
     return AsyncSection<Json>(
       key: ValueKey((_company, _side)),
       initial: _isWhole ? widget.first : null,
       load: _ask,
-      rows: 4,
+      shape: Shape.rows(4),
       builder: (context, answer) => PagedCard(
         title: strings.plural('consolidation.line.parts', count),
         head: [
-          if (count > _worthNarrowing) ...[
-            ChoiceMenu<String?>(
-              label: word('company'),
-              value: _company,
-              choices: [
-                (null, word('everyCompany')),
-                for (final (id, name, _) in companyChoices(strings, widget.desk.companies))
-                  (id, name),
-              ],
-              onChanged: (company) => setState(() => _company = company),
+          if (count > _worthNarrowing)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.two),
+              child: ScopeLine([
+                ScopePick(
+                  label: word('company'),
+                  value: chosen ?? word('everyCompany'),
+                  onTap: () => _choose<String?>(word('company'), _company, [
+                    (null, word('everyCompany')),
+                    for (final (id, name, _) in companies) (id, name),
+                  ], (company) => _company = company),
+                ),
+                ScopePick(
+                  label: word('side'),
+                  value: _side == null
+                      ? word('everySide')
+                      : strings('consolidation.statement.$_side'),
+                  onTap: () => _choose<String?>(word('side'), _side, [
+                    (null, word('everySide')),
+                    for (final side in madeOf) (side, strings('consolidation.statement.$side')),
+                  ], (side) => _side = side),
+                ),
+              ]),
             ),
-            ChoiceMenu<String?>(
-              label: word('side'),
-              value: _side,
-              choices: [
-                (null, word('everySide')),
-                for (final side in _sides) (side, strings('consolidation.statement.$side')),
-              ],
-              onChanged: (side) => setState(() => _side = side),
-            ),
-          ],
         ],
         first: answer,
         page: _ask,
@@ -151,18 +164,29 @@ class _PartsState extends State<_Parts> {
           period: mapOf(mapOf(mapOf(widget.first['meta'])['report'])['period']),
         ),
         empty: word('none'),
-        // Their sum stands under them where every one of them is there.
-        foot: _isWhole && countOf(mapOf(answer['meta'])['last_page']) == 1
-            ? Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-                child: FigureRow(
-                  start: Text(word('total'), style: Theme.of(context).textTheme.titleMedium),
-                  end: MetricText(Metric.from(line['amount']), strong: true),
-                ),
-              )
-            : null,
       ),
     );
+  }
+
+  Future<void> _choose<T>(
+    String title,
+    T value,
+    List<(T, String)> choices,
+    void Function(T chosen) take,
+  ) async {
+    final chosen = await openSheet<(T,)>(
+      context,
+      title: title,
+      fits: true,
+      builder: (sheet) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (one, words) in choices)
+            ChoiceRow(words, isChosen: one == value, onTap: () => Navigator.of(sheet).pop((one,))),
+        ],
+      ),
+    );
+    if (chosen != null && mounted) setState(() => take(chosen.$1));
   }
 }
 
@@ -227,55 +251,76 @@ class _Part extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
     String word(String key) => strings('consolidation.line.$key');
 
     final account = mapOrNull(part['account']);
     final (rate, basis, share) = (part['rate'], part['basis'], part['share']);
     final steps = rowsOf(part['steps']);
     final behind = _behind();
-
-    Widget fact(String label, String value) => FigureRow(
-      start: Text(word(label), style: small),
-      end: ProseText(value, style: small),
-    );
     // Taken whole and in the currency of the report, it is the amount beside its name already.
     final isPlain =
         basis == null && (share == null || Decimal.tryParse(share)?.toString() == '100');
+    final isWalked = steps.length > 1 || steps.any((step) => step['of'] != null);
 
-    return RowTile(
-      title: account == null ? said(strings, part['kind']) : accountIn(account),
-      figure: MetricText(Metric.from(part['amount']), strong: true),
-      lines: [
-        together(strings, [
-          if (part['company'] case final company?) companyIn(strings, company),
-          if (codeOf(part['side']) != 'companies') said(strings, part['side']),
-          if (account != null && codeOf(part['kind']) != 'account') said(strings, part['kind']),
-          ?_days(context),
-        ]),
-      ],
-      onTap: behind == null ? null : () => openAndReturn(context, behind),
-      children: [
-        if (!isPlain) ...[
-          if (part['local'] case final local?)
-            AmountRow(word('local'), Metric.from(local), small: true),
-          if (basis != null)
-            fact('rate', together(strings, [if (rate != null) rateIn(rate), said(strings, basis)])),
-          if (share != null) fact('share', percentIn(share)),
-        ],
-        if (steps.length > 1 || steps.any((step) => step['of'] != null))
-          FoldedPart(
-            title: word('how'),
-            inset: 0,
-            children: [
-              for (final step in steps)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: ProseText(_stepSaid(strings, step), style: small),
+    final name = account == null ? said(strings, part['kind']) : accountIn(account);
+    final about = together(strings, [
+      if (part['company'] case final company?) companyIn(strings, company),
+      if (codeOf(part['side']) != 'companies') said(strings, part['side']),
+      if (account != null && codeOf(part['kind']) != 'account') said(strings, part['kind']),
+      ?_days(context),
+    ]);
+    final figure = Figure(
+      Metric.from(part['amount']),
+      marked: false,
+      style: context.type.titleSmall,
+    );
+    VoidCallback? open;
+    if (behind != null) open = () => openAndReturn(context, behind);
+    if (isPlain && !isWalked) {
+      return EntryRow(
+        name: name,
+        about: about,
+        figure: figure,
+        goesOn: behind != null,
+        onTap: open,
+      );
+    }
+
+    // Translated, or taken at a share: what it was before opens under it, with the way to its entries.
+    return FoldRow(
+      name: name,
+      about: about,
+      figure: figure,
+      within: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [
+          if (!isPlain)
+            Pairs([
+              if (part['local'] case final local?)
+                (
+                  word('local'),
+                  Figure(Metric.from(local), marked: false, style: context.type.titleSmall),
                 ),
-            ],
-          ),
-      ],
+              if (basis != null)
+                (
+                  word('rate'),
+                  together(strings, [if (rate != null) rateIn(rate), said(strings, basis)]),
+                ),
+              if (share != null) (word('share'), percentIn(share)),
+            ]),
+          if (isWalked) ...[
+            Text(word('how'), style: context.type.labelLarge),
+            for (final step in steps)
+              ProseText(_stepSaid(strings, step), style: context.type.bodySmall),
+          ],
+          if (open != null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Act(word('behind'), after: Signs.onward, onPressed: open),
+            ),
+        ],
+      ),
     );
   }
 }

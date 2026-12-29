@@ -4,6 +4,8 @@
 # same place it leaves open and says so (exit 3): put it right by hand, `git add` it, and run it again with --on.
 set -uo pipefail
 S=/tmp/premier-v4; cd $S/wt/design || exit 1
+# One joins at a time; proof.sh holds the lock already when it comes here.
+[ -n "${HELD:-}" ] || { exec 9> $S/tmp/design.lock; flock -w 540 9 || { echo 'others are joining'; exit 75; }; }
 GENERATED='^(docs/design/coverage/(web|phone|parts|borrowed|unreached)\.md|docs/design/coverage/register\.json|backend/resources/js/i18n/locale-keys\.json)$'
 finish() {
   local open; open=$(git diff --name-only --diff-filter=U)

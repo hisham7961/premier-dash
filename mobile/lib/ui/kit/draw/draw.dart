@@ -4,6 +4,7 @@ library;
 export 'bars.dart';
 export 'bodies.dart';
 export 'brand.dart';
+export 'carry.dart';
 export 'columns.dart';
 export 'drawing.dart';
 export 'falls.dart';

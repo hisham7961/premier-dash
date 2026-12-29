@@ -12,12 +12,11 @@ import '../../../core/api_client.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
-import '../../kit/panes.dart';
-import '../../widgets/metrics.dart';
-import '../../widgets/primitives.dart';
+import '../../kit/kit.dart';
+import '../../widgets/primitives.dart' show ProseText, written;
+import '../../widgets/supposed_figures.dart';
 import 'act_sheet.dart';
 import 'expansion_words.dart' show dayOf, wordsOf;
-import 'paper_pieces.dart';
 import 'scenario_words.dart' show sayOnce;
 
 class ScenarioPayments extends StatelessWidget {
@@ -46,7 +45,6 @@ class ScenarioPayments extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
     final items = [
       ...rowsOf(supposed['items']),
       for (final part in rowsOf(supposed['left_out']))
@@ -82,44 +80,51 @@ class ScenarioPayments extends StatelessWidget {
     ];
 
     return SupposedFigures(
-      child: Panel(
+      child: Tile(
         title: written('${supposed['name']}'),
-        note: strings('cashFlow.supposed.subtitle'),
-        rows: [
-          PanelRow(
-            children: [
-              if (inWindow.isNotEmpty)
-                FigureRow(
-                  start: Text(
-                    strings('cashFlow.supposed.total'),
-                    style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
-                  ),
-                  end: MetricText(Metric.from(supposed['expected_out']), strong: true),
+        about: strings('cashFlow.supposed.subtitle'),
+        matter: (hues) => hues.sky,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (inWindow.isNotEmpty)
+              EntryRow(
+                name: strings('cashFlow.supposed.total'),
+                figure: Figure(Metric.from(supposed['expected_out']), size: FigureSize.head),
+              ),
+            for (final sentence in said) ProseText(sentence, style: context.type.bodySmall),
+            // Whoever comes here comes from the scenario, which lists them, for the balances below.
+            if (items.isNotEmpty)
+              FoldRow(
+                name: strings('legal.scenario.costs'),
+                about: inWindow.length == items.length
+                    ? null
+                    : strings('cashFlow.supposed.countedOf', {
+                        'counted': '${inWindow.length}',
+                        'all': '${items.length}',
+                      }),
+                within: (context) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.two,
+                  children: [
+                    ShortList([
+                      for (final one in items) _Payment(one, what: what(one), isApart: isApart),
+                    ]),
+                    for (final note in notes) ProseText(note, style: context.type.bodySmall),
+                  ],
                 ),
-              for (final sentence in said) ProseText(sentence, style: theme.textTheme.bodySmall),
-            ],
-          ),
-          // Whoever comes here comes from the scenario, which lists them, for the balances below.
-          if (items.isNotEmpty)
-            FoldedPart(
-              title: strings('legal.scenario.costs'),
-              said: inWindow.length == items.length
-                  ? null
-                  : strings('cashFlow.supposed.countedOf', {
-                      'counted': '${inWindow.length}',
-                      'all': '${items.length}',
-                    }),
-              children: [
-                for (final one in items) _Payment(one, what: what(one), isApart: isApart),
-                for (final note in notes)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: ProseText(note, style: theme.textTheme.bodySmall),
-                  ),
-              ],
+              ),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Act(
+                strings('cashFlow.supposed.leave'),
+                kind: ActKind.plain,
+                sign: Signs.close,
+                onPressed: onLeave,
+              ),
             ),
-        ],
-        foot: LinkText(strings('cashFlow.supposed.leave'), onTap: onLeave),
+          ],
+        ),
       ),
     );
   }
@@ -130,49 +135,45 @@ class _Payment extends StatelessWidget {
 
   final Json one;
   final String what;
+
+  /// Whether what is supposed and what is counted are two figures.
   final bool isApart;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
     final day = {'date': dayOf(strings, one['on'])};
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 3,
-        children: [
-          FigureRow(
-            start: Text(written(what), style: theme.textTheme.bodyLarge),
-            end: MetricText(Metric.from(one['amount'])),
-          ),
-          Text(switch (one['placement']) {
-            _ when one['on'] == null => strings('legal.scenario.noDate'),
-            'beyond_the_horizon' => strings('cashFlow.supposed.after', day),
-            'before_the_statement_begins' => strings('cashFlow.supposed.before', day),
-            _ when one['every'] != null => strings('cashFlow.supposed.every.${one['every']}', {
-              ...day,
-              'times': strings.plural(
-                'cashFlow.supposed.times',
-                (one['times'] as num?)?.toInt() ?? 0,
-              ),
-            }),
-            _ => day['date']!,
-          }, style: theme.textTheme.bodySmall),
-          if (isApart)
-            FigureRow(
-              start: Text(strings('cashFlow.supposed.counted'), style: theme.textTheme.bodyMedium),
-              end: ScenarioPayments._counts(one)
-                  ? MetricText(Metric.from(one['counted']))
-                  : Text(
-                      strings('cashFlow.supposed.notCounted'),
-                      style: theme.textTheme.bodyMedium,
-                    ),
+    return EntryRow(
+      name: written(what),
+      about: switch (one['placement']) {
+        _ when one['on'] == null => strings('legal.scenario.noDate'),
+        'beyond_the_horizon' => strings('cashFlow.supposed.after', day),
+        'before_the_statement_begins' => strings('cashFlow.supposed.before', day),
+        _ when one['every'] != null => strings('cashFlow.supposed.every.${one['every']}', {
+          ...day,
+          'times': strings.plural('cashFlow.supposed.times', (one['times'] as num?)?.toInt() ?? 0),
+        }),
+        _ => day['date']!,
+      },
+      figure: Figure(Metric.from(one['amount'])),
+      beneath: !isApart
+          ? null
+          : Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: Space.three,
+              children: ScenarioPayments._counts(one)
+                  ? [
+                      Text(strings('cashFlow.supposed.counted'), style: context.type.bodySmall),
+                      Figure(Metric.from(one['counted']), size: FigureSize.dense),
+                    ]
+                  : [
+                      Text(
+                        strings('cashFlow.supposed.notCounted'),
+                        style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+                      ),
+                    ],
             ),
-        ],
-      ),
     );
   }
 }
@@ -189,16 +190,27 @@ class ScenarioNotLaidIn extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    return ListView(
-      padding: pageRoom(context),
-      children: [
-        NoteBox(
-          tone: Urgency.warning,
+    return PageBody(
+      pieces: [
+        Tile(
           title: strings('cashFlow.supposed.cannot'),
-          lines: cause.status == 404
-              ? [strings('cashFlow.supposed.gone')]
-              : refusalsOf(strings, cause),
-          action: LinkText(strings('cashFlow.supposed.without'), onTap: onLeave),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.three,
+            children: [
+              for (final line
+                  in cause.status == 404
+                      ? [strings('cashFlow.supposed.gone')]
+                      : refusalsOf(strings, cause))
+                ProseText(line, style: context.type.bodyMedium),
+              Act(
+                strings('cashFlow.supposed.without'),
+                kind: ActKind.main,
+                isWide: true,
+                onPressed: onLeave,
+              ),
+            ],
+          ),
         ),
       ],
     );

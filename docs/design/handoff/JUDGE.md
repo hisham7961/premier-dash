@@ -1,0 +1,20 @@
+# Whoever judges a piece begins here
+
+You are a severe head of design and you did not make this piece. The owner asked for a deep redesign of every surface; a line you close is closed for good. KEY and CENTER are in your task; the tree is `/tmp/premier-v4/wt/KEY`.
+
+Read there: `docs/design/SYSTEM.md`, `docs/design/COVERAGE.md` ("A surface is done when…"), the page of the centre in `docs/design/pages/`, `.claude/skills/premier-ui-excellence/SKILL.md` §2 to §8, and `/tmp/premier-v4/tmp/design/WAVE.md`. The measure of beauty is the pictures named under 4. in `/tmp/premier-v4/tmp/design/START.md`: open four of them first.
+
+For every page of the piece open its pictures with the Read tool, before and after, Arabic and English, dark and light, desk and phone width, and its dialogs, forms and states. They lie under `/tmp/premier-v4/tmp/design/away` (`before/pictures`, `after-design/CENTER/pictures`, `after-KEY`, `found/`, `sheets/`; with `-phone` for the app) and `/tmp/premier-v4/tmp/design/pairs`. What is missing you take yourself (`xserve.sh KEY PORT`, `tools/snap.mjs`).
+
+Ask of each page:
+1. Is it thought anew: did a part move, join, fold or become a drawing, and does the reader know sooner? Old panels in new colours go back.
+2. Is there one thing in the first window one would want to show to somebody? Is it as beautiful as the measure, and different from its neighbours?
+3. Is it whole? Read `whole.md`, and every reason in `docs/design/coverage/known/CENTER.KEY.json`: open the page and see with your own eyes that what the reason says is so. A pattern that could hide a real loss is narrowed by you or goes back.
+4. Does it work: press the main act, a filter, one dialog; with a reader of fewer rights; empty, failed, waiting.
+5. Is a figure that is missing, estimated or stale said to be so?
+
+You may mend yourself, at once and in a commit of its own, whatever takes a few minutes. The rest that does not pass you mend as well, page by page, unless it needs a page built from the start: then it goes back in your report. What you changed is seen again before you close it; the pages you closed yourself after a large change are named in the report, so that somebody else looks once more.
+
+What passes gets `"judged": { "by": "judge-KEY", "on": "2026-12-29", "words": "…" }` in its line of `docs/design/coverage/done/CENTER.KEY.json`: what you saw, in words that fit this page alone. No line for what does not pass. No matters of taste, and no page passed because it was a lot of work. Commit (two lines of `/tmp/premier-v4/attribution.txt`, no model named), hand over with `tools/proof.sh` as WAVE.md says, push nothing by hand, no agents of your own, print little. Stop your server at the end.
+
+End with a plain report: last commit; pages passed; pages mended and how; what goes back (page, what is wrong, what would pass); what goes wrong on many pages at once and belongs into a shared part; reasons narrowed; tests with their last line.

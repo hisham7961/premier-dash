@@ -400,8 +400,9 @@ void main() {
 
       expect(find.text('3 checks ran'), findsOneWidget);
       expect(find.text('Not checked'), findsOneWidget);
-      expect(find.text('Your role does not open the figures this check reads.'), findsWidgets);
-      expect(find.text('Receivables'), findsOneWidget);
+      // Every one of them is named, and the reason they share is said once.
+      expect(find.text('Your role does not open the figures this check reads.'), findsOneWidget);
+      expect(find.textContaining('Receivables'), findsOneWidget);
     });
 
     testWidgets('Arabic reads the server\'s Arabic, not an English fallback', (tester) async {

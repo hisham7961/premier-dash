@@ -9,11 +9,10 @@ import '../../../l10n/strings.dart';
 import '../../../models/consolidation.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../legal/act_sheet.dart';
-import '../legal/compliance_pieces.dart' show RowsCard;
-import '../legal/paper_pieces.dart' show PanelRow, RecordAct;
+import '../legal/paper_pieces.dart' show RecordAct;
 import 'group_pieces.dart';
 
 class GroupContacts extends StatelessWidget {
@@ -32,7 +31,6 @@ class GroupContacts extends StatelessWidget {
     return GroupRecord(
       load: load,
       none: strings('consolidation.matches.states.contacts'),
-      rows: 4,
       regions: (context, answer) {
         final all = rowsOf(answer['data']);
         List<Widget> rows({required bool open}) => [
@@ -42,13 +40,13 @@ class GroupContacts extends StatelessWidget {
         final settled = rows(open: false);
 
         return [
-          RowsCard(
+          GroupRows(
             title: word('open'),
-            note: word('body'),
+            about: word('body'),
             rows: rows(open: true),
             empty: word('noneOpen'),
           ),
-          if (settled.isNotEmpty) RowsCard(title: word('settled'), rows: settled),
+          if (settled.isNotEmpty) GroupRows(title: word('settled'), rows: settled, empty: ''),
         ];
       },
     );
@@ -71,7 +69,6 @@ class _Contact extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
-    final theme = Theme.of(context).textTheme;
     String word(String key, [Map<String, Object?>? args]) =>
         strings('consolidation.contacts.$key', args);
     List<String> names(Object? companies) => [
@@ -87,55 +84,69 @@ class _Contact extends StatelessWidget {
     final before = mapOrNull(contact['settled']);
     final note = before?['note'];
 
-    return PanelRow(
-      children: [
-        ProseText(name, style: theme.titleMedium?.copyWith(fontSize: TypeStep.two)),
-        for (final line in [
-          if (books.isNotEmpty) word('inBooks', {'companies': formats.list(books)}),
-          if (_isOpen && mayBe.isNotEmpty) word('mayBe', {'companies': formats.choice(mayBe)}),
-          if (_isOpen && signs.isNotEmpty) word('signs', {'signs': formats.list(signs)}),
-          if (before != null) ...[
-            if (_isOpen) word('saidBefore'),
-            if (mapOrNull(before['is']) case final company?)
-              word('is', {'company': named(company['name'])})
-            else
-              word('isNone'),
-            word('saidBy', {
-              'name': named(before['by']),
-              'on': isolated(formats.date('${before['at']}')),
-            }),
-          ],
-        ])
-          ProseText(line, style: theme.bodySmall),
-        if (note != null) ProseText(isolated('$note'), style: theme.bodySmall),
-        if (desk.prepares)
-          GroupActs([
-            RecordAct.asking(
-              _isOpen ? word('settle') : strings('app.edit'),
-              () => FormSheet(
-                title: word('settleTitle', {'name': name}),
-                body: word('settleBody'),
-                action: strings('app.save'),
-                asks: (_) => [
-                  FormAsk.choice('company', word('company'), _choices(strings), required: true),
-                  FormAsk.words('note', word('note'), lines: 3, required: true),
-                ],
-                send: (answers) async {
-                  await desk.repository.settleContact(
-                    idOf(contact['id']),
-                    company: answers['company'] == _none ? null : idOf(answers['company']),
-                    note: '${answers['note']}'.trim(),
-                  );
+    return FoldRow(
+      name: name,
+      about: before == null || _isOpen
+          ? mayBe.isEmpty
+                ? null
+                : word('mayBe', {'companies': formats.choice(mayBe)})
+          : _said(before, word),
+      isOpen: _isOpen,
+      within: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          for (final line in [
+            if (books.isNotEmpty) word('inBooks', {'companies': formats.list(books)}),
+            if (_isOpen && signs.isNotEmpty) word('signs', {'signs': formats.list(signs)}),
+            if (before != null) ...[
+              if (_isOpen) '${word('saidBefore')} ${_said(before, word)}',
+              word('saidBy', {
+                'name': named(before['by']),
+                'on': isolated(formats.date('${before['at']}')),
+              }),
+            ],
+          ])
+            ProseText(line, style: context.type.bodySmall),
+          if (note != null) ProseText(isolated('$note'), style: context.type.bodySmall),
+          if (desk.prepares)
+            GroupActs([
+              RecordAct.asking(
+                _isOpen ? word('settle') : strings('app.edit'),
+                () => FormSheet(
+                  title: word('settleTitle', {'name': name}),
+                  body: word('settleBody'),
+                  action: strings('app.save'),
+                  asks: (_) => [
+                    FormAsk.choice('company', word('company'), _choices(strings), required: true),
+                    FormAsk.words('note', word('note'), lines: 3, required: true),
+                  ],
+                  send: (answers) async {
+                    await desk.repository.settleContact(
+                      idOf(contact['id']),
+                      company: answers['company'] == _none ? null : idOf(answers['company']),
+                      note: '${answers['note']}'.trim(),
+                    );
 
-                  return word('saved');
-                },
+                    return word('saved');
+                  },
+                ),
+                quiet: !_isOpen,
               ),
-              quiet: !_isOpen,
-            ),
-          ]),
-      ],
+            ]),
+        ],
+      ),
     );
   }
+
+  /// Which company it was said to be, or that it is none of them.
+  static String _said(
+    Json before,
+    String Function(String key, [Map<String, Object?>? args]) word,
+  ) => switch (mapOrNull(before['is'])) {
+    final company? => word('is', {'company': named(company['name'])}),
+    null => word('isNone'),
+  };
 
   /// The companies it may be come first, and the rest of the group after them.
   List<Named> _choices(Strings strings) {

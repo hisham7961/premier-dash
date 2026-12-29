@@ -9,6 +9,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/formats.dart';
+import '../../core/money.dart';
 import '../../l10n/strings.dart';
 import '../../models/json.dart';
 import '../../models/papers.dart';
@@ -16,14 +17,14 @@ import '../../models/planning.dart';
 import '../../models/records.dart' show Company;
 import '../../state/app_state.dart';
 import '../widgets/company_chip.dart';
-import '../widgets/primitives.dart';
+import '../kit/kit.dart';
+import '../widgets/primitives.dart' show ProseText, isolated;
 import '../widgets/states.dart';
 import 'legal/act_sheet.dart';
 import 'legal/form_asks.dart' show amountAsk, amountOf;
 import 'legal/market_pieces.dart' show Rights;
 import 'legal/paper_pieces.dart';
 import 'planning_decisions.dart';
-import '../kit/mark.dart';
 
 /// What was planned, as `GET /analytics/cash-flow/assumptions` has it.
 typedef Plans = AsyncSectionState<Json>;
@@ -72,7 +73,7 @@ class _PlannedCashState extends State<PlannedCash> with AutomaticKeepAliveClient
 
   Widget _card(BuildContext context, Json answer) {
     final strings = Strings.of(context);
-    final quiet = Theme.of(context).textTheme.bodySmall;
+    final quiet = context.type.bodySmall;
     final meta = mapOf(answer['meta']);
     final mayPlan = mapOf(meta['permissions'])['finance.plan_cash'] == true;
     final plans = rowsOf(answer['data']);
@@ -87,66 +88,71 @@ class _PlannedCashState extends State<PlannedCash> with AutomaticKeepAliveClient
     final over = those((plan) => !waits(plan) && !counts(plan));
     final here = inLanguage(strings, meta['local_only'], meta['local_only_ar']);
 
-    return Panel(
-      title: strings('cashFlow.assumptionsTitle'),
-      note: strings('cashFlow.assumptionsSubtitle'),
-      rows: [
-        if (plans.isEmpty)
-          PanelRow(
-            children: [
-              ProseText(
-                [
-                  strings('cashFlow.noAssumptions'),
-                  if (mayPlan) strings('cashFlow.planned.hint'),
-                ].join(' '),
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-            ],
-          ),
-        for (final plan in [...those(waits), ...those(counts)])
-          PanelRow(
-            key: ValueKey(plan['id']),
-            children: [_plan(context, plan, mayTakeOut: mayPlan && counts(plan))],
-          ),
-        if (over.isNotEmpty)
-          FoldedPart(
-            title: strings('cashFlow.planned.over', {
-              'n': isolated(formatsOf(context).count(over.length)),
-            }),
-            children: [
-              for (final (at, plan) in over.indexed) ...[
-                if (at > 0) const Divider(height: 24),
-                _plan(context, plan),
-              ],
-            ],
-          ),
-      ],
-      foot: mayPlan || here != null
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 10,
-              children: [
-                if (mayPlan && widget.filters.available.isNotEmpty)
-                  ActRow(
-                    [RecordAct.asking(strings('cashFlow.planned.add'), () => _enter(meta))],
-                    done: (_) {
-                      sayDone(context, strings('cashFlow.planned.sent'));
+    final waiting = those(waits);
 
-                      return widget.onChanged();
-                    },
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        // What waits for an answer stands on the signal, with its answer.
+        for (final plan in waiting)
+          Tile(
+            key: ValueKey(plan['id']),
+            rank: Rank.signal,
+            child: Builder(builder: (context) => _plan(context, plan)),
+          ),
+        Tile(
+          title: strings('cashFlow.assumptionsTitle'),
+          about: strings('cashFlow.assumptionsSubtitle'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.three,
+            children: [
+              if (plans.isEmpty)
+                ProseText(
+                  [
+                    strings('cashFlow.noAssumptions'),
+                    if (mayPlan) strings('cashFlow.planned.hint'),
+                  ].join(' '),
+                  style: context.type.bodyMedium,
+                ),
+              for (final plan in those(counts))
+                KeyedSubtree(
+                  key: ValueKey(plan['id']),
+                  child: _plan(context, plan, mayTakeOut: mayPlan),
+                ),
+              if (over.isNotEmpty)
+                FoldRow(
+                  name: strings('cashFlow.planned.over', {
+                    'n': isolated(formatsOf(context).count(over.length)),
+                  }),
+                  within: (context) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: Space.five,
+                    children: [for (final plan in over) _plan(context, plan)],
                   ),
-                if (here != null) ProseText(here, style: quiet),
-              ],
-            )
-          : null,
+                ),
+              if (mayPlan && widget.filters.available.isNotEmpty)
+                ActRow(
+                  [RecordAct.asking(strings('cashFlow.planned.add'), () => _enter(meta))],
+                  done: (_) {
+                    toast(context, strings('cashFlow.planned.sent'));
+
+                    return widget.onChanged();
+                  },
+                ),
+              if (here != null) ProseText(here, style: quiet),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
   /// One plan: what it is and how much, where it stands, and what this reader may do about it.
   Widget _plan(BuildContext context, Json plan, {bool mayTakeOut = false}) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final quiet = theme.textTheme.bodySmall;
+    final quiet = context.type.bodySmall;
     final planning = widget.auth.planning;
     final status = '${plan['status']}';
     final waiting = mapOrNull(plan['waiting']);
@@ -162,14 +168,18 @@ class _PlannedCashState extends State<PlannedCash> with AutomaticKeepAliveClient
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 4,
       children: [
-        FigureRow(
-          start: Text(label, style: theme.textTheme.titleSmall),
-          end: MoneyText(
-            plan['amount'],
-            currency: '${plan['currency']}',
-            decimals: (plan['currency_decimals'] as num?)?.toInt(),
-            style: theme.textTheme.titleSmall,
-          ),
+        NameAndFigure(
+          least: 0,
+          way: Directionality.of(context),
+          children: [
+            Text(label, style: context.type.titleSmall),
+            Digits(
+              Decimal.tryParse('${plan['amount']}'),
+              currency: '${plan['currency']}',
+              decimals: (plan['currency_decimals'] as num?)?.toInt(),
+              style: context.type.titleSmall,
+            ),
+          ],
         ),
         Wrap(
           spacing: 8,
@@ -230,7 +240,7 @@ class _PlannedCashState extends State<PlannedCash> with AutomaticKeepAliveClient
               ),
             ],
             done: (_) {
-              sayDone(context, strings('cashFlow.planned.takenOut'));
+              toast(context, strings('cashFlow.planned.takenOut'));
 
               return widget.onChanged();
             },

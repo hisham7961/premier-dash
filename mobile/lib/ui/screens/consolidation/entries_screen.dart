@@ -13,13 +13,11 @@ import '../../../models/consolidation.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
-import '../../widgets/metrics.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import '../legal/act_sheet.dart';
-import '../legal/compliance_pieces.dart' show RowTile;
 import '../legal/market_pieces.dart' show openAndReturn;
-import '../legal/paper_pieces.dart' show LinkText, RecordHead;
 import 'drafting.dart';
 import 'group_links.dart';
 import 'group_pieces.dart';
@@ -50,37 +48,53 @@ class GroupEntriesScreen extends StatelessWidget {
         ];
 
         return [
-          RecordHead(
-            title: desk.nameIn(strings),
-            lines: [strings('consolidation.entries.subtitle')],
-          ),
-          if (waitsFor.isNotEmpty)
-            NoteBox(
-              tone: Urgency.info,
-              lines: [strings('consolidation.entries.waits')],
-              action: Wrap(
-                spacing: 20,
-                children: [
-                  for (final part in waitsFor)
-                    LinkText(
-                      strings('consolidation.tabs.${part.name}'),
-                      onTap: () => openAndReturn(context, groupPart(desk, part)),
-                    ),
-                ],
-              ),
-            )
-          else if (desk.prepares)
-            NewPaper(desk, GroupPart.entries),
-          AsyncSection<Json>(
-            load: () => desk.repository.papers(GroupPart.entries),
-            builder: (context, answer) => rowsOf(answer['data']).isEmpty && waitsFor.isNotEmpty
-                ? const SizedBox.shrink()
-                : PagedCard(
-                    first: answer,
-                    page: (page) => desk.repository.papers(GroupPart.entries, page: page),
-                    row: (entry) => _entry(context, desk, entry),
-                    empty: strings('consolidation.entries.none'),
+          GroupLead(
+            name: strings('consolidation.entries.own'),
+            about: desk.nameIn(strings),
+            reading: strings('consolidation.entries.subtitle'),
+            under: [
+              if (waitsFor.isNotEmpty)
+                Builder(
+                  builder: (context) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: Space.three,
+                    children: [
+                      ProseText(
+                        strings('consolidation.entries.waits'),
+                        style: context.type.bodyMedium,
+                      ),
+                      Wrap(
+                        spacing: Space.two,
+                        runSpacing: Space.two,
+                        children: [
+                          for (final part in waitsFor)
+                            Act(
+                              strings('consolidation.tabs.${part.name}'),
+                              after: Signs.onward,
+                              onPressed: () => openAndReturn(context, groupPart(desk, part)),
+                            ),
+                        ],
+                      ),
+                    ],
                   ),
+                )
+              else if (desk.prepares)
+                NewPaper(desk, GroupPart.entries),
+            ],
+          ),
+          Aside(
+            AsyncSection<Json>(
+              load: () => desk.repository.papers(GroupPart.entries),
+              shape: Shape.rows(4),
+              builder: (context, answer) => rowsOf(answer['data']).isEmpty && waitsFor.isNotEmpty
+                  ? const SizedBox.shrink()
+                  : PagedCard(
+                      first: answer,
+                      page: (page) => desk.repository.papers(GroupPart.entries, page: page),
+                      row: (entry) => _entry(context, desk, entry),
+                      empty: strings('consolidation.entries.none'),
+                    ),
+            ),
           ),
         ];
       },
@@ -90,18 +104,22 @@ class GroupEntriesScreen extends StatelessWidget {
   Widget _entry(BuildContext context, GroupDesk desk, Json entry) {
     final strings = Strings.of(context);
 
-    return RowTile(
-      title: paperNamed(context, GroupPart.entries, entry),
-      figure: MetricText(Metric.from(entry['total'])),
-      lines: [
-        isolated('${entry['reason']}'),
-        together(strings, [
-          said(strings, entry['kind']),
-          isolated(formatsOf(context).date('${entry['effective_from']}')),
-        ]),
+    return EntryRow(
+      // What it is for tells one from the next, and not its number.
+      name: isolated('${entry['reason']}'),
+      about: together(strings, [
+        paperNamed(context, GroupPart.entries, entry),
+        said(strings, entry['kind']),
+        isolated(formatsOf(context).date('${entry['effective_from']}')),
         for (final (_, words) in undoneBy(context, entry)) words,
-      ],
-      chips: [StatusOf(entry['status'])],
+      ]),
+      // One that counts is the usual one.
+      state: codeOf(entry['status']) == 'approved' ? null : statusOf(strings, entry['status']),
+      figure: Figure(
+        Metric.from(entry['total']),
+        marked: false,
+        style: EntryRow.figureStyle(context),
+      ),
       onTap: () => openAndReturn(
         context,
         PaperScreen(desk: desk, kind: GroupPart.entries, paper: idOf(entry['id'])),

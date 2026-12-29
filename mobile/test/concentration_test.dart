@@ -218,19 +218,28 @@ void main() {
 
       // The sentence the screen exists to say, rounded in prose and exact in the card below.
       expect(find.text('23 of 54 carry 81.4% of it'), findsOneWidget);
-      // Exact underneath, and isolated so the percent sign cannot jump ends in Arabic. It
-      // appears twice, which is the boundary rule showing its working: the running total at
-      // the twenty-third entity IS the class's share.
-      expect(find.textContaining('81.3639%'), findsNWidgets(2));
-      expect(find.text('Class A'), findsNWidgets(24));
+      // Exact with its class, which stands open and is named once over all who are in it.
+      expect(find.textContaining('81.3639%'), findsOneWidget);
+      expect(find.text('Class A'), findsOneWidget);
       expect(find.text('23 of 54'), findsOneWidget);
+
+      // It is there twice once all of them stand there, which is the boundary rule showing its working: the running
+      // total at the twenty-third entity IS the class's share.
+      await tester.ensureVisible(find.text('Show all 23'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Show all 23'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('81.3639%'), findsNWidgets(2));
     });
 
     testWidgets('says what the shares are shares of', (tester) async {
       await start();
       await open(tester);
 
-      expect(find.text('What the shares are shares of'), findsOneWidget);
+      await tester.ensureVisible(find.text('What the shares are shares of'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('What the shares are shares of'));
+      await tester.pumpAndSettle();
       expect(find.textContaining('share of the contribution that was positive'), findsOneWidget);
       expect(find.textContaining('class A reaches its threshold'), findsOneWidget);
     });
@@ -243,6 +252,20 @@ void main() {
       expect(find.text('Top 50 of 54 ranked.'), findsOneWidget);
       // Two different customers in this period share a display name, which is why the screen
       // prints the label the dimension gave and keeps the identifying keys on the entry.
+      Future<void> press(Finder what) async {
+        await tester.ensureVisible(what);
+        await tester.pumpAndSettle();
+        await tester.tap(what);
+        await tester.pumpAndSettle();
+      }
+
+      // Each class opens, and then shows all who are in it.
+      await press(find.textContaining('Show all'));
+      for (final name in ['Class B', 'Class C']) {
+        await press(find.text(name));
+        final all = find.textContaining('Show all');
+        if (all.evaluate().isNotEmpty) await press(all);
+      }
       expect(find.text('دانة القحطاني'), findsNWidgets(2));
     });
 
@@ -284,10 +307,10 @@ void main() {
       await open(tester, locale: 'ar');
 
       expect(find.text('تحليل التركّز ABC'), findsOneWidget);
-      // On the band card and again on each of the twenty-three entries in it.
-      expect(find.text('الفئة أ'), findsNWidgets(24));
+      // Once, over all who are in it.
+      expect(find.text('الفئة أ'), findsOneWidget);
       expect(find.text('الحصص حصصٌ ممّاذا'), findsOneWidget);
-      expect(find.text('23 من 54'), findsOneWidget);
+      expect(find.text('\u206623\u2069 من \u206654\u2069'), findsOneWidget);
     });
   });
 }

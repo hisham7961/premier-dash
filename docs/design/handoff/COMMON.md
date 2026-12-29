@@ -30,21 +30,8 @@ Two engineers still change V7 (branches wt/crew: workforce studio pages, and wt/
 (`node --test "resources/js/components/**/*.test.mjs"`: 277 pass). If a test says it cannot find a package, say so rather
 than working round it.
 
-## 28 December: the Control Room alone (binding, above everything written before it)
+## The look, settled by the owner on 28 December, 21:43 UTC (binding, above everything written before it)
 
-The owner settled the direction a second time, in their own words: **ب. غرفة القيادة اعتمده وحده**. Three things this
-work had borrowed from the other two directions are out, wherever they stand, and a surface that still carries one is not
-finished:
+"الاثنين بالوسط مع المجرى الحي / خذ من كل تصميم مزايا واشكال وطبقها لتكون اكثر توسعا / انطلق وانجز التصميم". `docs/design/SYSTEM.md` holds the language, `/tmp/premier-v4/tmp/design/foundation/FUSION.md` the owner's choice in one page: black and chalk grounds, whole blocks of colour, pieces that grip into each other, cut corners, one block of lime, and the great drawings of the living current.
 
-1. **No ruled paper of a ledger inside a sheet.** A register, statement, record or legal paper is a **panel**: space and
-   alignment hold the rows apart, one hairline under the head that stays while the rows run under it, figures aligned at
-   the point, the naming column keeping the start, no box inside a box.
-2. **No drawing of a flow** — no river of money, no bands as thick as what they carry. In their place the columns of the
-   days with the running total stepped over them, or a waterfall that says by how much.
-3. **No heading that states the finding.** A panel is named for what it holds, in two or three words; the figure under the
-   name leads; the sentence that explains it stands under the figure as a reading in `text-3`. No heading is a sentence,
-   and no heading carries a figure in it.
-
-`docs/design/SYSTEM.md` holds it: a 28 December row in the decision table, ground 3 rewritten as **Panel**, the headline
-rule rewritten, and a section at the end naming the three. Nothing else changed: the grounds, the colours, the type, the
-frame, the movement and the six states were always the Control Room's own.
+What was struck out before is **allowed again where it serves the page**: the drawing of a flow, a statement ruled like a ledger, a heading that says the finding. Never forced on a page that has no question for it. Wherever an older page of these documents speaks of "the Control Room alone", of the signal in citron or of bone, this holds instead: lime is what is now, chosen or needs you.

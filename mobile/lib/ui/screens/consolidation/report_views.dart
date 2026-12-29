@@ -5,21 +5,16 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
-import '../../../models/compliance.dart' show Signal, countOf;
+import '../../../models/compliance.dart' show countOf;
 import '../../../models/consolidation.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart';
 import '../../widgets/figure_text.dart';
-import '../../widgets/figures.dart';
-import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../legal/act_sheet.dart';
-import '../legal/compliance_pieces.dart'
-    show FactRow, FirstFew, Folded, RowTile, RowsCard, StateChip;
 import '../legal/market_pieces.dart' show openAndReturn;
-import '../legal/paper_pieces.dart' show FoldedPart, PanelRow;
 import 'group_pieces.dart';
 import 'line_screen.dart';
 import 'paper_screen.dart';
@@ -43,30 +38,51 @@ class ReportPart extends StatelessWidget {
   };
 }
 
-Widget _stacked(List<Widget> parts) =>
-    Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: Space.two, children: parts);
-
 // ─── Line by line ───
 
-/// What the companies come to together, each line leading to what it was added up from.
+/// What the companies come to together, each line leading to what it was added up from. What the group comes to
+/// stands still, and what it is made of is walked beside it, one side at a time.
 class _Statement extends StatelessWidget {
   const _Statement(this.desk, this.report);
 
   final GroupDesk desk;
   final Json report;
 
+  static bool _says(Metric? metric) =>
+      metric != null && !(metric.isAvailable && (metric.decimal?.isZero ?? false));
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
+    final rows = statementOf(strings, report);
+    // A side nobody put anything on is no column.
+    final sides = [
+      for (final (at, side) in madeOf.indexed)
+        if (rows.any((row) => at < row.made.length && _says(row.made[at]))) (at, side),
+    ];
+    // Where the companies are all there is, the group is what they come to.
+    final shown = sides.length < 2 ? const <(int, String)>[] : sides;
 
-    return RowsCard(
+    return Against(
       title: strings('consolidation.statement.title'),
-      note: strings('consolidation.statement.body'),
-      rows: [
-        for (final row in statementOf(strings, report))
-          _StatementLine(
-            row,
-            onTap: row.id == null
+      about: together(strings, [
+        if (report['currency'] case final currency?) isolated('$currency'),
+        strings('consolidation.statement.body'),
+      ]),
+      stands: strings('consolidation.statement.group'),
+      others: [for (final (_, side) in shown) strings('consolidation.statement.$side')],
+      lines: [
+        for (final row in rows)
+          AgainstLine(
+            [if (row.code case final code?) isolateFigure(code), row.words].join('  '),
+            stands: row.amount,
+            others: [for (final (at, _) in shown) at < row.made.length ? row.made[at] : null],
+            kind: switch (row.level) {
+              RowLevel.heading => LineKind.head,
+              RowLevel.line => LineKind.line,
+              RowLevel.total => LineKind.sum,
+            },
+            onOpen: row.id == null
                 ? null
                 : () => openAndReturn(
                     context,
@@ -74,66 +90,6 @@ class _Statement extends StatelessWidget {
                   ),
           ),
       ],
-    );
-  }
-}
-
-class _StatementLine extends StatelessWidget {
-  const _StatementLine(this.row, {this.onTap});
-
-  final StatementRow row;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
-
-    if (row.level == RowLevel.heading) {
-      return Semantics(
-        header: true,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-          child: Text(
-            row.words,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: colors.muted,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ),
-      );
-    }
-
-    final total = row.level == RowLevel.total;
-    final weight = total ? FontWeight.w500 : FontWeight.w500;
-
-    return ColoredBox(
-      color: total ? colors.subtle.withValues(alpha: 0.08) : Colors.transparent,
-      child: PanelRow(
-        onTap: onTap,
-        children: [
-          FigureRow(
-            start: Text.rich(
-              TextSpan(
-                children: [
-                  if (row.code case final code?)
-                    TextSpan(
-                      text: '${isolateFigure(code)}  ',
-                      style: TextStyle(color: colors.muted),
-                    ),
-                  TextSpan(text: row.words),
-                ],
-              ),
-              style: theme.textTheme.bodyMedium?.copyWith(color: colors.text, fontWeight: weight),
-            ),
-            end: MetricText(row.amount, strong: total),
-          ),
-          for (final (side, metric) in row.sides)
-            AmountRow(strings('consolidation.statement.$side'), metric, small: true),
-        ],
-      ),
     );
   }
 }
@@ -162,10 +118,10 @@ class _Agreement extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
-    final danger = PremierColors.of(context).negative;
+    final danger = context.shades.critical;
     String word(String key, [Map<String, Object?>? args]) =>
         strings('consolidation.agreement.$key', args);
-    Widget state(Json of) => StateChip(said(strings, of['state']), signalOf(of['state']));
+    NewsMark state(Json of) => statusOf(strings, of['state']);
     bool isLeft(Metric metric) => !(metric.decimal?.isZero ?? true);
 
     final (measures, balance) = (rowsOf(found['measures']), mapOf(found['balance']));
@@ -174,89 +130,110 @@ class _Agreement extends StatelessWidget {
     final unknown = [
       for (final one in [...measures, balance]) ...rowsOf(one['reasons']),
     ];
+    final books = [
+      for (final one in rowsOf(found['companies']))
+        if (one['company'] != null) one,
+    ];
 
-    return _stacked([
-      RowsCard(
+    return Sides([
+      Tile(
         title: word('title'),
-        note: word('body'),
-        rows: [
-          for (final one in measures)
-            Folded(
-              title: said(strings, one['measure']),
-              subtitle: Align(alignment: AlignmentDirectional.centerStart, child: state(one)),
-              // One that agrees needs no reading.
-              open: codeOf(one['state']) != 'agrees',
-              children: [
-                for (final side in _sides)
-                  if (Metric.from(one[side]) case final metric)
-                    AmountRow(
-                      word(side),
-                      metric,
-                      tone: side == 'difference' && isLeft(metric) ? danger : null,
-                    ),
-              ],
-            ),
-        ],
-      ),
-      FigureStrip(
-        title: word('balance.title'),
-        subtitle: word('balance.body'),
-        figures: [
-          for (final key in const ['assets', 'liabilities', 'net_worth', 'difference'])
-            StripFigure(
-              word('balance.$key'),
-              Metric.from(balance[key]),
-              tone: key == 'difference' ? danger : null,
-              note: key == 'difference' ? said(strings, balance['state']) : null,
-            ),
-        ],
-      ),
-      if (unknown.isNotEmpty) SectionCard(title: word('unknown'), child: Reasons(desk, unknown)),
-      SectionCard(
-        title: word('lines.title'),
+        about: word('body'),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 8,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            state(lines),
-            ProseText(
-              off > 0
-                  ? strings.plural('consolidation.agreement.lines.off', off, {
-                      'all': isolated(formats.count(checked)),
-                    })
-                  : strings.plural('consolidation.agreement.lines.agree', checked),
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-          ],
-        ),
-      ),
-      if (rowsOf(found['companies']).where((one) => one['company'] != null) case final books
-          when books.isNotEmpty)
-        RowsCard(
-          title: word('books.title'),
-          note: word('books.body'),
-          rows: [
-            for (final one in books)
-              RowTile(
-                title: companyIn(strings, one['company']),
-                chips: [state(one)],
-                children: [
-                  AmountRow(word('outBy'), Metric.from(one['books_out_by'])),
-                  if (rowsOf(one['moved_since']) case final moved when moved.isNotEmpty) ...[
-                    Text(word('moved'), style: Theme.of(context).textTheme.bodySmall),
-                    for (final measure in moved)
-                      AmountRow(
-                        said(strings, measure['measure']),
-                        Metric.from(measure['by']),
-                        signed: true,
-                      ),
-                  ] else
-                    FactRow(word('moved'), value: word('notMoved')),
-                ],
+            for (final one in measures)
+              FoldRow(
+                name: said(strings, one['measure']),
+                state: state(one),
+                // One that agrees needs no reading.
+                isOpen: codeOf(one['state']) != 'agrees',
+                within: (_) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final side in _sides)
+                      if (Metric.from(one[side]) case final metric)
+                        AmountRow(
+                          word(side),
+                          metric,
+                          tone: side == 'difference' && isLeft(metric) ? danger : null,
+                        ),
+                  ],
+                ),
               ),
           ],
         ),
+      ),
+      Aside(
+        Tile(
+          title: word('balance.title'),
+          about: word('balance.body'),
+          beside: state(balance),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final key in const ['assets', 'liabilities', 'net_worth', 'difference'])
+                if (Metric.from(balance[key]) case final metric)
+                  AmountRow(
+                    word('balance.$key'),
+                    metric,
+                    tone: key == 'difference' && isLeft(metric) ? danger : null,
+                  ),
+            ],
+          ),
+        ),
+      ),
+      if (unknown.isNotEmpty) Tile(title: word('unknown'), child: Reasons(desk, unknown)),
+      Aside(
+        Tile(
+          title: word('lines.title'),
+          beside: state(lines),
+          child: ProseText(
+            off > 0
+                ? strings.plural('consolidation.agreement.lines.off', off, {
+                    'all': isolated(formats.count(checked)),
+                  })
+                : strings.plural('consolidation.agreement.lines.agree', checked),
+            style: context.type.bodyMedium,
+          ),
+        ),
+      ),
+      if (books.isNotEmpty)
+        Tile(
+          title: word('books.title'),
+          about: word('books.body'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final one in books)
+                FoldRow(
+                  name: companyIn(strings, one['company']),
+                  state: state(one),
+                  isOpen: codeOf(one['state']) != 'agrees' || rowsOf(one['moved_since']).isNotEmpty,
+                  within: (_) => _book(strings, one, word),
+                ),
+            ],
+          ),
+        ),
     ]);
+  }
+
+  Widget _book(Strings strings, Json one, String Function(String) word) {
+    final moved = rowsOf(one['moved_since']);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AmountRow(word('outBy'), Metric.from(one['books_out_by'])),
+        if (moved.isEmpty)
+          Pairs([(word('moved'), word('notMoved'))])
+        else ...[
+          Headline(word('moved')),
+          for (final measure in moved)
+            AmountRow(said(strings, measure['measure']), Metric.from(measure['by']), signed: true),
+        ],
+      ],
+    );
   }
 }
 
@@ -283,37 +260,37 @@ class _Companies extends StatelessWidget {
     final coverage = mapOrNull(report['coverage']);
     final accounts = mapOf(coverage?['accounts']);
 
-    StripFigure figure(String key, Object? count, [String? note]) =>
-        StripFigure(word(key), counted(count), kind: MetricKind.count, note: note);
-
-    return _stacked([
-      if (coverage != null)
-        FigureStrip(
-          title: word('title'),
-          subtitle: word('body'),
-          figures: [
-            figure(
-              'companies',
-              companies.where((one) => one['counts'] == true).length,
-              word('ofCompanies', {'n': number(companies.length)}),
-            ),
-            figure(
-              'placed',
-              accounts['placed'],
-              word(accounts['by'] == 'accounts' ? 'ofAccounts' : 'byTypes', {
-                'n': number(accounts['count']),
-              }),
-            ),
-            figure('pairs', coverage['pairs']),
+    return Sides([
+      Tile(
+        title: word('each'),
+        about: coverage == null ? null : word('body'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final one in companies)
+              if (one['company'] != null) _company(context, one),
           ],
         ),
-      RowsCard(
-        title: word('each'),
-        rows: [
-          for (final one in companies)
-            if (one['company'] != null) _company(context, one),
-        ],
       ),
+      if (coverage != null)
+        Aside(
+          Tile(
+            title: word('title'),
+            child: Pairs([
+              (
+                word('companies'),
+                '${number(companies.where((one) => one['counts'] == true).length)} '
+                    '${word('ofCompanies', {'n': number(companies.length)})}',
+              ),
+              (
+                word('placed'),
+                '${number(accounts['placed'])} '
+                    '${word(accounts['by'] == 'accounts' ? 'ofAccounts' : 'byTypes', {'n': number(accounts['count'])})}',
+              ),
+              (word('pairs'), number(coverage['pairs'])),
+            ]),
+          ),
+        ),
     ]);
   }
 
@@ -333,70 +310,61 @@ class _Companies extends StatelessWidget {
           word('dealings.$what', {'n': isolated(formats.count(n))}),
     ];
     final reasons = reasonsOf(one);
+    final facts = [
+      if (from != null && from != mapOf(report['period'])['from'])
+        word('countedFrom', {'on': day(from)}),
+      if (one['books_read_at'] case final read?)
+        word('read', {
+          'currency': isolated('${one['currency']}'),
+          'on': isolated(formats.dateTime('$read')),
+        }),
+      if (one['year_end'] case final end?) word('yearEnd', {'on': day(end)}),
+      if (held != null)
+        strings.plural('consolidation.coverage.accounts', countOf(held['count']), {
+          'placed': isolated(formats.count(countOf(held['placed']))),
+        }),
+      if (open.isNotEmpty) word('dealt', {'list': formats.list(open)}),
+    ];
 
-    return RowTile(
-      title: companyIn(strings, one['company']),
-      chips: [
-        StateChip(
-          word(
-            counts
-                ? complete
-                      ? 'complete'
-                      : 'incomplete'
-                : 'leftOut',
-          ),
-          !complete
-              ? Signal.warning
-              : counts
-              ? Signal.positive
-              : Signal.none,
-        ),
-      ],
-      lines: [
-        if (one['left_out'] == null)
-          together(strings, [
-            asCell(strings, one['method']),
-            if (one['ownership'] case final share?) word('owned', {'share': percentIn(share)}),
-          ]),
-        if (from != null && from != mapOf(report['period'])['from'])
-          word('countedFrom', {'on': day(from)}),
-        if (one['books_read_at'] case final read?)
-          word('read', {
-            'currency': isolated('${one['currency']}'),
-            'on': isolated(formats.dateTime('$read')),
-          }),
-        if (one['year_end'] case final end?) word('yearEnd', {'on': day(end)}),
-        if (held != null)
-          strings.plural('consolidation.coverage.accounts', countOf(held['count']), {
-            'placed': isolated(formats.count(countOf(held['placed']))),
-          }),
-        if (open.isNotEmpty) word('dealt', {'list': formats.list(open)}),
-      ],
-      children: [
-        if (reasons.isNotEmpty) Reasons(desk, reasons),
-        for (final what in const ['not_placed', 'without_a_type', 'beside'])
-          if (rowsOf(held?[what]) case final accounts when accounts.isNotEmpty)
-            FoldedPart(
-              title: strings.plural('consolidation.coverage.$what', accounts.length),
-              inset: 0,
-              children: [for (final account in accounts) _Account(account)],
+    return FoldRow(
+      name: companyIn(strings, one['company']),
+      about: one['left_out'] == null
+          ? together(strings, [
+              asCell(strings, one['method']),
+              if (one['ownership'] case final share?) word('owned', {'share': percentIn(share)}),
+            ])
+          : null,
+      // That a company is in it whole is the usual thing.
+      state: counts && complete
+          ? null
+          : NewsMark(
+              word(counts ? 'incomplete' : 'leftOut'),
+              news: complete ? News.calm : News.watch,
             ),
-      ],
+      within: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          for (final fact in facts) ProseText(fact, style: context.type.bodySmall),
+          if (reasons.isNotEmpty) Reasons(desk, reasons),
+          for (final what in const ['not_placed', 'without_a_type', 'beside'])
+            if (rowsOf(held?[what]) case final accounts when accounts.isNotEmpty)
+              FoldRow(
+                name: strings.plural('consolidation.coverage.$what', accounts.length),
+                within: (_) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [for (final account in accounts) _account(strings, account)],
+                ),
+              ),
+        ],
+      ),
     );
   }
-}
 
-/// An account of a company with no place, and what stands on it.
-class _Account extends StatelessWidget {
-  const _Account(this.account);
-
-  final Json account;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    String word(String key) => strings('consolidation.coverage.$key');
+  /// An account of a company with no place, and what stands on it.
+  Widget _account(Strings strings, Json account) {
     final type = account['type'];
+    String word(String key) => strings('consolidation.coverage.$key');
 
     return AmountRow(
       accountIn(account),
@@ -415,28 +383,31 @@ class _Basis extends StatelessWidget {
   final GroupDesk desk;
   final Json report;
 
+  /// As many rates as are read at once.
+  static const _first = 12;
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
-    final theme = Theme.of(context);
     String word(String key, [Map<String, Object?>? args]) =>
         strings('consolidation.basis.$key', args);
     String day(Object? on) => isolated(formats.date('$on'));
 
     final (rests, rates) = (mapOf(report['rests_on']), rowsOf(report['rates']));
 
-    return _stacked([
-      RowsCard(
+    return Sides([
+      Tile(
         title: word('versions'),
-        note: word('versionsBody'),
-        rows: [
-          for (final kind in GroupPart.governing)
-            if (mapOrNull(rests[kind.governs]) case final paper)
-              RowTile(
-                title: strings('consolidation.tabs.${kind.name}'),
-                lines: [
-                  paper == null
+        about: word('versionsBody'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final kind in GroupPart.governing)
+              if (mapOrNull(rests[kind.governs]) case final paper)
+                EntryRow(
+                  name: strings('consolidation.tabs.${kind.name}'),
+                  about: paper == null
                       ? word('noVersion')
                       : word('version', {
                           'version': isolated('${paper['version']}'),
@@ -444,35 +415,37 @@ class _Basis extends StatelessWidget {
                           'name': named(paper['approved_by']),
                           'on': day(paper['approved_at']),
                         }),
-                ],
-                onTap: paper == null || !desk.holdsAll
-                    ? null
-                    : () => openAndReturn(
-                        context,
-                        PaperScreen(desk: desk, kind: kind, paper: idOf(paper['id'])),
-                      ),
-              ),
-        ],
-      ),
-      if (mapOrNull(rests['policy']) case final policy?) PolicyFacts(policy),
-      FirstFew(
-        count: rates.length,
-        most: 12,
-        builder: (context, shown, more) => RowsCard(
-          title: word('rates'),
-          note: word('ratesBody'),
-          rows: [for (final rate in rates.take(shown)) _rate(context, rate, word)],
-          foot: more,
-          empty: word('noRates'),
+                  goesOn: paper != null && desk.holdsAll,
+                  onTap: paper == null || !desk.holdsAll
+                      ? null
+                      : () => openAndReturn(
+                          context,
+                          PaperScreen(desk: desk, kind: kind, paper: idOf(paper['id'])),
+                        ),
+                ),
+          ],
         ),
       ),
+      Aside(
+        Tile(
+          title: word('rates'),
+          about: rates.isEmpty ? null : word('ratesBody'),
+          child: rates.isEmpty
+              ? Blank(title: word('noRates'), room: Room.row)
+              : ShortList([for (final rate in rates) _rate(context, rate, word)], first: _first),
+        ),
+      ),
+      if (mapOrNull(rests['policy']) case final policy?) PolicyFacts(policy),
       if (report['digest'] case final digest?)
-        Text.rich(
-          TextSpan(
-            text: '${word('digest')} ',
-            children: [TextSpan(text: isolateFigure('$digest'))],
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: Text.rich(
+            TextSpan(
+              text: '${word('digest')} ',
+              children: [TextSpan(text: isolateFigure('$digest'))],
+            ),
+            style: context.type.bodySmall,
           ),
-          style: theme.textTheme.bodySmall,
         ),
     ]);
   }
@@ -483,20 +456,12 @@ class _Basis extends StatelessWidget {
     String Function(String key, [Map<String, Object?>? args]) word,
   ) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context).textTheme;
+    final formats = formatsOf(context);
+    final isMissing = rate['rate'] == null;
 
-    return RowTile(
-      title: word('pairOf', {'from': isolated('${rate['from']}'), 'to': isolated('${rate['to']}')}),
-      figure: rate['rate'] == null
-          ? ProseText(
-              word('missingOn', {'on': isolated(formatsOf(context).date('${rate['missing_on']}'))}),
-              style: theme.bodyMedium?.copyWith(
-                color: PremierColors.of(context).negative,
-                fontWeight: FontWeight.w500,
-              ),
-            )
-          : Text(rateIn(rate['rate']), style: theme.bodyLarge),
-      lines: [
+    return EntryRow(
+      name: word('pairOf', {'from': isolated('${rate['from']}'), 'to': isolated('${rate['to']}')}),
+      about: [
         companyIn(strings, rate['company']),
         together(strings, [
           asCell(strings, rate['basis']),
@@ -504,9 +469,16 @@ class _Basis extends StatelessWidget {
         ]),
         if (olderRate(rate) case final on?)
           word(codeOf(rate['basis']) == 'monthly_average' ? 'beginsWith' : 'givenOn', {
-            'on': isolated(formatsOf(context).date(on)),
+            'on': isolated(formats.date(on)),
           }),
-      ],
+      ].join('  ·  '),
+      state: isMissing
+          ? NewsMark(
+              word('missingOn', {'on': isolated(formats.date('${rate['missing_on']}'))}),
+              news: News.critical,
+            )
+          : null,
+      figureText: isMissing ? null : '${rate['rate']}',
     );
   }
 }

@@ -29,7 +29,7 @@ import 'package:premier_dashboard/models/definitions.dart';
 import 'package:premier_dashboard/models/records.dart';
 import 'package:premier_dashboard/models/targets.dart';
 import 'package:premier_dashboard/state/app_state.dart';
-import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart';
 import 'package:premier_dashboard/ui/screens/definitions_screen.dart';
 import 'package:premier_dashboard/ui/screens/logistics_screens.dart';
 import 'package:premier_dashboard/ui/screens/targets_screen.dart';
@@ -191,6 +191,15 @@ Future<void> _chooseBatches(WidgetTester tester) async {
   }
 }
 
+/// Opens the target of the row at [place], which is where what may be done with it stands.
+Future<void> _openTarget(WidgetTester tester, [int place = 0]) async {
+  final row = find.descendant(of: find.byType(Tile), matching: find.byType(EntryRow)).at(place);
+  await tester.ensureVisible(row);
+  await tester.pumpAndSettle();
+  await tester.tap(row);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   group('Target', () {
     test('reads a target with everything the card needs to explain it', () {
@@ -311,7 +320,8 @@ void main() {
       expect(find.text('Targets'), findsWidgets);
       // The goal is on the screen; the means to move it is not. A disabled button would
       // still be an invitation.
-      expect(find.byType(FloatingActionButton), findsNothing);
+      expect(find.text('Set a target'), findsNothing);
+      await _openTarget(tester);
       expect(find.text('Edit'), findsNothing);
       expect(find.text('Delete'), findsNothing);
     });
@@ -323,9 +333,16 @@ void main() {
       await _pump(tester, TargetsScreen(auth: auth, filters: filters));
 
       expect(find.text('Set a target'), findsOneWidget);
-      // Five recorded targets, each with its own pair of actions.
-      expect(find.text('Edit'), findsNWidgets(5));
-      expect(find.text('Delete'), findsNWidgets(5));
+      // Five recorded targets, each of them opening onto its own pair of actions.
+      final rows = find.descendant(of: find.byType(Tile), matching: find.byType(EntryRow));
+      expect(rows, findsNWidgets(5));
+      for (var one = 0; one < 5; one++) {
+        await _openTarget(tester, one);
+        expect(find.text('Edit'), findsOneWidget);
+        expect(find.text('Delete'), findsOneWidget);
+        await tester.tapAt(const Offset(20, 20));
+        await tester.pumpAndSettle();
+      }
     });
 
     testWidgets('editing offers the amount and shows the identity it cannot change', (
@@ -335,7 +352,8 @@ void main() {
       final (auth, filters) = await _session(client);
 
       await _pump(tester, TargetsScreen(auth: auth, filters: filters));
-      await tester.tap(find.text('Edit').first);
+      await _openTarget(tester);
+      await tester.tap(find.text('Edit'));
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 120));
       }
@@ -348,7 +366,8 @@ void main() {
       // either, and a field that cannot change anything is a lie.
       expect(find.text('Measured by'), findsOneWidget);
       expect(find.text('Period'), findsOneWidget);
-      expect(find.byType(DropdownButtonFormField<String>), findsOneWidget);
+      expect(find.byType(NamedPick), findsOneWidget);
+      expect(find.byType(Segments<String>), findsNothing);
     });
 
     testWidgets('an amount of zero never reaches the server', (tester) async {
@@ -356,7 +375,8 @@ void main() {
       final (auth, filters) = await _session(client);
 
       await _pump(tester, TargetsScreen(auth: auth, filters: filters));
-      await tester.tap(find.text('Edit').first);
+      await _openTarget(tester);
+      await tester.tap(find.text('Edit'));
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 120));
       }
@@ -376,7 +396,8 @@ void main() {
       final (auth, filters) = await _session(client);
 
       await _pump(tester, TargetsScreen(auth: auth, filters: filters));
-      await tester.tap(find.text('Edit').first);
+      await _openTarget(tester);
+      await tester.tap(find.text('Edit'));
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 120));
       }
@@ -394,7 +415,8 @@ void main() {
       final (auth, filters) = await _session(client);
 
       await _pump(tester, TargetsScreen(auth: auth, filters: filters));
-      await tester.tap(find.text('Delete').first);
+      await _openTarget(tester);
+      await tester.tap(find.text('Delete'));
       for (var i = 0; i < 6; i++) {
         await tester.pump(const Duration(milliseconds: 120));
       }
@@ -402,14 +424,7 @@ void main() {
       expect(find.text('Delete this target?'), findsOneWidget);
       expect(client.calls.where((call) => call.$1 == 'DELETE'), isEmpty);
 
-      // Six buttons say "Delete" once the dialog is up — one per card and one in the
-      // dialog. The one that matters is the dialog's.
-      await tester.tap(
-        find.descendant(
-          of: find.byType(AlertDialog),
-          matching: find.widgetWithText(TextButton, 'Delete'),
-        ),
-      );
+      await tester.tap(find.widgetWithText(Act, 'Delete'));
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 120));
       }
@@ -426,7 +441,8 @@ void main() {
       final (auth, filters) = await _session(client);
 
       await _pump(tester, TargetsScreen(auth: auth, filters: filters));
-      await tester.tap(find.text('Edit').first);
+      await _openTarget(tester);
+      await tester.tap(find.text('Edit'));
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 120));
       }
@@ -528,7 +544,7 @@ void main() {
       final (auth, _) = await _session(client);
 
       await _pump(tester, DefinitionsScreen(auth: auth));
-      await tester.tap(find.byType(ExpansionTile).first);
+      await tester.tap(find.byType(FoldRow).first);
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 120));
       }

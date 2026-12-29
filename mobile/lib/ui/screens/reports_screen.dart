@@ -9,6 +9,9 @@
 /// when opened — the alternative is a report that silently returns nothing, which reads as
 /// "no business this period".
 ///
+/// Until one is chosen the page is the catalogue: the way to find one, and the shelves. Once one is open its paper leads,
+/// what it is asked for stands in the one line over it, and what can be done with it is at the thumb.
+///
 /// A setup can be kept and a report can be asked to arrive on its own. Both store
 /// configuration the server validates against the catalogue, never a query and never an
 /// answer, and both re-resolve the report's permission every time they run.
@@ -24,26 +27,21 @@ import '../../l10n/strings.dart';
 import '../../models/ask_about.dart';
 import '../../models/duties.dart' show saidOf;
 import '../../models/json.dart';
-import '../../models/papers.dart' show Json, inLanguage, rowsOf;
+import '../../models/papers.dart' show Json, inLanguage, rowsOf, together;
 import '../../models/reports.dart';
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/head.dart';
-import '../kit/panes.dart';
-import '../kit/passage.dart';
-import '../kit/signs.dart';
+import '../kit/kit.dart';
 import '../widgets/analysis.dart';
 import '../widgets/choice_menu.dart';
 import '../widgets/file_needs.dart';
 import '../widgets/own_page.dart';
-import '../widgets/primitives.dart';
+import '../widgets/primitives.dart' show MoneyText, ProseText, ScreenTitle, isolated;
 import '../widgets/report_tables.dart';
 import '../widgets/states.dart';
 import 'ask_sheet.dart';
 import 'filter_sheet.dart';
 import 'legal/legal_links.dart';
 import 'record_detail_screens.dart';
-import '../kit/sheet.dart' show openBareSheet;
 
 /// The cadences that name a day of the month: the quarter's first month, and January.
 const _onADayOfTheMonth = ['monthly', 'quarterly', 'annual'];
@@ -258,75 +256,19 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
   // ---------------------------------------------------------------- the catalogue
 
-  Future<void> _pickReport(ReportsCatalogue catalogue) async {
-    final strings = Strings.of(context);
-    final arabic = strings.isArabic;
-    final colors = PremierColors.of(context);
-
-    await openBareSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (sheetContext) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.8,
-        maxChildSize: 0.95,
-        builder: (context, controller) => ListView(
-          controller: controller,
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-          children: [
-            Text(strings('reports.catalogue'), style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 14),
-            for (final category in catalogue.categories) ...[
-              Text(category.name(arabic), style: Theme.of(context).textTheme.labelSmall),
-              if (category.said(arabic) case final note?)
-                ProseText(note, style: Theme.of(context).textTheme.bodySmall),
-              const SizedBox(height: 6),
-              for (final entry in category.reports)
-                ListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(entry.name(arabic)),
-                  subtitle: Text(
-                    entry.available
-                        ? (entry.about(arabic) ?? '')
-                        : (entry.why(arabic) ?? strings('reports.unavailable')),
-                    style: TextStyle(
-                      fontSize: TypeStep.zero,
-                      color: entry.available ? colors.muted : PremierColors.of(context).warning,
-                    ),
-                  ),
-                  trailing: entry.id == _report?.id ? const Icon(Signs.check, size: 18) : null,
-                  onTap: () {
-                    Navigator.of(context).pop();
-                    _open(entry);
-                  },
-                ),
-              // Those that need another permission stand on the shelf they belong to, with what
-              // opens them said once beneath.
-              for (final group in category.closed) ...[
-                for (final entry in rowsOf(group['reports']))
-                  ListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      '${arabic ? entry['label_ar'] : entry['label']}',
-                      style: TextStyle(color: colors.muted),
-                    ),
-                    trailing: StatusChip(strings('reports.notOpen')),
-                  ),
-                ProseText(
-                  saidOf(strings, group['needs']) ?? '',
-                  style: TextStyle(fontSize: TypeStep.zero, color: colors.muted),
-                ),
-              ],
-              const SizedBox(height: 14),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
+  void _pickReport(ReportsCatalogue catalogue) => openSheet<void>(
+    context,
+    title: Strings.of(context)('reports.pickTitle'),
+    half: 0.86,
+    builder: (sheet) => _Shelves(
+      catalogue,
+      chosen: _report?.id,
+      onOpen: (entry) {
+        Navigator.of(sheet).pop();
+        _open(entry);
+      },
+    ),
+  );
 
   // ---------------------------------------------------------------- saved setups
 
@@ -336,84 +278,75 @@ class _ReportsScreenState extends State<ReportsScreen> {
     final formats = Formats(strings.locale.languageCode);
     final everyReport = [for (final category in categories) ...category.reports];
 
-    await openBareSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (sheetContext) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.7,
-        maxChildSize: 0.95,
-        builder: (context, controller) => FutureBuilder<List<SavedReportSetup>>(
+    await openSheet<void>(
+      context,
+      title: strings('reports.savedTitle'),
+      builder: (sheet) => StatefulBuilder(
+        builder: (context, refresh) => FutureBuilder<List<SavedReportSetup>>(
           future: widget.auth.reports.saved(),
           builder: (context, snapshot) {
-            if (!snapshot.hasData) {
-              return ListView(
-                controller: controller,
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                children: const [PanelSkeleton(panel: false, rows: 4, scrollable: false)],
-              );
-            }
+            if (!snapshot.hasData) return Shape.rows(4);
 
             final setups = snapshot.data!;
             if (setups.isEmpty) {
-              return StateBlock(
-                state: LoadState.empty,
+              return Blank(
                 title: strings('reports.noSaved'),
                 body: strings('reports.noSavedBody'),
+                sign: Signs.bookmark,
               );
             }
 
-            return StatefulBuilder(
-              builder: (context, refresh) => ListView(
-                controller: controller,
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                children: [
-                  Text(
-                    strings('reports.savedTitle'),
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 10),
-                  for (final setup in setups)
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(setup.name),
-                      subtitle: FactsLine([
-                        everyReport
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final setup in setups)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: EntryRow(
+                          name: setup.name,
+                          about: formats.facts([
+                            everyReport
+                                    .where((r) => r.id == setup.report)
+                                    .map((r) => r.name(arabic))
+                                    .firstOrNull ??
+                                setup.report,
+                            if (!setup.mine && setup.author != null)
+                              strings('reports.sharedBy', {'name': setup.author}),
+                            if (setup.lastRunAt != null)
+                              strings('reports.lastRun', {
+                                'when': formats.dateTime(setup.lastRunAt),
+                              }),
+                          ]),
+                          onTap: () {
+                            final entry = everyReport
                                 .where((r) => r.id == setup.report)
-                                .map((r) => r.name(arabic))
-                                .firstOrNull ??
-                            setup.report,
-                        if (!setup.mine && setup.author != null)
-                          strings('reports.sharedBy', {'name': setup.author}),
-                        if (setup.lastRunAt != null)
-                          strings('reports.lastRun', {'when': formats.dateTime(setup.lastRunAt)}),
-                      ], style: const TextStyle(fontSize: TypeStep.zero)),
-                      trailing: setup.mine
-                          ? IconButton(
-                              icon: const Icon(Signs.trash, size: 20),
-                              tooltip: strings('app.delete'),
-                              onPressed: () async {
-                                await widget.auth.reports.removeSaved(setup.id);
-                                refresh(() {});
-                              },
-                            )
-                          : null,
-                      onTap: () {
-                        final entry = everyReport.where((r) => r.id == setup.report).firstOrNull;
-                        if (entry == null) return;
-                        Navigator.of(context).pop();
-                        setState(() {
-                          _adopt(setup.definition, entry);
-                          _openedSaved = setup.id;
-                          _answer = null;
-                          _rows.clear();
-                        });
-                        _run();
-                      },
-                    ),
-                ],
-              ),
+                                .firstOrNull;
+                            if (entry == null) return;
+                            Navigator.of(context).pop();
+                            setState(() {
+                              _adopt(setup.definition, entry);
+                              _openedSaved = setup.id;
+                              _answer = null;
+                              _rows.clear();
+                            });
+                            _run();
+                          },
+                        ),
+                      ),
+                      if (setup.mine)
+                        RoundAct(
+                          Signs.trash,
+                          says: strings('app.delete'),
+                          ink: context.shades.critical,
+                          onPressed: () async {
+                            await widget.auth.reports.removeSaved(setup.id);
+                            refresh(() {});
+                          },
+                        ),
+                    ],
+                  ),
+              ],
             );
           },
         ),
@@ -423,93 +356,27 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
   Future<void> _save() async {
     final strings = Strings.of(context);
-    final name = TextEditingController(text: _report?.name(strings.isArabic) ?? '');
-    final note = TextEditingController();
-    var shared = false;
-
-    final confirmed = await openBareSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (sheetContext) => Padding(
-        padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(sheetContext).viewInsets.bottom + 24),
-        child: StatefulBuilder(
-          builder: (context, refresh) => Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(strings('reports.saveTitle'), style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 6),
-              Text(
-                strings('reports.saveNote'),
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: PremierColors.of(context).muted),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: name,
-                maxLength: 120,
-                decoration: InputDecoration(labelText: strings('reports.saveName')),
-              ),
-              TextField(
-                controller: note,
-                maxLength: 500,
-                decoration: InputDecoration(labelText: strings('reports.saveDescription')),
-              ),
-              const SizedBox(height: 6),
-              CheckboxListTile(
-                value: shared,
-                contentPadding: EdgeInsets.zero,
-                controlAffinity: ListTileControlAffinity.leading,
-                title: Text(strings('reports.shareIt')),
-                subtitle: Text(
-                  strings('reports.shareNote'),
-                  style: const TextStyle(fontSize: TypeStep.zero),
-                ),
-                onChanged: (value) => refresh(() => shared = value ?? false),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop(false),
-                    child: Text(strings('app.cancel')),
-                  ),
-                  const SizedBox(width: 8),
-                  FilledButton(
-                    // The theme makes filled buttons full-width, which beside another
-                    // button means infinite width and no layout at all. The label sizes
-                    // this one; only the tap target keeps a floor.
-                    style: FilledButton.styleFrom(
-                      backgroundColor: PremierColors.of(context).brand,
-                      minimumSize: const Size(72, 50),
-                    ),
-                    onPressed: () => Navigator.of(context).pop(true),
-                    child: Text(strings('app.save')),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
+    final kept = await openSheet<({String name, String note, bool isShared})>(
+      context,
+      title: strings('reports.saveTitle'),
+      about: strings('reports.saveNote'),
+      fits: true,
+      builder: (sheet) => _KeepForm(name: _report?.name(strings.isArabic) ?? ''),
     );
-
-    if (confirmed != true || name.text.trim().isEmpty || !mounted) return;
+    if (kept == null || !mounted) return;
 
     try {
       await widget.auth.reports.save(
-        name: name.text.trim(),
-        description: note.text.trim().isEmpty ? null : note.text.trim(),
-        shared: shared,
+        name: kept.name,
+        description: kept.note.isEmpty ? null : kept.note,
+        shared: kept.isShared,
         definition: _definition,
       );
       if (!mounted) return;
       _say(strings('reports.savedOk'));
     } on ApiException catch (cause) {
       if (!mounted) return;
-      _say(_said(cause), bad: true);
+      _say(_said(cause));
     }
   }
 
@@ -517,73 +384,53 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
   Future<void> _openSchedules() async {
     final strings = Strings.of(context);
-    final arabic = strings.isArabic;
 
-    await openBareSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (sheetContext) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.7,
-        maxChildSize: 0.95,
-        builder: (context, controller) => StatefulBuilder(
-          builder: (context, refresh) => FutureBuilder<List<ReportScheduleRow>>(
-            future: widget.auth.reports.schedules(),
-            builder: (context, snapshot) {
-              if (!snapshot.hasData) {
-                return ListView(
-                  controller: controller,
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                  children: const [PanelSkeleton(panel: false, rows: 4, scrollable: false)],
-                );
-              }
+    await openSheet<void>(
+      context,
+      title: strings('reports.deliveriesTitle'),
+      builder: (sheet) => StatefulBuilder(
+        builder: (context, refresh) => FutureBuilder<List<ReportScheduleRow>>(
+          future: widget.auth.reports.schedules(),
+          builder: (context, snapshot) {
+            if (!snapshot.hasData) return Shape.rows(4);
 
-              final rows = snapshot.data!;
-
-              return ListView(
-                controller: controller,
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                children: [
-                  Text(
-                    strings('reports.deliveriesTitle'),
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 10),
-                  if (rows.isEmpty)
-                    StateBlock(
-                      state: LoadState.empty,
-                      title: strings('reports.noDeliveries'),
-                      body: strings('reports.noDeliveriesBody'),
-                    ),
-                  for (final row in rows)
-                    _DeliveryTile(
-                      row: row,
-                      arabic: arabic,
-                      locale: strings.locale.languageCode,
-                      onToggle: () async {
-                        await widget.auth.reports.schedule(
-                          id: row.id,
-                          name: row.name,
-                          format: row.format,
-                          cadence: row.cadence,
-                          hour: row.hour,
-                          weekday: row.weekday,
-                          dayOfMonth: row.dayOfMonth,
-                          enabled: !row.enabled,
-                          definition: row.definition,
-                        );
-                        refresh(() {});
-                      },
-                      onRemove: () async {
-                        await widget.auth.reports.removeSchedule(row.id);
-                        refresh(() {});
-                      },
-                    ),
-                ],
+            final rows = snapshot.data!;
+            if (rows.isEmpty) {
+              return Blank(
+                title: strings('reports.noDeliveries'),
+                body: strings('reports.noDeliveriesBody'),
+                sign: Signs.send,
               );
-            },
-          ),
+            }
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final row in rows)
+                  _Delivery(
+                    row,
+                    onToggle: () async {
+                      await widget.auth.reports.schedule(
+                        id: row.id,
+                        name: row.name,
+                        format: row.format,
+                        cadence: row.cadence,
+                        hour: row.hour,
+                        weekday: row.weekday,
+                        dayOfMonth: row.dayOfMonth,
+                        enabled: !row.enabled,
+                        definition: row.definition,
+                      );
+                      refresh(() {});
+                    },
+                    onRemove: () async {
+                      await widget.auth.reports.removeSchedule(row.id);
+                      refresh(() {});
+                    },
+                  ),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -594,143 +441,30 @@ class _ReportsScreenState extends State<ReportsScreen> {
     final report = _report;
     if (report == null) return;
 
-    final name = TextEditingController(text: report.name(strings.isArabic));
-    // PDF unless the report cannot produce one: a delivered file is read rather than
-    // reopened in a spreadsheet, and only the PDF carries the period, the currency and the
-    // methodology on the page with the figures.
-    var format = report.formats.contains('pdf') ? 'pdf' : (report.formats.firstOrNull ?? 'pdf');
-    var cadence = 'monthly';
-    var hour = 7;
-    var weekday = 0;
-    var day = 1;
-
-    final confirmed = await openBareSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (sheetContext) => Padding(
-        padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(sheetContext).viewInsets.bottom + 24),
-        child: StatefulBuilder(
-          builder: (context, refresh) => SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  strings('reports.scheduleTitle'),
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  strings('reports.scheduleNote', {'report': report.name(strings.isArabic)}),
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: PremierColors.of(context).muted),
-                ),
-                const SizedBox(height: 14),
-                TextField(
-                  controller: name,
-                  maxLength: 120,
-                  decoration: InputDecoration(labelText: strings('reports.saveName')),
-                ),
-                const SizedBox(height: 10),
-                _Chips(
-                  label: strings('reports.format'),
-                  options: [for (final f in report.formats) (id: f, label: f.toUpperCase())],
-                  selected: format,
-                  onSelect: (value) => refresh(() => format = value),
-                ),
-                const SizedBox(height: 12),
-                _Chips(
-                  label: strings('reports.cadenceLabel'),
-                  options: [
-                    for (final c in const ['daily', 'weekly', ..._onADayOfTheMonth])
-                      (id: c, label: strings('reports.cadence.$c')),
-                  ],
-                  selected: cadence,
-                  onSelect: (value) => refresh(() => cadence = value),
-                ),
-                if (cadence == 'weekly') ...[
-                  const SizedBox(height: 12),
-                  _Chips(
-                    label: strings('reports.weekdayLabel'),
-                    options: [for (var d = 0; d < 7; d++) (id: '$d', label: strings('weekday.$d'))],
-                    selected: '$weekday',
-                    onSelect: (value) => refresh(() => weekday = int.parse(value)),
-                  ),
-                ],
-                if (_onADayOfTheMonth.contains(cadence)) ...[
-                  const SizedBox(height: 12),
-                  // Capped at the 28th, because a schedule set for the 31st would skip
-                  // February in silence and read as a schedule that broke.
-                  _Chips(
-                    label: strings('reports.dayLabel'),
-                    options: [
-                      for (final d in const [1, 5, 10, 15, 20, 25, 28]) (id: '$d', label: '$d'),
-                    ],
-                    selected: '$day',
-                    onSelect: (value) => refresh(() => day = int.parse(value)),
-                  ),
-                ],
-                const SizedBox(height: 12),
-                _Chips(
-                  label: strings('reports.hourLabel'),
-                  options: [
-                    for (final h in const [0, 6, 7, 8, 12, 18, 21])
-                      (id: '$h', label: '${h.toString().padLeft(2, '0')}:00'),
-                  ],
-                  selected: '$hour',
-                  onSelect: (value) => refresh(() => hour = int.parse(value)),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  strings('reports.scheduleTimezone'),
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: PremierColors.of(context).muted),
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(false),
-                      child: Text(strings('app.cancel')),
-                    ),
-                    const SizedBox(width: 8),
-                    FilledButton(
-                      // Bounded for the same reason as the sheet above.
-                      style: FilledButton.styleFrom(
-                        backgroundColor: PremierColors.of(context).brand,
-                        minimumSize: const Size(72, 50),
-                      ),
-                      onPressed: () => Navigator.of(context).pop(true),
-                      child: Text(strings('app.save')),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+    final set = await openSheet<_Rhythm>(
+      context,
+      title: strings('reports.scheduleTitle'),
+      about: strings('reports.scheduleNote', {'report': report.name(strings.isArabic)}),
+      half: 0.86,
+      builder: (sheet) => _DeliverForm(report),
     );
-
-    if (confirmed != true || name.text.trim().isEmpty || !mounted) return;
+    if (set == null || !mounted) return;
 
     try {
       await widget.auth.reports.schedule(
-        name: name.text.trim(),
-        format: format,
-        cadence: cadence,
-        hour: hour,
-        weekday: cadence == 'weekly' ? weekday : null,
-        dayOfMonth: _onADayOfTheMonth.contains(cadence) ? day : null,
+        name: set.name,
+        format: set.format,
+        cadence: set.cadence,
+        hour: set.hour,
+        weekday: set.cadence == 'weekly' ? set.weekday : null,
+        dayOfMonth: _onADayOfTheMonth.contains(set.cadence) ? set.day : null,
         definition: _definition,
       );
       if (!mounted) return;
       _say(strings('reports.scheduleSaved'));
     } on ApiException catch (cause) {
       if (!mounted) return;
-      _say(_said(cause), bad: true);
+      _say(_said(cause));
     }
   }
 
@@ -754,31 +488,321 @@ class _ReportsScreenState extends State<ReportsScreen> {
       _say(strings('reports.exportQueued'));
     } on ApiException catch (cause) {
       if (!mounted) return;
-      _say(_said(cause), bad: true);
+      _say(_said(cause));
     } finally {
       if (mounted) setState(() => _exporting = null);
     }
   }
 
-  void _say(String message, {bool bad = false}) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: bad ? PremierColors.of(context).negative : null,
+  void _say(String message) => toast(context, message);
+
+  /// In which file it is taken. With one there is nothing to choose.
+  Future<void> _takeFile(ReportAnswer answer) async {
+    if (answer.formats.length == 1) return _export(answer.formats.single);
+    final format = await openSheet<String>(
+      context,
+      title: Strings.of(context)('reports.export'),
+      fits: true,
+      builder: (sheet) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final one in answer.formats)
+            ChoiceRow(
+              one.toUpperCase(),
+              isChosen: false,
+              onTap: () => Navigator.of(sheet).pop(one),
+            ),
+        ],
       ),
     );
+    if (format != null && mounted) await _export(format);
+  }
+
+  Future<void> _choose({
+    required String title,
+    required String value,
+    required List<(String, String)> options,
+    required ValueChanged<String> onChosen,
+  }) async {
+    final chosen = await showChoiceSheet<String>(
+      context,
+      title: title,
+      value: value,
+      choices: [for (final (id, name) in options) (id, name, null)],
+    );
+    if (chosen != null && mounted) onChosen(chosen);
   }
 
   // ---------------------------------------------------------------- the screen
 
-  /// A table of rows, each kind of it drawn as it is read.
-  List<Widget> _records(ReportAnswer answer, Strings strings) {
-    if (_rows.isEmpty) {
-      return [StateBlock(state: LoadState.empty, title: strings('reports.noRows'), body: '')];
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final report = _report;
+
+    return CenterLight(
+      HouseCenter.sales,
+      child: Scaffold(
+        appBar: HeadBar(
+          title: ScreenTitle(strings('reports.title')),
+          actions: [
+            // Asked about the report that is open, not about the page. A report with no data behind it here is not worth
+            // asking about.
+            if (report != null && _answer?.available != false)
+              AskAboutButton(
+                key: ValueKey(report.id),
+                auth: widget.auth,
+                filters: widget.filters,
+                compact: true,
+                subject: AskSubject(
+                  kind: AskSubject.report,
+                  id: report.id,
+                  label: report.name(strings.isArabic),
+                ),
+              ),
+            FilterButton(filters: widget.filters),
+          ],
+        ),
+        body: AsyncView<ReportsCatalogue>(
+          skeleton: const LeadShape(),
+          load: () async {
+            final catalogue = await widget.auth.reports.catalogue(widget.filters.analyticsQuery);
+            final opening = widget.opening;
+            if (opening != null && _report == null) {
+              final entry = [for (final c in catalogue.categories) ...c.reports]
+                  .where((r) => r.id == opening)
+                  .firstOrNull;
+              if (entry != null) {
+                WidgetsBinding.instance.addPostFrameCallback((_) => _open(entry));
+              }
+            }
+            return catalogue;
+          },
+          builder: (context, catalogue, state) =>
+              report == null ? _catalogue(context, catalogue) : _paper(context, catalogue, report),
+        ),
+      ),
+    );
+  }
+
+  /// Nothing is open yet: the shelves are the page.
+  Widget _catalogue(BuildContext context, ReportsCatalogue catalogue) {
+    final strings = Strings.of(context);
+
+    return PageBody(
+      hasSides: true,
+      pieces: [
+        _Shelves(
+          catalogue,
+          onOpen: _open,
+          isPage: true,
+          beside: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [
+              Tile(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    EntryRow(
+                      name: strings('reports.savedTitle'),
+                      lead: const Icon(Signs.bookmark, size: 20),
+                      goesOn: true,
+                      onTap: () => _openSaved(catalogue.categories),
+                    ),
+                    if (_mayDeliver)
+                      EntryRow(
+                        name: strings('reports.deliveriesTitle'),
+                        lead: const Icon(Signs.send, size: 20),
+                        goesOn: true,
+                        onTap: _openSchedules,
+                      ),
+                  ],
+                ),
+              ),
+              if (!_mayDeliver)
+                ClosedSection(auth: widget.auth, page: 'reports', part: 'schedules'),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _paper(BuildContext context, ReportsCatalogue catalogue, ReportInfo report) {
+    final strings = Strings.of(context);
+    final arabic = strings.isArabic;
+    final answer = _answer;
+    final isAnswered = answer != null && answer.available;
+    final mayTake = report.fileNeeds == null && (widget.auth.user?.can('reports.export') ?? false);
+    final grain = _grain ?? answer?.grain ?? '';
+    final views = (answer?.grain != null || report.autoGrain)
+        ? const ['table', 'line', 'area']
+        : const ['table', 'bar', 'donut'];
+    final own = report.dimensions
+        .map((one) => strings.or('dimension.$one', one))
+        .join(arabic ? '، ' : ', ');
+
+    return PageBody(
+      hasSides: true,
+      scope: ScopeLine([
+        ScopePick(
+          label: strings('reports.catalogue'),
+          value: report.name(arabic),
+          onTap: () => _pickReport(catalogue),
+        ),
+        // Only the swaps this report declares. The server drops anything else, so offering more would be a promise the
+        // answer does not keep.
+        if (report.optionalDimensions.isNotEmpty)
+          ScopePick(
+            label: strings('reports.grouping'),
+            value: _grouping == null ? own : strings.or('dimension.$_grouping', _grouping!),
+            onTap: () => _choose(
+              title: strings('reports.grouping'),
+              value: _grouping ?? '',
+              options: [
+                ('', own),
+                for (final one in report.optionalDimensions)
+                  (one, strings.or('dimension.$one', one)),
+              ],
+              onChosen: (value) {
+                setState(() {
+                  _grouping = value.isEmpty ? null : value;
+                  _page = 1;
+                });
+                _run();
+              },
+            ),
+          ),
+        if (report.takesGrain)
+          ScopePick(
+            label: strings('reports.bucket'),
+            value: grain.isEmpty ? '—' : strings.or('grain.$grain', grain),
+            onTap: () => _choose(
+              title: strings('reports.bucket'),
+              value: grain,
+              options: [
+                for (final one in const ['day', 'week', 'month', 'quarter', 'year'])
+                  (one, strings.or('grain.$one', one)),
+              ],
+              onChosen: (value) {
+                setState(() {
+                  _grain = value;
+                  _page = 1;
+                });
+                _run();
+              },
+            ),
+          ),
+        if (!report.isRecords)
+          ScopePick(
+            label: strings('reports.viewLabel'),
+            value: strings('explorer.view.$_view'),
+            onTap: () => _choose(
+              title: strings('reports.viewLabel'),
+              value: _view,
+              options: [for (final one in views) (one, strings('explorer.view.$one'))],
+              onChosen: (value) => setState(() => _view = value),
+            ),
+          ),
+      ]),
+      cautions: [
+        // Which of the figures the tax switch cannot move. A gross revenue stood beside a net margin with nothing to say
+        // they were on different sides of tax: it is a caution about reading the row, not a note about how it was built.
+        if (answer?.staysNet(arabic) case final said?) Caution(title: said),
+        // A column this reader's role does not open, named rather than silently absent. Empty for anyone holding the
+        // permission, so the owner sees nothing new.
+        if (answer != null)
+          for (final said in answer.withheldSaid(strings, arabic))
+            Caution(title: said, news: News.calm, sign: Signs.lock),
+      ],
+      doings: [
+        if (mayTake && isAnswered && answer.formats.isNotEmpty)
+          Doing(
+            strings('reports.export'),
+            Signs.download,
+            _exporting == null ? () => _takeFile(answer) : null,
+            isUnderWay: _exporting != null,
+          ),
+        Doing(
+          strings('reports.saveSetup'),
+          Signs.bookmarkAdd,
+          answer?.available == false ? null : _save,
+        ),
+        if (_mayDeliver && report.fileNeeds == null)
+          Doing(
+            strings('reports.deliver'),
+            Signs.clock,
+            answer?.available == false ? null : _schedule,
+          ),
+        Doing(
+          strings('reports.savedTitle'),
+          Signs.bookmark,
+          () => _openSaved(catalogue.categories),
+        ),
+        if (_mayDeliver) Doing(strings('reports.deliveriesTitle'), Signs.send, _openSchedules),
+      ],
+      pieces: [
+        Sides([
+          if (answer != null && !answer.available)
+            // A report its sources cannot answer shows the reason and nothing else: an empty table under it would say
+            // the same thing a second time, as a zero.
+            Tile(
+              child: Blank(
+                title: strings('reports.unavailableHere'),
+                body: answer.why(arabic) ?? strings('reports.unavailable'),
+                sign: Signs.info,
+              ),
+            )
+          else if (_running && _page == 1)
+            const LeadShape()
+          else ...[
+            if (answer != null) ..._answered(answer, strings),
+            if (_error case final cause?)
+              Tile(
+                child: Blank(
+                  title: _said(cause),
+                  sign: Signs.alert,
+                  room: Room.row,
+                  act: Again(strings('app.retry'), onPressed: _run),
+                ),
+              ),
+          ],
+          if (answer != null) Aside(_how(context, report, answer)),
+          if (!_mayDeliver)
+            Aside(ClosedSection(auth: widget.auth, page: 'reports', part: 'schedules')),
+        ]),
+      ],
+    );
+  }
+
+  /// What came back. A question that is counted leads with its figure; a paper leads by itself.
+  List<Widget> _answered(ReportAnswer answer, Strings strings) {
+    if (answer.analysis case final analysis? when !answer.isRecords) {
+      final leads = AnalysisLead.isFor(analysis);
+      // Drawn over its days in the leading tile, it is read by its days under it.
+      final isDrawn = leads && AnalysisBlock.isCourse(analysis, _view);
+
+      return [
+        if (leads) AnalysisLead(result: analysis),
+        Tile(
+          child: AnalysisBlock(
+            result: analysis,
+            view: isDrawn ? 'table' : _view,
+            first: 12,
+            showTotals: !leads,
+          ),
+        ),
+      ];
     }
+    if (!answer.isRecords) return const [];
+    if (_rows.isEmpty) {
+      return [Tile(child: Blank(title: strings('reports.noRows')))];
+    }
+    final shape = shapeOf(answer.columns);
 
     return [
-      switch (shapeOf(answer.columns)) {
+      switch (shape) {
         ReportShape.statement => StatementView(columns: answer.columns, rows: _rows, opens: _opens),
         ReportShape.ledger => LedgerView(columns: answer.columns, rows: _rows, opens: _opens),
         ReportShape.records => _RecordList(
@@ -788,354 +812,226 @@ class _ReportsScreenState extends State<ReportsScreen> {
           opens: _opens,
         ),
       },
-      if (shapeOf(answer.columns) != ReportShape.statement || _rows.length < answer.total) ...[
-        const SizedBox(height: 12),
-        Text(
-          strings('reports.showingOf', {'shown': '${_rows.length}', 'total': '${answer.total}'}),
-          style: Theme.of(context).textTheme.bodySmall,
+      if (shape != ReportShape.statement || _rows.length < answer.total)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: ProseText(
+            strings('reports.showingOf', {'shown': '${_rows.length}', 'total': '${answer.total}'}),
+            style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+          ),
         ),
-      ],
+      if (answer.currentPage < answer.lastPage)
+        Act(
+          strings(_running ? 'app.loading' : 'app.more'),
+          isWide: true,
+          isUnderWay: _running,
+          onPressed: _running
+              ? null
+              : () {
+                  setState(() => _page = answer.currentPage + 1);
+                  _run();
+                },
+        ),
     ];
   }
 
-  @override
-  Widget build(BuildContext context) {
+  /// What the report measures and how, when it was run, and why it cannot be taken in a file where it cannot.
+  Widget _how(BuildContext context, ReportInfo report, ReportAnswer answer) {
     final strings = Strings.of(context);
     final arabic = strings.isArabic;
-    final colors = PremierColors.of(context);
     final formats = Formats(strings.locale.languageCode);
+    final notes = [
+      ?report.about(arabic),
+      for (final said in answer.remarks) '${said[arabic ? 'ar' : 'en']}',
+      ?answer.how(arabic),
+      ...answer.caveats(arabic),
+    ];
 
-    return Scaffold(
-      appBar: HeadBar(
-        title: ScreenTitle(strings('reports.title')),
-        actions: [
-          IconButton(
-            tooltip: strings('reports.deliveriesTitle'),
-            icon: const Icon(Signs.send),
-            onPressed: _mayDeliver ? _openSchedules : null,
+    return Tile(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          FoldRow(
+            name: strings('statistics.howCounted'),
+            about: answer.generatedAt == null
+                ? null
+                : strings('reports.generated', {'at': formats.dateTime(answer.generatedAt)}),
+            within: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [for (final note in notes) ProseText(note, style: context.type.bodySmall)],
+            ),
           ),
-          FilterButton(filters: widget.filters),
+          if (report.fileNeeds != null) FileNeeds(report.fileNeeds),
         ],
-      ),
-      body: AsyncView<ReportsCatalogue>(
-        load: () async {
-          final catalogue = await widget.auth.reports.catalogue(widget.filters.analyticsQuery);
-          final opening = widget.opening;
-          if (opening != null && _report == null) {
-            final entry = [for (final c in catalogue.categories) ...c.reports]
-                .where((r) => r.id == opening)
-                .firstOrNull;
-            if (entry != null) {
-              WidgetsBinding.instance.addPostFrameCallback((_) => _open(entry));
-            }
-          }
-          return catalogue;
-        },
-        builder: (context, catalogue, state) {
-          final report = _report;
-          final answer = _answer;
-
-          return ListView(
-            padding: pageRoom(context),
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: ChooserRow(
-                      label: strings('reports.catalogue'),
-                      value: report?.name(arabic) ?? strings('reports.pickTitle'),
-                      empty: report == null,
-                      onTap: () => _pickReport(catalogue),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  IconButton.outlined(
-                    tooltip: strings('reports.savedTitle'),
-                    icon: const Icon(Signs.bookmark, size: 20),
-                    onPressed: () => _openSaved(catalogue.categories),
-                  ),
-                ],
-              ),
-
-              if (report == null) ...[
-                const SizedBox(height: 40),
-                StateBlock(
-                  state: LoadState.empty,
-                  title: strings('reports.pickTitle'),
-                  body: strings('reports.pickBody'),
-                ),
-              ] else ...[
-                if (report.about(arabic) != null) ...[
-                  const SizedBox(height: 10),
-                  Text(
-                    report.about(arabic)!,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-                  ),
-                ],
-
-                // Asked about the report that is open, not about the page. A report with no
-                // data behind it here is not worth asking about, so the button goes with the
-                // availability warning.
-                if (answer?.available != false) ...[
-                  const SizedBox(height: 10),
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: AskAboutButton(
-                      auth: widget.auth,
-                      filters: widget.filters,
-                      subject: AskSubject(
-                        kind: AskSubject.report,
-                        id: report.id,
-                        label: report.name(arabic),
-                      ),
-                    ),
-                  ),
-                ],
-
-                // Only the swaps this report declares. The server drops anything else, so
-                // offering more would be a promise the answer does not keep.
-                if (report.optionalDimensions.isNotEmpty) ...[
-                  const SizedBox(height: 14),
-                  _Chips(
-                    label: strings('reports.grouping'),
-                    options: [
-                      (
-                        id: '',
-                        label: report.dimensions
-                            .map((d) => strings.or('dimension.$d', d))
-                            .join(arabic ? '، ' : ', '),
-                      ),
-                      for (final d in report.optionalDimensions)
-                        (id: d, label: strings.or('dimension.$d', d)),
-                    ],
-                    selected: _grouping ?? '',
-                    onSelect: (value) {
-                      setState(() {
-                        _grouping = value.isEmpty ? null : value;
-                        _page = 1;
-                      });
-                      _run();
-                    },
-                  ),
-                ],
-
-                if (report.takesGrain) ...[
-                  const SizedBox(height: 12),
-                  _Chips(
-                    label: strings('reports.bucket'),
-                    options: [
-                      for (final g in const ['day', 'week', 'month', 'quarter', 'year'])
-                        (id: g, label: strings.or('grain.$g', g)),
-                    ],
-                    selected: _grain ?? answer?.grain ?? '',
-                    onSelect: (value) {
-                      setState(() {
-                        _grain = value;
-                        _page = 1;
-                      });
-                      _run();
-                    },
-                  ),
-                ],
-
-                if (!report.isRecords) ...[
-                  const SizedBox(height: 12),
-                  _Chips(
-                    label: strings('reports.viewLabel'),
-                    options: [
-                      for (final v
-                          in (answer?.grain != null || report.autoGrain)
-                              ? const ['table', 'line', 'area']
-                              : const ['table', 'bar', 'donut'])
-                        (id: v, label: strings('explorer.view.$v')),
-                    ],
-                    selected: _view,
-                    onSelect: (value) => setState(() => _view = value),
-                  ),
-                ],
-
-                const SizedBox(height: 16),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    OutlinedButton.icon(
-                      onPressed: answer?.available == false ? null : _save,
-                      icon: const Icon(Signs.bookmarkAdd, size: 18),
-                      label: Text(strings('reports.saveSetup')),
-                    ),
-                    if (_mayDeliver && report.fileNeeds == null)
-                      OutlinedButton.icon(
-                        onPressed: answer?.available == false ? null : _schedule,
-                        icon: const Icon(Signs.clock, size: 18),
-                        label: Text(strings('reports.deliver')),
-                      ),
-                  ],
-                ),
-
-                if (!_mayDeliver) ...[
-                  const SizedBox(height: 14),
-                  ClosedSection(auth: widget.auth, page: 'reports', part: 'schedules'),
-                ],
-
-                if (report.fileNeeds != null) ...[
-                  const SizedBox(height: 12),
-                  FileNeeds(report.fileNeeds),
-                ] else if ((widget.auth.user?.can('reports.export') ?? false) &&
-                    answer != null &&
-                    answer.available) ...[
-                  const SizedBox(height: 12),
-                  Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(end: 8),
-                        child: Text(
-                          strings('reports.export'),
-                          style: Theme.of(context).textTheme.labelSmall,
-                        ),
-                      ),
-                      for (final format in answer.formats)
-                        TextButton(
-                          onPressed: _exporting == null ? () => _export(format) : null,
-                          child: Text(
-                            _exporting == format
-                                ? strings('exports.starting')
-                                : format.toUpperCase(),
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
-
-                // A report its sources cannot answer shows the reason and nothing else: an
-                // empty table under it would say the same thing a second time, as a zero.
-                if (answer != null && !answer.available) ...[
-                  const SizedBox(height: 16),
-                  SectionCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          strings('reports.unavailableHere'),
-                          style: Theme.of(context).textTheme.titleSmall
-                              ?.copyWith(color: PremierColors.of(context).warning),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          answer.why(arabic) ?? strings('reports.unavailable'),
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ],
-                    ),
-                  ),
-                ] else ...[
-                  if (_running && _page == 1) ...[
-                    const SizedBox(height: 24),
-                    const PanelSkeleton(panel: false, rows: 5, scrollable: false),
-                  ] else if (answer != null) ...[
-                    const SizedBox(height: 16),
-                    if (answer.isRecords)
-                      ..._records(answer, strings)
-                    else if (answer.analysis != null)
-                      SectionCard(
-                        child: AnalysisBlock(result: answer.analysis!, view: _view),
-                      ),
-                  ],
-                  if (_error case final cause?) ...[
-                    const SizedBox(height: 16),
-                    SectionCard(
-                      child: Text(
-                        _said(cause),
-                        style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(color: PremierColors.of(context).negative),
-                      ),
-                    ),
-                  ],
-                  if (answer != null &&
-                      answer.isRecords &&
-                      answer.currentPage < answer.lastPage &&
-                      !(_running && _page == 1)) ...[
-                    const SizedBox(height: 12),
-                    Center(
-                      child: OutlinedButton(
-                        onPressed: _running
-                            ? null
-                            : () {
-                                setState(() => _page = answer.currentPage + 1);
-                                _run();
-                              },
-                        child: Text(strings(_running ? 'app.loading' : 'app.more')),
-                      ),
-                    ),
-                  ],
-                ],
-
-                if (answer != null) ...[
-                  const SizedBox(height: 14),
-                  for (final said in answer.remarks) ...[
-                    ProseText(
-                      '${said[arabic ? 'ar' : 'en']}',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-                    ),
-                    const SizedBox(height: 6),
-                  ],
-                  if (answer.how(arabic) != null)
-                    Text(
-                      answer.how(arabic)!,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-                    ),
-                  // A column this reader's role does not open, named rather than silently
-                  // absent — the same sentence the web prints beside the methodology. Empty
-                  // for anyone holding the permission, so the owner sees nothing new.
-                  for (final said in answer.withheldSaid(strings, arabic)) ...[
-                    const SizedBox(height: 6),
-                    Text(
-                      said,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-                    ),
-                  ],
-                  // Which of the figures in this table the tax switch cannot move. The
-                  // exported file has disclosed this since it shipped and the screen that
-                  // renders the switch did not, so a gross revenue column sat beside a net
-                  // average order value, gross profit and margin percentage with nothing to
-                  // say they were on different sides of tax. Drawn in the warning tone
-                  // rather than the muted one: it is a caution about reconciling the row,
-                  // not a note about how the report was built.
-                  if (answer.staysNet(arabic) case final said?) ...[
-                    const SizedBox(height: 6),
-                    Text(
-                      said,
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: PremierColors.of(context).warning),
-                    ),
-                  ],
-                  for (final caveat in answer.caveats(arabic)) ...[
-                    const SizedBox(height: 6),
-                    Text(
-                      caveat,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-                    ),
-                  ],
-                  if (answer.generatedAt != null) ...[
-                    const SizedBox(height: 10),
-                    Text(
-                      strings('reports.generated', {'at': formats.dateTime(answer.generatedAt)}),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-                    ),
-                  ],
-                ],
-              ],
-            ],
-          );
-        },
       ),
     );
   }
 }
 
-/// A record report on a phone: each row is a card carrying the figures that matter, not a
-/// table scrolled sideways.
+/// Every report there is, on the shelf it belongs to, and a way to find one by its words.
+class _Shelves extends StatefulWidget {
+  const _Shelves(
+    this.catalogue, {
+    required this.onOpen,
+    this.chosen,
+    this.beside,
+    this.isPage = false,
+  });
+
+  final ReportsCatalogue catalogue;
+  final ValueChanged<ReportInfo> onOpen;
+
+  /// The one that is open.
+  final String? chosen;
+
+  /// What is no report and stands with them: what was kept, and what arrives by itself.
+  final Widget? beside;
+
+  /// It is the page itself and no sheet over one.
+  final bool isPage;
+
+  @override
+  State<_Shelves> createState() => _ShelvesState();
+}
+
+class _ShelvesState extends State<_Shelves> {
+  final _words = TextEditingController();
+
+  @override
+  void dispose() {
+    _words.dispose();
+    super.dispose();
+  }
+
+  bool _has(String text) => text.toLowerCase().contains(_words.text.trim().toLowerCase());
+
+  bool _isFound(ReportInfo one) =>
+      _words.text.trim().isEmpty ||
+      _has(one.label) ||
+      _has(one.labelAr) ||
+      _has(one.about(true) ?? '') ||
+      _has(one.about(false) ?? '');
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final arabic = strings.isArabic;
+    final isLooking = _words.text.trim().isNotEmpty;
+    final find = FindField(
+      says: strings('app.search'),
+      controller: _words,
+      ground: widget.isPage ? Ground.raised(context) : null,
+      onChanged: (_) => setState(() {}),
+    );
+    Widget row(ReportInfo entry, String? about) => EntryRow(
+      name: entry.name(arabic),
+      about: about,
+      lead: entry.id == widget.chosen
+          ? Icon(Signs.check, size: 18, color: context.shades.good)
+          : null,
+      onTap: () => widget.onOpen(entry),
+    );
+    final shelves = [
+      for (final category in widget.catalogue.categories)
+        if ((
+              reports: category.reports.where(_isFound).toList(),
+              closed: isLooking ? const <Json>[] : category.closed,
+            )
+            case final own when own.reports.isNotEmpty || own.closed.isNotEmpty)
+          Tile(
+            title: category.name(arabic),
+            about: category.said(arabic),
+            padding: widget.isPage ? Tile.room : const EdgeInsets.symmetric(vertical: Space.three),
+            rank: widget.isPage ? Rank.usual : Rank.quiet,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ShortList([
+                  for (final entry in own.reports)
+                    if (entry.available) row(entry, entry.about(arabic)),
+                ], first: isLooking || !widget.isPage ? 40 : 4),
+                // Those that cannot be answered here, together by what they lack, which is said once for all of them.
+                for (final why in {
+                  for (final entry in own.reports)
+                    if (!entry.available) entry.why(arabic) ?? '',
+                })
+                  FoldRow(
+                    name: strings('reports.unavailable'),
+                    about: together(strings, [
+                      for (final entry in own.reports)
+                        if (!entry.available && (entry.why(arabic) ?? '') == why)
+                          entry.name(arabic),
+                    ]),
+                    within: (context) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (why.isNotEmpty) ProseText(why, style: context.type.bodySmall),
+                        for (final entry in own.reports)
+                          if (!entry.available && (entry.why(arabic) ?? '') == why)
+                            row(entry, null),
+                      ],
+                    ),
+                  ),
+                // Those that need another permission stand on the shelf they belong to, with what opens them said once.
+                for (final group in own.closed)
+                  FoldRow(
+                    name: strings('reports.notOpen'),
+                    about: together(strings, [
+                      for (final entry in rowsOf(group['reports']))
+                        '${arabic ? entry['label_ar'] : entry['label']}',
+                    ]),
+                    within: (context) => ProseText(
+                      saidOf(strings, group['needs']) ?? '',
+                      style: context.type.bodySmall,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+    ];
+    final none = Blank(title: strings('definitions.noMatch'), sign: Signs.search, room: Room.row);
+
+    if (!widget.isPage) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [find, if (shelves.isEmpty) none, ...shelves],
+      );
+    }
+
+    return Sides([
+      Tile(
+        rank: Rank.lead,
+        title: strings('reports.pickTitle'),
+        child: Builder(
+          builder: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.three,
+            children: [
+              FindField(
+                says: strings('app.search'),
+                controller: _words,
+                ground: Ground.raised(context),
+                onChanged: (_) => setState(() {}),
+              ),
+              ProseText(
+                strings('reports.pickBody'),
+                style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+              ),
+            ],
+          ),
+        ),
+      ),
+      if (widget.beside case final beside? when !isLooking) Aside(beside),
+      if (shelves.isEmpty) Tile(child: none),
+      for (final (at, one) in shelves.indexed) at.isEven ? one : Aside(one),
+    ]);
+  }
+}
+
+/// A record report on a phone: a row for each, with the figure it is about at its end and the rest of what it says
+/// under its name. It is no table scrolled sideways.
 class _RecordList extends StatelessWidget {
   const _RecordList({
     required this.answer,
@@ -1147,196 +1043,317 @@ class _RecordList extends StatelessWidget {
   final ReportAnswer answer;
   final List<Json> rows;
 
-  /// One company is chosen. A column naming it would head every card with the same words.
+  /// One company is chosen. A column naming it would say the same words on every row.
   final bool oneCompany;
   final VoidCallback? Function(Json row) opens;
 
   @override
   Widget build(BuildContext context) {
-    final arabic = Strings.of(context).isArabic;
-    final formats = Formats(Strings.of(context).locale.languageCode);
-    final theme = Theme.of(context).textTheme;
+    final strings = Strings.of(context);
+    final arabic = strings.isArabic;
+    final formats = Formats(strings.locale.languageCode);
 
-    // One column names the row; the figures sit under it. Which four go under it is decided by
-    // what they are, not where they fall: see `HandsetColumns`.
+    // One column names the row. Which four are said with it is decided by what they are, not where they fall: see
+    // `HandsetColumns`.
     final columns = HandsetColumns.of([
       for (final column in answer.columns)
         if (!oneCompany || column.id != 'company') column,
     ]);
     final lead = columns.lead;
+    final figure =
+        columns.shown.where((one) => one.type == 'money').firstOrNull ??
+        columns.shown.where((one) => one.isNumeric).firstOrNull;
+    // A state is a word with a sign of its own, and there is one place for it.
+    final state = columns.shown.where((one) => one.type == 'status').firstOrNull;
+
+    String? currencyOf(ReportColumn column, Json row) => columns.showsCurrencyFor(column)
+        ? null
+        : (column.currencyFrom == null ? null : row[column.currencyFrom]?.toString()) ??
+              answer.currency;
+    String said(ReportColumn column, Json row) {
+      final value = cellOf(row, column.id, arabic);
+      if (value == null) return '—';
+
+      return switch (column.type) {
+        'date' => formats.date('$value'),
+        'status' => strings.or('status.${column.statusSet}.$value', '$value'),
+        'money' => isolated(
+          '${formats.money(Decimal.tryParse('$value'), decimals: decimalsOf([value], fallback: 0))}'
+                  ' ${currencyOf(column, row) ?? ''}'
+              .trim(),
+        ),
+        _ when column.isNumeric => isolated(
+          formats.money(Decimal.tryParse('$value'), decimals: decimalsOf([value], fallback: 0)),
+        ),
+        _ => isolated('$value'),
+      };
+    }
+
+    return Tile(
+      rank: Rank.lead,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (figure != null)
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: Text(
+                  figure.name(arabic),
+                  style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+                ),
+              ),
+            for (final row in rows)
+              EntryRow(
+                name: switch (lead) {
+                  null => '—',
+                  _ when lead.type == 'text' => '${cellOf(row, lead.id, arabic) ?? '—'}',
+                  _ => said(lead, row),
+                },
+                about: formats.facts([
+                  for (final column in columns.shown)
+                    if (column != figure && column != state)
+                      // What a total does not add up is not missing from it.
+                      if (row['level'] != 'total' || row[column.id] != null)
+                        column.type == 'text' || column.type == 'dimension'
+                            ? said(column, row)
+                            : '${column.name(arabic)} ${said(column, row)}',
+                ]),
+                state: state == null || row[state.id] == null
+                    ? null
+                    : NewsMark(said(state, row), news: News.calm),
+                figure: figure == null || (row['level'] == 'total' && row[figure.id] == null)
+                    ? null
+                    : MoneyText(
+                        cellOf(row, figure.id, arabic),
+                        currency: figure.type == 'money' ? currencyOf(figure, row) : null,
+                        decimals: decimalsOf([row[figure.id]], fallback: 0),
+                        style: EntryRow.figureStyle(context),
+                      ),
+                goesOn: opens(row) != null,
+                onTap: opens(row),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The name a setup is kept under, what it is for, and whether colleagues may open it.
+class _KeepForm extends StatefulWidget {
+  const _KeepForm({required this.name});
+
+  final String name;
+
+  @override
+  State<_KeepForm> createState() => _KeepFormState();
+}
+
+class _KeepFormState extends State<_KeepForm> {
+  late final _name = TextEditingController(text: widget.name);
+  final _note = TextEditingController();
+  bool _isShared = false;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _note.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
 
     return Column(
-      spacing: 8,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.four,
       children: [
-        for (final row in rows)
-          _RecordCard(
-            onTap: opens(row),
-            children: [
-              if (lead != null) _lead(lead, row, arabic, formats, theme.titleSmall),
-              const SizedBox(height: 4),
-              for (final column in columns.shown)
-                // What a total does not add up is not missing from it.
-                if (row['level'] != 'total' || row[column.id] != null)
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    spacing: Space.two,
-                    children: [
-                      if (column.isNumeric)
-                        Expanded(child: Text(column.name(arabic), style: theme.bodySmall))
-                      else
-                        Text(column.name(arabic), style: theme.bodySmall),
-                      _Cell(
-                        column: column,
-                        row: row,
-                        currency: answer.currency,
-                        formats: formats,
-                        arabic: arabic,
-                        currencyShownAlready: columns.showsCurrencyFor(column),
-                      ),
-                    ],
-                  ),
-            ],
+        NamedField(
+          strings('reports.saveName'),
+          child: TextField(
+            controller: _name,
+            maxLength: 120,
+            decoration: const InputDecoration(counterText: ''),
+            onChanged: (_) => setState(() {}),
           ),
+        ),
+        NamedField(
+          strings('reports.saveDescription'),
+          isAsked: false,
+          child: TextField(
+            controller: _note,
+            maxLength: 500,
+            maxLines: 2,
+            decoration: const InputDecoration(counterText: ''),
+          ),
+        ),
+        SwitchListTile(
+          value: _isShared,
+          contentPadding: EdgeInsets.zero,
+          title: Text(strings('reports.shareIt')),
+          subtitle: Text(strings('reports.shareNote'), style: context.type.bodySmall),
+          onChanged: (value) => setState(() => _isShared = value),
+        ),
+        Act(
+          strings('app.save'),
+          kind: ActKind.main,
+          isWide: true,
+          onPressed: _name.text.trim().isEmpty
+              ? null
+              : () => Navigator.of(context)
+                    .pop((name: _name.text.trim(), note: _note.text.trim(), isShared: _isShared)),
+        ),
       ],
     );
   }
 }
 
-Widget _lead(ReportColumn lead, Json row, bool arabic, Formats formats, TextStyle? style) {
-  final words = lead.type == 'date'
-      ? formats.date('${row[lead.id]}')
-      : '${cellOf(row, lead.id, arabic) ?? '—'}';
+typedef _Rhythm = ({String name, String format, String cadence, int hour, int weekday, int day});
 
-  // In the direction of its own words, at the side of the page the reader starts from.
-  return Align(
-    alignment: AlignmentDirectional.centerStart,
-    child: Text(words, textDirection: directionOf(words), style: style),
-  );
-}
+/// How a report arrives by itself: in which file, how often, on which day and at what hour.
+class _DeliverForm extends StatefulWidget {
+  const _DeliverForm(this.report);
 
-/// One row of a record report, which opens the document it came from where there is one to open.
-class _RecordCard extends StatelessWidget {
-  const _RecordCard({required this.children, required this.onTap});
-
-  final List<Widget> children;
-  final VoidCallback? onTap;
+  final ReportInfo report;
 
   @override
-  Widget build(BuildContext context) {
-    final body = Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(16, 14, onTap == null ? 16 : 8, 14),
-      child: Row(
-        spacing: 6,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 4,
-              children: children,
-            ),
-          ),
-          if (onTap != null) Icon(Signs.onward, size: 20, color: PremierColors.of(context).subtle),
-        ],
-      ),
-    );
-
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: onTap == null
-          ? body
-          : Semantics(
-              button: true,
-              child: InkWell(onTap: onTap, child: body),
-            ),
-    );
-  }
+  State<_DeliverForm> createState() => _DeliverFormState();
 }
 
-/// One cell, drawn as what it is: money with its currency, a date as a date, a status as a
-/// chip with the status written out rather than a colour alone.
-class _Cell extends StatelessWidget {
-  const _Cell({
-    required this.column,
-    required this.row,
-    required this.currency,
-    required this.formats,
-    required this.arabic,
-    this.currencyShownAlready = false,
-  });
+class _DeliverFormState extends State<_DeliverForm> {
+  TextEditingController? _name;
 
-  final ReportColumn column;
-  final Json row;
-  final String? currency;
-  final Formats formats;
-  final bool arabic;
+  // PDF unless the report cannot produce one: a delivered file is read rather than reopened in a spreadsheet, and only
+  // the PDF carries the period, the currency and the methodology on the page with the figures.
+  late String _format = widget.report.formats.contains('pdf')
+      ? 'pdf'
+      : (widget.report.formats.firstOrNull ?? 'pdf');
+  String _cadence = 'monthly';
+  int _hour = 7;
+  int _weekday = 0;
+  int _day = 1;
 
-  /// Whether this amount's currency is already on screen as a column of its own.
-  final bool currencyShownAlready;
+  @override
+  void dispose() {
+    _name?.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pick(
+    String title,
+    String value,
+    List<(String, String)> options,
+    ValueChanged<String> onChosen,
+  ) async {
+    final chosen = await showChoiceSheet<String>(
+      context,
+      title: title,
+      value: value,
+      choices: [for (final (id, name) in options) (id, name, null)],
+    );
+    if (chosen != null && mounted) setState(() => onChosen(chosen));
+  }
+
+  static String _at(int hour) => '\u2066${hour.toString().padLeft(2, '0')}:00\u2069';
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final value = cellOf(row, column.id, arabic);
+    final name = _name ??= TextEditingController(text: widget.report.name(strings.isArabic));
 
-    if (column.type == 'money') {
-      // Where the report declares a currency column of its own and it is on screen, the
-      // code is not repeated beside the figure.
-      final own = column.currencyFrom == null ? null : row[column.currencyFrom]?.toString();
-
-      return MoneyText(
-        value,
-        currency: currencyShownAlready ? null : (own ?? currency),
-        decimals: decimalsOf([value], fallback: 0),
-        style: Theme.of(context).textTheme.bodyMedium,
-      );
-    }
-
-    if (column.type == 'date') {
-      return Text(formats.date('$value'), style: Theme.of(context).textTheme.bodyMedium);
-    }
-
-    if (column.type == 'status' && value != null) {
-      return StatusChip(strings.or('status.${column.statusSet}.$value', '$value'));
-    }
-
-    if (column.isNumeric) {
-      return MoneyText(
-        value,
-        decimals: decimalsOf([value], fallback: 0),
-        style: Theme.of(context).textTheme.bodyMedium,
-      );
-    }
-
-    return Flexible(
-      child: Text(
-        '${value ?? '—'}',
-        textAlign: TextAlign.end,
-        textDirection: directionOf('${value ?? ''}'),
-        style: Theme.of(context).textTheme.bodyMedium,
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.four,
+      children: [
+        NamedField(
+          strings('reports.saveName'),
+          child: TextField(
+            controller: name,
+            maxLength: 120,
+            decoration: const InputDecoration(counterText: ''),
+            onChanged: (_) => setState(() {}),
+          ),
+        ),
+        if (widget.report.formats.length > 1)
+          NamedField(
+            strings('reports.format'),
+            child: Segments<String>(
+              isWide: true,
+              choices: [for (final one in widget.report.formats) (one, one.toUpperCase())],
+              chosen: _format,
+              onChoose: (value) => setState(() => _format = value),
+            ),
+          ),
+        NamedPicks([
+          NamedPick(
+            label: strings('reports.cadenceLabel'),
+            value: strings('reports.cadence.$_cadence'),
+            onTap: () => _pick(strings('reports.cadenceLabel'), _cadence, [
+              for (final one in const ['daily', 'weekly', ..._onADayOfTheMonth])
+                (one, strings('reports.cadence.$one')),
+            ], (value) => _cadence = value),
+          ),
+          if (_cadence == 'weekly')
+            NamedPick(
+              label: strings('reports.weekdayLabel'),
+              value: strings('weekday.$_weekday'),
+              onTap: () => _pick(strings('reports.weekdayLabel'), '$_weekday', [
+                for (var one = 0; one < 7; one++) ('$one', strings('weekday.$one')),
+              ], (value) => _weekday = int.parse(value)),
+            ),
+          // Capped at the 28th, because a schedule set for the 31st would skip February in silence and read as a
+          // schedule that broke.
+          if (_onADayOfTheMonth.contains(_cadence))
+            NamedPick(
+              label: strings('reports.dayLabel'),
+              value: '$_day',
+              onTap: () => _pick(strings('reports.dayLabel'), '$_day', [
+                for (final one in const [1, 5, 10, 15, 20, 25, 28]) ('$one', '$one'),
+              ], (value) => _day = int.parse(value)),
+            ),
+          NamedPick(
+            label: strings('reports.hourLabel'),
+            value: _at(_hour),
+            onTap: () => _pick(strings('reports.hourLabel'), '$_hour', [
+              for (final one in const [0, 6, 7, 8, 12, 18, 21]) ('$one', _at(one)),
+            ], (value) => _hour = int.parse(value)),
+          ),
+        ]),
+        ProseText(strings('reports.scheduleTimezone'), style: context.type.bodySmall),
+        Act(
+          strings('app.save'),
+          kind: ActKind.main,
+          isWide: true,
+          onPressed: name.text.trim().isEmpty
+              ? null
+              : () => Navigator.of(context).pop((
+                  name: name.text.trim(),
+                  format: _format,
+                  cadence: _cadence,
+                  hour: _hour,
+                  weekday: _weekday,
+                  day: _day,
+                )),
+        ),
+      ],
     );
   }
 }
 
-class _DeliveryTile extends StatelessWidget {
-  const _DeliveryTile({
-    required this.row,
-    required this.arabic,
-    required this.locale,
-    required this.onToggle,
-    required this.onRemove,
-  });
+/// One report that arrives by itself: how often, and how the last time went.
+class _Delivery extends StatelessWidget {
+  const _Delivery(this.row, {required this.onToggle, required this.onRemove});
 
   final ReportScheduleRow row;
-  final bool arabic;
-  final String locale;
   final Future<void> Function() onToggle;
   final Future<void> Function() onRemove;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final formats = Formats(locale);
+    final formats = Formats(strings.locale.languageCode);
     final at = '${row.hour.toString().padLeft(2, '0')}:00';
     final when = switch (row.cadence) {
       'daily' => strings('reports.cadenceDaily', {'at': at}),
@@ -1351,109 +1368,60 @@ class _DeliveryTile extends StatelessWidget {
       'annual' => strings('reports.cadenceAnnual', {'day': '${row.dayOfMonth ?? 1}', 'at': at}),
       _ => strings('reports.cadenceMonthly', {'day': '${row.dayOfMonth ?? 1}', 'at': at}),
     };
+    // A delivery that was passed over says why: a report that stopped arriving without a word reads as one that broke.
+    final said = [
+      if (row.lastLateSince != null)
+        strings('reports.deliveryLate', {'date': isolated(formats.date(row.lastLateSince))}),
+      ?inLanguage(strings, row.lastReason, row.lastReasonAr),
+    ];
 
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      title: Text(row.name),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          FactsLine([
-            row.format.toUpperCase(),
-            when,
-          ], style: const TextStyle(fontSize: TypeStep.zero)),
-          const SizedBox(height: 4),
-          if (row.lastStatus == null)
-            Text(
-              strings('reports.deliveryPending'),
-              style: const TextStyle(fontSize: TypeStep.zero),
-            )
-          else
-            Wrap(
-              spacing: 6,
-              crossAxisAlignment: WrapCrossAlignment.center,
+    return Row(
+      children: [
+        Expanded(
+          child: EntryRow(
+            name: row.name,
+            about: formats.facts([row.format.toUpperCase(), when]),
+            beneath: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 2,
               children: [
-                StatusChip(
-                  strings.or('reports.delivery.${row.lastStatus}', row.lastStatus!),
-                  tone: switch (row.lastStatus) {
-                    'delivered' => PremierColors.of(context).positive,
-                    'skipped' => PremierColors.of(context).warning,
-                    'running' => PremierColors.of(context).info,
-                    _ => PremierColors.of(context).negative,
-                  },
-                ),
-                if (row.lastRunAt != null)
-                  Text(
-                    formats.dateTime(row.lastRunAt),
-                    style: const TextStyle(fontSize: TypeStep.zero),
+                if (row.lastStatus == null)
+                  ProseText(strings('reports.deliveryPending'), style: context.type.bodySmall)
+                else
+                  Wrap(
+                    spacing: Space.two,
+                    children: [
+                      NewsMark(
+                        strings.or('reports.delivery.${row.lastStatus}', row.lastStatus!),
+                        news: switch (row.lastStatus) {
+                          'delivered' => News.good,
+                          'skipped' => News.watch,
+                          'running' => News.calm,
+                          _ => News.critical,
+                        },
+                        isQuiet: true,
+                      ),
+                      if (row.lastRunAt != null)
+                        Text(formats.dateTime(row.lastRunAt), style: context.type.bodySmall),
+                    ],
                   ),
-                if (row.lastLateSince != null)
-                  Text(
-                    strings('reports.deliveryLate', {
-                      'date': isolated(formats.date(row.lastLateSince)),
-                    }),
-                    style: const TextStyle(fontSize: TypeStep.zero),
-                  ),
-                // A skipped delivery says why: a report that stopped arriving without
-                // explanation reads as a report that broke.
-                if (inLanguage(strings, row.lastReason, row.lastReasonAr) case final why?)
-                  Text(why, style: const TextStyle(fontSize: TypeStep.zero)),
+                for (final one in said) ProseText(one, style: context.type.bodySmall),
               ],
             ),
-        ],
-      ),
-      isThreeLine: true,
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          IconButton(
-            tooltip: row.enabled ? strings('reports.pause') : strings('reports.resume'),
-            icon: Icon(row.enabled ? Signs.pause : Signs.play, size: 20),
-            onPressed: onToggle,
           ),
-          IconButton(
-            tooltip: strings('app.delete'),
-            icon: const Icon(Signs.trash, size: 20),
-            onPressed: onRemove,
-          ),
-        ],
-      ),
+        ),
+        RoundAct(
+          row.enabled ? Signs.pause : Signs.play,
+          says: strings(row.enabled ? 'reports.pause' : 'reports.resume'),
+          onPressed: onToggle,
+        ),
+        RoundAct(
+          Signs.trash,
+          says: strings('app.delete'),
+          ink: context.shades.critical,
+          onPressed: onRemove,
+        ),
+      ],
     );
   }
-}
-
-/// A labelled row of single-choice chips.
-class _Chips extends StatelessWidget {
-  const _Chips({
-    required this.label,
-    required this.options,
-    required this.selected,
-    required this.onSelect,
-  });
-
-  final String label;
-  final List<({String id, String label})> options;
-  final String selected;
-  final void Function(String) onSelect;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(label, style: Theme.of(context).textTheme.labelSmall),
-      const SizedBox(height: 8),
-      Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          for (final option in options)
-            ChoiceChip(
-              label: Text(option.label),
-              selected: option.id == selected,
-              onSelected: (_) => onSelect(option.id),
-            ),
-        ],
-      ),
-    ],
-  );
 }

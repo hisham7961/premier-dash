@@ -17,21 +17,19 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/money.dart';
 import '../../core/api_client.dart';
 import '../../core/formats.dart';
+import '../../core/money.dart' show moneyDecimals;
 import '../../l10n/strings.dart';
+import '../../models/metric.dart';
 import '../../models/records.dart';
 import '../../models/sources.dart' show plainNumber;
 import '../../models/targets.dart';
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/head.dart';
-import '../kit/panes.dart';
-import '../kit/signs.dart';
-import '../widgets/primitives.dart';
+import '../kit/kit.dart';
+import '../widgets/choice_menu.dart' show showChoiceSheet;
+import '../widgets/primitives.dart' show ProseText, ScreenTitle, isolated;
 import '../widgets/states.dart';
-import '../kit/sheet.dart' show openBareSheet;
 
 class TargetsScreen extends StatefulWidget {
   const TargetsScreen({super.key, required this.auth, required this.filters});
@@ -49,58 +47,147 @@ class _TargetsScreenState extends State<TargetsScreen> {
   bool get _canManage => widget.auth.user?.can('targets.manage') ?? false;
 
   @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-
-    return Scaffold(
-      appBar: HeadBar(title: Text(strings('targets.title'))),
+  Widget build(BuildContext context) => CenterLight(
+    HouseCenter.overview,
+    child: Scaffold(
+      appBar: HeadBar(title: ScreenTitle(Strings.of(context)('targets.title'))),
       body: AsyncView<TargetsAnswer>(
         key: _view,
+        skeleton: const LeadShape(),
         load: widget.auth.targets.list,
-        builder: (context, answer, state) => RefreshIndicator(
-          onRefresh: () async => _view.currentState?.refresh(),
-          child: ListView(
-            padding: pageRoom(context, below: 96),
-            children: [
-              if (answer.noteIn(strings.locale.languageCode) case final note?)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Text(
-                    note,
-                    textDirection: directionOf(note),
-                    style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(color: PremierColors.of(context).muted),
-                  ),
-                ),
-              if (answer.targets.isEmpty)
-                StateBlock(
-                  state: LoadState.empty,
-                  title: strings('targets.empty'),
-                  body: _canManage ? strings('targets.emptyBody') : null,
-                )
-              else
-                for (final target in answer.targets)
-                  _TargetCard(
-                    target: target,
-                    canManage: _canManage,
-                    onEdit: () => _edit(answer, target),
-                    onDelete: () => _remove(target),
-                  ),
-            ],
-          ),
-        ),
+        builder: (context, answer, state) => _page(context, answer),
       ),
-      floatingActionButton: !_canManage
-          ? null
-          : _Fab(
-              label: strings('targets.setTarget'),
-              onPressed: () {
-                final answer = _view.currentState?.value;
-                if (answer != null) _create(answer);
-              },
+    ),
+  );
+
+  /// The targets of each period together, for what they share is said once: the periods that run now first and the one
+  /// that ends soonest before the others, then those that have not begun, and those that are over last.
+  Widget _page(BuildContext context, TargetsAnswer answer) {
+    final strings = Strings.of(context);
+    final groups = <(String, DateTime, DateTime), List<Target>>{};
+    for (final one in answer.targets) {
+      (groups[(one.periodType, one.periodStart, one.periodEnd)] ??= []).add(one);
+    }
+    final now = Formats.toBusiness(DateTime.now());
+    final today = DateTime.utc(now.year, now.month, now.day);
+    bool isOver(DateTime end) => DateTime.utc(end.year, end.month, end.day).isBefore(today);
+    bool isAhead(DateTime start) => DateTime.utc(start.year, start.month, start.day).isAfter(today);
+    int place((String, DateTime, DateTime) of) => isOver(of.$3)
+        ? 2
+        : isAhead(of.$2)
+        ? 1
+        : 0;
+    final order = [...groups.keys]
+      ..sort((a, b) {
+        final by = place(a).compareTo(place(b));
+        if (by != 0) return by;
+        final ends = place(a) == 2 ? b.$3.compareTo(a.$3) : a.$3.compareTo(b.$3);
+
+        return ends != 0 ? ends : b.$2.compareTo(a.$2);
+      });
+    final standing = [
+      for (final one in order)
+        if (place(one) < 2) one,
+    ];
+    final over = [
+      for (final one in order)
+        if (place(one) == 2) one,
+    ];
+    _Period period((String, DateTime, DateTime) of, {bool leads = false}) => _Period(
+      targets: groups[of]!,
+      today: today,
+      leads: leads,
+      isAhead: isAhead(of.$2),
+      isOver: isOver(of.$3),
+      onOpen: (target) => _open(answer, target),
+    );
+
+    return PageBody(
+      hasSides: true,
+      cautions: [
+        if (answer.noteIn(strings.locale.languageCode) case final note?)
+          Caution(title: note, news: News.calm, sign: Signs.info),
+      ],
+      doings: [
+        if (_canManage) Doing(strings('targets.setTarget'), Signs.add, () => _create(answer)),
+      ],
+      pieces: [
+        if (answer.targets.isEmpty)
+          Tile(
+            child: Blank(
+              title: strings('targets.empty'),
+              body: _canManage ? strings('targets.emptyBody') : null,
+              sign: Signs.flag,
             ),
+          )
+        else
+          Sides([
+            for (final (at, one) in standing.indexed)
+              if (at == 0) period(one, leads: true) else Aside(period(one)),
+            for (final one in over) Aside(period(one)),
+          ]),
+      ],
     );
   }
+
+  /// One target in full, and what this reader may do with it.
+  void _open(TargetsAnswer answer, Target target) {
+    final strings = Strings.of(context);
+    final formats = Formats(strings.locale.languageCode);
+    openSheet<void>(
+      context,
+      title: strings.or('targets.metric.${target.metric}', target.metric),
+      about: _ofPeriod(strings, formats, target),
+      fits: true,
+      builder: (sheet) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.four,
+        children: [
+          Figure(_amountOf(target), size: FigureSize.lead),
+          Pairs([
+            (strings('targets.company'), target.company ?? '—'),
+            if (target.within case final within?)
+              (_kindOf(strings, target.scope), isolated(within)),
+            if (target.note case final note? when note.isNotEmpty) (strings('targets.note'), note),
+          ]),
+          if (_canManage)
+            Row(
+              spacing: Space.two,
+              children: [
+                Expanded(
+                  child: Act(
+                    strings('app.edit'),
+                    kind: ActKind.bone,
+                    sign: Signs.pencil,
+                    isWide: true,
+                    onPressed: () {
+                      Navigator.of(sheet).pop();
+                      _edit(answer, target);
+                    },
+                  ),
+                ),
+                Expanded(
+                  child: Act(
+                    strings('app.delete'),
+                    sign: Signs.trash,
+                    harms: true,
+                    isWide: true,
+                    onPressed: () {
+                      Navigator.of(sheet).pop();
+                      _remove(target);
+                    },
+                  ),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// What the narrowing is, out of the words that name it with its value: "Brand", "Salesperson".
+  static String _kindOf(Strings strings, String scope) =>
+      strings('targets.within.$scope', {'name': ''}).replaceAll(':', '').trim();
 
   /// The codes the form may offer.
   ///
@@ -124,11 +211,9 @@ class _TargetsScreenState extends State<TargetsScreen> {
     final companies = widget.auth.user?.companies ?? const <Company>[];
     if (companies.isEmpty) return;
 
-    final saved = await openBareSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (sheetContext) => _TargetSheet(
+    final saved = await openPage<bool>(
+      context,
+      _TargetSheet(
         companies: companies,
         metrics: answer.metrics,
         periodTypes: answer.periodTypes,
@@ -159,11 +244,9 @@ class _TargetsScreenState extends State<TargetsScreen> {
   }
 
   Future<void> _edit(TargetsAnswer answer, Target target) async {
-    final saved = await openBareSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (sheetContext) => _TargetSheet(
+    final saved = await openPage<bool>(
+      context,
+      _TargetSheet(
         editing: target,
         companies: widget.auth.user?.companies ?? const <Company>[],
         metrics: answer.metrics,
@@ -199,179 +282,134 @@ class _TargetsScreenState extends State<TargetsScreen> {
   Future<void> _remove(Target target) async {
     final strings = Strings.of(context);
 
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(strings('targets.deleteAsk')),
-        content: Text(
-          strings('targets.deleteBody', {
-            'metric': strings.or('targets.metric.${target.metric}', target.metric),
-          }),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(strings('app.cancel')),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            style: TextButton.styleFrom(foregroundColor: PremierColors.of(context).negative),
-            child: Text(strings('app.delete')),
-          ),
-        ],
-      ),
+    final isSure = await askSure(
+      context,
+      title: strings('targets.deleteAsk'),
+      body: strings('targets.deleteBody', {
+        'metric': strings.or('targets.metric.${target.metric}', target.metric),
+      }),
+      act: strings('app.delete'),
+      sign: Signs.trash,
     );
-
-    if (confirmed != true || !mounted) return;
+    if (!isSure || !mounted) return;
 
     try {
       await widget.auth.targets.remove(target.id);
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(strings('targets.deleted'))));
+      toast(context, strings('targets.deleted'));
       _view.currentState?.refresh();
     } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(strings('targets.failed')),
-          backgroundColor: PremierColors.of(context).negative,
-        ),
-      );
+      if (mounted) toast(context, strings('targets.failed'));
     }
   }
 }
 
-/// One target: who it is for, what it measures, when it runs, and how much.
+Metric _amountOf(Target target) => Metric(
+  state: MetricState.ok,
+  raw: target.amount,
+  currency: target.currency,
+  decimals: moneyDecimals([target.currencyDecimals]),
+);
+
+/// Both ends isolated, and the line laid out the way the screen runs: the month names are already in the reader's
+/// language, so forcing the line left to right threw the year of the second date against the first one.
+String _ofPeriod(Strings strings, Formats formats, Target target) => formats.facts([
+  strings.or('targets.${target.periodType}', target.periodType),
+  '${isolated(formats.dateShort(target.periodStart.toIso8601String()))}'
+      ' – '
+      '${isolated(formats.date(target.periodEnd.toIso8601String()))}',
+]);
+
+/// What was promised for one period: how far the period has gone, and each promise with its amount.
 ///
-/// The amount is the largest thing on the card because the amount is what the card is
-/// about. Everything else is the sentence that makes the amount mean something.
-class _TargetCard extends StatelessWidget {
-  const _TargetCard({
-    required this.target,
-    required this.canManage,
-    required this.onEdit,
-    required this.onDelete,
+/// How near a target is, is not said here. It is on the dashboard, measured by the one engine, and a second reading of
+/// it would be a second answer to the same question.
+class _Period extends StatelessWidget {
+  const _Period({
+    required this.targets,
+    required this.today,
+    required this.leads,
+    required this.isAhead,
+    required this.isOver,
+    required this.onOpen,
   });
 
-  final Target target;
-  final bool canManage;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
+  final List<Target> targets;
+  final DateTime today;
+  final bool leads;
+  final bool isAhead;
+  final bool isOver;
+
+  final ValueChanged<Target> onOpen;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final formats = Formats(strings.locale.languageCode);
-    final colors = PremierColors.of(context);
+    final one = targets.first;
+    DateTime day(DateTime of) => DateTime.utc(of.year, of.month, of.day);
+    final all = day(one.periodEnd).difference(day(one.periodStart)).inDays + 1;
+    final left = day(one.periodEnd).difference(today).inDays;
+    final runs = !isAhead && !isOver;
+    // Whose they are, once: over the rows where they are all of one company and none of them is named by it.
+    final isOfOne = {for (final target in targets) target.companyId}.length == 1;
+    final name = switch (one.periodType) {
+      'month' => formats.bucket(one.periodStart.toIso8601String(), 'month'),
+      'year' => '${one.periodStart.year}',
+      _ =>
+        '${isolated(formats.monthName(one.periodStart.month))} – '
+            '${isolated(formats.bucket(one.periodEnd.toIso8601String(), 'month'))}',
+    };
 
-    final scope = target.company ?? '—';
-    final within = target.within;
-
-    return Card(
-      margin: const EdgeInsets.only(bottom: 10),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    return Tile(
+      rank: leads ? Rank.lead : Rank.usual,
+      title: name,
+      about: formats.facts([
+        strings.or('targets.${one.periodType}', one.periodType),
+        if (isOfOne && targets.every((target) => target.within != null)) one.company,
+        if (runs) left == 0 ? strings('targets.endsToday') : strings.plural('stock.daysLeft', left),
+        if (isOver) strings('targets.over'),
+        if (isAhead) strings('targets.ahead'),
+      ]),
+      matter: (hues) => hues.violet,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
           children: [
-            // The scope, then the amount beneath it. Beside a long company name a
-            // three-decimal figure had no room left at larger text sizes, and the
-            // figure is the thing the reader came for: it gets its own line.
+            // A dot for each day: the days gone, and those still to come as rings. A year is too many to be told apart.
+            if (runs && all <= CountDots.most)
+              CountDots(
+                [('', all - left, (hues) => hues.violet), ('', left, (hues) => hues.violet)],
+                unsure: const {1},
+                says: left == 0
+                    ? strings('targets.endsToday')
+                    : strings.plural('stock.daysLeft', left),
+              ),
             Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        scope,
-                        textAlign: readersEdge(context),
-                        textDirection: directionOf(scope),
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      if (within != null)
-                        Text(
-                          // Which kind of narrowing it is, so "Delta" is not mistaken for a
-                          // salesperson when it is a brand.
-                          //
-                          // The label is the reader's own language, so the line takes the
-                          // screen's direction and only the name is isolated. Giving the
-                          // line the *name's* direction instead put the colon of an Arabic
-                          // label at the wrong end the moment a brand was spelt in Latin.
-                          strings('targets.within.${target.scope}', {'name': isolated(within)}),
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(fontSize: TypeStep.zero, color: colors.subtle),
-                        ),
-                    ],
+                for (final target in targets)
+                  EntryRow(
+                    // Which kind of narrowing it is, so that "Delta" is not mistaken for a salesperson when it is a
+                    // brand.
+                    name: target.within == null
+                        ? target.company ?? '—'
+                        : strings('targets.within.${target.scope}', {
+                            'name': isolated(target.within!),
+                          }),
+                    about: formats.facts([
+                      strings.or('targets.metric.${target.metric}', target.metric),
+                      if (!isOfOne && target.within != null) target.company,
+                    ]),
+                    beneath: target.note == null || target.note!.isEmpty
+                        ? null
+                        : ProseText(target.note!, style: context.type.bodySmall),
+                    figure: Figure(_amountOf(target)),
+                    onTap: () => onOpen(target),
                   ),
-                ),
-                const SizedBox(height: 4),
-                MoneyText(
-                  target.amount,
-                  currency: target.currency,
-                  decimals: moneyDecimals([target.currencyDecimals]),
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: TypeStep.four),
-                ),
               ],
             ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 6,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                // What the target is measured in and over what period are facts about it, not news: they
-                // were two coloured chips on every row, which said nothing and left no colour free to say
-                // whether the target was being met.
-                Text(
-                  strings.or('targets.metric.${target.metric}', target.metric),
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                Text(
-                  strings.or('targets.${target.periodType}', target.periodType),
-                  style: Theme.of(context).textTheme.bodyMedium
-                      ?.copyWith(color: PremierColors.of(context).muted),
-                ),
-                Text(
-                  // Both ends isolated, and the line laid out the way the screen runs. The
-                  // month names are already in the reader's language, so forcing the line
-                  // left to right threw the year of the second date against the first one.
-                  '${isolated(formats.dateShort(target.periodStart.toIso8601String()))}'
-                  ' – '
-                  '${isolated(formats.date(target.periodEnd.toIso8601String()))}',
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(fontSize: TypeStep.zero, color: colors.muted),
-                ),
-              ],
-            ),
-            if (target.note case final note? when note.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(
-                  note,
-                  textDirection: directionOf(note),
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ),
-            if (canManage)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Row(
-                  children: [
-                    TextButton(onPressed: onEdit, child: Text(strings('app.edit'))),
-                    TextButton(
-                      onPressed: onDelete,
-                      style: TextButton.styleFrom(
-                        foregroundColor: PremierColors.of(context).negative,
-                      ),
-                      child: Text(strings('app.delete')),
-                    ),
-                  ],
-                ),
-              ),
           ],
         ),
       ),
@@ -424,9 +462,6 @@ class _TargetSheetState extends State<_TargetSheet> {
   final _amount = TextEditingController();
   final _note = TextEditingController();
 
-  bool _busy = false;
-  String? _failure;
-
   bool get _editing => widget.editing != null;
 
   @override
@@ -466,302 +501,176 @@ class _TargetSheetState extends State<_TargetSheet> {
     if (picked != null && mounted) setState(() => _start = picked);
   }
 
-  Future<void> _save() async {
-    final strings = Strings.of(context);
-    final amount = plainNumber(_amount.text);
-
-    // Checked here as well as on the server, so the obvious mistake is caught without a
-    // round trip. The server's own rules still decide: this is a courtesy, not the rule.
-    final parsed = double.tryParse(amount);
-    if (parsed == null || parsed <= 0) {
-      setState(() => _failure = strings('targets.amountInvalid'));
-      return;
-    }
-
-    setState(() {
-      _busy = true;
-      _failure = null;
-    });
-
+  /// Null where it was kept. The server's own sentence where it was not: "A target is already set for this company,
+  /// metric and period" tells the reader what to do next.
+  Future<String?> _save() async {
+    final failed = Strings.of(context)('targets.failed');
     try {
       await widget.onSubmit(
         companyId: _companyId,
         metric: _metric,
         periodType: _periodType,
         periodStart: _start.toIso8601String().substring(0, 10),
-        amount: amount,
+        amount: plainNumber(_amount.text),
         currency: _currency,
         note: _note.text.trim(),
       );
 
-      if (mounted) Navigator.of(context).pop(true);
+      return null;
     } on ApiException catch (error) {
-      // The server's own sentence, not a generic one. "A target is already set for this
-      // company, metric and period" tells the reader what to do next; "Save failed" does not.
-      if (mounted) {
-        setState(() {
-          _busy = false;
-          _failure = error.message;
-        });
-      }
+      return error.message;
     } catch (_) {
-      if (mounted) {
-        setState(() {
-          _busy = false;
-          _failure = strings('targets.failed');
-        });
-      }
+      return failed;
     }
   }
+
+  Future<void> _pickCurrency() async {
+    final chosen = await showChoiceSheet<String>(
+      context,
+      title: Strings.of(context)('targets.currency'),
+      value: _currency,
+      choices: [for (final code in widget.currencies) (code, code, null)],
+    );
+    if (chosen != null && mounted) setState(() => _currency = chosen);
+  }
+
+  String get _company => widget.companies
+      .firstWhere((one) => one.id == _companyId, orElse: () => widget.companies.first)
+      .displayName;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final formats = Formats(strings.locale.languageCode);
+    final editing = widget.editing;
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(16, 0, 16, MediaQuery.of(context).viewInsets.bottom + 16),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              strings(_editing ? 'targets.editTarget' : 'targets.setTarget'),
-              style: Theme.of(context).textTheme.titleMedium,
+    return StepForm(
+      title: strings(_editing ? 'targets.editTarget' : 'targets.setTarget'),
+      sends: strings('app.save'),
+      isChanged: _amount.text != (editing?.amount ?? '') || _note.text != (editing?.note ?? ''),
+      onSend: _save,
+      // The metric, the period and the company are a target's identity. On an edit they are read back and are no
+      // fields, because the server will not change them and a field that cannot change anything is a lie.
+      head: editing == null
+          ? null
+          : Tile(
+              child: Pairs([
+                (strings('targets.company'), editing.company ?? '—'),
+                (
+                  strings('targets.metric'),
+                  strings.or('targets.metric.${editing.metric}', editing.metric),
+                ),
+                (strings('targets.period'), _ofPeriod(strings, formats, editing)),
+              ]),
             ),
-            const SizedBox(height: 4),
-            Text(
-              // Said before the form is filled in rather than after it is refused.
-              strings(_editing ? 'targets.editNote' : 'targets.createNote'),
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: PremierColors.of(context).muted),
-            ),
-            const SizedBox(height: 14),
-
-            // The metric, the period and the company are a target's identity. On an edit they
-            // are shown as the answer gave them, not as fields, because the server will not
-            // change them and a field that cannot change anything is a lie.
-            if (_editing) ...[
-              _Readback(label: strings('targets.company'), value: widget.editing!.company ?? '—'),
-              _Readback(
-                label: strings('targets.metric'),
-                value: strings.or(
-                  'targets.metric.${widget.editing!.metric}',
-                  widget.editing!.metric,
-                ),
-              ),
-              _Readback(
-                label: strings('targets.period'),
-                value: formats.facts([
-                  strings.or('targets.${widget.editing!.periodType}', widget.editing!.periodType),
-                  '${isolated(formats.dateShort(widget.editing!.periodStart.toIso8601String()))}'
-                      ' – '
-                      '${isolated(formats.date(widget.editing!.periodEnd.toIso8601String()))}',
-                ]),
-              ),
-            ] else ...[
-              if (widget.companies.length > 1)
-                _Labelled(
-                  label: strings('targets.company'),
-                  child: DropdownButtonFormField<int>(
-                    initialValue: _companyId,
-                    isExpanded: true,
-                    items: [
-                      for (final company in widget.companies)
-                        DropdownMenuItem(
-                          value: company.id,
-                          child: Text(company.displayName, overflow: TextOverflow.ellipsis),
-                        ),
-                    ],
-                    onChanged: (value) => setState(() => _companyId = value ?? _companyId),
-                  ),
-                ),
-              _Labelled(
-                label: strings('targets.metric'),
-                child: DropdownButtonFormField<String>(
-                  initialValue: _metric,
-                  isExpanded: true,
-                  items: [
-                    for (final metric in widget.metrics)
-                      DropdownMenuItem(
-                        value: metric,
-                        child: Text(
-                          strings.or('targets.metric.$metric', metric),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                  ],
-                  onChanged: (value) => setState(() => _metric = value ?? _metric),
-                ),
-              ),
-              _Labelled(
-                label: strings('targets.period'),
-                child: DropdownButtonFormField<String>(
-                  initialValue: _periodType,
-                  isExpanded: true,
-                  items: [
-                    for (final period in widget.periodTypes)
-                      DropdownMenuItem(
-                        value: period,
-                        child: Text(strings.or('targets.$period', period)),
-                      ),
-                  ],
-                  onChanged: (value) => setState(() => _periodType = value ?? _periodType),
-                ),
-              ),
-              _Labelled(
-                label: strings('targets.startsIn'),
-                child: OutlinedButton(
-                  onPressed: _pickStart,
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Text(formats.date(_start.toIso8601String())),
-                  ),
-                ),
-              ),
-            ],
-
-            _Labelled(
-              label: strings('targets.amount'),
-              child: TextField(
-                controller: _amount,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                textDirection: TextDirection.ltr,
-                style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
-                decoration: const InputDecoration(isDense: true),
-              ),
-            ),
-            _Labelled(
-              label: strings('targets.currency'),
-              child: DropdownButtonFormField<String>(
-                initialValue: widget.currencies.contains(_currency) ? _currency : null,
-                isExpanded: true,
-                items: [
-                  for (final code in widget.currencies)
-                    DropdownMenuItem(
-                      value: code,
-                      child: Text(code, textDirection: TextDirection.ltr),
-                    ),
-                ],
-                onChanged: (value) => setState(() => _currency = value ?? _currency),
-              ),
-            ),
-            _Labelled(
-              label: strings('targets.note'),
-              child: TextField(
-                controller: _note,
-                maxLength: 500,
-                decoration: const InputDecoration(isDense: true, counterText: ''),
-              ),
-            ),
-
-            if (_failure case final failure?)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Text(
-                  failure,
-                  textDirection: directionOf(failure),
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: PremierColors.of(context).negative),
-                ),
-              ),
-
-            Row(
+      steps: [
+        if (!_editing) ...[
+          FormStep(
+            strings('targets.metric'),
+            // Said before the form is filled in rather than after it is refused.
+            about: strings('targets.createNote'),
+            builder: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.four,
               children: [
-                TextButton(
-                  onPressed: _busy ? null : () => Navigator.of(context).pop(false),
-                  child: Text(strings('app.cancel')),
+                Choices<String>(
+                  choices: [
+                    for (final one in widget.metrics)
+                      (one, strings.or('targets.metric.$one', one), null),
+                  ],
+                  chosen: _metric,
+                  onChoose: (value) => setState(() => _metric = value),
                 ),
-                const Spacer(),
-                FilledButton(
-                  // Full-width by theme, so inside a Row it needs a size of its own or it
-                  // asks for infinite width and lays out nothing at all.
-                  style: FilledButton.styleFrom(minimumSize: const Size(96, 50)),
-                  onPressed: _busy ? null : _save,
-                  child: Text(strings('app.save')),
+                if (widget.companies.length > 1)
+                  NamedField(
+                    strings('targets.company'),
+                    child: Choices<int>(
+                      choices: [
+                        for (final one in widget.companies) (one.id, one.displayName, null),
+                      ],
+                      chosen: _companyId,
+                      onChoose: (value) => setState(() => _companyId = value),
+                    ),
+                  ),
+              ],
+            ),
+            said: () => [
+              (strings('targets.metric'), strings.or('targets.metric.$_metric', _metric)),
+              if (widget.companies.length > 1) (strings('targets.company'), _company),
+            ],
+          ),
+          FormStep(
+            strings('targets.period'),
+            builder: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.four,
+              children: [
+                Segments<String>(
+                  isWide: true,
+                  choices: [
+                    for (final one in widget.periodTypes) (one, strings.or('targets.$one', one)),
+                  ],
+                  chosen: _periodType,
+                  onChoose: (value) => setState(() => _periodType = value),
+                ),
+                NamedPick(
+                  label: strings('targets.startsIn'),
+                  value: formats.date(_start.toIso8601String()),
+                  onTap: _pickStart,
                 ),
               ],
             ),
-          ],
+            said: () => [
+              (strings('targets.period'), strings.or('targets.$_periodType', _periodType)),
+              (strings('targets.startsIn'), formats.date(_start.toIso8601String())),
+            ],
+          ),
+        ],
+        FormStep(
+          strings('targets.amount'),
+          about: _editing ? strings('targets.editNote') : null,
+          // Checked here as well as on the server, so the obvious mistake is caught without a round trip. The server's
+          // own rules still decide.
+          wrong: () => (double.tryParse(plainNumber(_amount.text)) ?? 0) > 0
+              ? null
+              : strings('targets.amountInvalid'),
+          builder: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.four,
+            children: [
+              Semantics(
+                label: strings('targets.amount'),
+                child: TextField(
+                  controller: _amount,
+                  onChanged: (_) => setState(() {}),
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  textDirection: TextDirection.ltr,
+                  style: context.type.headlineSmall?.copyWith(fontFeatures: tabular),
+                ),
+              ),
+              NamedPick(label: strings('targets.currency'), value: _currency, onTap: _pickCurrency),
+              NamedField(
+                strings('targets.note'),
+                isAsked: false,
+                child: TextField(
+                  controller: _note,
+                  onChanged: (_) => setState(() {}),
+                  maxLength: 500,
+                  minLines: 2,
+                  maxLines: 5,
+                  decoration: const InputDecoration(counterText: ''),
+                ),
+              ),
+            ],
+          ),
+          said: _editing
+              ? null
+              : () => [
+                  (strings('targets.amount'), '\u2066${_amount.text} $_currency\u2069'),
+                  if (_note.text.trim().isNotEmpty) (strings('targets.note'), _note.text.trim()),
+                ],
         ),
-      ),
+      ],
     );
   }
-}
-
-/// A field's label above its control, at the size the rest of the app uses for one.
-class _Labelled extends StatelessWidget {
-  const _Labelled({required this.label, required this.child});
-
-  final String label;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
-    // One thing to a screen reader: a field above which its name stands has none of its own.
-    child: MergeSemantics(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              fontSize: TypeStep.zero,
-              fontWeight: FontWeight.w500,
-              color: PremierColors.of(context).muted,
-            ),
-          ),
-          const SizedBox(height: 4),
-          child,
-        ],
-      ),
-    ),
-  );
-}
-
-/// A value the form is showing but cannot change.
-class _Readback extends StatelessWidget {
-  const _Readback({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 10),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 108,
-          child: Text(
-            label,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              fontSize: TypeStep.zero,
-              fontWeight: FontWeight.w500,
-              color: PremierColors.of(context).muted,
-            ),
-          ),
-        ),
-        Expanded(child: Text(value, style: Theme.of(context).textTheme.bodyMedium)),
-      ],
-    ),
-  );
-}
-
-/// A labelled action in the thumb's reach, sized so a long Arabic label still fits.
-class _Fab extends StatelessWidget {
-  const _Fab({required this.label, required this.onPressed});
-
-  final String label;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) => FloatingActionButton.extended(
-    onPressed: onPressed,
-    icon: const Icon(Signs.add, size: 20),
-    label: Text(label),
-  );
 }

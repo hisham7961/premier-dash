@@ -299,6 +299,7 @@ class StatementRow {
     this.code,
     this.amount = Metric.missing,
     this.sides = const [],
+    this.made = const [],
   });
 
   final RowLevel level;
@@ -313,6 +314,9 @@ class StatementRow {
 
   /// What the amount was made up of, where it is more than the companies' own.
   final List<(String side, Metric amount)> sides;
+
+  /// The same in full, one for each of [madeOf]. Null where the server says nothing of that side.
+  final List<Metric?> made;
 }
 
 /// The sections in the order they are read, and what is added up under each.
@@ -326,7 +330,12 @@ const _layout = <(String, List<String>)>[
   ('differences', ['result']),
 ];
 
-const _sides = ['companies', 'eliminations', 'adjustments'];
+/// What a figure of a group is made of, in the order it is read.
+const madeOf = ['companies', 'eliminations', 'adjustments'];
+
+List<Metric?> _made(Json of) => [
+  for (final side in madeOf) of[side] == null ? null : Metric.from(of[side]),
+];
 
 /// A side says something where it is not nought, and where nobody can say what it is.
 bool _says(Metric metric) => !metric.isAvailable || !(metric.decimal?.isZero ?? true);
@@ -335,7 +344,7 @@ bool _says(Metric metric) => !metric.isAvailable || !(metric.decimal?.isZero ?? 
 /// companies are all there is, because the amount says that already.
 List<(String, Metric)> sidesOf(Json of) {
   final others = [
-    for (final side in _sides.skip(1))
+    for (final side in madeOf.skip(1))
       if (of[side] != null)
         if (Metric.from(of[side]) case final metric when _says(metric)) (side, metric),
   ];
@@ -381,6 +390,7 @@ List<StatementRow> statementOf(Strings strings, Json report) {
           code: line['code'] as String?,
           amount: Metric.from(line['amount']),
           sides: sidesOf(line),
+          made: _made(line),
         ),
     ];
   }
@@ -391,6 +401,7 @@ List<StatementRow> statementOf(Strings strings, Json report) {
       asCell(strings, found['what']),
       amount: Metric.from(found['all']),
       sides: sidesOf(found),
+      made: _made(found),
     ),
     null => null,
   };

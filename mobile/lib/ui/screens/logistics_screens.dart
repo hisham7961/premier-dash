@@ -16,21 +16,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/money.dart';
 import '../../core/formats.dart';
 import '../../l10n/strings.dart';
+import '../../models/analysis.dart';
+import '../../models/metric.dart';
 import '../../models/records.dart' hide Page;
 import '../../models/stock_items.dart';
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/figure.dart' show Digits;
-import '../kit/head.dart';
-import '../kit/mark.dart';
-import '../kit/page/register.dart' show FindPick;
-import '../kit/rows.dart' show EntryRow;
-import '../kit/said.dart' show Caution;
-import '../kit/scope.dart';
-import '../kit/sheet.dart' show Choices, openSheet;
-import '../kit/segments.dart' show Choice;
-import '../kit/passage.dart';
-import '../kit/signs.dart';
+import '../kit/kit.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/inventory/stock_item_row.dart';
 import '../widgets/metric_hint.dart';
@@ -50,9 +41,12 @@ String? _note(BuildContext context, Map<String, dynamic> meta, String key) {
 // ------------------------------------------------------------------ payments
 
 class PaymentsScreen extends StatefulWidget {
-  const PaymentsScreen({super.key, required this.auth});
+  const PaymentsScreen({super.key, required this.auth, this.filters});
 
   final AuthController auth;
+
+  /// For whom and over which days what came in is drawn. The register under it holds every payment there is.
+  final FiltersController? filters;
 
   @override
   State<PaymentsScreen> createState() => _PaymentsScreenState();
@@ -72,6 +66,15 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
         key: ValueKey(_withTransfers),
         emptyText: strings('payments.empty'),
         counts: (context, total) => strings.plural('payments.counted', total),
+        order: strings('orders.latestFirst'),
+        lead: widget.filters != null && widget.auth.opensPage('finance')
+            ? (context, rows, total, grip) => _CameInLead(
+                auth: widget.auth,
+                filters: widget.filters!,
+                beside: rows.first,
+                grip: grip,
+              )
+            : null,
         // What the register covers is a choice in the reader's own words on its own line, not a pair of arrows
         // in the head bar whose meaning was a tooltip.
         picks: [
@@ -145,10 +148,64 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
           goesOn: true,
           onTap: () => openPage(
             context,
-            RecordDetailScreen.payment(auth: widget.auth, id: payment.id, title: payment.name),
+            RecordDetailScreen.payment(
+              auth: widget.auth,
+              id: payment.id,
+              title: payment.name,
+              filters: widget.filters,
+            ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// What came in over the days that are chosen, as the books have it: a column for each day, week or month of them.
+class _CameInLead extends StatelessWidget {
+  const _CameInLead({required this.auth, required this.filters, required this.beside, this.grip});
+
+  final AuthController auth;
+  final FiltersController filters;
+
+  /// The first row of the answer it belongs to. Another answer asks for the columns again.
+  final Object beside;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final (from, to) = filters.window();
+    final grain = filters.grain;
+
+    Widget lead(AnalysisResult? found, {bool isComing = false}) {
+      final plots = courseOf(strings, found, 'collections', grain: grain);
+
+      return LeadTile(
+        name: strings('kpi.collections'),
+        about: Formats(strings.locale.languageCode).range('$from', '$to'),
+        hint: const MetricHint(metricKey: 'collections', size: 18),
+        metric: found?.totals['collections'] ?? const Metric(state: MetricState.unavailable),
+        matter: (hues) => hues.azure,
+        grip: grip,
+        high: MediaQuery.sizeOf(context).width >= Sides.window ? 300 : 120,
+        runsUpToNow: true,
+        isComing: isComing,
+        plots: plots.length > 1 ? plots : const [],
+        says: strings('kpi.collections'),
+      );
+    }
+
+    return Later<AnalysisResult>(
+      beside: beside,
+      load: () => auth.intelligence.query({
+        ...filters.analyticsQuery,
+        'metrics': ['collections'],
+        'grain': grain,
+        'limit': 60,
+      }),
+      refused: (context) => lead(null),
+      builder: (context, found) => lead(found, isComing: found == null),
     );
   }
 }

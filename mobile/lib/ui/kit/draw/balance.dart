@@ -45,7 +45,11 @@ class Balance extends StatefulWidget {
     this.guide,
     this.high = 150,
     this.hasReadout = true,
+    this.opensOn,
   });
+
+  /// The day that is read before a finger is on the drawing. The last one, unless what leads the page says it already.
+  final int? opensOn;
 
   final List<Day> days;
   final String says;
@@ -72,7 +76,7 @@ class _BalanceState extends State<Balance> {
     final days = widget.days;
     final measure = widget.measure;
     final last = days.lastIndexWhere((one) => one.value != null);
-    final chosen = (_own ?? last).clamp(-1, days.length - 1);
+    final chosen = (_own ?? widget.opensOn ?? last).clamp(-1, days.length - 1);
     final day = chosen < 0 ? null : days[chosen];
     final names = widget.names;
     final moves = names != null && days.any((one) => one.came != null || one.went != null);
@@ -131,11 +135,11 @@ class _BalanceState extends State<Balance> {
         if (moves)
           DrawingKey([
             (
-              day == null ? names.$1 : '${names.$1} ${measure.write(day.came)}',
+              day?.came == null ? names.$1 : '${names.$1} ${measure.write(day!.came)}',
               context.shades.inflow,
             ),
             (
-              day == null ? names.$2 : '${names.$2} ${measure.write(day.went)}',
+              day?.went == null ? names.$2 : '${names.$2} ${measure.write(day!.went)}',
               context.shades.outflow,
             ),
           ]),

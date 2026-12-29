@@ -24,7 +24,7 @@ import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/decisions.dart';
 import 'package:premier_dashboard/models/insights.dart';
 import 'package:premier_dashboard/state/app_state.dart';
-import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart';
 import 'package:premier_dashboard/ui/screens/decisions_screen.dart';
 import 'package:premier_dashboard/ui/screens/insights_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -224,6 +224,8 @@ void main() {
 
       expect(find.text('My decisions'), findsOneWidget);
       expect(find.text('To follow up'), findsOneWidget);
+      await tester.tap(find.text('The finding is kept, not its figures'));
+      await tester.pumpAndSettle();
       expect(find.textContaining('measured again each time you open them'), findsOneWidget);
       // Due in January, read on the eighteenth of December: a date, not a reproach.
       expect(find.textContaining('Due '), findsOneWidget);
@@ -317,7 +319,7 @@ void main() {
 
       // The first finding is already saved; dismissing it files a different state against the
       // same identity.
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Dismiss').first);
+      await tester.tap(find.widgetWithText(Choice, 'Dismiss').first);
       await tester.pumpAndSettle();
 
       expect(client.posted, hasLength(1));
@@ -336,7 +338,7 @@ void main() {
       await open(tester);
 
       // The fixture's first finding is saved, so Save is the pressed choice.
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Save').first);
+      await tester.tap(find.widgetWithText(Choice, 'Save').first);
       await tester.pumpAndSettle();
 
       expect(client.posted, isEmpty);

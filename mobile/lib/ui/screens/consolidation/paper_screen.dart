@@ -12,13 +12,15 @@ import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show countOf;
 import '../../../models/consolidation.dart';
 import '../../../models/json.dart';
+import '../../../models/metric.dart';
 import '../../../models/papers.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import '../legal/act_sheet.dart';
 import '../legal/form_asks.dart' show saidOf;
-import '../legal/market_pieces.dart' show StandingLead, openAndReturn;
-import '../legal/paper_pieces.dart' show Fact, LinkText, ReachBar, RecordAct, RecordHead;
+import '../legal/market_pieces.dart' show openAndReturn;
+import '../legal/paper_pieces.dart' show ReachBar, RecordAct;
 import 'chart_body.dart';
 import 'drafting.dart';
 import 'entries_screen.dart';
@@ -34,13 +36,17 @@ String paperNamed(BuildContext context, GroupPart kind, Json paper) => Strings.o
 );
 
 /// What a paper says. [editable] where it is a draft this reader may change.
-Widget paperBody(GroupDesk desk, GroupPart kind, Json paper, {bool editable = false}) =>
-    switch (kind) {
-      GroupPart.structures => StructureBody(desk, paper, editable: editable),
-      GroupPart.policies => PolicyFacts(paper),
-      GroupPart.charts => ChartBody(desk, paper, editable: editable),
-      _ => EntryBody(paper),
-    };
+List<Widget> paperBody(GroupDesk desk, GroupPart kind, Json paper, {bool editable = false}) => [
+  switch (kind) {
+    GroupPart.structures => StructureBody(desk, paper, editable: editable),
+    GroupPart.policies => PolicyFacts(paper),
+    GroupPart.charts => ChartBody(desk, paper, editable: editable),
+    _ => EntryBody(paper),
+  },
+  // Where the accounts of each company stand is read beside the accounts they stand on.
+  if (kind == GroupPart.charts && Placings.has(paper))
+    Aside(Placings(desk, paper, editable: editable)),
+];
 
 class PaperScreen extends StatefulWidget {
   const PaperScreen({super.key, required this.desk, required this.kind, required this.paper});
@@ -82,13 +88,13 @@ class _PaperScreenState extends State<PaperScreen> {
   // ─── What came of an act ───
 
   Future<void> _done(Object answer) async {
-    if (answer case final String words) sayDone(context, words);
+    if (answer case final String words) toast(context, words);
     await _page.currentState?.refresh();
   }
 
   /// What was dropped stays on record, and nobody has anything left to do on its page.
   Future<void> _leave(Object answer) async {
-    sayDone(context, '$answer');
+    toast(context, '$answer');
     Navigator.of(context).pop();
   }
 
@@ -118,10 +124,7 @@ class _PaperScreenState extends State<PaperScreen> {
     // What was read is no longer what is there, so it has to be read before anybody decides on it.
     offer: (context, cause, _) =>
         cause.problems.any(const {'digest_mismatch', 'state_moved', 'not_pending'}.contains)
-        ? OutlinedButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(_word('readAgain')),
-          )
+        ? Act(_word('readAgain'), onPressed: () => Navigator.of(context).pop(true))
         : null,
   );
 
@@ -227,7 +230,7 @@ class _PaperScreenState extends State<PaperScreen> {
       },
     ),
     regions: (context, desk) => [
-      GroupRecord(load: _ask, rows: 8, regions: (context, paper) => _regions(desk, paper)),
+      GroupRecord(load: _ask, regions: (context, paper) => _regions(desk, paper)),
     ],
   );
 
@@ -236,7 +239,6 @@ class _PaperScreenState extends State<PaperScreen> {
     final may = mapOf(paper['may']);
     final lacks = rowsOf(paper['still_missing']);
     final status = codeOf(paper['status']);
-    final words = Theme.of(context).textTheme.bodyMedium;
     final others = undoneBy(context, paper);
     final changes = [
       if (may['change'] == true)
@@ -252,75 +254,83 @@ class _PaperScreenState extends State<PaperScreen> {
     ];
 
     return [
-      RecordHead(title: paperNamed(context, widget.kind, paper), lines: [desk.nameIn(strings)]),
-      StandingLead(
-        label: _word('standing'),
-        standing: said(strings, paper['status']),
-        signal: signalOf(paper['status']),
-        answer: [
-          ProseText(
-            paper['decided_by_another'] == null
-                ? _word('means.$status')
-                : said(strings, paper['decided_by_another']),
-            style: words,
-          ),
-          if (lacks.isNotEmpty) ...[
-            ProseText(_word('lacks'), style: words?.copyWith(fontWeight: FontWeight.w500)),
-            Reasons(desk, lacks),
-          ],
-          for (final (other, link) in others)
-            LinkText(
-              link,
-              onTap: () =>
-                  openAndReturn(context, PaperScreen(desk: desk, kind: widget.kind, paper: other)),
+      GroupLead(
+        name: paperNamed(context, widget.kind, paper),
+        about: desk.nameIn(strings),
+        // What a paper stands as is what its page is opened for, whatever it is.
+        state: statusOf(strings, paper['status']),
+        metric: widget.kind == GroupPart.entries ? Metric.from(paper['total']) : null,
+        reading: paper['decided_by_another'] == null
+            ? _word('means.$status')
+            : said(strings, paper['decided_by_another']),
+        under: [
+          if (lacks.isNotEmpty)
+            Builder(
+              builder: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(_word('lacks'), style: context.type.labelLarge),
+                  Reasons(desk, lacks),
+                ],
+              ),
+            ),
+          if (others.isNotEmpty)
+            Wrap(
+              spacing: Space.two,
+              runSpacing: Space.two,
+              children: [
+                for (final (other, link) in others)
+                  Act(
+                    link,
+                    after: Signs.onward,
+                    onPressed: () => openAndReturn(
+                      context,
+                      PaperScreen(desk: desk, kind: widget.kind, paper: other),
+                    ),
+                  ),
+              ],
+            ),
+          if (changes.isNotEmpty) GroupActs(changes, done: _done),
+          if (widget.kind == GroupPart.entries &&
+              desk.prepares &&
+              status == 'approved' &&
+              others.isEmpty)
+            GroupActs(
+              [RecordAct.asking(_word('reverse'), () => reversing(strings, desk, paper))],
+              done: (begun) async {
+                await showBegun(context, desk, widget.kind, begun as Json);
+                await _page.currentState?.refresh();
+              },
             ),
         ],
-        facts: _facts(paper, status),
       ),
-      if (changes.isNotEmpty) GroupActs(changes, done: _done),
-      if (widget.kind == GroupPart.entries &&
-          desk.prepares &&
-          status == 'approved' &&
-          others.isEmpty)
-        GroupActs(
-          [RecordAct.asking(_word('reverse'), () => reversing(strings, desk, paper))],
-          done: (begun) async {
-            await showBegun(context, desk, widget.kind, begun as Json);
-            await _page.currentState?.refresh();
-          },
-        ),
-      paperBody(desk, widget.kind, paper, editable: may['change'] == true),
-      if (may['drop'] == true) GroupActs([_drop(paper)], done: _leave),
+      ...paperBody(desk, widget.kind, paper, editable: may['change'] == true),
+      Aside(_facts(paper, status)),
+      if (may['drop'] == true) Aside(GroupActs([_drop(paper)], done: _leave)),
     ];
   }
 
   /// From when it is in force, and who did what to it and said what.
-  List<Widget> _facts(Json paper, String status) {
+  Widget _facts(Json paper, String status) {
     final approval = mapOrNull(paper['approval']);
-    String? said(Object? note) => note == null ? null : isolated('$note');
+    String by(Object? name, Object? at, Object? note) =>
+        [byOn(context, name, at), if (note != null) isolated('$note')].join('\n');
 
-    return [
-      Fact(
-        _word(widget.kind == GroupPart.entries ? 'on' : 'from'),
-        isolated(formatsOf(context).date('${paper['effective_from']}')),
-      ),
-      Fact(
-        _word('prepared'),
-        byOn(context, paper['prepared_by'], paper['prepared_at']),
-        note: said(paper['note']),
-      ),
-      if (approval != null)
-        Fact(
-          _word('asked'),
-          byOn(context, approval['asked_by'], approval['asked_at']),
-          note: said(approval['note']),
+    return Tile(
+      child: Pairs([
+        (
+          _word(widget.kind == GroupPart.entries ? 'on' : 'from'),
+          isolated(formatsOf(context).date('${paper['effective_from']}')),
         ),
-      if (const {'approved', 'refused'}.contains(status))
-        Fact(
-          _word(status == 'refused' ? 'refusedBy' : 'approvedBy'),
-          byOn(context, paper['decided_by'], paper['decided_at']),
-          note: said(paper['decision_note']),
-        ),
-    ];
+        (_word('prepared'), by(paper['prepared_by'], paper['prepared_at'], paper['note'])),
+        if (approval != null)
+          (_word('asked'), by(approval['asked_by'], approval['asked_at'], approval['note'])),
+        if (const {'approved', 'refused'}.contains(status))
+          (
+            _word(status == 'refused' ? 'refusedBy' : 'approvedBy'),
+            by(paper['decided_by'], paper['decided_at'], paper['decision_note']),
+          ),
+      ]),
+    );
   }
 }

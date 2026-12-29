@@ -285,6 +285,45 @@ class _SheetFoot extends StatelessWidget {
   );
 }
 
+/// Asks before something that nothing brings back: what it is, what goes with it, and the act by its own name. True
+/// only where the act was pressed. It rises from where the thumb is, and closing it is no answer.
+Future<bool> askSure(
+  BuildContext context, {
+  required String title,
+  required String act,
+  String? body,
+  IconData? sign,
+  bool harms = true,
+}) async =>
+    await openSheet<bool>(
+      context,
+      title: title,
+      fits: true,
+      builder: (sheet) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.four,
+        children: [
+          if (body != null)
+            ProseText(body, style: sheet.type.bodyMedium?.copyWith(color: sheet.shades.text2)),
+          Act(
+            act,
+            kind: harms ? ActKind.usual : ActKind.main,
+            harms: harms,
+            sign: sign,
+            isWide: true,
+            onPressed: () => Navigator.of(sheet).pop(true),
+          ),
+          Act(
+            Strings.of(sheet)('app.cancel'),
+            kind: ActKind.plain,
+            isWide: true,
+            onPressed: () => Navigator.of(sheet).pop(false),
+          ),
+        ],
+      ),
+    ) ??
+    false;
+
 /// A sheet with a head of its own, from before [openSheet]. What stands on it knows its ground.
 Future<T?> openBareSheet<T>({
   required BuildContext context,

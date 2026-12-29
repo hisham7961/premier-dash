@@ -92,6 +92,12 @@ class LiveClient extends http.BaseClient {
   /// What was asked for since [hold] was set.
   final held = <String>{};
 
+  /// Answers out of files, for what the server at hand holds nothing of: `SHOT_GIVE=/movement=/path/one.json,…`.
+  static final _given = {
+    for (final one in (_env['SHOT_GIVE'] ?? '').split(','))
+      if (one.split('=') case [final end, final file]) end: file,
+  };
+
   static const _instead = {
     'error': (
       500,
@@ -105,7 +111,9 @@ class LiveClient extends http.BaseClient {
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
-    final isQuestion = request.method == 'POST' && request.url.path.endsWith('/query');
+    final isQuestion =
+        request.method == 'POST' &&
+        (request.url.path.endsWith('/query') || request.url.path.endsWith('/statistics/explore'));
     if (!request.url.path.endsWith('/client-errors')) {
       this.asked.add((
         method: request.method,
@@ -141,6 +149,16 @@ class LiveClient extends http.BaseClient {
         );
       }
       throw const SocketException('The network is held back');
+    }
+
+    if (_given.entries.where((one) => request.url.path.endsWith(one.key)).firstOrNull
+        case final own?) {
+      return http.StreamedResponse(
+        Stream.value(File(own.value).readAsBytesSync()),
+        200,
+        headers: const {'content-type': 'application/json'},
+        request: request,
+      );
     }
 
     final asked = '${request.url.path}${request.url.hasQuery ? '?${request.url.query}' : ''}';

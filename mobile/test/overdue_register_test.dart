@@ -104,6 +104,7 @@ class _Register extends http.BaseClient {
         'data': _rows,
         'meta': {'total': 2, 'current_page': 1, 'last_page': 1},
       },
+      '/finance' => {'data': <String, dynamic>{}},
       _ => {
         'data': <dynamic>[],
         'meta': {'total': 0, 'current_page': 1, 'last_page': 1},

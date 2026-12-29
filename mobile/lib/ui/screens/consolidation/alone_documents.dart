@@ -12,13 +12,11 @@ import '../../../models/consolidation.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
-import '../../widgets/metrics.dart';
+import '../../kit/kit.dart' hide Choice;
 import '../../widgets/primitives.dart';
 import '../legal/act_sheet.dart';
 import '../legal/choosing.dart' show Choice, pickAsk;
-import '../legal/compliance_pieces.dart' show RowsCard;
-import '../legal/paper_pieces.dart' show LinkText, PanelRow, RecordAct;
+import '../legal/paper_pieces.dart' show RecordAct;
 import 'group_pieces.dart';
 
 /// One document of a dealing: which it is, whose, with whom, its day and what it comes to before tax.
@@ -39,16 +37,15 @@ class DocumentLines extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context).textTheme;
-    final side = label == null ? null : Text(label!, style: theme.bodySmall);
+    final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
+    final side = label == null ? null : Text(label!, style: quiet);
     final shown = document;
-
     if (shown == null) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ?side,
-          ProseText(strings('consolidation.notYours'), style: theme.bodyMedium),
+          ProseText(strings('consolidation.notYours'), style: context.type.bodyMedium),
         ],
       );
     }
@@ -58,24 +55,33 @@ class DocumentLines extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 2,
       children: [
         ?side,
-        FigureRow(
-          start: opens
-              ? LinkText(name, onTap: () => openInvoice(context, desk, shown, of: whose))
-              : ProseText(name, style: theme.titleMedium?.copyWith(fontSize: TypeStep.two)),
-          end: MetricText(Metric.from(shown['untaxed']), strong: true),
+        if (opens)
+          Semantics(
+            link: true,
+            child: RowTouch(
+              onTap: () => openInvoice(context, desk, shown, of: whose),
+              child: Text(
+                name,
+                style: context.type.titleSmall?.copyWith(decoration: TextDecoration.underline),
+              ),
+            ),
+          )
+        else
+          ProseText(name, style: context.type.titleSmall),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Figure(Metric.from(shown['untaxed']), style: context.type.titleSmall),
         ),
-        ProseText(_aboutDocument(context, shown), style: theme.bodySmall),
+        ProseText(_aboutDocument(context, shown), style: quiet),
         if (shown['partner'] case final partner?)
-          ProseText(
-            '${strings('consolidation.matches.contact')} ${named(partner)}',
-            style: theme.bodySmall,
-          ),
+          ProseText('${strings('consolidation.matches.contact')} ${named(partner)}', style: quiet),
         if (shown['reference'] case final reference?)
           ProseText(
             '${strings('consolidation.matches.reference')} ${isolated('$reference')}',
-            style: theme.bodySmall,
+            style: quiet,
           ),
       ],
     );
@@ -133,7 +139,6 @@ class LoneDocuments extends StatelessWidget {
     return GroupRecord(
       load: () => desk.repository.alone({'from': span.from, 'to': span.to}),
       none: strings('consolidation.matches.states.alone'),
-      rows: 4,
       regions: (context, answer) {
         final all = rowsOf(answer['data']);
         final meta = mapOf(answer['meta']);
@@ -149,18 +154,16 @@ class LoneDocuments extends StatelessWidget {
         ];
 
         return [
-          RowsCard(
+          GroupRows(
             title: strings('consolidation.matches.states.alone'),
-            note: formats.range(span.from, span.to),
+            about: formats.range(span.from, span.to),
             rows: [
               for (final one in shown)
                 _Alone(desk, one, others: _others(all, one), onPaired: onPaired),
-            ],
-            foot: [
               if (meta['more'] == true)
                 ProseText(
                   word('more', {'n': isolated(formats.count(countOf(meta['most'])))}),
-                  style: Theme.of(context).textTheme.bodySmall,
+                  style: context.type.bodySmall,
                 ),
             ],
             empty: word('none'),
@@ -195,77 +198,108 @@ class _Alone extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
+    final small = context.type.bodySmall;
     String word(String key, [Map<String, Object?>? args]) =>
         strings('consolidation.alone.$key', args);
     final mayBe = [for (final company in rowsOf(document['may_be'])) named(company['name'])];
 
-    return PanelRow(
-      children: [
-        DocumentLines(desk, document),
-        if (document['with'] case final other?)
-          ProseText(
-            together(strings, ['${word('with')} ${companyIn(strings, other)}']),
-            style: small,
-          )
-        else if (mayBe.isNotEmpty)
-          ProseText(
-            word('mayBe', {'companies': formatsOf(context).choice(mayBe)}),
-            style: small?.copyWith(color: PremierColors.of(context).warning),
-          ),
-        if (desk.prepares && others.isNotEmpty)
-          GroupActs(
-            [
-              RecordAct.asking(
-                word('put'),
-                () => FormSheet(
-                  title: word('put'),
-                  action: word('put'),
-                  head: [
-                    DocumentLines(
-                      desk,
-                      document,
-                      label: strings('consolidation.matches.${_isSale ? 'sold' : 'bought'}'),
-                      opens: false,
-                    ),
-                    Divider(color: PremierColors.of(context).subtle.withValues(alpha: 0.3)),
-                  ],
-                  asks: (_) => [
-                    pickAsk(
-                      'other',
-                      strings('consolidation.matches.${_isSale ? 'bought' : 'sold'}'),
-                      choices: [
-                        for (final other in others)
-                          (
-                            '${other['id']}',
-                            documentName(strings, other),
-                            together(strings, [
-                              _aboutDocument(context, other),
-                              amountIn(strings, other['untaxed']),
-                            ]),
-                          ),
-                      ],
-                      required: true,
-                    ),
-                  ],
-                  send: (answers) {
-                    final other = int.parse((answers['other'] as Choice).$1);
-                    final one = idOf(document['id']);
-
-                    return desk.repository.putTogether(
-                      sold: _isSale ? one : other,
-                      bought: _isSale ? other : one,
-                    );
-                  },
-                ),
+    return FoldRow(
+      name: documentName(strings, document),
+      about: _aboutDocument(context, document),
+      figure: Figure(
+        Metric.from(document['untaxed']),
+        marked: false,
+        style: EntryRow.figureStyle(context),
+      ),
+      // One that can be put together with another waits for somebody to do it.
+      isOpen: desk.prepares && others.isNotEmpty,
+      within: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          if (document['with'] case final other?)
+            ProseText(
+              together(strings, ['${word('with')} ${companyIn(strings, other)}']),
+              style: small,
+            )
+          else if (mayBe.isNotEmpty)
+            ProseText(
+              word('mayBe', {'companies': formatsOf(context).choice(mayBe)}),
+              style: small?.copyWith(color: context.shades.watch),
+            ),
+          // What the row over it does not say: the contact, the reference, and the way to it.
+          for (final (what, value) in [
+            ('contact', document['partner']),
+            ('reference', document['reference']),
+          ])
+            if (value != null)
+              ProseText(
+                '${strings('consolidation.matches.$what')} ${what == 'contact' ? named(value) : isolated('$value')}',
+                style: small,
               ),
-            ],
-            done: (_) async {
-              sayDone(context, word('done'));
-              onPaired();
-            },
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Act(
+              word('open'),
+              after: Signs.onward,
+              onPressed: () =>
+                  openInvoice(context, desk, document, of: mapOrNull(document['company'])),
+            ),
           ),
-      ],
+          if (desk.prepares && others.isNotEmpty)
+            GroupActs(
+              [
+                RecordAct.asking(
+                  word('put'),
+                  () => FormSheet(
+                    title: word('put'),
+                    action: word('put'),
+                    head: [
+                      DocumentLines(
+                        desk,
+                        document,
+                        label: strings('consolidation.matches.${_isSale ? 'sold' : 'bought'}'),
+                        opens: false,
+                      ),
+                      const SizedBox(height: Space.three),
+                    ],
+                    asks: (_) => [
+                      pickAsk(
+                        'other',
+                        strings('consolidation.matches.${_isSale ? 'bought' : 'sold'}'),
+                        choices: [
+                          for (final other in others)
+                            (
+                              '${other['id']}',
+                              documentName(strings, other),
+                              together(strings, [
+                                _aboutDocument(context, other),
+                                amountIn(strings, other['untaxed']),
+                              ]),
+                            ),
+                        ],
+                        required: true,
+                      ),
+                    ],
+                    send: (answers) {
+                      final other = int.parse((answers['other'] as Choice).$1);
+                      final one = idOf(document['id']);
+
+                      return desk.repository.putTogether(
+                        sold: _isSale ? one : other,
+                        bought: _isSale ? other : one,
+                      );
+                    },
+                  ),
+                ),
+              ],
+              done: (_) async {
+                toast(context, word('done'));
+                onPaired();
+              },
+            ),
+        ],
+      ),
     );
   }
 }

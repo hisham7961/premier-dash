@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# proof.sh — a piece hands over what it has committed and has its pages proven on GitHub's machines: every window, state and reader,
+# held against the release before. Nothing of it runs here, so go on with the next page meanwhile.
+#   proof.sh KEY 'PAGES'      takes the design branch into wt/KEY, joins wt/KEY into the design branch, pushes, dispatches; prints RUN
+#                             PAGES as 'legal:^legal\.(risk|risks)$', 'phone/legal:^Risk', 'sales customers', several with a space between
+#   proof.sh --wait RUN       waits up to nine minutes for it and fetches what came; ends with 75 while it goes on (a run takes 15 to 30)
+#   proof.sh --join KEY       hands over without a proof
+# What comes lies in /tmp/premier-v4/tmp/design/away: pictures in after-design[-phone]/CENTER/pictures and before[-phone]/pictures, and
+# whole.md, faults.md, clothes.md and the sheets in found/PART. After writing reasons into known/ look again without opening anything:
+#   PROOF_HOME=/tmp/premier-v4/tmp/design/away node tools/screens/prove.mjs CENTER --compare --only='^(…)$'      (in your own tree)
+set -uo pipefail
+S=/tmp/premier-v4; T=$S/tools; R=repos/hisham7961/premier-dash
+if [ "${1:-}" = --wait ]; then
+  for i in $(seq 17); do
+    [ "$(gh api $R/actions/runs/$2 --jq .status 2>/dev/null)" = completed ] && exec bash $T/away.sh --run "$2"
+    sleep 30
+  done
+  gh api "$R/actions/runs/$2/jobs?per_page=100" --jq '.jobs[]|select(.name|startswith("Proof"))|[.status,.conclusion,.name]|@tsv'; echo "It goes on. Ask again later."; exit 75
+fi
+only=; [ "${1:-}" = --join ] && { only=yes; shift; }
+key=$1; pages=${2:-}; W=$S/wt/$key
+[ -d "$W" ] && { [ -n "$only" ] || [ -n "$pages" ]; } || { sed -n 2,12p "$0"; exit 2; }
+[ -z "$(git -C "$W" status --porcelain)" ] || { echo "Commit first; this is open in wt/$key:"; git -C "$W" status --short | head; exit 4; }
+exec 9> $S/tmp/design.lock; flock -w 540 9 || { echo "Others are joining since nine minutes; try again."; exit 75; }
+cd "$W"
+if [ "$(git log --oneline HEAD..claude/premier-design-system | wc -l)" != 0 ]; then
+  git merge --no-ff --no-commit claude/premier-design-system > $S/tmp/take-$key.txt 2>&1
+  for f in $(git diff --name-only --diff-filter=U); do case $f in
+    design/literals.json) git checkout --theirs -q -- "$f"; git add "$f"; counted=yes;;
+    docs/design/coverage/*.md|docs/design/coverage/register.json|backend/resources/js/i18n/locale-keys.json) git checkout --theirs -q -- "$f" && git add "$f";;
+    backend/resources/js/i18n/*) node $T/i18njoin.mjs "$f" > /dev/null 2>&1; if grep -q '^<<<<<<<\|^>>>>>>>' "$f" || ! node --check "$f" 2>/dev/null; then echo "BY HAND $f"; else git add "$f"; fi;;
+    *) echo "BY HAND $f";; esac; done
+  if [ -n "$(git diff --name-only --diff-filter=U)" ]; then echo "Others have changed the same lines. Put them right in wt/$key so that both hold, 'git add' them, 'git commit' the merge, and run this again."; exit 3; fi
+  [ -z "${counted:-}" ] || { node -e "import('$W/design/rewrite.mjs').then((m) => require('fs').writeFileSync('$W/design/literals.json', JSON.stringify({ open: 0, said: m.count().said }, null, 2) + '\n'))"; git add design/literals.json; }
+  (cd backend && DB_DATABASE=pd_$key php artisan premier:locale-manifest > /dev/null 2>&1); git add -A backend/resources/js/i18n
+  { printf 'Merge what the other pieces joined into wt/%s\n\n' "$key"; cat $S/attribution.txt; } | git commit -q -F - && echo "taken in: what others joined"
+fi
+# What the pipeline asks of every joining and one machine answers in seconds: evidence, names of tests, words of codes.
+wrong=$( { python3 tools/v4/record.py --all; python3 tools/v5/matrix.py --all; } 2>&1 | grep -v 'nothing wrong'
+  python3 tools/release/tests_gone.py | tail -n +2 | grep -v 'None is gone'
+  cd backend && DB_DATABASE=pd_$key timeout 120 vendor/bin/phpunit --no-progress --colors=never tests/Architecture/WordsOfCodesTest.php 2>&1 | grep -E '=> .(web|mobile|phone|handset)|^[0-9]+\)|these would be printed|no client prints')
+cd "$W"
+# The guards of the whole web, as far as they name a file this piece has written.
+mine=$(git log --first-parent --no-merges --since='2026-12-28 23:30' --format= --name-only | grep -E 'backend/resources/js/.*\.(vue|js|css)$' | sort -u | sed 's#.*/##' | sort -u)
+if [ -n "$mine" ]; then
+  (cd backend && node --test $(cat $S/tmp/guards.txt) 2>&1) | grep -E '^not ok|^    ([+ ]|[a-z]+\/)' | grep -vE 'actual - expected|^    [+ ] *[]{}[]' > $S/tmp/guards-$key.txt
+  g=$(grep -E '^not ok' $S/tmp/guards-$key.txt >/dev/null && awk -v names="$(echo "$mine" | tr '\n' ' ')" 'BEGIN{n=split(names,a," ")} /^not ok/{t=$0;next} {for(i=1;i<=n;i++) if(index($0,"/" a[i])){ if(t!=""){print t;t=""} print; break }}' $S/tmp/guards-$key.txt | cut -c1-220 | awk '!seen[$0]++')
+  [ -z "$g" ] || wrong="$wrong
+$g
+(all of it: $S/tmp/guards-$key.txt. Sizes: \`node design/rewrite.mjs PATH\` turns numbers into tokens in the files you name and never in others; look at the picture afterwards, for a mark laid by half its size must stay there. What is measured on a drawing gets a line with its reason in EXCEPTIONS of design/rewrite.mjs, naming your folder; then put the new count into \"said\" of design/literals.json.)"
+fi
+[ -z "$wrong" ] || { echo "Not joined yet. Put this right in wt/$key, commit, and run this again:"; echo "$wrong" | head -90; echo "(tools/v4/delivered.json and tools/v5 name evidence; tools/release/tests_renamed.json tells of new names; families() in backend/tests/Architecture/WordsOfCodesTest.php lists where codes come from)"; exit 4; }
+cd $S/wt/design
+[ -z "$(git status --porcelain)" ] || { echo "The lead has something open in wt/design; try again in some minutes."; exit 75; }
+HELD=1 bash $T/join.sh $key || { git merge --abort 2>/dev/null; echo "The joining did not end; tell the lead in your hand-in."; exit 3; }
+bash $T/dship.sh 9>&- || exit 4
+[ -n "$only" ] && exit 0
+since=$(date -u +%Y-%m-%dT%H:%M:%SZ); REF=claude/optimistic-ramanujan-uwm3kg
+gh api -X POST $R/actions/workflows/ci.yml/dispatches -f ref=$REF -f 'inputs[only]=proof' -f "inputs[pages]=$pages" || exit 2
+for i in $(seq 20); do sleep 5; run=$(gh api "$R/actions/runs?branch=$REF&event=workflow_dispatch&per_page=5" --jq "[.workflow_runs[]|select(.created_at>=\"$since\")][0].id // empty"); [ -n "$run" ] && break; done
+echo "$(date -u +%H:%M) $key $run $pages" >> $S/tmp/design/proofs.txt
+echo "RUN ${run:-not found: look with gh api $R/actions/runs}"

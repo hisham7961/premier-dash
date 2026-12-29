@@ -127,14 +127,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 lead(),
                 if (seesFindings) Aside(waiting()),
               ],
-              _Kept(
-                answer: data,
-                headline: headline,
-                margin: mapOf(data['margin']),
-                grain: mapOf(data['trend'])['granularity']?.toString() ?? 'day',
-                auth: widget.auth,
-                filters: widget.filters,
-              ),
+              if (meta.companies.length > 1)
+                Aside(
+                  _Companies(answer: data, meta: meta, auth: widget.auth, filters: widget.filters),
+                ),
+              if (headline['net_profit'] != null || headline['collections'] != null)
+                _Kept(
+                  answer: data,
+                  headline: headline,
+                  margin: mapOf(data['margin']),
+                  grain: mapOf(data['trend'])['granularity']?.toString() ?? 'day',
+                  auth: widget.auth,
+                  filters: widget.filters,
+                ),
               _Flow(
                 answer: data,
                 headline: headline,
@@ -142,21 +147,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 filters: widget.filters,
                 isBeside: isWide,
               ),
-              Bento([
-                for (final (key, kind) in const [
-                  ('order_count', MetricKind.count),
-                  ('average_order_value', MetricKind.money),
-                ])
-                  if (headline[key] != null)
-                    Span(
-                      Wide.pair,
-                      child: _Beside(
-                        metricKey: key,
-                        kind: kind,
-                        series: MetricSeries.from(headline[key]),
+              if (headline['order_count'] != null || headline['average_order_value'] != null)
+                Bento([
+                  for (final (key, kind) in const [
+                    ('order_count', MetricKind.count),
+                    ('average_order_value', MetricKind.money),
+                  ])
+                    if (headline[key] != null)
+                      Span(
+                        Wide.pair,
+                        child: _Beside(
+                          metricKey: key,
+                          kind: kind,
+                          series: MetricSeries.from(headline[key]),
+                        ),
                       ),
-                    ),
-              ]),
+                ]),
               if (target != null) Aside(_Targets(target: target)),
               Aside(_Position(position: mapOf(data['position']))),
               if (customers.isNotEmpty || headline['active_customers'] != null)
@@ -255,7 +261,13 @@ class _Lead extends StatelessWidget {
                 strings.plural('freshness.oldestOf', meta.freshness.accounts.length),
             ], style: context.type.bodySmall?.copyWith(color: context.shades.text3)),
             if (_covered() case final covered when covered.isNotEmpty)
-              Wrap(spacing: Space.three, runSpacing: Space.one, children: covered),
+              // Each is named under the figures, against the others. Here a few are, and of more it is said how many.
+              covered.length > 3
+                  ? Text(
+                      strings.plural('filters.nCompanies', covered.length),
+                      style: context.type.bodySmall,
+                    )
+                  : Wrap(spacing: Space.three, runSpacing: Space.one, children: covered),
           ],
         ),
       ),
@@ -595,6 +607,87 @@ class _Kept extends StatelessWidget {
           ),
         ),
     ]);
+  }
+}
+
+/// The companies the figures are of, against each other by what was ordered from each and how that moved. A press
+/// reads the whole page for that one alone.
+class _Companies extends StatelessWidget {
+  const _Companies({
+    required this.answer,
+    required this.meta,
+    required this.auth,
+    required this.filters,
+  });
+
+  final Object answer;
+  final AnalyticsMeta meta;
+  final AuthController auth;
+  final FiltersController filters;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Later<AnalysisResult>(
+      beside: answer,
+      load: () => auth.intelligence.query({
+        ...filters.analyticsQuery,
+        'metrics': ['revenue'],
+        'dimensions': ['company'],
+        'compare': 'previous_period',
+        'limit': 50,
+      }),
+      builder: (context, found) {
+        if (found == null) return const SizedBox.shrink();
+        final rows = [
+          for (final row in found.rows)
+            if (row.keys['company'] != null) row,
+        ];
+        final first = rows.firstOrNull?.metrics['revenue'];
+        // A company that sold nothing in these days is not in the answer. It is named, and no nought is made up for it.
+        final without = [
+          for (final company in filters.available)
+            if (meta.companies.contains(company.id) &&
+                !rows.any((row) => '${row.keys['company']}' == '${company.id}'))
+              isolated(company.displayName),
+        ];
+
+        return Tile(
+          title: strings('filters.companies'),
+          about: strings('kpi.confirmed_orders'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [
+              if (rows.isNotEmpty)
+                Bars([
+                  for (final row in rows)
+                    Bar(
+                      '${row.labels['company']}',
+                      row.metrics['revenue']?.decimal,
+                      moved: switch (row.series['revenue']) {
+                        final series? when series.movement != null => Moved(
+                          series,
+                          isPreviousShown: false,
+                        ),
+                        _ => null,
+                      },
+                      onTap: () => filters.setCompanies({?int.tryParse('${row.keys['company']}')}),
+                    ),
+                ], measure: Measure(currency: first?.currency, decimals: first?.displayDecimals)),
+              if (without.isNotEmpty)
+                ProseText(
+                  strings('dashboard.withoutOrders', {
+                    'companies': Formats(strings.locale.languageCode).list(without),
+                  }),
+                  style: context.type.bodySmall,
+                ),
+            ],
+          ),
+        );
+      },
+    );
   }
 }
 
