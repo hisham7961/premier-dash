@@ -244,7 +244,7 @@ onMounted(async () => {
 .form__go { margin-inline-start: auto; }
 .file { display: flex; flex-direction: column; }
 .file__state { display: flex; align-items: center; gap: var(--space-2); min-block-size: 84px; margin: 0; padding-inline: var(--space-5); font-size: var(--type-3); font-weight: var(--weight-name); }
-.file__is { display: grid; flex: 1; align-content: end; justify-items: start; gap: var(--space-1); padding: 0 var(--space-5) var(--space-5); padding-inline-start: calc(var(--reach) + var(--space-5)); }
+.file__is { display: grid; flex: 1; align-content: end; justify-items: start; gap: var(--space-1); margin-inline-start: var(--reach); padding: 0 var(--space-5) var(--space-5); }
 .file__is h2 { margin: 0; font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .file__is p { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: 0; font-size: var(--type-1); }
 .file__is > button { margin-block-start: var(--space-3); }
@@ -267,5 +267,5 @@ onMounted(async () => {
 .row__state b { font-weight: var(--weight-name); color: var(--text); }
 .row__act { justify-self: end; font-size: var(--type-1); color: var(--text-2); }
 @media (max-width: 900px) { .row { grid-template-columns: 44px minmax(0, 1fr) auto; } .row__state { grid-column: 2; } .row__when { grid-column: 2; } .row__act { grid-column: 3; grid-row: 1 / span 2; } }
-@media (max-width: 640px) { .file__is { padding-inline-start: var(--space-5); } .file__state { min-block-size: 64px; } }
+@media (max-width: 640px) { .file__is { margin-inline-start: 0; } .file__state { min-block-size: 64px; } }
 </style>

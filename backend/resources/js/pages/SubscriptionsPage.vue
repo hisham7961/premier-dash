@@ -535,7 +535,7 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
                 <Tile :wide="coverageRows.length === 1 ? 5 : 12" :title="t('subscriptions.periodsTitle')">
                     <ul class="cycles">
                         <li v-for="period in billingPeriods" :key="period.key">
-                            <b>{{ period.label }}</b><span class="quiet">{{ t('subscriptions.monthsPerCycle', { n: period.monthsPerCycle }) }}<template v-if="!period.exact"> · {{ t('subscriptions.cycleApproximate') }}</template></span>
+                            <b>{{ period.label }}</b><span class="quiet">{{ Number.isInteger(Number(period.monthsPerCycle)) ? tn('subscriptions.cycleMonths', Number(period.monthsPerCycle)) : t('subscriptions.monthsPerCycle', { n: period.monthsPerCycle }) }}</span><span v-if="!period.exact" class="quiet">{{ t('subscriptions.cycleApproximate') }}</span>
                             <Stretch class="cycles__bar" hue="violet" :look="period.exact ? 'full' : 'open'" :round="5" :style="{ inlineSize: `${Math.max(2, (Number(period.monthsPerCycle) / longestCycle) * 100)}%` }" />
                         </li>
                     </ul>

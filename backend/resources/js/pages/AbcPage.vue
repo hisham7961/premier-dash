@@ -228,12 +228,12 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
                 </template>
                 <template v-if="top" #beside="{ grips }">
                     <Piece as="section" hue="violet" class="top" :grips="grips" :aria-label="t('abc.largest')">
+                        <p class="top__head">{{ t('abc.largest') }}</p>
                         <div class="top__who">
-                            <p class="top__label">{{ t('abc.largest') }}</p>
                             <p class="top__name"><OpenableLink v-if="addressOf(top)" :to="addressOf(top)">{{ label(top) }}</OpenableLink><template v-else>{{ label(top) }}</template></p>
+                            <p class="top__share big"><FigureText :value="top.share" kind="percent" /></p>
                             <p class="top__label"><FigureText :metric="top.contribution" /></p>
                         </div>
-                        <p class="top__share big"><FigureText :value="top.share" kind="percent" /></p>
                     </Piece>
                 </template>
                 <Tile :title="t('abc.spread')">
@@ -280,7 +280,11 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
 .said { margin: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); }
 .said--big { margin: var(--space-1) 0 var(--space-4); font-size: var(--type-2); }
 .drawn { margin-block-start: auto; }
-.top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4) var(--space-5); }
+/* What it is stands on the tongue over the lead; the rest keeps clear of the lead under it. */
+.top { display: flex; flex-direction: column; }
+.top__head { display: flex; align-items: center; min-block-size: 84px; margin: 0; padding-inline: var(--space-5); font-size: var(--type-2); font-weight: var(--weight-name); }
+.top__who { display: grid; flex: 1; align-content: end; margin-inline-start: var(--reach); padding: 0 var(--space-5) var(--space-5); }
+@media (max-width: 719px) { .top__head { min-block-size: 56px; } .top__who { margin-inline-start: 0; } }
 .top__label { margin: 0; font-size: var(--type-1); }
 .top__name { margin: 0; font-size: var(--type-3); font-weight: var(--weight-lead); }
 .top__name a { color: inherit; }

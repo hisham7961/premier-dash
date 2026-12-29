@@ -45,7 +45,7 @@ const parts = computed(() => props.items.filter((one) => (known(one.value) ?? 0)
 .band__key li { display: grid; padding-inline-start: var(--space-4); border-inline-start: 4px solid var(--hue); line-height: var(--leading-head); transition: opacity var(--time-quick) var(--spring); }
 .band__name { font-size: var(--type-1); color: var(--text-2); }
 .band__key strong { font-size: var(--type-4); font-weight: var(--weight-lead); }
-.is-quiet { opacity: 0.45; }
+i.is-quiet { opacity: 0.45; }
 @media (max-width: 640px) {
     .band__all { block-size: 28px; }
     .band__key { grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; }

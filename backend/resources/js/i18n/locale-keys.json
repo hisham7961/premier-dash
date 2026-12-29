@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35203,
-    "web_count": 32480,
+    "count": 35205,
+    "web_count": 32482,
     "handset_count": 22574,
     "keys": [
         "abc.bandCount",
@@ -29527,6 +29527,8 @@
         "subscriptions.coverage.partial",
         "subscriptions.cycleApproximate",
         "subscriptions.cycleExact",
+        "subscriptions.cycleMonths.one",
+        "subscriptions.cycleMonths.other",
         "subscriptions.days",
         "subscriptions.daysObserved",
         "subscriptions.daysObserved.one",

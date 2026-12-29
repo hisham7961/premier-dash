@@ -57,7 +57,7 @@ const said = computed(() => `${props.label}: ${props.classes.map(({ name, count,
         <rect v-else :x="one.up" y="0" :width="one.above" :height="TOP" rx="10" class="class__one" />
         <path :d="bandOf(one)" class="class__band" />
         <rect :x="one.down" :y="height - FOOT" :width="Math.max(3, one.below)" :height="FOOT" :rx="Math.min(18, one.below / 2)" class="class__much" />
-        <text v-if="one.above > 34" :x="one.up + one.above / 2" :y="TOP + 24" class="class__name">{{ one.above > 90 ? `${one.name} · ${formatNumber(one.count, { locale })}` : formatNumber(one.count, { locale }) }}</text>
+        <text v-if="one.above > 34" :x="one.up + one.above / 2" :y="TOP + 24" class="class__name"><template v-if="one.above > 90">{{ one.name }}<tspan class="class__count" dx="8">{{ formatNumber(one.count, { locale }) }}</tspan></template><template v-else>{{ formatNumber(one.count, { locale }) }}</template></text>
         <text v-if="one.below > 62" :x="one.down + one.below / 2" :y="height - FOOT / 2 + (one.below > 200 ? 11 : 6)" class="class__share" :class="{ 'class__share--big': one.below > 200 }">{{ one.say }}</text>
       </g>
     </svg>
@@ -70,8 +70,9 @@ const said = computed(() => `${props.label}: ${props.classes.map(({ name, count,
 .few__of { margin: 0 0 var(--space-1); font-size: var(--type-1); color: var(--text-2); }
 p.few__of { margin: var(--space-1) 0 0; }
 svg { display: block; direction: ltr; font-family: var(--face); font-variant-numeric: tabular-nums; }
-.class { transition: opacity var(--time-quick); }
-.class.is-quiet { opacity: 0.35; }
+.class > * { transition: opacity var(--time-quick); }
+.class.is-quiet :is(.class__one, .class__much) { opacity: 0.6; }
+.class__count { font-weight: var(--weight-text); }
 .class__one { fill: var(--hue); }
 .class__band { fill: var(--hue); opacity: 0.28; }
 .class__much { fill: var(--hue); }

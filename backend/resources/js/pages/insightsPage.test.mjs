@@ -24,3 +24,22 @@ test('a range in the address moves the findings that stand there already', async
     await page.go('/insights?range=no_such_range');
     assert.equal(asked(page).length, before, 'what is no range changes nothing');
 });
+
+test('the finding named in the address is the one that is read', async () => {
+    const page = await open('/insights?open=margin_compression');
+    assert.match(page.text(), /Gross margin fell 3\.6 points[^]*40\.8%/);
+    assert.equal(asked(page).length, 1, 'which one is read is not asked of the server');
+    page.close();
+});
+
+test('to come back to a finding a day is asked for first, and filed with it', async () => {
+    const page = await openPage('/insights?open=margin_compression', { companies, answers: { '/insights': fixture, 'POST /insights/decisions': { data: {} } } });
+    await page.click('Follow up');
+    const filed = () => page.asked.filter(({ method, path }) => method === 'POST' && path === '/insights/decisions');
+    assert.equal(filed().length, 0, 'the press opens the day and files nothing');
+    const day = page.all('input').find((piece) => piece.props.type === 'date');
+    await page.fire(day, 'input', { target: { value: '2027-01-10' } });
+    await page.fire(page.all('form').find((piece) => piece.props.class?.includes('finding__day')), 'submit');
+    assert.deepEqual([filed().length, filed()[0]?.body.state, filed()[0]?.body.follow_up_on], [1, 'follow_up', '2027-01-10']);
+    page.close();
+});

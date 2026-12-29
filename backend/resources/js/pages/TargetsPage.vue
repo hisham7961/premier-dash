@@ -122,10 +122,13 @@ function startCreate() {
     open.value = true;
 }
 
+/** The amount as somebody would type it: the places the record keeps beyond the last figure that says something are left off. */
+const plainAmount = (amount) => String(amount ?? '').replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+
 function startEdit(row) {
     editing.value = row;
     errors.value = {};
-    form.value = { ...form.value, target_amount: row.target_amount, currency_code: row.currency_code, note: row.note ?? '' };
+    form.value = { ...form.value, target_amount: plainAmount(row.target_amount), currency_code: row.currency_code, note: row.note ?? '' };
     open.value = true;
 }
 
@@ -246,7 +249,7 @@ onMounted(() => {
         <UiModal :open="open" :title="editing ? t('targets.editTarget') : t('targets.setTarget')" @close="open = false">
             <div class="form">
                 <template v-if="!editing">
-                    <UiField :label="t('orders.company')" :error="errors.company_id" required>
+                    <UiField class="is-wide" :label="t('orders.company')" :error="errors.company_id" required>
                         <UiSelect v-model="form.company_id" :options="companyOptions" />
                     </UiField>
                     <UiField :label="t('targets.metric')" :error="errors.metric" required>
@@ -255,12 +258,7 @@ onMounted(() => {
                     <UiField :label="t('targets.period')" :error="errors.period_type" required>
                         <UiSelect v-model="form.period_type" :options="periodOptions" />
                     </UiField>
-                    <UiField
-                        :label="t('filters.start')"
-                        :error="errors.period_start"
-                        :hint="tn('targets.daysElapsed', 0, { elapsed: '—', total: '—' })"
-                        required
-                    >
+                    <UiField :label="t('filters.start')" :error="errors.period_start" required>
                         <UiInput v-model="form.period_start" type="date" />
                     </UiField>
                 </template>
@@ -271,7 +269,7 @@ onMounted(() => {
                 <UiField :label="t('filters.currency')" :error="errors.currency_code" required>
                     <UiSelect v-model="form.currency_code" :options="currencyOptions" />
                 </UiField>
-                <UiField :label="t('admin.audit.context')" :error="errors.note">
+                <UiField class="is-wide" :label="t('admin.audit.context')" :error="errors.note">
                     <UiInput v-model="form.note" />
                 </UiField>
             </div>
@@ -308,5 +306,7 @@ onMounted(() => {
 .leaving { display: grid; gap: var(--space-1); margin: 0; font-size: var(--type-2); }
 .leaving span { color: var(--text-2); }
 .form { display: grid; gap: var(--space-3); }
+/* Two short answers stand beside each other; the company and the note take the width. */
+@media (min-width: 560px) { .form { grid-template-columns: repeat(2, minmax(0, 1fr)); } .form > .is-wide { grid-column: 1 / -1; } }
 @media (max-width: 900px) { .row { grid-template-columns: minmax(0, 1fr) auto; } .row__days { grid-column: 1 / -1; grid-row: 2; } .row__acts { grid-column: 1 / -1; } }
 </style>

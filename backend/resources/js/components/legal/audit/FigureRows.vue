@@ -26,7 +26,7 @@ const rows = computed(() => props.table.rows.map((row, id) => ({ ...row, id })))
 </script>
 
 <template>
-  <PageSection class="figures" :title="inLanguage(locale, table.title, table.title_ar)" framed>
+  <PageSection class="figures" :title="inLanguage(locale, table.title, table.title_ar)">
     <DataTable :columns="columns" :rows="rows">
       <template v-for="column in columns" :key="column.key" #[`cell-${column.key}`]="{ value }">
         <FactValue :value="value" :kind="column.kind" :currency="table.currency" :decimals="table.currency_decimals" />

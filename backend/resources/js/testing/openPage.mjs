@@ -57,6 +57,8 @@ globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} 
 globalThis.IntersectionObserver = globalThis.ResizeObserver;
 globalThis.Document = class {};
 globalThis.ShadowRoot = class {};
+// A group whose parts travel to their places asks what a part is. Nothing is laid out here, so nothing travels.
+globalThis.Element ??= class {};
 globalThis.__PREMIER__ = { apiBase: '/api/v1', locale: 'ar', timezone: 'Asia/Kuwait', demoMode: false };
 globalThis.window = globalThis;
 // The libraries lay every application they serve here, for a tool of the browser that never comes. Kept, each page that was

@@ -127,8 +127,8 @@ watch(lines, () => {
 .bars__figure { grid-column: figure; text-align: var(--side-of-figures); font-weight: var(--weight-name); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .bars__figure small { font-weight: 400; }
 .bars__track { grid-column: track; grid-row: 1; position: relative; block-size: 26px; border-radius: var(--corner-small); background: color-mix(in srgb, var(--ring-rest) 55%, transparent); }
-.bars__row { transition: opacity var(--time-base) var(--spring); }
-.bars__row.is-away { opacity: 0.5; }
+.bars__row.is-away .bars__track { opacity: 0.55; }
+.bars__track { transition: opacity var(--time-base) var(--spring); }
 .bars__bar { position: absolute; inset-block: 0; border-radius: var(--corner-mark) var(--corner-small) var(--corner-small) var(--corner-mark); }
 :dir(rtl) > .bars__bar { border-radius: var(--corner-small) var(--corner-mark) var(--corner-mark) var(--corner-small); }
 .bars__bar.is-below { --a: var(--coral-lit); --b: var(--coral-hue); --c: var(--coral-deep); border-radius: var(--corner-small) var(--corner-mark) var(--corner-mark) var(--corner-small); background: linear-gradient(270deg, var(--c), var(--b) 50%, var(--a)); }
