@@ -2,7 +2,8 @@
 /* Everything that was asked and signed on one filing, and which document each covers. */
 import { computed } from 'vue';
 import NothingYet from '../NothingYet.vue';
-import PageSection from '../../PageSection.vue';
+import Sheet from '../../layout/Sheet.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import RowList from '../RowList.vue';
 import { asWritten } from '../../../lib/bilingual.js';
 import { APPROVAL, SENDING } from '../../../lib/filings.js';
@@ -32,8 +33,10 @@ const rows = computed(() => props.one.requests.map((row) => ({
 </script>
 
 <template>
-  <PageSection :title="t('legal.filing.signing.title')">
+  <Sheet :title="t('legal.filing.signing.title')">
+    <SheetPart>
     <NothingYet v-if="rows.length === 0" :text="t('legal.filing.signing.none')" />
-    <RowList v-else :rows="rows" />
-  </PageSection>
+    <RowList bare v-else :rows="rows" />
+    </SheetPart>
+  </Sheet>
 </template>

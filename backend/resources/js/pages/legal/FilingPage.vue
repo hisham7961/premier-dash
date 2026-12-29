@@ -1,7 +1,7 @@
 <script setup>
 /*
  * One filing: how it stands and what comes next, what it says, its documents, who signed them, and
- * what was handed in and heard back.
+ * what was handed in and heard back. What it still needs stands beside the paper and not above it.
  */
 import { computed, ref, shallowRef } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -115,10 +115,10 @@ function again() {
       <OfficerMark :trace="one.from_the_officer" />
 
       <div class="views"><SegmentedTabs :model-value="view" :options="views" :aria-label="t('legal.filing.view.label')" @update:model-value="show" /></div>
-      <template v-if="view === 'says'">
+      <div v-if="view === 'says'" class="paper" :class="{ 'paper--needs': one.readiness.state === 'held' }">
         <FilingNeeds v-if="one.readiness.state === 'held'" :one="one" />
         <FilingLines :one="one" :dialog="dialog" />
-      </template>
+      </div>
       <FilingDocuments v-else-if="view === 'documents'" :one="one" @make="making = true" />
       <FilingSigning v-else-if="view === 'signing'" :one="one" />
       <FilingAuthority v-else :one="one" :dialog="dialog" @paper="ask" @changed="record.load()" />
@@ -135,5 +135,7 @@ function again() {
 
 <style scoped>
 .views { min-width: 0; overflow-x: auto; }
-.note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.paper { display: grid; align-items: start; gap: var(--frame-gap); min-width: 0; }
+@media (min-width: 1100px) { .paper--needs { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } .paper--needs > :first-child { grid-area: 1 / 2; } .paper--needs > :last-child { grid-area: 1 / 1; } }
+.note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 </style>

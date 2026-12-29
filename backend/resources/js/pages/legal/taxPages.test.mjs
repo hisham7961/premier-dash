@@ -501,8 +501,8 @@ const thresholds = (answer, forecast = quiet, options, look) => read('/legal/thr
 test('the nearest limit leads with what was measured, over which window and how much of it is used', async () => {
     const text = await thresholds(limits([limit()]));
 
-    assert.match(text, /Taxable turnover, the last 12 months\n5,000\.000 ?KWD\n25\.0% of the limit/);
-    assert.match(text, /VAT registration\nUnder the limit\nValue added tax, Kuwait\nLimit\n20,000\.000 ?KWD\nRoom left\n15,000\.000 ?KWD/);
+    assert.match(text, /Taxable turnover, the last 12 months Dec 23, 2025 – Dec 22, 2026\n5,000\.000 ?KWD\n25\.0% of the limit/);
+    assert.match(text, /VAT registration\nUnder the limit\nValue added tax, Kuwait\n[\s\S]*Limit\n20,000\.000 ?KWD\nRoom left\n15,000\.000 ?KWD/);
     assert.match(text, /Dec 23, 2025 – Dec 22, 2026/);
     assert.ok(!text.includes('4711'));
 });
@@ -579,7 +579,7 @@ test('several limits are one figure and a table of the rest', async () => {
     assert.match(text, /VAT registration/);
     assert.ok(text.indexOf('83.3% of the limit') < text.indexOf('Other limits'), 'the nearer one leads');
     assert.match(text.slice(text.indexOf('Other limits')), /VAT registration\nValue added tax, Kuwait\n[\s\S]*25\.0%/);
-    assert.match(text, /Voluntary registration\nNear the limit\nKuwait\nLimit\n/, 'a rule that names no tax names its place alone');
+    assert.match(text, /Voluntary registration\nNear the limit\nKuwait\n(?!Value added)/, 'a rule that names no tax names its place alone');
 });
 
 test('books in another currency say at which exchange rate they were compared', async () => {

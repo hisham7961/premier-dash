@@ -9,8 +9,9 @@
 import { computed, ref } from 'vue';
 import ActForm from '../ActForm.vue';
 import MoneyText from '../../MoneyText.vue';
-import PageSection from '../../PageSection.vue';
 import RowList from '../RowList.vue';
+import Sheet from '../../layout/Sheet.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import UiButton from '../../UiButton.vue';
 import { taxAdjustments as api } from '../../../api/endpoints.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
@@ -121,10 +122,14 @@ const calls = (key, row, figure) => word(`places.${key}`, { what: said(measureOf
 </script>
 
 <template>
-  <PageSection :title="word('places.title')" :subtitle="word('places.body')">
-    <RowList :rows="rows">
+  <Sheet :title="word('places.title')" :notes="[word('places.body')]">
+    <SheetPart>
+    <RowList bare :rows="rows">
       <template #within="{ row }">
-        <RowList v-if="row.figures.length > 0" bare :rows="row.figures">
+        <RowList v-if="row.figures.length > 0" bare class="figures" :rows="row.figures">
+          <template #within="{ row: { figure } }">
+            <svg v-if="Number(figure.everywhere) > 0" class="of" aria-hidden="true"><rect width="100%" height="100%" rx="5" fill="var(--up)" /><rect :width="`${Math.min(100, (Number(figure.here) / Number(figure.everywhere)) * 100)}%`" height="100%" rx="5" fill="var(--sky)" /></svg>
+          </template>
           <template #aside="{ row: { figure } }">
             <template v-if="figure.id !== null">
               <MoneyText v-if="figure.currency" class="amount" :value="figure.here" :currency="figure.currency" />
@@ -144,11 +149,15 @@ const calls = (key, row, figure) => word(`places.${key}`, { what: said(measureOf
         </UiButton>
       </template>
     </RowList>
+    </SheetPart>
     <ActForm v-if="form" open v-bind="form" @close="doing = null" @done="emit('changed')" />
-  </PageSection>
+  </Sheet>
 </template>
 
 <style scoped>
-.amount { font-size: var(--type-1); font-weight: 500; color: var(--text); }
-.other { margin-block-start: var(--space-2); }
+.amount { font-size: var(--type-3); font-weight: var(--weight-figure); color: var(--text); }
+.figures { margin-block-start: var(--space-2); }
+.of { inline-size: min(100%, 22rem); block-size: 10px; margin-block: var(--space-1); }
+html[dir='rtl'] .of { transform: scaleX(-1); }
+.other { justify-self: start; margin-block-start: var(--space-2); }
 </style>

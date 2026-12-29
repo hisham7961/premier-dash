@@ -1,23 +1,25 @@
 <script setup>
 /*
  * One report put together here, worked out again for whoever opens it: the days, what it is made
- * of, the rows, and the file.
+ * of, the rows, and the file. Its first amounts are drawn by their size, over the rows themselves.
  */
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import CustomReportForm from '../../components/legal/filings/CustomReportForm.vue';
 import DataTable from '../../components/DataTable.vue';
 import EstimateMark from '../../components/EstimateMark.vue';
-import FactList from '../../components/legal/FactList.vue';
 import FileNeeds from '../../components/FileNeeds.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
+import LeadArea from '../../components/layout/LeadArea.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
-import PageSection from '../../components/PageSection.vue';
 import ResourceState from '../../components/ResourceState.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
+import SizeOfEach from '../../components/legal/tax/SizeOfEach.vue';
 import StateBlock from '../../components/StateBlock.vue';
+import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
 import { customReports as api, exportsApi } from '../../api/endpoints.js';
 import { useCompanyResource, useRecordId } from '../../composables/useLegalScope.js';
@@ -29,7 +31,7 @@ import { isFigure, isForAProgram, madeOf } from '../../lib/customReports.js';
 import { tokenOf } from '../../lib/download.js';
 import { formatName } from '../../lib/filings.js';
 import { formatBucket, formatDateRange, formatList, formatNumber } from '../../lib/format.js';
-import { isAvailable } from '../../lib/metric.js';
+import { isAvailable, isEstimate } from '../../lib/metric.js';
 import { decimalsOf, formatDecimal, formatPercent } from '../../lib/money.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useFilterStore } from '../../stores/filters.js';
@@ -71,6 +73,23 @@ const rows = computed(() => ran.data.value.data.rows.map((cells, index) => {
     return { id: index, figures, ...cells.map((cell, at) => (isAvailable(figures[at]) ? String(figures[at].value) : cell)) };
 }));
 
+/**
+ * The first column of money by the size of each row, or the amounts of the only row, where every one of them is known and none is below
+ * nought. The six largest.
+ */
+const sizes = computed(() => {
+    const at = columns.value.findIndex(({ type }) => type === 'money');
+    const cell = (row, column, name) => ({ key: `${row.id} ${column}`, name, metric: row.figures[column], open: isEstimate(row.figures[column]) });
+    const own = ran.data.value.data.columns;
+    const cells = at < 1 ? [] : rows.value.length > 1
+        ? rows.value.map((row) => cell(row, at, nameOf(row)))
+        : own.flatMap((column, index) => (column.type === 'money' ? [cell(rows.value[0], index, column.label)] : []));
+    if (rows.value.length === 0 || cells.length < 2 || cells.some(({ name, metric }) => !name || !isAvailable(metric) || Number(metric.value) < 0)) return null;
+
+    return { label: rows.value.length > 1 ? own[at].label : nameOf(rows.value[0]), rows: cells.toSorted((a, b) => Number(b.metric.value) - Number(a.metric.value)).slice(0, 6) };
+});
+const nameOf = (row) => (columns.value[0].type === 'date' ? formatBucket(row[0], one.value.grain, locale.value, { long: true }) : row[0]);
+
 const printed = {
     money: (value) => formatDecimal(value, { decimals: decimalsOf(value), locale: locale.value }),
     quantity: (value) => formatDecimal(value, { decimals: value.includes('.') ? decimalsOf(value) : 0, locale: locale.value }),
@@ -79,6 +98,7 @@ const printed = {
 };
 printed.decimal = printed.quantity;
 
+const nothing = computed(() => saidIn(meta.value.unanswered, locale.value) ?? t('legal.filing.reports.noRows'));
 const notes = computed(() => [
     ...(meta.value.notes ?? []),
     meta.value.total > rows.value.length && t('legal.filing.reports.firstRows', { shown: formatNumber(rows.value.length, { locale: locale.value }), all: formatNumber(meta.value.total, { locale: locale.value }) }),
@@ -100,6 +120,7 @@ const remove = () => dialog.ask({
 });
 
 const { fetching, download } = useDownload();
+const mayTake = computed(() => rows.value.length > 0 && auth.can('reports.export') && !one.value.file_needs);
 const take = () => download(async () => exportsApi.download(tokenOf((await api.export(one.value.id)).data.download_url)), `${one.value.name}.${one.value.format}`, 'file');
 const takeSchema = () => download(() => api.schema(one.value.id, one.value.format), `${one.value.name}.${one.value.format === 'xml' ? 'xsd' : 'schema.json'}`, 'schema');
 </script>
@@ -113,24 +134,34 @@ const takeSchema = () => download(() => api.schema(one.value.id, one.value.forma
 
     <StateBlock v-if="missing" state="empty" :title="t('legal.filing.reports.notHere')" :body="t('legal.filing.reports.notHereBody')" :retryable="false" />
     <ResourceState v-else :resource="ran" :rows="6">
-      <PageSection v-if="!one.may_be_run" :title="t('legal.filing.reports.stopped')">
+      <Sheet v-if="!one.may_be_run" :title="t('legal.filing.reports.stopped')"><SheetPart>
         <NothingYet v-for="problem in one.problems" :key="problem.code" :text="inLocale(problem, 'message', locale)" />
-      </PageSection>
+      </SheetPart></Sheet>
       <template v-else>
-        <LeadFigure :label="t('legal.filing.period')" :statement="formatDateRange(meta.period.from, meta.period.to, locale)">
-          <FactList :facts="facts" />
-          <div v-if="isForAProgram(one.format)" class="program">
-            <p>{{ t('legal.filing.reports.schemaFor') }}</p>
-            <UiButton size="sm" variant="ghost" :loading="fetching === 'schema'" @click="takeSchema">{{ t('legal.filing.reports.schema') }}</UiButton>
-          </div>
-          <template v-if="rows.length > 0" #answer>
-            <UiButton v-if="auth.can('reports.export') && !one.file_needs" variant="primary" class="take" :loading="fetching === 'file'" @click="take">{{ t('legal.filing.reports.take', { format: formatName(one.format) }) }}</UiButton>
-            <FileNeeds v-else class="take" :needs="one.file_needs" />
+        <LeadArea form="step" :label="t('legal.filing.period')" :statement="formatDateRange(meta.period.from, meta.period.to, locale)" :finding="sizes?.label">
+          <SizeOfEach v-if="sizes" :rows="sizes.rows" />
+          <NothingYet v-else-if="rows.length === 0" :text="nothing" />
+          <template #beside="{ grips }">
+            <Tile :rank="mayTake ? 'signal' : null" :hue="mayTake ? null : 'graphite'" :title="t('legal.filing.documents.format')" :grips="grips">
+              <p class="large"><bdi>{{ formatName(one.format) }}</bdi></p>
+              <UiButton v-if="mayTake" class="take" size="sm" :loading="fetching === 'file'" @click="take">{{ t('legal.filing.reports.take', { format: formatName(one.format) }) }}</UiButton>
+              <FileNeeds v-else-if="rows.length > 0" class="take" :needs="one.file_needs" />
+              <template v-if="isForAProgram(one.format)">
+                <p class="says">{{ t('legal.filing.reports.schemaFor') }}</p>
+                <UiButton class="schema" size="sm" variant="ghost" :loading="fetching === 'schema'" @click="takeSchema">{{ t('legal.filing.reports.schema') }}</UiButton>
+              </template>
+            </Tile>
           </template>
-        </LeadFigure>
+          <template #others>
+            <Tile :title="t('legal.filing.reports.one')" hue="sky">
+              <dl class="facts"><div v-for="fact in facts" :key="fact.key"><dt>{{ fact.label }}</dt> <dd><bdi>{{ fact.value }}</bdi><small v-if="fact.note">{{ ' ' }}{{ fact.note }}</small></dd></div></dl>
+            </Tile>
+          </template>
+        </LeadArea>
 
-        <PageSection :title="t('legal.filing.reports.rows')" framed>
-          <DataTable :columns="columns" :rows="rows" :empty-text="saidIn(meta.unanswered, locale) ?? t('legal.filing.reports.noRows')">
+        <Sheet v-if="rows.length > 0" :title="t('legal.filing.reports.rows')">
+          <SheetPart flush>
+          <DataTable :columns="columns" :rows="rows">
             <template v-for="column in columns" :key="column.key" #[`cell-${column.key}`]="{ row, value }">
               <template v-if="value === null || value === ''">—</template>
               <template v-else-if="column.type === 'date'">{{ formatBucket(value, one.grain, locale, { long: true }) }}</template>
@@ -139,7 +170,8 @@ const takeSchema = () => download(() => api.schema(one.value.id, one.value.forma
               <bdi v-else>{{ value }}</bdi>
             </template>
           </DataTable>
-        </PageSection>
+          </SheetPart>
+        </Sheet>
         <ListNotes :notes="notes" />
       </template>
     </ResourceState>
@@ -150,9 +182,13 @@ const takeSchema = () => download(() => api.schema(one.value.id, one.value.forma
 </template>
 
 <style scoped>
-.take { margin-block-start: var(--space-3); }
-.program { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); margin-block-start: var(--space-3); padding-block-start: var(--space-3); border-block-start: 1px solid var(--border); }
-.program p { flex: 1 1 18rem; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.large { margin: 0; font-size: var(--figure-large); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.take { align-self: flex-start; margin-block-start: var(--space-3); }
+.says { margin: var(--space-3) 0 var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); }
+.schema { align-self: flex-start; }
+.facts { display: grid; gap: var(--space-2); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.facts dd { margin: 0; font-weight: var(--weight-name); }
+.facts small { display: block; font-size: inherit; font-weight: var(--weight-text); }
 .known { display: inline-flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: var(--space-1); }
-.why { display: inline-block; max-width: 22ch; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); white-space: normal; }
+.why { display: inline-block; max-width: 22ch; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-2); white-space: normal; }
 </style>

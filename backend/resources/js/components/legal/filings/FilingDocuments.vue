@@ -7,7 +7,8 @@ import { computed } from 'vue';
 import FoldedPart from '../FoldedPart.vue';
 import ListNotes from '../ListNotes.vue';
 import NothingYet from '../NothingYet.vue';
-import PageSection from '../../PageSection.vue';
+import Sheet from '../../layout/Sheet.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import RowList from '../RowList.vue';
 import UiButton from '../../UiButton.vue';
 import { filings as api } from '../../../api/endpoints.js';
@@ -63,10 +64,11 @@ const rows = computed(() => props.one.documents.map((row) => {
 </script>
 
 <template>
-  <PageSection :title="t('legal.filing.documents.title')" :subtitle="rows.length > 0 ? t('legal.filing.documents.note') : null">
-    <template v-if="one.may.make_document && nextOf(one) !== 'make'" #actions><UiButton variant="secondary" size="sm" @click="emit('make')">{{ t('legal.filing.documents.make') }}</UiButton></template>
+  <Sheet :title="t('legal.filing.documents.title')" :notes="[rows.length > 0 ? t('legal.filing.documents.note') : null].filter(Boolean)">
+    <template v-if="one.may.make_document && nextOf(one) !== 'make'" #acts><UiButton variant="secondary" size="sm" @click="emit('make')">{{ t('legal.filing.documents.make') }}</UiButton></template>
+    <SheetPart>
     <NothingYet v-if="rows.length === 0" :text="t('legal.filing.documents.none')" />
-    <RowList v-else :rows="rows">
+    <RowList bare v-else :rows="rows">
       <template #within="{ row: { leftOut } }">
         <FoldedPart v-if="leftOut.length > 0" :label="tn('legal.filing.documents.leftOut', leftOut.length)"><ListNotes :notes="leftOut" /></FoldedPart>
       </template>
@@ -75,5 +77,6 @@ const rows = computed(() => props.one.documents.map((row) => {
       </template>
     </RowList>
     <ListNotes v-if="one.document_needs" :notes="[t('legal.filing.documents.needs', { why: saidIn(one.document_needs, locale) })]" />
-  </PageSection>
+    </SheetPart>
+  </Sheet>
 </template>
