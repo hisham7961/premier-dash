@@ -14,7 +14,7 @@ import RivalPrice from './RivalPrice.vue';
 import UiButton from '../../UiButton.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { countryName } from '../../../lib/countries.js';
-import { formatDate, formatList } from '../../../lib/format.js';
+import { formatDate, formatFacts, formatList } from '../../../lib/format.js';
 import { historyOf, labelOf } from '../../../lib/strategy/rivals.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useAuthStore } from '../../../stores/auth.js';
@@ -91,7 +91,7 @@ const matchByHand = () => dialog.ask(async () => {
         <template v-if="one.history.length > 0">
           <PriceLines v-if="history.currency" :title="word('listPrices')" :lines="lines" :currency="history.currency" :method="history.isConverted ? [t('strategy.rivals.chart.converted')] : []" />
           <DataTable class="readings" :columns="columns" :rows="readings" :most="8">
-            <template #cell-price="{ row }"><RivalPrice :price="row.price" plain /><UiButton class="rests" size="sm" variant="ghost" :aria-label="t('strategy.parts.evidence.openOf', { what: `${row.kind}, ${row.day}` })" @click="evidence = row.price">{{ t('strategy.parts.evidence.open') }}</UiButton></template>
+            <template #cell-price="{ row }"><RivalPrice :price="row.price" plain /><UiButton class="rests" size="sm" variant="ghost" :aria-label="t('strategy.parts.evidence.openOf', { what: formatFacts([row.kind, row.day], locale) })" @click="evidence = row.price">{{ t('strategy.parts.evidence.open') }}</UiButton></template>
           </DataTable>
         </template>
         <NothingYet v-else :text="word('noPrices')" />
