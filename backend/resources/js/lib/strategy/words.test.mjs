@@ -10,3 +10,8 @@ test('a score has one decimal at the most, and what comes after it is left out',
     assert.equal(pointsOf(null, 'en'), null);
     assert.equal(shareOf('99.95', 'en'), '99%');
 });
+
+test('a name in two languages is read in the reader’s, and in the other where there is only that', async () => {
+    const { sentenceOf } = await import('./words.js');
+    assert.deepEqual([sentenceOf({ en: 'Moving average', ar: 'المتوسط المتحرك' }, 'ar'), sentenceOf({ en: 'Moving average' }, 'ar'), sentenceOf({ text: 'One', text_ar: 'واحد' }, 'en'), sentenceOf({ state: 'ok', value: 1 }, 'en')], ['المتوسط المتحرك', 'Moving average', 'One', null]);
+});
