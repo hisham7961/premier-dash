@@ -113,6 +113,15 @@ test('over every company the tax whose day comes first leads, and what has neith
     assert.ok(text.lastIndexOf('Corporate income tax') < text.lastIndexOf('Withholding tax'), 'each company has its own taxes together');
 });
 
+test('where the tax that leads has no day, the first day of the others is said by its own name', async () => {
+    const text = await ledger({ balances: [
+        balance({ tax: 'withholding', label: 'Withholding tax', due_on: null }),
+        balance({ due_on: '2030-01-30', due: notSettled, paid: nobodySaid, outstanding: notSettled }),
+    ] });
+
+    assert.match(text, /Withholding tax, Kuwait[\s\S]+No day on record\s+Record a payment\s+Value added tax, Kuwait\s+Jan 30, 2030/);
+});
+
 test('a payment nobody recorded is not a payment of nought', async () => {
     const text = await ledger({ balances: [balance({ paid: nobodySaid, outstanding: estimate('900.000') })] });
 
