@@ -99,7 +99,7 @@ const first = computed(() => props.waits?.rows[0] ?? null);
 .split__facts dt { color: var(--text-3); font-size: var(--type-0); }
 .split__facts dd { margin: var(--space-1) 0 0; font-size: var(--type-1); font-weight: var(--weight-name); }
 .split__days { margin-block-start: auto; }
-.split__waits { display: -webkit-box; overflow: hidden; margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.split__waits { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); overflow-wrap: anywhere; }
 .split__foot { margin-block-start: auto; padding-block-start: var(--space-3); }
 .split__dots { max-inline-size: 220px; margin-block-start: var(--space-2); }
 </style>

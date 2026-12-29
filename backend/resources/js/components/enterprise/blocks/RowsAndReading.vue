@@ -74,7 +74,7 @@ const nameOf = (row) => isolateFigures(written(row, name.value) ?? t('enterprise
 
 <style scoped>
 .worked__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 var(--space-3); }
-.worked__name { display: -webkit-box; overflow: hidden; font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-body); -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.worked__name { min-width: 0; font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-body); overflow-wrap: anywhere; }
 .worked__state { grid-row: span 2; }
 .worked__day { color: var(--text-3); font-size: var(--type-0); }
 .worked__one { display: grid; align-content: start; gap: var(--space-4); min-block-size: 420px; padding: var(--space-5) var(--space-6) var(--space-6); border-radius: var(--corner-tile); background: linear-gradient(165deg, var(--fill-a), var(--fill-b)); color: var(--text); }
