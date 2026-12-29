@@ -94,6 +94,25 @@ test('the ledger asks for one set of books and one period, and never adds two ta
     assert.match(text, /650\.000 ?KWD/);
 });
 
+test('over every company the tax whose day comes first leads, and what has neither a day nor an amount is only named', async () => {
+    const of = (id, name, over) => ({ ...balance(over), legal_entity_id: id, legal_entity: name, legal_entity_ar: name, company: { id, name } });
+    const unknown = unavailable('a_figure_is_missing', 'What is due is not known.', 'لا يُعرف المستحق.');
+    const rows = [
+        of(2, 'Second Trading FZ', { tax: 'withholding', label: 'Withholding tax', due_on: '2030-03-31' }),
+        of(1, 'First Trading Company W.L.L.', { tax: 'corporate_income', label: 'Corporate income tax', due_on: null, due: unknown, paid: nobodySaid, outstanding: unknown }),
+        of(1, 'First Trading Company W.L.L.', { due_on: '2030-01-30', due: unknown, paid: nobodySaid, outstanding: unknown }),
+    ];
+    const counts = { owed: 1, late: 0, not_known: 2, books: 1, books_closed: 0, register_is_on: true, as_of: null };
+    const text = await read('/legal/tax-ledger?entity=all', { '/legal/tax-settlements': { data: rows, meta: {
+        total: 3, current_page: 1, last_page: 1, per_page: 25, turned_off_for: [], companies: [{ legal_entity_id: 1, legal_entity: 'First Trading Company W.L.L.', legal_entity_ar: null, counts }],
+    } } });
+
+    assert.match(text, /Value added tax, [^\n]+\s+Q\d \d{4}[\s\S]{0,20}Jan 30, 2030/, 'the first day leads, though its amount is not known');
+    assert.match(text, /Still owed\s+What is due is not known\./);
+    assert.match(text, /No day on record, Not known\s+Corporate income tax/);
+    assert.ok(text.lastIndexOf('Corporate income tax') < text.lastIndexOf('Withholding tax'), 'each company has its own taxes together');
+});
+
 test('a payment nobody recorded is not a payment of nought', async () => {
     const text = await ledger({ balances: [balance({ paid: nobodySaid, outstanding: estimate('900.000') })] });
 
