@@ -12212,6 +12212,8 @@ export default {
         },
     },
     explorer: {
+        choose: 'Choose figures and groupings',
+        by: 'by',
         title: 'Data Explorer',
         subtitle: 'Build a question from the figures and groupings the data actually supports.',
         question: 'The question',

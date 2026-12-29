@@ -17,7 +17,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import DayLine from '../components/DayLine.vue';
-import DaysAway from '../components/legal/DaysAway.vue';
+import DecisionRows from '../components/insights/DecisionRows.vue';
 import Gripping from '../components/layout/Gripping.vue';
 import NoteLine from '../components/ui/NoteLine.vue';
 import PageBody from '../components/PageBody.vue';
@@ -64,7 +64,12 @@ const kindName = (kind) => t(`insights.kind.${kind}`, {}, kind);
  * not — the record has gone, or the subject was never a record, or the reader no longer holds
  * its company — the line is dropped rather than printed as a bare number.
  */
-const subjectOf = (row) => row.subject_name ?? (/^\d+$/.test(String(row.subject ?? '')) ? null : row.subject);
+const subjectOf = (row) => {
+    if (row.subject_name || !row.subject) return row.subject_name ?? null;
+    if (/^\d{4}-\d{2}-\d{2}/.test(row.subject)) return formatDate(row.subject.slice(0, 10), locale.value);
+
+    return /^\d+$/.test(String(row.subject)) ? null : row.subject;
+};
 
 /*
  * Back to the finding. The Insights Centre measures the period again when it opens, so the
@@ -107,12 +112,17 @@ const dated = computed(() => followUps.value.filter((row) => row.follow_up_on));
 const first = computed(() => dated.value[0] ?? null);
 const line = computed(() => dated.value.map((row) => ({ key: String(row.id), name: nameOf(row), days: daysTo(row.follow_up_on) })));
 const near = ref(null);
+/** What a row of a list needs to know, whichever list it is in. */
+const ways = computed(() => ({ kindName, subjectOf, isOverdue, removing: removing.value }));
 
 /** Every list says its own name and count; what is on lime is not said a second time under it. */
 const lists = computed(() => [
     { key: 'follow_up', title: t('decisions.followUp'), icon: 'calendar', tint: 'violet', rows: followUps.value.filter((row) => row !== first.value) },
     { key: 'saved', title: t('decisions.saved'), icon: 'decisions', tint: 'amber', rows: saved.value },
 ].filter(({ rows: held }) => held.length > 0));
+/** Beside the days stands the last of the lists, and what is left has the width of the page. */
+const beside = computed(() => (first.value ? lists.value.at(-1) ?? null : null));
+const under = computed(() => lists.value.filter((one) => one !== beside.value));
 
 onMounted(list.load);
 </script>
@@ -133,7 +143,7 @@ onMounted(list.load);
                     <template #lead="{ grips }">
                         <Tile rank="lead" :wide="12" :grips="grips" :title="t('decisions.followUp')">
                             <p class="many big">{{ formatNumber(followUps.length, { locale }) }}</p>
-                            <DayLine v-model:near="near" class="days" :items="line" :label="t('decisions.followUp')" :today="t('app.today')" :write="away" :height="200" />
+                            <DayLine v-model:near="near" class="days" :items="line" :label="t('decisions.followUp')" :today="t('range.today')" :write="away" :height="200" />
                         </Tile>
                     </template>
                     <template #beside="{ grips }">
@@ -154,31 +164,11 @@ onMounted(list.load);
                             </div>
                         </Piece>
                     </template>
+                    <template v-if="beside" #default><DecisionRows :list="beside" :wide="12" v-bind="ways" @reopen="reopen" @forget="forget" /></template>
                 </Gripping>
 
-                <TileGrid v-if="lists.length">
-                    <Tile v-for="one in lists" :key="one.key" :title="one.title" :period="formatNumber(one.rows.length, { locale })" :icon="one.icon" :tint="one.tint" :wide="lists.length > 1 ? 6 : 12">
-                        <ul class="rows">
-                            <li v-for="row in one.rows" :key="row.id" class="row">
-                                <div class="row__is">
-                                    <h3 class="row__name">{{ kindName(row.kind) }}<span v-if="subjectOf(row)" dir="auto">{{ ' ' }}{{ subjectOf(row) }}</span></h3>
-                                    <p class="row__days">
-                                        <bdi>{{ formatDate(row.period?.start, locale) }} – {{ formatDate(row.period?.end, locale) }}</bdi>
-                                        <span class="row__filed">{{ formatDateTime(row.decided_at, locale) }}</span>
-                                    </p>
-                                    <p v-if="row.note" class="row__note" dir="auto">{{ row.note }}</p>
-                                </div>
-                                <p v-if="one.key === 'follow_up'" class="row__when">
-                                    <template v-if="row.follow_up_on"><b>{{ isOverdue(row) ? t('decisions.overdue', { on: formatDate(row.follow_up_on, locale) }) : t('decisions.due', { on: formatDate(row.follow_up_on, locale) }) }}</b><DaysAway :on="row.follow_up_on" /></template>
-                                    <template v-else>{{ t('decisions.noDate') }}</template>
-                                </p>
-                                <div class="row__acts">
-                                    <UiButton size="sm" @click="reopen(row)">{{ t('decisions.reopen') }}</UiButton>
-                                    <UiButton variant="ghost" size="sm" :loading="removing === row.id" @click="forget(row)">{{ t('decisions.forget') }}</UiButton>
-                                </div>
-                            </li>
-                        </ul>
-                    </Tile>
+                <TileGrid v-if="under.length">
+                    <DecisionRows v-for="one in under" :key="one.key" :list="one" :wide="under.length > 1 ? 6 : 12" v-bind="ways" @reopen="reopen" @forget="forget" />
                 </TileGrid>
             </template>
 
@@ -195,21 +185,10 @@ onMounted(list.load);
 .first__top { display: grid; align-content: center; min-block-size: 82px; padding: var(--space-3) var(--space-5); }
 .first__when { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--type-1); }
 .first__name { margin: 0; font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }
-.first__under { display: flex; flex: 1; flex-direction: column; justify-content: flex-end; gap: var(--space-1); padding: 0 var(--space-5) var(--space-5); }
+.first__under { display: flex; flex: 1; flex-direction: column; justify-content: flex-end; gap: var(--space-1); padding: 0 var(--space-5) var(--space-5); padding-inline-start: calc(var(--reach) + var(--space-5)); }
 .first__whose { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); }
 .first__days, .first__note { margin: 0; font-size: var(--type-1); }
 .first__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding-block-start: var(--space-3); }
 .first__filed { margin-inline-start: auto; font-size: var(--type-0); }
-.rows { display: grid; gap: var(--space-1); margin: 0 calc(-1 * var(--space-3)); padding: 0; list-style: none; }
-.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--space-1) var(--space-4); padding: var(--space-3); border-radius: var(--corner-inner); }
-.row:hover { background: var(--up); }
-.row__name { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); }
-.row__name span { font-weight: var(--weight-text); color: var(--text-2); }
-.row__days { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: 0; font-size: var(--type-1); color: var(--text-2); }
-.row__filed { color: var(--text-3); }
-.row__note { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
-.row__when { display: grid; justify-items: end; margin: 0; font-size: var(--type-1); color: var(--text-2); }
-.row__when b { font-weight: var(--weight-name); color: var(--text); }
-.row__acts { display: flex; flex-wrap: wrap; grid-column: 1 / -1; gap: var(--space-2); }
 .why { padding-inline: var(--space-2); font-size: var(--type-1); color: var(--text-3); }
 </style>

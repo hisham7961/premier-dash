@@ -115,8 +115,7 @@ function onKeydown(event) {
  */
 .both { --table-inset: var(--space-3); min-width: 0; }
 .both__bar { padding: 0 0 var(--space-3); }
-.both__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--frame-gap); align-content: start; min-width: 0; }
-.both__side > :deep(*) { grid-column: 1; }
+.both__side { display: flex; flex-direction: column; gap: var(--frame-gap); min-width: 0; }
 .both__list { min-width: 0; }
 .both__rows { margin: 0; padding: 0; list-style: none; }
 .both__row { position: relative; display: block; inline-size: 100%; min-height: 64px; padding: var(--space-2) var(--table-inset); border: 0; border-radius: var(--corner-inner); background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; transition: background-color var(--time-quick) var(--spring); }
