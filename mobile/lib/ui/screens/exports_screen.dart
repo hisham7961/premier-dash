@@ -24,13 +24,9 @@ import '../../data/repositories.dart';
 import '../../l10n/strings.dart';
 import '../../models/exports.dart';
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/head.dart';
-import '../kit/panes.dart';
-import '../kit/signs.dart';
+import '../kit/kit.dart';
 import '../widgets/choice_menu.dart';
-import '../widgets/figure_text.dart';
-import '../widgets/primitives.dart';
+import '../widgets/primitives.dart' show ProseText, ScreenTitle;
 import '../widgets/states.dart';
 import 'filter_sheet.dart';
 
@@ -81,7 +77,6 @@ class _ExportsScreenState extends State<ExportsScreen> {
     setState(() => _running = '${report.key}.$format');
 
     final strings = Strings.of(context);
-    final messenger = ScaffoldMessenger.of(context);
 
     try {
       // The preset by name, resolved by the server, so the file covers the same days as the
@@ -98,24 +93,16 @@ class _ExportsScreenState extends State<ExportsScreen> {
             : null,
         currency: widget.filters.currency,
       );
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            // A queued report is a different promise from a finished one: nothing to
-            // download yet, and nothing wrong either.
-            started.isRunning ? strings('exports.queuedNote') : strings('exports.started'),
-          ),
-        ),
-      );
+      if (!mounted) return;
+      // A queued report is a different promise from a finished one: nothing to download yet, and nothing wrong either.
+      toast(context, strings(started.isRunning ? 'exports.queuedNote' : 'exports.started'));
       _refresh();
       _watchForFinish();
     } on ApiException catch (error) {
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            error.whyClosed ?? (error.isForbidden ? strings('state.forbidden') : error.message),
-          ),
-        ),
+      if (!mounted) return;
+      toast(
+        context,
+        error.whyClosed ?? (error.isForbidden ? strings('state.forbidden') : error.message),
       );
     } finally {
       if (mounted) setState(() => _running = null);
@@ -146,16 +133,17 @@ class _ExportsScreenState extends State<ExportsScreen> {
 
   /// Asks a report that is still being built to stop.
   Future<void> _cancel(ExportRecord export) async {
-    final messenger = ScaffoldMessenger.of(context);
     final strings = Strings.of(context);
 
     try {
       await widget.auth.exports.cancel(export.id);
-      messenger.showSnackBar(SnackBar(content: Text(strings('exports.cancelRequested'))));
+      if (!mounted) return;
+      toast(context, strings('exports.cancelRequested'));
       _refresh();
       _watchForFinish();
     } on ApiException catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(error.message)));
+      if (!mounted) return;
+      toast(context, error.message);
       _refresh();
     }
   }
@@ -170,7 +158,6 @@ class _ExportsScreenState extends State<ExportsScreen> {
     });
 
     final strings = Strings.of(context);
-    final messenger = ScaffoldMessenger.of(context);
 
     try {
       final file = await widget.auth.downloads.fetch(
@@ -199,18 +186,15 @@ class _ExportsScreenState extends State<ExportsScreen> {
         ),
       );
     } on ApiException catch (error) {
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(switch (error.code) {
-            'expired' || 'file_missing' => strings('exports.expired'),
-            'not_ready' => strings('exports.status.running'),
-            _ => error.message,
-          }),
-        ),
-      );
+      if (!mounted) return;
+      toast(context, switch (error.code) {
+        'expired' || 'file_missing' => strings('exports.expired'),
+        'not_ready' => strings('exports.status.running'),
+        _ => error.message,
+      });
       _refresh();
     } on FileSystemException catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(error.message)));
+      if (mounted) toast(context, error.message);
     } finally {
       if (mounted) setState(() => _downloading = null);
     }
@@ -234,107 +218,58 @@ class _ExportsScreenState extends State<ExportsScreen> {
   }
 
   /// The report to run, the period it will cover, and the formats it comes in.
-  Widget _toRun(List<ReportKind> reports, Strings strings) {
-    final theme = Theme.of(context).textTheme;
+  Widget _toRun(List<ReportKind> reports, {required bool leads}) {
+    final strings = Strings.of(context);
+    final arabic = strings.isArabic;
     final formats = Formats(strings.locale.languageCode);
     final (from, to) = widget.filters.window();
     final report = reports.where((report) => report.key == _chosen).firstOrNull;
     final about = report == null
         ? null
         : report.available
-        ? report.summary(strings.isArabic)
-        : report.why(strings.isArabic) ?? strings('reports.unavailable');
+        ? report.summary(arabic)
+        : report.why(arabic) ?? strings('reports.unavailable');
 
-    return SectionCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 10,
-        children: [
-          ChooserRow(
-            label: strings('reports.catalogue'),
-            value: report?.title(strings.isArabic) ?? strings('reports.pickTitle'),
-            empty: report == null,
-            onTap: () => _choose(reports, strings),
-          ),
-          if (about != null) Text(about, style: theme.bodySmall),
-          Text(
-            strings('exports.periodNote', {
-              'from': formats.date(_iso(from)),
-              'to': formats.date(_iso(to)),
-            }),
-            style: theme.bodySmall,
-          ),
-          if (report?.includesSensitiveColumns == false)
-            Text(
-              strings('exports.sensitiveWithheld'),
-              style: theme.bodySmall?.copyWith(color: PremierColors.of(context).warning),
-            ),
-          if (report != null && report.available)
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final format in report.formats)
-                  OutlinedButton(
-                    onPressed: _running == null ? () => _run(report, format) : null,
-                    child: Text(
-                      _running == '${report.key}.$format'
-                          ? strings('exports.starting')
-                          : format.toUpperCase(),
-                    ),
-                  ),
-              ],
-            ),
-        ],
-      ),
-    );
-  }
+    return Tile(
+      rank: leads ? Rank.lead : Rank.usual,
+      title: strings('exports.new'),
+      child: Builder(
+        builder: (context) {
+          final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
 
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-
-    return Scaffold(
-      appBar: HeadBar(
-        title: Text(strings('exports.title')),
-        actions: [FilterButton(filters: widget.filters)],
-      ),
-      body: AsyncView<ExportCatalogue>(
-        key: _view,
-        load: widget.auth.exports.catalogue,
-        builder: (context, data, state) {
-          if (data.reports.isEmpty && data.recent.isEmpty) {
-            return StateBlock(state: LoadState.empty, body: strings('exports.empty'));
-          }
-
-          // AsyncView already wraps this in a pull-to-refresh.
-          return ListView(
-            padding: pageRoom(context),
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.three,
             children: [
-              if (data.reports.isNotEmpty) ...[
-                _toRun(data.reports, strings),
-                const SizedBox(height: 14),
-              ],
-              SectionCard(
-                title: strings('exports.history'),
-                subtitle: strings.plural('exports.retention', data.retentionHours),
-                child: data.recent.isEmpty
-                    ? Text(strings('exports.noRuns'), style: Theme.of(context).textTheme.bodySmall)
-                    : Column(
-                        children: [
-                          for (final (index, export) in data.recent.indexed) ...[
-                            if (index > 0) const Divider(),
-                            _HistoryRow(
-                              export: export,
-                              busy: _downloading == export.id,
-                              written: _written,
-                              total: _total,
-                              onDownload: () => _download(export),
-                              onCancel: () => _cancel(export),
-                            ),
-                          ],
-                        ],
+              NamedPick(
+                label: strings('reports.catalogue'),
+                value: report?.title(arabic) ?? strings('reports.pickTitle'),
+                onTap: () => _choose(reports, strings),
+              ),
+              if (about != null) ProseText(about, style: quiet),
+              if (report?.includesSensitiveColumns == false)
+                NewsMark(strings('exports.sensitiveWithheld'), news: News.watch),
+              if (report != null && report.available)
+                Row(
+                  spacing: Space.two,
+                  children: [
+                    for (final format in report.formats)
+                      Expanded(
+                        child: Act(
+                          format.toUpperCase(),
+                          isWide: true,
+                          isUnderWay: _running == '${report.key}.$format',
+                          onPressed: _running == null ? () => _run(report, format) : null,
+                        ),
                       ),
+                  ],
+                ),
+              ProseText(
+                strings('exports.periodNote', {
+                  'from': formats.date(_iso(from)),
+                  'to': formats.date(_iso(to)),
+                }),
+                style: quiet,
               ),
             ],
           );
@@ -343,149 +278,210 @@ class _ExportsScreenState extends State<ExportsScreen> {
     );
   }
 
+  @override
+  Widget build(BuildContext context) => CenterLight(
+    HouseCenter.sales,
+    child: Scaffold(
+      appBar: HeadBar(
+        title: ScreenTitle(Strings.of(context)('exports.title')),
+        actions: [FilterButton(filters: widget.filters)],
+      ),
+      body: AsyncView<ExportCatalogue>(
+        key: _view,
+        skeleton: const LeadShape(),
+        load: widget.auth.exports.catalogue,
+        builder: (context, data, state) => _page(context, data),
+      ),
+    ),
+  );
+
+  Widget _page(BuildContext context, ExportCatalogue data) {
+    final strings = Strings.of(context);
+    if (data.reports.isEmpty && data.recent.isEmpty) {
+      return PageBody(
+        pieces: [Tile(child: Blank(title: strings('exports.empty')))],
+      );
+    }
+    // What was asked for last: the file that is being made, or the newest one there is to take.
+    final first = data.recent.where((one) => one.isRunning || one.isDownloadable).firstOrNull;
+    final rest = [
+      for (final one in data.recent)
+        if (one != first) one,
+    ];
+    _File file(ExportRecord one, {bool leads = false}) => _File(
+      one,
+      leads: leads,
+      isBusy: _downloading == one.id,
+      written: _written,
+      total: _total,
+      onTake: () => _download(one),
+      onStop: () => _cancel(one),
+    );
+
+    return PageBody(
+      hasSides: true,
+      cautions: [
+        if (data.recent.isNotEmpty)
+          Caution(
+            title: strings.plural('exports.retention', data.retentionHours),
+            news: News.calm,
+            sign: Signs.clock,
+          ),
+      ],
+      pieces: [
+        Sides([
+          if (first != null) file(first, leads: true),
+          if (data.reports.isNotEmpty)
+            first == null
+                ? _toRun(data.reports, leads: true)
+                : Aside(_toRun(data.reports, leads: false)),
+          if (first == null || rest.isNotEmpty)
+            first == null ? Aside(_runs(rest, file)) : _runs(rest, file),
+        ]),
+      ],
+    );
+  }
+
+  Widget _runs(List<ExportRecord> rest, Widget Function(ExportRecord one) file) => Tile(
+    title: Strings.of(context)('exports.history'),
+    child: rest.isEmpty
+        ? Blank(title: Strings.of(context)('exports.noRuns'), room: Room.row)
+        : ShortList([for (final one in rest) file(one)], first: 8),
+  );
+
   static String _iso(DateTime date) =>
       '${date.year.toString().padLeft(4, '0')}-'
       '${date.month.toString().padLeft(2, '0')}-'
       '${date.day.toString().padLeft(2, '0')}';
 }
 
-/// One run in the history: what it was, how it went, and the file if there still is one.
-class _HistoryRow extends StatelessWidget {
-  const _HistoryRow({
-    required this.export,
-    required this.busy,
+/// One file: what it is, how it went, and the way to take it while there still is one. The newest leads the page.
+class _File extends StatelessWidget {
+  const _File(
+    this.export, {
+    required this.isBusy,
     required this.written,
     required this.total,
-    required this.onDownload,
-    required this.onCancel,
+    required this.onTake,
+    required this.onStop,
+    this.leads = false,
   });
 
   final ExportRecord export;
-  final bool busy;
+  final bool leads;
+  final bool isBusy;
   final int written;
   final int? total;
-  final VoidCallback onDownload;
-  final VoidCallback onCancel;
+  final VoidCallback onTake;
+  final VoidCallback onStop;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final formats = Formats(Localizations.localeOf(context).languageCode);
-    final colors = PremierColors.of(context);
-
-    final tone = switch (export.status) {
-      'completed' =>
-        export.hasExpired ? PremierColors.of(context).info : PremierColors.of(context).positive,
-      'failed' => PremierColors.of(context).negative,
-      'cancelled' || 'expired' => PremierColors.of(context).info,
-      _ => PremierColors.of(context).warning,
+    final arabic = strings.isArabic;
+    final formats = Formats(strings.locale.languageCode);
+    final hasGone = export.hasExpired && export.status == 'completed';
+    final state = switch (export.status) {
+      // One that is ready is the usual one, and what it offers says so.
+      'completed' when !hasGone => null,
+      'completed' || 'expired' => NewsMark(strings('exports.status.expired')),
+      'failed' => NewsMark(strings('exports.status.failed'), news: News.critical),
+      'cancelled' => NewsMark(strings('exports.status.cancelled')),
+      _ => NewsMark(
+        strings('exports.status.${export.status}'),
+        news: News.watch,
+        sign: Signs.clock,
+      ),
     };
-    final label = export.hasExpired && export.status == 'completed'
-        ? strings('exports.status.expired')
-        : strings('exports.status.${export.status}');
-    final small = Theme.of(context).textTheme.bodySmall;
-
     final facts = [
       export.format.toUpperCase(),
       if (export.rowCount != null) strings('exports.rows', {'n': formats.count(export.rowCount)}),
-      // While it is still being written there is no total, but there is a count that moves,
-      // which is the difference between a report in progress and one that has stalled.
+      // While it is still being written there is no total, but there is a count that moves, which is the difference
+      // between a report in progress and one that has stalled.
       if (export.rowCount == null && (export.progressRows ?? 0) > 0)
         strings('exports.progressRows', {'n': formats.count(export.progressRows)}),
       if (export.fileSize != null) formats.fileSize(export.fileSize),
       formats.dateTime(export.createdAt?.toIso8601String()),
     ];
+    final notes = [
+      if (export.held) strings('exports.held'),
+      if (export.cancelRequested && export.isRunning) strings('exports.cancelRequested'),
+      if (export.revoked != null)
+        strings.or('exports.revoked_${export.revoked}', strings('exports.revoked_company_revoked')),
+      if (export.hasFailed) ?export.errorSaid(arabic),
+    ];
+    // Null while the server sent no length: a bar that does not know is honest, one that guesses at a share is not.
+    final progress = LinearProgressIndicator(
+      value: total != null && total! > 0 ? (written / total!).clamp(0, 1) : null,
+      borderRadius: BorderRadius.circular(Corner.pill),
+      minHeight: 6,
+    );
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    if (!leads) {
+      return Row(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 3,
-                  children: [
-                    Text(
-                      isolated(export.title(strings.isArabic)),
-                      style: Theme.of(context).textTheme.bodyLarge,
-                    ),
-                    if (export.kindSaid(strings.isArabic) case final kind?)
-                      Text(kind, style: small),
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
+          Expanded(
+            child: EntryRow(
+              name: export.title(arabic),
+              about: [?export.kindSaid(arabic), formats.facts(facts)].join('\n'),
+              state: state,
+              way: export.isDownloadable ? Signs.share : null,
+              goesOn: export.isDownloadable,
+              onTap: export.isDownloadable && !isBusy ? onTake : null,
+              beneath: notes.isEmpty && !isBusy
+                  ? null
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: Space.one,
                       children: [
-                        StatusChip(label, tone: tone),
-                        for (final fact in facts) Text(fact, style: small),
+                        for (final note in notes) ProseText(note, style: context.type.bodySmall),
+                        if (isBusy) progress,
                       ],
                     ),
-                    if (export.held) Text(strings('exports.held'), style: small),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              if (export.isStoppable)
-                IconButton(
-                  tooltip: strings('exports.cancel'),
-                  onPressed: onCancel,
-                  icon: const Icon(Signs.stop),
-                ),
-              if (export.isDownloadable)
-                IconButton(
-                  tooltip: strings('exports.share'),
-                  onPressed: busy ? null : onDownload,
-                  icon: busy
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator.adaptive(strokeWidth: 2),
-                        )
-                      : const Icon(Signs.share),
-                ),
-            ],
+            ),
           ),
-          if (busy)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: LinearProgressIndicator(
-                // Null while the server sent no length: an indeterminate bar is honest, a
-                // bar guessing at a percentage is not.
-                value: total != null && total! > 0 ? (written / total!).clamp(0, 1) : null,
-              ),
-            ),
-          if (export.cancelRequested && export.isRunning)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                strings('exports.cancelRequested'),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-              ),
-            ),
-          if (export.revoked != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                strings.or(
-                  'exports.revoked_${export.revoked}',
-                  strings('exports.revoked_company_revoked'),
-                ),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-              ),
-            ),
-          if (export.errorSaid(strings.isArabic) case final why? when export.hasFailed)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                isolated(isolateFiguresInProse(why)),
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: PremierColors.of(context).negative),
-              ),
-            ),
+          if (export.isStoppable)
+            RoundAct(Signs.stop, says: strings('exports.cancel'), onPressed: onStop),
         ],
+      );
+    }
+
+    return Tile(
+      rank: Rank.lead,
+      title: strings('exports.latest'),
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            ProseText(export.title(arabic), style: context.type.headlineSmall),
+            if (export.kindSaid(arabic) case final kind?)
+              ProseText(kind, style: context.type.bodyMedium),
+            ?state,
+            Text(
+              formats.facts(facts),
+              style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+            ),
+            for (final note in notes) ProseText(note, style: context.type.bodySmall),
+            if (isBusy || export.isRunning)
+              Padding(
+                padding: const EdgeInsets.only(top: Space.two),
+                child: isBusy ? progress : const LinearProgressIndicator(minHeight: 6),
+              ),
+            const SizedBox(height: Space.one),
+            if (export.isDownloadable)
+              Act(
+                strings('exports.share'),
+                kind: ActKind.main,
+                sign: Signs.share,
+                isWide: true,
+                isUnderWay: isBusy,
+                onPressed: isBusy ? null : onTake,
+              )
+            else if (export.isStoppable)
+              Act(strings('exports.cancel'), sign: Signs.stop, isWide: true, onPressed: onStop),
+          ],
+        ),
       ),
     );
   }

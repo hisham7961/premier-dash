@@ -376,26 +376,34 @@ void main() {
       tester,
     ) async {
       await open(tester, ReportsScreen(auth: auth, filters: filters));
-      await tester.tap(find.text('Choose a report').first);
+      // As wide as a tablet held upright, the shelves follow each other.
+      tester.view.physicalSize = const Size(760, 3000);
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.textContaining('Ask an owner to give it to you'),
-        300,
-        scrollable: find.byType(Scrollable).last,
-      );
+      // The shelves are the page itself, and what is closed on one stands at its foot.
+      final closed = find.text('Needs a permission');
+      await tester.ensureVisible(closed);
+      await tester.pumpAndSettle();
+      await tester.tap(closed);
+      await tester.pumpAndSettle();
 
-      // Four statements lack the same permission: each is marked, and what opens them is said once.
-      expect(find.text('Needs a permission'), findsNWidgets(4));
+      // Four statements lack the same permission: each is named, and what opens them is said once.
+      expect(closed, findsOneWidget);
+      final shelf = (_fixture('reports')['data'] as List).cast<Map<String, dynamic>>().firstWhere(
+        (one) => one['id'] == 'finance',
+      );
+      final names = [
+        for (final group in shelf['closed'] as List)
+          for (final one in (group as Map)['reports'] as List) '${(one as Map)['label']}',
+      ];
+      expect(names, hasLength(4));
+      for (final name in names) {
+        expect(find.textContaining(name), findsWidgets, reason: name);
+      }
       expect(find.textContaining('Ask an owner to give it to you'), findsOneWidget);
       // Among the reports of finance, and before the shelf that follows them.
       final next = _fixture('reports')['data'] as List;
       final after =
           '${(next[next.indexWhere((one) => (one as Map)['id'] == 'finance') + 1] as Map)['label']}';
-      await tester.scrollUntilVisible(
-        find.text(after),
-        50,
-        scrollable: find.byType(Scrollable).last,
-      );
       expect(
         tester.getTopLeft(find.textContaining('Ask an owner to give it to you')).dy,
         lessThan(tester.getTopLeft(find.text(after)).dy),
@@ -463,13 +471,13 @@ void main() {
       // feature rather than a detail of it.
       await open(tester, ReportsScreen(auth: auth, filters: filters, opening: 'sales_by_product'));
 
-      await tester.tap(find.text('Save setup'));
+      await tester.tap(find.byTooltip('Save setup'));
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
       expect(find.text('Keep this setup'), findsOneWidget);
       expect(find.text('Save'), findsOneWidget);
-      expect(find.text('Cancel'), findsOneWidget);
+      expect(find.byTooltip('Close'), findsOneWidget);
     });
 
     testWidgets('the Centre reads in Arabic too', (tester) async {

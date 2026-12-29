@@ -377,6 +377,7 @@ void main() {
     ]);
     // The reason stands where the figure would have, and only the total is left without one.
     expect(page.times('Not available'), 1);
+    await page.tap('Export');
     for (final format in _formats) {
       expect(page.times(format.toUpperCase()), 1, reason: format);
     }
@@ -457,7 +458,8 @@ void main() {
     ];
     final one = await _open(tester, _documents, _centre(_documents, rows), companies: _one);
     expect(one.times('First Trading'), 0);
-    _inOrder(one, ['INV/15', 'Tax', '227.442 KWD', 'Total', '227.442 KWD']);
+    // What all the figures are is said once, over them.
+    _inOrder(one, ['Tax', 'INV/15', '227.442 KWD', 'Total', '227.442 KWD']);
 
     final several = await _open(tester, _documents, _centre(_documents, rows));
     expect(several.times('First Trading'), 2);
