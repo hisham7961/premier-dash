@@ -8,7 +8,7 @@
 import { computed, ref } from 'vue';
 import OpenableName from '../../OpenableName.vue';
 import ActForm from '../ActForm.vue';
-import PageSection from '../../PageSection.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
 import OpenableLink from '../OpenableLink.vue';
@@ -88,8 +88,8 @@ const form = computed(() => {
 </script>
 
 <template>
-  <PageSection :title="t('legal.change.steps')">
-    <template v-if="mayKeep && alive" #actions>
+  <SheetPart beside :title="t('legal.change.steps')">
+    <template v-if="mayKeep && alive" #acts>
       <UiButton size="sm" @click="doing = { act: 'propose' }">{{ t('legal.change.propose') }}</UiButton>
     </template>
     <ul class="steps">
@@ -123,17 +123,16 @@ const form = computed(() => {
       </li>
     </ul>
     <ActForm v-if="form" open v-bind="form" @close="doing = null" @done="emit('changed')" />
-  </PageSection>
+  </SheetPart>
 </template>
 
 <style scoped>
-.steps { margin: 0; padding: 0; list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
-.steps li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-5); padding: var(--space-4) var(--space-4); }
-.steps li + li { border-block-start: 1px solid var(--border); }
-.steps__what { flex: 1 1 22rem; min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.steps__what h3 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
+.steps { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.steps li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-5); }
+.steps__what { flex: 1 1 22rem; min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.steps__what h3 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin: 0; font-size: var(--type-2); line-height: var(--leading-head); font-weight: var(--weight-name); color: var(--text); }
 .steps__what p { margin: 0; overflow-wrap: anywhere; }
 .steps__what .steps__own { font-size: var(--type-1); color: var(--text); }
-.steps__what a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.steps__what a { font-weight: var(--weight-name); color: var(--text); text-decoration-line: underline; }
 .steps__acts { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
 </style>

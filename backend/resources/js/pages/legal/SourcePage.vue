@@ -1,28 +1,30 @@
 <script setup>
 /*
- * One place the law is read from: whether it was read in time, what was recorded from it, and what
- * has changed in it.
+ * One place the law is read from. Whether it is read in time leads, over the lane of its days; what changed in it and waits for
+ * somebody stands beside on the signal, else what the source is. Under them one sheet: the texts on record, the copies, how it
+ * is looked after, the changes that were settled and every reading.
  */
-import { computed, ref, watch } from 'vue';
+import { computed, ref, useId, watch } from 'vue';
 import ActForm from '../../components/legal/ActForm.vue';
 import ChangeRows from '../../components/legal/source/ChangeRows.vue';
 import Copies from '../../components/legal/source/Copies.vue';
-import FactList from '../../components/legal/FactList.vue';
 import FoundSource from '../../components/legal/search/FoundSource.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
+import Gripping from '../../components/layout/Gripping.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import Looks from '../../components/legal/source/Looks.vue';
-import OptionalSection from '../../components/legal/OptionalSection.vue';
-import PageSection from '../../components/PageSection.vue';
+import PageComing from '../../components/layout/PageComing.vue';
+import ReadingLane from '../../components/legal/source/ReadingLane.vue';
 import ResourceState from '../../components/ResourceState.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
 import SourceCare from '../../components/legal/source/SourceCare.vue';
+import SourceFacts from '../../components/legal/source/SourceFacts.vue';
 import StateBlock from '../../components/StateBlock.vue';
-import StatusChip from '../../components/StatusChip.vue';
 import TextsOnRecord from '../../components/legal/source/TextsOnRecord.vue';
+import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
 import { lawSearch, legal, legalChanges, legalSources as api } from '../../api/endpoints.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
-import { formatDateTime } from '../../lib/format.js';
 import { said } from '../../lib/legalDuty.js';
 import { languageName, placeName, sourceBody, sourceFields } from '../../lib/legalSources.js';
 import { useAuthStore } from '../../stores/auth.js';
@@ -35,6 +37,7 @@ import { useI18n } from '../../i18n/index.js';
 const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
 const id = useRecordId('source');
+const looksName = useId();
 const mayKeep = computed(() => auth.can('legal.manage_jurisdictions'));
 
 const record = useCompanyResource((signal) => api.one(id.value, signal), () => id.value);
@@ -51,6 +54,9 @@ const isEvidence = computed(() => wasFound.value && ['observed', 'rejected'].inc
 const meta = computed(() => record.data.value?.meta ?? {});
 const title = computed(() => (source.value ? inLocale(source.value, 'name', locale.value) : t('legal.source.source')));
 const found = computed(() => changes.data.value?.data ?? []);
+/** What waits for a decision stands on the signal; what was settled is a part of the sheet. */
+const waiting = computed(() => found.value.filter(({ state }) => state.code === 'open'));
+const settled = computed(() => found.value.filter(({ state }) => state.code !== 'open'));
 
 const reload = () => [record, changes, copies, looks, seen].forEach((resource) => resource?.load());
 
@@ -60,12 +66,6 @@ useFollowing(record, () => isBeingRead.value);
 watch(isBeingRead, (now, before) => { if (before && !now) reload(); });
 
 /* ── What it is ────────────────────────────────────────────────────────────────────────── */
-
-const when = (value) => (value ? formatDateTime(value, locale.value) : t('legal.source.never'));
-const reads = computed(() => [
-    { key: 'last', label: t('legal.source.lastRead'), value: when(source.value.last_checked_at) },
-    { key: 'every', label: t('legal.source.often'), value: source.value.staleness_days ? tn('legal.source.everyDays', source.value.staleness_days) : t('legal.source.everyUnset') },
-]);
 
 const facts = computed(() => {
     const row = source.value;
@@ -80,9 +80,6 @@ const facts = computed(() => {
         { key: 'copies', label: t('legal.source.copies'), value: t(`legal.source.${row.text_is_permitted ? 'copyAllowed' : 'fingerprintOnly'}`), note: row.terms_note },
     ];
 });
-
-/** A link only for an address a browser opens as a page. */
-const opens = computed(() => /^https?:\/\//i.test(source.value.url ?? ''));
 
 /* ── Correcting it ─────────────────────────────────────────────────────────────────────── */
 
@@ -113,40 +110,45 @@ function corrected(answer) {
   <LegalPage :title="title">
     <StateBlock v-if="record.error.value?.status === 404" state="empty" :title="t('legal.source.notHere')" :body="t('legal.source.notHereBody')" :retryable="false" />
     <ResourceState v-else :resource="record" :rows="6">
+      <template #coming="{ state, told }"><PageComing :state="state" :told="told" @retry="record.load()" /></template>
       <ResourceState v-if="isEvidence" :resource="seen" :rows="8"><FoundSource v-if="seen.data.value" :found="seen.data.value" :place="source.jurisdiction" @changed="reload" /></ResourceState>
-      <LeadFigure v-else :label="t('legal.source.reading')" :statement="said(source.worded.health, locale)">
-        <FactList :facts="reads" />
-        <template #answer>
-          <p class="why">{{ said(source.health, locale) }}</p>
-          <p v-if="source.undecided_changes > 0" class="waits"><StatusChip tone="warning" :label="tn('legal.source.changesWaiting', source.undecided_changes)" /></p>
+      <Gripping v-else form="step" :wide="7">
+        <template #lead="{ grips }">
+          <Tile rank="lead" class="reads" :title="t('legal.source.reading')" :wide="12" :grips="grips">
+            <p class="reads__word">{{ said(source.worded.health, locale) }}</p>
+            <p class="reads__why">{{ said(source.health, locale) }}</p>
+            <ReadingLane :source="source" />
+            <section v-if="looks" class="reads__looks" :aria-labelledby="looksName">
+              <h3 :id="looksName">{{ t('legal.source.looks') }}</h3>
+              <Looks :looks="looks" />
+            </section>
+          </Tile>
         </template>
-      </LeadFigure>
-
-      <OptionalSection :title="t('legal.source.itsChanges')" :resource="changes" :count="found.length">
-        <div class="framed"><ChangeRows :changes="found" of-one /></div>
-      </OptionalSection>
-
-      <TextsOnRecord v-if="!isEvidence" :source="source" :meta="meta" @changed="reload" />
-      <Copies :source="source" :copies="copies" :may-bring="mayKeep" @changed="reload" />
-      <SourceCare v-if="!isEvidence" :source="source" @changed="reload" />
-
-      <PageSection v-if="!isEvidence" :title="t('legal.source.about')">
-        <template v-if="mayKeep" #actions>
-          <UiButton size="sm" @click="correcting = true">{{ t('legal.source.correct') }}</UiButton>
+        <template #beside="{ grips }">
+          <Tile v-if="waiting.length > 0" rank="signal" :title="tn('legal.source.changesWaiting', source.undecided_changes)" :grips="grips">
+            <ChangeRows :changes="waiting" of-one />
+          </Tile>
+          <Tile v-else hue="sky" :title="t('legal.source.about')" :grips="grips">
+            <template v-if="mayKeep" #acts><UiButton size="sm" @click="correcting = true">{{ t('legal.source.correct') }}</UiButton></template>
+            <SourceFacts :facts="facts" :url="source.url" />
+          </Tile>
         </template>
-        <div class="boxed">
-          <FactList :facts="facts" />
-          <p v-if="source.url" class="address">
-            <span>{{ t('legal.source.address') }}</span>
-            <a v-if="opens" :href="source.url" target="_blank" rel="noopener noreferrer" dir="ltr">{{ source.url }}</a>
-            <bdi v-else dir="ltr">{{ source.url }}</bdi>
-          </p>
-        </div>
-      </PageSection>
+        <Tile v-if="waiting.length > 0" hue="sky" :title="t('legal.source.about')">
+          <template v-if="mayKeep" #acts><UiButton size="sm" @click="correcting = true">{{ t('legal.source.correct') }}</UiButton></template>
+          <SourceFacts :facts="facts" :url="source.url" />
+        </Tile>
+      </Gripping>
+
+      <Sheet>
+        <TextsOnRecord v-if="!isEvidence" :source="source" :meta="meta" @changed="reload" />
+        <Copies :source="source" :copies="copies" :may-bring="mayKeep" @changed="reload" />
+        <SourceCare v-if="!isEvidence" :source="source" @changed="reload" />
+        <SheetPart v-if="settled.length > 0 || changes.error.value" :title="t('legal.source.itsChanges')" beside>
+          <ResourceState :resource="changes" :rows="2"><ChangeRows :changes="settled" of-one /></ResourceState>
+        </SheetPart>
+      </Sheet>
 
       <ResourceState v-if="wasFound && !isEvidence" :resource="seen" :rows="4"><FoundSource v-if="seen.data.value" :found="seen.data.value" @changed="reload" /></ResourceState>
-
-      <PageSection v-if="looks" :title="t('legal.source.looks')"><Looks :looks="looks" /></PageSection>
 
       <ActForm
         :open="correcting && known.length > 0"
@@ -164,16 +166,9 @@ function corrected(answer) {
 </template>
 
 <style scoped>
-.why { margin: var(--space-2) 0 0; max-width: 34rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.waits { margin: var(--space-2) 0 0; }
-.boxed { padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
-.address { display: grid; gap: var(--space-1) var(--space-3); margin: 0; padding-block: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); border-block-start: 1px solid var(--border); }
-.address span { color: var(--text-muted); }
-.address a { justify-self: start; min-width: 0; color: var(--brand-ink); text-decoration-line: underline; overflow-wrap: anywhere; }
-@media (min-width: 641px) {
-    .framed { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
-}
-@media (min-width: 480px) {
-    .address { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
-}
+.reads :deep(.tile__body) { display: flex; flex-direction: column; }
+.reads__word { margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.reads__why { max-width: 46ch; margin: var(--space-2) 0 var(--space-6); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.reads__looks { margin-block-start: var(--space-6); }
+.reads__looks h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-2); }
 </style>

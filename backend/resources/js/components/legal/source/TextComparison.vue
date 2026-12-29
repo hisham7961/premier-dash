@@ -44,22 +44,15 @@ const TAG = { same: 'span', added: 'ins', removed: 'del' };
 </template>
 
 <style scoped>
-.compared { background: var(--surface); border-radius: var(--radius-lg); }
-.passage { padding: var(--space-4) var(--space-4); }
-.passage + .passage, .rest { border-block-start: 1px solid var(--border); }
-.passage__kind { margin: 0 0 var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text-muted); }
+/* A paper on the ground it is given: room holds the passages apart, what came in is marked and what went out is struck. */
+.compared { display: grid; gap: var(--space-4); }
+.passage__kind { margin: 0 0 var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); font-weight: var(--weight-text); color: var(--text-2); }
 .passage__words { margin: 0; max-width: 52rem; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); overflow-wrap: anywhere; }
-.passage__words ins {
-    padding: var(--space-1) var(--space-1);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    color: var(--positive-text);
-    background: var(--positive-tint);
-}
-.passage__words del { padding: var(--space-1) var(--space-1); color: var(--danger-text); background: var(--danger-tint); }
-.rest { margin: 0; padding: var(--space-3) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.passage__words ins { padding: var(--space-1) var(--space-1); font-weight: var(--weight-name); text-decoration: underline; text-decoration-color: var(--sky); text-decoration-thickness: 2px; text-underline-offset: 4px; color: var(--text); background: color-mix(in srgb, var(--sky) 20%, transparent); border-radius: var(--corner-mark); }
+.passage__words del { color: var(--text-3); text-decoration: line-through; text-decoration-color: var(--coral); text-decoration-thickness: 2px; }
+.rest { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 @media (min-width: 720px) {
-    .passage { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 0 var(--space-4); align-items: baseline; }
+    .passage { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 0 var(--space-4); align-items: baseline; }
     .passage__kind { margin: 0; }
 }
 </style>
