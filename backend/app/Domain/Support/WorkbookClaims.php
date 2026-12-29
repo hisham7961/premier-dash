@@ -12,8 +12,8 @@ use ZipArchive;
  * A few places in a workbook carry a number that a reader takes at its word: how many columns a row of an
  * `.xlsx` reaches over, how often a cell of an `.ods` is repeated, how many spaces stand behind one mark.
  * A file of a few kilobytes can claim a thousand million of each. The library that opens workbooks here
- * keeps to limits of its own only from its release 5.16.1 on, which needs PHP 8.4 (GHSA-84qc-g7hh-cwgg).
- * Until then whoever hands it a file somebody brought asks here first.
+ * keeps to limits of its own (GHSA-84qc-g7hh-cwgg) and cuts a claim down to them. Here such a file is refused
+ * as a whole and said to be so: whoever hands the library a file somebody brought asks here first.
  *
  * The parts are read as text and not as XML: no more than two pieces are in memory at a time, and what
  * cannot be read that way is refused instead of trusted.
