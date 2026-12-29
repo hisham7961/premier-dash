@@ -235,7 +235,7 @@ class SupplierDetailScreen extends StatelessWidget {
       page: 'supplier',
       child: Scaffold(
         appBar: HeadBar(
-          title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+          title: ScreenTitle(title),
           actions: [
             AskAboutButton(
               auth: auth,

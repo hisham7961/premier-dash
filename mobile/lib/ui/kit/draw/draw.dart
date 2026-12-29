@@ -2,6 +2,7 @@
 library;
 
 export 'bars.dart';
+export 'bodies.dart';
 export 'brand.dart';
 export 'columns.dart';
 export 'drawing.dart';
@@ -9,5 +10,7 @@ export 'falls.dart';
 export 'fields.dart';
 export 'flow.dart';
 export 'gauge.dart';
+export 'matter.dart';
 export 'river.dart';
+export 'strata.dart';
 export 'balance.dart';

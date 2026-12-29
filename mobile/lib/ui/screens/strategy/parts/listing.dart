@@ -338,5 +338,5 @@ class CenterTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Segments<String>(choices: tabs, chosen: value, onChoose: onChanged);
+      Segments<String>(isWide: true, choices: tabs, chosen: value, onChoose: onChanged);
 }

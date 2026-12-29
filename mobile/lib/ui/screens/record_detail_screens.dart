@@ -239,7 +239,9 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
             '${widget.auth.terminology.term('orders', strings('orders.title'), arabic: strings.isArabic)} · ${widget.title}',
         about: formats.dateTime(data['date_order'] as String?),
         states: [
-          if (state.isNotEmpty && orderNews(state) != News.calm)
+          if (state.isEmpty)
+            NewsMark(strings('metric.unavailable'), news: News.watch)
+          else
             NewsMark(strings.or('orders.states.$state', state), news: orderNews(state)),
         ],
         figure: Figure(
@@ -302,7 +304,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
             NewsMark(strings('invoices.creditNote'), sign: Signs.back),
           if (overdue != null && overdue > 0)
             NewsMark(strings.plural('invoices.overdueBy', overdue), news: News.critical)
-          else if (payment != null && invoicePaymentNews(payment) != News.calm)
+          else if (payment != null)
             NewsMark(
               strings.or('invoices.paymentStates.$payment', payment),
               news: invoicePaymentNews(payment),
@@ -698,7 +700,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
           formats.date(data['date'] as String?),
         ]),
         states: [
-          if (paymentNews(state) != News.calm)
+          if (state.isNotEmpty)
             NewsMark(strings.or('payments.states.$state', state), news: paymentNews(state)),
         ],
         figure: Figure(
@@ -802,7 +804,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
               strings.plural('deliveries.daysLate', data['days_late'] as int? ?? 0),
               news: News.critical,
             ),
-          if (deliveryNews(state) != News.calm)
+          if (state.isNotEmpty)
             NewsMark(strings.or('deliveries.states.$state', state), news: deliveryNews(state)),
         ],
       ),

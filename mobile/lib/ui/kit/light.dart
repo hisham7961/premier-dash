@@ -9,11 +9,14 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_theme.dart';
+import 'head.dart' show HeadRoom;
 
 /// Tells every part beneath it which center it belongs to, and lays the page on its ground.
 class CenterLight extends InheritedWidget {
   CenterLight(this.center, {super.key, required Widget child})
-    : super(child: _Ground(child: child));
+    : super(
+        child: _Ground(child: HeadRoom(child: child)),
+      );
 
   final HouseCenter center;
 

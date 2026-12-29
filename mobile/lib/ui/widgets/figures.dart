@@ -295,7 +295,12 @@ class LeadFigure extends StatelessWidget {
     this.statement,
     this.answer = const [],
     this.scope = const [],
+    this.grip,
   });
+
+  /// The corner taken out of it for the piece it holds on to: of its foot, where [scope] then stands beside the corner,
+  /// or of its head, where the name does.
+  final Cuts? grip;
 
   final String label;
   final Metric metric;
@@ -318,10 +323,27 @@ class LeadFigure extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isUnder = grip?.topStart != null;
+
     return Tile(
-      title: label,
+      title: isUnder ? null : label,
       rank: Rank.lead,
-      child: Builder(builder: (inner) => _said(inner, context.shades)),
+      grip: grip,
+      padding: Tile.room.copyWith(
+        top: isUnder ? 0 : null,
+        bottom: grip?.bottomEnd == null ? null : 0,
+      ),
+      child: Builder(
+        builder: (inner) => isUnder
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  BesideGrip(grip, child: Headline(label)),
+                  _said(inner, context.shades),
+                ],
+              )
+            : _said(inner, context.shades),
+      ),
     );
   }
 
@@ -384,7 +406,18 @@ class LeadFigure extends StatelessWidget {
           const SizedBox(height: Space.three),
           _inked(part, page, context.shades),
         ],
-        if (scope.isNotEmpty) ...[
+        if (grip?.bottomEnd case final notch?)
+          Container(
+            constraints: BoxConstraints(minHeight: notch.height + Space.two),
+            alignment: AlignmentDirectional.centerStart,
+            padding: EdgeInsetsDirectional.only(top: Space.three, bottom: 14, end: notch.width),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [for (final line in scope) _inked(line, page, context.shades)],
+            ),
+          )
+        else if (scope.isNotEmpty) ...[
           const SizedBox(height: Space.three),
           const Divider(),
           const SizedBox(height: Space.three),

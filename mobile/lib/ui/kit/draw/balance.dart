@@ -217,10 +217,28 @@ class _Balance extends Painted {
       Paint()..color = foot < 0 ? shades.edge : shades.line,
     );
 
+    // Where nothing is left, by its name, and the least it comes to: without them a field of hatching has no height.
+    if (foot < 0) {
+      if (y(0) - y(top) > line * 1.4) {
+        words(canvas, '0', Offset(0, y(0) - line - 2), align: TextAlign.left);
+      }
+      canvas.drawRect(Rect.fromLTWH(0, y(foot), size.width, 1), Paint()..color = shades.line);
+    }
+
     _depth(canvas, slot, y);
     _missing(canvas, slot, y);
     _stepped(canvas, slot, y);
 
+    if (foot < 0 && y(foot) - y(0) > line * 2) {
+      words(
+        canvas,
+        measure.brief(Decimal.tryParse(foot.toStringAsFixed(3))!),
+        Offset(0, y(foot) - line - 3),
+        align: TextAlign.left,
+        hasPlate: true,
+        color: shades.text,
+      );
+    }
     if (floor != null) {
       dashes(canvas, Offset(0, y(floor)), Offset(size.width, y(floor)), shades.watch);
       words(

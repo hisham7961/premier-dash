@@ -232,7 +232,7 @@ class _Face extends StatelessWidget {
                         size * (figure['being'] == 'ai' ? 0.3 : 0.6),
                       ),
                       border: Border.all(
-                        color: isChosen ? colors.tealInk : colors.plateEdge,
+                        color: isChosen ? colors.lead : colors.plateEdge,
                         width: isChosen ? 2.5 : 1,
                       ),
                     ),
@@ -269,12 +269,12 @@ class _Plate extends StatelessWidget {
       fontSize: isLarge ? 14 : 10.5,
       height: 1.25,
       fontWeight: FontWeight.w500,
-      color: isChosen ? colors.onTeal : colors.ink,
+      color: isChosen ? colors.onChosen : colors.ink,
     );
     final plate = Container(
       padding: EdgeInsets.symmetric(horizontal: isLarge ? 12 : 6, vertical: isLarge ? 6 : 2),
       decoration: BoxDecoration(
-        color: isChosen ? colors.teal : colors.plate.withValues(alpha: 0.94),
+        color: isChosen ? colors.chosen : colors.plate.withValues(alpha: 0.94),
         borderRadius: BorderRadius.circular(Corner.mark),
         border: Border.all(color: colors.plateEdge),
       ),

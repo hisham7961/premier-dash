@@ -361,8 +361,6 @@ class SegmentBars extends StatelessWidget {
                           style: theme.textTheme.titleSmall?.copyWith(
                             color: row.customers == 0 ? colors.muted : null,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                       Text(

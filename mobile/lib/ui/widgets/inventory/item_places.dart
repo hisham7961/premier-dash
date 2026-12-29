@@ -236,8 +236,6 @@ class _Place extends StatelessWidget {
                 name,
                 textAlign: readersEdge(context),
                 textDirection: directionOf(name),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
               ),
             ),
@@ -309,8 +307,6 @@ class _Place extends StatelessWidget {
                             location.name ?? strings('stock.locationUnnamed'),
                             textAlign: readersEdge(context),
                             textDirection: directionOf(location.name ?? ''),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.bodySmall?.copyWith(
                               fontSize: TypeStep.zero,
                               color: colors.muted,

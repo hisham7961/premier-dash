@@ -1,6 +1,8 @@
 /// The head of a page: one row, with its name, and what can be done to all of it in round buttons.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_theme.dart';
@@ -31,8 +33,19 @@ class HeadBar extends StatelessWidget implements PreferredSizeWidget {
 
   static const double height = 66;
 
+  /// As far as the words of a head grow.
+  static const double most = 1.3;
+
+  /// How high a head stands with the words of whoever reads it: three lines of them, and the room around them.
+  static double heightOf(BuildContext context) {
+    final large = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: most).scale(10) / 10;
+
+    return math.max(height, 62 * large + (large > 1.1 ? 12 : 0));
+  }
+
+  /// Left open here, so that a scaffold asks the theme of the page, where [HeadRoom] says it.
   @override
-  Size get preferredSize => Size.fromHeight(height + (bottom?.preferredSize.height ?? 0));
+  Size get preferredSize => AppBar(bottom: bottom).preferredSize;
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +87,7 @@ class HeadBar extends StatelessWidget implements PreferredSizeWidget {
         ),
       ),
       child: AppBar(
-        toolbarHeight: height,
+        toolbarHeight: AppBarTheme.of(context).toolbarHeight ?? height,
         automaticallyImplyLeading: automaticallyImplyLeading,
         leadingWidth: 64,
         titleSpacing: leads ? 4 : 14,
@@ -102,4 +115,18 @@ class HeadBar extends StatelessWidget implements PreferredSizeWidget {
       ),
     );
   }
+}
+
+/// How high the heads beneath it stand. Laid by the ground of a page, for a scaffold gives a head its height before the
+/// head is built.
+class HeadRoom extends StatelessWidget {
+  const HeadRoom({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => AppBarTheme(
+    data: Theme.of(context).appBarTheme.copyWith(toolbarHeight: HeadBar.heightOf(context)),
+    child: child,
+  );
 }

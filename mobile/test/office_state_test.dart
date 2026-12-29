@@ -108,33 +108,62 @@ void main() {
     });
 
     test('the colours are those of the web', () {
-      final css = File('../backend/resources/css/app.css').readAsStringSync();
-      final said = [
-        for (final one in RegExp(r'--hq-([a-z-]+): #([0-9a-f]{6});').allMatches(css))
-          (one[1]!, one[2]!.toUpperCase()),
-      ];
+      final css = File('../backend/resources/css/office.css').readAsStringSync();
+      final said = <String, List<String>>{};
+      for (final one in RegExp(r'--hq-([a-z-]+): #([0-9a-f]{6});').allMatches(css)) {
+        said.putIfAbsent(one[1]!, () => []).add(one[2]!.toUpperCase());
+      }
       String hex(Color color) =>
           (color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase();
       for (final (name, colour) in [
         ('paper', (HqColors one) => one.paper),
+        ('card', (HqColors one) => one.card),
         ('plate', (HqColors one) => one.plate),
-        ('teal-ink', (HqColors one) => one.tealInk),
+        ('plate-edge', (HqColors one) => one.plateEdge),
+        ('ink', (HqColors one) => one.ink),
+        ('muted', (HqColors one) => one.muted),
+        ('line', (HqColors one) => one.line),
+        ('chosen', (HqColors one) => one.chosen),
+        ('on-chosen', (HqColors one) => one.onChosen),
+        ('lead', (HqColors one) => one.lead),
+        ('tint', (HqColors one) => one.tint),
+        ('brass', (HqColors one) => one.brass),
+        ('plan-floor', (HqColors one) => one.planFloor),
         ('plan-room', (HqColors one) => one.planRoom),
+        ('plan-meet', (HqColors one) => one.planMeet),
+        ('plan-rest', (HqColors one) => one.planRest),
+        ('plan-held', (HqColors one) => one.planHeld),
+        ('plan-wall', (HqColors one) => one.planWall),
+        ('plan-glass', (HqColors one) => one.planGlass),
+        ('plan-wood', (HqColors one) => one.planWood),
+        ('plan-line', (HqColors one) => one.planLine),
+        ('plan-rug', (HqColors one) => one.planRug),
+        ('plan-soft', (HqColors one) => one.planSoft),
+        ('plan-chair', (HqColors one) => one.planChair),
+        ('plan-plant', (HqColors one) => one.planPlant),
+        ('plan-leaf', (HqColors one) => one.planLeaf),
         ('plan-lamp', (HqColors one) => one.planLamp),
+        ('plan-shade', (HqColors one) => one.planShade),
       ]) {
         expect(
           [hex(colour(HqColors.day)), hex(colour(HqColors.evening))],
-          [
-            for (final one in said)
-              if (one.$1 == name) one.$2,
-          ],
+          said[name],
           reason: name,
         );
       }
-      expect(
-        hex(HqColors.sign(OfficeSign.waits)),
-        said.firstWhere((one) => one.$1 == 'sign-waits').$2,
-      );
+      expect(hex(HqColors.signPaper), said['sign-paper']!.single);
+      for (final (name, sign) in [
+        ('busy', OfficeSign.busy),
+        ('waits', OfficeSign.waits),
+        ('review', OfficeSign.review),
+        ('stopped', OfficeSign.stopped),
+        ('failed', OfficeSign.failed),
+        ('done', OfficeSign.done),
+        ('old', OfficeSign.old),
+        ('off', OfficeSign.free),
+      ]) {
+        expect(hex(HqColors.sign(sign)), said['sign-$name']!.single, reason: name);
+      }
     });
   });
 

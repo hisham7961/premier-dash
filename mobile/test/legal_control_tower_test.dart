@@ -68,6 +68,11 @@ Map<String, dynamic> _tower({
       'jurisdictions_covered': uncovered.isEmpty ? 2 : 2 - uncovered.length,
       'jurisdictions_without_a_pack': uncovered,
     },
+    // The server sends it always: with nothing in it, it says so.
+    'attention': {
+      'rows': <Object>[],
+      'none': {'en': 'Nothing waits for anybody.', 'ar': 'لا شيء ينتظر أحداً.'},
+    },
     'figures': {
       'compliance_score': score,
       'legal_entities_live': _ok(entities),
@@ -295,6 +300,13 @@ void main() {
       expect(find.text('What is owed'), findsOneWidget);
       expect(find.text('Work in hand'), findsOneWidget);
       expect(find.text('Scope'), findsOneWidget);
+      expect(find.text('Nothing waits for anybody.'), findsOneWidget);
+      // The share leads, what needs somebody follows it, and the counts come after.
+      final heights = [
+        for (final words in ['Needs you', 'What is owed', 'Work in hand'])
+          tester.getTopLeft(find.text(words)).dy,
+      ];
+      expect(heights, [...heights]..sort());
     });
 
     /// Six tiles all reading "Not measured" would look like six faults of this screen. One

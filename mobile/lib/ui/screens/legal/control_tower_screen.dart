@@ -1,5 +1,5 @@
-/// How the group stands with the law today: what is wrong, what wants somebody, the share of duties
-/// shown to be met, and beneath them what each company owes and what the rules reach.
+/// How the group stands with the law today: the share of duties shown to be met with what is known to be wrong
+/// gripping into it, what wants somebody, and beneath them what each company owes and what the rules reach.
 ///
 /// Every figure is read from the server as at now and none is worked out here. One nobody can give
 /// arrives with its reason and is named at the foot under it: left out, it would be read as nought.
@@ -19,6 +19,7 @@ import '../../../models/papers.dart';
 import '../../../models/tower.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart' show Cuts, Gripping;
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
@@ -119,26 +120,39 @@ class _Tower extends StatelessWidget {
     final missing = figuresMissing(strings, figures, companies);
     final nobody = Metric.from(figures['legal_entities_live']).count == 0 && companies.isEmpty;
 
+    final found = mapOf(data['confirmed_critical']);
+    Widget lead([Cuts? grip]) => _lead(context, strings, score, grip);
+    Widget? wrong([Cuts? grip]) => (found['count'] ?? 0) == 0
+        ? null
+        : ConfirmedFindings(found, link: link, named: true, grip: grip);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        // Above every share: one of ninety-eight says nothing about the breach it left out.
-        if (mapOf(data['confirmed_critical']) case final found when (found['count'] ?? 0) != 0)
-          ConfirmedFindings(found, link: link, named: true),
-        if (nobody)
+        if (nobody) ...[
+          ?wrong(),
           StateBlock(
             state: LoadState.empty,
             title: t('emptyTitle'),
             body: viewed ? strings('legal.view.nothing') : t('emptyBody'),
-          )
-        else ...[
+          ),
+        ] else ...[
+          // A share of ninety-eight says nothing about the breach it left out, so what is known to be wrong stands above
+          // it, and holds on to it.
+          if (wrong() == null)
+            lead()
+          else if (Gripping.isFor(context))
+            Gripping(above: (grip) => wrong(grip)!, below: lead, deep: 66)
+          else ...[
+            wrong()!,
+            lead(),
+          ],
           NeedsYou(
             today: mapOrNull(data['today']),
             attention: mapOrNull(data['attention']),
             link: link,
           ),
-          _lead(context, strings, score, scope),
           if (inLanguage(strings, scope['of_the_whole_company'], scope['of_the_whole_company_ar'])
               case final String whole)
             Padding(
@@ -160,6 +174,10 @@ class _Tower extends StatelessWidget {
             ),
           FigureStrip(
             title: t('whatIsOwed'),
+            subtitle: switch (_leftOut(context, strings, score, scope)) {
+              [] => null,
+              final lines => lines.join('\n'),
+            },
             figures: [
               for (final (key, label, tone) in _duties)
                 if (figures[key] != null)
@@ -217,18 +235,15 @@ class _Tower extends StatelessWidget {
     );
   }
 
-  /// The share of duties shown to be met, and what it was counted over.
-  Widget _lead(BuildContext context, Strings strings, Metric score, Json scope) {
+  /// The share of duties shown to be met, and how many of how many it is.
+  Widget _lead(BuildContext context, Strings strings, Metric score, Cuts? grip) {
     final small = Theme.of(context).textTheme.bodySmall;
-    final formats = formatsOf(context);
-    final over = score.meta;
-    int of(String key) => (over[key] as num?)?.toInt() ?? 0;
-    String t(String key, Map<String, Object?> args) => strings('legal.tower.$key', args);
 
     return LeadFigure(
       label: strings('legal.tower.scoreLabel'),
       metric: score,
       kind: MetricKind.percent,
+      grip: grip,
       statement: score.isAvailable ? null : strings('legal.tower.scoreUnknown'),
       answer: [
         if (!score.isAvailable)
@@ -241,27 +256,42 @@ class _Tower extends StatelessWidget {
           LinkText(strings('legal.tower.everyDuty'), onTap: open),
       ],
       scope: [
-        for (final line in [
-          if (over['denominator'] != null)
-            t('scoreDenominator', {
-              'counted': formats.count(of('numerator')),
-              'total': formats.count(of('denominator')),
+        if (score.meta['denominator'] != null)
+          ProseText(
+            strings('legal.tower.scoreDenominator', {
+              'counted': formatsOf(context).count(_count(score, 'numerator')),
+              'total': formatsOf(context).count(_count(score, 'denominator')),
             }),
-          if (of('excluded_applicability_unknown') case final n when n > 0)
-            t('excludedUnknown', {'n': formats.count(n)}),
-          if (of('excluded_not_applicable') case final n when n > 0)
-            t('excludedNotApplicable', {'n': formats.count(n)}),
-          if (of('uncovered') case final n when n > 0) strings.plural('legal.tower.onNoRule', n),
-          if ((scope['jurisdictions'] as num? ?? 0) > 0)
-            t('placesWithRules', {
-              'covered': formats.count(scope['jurisdictions_covered'] as num?),
-              'total': formats.count(scope['jurisdictions'] as num?),
-            }),
-          if (data['as_of'] case final String day)
-            t('asOfLine', {'date': isolated(formats.date(day))}),
-        ])
-          ProseText(line, style: small?.copyWith(color: PremierColors.of(context).subtle)),
+            style: small,
+          ),
+        if (data['as_of'] case final String day)
+          ProseText(
+            strings('legal.tower.asOfLine', {'date': isolated(formatsOf(context).date(day))}),
+            style: small?.copyWith(color: PremierColors.of(context).subtle),
+          ),
       ],
     );
+  }
+
+  static int _count(Metric score, String key) => (score.meta[key] as num?)?.toInt() ?? 0;
+
+  /// What the share leaves out and what the rules reach: read after it, and not over what waits.
+  List<String> _leftOut(BuildContext context, Strings strings, Metric score, Json scope) {
+    final formats = formatsOf(context);
+    String t(String key, Map<String, Object?> args) => strings('legal.tower.$key', args);
+
+    return [
+      if (_count(score, 'excluded_applicability_unknown') case final n when n > 0)
+        t('excludedUnknown', {'n': formats.count(n)}),
+      if (_count(score, 'excluded_not_applicable') case final n when n > 0)
+        t('excludedNotApplicable', {'n': formats.count(n)}),
+      if (_count(score, 'uncovered') case final n when n > 0)
+        strings.plural('legal.tower.onNoRule', n),
+      if ((scope['jurisdictions'] as num? ?? 0) > 0)
+        t('placesWithRules', {
+          'covered': formats.count(scope['jurisdictions_covered'] as num?),
+          'total': formats.count(scope['jurisdictions'] as num?),
+        }),
+    ];
   }
 }

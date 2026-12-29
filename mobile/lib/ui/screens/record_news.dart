@@ -18,7 +18,8 @@ News orderNews(String state) => switch (state) {
   'sale' || 'done' => News.calm,
   'cancel' => News.critical,
   'draft' || 'sent' => News.watch,
-  _ => News.calm,
+  // A state this app has no name for is shown by its own.
+  _ => News.watch,
 };
 
 /// A purchase order, in Odoo's own words for it.
@@ -26,7 +27,8 @@ News purchaseNews(String state) => switch (state) {
   'purchase' || 'done' => News.calm,
   'cancel' => News.critical,
   'draft' || 'sent' => News.watch,
-  _ => News.calm,
+  // A state this app has no name for is shown by its own.
+  _ => News.watch,
 };
 
 /// A posted invoice is the usual one; a draft is not in the books yet.
@@ -34,7 +36,7 @@ News invoiceNews(String state) => switch (state) {
   'posted' => News.calm,
   'cancel' => News.critical,
   'draft' => News.watch,
-  _ => News.calm,
+  _ => News.watch,
 };
 
 /// Whether an invoice has been settled. Nothing paid is money owed and is said so; part paid is worth a look;
@@ -51,15 +53,15 @@ News paymentNews(String state) => switch (state) {
   'paid' || 'posted' || 'reconciled' => News.calm,
   'cancel' || 'rejected' => News.critical,
   'in_process' || 'draft' => News.watch,
-  _ => News.calm,
+  _ => News.watch,
 };
 
 /// A delivery on its way through the warehouse is not news; one that is waiting on something is, and a cancelled
 /// one did not happen.
 News deliveryNews(String state) => switch (state) {
   'cancel' => News.critical,
-  'waiting' => News.watch,
-  _ => News.calm,
+  'draft' || 'confirmed' || 'assigned' || 'done' => News.calm,
+  _ => News.watch,
 };
 
 /// How much of a purchase order has arrived. What arrived in full is the end of the matter and is plain; part

@@ -145,6 +145,80 @@ void main() {
     });
   }
 
+  testWidgets('a head is as high as its letters need', (tester) async {
+    Future<double> at(double scale) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          home: MediaQuery(
+            data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+            child: const HeadRoom(
+              child: Scaffold(appBar: HeadBar(title: Text('Orders'))),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      return tester.getSize(find.byType(AppBar)).height;
+    }
+
+    final usual = await at(1);
+    expect(usual, HeadBar.height);
+    expect(await at(1.3), greaterThan(usual));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a drawing that cannot be had leaves no room behind', (tester) async {
+    Widget later(Future<String> Function() load) => MaterialApp(
+      theme: AppTheme.light(),
+      home: Scaffold(
+        body: Later<String>(
+          load: load,
+          beside: 1,
+          builder: (context, found) => SizedBox(height: 200, child: Text(found ?? 'coming')),
+          refused: (context) => const SizedBox(key: Key('refused')),
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(later(() async => throw const FormatException('no')));
+    expect(find.text('coming'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('refused')), findsOneWidget);
+    expect(find.text('coming'), findsNothing);
+  });
+
+  testWidgets('every choice of a piece is in sight by its name', (tester) async {
+    final pressed = <String>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: Scaffold(
+          body: SizedBox(
+            width: 340,
+            child: NamedPicks([
+              for (final name in ['Grouped by', 'Ranked by', 'Order', 'Show'])
+                NamedPick(label: name, value: 'Chosen', onTap: () => pressed.add(name)),
+            ]),
+          ),
+        ),
+      ),
+    );
+
+    for (final name in ['Grouped by', 'Ranked by', 'Order', 'Show']) {
+      expect(find.text(name).hitTestable(), findsOneWidget);
+      expect(
+        tester
+            .getSize(find.ancestor(of: find.text(name), matching: find.byType(InkWell)).first)
+            .height,
+        greaterThanOrEqualTo(44),
+      );
+    }
+    await tester.tap(find.text('Show'));
+    expect(pressed, ['Show']);
+  });
+
   testWidgets('a tile in a tile draws no second box', (tester) async {
     await tester.show(
       host(

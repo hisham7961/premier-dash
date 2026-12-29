@@ -12,6 +12,7 @@ import '../../../core/money.dart';
 import '../../../theme/app_theme.dart';
 import '../hatch.dart';
 import '../light.dart';
+import '../signs.dart';
 import 'drawing.dart';
 
 /// Lays a painter over the width it is given and grows it once.
@@ -166,7 +167,10 @@ class _ShareDots extends Painted {
 
 /// One dot for each of what is counted, each kind in its own hue. Only for as many as can be told apart.
 class CountDots extends StatelessWidget {
-  const CountDots(this.kinds, {super.key, required this.says});
+  const CountDots(this.kinds, {super.key, required this.says, this.unsure = const {}});
+
+  /// Those of [kinds], by their place, whose state nobody knows: rings, and no whole dots.
+  final Set<int> unsure;
 
   /// The most that is drawn as dots. More of them are a figure and no field.
   static const int most = 240;
@@ -198,7 +202,10 @@ class CountDots extends StatelessWidget {
               says: says,
               painter: (context, done) => _CountDots(
                 context,
-                [for (final (_, count, hue) in kinds) (count, hue(context.hues))],
+                [
+                  for (final (at, (_, count, hue)) in kinds.indexed)
+                    (count, hue(context.hues), unsure.contains(at)),
+                ],
                 slot,
                 done,
               ),
@@ -211,14 +218,14 @@ class _CountDots extends Painted {
   _CountDots(super.context, this.kinds, this.slot, this.done)
     : isRight = Directionality.of(context) == TextDirection.rtl;
 
-  final List<(int, HueStep)> kinds;
+  final List<(int, HueStep, bool)> kinds;
   final double slot;
   final double done;
   final bool isRight;
 
   @override
   List<Object?> get drawn => [
-    for (final (count, hue) in kinds) ...[count, hue],
+    for (final (count, hue, isUnsure) in kinds) ...[count, hue, isUnsure],
     slot,
     done,
   ];
@@ -229,14 +236,19 @@ class _CountDots extends Painted {
     final across = size.width / line;
     final all = kinds.fold(0, (sum, one) => sum + one.$1);
     var n = 0;
-    for (final (count, hue) in kinds) {
-      final paint = Paint()..color = hue.hue;
+    for (final (count, hue, isUnsure) in kinds) {
+      final paint = Paint()..color = isUnsure ? hue.ink : hue.hue;
+      if (isUnsure) {
+        paint
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = math.max(1.4, slot * 0.09);
+      }
       for (var one = 0; one < count; one++, n++) {
         final x = (n % line + 0.5) * across;
         final arrived = ((done * all * 1.15 - n) / (all * 0.15 + 1)).clamp(0.0, 1.0);
         canvas.drawCircle(
           Offset(isRight ? size.width - x : x, (n ~/ line + 0.5) * slot),
-          slot * 0.40 * arrived,
+          slot * (isUnsure ? 0.34 : 0.40) * arrived,
           paint,
         );
       }
@@ -592,162 +604,378 @@ class _Capsules extends Painted {
 
 /// One thing with a day of its own, as days from today: below nought where the day has passed.
 class DayOf {
-  const DayOf(this.name, this.days, {required this.says});
+  const DayOf(this.name, this.days, {required this.says, this.about});
 
   final String name;
   final int days;
 
   /// How far it is, in words.
   final String says;
+
+  /// Quiet under it: the number of its lot, its day.
+  final String? about;
 }
 
-/// What runs out, each on a line of its own from today to its day: to the left of today what is over, to the right
-/// what is still to come. Today is the lime line.
+/// What runs out, each under its own name on one scale of days: to one side of today what is over, to the other what is
+/// still to come. Today is one line through all of them and says so. How far it is stands in words beside the name, so
+/// that no figure is without its unit.
 class DaysAround extends StatelessWidget {
-  const DaysAround(this.each, {super.key, required this.says});
+  const DaysAround(this.each, {super.key, required this.says, required this.today});
 
   final List<DayOf> each;
   final String says;
 
-  static const _line = 19.0;
+  /// What the line is called.
+  final String today;
 
-  @override
-  Widget build(BuildContext context) => _Drawn(
-    high: each.length * _line + 14,
-    says: '$says. ${each.map((one) => '${one.name}: ${one.says}').join('. ')}',
-    painter: (context, done) => _DaysAround(context, each, done),
-  );
-}
-
-class _DaysAround extends Painted {
-  _DaysAround(super.context, this.each, this.done);
-
-  final List<DayOf> each;
-  final double done;
-
-  @override
-  List<Object?> get drawn => [
-    for (final one in each) ...[one.name, one.days],
-    done,
-  ];
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (each.isEmpty) return;
-    const figure = 38.0;
-    final past = each.fold(0, (most, one) => math.max(most, -one.days));
-    final ahead = each.fold(0, (most, one) => math.max(most, one.days));
-    final room = size.width - (past > 0 ? figure : 5) - (ahead > 0 ? figure : 5);
-    final a = past + ahead == 0 ? 0.0 : room / (past + ahead);
-    final today = (past > 0 ? figure : 5) + past * a;
-    final high = (size.height - 14) / each.length;
-
-    for (final (at, one) in each.indexed) {
-      final y = 7 + (at + 0.5) * high;
-      final isOver = one.days < 0;
-      final hue = isOver ? hues.coral : hues.amber;
-      final end = today + one.days * a * done;
-      final area = RRect.fromRectAndRadius(
-        Rect.fromLTRB(math.min(today, end), y - 5, math.max(today, end), y + 5),
-        const Radius.circular(5),
-      );
-      if (one.days != 0) {
-        canvas.drawRRect(
-          area,
-          Paint()
-            ..shader = LinearGradient(
-              begin: isOver ? Alignment.centerRight : Alignment.centerLeft,
-              end: isOver ? Alignment.centerLeft : Alignment.centerRight,
-              colors: [hue.deep.withValues(alpha: 0.35), hue.hue],
-            ).createShader(area.outerRect),
-        );
-      }
-      canvas.drawCircle(Offset(end, y), 6.5, Paint()..color = hue.lit);
-      final words = _line(
-        this,
-        '${one.days}',
-        step: TypeStep.zero,
-        heft: FontWeight.w600,
-        color: shades.text,
-      );
-      words.paint(canvas, Offset(isOver ? end - words.width - 11 : end + 11, y - words.height / 2));
-    }
-    canvas.drawLine(
-      Offset(today, 1),
-      Offset(today, size.height - 1),
-      Paint()
-        ..color = hues.lime.hue
-        ..strokeWidth = 3
-        ..strokeCap = StrokeCap.round,
-    );
-  }
-}
-
-/// The days of a week by how much of the whole fell on each, the strongest in the full colour of its matter.
-class WeekShares extends StatelessWidget {
-  const WeekShares(this.days, {super.key, required this.says});
-
-  /// The name, its share as it is written, and how high it stands from nought to one.
-  final List<(String, String, double)> days;
-  final String says;
+  static const _lane = 20.0;
 
   @override
   Widget build(BuildContext context) {
-    final text = MediaQuery.textScalerOf(context).scale(TypeStep.zero);
-    return _Drawn(
-      high: 96 + 3.4 * text,
-      says: '$says. ${days.map((one) => '${one.$1} ${one.$2}').join('. ')}',
-      painter: (context, done) => _WeekShares(context, days, done),
+    if (each.isEmpty) return const SizedBox.shrink();
+    final (type, shades) = (context.type, context.shades);
+    final past = each.fold(0, (most, one) => math.max(most, -one.days));
+    final ahead = each.fold(0, (most, one) => math.max(most, one.days));
+    // Room for a bead on both sides, and never less than a finger's breadth beside the line for its name.
+    final at = past + ahead == 0 ? 0.5 : (past / (past + ahead)).clamp(0.08, 0.92);
+
+    return Semantics(
+      container: true,
+      label: says,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            height: MediaQuery.textScalerOf(context).scale(TypeStep.zero) * 1.4 + 6,
+            child: CustomPaint(painter: _TodaySays(context, today, at)),
+          ),
+          for (final (index, one) in each.indexed)
+            MergeSemantics(
+              child: Padding(
+                padding: EdgeInsets.only(top: index == 0 ? 0 : Space.two),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(
+                      height: _lane,
+                      child: Once(
+                        builder: (context, done) => CustomPaint(
+                          painter: _Lane(
+                            context,
+                            one,
+                            at: at,
+                            past: past,
+                            ahead: ahead,
+                            done: done,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: Space.three,
+                      children: [
+                        Text(one.name, style: type.titleSmall),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: 5,
+                          children: [
+                            Icon(
+                              one.days < 0 ? Signs.alert : Signs.clock,
+                              size: 14,
+                              color: one.days < 0 ? shades.critical : shades.watch,
+                            ),
+                            Flexible(
+                              child: Text(
+                                one.says,
+                                style: type.labelMedium?.copyWith(
+                                  color: one.days < 0 ? shades.critical : shades.watch,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    if (one.about case final about?)
+                      Text(about, style: type.bodySmall?.copyWith(color: shades.text2)),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
 
-class _WeekShares extends Painted {
-  _WeekShares(super.context, this.days, this.done);
+/// The name of today's line, over it.
+class _TodaySays extends Painted {
+  _TodaySays(super.context, this.name, this.at)
+    : isRight = Directionality.of(context) == TextDirection.rtl;
 
-  final List<(String, String, double)> days;
+  final String name;
+  final double at;
+  final bool isRight;
+
+  @override
+  List<Object?> get drawn => [name, at, isRight];
+
+  @override
+  void paint(Canvas canvas, Size size) => bubble(
+    canvas,
+    name,
+    Offset(isRight ? size.width * (1 - at) : size.width * at, size.height),
+    widest: size.width,
+  );
+}
+
+/// The lane of one of them, and the piece of today's line that runs through it.
+class _Lane extends Painted {
+  _Lane(
+    super.context,
+    this.of, {
+    required this.at,
+    required this.past,
+    required this.ahead,
+    required this.done,
+  }) : isRight = Directionality.of(context) == TextDirection.rtl;
+
+  final DayOf of;
+
+  /// Where today stands, as a part of the width.
+  final double at;
+  final int past;
+  final int ahead;
+  final double done;
+  final bool isRight;
+
+  @override
+  List<Object?> get drawn => [of.days, at, past, ahead, done, isRight];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const bead = 5.5;
+    final (today, y) = (size.width * at, size.height / 2);
+    final before = past == 0 ? 0.0 : (today - bead - 1) / past;
+    final after = ahead == 0 ? 0.0 : (size.width - today - bead - 1) / ahead;
+    final reach = of.days * (of.days < 0 ? before : after) * done;
+    double x(double value) => isRight ? size.width - value : value;
+    final isOver = of.days < 0;
+    final hue = isOver ? hues.coral : hues.amber;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTRB(0, y - 1.5, size.width, y + 1.5),
+        const Radius.circular(2),
+      ),
+      Paint()..color = hues.track,
+    );
+    final (from, to) = (x(today), x(today + reach));
+    final area = Rect.fromLTRB(math.min(from, to), y - 4.5, math.max(from, to), y + 4.5);
+    // The ink of the hue and not its light: the bar has to be seen on white.
+    if (!area.isEmpty) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(area, const Radius.circular(4.5)),
+        Paint()..color = shades.page.computeLuminance() > 0.5 ? hue.ink : hue.hue,
+      );
+    }
+    canvas
+      ..drawLine(
+        Offset(from, 0),
+        Offset(from, size.height),
+        Paint()
+          ..color = shades.text
+          ..strokeWidth = 2,
+      )
+      ..drawCircle(Offset(to, y), bead + 2, Paint()..color = shades.tile)
+      ..drawCircle(
+        Offset(to, y),
+        bead,
+        Paint()..color = shades.page.computeLuminance() > 0.5 ? hue.ink : hue.lit,
+      );
+  }
+}
+
+/// One day of [WeekShares].
+class WeekShare {
+  const WeekShare(this.name, this.short, this.share, this.high);
+
+  final String name;
+
+  /// As it is written where seven whole names do not stand beside each other.
+  final String short;
+
+  /// Its part as it is written.
+  final String share;
+
+  /// How high it stands, from nought to one.
+  final double high;
+}
+
+/// The days of a week by how much of the whole fell on each, the strongest in the full colour of its matter. All seven
+/// stand on one line and are named in one size: whole where there is room, short where there is not, and lying under
+/// each other where even that is too wide.
+class WeekShares extends StatelessWidget {
+  const WeekShares(this.days, {super.key, required this.says});
+
+  final List<WeekShare> days;
+  final String says;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, room) {
+      final style = context.type.labelSmall!.copyWith(fontSize: TypeStep.zero, height: 1.3);
+      final scaler = MediaQuery.textScalerOf(context);
+      double widest(Iterable<String> names) => names.fold(0.0, (most, name) {
+        final line = TextPainter(
+          text: TextSpan(text: name, style: style),
+          textDirection: Directionality.of(context),
+          textScaler: scaler,
+        )..layout();
+        final width = line.width;
+        line.dispose();
+
+        return math.max(most, width);
+      });
+      final slot = room.maxWidth / math.max(1, days.length) - 6;
+      final isWhole = widest([for (final one in days) one.name]) <= slot;
+      final isShort =
+          !isWhole &&
+          widest([
+                for (final one in days) ...[one.short, one.share],
+              ]) <=
+              slot;
+      final spoken = '$says. ${days.map((one) => '${one.name} ${one.share}').join('. ')}';
+      if (isWhole || isShort) {
+        final text = scaler.scale(TypeStep.zero);
+
+        return _Drawn(
+          high: 100 + 3.1 * text,
+          says: spoken,
+          painter: (context, done) => _WeekShares(context, days, isWhole: isWhole, done: done),
+        );
+      }
+
+      return Semantics(
+        container: true,
+        label: spoken,
+        child: ExcludeSemantics(
+          child: Column(
+            spacing: 6,
+            children: [
+              for (final one in days)
+                Row(
+                  spacing: Space.two,
+                  children: [
+                    SizedBox(
+                      width: widest([for (final one in days) one.name]) + 2,
+                      child: Text(one.name, style: style.copyWith(color: context.shades.text2)),
+                    ),
+                    Expanded(
+                      child: SizedBox(
+                        height: 18,
+                        child: Once(
+                          builder: (context, done) =>
+                              CustomPaint(painter: _LyingShare(context, one, _most(days), done)),
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      width: widest([for (final one in days) one.share]) + 2,
+                      child: Text(
+                        one.share,
+                        textAlign: TextAlign.end,
+                        style: style.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+
+  static double _most(List<WeekShare> days) =>
+      days.fold(0.0, (most, one) => math.max(most, one.high));
+}
+
+class _WeekShares extends Painted {
+  _WeekShares(super.context, this.days, {required this.isWhole, required this.done});
+
+  final List<WeekShare> days;
+  final bool isWhole;
   final double done;
 
   @override
   List<Object?> get drawn => [
-    for (final (name, share, high) in days) ...[name, share, high],
+    for (final one in days) ...[one.name, one.share, one.high],
+    isWhole,
     done,
   ];
 
   @override
   void paint(Canvas canvas, Size size) {
     final wide = size.width / days.length;
-    final most = days.fold(0.0, (most, one) => math.max(most, one.$3));
-    for (final (at, (name, share, high)) in days.indexed) {
+    final most = WeekShares._most(days);
+    final names = [
+      for (final one in days)
+        _line(this, isWhole ? one.name : one.short, step: TypeStep.zero, color: shades.text2),
+    ];
+    // One foot for all seven, whatever the letters of a name need.
+    final under = names.fold(0.0, (high, one) => math.max(high, one.height));
+    final foot = size.height - under - 6;
+    for (final (at, one) in days.indexed) {
       final x = (at + 0.5) * wide;
-      // Seven names in a row: one that is too long for its place is set smaller, never cut.
-      var under = _line(this, name, step: TypeStep.zero, color: shades.text2);
-      if (under.width > wide - 3) {
-        under = _line(
-          this,
-          name,
-          step: TypeStep.zero * (wide - 3) / under.width,
-          color: shades.text2,
-        );
-      }
+      final isMost = one.high == most;
       final over = _line(
         this,
-        share,
+        one.share,
         step: TypeStep.zero,
         heft: FontWeight.w600,
-        color: high == most ? shades.text : shades.text2,
+        color: isMost ? shades.text : shades.text2,
       );
-      final foot = size.height - under.height - 6;
-      final top = over.height + 5;
-      final tall = math.max(6.0, (foot - top) * high * done);
+      final tall = math.max(6.0, (foot - over.height - 5) * one.high * done);
       final area = Rect.fromLTRB(x - wide * 0.36, foot - tall, x + wide * 0.36, foot);
       canvas.drawRRect(
         RRect.fromRectAndRadius(area, Radius.circular(math.min(11, tall / 2))),
-        Paint()..shader = (high == most ? own : hues.mute).run().createShader(area),
+        Paint()..shader = (isMost ? own : hues.mute).run().createShader(area),
       );
       over.paint(canvas, Offset(x - over.width / 2, foot - tall - over.height - 4));
-      under.paint(canvas, Offset(x - under.width / 2, foot + 6));
+      names[at]
+        ..paint(canvas, Offset(x - names[at].width / 2, foot + 6))
+        ..dispose();
+      over.dispose();
     }
+  }
+}
+
+class _LyingShare extends Painted {
+  _LyingShare(super.context, this.of, this.most, this.done)
+    : isRight = Directionality.of(context) == TextDirection.rtl;
+
+  final WeekShare of;
+  final double most;
+  final double done;
+  final bool isRight;
+
+  @override
+  List<Object?> get drawn => [of.name, of.high, most, done, isRight];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final wide = math.max(6.0, size.width * of.high * done);
+    lying(
+      canvas,
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(isRight ? size.width - wide : 0, 0, wide, size.height),
+        const Radius.circular(7),
+      ),
+      of.high == most ? own : hues.mute,
+      isStart: isRight,
+    );
   }
 }
 

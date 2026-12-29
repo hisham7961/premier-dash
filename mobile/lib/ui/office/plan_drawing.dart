@@ -90,7 +90,7 @@ class PlanPainter extends CustomPainter {
                 },
         ),
       );
-      if (room.id == chosen) canvas.drawPath(path, line(colors.tealInk, 0.14));
+      if (room.id == chosen) canvas.drawPath(path, line(colors.lead, 0.14));
     }
     for (final seat in floor.seats) {
       if (const {'stand', 'entry', 'lift'}.contains(seat.kind)) continue;

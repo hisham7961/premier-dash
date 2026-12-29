@@ -10,6 +10,7 @@ import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart' hide valueText;
 import '../../../../state/app_state.dart';
+import '../../../kit/kit.dart' show Signs, Space;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -53,13 +54,9 @@ class _TowerScreenState extends State<TowerScreen> {
     auth: widget.auth,
     filters: widget.filters,
     regions: (context, subject) => [
-      ProseText(say(context, 'tower.subtitle'), style: Theme.of(context).textTheme.bodySmall),
-      CenterTabs(
-        tabs: [for (final days in _spans) ('$days', say(context, 'tower.lastDays.$days'))],
-        value: '$_days',
-        onChanged: (days) => setState(() => _days = int.parse(days)),
-      ),
-      if (subject.isOfAGroup)
+      if (subject.isOfAGroup) ...[
+        ProseText(say(context, 'tower.subtitle'), style: Theme.of(context).textTheme.bodySmall),
+        _spanOf(context),
         AsyncSection<Json>(
           key: ValueKey('towers $_days'),
           rows: 8,
@@ -70,23 +67,33 @@ class _TowerScreenState extends State<TowerScreen> {
             auth: widget.auth,
             filters: widget.filters,
           ),
-        )
-      else
+        ),
+      ] else
         _Tower(
-          key: ValueKey('tower $_days'),
           days: _days,
+          span: _spanOf(context),
           desk: OfficeDesk(auth: widget.auth, filters: widget.filters, subject: subject),
         ),
     ],
+  );
+
+  Widget _spanOf(BuildContext context) => CenterTabs(
+    tabs: [for (final days in _spans) ('$days', say(context, 'tower.lastDays.$days'))],
+    value: '$_days',
+    onChanged: (days) => setState(() => _days = int.parse(days)),
   );
 }
 
 /// The tower of one company: what waits, and the four questions the center answers, with what presses
 /// first in each. What nothing is known of is named under its question and never drawn as calm.
 class _Tower extends StatefulWidget {
-  const _Tower({super.key, required this.days, required this.desk});
+  const _Tower({required this.days, required this.span, required this.desk});
 
   final int days;
+
+  /// The choice of the days. It stands over the questions it is about and not over what waits, which waits whatever is
+  /// chosen.
+  final Widget span;
   final OfficeDesk desk;
 
   @override
@@ -106,7 +113,7 @@ class _TowerState extends State<_Tower> {
 
   @override
   Widget build(BuildContext context) =>
-      AsyncSection<Json>(load: _load, rows: 6, panel: true, builder: _drawn);
+      AsyncSection<Json>(beside: widget.days, load: _load, rows: 6, panel: true, builder: _drawn);
 
   Widget _drawn(BuildContext context, Json tower) {
     final strings = Strings.of(context);
@@ -116,6 +123,10 @@ class _TowerState extends State<_Tower> {
     final days = mapOf(tower['days']);
 
     return PartsBelow([
+      WaitingCard(mapOf(tower['waiting']), desk: desk),
+      const SizedBox(height: Space.one),
+      ProseText(say(context, 'tower.subtitle'), style: Theme.of(context).textTheme.bodySmall),
+      widget.span,
       ProseText(
         say(context, 'tower.madeAt', {
           'at': at(context, tower['made_at']),
@@ -128,7 +139,6 @@ class _TowerState extends State<_Tower> {
       ),
       if (failed > 0)
         NoteBox(tone: Urgency.warning, lines: [sayMany(context, 'tower.failed', failed)]),
-      WaitingCard(mapOf(tower['waiting']), desk: desk),
       for (final one in rowsOf(tower['questions'])) _question(context, one, desk),
       SectionCard(
         title: say(context, 'tower.linesTitle'),
@@ -344,6 +354,7 @@ class _TowersState extends State<_Towers> with Acts {
                 ? strings('legal.compliance.showFewer')
                 : strings('legal.compliance.showAll', {'n': countOf(context, sorted.length)}),
             () => setState(() => _all = !_all),
+            after: _all ? Signs.up : Signs.down,
           ),
         if (sorted.isEmpty && _companies.any((one) => one['state'] != 'failed'))
           ProseText(say(context, 'tower.nothing')),

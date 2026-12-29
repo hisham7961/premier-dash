@@ -1537,6 +1537,16 @@ class FiltersController extends ChangeNotifier {
     };
   }
 
+  /// How wide a place of a drawing over this period is: a day, a week or a month, so that it holds as many as a phone
+  /// can show. The server counts what falls into each.
+  String get grain => switch (window()) {
+    (final from, final to) => switch (to.difference(from).inDays + 1) {
+      <= 31 => 'day',
+      <= 120 => 'week',
+      _ => 'month',
+    },
+  };
+
   static String _iso(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 }

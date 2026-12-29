@@ -577,13 +577,13 @@ class _LostBothState extends State<LostBoth> {
     final strings = Strings.of(context);
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Semantics(
           expanded: _shown,
           child: TextButton(
             onPressed: () => setState(() => _shown = !_shown),
-            child: Text(strings('auth.lostBoth')),
+            child: Text(strings('auth.lostBoth'), textAlign: TextAlign.center),
           ),
         ),
         if (_shown)
@@ -594,9 +594,12 @@ class _LostBothState extends State<LostBoth> {
               spacing: 8,
               children: [
                 ProseText(strings('auth.lostBothBody')),
-                OutlinedButton(
-                  onPressed: () => openPage<void>(context, WayBackScreen(auth: widget.auth)),
-                  child: Text(strings('auth.recoveryLink')),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: OutlinedButton(
+                    onPressed: () => openPage<void>(context, WayBackScreen(auth: widget.auth)),
+                    child: Text(strings('auth.recoveryLink')),
+                  ),
                 ),
               ],
             ),
