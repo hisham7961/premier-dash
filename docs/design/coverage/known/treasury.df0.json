@@ -23,12 +23,12 @@
     },
     {
       "page": "payments",
-      "what": "the column |the table |field|^\\\"?(المقبوضة والمدفوعة|المسدَّدة فقط|Received and paid|Matched only)|a row|لا يوجد شيء هنا بعد|Nothing here yet|sort=|per_page=|page=2",
+      "what": "^\"(Amount|Direction|Paid by / paid to|Reference|الاتجاه|المبلغ|المرجع|من / إلى)\" is no column of the table \"(Payments|الدفعات)\" any more, and is still said$|^the table \"(Payments|الدفعات)\" had (25|100) rows and has 1$|^\"(المسدَّدة فقط|المقبوضة والمدفوعة|Matched only|Received and paid out)\" \\(choice\\)$|^the link to /payments/\\d+ was called \"a row\"|^(لا يوجد شيء هنا بعد|Nothing here yet)$|^GET /payments\\?\\S*(sort=(amount|number|partner)|per_page=100|page=2)\\b",
       "why": "The register is read as lines with the payment beside them. What came in and what went out are two counts to press in its head, those that are not matched a lens over the rows, and the order a choice in the bar in place of the headings of columns; the addresses they write are the same ones."
     },
     {
       "page": "cash-flow",
-      "what": "^-?[\\d.]+( KWD)? \\\"(القيمة|الصادر|الوارد|المحتسب هنا|الرصيد الختامي)|^2026-12-28 \\\"ضريبة|the column \\\"(الصادر|الوارد|In|Out|التكلفة|تستحق في|Cost|Falls due on)|^نهاية المدى$|^Where the horizon ends$",
+      "what": "^-?[\\d.]+( KWD)? \"(القيمة|الصادر|الوارد|المحتسب هنا)\" stands under another name: \"(الرصيد|الرصيد الختامي|ضريبة لم تُسدَّد بعد|دخل)\"$|^-6147480\\.597 \"الرصيد الختامي\"$|^2026-12-28 \\\"ضريبة|the column \\\"(الصادر|الوارد|In|Out|التكلفة|تستحق في|Cost|Falls due on)|^نهاية المدى$|^Where the horizon ends$",
       "why": "The drawing carries what comes in and what goes out under the balance, and the rows under it the same by name; a day on which nothing moves is a dash and is kept for whoever asks for every period. What falls due is a row with its day as a leaf of the calendar and its amount against the others. The balances of the whole time stand together over the drawing."
     },
     {

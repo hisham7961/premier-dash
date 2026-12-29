@@ -8,7 +8,7 @@
     },
     {
       "page": "consolidation(\\..*)?",
-      "what": "the (column|table) ",
+      "what": "^the column \"(About|Amount|Asked for by|Code|Credit|Date|Decided by|How it is taken in|In the group|Of what|Partner|Period|Share taken|Stands under|State|Type in Odoo|التاريخ|التحقق|الحالة|الحساب|الحصة المأخوذة|الرمز|السيطرة|الشريك|الفرق الباقي|القيد|المبلغ|المدين ناقص الدائن|النوع في أودو|بتّ فيه|تغيّر بعد ذلك|حساب المجموعة|دائن|طريقة الضم|طلبه|في المجموعة|ما تملكه المجموعة|من عملة إلى أخرى|يخص|يشمل|يقع تحت)\" of the table \"(Accounts of the group|Assets|Cedarline group \\(example\\)|Companies of the group|Every version|Latest reports|Lines|What these entries come to|Where each company’s accounts stand|أحدث التقارير|أسعار الصرف المستخدمة|الأصول|السطور|حسابات المجموعة|دفاتر كل شركة على حدة|شركات المجموعة|كل الإصدارات|مجموع هذه القيود|مجموعة خط الأرز \\(مثال\\)|من الشركات إلى المجموعة|موضع حسابات كل شركة)\"$|^\"(Choose|Company accounts on it|Dealings taken out|Difference|Group entries|Name|Why they belong together|اختيار|الاسم|الفرق|حسابات الشركات عليه|دفاتر|قيود المجموعة|لماذا يتقابلان|معاملات مستبعدة)\" is no column of the table \"(Accounts of the group|Cedarline group \\(example\\)|Line by line|أسعار الصرف المستخدمة|حسابات المجموعة|سطراً بسطر|مجموعة خط الأرز \\(مثال\\)|من الشركات إلى المجموعة)\" any more, and is still said$",
       "why": "What was a table of few rows is read as pieces, bands, bars of the calendar or rows now. Each thing its columns named stands with the row it belongs to: the state as a chip, who asked and when in one line, the share as the length of a band, the amount as the figure of the row."
     },
     {
@@ -73,7 +73,7 @@
     },
     {
       "page": "invoices",
-      "what": "\\\"(Outstanding|المتبقي|Due|الاستحقاق|تستحق|Date|التاريخ|days overdue|Credit note|إشعار دائن|متأخرة)|Overdue only|المتأخرة فقط",
+      "what": "\\\"(Outstanding|المتبقي|Due|الاستحقاق|تستحق|Date|التاريخ|days? overdue|Credit note|إشعار دائن|متأخرة)|Overdue only|المتأخرة فقط",
       "why": "A row is read as a line: what the document comes to, and what is still open on it only where that is another amount; the day the list goes by is a leaf of the calendar and the other day is in words. How many are late stands on the lens that shows them."
     },
     {
@@ -118,7 +118,7 @@
     },
     {
       "page": "consolidation\\.report",
-      "what": "^(0|1|3) \\\"|^2024-01-01 \\\"|^2026-(12-28|09-01|09-30) (AED )?\\\"|KWD \\\"|\\\"(الأصول|الالتزامات)\\\"|كيف تُحسب هذه الأرقام|How these figures|^افتح السطر|^الأصول بعد طرح|^الإصدار #|^الفرق الباقي$|^المعاملات مع المجموعة:|^تُضم بالكامل|^دفاترها بعملة|^كل نقص كشفته|^ما شمله التقرير|^ما يستند إليه$|^هل تتوازن|^يشمل$",
+      "what": "^0 \"(الفرق الباقي|ترجمة العملات|قيود المجموعة|معاملات مستبعدة|المدين ناقص الدائن)\"|^1 \"الإصدار سارٍ من|^3 \"المعاملات مع المجموعة|^2024-01-01 \"الإصدار سارٍ من|^2026-12-28 \"الإصدار سارٍ من|^2026-09-(01|30) AED \"لا يوجد سعر صرف|^[\\d.]+ KWD \"في دفاتر Cedarline |^25849151\\.298 \"الأصول\"$|^7179078\\.67 \"الالتزامات\"$|كيف تُحسب هذه الأرقام|How these figures|^افتح السطر|^الأصول بعد طرح|^الإصدار #|^الفرق الباقي$|^المعاملات مع المجموعة:|^تُضم بالكامل|^دفاترها بعملة|^كل نقص كشفته|^ما شمله التقرير|^ما يستند إليه$|^هل تتوازن|^يشمل$",
       "why": "The parts of a report are drawn: each company as a band with its share, the last reading of its books, its accounts that are placed and its dealings by what became of them; the assets less the liabilities as a sum that comes out; the three versions as pieces with their number, the day they hold from and who approved them. That nothing is left over is one line where everything agrees, and a column that is nought on every row is not drawn. A reason that belongs to several companies or lines stands once with the others."
     },
     {
@@ -128,7 +128,7 @@
     },
     {
       "page": "invoices",
-      "what": "called \\\"a row\\\"|had 100 rows|^لا توجد فواتير في هذه الفترة|^No invoices",
+      "what": "called \\\"a row\\\"|had 100 rows|^لا توجد فواتير في هذه الفترة|^No invoices|^لا يوجد شيء هنا بعد$",
       "why": "The register is read as lines with the document beside them, and what opens a document in full says so. Where nothing is found, the page says that nothing fits what was chosen and lets everything in again."
     },
     {
@@ -140,6 +140,26 @@
       "page": "consolidation\\.matches",
       "what": "^لم يُسجَّل أي زوج هكذا|^No pair was recorded",
       "why": "The sentence stands on its line where the state that holds no pair is chosen; the count of nought stands on the choice itself before it is pressed."
+    },
+    {
+      "page": "invoices",
+      "what": "^GET /invoices\\?\\S*(sort=(number|customer|due_date|amount|outstanding)|per_page=100|page=2)\\b",
+      "why": "The order of the register is one field of its bar: by day, due day, total, what is still open, customer or number, with the arrow beside it to turn it round. The pages and how long they are stand at the foot of the list. Each asks the server what a press on the head of a column asked."
+    },
+    {
+      "page": "invoice",
+      "what": "^the column \"(Entry|البند)\" of the table \"(Journal items|بنود القيد)\"$|^0 \"(Debit|Credit|Balance|مدين|دائن|الرصيد)\"$|^the table \"(Journal items|بنود القيد)\" had 6 rows and has 5$",
+      "why": "The entry of the ledger is read as its two sides against each other: each line stands on the side its amount is on, named by what it is with its account under it, and the other side is not written as a nought. What the two sides leave between them stands once under them, beside the currency of the entry."
+    },
+    {
+      "page": "consolidation\\.group",
+      "what": "^PUT /finance/consolidation/groups/\\d+\\?\\S* with \\{\"name\":",
+      "why": "The two names of a group are changed in a form that opens from the foot of its page, beside putting the group away, and saving it asks the server as it did."
+    },
+    {
+      "page": "consolidation\\.matches",
+      "what": "^GET /finance/consolidation/groups/\\d+/matches(/alone)?\\?\\S*(state=refused|company_id=\\d+&state=candidate|from=\\d{4}-\\d\\d-\\d\\d&to=\\d{4}-\\d\\d-\\d\\d), by a press$|^POST /finance/consolidation/groups/\\d+/matches/\\d+/decision\\?\\S* with \\{\"seen_digest\":\"[0-9a-f]+\",\"state\":\"verified\"\\}$",
+      "why": "The states of the pairs are choices over the list, each with its count: the pairs that were refused, the documents without a pair between two days and the pairs of one company are asked of the server from there, and a pair is verified by the act beside the one that is read."
     }
   ]
 }
