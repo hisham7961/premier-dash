@@ -39,15 +39,14 @@ const end = (one, field) => dialog.ask({ title: word('endTitle', { name: asWritt
   <WorkforceRegion :title="word('title')" :subtitle="word('note')" :resource="resource" :rows="3">
     <ul class="fields">
       <li v-for="field in now.fields" :key="field.key">
-        <strong>{{ own(field) }}</strong>
-        <div class="fields__who">
-          <p v-if="field.people.length === 0" class="fields__none">{{ word('nobody') }}</p>
-          <div v-for="one in field.people" :key="one.id" class="fields__one">
-            <WhoLine :who="{ ...one.person, being: 'human', id: `u${one.person.id}` }" :size="32" />
-            <p><bdi>{{ one.because }}</bdi> <small>{{ isolateFigures(word('by', { name: own(one.named_by) ?? '', when: formatDate(one.named_at, locale) })) }}</small><span v-if="!one.can" class="fields__cannot">{{ word('cannot') }}</span></p>
-            <UiButton v-if="one.may.includes('end')" size="sm" variant="ghost" :aria-label="`${word('end')}: ${own(one.person)}`" @click="end(one, field)">{{ word('end') }}</UiButton>
-          </div>
+        <h3>{{ own(field) }}</h3>
+        <div v-for="one in field.people" :key="one.id" class="fields__one">
+          <WhoLine :who="{ ...one.person, being: 'human', id: `u${one.person.id}` }" :size="36" />
+          <UiButton v-if="one.may.includes('end')" size="sm" variant="ghost" :aria-label="`${word('end')}: ${own(one.person)}`" @click="end(one, field)">{{ word('end') }}</UiButton>
+          <p v-if="!one.can" class="fields__cannot">{{ word('cannot') }}</p>
+          <p><bdi>{{ one.because }}</bdi> <small>{{ isolateFigures(word('by', { name: own(one.named_by) ?? '', when: formatDate(one.named_at, locale) })) }}</small></p>
         </div>
+        <p v-if="field.people.length === 0" class="fields__none"><span aria-hidden="true" />{{ word('nobody') }}</p>
         <UiButton v-if="now.may.includes('name')" size="sm" :loading="dialog.opening.value === `name ${field.key}`" :aria-label="`${word('name')}: ${own(field)}`" @click="name(field)">{{ word('name') }}</UiButton>
       </li>
     </ul>
@@ -56,13 +55,15 @@ const end = (one, field) => dialog.ask({ title: word('endTitle', { name: asWritt
 </template>
 
 <style scoped>
-.fields { list-style: none; margin: 0; padding: 0; }
-.fields > li { display: grid; grid-template-columns: 140px minmax(0, 1fr) auto; gap: var(--space-2) var(--space-4); align-items: start; padding: var(--space-3) 0; }
-.fields__who { display: grid; gap: var(--space-2); }
-.fields__none { margin: 0; color: var(--text-muted); line-height: var(--leading-body); }
-.fields__one { display: grid; grid-template-columns: minmax(180px, 2fr) minmax(0, 3fr) auto; gap: var(--space-2) var(--space-4); align-items: center; }
-.fields__one p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
-.fields__one small { color: var(--text-muted); }
-.fields__cannot { display: block; color: var(--warning-text); }
-@media (max-width: 760px) { .fields > li, .fields__one { grid-template-columns: minmax(0, 1fr); } }
+.fields { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: var(--space-4) var(--space-5); }
+.fields > li { display: grid; align-content: start; justify-items: start; gap: var(--space-3); min-width: 0; }
+.fields :is(h3, p) { margin: 0; line-height: var(--leading-body); overflow-wrap: anywhere; }
+.fields h3 { font-size: var(--type-2); font-weight: var(--weight-name); }
+.fields__none { display: flex; align-items: center; gap: var(--space-3); font-size: var(--type-1); color: var(--text-3); }
+/* The chair nobody sits on yet. */
+.fields__none span { inline-size: 36px; block-size: 36px; border-radius: var(--corner-pill); background: repeating-linear-gradient(135deg, var(--hatch) 0 3px, transparent 3px 7px); }
+.fields__one { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-1) var(--space-2); inline-size: 100%; font-size: var(--type-1); }
+.fields__one p { grid-column: 1 / -1; }
+.fields__one small { font-size: var(--type-0); color: var(--text-3); }
+.fields__one .fields__cannot { color: var(--warning-text); }
 </style>

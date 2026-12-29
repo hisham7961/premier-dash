@@ -124,5 +124,19 @@
    "on": "2026-12-29"
   },
   "with": {}
+ },
+ "web:workforce.studio": {
+  "rethought": {
+   "by": "dw1",
+   "on": "2026-12-29",
+   "question": "Who is on the way to work, and what does each wait for?",
+   "leads": "The way to work as a road with its four stops and those who wait at each by face; the first who is ready for the reader's yes stands on the signal",
+   "why": "Four tabs held one stage at a time, so nobody saw the way as a whole. All of them stand on one road now; proposals of one kind say their shared reason, day and cost once and hold only who, how many and which skills"
+  },
+  "seen": {
+   "by": "dw1",
+   "on": "2026-12-29"
+  },
+  "with": {}
  }
 }
