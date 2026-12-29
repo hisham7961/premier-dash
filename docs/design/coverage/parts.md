@@ -935,7 +935,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:enterprise/CourseChart` | drawing | components/enterprise/CourseChart.vue, on 12 pages |  |
 | ····· | `part:enterprise/EnterpriseNav` | part | components/enterprise/EnterpriseNav.vue, not reached: it is no part of a page |  |
 | ····· | `part:enterprise/SourcesCovered` | part | components/enterprise/SourcesCovered.vue, on 12 pages |  |
-| ····· | `part:enterprise/ToneMark` | part | components/enterprise/ToneMark.vue, on 12 pages |  |
+| ····· | `part:enterprise/ToneMark` | part | components/enterprise/ToneMark.vue, on 13 pages |  |
 | ····· | `part:enterprise/ViewBlock` | part | components/enterprise/ViewBlock.vue, on 12 pages, not reached: no press led to it |  |
 | ····· | `part:enterprise/ViewFigure` | part | components/enterprise/ViewFigure.vue, on 29 pages, not reached: no press led to it |  |
 | ····· | `part:enterprise/WhyMissing` | part | components/enterprise/WhyMissing.vue, on 12 pages |  |

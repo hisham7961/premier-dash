@@ -48,7 +48,7 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/strategy/fetch/ReadPage.vue:88`: "The last {n} versions" (17 lines)
 - finding, `pages/strategy/presence/ChannelsPage.vue:53`: "A channel nobody can open" (17 lines)
 - paper, `components/consolidation/ChartPlacings.vue:205`: .accounts li + li has a line of its own (16 lines)
-- paper, `components/enterprise/opening/OpeningNeeds.vue:51`: .needs-of__others li has a line of its own (16 lines)
+- paper, `components/enterprise/opening/OpeningNeeds.vue:54`: .needs-of__others li has a line of its own (16 lines)
 - paper, `components/consolidation/ChartPaper.vue:116`: .kinds li has a line of its own (15 lines)
 - paper, `components/enterprise/blocks/FoundBlock.vue:41`: .one + .one has a line of its own (15 lines)
 - paper, `components/enterprise/blocks/StepsBlock.vue:48`: .line has a line of its own (15 lines)
@@ -440,7 +440,7 @@ Built of the new parts, and not finished:
 - `web:enterprise.account`: finding ×1, paper ×1; first components/enterprise/builder/PreviewResult.vue:38
 - `web:enterprise.source`: paper ×1; first components/layout/SheetPart.vue:37
 - `web:enterprise.experiment`: paper ×1; first components/layout/SheetPart.vue:37
-- `web:enterprise.request`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:51
+- `web:enterprise.request`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:54
 - `web:enterprise.catalogue`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:enterprise.keeping`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:enterprise.holders`: paper ×2; first components/layout/LeadArea.vue:132
@@ -455,12 +455,12 @@ Built of the new parts, and not finished:
 - `part:enterprise/AreasOfTheCenter`: paper ×1; first components/layout/SheetPart.vue:37
 - `part:enterprise/CompaniesOfTheCenter`: paper ×1; first components/layout/SheetPart.vue:37
 - `part:enterprise/ViewPage`: paper ×6, flow ×3; first components/enterprise/opening/RegisterOpening.vue:90
-- `part:enterprise/opening/NoAnswer`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:51
+- `part:enterprise/opening/NoAnswer`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:54
 - `part:enterprise/opening/OpeningDrawing`: flow ×1, paper ×1; first lib/pieces.js:92
-- `part:enterprise/opening/OpeningNeeds`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:51
+- `part:enterprise/opening/OpeningNeeds`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:54
 - `part:enterprise/opening/RegisterOpening`: paper ×3, flow ×1; first components/enterprise/opening/RegisterOpening.vue:90
-- `part:enterprise/opening/UnknownOpening`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:51
-- `part:enterprise/opening/ViewOpening`: paper ×2, flow ×1; first components/enterprise/opening/OpeningNeeds.vue:51
+- `part:enterprise/opening/UnknownOpening`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:54
+- `part:enterprise/opening/ViewOpening`: paper ×2, flow ×1; first components/enterprise/opening/OpeningNeeds.vue:54
 - `phone:AccountsScreen`: finding ×1, paper ×1; first screens/enterprise/treasury/accounts_screen.dart:215
 - `phonepart:LengthBar`: flow ×2; first kit/draw/drawing.dart:495
 

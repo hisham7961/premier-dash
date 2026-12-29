@@ -1902,7 +1902,7 @@
 {"id":"part:enterprise/SplitList","kind":"part","name":"SplitList","file":"components/enterprise/SplitList.vue","center":"enterprise","why":"no press led to it","met":false,"onPages":9},
 {"id":"part:enterprise/SplitView","kind":"part","name":"SplitView","file":"components/enterprise/SplitView.vue","center":"enterprise","why":"no press led to it","met":false,"onPages":9},
 {"id":"part:enterprise/StoppedWork","kind":"part","name":"StoppedWork","file":"components/enterprise/StoppedWork.vue","center":"enterprise","why":"no press led to it","met":false,"onPages":66},
-{"id":"part:enterprise/ToneMark","kind":"part","name":"ToneMark","file":"components/enterprise/ToneMark.vue","center":"shared","onPages":12},
+{"id":"part:enterprise/ToneMark","kind":"part","name":"ToneMark","file":"components/enterprise/ToneMark.vue","center":"shared","onPages":13},
 {"id":"part:enterprise/ViewBlock","kind":"part","name":"ViewBlock","file":"components/enterprise/ViewBlock.vue","center":"shared","why":"no press led to it","met":false,"onPages":12},
 {"id":"part:enterprise/ViewContents","kind":"part","name":"ViewContents","file":"components/enterprise/ViewContents.vue","center":"enterprise","onPages":9},
 {"id":"part:enterprise/ViewFigure","kind":"part","name":"ViewFigure","file":"components/enterprise/ViewFigure.vue","center":"shared","why":"no press led to it","met":false,"onPages":29},
