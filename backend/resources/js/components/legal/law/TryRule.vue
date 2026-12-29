@@ -8,7 +8,7 @@
 import { computed, ref } from 'vue';
 import ConditionTree from './ConditionTree.vue';
 import FactList from '../FactList.vue';
-import PageSection from '../../PageSection.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import PlainForm from '../PlainForm.vue';
 import StatusChip from '../../StatusChip.vue';
 import { legalRules as api } from '../../../api/endpoints.js';
@@ -33,7 +33,7 @@ const gives = computed(() => answer.value.gives.map(({ field, label, value }) =>
 </script>
 
 <template>
-  <PageSection :title="t('legal.law.tryIt')" :subtitle="t('legal.law.tryItNote')">
+  <SheetPart beside :title="t('legal.law.tryIt')" :note="t('legal.law.tryItNote')">
     <PlainForm :action="t('legal.law.tryIt')" :fields="fields" :about="sheet.version.id" :send="send" @done="answer = $event.data" />
     <div v-if="answer" class="answer" role="status">
       <p class="answer__head"><StatusChip :tone="ANSWER_TONES[answer.answer] ?? 'neutral'" :label="said(answer.worded, locale)" /></p>
@@ -41,11 +41,11 @@ const gives = computed(() => answer.value.gives.map(({ field, label, value }) =>
       <ConditionTree v-if="answer.trace_in_words" :node="answer.trace_in_words" />
       <FactList v-if="gives.length > 0" :facts="gives" />
     </div>
-  </PageSection>
+  </SheetPart>
 </template>
 
 <style scoped>
-.answer { display: grid; gap: var(--space-2); max-width: 46rem; margin-block-start: var(--space-4); padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.answer { display: grid; gap: var(--space-2); max-width: 46rem; margin-block-start: var(--space-4); padding-inline-start: var(--space-4); border-inline-start: 2px solid var(--sky); }
 .answer p { margin: 0; }
-.answer__lacks { font-size: var(--type-1); line-height: var(--leading-body); color: var(--warning-text); }
+.answer__lacks { font-size: var(--type-1); line-height: var(--leading-body); color: var(--watch); }
 </style>
