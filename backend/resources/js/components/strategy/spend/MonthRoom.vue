@@ -8,7 +8,7 @@
  */
 import { computed } from 'vue';
 import { figure, isolateFigures } from '../../figureText.js';
-import { formatDate, formatNumber } from '../../../lib/format.js';
+import { formatDate, formatFacts, formatNumber } from '../../../lib/format.js';
 import { formatDecimal } from '../../../lib/money.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -29,7 +29,7 @@ const most = computed(() => ({ cost: Math.max(0, ...props.days.map(({ cost }) =>
 const drawn = computed(() => props.days.map((one) => ({
     ...one, tall: most.value.cost > 0 && Number(one.cost) > 0 ? `${Math.max(6, (Number(one.cost) / most.value.cost) * 100)}%` : null,
     dot: one.pages > 0 ? `${8 + 14 * Math.sqrt(one.pages / most.value.pages)}px` : null,
-    says: `${formatDate(one.day, locale.value)}: ${figure(formatDecimal(one.cost, { decimals: props.money.spent.decimals, locale: locale.value }), 'USD')}, ${tn('strategy.spend.room.pages', one.pages)}`,
+    says: `${formatDate(one.day, locale.value)}: ${formatFacts([figure(formatDecimal(one.cost, { decimals: props.money.spent.decimals, locale: locale.value }), 'USD'), tn('strategy.spend.room.pages', one.pages)], locale.value)}`,
 })));
 const hasCost = computed(() => most.value.cost > 0);
 const ends = computed(() => (props.days.length > 0 ? [formatNumber(1, { locale: locale.value }), formatNumber(props.days.length + props.daysLeft, { locale: locale.value })] : []));

@@ -36,7 +36,7 @@ const drawn = computed(() => props.groups.map((group) => ({ ...group, rows: grou
       <h3><OpenableLink v-if="group.to" :to="group.to">{{ group.name }}</OpenableLink><span v-else>{{ group.name }}</span><small v-if="group.note" class="num">{{ group.note }}</small></h3>
       <ul>
         <li v-for="row in group.rows" :key="row.key" :class="`is-${row.way}`">
-          <span class="beside__name"><OpenableLink :to="row.to"><bdi>{{ row.name }}</bdi></OpenableLink></span>
+          <span class="beside__name" :title="row.name"><OpenableLink :to="row.to"><bdi>{{ row.name }}</bdi></OpenableLink></span>
           <span class="beside__reach" :class="{ 'is-unchecked': row.isUnchecked }" :style="{ inlineSize: `${row.wide}%` }" aria-hidden="true" />
           <b class="beside__far" :style="{ '--wide': `${row.wide}%` }"><span class="sr-only">{{ word(row.way, { share: row.words }) }}</span><span class="num" aria-hidden="true">{{ row.words ?? '=' }}</span></b>
         </li>
@@ -55,7 +55,7 @@ const drawn = computed(() => props.groups.map((group) => ({ ...group, rows: grou
 .beside__ends b { display: block; inset-inline: calc(var(--zero) - 60px) calc(100% - var(--zero) - 60px); text-align: center; color: var(--text); font-weight: var(--weight-lead); }
 .beside__group { display: grid; gap: var(--space-1); }
 .beside h3 { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-2); line-height: var(--leading-head); }
-.beside h3 > :first-child { max-inline-size: calc(var(--zero) - 14px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.beside h3 > :first-child { max-inline-size: calc(var(--zero) - 14px); overflow-wrap: anywhere; }
 .beside h3 small { max-inline-size: calc(100% - var(--zero) - 14px); font-size: var(--type-1); white-space: nowrap; }
 .beside a { color: inherit; text-decoration: none; }
 .beside a:hover { text-decoration: underline; }
@@ -73,4 +73,5 @@ const drawn = computed(() => props.groups.map((group) => ({ ...group, rows: grou
 .beside__name { inset-block-start: 5px; max-inline-size: calc(100% - var(--zero) - 14px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--type-2); font-weight: var(--weight-word); line-height: var(--leading-body); }
 .is-below .beside__name { inset-inline-start: calc(var(--zero) + 14px); }
 .is-above .beside__name, .is-same .beside__name { inset-inline-end: calc(100% - var(--zero) + 14px); max-inline-size: calc(var(--zero) - 14px); }
+@media (max-width: 640px) { .beside__ends { block-size: 46px; } .beside__ends b { inset-block-start: 24px; } .beside::before { inset-block-start: 48px; } }
 </style>

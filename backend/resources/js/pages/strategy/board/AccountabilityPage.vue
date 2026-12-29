@@ -55,7 +55,7 @@ const outcomes = computed(() => all.value.decisions.outcomes.map((one, index) =>
 }));
 /** How they came, only what there is: "1 as expected, 2 worse than expected". */
 const cameSo = computed(() => all.value.decisions.counts.filter(({ count }) => count > 0).map((one) => ({ key: one.key, name: sentenceOf(one.name, locale.value), count: number(one.count) })));
-const foot = computed(() => [sentenceOf(all.value.is_no_proof, locale.value), outcomes.value.length > 0 ? tn('strategy.board.account.alone', all.value.decisions.nothing_else_moved) : null].filter(Boolean).join(' '));
+const foot = computed(() => [outcomes.value.length > 0 ? word('doneNote') : null, sentenceOf(all.value.is_no_proof, locale.value), outcomes.value.length > 0 ? tn('strategy.board.account.alone', all.value.decisions.nothing_else_moved) : null].filter(Boolean).join(' '));
 const waiting = computed(() => all.value.decisions.not_measured_yet.map((one) => ({ key: one.id, name: titleOf(one, locale.value), to: decisionAt(one.id), about: [sentenceOf(one.waits_for, locale.value) ?? word('waitsForItsDays'), one.holder ? t('strategy.board.work.forWhom', { name: asWritten(one.holder.name) }) : null] })));
 /** The reason several share is said once under all of them. */
 const tooFew = computed(() => {

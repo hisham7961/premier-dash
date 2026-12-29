@@ -31,11 +31,11 @@ const words = computed(() => props.known.public_words.map((one) => ({
 const fields = computed(() => [
     { key: 'kind', type: 'choice', label: word('kind'), required: true, options: optionsFrom(props.known.kinds, locale.value) },
     { key: 'languages', type: 'several', label: word('languages'), hint: word('languagesHint'), options: ['ar', 'en'].map((value) => ({ value, label: t(`strategy.look.languages.${value}`) })) },
-    ...(words.value.length > 0 ? [{ key: 'about', type: 'several', label: word('about'), hint: word('aboutHint'), options: words.value, wide: true }] : []),
-    { key: 'words', type: 'words', label: word('words'), hint: word('wordsHint'), wide: true },
-    { key: 'countries', type: 'several', label: word('countries'), hint: word('countriesHint'), options: countryOptions(locale.value), wide: true },
-    { key: 'addresses', type: 'words', label: word('addresses'), hint: word('addressesHint'), wide: true },
-    { key: 'own_limits', type: 'yes_no', label: word('ownLimits'), hint: word('ownLimitsHint', { searches: props.known.limits.usual.searches, pages: props.known.limits.usual.pages }), start: 'no' },
+    ...(words.value.length > 0 ? [{ key: 'about', type: 'several', label: word('about'), hint: word('aboutHint'), options: words.value }] : []),
+    { key: 'words', type: 'words', label: word('words'), hint: word('wordsHint') },
+    { key: 'countries', type: 'several', label: word('countries'), hint: word('countriesHint'), options: countryOptions(locale.value) },
+    { key: 'addresses', type: 'words', label: word('addresses'), hint: word('addressesHint') },
+    { key: 'own_limits', type: 'yes_no', label: word('ownLimits'), hint: word('ownLimitsHint', { searches: props.known.limits.usual.searches, pages: props.known.limits.usual.pages }) },
     ...LIMITS.map((unit) => ({
         key: unit, type: 'number', label: t(`strategy.look.units.${unit}`), hint: word('atMost', { most: props.known.limits.most[unit] }), start: String(props.known.limits.usual[unit]), when: (values) => values.own_limits === 'yes',
     })),
@@ -57,11 +57,12 @@ async function plan({ own_limits: _own, searches, pages, sites, renders, ...rest
 
 <template>
   <div v-show="open" class="ask">
-    <Tile :title="word('title')" :period="word('subtitle')" :wide="12"><PlainForm :action="word('plan')" :fields="fields" :send="plan" about="ask" /></Tile>
+    <Tile :title="word('title')" :wide="12"><PlainForm :action="word('plan')" :fields="fields" :send="plan" about="ask" /></Tile>
     <ResearchPlanned v-if="planned" :asked="planned.asked" :plan="planned.plan" @begun="(id) => emit('begun', id)" />
   </div>
 </template>
 
 <style scoped>
 .ask { display: flex; flex-direction: column; gap: var(--space-2); }
+.ask :deep(.plain) { max-inline-size: 64rem; }
 </style>

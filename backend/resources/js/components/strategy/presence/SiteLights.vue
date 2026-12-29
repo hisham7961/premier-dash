@@ -6,6 +6,7 @@
  *     <SiteLights :sites="[{ id, name, host, to, percent, visits, known, says, open, worst, worstName, about }]" :label />
  */
 import { computed } from 'vue';
+import { formatFacts } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { percentOf, SEVERITY_HUES } from '../../../lib/strategy/presence.js';
 import { RouterLink } from 'vue-router';
@@ -30,7 +31,7 @@ const drawn = computed(() => props.sites.map((one) => {
       <span class="site__lights" aria-hidden="true"><i v-for="(light, n) in one.lights" :key="n" :class="`is-${light}`" /></span>
       <RouterLink class="site__name" :to="one.to"><bdi>{{ one.name }}</bdi></RouterLink>
       <span class="site__host"><bdi dir="ltr">{{ one.host }}</bdi></span>
-      <span class="site__open" :class="`hue-${one.hue}`"><span aria-hidden="true"><i v-for="n in one.marks" :key="n" /></span>{{ isolateFigures(one.worst ? `${one.openSays}, ${one.worstName}` : one.openSays) }}</span>
+      <span class="site__open" :class="`hue-${one.hue}`"><span aria-hidden="true"><i v-for="n in one.marks" :key="n" /></span>{{ isolateFigures(one.worst ? formatFacts([one.openSays, one.worstName], locale) : one.openSays) }}</span>
       <span class="site__about">{{ isolateFigures(one.about) }}</span>
     </li>
   </ul>

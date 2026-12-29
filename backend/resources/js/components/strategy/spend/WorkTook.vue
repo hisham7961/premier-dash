@@ -26,7 +26,7 @@ const rows = computed(() => props.works.toSorted(byUse).map((one) => ({
     says: [
         one.pages > 0 ? tn('strategy.spend.room.pages', one.pages) : null, one.searches > 0 ? `${t('strategy.spend.work.searches')}: ${count(one.searches)}` : null,
         one.calls > 0 ? `${t('strategy.spend.work.calls')}: ${count(one.calls)}` : null, one.tokens > 0 ? `${t('strategy.spend.work.tokens')}: ${count(one.tokens)}` : null,
-    ].filter(Boolean).join(' · '),
+    ].filter(Boolean).join('. '),
 })));
 </script>
 

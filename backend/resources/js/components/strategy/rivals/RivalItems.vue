@@ -68,7 +68,7 @@ const add = () => dialog.ask(() => ({ title: word('add'), body: word('addNote'),
 </script>
 
 <template>
-  <CenterRegion :title="word(`titles.${shows}`)" :subtitle="word(`notes.${shows}`)" :resource="resource" :rows="6">
+  <CenterRegion :title="word(`titles.${shows}`)" :subtitle="[word(`notes.${shows}`), shows === 'items' ? word('notes.prices') : null].filter(Boolean).join(' ')" :resource="resource" :rows="6">
     <template v-if="mayAdd" #actions><UiButton size="sm" @click="add">{{ word('add') }}</UiButton></template>
     <FilterBar class="narrow" :hidden="[filters.gone, filters.beside_ours].filter(Boolean).length">
       <SearchField id="items-search" :label="word('search')" :model-value="filters.words" @update:model-value="set({ words: $event })" />

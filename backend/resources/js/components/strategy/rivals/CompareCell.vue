@@ -52,7 +52,7 @@ const price = computed(() => props.cell.item?.prices[props.kind] ?? null);
 .cell { display: grid; gap: var(--space-1) var(--space-5); min-width: 0; padding: var(--space-3) var(--space-4); border-radius: var(--corner-inner); background: var(--up); font-size: var(--type-1); line-height: var(--leading-body); }
 .cell p { margin: 0; }
 .cell__who { min-inline-size: 0; display: grid; justify-items: start; }
-.cell a { color: var(--text); font-size: var(--type-2); font-weight: var(--weight-name); text-decoration: none; overflow-wrap: anywhere; }
+.cell a { min-block-size: 28px; color: var(--text); font-size: var(--type-2); font-weight: var(--weight-name); text-decoration: none; overflow-wrap: anywhere; }
 .cell a.cell__item { font-size: var(--type-1); font-weight: var(--weight-text); }
 .cell a:hover { text-decoration: underline; }
 .cell strong { font-size: var(--type-3); font-weight: var(--weight-figure); line-height: var(--leading-head); }

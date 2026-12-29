@@ -3,6 +3,7 @@
 import { computed } from 'vue';
 import FirstFew from '../../FirstFew.vue';
 import { asWritten } from '../../../lib/bilingual.js';
+import { formatFacts } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useKnow } from '../../../composables/useKnow.js';
@@ -13,12 +14,12 @@ const props = defineProps({
     /** How many others this reader may not see. */
     hidden: { type: Number, default: 0 },
 });
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const know = useKnow();
 const word = (key, more) => t(`strategy.know.changes.${key}`, more);
 
 const rows = computed(() => props.changes.map(({ section, what, key, before, after }) => {
-    const said = (one) => { const words = know.wordsOf({ ...one, section }); return [words.text ?? t('strategy.parts.notKnown'), ...words.notes].map(asWritten).join(', '); };
+    const said = (one) => { const words = know.wordsOf({ ...one, section }); return formatFacts([words.text ?? t('strategy.parts.notKnown'), ...words.notes].map(asWritten), locale.value); };
     const market = (after ?? before).market;
     // The same words can stand on something else now: a paper instead of somebody's word.
     const isSame = what === 'changed' && said(before) === said(after);

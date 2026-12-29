@@ -18,7 +18,7 @@ const emit = defineEmits(['act']);
 
 const { say, written, nameOf, amountIs, linesOf, historyOf, actsOf } = useBudgetWords();
 const tones = { waiting: 'warning', in_force: 'positive' };
-const lines = computed(() => [...linesOf(props.budget, props.sources), ...historyOf(props.budget)].join(' · '));
+const lines = computed(() => [...linesOf(props.budget, props.sources), ...historyOf(props.budget)].join('. '));
 const acts = computed(() => (props.plain ? [] : actsOf(props.budget, props.mayManage)));
 const left = computed(() => (props.budget.left && props.budget.fraction !== null ? `${Math.max(0, Math.min(100, (1 - props.budget.fraction) * 100))}%` : null));
 </script>

@@ -31,6 +31,7 @@ const unseen = computed(() => {
       <li v-for="one in seen" :key="one.key"><OpenableLink :to="one.to">{{ one.label }}</OpenableLink><span class="sides__marks" aria-hidden="true"><i v-for="n in one.marks" :key="n" /></span><b class="num" :aria-label="word(one.isByItem ? 'items' : 'seen', { n: one.n })">{{ one.n }}</b><small>{{ one.last }}</small></li>
     </ul>
     <p v-for="one in unseen" :key="one.why" class="sides__none"><b>{{ one.names }}</b> {{ one.why }}</p>
+    <template v-if="unseen.length > 0" #foot><p class="sides__none">{{ word('sidesNote') }}</p></template>
   </Tile>
 </template>
 
