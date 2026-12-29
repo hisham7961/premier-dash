@@ -22,18 +22,27 @@ const browser = await chromium.launch();
 const jobs = args.filter((a) => !a.startsWith('--')).map((a) => a.split('|')).flatMap(([name, path, corners, ...rest]) => corners.split(',').map((corner) => [name, path, corner, ...rest]));
 const files = jobs.map(([name, , corner]) => join(out, `${name}.${corner}.${opt('type', 'png')}`));
 let bad = 0;
+// One window for each corner: what the first page fetched of the program is there for the next.
+const windows = new Map();
+const windowOf = (corner) => {
+    const [locale, , w, h] = corner.split('-'), width = Number(w), phone = width < 600, height = Number(h ?? (phone ? 844 : 900));
+    if (!windows.has(corner)) windows.set(corner, browser.newContext({ bypassCSP: dev, viewport: { width, height }, locale, deviceScaleFactor: scale, reducedMotion: moving ? 'no-preference' : 'reduce', hasTouch: phone }).then(async (context) => { if (hand && !dev) await hand(context); return context; }));
+    return windows.get(corner);
+};
+/** Runs in the browser: whether the page has come, with words on it and nothing on it that says it is still under way. */
+const isThere = () => { const main = document.querySelector('main, [role="dialog"], form'); return Boolean(main?.innerText.trim()) && ![...document.querySelectorAll('[aria-busy="true"]')].some((el) => el.checkVisibility()); };
 async function one([name, path, corner, ...rest]) {
     const [locale, theme, w, h] = corner.split('-');
     const width = Number(w), phone = width < 600, height = Number(h ?? (phone ? 844 : 900));
-    const context = await browser.newContext({ bypassCSP: dev, viewport: { width, height }, locale, deviceScaleFactor: scale, reducedMotion: moving ? 'no-preference' : 'reduce', hasTouch: phone });
-    if (hand) await hand(context);
+    const context = await windowOf(corner);
     const page = await context.newPage(); const said = new Set();
     page.on('pageerror', (e) => said.add(e.message.slice(0, 140)));
     page.on('console', (m) => { if (m.type() === 'error') said.add(m.text().slice(0, 140)); });
     page.on('response', (r) => { if (r.url().includes('/api/') && r.status() >= 400) said.add(`${r.status()} ${new URL(r.url()).pathname}`); });
-    await page.addInitScript(({ t, l, th, f }) => { if (t) sessionStorage.setItem('premier.token', t); if (f) sessionStorage.setItem('premier.filters', f); localStorage.setItem('premier.locale', l); localStorage.setItem('premier.theme', th); }, { t: opt('as', 'owner') === 'guest' ? null : tokens[opt('as', 'owner')], l: locale, th: theme, f: opt('filters', '') });
+    await page.addInitScript(({ t, l, th, f }) => { localStorage.clear(); if (t) sessionStorage.setItem('premier.token', t); if (f) sessionStorage.setItem('premier.filters', f); localStorage.setItem('premier.locale', l); localStorage.setItem('premier.theme', th); }, { t: opt('as', 'owner') === 'guest' ? null : tokens[opt('as', 'owner')], l: locale, th: theme, f: opt('filters', '') });
     if (/^file:|^http/.test(path)) await page.goto(path, { waitUntil: 'networkidle', timeout: 60000 }).catch((e) => said.add(e.message.slice(0, 90)));
     else await page.goto(base + path, { waitUntil: 'networkidle', timeout: 60000 }).catch((e) => said.add(e.message.slice(0, 90)));
+    if (!/^file:|^http/.test(path)) await page.waitForFunction(isThere, null, { timeout: 40000, polling: 200 }).catch(() => said.add('still on its way after 40 seconds'));
     await page.waitForTimeout(Number(opt("wait", moving ? 1600 : 700)));
     for (const step of rest.filter((s) => s.startsWith('click:'))) { await page.locator(step.slice(6)).first().click({ timeout: 4000 }).catch(() => said.add(`cannot press ${step.slice(6)}`)); await page.waitForTimeout(700); }
     const tall = await page.evaluate(() => ({ h: document.documentElement.scrollHeight, over: document.documentElement.scrollWidth - innerWidth }));
@@ -41,7 +50,7 @@ async function one([name, path, corner, ...rest]) {
     await page.screenshot({ path: file, fullPage: rest.includes('full'), type: opt('type', 'png') === 'jpg' ? 'jpeg' : 'png', ...(rest.includes('full') ? { clip: { x: 0, y: 0, width, height: Math.min(tall.h, 5200) } } : {}) });
     if (tall.over > 1) said.add(`wider than the window by ${tall.over}`);
     console.log(file, `${width}x${tall.h}`, [...said].join(' | ')); if (said.size) bad += 1;
-    await context.close();
+    await page.close();
 }
 const queue = [...jobs];
 await Promise.all([1, 2].map(async () => { while (queue.length) await one(queue.shift()).catch((e) => { bad += 1; console.log(e.message.slice(0, 200)); }); }));
